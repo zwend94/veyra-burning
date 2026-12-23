@@ -9,9 +9,10 @@ export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return 
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
 export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; }
 let cv, ever = false, refused = false;
-export function lock() { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; }); } catch { } }
+// Browsers refuse a new lock for about a second after the last one ended, so try once more
+let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
 export function initInput(canvas, playing) {
-  cv = canvas; inp.touch = matchMedia('(pointer:coarse)').matches;
+  cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown', e => { const a = MAP[e.code]; if (!a) return; if (playing()) { e.preventDefault(); if (!e.repeat) set(a, true); } });
   addEventListener('keyup', e => { const a = MAP[e.code]; if (a) set(a, false); });
   addEventListener('blur', releaseAll);

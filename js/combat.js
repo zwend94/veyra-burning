@@ -54,7 +54,7 @@ function shipAI(e, dt) {
     ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 5200 : 2400;
     if (!e.passive && d.guns?.length) {
       if (e.target?.alive && hostile(e, e.target) && Math.random() < .75) best = e.target;
-      else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player)) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
+      else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
     }
     ai.tgt = best;
   }
@@ -146,7 +146,7 @@ function troopAI(e, dt) {
     if (e.alert) {
       e.st -= dt; if (e.st <= 0) { e.st = rand(.8, 2.2); e.mv = Math.random() < .3 ? 0 : 1; if (b.wall || Math.random() < .4) e.side *= -1; }
       let py = yaw;      // out of sight: walk the street graph towards the target
-      if (!e.see) { e.pt = (e.pt || 0) - dt; if (e.pt <= 0) { e.pt = 3; e.path = route(e.b.p, t.pos); } const w = e.path?.[0]; if (w) { py = Math.atan2(w[0] - b.p.x, w[2] - b.p.z); if (Math.hypot(w[0] - b.p.x, w[2] - b.p.z) < 1.6) e.path.shift(); } } else e.path = null;
+      if (!e.see) { e.pt = (e.pt || 0) - dt; if (e.pt <= 0) { e.pt = 3; e.path = route(e.b.p, t === p && G.hidden && G.heat > 0 ? G.hunt : t.pos); } const w = e.path?.[0]; if (w) { py = Math.atan2(w[0] - b.p.x, w[2] - b.p.z); if (Math.hypot(w[0] - b.p.x, w[2] - b.p.z) < 1.6) e.path.shift(); } } else e.path = null;
       const want = e.see ? (bd > 17 ? 1 : bd < 7 ? -1 : 0) : 1, sx = Math.sin(py), sz = Math.cos(py), sd = (e.see ? .8 : b.wall ? 1.2 : 0) * e.side * (e.mv ? 1 : .15); speed = !e.see ? 5.2 : want || e.mv ? 3.6 : 0;
       _b.set(sx * want + sz * sd, 0, sz * want - sx * sd); if (_b.lengthSq() > .01) _b.normalize(); b.v.x = damp(b.v.x, _b.x * speed, 7, dt); b.v.z = damp(b.v.z, _b.z * speed, 7, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
       // keep off ledges
@@ -158,16 +158,19 @@ function troopAI(e, dt) {
   e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0 }, dt);
 }
 // ------------------------------------------------------------ heat
-let calm = 0, wave = 0;
-export function addHeat(n) { if (G.zone !== 'city') return; const o = Math.ceil(G.heat); G.heat = clamp(G.heat + n, 0, 5); calm = 0; if (Math.ceil(G.heat) > o) { audio.sfx('heat'); if (o === 0) ui.toast('The Dominion is looking for you', 'bad'); } }
-export function clearHeat() { G.heat = 0; removeEnts(G.ents.filter(e => e.heatSpawn)); for (const e of G.ents) e.angry = false; }
+// Patrols hunt by sight. Break line of sight and they search where they last saw you, then give up.
+let calm = 0, wave = 0, look = 0; const HIDE = 2.5; G.hunt = V3(); G.hidden = false;
+export function addHeat(n) { if (G.zone !== 'city') return; const o = Math.ceil(G.heat); G.heat = clamp(G.heat + n, 0, 5); if (n > 0) { calm = 0; G.hidden = false; G.hunt.copy(G.player.pos); } if (Math.ceil(G.heat) > o) { audio.sfx('heat'); if (o === 0) ui.toast('The Dominion is looking for you', 'bad'); } }
+export function clearHeat() { G.heat = 0; G.hidden = false; calm = 0; removeEnts(G.ents.filter(e => e.heatSpawn)); for (const e of G.ents) e.angry = false; }
+const sees = (e, p, air) => { const d = e.pos.distanceTo(p.pos); return d < (air ? 110 : 8) || d < (air ? 950 : 48) && lineClear(e.pos, p.pos); };
 function heatTick(dt) {
-  if (G.zone !== 'city' || G.heat <= 0) return; const p = G.player, air = G.mode === 'fly', R = air ? 1300 : 70;
-  const near = G.ents.filter(e => e.alive && e.faction === 'dominion' && e.kind !== 'sub' && e.pos.distanceTo(p.pos) < R);
-  if (near.length) calm = 0; else calm += dt; if (calm > 9) { G.heat = Math.max(0, G.heat - dt * .13); if (G.heat <= 0) { ui.toast('You lost them', 'good'); clearHeat(); } }
-  wave -= dt; if (wave > 0) return; wave = rand(9, 15); const h = Math.ceil(G.heat); if (calm > 9 && Math.random() < .6) return;
-  if (air) { if (near.length < h) { _a.copy(p.vel).setY(0); if (_a.lengthSq() < 9) _a.set(rand(-1, 1), 0, rand(-1, 1)); _a.normalize().multiplyScalar(-850).add(p.pos); _a.y = Math.max(p.pos.y + 120, 200); for (const e of spawnShips(h > 3 && Math.random() < .5 ? 'halberd' : 'lancet', 'dominion', Math.min(2, h - near.length), _a, { spread: 80, skill: .2 + h * .1 })) e.heatSpawn = true; ui.radio('Dominion control', pick(RADIO.dominion)); } }
-  else if (near.length < h + 1 && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) { const n = Math.min(3, h + 1 - near.length); for (const e of spawnTroops(h > 3 ? 'officer' : 'trooper', 'dominion', Array.from({ length: n }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; } }
+  if (G.zone !== 'city' || G.heat <= 0) return; const p = G.player, air = G.mode === 'fly', dom = e => e.alive && e.faction === 'dominion' && e.kind === (air ? 'ship' : 'troop');
+  if ((look -= dt) <= 0) { look = .25; if (G.ents.some(e => dom(e) && sees(e, p, air))) { if (G.hidden) ui.radio('Dominion control', 'Target sighted. Close in.'); calm = 0; G.hunt.copy(p.pos); } }
+  calm += dt; const was = G.hidden; G.hidden = calm > HIDE; if (G.hidden && !was) for (const e of G.ents) if (e.kind === 'ship' && e.faction === 'dominion') { if (e.ai.tgt === p) e.ai.tgt = null; if (e.heatSpawn) e.ai.home.copy(G.hunt); }
+  if (calm > 4) { G.heat = Math.max(0, G.heat - dt * .24); if (G.heat <= 0) { ui.toast('You lost them', 'good'); clearHeat(); return; } }
+  wave -= dt; if (wave > 0 || G.hidden) return; wave = rand(10, 16); const h = Math.ceil(G.heat), n = G.ents.filter(e => dom(e) && e.pos.distanceTo(p.pos) < (air ? 1300 : 70)).length;
+  if (air) { if (n < Math.min(h, 4)) { _a.copy(p.vel).setY(0); if (_a.lengthSq() < 9) _a.set(rand(-1, 1), 0, rand(-1, 1)); _a.normalize().multiplyScalar(-850).add(p.pos); _a.y = Math.max(p.pos.y + 120, 200); for (const e of spawnShips(h > 3 && Math.random() < .5 ? 'halberd' : 'lancet', 'dominion', Math.min(2, h - n), _a, { spread: 80, skill: .2 + h * .1 })) e.heatSpawn = true; ui.radio('Dominion control', pick(RADIO.dominion)); } }
+  else if (n < h + 1 && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) for (const e of spawnTroops(h > 3 ? 'officer' : 'trooper', 'dominion', Array.from({ length: Math.min(3, h + 1 - n) }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; }
 }
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }

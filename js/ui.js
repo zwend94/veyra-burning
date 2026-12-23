@@ -192,7 +192,7 @@ function hud(s) {
   txt(o.zone, s.zoneName);
   txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);
   const heat = Math.round(s.heat || 0);
-  show(o.heat, heat > 0);
+  show(o.heat, heat > 0); o.heat.classList.toggle('hid', !!s.hidden);
   if (o.heat._n !== heat) { o.heat._n = heat; o.pips.forEach((p, i) => p.classList.toggle('lit', i < heat)); o.heat.setAttribute('aria-label', `Wanted level ${heat} of 5`); }
 
   show(o.veh, fly && s.vehName); txt(o.veh, s.vehName);

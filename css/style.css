@@ -50,6 +50,7 @@ body.modal #hud, body.modal .msgs .prompt, body.modal .msgs .radio, body.modal #
 .tr { right: 16px; top: calc(14px + var(--safe-t)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .radar { width: 168px; height: 168px; }
 .heat { display: flex; gap: 2px; }
+.heat.hid { opacity: .45; }
 .pip { width: 30px; height: 20px; display: block; }
 .pip svg { width: 100%; height: 100%; display: block; }
 .pip .lid { fill: rgba(28, 11, 16, .8); stroke: rgba(255, 233, 207, .35); stroke-width: 1.5; }

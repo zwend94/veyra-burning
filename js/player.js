@@ -76,8 +76,8 @@ export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !=
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
 export function skipTo(pos, r, name) {
   const v = G.veh; if (!v || G.zone !== 'space' || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
-  const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + 950) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
-  G.skip = { t: 0, dst, face: V3().copy(pos), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+  const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
+  G.skip = { t: 0, dst, face: name === 'Veyra' ? V3(0, -9000, 0) : V3().copy(pos), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight

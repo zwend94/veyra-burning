@@ -125,7 +125,7 @@ const escape = (text, secs, mark, test, why) => step(text, {
   tick: s => { if (s.t > secs) s.failed = why; return test(); },
   sub: s => clock(secs - s.t),
 });
-const loseHeat = (text, o = {}) => step(text, { hot: true, tick: () => G.heat <= 0, sub: () => `Heat ${Math.ceil(G.heat)}`, ...o });
+const loseHeat = (text, o = {}) => step(text, { hot: true, tick: () => G.heat <= 0, sub: () => (G.hidden ? 'Out of sight. Stay hidden' : G.mode === 'foot' ? 'They can see you. Get round a corner' : 'They can see you. Run low, keep towers between you'), ...o });
 
 // ---------------------------------------------------------------- capital helpers
 const cap = id => G.api.capital(id);
@@ -268,10 +268,10 @@ const STORY = [
       ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
       ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.']]),
     kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
-      at: () => off(posOf('meridian'), 0, 200, 900),
+      at: () => off(posOf('meridian'), 0, 250, 2700),
       spawn: b => {
         open('meridian');
-        const at = off(posOf('meridian'), 0, 200, 900);
+        const at = off(posOf('meridian'), 0, 250, 2700);
         b.ships('finch', 'kindling', 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
         G.api.radio('Deke', 'All wings, this is the one. Gerald says hello.');
         return [...b.ships('lancet', 'dominion', 8, off(at, -300, 0, 0), { spread: 250 }), ...b.ships('halberd', 'dominion', 3, off(at, 300, 40, 0), { spread: 200 })];
