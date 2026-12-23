@@ -33,7 +33,7 @@ node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
 
-There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. Fights are random, so rerun a combat failure before trusting it.
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
 
 Traps when writing more of these, each of which has produced a wrong conclusion before:
 
@@ -42,10 +42,12 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 - A long synchronous loop inside one `evaluate` never lets promises settle, so pointer lock, `ui.fade` and the city/space crossing do not finish. Yield with `setTimeout` between steps.
 - `waitForFunction` polls on `requestAnimationFrame` by default, which the harness disables. Pass `polling`.
 - `VB.G.frozen = true` also turns input off.
+- `campaign.cjs` numbers missions 1-8 as players see them; `G.story` and `story.cjs` count from 0.
+- A rendering change that looks right at quality 2 can be broken at 1 (it once drew a black screen, hidden by MSAA). Run `quality.cjs`.
 
 ## Architecture
 
-**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules.
+**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `weather`, `post`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules.
 
 **State.** `G.zone` is `city` or `space`; `G.mode` is `title`, `foot`, `fly` or `auto` (scripted docking or landing). `P` in `player.js` (also `G.player`) is the player. An open dialog keeps the world running with input zeroed and the player invulnerable (`G.safe`); pause and map stop `step` altogether (`G.frozen`).
 
@@ -56,6 +58,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Entities.** `G.ents` mixes `ship`, `troop` and `sub` (capital ship parts) entries, all with `hit(dmg, owner)`. `hostile(a, b)` in `combat.js` decides who fights. The Dominion attacks the player only if the entity is `angry`, `G.heat > 0`, or in space once `G.joined`. Mission troops are made angry by `bag().troops`; `bag().ships` does not do this, so Dominion ships spawned by a mission in the city stay passive until provoked. `clearHeat()` resets `angry` on everyone, mission enemies included.
 
 **Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Only the chapter index is saved, so loading restarts the current chapter from its first step. `G.api.spot(name)` searches only halden, court, sump, meridian, patience and cinder.
+
+**Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 
 **Walk graph.** District and dock `nodes` are linked where straight lines are clear (`linkNodes`, then `prunePaths`). Crowds wander on it, and troopers without line of sight path over it.
 
@@ -69,6 +73,6 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 ## Publishing
 
-The game is published as a claude.ai artifact: https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH. Update that one instead of creating another, and send only `index.html`, `css/` and `js/`, not the Markdown files or `tests/`.
+**Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
-It is also deployed on Vercel as a static site with no build: https://veyra-burning.vercel.app. `.vercelignore` keeps the tests and Markdown files off it.
+The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `css/` and `js/`, including any new module.
