@@ -38,7 +38,7 @@ function hitShip(e, dmg, own) {
 function killed(e, own) {
   if (own !== G.player) return; G.kills = (G.kills || 0) + 1;
   const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20 }[e.type] || (e.kind === 'sub' ? 60 : 0); if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr`, 'good'); }
-  if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city') addHeat(e.kind === 'troop' ? .7 : 1); }
+  if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city') addHeat(e.kind === 'troop' ? .4 : 1); }
   if (e.faction === 'civil') { addHeat(1.5); ui.toast('Civilian casualty', 'bad'); }
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
 }

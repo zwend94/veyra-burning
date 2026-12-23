@@ -104,7 +104,7 @@ function fly(dt) {
   const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26); a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target); a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
   v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
   const h = pushOut(v.pos, D.r * .55);
-  if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = (into - 12) * .42; P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
+  if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42); if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;

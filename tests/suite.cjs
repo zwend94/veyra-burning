@@ -22,5 +22,5 @@ async function job([name, file, ...a]) {
 (async () => {
   const slow = ['m6', 'm8', 'gfx', 'm7', 'm5']; const q = [...JOBS].sort((a, b) => (slow.includes(b[0]) - slow.includes(a[0]))); await Promise.all([0, 1, 2].map(async () => { while (q.length) await job(q.shift()); }));
   for (const w of warn) console.log('note  ' + w); for (const b of bad) console.log('BAD   ' + b); console.log(`${JOBS.length - new Set(Object.keys(out).filter(k => !out[k].ok)).size} of ${JOBS.length} jobs passed`);
-  if (accept) { for (const k in out) if (out[k].ok) base[k] = out[k]; fs.writeFileSync(BASE, JSON.stringify(base, null, 1) + '\n'); console.log('baseline saved'); } fs.cpSync(SHOTS, path.join(__dirname, 'shots'), { recursive: true }); fs.rmSync(SNAP, { recursive: true }); if (bad.length) process.exitCode = 1;
+  if (accept) { for (const k in out) if (out[k].ok && !(base[k]?.t && (out[k].deaths > base[k].deaths || out[k].deaths === base[k].deaths && out[k].t > base[k].t))) base[k] = out[k]; // a mission keeps its best run fs.writeFileSync(BASE, JSON.stringify(base, null, 1) + '\n'); console.log('baseline saved'); } fs.cpSync(SHOTS, path.join(__dirname, 'shots'), { recursive: true }); fs.rmSync(SNAP, { recursive: true }); if (bad.length) process.exitCode = 1;
 })();

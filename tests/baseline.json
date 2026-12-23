@@ -16,9 +16,9 @@
  },
  "m3": {
   "ok": true,
-  "t": 75,
+  "t": 73,
   "deaths": 0,
-  "stuck": 7
+  "stuck": 6
  },
  "m5": {
   "ok": true,
@@ -40,7 +40,7 @@
  },
  "m8": {
   "ok": true,
-  "t": 250,
+  "t": 223,
   "deaths": 0,
   "stuck": 13
  },
@@ -50,7 +50,7 @@
    "halden-dusk": {
     "draws": 252,
     "ktris": 850,
-    "lum": 0.247,
+    "lum": 0.248,
     "con": 0.159,
     "sat": 0.661,
     "det": 0.043,
@@ -62,7 +62,7 @@
     "ktris": 841,
     "lum": 0.323,
     "con": 0.169,
-    "sat": 0.35,
+    "sat": 0.349,
     "det": 0.032,
     "dark": 0,
     "hot": 0
@@ -70,10 +70,10 @@
    "halden-rain": {
     "draws": 185,
     "ktris": 841,
-    "lum": 0.141,
-    "con": 0.164,
-    "sat": 0.524,
-    "det": 0.044,
+    "lum": 0.139,
+    "con": 0.163,
+    "sat": 0.527,
+    "det": 0.043,
     "dark": 0.012,
     "hot": 0
    },
@@ -113,7 +113,7 @@
     "lum": 0.198,
     "con": 0.14,
     "sat": 0.465,
-    "det": 0.029,
+    "det": 0.03,
     "dark": 0,
     "hot": 0
    },
@@ -138,27 +138,27 @@
     "hot": 0
    },
    "skyline-noon": {
-    "draws": 93,
-    "ktris": 585,
+    "draws": 95,
+    "ktris": 587,
     "lum": 0.56,
-    "con": 0.162,
+    "con": 0.161,
     "sat": 0.086,
     "det": 0.025,
     "dark": 0,
     "hot": 0
    },
    "skyline-night": {
-    "draws": 95,
-    "ktris": 589,
+    "draws": 97,
+    "ktris": 591,
     "lum": 0.408,
     "con": 0.217,
-    "sat": 0.322,
+    "sat": 0.323,
     "det": 0.053,
     "dark": 0,
     "hot": 0
    },
    "sunset": {
-    "draws": 73,
+    "draws": 71,
     "ktris": 539,
     "lum": 0.498,
     "con": 0.175,
@@ -191,17 +191,17 @@
     "draws": 70,
     "ktris": 1124,
     "lum": 0.246,
-    "con": 0.138,
-    "sat": 0.34,
+    "con": 0.137,
+    "sat": 0.342,
     "det": 0.027,
     "dark": 0,
     "hot": 0
    },
    "meridian": {
-    "draws": 87,
-    "ktris": 1035,
+    "draws": 83,
+    "ktris": 1031,
     "lum": 0.216,
-    "con": 0.131,
+    "con": 0.132,
     "sat": 0.366,
     "det": 0.03,
     "dark": 0.001,
@@ -237,6 +237,12 @@
   "ok": true
  },
  "story-d": {
+  "ok": true
+ },
+ "moves": {
+  "ok": true
+ },
+ "quality": {
   "ok": true
  }
 }
