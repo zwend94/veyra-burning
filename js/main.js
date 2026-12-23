@@ -39,7 +39,7 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
 }
 let composer, bloom, cine, scale = 1;
 function makeComposer() {
-  composer?.dispose?.(); cine?.dispose(); composer = cine = null; if (G.quality > 0) { const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality > 1 ? 4 : 0, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, cam)); composer.addPass(cine = new CinePass(G.quality)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+  composer?.dispose?.(); cine?.dispose(); composer = cine = null; if (G.quality > 0) { const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality > 1 ? 4 : 0, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); composer = new EffectComposer(renderer, rt); composer.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); /* a cloned one shares its GPU texture, which breaks without MSAA */ composer.addPass(new RenderPass(scene, cam)); composer.addPass(cine = new CinePass(G.quality)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1); composer.addPass(bloom); composer.addPass(new OutputPass()); }
   lights.sun.shadow.mapSize.setScalar(G.quality > 1 ? 2048 : 1024); lights.sun.shadow.map?.dispose(); lights.sun.shadow.map = null; size();
 }
 function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][G.quality]) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
@@ -215,5 +215,5 @@ async function boot() {
   document.getElementById('boot')?.remove(); ui.title({ canContinue: !!store.get(KEY), onNew: () => begin(true), onContinue: () => begin(false), onChange: saveSet }); ui.hud({ mode: 'title' });
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, scene, size, setScale: s => { scale = s; size(); } };
+window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, scene, size, setScale: s => { scale = s; size(); } };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });
