@@ -203,13 +203,17 @@ dt { font: 700 16px var(--cond); color: var(--teal); }
 body[data-mode="title"] #touch, body:not([data-mode]) #touch { display: none; }
 #tl-look { position: absolute; right: 0; top: 0; width: 50%; height: 100%; pointer-events: auto; touch-action: none; }
 #tl-stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 48%; pointer-events: auto; touch-action: none; }
-#tl-stick i { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: calc(34px + var(--safe-b)); width: 112px; height: 112px; border-radius: 50%; border: 2px solid rgba(255, 233, 207, .35); background: radial-gradient(circle, rgba(255, 233, 207, .35) 0 24%, rgba(22, 10, 14, .3) 26%); }
+#tl-stick i { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: calc(34px + var(--safe-b)); width: 112px; height: 112px; border-radius: 50%; border: 2px solid rgba(255, 233, 207, .35); background: rgba(22, 10, 14, .3); pointer-events: none; }
+#tl-stick i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255, 233, 207, .4); transform: translate(var(--x, 0px), var(--y, 0px)); }
+#tl-stick.on i { border-color: rgba(255, 233, 207, .6); }
+#tl-stick.on i::after { background: rgba(255, 233, 207, .6); }
 .tb { position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 233, 207, .45); background: rgba(28, 11, 16, .6); color: var(--cream); font: 600 14px var(--cond); pointer-events: auto; touch-action: none; }
 .tb:active { background: var(--ember); color: var(--ink); }
 .tb[data-act="fire"] { right: 16px; bottom: calc(46px + var(--safe-b)); width: 80px; height: 80px; font-size: 18px; border-color: var(--ember); }
 .tb[data-act="jump"] { right: 106px; bottom: calc(30px + var(--safe-b)); }
 .tb[data-act="boost"] { right: 100px; bottom: calc(96px + var(--safe-b)); }
 .tb[data-act="aim"], .tb[data-act="missile"] { right: 28px; bottom: calc(136px + var(--safe-b)); }
+body[data-mode="foot"] .tb[data-act="missile"] { right: 166px; bottom: calc(30px + var(--safe-b)); }
 .tb[data-act="act"] { right: 92px; bottom: calc(164px + var(--safe-b)); border-color: var(--teal); }
 .tb[data-act="call"], .tb[data-act="target"] { right: 16px; bottom: calc(204px + var(--safe-b)); }
 .tb[data-act="down"] { right: 166px; bottom: calc(30px + var(--safe-b)); }
