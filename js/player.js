@@ -14,9 +14,15 @@ import { PC, PR, caps } from './space.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Carnivorous carries all three. They share one heat bar. spread is radians per pellet.
+export const WEAPONS = [
+  { name: 'Sidearm', cd: .17, heat: .085, dmg: 24, n: 1, spread: 0, speed: 210, w: .07, len: 1.3, life: 1.2, kick: .006, pitch: 1 },
+  { name: 'Scattergun', cd: .8, heat: .27, dmg: 11, n: 8, spread: .045, speed: 170, w: .05, len: .7, life: .22, kick: .022, pitch: .65 },
+  { name: 'Longbolt', cd: 1.15, heat: .4, dmg: 95, n: 1, spread: 0, speed: 420, w: .11, len: 4, life: 1, kick: .03, pitch: .5 },
+];
 export const P = {
   faction: 'player', kind: 'player', name: 'Carnivorous', alive: true, hp: 100, maxHp: 100, pos: V3(), vel: V3(), r: .6,
-  body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
+  body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, weapon: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
 let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
@@ -158,12 +164,13 @@ function foot(dt) {
   rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: P.aim, pitch: P.camPitch }, dt);
   P.since > 5 && (P.hp = Math.min(P.maxHp, P.hp + 14 * dt));
   P.cd -= dt; P.energy = Math.max(0, P.energy - dt * .42); if (P.hot && P.energy < .3) P.hot = false; if (P.charges < 3) { P.chargeT += dt; if (P.chargeT > 14) { P.charges++; P.chargeT = 0; } }
+  { let w = P.weapon; if (hit('missile')) w = (w + 1) % WEAPONS.length; for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) w = i; if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
   const shot = down('fire'); if (shot) P.shootT = .9;
   if (shot && P.cd <= 0 && P.aim > .4) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
-      P.cd = .17; P.energy += .085; if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
+      const W = WEAPONS[P.weapon]; P.cd = W.cd; P.energy += W.heat; if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
       for (const e of G.ents) { if (!e.alive || !(hostile(e, P) || e.faction !== 'kindling')) continue; a.copy(e.pos).sub(o); const t = a.dot(d); if (t < 1.5 || t > L) continue; const off = a.addScaledVector(d, -t).length(); if (off < e.r + t * .02) { L = t; d.copy(e.pos).sub(o).normalize(); break; } }
-      b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); bolt(a, b, 210, { dmg: 24 * (1 + .35 * u.blaster), own: P, fac: 'player', col: COL.player, w: .07, len: 1.3, life: 1.2 }); particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7 }); P.camPitch += .006; scare(P.pos);
+      b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (W.spread) { c.x += rand(-W.spread, W.spread); c.y += rand(-W.spread, W.spread); c.z += rand(-W.spread, W.spread); c.normalize(); } bolt(a, c, W.speed, { dmg: W.dmg * (1 + .35 * u.blaster), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);
     }
   }
   if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }

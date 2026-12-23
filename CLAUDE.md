@@ -28,6 +28,7 @@ node tests/flight.cjs           # handling numbers, then a 4v1 dogfight
 node tests/campaign.cjs 6       # play a whole mission (1-8) through input only; per-objective times and deaths
 node tests/gfx.cjs sunset       # fixed scenes by name: screenshots plus brightness, contrast, draw calls
 node tests/enemies.cjs          # shield trooper, marksman and gun drone behaviour
+node tests/weapons.cjs          # keys 1-3 and Q, and what each gun fires
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
@@ -61,6 +62,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Entities.** `G.ents` mixes `ship`, `troop` and `sub` (capital ship parts) entries, all with `hit(dmg, owner)`. `hostile(a, b)` in `combat.js` decides who fights. The Dominion attacks the player only if the entity is `angry`, `G.heat > 0`, or in space once `G.joined`. Mission troops are made angry by `bag().troops`; `bag().ships` does not do this, so Dominion ships spawned by a mission in the city stay passive until provoked. `clearHeat()` resets `angry` on everyone, mission enemies included.
 
 **Ground enemies.** `spawnTroops(look, ...)` in `combat.js` takes one look or a list that it cycles through. `bulwark` (front shield, uses the `dir` passed to `hit`), `marksman` (aimed shot after a sight line) and `wisp` (flying drone with its own `wispAI`) behave differently from ordinary troopers.
+
+**Guns on foot.** `WEAPONS` in `player.js`; all three share `P.energy` as heat. Q is `missile` in flight and weapon swap on foot.
 
 **Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
 

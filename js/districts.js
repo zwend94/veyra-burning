@@ -116,7 +116,7 @@ export function buildDistrict(def) {
     for (let i = 0; i < 3; i++) {
       const cx = x + between(-0.8, 0.8) * s * (i ? 1 : 0), cy = y + (3 + i * 0.6) * s, cz = z + between(-0.8, 0.8) * s * (i ? 1 : 0), w = (1.45 - i * 0.27) * s, t = R() * 3;
       F.add(gem, tint(0.6), cx, cy, cz, w * 1.5, w, w * 1.5, { ry: t });
-      for (let k = 0; k < 11; k++) { const u = 1 - (k + 0.5) / 5.5, r = Math.sqrt(1 - u * u), a = t + k * 2.4, g = (0.95 + 0.35 * Math.sin(k * 5.1 + t)) * s * (1 - i * 0.12); F.add(gem, tint(0.86 + 0.26 * u), cx + Math.cos(a) * r * w * 0.8, cy + u * w * 0.62, cz + Math.sin(a) * r * w * 0.8, g, g * 0.72, g, { ry: a, rx: k }); }
+      for (let k = 0; k < 6; k++) { const u = 1 - (k + 0.5) / 3, r = Math.sqrt(1 - u * u), a = t + k * 2.4, g = (1.2 + 0.35 * Math.sin(k * 5.1 + t)) * s * (1 - i * 0.12); F.add(gem, tint(0.86 + 0.26 * u), cx + Math.cos(a) * r * w * 0.8, cy + u * w * 0.62, cz + Math.sin(a) * r * w * 0.8, g, g * 0.72, g, { ry: a, rx: k }); }
     }
     if (solid) F.col(x, z, 0.5, 0.5, y, y + 2.6 * s);
   }

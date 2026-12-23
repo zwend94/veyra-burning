@@ -36,6 +36,7 @@ Progress is saved in the browser you play in. The online version and your local 
 | Space | Jump; hold in the air for the boost pack |
 | Left / right mouse | Fire / aim |
 | C | Dash; shots miss you while it lasts |
+| 1 / 2 / 3, or Q | Sidearm, scattergun (close range), longbolt (slow, heavy, breaks shields) |
 | G | Pulse charge |
 | E | Interact |
 | H | Call your ship |

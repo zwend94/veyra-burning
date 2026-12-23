@@ -207,7 +207,7 @@ function hud(s) {
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
     o.thr.set(s.throttle); o.bst.set(s.boost);
   } else o.pack.set(s.pack);
-  o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', s.energy > 0.85);
+  txt(o.gun.l, s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', s.energy > 0.85);
 
   const r = s.reticle;
   show(o.ret, r && r.on);
@@ -372,7 +372,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
 ];
 
@@ -574,7 +574,7 @@ function buildTouch() {
   $('div', '', t).id = 'tl-look';
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll' };
-  for (const [act, n] of Object.entries(names)) { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; $('span', 'on-foot', b, n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); }
+  for (const [act, n] of Object.entries(names)) { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); }
 }
 
 function clear() { while (stack.length) remove(stack[stack.length - 1]); }

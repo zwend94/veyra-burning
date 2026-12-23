@@ -220,7 +220,7 @@ body[data-mode="fly"] .tb[data-act="roll"] { display: block; }
 .tb[data-act="map"] { right: 70px; }
 .in-air, body:not([data-mode="foot"]) .on-foot { display: none; }
 body:not([data-mode="foot"]) .in-air { display: inline; }
-body[data-mode="foot"] :is([data-act="missile"], [data-act="target"], [data-act="down"]),
+body[data-mode="foot"] :is([data-act="target"], [data-act="down"]),
 body:not([data-mode="foot"]) :is([data-act="aim"], [data-act="call"]) { display: none; }
 
 body.touch .tl { top: calc(112px + var(--safe-t)); left: 10px; width: min(280px, calc(100vw - 148px)); }

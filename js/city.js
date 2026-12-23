@@ -163,7 +163,7 @@ root.add(floorMesh);
 const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternion(), _up = V3(0, 1, 0), _p = V3(), _s = V3();
 let last = '', job = null;
 function* rebuild(cx, cz, R) {
-  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = G.quality === 0 ? -1 : G.quality === 1 ? 5 : 10;
+  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = G.quality === 0 ? -1 : G.quality === 1 ? 2 : 5;
   for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R + 2) order.push([i * i + j * j, i, j]);
   order.sort((a, b) => a[0] - b[0]);
   for (const [, i, j] of order) chunk(cx + i, cz + j), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
