@@ -1,0 +1,111 @@
+// In-page player that can finish whole missions. Reads game state to decide, acts only through DOM input (bot.js) and clicks on visible buttons.
+window.PILOT = (async () => {
+  const { groundAt, lineClear } = await import('/js/world.js'), { G, P, cam, ui, missions } = VB, V = P.pos.constructor;
+  const wait = ms => new Promise(r => setTimeout(r, ms)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), T = { t: 0, log: [], fly: 0, walk: 0, fight: 0, deaths: 0 };
+  const KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft'];
+  const free = () => { for (const k of KEYS) B.key(k, false); B.mouse(0, false); B.mouse(2, false); };
+  let fireOn = false, aimOn = false; const fire = on => { if (on !== fireOn) B.mouse(0, fireOn = on); }, aim = on => { if (on !== aimOn) B.mouse(2, aimOn = on); };
+  const tick = async (s = .1) => { for (let i = 0; i < Math.max(1, Math.round(s * 30)); i++) if (!G.frozen) { VB.step(1 / 30); T.t += 1 / 30; } await wait(0); };
+  const press = async k => { B.tap(k); await tick(.07); };
+  const click = b => { b.click(); };
+  const buttons = () => [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
+
+  // ---- menus and talk
+  async function menus() {
+    fire(false); aim(false); free(); let n = 0;
+    while (ui.isOpen() && n++ < 90) { const again = buttons().find(b => /get up|respawn|continue|try again|wake/i.test(b.innerText)); if (again && !P.alive) { T.deaths++; click(again); } else B.tap('KeyE'); await wait(195); await tick(.1); }
+  }
+  async function travel(name) {
+    free(); await press('KeyM'); await wait(200); const li = [...document.querySelectorAll('.places li')].find(l => l.querySelector('b')?.innerText.trim().toLowerCase() === name.toLowerCase()), b = li && [...li.querySelectorAll('button')].find(b => /taxi|skip/i.test(b.innerText));
+    if (!b) { B.tap('KeyM'); await wait(200); B.tap('Escape'); await wait(60); return false; } click(b); await wait(900); return true;
+  }
+  // ---- on foot
+  function route(from, to) {
+    const pl = G.api.placeAt(from); if (!pl) return null; const N = pl.nodes, see = (p, n) => lineClear(new V(p.x, p.y + .2, p.z), new V(n[0], n[1] + 1.2, n[2]));
+    const near = (p, vis) => { let k = -1, bd = 1e9; N.forEach((n, i) => { if (!pl.links[i].length || Math.abs(n[1] - p.y) > 4) return; const d = Math.hypot(n[0] - p.x, n[2] - p.z); if (d < bd && (!vis || see(p, n))) { bd = d; k = i; } }); return k; };
+    let a = near(from, true), z = near(to, true); if (a < 0) a = near(from); if (z < 0) z = near(to); if (a < 0 || z < 0) return null; const prev = new Map([[z, -1]]), q = [z];
+    for (let i = 0; i < q.length && !prev.has(a); i++) for (const n of [...pl.links[q[i]]].sort((x, y) => Math.hypot(N[x][0] - from.x, N[x][2] - from.z) - Math.hypot(N[y][0] - from.x, N[y][2] - from.z))) if (!prev.has(n)) { prev.set(n, q[i]); q.push(n); }
+    if (!prev.has(a)) return null; const out = []; for (let k = a; k >= 0; k = prev.get(k)) out.push(new V(N[k][0], N[k][1] + 1, N[k][2])); return out;
+  }
+  const enemiesFoot = () => G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction !== 'kindling' && e.faction !== 'civil' && (e.angry || G.heat > 0 || e.faction === 'pirate') && e.pos.distanceTo(P.pos) < 55 && Math.abs(e.pos.y - P.pos.y) < 9 && lineClear(cam.position, e.pos)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
+  let strafe = 0;
+  async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); await tick(.1); T.fight += .1; }
+  // Walk until `stop()`; fights what it sees on the way. Resolves true when stop() is met.
+  async function walk(goal, stop, max = 60) {
+    let path = null, best = 1e9, still = 0, t0 = T.t, hop = 0;
+    while (T.t - t0 < max && !stop()) {
+      if (ui.isOpen() || !P.alive || G.mode !== 'foot') return false;
+      const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false);
+      const g = goal(); if (!path) { path = lineClear(P.pos, new V(g.x, g.y + 1.2, g.z)) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
+      while (path.length && flat(P.pos, path[0]) < 1.6) { path.shift(); best = 1e9; still = 0; } if (path.length > 1 && lineClear(P.pos, path[1]) && flat(P.pos, path[1]) < 25) { path.shift(); best = 1e9; }
+      const w = path[0] || g, d = flat(P.pos, w); B.face(w.x, w.y + .4, w.z, .5); B.key('KeyW', true); B.key('ShiftLeft', d > 6); if (d < best - .15) { best = d; still = 0; } else still += .1;
+      if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; B.key(hop++ % 2 ? 'KeyA' : 'KeyD', true); B.key('Space', true); await tick(.7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
+      await tick(.1); T.walk += .1;
+    }
+    free(); return !!stop();
+  }
+  const use = async re => { if (!re.test(B.prompt())) return false; free(); await press('KeyE'); return true; };
+  async function board() {
+    const v = G.vehicles.find(v => v.owned); if (!v) return; if (v.zone !== G.zone || v.pos.distanceTo(P.pos) > 45) { await press('KeyH'); await tick(5); }
+    await walk(() => ({ x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }), () => new RegExp('Board').test(B.prompt()), 40); await use(/Board/); await tick(.3);
+  }
+  // ---- flying
+  const fwd = () => new V(0, 0, -1).applyQuaternion(G.veh.q);
+  let away = null;
+  async function dogfight(e) {
+    const v = G.veh, D = e.pos.distanceTo(v.pos), sub = e.kind === 'sub'; T.fight += .1;
+    if (away) { B.flyTo(away.p, 1); fire(false); if ((away.t -= .1) <= 0 || v.pos.distanceTo(away.p) < 90) away = null; return tick(.1); }
+    if (sub && D < 260) { const o = e.out?.lengthSq() ? e.out.clone() : new V(0, 1, 0); away = { t: 5, p: v.pos.clone().addScaledVector(o, 800).addScaledVector(fwd(), 250) }; return; }
+    // approach a part from the side it faces, so the hull is not in the way
+    let to = e.pos.clone(); if (sub) { if (!lineClear(v.pos, e.pos.clone().lerp(v.pos, Math.min(.5, (e.r + 6) / D)))) to = e.pos.clone().addScaledVector(e.out, 620); } else if (e.vel) to.addScaledVector(e.vel.clone().sub(v.vel), D / 950);
+    B.flyTo(to, sub ? (D < 700 ? .35 : .9) : D < 250 ? .35 : .85); const ca = fwd().dot(e.pos.clone().sub(v.pos).normalize()); fire(ca > .975 && D < 1100 && !v.over); if (ca > .95 && D < 900 && v.missiles > 0 && G.target === e && G.lock >= 1) B.tap('KeyQ'); if (G.target !== e && ca > .9) B.tap('KeyR'); await tick(.1);
+  }
+  const spaceFoes = r => G.ents.filter(e => e.alive && e.kind === 'ship' && (e.faction === 'dominion' || e.faction === 'pirate') && (G.zone === 'space' || e.angry || G.heat > 0) && e.pos.distanceTo(P.pos) < r).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
+  async function land(at) {
+    const v = G.veh, hz = flat(v.pos, at); if (/Land|Set down/.test(B.prompt()) && hz < 130 && v.vel.length() < 40) { free(); B.tap('KeyE'); await tick(.2); if (G.mode === 'fly') { B.key('KeyW', true); await tick(.4); B.key('KeyW', false); } else await tick(3.5); return; }
+    const t = at.clone(); if (hz > 500) t.y = Math.max(640, v.pos.y - hz * .45); else t.y += 60; if (hz < 70) { B.key('KeyW', false); B.key('KeyS', true); B.key('KeyC', true); } else { B.key('KeyC', false); B.flyTo(t, hz < 420 ? .16 : .8); B.key('ShiftLeft', hz > 1200); } await tick(.1); T.fly += .1;
+  }
+  const near = (p, z) => G.places.filter(q => q.zone === z).sort((a, b) => flat(a.pos, p) - flat(b.pos, p))[0];
+
+  // ---- one decision
+  let lastT = -1;
+  async function act() {
+    if (T.t === lastT) await tick(.1); lastT = T.t; // never spin without the world moving
+    if (ui.isOpen() || !P.alive) { if (!P.alive) { fire(false); free(); for (let i = 0; i < 30 && !ui.isOpen(); i++) { await wait(100); await tick(.1); } } return menus(); }
+    if (G.frozen || G.crossing || G.mode === 'auto' || G.skip) { fire(false); free(); if (G.frozen || G.crossing) await wait(60); return tick(.1); }
+    const m = B.mk(), txt = B.obj();
+    if (G.mode === 'foot') {
+      if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
+        return G.zone === 'city' ? board() : tick(.5); }
+      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < 230 && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|fly|kilometre|metres|2500|convoy/i.test(txt);
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
+        await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
+      if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|ring|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
+      return board();
+    }
+    const v = G.veh; if (!v) return tick(.1); B.key('Space', false);
+    if (!m) { const f = spaceFoes(1500)[0]; if (f) return dogfight(f); fire(false); B.flyTo(v.pos.clone().add(new V(fwd().x * 900, (900 - v.pos.y), fwd().z * 900)), 1); B.key('ShiftLeft', true); T.fly += .1; return tick(.1); }
+    if (m.zone === 'space' && G.zone === 'city') { fire(false); B.flyTo(v.pos.clone().add(new V(fwd().x * 300, 900, fwd().z * 300)), 1); B.key('ShiftLeft', true); T.climb = (T.climb || 0) + .1; return tick(.1); }
+    if (/orbit/i.test(txt) && G.zone === 'city') { B.flyTo(v.pos.clone().add(new V(fwd().x * 300, 900, fwd().z * 300)), 1); B.key('ShiftLeft', true); return tick(.1); }
+    if (m.zone === 'city' && G.zone === 'space') { fire(false); B.flyTo(new V(v.pos.x * .3, -9000, v.pos.z * .3), 1); B.key('ShiftLeft', true); T.descend = (T.descend || 0) + .1; return tick(.1); }
+    B.key('ShiftLeft', false); const D = m.pos.distanceTo(v.pos);
+    if (G.zone === 'space') {
+      const pl = near(m.pos, 'space'), want = /Dock|Talk|Report|Return|orders|Stand|Join|see|Get your/i.test(txt) && !/Destroy|convoy|Break|km|between/i.test(txt), dock = want && pl;
+      if (/between|away/i.test(txt)) { fire(false); B.flyTo(v.pos.clone().add(v.pos.clone().sub(G.api.place('meridian').pos).normalize().multiplyScalar(900)), 1); B.key('ShiftLeft', true); return tick(.1); }
+      const caps = VB.caps, tgt = Object.entries(caps).filter(([, c]) => c.alive).sort((a, b) => a[1].pos.distanceTo(m.pos) - b[1].pos.distanceTo(m.pos))[0];
+      if (D > 3200 && tgt && tgt[1].pos.distanceTo(m.pos) < 1600) { fire(false); T.skips = (T.skips || 0) + 1; if (await travel(tgt[1].name)) return tick(.2); }
+      if (dock) { fire(false); if (/^E Dock/.test(B.prompt())) { free(); await press('KeyE'); return tick(.5); } const f = spaceFoes(500)[0]; if (f && v.shield <= 0) return dogfight(f); B.flyTo(pl.mouth.clone().add(new V(0, 20, 320)), .8); T.fly += .1; return tick(.1); }
+      const parts = /dish/i.test(txt) ? 'dish' : /generator/i.test(txt) ? 'gen' : /core/i.test(txt) ? 'core' : '', S = parts ? G.ents.filter(e => e.alive && e.kind === 'sub' && e.type === parts && !e.inv && e.pos.distanceTo(m.pos) < 1500).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos)) : [], F = spaceFoes(D < 2500 ? 1800 : 700);
+      if (S.length && (!F.length || F[0].pos.distanceTo(v.pos) > 450)) return dogfight(S[0]); if (F.length) return dogfight(F[0]); fire(false); B.flyTo(m.pos, D < 400 ? .3 : 1); B.key('ShiftLeft', D > 1200); T.fly += .1; return tick(.1);
+    }
+    const F = spaceFoes(700); if (F.length && !/heat/i.test(txt)) return dogfight(F[0]); fire(false); const pl = near(m.pos, 'city'); return land(new V(...pl.pads.map(p => [p.x, p.y, p.z]).sort((a, b) => Math.hypot(a[0] - m.pos.x, a[2] - m.pos.z) - Math.hypot(b[0] - m.pos.x, b[2] - m.pos.z))[0]));
+  }
+  let step = null, t0 = 0;
+  // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
+  return { T, async play(until, ms, simMax) {
+    const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
+    while (performance.now() < end && T.t < simMax && G.story < until) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
+    free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
+    return { done: G.story >= until, ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen } };
+  } };
+})();
