@@ -48,6 +48,7 @@ Progress is saved in the browser you play in. The online version and your local 
 | W / S | Throttle |
 | A / D | Roll (turn, in city vehicles) |
 | Double tap A or D | Barrel roll; shots miss you while it lasts |
+| Gamepad D-pad down, or the Roll button on touch | Barrel roll toward the stick or A / D, same cooldown |
 | Shift | Boost |
 | Space / C | Rise / sink |
 | Left mouse | Guns |

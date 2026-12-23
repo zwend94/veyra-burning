@@ -8,4 +8,30 @@ require('./lib.cjs').run(async p => {
   p.ok(k.near > k.open + .05, 'flying close to a tower refills boost faster');
   const c = await p.go(async () => { const G = VB.G, v = G.veh, w = await import('/js/world.js'); G.api.clearHeat(); v.pos.set(400, 600, 400); G.api.addHeat(3); let seen = 0, t = 0; for (; t < 20 && !seen; t += .1) { v.pos.set(400, 600, 400); v.shield = 100; B.sim(.1); await 0; seen = G.ents.some(e => e.heatSpawn); } const e = G.ents.find(e => e.heatSpawn); if (!e) return { none: 1 }; v.pos.copy(e.pos).add({ x: 0, y: 0, z: 300 }); B.sim(.4); const inSight = !G.hidden; let t2 = 0; while (G.heat > 0 && t2 < 60) { v.pos.set(400, -3000, 400); v.pos.x += 9000; v.pos.y = 300; v.shield = 100; v.hull = 100; B.sim(.1); t2 += .1; } return { inSight, lostIn: Math.round(t2) }; });
   p.ok(c.inSight && c.lostIn > 8 && c.lostIn < 40, 'heat holds while seen and fades once out of sight');
-}).catch(e => { console.log(e); process.exit(1); });
+  // roll button on a mocked gamepad: D-pad down (13) rolls in flight, default right, then A (keyboard) sets the side
+  const d = await p.go(async () => {
+    const G = VB.G, P = VB.P, o = {}, pad = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) };
+    navigator.getGamepads = () => [pad]; const press = on => { pad.buttons[13].pressed = on; };
+    if (G.mode !== 'fly') VB.enter(G.vehicles.find(v => v.owned));
+    const v = G.veh; v.pos.set(400, 900, 400); v.q.set(0, 0, 0, 1); v.vel.set(0, 0, -80); v.thr = .8; v.rcd = 0; v.roll = 0; v.shield = 100; B.sim(.2);
+    const x = v.pos.x, s = v.shield; press(true); B.sim(1 / 30); press(false); B.sim(.1);
+    o.rolled = v.rs === 1 && v.roll > 0 && P.dodge > 0; P.hit(20, { type: 'test' }); o.safe = v.shield === s;
+    B.sim(.7); o.side = Math.round(Math.abs(v.pos.x - x)); P.hit(20, { type: 'test' }); o.hitAfter = v.shield < s;
+    press(true); B.sim(1 / 30); press(false); B.sim(.1); o.cooldown = v.roll === 0;
+    B.sim(1.7); B.key('KeyA', true); B.sim(.1); press(true); B.sim(1 / 30); press(false); B.key('KeyA', false); o.left = v.rs === -1 && v.roll > 0;
+    return o;
+  });
+  p.ok(d.rolled && d.safe && d.side > 15 && d.hitAfter && d.cooldown && d.left, 'gamepad D-pad down barrel rolls in flight with the double tap dodge and cooldown');
+}).then(() => require('./lib.cjs').run(async p => {
+  // touch Roll button: shown in flight only; a touch press rolls like the double tap
+  const r = await p.go(async () => {
+    const G = VB.G, o = {}, b = document.querySelector('[data-act="roll"]'), shown = () => !!b && getComputedStyle(b).display !== 'none';
+    o.foot = shown(); if (G.mode !== 'fly') VB.enter(G.vehicles.find(v => v.owned)); B.sim(.1); o.fly = shown();
+    const v = G.veh; v.pos.set(400, 900, 400); v.q.set(0, 0, 0, 1); v.vel.set(0, 0, -80); v.thr = .8; v.rcd = 0; v.roll = 0; v.shield = 100; B.sim(.2);
+    const s = v.shield, tap = t => b.dispatchEvent(new Event(t, { bubbles: true, cancelable: true }));
+    tap('touchstart'); B.sim(1 / 30); tap('touchend'); B.sim(.1);
+    o.exists = !!b; o.rolled = v.rs === 1 && v.roll > 0; VB.P.hit(20, { type: 'test' }); o.safe = v.shield === s;
+    return o;
+  });
+  p.ok(r.exists && !r.foot && r.fly && r.rolled && r.safe, 'touch Roll button shows in flight only and rolls with the dodge');
+}, { touch: true })).catch(e => { console.log(e); process.exit(1); });

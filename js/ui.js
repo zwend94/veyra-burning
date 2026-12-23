@@ -373,7 +373,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
 // ------------------------------------------------------------- menus
 const CONTROLS = [
   ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
-  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
 ];
 
 function page(kind, title) {
@@ -573,7 +573,7 @@ function buildTouch() {
   const t = $('div', '', document.body); t.id = 'touch';
   $('div', '', t).id = 'tl-look';
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
-  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down' };
+  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll' };
   for (const [act, n] of Object.entries(names)) { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; $('span', 'on-foot', b, n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); }
 }
 

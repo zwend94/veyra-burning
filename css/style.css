@@ -213,6 +213,8 @@ body[data-mode="title"] #touch, body:not([data-mode]) #touch { display: none; }
 .tb[data-act="act"] { right: 92px; bottom: calc(164px + var(--safe-b)); border-color: var(--teal); }
 .tb[data-act="call"], .tb[data-act="target"] { right: 16px; bottom: calc(204px + var(--safe-b)); }
 .tb[data-act="down"] { right: 166px; bottom: calc(30px + var(--safe-b)); }
+.tb[data-act="roll"] { display: none; right: 166px; bottom: calc(96px + var(--safe-b)); }
+body[data-mode="fly"] .tb[data-act="roll"] { display: block; }
 .tb[data-act="map"], .tb[data-act="menu"] { top: calc(156px + var(--safe-t)); width: 52px; height: 44px; border-radius: 8px; }
 .tb[data-act="menu"] { right: 12px; }
 .tb[data-act="map"] { right: 70px; }

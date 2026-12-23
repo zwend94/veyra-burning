@@ -97,7 +97,10 @@ function fly(dt) {
     if (v.flip) { v.flip -= dt / .55; v.q.slerp(v.fq, 1 - Math.exp(-9 * dt)); if (v.flip <= 0) { v.flip = 0; } }
   }
   P.dodge = Math.max(0, (P.dodge || 0) - dt); v.rcd = Math.max(0, (v.rcd || 0) - dt);
-  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) { v.roll = 1; v.rs = s; v.rcd = 1.6; P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); } else { v.tap = s; v.tapT = G.time; } }
+  // barrel roll: double tap A or D, or the roll button (gamepad D-pad down, touch Roll), toward the stick or A/D
+  const barrel = s => { v.roll = 1; v.rs = s; v.rcd = 1.6; P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); };
+  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) barrel(s); else { v.tap = s; v.tapT = G.time; } }
+  if (hit('roll') && D.space && !busy && v.rcd <= 0) barrel(Math.abs(inp.x) > .3 ? Math.sign(inp.x) : Math.abs(k.x) > .3 ? Math.sign(k.x) : 1);
   if (v.roll > 0) v.roll = Math.max(0, v.roll - dt / .55);
   // threading the needle: fast and close to something solid earns boost back
   if (D.space && !space && v.vel.length() > 70) { if ((v.sk = (v.sk || 0) - dt) <= 0) { v.sk = .12; let m = 99; for (const k of solid(v.pos.x, v.pos.y, v.pos.z, 22)) { if (k.foot) continue; m = Math.min(m, Math.hypot(Math.max(k.x0 - v.pos.x, 0, v.pos.x - k.x1), Math.max(k.y0 - v.pos.y, 0, v.pos.y - k.y1), Math.max(k.z0 - v.pos.z, 0, v.pos.z - k.z1))); } v.skim = m < 20; } if (v.skim) { v.boost = Math.min(1, v.boost + dt * .3); P.skimT = (P.skimT || 0) + dt; if (P.skimT > .8 && !G.flags.skim) { G.flags.skim = 1; ui.toast('Close flying refills your boost', 'good'); } } } else v.skim = false;
@@ -189,11 +192,12 @@ export function interaction() {
     if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
-  if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } };
+  if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };
   for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, -4, { t: h.label, f: h.f });
-  for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; G.api.talk(id); } }); }
+  // a named story character within reach beats any crowd person, however close the bystander is
+  let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; G.api.talk(id); } }) || named; }
   for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned ? `Board the ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
-  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone) for (const q of pl.people) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }
 export function updatePlayer(dt) {

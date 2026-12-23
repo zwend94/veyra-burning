@@ -15,6 +15,8 @@ exports.open = async (o = {}) => {
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 } });
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); });
   await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  // o.touch: report a coarse pointer, so the game builds its touch buttons
+  if (o.touch) await p.addInitScript(() => { const mm = matchMedia.bind(window); window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/`);
   await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   p.sim = (s, dt = 1 / 60) => p.evaluate(([s, dt]) => { for (let i = 0, n = Math.round(s / dt); i < n; i++) VB.step(dt); }, [s, dt]);
@@ -22,8 +24,8 @@ exports.open = async (o = {}) => {
   return [b, p];
 };
 // Start a new game with the input-only player (bot.js, window.B) loaded. fn(p) uses p.go(pageFn, arg) and p.ok(cond, text).
-exports.run = async fn => {
-  const [b, p] = await exports.open(); let bad = 0;
+exports.run = async (fn, o) => {
+  const [b, p] = await exports.open(o); let bad = 0;
   await p.click('text=New game'); await p.waitForTimeout(500); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
   p.go = async (f, a) => { const r = await p.evaluate(f, a); console.log(typeof r === 'string' ? r : JSON.stringify(r)); return r; };
   p.ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };

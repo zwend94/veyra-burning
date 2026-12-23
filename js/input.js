@@ -39,13 +39,15 @@ function initTouch() {
   document.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; b.addEventListener('touchstart', e => { set(a, true, 't'); e.preventDefault(); }, { passive: false }); for (const k of ['touchend', 'touchcancel']) b.addEventListener(k, () => set(a, false, 't')); });
 }
 const PAD = { 0: 'jump', 1: 'down', 2: 'act', 3: 'target', 4: 'missile', 5: 'boost', 6: 'aim', 7: 'fire', 8: 'map', 9: 'menu', 10: 'boost', 11: 'view', 12: 'call', 13: 'charge', 14: 'skip', 15: 'flip' };
+// Buttons that mean something else in flight: D-pad down is pulse charge on foot and barrel roll in the air
+const PAD_AIR = { 13: 'roll' };
 const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
 // Without pointer lock the cursor stops at the window edge, so keep turning while it rests there
 const edgeTurn = (v, flying) => inp.locked || inp.touch || flying || Math.abs(v) < .82 ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - .82) / .15);
 // Call once per frame before the game reads input
 export function pollInput(dt, flying) {
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
-  if (g) { inp.padOn = true; for (const b in PAD) set(PAD[b], !!g.buttons[b]?.pressed, 'p' + b); px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
+  if (g) { inp.padOn = true; for (const b in PAD) { const on = !!g.buttons[b]?.pressed, air = flying && PAD_AIR[b]; set(PAD[b], on && !air, 'p' + b); if (PAD_AIR[b]) set(PAD_AIR[b], on && !!air, 'p' + b); } px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
   const ax = (down('ar') ? 1 : 0) - (down('al') ? 1 : 0), ay = (down('ad') ? 1 : 0) - (down('au') ? 1 : 0), s = G.sens * .0022;
   inp.x = clamp((down('right') ? 1 : 0) - (down('left') ? 1 : 0) + px + (inp.tx || 0), -1, 1); inp.y = clamp((down('fwd') ? 1 : 0) - (down('back') ? 1 : 0) - py - (inp.ty || 0), -1, 1);
   const iv = G.invert ? -1 : 1;
