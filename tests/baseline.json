@@ -1,0 +1,242 @@
+{
+ "syntax": {
+  "ok": true
+ },
+ "m2": {
+  "ok": true,
+  "t": 32,
+  "deaths": 0,
+  "stuck": 0
+ },
+ "m1": {
+  "ok": true,
+  "t": 124,
+  "deaths": 1,
+  "stuck": 1
+ },
+ "m3": {
+  "ok": true,
+  "t": 75,
+  "deaths": 0,
+  "stuck": 7
+ },
+ "m5": {
+  "ok": true,
+  "t": 162,
+  "deaths": 0,
+  "stuck": 13
+ },
+ "m4": {
+  "ok": true,
+  "t": 87,
+  "deaths": 0,
+  "stuck": 0
+ },
+ "m6": {
+  "ok": true,
+  "t": 212,
+  "deaths": 1,
+  "stuck": 1
+ },
+ "m8": {
+  "ok": true,
+  "t": 250,
+  "deaths": 0,
+  "stuck": 13
+ },
+ "gfx": {
+  "ok": true,
+  "scenes": {
+   "halden-dusk": {
+    "draws": 252,
+    "ktris": 850,
+    "lum": 0.247,
+    "con": 0.159,
+    "sat": 0.661,
+    "det": 0.043,
+    "dark": 0,
+    "hot": 0
+   },
+   "halden-noon": {
+    "draws": 184,
+    "ktris": 841,
+    "lum": 0.323,
+    "con": 0.169,
+    "sat": 0.35,
+    "det": 0.032,
+    "dark": 0,
+    "hot": 0
+   },
+   "halden-rain": {
+    "draws": 185,
+    "ktris": 841,
+    "lum": 0.141,
+    "con": 0.164,
+    "sat": 0.524,
+    "det": 0.044,
+    "dark": 0.012,
+    "hot": 0
+   },
+   "halden-night": {
+    "draws": 184,
+    "ktris": 841,
+    "lum": 0.165,
+    "con": 0.17,
+    "sat": 0.503,
+    "det": 0.046,
+    "dark": 0.01,
+    "hot": 0
+   },
+   "court-dusk": {
+    "draws": 124,
+    "ktris": 722,
+    "lum": 0.141,
+    "con": 0.147,
+    "sat": 0.537,
+    "det": 0.024,
+    "dark": 0.017,
+    "hot": 0
+   },
+   "canopy-day": {
+    "draws": 164,
+    "ktris": 995,
+    "lum": 0.523,
+    "con": 0.179,
+    "sat": 0.246,
+    "det": 0.058,
+    "dark": 0,
+    "hot": 0
+   },
+   "sump": {
+    "draws": 146,
+    "ktris": 870,
+    "lum": 0.198,
+    "con": 0.14,
+    "sat": 0.465,
+    "det": 0.029,
+    "dark": 0,
+    "hot": 0
+   },
+   "glass-night": {
+    "draws": 134,
+    "ktris": 962,
+    "lum": 0.18,
+    "con": 0.185,
+    "sat": 0.524,
+    "det": 0.049,
+    "dark": 0.002,
+    "hot": 0
+   },
+   "skyline-dusk": {
+    "draws": 93,
+    "ktris": 585,
+    "lum": 0.398,
+    "con": 0.155,
+    "sat": 0.534,
+    "det": 0.048,
+    "dark": 0,
+    "hot": 0
+   },
+   "skyline-noon": {
+    "draws": 93,
+    "ktris": 585,
+    "lum": 0.56,
+    "con": 0.162,
+    "sat": 0.086,
+    "det": 0.025,
+    "dark": 0,
+    "hot": 0
+   },
+   "skyline-night": {
+    "draws": 95,
+    "ktris": 589,
+    "lum": 0.408,
+    "con": 0.217,
+    "sat": 0.322,
+    "det": 0.053,
+    "dark": 0,
+    "hot": 0
+   },
+   "sunset": {
+    "draws": 73,
+    "ktris": 539,
+    "lum": 0.498,
+    "con": 0.175,
+    "sat": 0.507,
+    "det": 0.036,
+    "dark": 0,
+    "hot": 0.001
+   },
+   "rain-flight": {
+    "draws": 72,
+    "ktris": 543,
+    "lum": 0.322,
+    "con": 0.19,
+    "sat": 0.408,
+    "det": 0.044,
+    "dark": 0,
+    "hot": 0
+   },
+   "hangar": {
+    "draws": 113,
+    "ktris": 1150,
+    "lum": 0.233,
+    "con": 0.136,
+    "sat": 0.622,
+    "det": 0.023,
+    "dark": 0.086,
+    "hot": 0
+   },
+   "orbit": {
+    "draws": 70,
+    "ktris": 1124,
+    "lum": 0.246,
+    "con": 0.138,
+    "sat": 0.34,
+    "det": 0.027,
+    "dark": 0,
+    "hot": 0
+   },
+   "meridian": {
+    "draws": 87,
+    "ktris": 1035,
+    "lum": 0.216,
+    "con": 0.131,
+    "sat": 0.366,
+    "det": 0.03,
+    "dark": 0.001,
+    "hot": 0
+   }
+  }
+ },
+ "m7": {
+  "ok": true,
+  "t": 143,
+  "deaths": 0,
+  "stuck": 1
+ },
+ "cantina": {
+  "ok": true
+ },
+ "flight": {
+  "ok": true
+ },
+ "opening": {
+  "ok": true
+ },
+ "nolock": {
+  "ok": true
+ },
+ "story-a": {
+  "ok": true
+ },
+ "story-b": {
+  "ok": true
+ },
+ "story-c": {
+  "ok": true
+ },
+ "story-d": {
+  "ok": true
+ }
+}

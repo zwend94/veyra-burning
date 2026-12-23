@@ -30,6 +30,8 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
   float r=h21(id+vS*91.); float on=step(1.-dens,r);
   vec3 warm=mix(vec3(1.,.58,.25),vec3(1.,.82,.58),h21(id.yx+3.)); vec3 cool=vec3(.45,.8,1.); vec3 wc=mix(warm,cool,step(.86,h21(id+7.)));
   float w=mix(win*on,.34*dens,lod);
+  vec2 wq=(f-vec2(.14,.26))/vec2(.72,.58); float near=1.-smoothstep(.02,.09,max(fw.x,fw.y)), rr=h21(id*1.7+vS*13.);
+  float room=mix(.38,1.25,smoothstep(0.,1.,wq.y)); room*=1.-.75*smoothstep(.035,.02,abs(wq.x-.5)); room*=wq.y>1.-rr*rr*.8?.42:1.; room*=1.-.7*step(.72,h21(id+31.))*step(wq.y,.62)*smoothstep(.13,.1,length((wq-vec2(.2+.6*rr,.3))*vec2(1.,.5))); w*=mix(1.,room,near*win);
   float glass=mix(win,.42,lod);
   diffuseColor.rgb*=mix(1.,.42,glass);
   float pan=h21(floor(vec2(u/13.,vW.y/21.))+vS*5.); diffuseColor.rgb*=.8+.3*pan;

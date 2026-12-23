@@ -19,7 +19,7 @@ void main(){vec3 N=normalize(n);vec3 V=normalize(cameraPosition-w);float l=dot(N
  vec3 a=abs(N);vec2 u=a.y>a.x&&a.y>a.z?N.xz/a.y:a.x>a.z?N.yz/a.x:N.xy/a.z; 
  float dist=fbm(N*7.),fine=fbm(N*60.);float dens=smoothstep(.36,.62,dist);
  vec3 land=mix(vec3(.16,.13,.13),vec3(.42,.34,.28),fine)*mix(.65,1.15,h3(floor(vec3(u*90.,3.))));land=mix(land,vec3(.09,.2,.2),smoothstep(.60,.72,fbm(N*3.+4.))*.7);
- float g=grid(u,14.,.02)*1.+grid(u+.13,56.,.03)*.7+grid(u+.37,230.,.06)*.55;float dots=step(.72,h3(floor(vec3(u*900.,1.))))*.5;
+ vec2 uw=u+(vec2(fbm(N*22.),fbm(N*22.+9.))-.5)*.05; float bl=fbm(N*34.); float g=grid(uw,9.,.012)*.45*smoothstep(.35,.6,bl)+grid(uw+.13,56.,.03)*.5*smoothstep(.42,.66,fbm(N*18.+3.))+grid(u+.37,230.,.06)*.6*smoothstep(.4,.62,bl);float dots=step(.72,h3(floor(vec3(u*900.,1.))))*.5;
  float ringd=length(u-vec2(.14,-.1));g+=smoothstep(.004,.0,abs(fract(ringd*9.)-.5)*.11)*smoothstep(.6,.1,ringd);
  vec3 lights=mix(vec3(1.,.48,.16),vec3(1.,.8,.5),fine)*(g+dots*.6+.22*dens)*(.18+dens)*1.35;
  float cl=smoothstep(.5,.78,fbm(N*5.+vec3(uT*.002,0.,uT*.001))+.18*fbm(N*24.));
