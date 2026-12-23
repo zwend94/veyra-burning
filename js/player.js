@@ -62,11 +62,11 @@ let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
   if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
-  G.veh = v; v.parked = false; v.thr = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
+  G.veh = v; v.parked = false; v.thr = 0; v.cruise = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (v.type === 'wasp' || v.type === 'skycar') { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
   if (v.zone === 'space' && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
-  else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick: throttle and roll. Drag to steer.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
+  else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
 function leave() {
   const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
@@ -91,7 +91,7 @@ export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y
 export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
 function fly(dt) {
   const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
-  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / 6.5; if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
+  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); }   // touch: the stick steers, so the ship cruises once you start const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / 6.5; if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = (1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
   if (!busy) {

@@ -52,12 +52,14 @@ export function pollInput(dt, flying) {
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
   if (g) { inp.padOn = true; for (const b in PAD) { const on = !!g.buttons[b]?.pressed, air = flying && PAD_AIR[b]; set(PAD[b], on && !air, 'p' + b); if (PAD_AIR[b]) set(PAD_AIR[b], on && !!air, 'p' + b); } px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
   const ax = (down('ar') ? 1 : 0) - (down('al') ? 1 : 0), ay = (down('ad') ? 1 : 0) - (down('au') ? 1 : 0), s = G.sens * .0022;
-  inp.x = clamp((down('right') ? 1 : 0) - (down('left') ? 1 : 0) + px + (inp.tx || 0), -1, 1); inp.y = clamp((down('fwd') ? 1 : 0) - (down('back') ? 1 : 0) - py - (inp.ty || 0), -1, 1);
+  // the touch stick walks on foot and steers in flight
+  const tx = flying ? 0 : inp.tx || 0, ty = flying ? 0 : inp.ty || 0;
+  inp.x = clamp((down('right') ? 1 : 0) - (down('left') ? 1 : 0) + px + tx, -1, 1); inp.y = clamp((down('fwd') ? 1 : 0) - (down('back') ? 1 : 0) - py - ty, -1, 1);
   const iv = G.invert ? -1 : 1;
   inp.lx = (inp.mx * s) + edgeTurn(inp.cx, flying) * 2.2 * dt + (rx * Math.abs(rx) * 2.8 + ax * 1.9) * dt; inp.ly = (inp.my * s + edgeTurn(inp.cy, flying) * 1.1 * dt + (ry * Math.abs(ry) * 2 + ay * 1.4) * dt) * iv;
   if (flying) {
     const k = inp.stick;
-    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
+    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (inp.touch && (inp.tx || inp.ty)) { k.x = inp.tx; k.y = inp.ty * iv; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
     else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } const d = Math.exp(-(inp.touch ? 2.6 : 1.15) * dt); k.x *= d; k.y *= d; }
     else { const f = v => { const a = Math.abs(v); return a < .06 ? 0 : clamp(Math.sign(v) * (a - .06) * 1.5, -1, 1); }; k.x = f(inp.cx); k.y = f(inp.cy) * iv; }
   }
