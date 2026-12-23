@@ -1,0 +1,27 @@
+// Renders fixed scenes and measures them. node tests/gfx.cjs [name filter]    images: tests/shots/gfx-*.png, numbers: tests/shots/gfx.json
+// draws/tris come from the renderer. lum = mean brightness, con = contrast, sat = colour, det = fine detail, dark/hot = share of crushed or blown pixels.
+const fs = require('fs'), path = require('path'), only = process.argv[2];
+const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn), camera offset from the place, look-at offset, ('fly' puts the ship in frame)
+  ['halden-dusk', 'halden', .235, [70, 9, 60], [0, 6, 0]], ['halden-noon', 'halden', .02, [-60, 30, 95], [0, 5, 0]], ['halden-night', 'halden', .45, [40, 5, 45], [-20, 6, -20]],
+  ['court-dusk', 'court', .22, [0, 14, 130], [0, 30, 0]], ['canopy-day', 'canopy', .08, [80, 24, 80], [0, 6, 0]], ['sump', 'sump', .1, [70, 14, 70], [0, 6, 0]], ['glass-night', 'glass', .5, [90, 20, 60], [0, 10, 0]],
+  ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900], 'fly'], ['skyline-noon', 'halden', .0, [600, 420, 400], [-900, 0, -900], 'fly'], ['skyline-night', 'halden', .5, [420, 200, 700], [-900, 40, -900], 'fly'],
+  ['hangar', 'patience', .4, [18, 6, 20], [-10, 3, -40]], ['orbit', 'cinder', .4, [900, 260, 1100], [0, 0, 0], 'fly'], ['meridian', 'meridian', .4, [1300, 420, 1900], [0, 0, 0], 'fly']];
+(async () => {
+  const [b, p] = await require('./lib.cjs').open({ w: 960, h: 540 }); await p.click('text=New game'); await p.waitForTimeout(400); const out = {};
+  for (const [name, place, t, off, at, fly] of S) {
+    if (only && !name.includes(only)) continue;
+    out[name] = await p.evaluate(async ([place, t, off, at, fly]) => {
+      const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') { G.mode = 'foot'; } VB.spawnAt(place); env.t = t; for (let i = 0; i < 25; i++) VB.step(1 / 30);
+      const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned), eye = new V(o.x + off[0], o.y + off[1], o.z + off[2]), look = new V(o.x + at[0], o.y + at[1], o.z + at[2]);
+      if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
+      env.t = t; VB.step(1 / 60); if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); } for (const e of document.querySelectorAll('.toast,.banner,.radio')) e.style.display = 'none';
+      VB.draw(); const info = { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000) };
+      const cv = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, 320, 180); const d = x.getImageData(0, 0, 320, 180).data, L = []; let sat = 0, dark = 0, hot = 0, det = 0;
+      for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, u = d[i + 2] / 255, l = .2126 * r + .7152 * g + .0722 * u, mx = Math.max(r, g, u); L.push(l); sat += mx ? (mx - Math.min(r, g, u)) / mx : 0; dark += l < .02; hot += l > .98; }
+      for (let i = 1; i < L.length; i++) if (i % 320) det += Math.abs(L[i] - L[i - 1]); const n = L.length, m = L.reduce((a, b) => a + b) / n, f = q => +q.toFixed(3);
+      return { ...info, lum: f(m), con: f(Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / n)), sat: f(sat / n), det: f(det / n), dark: f(dark / n), hot: f(hot / n) };
+    }, [place, t, off, at, fly]);
+    await p.shot('gfx-' + name); console.log(name.padEnd(14), JSON.stringify(out[name]));
+  }
+  fs.writeFileSync(path.join(__dirname, 'shots', 'gfx.json'), JSON.stringify(out, null, 1)); console.log((p.errs.length ? 'FAIL  ' : 'ok    ') + 'no page errors'); await b.close(); if (p.errs.length) process.exitCode = 1;
+})().catch(e => { console.log(e); process.exit(1); });

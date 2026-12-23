@@ -111,6 +111,7 @@ function fly(dt) {
   v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank); sync(v);
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
   audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
+  if (P.since > 9 && v.hull < v.hullMax * .5) v.hull = Math.min(v.hullMax * .5, v.hull + 3 * dt); // field patch, up to half
   if (P.since > 3.5) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * .11 * dt);
   // guns
   v.cd -= dt; v.mr += dt; if (v.mr > 9 && v.missiles < D.missiles + u.missile * 3) { v.missiles++; v.mr = 0; } v.heat = Math.max(0, v.heat - dt * .34); if (v.over && v.heat < .35) v.over = false;

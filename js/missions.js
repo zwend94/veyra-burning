@@ -228,7 +228,7 @@ const STORY = [
       },
       tick: (s, b) => {
         if (!s.d.guards && G.zone === 'city' && G.api.playerPos().distanceTo(terminalPos()) < 220)
-          s.d.guards = b.troops('trooper', 'dominion', around(terminalPos(), 6, 9).map((p, i) => spot('g' + (i + 1), p)));
+          s.d.guards = b.troops('trooper', 'dominion', around(terminalPos(), 4, 9).map((p, i) => spot('g' + (i + 1), p)));
         return false;
       } }),
     loseHeat('Lose the heat'),
@@ -236,7 +236,7 @@ const STORY = [
       ['Moth', 'Dominion access keys, still warm. You could have knocked first.', 'They were not receiving.'],
       ['Moth', 'These open the little locks. The shield generators you must break the old way, from outside.', 'And then?'],
       ['Moth', 'Then you dock in the belly of the thing and do something I will deny suggesting.', 'Does it have a canteen?'],
-      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.']]),
+      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.']], { cp: true }),
   ] },
   { title: 'Belly of the Beast', reward: 2500, steps: () => [
     kill('Destroy the four shield generators on the Iron Meridian', { cp: true, hot: true, zone: 'space', range: 2200, label: 'Generators',
