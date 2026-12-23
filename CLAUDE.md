@@ -58,3 +58,5 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 ## Publishing
 
 The game is published as a claude.ai artifact: https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH. Update that one instead of creating another, and send only `index.html`, `css/` and `js/`, not the Markdown files or `tests/`.
+
+It is also deployed on Vercel as a static site with no build: https://veyra-burning.vercel.app. `.vercelignore` keeps the tests and Markdown files off it.

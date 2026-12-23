@@ -8,7 +8,7 @@ Veyra Burning is an original 3D sci-fi action game that runs in your browser. Yo
 
 ### Online
 
-Open https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH. It is private, so it only opens for the owner unless they share it.
+Play at **https://veyra-burning.vercel.app**. There is nothing to install.
 
 ### From this repository
 
