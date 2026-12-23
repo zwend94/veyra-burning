@@ -23,7 +23,7 @@ let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, 
 export function initPlayer(camera, scene) { cam = camera; rig = makePerson(LOOKS.hero); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
 P.hit = (dmg, own, dir) => {
-  if (!P.alive || G.safe || G.mode === 'auto') return; P.since = 0; let ang = null;
+  if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
   if (G.mode === 'fly') { const v = G.veh; if (v.shield > 0) { v.shield -= dmg; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield; v.shield = 0; } } else { v.hull -= dmg; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
@@ -96,6 +96,11 @@ function fly(dt) {
     if (hit('flip') && !v.flip && D.space) { v.flip = 1; v.fq = v.q.clone().multiply(q1.setFromAxisAngle(UP, Math.PI)); audio.sfx('pack'); }
     if (v.flip) { v.flip -= dt / .55; v.q.slerp(v.fq, 1 - Math.exp(-9 * dt)); if (v.flip <= 0) { v.flip = 0; } }
   }
+  P.dodge = Math.max(0, (P.dodge || 0) - dt); v.rcd = Math.max(0, (v.rcd || 0) - dt);
+  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) { v.roll = 1; v.rs = s; v.rcd = 1.6; P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); } else { v.tap = s; v.tapT = G.time; } }
+  if (v.roll > 0) v.roll = Math.max(0, v.roll - dt / .55);
+  // threading the needle: fast and close to something solid earns boost back
+  if (D.space && !space && v.vel.length() > 70) { if ((v.sk = (v.sk || 0) - dt) <= 0) { v.sk = .12; let m = 99; for (const k of solid(v.pos.x, v.pos.y, v.pos.z, 22)) { if (k.foot) continue; m = Math.min(m, Math.hypot(Math.max(k.x0 - v.pos.x, 0, v.pos.x - k.x1), Math.max(k.y0 - v.pos.y, 0, v.pos.y - k.y1), Math.max(k.z0 - v.pos.z, 0, v.pos.z - k.z1))); } v.skim = m < 20; } if (v.skim) { v.boost = Math.min(1, v.boost + dt * .3); P.skimT = (P.skimT || 0) + dt; if (P.skimT > .8 && !G.flags.skim) { G.flags.skim = 1; ui.toast('Close flying refills your boost', 'good'); } } } else v.skim = false;
   const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26); a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target); a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
   v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
   const h = pushOut(v.pos, D.r * .55);
@@ -108,7 +113,7 @@ function fly(dt) {
   // traffic knocks
   const car = !space && carAt(v.pos, D.r * .5);
   if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
-  v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank); sync(v);
+  v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
   audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (P.since > 9 && v.hull < v.hullMax * .5) v.hull = Math.min(v.hullMax * .5, v.hull + 3 * dt); // field patch, up to half
@@ -134,6 +139,9 @@ function foot(dt) {
   P.shootT -= dt; const aiming = down('aim') || P.shootT > 0; P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
   const sy = Math.sin(P.camYaw), cy = Math.cos(P.camYaw); a.set(-sy * inp.y + cy * inp.x, 0, -cy * inp.y - sy * inp.x); const m = Math.min(1, a.length()); if (m > .01) a.normalize();
   const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : run ? 8.6 : 5), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
+  P.dodge = Math.max(0, (P.dodge || 0) - dt); P.dcd = Math.max(0, (P.dcd || 0) - dt);
+  if (hit('down') && P.dcd <= 0) { P.dcd = 1.1; P.dodge = .32; P.dodged = false; if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
+  if (P.dodge > 0 && P.dv) { B.v.x = P.dv[0] * 19; B.v.z = P.dv[1] * 19; }
   P.coyote = B.ground ? .12 : P.coyote - dt; if (hit('jump')) P.buf = .14; else P.buf -= dt;
   if (P.buf > 0 && P.coyote > 0) { B.v.y = 8; P.buf = P.coyote = 0; B.ground = false; P.jt = 0; audio.sfx('jump'); } P.jt = (P.jt || 0) + dt;
   const packing = down('jump') && !B.ground && P.jt > .22 && P.pack > 0 && !P.dry;

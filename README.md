@@ -35,6 +35,7 @@ Progress is saved in the browser you play in. The online version and your local 
 | Shift | Sprint |
 | Space | Jump; hold in the air for the boost pack |
 | Left / right mouse | Fire / aim |
+| C | Dash; shots miss you while it lasts |
 | G | Pulse charge |
 | E | Interact |
 | H | Call your ship |
@@ -46,6 +47,7 @@ Progress is saved in the browser you play in. The online version and your local 
 | Mouse | Steer |
 | W / S | Throttle |
 | A / D | Roll (turn, in city vehicles) |
+| Double tap A or D | Barrel roll; shots miss you while it lasts |
 | Shift | Boost |
 | Space / C | Rise / sink |
 | Left mouse | Guns |

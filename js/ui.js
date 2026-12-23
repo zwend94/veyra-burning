@@ -372,8 +372,8 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
-  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
 ];
 
 function page(kind, title) {

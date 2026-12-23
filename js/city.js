@@ -189,11 +189,11 @@ export function updateTraffic(p, dt) {
 }
 
 // ------------------------------------------------------------ sky (shared by both zones)
-export const skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: env.sunDir, uSunCol: { value: new THREE.Color() }, uSpace: { value: 0 }, uNight: env.night, uTime: { value: 0 } };
+export const skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: env.sunDir, uSunCol: { value: new THREE.Color() }, uSpace: { value: 0 }, uNight: env.night, uTime: { value: 0 }, uRain: { value: 0 } };
 export const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 d; void main(){d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*10.,1.); gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 d; uniform vec3 uTop,uHor,uLow,uSun,uSunCol; uniform float uSpace,uNight,uTime;
+  fragmentShader: `varying vec3 d; uniform vec3 uTop,uHor,uLow,uSun,uSunCol; uniform float uSpace,uNight,uTime,uRain;
 float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+7.;a*=.5;}return s;}
@@ -209,12 +209,13 @@ void main(){vec3 v=normalize(d);float sd=max(dot(v,uSun),0.);
  sp+=vec3(.34,.08,.05)*pow(a,3.)*1.5*mw+vec3(.02,.17,.2)*pow(b,3.)*1.3*(1.-mw*.5)+vec3(.28,.2,.15)*pow(fbm(v*6.),2.5)*mw*.7;
  sp+=uSunCol*(pow(sd,2500.)*40.+pow(sd,260.)*1.6+pow(sd,14.)*.14);
  c=mix(c,sp,uSpace)+stc*st*vis;
+ float oc=uRain*(1.-uSpace)*smoothstep(-.1,.12,v.y); c=mix(c,mix(uHor,uTop,.3)*(.5+.5*cl),oc*.93);
  // ringed moon
  vec3 mn=normalize(vec3(-.55,.42,-.72)),mx=normalize(cross(vec3(.3,1.,.2),mn)),my=cross(mn,mx); vec2 q=vec2(dot(v,mx),dot(v,my))/.085; float front=step(0.,dot(v,mn)); float rr=length(q);
  float disc=smoothstep(1.,.97,rr)*front; vec3 nn=vec3(q,sqrt(max(0.,1.-rr*rr))); float ml=clamp(dot(nn,normalize(vec3(dot(uSun,mx),dot(uSun,my),dot(uSun,mn)+.35))),0.,1.);
  vec3 mc=mix(vec3(.85,.66,.5),vec3(.6,.42,.36),fbm(vec3(q*vec2(.8,4.),1.)))*(ml*1.1+.03);
  vec2 rq=vec2(q.x,q.y*3.6+q.x*.5);float rl=length(rq);float ring=smoothstep(1.35,1.4,rl)*smoothstep(2.15,2.1,rl)*(.55+.45*sin(rl*34.))*front; ring*=1.-disc*step(0.,q.y+q.x*.14);
- float mv=mix(.35+.6*uNight,1.,uSpace)*smoothstep(-.02,.1,v.y+uSpace); c=mix(c,mc,disc*mv); c+=vec3(.8,.62,.48)*ring*.5*mv;
+ float mv=(1.-.95*oc)*mix(.35+.6*uNight,1.,uSpace)*smoothstep(-.02,.1,v.y+uSpace); c=mix(c,mc,disc*mv); c+=vec3(.8,.62,.48)*ring*.5*mv;
  gl_FragColor=vec4(c,1.);}` }));
 sky.renderOrder = -100; sky.frustumCulled = false;
 
@@ -233,7 +234,7 @@ export function updateSky(lights, camPos, dt, alt) {
   const A = KEY[i], B = KEY[i + 1], t = clamp((el - A[0]) / (B[0] - A[0]), 0, 1), up = smooth(1500, TOP, alt);
   const inSpace = G.zone === 'space';
   env.night.value = inSpace ? 1 : 1 - smooth(-.06, .3, el);
-  skyU.uSpace.value = inSpace ? 1 : up * .93; skyU.uTime.value = G.time;
+  skyU.uSpace.value = inSpace ? 1 : up * .93; skyU.uTime.value = G.time; skyU.uRain.value = env.rain || 0;
   skyU.uTop.value.lerpColors(A[1], B[1], t); skyU.uHor.value.lerpColors(A[2], B[2], t); skyU.uLow.value.lerpColors(A[3], B[3], t); skyU.uSunCol.value.lerpColors(A[4], B[4], t);
   env.fogCol.copy(skyU.uHor.value).lerp(_a.copy(skyU.uTop.value), .18);
   // deep in the undercity the haze turns to sodium glow
