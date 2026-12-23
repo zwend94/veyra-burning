@@ -250,7 +250,7 @@ const STORY = [
         if (!s.d.foes) {
           if (G.api.dockedAt() !== 'meridian') return false;
           const r = reactorPos();
-          s.d.foes = b.troops('trooper', 'dominion', around(r, 10, 12).map((p, i) => spot('guard' + (i + 1), p)));
+          s.d.foes = b.troops(['trooper', 'trooper', 'bulwark', 'trooper', 'wisp', 'marksman'], 'dominion', around(r, 10, 12).map((p, i) => spot('guard' + (i + 1), p)));
           return false;
         }
         return G.api.playerPos().distanceTo(reactorPos()) < 14;
@@ -393,7 +393,7 @@ const JOBS = {
   thugs(r) {
     const a = pick(CITY, r), n = 3 + Math.floor(r() * 3);
     return { title: 'Foot bounty', reward: worth(150 + n * 40, 800), desc: `${n} thugs are shaking down stalls in ${PNAME[a]}.`,
-      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops('thug', 'pirate', around(posOf(a), n, 8)) })] };
+      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops(['thug', 'thug', 'wisp'], 'pirate', around(posOf(a), n, 8)) })] };
   },
   scrappers(r) {
     const id = pick(['belt', 'sorrow', 'cinder'], r), n = 3 + Math.floor(r() * 3);

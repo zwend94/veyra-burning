@@ -1,4 +1,5 @@
 // Walkable platforms hanging in Veyra: layout, props, colliders and walk points.
+import { vents } from './fx.js';
 import { THREE, Kit, mats, sign, rng } from './core.js';
 
 export const DISTRICTS = [
@@ -110,7 +111,13 @@ export function buildDistrict(def) {
   function tree(F, x, z, s = 1, y = 0, solid = true) {
     F.cyl(x, y + 1.3 * s, z, 0.14 * s, 0.24 * s, 2.6 * s, 0x6a4a34, { seg: 6 });
     const leaf = id === 'canopy' ? pk([0x4f8a4c, 0x6fae58, 0x3d7a5a, 0xe79ab0]) : id === 'court' ? 0x3a4a48 : pk([0x4f8a4c, 0x5f7a3a, 0x3f6a42]);
-    for (let i = 0; i < 3; i++) F.add(i || id !== 'canopy' ? gem : blob, leaf, x + between(-0.8, 0.8) * s * (i ? 1 : 0), y + (3 + i * 0.6) * s, z + between(-0.8, 0.8) * s * (i ? 1 : 0), (2.9 - i * 0.55) * s, (2.1 - i * 0.3) * s, (2.9 - i * 0.55) * s, { ry: R() * 3 });
+    const tint = f => [16, 8, 0].reduce((a, k) => a | Math.min(255, Math.round(((leaf >> k) & 255) * f)) << k, 0);
+    // three boughs, each a clump of small leaf masses: dark underneath, light on top
+    for (let i = 0; i < 3; i++) {
+      const cx = x + between(-0.8, 0.8) * s * (i ? 1 : 0), cy = y + (3 + i * 0.6) * s, cz = z + between(-0.8, 0.8) * s * (i ? 1 : 0), w = (1.45 - i * 0.27) * s, t = R() * 3;
+      F.add(gem, tint(0.6), cx, cy, cz, w * 1.5, w, w * 1.5, { ry: t });
+      for (let k = 0; k < 6; k++) { const u = 1 - (k + 0.5) / 3, r = Math.sqrt(1 - u * u), a = t + k * 2.4, g = (1.2 + 0.35 * Math.sin(k * 5.1 + t)) * s * (1 - i * 0.12); F.add(gem, tint(0.86 + 0.26 * u), cx + Math.cos(a) * r * w * 0.8, cy + u * w * 0.62, cz + Math.sin(a) * r * w * 0.8, g, g * 0.72, g, { ry: a, rx: k }); }
+    }
     if (solid) F.col(x, z, 0.5, 0.5, y, y + 2.6 * s);
   }
   function planter(F, x, z, w = 2, d = 2, green = true) {
@@ -640,6 +647,20 @@ export function buildDistrict(def) {
     else if (id === 'sump') { barrel(W, x, z, 0x8a8a3a); barrel(W, x + (ax ? 1 : 0), z + (ax ? 0 : 1), 0x8a4a32); }
     else if (id === 'canopy' || id === 'halden') tree(W, x, z, 1);
     else crates(W, x, z);
+  }
+  // lantern strings over the streets, steam grates, litter: own random stream, nothing solid
+  const pk2 = l => l[Math.floor(R2() * l.length)], R2 = rng(4711 + id.length * 97 + id.charCodeAt(0));
+  if (id !== 'court') for (const v of [-72, -24, 24, 72]) for (const u of [-84, -60, -36, -12, 12, 36, 60, 84]) for (const ax of [0, 1]) {
+    const at = (off, t) => (ax ? [u + t, v + off] : [v + off, u + t]);
+    if (R2() < 0.34) {
+      const top = 5.2 + R2() * 1.6, cols = [S.glow, S.lamp, pk2([0xff7a3a, 0x43e0d4, 0xff5f9a, 0xffd070])], n = 8, sag = i => top - 1.3 * (1 - (i / n * 2 - 1) ** 2), sk = (R2() - 0.5) * 5;
+      for (let i = 0; i < n; i++) { const [x0, z0] = at(-7.6 + i * 1.9, sk * (i / n - 0.5)), [x1, z1] = at(-7.6 + (i + 1) * 1.9, sk * ((i + 1) / n - 0.5)), y0 = sag(i), y1 = sag(i + 1), L = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+        W.add(unit, 0x1c1c20, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0.04, 0.04, L, { ry: Math.atan2(x1 - x0, z1 - z0), rx: -Math.asin((y1 - y0) / L) });
+        if (i) { W.b(x0, z0, 0.05, 0.05, y0 - 0.25, y0, 0x1c1c20); W.add(gem, cols[i % 3], x0, y0 - 0.45, z0, 0.36, 0.46, 0.36, { glow: 1.7 }); } }
+      for (const e of [-7.6, 7.6]) { const [x, z] = at(e, sk * Math.sign(e) / 2); W.b(x, z, 0.12, 0.12, 0, top + 0.1, 0x2c2c32); }
+    }
+    if (R2() < 0.2) { const [x, z] = at((R2() < 0.5 ? -1 : 1) * 3.6, (R2() - 0.5) * 8); W.b(x, z, 1.3, 1.3, 0.05, 0.09, 0x26262a); for (let i = -2; i < 3; i++) W.b(x + i * 0.24, z, 0.09, 1.1, 0.09, 0.12, 0x5a5a60); vents.push([ox + x, oy + 0.1, oz + z]); }
+    if (id !== 'canopy') for (let i = 0; i < 3; i++) { const [x, z] = at((R2() - 0.5) * 13, (R2() - 0.5) * 20); W.add(unit, pk2([0xb8a888, 0x8a4a32, 0x7d8590, 0xc8c0b0]), x, 0.075, z, 0.16 + R2() * 0.3, 0.02, 0.12 + R2() * 0.24, { ry: R2() * 3 }); }
   }
   // crossings and mid-street walk points, perimeter walk
   const cross = [-72, -24, 24, 72];

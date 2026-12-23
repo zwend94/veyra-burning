@@ -70,13 +70,29 @@ const adMesh = ADS.map((t, i) => {
   m.material.color.setScalar(1.5); m.frustumCulled = false; m.count = 0; root.add(m); return m;
 });
 
+// Close-range facade detail (ledges, balconies, pipes, blade signs): plain instanced boxes, only built for the nearest chunks.
+const detG = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), DCAP = [12000, 3000];
+const det = [new THREE.MeshStandardMaterial({ roughness: .75, metalness: .25 }), new THREE.MeshBasicMaterial()].map((m, i) => { const q = new THREE.InstancedMesh(detG, m, DCAP[i]); q.frustumCulled = false; q.setColorAt(0, new THREE.Color(1, 1, 1)); q.count = 0; root.add(q); return q; });
+// Giant projected adverts that hang in the canyons
+const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 4; x.translate(128, 112);
+  if (kind === 'koi') { x.beginPath(); x.moveTo(-84, 10); x.quadraticCurveTo(-30, -62, 48, 0); x.lineTo(92, -44); x.lineTo(80, 4); x.lineTo(96, 48); x.lineTo(48, 12); x.quadraticCurveTo(-30, 66, -84, 10); x.stroke(); for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(-34 + k * 17, 3, 20, -1.1, 1.1); x.stroke(); } x.beginPath(); x.arc(-60, 0, 5, 0, 7); x.fill(); }
+  if (kind === 'world') { x.beginPath(); x.arc(0, 0, 62, 0, 7); x.stroke(); for (const k of [.35, .75]) { x.beginPath(); x.ellipse(0, 0, 62 * k, 62, 0, 0, 7); x.stroke(); x.beginPath(); x.moveTo(-62 * Math.sqrt(1 - k * k), 62 * k); x.lineTo(62 * Math.sqrt(1 - k * k), 62 * k); x.moveTo(-62 * Math.sqrt(1 - k * k), -62 * k); x.lineTo(62 * Math.sqrt(1 - k * k), -62 * k); x.stroke(); } x.lineWidth = 7; x.beginPath(); x.ellipse(0, 0, 104, 24, -.35, 0, 7); x.stroke(); }
+  if (kind === 'bloom') for (let k = 0; k < 8; k++) { x.save(); x.rotate(k * Math.PI / 4); x.beginPath(); x.ellipse(0, -50, 20, 40, 0, 0, 7); x.stroke(); x.restore(); }
+  x.font = '800 34px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.fillText(['SILVER KOI', 'LEAVE VEYRA', 'NIGHT BLOOM'][i], 0, 128);
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: holoT, map: { value: new THREE.CanvasTexture(cv) }, col: { value: new THREE.Color(['#ff7a4a', '#4fd8ff', '#ff5ab0'][i]) } },
+    vertexShader: 'varying vec2 u; varying float d,s; void main(){ u=uv; vec4 w=modelViewMatrix*instanceMatrix*vec4(position,1.); d=-w.z; s=instanceMatrix[3].x*.13+instanceMatrix[3].z*.07; gl_Position=projectionMatrix*w; }',
+    fragmentShader: 'uniform sampler2D map; uniform float t; uniform vec3 col; varying vec2 u; varying float d,s; void main(){ float j=step(.985,fract(sin(floor(t*9.+s)*91.7)*437.))*.03*sin(u.y*60.); vec2 q=vec2(gl_FrontFacing?u.x:1.-u.x,u.y)+vec2(j,0.); float a=texture2D(map,q).r, g=texture2D(map,q,4.).r; float l=.72+.28*sin(u.y*240.-t*6.); float e=smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x)*smoothstep(0.,.08,u.y); gl_FragColor=vec4(col*(a*2.6+g*1.1+.05)*l*e*smoothstep(1500.,300.,d)*(.9+.1*sin(t*2.+s)),1.); }' }), 40);
+  m.frustumCulled = false; m.count = 0; m.renderOrder = 3; root.add(m); return m;
+});
+
 // ------------------------------------------------------------ chunk generation
 const cache = new Map(), dset = new Map(DISTRICTS.map(d => [d.cx + ',' + d.cz, d]));
 const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
 export function chunk(ix, iz) {
   const key = ix * 100003 + iz; let c = cache.get(key); if (c) return c;
-  c = { i: [], boxes: [], ads: [] }; cache.set(key, c);
+  c = { i: [], boxes: [], ads: [], d: [], h: [] }; cache.set(key, c);
   if (cache.size > 4200) cache.delete(cache.keys().next().value);
   const r = rng(hash2(ix, iz)), X = (ix + 0.5) * CH, Z = (iz + 0.5) * CH;
   if (dset.has(ix + ',' + iz)) return c;
@@ -92,13 +108,30 @@ export function chunk(ix, iz) {
     if (r() < .55) { const H = 25 + r() * 70; add('box', x + (r() - .5) * w * .5, y, z + (r() - .5) * d * .5, 1.4, H, 1.4, 0x555a62); const t = c.i[c.i.length - 1]; add('glow', t[1], y + H, t[3], 2.4, 2.4, 2.4, 0xff3a22, 0); }
     if (r() < .3) { const e = .5, W = Math.min(w, d) * .5; for (const s of [-1, 1]) { add('glow', x + s * W / 2, y + .05, z, e, .3, W, 0x47e6d8, 0); add('glow', x, y + .05, z + s * W / 2, W, .3, e, 0x47e6d8, 0); } }
   };
+  // facade detail uses its own random stream so the towers themselves never move
+  const q = rng(hash2(ix + 911, iz - 377)), D = (...a) => c.d.push(a), TR = [0x4a5058, 0x6a5a4c, 0x7a848a, 0x54484a, 0x8a7a66], NE = [0xff7a3a, 0x43e0d4, 0xff4f86, 0xffc65a, 0x8f7bff];
+  const dress = (x, z, w, d, y0, y1) => {
+    const lo = Math.max(y0, -240), H = y1 - lo; if (H < 16 || w < 18) return; const tc = TR[Math.floor(q() * 5)], gap = Math.max(24 + q() * 30, H / 9);
+    for (let y = lo + gap * q(), n = 0; y < y1 - 6 && n < 9; y += gap * (.8 + q() * .6), n++) D(0, x, y, z, w + 1.8, 1.1, d + 1.8, tc);
+    D(0, x, y1 - 2.4, z, w + 1.3, 2.3, d + 1.3, tc);
+    if (q() < .55) for (const a of [-1, 1]) for (const b of [-1, 1]) D(0, x + a * w / 2, lo, z + b * d / 2, 2.6, H - .2, 2.6, tc);
+    for (let f = 0; f < 4; f++) {
+      const L = f < 2 ? d : w, sg = f % 2 ? 1 : -1, put = (g, u, out, y, a, h, t, col) => f < 2 ? D(g, x + sg * (w / 2 + out), y, z + u, t, h, a, col) : D(g, x + u, y, z + sg * (d / 2 + out), a, h, t, col);
+      const u = (q() - .5) * L * .6, y = lo + q() * H * .6, k = q(), room = y1 - y;
+      if (k < .36) { const a = 7 + q() * 7, st = 7 + q() * 3, n = Math.min(8, Math.floor(room / st)); for (let i = 0; i < n; i++) { put(0, u, 1.3, y + i * st, a, .5, 2.6, tc); put(0, u, 2.5, y + i * st + 1.3, a, .16, .16, 0x9aa0a6); if (q() < .4) put(1, u, 1.3, y + i * st - .12, a * .7, .1, .3, 0xffb768); } }
+      else if (k < .58) { const n = 2 + Math.floor(q() * 3); for (let i = 0; i < n; i++) put(0, u + i * 2.1, .7, lo, .9, H * (.4 + q() * .55), 1.1, i % 2 ? tc : 0x7a5a44); put(0, u + n, .9, y, n * 2.4, 1.4, 1.8, 0x3f444b); }
+      else if (k < .8 && room > 22) { const n = Math.min(7, 3 + Math.floor(q() * 5)), h = n * 4.6 + 2, col = NE[Math.floor(q() * 5)]; if (h < room) { put(0, u, 3.4, y, .8, h, 5.6, 0x1b1d24); for (let i = 0; i < n; i++) { put(1, u, 3.4 + (q() - .5) * 1.2, y + 1.4 + i * 4.6, 1, 1, 2 + q() * 2, col); put(1, u, 3.4 + (q() - .5) * 2.4, y + 2.6 + i * 4.6, 1, 2, .7, col); } } }
+      else { const n = 4 + Math.floor(q() * 5); for (let i = 0; i < n; i++) put(0, (q() - .5) * L * .8, .8, lo + q() * H * .9, 3.2, 2.2, 1.7, 0x8a8f94); }
+    }
+    for (let i = 0; i < 3; i++) D(0, x + (q() - .5) * w * .7, y1, z + (q() - .5) * d * .7, .35, 6 + q() * 16, .35, 0x3a3e44);
+  };
   const tower = (x, z, w, d, top) => {
     const col = PAL[Math.floor(r() * PAL.length)], style = r();
     if (style < .16 && top > 40) { add('oct', x, FLOOR, z, w, top - FLOOR, w, col); add(r() < .5 ? 'cone' : 'oct', x, top, z, w * .72, 40 + r() * 120, w * .72, col); add('oct', x, top - 60 - r() * 90, z, w * 1.16, 9, w * 1.16, 0x6a6f76); return; }
     if (style < .3 && top > 160) { add('box', x, FLOOR, z, w, top * .35 - FLOOR, d, col); add('taper', x, top * .35, z, w * .96, top * .65 + 60, d * .96, col); add('glow', x, top + 60, z, 2.5, 46, 2.5, 0xffb060, 0); return; }
     let y = FLOOR, cw = w, cd = d; const tiers = top > 260 ? 3 : top > 60 ? 2 : 1, hs = [.62, .85, 1];
     for (let t = 0; t < tiers; t++) {
-      const y1 = FLOOR + (top - FLOOR) * (tiers === 1 ? 1 : hs[t + 3 - tiers]); add('box', x, y, z, cw, y1 - y, cd, col); y = y1;
+      const y1 = FLOOR + (top - FLOOR) * (tiers === 1 ? 1 : hs[t + 3 - tiers]); add('box', x, y, z, cw, y1 - y, cd, col); dress(x, z, cw, cd, y, y1); y = y1;
       if (t < tiers - 1) { add('glow', x, y - 1, z, cw + .6, .7, cd + .6, r() < .5 ? 0xffa040 : 0x3fc8c0, 0); cw *= .62 + r() * .22; cd *= .62 + r() * .22; }
     }
     if (r() < .5) for (const s of [-1, 1]) add('box', x + s * (cw / 2 + 2), top - 120 - r() * 60, z + (r() - .5) * cd * .5, 5, 90 + r() * 60, 9, col);   // buttresses
@@ -115,6 +148,7 @@ export function chunk(ix, iz) {
     if (r() < .6) { const y = Math.min(hs[2], hs[3]) * .5 - 90 * r(); add('box', X + 58, y, Z, 12, 7, 70, 0x6f7a80); }
   }
   if (r() < .42) { const k = Math.floor(r() * 8), w = 34 + r() * 30, y = 30 + r() * 200, s = r() < .5 ? 1 : -1, side = r() < .5; const o = 58 + 54; c.ads.push(side ? [k, X + s * o, y, Z + (r() - .5) * 90, w, s * Math.PI / 2] : [k, X + (r() - .5) * 90, y, Z + s * o, w, s > 0 ? 0 : Math.PI]); }
+  if (q() < .26) c.h.push([Math.floor(q() * 3), X + CH / 2, 60 + q() * 460, Z + CH / 2, 60 + q() * 50, Math.PI / 4 + Math.floor(q() * 4) * Math.PI / 2]);
   return c;
 }
 addProvider('city', (x, z, r, out) => {
@@ -129,7 +163,7 @@ root.add(floorMesh);
 const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternion(), _up = V3(0, 1, 0), _p = V3(), _s = V3();
 let last = '', job = null;
 function* rebuild(cx, cz, R) {
-  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0);
+  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = G.quality === 0 ? -1 : G.quality === 1 ? 2 : 5;
   for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R + 2) order.push([i * i + j * j, i, j]);
   order.sort((a, b) => a[0] - b[0]);
   for (const [, i, j] of order) chunk(cx + i, cz + j), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
@@ -142,9 +176,12 @@ function* rebuild(cx, cz, R) {
       const e = inst[s].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
       _c.set(col); if (s === 'glow') _c.multiplyScalar(2.2); inst[s].setColorAt(k, _c);
     }
+    if (d2 <= DR) for (const [g, x, y, z, w, h, d, col] of c.d) { const k = dn[g]; if (k >= DCAP[g]) continue; dn[g]++; const e = det[g].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; _c.set(col); if (g) _c.multiplyScalar(2); det[g].setColorAt(k, _c); }
+    if (d2 <= 60) for (const [k, x, y, z, w, ry] of c.h) if (hn[k] < 40) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); holo[k].setMatrixAt(hn[k]++, _m); }
     for (const [k, x, y, z, w, ry] of c.ads) if (an[k] < 70) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); adMesh[k].setMatrixAt(an[k]++, _m); }
   }
   for (const k in inst) { inst[k].count = n[k]; inst[k].instanceMatrix.needsUpdate = true; inst[k].instanceColor.needsUpdate = true; }
+  det.forEach((m, k) => { m.count = dn[k]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); holo.forEach((m, k) => { m.count = hn[k]; m.instanceMatrix.needsUpdate = true; });
   adMesh.forEach((m, k) => { m.count = an[k]; m.instanceMatrix.needsUpdate = true; });
 }
 export function streamCity(p, now = false) {
@@ -170,7 +207,7 @@ export const traffic = cars;
 // Nearest traffic craft touching a sphere
 export function carAt(p, r) { for (const c of cars) if (!(c.dead > 0) && Math.abs(c.p.y - p.y) < r + 2 && Math.abs(c.p.x - p.x) < r + 4 && Math.abs(c.p.z - p.z) < r + 4 && c.p.distanceTo(p) < r + 3) return c; return null; }
 export function updateTraffic(p, dt) {
-  const K = 5, S = 1000, limit = G.quality === 0 ? 600 : CARS;
+  holoT.value = G.time; const K = 5, S = 1000, limit = G.quality === 0 ? 600 : CARS;
   for (let i = 0; i < CARS; i++) {
     const c = cars[i], e = c.m.L.instanceMatrix.array, g = c.m.E.instanceMatrix.array, o = c.k * 16;
     if (c.dead > 0) c.dead -= dt;
