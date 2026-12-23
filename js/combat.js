@@ -170,7 +170,7 @@ function heatTick(dt) {
   if (calm > 4) { G.heat = Math.max(0, G.heat - dt * .24); if (G.heat <= 0) { ui.toast('You lost them', 'good'); clearHeat(); return; } }
   wave -= dt; if (wave > 0 || G.hidden) return; wave = rand(10, 16); const h = Math.ceil(G.heat), n = G.ents.filter(e => dom(e) && e.pos.distanceTo(p.pos) < (air ? 1300 : 70)).length;
   if (air) { if (n < Math.min(h, 4)) { _a.copy(p.vel).setY(0); if (_a.lengthSq() < 9) _a.set(rand(-1, 1), 0, rand(-1, 1)); _a.normalize().multiplyScalar(-850).add(p.pos); _a.y = Math.max(p.pos.y + 120, 200); for (const e of spawnShips(h > 3 && Math.random() < .5 ? 'halberd' : 'lancet', 'dominion', Math.min(2, h - n), _a, { spread: 80, skill: .2 + h * .1 })) e.heatSpawn = true; ui.radio('Dominion control', pick(RADIO.dominion)); } }
-  else if (n < h + 1 && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) for (const e of spawnTroops(h > 3 ? 'officer' : 'trooper', 'dominion', Array.from({ length: Math.min(3, h + 1 - n) }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; }
+  else if (n < Math.min(h + 1, 4) && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) for (const e of spawnTroops(h > 3 ? 'officer' : 'trooper', 'dominion', Array.from({ length: Math.min(3, Math.min(h + 1, 4) - n) }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; }
 }
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }
