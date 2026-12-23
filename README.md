@@ -1,2 +1,59 @@
 # veyra-burning
+
 Open world
+
+Veyra Burning is an original 3D sci-fi action game that runs in your browser. You play Carnivorous, a pilot on a planet that is one endless city: walk its districts, fly through its traffic, go up into orbit and join the Kindling against the Dominion.
+
+## How to play in your browser
+
+### Online
+
+Open https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH. It is private, so it only opens for the owner unless they share it.
+
+### From this repository
+
+You need a current browser with WebGL 2, an internet connection (Three.js and the fonts load from a CDN) and Python 3 to serve the files. There is nothing to install or build.
+
+```bash
+git clone https://github.com/zwend94/veyra-burning.git
+cd veyra-burning
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. On Windows, use `py -m http.server 8000`. Opening `index.html` directly from disk will not work.
+
+Choose **New game**, then go and talk to Odessa, in the garage near your ship.
+
+Progress is saved in the browser you play in. The online version and your local copy keep separate saves.
+
+## Controls
+
+| On foot | |
+|---|---|
+| W A S D | Move |
+| Mouse | Look |
+| Shift | Sprint |
+| Space | Jump; hold in the air for the boost pack |
+| Left / right mouse | Fire / aim |
+| G | Pulse charge |
+| E | Interact |
+| H | Call your ship |
+| M | Map |
+| Esc or P | Pause |
+
+| Flying | |
+|---|---|
+| Mouse | Steer |
+| W / S | Throttle |
+| A / D | Roll (turn, in city vehicles) |
+| Shift | Boost |
+| Space / C | Rise / sink |
+| Left mouse | Guns |
+| Q or right mouse | Missile |
+| R or Tab | Target |
+| V | Cockpit view |
+| X | Flip |
+| E | Land, dock or exit |
+| J | Skip drive (in orbit) |
+
+Gamepads and touch screens are also supported.
