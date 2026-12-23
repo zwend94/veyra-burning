@@ -1,0 +1,672 @@
+// Story, side jobs, shops, NPC talk and world events.
+import { G, V3, rng, pick, rand, clamp } from './core.js';
+import { ui } from './ui.js';
+import { audio } from './audio.js';
+import { RUMOURS, LINES } from './lines.js';
+import { VEH } from './ships.js';
+
+const HERO = 'Carnivorous';
+const CITY = ['halden', 'glass', 'court', 'canopy', 'sump'];
+const PNAME = { halden: 'Halden', glass: 'the Glass Quarter', court: 'the Court', canopy: 'the Canopy', sump: 'the Sump', cinder: 'Cinder Dock', patience: 'the Long Patience', meridian: 'the Iron Meridian', belt: 'the Karrow Belt', sorrow: 'Old Sorrow' };
+
+// name, title, home, story-stage chat: newcomer, joined, deep in, after the win
+const NPC = {
+  odessa: ['Odessa', 'Shipwright', 'halden', 'Try not to park it on anything this time. Or anyone.', 'Amber paint under your nails. I saw nothing, loudly.', 'I am stocking parts I cannot pronounce. Bring her back in one piece.', 'Sky looks bigger without that slab in it. Still charging you full price.'],
+  marsh: ['Marsh', 'Grower', 'canopy', 'Plants are honest. They die when you neglect them and say nothing smug.', 'The seedlings took. Somebody has to plant things for afterwards.', 'Dominion patrols trample my beds. I have started keeping a list.', 'First fruit of the season. Eat it before you make a speech about it.'],
+  brannik: ['Brannik', 'Keeper of the Broken Compass', 'halden', 'Tab is open, patience is not.', 'I hear nothing about your new friends. I hear it very carefully.', 'Troopers asked after you. I told them you tip badly. Kept it believable.', 'Drinks on the house. One. The house is not made of money.'],
+  tamsin: ['Tamsin', 'Kindling organiser', 'halden', 'Sit. You look like someone who is about to have an opinion.', 'Small jobs, quiet exits. Heroes are a paperwork problem.', 'Every code we steal is a door we never have to kick in.', 'We won. Now comes the hard part: meetings.'],
+  varro: ['Commander Varro', 'Long Patience', 'patience', 'We take volunteers. We prefer ones that steer.', 'My pilots are tired. Make it count so they can sleep.', 'The Meridian sits over this world like a lid. I mean to lift it.', 'I have not had an order to give all morning. It is unbearable. Sit down.'],
+  deke: ['Deke', 'Wing leader', 'patience', 'New face. Keep it attached.', 'You fly like you are late for lunch. Works, though.', 'I named my missiles. Do not ask. Fine: Gerald.', 'Retired for eight whole days now. Hated every one.'],
+  quartermaster: ['Quartermaster', 'Long Patience stores', 'patience', 'Sign here. And here. War runs on signatures.', 'You may have one of anything, if anything existed.', 'I have twelve left boots and a mission of great importance.', 'Surplus. I never thought I would see surplus. I feel faint.'],
+  moth: ['Moth', 'Sump fixer', 'sump', 'Looking is free. Looking twice is a consultation.', 'Kindling credit spends fine down here, provided it is real credit.', 'You bring me Dominion codes like a cat brings birds. I am touched, and worried.', 'Black market is just market now. Terribly dull.'],
+  ledger: ['Ledger', 'Job broker', 'halden', 'Work is work. I take no cut you would notice.', 'I have jobs that do not ask who your friends are.', 'Your name raises the price. In both directions.', 'Peacetime work. Fewer explosions, same paperwork.'],
+  quill: ['Quill', 'Gunsmith', 'glass', 'A blaster is a promise. Buy a well-made one.', 'I did not sell anything to the Kindling. I sold it to you. Repeatedly.', 'The charcoal coats buy from me too. Theirs jam. Odd, that.', 'Business is slow. How wonderful.'],
+  cassius: ['Cassius', 'Vehicle dealer', 'glass', 'One careful owner. I will not say careful about what.', 'Rebel discount? Never heard of it. Ask me again richer.', 'Everything here outruns a lancet. Downhill. With prayer.', 'Celebrity pricing now applies. To you. Upward.'],
+  ngozi: ['Ngozi', 'Market trader', 'canopy', 'Buy low, sell far away, never explain.', 'Food goes where soldiers are not. Help it get there.', 'Prices jump whenever a frigate coughs.', 'Trade is open. I might even sleep.'],
+  trader: ['Station Trader', 'Cinder Dock exchange', 'cinder', 'Everything is imported. Even the air. Especially the price.', 'I saw no amber lights. My eyes are very expensive to open.', 'Shipping lanes are a lottery. I sell tickets.', 'Lanes are clear. My margins are not.'],
+  bar: ['Sallow', 'Cinder Dock bar', 'cinder', 'We serve anyone with hands, and most without.', 'Spacers toast the Kindling under their breath. Loud breath, some of them.', 'Every table has a theory. Table six is nearly right.', 'They cheered for a week. I am still mopping.'],
+  pim: ['Pim', 'Noodle cart', 'sump', 'Noodles. Hot. Mostly identifiable.', 'Eat first, overthrow after.', 'You are getting thin. Revolution is bad for the noodle trade.', 'I named a bowl after you. It is large and it complains.'],
+  fennimore: ['Fennimore', 'Dice', 'sump', 'Luck is a lady. She has left me several times.', 'Rebels gamble with their lives. I only take money. I am the moral one.', 'The dice are honest. I checked. I was disappointed.', 'Victory! Care to lose your share of it?'],
+  sable: ['Sable', 'Medic', 'sump', 'Hold still. Or do not, and bleed artistically.', 'I patch whoever falls on my table. The table has no politics.', 'You come in often. Consider dodging.', 'Quiet week. I have been reduced to treating hangovers.'],
+  hale: ['Inspector Hale', 'Dominion liaison', 'court', 'Citizen. I remember faces. Yours is mildly forgettable. Keep it so.', 'You smell of engine coolant and poor choices.', 'I know what you are. I simply have not priced it yet.', 'Inspector is a flexible title. I am now inspecting for the new people.'],
+  grist: ['Grist', 'Scrap merchant', 'sump', 'Bring me broken things. I do not judge how they broke.', 'Dominion plating melts nicely. Purely an observation.', 'War is good for scrap. I hate that about it.', 'Biggest wreck in history fell out of the sky. I wept with joy.'],
+  hob: ['Hob', 'Dockmaster', 'cinder', 'Berth fee is waived if you do not hit anything. You will pay.', 'Your transponder says "fishing charter". Bold.', 'Dominion asked for my logs. I gave them a recipe.', 'Berth is yours. Permanently. Please still do not hit anything.'],
+  contact: ['The Contact', 'Nobody in particular', 'cinder', 'You did not see me. I was never very visible.', 'The Kindling pays in gratitude. I pay in money. Choose.', 'There are pirates with your face on a poster. Flattering likeness.', 'With the Dominion gone I may have to get a name.'],
+  jinx: ['Jinx', 'Race marshal', 'glass', 'Six rings, one winner, and a great deal of crying.', 'Racing is legal if nobody official can keep up.', 'The patrols bet on you. They lost. Very awkward.', 'Official league now. There are forms. I am devastated.'],
+};
+const SPACEFOLK = ['varro', 'deke', 'quartermaster', 'hob', 'trader', 'bar', 'contact'];
+const stage = () => (G.flags.won ? 3 : G.story >= 5 ? 2 : G.joined ? 1 : 0);
+
+// ---------------------------------------------------------------- world helpers
+const copy = p => V3(p.x, p.y, p.z);
+const off = (p, x, y, z) => V3(p.x + x, p.y + y, p.z + z);
+const posOf = id => { const p = G.api.place(id) || G.api.capital?.(id); return p ? copy(p.pos || p) : V3(); };
+const npcAt = id => { const p = G.api.npcPos(id); return p ? copy(p) : posOf(NPC[id][2]); };
+const npcMark = (id, label) => ({ zone: SPACEFOLK.includes(id) ? 'space' : 'city', pos: npcAt(id), label: label || NPC[id][0] });
+const spot = (name, fallback) => { const p = G.api.spot?.(name) || G.api.place(name)?.pos; return p ? copy(p) : copy(fallback || G.api.playerPos()); };
+const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const around = (p, n, r) => Array.from({ length: n }, (_, i) => off(p, Math.cos(i / n * 6.283) * r, 0, Math.sin(i / n * 6.283) * r));
+const gone = list => list.every(e => !e.alive);
+const flying = () => !G.api.onFoot() && !!G.api.vehicle();
+const clock = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const later = f => () => { f?.(); };   // ui closes the dialogue unless f opened another
+const leave = { t: 'Leave', f: later() };
+const choose = (name, sub, text, opts, wide) => ui.choose({ name, sub, text, opts, wide });
+const pay = n => { G.credits += n; audio.sfx('win'); };
+const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
+const toast = (t, k) => ui.toast(t, k);
+
+// Paged conversation; pages: [speaker, line, reply]
+function converse(pages, done, i = 0) {
+  const [who, text, reply] = pages[i];
+  choose(who, '', text, [{ t: reply || 'Go on', f: later(() => (i + 1 < pages.length ? converse(pages, done, i + 1) : done?.())) }]);
+}
+
+// Everything a step spawns, removed in one call
+function bag() {
+  let ents = [], things = [];
+  return {
+    ships(...a) { const l = G.api.spawnShips(...a) || []; ents.push(...l); return l; },
+    troops(look, faction, pts) { const l = G.api.spawnTroops(look, faction, pts, { alert: true }) || []; for (const e of l) e.angry = e.faction !== 'kindling'; ents.push(...l); return l; },
+    rings(pts) { const r = G.api.ringSet(pts); things.push(r); return r; },
+    interact(o) { const h = G.api.interact(o); things.push(h); return h; },
+    clear() { if (ents.length) G.api.removeEnts(ents); for (const t of things) t.remove(); ents = []; things = []; },
+  };
+}
+
+// ---------------------------------------------------------------- step factories
+// step = { text, sub?(), marker?(), start(), tick(dt)=>bool, end(), talk?:npcId, onTalk?(), failed?:string, cp?, hot? }
+function step(text, o = {}) {
+  const b = bag();
+  const s = { text, cp: o.cp, hot: o.hot, talk: o.talk, marker: o.marker, sub: o.sub ? () => o.sub(s) : null };
+  s.start = () => { s.done = false; s.failed = null; s.t = 0; s.hits = 0; s.d = {}; o.start?.(s, b); };
+  s.tick = dt => { s.t += dt; return !!o.tick?.(s, b, dt) || s.done; };
+  s.end = () => b.clear();
+  if (o.onTalk) s.onTalk = () => o.onTalk(s);
+  return s;
+}
+const talk = (id, text, pages, o = {}) => step(text, { talk: id, marker: () => npcMark(id), onTalk: s => converse(pages, () => { s.done = true; }), ...o });
+const goTo = (text, mark, test, o = {}) => step(text, { marker: mark, tick: test, ...o });
+const board = (text, o = {}) => step(text, {
+  marker: () => ({ zone: G.zone, pos: copy(G.vehicles.find(v => v.type === G.ship)?.pos || npcAt('odessa')), label: 'Your ship' }),
+  tick: flying, ...o,
+});
+const rings = (text, course, o = {}) => step(text, {
+  marker: () => ({ zone: 'city', pos: o.pts?.[o.next?.() || 0] || course()[0], label: 'Rings' }),
+  start: (s, b) => { o.pts = course(); const r = (s.d.r = b.rings(o.pts)); o.next = () => r.next; },
+  tick: s => s.d.r.done,
+  sub: s => `Ring ${Math.min((s.d.r?.next || 0) + 1, o.pts?.length || 1)} of ${o.pts?.length || 1}`,
+  ...o,
+});
+// Spawn once the player is close, finish when every target is down
+const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ...o }) => step(text, {
+  marker: () => ({ zone, pos: at(), label }),
+  tick: (s, b) => {
+    if (!s.d.foes) { if (G.zone === zone && G.api.playerPos().distanceTo(at()) < range) s.d.foes = spawn(b, s); return false; }
+    const why = fail?.(s); if (why) s.failed = why;
+    return gone(s.d.foes);
+  },
+  sub: s => (s.d.foes ? `${s.d.foes.filter(e => e.alive).length} left` : ''),
+  ...o,
+});
+const interact = (text, { zone, at, label, r = 3, times = 1, ...o }) => step(text, {
+  marker: () => ({ zone, pos: at(0), label }),
+  start: (s, b) => {
+    for (let i = 0; i < times; i++) {
+      const h = b.interact({ zone, pos: at(i), label, r, f: () => { h.remove(); s.hits++; audio.sfx('pickup'); if (s.hits >= times) s.done = true; } });
+    }
+    o.start?.(s, b);
+  },
+  sub: s => (times > 1 ? `${s.hits} of ${times}` : ''),
+  cp: o.cp, hot: o.hot,
+});
+const escape = (text, secs, mark, test, why) => step(text, {
+  hot: true, marker: mark,
+  tick: s => { if (s.t > secs) s.failed = why; return test(); },
+  sub: s => clock(secs - s.t),
+});
+const loseHeat = (text, o = {}) => step(text, { hot: true, tick: () => G.heat <= 0, sub: () => `Heat ${Math.ceil(G.heat)}`, ...o });
+
+// ---------------------------------------------------------------- capital helpers
+const cap = id => G.api.capital(id);
+function subs(id, kind) {
+  const all = cap(id)?.subs || [];
+  const l = all.filter(e => new RegExp(kind, 'i').test(`${e.type} ${e.sub} ${e.name}`));
+  return l.length ? l : all;
+}
+function open(id) { G.api.unlockCapital(id); cap(id)?.setShield(false); }
+
+// ---------------------------------------------------------------- story
+const haldenCourse = () => around(posOf('halden'), 6, 150).map((p, i) => p.add(V3(0, 30 + (i % 3) * 18, 0)));
+const terminalPos = () => spot('terminal', posOf('court'));
+const reactorPos = () => spot('reactor', posOf('meridian'));
+const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
+
+const STORY = [
+  { title: 'Grease and Gravity', reward: 400, steps: () => [
+    talk('odessa', 'Collect your Kestrel from Odessa', [
+      ['Odessa', 'She flies again. I replaced the left coupling, the right coupling, and a sandwich you left in the intake.', 'Was the sandwich all right?'],
+      ['Odessa', 'It was not all right. It had opinions. Now take six laps round Halden before you trust her with cargo.', 'Six. Then lunch.'],
+      ['Odessa', 'Then a delivery. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.']]),
+    board('Board the Kestrel', { cp: true }),
+    rings('Test her: fly six rings around Halden', haldenCourse),
+    step('Fly to the Canopy, set down and find Marsh', { talk: 'marsh', cp: true, marker: () => npcMark('marsh'),
+      onTalk: s => converse([
+        ['Marsh', 'That crate is breathing. Good. Seedlings ought to.', 'They rode upfront. I sang.'],
+        ['Marsh', 'Then they have suffered enough. Forty sprouts for the lower beds, where the Dominion lamps burned out the old ones.', 'They burned your garden?'],
+        ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.']], () => { s.done = true; }) }),
+  ] },
+  { title: 'The Broken Compass', reward: 300, steps: () => [
+    talk('brannik', 'Brannik at the Broken Compass says someone is asking for you', [
+      ['Brannik', 'Someone is asking for you. Back booth. Ordered water. Paid for it.', 'Paid? Suspicious.'],
+      ['Brannik', 'My thought exactly. Do not break anything I like.', 'Name three things you like.']]),
+    step('Hear Tamsin out in the back booth', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
+    kill('Troopers at the door: hold your ground', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
+      at: () => spot('cantinaOut', npcAt('brannik')),
+      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
+    talk('tamsin', 'Get the route from Tamsin', [
+      ['Tamsin', 'Six of them, and you are still hungry. I can work with that.', 'I fight better fed.'],
+      ['Tamsin', 'Then survive. Orbit, then the carrier Long Patience. Ask for Varro. Tell her the water was good.', 'Was it?'],
+      ['Tamsin', 'No. That is how she knows it is from me.', 'On my way.']]),
+  ], done: () => { G.joined = true; } },
+  { title: 'Break Atmosphere', reward: 500, steps: () => [
+    goTo('Take a ship up to orbit', () => ({ zone: 'city', pos: off(posOf('halden'), 0, 1600, 0), label: 'Orbit' }), () => G.zone === 'space'),
+    goTo('Dock at the Long Patience', () => ({ zone: 'space', pos: posOf('patience'), label: 'Long Patience' }), () => G.api.dockedAt() === 'patience'),
+    talk('varro', 'Report to Commander Varro', [
+      ['Varro', 'Tamsin sends me a pilot who smells of fried dough.', 'It was a long climb.'],
+      ['Varro', 'We are one carrier, a few dozen fighters and a great deal of stubbornness. The Dominion has the sky.', 'Do you have a kitchen?'],
+      ['Varro', 'We have rations.', 'Then the sky is not all they took.'],
+      ['Varro', 'Help me take it back. Start by seeing Deke. Try not to like him; he finds it encouraging.', 'Aye, Commander.']]),
+  ] },
+  { title: 'First Blood', reward: 900, steps: () => [
+    talk('deke', 'Join Deke on the flight deck', [
+      ['Deke', 'Refugee haulers, three of them, limping in from the Sump lift. Lancets have noticed.', 'How many lancets?'],
+      ['Deke', 'Enough. You get three finches and my good wishes. The finches are better.', 'Keep lunch warm.']]),
+    step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
+      marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
+      tick: (s, b, dt) => {
+        const d = s.d, at = off(posOf('patience'), 0, 40, -700);
+        if (!d.convoy) {
+          if (G.zone !== 'space' || !flying()) return false;
+          d.convoy = b.ships('freighter', 'civil', 3, at, { spread: 90, name: 'Refugee hauler' });
+          b.ships('finch', 'kindling', 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' });
+          d.wave = 0; d.foes = []; d.gap = 6;
+          G.api.radio('Deke', 'Haulers in sight. Stay close and stay rude.');
+          return false;
+        }
+        if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
+        if (!gone(d.foes)) { d.gap = 4; return false; }
+        if (d.wave === 2) return true;
+        if ((d.gap -= dt) > 0) return false;
+        d.wave++;
+        d.foes = b.ships('lancet', 'dominion', d.wave === 1 ? 4 : 6, off(at, d.wave === 1 ? 900 : -900, 100, -500), { spread: 120, target: d.convoy.find(e => e.alive) });
+        G.api.radio('Deke', d.wave === 1 ? 'Violet lights, high and ugly. Here they come.' : 'Second wave. Of course there is a second wave.');
+        return false;
+      },
+      sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
+    talk('deke', 'Return to the Long Patience and talk to Deke', [
+      ['Deke', 'Three hundred people are asleep on my hangar floor because of you.', 'Did any of them bring food?'],
+      ['Deke', 'One gave me a jar of pickles. It is for you. I ate two.', 'Traitor.']]),
+  ] },
+  { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
+    talk('varro', 'Get your orders from Varro', [
+      ['Varro', 'Three relay masts. They are how the Meridian sees. Break the dishes and the Dominion squints.', 'And the guards?'],
+      ['Varro', 'They will object. Object back.', 'My specialty.']]),
+    ...[1, 2, 3].map(n => kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
+      at: () => posOf('relay' + n),
+      spawn: b => { open('relay' + n); b.ships('lancet', 'dominion', 1 + n, off(posOf('relay' + n), 0, 120, 0), { spread: 150 }); return subs('relay' + n, 'dish'); } })),
+    talk('varro', 'Report to Varro', [
+      ['Varro', 'The Meridian is half blind. She is furious. Good.', 'Ships can be furious?'],
+      ['Varro', 'Hers can. Eat something. You have the look.', 'What look?'],
+      ['Varro', 'The one that precedes insubordination.', 'Fair.']]),
+  ] },
+  { title: 'Black Cargo', reward: 1400, steps: () => [
+    step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
+      marker: () => ({ zone: 'city', pos: terminalPos(), label: 'Terminal' }),
+      start: (s, b) => {
+        s.d.h = b.interact({ zone: 'city', pos: terminalPos(), label: 'Copy the access codes', r: 3, f: () => { s.d.h.remove(); audio.sfx('heat'); G.api.addHeat(3); G.api.radio('Dominion', 'Court terminal breach. All units converge.'); s.done = true; } });
+      },
+      tick: (s, b) => {
+        if (!s.d.guards && G.zone === 'city' && G.api.playerPos().distanceTo(terminalPos()) < 220)
+          s.d.guards = b.troops('trooper', 'dominion', around(terminalPos(), 6, 9).map((p, i) => spot('g' + (i + 1), p)));
+        return false;
+      } }),
+    loseHeat('Lose the heat'),
+    talk('moth', 'Take the codes to Moth in the Sump', [
+      ['Moth', 'Dominion access keys, still warm. You could have knocked first.', 'They were not receiving.'],
+      ['Moth', 'These open the little locks. The shield generators you must break the old way, from outside.', 'And then?'],
+      ['Moth', 'Then you dock in the belly of the thing and do something I will deny suggesting.', 'Does it have a canteen?'],
+      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.']]),
+  ] },
+  { title: 'Belly of the Beast', reward: 2500, steps: () => [
+    kill('Destroy the four shield generators on the Iron Meridian', { cp: true, hot: true, zone: 'space', range: 2200, label: 'Generators',
+      at: () => posOf('meridian'),
+      spawn: b => { G.api.unlockCapital('meridian'); b.ships('lancet', 'dominion', 4, off(posOf('meridian'), 0, 300, 0), { spread: 250 }); return subs('meridian', 'gen'); } }),
+    goTo('Dock inside the Iron Meridian', () => ({ zone: 'space', pos: posOf('meridian'), label: 'Meridian dock' }), () => G.api.dockedAt() === 'meridian',
+      { hot: true, start: () => { open('meridian'); toast('Shields down. The dock is open.'); } }),
+    step('Fight through to the reactor', { cp: true, hot: true,
+      marker: () => ({ zone: 'space', pos: G.api.dockedAt() === 'meridian' ? reactorPos() : posOf('meridian'), label: 'Reactor' }),
+      tick: (s, b) => {
+        if (!s.d.foes) {
+          if (G.api.dockedAt() !== 'meridian') return false;
+          const r = reactorPos();
+          s.d.foes = b.troops('trooper', 'dominion', around(r, 10, 12).map((p, i) => spot('guard' + (i + 1), p)));
+          return false;
+        }
+        return G.api.playerPos().distanceTo(reactorPos()) < 14;
+      } }),
+    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => off(reactorPos(), 0, 0, 3) }),
+    escape('Get back to your ship and put 2500 m between you and the Meridian', 90,
+      () => ({ zone: 'space', pos: off(posOf('meridian'), 0, 0, 2700), label: 'Safe distance' }),
+      () => flying() && G.api.playerPos().distanceTo(posOf('meridian')) >= 2500,
+      'The charge went off with you still too close.'),
+  ], done: () => { G.flags.breached = true; G.api.radio('Varro', 'Her shields are glass now. Come home. We finish this.'); } },
+  { title: 'Meridian Falls', reward: 10000, steps: () => [
+    talk('varro', 'Stand with Varro before the last launch', [
+      ['Varro', 'Your charge cracked her open. The core is bare. Every ship we own is fuelling.', 'Every ship?'],
+      ['Varro', 'Including the laundry shuttle.', 'Then it is serious.'],
+      ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
+      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.']]),
+    kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
+      at: () => off(posOf('meridian'), 0, 200, 900),
+      spawn: b => {
+        open('meridian');
+        const at = off(posOf('meridian'), 0, 200, 900);
+        b.ships('finch', 'kindling', 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
+        G.api.radio('Deke', 'All wings, this is the one. Gerald says hello.');
+        return [...b.ships('lancet', 'dominion', 8, off(at, -300, 0, 0), { spread: 250 }), ...b.ships('halberd', 'dominion', 3, off(at, 300, 40, 0), { spread: 200 })];
+      } }),
+    step('Destroy the exposed reactor core', { cp: true, hot: true,
+      marker: () => ({ zone: 'space', pos: copy(corePos()), label: 'Reactor core' }),
+      start: (s, b) => { open('meridian'); b.ships('finch', 'kindling', 4, off(posOf('meridian'), 0, 300, 800), { spread: 200, name: 'Finch' }); },
+      tick: s => {
+        const core = (cap('meridian')?.subs || []).filter(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`));
+        if (cap('meridian')?.alive && (core.length ? !gone(core) : s.t < 45)) return false;
+        cap('meridian')?.destroy(); audio.sfx('bigexplode');
+        return true;
+      } }),
+    talk('varro', 'Return to Varro', [
+      ['Varro', 'It is falling. Look at it. I rehearsed a speech for this.', 'Go ahead.'],
+      ['Varro', 'I have forgotten all of it. Well done, pilot. Well done.', 'Is there food now?'],
+      ['Varro', 'The quartermaster found a crate of real bread.', 'Worth it.']]),
+  ], done: () => {
+    G.flags.won = true;
+    choose('Veyra Unbound', 'The end, and the morning after', `The Iron Meridian burned for two nights over Veyra, and the city came out on its balconies to watch. The relays went dark. The patrols went home, or went quiet, or asked Brannik for work. Marsh planted the lower beds again. ${HERO} ate an entire loaf, slept for a day, and woke to a list of jobs, because freedom turns out to need couriers. The sky is yours. Fly it.`, [{ t: 'Keep flying', f: later() }], true);
+  } },
+];
+
+function pitch(s) {
+  const ask = () => converse([
+    ['Tamsin', 'The Kindling. Dock workers, growers, two retired customs clerks and a carrier. We want the sky back.', 'And the pay?'],
+    ['Tamsin', 'Irregular. The cause is excellent. The catering is not.', 'You lead with that?'],
+    ['Tamsin', 'Better you hear it from me.', 'Let me think.']], menu);
+  const menu = () => choose('Tamsin', 'Back booth', 'The Dominion taxes your landing, scans your cargo and shut down your favourite noodle stall. Fly for the Kindling.', [
+    { t: 'I am in. They had me at the noodle stall.', f: later(() => { s.done = true; }) },
+    { t: 'Tell me more.', f: later(ask) },
+    { t: 'Not yet.', f: later(() => toast('Tamsin will wait in the booth.')) },
+  ]);
+  menu();
+}
+
+// ---------------------------------------------------------------- runner
+let story = null, job = null, event = null, offers = [], timer = 90;
+
+function run(def) {
+  const q = { ...def, list: def.steps(), i: 0 };
+  q.list[0].start();
+  return q;
+}
+const cur = q => q.list[q.i];
+function halt(q) { if (q) cur(q).end(); }
+function restart(q) {
+  cur(q).end();
+  while (q.i > 0 && !q.list[q.i].cp) q.i--;
+  cur(q).start();
+}
+function advance(q, dt) {
+  const s = cur(q), ok = s.tick(dt);
+  if (s.failed) return 'fail';
+  if (!ok) return null;
+  s.end();
+  if (q.i + 1 >= q.list.length) return 'done';
+  q.i++; cur(q).start();
+  if (q === story) { audio.sfx('ui'); toast(cur(q).text); }
+  return null;
+}
+function beginStory() {
+  const def = STORY[G.story];
+  story = def ? run(def) : null;
+  if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`); toast(cur(story).text); }
+}
+function finishStory() {
+  const q = story; story = null;
+  pay(q.reward); G.rep += 3; G.story++;
+  toast(`${q.title} complete. +${q.reward} credits`, 'good');
+  q.done?.(); G.api.save(); beginStory();
+}
+function startJob(j) {
+  if (job) { toast('Finish or drop your current job first.'); return false; }
+  job = run(j); event = null;
+  ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text);
+  return true;
+}
+function endJob(ok, why) {
+  const q = job; if (!q) return;
+  halt(q); job = null;
+  if (ok) {
+    const extra = q.bonus?.() || 0, tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
+    G.flags.tip = 0; G.rep++;
+    pay(q.reward + extra + tip); q.win?.();
+    toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); G.api.save();
+  } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); }
+}
+
+// ---------------------------------------------------------------- side jobs
+const worth = (base, dist) => Math.round((base + Math.min(dist, 6000) * 0.08) * (1 + Math.min(G.rep, 60) / 100) / 5) * 5;
+const two = r => { const a = pick(CITY, r); return [a, pick(CITY.filter(c => c !== a), r)]; };
+const cargoRoom = () => 12 - Object.values(G.cargo).reduce((a, b) => a + b, 0);
+const loot = n => { const k = clamp(n, 0, cargoRoom()); if (k) { G.cargo.scrap = (G.cargo.scrap || 0) + k; toast(`${k} scrap stowed. Grist buys it.`); } };
+const nearby = (id, x, y, z) => () => off(posOf(id), x, y, z);
+const placeMark = (id, zone = 'city') => () => ({ zone, pos: posOf(id), label: PNAME[id] });
+const landAt = (id, text, o) => goTo(text, placeMark(id), () => G.api.dockedAt() === id, o);
+const pickup = (id, text, label) => goTo(text, placeMark(id),
+  (s, b, dt) => { const p = G.api.playerPos(), q = posOf(id); s.d.hold = flying() && flat(p, q) < 60 && Math.abs(p.y - q.y) < 60 ? (s.d.hold || 0) + dt : 0; return s.d.hold > 0.8; },
+  { sub: () => label });
+const spaceKill = (text, id, off3, type, n, o = {}) => kill(text, { zone: 'space', range: 1100, at: nearby(id, ...off3), spawn: b => b.ships(type, o.faction || 'pirate', n, off(posOf(id), ...off3), { spread: 100 }), ...o });
+const scatter = (r, c, i, rad) => off(c, (rng(r + i * 13)() - 0.5) * rad, (rng(r + i * 29)() - 0.5) * rad * 0.3, (rng(r + i * 47)() - 0.5) * rad);
+
+const JOBS = {
+  courier(r) {
+    const [a, b] = two(r), what = pick(['a sealed cake', 'legal papers', 'one very quiet bird', 'replacement teeth', 'a love letter, heavy'], r);
+    return { title: 'Courier run', reward: worth(90, flat(posOf(a), posOf(b))), desc: `Carry ${what} from ${PNAME[a]} to ${PNAME[b]}.`,
+      steps: () => [landAt(a, `Collect ${what} in ${PNAME[a]}`), landAt(b, `Deliver it on foot in ${PNAME[b]}`)] };
+  },
+  fare(r) {
+    const [a, b] = two(r), who = pick(['a nervous tax clerk', 'a wedding singer', 'two aunts and a fern', 'a retired wrestler'], r), dist = flat(posOf(a), posOf(b));
+    const limit = 45 + dist / 25, j = { title: 'Passenger fare', reward: worth(110, dist), desc: `Fly ${who} from ${PNAME[a]} to ${PNAME[b]}. Tip if quick.` };
+    let left = limit;
+    j.steps = () => [pickup(a, `Hover at ${PNAME[a]} to pick up ${who}`, 'Hold position'), goTo(`Take your fare to ${PNAME[b]}`, placeMark(b),
+      s => { left = limit - s.t; return flying() && flat(G.api.playerPos(), posOf(b)) < 60; }, { sub: s => `Tip window ${clock(limit - s.t)}` })];
+    j.bonus = () => (left > 0 ? Math.round(j.reward * 0.25) : 0);
+    return j;
+  },
+  thugs(r) {
+    const a = pick(CITY, r), n = 3 + Math.floor(r() * 3);
+    return { title: 'Foot bounty', reward: worth(150 + n * 40, 800), desc: `${n} thugs are shaking down stalls in ${PNAME[a]}.`,
+      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops('thug', 'pirate', around(posOf(a), n, 8)) })] };
+  },
+  scrappers(r) {
+    const id = pick(['belt', 'sorrow', 'cinder'], r), n = 3 + Math.floor(r() * 3);
+    return { title: 'Space bounty', reward: worth(200 + n * 60, 2000), desc: `${n} scrappers prowling near ${PNAME[id]}.`,
+      steps: () => [spaceKill(`Clear the scrappers near ${PNAME[id]}`, id, [300, 80, 300], 'scrapper', n)] };
+  },
+  race(r) {
+    const id = pick(CITY, r), key = 'race_' + id, seed = CITY.indexOf(id) * 101 + 7;
+    const course = () => { const q = rng(seed), c = posOf(id); return Array.from({ length: 8 }, (_, i) => off(c, Math.cos(i / 8 * 6.283) * (130 + q() * 90), 25 + q() * 70, Math.sin(i / 8 * 6.283) * (130 + q() * 90))); };
+    const par = 50, j = { title: 'Sky race', reward: worth(120, 900), desc: `Jinx's ${PNAME[id]} circuit. Beat ${par * 2} s; bonus for a new record.` };
+    let time = 0;
+    j.steps = () => [step(`Fly to the start line over ${PNAME[id]}`, { marker: () => ({ zone: 'city', pos: course()[0], label: 'Start' }), tick: () => flying() && G.api.playerPos().distanceTo(course()[0]) < 90 }),
+      step('Race', { marker: () => ({ zone: 'city', pos: course()[0], label: 'Circuit' }),
+        start: (s, b) => { s.d.r = b.rings(course()); },
+        tick: s => { time = s.t; if (s.t > par * 2) s.failed = 'Too slow. Jinx is crying on your behalf.'; return s.d.r.done; },
+        sub: s => `${s.t.toFixed(1)} s. Best ${G.flags[key] ? G.flags[key].toFixed(1) + ' s' : 'none'}` })];
+    j.bonus = () => (!G.flags[key] ? 0 : time < G.flags[key] ? Math.round(j.reward * 0.5) : 0);
+    j.win = () => { if (!G.flags[key] || time < G.flags[key]) { G.flags[key] = time; toast(`Record: ${time.toFixed(1)} s`); } };
+    return j;
+  },
+  smuggle(r) {
+    const to = pick(CITY, r), dist = flat(posOf('cinder'), posOf('patience'));
+    return { title: 'Smuggling run', reward: worth(420, dist), desc: `Take unstamped crates from Cinder Dock down to ${PNAME[to]}. Do not get scanned.`,
+      steps: () => [goTo('Collect the crates at Cinder Dock', placeMark('cinder', 'space'), () => G.api.dockedAt() === 'cinder'),
+        step('Slip past the Dominion scan patrol', { cp: true, hot: true,
+          marker: () => ({ zone: 'space', pos: off(posOf('cinder'), 0, 0, 1400), label: 'Exit lane' }),
+          tick: (s, b, dt) => {
+            if (!s.d.patrol) {
+              if (!flying()) return false;
+              s.d.patrol = b.ships('lancet', 'civil', 3, off(posOf('cinder'), 0, 0, 750), { spread: 280, name: 'Scan patrol' });
+              s.d.scan = 0;
+              G.api.radio('Dominion', 'Routine scan in progress. Hold course and look innocent.');
+              return false;
+            }
+            const p = G.api.playerPos(), close = s.d.patrol.some(e => e.alive && e.pos.distanceTo(p) < 180);
+            s.d.scan = Math.max(0, s.d.scan + (close ? 1 : -0.5) * dt);
+            if (s.d.scan > 3) { G.api.addHeat(2); s.failed = 'Scanned. The crates are confiscated.'; }
+            return flying() && p.distanceTo(posOf('cinder')) > 1350 || G.zone === 'city';
+          },
+          sub: s => `Scan ${Math.round((s.d.scan || 0) / 3 * 100)}%` }),
+        landAt(to, `Unload on foot in ${PNAME[to]}`)] };
+  },
+  relay(r) {
+    const n = 1 + Math.floor(r() * 3), id = 'relay' + n;
+    return { title: 'Relay raid', reward: worth(450, 2500), desc: `Wreck the dish on relay ${n} before its guards get bored.`,
+      steps: () => [kill(`Raid relay ${n}`, { zone: 'space', range: 1200, at: () => posOf(id), label: `Relay ${n}`, spawn: b => {
+        open(id);
+        const guards = b.ships('lancet', 'dominion', 3, off(posOf(id), 0, 100, 0), { spread: 120 });
+        const dish = subs(id, 'dish').filter(e => e.alive);
+        return dish.length ? dish : guards;
+      } })] };
+  },
+  mine(r) {
+    const seed = Math.floor(r() * 1e6);
+    return { title: 'Belt mining', reward: worth(220, 1800), desc: 'Crack four marked rocks in the Karrow Belt.',
+      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => scatter(seed, posOf('belt'), i, 700) })],
+      win: () => loot(3) };
+  },
+  salvage(r) {
+    const seed = Math.floor(r() * 1e6);
+    return { title: 'Salvage at Old Sorrow', reward: worth(260, 2200), desc: 'Recover three black boxes from the wreck. Something else may want them.',
+      steps: () => [interact('Recover the black boxes', { zone: 'space', label: 'Grab black box', r: 40, times: 3, at: i => scatter(seed, posOf('sorrow'), i, 500) }),
+        spaceKill('Scrappers want your salvage', 'sorrow', [0, 150, 500], 'scrapper', 2)],
+      win: () => loot(2) };
+  },
+  convoy(r) {
+    const id = pick(['belt', 'sorrow'], r);
+    return { title: 'Convoy raid', reward: worth(650, 3000), desc: `A Dominion supply hauler is passing ${PNAME[id]}. Relieve them of it.`,
+      steps: () => [kill('Destroy the supply hauler and escorts', { zone: 'space', range: 1200, at: nearby(id, -500, 120, 0), label: 'Supply convoy',
+        spawn: b => [...b.ships('freighter', 'dominion', 1, off(posOf(id), -500, 120, 0), { name: 'Supply hauler' }), ...b.ships('halberd', 'dominion', 2, off(posOf(id), -450, 140, 60), { spread: 80 })] })],
+      win: () => { loot(3); G.api.addHeat(1); } };
+  },
+  distress(r, at) {
+    const c = at || off(posOf(pick(['belt', 'sorrow', 'cinder'], r)), 400, 60, -400);
+    return { title: 'Distress call', reward: worth(300, 1800), desc: 'A shuttle is being picked apart by scrappers.',
+      steps: () => { const s = kill('Save the shuttle', { zone: 'space', range: 1100, at: () => c, label: 'Distress', spawn: (b, st) => {
+        st.d.ward = b.ships('shuttle', 'civil', 1, c, { name: 'Stranded shuttle' });
+        return b.ships('scrapper', 'pirate', 3, off(c, 200, 40, 100), { spread: 80, target: st.d.ward[0] });
+      }, fail: st => (gone(st.d.ward) ? 'The shuttle did not make it.' : null) }); return [s]; } };
+  },
+};
+function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
+function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS)); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
+
+function jobBoard() {
+  fillBoard();
+  choose('Ledger', 'Job board', job ? `You are on the clock: ${job.title}.` : NPC.ledger[3 + stage()], [
+    ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
+    ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; jobBoard(); }) }]),
+    leave], true);
+}
+const offerJob = (who, sub, line, j) => choose(who, sub, `${line} ${j.desc} It pays ${j.reward}.`, [
+  { t: 'Take the job', off: !!job, f: later(() => startJob(j)) }, { t: 'Not today', f: later() }]);
+
+// ---------------------------------------------------------------- shops
+const TIERS = { laser: [800, 1900, 4200], shield: [700, 1700, 3800], engine: [900, 2100, 4500], missile: [600, 1500, 3400], blaster: [600, 1500, 3200], pack: [500, 1300, 2800] };
+const UPNAME = { laser: 'Ship laser', shield: 'Shield', engine: 'Engine', missile: 'Missile rack', blaster: 'Blaster', pack: 'Boost pack' };
+function upgradeOpt(key, again) {
+  const lv = G.upgrades[key], price = TIERS[key][lv];
+  return price === undefined ? { t: `${UPNAME[key]}: tier 3`, note: 'Nothing better exists', off: true }
+    : { t: `${UPNAME[key]} tier ${lv + 1} (${price} cr)`, off: G.credits < price, f: later(() => { if (spend(price)) { G.upgrades[key]++; G.api.setShip(G.ship); G.api.save(); } again(); }) };
+}
+const shipNow = () => (G.veh?.type === G.ship ? G.veh : G.vehicles.find(v => v.type === G.ship));
+function odessaShop() {
+  const v = shipNow(), max = VEH[G.ship]?.hull || 100, hurt = v && v.hull < max ? Math.ceil(max - v.hull) : 0;
+  const fix = hurt ? Math.max(20, Math.ceil(hurt * 1.2)) : 0;
+  choose('Odessa', `Workshop. ${G.credits} cr`, 'Point at what you broke.', [
+    ...['laser', 'shield', 'engine', 'missile'].map(k => upgradeOpt(k, odessaShop)),
+    { t: fix ? `Repair (${fix} cr)` : 'Repair', note: fix ? '' : 'Not a scratch. Suspicious.', off: !fix || G.credits < fix, f: later(() => { if (spend(fix)) { if (G.api.repair) G.api.repair(); else v.hull = max; G.api.save(); } odessaShop(); }) },
+    { t: 'Paint job (200 cr)', note: `Scheme ${G.paint + 1} of 5`, off: G.credits < 200, f: later(() => { if (spend(200)) { G.paint = (G.paint + 1) % 5; G.api.setShip(G.ship); G.api.save(); } odessaShop(); }) },
+    leave], true);
+}
+function quillShop() { choose('Quill', `Arms. ${G.credits} cr`, 'Everything is tested. Some of it on purpose.', [upgradeOpt('blaster', quillShop), upgradeOpt('pack', quillShop), leave]); }
+function cassiusShop() {
+  const types = Object.keys(VEH).filter(k => VEH[k].price > 0 || G.owned.includes(k));
+  choose('Cassius', `Vehicles. ${G.credits} cr`, 'Kick the tyres. There are no tyres. Kick something.', [
+    ...types.map(k => {
+      const v = VEH[k], own = G.owned.includes(k);
+      return { t: own ? `${v.name}${G.ship === k ? ' (current)' : ' (switch)'}` : `${v.name} (${v.price} cr)`, note: v.desc,
+        off: own ? G.ship === k : G.credits < v.price,
+        f: later(() => { if (own || spend(v.price)) { if (!own) G.owned.push(k); G.ship = k; G.api.setShip(k); G.api.save(); } cassiusShop(); }) };
+    }), leave], true);
+}
+
+const GOODS = { saltroot: ['Saltroot', 22], coolant: ['Coolant', 48], lumen: ['Lumen glass', 90], medgel: ['Medgel', 140] };
+const MARKET = { ngozi: { saltroot: 0.7, coolant: 1.15, lumen: 1.25, medgel: 1.1 }, trader: { saltroot: 1.3, coolant: 0.72, lumen: 1.05, medgel: 1.3 }, moth: { saltroot: 1.1, coolant: 1.2, lumen: 0.72, medgel: 0.75 } };
+const drift = () => (G.flags.drift ||= {});
+const price = (who, g) => GOODS[g][1] * MARKET[who][g] * (1 + (drift()[who + g] || 0));
+const nudge = (who, g, d) => { drift()[who + g] = clamp((drift()[who + g] || 0) + d, -0.4, 0.4); };
+function marketShop(who) {
+  const opts = [];
+  for (const g in GOODS) {
+    const buy = Math.ceil(price(who, g)), sell = Math.floor(price(who, g) * 0.9), have = G.cargo[g] || 0;
+    opts.push({ t: `Buy ${GOODS[g][0]} (${buy} cr)`, note: `Holding ${have}`, off: G.credits < buy || cargoRoom() <= 0, f: later(() => { if (spend(buy)) { G.cargo[g] = have + 1; nudge(who, g, 0.06); G.api.save(); } marketShop(who); }) });
+    if (have) opts.push({ t: `Sell ${GOODS[g][0]} (${sell} cr)`, f: later(() => { G.cargo[g] = have - 1; G.credits += sell; nudge(who, g, -0.06); audio.sfx('buy'); G.api.save(); marketShop(who); }) });
+  }
+  choose(NPC[who][0], `${G.credits} cr. Hold ${12 - cargoRoom()}/12`, NPC[who][3 + stage()], [...opts, leave], true);
+}
+
+const heal = () => { if (G.api.heal) G.api.heal(999); else if (G.player) G.player.hp = G.player.maxHp || 100; };
+const cool = () => { if (G.heat > 0) G.api.addHeat(-1); };
+const MENU = {
+  brannik: [['Black fizz', 12, 'Calms you: one less heat', cool], ['Dockside stout', 18, 'Loosens tongues: a rumour', () => {}], ['Compass pie', 30, 'Patches you up', heal]],
+  bar: [['Vacuum gin', 20, 'One less heat', cool], ['Station broth', 28, 'Patches you up', heal], ['Buy the room a round', 90, 'Next job tips 5% more', () => { G.flags.tip = 1; }]],
+  pim: [['Noodles', 15, 'Patches you up', heal], ['Extra-crispy dumplings', 25, 'Next job tips 5% more', () => { G.flags.tip = 1; }], ['Chili broth', 10, 'Sweats off one heat', cool]],
+};
+function diner(who, said) {
+  choose(NPC[who][0], `${NPC[who][1]}. ${G.credits} cr`, said || NPC[who][3 + stage()], [
+    ...MENU[who].map(([name, cost, note, f]) => ({ t: `${name} (${cost} cr)`, note, off: G.credits < cost, f: later(() => { if (spend(cost)) { f(); G.api.save(); } diner(who, `${name}, coming up. Heard this? ${pick(RUMOURS)}`); }) })),
+    leave]);
+}
+
+function dice(bet, pot, rolls, text) {
+  if (!bet) {
+    return choose('Fennimore', `Dice. ${G.credits} cr`, text || 'Ante up. Each roll grows the pot by a fifth or so. Roll a one and it is mine. Walk whenever you like.', [
+      ...[25, 100, 250].map(n => ({ t: `Bet ${n}`, off: G.credits < n, f: later(() => { if (spend(n)) dice(n, n, 0); }) })), leave]);
+  }
+  const roll = () => {
+    const d = 1 + Math.floor(Math.random() * 6); audio.sfx('dice');
+    if (d === 1) { G.api.save(); dice(0, 0, 0, 'A one. My condolences, and my thanks.'); } else dice(bet, pot * 1.18, rolls + 1, `A ${d}. The pot swells.`);
+  };
+  choose('Fennimore', `Pot ${Math.floor(pot)} cr`, text || 'Your bet is down. Roll.', [
+    { t: 'Roll', off: rolls >= 8, f: later(roll) },
+    { t: `Take ${Math.floor(pot)}`, off: !rolls, f: later(() => { G.credits += Math.floor(pot); audio.sfx('win'); G.api.save(); dice(0, 0, 0, 'Sensible. I hate sensible.'); }) }]);
+}
+
+function services(id) {
+  const fee = (t, cost, note, f, off) => ({ t: `${t} (${cost} cr)`, note, off: off || G.credits < cost, f: later(() => { if (spend(cost)) { f(); G.api.save(); } }) });
+  const work = (t, kind, line) => ({ t, off: !!job, f: later(() => offerJob(NPC[id][0], NPC[id][1], line, makeJob(kind))) });
+  switch (id) {
+    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }];
+    case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }];
+    case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }];
+    case 'ngozi': case 'trader': case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
+    case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }];
+    case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }];
+    case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => G.api.clearHeat(), G.heat <= 0)];
+    case 'hale': return [fee('Offer a consideration', 200 + Math.ceil(G.heat) * 150, 'He forgets your face', () => { G.api.clearHeat(); toast('Hale: "What bribe? I see only a generous citizen."'); }, G.heat <= 0),
+      { t: 'What do you want?', f: later(() => converse([['Inspector Hale', G.joined ? 'What I want is your carrier. What I will settle for is your lunch money. For now.' : 'Order. Quiet. A citizen who does not ask what I want.', 'Charming.']])) }];
+    case 'grist': { const n = G.cargo.scrap || 0; return [{ t: `Sell scrap (${n * 35} cr)`, note: `${n} units`, off: !n, f: later(() => { delete G.cargo.scrap; pay(n * 35); G.api.save(); }) }]; }
+    case 'hob': return [work('Any trouble out there?', 'distress', 'Picked up something on the dock band.')];
+    case 'contact': return [work('Who needs removing?', 'scrappers', 'Lean close.'), work('Moving anything quiet?', 'smuggle', 'Officially, no.')];
+    case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined)];
+    case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.')];
+    case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
+    default: return [];
+  }
+}
+
+// ---------------------------------------------------------------- world events
+function newEvent() {
+  const p = G.api.playerPos(), a = rand(0, 6.283);
+  if (G.zone === 'city') {
+    if (!G.api.onFoot() || !G.api.dockedAt()) return;
+    event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', reward: worth(90, 300),
+      steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
+    toast('A shout nearby: someone is being mugged.');
+  } else {
+    const pos = off(p, Math.cos(a) * 800, rand(-80, 80), Math.sin(a) * 800);
+    if (Math.random() < 0.5) {
+      event = { zone: 'space', pos, r: 450, ttl: 90, label: 'Distress call', make: c => makeJob('distress', c) };
+      G.api.radio('Shuttle', 'Anyone on this band? They are taking pieces off us.');
+    } else {
+      event = { zone: 'space', pos, r: 450, ttl: 90, label: 'Skirmish', make: c => ({ title: 'Skirmish', reward: worth(340, 1500),
+        steps: () => [kill('Help the finches', { zone: 'space', range: 900, at: () => c, label: 'Skirmish', spawn: b => {
+          b.ships('finch', 'kindling', 2, off(c, 0, 0, 120), { spread: 60, name: 'Finch' });
+          return b.ships('lancet', 'dominion', 4, c, { spread: 120 });
+        } })] }) };
+      G.api.radio('Finch Two', 'Outnumbered and feeling it. Join in if you fancy.');
+    }
+  }
+}
+function events(dt) {
+  if (event) {
+    event.ttl -= dt;
+    if (G.zone !== event.zone || event.ttl <= 0) event = null;
+    else if (G.api.playerPos().distanceTo(event.pos) < event.r) { const e = event; event = null; startJob(e.make(e.pos)); }
+    return;
+  }
+  if (job || ui.isOpen() || (story && cur(story).hot)) return;
+  if ((timer -= dt) <= 0) { timer = rand(60, 140); newEvent(); }
+}
+
+// ---------------------------------------------------------------- public API
+export const missions = {
+  start() {
+    halt(story); halt(job);
+    story = job = event = null; offers = []; timer = rand(60, 140);
+    if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
+    beginStory();
+  },
+  update(dt) {
+    for (const k in G.flags.drift) G.flags.drift[k] *= Math.exp(-dt / 400);
+    if (story) {
+      const r = advance(story, dt);
+      if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
+    }
+    if (job) {
+      const r = advance(job, dt);
+      if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
+    }
+    events(dt);
+  },
+  onDeath() {
+    if (story) restart(story);
+    if (job) endJob(false);
+    event = null;
+  },
+  markers() {
+    const out = [];
+    for (const [q, kind] of [[story, 'story'], [job, 'job']]) { const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
+    return out;
+  },
+  objective() { return story ? { title: story.title, text: cur(story).text, sub: cur(story).sub?.() || undefined } : null; },
+  jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
+  talkTo(id) {
+    const n = NPC[id];
+    if (!n) return;
+    if (story && cur(story).talk === id) return cur(story).onTalk();
+    if (id === 'ledger') return jobBoard();
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
+    choose(n[0], n[1], line, [...services(id), { t: 'Heard anything?', f: later(() => converse([[n[0], pick(RUMOURS), 'Noted.']])) }, leave]);
+  },
+  crowdTalk(person) {
+    const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
+    const pool = [...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    choose(who, sub, person.line || pick(pool), [
+      { t: 'What is the talk?', f: later(() => converse([[who, pick(RUMOURS), 'Interesting.']])) },
+      { t: 'Got any work?', off: !!job, f: later(() => (Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
+        : converse([[who, pick(pool) || 'Not today.', 'Fair enough.']]))) },
+      leave]);
+  },
+  abandonJob() { if (job) endJob(false, `${job.title} dropped.`); },
+  jobTitle() { return job ? job.title : null; },
+};

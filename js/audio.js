@@ -1,0 +1,457 @@
+// Procedural WebAudio only: every sound is synthesised here, no assets.
+const MAX_VOICES = 24, THROTTLE = 0.035, MUSIC_FADE = 1.5;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pickOf = arr => arr[(Math.random() * arr.length) | 0];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const hidden = () => typeof document !== 'undefined' && document.hidden;
+
+let ctx = null, noiseBuf = null, master = null, sfxBus = null, musBus = null, ambBus = null, engBus = null, verbIn = null;
+let vol = 0.7, active = 0, timer = null, nextHorn = 0, bedKind = 'off';
+const lastPlay = {}, engines = {}, beds = {}, tracks = [];
+
+// ---------------------------------------------------------------- voices
+// A voice is a bag of nodes that is disconnected once its last source has ended.
+function open(dst) { return { dst, nodes: [], live: 0, t0: 0, f: 1, v: 1, send: null, onDone: null }; }
+
+function src(V, s, at, end, off = 0) {
+  V.live++;
+  V.nodes.push(s);
+  s.onended = () => {
+    if (--V.live > 0) return;
+    V.nodes.forEach(n => n.disconnect());
+    if (V.onDone) V.onDone();
+  };
+  s.start(at, off);
+  s.stop(end);
+}
+
+// Envelope gain (plus optional filter) feeding the voice destination. Returns the node a source should feed.
+function chain(V, t, d, amp, atk, filt, rel) {
+  const c = ctx, g = c.createGain(), hi = Math.max(amp * V.v, 0.0001), a = Math.max(atk, 0.002);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(hi, t + a);
+  g.gain.setValueAtTime(hi, t + Math.max(a, d - rel));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  g.connect(V.dst);
+  V.nodes.push(g);
+  if (!filt) return g;
+  const f = c.createBiquadFilter();
+  f.type = filt.type;
+  f.Q.value = filt.q || 0.7;
+  f.frequency.setValueAtTime(filt.f, t);
+  if (filt.to) f.frequency.exponentialRampToValueAtTime(filt.to, t + (filt.sw || d));
+  f.connect(g);
+  V.nodes.push(f);
+  return f;
+}
+
+// Oscillator voice. f/to in Hz (f scaled by V.f), t offset from V.t0, rel = seconds of decay before end (default: full exponential).
+function tone(V, o) {
+  const c = ctx, t = V.t0 + (o.t || 0), d = o.d, s = c.createOscillator();
+  s.type = o.type || 'sine';
+  s.frequency.setValueAtTime(o.f * V.f, t);
+  if (o.to) s.frequency.exponentialRampToValueAtTime(o.to * V.f, t + (o.sw || d));
+  if (o.det) s.detune.value = o.det;
+  s.connect(chain(V, t, d, o.amp, o.atk || 0.003, o.filt, o.rel ?? d));
+  src(V, s, t, t + d + 0.05);
+}
+
+// Noise voice from the shared 2 s buffer.
+function nz(V, o) {
+  const c = ctx, t = V.t0 + (o.t || 0), d = o.d, s = c.createBufferSource();
+  s.buffer = noiseBuf;
+  s.loop = true;
+  s.connect(chain(V, t, d, o.amp, o.atk || 0.002, o.filt, o.rel ?? d));
+  src(V, s, t, t + d + 0.05, Math.random() * 1.5);
+}
+
+function irBuffer(c) {
+  const n = Math.floor(c.sampleRate * 1.8), b = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  }
+  return b;
+}
+
+// ---------------------------------------------------------------- sound effects
+// Original recipes: body + transient + noise tail, weapons built from plucks and filtered noise.
+const SFX = {
+  blaster(V) { // quick chirp-up crack
+    tone(V, { f: 300, to: 470, sw: 0.03, type: 'triangle', d: 0.11, amp: 0.2, atk: 0.002, filt: { type: 'lowpass', f: 2600 } });
+    tone(V, { f: 940, type: 'square', d: 0.06, amp: 0.04, filt: { type: 'bandpass', f: 1500, q: 1.2 } });
+    nz(V, { d: 0.03, amp: 0.2, atk: 0.001, filt: { type: 'highpass', f: 3000 } });
+  },
+  laser(V) { // woody pluck plus filtered-noise thwip
+    tone(V, { f: 196, type: 'triangle', d: 0.24, amp: 0.3, atk: 0.002, filt: { type: 'lowpass', f: 1400, to: 500, sw: 0.2, q: 2 } });
+    tone(V, { f: 588, d: 0.08, amp: 0.07, atk: 0.001 });
+    nz(V, { d: 0.14, amp: 0.22, atk: 0.002, filt: { type: 'bandpass', f: 1800, to: 900, sw: 0.12, q: 4 } });
+    nz(V, { d: 0.012, amp: 0.25, atk: 0.001, filt: { type: 'highpass', f: 4000 } });
+  },
+  domlaser(V) { // low dissonant double-tap buzz (semitone clash)
+    for (const [t, f] of [[0, 98], [0.08, 110]]) {
+      tone(V, { t, f, type: 'sawtooth', d: 0.1, amp: 0.2, atk: 0.003, filt: { type: 'lowpass', f: 600, q: 5 } });
+      tone(V, { t, f: f * 1.0595, type: 'sawtooth', d: 0.1, amp: 0.16, atk: 0.003, filt: { type: 'lowpass', f: 600, q: 5 } });
+    }
+    nz(V, { d: 0.19, amp: 0.08, atk: 0.005, filt: { type: 'bandpass', f: 350, q: 3 } });
+  },
+  missile(V) {
+    nz(V, { d: 0.8, amp: 0.3, atk: 0.08, filt: { type: 'lowpass', f: 300, to: 2400, sw: 0.7, q: 1.2 } });
+    tone(V, { f: 80, to: 130, sw: 0.6, d: 0.7, amp: 0.35, atk: 0.02 });
+    nz(V, { d: 0.25, amp: 0.1, atk: 0.002, filt: { type: 'bandpass', f: 4000, q: 2 } });
+  },
+  explode(V) {
+    nz(V, { d: 0.8, amp: 0.5, atk: 0.002, filt: { type: 'lowpass', f: 2000, to: 180, sw: 0.7, q: 0.8 } });
+    tone(V, { f: 70, to: 38, sw: 0.45, d: 0.5, amp: 0.5, atk: 0.003 });
+    nz(V, { d: 0.03, amp: 0.4, atk: 0.001, filt: { type: 'highpass', f: 2500 } });
+  },
+  bigexplode(V) {
+    V.send.gain.value = 0.5;
+    nz(V, { d: 1.6, amp: 0.6, atk: 0.002, filt: { type: 'lowpass', f: 1500, to: 120, sw: 1.4, q: 0.8 } });
+    tone(V, { f: 60, to: 30, sw: 1.2, d: 1.4, amp: 0.7, atk: 0.003 });
+    tone(V, { f: 48, d: 3, amp: 0.6, atk: 0.01 }); // 3 s sub-bass tail
+    nz(V, { t: 0.05, d: 2.5, amp: 0.12, atk: 0.05, filt: { type: 'lowpass', f: 300, q: 0.7 } });
+    nz(V, { d: 0.04, amp: 0.5, atk: 0.001, filt: { type: 'highpass', f: 2000 } });
+  },
+  hit(V) {
+    tone(V, { f: 900, type: 'triangle', d: 0.05, amp: 0.18, atk: 0.001 });
+    nz(V, { d: 0.03, amp: 0.12, filt: { type: 'highpass', f: 2500 } });
+  },
+  shield(V) {
+    tone(V, { f: 1320, d: 0.5, amp: 0.1, atk: 0.02 });
+    tone(V, { f: 1980, d: 0.4, amp: 0.06, atk: 0.03, det: 6 });
+  },
+  hurt(V) {
+    tone(V, { f: 160, to: 110, sw: 0.15, d: 0.16, amp: 0.4, atk: 0.003 });
+    nz(V, { d: 0.1, amp: 0.2, filt: { type: 'lowpass', f: 600 } });
+  },
+  step(V) {
+    nz(V, { d: 0.06, amp: 0.25, atk: 0.002, filt: { type: 'lowpass', f: 900, q: 0.8 } });
+    tone(V, { f: 110, to: 70, sw: 0.05, d: 0.05, amp: 0.2, atk: 0.002 });
+  },
+  jump(V) {
+    tone(V, { f: 260, to: 420, sw: 0.12, type: 'triangle', d: 0.13, amp: 0.15, atk: 0.005 });
+    nz(V, { d: 0.06, amp: 0.08, atk: 0.01, filt: { type: 'bandpass', f: 1500, q: 1 } });
+  },
+  land(V) {
+    tone(V, { f: 140, to: 90, sw: 0.1, d: 0.12, amp: 0.35, atk: 0.002 });
+    nz(V, { d: 0.08, amp: 0.2, filt: { type: 'lowpass', f: 500 } });
+  },
+  pack(V) {
+    nz(V, { d: 0.45, amp: 0.15, atk: 0.1, filt: { type: 'bandpass', f: 2000, to: 4000, sw: 0.4, q: 1.5 } });
+    tone(V, { f: 380, d: 0.3, amp: 0.08, atk: 0.05 });
+  },
+  ui(V) { tone(V, { f: 880, d: 0.05, amp: 0.12, atk: 0.003 }); },
+  uiopen(V) {
+    tone(V, { f: 660, d: 0.08, amp: 0.1, atk: 0.003 });
+    tone(V, { t: 0.06, f: 990, d: 0.1, amp: 0.1, atk: 0.003 });
+  },
+  buy(V) {
+    tone(V, { f: 1318, d: 0.3, amp: 0.1, atk: 0.002 });
+    tone(V, { t: 0.07, f: 1976, d: 0.3, amp: 0.08, atk: 0.002 });
+  },
+  deny(V) {
+    for (const t of [0, 0.14]) tone(V, { t, f: 140, type: 'square', d: 0.12, amp: 0.1, atk: 0.003, filt: { type: 'lowpass', f: 800 } });
+  },
+  lock(V) {
+    tone(V, { f: 1500, d: 0.06, amp: 0.1, atk: 0.002 });
+    tone(V, { t: 0.09, f: 1800, d: 0.06, amp: 0.1, atk: 0.002 });
+  },
+  skip(V) {
+    nz(V, { d: 1.2, amp: 0.25, atk: 0.3, filt: { type: 'bandpass', f: 200, to: 3000, sw: 1.2, q: 2 } });
+    tone(V, { f: 50, to: 90, sw: 1.2, d: 1.2, amp: 0.3, atk: 0.2 });
+  },
+  dock(V) {
+    tone(V, { f: 90, d: 0.15, amp: 0.35, atk: 0.003 });
+    nz(V, { d: 0.1, amp: 0.2, filt: { type: 'lowpass', f: 300 } });
+    tone(V, { t: 0.1, f: 2200, type: 'triangle', d: 0.03, amp: 0.05 });
+  },
+  radio(V) {
+    nz(V, { d: 0.12, amp: 0.15, atk: 0.01, filt: { type: 'bandpass', f: 1800, q: 1 } });
+    tone(V, { t: 0.04, f: 900, type: 'triangle', d: 0.04, amp: 0.08 });
+    tone(V, { t: 0.09, f: 1000, type: 'triangle', d: 0.04, amp: 0.08 });
+  },
+  heat(V) {
+    for (const t of [0, 0.18]) {
+      tone(V, { t, f: 520, type: 'square', d: 0.1, amp: 0.12, atk: 0.005, filt: { type: 'lowpass', f: 1400 } });
+      tone(V, { t, f: 526, d: 0.1, amp: 0.08, atk: 0.005 });
+    }
+  },
+  win(V) { [523, 659, 784, 1047].forEach((f, i) => tone(V, { t: i * 0.11, f, type: 'triangle', d: 0.35, amp: 0.12, atk: 0.003 })); },
+  ring(V) {
+    tone(V, { f: 1200, d: 1.2, amp: 0.15, atk: 0.003 });
+    tone(V, { f: 1200 * 2.76, d: 0.5, amp: 0.05, atk: 0.002 });
+  },
+  empty(V) {
+    nz(V, { d: 0.012, amp: 0.25, filt: { type: 'highpass', f: 4000 } });
+    tone(V, { f: 1800, d: 0.02, amp: 0.05 });
+  },
+  dice(V) {
+    for (let i = 0; i < 6; i++) nz(V, { t: i * rnd(0.04, 0.07), d: 0.02, amp: 0.2, atk: 0.001, filt: { type: 'bandpass', f: 3000, q: 2 } });
+  },
+  pickup(V) {
+    tone(V, { f: 700, d: 0.08, amp: 0.12, atk: 0.003 });
+    tone(V, { t: 0.06, f: 1050, d: 0.12, amp: 0.12, atk: 0.003 });
+  },
+};
+
+// ---------------------------------------------------------------- engines
+const ENG = { ship: { f: 52, cut: 420, nz: 700 }, car: { f: 38, cut: 260, nz: 350 }, bike: { f: 64, cut: 620, nz: 1100 } };
+
+function engRig(k) {
+  const c = ctx, out = c.createGain(), lp = c.createBiquadFilter(), o1 = c.createOscillator(), o2 = c.createOscillator();
+  const g2 = c.createGain(), ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain();
+  out.gain.value = 0;
+  out.connect(engBus);
+  lp.type = 'lowpass'; lp.frequency.value = k.cut; lp.Q.value = 3; lp.connect(out);
+  o1.type = 'sawtooth'; o1.frequency.value = k.f; o1.connect(lp);
+  o2.type = 'square'; o2.frequency.value = k.f * 2.01; g2.gain.value = 0.3; o2.connect(g2); g2.connect(lp);
+  ns.buffer = noiseBuf; ns.loop = true;
+  bp.type = 'bandpass'; bp.frequency.value = k.nz; bp.Q.value = 0.9;
+  ng.gain.value = 0.5; ns.connect(bp); bp.connect(ng); ng.connect(out);
+  o1.start(); o2.start(); ns.start(0, Math.random());
+  return { ...k, out, lp, o1, o2 };
+}
+
+// ---------------------------------------------------------------- ambience beds
+const BEDS = { city: 0.5, space: 0.55, interior: 0.45 };
+
+function buildBeds() {
+  const c = ctx;
+  const bed = name => { const g = c.createGain(); g.gain.value = 0; g.connect(ambBus); beds[name] = g; return g; };
+  const osc = (f, dst, amp) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = amp; o.connect(g); g.connect(dst); o.start(); };
+  const lfo = (rate, depth, param) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); };
+  const noise = dst => { const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.connect(dst); s.start(0, Math.random()); };
+  const filt = (type, f, q, dst) => { const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; fl.connect(dst); return fl; };
+  const gain = (v, dst) => { const g = c.createGain(); g.gain.value = v; g.connect(dst); return g; };
+
+  const city = bed('city'), cityLp = filt('lowpass', 260, 0.7, city);
+  osc(52, cityLp, 0.25);
+  osc(78.5, cityLp, 0.08);
+  const wind = gain(0.12, city);
+  lfo(0.09, 0.07, wind.gain);
+  noise(filt('bandpass', 650, 0.5, wind));
+
+  const space = bed('space'), spaceLp = filt('lowpass', 380, 0.8, space);
+  osc(36, spaceLp, 0.3);
+  osc(54.2, spaceLp, 0.14);
+  osc(72.6, spaceLp, 0.08);
+  lfo(0.03, 120, spaceLp.frequency);
+  noise(filt('highpass', 5000, 0.7, gain(0.008, space)));
+
+  const inter = bed('interior');
+  osc(110, inter, 0.16);
+  osc(220.5, inter, 0.05);
+  const vent = gain(0.12, inter);
+  lfo(0.15, 0.06, vent.gain);
+  noise(filt('bandpass', 320, 2.5, vent));
+}
+
+function horn(t) {
+  const c = ctx, o = c.createGain(), s = c.createGain(), V = open(o);
+  s.gain.value = 0.6;
+  o.connect(ambBus); o.connect(s); s.connect(verbIn);
+  V.nodes.push(o, s);
+  V.t0 = t; V.v = rnd(0.5, 0.9);
+  const f = pickOf([174.6, 146.8, 220]);
+  tone(V, { f, type: 'sawtooth', d: 2.8, amp: 0.05, atk: 0.5, rel: 1.8, det: 5, filt: { type: 'lowpass', f: 700, q: 2 } });
+  tone(V, { f: f * 1.5, type: 'sawtooth', d: 2.2, amp: 0.025, atk: 0.6, rel: 1.4, filt: { type: 'lowpass', f: 900, q: 2 } });
+}
+
+// ---------------------------------------------------------------- music
+// Original generative score. Each bar is generated just ahead of time by the lookahead pump.
+const TITLE_PROG = [[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]]; // Am G F E
+const CALM_PROG = [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52]];   // Dm Bb C Am
+const LEAD = [69, 71, 72, 74, 76, 77, 79, 81];
+const DOR = [62, 64, 65, 67, 69, 71, 72, 74];
+const BASS = [[33, 33, 45, 33, 40, 38, 33, 31], [33, 36, 33, 45, 40, 33, 38, 36]];
+
+function pad(T, t, d, notes, amp) {
+  const V = open(T.out); V.t0 = t;
+  for (const m of notes) tone(V, { f: hz(m), type: 'sawtooth', d, amp, atk: 1.2, rel: 2.2, det: rnd(-6, 6), filt: { type: 'lowpass', f: 900, q: 0.5 } });
+}
+
+function bell(T, t, m, amp) {
+  const V = open(T.out); V.t0 = t;
+  tone(V, { f: hz(m), d: 2.8, amp, atk: 0.006 });
+  tone(V, { f: hz(m) * 2.76, d: 1.1, amp: amp * 0.3, atk: 0.004 });
+}
+
+function titleBar(T, t, n, b) {
+  pad(T, t, b + 2.5, TITLE_PROG[n & 3].map(m => m - 12), 0.05);
+  for (let j = 0; j < 3; j++) {
+    if (Math.random() < 0.55) {
+      T.deg = clamp(T.deg + pickOf([-2, -1, -1, 1, 1, 2, 3, -3, 0]), 0, LEAD.length - 1);
+      bell(T, t + (j / 3) * b + rnd(0, 0.12), LEAD[T.deg], 0.07);
+    }
+  }
+}
+
+function calmBar(T, t, n, b) {
+  if (n % 2 === 0) pad(T, t, 2 * b + 1.5, CALM_PROG[(n >> 1) & 3], 0.045);
+  for (let j = 0; j < 8; j++) {
+    if (Math.random() < 0.3) {
+      const V = open(T.out); V.t0 = t + (j * b) / 8 + rnd(0, 0.02);
+      tone(V, { f: hz(pickOf(DOR)), type: 'triangle', d: 0.9, amp: 0.12, atk: 0.003, filt: { type: 'lowpass', f: 2400 } });
+    }
+  }
+}
+
+// 5-against-4: five kicks spread over the four-beat bar, against four beats of snare and hats; bass ostinato in eighths.
+function combatBar(T, t, n, b) {
+  for (let k = 0; k < 5; k++) {
+    const V = open(T.out); V.t0 = t + (k * b) / 5;
+    tone(V, { f: 120, to: 42, sw: 0.12, d: 0.26, amp: 0.45, atk: 0.002 });
+  }
+  for (let k = 0; k < 4; k++) {
+    const V = open(T.out); V.t0 = t + (k * b) / 4;
+    if (k % 2 === 1) nz(V, { d: 0.14, amp: 0.22, filt: { type: 'bandpass', f: 1100, q: 1 } });
+    nz(V, { d: 0.03, amp: 0.05, atk: 0.001, filt: { type: 'highpass', f: 7000 } });
+  }
+  const pat = BASS[n & 1];
+  for (let j = 0; j < 8; j++) {
+    const V = open(T.out); V.t0 = t + (j * b) / 8;
+    tone(V, { f: hz(pat[j]), type: 'sawtooth', d: 0.2, amp: 0.12, atk: 0.004, filt: { type: 'lowpass', f: 260, q: 3 } });
+  }
+}
+
+// bpm sets the beat; each bar is four beats.
+const SCORE = {
+  title: { bpm: 60, gain: 0.42, bar: titleBar },
+  calm: { bpm: 84, gain: 0.4, bar: calmBar },
+  combat: { bpm: 132, gain: 0.5, bar: combatBar },
+};
+
+function startTrack(name) {
+  const now = ctx.currentTime, out = ctx.createGain(), send = ctx.createGain();
+  out.gain.setValueAtTime(0, now);
+  out.gain.linearRampToValueAtTime(SCORE[name].gain, now + MUSIC_FADE);
+  send.gain.value = 0.2;
+  out.connect(musBus); out.connect(send); send.connect(verbIn);
+  tracks.push({ name, out, send, next: now + 0.1, bar: 0, deg: 3, dead: false });
+}
+
+function stopTrack(T) {
+  const now = ctx.currentTime;
+  T.dead = true;
+  T.out.gain.cancelScheduledValues(now);
+  T.out.gain.setValueAtTime(T.out.gain.value, now);
+  T.out.gain.linearRampToValueAtTime(0, now + MUSIC_FADE);
+  setTimeout(() => {
+    T.out.disconnect(); T.send.disconnect();
+    const i = tracks.indexOf(T);
+    if (i >= 0) tracks.splice(i, 1);
+  }, MUSIC_FADE * 1000 + 200);
+}
+
+// ---------------------------------------------------------------- scheduler
+function pump() {
+  if (!ctx || ctx.state !== 'running' || hidden()) return;
+  const now = ctx.currentTime;
+  for (const T of tracks) {
+    if (T.dead) continue;
+    const S = SCORE[T.name], b = 240 / S.bpm;
+    if (T.next < now) T.next = now + 0.05;
+    while (T.next < now + 0.4) { S.bar(T, T.next, T.bar++, b); T.next += b; }
+  }
+  if (bedKind === 'city' && now > nextHorn) { horn(now + 0.05); nextHorn = now + rnd(7, 16); }
+}
+
+// ---------------------------------------------------------------- public API
+export const audio = {
+  init() {
+    if (ctx) { if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {}); return; }
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const c = new AC();
+      noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const nd = noiseBuf.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+      master = c.createGain(); master.gain.value = vol;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
+      master.connect(comp); comp.connect(c.destination);
+
+      sfxBus = c.createGain(); sfxBus.connect(master);
+      musBus = c.createGain(); musBus.gain.value = 0.8; musBus.connect(master);
+      ambBus = c.createGain(); ambBus.gain.value = 0.7; ambBus.connect(master);
+      engBus = c.createGain(); engBus.gain.value = 0.6; engBus.connect(master);
+
+      verbIn = c.createGain();
+      const conv = c.createConvolver(), verbOut = c.createGain();
+      conv.buffer = irBuffer(c); verbOut.gain.value = 0.5;
+      verbIn.connect(conv); conv.connect(verbOut); verbOut.connect(master);
+
+      ctx = c;
+      timer = setInterval(pump, 80);
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
+        });
+      }
+      if (!hidden()) c.resume().catch(() => {});
+    } catch (e) {
+      ctx = null;
+    }
+  },
+
+  setVolume(v) {
+    vol = clamp(+v || 0, 0, 1);
+    if (master) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
+  },
+
+  sfx(name, o = {}) {
+    const R = SFX[name];
+    if (!ctx || ctx.state !== 'running' || !R || active >= MAX_VOICES) return;
+    const now = ctx.currentTime;
+    if (lastPlay[name] !== undefined && now - lastPlay[name] < THROTTLE) return;
+    lastPlay[name] = now;
+
+    const c = ctx, pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), send = c.createGain();
+    if (pan.pan) pan.pan.value = clamp(o.pan || 0, -1, 1);
+    send.gain.value = 0.12;
+    pan.connect(sfxBus); pan.connect(send); send.connect(verbIn);
+
+    const V = open(pan);
+    V.nodes.push(pan, send);
+    V.send = send;
+    V.t0 = now + 0.005;
+    V.f = (o.pitch || 1) * (1 + rnd(-0.03, 0.03));
+    V.v = o.vol ?? 1;
+    V.onDone = () => { active--; };
+    active++;
+    R(V);
+    if (V.live === 0) { active--; V.nodes.forEach(n => n.disconnect()); }
+  },
+
+  engine(on, throttle = 0, kind = 'ship') {
+    if (!ctx) return;
+    const k = ENG[kind] ? kind : 'ship';
+    if (!engines[k]) { if (!on) return; engines[k] = engRig(ENG[k]); }
+    const e = engines[k], t = ctx.currentTime, x = on ? clamp(throttle, 0, 1) : 0;
+    e.o1.frequency.setTargetAtTime(e.f * (1 + 1.1 * x), t, 0.1);
+    e.o2.frequency.setTargetAtTime(e.f * 2.01 * (1 + 1.1 * x), t, 0.1);
+    e.lp.frequency.setTargetAtTime(e.cut * (0.5 + 2 * x), t, 0.2);
+    e.out.gain.setTargetAtTime(on ? 0.04 + 0.12 * x : 0, t, on ? 0.25 : 0.2);
+  },
+
+  ambience(kind = 'off') {
+    if (!ctx) return;
+    if (!beds.city) buildBeds();
+    bedKind = kind in BEDS ? kind : 'off';
+    const t = ctx.currentTime;
+    for (const k in beds) beds[k].gain.setTargetAtTime(k === bedKind ? BEDS[k] : 0, t, 1.2);
+  },
+
+  music(name = 'off') {
+    if (!ctx) return;
+    const want = SCORE[name] ? name : null;
+    const live = tracks.filter(T => !T.dead);
+    if (live.length === 1 && live[0].name === want) return;
+    live.forEach(stopTrack);
+    if (want) startTrack(want);
+  },
+};

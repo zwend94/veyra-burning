@@ -1,0 +1,59 @@
+// Keyboard + mouse (pointer lock when allowed, drag/cursor fallback), gamepad, touch.
+import { G, clamp } from './core.js';
+export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false };
+const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'down', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', KeyV: 'view', KeyX: 'flip', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
+const now = {}, edge = {}, src = {};
+function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = on; const v = Object.values(s).some(Boolean); if (v && !now[a]) edge[a] = true; now[a] = v; }
+export const down = a => !!now[a];
+export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
+export const clearEdges = () => { for (const k in edge) edge[k] = false; };
+export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; }
+let cv, ever = false, refused = false;
+export function lock() { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; }); } catch { } }
+export function initInput(canvas, playing) {
+  cv = canvas; inp.touch = matchMedia('(pointer:coarse)').matches;
+  addEventListener('keydown', e => { const a = MAP[e.code]; if (!a) return; if (playing()) { e.preventDefault(); if (!e.repeat) set(a, true); } });
+  addEventListener('keyup', e => { const a = MAP[e.code]; if (a) set(a, false); });
+  addEventListener('blur', releaseAll);
+  document.addEventListener('pointerlockchange', () => { const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked; if (inp.locked) refused = false; if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l'); });
+  cv.addEventListener('mousedown', e => { if (!playing() || inp.touch) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? 'aim' : 'fire', true, 'm'); });
+  addEventListener('mouseup', e => { set(e.button === 2 ? 'aim' : 'fire', false, 'm'); });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('mousemove', e => { inp.cx = e.clientX / innerWidth * 2 - 1; inp.cy = e.clientY / innerHeight * 2 - 1; if (playing()) { inp.mx += clamp(e.movementX, -200, 200); inp.my += clamp(e.movementY, -200, 200); } });
+  if (inp.touch) initTouch();
+}
+function initTouch() {
+  const st = document.getElementById('tl-stick'); let id = null, ox = 0, oy = 0;
+  if (st) {
+    const mv = e => { for (const t of e.changedTouches) if (t.identifier === id) { const x = clamp((t.clientX - ox) / 55, -1, 1), y = clamp((t.clientY - oy) / 55, -1, 1); inp.tx = x; inp.ty = y; st.style.setProperty('--x', x * 34 + 'px'); st.style.setProperty('--y', y * 34 + 'px'); } e.preventDefault(); };
+    const up = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; inp.tx = inp.ty = 0; st.style.setProperty('--x', '0px'); st.style.setProperty('--y', '0px'); } };
+    st.addEventListener('touchstart', e => { const t = e.changedTouches[0], b = st.getBoundingClientRect(); id = t.identifier; ox = b.left + b.width / 2; oy = b.top + b.height / 2; mv(e); }, { passive: false }); st.addEventListener('touchmove', mv, { passive: false }); st.addEventListener('touchend', up); st.addEventListener('touchcancel', up);
+  }
+  let lid = null, px = 0, py = 0; const zone = [cv, document.getElementById('tl-look')].filter(Boolean);
+  for (const z of zone) {
+    z.addEventListener('touchstart', e => { const t = e.changedTouches[0]; if (lid === null) { lid = t.identifier; px = t.clientX; py = t.clientY; } e.preventDefault(); }, { passive: false });
+    z.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lid) { inp.mx += (t.clientX - px) * 2.4; inp.my += (t.clientY - py) * 2.4; px = t.clientX; py = t.clientY; } e.preventDefault(); }, { passive: false });
+    for (const k of ['touchend', 'touchcancel']) z.addEventListener(k, e => { for (const t of e.changedTouches) if (t.identifier === lid) lid = null; });
+  }
+  document.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; b.addEventListener('touchstart', e => { set(a, true, 't'); e.preventDefault(); }, { passive: false }); for (const k of ['touchend', 'touchcancel']) b.addEventListener(k, () => set(a, false, 't')); });
+}
+const PAD = { 0: 'jump', 1: 'down', 2: 'act', 3: 'target', 4: 'missile', 5: 'boost', 6: 'aim', 7: 'fire', 8: 'map', 9: 'menu', 10: 'boost', 11: 'view', 12: 'call', 13: 'charge', 14: 'skip', 15: 'flip' };
+const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
+// Without pointer lock the cursor stops at the window edge, so keep turning while it rests there
+const edgeTurn = (v, flying) => inp.locked || inp.touch || flying || Math.abs(v) < .82 ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - .82) / .15);
+// Call once per frame before the game reads input
+export function pollInput(dt, flying) {
+  const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
+  if (g) { inp.padOn = true; for (const b in PAD) set(PAD[b], !!g.buttons[b]?.pressed, 'p' + b); px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
+  const ax = (down('ar') ? 1 : 0) - (down('al') ? 1 : 0), ay = (down('ad') ? 1 : 0) - (down('au') ? 1 : 0), s = G.sens * .0022;
+  inp.x = clamp((down('right') ? 1 : 0) - (down('left') ? 1 : 0) + px + (inp.tx || 0), -1, 1); inp.y = clamp((down('fwd') ? 1 : 0) - (down('back') ? 1 : 0) - py - (inp.ty || 0), -1, 1);
+  const iv = G.invert ? -1 : 1;
+  inp.lx = (inp.mx * s) + edgeTurn(inp.cx, flying) * 2.2 * dt + (rx * Math.abs(rx) * 2.8 + ax * 1.9) * dt; inp.ly = (inp.my * s + edgeTurn(inp.cy, flying) * 1.1 * dt + (ry * Math.abs(ry) * 2 + ay * 1.4) * dt) * iv;
+  if (flying) {
+    const k = inp.stick;
+    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
+    else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } const d = Math.exp(-(inp.touch ? 2.6 : 1.15) * dt); k.x *= d; k.y *= d; }
+    else { const f = v => { const a = Math.abs(v); return a < .06 ? 0 : clamp(Math.sign(v) * (a - .06) * 1.5, -1, 1); }; k.x = f(inp.cx); k.y = f(inp.cy) * iv; }
+  }
+  inp.mx = inp.my = 0;
+}

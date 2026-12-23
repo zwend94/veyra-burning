@@ -1,0 +1,726 @@
+// Walkable platforms hanging in Veyra: layout, props, colliders and walk points.
+import { THREE, Kit, mats, sign, rng } from './core.js';
+
+export const DISTRICTS = [
+  { id: 'halden', name: 'Halden Terrace', cx: 0, cz: 0, y: 0, blurb: 'Home port. Warm brick, loud cantinas, honest grease.' },
+  { id: 'glass', name: 'Glass Market', cx: 5, cz: -3, y: 60, blurb: 'Awnings in every colour. Everything has a price.' },
+  { id: 'court', name: 'Sovereign Court', cx: -6, cz: -5, y: 180, blurb: 'Dominion garrison. Violet banners, quiet boots.' },
+  { id: 'canopy', name: 'Canopy Gardens', cx: 3, cz: 7, y: 260, blurb: 'Terraces, clear water and glass domes for those who can pay.' },
+  { id: 'sump', name: 'The Sump', cx: -4, cz: 4, y: -480, blurb: 'Steam, neon and scrap beneath the city.' },
+];
+
+const PI = Math.PI, H = PI / 2;
+const quad = new THREE.PlaneGeometry(1, 1).toNonIndexed();
+const gem = new THREE.IcosahedronGeometry(0.5, 0);
+const blob = new THREE.IcosahedronGeometry(0.5, 1);
+const dome = new THREE.SphereGeometry(0.5, 14, 6, 0, PI * 2, 0, H).toNonIndexed();
+const arc = new THREE.TorusGeometry(1, 0.014, 3, 14, PI).toNonIndexed();
+
+const STYLE = {
+  halden: { deck: 0x8a7668, street: 0x564a44, line: 0xc9873f, trim: 0xd9a441, glow: 0xffb45e, rail: 0x8a5a3c, under: 0x4a3a32,
+    walls: [0xa4573a, 0xc08a5c, 0x8a4a32, 0xb59a78, 0x6f5a4c, 0x3f6a68], win: [0xffd79a, 0xffb45e, 0xffe9c4], litP: 0.55, h: [22, 52], lamp: 0xffb45e, folk: 46 },
+  glass: { deck: 0x76838e, street: 0x46505c, line: 0x58d8d0, trim: 0xe85d9a, glow: 0x6ff0e0, rail: 0x4f7f86, under: 0x2f4650,
+    walls: [0x2b6e73, 0x376d92, 0x5c4a86, 0xc9c2b4, 0x1f5560], win: [0x9ff5ee, 0xffd1e6, 0xfff0a8, 0x8fc6ff], litP: 0.68, h: [28, 66], lamp: 0x8ff2ea, folk: 60 },
+  court: { deck: 0x72707f, street: 0x4a4957, line: 0x7d55d8, trim: 0x8f8aa0, glow: 0xa06bff, rail: 0x6e6b88, under: 0x3c3c4a,
+    walls: [0x57556a, 0x67647a, 0x4a4a5c], win: [0xa06bff, 0xc9b0ff, 0xdfe2ff], litP: 0.3, h: [44, 90], lamp: 0xa06bff, folk: 34 },
+  canopy: { deck: 0xc4bcaa, street: 0xa69c88, line: 0xd9b45a, trim: 0xd9a441, glow: 0xffe6b0, rail: 0xd9c9a0, under: 0x8f8878,
+    walls: [0xe8dcc0, 0xdcd8cc, 0xf0e9da, 0xb9ccc0], win: [0xffe6b0, 0xcdf6ff, 0xffffff], litP: 0.35, h: [32, 72], lamp: 0xffe2a8, folk: 40 },
+  sump: { deck: 0x6c6356, street: 0x494338, line: 0x7a8a2f, trim: 0x8a5230, glow: 0x7dff5a, rail: 0x8a5c3e, under: 0x44362c,
+    walls: [0x7a5e48, 0x61695a, 0x8a6844, 0x55555e, 0x935640], win: [0x9dff62, 0xff4fa8, 0x46e8ff, 0xffa53d], litP: 0.28, h: [20, 46], lamp: 0x7dff5a, folk: 52 },
+};
+
+// Rows run north (-z) to south. T tower, M market, P park, C centre, others are places (letter:door direction).
+const LAYOUT = {
+  halden: ['T T M T T', 'T P a0 T M', 'M c1 C d3 g1', 'T M b2 P T', 'T T T M T'],
+  glass: ['T M T M T', 'M n0 N T M', 'T v1 C t3 M', 'M T s2 M T', 'T M T M T'],
+  court: ['T T P T T', 'T k0 Y r0 T', 'T q1 C T T', 'T T m2 T T', 'T P T P T'],
+  canopy: ['T P R T P', 'P h0 P T P', 'T P C e3 T', 'P T P P T', 'P T P T P'],
+  sump: ['T F T T T', 'T x0 M K T', 'F T C M T', 'T M u2 T F', 'T T F T T'],
+};
+
+export function buildDistrict(def) {
+  const id = def.id, S = STYLE[id], R = rng(9000 + DISTRICTS.findIndex(d => d.id === id) * 131);
+  const ox = (def.cx + 0.5) * 320, oy = def.y, oz = (def.cz + 0.5) * 320;
+  const K = new Kit(), group = new THREE.Group();
+  group.position.set(ox, oy, oz);
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [];
+  const pk = a => a[Math.floor(R() * a.length) % a.length];
+  const between = (a, b) => a + R() * (b - a);
+
+  // A frame places content at (fx,fz), turned by quarter turns; its local +z is the front.
+  function frame(fx, fz, dir = 0) {
+    const yaw = dir * H, c = Math.round(Math.cos(yaw)), s = Math.round(Math.sin(yaw));
+    const tx = (x, z) => [fx + x * c + z * s, fz - x * s + z * c];
+    const F = {
+      yaw,
+      add(geo, col, x, y, z, sx, sy, sz, o = {}) {
+        K.add(geo, col, x, y, z, sx, sy, sz, o);
+        const L = o.glow ? K.g : K.l, p = L[L.length - 1].p;
+        for (let i = 0; i < p.length; i += 3) { const X = p[i], Z = p[i + 2]; p[i] = fx + X * c + Z * s; p[i + 2] = fz - X * s + Z * c; }
+      },
+      // box by footprint centre and height range
+      b(x, z, w, d, y0, y1, col, o) { F.add(unit, col, x, (y0 + y1) / 2, z, w, y1 - y0, d, o); },
+      col(x, z, w, d, y0, y1) {
+        const [ax, az] = tx(x - w / 2, z - d / 2), [bx, bz] = tx(x + w / 2, z + d / 2);
+        boxes.push({ x0: ox + Math.min(ax, bx), y0: oy + y0, z0: oz + Math.min(az, bz), x1: ox + Math.max(ax, bx), y1: oy + y1, z1: oz + Math.max(az, bz) });
+      },
+      solid(x, z, w, d, y0, y1, col, o) { F.b(x, z, w, d, y0, y1, col, o); F.col(x, z, w, d, y0, y1); },
+      cyl(x, y, z, rt, rb, h, col, o = {}) {
+        const seg = o.seg || 8, key = rt + '|' + rb + '|' + seg;
+        const g = cylCache[key] || (cylCache[key] = new THREE.CylinderGeometry(rt, rb, 1, seg).toNonIndexed());
+        F.add(g, col, x, y, z, 1, h, 1, o);
+      },
+      win(x, y, z, w, h, col, ry = 0, o) { F.add(quad, col, x, y, z, w, h, 1, { ...o, ry }); },
+      node(x, z, y = 0) { const [a, b] = tx(x, z); nodes.push([ox + a, oy + y, oz + b]); },
+      npc(who, x, z, role, ry = 0, y = 0) { const [a, b] = tx(x, z); npcs.push({ id: who, x: ox + a, y: oy + y, z: oz + b, yaw: yaw + ry, role }); },
+      spot(name, x, z, y = 0) { const [a, b] = tx(x, z); spots[name] = { x: ox + a, y: oy + y, z: oz + b }; },
+      lamp(x, y, z, col = S.lamp) { const [a, b] = tx(x, z); if (lamps.length < 14) lamps.push([ox + a, oy + y, oz + b, col]); },
+      sign(text, w, color, x, y, z, ry = 0, o) {
+        const m = sign(text, w, color, o), [a, b] = tx(x, z);
+        m.material.side = THREE.FrontSide; m.position.set(a, y, b); m.rotation.y = yaw + ry; group.add(m);
+      },
+    };
+    return F;
+  }
+  const W = frame(0, 0);
+
+  // ------------------------------------------------------------ props (all solid ones carry colliders)
+  function lampPost(F, x, z) {
+    F.cyl(x, 2.3, z, 0.09, 0.14, 4.6, 0x2c2c32, { seg: 6 }); F.b(x, z, 0.5, 0.5, 0, 0.3, S.trim);
+    F.b(x, z, 0.8, 0.8, 4.55, 4.75, 0x2c2c32); F.b(x, z, 0.5, 0.5, 4.25, 4.55, S.lamp, { glow: id === 'court' ? 2 : 1.6 });
+    F.col(x, z, 0.3, 0.3, 0, 4.6);
+  }
+  function bench(F, x, z, alongX) {
+    const w = alongX ? 2.6 : 0.7, d = alongX ? 0.7 : 2.6;
+    F.b(x, z, w, d, 0.4, 0.55, id === 'canopy' ? 0xf3ecd8 : 0x7a5a42);
+    for (const e of [-1, 1]) F.b(x + (alongX ? e : 0), z + (alongX ? 0 : e), 0.25, 0.25, 0, 0.4, 0x2c2c32);
+    F.col(x, z, w, d, 0, 0.6);
+  }
+  function crate(F, x, z, s, y = 0, col = pk([0x8a6a42, 0x6f7a5a, 0x7d8590, 0x8a4a32]), solid = true) {
+    if (solid) F.col(x, z, s, s, y, y + s);
+    F.b(x, z, s, s, y, y + s, col); F.b(x, z, s + 0.04, s + 0.04, y + s * 0.42, y + s * 0.56, 0x3a3230);
+  }
+  function crates(F, x, z) {
+    const c = [0x8a6a42, 0x6f7a5a, 0x7d8590, 0x8a4a32];
+    F.col(x, z + 0.6, 1.3, 2.5, 0, 1.3); crate(F, x, z, 1.3, 0, pk(c), false); crate(F, x, z + 1.35, 1, 0, pk(c), false); if (R() < 0.6) crate(F, x, z, 0.8, 1.3);
+  }
+  function barrel(F, x, z, col) {
+    F.cyl(x, 0.6, z, 0.42, 0.42, 1.2, col); F.cyl(x, 0.9, z, 0.45, 0.45, 0.1, 0x2c2c32); F.col(x, z, 0.8, 0.8, 0, 1.2);
+  }
+  function tree(F, x, z, s = 1, y = 0, solid = true) {
+    F.cyl(x, y + 1.3 * s, z, 0.14 * s, 0.24 * s, 2.6 * s, 0x6a4a34, { seg: 6 });
+    const leaf = id === 'canopy' ? pk([0x4f8a4c, 0x6fae58, 0x3d7a5a, 0xe79ab0]) : id === 'court' ? 0x3a4a48 : pk([0x4f8a4c, 0x5f7a3a, 0x3f6a42]);
+    for (let i = 0; i < 3; i++) F.add(i || id !== 'canopy' ? gem : blob, leaf, x + between(-0.8, 0.8) * s * (i ? 1 : 0), y + (3 + i * 0.6) * s, z + between(-0.8, 0.8) * s * (i ? 1 : 0), (2.9 - i * 0.55) * s, (2.1 - i * 0.3) * s, (2.9 - i * 0.55) * s, { ry: R() * 3 });
+    if (solid) F.col(x, z, 0.5, 0.5, y, y + 2.6 * s);
+  }
+  function planter(F, x, z, w = 2, d = 2, green = true) {
+    F.solid(x, z, w, d, 0, 0.7, id === 'canopy' ? 0xd8d0bc : 0x6a625c); F.b(x, z, w - 0.3, d - 0.3, 0.68, 0.74, 0x3a2c22);
+    if (!green) return;
+    const col = id === 'sump' ? 0x6a7a2a : id === 'court' ? 0x3a4a48 : C_LEAF();
+    for (let i = 0; i < 3; i++) F.add(gem, col, x + (i - 1) * w * 0.25, 1, z + (i - 1) * d * 0.25, 0.9, 0.8, 0.9, { ry: R() * 3 });
+    if (id === 'canopy' || id === 'halden') F.add(gem, pk([0xe0622d, 0xe79ab0, 0xf2d060]), x + 0.3, 1.3, z - 0.2, 0.4, 0.4, 0.4);
+  }
+  const C_LEAF = () => pk([0x4f8a4c, 0x6fae58, 0x3d7a5a]);
+  function vending(F, x, z, ry) {
+    const dir = frame0(F, x, z, ry), col = pk([0xc4562a, 0x2b6e73, 0x4a2f48, 0x3a4a6a]);
+    dir.solid(0, 0, 1.4, 0.9, 0, 2.3, col); dir.win(-0.15, 1.45, 0.46, 0.85, 1.2, pk(S.win), 0, { glow: 1 });
+    dir.b(0.48, 0.47, 0.22, 0.03, 0.9, 1.5, 0x15161c); dir.b(0, 0.47, 0.9, 0.04, 0.35, 0.6, 0x15161c);
+  }
+  // helper: child frame at a point of a parent frame
+  function frame0(P, x, z, ry) {
+    const c = {};
+    const q = Math.round(ry / H) & 3, cs = [1, 0, -1, 0][q], sn = [0, 1, 0, -1][q];
+    const map = (a, b) => [x + a * cs + b * sn, z - a * sn + b * cs];
+    c.col = (a, b, w, d, y0, y1) => { const [u, v] = map(a, b); P.col(u, v, q & 1 ? d : w, q & 1 ? w : d, y0, y1); };
+    c.solid = (a, b, w, d, y0, y1, col, o) => { const [u, v] = map(a, b); P.solid(u, v, q & 1 ? d : w, q & 1 ? w : d, y0, y1, col, o); };
+    c.b = (a, b, w, d, y0, y1, col, o) => { const [u, v] = map(a, b); P.b(u, v, q & 1 ? d : w, q & 1 ? w : d, y0, y1, col, o); };
+    c.win = (a, y, b, w, h, col, r = 0, o) => { const [u, v] = map(a, b); P.win(u, y, v, w, h, col, r + q * H, o); };
+    return c;
+  }
+  function kiosk(F, x, z, ry) {
+    const k = frame0(F, x, z, ry), col = pk(S.walls);
+    k.solid(0, 0, 2.2, 2.2, 0, 2.6, col); k.b(0, 0, 2.9, 2.9, 2.6, 2.85, S.trim); k.b(0, 0, 1.6, 1.6, 2.85, 3.2, col);
+    k.win(0, 1.6, 1.12, 1.7, 1, pk(S.win), 0, { glow: 1 }); k.b(0, 1.2, 1.9, 0.3, 0.95, 1.05, 0x2c2c32);
+  }
+  function console_(F, x, z, col = S.glow) {
+    F.solid(x, z, 1.6, 0.7, 0, 1, 0x2c2c34); F.b(x, z - 0.15, 1.5, 0.12, 1, 1.9, 0x1a1b22);
+    F.win(x, 1.45, z - 0.08, 1.3, 0.7, col, 0, { glow: 1.4 }); F.b(x, z + 0.2, 1.2, 0.25, 1, 1.05, col, { glow: 1.2 });
+  }
+  function table(F, x, z, r = 0.9) {
+    F.cyl(x, 0.45, z, 0.1, 0.2, 0.9, 0x2c2c32, { seg: 6 }); F.cyl(x, 0.93, z, r, r, 0.1, 0x8a6a48, { seg: 10 }); F.col(x, z, r * 1.6, r * 1.6, 0, 0.98);
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + R(); F.cyl(x + Math.cos(a) * (r + 0.55), 0.25, z + Math.sin(a) * (r + 0.55), 0.3, 0.24, 0.5, 0x5a3a30, { seg: 6 }); }
+    F.add(gem, pk(S.win), x + 0.25, 1.08, z - 0.2, 0.2, 0.25, 0.2, { glow: 1.2 });
+  }
+  // Counter with a serving hatch at x, so whoever stands there faces +z with clear space.
+  function counter(F, x, z, w, col = 0x6a4432) {
+    const half = w / 2 - 1.2;
+    for (const e of [-1, 1]) {
+      const cx = x + e * (1.2 + half / 2);
+      F.solid(cx, z, half, 1, 0, 1.05, col); F.b(cx, z, half + 0.1, 1.15, 1.05, 1.15, S.trim);
+      F.b(cx, z + 0.52, half - 0.2, 0.05, 0.12, 0.2, S.glow, { glow: 1.3 });
+      for (let i = -half / 2 + 0.6; i < half / 2 - 0.3; i += 1.6) F.add(gem, pk(S.win), cx + i, 1.3, z, 0.25, 0.35, 0.25, { ry: i });
+    }
+  }
+  // Wall shelving of goods against a wall; alongX=false for side walls.
+  function shelves(F, x, z, len, alongX, cols, hgt = 3.4) {
+    const w = alongX ? len : 0.8, d = alongX ? 0.8 : len;
+    F.col(x, z, w, d, 0, hgt);
+    for (const e of [-1, 0, 1]) F.b(x + (alongX ? e * (len / 2 - 0.05) : 0), z + (alongX ? 0 : e * (len / 2 - 0.05)), alongX ? 0.1 : 0.8, alongX ? 0.8 : 0.1, 0, hgt, 0x3a3236);
+    for (let y = 0.2; y < hgt; y += 1.05) {
+      F.b(x, z, w, d, y, y + 0.08, 0x52444a);
+      for (let t = -len / 2 + 0.5; t < len / 2 - 0.3; t += between(0.6, 1.1)) {
+        const s = between(0.3, 0.55);
+        F.b(x + (alongX ? t : 0), z + (alongX ? 0 : t), s, s, y + 0.08, y + 0.08 + between(0.25, 0.8), pk(cols));
+      }
+    }
+  }
+  // Hover vehicle mock-up: showroom stock and repair jobs.
+  function mockCar(F, x, z, col, y = 0.7) {
+    F.b(x, z, 2.2, 4.6, y, y + 0.7, col); F.b(x, z + 0.4, 1.8, 2, y + 0.7, y + 1.3, 0x223848);
+    F.b(x, z - 2.4, 1.6, 0.3, y + 0.15, y + 0.45, 0xfff0c0, { glow: 1.4 });
+    for (const e of [-1, 1]) { F.cyl(x + e * 1.3, y + 0.25, z + 1.4, 0.4, 0.4, 1.4, 0x44464e, { rx: H }); F.cyl(x + e * 1.3, y + 0.25, z + 2.15, 0.28, 0.28, 0.08, S.glow, { rx: H, glow: 1.4 }); }
+    F.b(x, z, 1.2, 2.4, 0, y - 0.25, 0x3a3a42); F.col(x, z, 3.4, 4.9, 0, y + 1.3);
+  }
+  function banner(F, x, y, z, ry, len = 9) {
+    const k = frame0(F, x, z, ry);
+    k.b(0, 0.06, 2.6, 0.1, y - len, y, 0x45217a); k.b(0, 0.13, 0.35, 0.04, y - len + 1.2, y - 0.6, S.glow, { glow: 1.3 });
+    k.b(0, 0.14, 1.6, 0.04, y - len * 0.45, y - len * 0.45 + 0.35, S.glow, { glow: 1.3 }); k.b(0, 0.1, 3, 0.25, y, y + 0.25, S.trim);
+  }
+
+  // ------------------------------------------------------------ buildings
+  function tower(F, w, d, h) {
+    const wall = pk(S.walls), trim = id === 'court' ? 0x55536a : id === 'canopy' ? S.trim : pk(S.walls);
+    const low = h * between(0.55, 0.75), w2 = w * between(0.62, 0.82), d2 = d * between(0.62, 0.82);
+    F.col(0, 0, w, d, 0, low); F.col(0, 0, w2, d2, low, h);
+    F.b(0, 0, w, d, 0, low, wall); F.b(0, 0, w2, d2, low, h, wall);
+    F.b(0, 0, w + 0.3, d + 0.3, 0, 0.45, 0x35302e); F.b(0, 0, w + 0.5, d + 0.5, 4.4, 4.9, trim);
+    F.b(0, 0, w + 0.8, d + 0.8, low, low + 0.6, trim); F.b(0, 0, w2 + 0.8, d2 + 0.8, h, h + 0.8, trim);
+    const ledge = id === 'court' ? 0 : between(9, 15);
+    if (ledge) for (let y = 5 + ledge; y < low - 4; y += ledge) F.b(0, 0, w + 1, d + 1, y, y + 0.3, trim);
+    const floor = id === 'court' ? 5 : 3.8, lit = pk(S.win);
+    for (let f = 0; f < 4; f++) {
+      const g = frame0(F, 0, 0, f * H);
+      for (const [y0, y1, fw, fd] of [[6, low - 1.5, w, d], [low + 1.5, h - 1.5, w2, d2]]) {
+        const fwid = f & 1 ? fd : fw, out = (f & 1 ? fw : fd) / 2 + 0.06, n = Math.floor((fwid - 2) / 3.6), pitch = (fwid - 2) / n;
+        if (id === 'court') {
+          for (let i = 0; i < n; i += 1) {
+            const x = -fwid / 2 + 1 + pitch * (i + 0.5);
+            g.b(x + pitch / 2, out, 0.6, 0.6, y0 - 1.5, y1 + 1.5, 0x44424f);
+            if (i & 1) g.win(x, (y0 + y1) / 2, out, 0.45, y1 - y0, S.win[0], 0, { glow: 1.1 });
+            else for (let y = y0; y < y1 - 2; y += floor) if (R() < 0.22) g.win(x, y + 1.2, out, 1.8, 0.7, pk(S.win), 0, { glow: 1 });
+          }
+          continue;
+        }
+        for (let y = y0; y < y1 - 1.8; y += id === 'glass' || id === 'canopy' ? 4.4 : floor) {
+          if (id === 'glass' && R() < 0.14) { g.win(0, y + 1.2, out, fwid - 2, 1.9, lit, 0, { glow: 0.95 }); continue; }
+          for (let i = 0; i < n; i++) {
+            const on = R() < S.litP;
+            g.win(-fwid / 2 + 1 + pitch * (i + 0.5), y + 1.2, out, pitch * (id === 'sump' ? 0.45 : 0.62), id === 'canopy' ? 2.6 : 1.9, on ? (R() < 0.75 ? lit : pk(S.win)) : 0x1b222c, 0, on ? { glow: 1 } : undefined);
+          }
+        }
+      }
+      // street level: shuttered door, awning, pipework
+      const out = (f & 1 ? w : d) / 2, fwid = f & 1 ? d : w, dx = between(-fwid / 4, fwid / 4);
+      g.b(dx, out + 0.05, 3.2, 0.1, 0, 3.2, 0x26242a); g.b(dx, out + 0.12, 3.6, 0.08, 3.2, 3.45, S.glow, { glow: 1.2 });
+      if (id !== 'court') {
+        g.b(dx, out + 0.7, 4.6, 1.4, 3.6, 3.8, pk([0xc4562a, 0x2b6e73, 0xd9a441, 0x6b1f24, 0x4a2f48]));
+        for (const e of [-1, 1]) g.win(dx + e * 5, 2.2, out + 0.06, 3, 1.8, pk(S.win), 0, { glow: 0.9 });
+      } else banner(g, dx, 20, out + 0.1, 0, 13);
+      if (id === 'sump' || id === 'halden') g.b(-fwid / 2 + 0.8, out + 0.25, 0.45, 0.45, 0.45, low, 0x5a4a40);
+      if (id === 'sump' && R() < 0.7) g.b(fwid / 2 - 2.5, out + 0.35, 1.2, 0.2, 8, 17, pk(S.win), { glow: 1.3 });
+      if (id === 'canopy') for (let y = 9; y < low; y += 14) { g.b(0, out + 0.6, fwid * 0.7, 1.2, y, y + 0.4, 0xd8d0bc); for (let i = -1; i <= 1; i++) g.b(i * fwid * 0.22, out + 0.8, 1.8, 1, y + 0.4, y + between(0.9, 1.8), C_LEAF()); }
+    }
+    roofClutter(F, w2, d2, h + 0.8);
+    if (w - w2 > 4) roofClutter(F, w * 0.3, d * 0.3, low + 0.6, w2 / 2 + (w - w2) / 4);
+  }
+  function roofClutter(F, w, d, y, shift = 0) {
+    for (let i = 0; i < 3; i++) F.b(shift + between(-w, w) * 0.3 * (shift ? 0.3 : 1), between(-d, d) * 0.3, between(1.5, 3), between(1.5, 3), y, y + between(0.8, 2), 0x6a6a72);
+    if (shift) return;
+    if (id === 'canopy' && R() < 0.6) { F.add(dome, 0x8fd4d8, 0, y, 0, w * 0.8, w * 0.7, d * 0.8, { glow: 0.55 }); F.cyl(0, y + w * 0.35 + 2, 0, 0.05, 0.3, 4, S.trim); return; }
+    if (id === 'court') { F.b(0, 0, w * 0.3, d * 0.3, y, y + 7, 0x25252e); F.b(0, 0, w * 0.32, d * 0.32, y + 5, y + 5.5, S.glow, { glow: 1.6 }); F.cyl(0, y + 12, 0, 0.05, 0.25, 10, 0x8f8aa0); return; }
+    if (id === 'sump') for (let i = 0; i < 2; i++) { const x = (i - 0.5) * w * 0.5; F.cyl(x, y + 4, -d * 0.2, 0.9, 1.3, 8, 0x5c3426, { seg: 10 }); F.cyl(x, y + 7.4, -d * 0.2, 1.05, 1.05, 0.6, 0x2c2420); for (let p = 0; p < 3; p++) F.add(gem, 0x8a9086, x + p * 1.2, y + 9.5 + p * 2, -d * 0.2, 2 + p, 1.8 + p * 0.7, 2 + p, { ry: p }); }
+    else { const x = between(-w, w) * 0.2; for (const e of [-1, 1]) F.b(x + e, 0, 0.25, 0.25, y, y + 2.5, 0x4a3a32); F.cyl(x, y + 4.2, 0, 1.8, 1.8, 3.4, 0x8a5a42, { seg: 10 }); F.cyl(x, y + 6.6, 0, 0.1, 2, 1.4, 0x5a3a30, { seg: 10 }); }
+    const mx = between(-w, w) * 0.4, mh = between(5, 12);
+    F.cyl(mx, y + mh / 2, d * 0.3, 0.06, 0.12, mh, 0x55555c, { seg: 5 }); F.add(gem, 0xff4a3a, mx, y + mh + 0.2, d * 0.3, 0.45, 0.45, 0.45, { glow: 2 });
+  }
+
+  // Walk-in hall, 30 x 26 x 7 with a 6 x 5 doorway on +z
+  function hall(F, name, color, o = {}) {
+    const wall = o.wall ?? pk(S.walls), inner = o.inner ?? 0x8a7a6c, trim = S.trim;
+    F.solid(0, -12.7, 30, 0.6, 0, 7, wall);
+    for (const e of [-1, 1]) {
+      F.solid(e * 14.7, 0, 0.6, 26, 0, 7, wall); F.solid(e * 9, 12.7, 12, 0.6, 0, 7, wall);
+      F.b(e * 3.25, 13.05, 0.5, 0.15, 0, 5.25, trim); F.b(e * 3.55, 13.12, 0.12, 0.05, 0, 5.3, color, { glow: 1.6 });
+      for (const x of [6.6, 11.4]) { F.win(e * x, 2.6, 13.03, 3.6, 2.6, pk(S.win), 0, { glow: 0.85 }); F.b(e * x, 13.05, 0.15, 0.12, 1.3, 3.9, 0x2c2c32); F.b(e * x, 13.2, 4, 0.4, 1.05, 1.3, trim); }
+      F.b(e * 9, 13.7, 11, 1.4, 4.45, 4.65, o.awn ?? color);
+      F.b(e * 14.32, 0, 0.1, 24.8, 0, 1.2, 0x4a3a36); F.b(e * 14.3, 0, 0.12, 24.8, 1.2, 1.32, trim);
+      F.b(e * 14.3, 0, 0.1, 24.8, 4.4, 4.55, color, { glow: 1.2 });
+      for (const z of [-8, 0, 8]) F.b(e * 14.28, z, 0.24, 0.5, 0, 7, 0x3a3034);
+      F.win(e * 14.38, 3.2, 0, 24.8, 6.4, inner, -e * H);
+    }
+    for (const e of [-1, 1]) {
+      F.b(e * 15.04, 0, 0.1, 26, 4.6, 4.85, color, { glow: 0.9 }); F.b(e * 15.04, 0, 0.12, 26.1, 0, 0.5, 0x35302e);
+      for (const z of [-8, 0, 8]) { F.win(e * 15.02, 2.7, z, 3, 1.9, R() < 0.7 ? pk(S.win) : 0x1b222c, e * H, { glow: 0.8 }); F.b(e * 15.1, z, 0.25, 3.4, 1.55, 1.75, trim); F.b(e * 15.6, z, 1.2, 3.6, 3.9, 4.05, o.awn ?? color); }
+      for (const z of [-12.2, -4, 4]) F.b(e * 15.15, z, 0.3, 0.3, 0.5, 7, 0x55504a);
+      F.win(e * 8, 2.7, -13.02, 5, 1.9, pk(S.win), PI, { glow: 0.8 }); F.b(e * 3, -13.2, 1.6, 0.4, 0.6, 2, 0x6a6a72);
+    }
+    F.win(0, 3.5, -12.38, 28.8, 7, inner); F.b(0, -12.32, 28.8, 0.1, 4.4, 4.55, color, { glow: 1.2 });
+    for (const e of [-1, 1]) F.win(e * 8.7, 3.5, 12.38, 11.4, 7, inner, PI);
+    F.solid(0, 12.7, 6, 0.6, 5, 7, wall); F.b(0, 13.1, 6.2, 0.2, 5, 5.2, color, { glow: 1.6 });
+    F.col(0, 0, 30, 26, 7, 7.6);
+    if (!o.glassRoof) {
+      F.b(0, 0, 30.6, 26.6, 7, 7.6, 0x3a3436);
+      for (const x of [-9, -3, 3, 9]) for (const z of [-6, 5]) { F.b(x, z, 0.5, 6, 6.85, 7, 0xffd9a0, { glow: 1.5 }); }
+      for (const z of [-9, -1.5, 6]) F.b(0, z, 28.8, 0.35, 6.6, 7, 0x3a3034);
+      const top = between(10.5, 14), tw = between(17, 24);
+      F.b(-2, -3, tw, 17, 7.6, top, wall); F.b(-2, -3, tw + 0.8, 17.8, top, top + 0.4, trim);
+      for (let x = -2 - tw / 2 + 2; x < -2 + tw / 2 - 1; x += 3.4) F.win(x, (7.6 + top) / 2, 5.55, 1.8, 1.6, R() < 0.7 ? pk(S.win) : 0x1b222c, 0, { glow: 0.9 });
+      roofClutter(F, tw * 0.7, 12, top + 0.4);
+    }
+    for (let x = -12; x <= 12; x += 4) for (let z = -10; z <= 10; z += 4) if (((x + z) / 4) & 1) F.b(x, z, 3.9, 3.9, 0, 0.03, o.floor ?? 0x4a3c36);
+    F.b(0, 4, 2.6, 17, 0, 0.05, o.rug ?? 0x6b2f2a);
+    F.b(0, 13.15, 10.6, 0.15, 5.3, 7.7, 0x1a1a20);
+    F.sign(name, 10, color, 0, 6.5, 13.3);
+    F.node(0, 15); F.node(0, 9); F.node(0, 3); F.node(0, -3);
+    F.lamp(-6, 5.6, 2, o.light ?? 0xffc88a); F.lamp(7, 5.6, -5, o.light ?? 0xffc88a);
+    for (const e of [-1, 1]) { F.b(e * 5, 15, 1.2, 1.2, 0, 0.5, 0x6a625c); F.add(gem, C_LEAF(), e * 5, 0.5, 15, 0.9, 0.5, 0.9); F.b(e * 4.2, 13.15, 0.4, 0.3, 3.2, 3.9, color, { glow: 1.8 }); }
+  }
+
+  const PLACE = {
+    a(F) { // cantina
+      hall(F, 'THE BROKEN COMPASS', '#ffb45e', { wall: 0x8a4232, inner: 0x6f4a3c, light: 0xffa860 });
+      counter(F, -7, -6, 12); F.npc('brannik', -7, -6.5, 'bartender');
+      shelves(F, -7, -11.8, 12, true, [0xd9a441, 0x4fb0a0, 0xc4562a, 0x9a6ad0, 0xe8dcc0]);
+      for (let x = -12; x <= -2; x += 1.8) if (Math.abs(x + 7) > 1.6) { F.cyl(x, 0.4, -4.4, 0.34, 0.2, 0.8, 0x5a3a30); F.col(x, -4.4, 0.6, 0.6, 0, 0.8); }
+      for (const x of [4.5, 9.5]) { // booths along the back
+        for (const e of [-1, 1]) { F.solid(x + e * 1.8, -10.4, 0.6, 3.6, 0, 1.6, 0x6b1f24); F.b(x + e * 1.35, -10.4, 0.5, 3.6, 0, 0.5, 0x8a2f30); }
+        F.solid(x, -11, 1.4, 1.8, 0, 0.9, 0x6a4a34); F.add(gem, 0xffd79a, x, 1.15, -11, 0.3, 0.4, 0.3, { glow: 1.8 });
+      }
+      F.npc('tamsin', 4.5, -8.4, 'smuggler');
+      F.solid(9, 2, 3.6, 2.2, 0, 1, 0x3a2a24); F.b(9, 2, 3.3, 1.9, 1, 1.04, 0x2b6e50); F.b(8.6, 2.2, 0.3, 0.3, 1.04, 1.34, 0xf0e8d8); F.b(9.5, 1.6, 0.3, 0.3, 1.04, 1.34, 0xf0e8d8);
+      F.b(9, 2, 1.6, 0.2, 4.2, 4.4, 0xffd79a, { glow: 1.6 }); F.npc('fennimore', 6.4, 2.4, 'dice player');
+      for (const [x, z] of [[-9, 2], [-9, 8], [9, 8]]) table(F, x, z);
+      F.solid(-13.4, -2, 1.4, 2.6, 0, 2.4, 0x4a2f48); F.win(-12.65, 1.6, -2, 2, 1, 0xff6a9a, H, { glow: 1.3 });
+      F.sign('DICE  -  PAY UP FRONT', 6, '#6ff0c0', 14, 4, 2, -H);
+      F.spot('cantinaOut', 0, 24);
+    },
+    b(F) { // arms
+      hall(F, 'QUILL ARMS', '#ff6a3a', { wall: 0x5a524c, inner: 0x5f5a58, rug: 0x3a3a40 });
+      counter(F, 0, -5, 16, 0x4a4650); F.npc('quill', 0, -5.5, 'arms dealer');
+      for (let x = -12; x <= 12; x += 3) { F.b(x, -12.2, 2.4, 0.15, 1.6, 4, 0x2c2c34); for (const y of [2.2, 3.2]) { F.b(x, -12.05, 1.8, 0.18, y, y + 0.22, 0x8a8f98); F.b(x - 0.5, -12.05, 0.3, 0.2, y - 0.35, y, 0x5a3a30); } }
+      for (const e of [-1, 1]) for (const z of [-5, 2, 8]) crates(F, e * 12.8, z);
+      for (const e of [-1, 1]) { F.solid(e * 7, 3, 3, 1.4, 0, 1, 0x3a3a42); for (let i = -1; i <= 1; i++) F.b(e * 7 + i * 0.8, 3, 0.25, 1, 1, 1.2, 0x9aa0aa); F.b(e * 7, 3, 2.8, 0.1, 1.2, 1.24, 0x6fd8ff, { glow: 1.3 }); }
+    },
+    c(F) { // clinic
+      hall(F, 'SABLE CLINIC', '#6ff0c0', { wall: 0xc9c2b4, inner: 0xb8c4be, floor: 0x8a9a96, rug: 0x3a7a70, light: 0xd8fff0 });
+      F.npc('sable', 0, -4, 'medic'); counter(F, 0, -3.5, 10, 0xd8d8d0);
+      for (const e of [-1, 1]) for (const z of [-7, -1, 6]) {
+        F.solid(e * 11.5, z, 3.8, 1.8, 0, 0.8, 0x8a949a); F.b(e * 11.5, z, 3.6, 1.6, 0.8, 0.95, 0xe8ece8); F.b(e * 12.8, z, 0.8, 1.2, 0.95, 1.1, 0x9ad0d8);
+        F.solid(e * 13.6, z + 1.8, 0.8, 0.8, 0, 1.8, 0x5a6a70); F.win(e * 13.1, 1.5, z + 1.8, 0.6, 0.4, 0x6ff0a0, -e * H, { glow: 1.6 });
+        F.b(e * 11.5, z - 1.6, 3.8, 0.08, 0.02, 0.06, 0x6ff0c0, { glow: 1 });
+      }
+      shelves(F, -8, -11.8, 8, true, [0xe8ece8, 0x6fc0b0, 0xd05a4a]); shelves(F, 8, -11.8, 8, true, [0xe8ece8, 0x6fc0b0, 0x8ab0e0]);
+      F.b(0, -12.25, 0.8, 0.1, 2, 4.2, 0x6ff0a0, { glow: 1.8 }); F.b(0, -12.25, 2.4, 0.1, 2.7, 3.5, 0x6ff0a0, { glow: 1.8 });
+    },
+    d(F) { // job exchange
+      hall(F, 'JOB EXCHANGE', '#8fc6ff', { wall: 0x48606a, inner: 0x56626e, rug: 0x2a4a6a, light: 0xbcd8ff });
+      F.npc('ledger', 0, -5, 'job exchange automaton'); counter(F, 0, -4.5, 9, 0x3a4652);
+      for (let x = -10; x <= 10; x += 5) { F.b(x, -12.2, 4, 0.15, 1.5, 4.2, 0x14161e); for (let i = 0; i < 5; i++) F.b(x - 0.4 + between(-0.4, 0.4), -12.1, between(1.6, 3), 0.05, 1.8 + i * 0.45, 2 + i * 0.45, pk([0x8fc6ff, 0xffb45e, 0x6ff0c0]), { glow: 1.2 }); }
+      for (const e of [-1, 1]) for (const z of [-6, 0, 6]) console_(F, e * 12.6, z, 0x8fc6ff);
+      for (const e of [-1, 1]) for (const z of [2, 6]) bench(F, e * 6, z, true);
+    },
+    g(F) { // open repair garage
+      const wall = 0x7a5a48;
+      F.solid(0, -11.7, 28, 0.6, 0, 6, wall); for (const e of [-1, 1]) { F.solid(e * 13.7, 0, 0.6, 24, 0, 6, wall); F.solid(e * 13.4, 11.6, 0.8, 0.8, 0, 6, 0x3a3a40); F.b(e * 13.4, 12.05, 0.82, 0.1, 0, 1.6, 0xd9a441); }
+      F.b(0, -1, 28.6, 25.6, 6, 6.5, 0x4a3a36); F.col(0, -1, 28.6, 25.6, 6, 6.5); F.b(0, 11.8, 28, 0.4, 5, 6, 0xc4562a);
+      for (const x of [-7, 0, 7]) F.b(x, 0, 0.45, 18, 5.85, 6, 0xffe0b0, { glow: 1.4 });
+      for (const e of [-1, 1]) { F.b(e * 14.04, 0, 0.1, 24, 4.2, 4.45, 0xffa53d, { glow: 1 }); for (const z of [-7, 0, 7]) F.win(e * 14.02, 2.6, z, 3, 1.8, pk(S.win), e * H, { glow: 0.8 }); }
+      F.sign("ODESSA'S REPAIR BAY", 12, '#ffa53d', 0, 7.6, 11.9);
+      F.b(0, 11.6, 12.4, 0.3, 6, 9.2, 0x2a2226);
+      mockCar(F, -6, -3, 0xc4562a, 1.2); for (const e of [-1, 1]) F.b(-6 + e * 1.9, -3, 0.3, 0.4, 0, 3.4, 0xd9a441);
+      mockCar(F, 8, -5, 0x2b6e73, 0.6);
+      F.solid(0, -10.6, 14, 1.2, 0, 1, 0x5a4a40); for (let x = -6; x <= 6; x += 1.5) { F.b(x, -10.6, between(0.4, 1), 0.6, 1, 1 + between(0.15, 0.6), pk([0x8a8f98, 0xc4562a, 0x5a6a4a])); F.b(x, -11.35, 0.15, 0.08, 2, 3.2, 0x9aa0aa); }
+      for (const [x, z] of [[-12.5, 6], [-12.5, 7.2], [-12.5, -8], [12.5, 5]]) barrel(F, x, z, pk([0xc4562a, 0x2b6e73, 0x8a8a3a]));
+      crates(F, 12, -1);
+      F.solid(4.5, 2.5, 1.6, 0.9, 0, 1, 0xb03a2a); F.cyl(4.5, 1.2, 2.5, 0.25, 0.3, 0.45, 0x9aa0aa);
+      F.npc('odessa', 1, 7, 'mechanic'); F.spot('garage', 1, 9); F.node(1, 10); F.node(0, 15); F.lamp(0, 5, 3);
+    },
+    n(F) { // goods trader
+      hall(F, "NGOZI TRADING CO", '#ffd860', { wall: 0x376d92, inner: 0x4a6a7a, rug: 0x7a3a6a, light: 0xfff0c0 });
+      counter(F, 0, -6, 14, 0x2b6e73); F.npc('ngozi', 0, -6.5, 'goods trader');
+      const goods = [0xe85d9a, 0xffd860, 0x58d8d0, 0x9a6ad0, 0xe0622d, 0xe8dcc0];
+      shelves(F, 0, -11.8, 26, true, goods, 4.4); for (const e of [-1, 1]) { shelves(F, e * 13.8, -3, 14, false, goods); shelves(F, e * 7.5, 3, 9, false, goods, 2.2); }
+      for (let i = 0; i < 16; i++) { const x = (i & 1 ? 1 : -1) * between(11, 13), z = between(7, 11); F.add(gem, pk([0xb59a78, 0x8a6a42, 0xc9a060]), x, 0.4, z, 1.2, 1, 1.2, { ry: i }); }
+      for (const e of [-1, 1]) F.col(e * 12, 9, 3, 5, 0, 0.85);
+      for (let x = -10; x <= 10; x += 4) F.add(gem, pk(goods), x, 5.4, -4, 0.8, 1, 0.8, { glow: 1.1 });
+    },
+    v(F) { // vehicle dealer
+      hall(F, 'CASSIUS MOTORS', '#ff5a8a', { wall: 0x2a3440, inner: 0x6a7480, floor: 0x9aa0aa, rug: 0x3a2a40, light: 0xeaf4ff });
+      for (const [x, z, col] of [[-9, -5, 0xe0622d], [9, -5, 0x58d8d0], [-9, 4, 0xe8dcc0], [9, 4, 0x9a6ad0]]) { F.cyl(x, 0.12, z, 3.4, 3.4, 0.24, 0x2c2c36, { seg: 14 }); F.cyl(x, 0.25, z, 3, 3, 0.04, 0xff5a8a, { seg: 14, glow: 0.7 }); F.cyl(x, 0.28, z, 2.85, 2.85, 0.05, 0x3a3a46, { seg: 14 }); mockCar(F, x, z, col, 0.9); }
+      F.npc('cassius', 0, -6, 'vehicle dealer'); console_(F, 3, -6); console_(F, -3, -6);
+      shelves(F, 0, -11.8, 14, true, [0x8a8f98, 0x44464e, 0xe0622d]);
+    },
+    t(F) { // cloth and spice
+      hall(F, 'SILK AND SPICE', '#c890ff', { wall: 0x5c4a86, inner: 0x7a5a7a, rug: 0xa0527a });
+      counter(F, 0, -6, 12, 0x4a2f48);
+      const cloth = [0xe85d9a, 0xffd860, 0x58d8d0, 0x9a6ad0, 0xe0622d];
+      for (let x = -12; x <= 12; x += 2) F.b(x, -12.15, 1.4, 0.15, 1.5, 5 + between(-0.5, 0.5), pk(cloth));
+      for (const e of [-1, 1]) for (const z of [-7, -1, 5]) { F.solid(e * 10, z, 4, 2, 0, 0.8, 0x6a4a34); for (let i = -1; i <= 1; i++) { F.cyl(e * 10 + i * 1.2, 1.05, z, 0.5, 0.55, 0.45, 0x8a6a48); F.add(gem, pk([0xc4562a, 0xd9a441, 0x8a2f30, 0x6a8a3a]), e * 10 + i * 1.2, 1.35, z, 0.9, 0.6, 0.9); } }
+    },
+    s(F) { // tool shop
+      hall(F, 'PRISM SALVAGE', '#58d8d0', { wall: 0x1f5560, inner: 0x40606a });
+      counter(F, 0, -5, 12, 0x376d92);
+      for (const e of [-1, 1]) shelves(F, e * 13.8, 0, 18, false, [0x8a8f98, 0x58d8d0, 0xd9a441, 0x44464e]);
+      for (let i = 0; i < 30; i++) F.add(gem, pk(S.win), between(-12, 12), between(4.2, 5.8), between(-11, -2), 0.4, 0.6, 0.4, { glow: 1.3, ry: i });
+      for (const e of [-1, 1]) for (const z of [0, 6]) table(F, e * 7, z, 1.1);
+    },
+    k(F) { barracks(F, 'BARRACKS IV'); },
+    r(F) { barracks(F, 'BARRACKS VII'); },
+    q(F) { // armoury
+      hall(F, 'QUARTERMASTER', '#a06bff', { wall: 0x2b2b35, inner: 0x44424f, floor: 0x2c2c36, rug: 0x45217a, light: 0xc9b0ff });
+      counter(F, 0, -5, 18, 0x34343f);
+      for (const e of [-1, 1]) { shelves(F, e * 13.8, -2, 16, false, [0x34343f, 0x55536a, 0x8f8aa0]); for (const x of [6, 10]) { crate(F, e * x, 5, 1.6, 0, 0x3a3a48); crate(F, e * x, 6.8, 1.2, 0, 0x3a3a48); F.b(e * x, 5, 1.66, 1.66, 1.2, 1.3, S.glow, { glow: 1.1 }); } }
+      for (let x = -12; x <= 12; x += 2) F.b(x, -12.15, 0.3, 0.2, 1.4, 4, 0x8f8aa0);
+    },
+    m(F) { // records hall
+      hall(F, 'HALL OF RECORDS', '#c9b0ff', { wall: 0x34343f, inner: 0x55536a, floor: 0x3a3a46, rug: 0x45217a, light: 0xc9b0ff });
+      counter(F, 0, -6, 12, 0x2b2b35);
+      for (const e of [-1, 1]) for (const z of [-7, -1, 5]) { console_(F, e * 7, z); F.solid(e * 12.5, z, 2, 3, 0, 4, 0x25252e); for (let y = 0.6; y < 4; y += 0.7) F.win(e * 11.45, y, z, 2.6, 0.1, S.glow, -e * H, { glow: 1.2 }); }
+      banner(F, -8, 6, -12.3, 0, 4.5); banner(F, 8, 6, -12.3, 0, 4.5);
+    },
+    h(F) { // greenhouse
+      hall(F, 'THE GLASSHOUSE', '#8ff0a0', { wall: 0xdcd8cc, inner: 0xc4d4c4, floor: 0x8a9a80, rug: 0x6a8a5a, glassRoof: true, light: 0xeaffd8, awn: 0x4f8a4c });
+      for (let z = -12; z <= 12; z += 4) { F.add(arc, 0xe8dcc0, 0, 7, z, 15, 6, 15); F.b(0, z, 30, 0.2, 6.85, 7.05, 0xd9c9a0); }
+      for (const x of [-10.6, -5.5, 0, 5.5, 10.6]) F.b(x, 0, 0.18, 24, 7 + 6 * Math.sqrt(1 - (x / 15) ** 2) - 0.1, 7 + 6 * Math.sqrt(1 - (x / 15) ** 2) + 0.08, 0x9fe0e0, { glow: 0.8 });
+      for (const e of [-1, 1]) for (const z of [-8, -2, 4]) {
+        F.solid(e * 8, z, 6, 2.2, 0, 0.9, 0x7a5a42);
+        for (let i = -2; i <= 2; i++) { F.add(gem, C_LEAF(), e * 8 + i * 1.1, 1.3, z, 1.1, 0.9, 1.3, { ry: i }); if (R() < 0.6) F.add(gem, pk([0xe79ab0, 0xf2d060, 0x9ad0ff, 0xff7a5a]), e * 8 + i * 1.1, 1.8, z + between(-0.4, 0.4), 0.35, 0.35, 0.35, { glow: 0.9 }); }
+      }
+      for (const e of [-1, 1]) { tree(F, e * 12, 9, 1.1); tree(F, e * 12, -10, 1.3); }
+      F.cyl(0, 0.35, -8, 2.2, 2.4, 0.7, 0xd8d0bc, { seg: 14 }); F.cyl(0, 0.72, -8, 2, 2, 0.05, 0x2a90a0, { seg: 14, glow: 0.8 }); F.col(0, -8, 4.4, 4.4, 0, 0.8);
+      F.npc('marsh', 0, -3, 'gardener');
+    },
+    e(F) { // tea house
+      hall(F, 'AURELINE TEAS', '#ffe6b0', { wall: 0xf0e9da, inner: 0xd8c8a8, floor: 0xb8a880, rug: 0x2b6e73, light: 0xffe6b0, awn: 0x2b6e73 });
+      counter(F, 0, -7, 12, 0xd8d0bc);
+      shelves(F, 0, -11.8, 20, true, [0xd9a441, 0x2b6e73, 0xe8dcc0, 0xe79ab0]);
+      for (const e of [-1, 1]) for (const z of [-2, 4, 9]) table(F, e * 8, z, 1);
+      for (const e of [-1, 1]) { planter(F, e * 13, -8); planter(F, e * 13, 1); }
+    },
+    x(F) { // black market
+      hall(F, "MOTH'S EXCHANGE", '#ff4fa8', { wall: 0x2f2f33, inner: 0x3a3238, floor: 0x2a2624, rug: 0x4a1f38, light: 0xff7ac0, awn: 0x55402c });
+      counter(F, 0, -6, 12, 0x3a2f34); F.npc('moth', 0, -6.5, 'black marketeer');
+      shelves(F, 0, -11.8, 22, true, [0x55402c, 0x7dff5a, 0x8a8f98, 0xff4fa8, 0x3a3f35]);
+      for (const e of [-1, 1]) { for (const z of [-8, -5, 0, 7]) crates(F, e * 12.5, z); console_(F, e * 8, -8, 0xff4fa8); F.b(e * 7, -2, 0.1, 9, 3.6, 6.6, e < 0 ? 0x4a1f38 : 0x2a3a20); table(F, e * 8, 4); }
+      F.sign('NO NAMES', 5, '#7dff5a', -14, 3.5, 3, H);
+    },
+    u(F) { // sump bar
+      hall(F, 'THE DRIP', '#46e8ff', { wall: 0x55402c, inner: 0x3f3830, floor: 0x2a2624, rug: 0x1f3a3a, light: 0x60e8ff });
+      counter(F, 0, -6, 18, 0x4a3a2e);
+      shelves(F, 0, -11.8, 18, true, [0x7dff5a, 0x46e8ff, 0xff4fa8, 0xffa53d]);
+      for (const e of [-1, 1]) { for (const z of [-1, 5]) table(F, e * 8, z, 1); for (const z of [-8, 0, 8]) { F.cyl(e * 13, 2.6, z, 1.1, 1.1, 5.2, 0x5c4a30, { seg: 10 }); F.cyl(e * 13, 2.6, z, 1.13, 1.13, 1.2, 0x7dff5a, { seg: 10, glow: 0.8 }); F.col(e * 13, z, 2.2, 2.2, 0, 5.2); } }
+    },
+  };
+  function barracks(F, name) {
+    hall(F, name, '#a06bff', { wall: 0x2b2b35, inner: 0x44424f, floor: 0x2c2c36, rug: 0x2a2438, light: 0xc9b0ff });
+    for (const e of [-1, 1]) {
+      for (const z of [-9, -3, 3]) {
+        F.col(e * 11, z, 5, 2, 0, 2.6);
+        for (const y of [0.6, 2]) { F.b(e * 11, z, 5, 2, y, y + 0.2, 0x55536a); F.b(e * 11, z, 4.6, 1.8, y + 0.2, y + 0.4, 0x3a2a5a); }
+        for (const x of [8.6, 13.4]) F.b(e * x, z, 0.2, 2, 0, 2.6, 0x8f8aa0);
+      }
+      for (let z = 6.5; z < 11; z += 1.3) F.solid(e * 13.6, z, 1, 1.2, 0, 2.2, 0x4a4858);
+      banner(F, e * 6, 6.2, -12.3, 0, 4.5);
+    }
+    console_(F, 0, -9);
+    for (const e of [-1, 1]) table(F, e * 4.5, -2, 1);
+  }
+
+  // ------------------------------------------------------------ open lots
+  function stall(F, x, z, ry, col, seller) {
+    const k = frame0(F, x, z, ry), wood = 0x6a4a34;
+    for (const e of [-1, 1]) {
+      k.b(e * 3, -1.8, 0.22, 0.22, 0, 3.2, wood); k.b(e * 3, 1.4, 0.22, 0.22, 0, 3.2, wood);
+      k.b(e * 2, 1.3, 1.7, 0.9, 0, 1, wood); k.b(e * 2, 1.3, 1.8, 1, 1, 1.08, S.trim); k.col(e * 2.15, 1.3, 2, 1, 0, 1.1);
+      for (const i of [-1, 1]) k.b(e * 2 + i * 0.4, 1.3, 0.4, 0.5, 1.08, 1.08 + between(0.15, 0.45), pk([0xe0622d, 0xd9a441, 0x6fae58, 0xe85d9a, 0x58d8d0]));
+    }
+    k.solid(0, -2.05, 6.3, 0.6, 0, 2.6, pk(S.walls));
+    for (let i = 0; i < 5; i++) { k.b(-2.8 + i * 1.4, 0.1, 1.4, 4.2, 3.2, 3.4, i & 1 ? 0xe8dcc0 : col); k.win(-2.8 + i * 1.4, 2.96, 2.22, 1.3, 0.48, i & 1 ? col : 0xe8dcc0); }
+    for (let i = -1; i <= 1; i++) k.win(i * 1.6, 1.9, -1.73, 0.8, 0.6, pk(S.win), 0, { glow: 1 });
+    k.b(0, 1.9, 5, 0.08, 3.05, 3.12, 0xffd9a0, { glow: 1.6 });
+  }
+  const AWN = [0xe85d9a, 0xffb02e, 0x2fbfb4, 0x8a5ad0, 0xe0622d, 0x5ab04a];
+  function market(F) {
+    stall(F, -9, -8, 0, pk(AWN)); stall(F, 9, -8, 0, pk(AWN)); stall(F, -9, 8, PI, pk(AWN)); stall(F, 9, 8, PI, pk(AWN));
+    if (id !== 'glass') stall(F, -12, 0, H, pk(AWN));
+    crates(F, 12, -1); vending(F, 13, 3, -H);
+    for (let i = 0; i < 4; i++) { const x = (i < 2 ? -3.5 : 3.5) + between(-0.2, 0.2), z = (i & 1 ? 0.45 : -0.45); F.cyl(x, 0.6, z, 0.42, 0.42, 1.2, pk(AWN), { seg: 6 }); if (i & 1) F.col(x, 0, 0.9, 1.8, 0, 1.2); }
+    for (const e of [-1, 1]) { F.cyl(e * 16, 3, 0, 0.1, 0.14, 6, 0x3a3236, { seg: 5 }); F.col(e * 16, 0, 0.3, 0.3, 0, 6); }
+    for (let i = 0; i < 9; i++) { const x = -14.4 + i * 3.6, y = 5.6 - Math.sin(i / 8 * PI) * 0.8; F.add(gem, pk(AWN), x, y, 0, 0.55, 0.7, 0.55, { glow: 1.3 }); F.b(x, 0, 3.6, 0.04, y + 0.4, y + 0.44, 0x222228); }
+    F.node(0, 0); F.node(0, -12); F.node(0, 12);
+  }
+  let domes = 0;
+  function park(F) {
+    const stone = id === 'canopy' ? 0xd8d0bc : id === 'court' ? 0x44424f : 0x7a6a5c;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const x = sx * 9.5, z = sz * 9.5;
+      F.solid(x, z, 11, 11, 0, 0.45, stone); F.b(x, z, 10, 10, 0.45, 0.48, id === 'court' ? 0x2c3038 : id === 'sump' ? 0x3a3a22 : 0x4f7a3c);
+      tree(F, x + sx, z + sz, between(1.1, 1.7), 0.45);
+      for (let i = 0; i < 2; i++) F.add(gem, C_LEAF(), x + between(-4, 4), 0.55, z + between(-4, 4), 1.2, 0.6, 1.2, { ry: i });
+      if (sx === sz) bench(F, sx * 2.6, sz * 9, false);
+    }
+    if (id === 'canopy') {
+      F.solid(0, 0, 8, 8, 0, 0.45, 0xd8d0bc); F.b(0, 0, 7, 7, 0.45, 0.48, 0x2a90a8, { glow: 0.8 });
+      F.cyl(0, 1.3, 0, 0.3, 0.6, 2, 0xf3ecd8); F.col(0, 0, 1.2, 1.2, 0, 2.3); F.add(gem, 0x9ff0ff, 0, 2.7, 0, 1.1, 1.4, 1.1, { glow: 1.2 });
+      F.b(0, 0, 33, 1.4, 0, 0.03, 0x2a90a8, { glow: 0.65 });
+      if (domes++ < 4) { for (let i = 0; i < 4; i++) F.add(arc, 0xf3ecd8, 0, 6, 0, 13, 10, 13, { ry: i * PI / 4 }); for (const y of [6, 12.5]) { const r = y === 6 ? 13 : 9.8; for (let i = 0; i < 12; i++) { const a = i * PI / 6; F.add(unit, 0x9fe0e0, Math.cos(a) * r * 0.985, y, Math.sin(a) * r * 0.985, 0.15, 0.15, r * 0.52, { ry: -a, glow: 0.9 }); } } for (let i = 0; i < 4; i++) { const a = i * PI / 4; for (const e of [-1, 1]) F.solid(Math.cos(a) * 13 * e, -Math.sin(a) * 13 * e, 0.5, 0.5, 0, 6, 0xf3ecd8); } F.cyl(0, 16.4, 0, 0.1, 0.5, 2, S.trim); }
+      else for (const e of [-1, 1]) F.add(gem, 0xf3ecd8, 0, 4 + e, 0, 0.6, 0.6, 0.6);
+    } else planter(F, 0, 0, 3, 3);
+    F.node(0, -8); F.node(0, 8); F.node(-8, 0); F.node(8, 0);
+  }
+
+  const CENTRE = {
+    halden(F) {
+      basin(F, 0x8a6a52); F.cyl(0, 3.5, 0, 0.8, 1.2, 5, 0x6a5648, { seg: 10 }); F.cyl(0, 6.3, 0, 2.2, 1.2, 0.6, 0x8a6a52, { seg: 10 });
+      F.cyl(0, 6.62, 0, 1.9, 1.9, 0.05, 0x3ac0c8, { seg: 10, glow: 1 });
+      for (let i = 0; i < 4; i++) { const k = frame0(F, 0, 0, i * H); k.b(0, 2.1, 0.12, 0.12, 1, 6.2, 0x7ad8e0, { glow: 0.9 }); }
+      F.cyl(0, 9, 0, 0.18, 0.3, 5, 0xd9a441); F.add(blob, 0xffc060, 0, 12, 0, 1.8, 1.8, 1.8, { glow: 2 }); F.add(arc, 0xd9a441, 0, 12, 0, 2, 2, 2); F.add(arc, 0xd9a441, 0, 12, 0, 2, 2, 2, { rz: PI });
+      F.lamp(0, 10, 0, 0xffc070);
+    },
+    glass(F) {
+      basin(F, 0x5a6a7a);
+      for (let i = 0; i < 6; i++) { const a = i * PI / 3, r = i & 1 ? 2.2 : 1.6, h = between(7, 12); F.add(gem, pk([0x6ff0e0, 0xe85dd0, 0xffd860, 0x8fa0ff]), Math.cos(a) * r, h / 2 + 0.5, Math.sin(a) * r, 2, h, 2, { glow: 0.9, ry: a }); }
+      F.add(gem, 0xbffcf5, 0, 10, 0, 3.6, 19, 3.6, { glow: 1.3 }); F.lamp(0, 8, 0, 0x8ff2ea);
+      for (let i = 0; i < 4; i++) { const k = frame0(F, 0, 0, i * H); for (let j = -1; j < 2; j += 2) { k.solid(j * 6, 12.6, 0.25, 0.25, 0, 9.6, 0x3a4650); k.b(j * 6, 12.6, 3, 0.2, 7.6, 9.4, pk(AWN), { glow: 1.1 }); } k.b(0, 12.6, 12, 0.08, 9.5, 9.6, 0x2a3038); }
+    },
+    court(F) {
+      for (let i = 0; i < 3; i++) { const s = 30 - i * 6; F.solid(0, 0, s, s, 0, 0.4 * (i + 1), [0x34343f, 0x44424f, 0x55536a][i]); F.b(0, 0, s - 0.3, s - 0.3, 0.4 * (i + 1), 0.4 * (i + 1) + 0.02, [0x3b3b45, 0x4a4856, 0x34343f][i]); }
+      F.solid(0, 0, 8, 8, 1.2, 4, 0x2b2b35); F.add(tapered, 0x25252e, 0, 25, 0, 5.5, 42, 5.5); F.add(tapered, 0x8f8aa0, 0, 48, 0, 2.6, 4, 2.6); F.col(0, 0, 5.5, 5.5, 4, 46);
+      for (let i = 0; i < 4; i++) { const k = frame0(F, 0, 0, i * H); k.b(0, 2.55, 0.3, 0.6, 6, 34, S.glow, { glow: 1.4 }); k.b(0, 4.05, 5, 0.1, 2.3, 2.8, S.glow, { glow: 1.2 }); }
+      F.add(gem, 0xc9a0ff, 0, 53, 0, 3, 5, 3, { glow: 2.5 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { F.solid(sx * 15.8, sz * 15.8, 1.2, 1.2, 0, 3, 0x2b2b35); F.add(gem, S.glow, sx * 15.8, 3.6, sz * 15.8, 1, 1.4, 1, { glow: 2 }); }
+      F.npc('hale', -4, 10, 'prefect', 0, 0.8); F.node(-12.5, 12.5, 0.4); F.node(0, 10, 0.8); F.lamp(0, 7, 8);
+    },
+    canopy(F) {
+      F.solid(0, 0, 18, 18, 0, 0.45, 0xd8d0bc); F.b(0, 0, 16.4, 16.4, 0.45, 0.48, 0x2a90a8, { glow: 0.85 });
+      F.solid(0, 0, 7, 7, 0, 0.9, 0xe8dcc0); tree(F, 0, 0, 3.2, 0.9);
+      for (let i = 0; i < 4; i++) F.add(arc, 0xf3ecd8, 0, 0.3, 0, 15, 19, 15, { ry: i * PI / 4 });
+      for (let i = 0; i < 4; i++) { const a = i * PI / 4; for (const e of [-1, 1]) F.col(Math.cos(a) * 15 * e, -Math.sin(a) * 15 * e, 0.6, 0.6, 0, 3); }
+      for (let i = 0; i < 16; i++) { const a = i * PI / 8; F.add(unit, 0x9fe0e0, Math.cos(a) * 11.6, 12.3, Math.sin(a) * 11.6, 0.15, 0.2, 4.6, { ry: -a, glow: 0.9 }); }
+      F.cyl(0, 20.3, 0, 0.1, 0.6, 2.6, S.trim);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) planter(F, sx * 14, sz * 14, 3, 3);
+      F.lamp(0, 7, 8);
+    },
+    sump(F) {
+      basin(F, 0x4a3a2e, 0x6ad830);
+      for (const [x, z, h] of [[-2, -2, 16], [2.4, 0, 22], [-0.5, 2.6, 12]]) { F.cyl(x, h / 2, z, 1.1, 1.5, h, 0x5c3426, { seg: 10 }); for (let y = 4; y < h; y += 5) F.cyl(x, y, z, 1.5, 1.5, 0.5, 0x2c2420, { seg: 10 }); F.cyl(x, h, z, 1.3, 1.3, 0.4, 0xffa53d, { seg: 10, glow: 1.3 }); for (let p = 0; p < 3; p++) F.add(gem, 0x8a9086, x + p * 1.4, h + 2 + p * 2.4, z, 2.4 + p * 1.2, 2 + p, 2.4 + p * 1.2, { ry: p * 2 }); }
+      F.lamp(0, 5, 8); F.lamp(0, 5, -8, 0xff4fa8);
+    },
+  };
+  function basin(F, col, water = 0x2aa0b0) {
+    F.solid(0, 0, 16, 16, 0, 0.45, col); F.b(0, 0, 14.6, 14.6, 0.45, 0.48, water, { glow: 0.7 }); F.solid(0, 0, 6, 6, 0, 1, col);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { planter(F, sx * 13, sz * 13, 3.4, 3.4); bench(F, sx * 11.5, sz * 3.5, false); bench(F, sx * 3.5, sz * 11.5, true); }
+    for (const e of [-1, 1]) { lampPost(F, e * 11, 0); lampPost(F, 0, e * 11); }
+  }
+
+  const SPECIAL = {
+    Y(F) { // guarded courtyard with the console
+      for (const e of [-1, 1]) {
+        F.solid(e * 10.5, 15, 11, 1, 0, 3.2, 0x2b2b35); F.solid(e * 10.5, -15, 11, 1, 0, 3.2, 0x2b2b35);
+        F.solid(e * 15.5, 9, 1, 13, 0, 3.2, 0x2b2b35); F.solid(e * 15.5, -9, 1, 13, 0, 3.2, 0x2b2b35);
+        for (const [x, z, w, d] of [[10.5, 15, 11.2, 1.2], [10.5, -15, 11.2, 1.2], [15.5, 9, 1.2, 13.2], [15.5, -9, 1.2, 13.2]]) F.b(e * x, z, w, d, 3.2, 3.45, S.glow, { glow: 0.9 });
+        for (const z of [-15, 15]) { F.solid(e * 4.6, z, 1.4, 1.8, 0, 5, 0x44424f); F.add(gem, S.glow, e * 4.6, 5.6, z, 1, 1.4, 1, { glow: 2 }); }
+        banner(F, e * 10.5, 3.1, 15.55, 0, 2.6); crates(F, e * 13, -12.5);
+      }
+      F.b(0, 0, 12, 12, 0, 0.04, 0x45217a); F.b(0, 0, 10, 10, 0, 0.06, 0x2b2b35);
+      console_(F, 0, -2); for (const e of [-1, 1]) { F.solid(e * 2.2, -2.4, 1, 1, 0, 3, 0x34343f); F.b(e * 2.2, -2.4, 1.05, 1.05, 2.3, 2.5, S.glow, { glow: 1.5 }); }
+      F.spot('terminal', 0, -0.6); F.node(0, 3); F.node(0, 11); F.node(0, 17); F.lamp(0, 5, 0);
+      [[-8, 8], [8, 8], [-9, 0], [9, 0], [-8, -8], [8, -8]].forEach(([x, z], i) => { F.spot('g' + (i + 1), x, z); F.b(x, z, 2, 2, 0, 0.07, 0x8f8aa0); F.b(x, z, 1.4, 1.4, 0, 0.09, 0x2b2b35); });
+    },
+    R(F) { // race stand facing the north pad
+      F.solid(0, -13.5, 12, 0.5, 0, 4, 0x2b6e73); F.sign('SKYWAY RACE CLUB', 10, '#ffe6b0', 0, 5.2, -13.8, PI);
+      F.b(0, -13.55, 10.4, 0.4, 3.9, 6.5, 0x1a1a20);
+      for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) F.b(-4.5 + i, -13.8, 0.95, 0.06, 2.6 + j * 0.5, 3.1 + j * 0.5, (i + j) & 1 ? 0x1a1a20 : 0xf0e9da);
+      for (const e of [-1, 1]) { F.solid(e * 8, -15.5, 0.4, 0.4, 0, 8, 0xd9a441); F.b(e * 7, -15.5, 2, 0.08, 6, 8, e < 0 ? 0xe0622d : 0x2b6e73); }
+      F.npc('jinx', 0, -16, 'race organiser', PI); F.node(0, -18.5);
+      mockCar(F, -6, -4, 0xe0622d); mockCar(F, 6, -4, 0xf0e9da);
+      for (const e of [-1, 1]) { tree(F, e * 13, 6, 1.4); tree(F, e * 13, -8, 1.2); bench(F, e * 6, 8, true); planter(F, e * 13, 14, 4, 2); }
+      F.node(0, 4);
+    },
+    K(F) { // scrap yard
+      for (const [x, z] of [[-10, -9], [9, -10], [-11, 5], [11, 6], [0, -12]]) {
+        F.col(x, z, 7, 6, 0, 2.6);
+        F.b(x, z, 6.6, 5.6, 0, 1, 0x4a3a30);
+        for (let i = 0; i < 18; i++) F.add(unit, pk([0x6a4630, 0x8a5230, 0x55585e, 0x3a3f35, 0x7a6a3a]), x + between(-2.4, 2.4), between(0.6, 2.4), z + between(-1.9, 1.9), between(0.4, 2.2), between(0.2, 1), between(0.4, 2), { rx: between(-0.5, 0.5), ry: R() * 3, rz: between(-0.5, 0.5) });
+      }
+      F.solid(14, -3, 1.4, 1.4, 0, 16, 0xb0802a); F.b(6, -3, 18, 0.8, 15.2, 16, 0xb0802a); F.b(-2, -3, 0.15, 0.15, 7, 15.2, 0x222228); F.cyl(-2, 6.4, -3, 1.4, 1.1, 1.2, 0x55585e);
+      for (const e of [-1, 1]) { F.solid(e * 11, 15.5, 11, 0.4, 0, 2.4, 0x55402c); for (let x = 6; x < 17; x += 1.4) F.b(e * x, 15.75, 0.25, 0.1, 0, 2.7, 0x6a4630); }
+      F.b(0, 15.5, 11.4, 0.5, 4.6, 6.6, 0x2a2420); for (const e of [-1, 1]) F.solid(e * 5.6, 15.5, 0.5, 0.5, 0, 6.6, 0x55402c);
+      F.sign("GRIST'S SCRAP", 10, '#ffa53d', 0, 5.6, 15.8);
+      for (let i = 0; i < 4; i++) barrel(F, -4 - i * 1.1, -5, pk([0x8a8a3a, 0x8a4a32]));
+      console_(F, 6, 0, 0xffa53d); F.npc('grist', 1, 3, 'scrapper'); F.node(0, 8); F.node(0, 17); F.lamp(0, 5, 2, 0xffa53d);
+    },
+    N(F) { // noodle stall and neighbours
+      stall(F, 0, 0, 0, 0xe0622d); F.npc('pim', 0, 1.3, 'noodle cook');
+      for (const e of [-1, 1]) { F.cyl(e * 2, 1.3, 1.3, 0.45, 0.35, 0.45, 0x8a8f98); F.add(gem, 0xd8e0e0, e * 2, 1.9, 1.3, 0.6, 0.5, 0.6); }
+      F.b(0, 2.3, 6, 0.3, 3.4, 4.8, 0x1a1a20); F.sign("PIM'S NOODLES", 5.6, '#ffd860', 0, 4.1, 2.5);
+      for (const e of [-1, 1]) { table(F, e * 7, 8, 1); table(F, e * 12, 3, 1); stall(F, e * 10, -9, 0, pk(AWN)); }
+      crates(F, -13, 12); vending(F, 13, 12, PI); F.node(0, 4.5); F.node(0, 12);
+    },
+    F(F) { // foundry tanks
+      for (const [x, z, h] of [[-8, -7, 15], [8, -6, 20], [-6, 8, 11]]) {
+        F.cyl(x, h / 2 + 0.6, z, 6, 6, h, pk(S.walls), { seg: 14 }); F.add(dome, 0x55402c, x, h + 0.6, z, 12, 5, 12); F.col(x, z, 10.4, 10.4, 0, h + 0.6);
+        for (let y = 3; y < h; y += 4.5) F.cyl(x, y, z, 6.15, 6.15, 0.4, 0x2c2420, { seg: 14 });
+        F.b(x, z + 6.05, 0.7, 0.2, 2, h - 2, pk(S.win), { glow: 1 }); F.b(x, z, 8.4, 8.4, 0, 0.6, 0x2c2420);
+      }
+      for (const y of [6, 8.4]) F.cyl(0, y, -6.5, 0.6, 0.6, 16, 0x8a5230, { rz: H });
+      F.cyl(8, 9, 5, 0.7, 0.7, 20, 0x6a6a3a, { rx: H }); F.solid(9, 9, 6, 5, 0, 3, 0x3a3f35); F.win(9, 1.6, 11.52, 3, 1.2, 0xff4fa8, 0, { glow: 1.3 });
+      crates(F, 2, 10); F.node(0, 0); F.node(0, 14);
+    },
+  };
+
+  // ------------------------------------------------------------ deck, pads, rails, underside
+  W.col(0, 0, 240, 240, -10, 0);
+  W.b(0, 0, 240, 240, -10, -0.05, S.under); W.add(quad, S.deck, 0, 0, 0, 240, 240, 1, { rx: -H });
+  for (const v of [-72, -24, 24, 72]) {
+    W.add(quad, S.street, v, 0.035, 0, 14, 240, 1, { rx: -H }); W.add(quad, S.street, 0, 0.045, v, 240, 14, 1, { rx: -H });
+    for (let u = -112; u <= 112; u += 8) if (![-72, -24, 24, 72].some(c => Math.abs(u - c) < 8)) { W.add(quad, S.line, v, 0.07, u, 0.25, 3, 1, { rx: -H, glow: 0.55 }); W.add(quad, S.line, u, 0.07, v, 3, 0.25, 1, { rx: -H, glow: 0.55 }); }
+    for (const w of [-72, -24, 24, 72]) W.add(quad, S.deck, v, 0.06, w, 5, 5, 1, { rx: -H, rz: PI / 4 });
+  }
+  for (const i of [-96, -48, 0, 48, 96]) for (const j of [-96, -48, 0, 48, 96]) {
+    for (const e of [-1, 1]) { W.add(quad, S.trim, i + e * 16.9, 0.05, j, 0.25, 34, 1, { rx: -H }); W.add(quad, S.trim, i, 0.055, j + e * 16.9, 34, 0.25, 1, { rx: -H }); }
+  }
+  for (let f = 0; f < 4; f++) {
+    const P = frame(0, 0, f); // built on the +z side
+    P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, 0x34343c);
+    P.add(quad, 0x4a4a54, 0, 0, 136, 32, 32, 1, { rx: -H });
+    P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.8 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
+    for (const e of [-1, 1]) {
+      P.b(e * 15.85, 136, 0.3, 32, -0.3, 0.04, S.glow, { glow: 1.6 }); P.b(0, 136 + e * 15.85, 31.4, 0.3, -0.3, 0.04, S.glow, { glow: 1.6 });
+      P.add(unit, S.under, e * 9, -8, 130, 1.6, 1.6, 22, { rx: -0.5 }); P.b(e * 9, 136, 3, 30, -4, -2.4, 0x2a2a30);
+      // railing either side of the pad gap
+      P.col(e * 68, 119.8, 104, 0.3, 0, 1.1);
+      P.b(e * 68, 119.8, 104, 0.16, 1, 1.12, S.rail); P.b(e * 68, 119.8, 104, 0.08, 0.55, 0.63, S.rail); P.b(e * 68, 119.9, 104, 0.1, 0.04, 0.12, S.glow, { glow: 0.9 });
+      for (let x = 16; x <= 120; x += 4) P.b(e * Math.min(x, 119.8), 119.8, 0.16, 0.2, 0, 1.05, 0x2c2c32);
+      lampPost(P, e * 18, 117.5);
+    }
+    P.node(0, 136); P.node(0, 127); P.node(0, 116.5);
+    // underside of this quarter: fascia, lit slots, ribs and hanging plant
+    P.b(0, 120.2, 240, 0.5, -1.4, -0.6, S.trim);
+    for (let x = -108; x <= 108; x += 12) { P.b(x, 120.15, 1.2, 0.6, -10, -1.4, 0x2a2a30); P.win(x + 6, -5, 120.08, 5, 1, pk(S.win), 0, { glow: 0.85 }); }
+    for (let x = -96; x <= 96; x += 32) { P.b(x, 75, 4, 90, -14, -10, 0x2c2a2e); P.b(x, 105, 8, 12, -14 - between(4, 12), -14, pk(S.walls)); P.b(x, 111.2, 5, 0.2, -17, -16, pk(S.win), { glow: 1.1 }); }
+    for (let x = -80; x <= 80; x += 40) { const len = between(14, 40); P.cyl(x, -10 - len / 2, 88, 0.5, 0.5, len, 0x55504a, { seg: 6 }); P.add(gem, S.glow, x, -10 - len, 88, 1.6, 2, 1.6, { glow: 1.8 }); }
+    P.cyl(0, -13, 100, 1.4, 1.4, 200, 0x6a5a48, { rz: H, seg: 8 });
+    // great braces to the pillar
+    P.add(unit, S.under, 0, -55, 50, 6, 6, 122, { rx: -0.92 }); P.add(unit, 0x2a2a30, 60, -12, 60, 5, 5, 168, { ry: PI / 4 });
+  }
+  W.b(0, 0, 180, 180, -16, -10, S.under); W.b(0, 0, 110, 110, -26, -16, 0x2a2a30); W.b(0, 0, 70, 70, -40, -26, S.under);
+  for (let f = 0; f < 4; f++) { const k = frame(0, 0, f); for (let x = -40; x <= 40; x += 10) k.win(x, -21, 55.1, 4, 2.4, pk(S.win), 0, { glow: 0.9 }); }
+  const bot = -900 - def.y, len = -40 - bot;
+  W.cyl(0, bot + len / 2, 0, 20, 14, len, S.under, { seg: 10 });
+  for (let y = -70; y > bot + 10; y -= 55) { W.cyl(0, y, 0, 24, 24, 4, 0x2a2a30, { seg: 10 }); W.cyl(0, y - 3, 0, 20.4, 20.4, 1, pk(S.win), { seg: 10, glow: 0.8 }); }
+
+  // street furniture and parked craft
+  const park4 = [['skycar', 29, -48, 0], ['wasp', -29, -50, PI], ['skycar', -50, 29, H], ['wasp', 46, -19, -H]];
+  for (const [type, x, z, yaw] of park4) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw });
+  const free = (x, z) => !park4.some(p => Math.hypot(p[1] - x, p[2] - z) < 6);
+  let n = 0;
+  for (const v of [-72, -24, 24, 72]) for (const u of [-96, -48, 0, 48, 96]) for (const ax of [0, 1]) {
+    const s = (n++ & 1) ? 1 : -1, at = (off, t) => (ax ? [u + t, v + off] : [v + off, u + t]);
+    let [x, z] = at(5.9 * s, 10);
+    if (free(x, z)) lampPost(W, x, z);
+    [x, z] = at(-5.9 * s, -10);
+    if (!free(x, z)) continue;
+    const face = ax ? (s > 0 ? 0 : PI) : (s > 0 ? H : -H), kind = Math.floor(R() * 6);
+    if (kind === 0) bench(W, x, z, !!ax);
+    else if (kind === 1) planter(W, x, z, ax ? 3 : 1.4, ax ? 1.4 : 3);
+    else if (kind === 2) { crate(W, x, z, 1.2); crate(W, x + (ax ? 1.35 : 0), z + (ax ? 0 : 1.35), 0.9); }
+    else if (kind === 3) vending(W, x, z, face);
+    else if (kind === 4) { if (id === 'court') { W.solid(x, z, 1, 1, 0, 6.5, 0x2b2b35); banner(W, x, 6.3, z + 0.55, 0, 3.6); } else kiosk(W, x, z, face); }
+    else if (id === 'sump') { barrel(W, x, z, 0x8a8a3a); barrel(W, x + (ax ? 1 : 0), z + (ax ? 0 : 1), 0x8a4a32); }
+    else if (id === 'canopy' || id === 'halden') tree(W, x, z, 1);
+    else crates(W, x, z);
+  }
+  // crossings and mid-street walk points, perimeter walk
+  const cross = [-72, -24, 24, 72];
+  for (const x of cross) for (const z of cross) W.node(x, z);
+  for (const v of cross) for (const u of [-96, -48, 0, 48, 96]) { W.node(v, u); W.node(u, v); }
+  for (const e of [-1, 1]) for (const u of [-116.5, -96, -72, -48, -24, 24, 48, 72, 96, 116.5]) { W.node(e * 116.5, u); if (Math.abs(u) < 116) W.node(u, e * 116.5); }
+
+  // ------------------------------------------------------------ lots
+  const rows = LAYOUT[id].map(r => r.split(' '));
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
+    const code = rows[j][i], x = (i - 2) * 48, z = (j - 2) * 48, F = frame(x, z, +code[1] || 0);
+    if (code === 'T') {
+      const edge = Math.max(Math.abs(i - 2), Math.abs(j - 2)) === 2;
+      let h = between(S.h[0], S.h[1]); if (!edge) h = Math.max(20, h * 0.65);
+      tower(F, between(24, 29), between(24, 29), h);
+    } else if (code === 'M') market(F);
+    else if (code === 'P') park(F);
+    else if (code === 'C') CENTRE[id](F);
+    else if (SPECIAL[code]) SPECIAL[code](F);
+    else PLACE[code[0]](F);
+    if (code === 'C' && id !== 'court') for (const a of [-9.8, 9.8]) for (const b of [-9.8, 9.8]) F.node(a, b);
+  }
+
+  // ------------------------------------------------------------ district character
+  if (id === 'halden') {
+    for (const v of [-24, 24]) for (const u of [-48, 48]) string(v, u, [0xffc060, 0xff8a4a]);
+    W.sign('HALDEN TERRACE', 14, '#ffb45e', 117, 8, -22, H);
+    gate(117, -22);
+  } else if (id === 'glass') {
+    for (const v of [-24, 24]) for (const u of [-60, 36]) {
+      const ax = u > 0, col = pk(AWN), y = between(5.8, 7);
+      for (const e of [-1, 1]) W.solid(ax ? u : v + e * 6.9, ax ? v + e * 6.9 : u, 0.2, 0.2, 0, y - 0.6, 0x3a4650);
+      for (let t = -6; t <= 6; t += 2) { const c2 = t & 2 ? col : 0xf0e8d8; W.b(ax ? u : v + t * 1.15, ax ? v + t * 1.15 : u, ax ? 4 : 2.35, ax ? 2.35 : 4, y - (t * t) / 60, y - (t * t) / 60 + 0.12, c2); }
+    }
+    W.sign('GLASS MARKET', 14, '#6ff0e0', 117, 8, -22, H); gate(117, -22);
+  } else if (id === 'court') {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) watch(sx * 118, sz * 106);
+    for (const e of [-1, 1]) for (const s of [-1, 1]) { const x = e * 115, z = s * 14; W.solid(x, z, 1.4, 1.4, 0, 12, 0x2b2b35); banner(W, x - e * 0.75, 11.6, z, -e * H, 7); W.add(gem, S.glow, x, 12.8, z, 1.2, 1.8, 1.2, { glow: 2 }); }
+    W.sign('SOVEREIGN COURT\nORDER IS SHELTER', 13, '#c9b0ff', 115.5, 8, -26, H, { ratio: 3 }); for (const e of [-1, 1]) W.solid(115, -26 + e * 6.4, 0.8, 0.8, 0, 10.4, 0x25252e); W.b(115, -26, 0.8, 13.6, 5.8, 10.4, 0x25252e);
+  } else if (id === 'canopy') {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * 116, z = sz * 100;
+      W.b(x, z, 4, 10, 0, 0.05, 0x2a90a8, { glow: 0.8 });
+      for (let i = -2; i <= 2; i++) W.b(sx * 120.8, z + i * 1.8, 0.2, between(0.8, 1.6), -between(30, 70), 0, 0x8ae0f0, { glow: 0.75 });
+      for (let k = 0; k < 3; k++) tree(W, sx * 116, sz * (40 + k * 17), 1.1);
+    }
+    for (let f = 0; f < 4; f++) { const P = frame(0, 0, f); for (let x = -100; x <= 100; x += 9) if (R() < 0.6) { const l = between(3, 13); P.b(x, 120.5, 1.6, 0.4, -l, -0.2, C_LEAF()); } }
+    W.sign('CANOPY GARDENS', 14, '#ffe6b0', 117, 8, -22, H); gate(117, -22);
+  } else {
+    for (const v of [-72, -24, 24, 72]) {
+      const y = between(6.5, 9);
+      W.cyl(v + 6.4, y, 0, 0.5, 0.5, 236, 0x8a5230, { rx: H }); W.cyl(0, y + 1.3, v - 6.4, 0.35, 0.35, 236, 0x5a6a4a, { rz: H });
+      for (let u = -96; u <= 96; u += 48) { W.cyl(v + 6.4, y, u + 5, 0.68, 0.68, 0.6, 0x2c2420, { rx: H }); W.solid(v + 6.4, u + 17, 0.45, 0.45, 0, y, 0x44403a); W.add(gem, 0x8a9086, v + 5.6, y - 1.4, u + 5, 1.6, 2.2, 1.6, { ry: u }); }
+    }
+    for (const v of [-24, 24]) for (const u of [-48, 48]) string(v, u, [0x7dff5a, 0xff4fa8, 0x46e8ff]);
+    W.sign('EAT  -  SLEEP  -  OWE', 9, '#ff4fa8', -24, 10, -10, H); W.sign('BREATHE LATER', 9, '#46e8ff', 10, 10.5, -24, 0);
+    W.sign('THE SUMP', 14, '#7dff5a', 117, 8, -22, H); gate(117, -22);
+    W.spot('ambush', -48, 72);
+  }
+  W.spot('spawn', 124, 0);
+
+  function string(v, u, cols) {
+    for (let i = 0; i <= 10; i++) { const x = v - 7 + i * 1.4, y = 6.4 - Math.sin(i / 10 * PI) * 0.9; W.b(x, u + 14, 1.45, 0.05, y, y + 0.05, 0x1c1c22); W.add(gem, cols[i % cols.length], x, y - 0.25, u + 14, 0.35, 0.45, 0.35, { glow: 1.6 }); }
+    for (const e of [-1, 1]) W.solid(v + e * 7, u + 14, 0.2, 0.2, 0, 6.5, 0x2c2c32);
+  }
+  function gate(x, z) {
+    for (const e of [-1, 1]) W.solid(x - 0.6, z + e * 7.6, 0.8, 0.8, 0, 10.4, S.rail);
+    W.b(x - 0.6, z, 0.7, 16, 6, 10.4, 0x222026); W.b(x - 0.6, z, 0.8, 16.2, 10.4, 10.7, S.glow, { glow: 1.1 });
+  }
+  function watch(x, z) {
+    W.solid(x, z, 3, 3, 0, 18, 0x2b2b35); W.b(x, z, 8, 8, 18, 21, 0x34343f); W.b(x, z, 8.2, 8.2, 19, 19.8, S.glow, { glow: 1.3 });
+    W.b(x, z, 6, 6, 21, 22, 0x25252e); W.add(gem, S.glow, x, 24, z, 2, 3.4, 2, { glow: 2 });
+  }
+
+  group.add(K.build({ mat: mats.hull }));
+  const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, folk: S.folk };
+}
+
+const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+const tapered = unit.clone();
+for (let i = 0, a = tapered.attributes.position.array; i < a.length; i += 3) if (a[i + 1] > 0) { a[i] *= 0.5; a[i + 2] *= 0.5; }
+const padRing = new THREE.TorusGeometry(13.6, 0.22, 4, 40).toNonIndexed();
+const cylCache = {};

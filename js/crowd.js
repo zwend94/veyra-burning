@@ -1,0 +1,73 @@
+// Townsfolk: hundreds of instanced, individually walking people per place, plus the named cast as full rigs.
+import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
+import { roots, solid, rayBoxes } from './world.js';
+import { crowdParts, makePerson, animatePerson, LOOKS } from './people.js';
+import { NAMES, JOBS, LINES } from './lines.js';
+import { mats } from './core.js';
+
+const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
+const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
+const COAT = [0x6a4a3c, 0x3f5a60, 0x8a6a48, 0x5a3b4a, 0x9a8a70, 0x44505a, 0xa04a30, 0x6f7a58, 0xb58a50, 0x35404a, 0xc9b896], LEG = [0x2f3038, 0x45403c, 0x3a4650, 0x57493c];
+export function initCrowd(scene) {
+  const p = crowdParts(), mk = (g, n) => { const m = new THREE.InstancedMesh(g, mats.lit, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); root.add(m); return m; };
+  M.torso = mk(p.torso, MAX); M.robe = mk(p.robe, MAX); M.arm = mk(p.arm, MAX * 2); M.leg = mk(p.leg, MAX * 2); for (const s of SP) M[s] = mk(p.head[s], MAX); scene.add(root);
+}
+// Link the walk graph where straight lines are clear
+export function linkNodes(nodes, boxes, maxD = 62) {
+  const L = nodes.map(() => []), o = V3(), d = V3();
+  const fat = boxes.map(b => ({ x0: b.x0 - .45, x1: b.x1 + .45, y0: b.y0, y1: b.y1, z0: b.z0 - .45, z1: b.z1 + .45 }));
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) continue; o.set(a[0], a[1] + .8, a[2]); d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const D = d.length(); if (D > maxD || D < .5) continue; d.divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } }
+  return L;
+}
+export function populate(pl) {
+  const r = rng(pl.seed || 5), ok = pl.links.map((l, i) => l.length ? i : -1).filter(i => i >= 0); pl.people = []; if (!ok.length) return;
+  const count = Math.min(MAX, pl.cap ? pl.folk : Math.round(pl.folk * 3.6));
+  for (let i = 0; i < count; i++) {
+    const s = pl.uniform ? 'human' : r() < .42 ? 'human' : SP[1 + Math.floor(r() * 4)], n = ok[Math.floor(r() * ok.length)], to = pl.links[n][Math.floor(r() * pl.links[n].length)], t = r(), a = pl.nodes[n], b = pl.nodes[to], ox = (r() - .5) * 2.6, oz = (r() - .5) * 2.6;
+    pl.people.push({ sp: s, name: pick(NAMES[s] || NAMES.human, r), species: s, job: s === 'automaton' ? pick(['cargo automaton', 'street sweeper', 'courier unit', 'translator unit'], r) : pick(JOBS, r), place: pl.id, n, to, x: a[0] + (b[0] - a[0]) * t, y: a[1], z: a[2] + (b[2] - a[2]) * t, ox, oz, sx: 0, sz: 0, yaw: r() * 6, v: .9 + r() * .9, ph: r() * 6, wait: r() < .3 ? r() * 20 : 0, sk: pick(SKIN[s], r), co: pl.uniform ? pick(pl.uniform, r) : pick(COAT, r), lg: pick(LEG, r), robe: s !== 'automaton' && r() < .26, h: .92 + r() * .16, k: 0, scare: 0 });
+  }
+}
+export function addNamed(pl) {
+  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; }
+}
+let scareT = 0; const sp = V3();
+export function scare(p) { sp.copy(p); scareT = 7; }
+const c = new THREE.Color();
+function put(m, i, x, y, z, yaw, pitch, h, col) { // yaw then pitch about local X
+  const e = m.instanceMatrix.array, o = i * 16, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), s = Math.sin(pitch);
+  e[o] = cy * h; e[o + 1] = 0; e[o + 2] = -sy * h; e[o + 3] = 0; e[o + 4] = sy * s * h; e[o + 5] = cp * h; e[o + 6] = cy * s * h; e[o + 7] = 0; e[o + 8] = sy * cp * h; e[o + 9] = -s * h; e[o + 10] = cy * cp * h; e[o + 11] = 0; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; m.setColorAt(i, c.set(col));
+}
+export let active = null; const near = [], fwd = V3();
+export function updateCrowd(p, dt) {
+  scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
+  for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
+  active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
+  root.visible = !!pl; near.length = 0;
+  if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
+  if (pl) for (const a of pl.people) {
+    let pd = Math.hypot(p.x - a.x, p.z - a.z);
+    if (pd > 88 && !pl.cap && near.length && Math.random() < .05) {   // recycle distant walkers just out of sight so streets stay busy
+      const k = near[Math.floor(Math.random() * near.length)], o = pl.links[k], q = pl.nodes[k]; a.n = k; a.to = o[Math.floor(Math.random() * o.length)]; const t = pl.nodes[a.to], u = Math.random() * .5; a.x = q[0] + (t[0] - q[0]) * u + a.ox; a.z = q[2] + (t[2] - q[2]) * u + a.oz; a.y = q[1]; a.wait = 0; pd = Math.hypot(p.x - a.x, p.z - a.z);
+    }
+    const tgt = pl.nodes[a.to]; let v = 0;
+    if (a.talk > 0) { a.talk -= dt; a.yaw += angDelta(a.yaw, Math.atan2(p.x - a.x, p.z - a.z)) * dt * 6; }
+    else if (a.wait > 0 && !scareT) a.wait -= dt;
+    else {
+      const tx = tgt[0] + a.ox, tz = tgt[2] + a.oz, dx = tx - a.x, dz = tz - a.z, D = Math.hypot(dx, dz); v = scareT && Math.hypot(a.x - sp.x, a.z - sp.z) < 60 ? 4.6 : a.v;
+      if (D < 1.2) { const o = pl.links[a.to]; let nx = o[Math.floor(Math.random() * o.length)]; if (nx === a.n && o.length > 1) nx = o[Math.floor(Math.random() * o.length)]; if (scareT) { let far = -1; for (const k of o) { const q = pl.nodes[k], w = Math.hypot(q[0] - sp.x, q[2] - sp.z); if (w > far) { far = w; nx = k; } } } a.n = a.to; a.to = nx; if (Math.random() < .22) a.wait = rand(2, 14); }
+      const want = Math.atan2(dx, dz); a.yaw += angDelta(a.yaw, want) * Math.min(1, dt * 5); let sx = Math.sin(a.yaw) * v, sz = Math.cos(a.yaw) * v;
+      if (pd < 1.1 && G.mode === 'foot') { sx += (a.x - p.x) / pd * 2; sz += (a.z - p.z) / pd * 2; }
+      a.x += sx * dt; a.z += sz * dt; a.y += (tgt[1] - a.y) * Math.min(1, dt * 2);
+    }
+    a.ph += dt * v * 3.4; const sw = v > 0 ? Math.min(.95, .28 + v * .17) : 0, s = Math.sin(a.ph) * sw, h = a.h, br = Math.sin(G.time * 1.6 + a.ox * 9) * .008, hip = a.y + .87 * h - Math.abs(Math.cos(a.ph)) * 0 + (v ? -Math.abs(s) * .07 : 0) + br, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), lean = v > 3 ? .18 : .03;
+    put(M.torso, n.torso++, a.x, hip, a.z, a.yaw, lean, h, a.sp === 'automaton' ? a.sk : a.co); if (a.robe) put(M.robe, n.robe++, a.x, hip, a.z, a.yaw, 0, h, a.co);
+    const top = .62 * h, hx = a.x + sy * Math.sin(lean) * top, hz = a.z + cy * Math.sin(lean) * top, hy = hip + top * Math.cos(lean); put(M[a.sp], n[a.sp]++, hx, hy, hz, a.yaw + (a.talk > 0 ? 0 : Math.sin(G.time * .5 + a.ph * .01 + a.ox * 7) * .35 * (v ? .3 : 1)), 0, h, a.sk);
+    const sh = hip + .54 * h; for (const k of [-1, 1]) { const ax = k * .235 * h, lx = k * .1 * h; put(M.arm, n.arm++, a.x + cy * ax + sy * .02, sh, a.z - sy * ax, a.yaw, k * s * .8 + (a.talk > 0 && k > 0 ? -.7 + Math.sin(G.time * 5) * .25 : 0), h, a.sp === 'automaton' ? a.sk : a.co); put(M.leg, n.leg++, a.x + cy * lx, hip, a.z - sy * lx, a.yaw, -k * s, h, a.lg); }
+  }
+  for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < 160 && !q.hidden; if (!q.group.visible) continue; q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); animatePerson(q.group, { speed: 0, talk: q.talk > 0 }, dt); }
+}
+export function lineFor(a) {
+  const pool = [...LINES.any, ...LINES.any.slice(0, 20), ...(LINES[a.species] || []), ...(LINES[a.species] || []), ...(LINES[a.place] || LINES.dock), ...(LINES[a.place] || LINES.dock)];
+  if (scareT) return pick(LINES.scared); if (G.heat > 1 && Math.random() < .5) return pick(LINES.heat); if (G.flags.won && Math.random() < .5) return pick(LINES.won); if (G.joined && Math.random() < .2) return pick(LINES.joined); return pick(pool);
+}

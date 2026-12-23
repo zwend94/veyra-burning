@@ -1,0 +1,598 @@
+// DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
+//  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
+//  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
+//  reticle.stick and every other x,y = CSS px; radar rects = [minX,minY,w,h] in blip units
+import { G, clamp } from './core.js';
+import { audio } from './audio.js';
+
+const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const button = (parent, text, cls, fn) => { const b = $('button', cls || 'btn', parent, text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer:coarse)');
+const fmtDist = d => d == null || d === '' ? '' : typeof d !== 'number' ? d : d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m';
+
+// cached DOM writes
+const txt = (e, v) => { v = v == null ? '' : String(v); if (e._t !== v) e.textContent = e._t = v; };
+const show = (e, on) => { on = !!on; if (e._h !== !on) e.hidden = e._h = !on; };
+const sty = (e, k, v) => { const c = e._s || (e._s = {}); if (c[k] !== v) e.style[k] = c[k] = v; };
+const cls = (e, k, on) => { const c = e._c || (e._c = {}); on = !!on; if (c[k] !== on) e.classList.toggle(k, c[k] = on); };
+const move = (e, x, y, extra = '') => sty(e, 'transform', `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)${extra}`);
+
+let root, hudEl, H, onChange = null, inited = false;
+const stack = [];
+
+// ------------------------------------------------------------- screen stack
+function open(kind, o = {}) {
+  ui.init();
+  const el = $('div', 'screen ' + kind, root);
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.label || kind);
+  const s = { kind, el, t0: performance.now(), ...o };
+  el.addEventListener('click', e => {
+    if (performance.now() - s.t0 < 180) { e.stopPropagation(); e.preventDefault(); return; }
+    if (e.target.closest('button')) audio.sfx('ui');
+  }, true);
+  stack.push(s);
+  document.body.classList.add('modal');
+  if (document.pointerLockElement) document.exitPointerLock();
+  startPad();
+  return s;
+}
+function remove(s) {
+  const i = stack.indexOf(s); if (i < 0) return false;
+  stack.splice(i, 1); s.el.remove(); s.dispose?.();
+  const top = stack[stack.length - 1];
+  if (top) { top.el.hidden = false; top.ret?.focus({ preventScroll: true }); }
+  else { document.body.classList.remove('modal'); document.activeElement?.blur?.(); }
+  return true;
+}
+// open a sub page over the current menu, hiding the menu until it closes
+function sub(kind, o) {
+  const under = stack[stack.length - 1];
+  if (under) under.ret = document.activeElement;
+  const s = open(kind, o);
+  if (under) under.el.hidden = true;
+  return s;
+}
+const focusables = el => [...el.querySelectorAll('button:not([disabled]),input,[tabindex="0"]')].filter(e => e.offsetParent !== null);
+const focusFirst = el => focusables(el)[0]?.focus({ preventScroll: true });
+function moveFocus(s, d) {
+  const l = focusables(s.el); if (!l.length) return;
+  const i = l.indexOf(document.activeElement);
+  l[i < 0 ? 0 : (i + d + l.length) % l.length].focus();
+}
+
+addEventListener('keydown', e => {
+  const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.stopPropagation();
+  if (e.code === 'Tab') return;
+  const early = performance.now() - s.t0 < 180;
+  const range = e.target.tagName === 'INPUT' && /Arrow(Left|Right)/.test(e.code);
+  if (range) return;
+  if (/^(Arrow|Space|Enter|NumpadEnter|Escape)/.test(e.code)) e.preventDefault();
+  if (early || (e.repeat && !e.code.startsWith('Arrow'))) return;
+  if (s.key?.(e)) return;
+  if (e.code === 'Escape') s.back?.();
+  else if (e.code === 'ArrowDown' || e.code === 'ArrowRight') moveFocus(s, 1);
+  else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') moveFocus(s, -1);
+  else if (/^(Enter|NumpadEnter|Space)$/.test(e.code)) {
+    const a = document.activeElement;
+    if (a && s.el.contains(a)) { a.click(); } else focusFirst(s.el);
+  }
+}, true);
+
+let padOn = false, padPrev = null;
+function startPad() {
+  if (padOn) { padPrev = null; return; }
+  padOn = true; padPrev = null;
+  const tick = () => {
+    if (!stack.length) { padOn = false; return; }
+    requestAnimationFrame(tick);
+    const p = [...(navigator.getGamepads?.() || [])].find(g => g);
+    if (!p) return;
+    const b = i => !!p.buttons[i]?.pressed, ax = p.axes;
+    const now = { up: b(12) || ax[1] < -0.6, down: b(13) || ax[1] > 0.6, left: b(14) || ax[0] < -0.6, right: b(15) || ax[0] > 0.6, a: b(0), b: b(1), start: b(9) };
+    const was = padPrev || now; padPrev = now;
+    const s = stack[stack.length - 1], hit = k => now[k] && !was[k];
+    if (performance.now() - s.t0 < 180) return;
+    const f = document.activeElement, range = f?.type === 'range' && s.el.contains(f);
+    if (range && (hit('left') || hit('right'))) { hit('left') ? f.stepDown() : f.stepUp(); f.dispatchEvent(new Event('input')); }
+    else if (hit('up') || hit('left')) moveFocus(s, -1);
+    else if (hit('down') || hit('right')) moveFocus(s, 1);
+    else if (hit('a')) { if (s.advance?.()) return; if (f && s.el.contains(f)) f.click(); else focusFirst(s.el); }
+    else if (hit('b') || (hit('start') && s.kind === 'pause')) s.back?.();
+  };
+  requestAnimationFrame(tick);
+}
+
+// ------------------------------------------------------------- HUD build
+const EYE = '<svg viewBox="0 0 32 20" aria-hidden="true"><path class="lid" d="M1 10 9 3h14l8 7-8 7H9z"/><path class="iris" d="M16 4.5 20 10l-4 5.5L12 10z"/></svg>';
+
+function bar(parent, name, kind) {
+  const r = $('div', 'bar ' + kind, parent), l = $('span', 'lab', r, name), t = $('i', 'trk', r), f = $('i', 'fill', t), v = $('span', 'val', r);
+  return { r, l, f, v, set(frac, val) { sty(f, 'transform', `scaleX(${clamp(frac || 0, 0, 1).toFixed(3)})`); if (val != null) txt(v, val); cls(r, 'low', frac < 0.3); } };
+}
+function buildHud() {
+  const h = hudEl, o = {};
+  o.vig = $('div', 'vig', h);
+  o.arcs = [0, 1, 2, 3].map(() => $('div', 'arc', h)); o.arcI = 0;
+  o.marks = $('div', 'layer', h); o.pool = [];
+  o.lead = $('div', 'lead', h);
+  o.tgt = $('div', 'tgt', h); o.tbox = $('div', 'tbox', o.tgt); o.tinfo = $('div', 'tinfo', o.tgt);
+  o.tname = $('b', '', o.tinfo); o.tdist = $('span', '', o.tinfo);
+  o.tsh = $('i', 'tbar sh', o.tinfo); o.tsh.f = $('i', '', o.tsh); o.thu = $('i', 'tbar hu', o.tinfo); o.thu.f = $('i', '', o.thu);
+  o.lock = $('div', 'lockring', o.tgt); o.lockt = $('span', 'locktxt', o.tgt);
+  o.stick = $('div', 'stick', h); o.stickLine = $('div', 'stickline', h);
+  o.ret = $('div', 'ret', h); o.ticks = ['n', 'e', 's', 'w'].map(d => $('i', 't ' + d, o.ret)); $('i', 'dot', o.ret); $('i', 'hitx', o.ret);
+
+  const tl = $('div', 'tl', h);
+  o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj);
+  o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
+  o.zone = $('div', 'zone', h);
+  const tr = $('div', 'tr', h);
+  o.radar = $('canvas', 'radar', tr); o.radar.setAttribute('aria-label', 'Radar');
+  o.heat = $('div', 'heat', tr); o.pips = [0, 1, 2, 3, 4].map(() => { const p = $('i', 'pip', o.heat); p.innerHTML = EYE; return p; });
+  o.credits = $('div', 'credits', tr);
+  const bl = $('div', 'plate bl', h);
+  o.veh = $('b', 'veh', bl);
+  o.hp = bar(bl, 'Health', 'hp'); o.sh = bar(bl, 'Shield', 'sh');
+  const br = $('div', 'plate br', h);
+  const big = $('div', 'big', br);
+  const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
+  o.altw = $('div', 'alt', big); $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
+  o.misw = $('div', 'mis', big); $('span', '', o.misw, 'Missiles'); o.mis = $('strong', '', o.misw);
+  o.big = big;
+  o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
+  return o;
+}
+
+function marker(i) {
+  let m = H.pool[i];
+  if (!m) { m = H.pool[i] = $('div', 'mk', H.marks); m.ic = $('i', 'ic', m); m.ar = $('i', 'ar', m); m.lb = $('span', '', m); m.nm = $('b', '', m.lb); m.ds = $('small', '', m.lb); }
+  return m;
+}
+
+const BLIP = { story: '#ff7a3c', job: '#ffd36b', place: '#5fd0c8', enemy: '#b78aff', hostile: '#b78aff', ally: '#ffb347', way: '#ffe9cf' };
+let radarCtx = null, radarSize = 0;
+function drawRadar(r, heading) {
+  const cv = H.radar, css = cv.clientWidth; if (!css) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2), px = Math.round(css * dpr);
+  if (px !== radarSize || !radarCtx) { cv.width = cv.height = radarSize = px; radarCtx = cv.getContext('2d'); }
+  const x = radarCtx, c = css / 2, R = c - 8;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, css, css);
+  const oct = k => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(c + Math.cos(a) * k, c + Math.sin(a) * k); } x.closePath(); };
+  oct(c - 1); x.fillStyle = 'rgba(22,10,14,.72)'; x.fill(); x.strokeStyle = 'rgba(95,208,200,.55)'; x.lineWidth = 1.5; x.stroke();
+  x.save(); oct(c - 3); x.clip();
+  x.fillStyle = 'rgba(95,208,200,.16)';
+  for (const [rx, ry, w, h] of r.rects || []) x.fillRect(c + rx * R, c - (ry + h) * R, w * R, h * R);
+  oct(R * 0.55); x.strokeStyle = 'rgba(255,233,207,.14)'; x.stroke();
+  for (const b of r.blips || []) {
+    let bx = b.x, by = b.y; const d = Math.hypot(bx, by); if (d > 1) { bx /= d; by /= d; }
+    const X = c + bx * R, Y = c - by * R; x.fillStyle = BLIP[b.kind] || '#ffe9cf'; x.beginPath();
+    if (b.kind === 'enemy' || b.kind === 'hostile') { x.moveTo(X, Y - 4.5); x.lineTo(X + 4, Y + 3.5); x.lineTo(X - 4, Y + 3.5); }
+    else if (b.kind === 'story' || b.kind === 'job' || b.kind === 'way') { x.moveTo(X, Y - 5); x.lineTo(X + 5, Y); x.lineTo(X, Y + 5); x.lineTo(X - 5, Y); }
+    else x.rect(X - 2.5, Y - 2.5, 5, 5);
+    x.fill();
+  }
+  x.restore();
+  x.fillStyle = '#ffe9cf'; x.beginPath(); x.moveTo(c, c - 7); x.lineTo(c + 5, c + 5); x.lineTo(c, c + 2); x.lineTo(c - 5, c + 5); x.fill();
+  if (heading != null) { x.font = '700 13px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', c + Math.sin(heading) * (R - 3), c - Math.cos(heading) * (R - 3)); }
+}
+
+function hud(s) {
+  ui.init();
+  const mode = s.mode || 'foot';
+  if (document.body.dataset.mode !== mode) document.body.dataset.mode = mode;
+  cls(document.body, 'touch', s.touch || coarse.matches);
+  show(hudEl, mode !== 'title'); if (mode === 'title') return;
+  const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
+
+  const ob = s.objective, jb = s.job;
+  show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); }
+  show(o.job, jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
+  txt(o.zone, s.zoneName);
+  txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);
+  const heat = Math.round(s.heat || 0);
+  show(o.heat, heat > 0);
+  if (o.heat._n !== heat) { o.heat._n = heat; o.pips.forEach((p, i) => p.classList.toggle('lit', i < heat)); o.heat.setAttribute('aria-label', `Wanted level ${heat} of 5`); }
+
+  show(o.veh, fly && s.vehName); txt(o.veh, s.vehName);
+  txt(o.hp.l, fly ? 'Hull' : 'Health');
+  const hv = fly ? s.hull : s.health, hm = (fly ? s.hullMax : s.healthMax) || 100;
+  o.hp.set(hv / hm, Math.ceil(hv || 0));
+  show(o.sh.r, s.shieldMax > 0); o.sh.set(s.shield / (s.shieldMax || 1), Math.ceil(s.shield || 0));
+
+  show(o.big, fly); show(o.thr.r, fly); show(o.bst.r, fly); show(o.pack.r, !fly);
+  if (fly) {
+    txt(o.speed, Math.round(s.speed || 0)); show(o.altw, s.alt != null); txt(o.alt, Math.round(s.alt || 0));
+    show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
+    o.thr.set(s.throttle); o.bst.set(s.boost);
+  } else o.pack.set(s.pack);
+  o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', s.energy > 0.85);
+
+  const r = s.reticle;
+  show(o.ret, r && r.on);
+  if (r && r.on) {
+    move(o.ret, r.x, r.y); cls(o.ret, 'hit', r.hit);
+    const g = Math.round(6 + (r.spread || 0));
+    if (o.ret._g !== g) { o.ret._g = g; o.ret.style.setProperty('--g', g + 'px'); }
+  }
+  const st = r && r.on && r.stick;
+  show(o.stick, st); show(o.stickLine, st);
+  if (st) {
+    move(o.stick, st.x, st.y);
+    const dx = st.x - r.x, dy = st.y - r.y;
+    move(o.stickLine, r.x, r.y, ` rotate(${Math.atan2(dy, dx).toFixed(3)}rad) scaleX(${Math.round(Math.hypot(dx, dy))})`);
+  }
+  show(o.lead, s.lead); if (s.lead) move(o.lead, s.lead.x, s.lead.y);
+
+  const t = s.target;
+  show(o.tgt, t && t.on);
+  if (t && t.on) {
+    move(o.tgt, t.x, t.y);
+    cls(o.tgt, 'friend', !t.hostile); cls(o.tgt, 'locked', t.lock >= 1); cls(o.tgt, 'flip', t.y > Ht - 190);
+    txt(o.tname, t.name); txt(o.tdist, fmtDist(t.dist));
+    show(o.tsh, t.shield > 0); sty(o.tsh.f, 'transform', `scaleX(${clamp(t.shield || 0, 0, 1).toFixed(2)})`);
+    sty(o.thu.f, 'transform', `scaleX(${clamp(t.hull || 0, 0, 1).toFixed(2)})`);
+    const lk = clamp(t.lock || 0, 0, 1);
+    show(o.lock, lk > 0 && lk < 1); if (lk > 0 && lk < 1) sty(o.lock, 'transform', `scale(${(2 - lk).toFixed(2)}) rotate(${Math.round(lk * 90) + 45}deg)`);
+    txt(o.lockt, lk >= 1 ? 'Locked' : lk > 0 ? 'Locking' : '');
+  }
+
+  const ms = s.markers || [];
+  for (let i = 0; i < ms.length; i++) {
+    const m = ms[i], e = marker(i);
+    show(e, true);
+    if (e._k !== m.kind) { e._k = m.kind; e.className = 'mk k-' + m.kind; e._c = null; e._s && delete e._s.transform; }
+    const x = clamp(m.x, 28, W - 28), y = clamp(m.y, 28, Ht - 28);
+    move(e, x, y); cls(e, 'off', !m.on); cls(e, 'left', x > W - 130);
+    if (!m.on) sty(e.ar, 'transform', `rotate(${(m.angle || 0).toFixed(2)}rad)`);
+    const quiet = !m.on && (m.kind === 'enemy' || m.kind === 'ally');
+    txt(e.nm, quiet || !m.on && m.kind === 'place' ? '' : m.label); txt(e.ds, quiet ? '' : fmtDist(m.dist));
+  }
+  for (let i = ms.length; i < o.pool.length; i++) show(o.pool[i], false);
+
+  if (s.radar) drawRadar(s.radar, s.heading);
+}
+
+// ------------------------------------------------------------- transient messages
+let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
+
+function toast(text, kind) {
+  ui.init();
+  const t = $('div', 'toast ' + (kind || ''), toastBox, text);
+  while (toastBox.children.length > 4) toastBox.firstChild.remove();
+  setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3600);
+}
+function radio(who, text) {
+  ui.init();
+  clearTimeout(radioT);
+  if (!text) { radioEl.hidden = true; return; }
+  rWho.textContent = who || ''; rText.textContent = text; radioEl.hidden = false;
+  radioT = setTimeout(() => { radioEl.hidden = true; }, 2500 + text.length * 45);
+}
+function banner(title, subtitle) {
+  ui.init();
+  clearTimeout(bannerT);
+  bTitle.textContent = title || ''; bSub.textContent = subtitle || ''; bannerEl.hidden = true;
+  void bannerEl.offsetWidth; bannerEl.hidden = !title;
+  bannerT = setTimeout(() => { bannerEl.hidden = true; }, 3600);
+}
+function prompt(text) {
+  ui.init();
+  text = text || '';
+  if (promptEl._p === text) return;
+  promptEl._p = text; promptEl.textContent = '';
+  promptEl.hidden = !text;
+  const m = /^\[?(Space|Tab|[A-Z])\]?\s+(.*)$/.exec(text);
+  if (m) { $('kbd', '', promptEl, m[1]); $('span', '', promptEl, m[2]); } else promptEl.textContent = text;
+}
+function damage(dir) {
+  ui.init();
+  const flash = (e, ms) => e.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: ms });
+  flash(H.vig, calm.matches ? 300 : 550);
+  if (dir == null) return;
+  const a = H.arcs[H.arcI = (H.arcI + 1) % H.arcs.length];
+  a.style.transform = `translate(-50%,-50%) rotate(${dir}rad)`;
+  flash(a, 900);
+}
+function fade(on, seconds = 0.5) {
+  ui.init();
+  clearTimeout(fadeT);
+  fadeEl.style.transitionDuration = seconds + 's';
+  void fadeEl.offsetWidth;
+  fadeEl.classList.toggle('on', !!on);
+  return new Promise(res => { fadeT = setTimeout(res, seconds * 1000); });
+}
+
+// ------------------------------------------------------------- conversation / shop
+let talk = null;
+function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
+  if (talk) remove(talk);
+  const pages = (Array.isArray(text) ? text : [text || '']).map(String);
+  let page = 0, n = 0, full = false, raf = 0, last = 0;
+  const s = talk = open('talk', { label: name || 'Conversation' });
+  const box = $('div', 'plate panel' + (wide ? ' wide' : ''), s.el);
+  const head = $('header', '', box); $('h2', '', head, name || ''); if (subtitle) $('span', '', head, subtitle);
+  button(head, 'Leave', 'btn small', () => s.back());
+  const body = $('p', 'say', box); body.tabIndex = -1; body.setAttribute('aria-live', 'off');
+  const seen = $('span', '', body), rest = $('span', 'ghost', body);
+  const list = $('div', 'opts', box);
+  const next = button(box, 'Next', 'btn next', () => advance());
+
+  const paint = () => { const p = pages[page]; seen.textContent = p.slice(0, n | 0); rest.textContent = p.slice(n | 0); };
+  function options() {
+    list.textContent = '';
+    const l = opts.length ? opts : [{ t: 'Goodbye' }];
+    l.forEach((o, i) => {
+      const b = button(list, null, 'btn opt', () => pickOpt(o));
+      b.disabled = !!o.off;
+      $('kbd', '', b, i < 9 ? i + 1 : ''); $('span', 'tx', b, o.t); if (o.note) $('em', '', b, o.note);
+    });
+  }
+  function finish() {
+    cancelAnimationFrame(raf); full = true; n = pages[page].length; paint();
+    const end = page === pages.length - 1;
+    next.hidden = end; list.hidden = !end;
+    if (end) { options(); focusFirst(list); } else next.focus({ preventScroll: true });
+  }
+  function start() {
+    full = false; n = 0; last = 0; list.hidden = true; next.hidden = false; paint(); body.focus({ preventScroll: true });
+    if (calm.matches) return finish();
+    const step = t => { n += last ? (t - last) * 0.06 : 0; last = t; if (n >= pages[page].length) return finish(); paint(); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  function advance() {
+    if (!full) { finish(); return true; }
+    if (page < pages.length - 1) { page++; start(); return true; }
+    return false;
+  }
+  function pickOpt(o) {
+    if (o.off) return;
+    const r = o.f?.();
+    if (talk !== s) return;
+    if (r === 'stay') { const i = [...list.children].indexOf(document.activeElement); options(); const l = focusables(list); (list.children[i] && !list.children[i].disabled ? list.children[i] : l[0])?.focus(); }
+    else remove(s);
+  }
+  s.advance = advance;
+  s.back = () => { if (remove(s)) onClose?.(); };
+  s.dispose = () => { cancelAnimationFrame(raf); if (talk === s) talk = null; };
+  s.key = e => {
+    const num = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+    if (num) { if (full && page === pages.length - 1) list.children[num[1] - 1]?.click(); return true; }
+    if (/^(Space|KeyE|Enter|NumpadEnter)$/.test(e.code)) {
+      if (advance()) return true;
+      const a = document.activeElement; if (a && box.contains(a)) a.click(); else focusFirst(list);
+      return true;
+    }
+    return false;
+  };
+  s.el.addEventListener('click', e => { if (performance.now() - s.t0 >= 180 && !e.target.closest('button')) advance(); });
+  start();
+}
+
+// ------------------------------------------------------------- menus
+const CONTROLS = [
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
+];
+
+function page(kind, title) {
+  const s = sub(kind, { label: title });
+  const box = $('div', 'plate sheet', s.el);
+  $('h2', '', box, title);
+  const body = $('div', 'body', box);
+  s.back = () => remove(s);
+  const back = button(box, 'Back', 'btn primary', () => s.back());
+  return { s, body, back };
+}
+function controls() {
+  const { body, back } = page('controls', 'Controls');
+  body.tabIndex = 0;
+  const cols = $('div', 'cols', body);
+  for (const [h, rows] of CONTROLS) {
+    const c = $('section', '', cols); $('h3', '', c, h);
+    const dl = $('dl', '', c);
+    for (const [k, v] of rows) { $('dt', '', dl, k); $('dd', '', dl, v); }
+  }
+  $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks.');
+  back.focus({ preventScroll: true });
+}
+function settings(arg) {
+  const cb = typeof arg === 'function' ? arg : arg?.onChange || onChange;
+  const { s, body } = page('settings', 'Settings');
+  const set = (k, v) => { G[k] = v; if (k === 'volume') audio.setVolume(v); cb?.(k, v); };
+  const slider = (label, key, min, max, step, fmt) => {
+    const row = $('label', 'row', body); $('span', '', row, label);
+    const i = $('input', '', row); Object.assign(i, { type: 'range', min, max, step }); i.value = G[key];
+    const v = $('output', '', row, fmt(+i.value));
+    i.oninput = () => { set(key, +i.value); v.textContent = fmt(+i.value); };
+  };
+  slider('Mouse sensitivity', 'sens', 0.2, 3, 0.1, v => v.toFixed(1));
+  const inv = $('div', 'row', body); $('span', '', inv, 'Invert Y');
+  const ib = button(inv, '', 'btn seg', () => { set('invert', !G.invert); paintInv(); });
+  const paintInv = () => { ib.textContent = G.invert ? 'On' : 'Off'; ib.setAttribute('aria-pressed', !!G.invert); };
+  paintInv();
+  slider('Volume', 'volume', 0, 1, 0.05, v => Math.round(v * 100) + '%');
+  const q = $('div', 'row', body); $('span', '', q, 'Quality');
+  const grp = $('div', 'segs', q);
+  const qs = ['Low', 'Medium', 'High'].map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
+  const paintQ = () => qs.forEach((b, i) => b.setAttribute('aria-pressed', G.quality === i));
+  paintQ();
+  focusFirst(s.el);
+}
+function credits() {
+  const { body, back } = page('credits', 'Credits');
+  $('p', '', body, 'Veyra Burning is set in an original universe.');
+  $('p', '', body, 'Made with Three.js, used under the MIT licence.');
+  $('p', '', body, 'All models, sound and music are generated in code.');
+  back.focus({ preventScroll: true });
+}
+
+function title({ canContinue, onNew, onContinue, onChange: cb } = {}) {
+  clear();
+  if (cb) onChange = cb;
+  document.body.dataset.mode = 'title'; show(hudEl, false);
+  const s = open('title', { label: 'Veyra Burning' });
+  const h = $('h1', '', s.el); $('span', '', h, 'Veyra'); $('span', '', h, 'Burning');
+  const nav = $('nav', '', s.el);
+  const go = fn => () => { remove(s); fn?.(); };
+  if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
+  button(nav, 'New game', canContinue ? 'btn' : 'btn primary', go(onNew));
+  button(nav, 'Controls', 'btn', controls);
+  button(nav, 'Settings', 'btn', () => settings());
+  button(nav, 'Credits', 'btn', credits);
+  focusFirst(nav);
+}
+
+function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onChange: cb } = {}) {
+  if (stack.some(s => s.kind === 'pause')) return;
+  if (cb) onChange = cb;
+  const s = open('pause', { label: 'Paused' });
+  const box = $('div', 'plate menu', s.el); $('h2', '', box, 'Paused');
+  const then = fn => () => { remove(s); fn?.(); };
+  s.back = then(onResume);
+  s.key = e => e.code === 'KeyP' && (s.back(), true);
+  button(box, 'Resume', 'btn primary', s.back);
+  if (onMap) button(box, 'Map', 'btn', then(onMap));
+  button(box, 'Controls', 'btn', onControls || controls);
+  button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
+  if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
+  if (onQuit) button(box, 'Quit to title', 'btn', then(onQuit));
+  focusFirst(box);
+}
+
+function dead({ text, onOk } = {}) {
+  clear();
+  const s = open('dead', { label: 'You went down' });
+  $('h2', '', s.el, 'You went down');
+  if (text) $('p', '', s.el, text);
+  const b = button(s.el, 'Get back up', 'btn primary', () => { remove(s); onOk?.(); });
+  b.focus({ preventScroll: true });
+}
+
+// ------------------------------------------------------------- map
+function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint, onTravel, onClose } = {}) {
+  if (stack.some(s => s.kind === 'map')) return;
+  const s = sub('map', { label: 'Map' });
+  const space = zone === 'space';
+  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : 'Veyra');
+  const done = () => { if (remove(s)) onClose?.(); };
+  s.back = done;
+  s.key = e => e.code === 'KeyM' && (done(), true);
+  button(head, 'Close', 'btn small', done);
+  const cv = $('canvas', 'chart', s.el); cv.setAttribute('aria-label', 'Map of the area');
+  const list = $('ul', 'places', s.el);
+  const rows = new Map();
+  let sel = null, pts = [];
+  for (const p of places) {
+    const li = $('li', '', list); rows.set(p, li);
+    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, fmtDist(p.dist));
+    if (p.blurb) $('p', '', li, p.blurb);
+    const a = $('div', 'acts', li);
+    button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
+    if (travelLabel && p.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(p.id); });
+    li.addEventListener('focusin', () => { sel = p; draw(); });
+    li.addEventListener('pointerenter', () => { sel = p; draw(); });
+  }
+  function draw() {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    const all = [...places, ...(player ? [player] : [])];
+    const xs = all.map(p => p.x), zs = all.map(p => p.z);
+    const x0 = Math.min(...xs, 0), x1 = Math.max(...xs, 0), z0 = Math.min(...zs, 0), z1 = Math.max(...zs, 0);
+    const pad = Math.min(56, w * 0.14);
+    const k = Math.min((w - pad * 2) / Math.max(x1 - x0, 320), (h - pad * 2) / Math.max(z1 - z0, 320));
+    const X = v => w / 2 + (v - (x0 + x1) / 2) * k, Y = v => h / 2 + (v - (z0 + z1) / 2) * k;
+    x.fillStyle = space ? '#0c0a14' : '#1c0d12'; x.fillRect(0, 0, w, h);
+    if (space) {
+      x.fillStyle = 'rgba(255,233,207,.35)';
+      for (let i = 0; i < 160; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2);
+      x.strokeStyle = 'rgba(95,208,200,.18)';
+      for (let i = 1; i < 6; i++) { x.beginPath(); x.arc(X(0), Y(0), i * Math.max(w, h) / 9, 0, 7); x.stroke(); }
+    } else {
+      let step = 320; while (step * k < 26) step *= 2;
+      x.lineWidth = 1;
+      for (const [vert, from, span] of [[true, X(0), w], [false, Y(0), h]]) {
+        const gap = step * k;
+        for (let v = ((from % gap) + gap) % gap, i = 0; v < span; v += gap, i++) {
+          x.strokeStyle = i % 3 ? 'rgba(95,208,200,.14)' : 'rgba(255,122,60,.3)';
+          x.beginPath(); if (vert) { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } x.stroke();
+        }
+      }
+    }
+    const cut = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); };
+    pts = [];
+    const used = [];
+    x.font = '600 14px "Saira Condensed","Arial Narrow",sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    for (const p of [...places].sort((a, b) => (b === sel) - (a === sel))) {
+      const px = X(p.x), py = Y(p.z), on = p === sel; pts.push([px, py, p]);
+      if (space) {
+        x.fillStyle = BLIP[p.kind] || '#5fd0c8'; x.beginPath();
+        if (/station|carrier|frigate|dread|enemy|ally/.test(p.kind + ' ' + p.id) && p.id !== 'belt') { x.moveTo(px - 11, py); x.lineTo(px - 4, py - 6); x.lineTo(px + 11, py); x.lineTo(px - 4, py + 6); }
+        else { x.moveTo(px, py - 8); x.lineTo(px + 8, py); x.lineTo(px, py + 8); x.lineTo(px - 8, py); }
+        x.fill();
+      } else {
+        cut(px, py, clamp(100 * k, 9, 34)); x.fillStyle = on ? '#2b6e73' : '#3a2229'; x.fill();
+        x.strokeStyle = on ? '#ffe9cf' : '#5fd0c8'; x.lineWidth = 1.5; x.stroke();
+      }
+      const off = (space ? 12 : clamp(100 * k, 9, 34)) + 11, tw = x.measureText(p.name).width + 8;
+      const lx = clamp(px, tw / 2 + 2, w - tw / 2 - 2);
+      for (const ly of [py + off, py - off]) {
+        const b = [lx - tw / 2, ly - 9, lx + tw / 2, ly + 9];
+        if (used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
+        used.push(b); x.fillStyle = 'rgba(22,10,14,.85)'; x.fillRect(b[0], b[1], tw, 18); x.fillStyle = on ? '#ff7a3c' : '#ffe9cf'; x.fillText(p.name, lx, ly + 1); break;
+      }
+    }
+    if (sel) { x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); }
+    for (const m of markers) {
+      if (m.x == null || m.z == null) continue;
+      const px = X(m.x), py = Y(m.z); x.fillStyle = BLIP[m.kind] || '#ffd36b';
+      x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.fill();
+      x.strokeStyle = '#160a0e'; x.lineWidth = 2; x.stroke();
+    }
+    if (player) {
+      x.save(); x.translate(X(player.x), Y(player.z)); x.rotate(-(player.heading || 0));
+      x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(0, 4); x.lineTo(-8, 8); x.closePath();
+      x.fillStyle = '#ffe9cf'; x.fill(); x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; x.stroke(); x.restore();
+    }
+    x.fillStyle = 'rgba(255,233,207,.7)'; x.font = '700 14px "Saira Condensed",sans-serif'; x.fillText('N', w - 16, 18);
+  }
+  cv.onclick = e => {
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const hit = pts.map(([x, y, p]) => [Math.hypot(x - mx, y - my), p]).sort((a, b) => a[0] - b[0])[0];
+    if (hit && hit[0] < 40) { sel = hit[1]; draw(); rows.get(sel).querySelector('button').focus(); }
+  };
+  addEventListener('resize', draw); s.dispose = () => removeEventListener('resize', draw);
+  draw(); document.fonts?.ready.then(() => s.el.isConnected && draw());
+  focusFirst(list);
+}
+
+// ------------------------------------------------------------- touch
+function buildTouch() {
+  const t = $('div', '', document.body); t.id = 'touch';
+  $('div', '', t).id = 'tl-look';
+  const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
+  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down' };
+  for (const [act, n] of Object.entries(names)) { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; $('span', 'on-foot', b, n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); }
+}
+
+function clear() { while (stack.length) remove(stack[stack.length - 1]); }
+
+function init(opts) {
+  if (opts?.onChange) onChange = opts.onChange;
+  if (inited) return; inited = true;
+  hudEl = document.getElementById('hud'); root = document.getElementById('ui');
+  H = buildHud();
+  const msg = $('div', 'msgs', document.body);
+  radioEl = $('div', 'plate radio', msg); rWho = $('b', '', radioEl); rText = $('span', '', radioEl); radioEl.hidden = true;
+  radioEl.setAttribute('aria-live', 'polite');
+  bannerEl = $('div', 'banner', msg); bTitle = $('strong', '', bannerEl); bSub = $('span', '', bannerEl); bannerEl.hidden = true;
+  toastBox = $('div', 'toasts', msg); toastBox.setAttribute('aria-live', 'polite');
+  promptEl = $('div', 'plate prompt', msg); promptEl.hidden = true;
+  if (coarse.matches) { buildTouch(); document.body.classList.add('touch'); }
+  fadeEl = $('div', 'fade', document.body);
+  document.getElementById('boot')?.remove();
+}
+
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };

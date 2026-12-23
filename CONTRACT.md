@@ -1,0 +1,55 @@
+# Veyra Burning: engine contract
+
+Browser game, Three.js r170 ES modules, no build step. `import { THREE, G, Kit, C, mats, sign, V3, rng, ... } from './core.js'` (READ js/core.js first).
+**100% original universe.** Hero: a human named Carnivorous. Planet-city: Veyra. Villains: the Dominion (charcoal + violet light). Rebels: the Kindling (worn cream/rust + amber light).
+NEVER use Star Wars (or any other franchise) names, silhouettes, props, sounds or phrases: no X-shaped or ball-with-panels fighters, no wedge/dagger capital ships, no light swords, no white-armoured helmets, no "Force", "Jedi", "stormtrooper", "Death Star", "TIE", "droid" (say "automaton"), "blaster" is ok, no "hyperspace"/"lightspeed" (say "skip drive"), no opening-crawl.
+No external assets. Everything procedural. No emoji. Deterministic content uses rng(seed). Don't minify; compact readable code, few comments. No unasked extras, no console logging. Only touch the files you own.
+
+## Units and axes
+Metres, Y up. SHIPS/VEHICLES/CAPITALS face **-Z**, origin at centre. PEOPLE face **+Z**, origin at feet, 1.8 m tall. rotation.y=yaw.
+Box collider = plain object `{x0,y0,z0,x1,y1,z1}` (world coords, x0<x1 ...). Steps up to 0.5 m are climbed automatically; no ramps, use steps or plateaus.
+Glow: Kit option `{glow:1..4}` is emissive and blooms. Use sparingly and purposefully: windows, strips, engines, screens.
+Performance: one Kit -> one lit + one glow mesh. Merge aggressively.
+
+## js/ships.js  (vehicles)
+`export const VEH = { type: {name, r, max, boost, accel, turn, hull, shield, guns:[[x,y,z],...], engines:[[x,y,z,radius],...], cam, space:bool, price, desc, missiles, seatY} }`
+- r = collision radius(m); max/boost m/s; accel per s (1-4); turn rad/s (0.7-2.2); cam = chase distance; missiles = max count.
+- Player-flyable: kestrel (hero starfighter, 95/230, starts owned, price 0), stiletto (light, fast racer-interceptor, price 9000), mule (armoured hauler gunship, price 14000), skycar (city car, space:false, 70/120), wasp (hoverbike with a visible saddle, space:false, 60/110; rider visible).
+- AI: lancet (Dominion interceptor), halberd (Dominion gunship), finch (Kindling wingman), scrapper (pirate), freighter (civil, ~45 m), barge (civil ~70 m), shuttle (civil ~18 m).
+`export function buildShip(type, opt)` -> THREE.Group (fresh Group each call, geometry cached & shared; opt.paint 0-4 = alternate schemes for player ships). Under 6k triangles for fighters. No gear legs lower than y=-r*0.55; ships parked rest with origin `VEH[type].rest` metres above ground (provide `rest`).
+`export function trafficGeos()` -> array of 5 `{lit:BufferGeometry, glow:BufferGeometry}` distinct flying-car types facing -Z, each <=250 tris, lit body mostly near-white (instance colour multiplies it), glow = headlights front, tail lights rear, a little underglow.
+`export function cockpit()` -> Group, first-person dashboard/struts, camera at origin looking -Z, everything within 0.35..1.6 m, leaving the central 70% clear.
+
+## js/capitals.js  (large space objects)
+`export function buildCapital(type)` for 'dreadnought','frigate','carrier','station','relay','wreck' ->
+`{ fore:Group, aft:Group, boxes:[local colliders], subs:[{kind:'turret'|'gen'|'core'|'dish', name, p:[x,y,z], r, hull}], dock: null | {mouth:[x,y,z], pads:[[x,y,z]...], floorY, nodes:[[x,z],...], spots:{name:[x,y,z,yaw]}, out:[0,0,1], bounds:{x0,y0,z0,x1,y1,z1}}, length, r }`
+Origin at centre; hulls axis-aligned; fore+aft together form the ship (they drift apart when it blows up). Use mats.hull for lit mesh. subs' visuals are part of the kit (housing), engine renders glow/health itself.
+- `station` also has slow decorations: put anything rotating in `spin:Group` (rotates about local Y).
+- Walkable interiors: a dock module slung BELOW the hull with nothing else intersecting it. Local layout: bay x±45, z -35..35, clear height 26, open at +Z (mouth, at z=+35 plane); corridor from back wall z -35..-75, x±4, height 6; room z -75..-115, x±22, height 14. Walls/floors/ceilings 2-3 m thick, all boxes both visible and in `boxes`. Doorways 6 wide 5 high. Crates, consoles, light strips, wall ribs; keep the lane from pads to corridor clear. Player pads near [0,floorY,10],[-24,..,5],[24,..,5]. `mouth` is centre of the opening. spots for dreadnought: reactor (room centre, big glowing core on a plinth, leave 3 m walkway around), guard1..guard10; carrier: varro, deke, quartermaster, brief; station: hob, trader, bar, contact.
+`export function asteroidGeos()` -> 3 lumpy BufferGeometry radius ~1 with vertex colors. `export function buildSatellite()`-> not needed (relay is a capital).
+
+## js/districts.js  (walkable platforms in the city)
+`export const DISTRICTS = [{id,name,cx,cz,y,blurb}]` - platform centre world = ((cx+.5)*320, y, (cz+.5)*320).
+`export function buildDistrict(def)` -> `{ group:THREE.Group (already positioned at platform centre), boxes:[WORLD colliders], pads:[{x,y,z}] (world, y=surface), nodes:[[x,y,z],...] (world, walk graph points), npcs:[{id,x,y,z,yaw,role}] (world), spots:{name:{x,y,z}}, lamps:[[x,y,z,color],...] (<=14), parked:[{type:'skycar'|'wasp',x,y,z,yaw}], folk:number }`
+
+## js/people.js  (rigs)
+`export function makePerson(look)` -> THREE.Group with `userData.j` = {hips,torso,head,armL,armR,foreL,foreR,legL,legR,shinL,shinR,gun} pivots. look = {species:'human'|'horned'|'crested'|'finned'|'automaton', skin, hair, hairStyle, coat, coat2, trousers, armor:0|1|2, pack:bool, gun:bool, hero:bool, trooper:bool, robe:bool, height}
+`export function animatePerson(g, s, dt)` s={speed (m/s), air:bool, aim:0..1, pitch, talk:bool, sit:bool, dead:0..1, ride:bool} smooth procedural walk/run/idle/aim/jump/talk; stores own state in userData.
+`export function crowdParts()` -> {torso, robe, head:{human,horned,crested,finned,automaton}, arm, leg} BufferGeometries for InstancedMesh with vertex colors; torso/arm/leg near-white so instance colour tints; arm/leg pivot at y=0 hanging down (arm 0.62 long, leg 0.85 long); torso origin at hips (hips are 0.87 above feet), head origin at neck base (0.62 above hips).
+`export const LOOKS = {npcId: look}` for all named characters and `hero`, `trooper`, `officer`, `rebel`, `thug`.
+
+## js/audio.js
+`export const audio = { init() (call from user gesture; safe repeatedly), setVolume(0..1), sfx(name, {vol,pitch,pan}), engine(on, throttle0to1, kind 'ship'|'car'|'bike'), ambience('city'|'space'|'interior'|'off'), music('calm'|'combat'|'title'|'off') }` All methods are safe no-ops before init.
+sfx: blaster, laser, domlaser, missile, explode, bigexplode, hit, shield, hurt, step, jump, land, pack, ui, uiopen, buy, deny, lock, skip, dock, radio, heat, win, ring, empty, dice, pickup.
+
+## js/lines.js  (pure data)
+`export const NAMES={human:[...],horned:[...],crested:[...],finned:[...],automaton:[...]}`, `JOBS=[...]`, `LINES={any:[],human:[],horned:[],crested:[],finned:[],automaton:[],halden:[],glass:[],court:[],canopy:[],sump:[],dock:[],joined:[],won:[],scared:[],heat:[]}`, `RUMOURS=[...]`, `RADIO={ally:[],dominion:[],pirate:[],traffic:[],kill:[],hurt:[]}`.
+
+## js/ui.js + index.html + css/style.css
+`export const ui = { init(), hud(state) (called every frame), choose({name, sub, text, opts:[{t, note, f, off}], onClose, wide}) , close(), isOpen(), toast(text, kind), radio(who, text), banner(title, sub), prompt(text|null), damage(dirRadians|null), title({canContinue,onNew,onContinue}), pause({onResume,onSettings...}), settings(), credits(), dead({text,onOk}), fade(on:bool,seconds)->Promise, map({places,onWaypoint,onTravel,...}) }`
+
+## Engine services (provided by js/engine modules, on G.api; for missions.js)
+G.api.spawnShips(type, faction, n, posVec3, {spread, target, name, level}) -> [ent]; ent={pos:Vector3, alive, hull, shield, faction:'dominion'|'kindling'|'pirate'|'civil', name, kind:'ship'|'sub'|'troop', type}
+G.api.spawnTroops(look:'trooper'|'officer'|'thug'|'rebel', faction, [{x,y,z}...], {alert:true}) -> [ent]
+G.api.removeEnts(list); G.api.ringSet([Vector3...]) -> {next:index, done:bool, remove()} ; G.api.addHeat(n); G.api.clearHeat(); G.api.place(id) ; G.api.npcPos(id)->Vector3|null ; G.api.interact({zone,pos,label,r,f}) -> handle with remove(); G.api.capital(id) -> {id, subs:[ent], pos, alive, shielded, setShield(bool), destroy()} ; G.api.playerPos()->Vector3 (vehicle or foot); G.api.onFoot(); G.api.save(); G.api.setShip(type); G.api.radio(who,text); G.api.unlockCapital(id)
+City ids: halden, glass, court, canopy, sump. Space ids: cinder (Cinder Dock station), patience (Kindling carrier Long Patience), meridian (Dominion dreadnought Iron Meridian), vigil & censure (Dominion frigates), relay1..3, belt (Karrow Belt asteroids), sorrow (wreck Old Sorrow).

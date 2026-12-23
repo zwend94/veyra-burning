@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js comes from jsDelivr through the import map in `index.html`.
+
+`CONTRACT.md` holds the data shapes passed between modules, the axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
+
+## Commands
+
+```bash
+# Serve (modules do not load from file://), then open http://localhost:8000
+python3 -m http.server 8000
+
+# Syntax check every module; prints nothing when clean
+for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done
+
+# Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
+node tests/cantina.cjs          # one test: mission 1's fight
+node tests/opening.cjs          # talk to Odessa, board, fly the rings, land at the Canopy
+node tests/flight.cjs           # handling numbers, then a 4v1 dogfight
+node tests/nolock.cjs           # mouse look when pointer lock is refused
+node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
+```
+
+Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
+
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. Fights are random, so rerun a combat failure before trusting it.
+
+Traps when writing more of these, each of which has produced a wrong conclusion before:
+
+- To judge gameplay, drive it with input events only (`story.cjs` does not). Teleporting and calling `ent.hit(9999)` completed the whole story while mission 1's troopers never attacked.
+- With the pointer locked, `page.mouse.move` yields movement that cancels to zero. Dispatch `MouseEvent('mousemove', { movementX, movementY })` on `window` instead.
+- A long synchronous loop inside one `evaluate` never lets promises settle, so pointer lock, `ui.fade` and the city/space crossing do not finish. Yield with `setTimeout` between steps.
+- `waitForFunction` polls on `requestAnimationFrame` by default, which the harness disables. Pass `polling`.
+- `VB.G.frozen = true` also turns input off.
+
+## Architecture
+
+**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules.
+
+**State.** `G.zone` is `city` or `space`; `G.mode` is `title`, `foot`, `fly` or `auto` (scripted docking or landing). `P` in `player.js` (also `G.player`) is the player. An open dialog keeps the world running with input zeroed and the player invulnerable (`G.safe`); pause and map stop `step` altogether (`G.frozen`).
+
+**Two zones, separate coordinates.** Each has its own scene root in `world.js` (`roots.city`, `roots.space`), and only the active one is visible. Climbing past `TOP` (5200 m) crosses to space; approaching the planet crosses back. `setZone` removes the old zone's entities. The city is streamed in `CH` (320 m) chunks, and districts are hand-built platforms placed on that grid.
+
+**Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
+
+**Entities.** `G.ents` mixes `ship`, `troop` and `sub` (capital ship parts) entries, all with `hit(dmg, owner)`. `hostile(a, b)` in `combat.js` decides who fights. The Dominion attacks the player only if the entity is `angry`, `G.heat > 0`, or in space once `G.joined`. Mission troops are made angry by `bag().troops`; `bag().ships` does not do this, so Dominion ships spawned by a mission in the city stay passive until provoked. `clearHeat()` resets `angry` on everyone, mission enemies included.
+
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Only the chapter index is saved, so loading restarts the current chapter from its first step. `G.api.spot(name)` searches only halden, court, sump, meridian, patience and cinder.
+
+**Walk graph.** District and dock `nodes` are linked where straight lines are clear (`linkNodes`, then `prunePaths`). Crowds wander on it, and troopers without line of sight path over it.
+
+**Input.** `input.js` merges keyboard, mouse, gamepad and touch into actions. `down(action)` is held state; `hit(action)` consumes a press, so a second caller in the same frame sees nothing. Pointer lock can be refused in an embedded page, so mouse look must keep working without it.
+
+**Rendering.** Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
+
+## Publishing
+
+The game is published as a claude.ai artifact: https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH. Update that one instead of creating another, and send only `index.html`, `css/` and `js/`, not the Markdown files or `tests/`.

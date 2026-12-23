@@ -1,0 +1,246 @@
+// Veyra: endless streamed city, sky, day cycle and air traffic.
+import { THREE, G, V3, Kit, rng, hash2, clamp, lerp, smooth, C, mats, textTexture } from './core.js';
+import { roots, addProvider } from './world.js';
+import { trafficGeos } from './ships.js';
+import { DISTRICTS } from './districts.js';
+
+export const CH = 320, FLOOR = -900, TOP = 5200;
+const root = roots.city;
+export const env = { night: { value: 0 }, sunDir: { value: V3(0, 1, 0) }, fogCol: new THREE.Color(), t: 0.70 }; // t: 0 noon .25 dusk .5 midnight .75 dawn
+
+// ------------------------------------------------------------ building shader
+const bmat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+bmat.onBeforeCompile = s => {
+  s.uniforms.uNight = env.night;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2; flat varying float vS;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+vW=(instanceMatrix*vec4(position,1.)).xyz; vN2=normalize(mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)))); vS=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);
+#endif`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uNight; varying vec3 vW; varying vec3 vN2; flat varying float vS; vec3 emi=vec3(0.);
+float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+{vec3 a=abs(vN2); float dist=length(vViewPosition);
+ if(a.y<.6){
+  float u=a.x>a.z?vW.z:vW.x; float sw=floor(vS*3.); vec2 cell=sw<1.?vec2(3.2,4.):sw<2.?vec2(6.4,4.):vec2(2.2,5.5);
+  vec2 g=vec2(u,vW.y)/cell, id=floor(g), f=fract(g); vec2 fw=fwidth(g); float lod=smoothstep(.16,.6,max(fw.x,fw.y));
+  vec2 aa=fw*.7+.001; vec2 m0=smoothstep(vec2(.14,.26)-aa,vec2(.14,.26)+aa,f)*(1.-smoothstep(vec2(.86,.84)-aa,vec2(.86,.84)+aa,f)); float win=m0.x*m0.y;
+  float block=h21(floor(vec2(u/26.,vW.y/34.))+vS*17.); float dens=mix(.07,.5,block*block)*mix(.55,1.,vS);
+  float r=h21(id+vS*91.); float on=step(1.-dens,r);
+  vec3 warm=mix(vec3(1.,.58,.25),vec3(1.,.82,.58),h21(id.yx+3.)); vec3 cool=vec3(.45,.8,1.); vec3 wc=mix(warm,cool,step(.86,h21(id+7.)));
+  float w=mix(win*on,.34*dens,lod);
+  float glass=mix(win,.42,lod);
+  diffuseColor.rgb*=mix(1.,.42,glass);
+  float pan=h21(floor(vec2(u/13.,vW.y/21.))+vS*5.); diffuseColor.rgb*=.8+.3*pan;
+  float ledge=smoothstep(.93,.99,fract(vW.y/42.))*(1.-smoothstep(300.,1200.,dist)); diffuseColor.rgb*=1.-.45*ledge;
+  emi+=wc*w*mix(.12,1.55,uNight)*mix(.75,1.4,r);
+  float sel=step(.62,fract(vS*7.31)); float su=abs(fract(u/31.+vS)-.5)*31.; float fs=fwidth(u)+.05;
+  float strip=(1.-smoothstep(.35,.35+fs,su))*(.35/(.35+fs)); vec3 nc=vS<.33?vec3(1.,.36,.12):vS<.66?vec3(.1,.85,.8):vec3(1.,.72,.3);
+  emi+=nc*strip*sel*mix(.35,2.6,uNight);
+ } else { float p=h21(floor(vW.xz/9.)); diffuseColor.rgb*=.72+.35*p; vec2 q=abs(fract(vW.xz/9.)-.5); diffuseColor.rgb*=1.-.3*smoothstep(.46,.49,max(q.x,q.y))*(1.-smoothstep(150.,600.,dist)); }
+ float deep=clamp((vW.y+900.)/950.,0.,1.); diffuseColor.rgb*=mix(.22,1.,deep);
+ emi+=vec3(.95,.3,.08)*exp(-(vW.y+900.)/150.)*.55+vec3(.5,.13,.06)*exp(-(vW.y+900.)/420.)*.22;
+}`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;');
+};
+const glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+const unit = {
+  box: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
+  taper: (() => { const g = new THREE.CylinderGeometry(0.42, 0.7072, 1, 4, 1).rotateY(Math.PI / 4).toNonIndexed().translate(0, 0.5, 0); g.computeVertexNormals(); return g; })(),
+  oct: (() => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1).toNonIndexed().translate(0, 0.5, 0); g.computeVertexNormals(); return g; })(),
+  cone: (() => { const g = new THREE.CylinderGeometry(0.06, 0.5, 1, 10, 1).toNonIndexed().translate(0, 0.5, 0); g.computeVertexNormals(); return g; })(),
+};
+const CAP = { box: 15000, taper: 2600, oct: 4200, cone: 1800, glow: 5200 };
+const inst = {};
+for (const k in CAP) {
+  const m = inst[k] = new THREE.InstancedMesh(k === 'glow' ? unit.box : unit[k], k === 'glow' ? glowMat : bmat, CAP[k]);
+  m.setColorAt(0, new THREE.Color(1, 1, 1)); m.frustumCulled = false; m.count = 0; root.add(m);
+}
+
+// ------------------------------------------------------------ billboards
+const ADS = ['NOODLE 88\nopen forever', 'ORBIT LINE\nleave today', 'HALO TONIC', 'VANTA\nthrusters', 'SLEEP HIGHER\nLark Towers', 'ORDER\nis comfort', 'MOTHER VANT\nbuys anything', 'FISH?\nfish'];
+const ADC = ['#ff8a4a', '#58e0d8', '#ffd36b', '#ff5a6a', '#b9f0ff', '#b48bff', '#ffb35a', '#7dffc0'];
+const adMesh = ADS.map((t, i) => {
+  const tex = textTexture(t, { color: ADC[i], w: 512, h: 512, bg: '#0b0c14' });
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex }), 70);
+  m.material.color.setScalar(1.5); m.frustumCulled = false; m.count = 0; root.add(m); return m;
+});
+
+// ------------------------------------------------------------ chunk generation
+const cache = new Map(), dset = new Map(DISTRICTS.map(d => [d.cx + ',' + d.cz, d]));
+const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
+export function chunk(ix, iz) {
+  const key = ix * 100003 + iz; let c = cache.get(key); if (c) return c;
+  c = { i: [], boxes: [], ads: [] }; cache.set(key, c);
+  if (cache.size > 4200) cache.delete(cache.keys().next().value);
+  const r = rng(hash2(ix, iz)), X = (ix + 0.5) * CH, Z = (iz + 0.5) * CH;
+  if (dset.has(ix + ',' + iz)) return c;
+  const add = (s, x, y, z, w, h, d, col, solidf = 1) => {
+    c.i.push([s, x, y, z, w, h, d, col]);
+    if (solidf) { const k = s === 'box' ? 0.5 : s === 'cone' ? 0.22 : 0.44; c.boxes.push({ x0: x - w * k, x1: x + w * k, y0: y, y1: y + h, z0: z - d * k, z1: z + d * k }); }
+  };
+  const near = Math.min(...DISTRICTS.map(d => Math.hypot(d.cx - ix, d.cz - iz)));
+  const n = vnoise(ix * 0.17 + 40, iz * 0.17 + 9), n2 = vnoise(ix * 0.5, iz * 0.5);
+  const base = 90 + 620 * Math.pow(n, 2.2) + 160 * n2;
+  const roofBits = (x, y, z, w, d, col) => {
+    for (let k = 0; k < 3; k++) { const bw = 5 + r() * 14; add('box', x + (r() - .5) * (w - bw), y, z + (r() - .5) * (d - bw), bw, 3 + r() * 9, bw * (.6 + r() * .6), col); }
+    if (r() < .55) { const H = 25 + r() * 70; add('box', x + (r() - .5) * w * .5, y, z + (r() - .5) * d * .5, 1.4, H, 1.4, 0x555a62); const t = c.i[c.i.length - 1]; add('glow', t[1], y + H, t[3], 2.4, 2.4, 2.4, 0xff3a22, 0); }
+    if (r() < .3) { const e = .5, W = Math.min(w, d) * .5; for (const s of [-1, 1]) { add('glow', x + s * W / 2, y + .05, z, e, .3, W, 0x47e6d8, 0); add('glow', x, y + .05, z + s * W / 2, W, .3, e, 0x47e6d8, 0); } }
+  };
+  const tower = (x, z, w, d, top) => {
+    const col = PAL[Math.floor(r() * PAL.length)], style = r();
+    if (style < .16 && top > 40) { add('oct', x, FLOOR, z, w, top - FLOOR, w, col); add(r() < .5 ? 'cone' : 'oct', x, top, z, w * .72, 40 + r() * 120, w * .72, col); add('oct', x, top - 60 - r() * 90, z, w * 1.16, 9, w * 1.16, 0x6a6f76); return; }
+    if (style < .3 && top > 160) { add('box', x, FLOOR, z, w, top * .35 - FLOOR, d, col); add('taper', x, top * .35, z, w * .96, top * .65 + 60, d * .96, col); add('glow', x, top + 60, z, 2.5, 46, 2.5, 0xffb060, 0); return; }
+    let y = FLOOR, cw = w, cd = d; const tiers = top > 260 ? 3 : top > 60 ? 2 : 1, hs = [.62, .85, 1];
+    for (let t = 0; t < tiers; t++) {
+      const y1 = FLOOR + (top - FLOOR) * (tiers === 1 ? 1 : hs[t + 3 - tiers]); add('box', x, y, z, cw, y1 - y, cd, col); y = y1;
+      if (t < tiers - 1) { add('glow', x, y - 1, z, cw + .6, .7, cd + .6, r() < .5 ? 0xffa040 : 0x3fc8c0, 0); cw *= .62 + r() * .22; cd *= .62 + r() * .22; }
+    }
+    if (r() < .5) for (const s of [-1, 1]) add('box', x + s * (cw / 2 + 2), top - 120 - r() * 60, z + (r() - .5) * cd * .5, 5, 90 + r() * 60, 9, col);   // buttresses
+    roofBits(x, top, z, cw, cd, 0x5a5f68);
+  };
+  const H = () => { let h = base * (.35 + r() * .95); if (r() < .13) h = -80 - r() * 420; if (r() < .05) h *= 2; return Math.min(h, 1900); };
+  if (r() < .17) {
+    const t = H() * 1.5 + 60; tower(X, Z, 190, 190, t);
+    for (const [a, b] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) if (r() < .7) tower(X + a * 88, Z + b * 88, 44, 44, t * (.3 + r() * .4));
+  } else {
+    const hs = [];
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const w = 66 + r() * 40, d = 66 + r() * 40, t = H(); hs.push(t); tower(X + a * 58, Z + b * 58, w, d, t); }
+    if (r() < .6) { const y = Math.min(hs[0], hs[2]) * .5 - 40 * r(); add('box', X, y, Z - 58, 70, 7, 12, 0x6f7a80); add('glow', X, y + 1, Z - 58, 70, .5, 12.4, 0xffc070, 0); }
+    if (r() < .6) { const y = Math.min(hs[2], hs[3]) * .5 - 90 * r(); add('box', X + 58, y, Z, 12, 7, 70, 0x6f7a80); }
+  }
+  if (r() < .42) { const k = Math.floor(r() * 8), w = 34 + r() * 30, y = 30 + r() * 200, s = r() < .5 ? 1 : -1, side = r() < .5; const o = 58 + 54; c.ads.push(side ? [k, X + s * o, y, Z + (r() - .5) * 90, w, s * Math.PI / 2] : [k, X + (r() - .5) * 90, y, Z + s * o, w, s > 0 ? 0 : Math.PI]); }
+  return c;
+}
+addProvider('city', (x, z, r, out) => {
+  const a = Math.floor((x - r) / CH), b = Math.floor((x + r) / CH), c = Math.floor((z - r) / CH), d = Math.floor((z + r) / CH);
+  for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const k = chunk(i, j).boxes; for (let n = 0; n < k.length; n++) out.push(k[n]); }
+});
+
+// ground glow far below
+const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6b2a12 }));
+root.add(floorMesh);
+
+const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternion(), _up = V3(0, 1, 0), _p = V3(), _s = V3();
+let last = '', job = null;
+function* rebuild(cx, cz, R) {
+  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0);
+  for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R + 2) order.push([i * i + j * j, i, j]);
+  order.sort((a, b) => a[0] - b[0]);
+  for (const [, i, j] of order) chunk(cx + i, cz + j), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
+  // commit in one go so nothing flickers
+  for (const [d2, i, j] of order) {
+    const c = chunk(cx + i, cz + j);
+    for (const [s, x, y, z, w, h, d, col] of c.i) {
+      if (d2 > 60 && (w < 3 || h < 12)) continue;
+      const k = n[s]; if (k >= CAP[s]) continue; n[s]++;
+      const e = inst[s].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
+      _c.set(col); if (s === 'glow') _c.multiplyScalar(2.2); inst[s].setColorAt(k, _c);
+    }
+    for (const [k, x, y, z, w, ry] of c.ads) if (an[k] < 70) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); adMesh[k].setMatrixAt(an[k]++, _m); }
+  }
+  for (const k in inst) { inst[k].count = n[k]; inst[k].instanceMatrix.needsUpdate = true; inst[k].instanceColor.needsUpdate = true; }
+  adMesh.forEach((m, k) => { m.count = an[k]; m.instanceMatrix.needsUpdate = true; });
+}
+export function streamCity(p, now = false) {
+  const R = G.quality === 0 ? 8 : G.quality === 1 ? 10 : 12, cx = Math.floor(p.x / CH), cz = Math.floor(p.z / CH), k = cx + ',' + cz + ',' + R;
+  if (k !== last) { last = k; job = rebuild(cx, cz, R); }
+  if (job) { do { if (job.next().done) { job = null; break; } } while (now); }
+  floorMesh.position.set(p.x, FLOOR, p.z);
+}
+
+// ------------------------------------------------------------ traffic
+const LANE_Y = [-300, -170, -75, 105, 170, 250, 360], CARS = 1500, CS = 1.3, cars = [], carM = [];
+{
+  const r = rng(99), cols = [0xe8dcc0, 0xc4562a, 0x2b6e73, 0x9aa4ae, 0xd9a441, 0x5a3b4a, 0x6f8f9a, 0xb8b0a0];
+  trafficGeos().forEach(g => { const L = new THREE.InstancedMesh(g.lit, mats.lit, 320), E = new THREE.InstancedMesh(g.glow, mats.glow, 320); L.frustumCulled = E.frustumCulled = false; root.add(L, E); carM.push({ L, E, n: 0 }); });
+  for (let i = 0; i < CARS; i++) {
+    const t = i % carM.length, m = carM[t], ax = r() < .5, dir = r() < .5 ? 1 : -1, lv = Math.floor(r() * LANE_Y.length);
+    cars.push({ m, k: m.n, ax, dir, a: Math.floor(r() * 5) - 2, off: dir * (9 + Math.floor(r() * 2) * 9) * (ax ? 1 : -1), y: LANE_Y[lv] + (ax ? 22 : 0) + (r() - .5) * 5, s: r() * 2000, v: 32 + r() * 26, p: V3(), dead: 0 });
+    m.L.setColorAt(m.n, _c.set(cols[Math.floor(r() * cols.length)])); m.n++;
+  }
+  carM.forEach(m => { m.L.count = m.E.count = m.n; });
+}
+export const traffic = cars;
+// Nearest traffic craft touching a sphere
+export function carAt(p, r) { for (const c of cars) if (!(c.dead > 0) && Math.abs(c.p.y - p.y) < r + 2 && Math.abs(c.p.x - p.x) < r + 4 && Math.abs(c.p.z - p.z) < r + 4 && c.p.distanceTo(p) < r + 3) return c; return null; }
+export function updateTraffic(p, dt) {
+  const K = 5, S = 1000, limit = G.quality === 0 ? 600 : CARS;
+  for (let i = 0; i < CARS; i++) {
+    const c = cars[i], e = c.m.L.instanceMatrix.array, g = c.m.E.instanceMatrix.array, o = c.k * 16;
+    if (c.dead > 0) c.dead -= dt;
+    if (i >= limit || c.dead > 0) { e.fill(0, o, o + 16); g.fill(0, o, o + 16); c.p.set(0, -9999, 0); continue; }
+    c.s += c.v * c.dir * dt;
+    const across = c.ax ? p.z : p.x, along = c.ax ? p.x : p.z, pk = Math.round(across / CH);
+    const lane = c.a + K * Math.round((pk - c.a) / K), q = along + ((((c.s - along + S) % (2 * S)) + 2 * S) % (2 * S)) - S;
+    const y = c.y + Math.sin(G.time * .6 + i) * .5;
+    if (c.ax) c.p.set(q, y, lane * CH + c.off); else c.p.set(lane * CH + c.off, y, q);
+    // heading: models face -Z
+    let cs, sn; if (c.ax) { cs = 0; sn = -c.dir; } else { cs = -c.dir; sn = 0; }
+    e.fill(0, o, o + 16); e[o] = cs * CS; e[o + 2] = -sn * CS; e[o + 5] = CS; e[o + 8] = sn * CS; e[o + 10] = cs * CS; e[o + 12] = c.p.x; e[o + 13] = c.p.y; e[o + 14] = c.p.z; e[o + 15] = 1;
+    for (let j = 0; j < 16; j++) g[o + j] = e[o + j];
+  }
+  for (const m of carM) { m.L.instanceMatrix.needsUpdate = true; m.E.instanceMatrix.needsUpdate = true; }
+}
+
+// ------------------------------------------------------------ sky (shared by both zones)
+export const skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: env.sunDir, uSunCol: { value: new THREE.Color() }, uSpace: { value: 0 }, uNight: env.night, uTime: { value: 0 } };
+export const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: skyU,
+  vertexShader: 'varying vec3 d; void main(){d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*10.,1.); gl_Position=p.xyww;}',
+  fragmentShader: `varying vec3 d; uniform vec3 uTop,uHor,uLow,uSun,uSunCol; uniform float uSpace,uNight,uTime;
+float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+7.;a*=.5;}return s;}
+float stars(vec3 v,float s,float t){vec3 p=v*s,i=floor(p);float r=h(i);if(r<t)return 0.;vec3 o=vec3(h(i+1.),h(i+2.),h(i+3.))*.6+.2;float q=length(fract(p)-o);return smoothstep(.16,.0,q)*(r-t)/(1.-t);}
+void main(){vec3 v=normalize(d);float sd=max(dot(v,uSun),0.);
+ vec3 c=mix(uHor,uTop,pow(clamp(v.y,0.,1.),.55)); c=mix(c,uLow,smoothstep(0.,-.35,v.y));
+ c+=uSunCol*(pow(sd,900.)*9.+pow(sd,60.)*.5+pow(sd,6.)*.22)*(1.-uSpace)*smoothstep(-.12,.08,uSun.y);
+ float cl=fbm(vec3(v.xz/(abs(v.y)+.18)*1.6+uTime*.004,2.)); float band=smoothstep(.02,.2,v.y)*(1.-smoothstep(.55,.95,v.y));
+ c=mix(c,mix(uHor*1.25+uSunCol*.18*pow(sd,3.),uTop,.25),smoothstep(.5,.78,cl)*band*.6*(1.-uSpace));
+ float st=stars(v,170.,.985)*1.6+stars(v,90.,.988)*2.6; float vis=max(uSpace,uNight*smoothstep(.05,.5,v.y)*.6);
+ vec3 stc=mix(vec3(1.,.78,.6),vec3(.7,.85,1.),h(floor(v*90.)+5.));
+ vec3 sp=vec3(.004,.006,.012); float a=fbm(v*2.2+3.),b=fbm(v*3.7+11.); float mw=exp(-pow(dot(v,normalize(vec3(.35,.8,-.25)))*2.6,2.));
+ sp+=vec3(.34,.08,.05)*pow(a,3.)*1.5*mw+vec3(.02,.17,.2)*pow(b,3.)*1.3*(1.-mw*.5)+vec3(.28,.2,.15)*pow(fbm(v*6.),2.5)*mw*.7;
+ sp+=uSunCol*(pow(sd,2500.)*40.+pow(sd,260.)*1.6+pow(sd,14.)*.14);
+ c=mix(c,sp,uSpace)+stc*st*vis;
+ // ringed moon
+ vec3 mn=normalize(vec3(-.55,.42,-.72)),mx=normalize(cross(vec3(.3,1.,.2),mn)),my=cross(mn,mx); vec2 q=vec2(dot(v,mx),dot(v,my))/.085; float front=step(0.,dot(v,mn)); float rr=length(q);
+ float disc=smoothstep(1.,.97,rr)*front; vec3 nn=vec3(q,sqrt(max(0.,1.-rr*rr))); float ml=clamp(dot(nn,normalize(vec3(dot(uSun,mx),dot(uSun,my),dot(uSun,mn)+.35))),0.,1.);
+ vec3 mc=mix(vec3(.85,.66,.5),vec3(.6,.42,.36),fbm(vec3(q*vec2(.8,4.),1.)))*(ml*1.1+.03);
+ vec2 rq=vec2(q.x,q.y*3.6+q.x*.5);float rl=length(rq);float ring=smoothstep(1.35,1.4,rl)*smoothstep(2.15,2.1,rl)*(.55+.45*sin(rl*34.))*front; ring*=1.-disc*step(0.,q.y+q.x*.14);
+ float mv=mix(.35+.6*uNight,1.,uSpace)*smoothstep(-.02,.1,v.y+uSpace); c=mix(c,mc,disc*mv); c+=vec3(.8,.62,.48)*ring*.5*mv;
+ gl_FragColor=vec4(c,1.);}` }));
+sky.renderOrder = -100; sky.frustumCulled = false;
+
+const KEY = [ // e = sun elevation; top, horizon, low(depths), sun, sunI, hemiI, exposure
+  [-0.35, 0x070b1a, 0x231a30, 0x5a2410, 0x6f86c8, 0.5, 0.55, 1.15],
+  [-0.08, 0x1c1836, 0x74323a, 0x6b2a12, 0xff7a48, 0.7, 0.7, 1.1],
+  [0.10, 0x2f4a68, 0xe08a58, 0x7a3a1c, 0xffa060, 2.3, 0.95, 1.0],
+  [0.35, 0x3f7f9c, 0xdcc3a0, 0x8a5a38, 0xffe2b8, 3.1, 1.15, 0.95],
+  [1.0, 0x3a86a8, 0xcfd2c4, 0x8a6a4c, 0xfff2dc, 3.4, 1.25, 0.92],
+].map(k => [k[0], ...k.slice(1, 5).map(c => new THREE.Color(c)), ...k.slice(5)]);
+const _a = new THREE.Color();
+export function updateSky(lights, camPos, dt, alt) {
+  env.t = (env.t + dt / 1500) % 1;
+  const an = env.t * Math.PI * 2, e = Math.cos(an); env.sunDir.value.set(Math.sin(an) * .9, e * .8 + .02, .42).normalize();
+  const el = env.sunDir.value.y; let i = 0; while (i < KEY.length - 2 && el > KEY[i + 1][0]) i++;
+  const A = KEY[i], B = KEY[i + 1], t = clamp((el - A[0]) / (B[0] - A[0]), 0, 1), up = smooth(1500, TOP, alt);
+  const inSpace = G.zone === 'space';
+  env.night.value = inSpace ? 1 : 1 - smooth(-.06, .3, el);
+  skyU.uSpace.value = inSpace ? 1 : up * .93; skyU.uTime.value = G.time;
+  skyU.uTop.value.lerpColors(A[1], B[1], t); skyU.uHor.value.lerpColors(A[2], B[2], t); skyU.uLow.value.lerpColors(A[3], B[3], t); skyU.uSunCol.value.lerpColors(A[4], B[4], t);
+  env.fogCol.copy(skyU.uHor.value).lerp(_a.copy(skyU.uTop.value), .18);
+  // deep in the undercity the haze turns to sodium glow
+  const deep = smooth(-60, -480, alt); if (!inSpace) { env.fogCol.lerp(_a.set(0x4a2417), deep * .7); }
+  floorMesh.material.color.copy(skyU.uLow.value);
+  lights.sun.color.copy(inSpace ? _a.set(0xfff0dc) : skyU.uSunCol.value); lights.sun.intensity = inSpace ? 3.2 : lerp(A[5], B[5], t) * (1 - deep * .8);
+  lights.dir = inSpace ? lights.dir || V3() : lights.dir || V3();
+  if (inSpace) lights.dir.set(.74, .17, .65).normalize(), env.sunDir.value.copy(lights.dir);
+  else { lights.dir.copy(env.sunDir.value); if (lights.dir.y < .12) { if (el < -.08) lights.dir.set(-.45, .75, -.48).normalize(); else lights.dir.y = .12, lights.dir.normalize(); } }
+  lights.hemi.intensity = inSpace ? .75 : lerp(A[6], B[6], t) * 1.55; lights.hemi.color.copy(inSpace ? _a.set(0x93a8c4) : _a.copy(skyU.uTop.value).lerp(skyU.uHor.value, .55).offsetHSL(0, 0, .12)); lights.hemi.groundColor.copy(inSpace ? _a.set(0x5a3a2a) : skyU.uLow.value).multiplyScalar(1.1);
+  return lerp(A[7], B[7], t);
+}

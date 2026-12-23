@@ -1,0 +1,32 @@
+// Serves the project on a free port and opens it with the live frame loop stopped: tests call VB.step / VB.draw.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), SHOTS = path.join(__dirname, 'shots');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const serve = () => new Promise(done => {
+  const s = http.createServer((q, r) => {
+    const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u);
+    fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); });
+  }).listen(0, '127.0.0.1', () => done(s));
+});
+exports.open = async (o = {}) => {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const srv = await serve(), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  b.on('disconnected', () => srv.close());
+  const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 } });
+  p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); });
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`);
+  await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  p.sim = (s, dt = 1 / 60) => p.evaluate(([s, dt]) => { for (let i = 0, n = Math.round(s / dt); i < n; i++) VB.step(dt); }, [s, dt]);
+  p.shot = async n => { await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); };
+  return [b, p];
+};
+// Start a new game with the input-only player (bot.js, window.B) loaded. fn(p) uses p.go(pageFn, arg) and p.ok(cond, text).
+exports.run = async fn => {
+  const [b, p] = await exports.open(); let bad = 0;
+  await p.click('text=New game'); await p.waitForTimeout(500); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
+  p.go = async (f, a) => { const r = await p.evaluate(f, a); console.log(typeof r === 'string' ? r : JSON.stringify(r)); return r; };
+  p.ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
+  try { await fn(p); p.ok(!p.errs.length, 'no page errors'); } finally { await b.close(); }
+  if (bad) process.exitCode = 1;
+};
