@@ -15,17 +15,25 @@ python3 -m http.server 8000
 # Syntax check every module; prints nothing when clean
 for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done
 
+# Everything, three at a time, on a snapshot, compared with tests/baseline.json
+node tests/suite.cjs            # about 5 minutes; add job-name prefixes to narrow it, e.g. gfx m6
+node tests/suite.cjs --accept   # also save passing results as the new baseline
+
 # Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
 node tests/cantina.cjs          # one test: mission 1's fight
 node tests/opening.cjs          # talk to Odessa, board, fly the rings, land at the Canopy
 node tests/flight.cjs           # handling numbers, then a 4v1 dogfight
+node tests/campaign.cjs 6       # play a whole mission (1-8) through input only; per-objective times and deaths
+node tests/gfx.cjs sunset       # fixed scenes by name: screenshots plus brightness, contrast, draw calls
+node tests/quality.cjs          # all three graphics settings draw without shader errors
+node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 ```
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
 
-There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. Fights are random, so rerun a combat failure before trusting it.
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. Fights are random, so rerun a combat failure before trusting it.
 
 Traps when writing more of these, each of which has produced a wrong conclusion before:
 
@@ -53,7 +61,11 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Input.** `input.js` merges keyboard, mouse, gamepad and touch into actions. `down(action)` is held state; `hit(action)` consumes a press, so a second caller in the same frame sees nothing. Pointer lock can be refused in an embedded page, so mouse look must keep working without it.
 
-**Rendering.** Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
+**Heat.** Patrols hunt by sight (`heatTick` in `combat.js`). `G.hidden` is set after 2.5 s unseen; hunters then search `G.hunt`, the last seen position, no new waves spawn, and heat fades. Rain shortens their sight.
+
+**Improving the game.** Work in rounds: run the suite, fix the worst thing it or the screenshots show, rerun, `--accept`, commit. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
+
+**Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
 
 ## Publishing
 
