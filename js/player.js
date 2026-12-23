@@ -90,8 +90,9 @@ function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.gr
 export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y * .16, -1).normalize().applyQuaternion(G.veh.q); }
 export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
 function fly(dt) {
+  // on touch the stick steers, so once it is touched the throttle eases to cruise
   const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
-  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); }   // touch: the stick steers, so the ship cruises once you start const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / 6.5; if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
+  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / 6.5; if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = (1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
   if (!busy) {
