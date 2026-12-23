@@ -1,0 +1,2 @@
+# veyra-burning
+Open world
