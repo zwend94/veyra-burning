@@ -114,7 +114,7 @@ function subAI(e, dt) {
   let best = null, bd = 1700; for (const o of G.ents) if (o.alive && o.kind === 'ship' && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; best = o; } }
   const p = G.player; if (p.alive && G.mode === 'fly' && (hostile(e, p) || e.cap.angry) && !G.safe) { const q = p.pos.distanceTo(e.pos); if (q < bd * 1.1) { best = p; bd = q; } }
   if (!best) return; const sp = 620; _a.copy(best.pos).addScaledVector(best.vel, bd / sp * rand(.75, 1.1)).sub(e.pos).normalize(); if (_a.dot(e.out) < -.45) return;
-  _b.copy(e.pos).addScaledVector(_a, e.r * 1.3); for (let i = 0; i < 2; i++) { _c.copy(_a).add(_d.set(rand(-.018, .018), rand(-.018, .018), rand(-.018, .018))).normalize(); bolt(_b, _c, sp, { dmg: 10, own: e, fac: e.faction, col: COL[e.faction], w: 1, len: 20, life: 3 }); }
+  _b.copy(e.pos).addScaledVector(_a, e.r * 1.3); for (let i = 0; i < 2; i++) { _c.copy(_a).add(_d.set(rand(-.018, .018), rand(-.018, .018), rand(-.018, .018))).normalize(); bolt(_b, _c, sp, { dmg: best === p ? 6 : 10, own: e, fac: e.faction, col: COL[e.faction], w: 1, len: 20, life: 3 }); }
   if (bd < 900) audio.sfx('domlaser', { vol: .3 * (1 - bd / 900), pitch: .6 });
 }
 // ------------------------------------------------------------ ground troops
