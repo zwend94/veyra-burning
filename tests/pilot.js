@@ -20,10 +20,13 @@ window.PILOT = (async () => {
     if (!b) { if (ui.isOpen()) B.tap('KeyM'); await wait(250); return false; } click(b); await wait(900); return true;
   }
   // ---- on foot
+  // Can a body walk the straight line? Looks at shin height across its width: a line of sight passes over tables. a and b are ground points.
+  const clear = (a, b) => [-.45, 0, .45].every(o => { const L = flat(a, b) || 1, x = -(b.z - a.z) / L * o, z = (b.x - a.x) / L * o; return lineClear(new V(a.x + x, a.y + .55, a.z + z), new V(b.x + x, b.y + .55, b.z + z)); });
+  const feet = () => ({ x: P.pos.x, y: P.pos.y - 1.1, z: P.pos.z });
   function route(from, to) {
-    const pl = G.api.placeAt(from); if (!pl) return null; const N = pl.nodes, see = (p, n) => lineClear(new V(p.x, p.y + .2, p.z), new V(n[0], n[1] + 1.2, n[2]));
+    const pl = G.api.placeAt(from); if (!pl) return null; const N = pl.nodes, see = (p, n) => clear(p, { x: n[0], y: n[1], z: n[2] });
     const near = (p, vis) => { let k = -1, bd = 1e9; N.forEach((n, i) => { if (!pl.links[i].length || Math.abs(n[1] - p.y) > 4) return; const d = Math.hypot(n[0] - p.x, n[2] - p.z); if (d < bd && (!vis || see(p, n))) { bd = d; k = i; } }); return k; };
-    let a = near(from, true), z = near(to, true); if (a < 0) a = near(from); if (z < 0) z = near(to); if (a < 0 || z < 0) return null; const prev = new Map([[z, -1]]), q = [z];
+    let a = near({ x: from.x, y: from.y - 1.1, z: from.z }, true), z = near(to, true); if (a < 0) a = near(from); if (z < 0) z = near(to); if (a < 0 || z < 0) return null; const prev = new Map([[z, -1]]), q = [z];
     for (let i = 0; i < q.length && !prev.has(a); i++) for (const n of [...pl.links[q[i]]].sort((x, y) => Math.hypot(N[x][0] - from.x, N[x][2] - from.z) - Math.hypot(N[y][0] - from.x, N[y][2] - from.z))) if (!prev.has(n)) { prev.set(n, q[i]); q.push(n); }
     if (!prev.has(a)) return null; const out = []; for (let k = a; k >= 0; k = prev.get(k)) out.push(new V(N[k][0], N[k][1] + 1, N[k][2])); return out;
   }
@@ -36,8 +39,8 @@ window.PILOT = (async () => {
     while (T.t - t0 < max && !stop()) {
       if (ui.isOpen() || !P.alive || G.mode !== 'foot') return false;
       const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false);
-      const g = goal(); if (!path) { path = lineClear(P.pos, new V(g.x, g.y + 1.2, g.z)) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
-      while (path.length && flat(P.pos, path[0]) < 1.6) { path.shift(); best = 1e9; still = 0; } if (path.length > 1 && lineClear(P.pos, path[1]) && flat(P.pos, path[1]) < 25) { path.shift(); best = 1e9; }
+      const g = goal(); if (!path) { path = clear(feet(), g) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
+      while (path.length && flat(P.pos, path[0]) < 1.6) { path.shift(); best = 1e9; still = 0; } if (path.length > 1 && clear(feet(), { x: path[1].x, y: path[1].y - 1, z: path[1].z }) && flat(P.pos, path[1]) < 25) { path.shift(); best = 1e9; }
       const w = path[0] || g, d = flat(P.pos, w); B.face(w.x, w.y + .4, w.z, .5); B.key('KeyW', true); B.key('ShiftLeft', d > 6); if (d < best - .15) { best = d; still = 0; } else still += .1;
       if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; const up = P.pos.y - g.y > 2.6; if (up) { const n = route(P.pos, P.pos)?.[0]; if (n) B.face(n.x, n.y, n.z); } B.key(hop % 2 ? 'KeyA' : 'KeyD', !up); B.key('Space', !up && hop % 4 === 3); hop++; await tick(up ? 1.5 : .7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
       await tick(.1); T.walk += .1;
