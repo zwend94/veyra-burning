@@ -7,7 +7,7 @@ function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = o
 export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
-export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; }
+export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; }
 let cv, ever = false, refused = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
@@ -24,11 +24,14 @@ export function initInput(canvas, playing) {
   if (inp.touch) initTouch();
 }
 function initTouch() {
-  const st = document.getElementById('tl-stick'); let id = null, ox = 0, oy = 0;
-  if (st) {
-    const mv = e => { for (const t of e.changedTouches) if (t.identifier === id) { const x = clamp((t.clientX - ox) / 55, -1, 1), y = clamp((t.clientY - oy) / 55, -1, 1); inp.tx = x; inp.ty = y; st.style.setProperty('--x', x * 34 + 'px'); st.style.setProperty('--y', y * 34 + 'px'); } e.preventDefault(); };
-    const up = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; inp.tx = inp.ty = 0; st.style.setProperty('--x', '0px'); st.style.setProperty('--y', '0px'); } };
-    st.addEventListener('touchstart', e => { const t = e.changedTouches[0], b = st.getBoundingClientRect(); id = t.identifier; ox = b.left + b.width / 2; oy = b.top + b.height / 2; mv(e); }, { passive: false }); st.addEventListener('touchmove', mv, { passive: false }); st.addEventListener('touchend', up); st.addEventListener('touchcancel', up);
+  // Floating stick: the ring jumps to where the thumb lands, and the stick reads from there
+  const st = document.getElementById('tl-stick'), ring = st?.firstElementChild; let id = null, ox = 0, oy = 0;
+  if (st && ring) {
+    const R = 46, put = (dx, dy) => { st.style.setProperty('--x', dx + 'px'); st.style.setProperty('--y', dy + 'px'); };
+    const mv = e => { for (const t of e.changedTouches) if (t.identifier === id) { let dx = t.clientX - ox, dy = t.clientY - oy; const L = Math.hypot(dx, dy); if (L > R) { dx *= R / L; dy *= R / L; } const k = L < 5 ? 0 : 1; inp.tx = dx / R * k; inp.ty = dy / R * k; put(dx * 34 / R, dy * 34 / R); } e.preventDefault(); };
+    const up = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; inp.tx = inp.ty = 0; put(0, 0); ring.style.left = ring.style.top = ring.style.bottom = ''; st.classList.remove('on'); } };
+    st.addEventListener('touchstart', e => { e.preventDefault(); if (id !== null) return; const t = e.changedTouches[0], b = st.getBoundingClientRect(), h = ring.offsetWidth / 2; id = t.identifier; ox = t.clientX; oy = t.clientY; ring.style.left = ox - b.left - h + 'px'; ring.style.top = oy - b.top - h + 'px'; ring.style.bottom = 'auto'; st.classList.add('on'); mv(e); }, { passive: false });
+    st.addEventListener('touchmove', mv, { passive: false }); st.addEventListener('touchend', up); st.addEventListener('touchcancel', up);
   }
   let lid = null, px = 0, py = 0; const zone = [cv, document.getElementById('tl-look')].filter(Boolean);
   for (const z of zone) {
