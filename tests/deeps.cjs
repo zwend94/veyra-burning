@@ -72,6 +72,10 @@ require('./lib.cjs').run(async p => {
     VB.spawnAt('deeps'); H.run(.2); const v = G.vehicles.find(v => v.owned); o.ship = at(); o.pad = G.api.place('silt').pads.some(q => Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < 1);
     o.stray = G.handles.filter(h => h.pos && at() === G.api.placeAt(h.pos)?.id).map(h => h.label); VB.env.t = 0; H.run(.2); o.lamps = []; VB.scene.traverse(l => { if (l.isPointLight) o.lamps.push(Math.round(l.intensity)); }); return o;
   });
-  p.ok(ways.up && ways.silt === 'silt' && ways.down && ways.deeps === 'deeps', `the stair goes both ways ${JSON.stringify(ways)}`); p.ok(!ways.taxi && !ways.rows.includes('The Undercroft'), 'no taxi and no row on the map');
-  p.ok(ways.ship === 'deeps' && ways.pad, 'a save made here loads, with the ship at the Silt'); p.ok(ways.stray.length === 1, 'no echoes or crates inside'); p.ok(ways.lamps.some(n => n > 20), 'lamps are lit at noon');
+  p.ok(ways.up && ways.silt === 'silt' && ways.down && ways.deeps === 'deeps', `the stair goes both ways ${JSON.stringify(ways)}`); p.ok(ways.rows.length > 5 && !ways.taxi && !ways.rows.includes('The Undercroft'), `no taxi and no row on the map, which lists ${ways.rows.length} other places`);
+  p.ok(ways.ship === 'deeps' && ways.pad, 'waking here puts the ship at the Silt'); p.ok(ways.stray.length === 1, 'no echoes or crates inside'); p.ok(ways.lamps.some(n => n > 20), 'lamps are lit at noon');
+  // a save made down here is really loaded
+  await p.evaluate(() => VB.G.api.save()); await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500);
+  const woke = await p.evaluate(() => { for (let i = 0; i < 15; i++) VB.step(1 / 30); const { G, P } = VB, v = G.vehicles.find(v => v.owned); return { at: G.api.placeAt(P.pos)?.id, y: Math.round(P.pos.y), hall: G.flags.deeps?.hall, pad: G.api.place('silt').pads.some(q => Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < 1) }; });
+  p.ok(woke.at === 'deeps' && woke.hall === 1 && woke.pad, `a save made here loads here ${JSON.stringify(woke)}`);
 }).catch(e => { console.log(e); process.exit(1); });

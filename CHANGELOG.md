@@ -2,6 +2,15 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: operation verification
+
+Released at the user's request before a full suite run on this code; what was run is in `QA_REPORT.md`.
+- Street encounters and muggings come up only where somebody can stand. Before, 35 of 120 sampled places at the Court, the Sump and Halden were inside walls or past an edge.
+- The wanted level survives a reload, as a search that can be escaped. It is dropped in orbit, after dying and at a checkpoint that restarts a fight. Saves stay on format 2 with one optional field.
+- The errand "A Light for the Long Way" names the item the shop sells: a hull patch kit.
+- Tests: `silt`, `trade`, `character`, `loose`, `encounters`, `npc`, `silencer`, `safehouse`, `garage`, `duel`, `hangar`, `aloft` repaired; weak checks in `deeps`, `quests`, `deeplevels` and `interiors` made stricter; new `tests/tour.cjs` for screenshots.
+- Four agents may run at once.
+
 ## Unreleased
 
 - Licensed asset files allowed under `assets/` (none added yet); the asset researcher can download them; three agents may run at once. No game code changed.

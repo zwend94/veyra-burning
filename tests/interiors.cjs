@@ -40,13 +40,13 @@ require('./lib.cjs').run(async p => {
     const r = I.roomById('hawser'), s = id => r.uses.find(u => (typeof u.label === 'function' ? u.label() : u.label).includes(id)).pos;
     const c0 = G.credits; o.talk = await H.use(s('Ilse'), /Talk to Ilse/); o.drink = await H.click(/Hawser chowder/); o.paid = c0 - G.credits; await H.out();
     const c1 = G.credits; o.tip = await H.use(s('drummer'), /Tip the drummer/); o.tipped = c1 - G.credits;
-    o.cards = await H.use(s('Undertow'), /Undertow with Captain Brell/); await new Promise(r => setTimeout(r, 400)); o.table = /Undertow/.test(document.body.innerText); await H.out();
+    o.cards = await H.use(s('Undertow'), /Undertow with Captain Brell/); await new Promise(r => setTimeout(r, 400)); o.table = document.querySelector('.sheeted')?.getAttribute('aria-label') === 'Undertow'; await H.out();
     o.walkers = r.people.filter(a => !a.in).length; VB.draw(); o.draws = VB.renderer.info.render.calls;
     o.exit = await H.use(r.spots.exit, /Out to The Anchorage/); await new Promise(r => setTimeout(r, 900)); H.run(.3); o.back = H.at(); o.after = !!I.indoors();
     VB.env.force = null; return o;
   });
   p.ok(bar.in && bar.indoors === 'hawser', `in through the street door ${JSON.stringify(bar)}`); p.ok(!bar.rain && bar.lamps.some(n => n > 20), 'no rain indoors, lamps lit at noon');
-  p.ok(bar.talk && bar.drink && bar.paid === 26 && bar.tip && bar.tipped === 5, 'the bar and the band take credits'); p.ok(bar.cards && bar.table, 'the card table opens Undertow');
+  p.ok(bar.talk && bar.drink && bar.paid === 26 && bar.tip && bar.tipped === 5, 'the bar and the band take credits'); p.ok(bar.cards && bar.table, `the card table opens Undertow (a .sheeted sheet titled Undertow) ${bar.table}`);
   p.ok(bar.walkers >= 4 && bar.draws < 210, 'standing patrons, and within the phone draw budget'); p.ok(bar.exit && bar.back === 'anchorage' && !bar.after, 'the way out leads back to the Anchorage street');
   await p.shot('interior-hawser');
 
