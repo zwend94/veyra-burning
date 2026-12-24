@@ -89,7 +89,7 @@ window.PILOT = (async () => {
     const c = near(at, 'city').pos, R = flat(v.pos, c); // below the platform: get out from beneath it before climbing. Measured from its centre, as the pad can be on the far side
     if (up < 6 && R < 330) { const out = new V(v.pos.x - c.x || 1, 0, v.pos.z - c.z).setLength(460); for (const k of ['KeyS', 'KeyC', 'Space']) B.key(k, false); B.flyTo(new V(c.x + out.x, v.pos.y, c.z + out.z), .5); await tick(.1); T.fly += .1; return; }
     if (up < 6 && hz < 400) { B.key('KeyC', false); B.flyTo(new V(v.pos.x + (v.pos.x - at.x) * .5, at.y + 260, v.pos.z + (v.pos.z - at.z) * .5), .5); B.key('Space', true); }
-    else if (hz < 24 && up < 260) { B.key('KeyW', false); B.key('KeyS', true); B.key('KeyC', true); } else { B.key('KeyC', false); B.key('KeyS', false); const L = v.pos.distanceTo(t); B.flyTo(t, L < 60 ? .07 : L < 350 ? .16 : L < 900 ? .5 : .9); B.key('ShiftLeft', L > 1500); } await tick(.1); T.fly += .1;
+    else if (hz < 24 && up < 260 && groundAt(v.pos.x, v.pos.y + 1, v.pos.z) > at.y - 6) { B.key('KeyW', false); B.key('KeyS', true); B.key('KeyC', true); } else { B.key('KeyC', false); B.key('KeyS', false); const L = v.pos.distanceTo(t); B.flyTo(t, L < 60 ? .07 : L < 350 ? .16 : L < 900 ? .5 : .9); B.key('ShiftLeft', L > 1500); } await tick(.1); T.fly += .1;
   }
   const near = (p, z) => G.places.filter(q => q.zone === z).sort((a, b) => flat(a.pos, p) - flat(b.pos, p))[0];
 
