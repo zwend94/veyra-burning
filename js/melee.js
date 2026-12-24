@@ -4,6 +4,7 @@ import { lineClear, groundAt } from './world.js';
 import { inp, down, hit } from './input.js';
 import { flash, particle, sparks, shake } from './fx.js';
 import { COL, hostile, fling, breakGuard } from './combat.js';
+import { eachPerson } from './crowd.js';
 import { addFocus } from './powers.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -72,6 +73,11 @@ function strike() {
     sparks(b, 12, BLADE_COL, 9, .2, .35); flash(b, .8, BLADE_COL, .12); audio.sfx('hit', { vol: .6 }); addFocus(6);
     if (kind === 'heavy' && e.type !== 'wisp') fling(e, a.x * 6, 3, a.z * 6, .7, 6, 0);
   }
+  eachPerson(q => {
+    const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), dy = q.y + 1.1 - P.pos.y;
+    if (d > S.reach || Math.abs(dy) > 1.8 || (d > .8 && (dx * fx + dz * fz) < d * cos) || !lineClear(P.pos, b.set(q.x, q.y + 1.1, q.z))) return;
+    q.hit(stat('bladeDmg', S.dmg), P); G.hitT = .12; flash(b, .5, BLADE_COL, .1); audio.sfx('hit', { vol: .5 });
+  });
   if (n) shake.v = Math.min(1, shake.v + (kind === 'heavy' ? .4 : .07));
 }
 function trail() {

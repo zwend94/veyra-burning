@@ -7,17 +7,19 @@
 - Take any traffic vehicle, with a wanted response (hijack + 6 related tests passed).
 - Eight new street encounters (encounters test, 53 checks, and cantina passed).
 - Three districts: Orrery Collegium, Quiet Ward, Keelside (gfx budget passed, opening and cantina passed, Ward walk passed).
+- Townsfolk take damage and can be killed; named characters only flinch (npc, weapons, enemies, blade, powers, cantina, opening tests passed).
 - Test fixes: save export/import and Hush quest 1 now pass.
 
 ## Known failing
 - Hush quest 2: the pilot reaches "Bring the keepsakes to Tollo" but ends in fly mode under the Sump grate. The escape-from-under-platform tweak in tests/pilot.js did not fix it. Cause (game vs test) not yet pinned down.
 - District NPC dialogue not confirmed in play: talking to Dean Oriel (Collegium) and Brisk/Ames (Keelside) is untested.
 
+- npc follow-ups not checked: crush and arc against civilians; stray shots in missions raising heat.
+
 ## Unfinished, saved as patches in wip/ (apply one at a time: git apply --3way wip/NAME.patch)
 | Patch | State | Left to do |
 |---|---|---|
 | finds | Listener echoes and lost crates. Syntax only | tests/finds.cjs fails: the walk never reaches the targets |
-| npc | Townsfolk take damage, named characters only flinch. Syntax only | Entirely untested in play; no tests/npc.cjs; crush and arc ignore civilians; stray shots in missions may raise heat |
 
 ## Not started (design only)
 - **Ground level:** 'silt' district at chunk -2,2, y=-850; js/silt.js (geometry), js/siltlife.js (events, people), small hooks in main.js and combat.js, a codex entry in journal.js.
@@ -31,7 +33,7 @@
 - Never checked: sound, a real phone or gamepad, real graphics card frame rate.
 
 ## Cheapest next steps, in order
-1. npc patch (needs a test first), then finds.
+1. finds patch.
 2. Closer orbit (positions already chosen).
 3. Confirm district NPC dialogue; chase down Hush quest 2.
 Ground level and upper atmosphere are the two big ones.

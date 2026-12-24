@@ -12,6 +12,7 @@ import { RADIO } from './lines.js';
 import { guardBolt } from './melee.js';
 import { addXp, XP, lootKill, lean, stand, rpgState } from './rpg.js';
 import { bump, unlock } from './journal.js';
+import { personOnRay, eachPerson, others } from './crowd.js';
 
 const F = V3(0, 0, -1), _a = V3(), _b = V3(), _c = V3(), _d = V3(), _e = V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = V3(0, 1, 0);
 export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8 };
@@ -43,6 +44,13 @@ function blood(e) {
   else if (e.type === 'thug') say(stand('syndicate', -.6), 'bad');
   else if (e.type === 'scrapper') say(stand('traders', .5), 'good');
 }
+// Hurting someone who was no threat (crowd.js). A patrol that sees it reacts at once; a bystander calls it in a little later.
+let report = null;
+G.civHurt = (q, down) => {
+  harm(down ? 6 : 2, down ? 3 : 1); if (G.zone !== 'city') return; const n = down ? 1.2 : .6;
+  if (seenByDominion(V3(q.x, q.y + 1.2, q.z))) { report = null; addHeat(n); } else if (others(q, 28)) report = { t: report?.t ?? 4, n: Math.max(n, report?.n || 0) };
+};
+function reportTick(dt) { if (report && (report.t -= dt) <= 0) { const n = report.n; report = null; if (G.zone === 'city' && G.player.alive) { ui.toast('A witness reported you', 'bad'); addHeat(n); } } }
 function hitShip(e, dmg, own) {
   if (!e.alive) return; e.sinceHit = 0; if (own === G.player) { provoke(e); if (e.faction === 'civil' && !e.struck) { e.struck = true; harm(4, 2); } } if (e.shield > 0) { e.shield -= dmg; if (e.shield < 0) { e.hull += e.shield; e.shield = 0; } sparks(e.pos, 4, 0x7fd8ff, 12, .8, .3); } else { e.hull -= dmg; sparks(e.pos, 7, 0xffb060, 18, .7, .5); }
   if (own === G.player) { if (e.faction === 'dominion') { e.angry = true; if (G.zone === 'city') addHeat(.35); } else if (e.faction === 'civil') { addHeat(.5); e.scared = 6; } if (hostile(e, G.player)) e.ai.tgt = G.player; }
@@ -62,7 +70,7 @@ function killed(e, own) {
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
 }
 export function removeEnts(list) { for (const e of list) { e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
-export function clearZone() { removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
+export function clearZone() { report = null; removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
 
 // At most two fighters press an attack on the player at once
 function turnToShoot(e, max = 2, hold = 1.2) { let n = 0; for (const o of G.ents) if (o !== e && o.shotAt > G.time - hold) n++; if (n >= max) return false; e.shotAt = G.time; return true; }
@@ -247,7 +255,8 @@ function heatTick(dt) {
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }
 function boom(b) {
-  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own); b.on = false;
+  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own);
+  if (b.own === G.player) eachPerson(q => { const d = Math.hypot(q.x - b.p.x, q.y + 1 - b.p.y, q.z - b.p.z); if (d < b.boom) q.hit(b.dmg * (1 - .6 * d / b.boom), b.own); }); b.on = false;
 }
 export function updateBolts(real) {
   const p = G.player;
@@ -259,7 +268,10 @@ export function updateBolts(real) {
     const L = b.v.length() * dt; _d.copy(b.v).normalize(); let hitE = null, ht = L + 1;
     for (const e of G.ents) { if (!e.alive || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && e.faction === 'kindling')) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
     if (b.own !== p && p.alive && b.fac !== 'kindling') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
-    const w = raycast(b.p, _d, L); if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }
+    const w = raycast(b.p, _d, L);
+    // only the hero's shots (and what the blade sends back) find people who are no part of the fight
+    if (b.own === p) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }
+    if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }
     if (hitE) { b.p.addScaledVector(_d, ht); if (b.boom) boom(b); else if (!(hitE === p && guardBolt(b, _d))) { hitE.hit(b.dmg, b.own, _d); b.on = false; if (b.own === p) { G.hitT = .12; audio.sfx('hit', { vol: .5 }); } sparks(b.p, 4, b.col, b.w * 40 + 3, b.w * 2 + .05, .3); } continue; }
     if (b.own === p && G.zone === 'city' && G.mode === 'fly') for (const c of traffic) if (c.dead <= 0 && Math.abs(c.p.x - b.p.x) < 30 && segHit(b.p, _d, L, c.p, 4.5) >= 0) { c.dead = 14; explode(c.p, .9); b.on = false; addHeat(.8); say(lean(-3, 'harm')); break; }
     b.p.addScaledVector(b.v, dt);
@@ -273,6 +285,6 @@ export function updateCombat(real) {
     if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 14000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
-  updateBolts(real); heatTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
+  updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
 }
 export { reviveCap };

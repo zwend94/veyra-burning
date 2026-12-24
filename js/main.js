@@ -196,7 +196,7 @@ function hud(dt) {
 function radar(h, pl) {
   const foot = G.mode === 'foot', range = foot ? 55 : G.zone === 'space' ? 3000 : 900, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
   const add = (q, kind) => { const dx = (q.x - p.x) / range, dz = (q.z - p.z) / range, x = dx * c - dz * s, y = -(dx * s + dz * c) * -1; const L = Math.hypot(x, y); B.push({ x: L > .96 ? x / L * .96 : x, y: -(L > .96 ? y / L * .96 : y), kind }); };
-  if (foot && active) for (let i = 0; i < active.people.length; i += 1) { const q = active.people[i]; if (Math.hypot(q.x - p.x, q.z - p.z) < range) add(q, 'civil'); }
+  if (foot && active) for (let i = 0; i < active.people.length; i += 1) { const q = active.people[i]; if (!q.down && Math.hypot(q.x - p.x, q.z - p.z) < range) add(q, 'civil'); }
   for (const e of G.ents) if (e.alive && e.pos.distanceTo(p) < range * 1.1) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of missions.markers()) if (m?.pos && m.zone === G.zone) add(m.pos, shown(m.kind)); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
 }
 // ------------------------------------------------------------ loop

@@ -6,7 +6,7 @@ import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
-import { scare } from './crowd.js';
+import { scare, personOnRay, eachPerson } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
@@ -108,7 +108,7 @@ export function enter(v) {
 // ------------------------------------------------------------ hijacking
 let report = null;
 // Someone near enough to call it in: another driver, or a bystander on the street
-const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
+const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => !q.down && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
 // The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
 function sendHome(v) {
   const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
@@ -181,6 +181,8 @@ function fly(dt) {
   if (!P.alive) return;
   if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (v.pos.y > TOP) return G.api.toSpace(); }
   else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
+  // low and fast through a street knocks people over
+  if (!space && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
   // traffic knocks
   const car = !space && carAt(v.pos, D.r * .5);
   if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
@@ -238,6 +240,7 @@ function foot(dt) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
       const W = WEAPONS[P.weapon], spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
       for (const e of G.ents) { if (!e.alive || !(hostile(e, P) || e.faction !== 'kindling')) continue; a.copy(e.pos).sub(o); const t = a.dot(d); if (t < 1.5 || t > L) continue; const off = a.addScaledVector(d, -t).length(); if (off < e.r + t * .02) { L = t; d.copy(e.pos).sub(o).normalize(); break; } }
+      const who = personOnRay(o, d, L, 0, camS.d + .7); if (who) L = who.t;
       b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (spread) { c.x += rand(-spread, spread); c.y += rand(-spread, spread); c.z += rand(-spread, spread); c.normalize(); } bolt(a, c, W.speed, { dmg: stat(['sidearmDmg', 'scatterDmg', 'longboltDmg'][P.weapon], W.dmg * (1 + .35 * u.blaster)), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);
     }
   }
@@ -274,7 +277,7 @@ export function interaction() {
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
   for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned ? `Board the ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
-  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }
 export function updatePlayer(dt) {

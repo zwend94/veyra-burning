@@ -4,6 +4,7 @@ import { lineClear, raycast } from './world.js';
 import { inp, hit } from './input.js';
 import { flash, particle, sparks, shake } from './fx.js';
 import { hostile, fling, breakGuard } from './combat.js';
+import { eachPerson } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { stat, rank, active, skill } from './rpg.js';
@@ -43,6 +44,10 @@ function push() {
   const P = G.player; if (P.pushCd > 0 || !spend(PUSH.cost)) return;
   P.pushCd = PUSH.cd; const list = targets(), [fx, fz] = cast(COL); audio.sfx('push'); shake.v = Math.min(1, shake.v + .2);
   for (let i = 0; i < 40; i++) { const an = Math.atan2(fx, fz) + (Math.random() - .5) * Math.PI / 3, s = 18 + Math.random() * 16; particle(P.pos.x + fx, P.pos.y + (Math.random() - .5) * 1.2, P.pos.z + fz, Math.sin(an) * s, (Math.random() - .3) * 4, Math.cos(an) * s, COL, .35, .4, 0, 2); }
+  eachPerson(q => {
+    const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz);
+    if (d <= RANGE && Math.abs(q.y + 1.1 - P.pos.y) <= 3 && dx * fx + dz * fz >= d * CONE && lineClear(a.copy(P.pos).setY(P.pos.y + .4), b.set(q.x, q.y + 1.1, q.z))) q.hit(PUSH.dmg * 1.6, P);
+  });
   for (const { e, d, x, z } of list) {
     const k = 1 - .35 * d / RANGE, v = stat('pushForce', PUSH.speed) * k; flash(e.pos, 1.8, COL, .3, true); e.hit(PUSH.dmg, P);
     if (e.type === 'wisp') { if (e.alive) { if (raycast(e.pos, b.set(x, 0, z), 6) < 6) { sparks(e.pos, 14, COL, 9, .2, .4); e.hit(PUSH.slam, P); } e.fl.set(x * v, 3, z * v); e.stag = 1.1; } }
