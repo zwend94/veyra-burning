@@ -54,6 +54,7 @@ export const CODEX = Object.fromEntries([
   E('places', 'relays', 'The Listening Posts', 'Three Dominion relays far out from Veyra. They hear a great deal and understand very little of it.'),
 
   E('factions', 'kindling', 'The Kindling', 'The rebels: worn cream paint, amber light and more resolve than spare parts. They ask for volunteers and prefer ones that steer.'),
+  E('people', 'silencer', 'Silencers', 'They hear the quiet as well as you do. They were taught to hate it. One comes when the ordinary hunt has failed, and it comes alone.'),
   E('factions', 'dominion', 'The Dominion', 'Charcoal coats and violet light. It keeps order, chiefly by deciding what counts as disorder.'),
   E('factions', 'syndicate', 'The Sump Syndicate', 'What governs below, when anything does. Fees are negotiable; paying them is not.'),
   E('factions', 'traders', 'The Free Traders', 'Haulers and stallholders who sell to whoever is standing. They would like everyone to keep standing.'),
@@ -106,7 +107,7 @@ const STAT = [
   ['deflects', 'Bolts deflected'], ['walked', 'Distance on foot', dist], ['flown', 'Distance flown', dist], ['chapters', 'Chapters finished'],
   ['jobs', 'Jobs done'], ['races', 'Races won'], ['earned', 'Credits earned'], ['deaths', 'Deaths'], ['districts', 'Districts visited'],
   ['codex', 'Codex entries'],
-  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'], ['homes', 'Rooms bought'],
+  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'], ['homes', 'Rooms bought'], ['silencers', 'Silencers defeated'],
 ];
 export function bump(key, n = 1) {
   const s = journalState().stats; if (!Number.isFinite(n)) return s[key] || 0;
@@ -153,6 +154,7 @@ export const ACHIEVEMENTS = [
   A('level5', 'Getting Somewhere', 'Reach level 5.', s => s.level >= 5),
   A('level15', 'Seasoned', 'Reach level 15.', s => s.level >= 15),
   A('level30', 'Nothing Left to Prove', 'Reach level 30.', s => s.level >= 30),
+  A('unsilenced', 'Still Talking', 'Defeat a Silencer.', s => s.silencers >= 1),
   A('home', 'A Door of One\'s Own', 'Buy a safehouse.', s => s.homes >= 1),
   A('calm', 'Still Water', 'Walk the Calm path.', s => s.align >= 30),
   A('fury', 'Short Fuse', 'Walk the Fury path.', s => s.align <= -30),

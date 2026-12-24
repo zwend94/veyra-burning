@@ -6,7 +6,7 @@ export { CAP, DEFS, KINDS, HELD, def, itemBuyPrice, itemSellPrice } from './inve
 
 // ---------------------------------------------------------------- experience
 export const MAXLEVEL = 30;
-export const XP = { trooper: 15, specialist: 35, ship: 30, subsystem: 80, job: 90, chapter: 300, discovery: 40, deflect: 2, race: 100 };
+export const XP = { trooper: 15, specialist: 35, silencer: 220, ship: 30, subsystem: 80, job: 90, chapter: 300, discovery: 40, deflect: 2, race: 100 };
 // total xp needed to stand at level l
 export const xpFor = l => { const n = clamp(l, 1, MAXLEVEL) - 1; return 250 * n + 30 * n * (n - 1); };
 const levelOf = xp => { let l = 1; while (l < MAXLEVEL && xp >= xpFor(l + 1)) l++; return l; };
@@ -436,6 +436,7 @@ export const DROPS = {
   bulwark: [.55, 2, ['plating'], .15, 1],
   marksman: [.5, 1, ['lumen'], .15, 1],
   baton: [.5, 1, ['plating', 'scrap'], .15, 1],
+  silencer: [1, 2, ['lumen'], 1, 2],
   wisp: [.5, 1, ['coolant', 'lumen'], .1, 1],
   lancet: [.35, 1, ['coolant', 'ore', 'plating'], .05, 0],
   scrapper: [.5, 1, ['scrap', 'ore'], .06, 0],
@@ -448,6 +449,7 @@ const SHIPS = ['lancet', 'scrapper', 'halberd', 'freighter'];
 export const FINDS = {
   trooper: [.1, ['medkit', 'medkit', 'cool_gel', 'chit']], thug: [.18, ['chit', 'chit', 'medkit', 'filament']],
   officer: [.4, ['signet', 'stim', 'medkit', 'chit']], bulwark: [.3, ['shield_cell', 'medkit']], marksman: [.3, ['pulse_cell', 'cool_gel', 'signet']],
+  silencer: [1, ['focus_tonic', 'chime', 'signet']],
   wisp: [.2, ['cool_gel', 'pulse_cell']], lancet: [.12, ['repair_kit', 'shield_cell']], scrapper: [.2, ['repair_kit', 'chit', 'filament']],
   halberd: [.35, ['repair_kit', 'shield_cell', 'signet']], freighter: [.5, ['filament', 'chit', 'repair_kit', 'chime']], sub: [.25, ['repair_kit', 'shield_cell']],
 };

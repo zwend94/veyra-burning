@@ -185,7 +185,7 @@ function pacify() {
   if (!list.length) return no('No one near enough to hear');
   return () => {
     burst(0x8ff0d0, NEAR);
-    for (const e of list) { e.calm = stat('pacifyTime', 5); e.lockT = 0; e.path = null; if (e.beam) e.beam.visible = false; mark(e); flash(e.pos, 1.4, 0x8ff0d0, .35, true); }
+    for (const e of list) { e.calm = stat('pacifyTime', 5) * (e.duel ? .3 : 1); e.lockT = 0; e.path = null; if (e.beam) e.beam.visible = false; mark(e); flash(e.pos, 1.4, 0x8ff0d0, .35, true); }
   };
 }
 function crush() {
@@ -193,7 +193,7 @@ function crush() {
   return () => {
     const e = t.e; cast(0xff5a3a); flash(e.pos, 2.6, 0xff5a3a, .3, true); flash(e.pos, 1.2, 0xc9a8ff, .2);
     for (let i = 0; i < 30; i++) { const an = Math.random() * 6.283, h = Math.random() * 2 - 1; particle(e.pos.x + Math.cos(an) * 1.6, e.pos.y + h, e.pos.z + Math.sin(an) * 1.6, -Math.cos(an) * 9, -h * 3, -Math.sin(an) * 9, 0xff5a3a, .3, .18); }
-    if (e.guard > 0) breakGuard(e); e.hit(stat('crushDmg', 40), G.player); if (e.alive) e.stag = Math.max(e.stag, .9); shake.v = Math.min(1, shake.v + .3);
+    if (e.guard > 0) breakGuard(e); e.hit(stat('crushDmg', 40) * (e.duel ? .6 : 1), G.player); if (e.alive) e.stag = Math.max(e.stag, e.duel ? .4 : .9); shake.v = Math.min(1, shake.v + .3);
   };
 }
 function bolt(from, to) {
