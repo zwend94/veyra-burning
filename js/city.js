@@ -192,6 +192,7 @@ export function streamCity(p, now = false) {
 }
 
 // ------------------------------------------------------------ traffic
+const _col = new THREE.Color();
 const LANE_Y = [-300, -170, -75, 105, 170, 250, 360], CARS = 1500, CS = 1.3, cars = [], carM = [];
 {
   const r = rng(99), cols = [0xe8dcc0, 0xc4562a, 0x2b6e73, 0x9aa4ae, 0xd9a441, 0x5a3b4a, 0x6f8f9a, 0xb8b0a0];
@@ -206,6 +207,16 @@ const LANE_Y = [-300, -170, -75, 105, 170, 250, 360], CARS = 1500, CS = 1.3, car
 export const traffic = cars;
 // Nearest traffic craft touching a sphere
 export function carAt(p, r) { for (const c of cars) if (!(c.dead > 0) && Math.abs(c.p.y - p.y) < r + 2 && Math.abs(c.p.x - p.x) < r + 4 && Math.abs(c.p.z - p.z) < r + 4 && c.p.distanceTo(p) < r + 3) return c; return null; }
+// Hijacking: the nearest craft within r of p (and what it takes to rebuild it), and removing one for good.
+// A removed car keeps its slot, so no other car or building moves and no random numbers are drawn.
+export function carNear(p, r) { let best = null, bd = r; for (const c of cars) if (!(c.dead > 0)) { const d = c.p.distanceTo(p); if (d < bd) { bd = d; best = c; } } return best; }
+export const carModel = c => carM.indexOf(c.m);
+export const carVel = (c, out) => out.set(c.ax ? c.v * c.dir : 0, 0, c.ax ? 0 : c.v * c.dir);
+export function takeCar(c) {
+  c.m.L.getColorAt(c.k, _col); const out = { model: carModel(c), color: _col.getHex(), pos: c.p.clone(), vel: carVel(c, V3()) };
+  c.dead = Infinity; for (const m of [c.m.L, c.m.E]) { m.instanceMatrix.array.fill(0, c.k * 16, c.k * 16 + 16); m.instanceMatrix.needsUpdate = true; } c.p.set(0, -9999, 0);
+  return out;
+}
 export function updateTraffic(p, dt) {
   holoT.value = G.time; const K = 5, S = 1000, limit = G.quality === 0 ? 600 : CARS;
   for (let i = 0; i < CARS; i++) {

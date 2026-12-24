@@ -565,6 +565,19 @@ export function buildShip(type, opt = {}) {
 }
 
 // ---------------------------------------------------------------- traffic
+// A hijacked traffic craft as a vehicle of its own. Specs follow the order of trafficGeos().
+const CAR_SCALE = 1.3, carMats = {};
+const CARS = [['sedan', 2.0, 2.4, -.55, 70, 120, 60], ['van', 2.2, 2.7, -.75, 60, 100, 80], ['bus', 2.6, 4.8, -1.0, 45, 75, 140], ['truck', 2.4, 4.2, -.95, 50, 80, 120], ['coupe', 2.1, 2.5, -.45, 85, 145, 50]];
+export function carSpec(model) {
+  const [name, w, half, floor, max, boost, hull] = CARS[model], l = half * CAR_SCALE, rest = -floor * CAR_SCALE + .1, x = w * .27 * CAR_SCALE;
+  return { ...VEH.skycar, name: name[0].toUpperCase() + name.slice(1), r: Math.max(2.6, l), max, boost, hull, cam: 6 + l * 1.6, rest, half: [w * .55 * CAR_SCALE, l], engines: [[-x, -.1, l, .24], [x, -.1, l, .24]] };
+}
+export function buildCar(model, color) {
+  const g = new THREE.Group(), body = new THREE.Group(), geo = trafficGeos()[model];
+  const mat = carMats[color] || (carMats[color] = mats.lit.clone()); mat.color.setHex(color);
+  const lit = new THREE.Mesh(geo.lit, mat), glow = new THREE.Mesh(geo.glow, mats.glow); lit.castShadow = lit.receiveShadow = true;
+  body.add(lit, glow); body.scale.setScalar(CAR_SCALE); g.add(body); return g;
+}
 let traffic = null;
 export function trafficGeos() {
   if (traffic) return traffic;
