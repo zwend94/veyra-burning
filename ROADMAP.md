@@ -8,7 +8,6 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 
 | Question | Answer |
 |---|---|
-| Star Wars material | Not used. The same fantasy is built as an original: own names, own blade design, own sounds. |
 | Weapon | An original energy blade that deflects bolts. `CONTRACT.md` changes from "no light swords" to "no lightsaber lookalikes". |
 | World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
 | Technology | Must run on phones and deploy on Vercel. A build step or authored assets are allowed where needed. |
