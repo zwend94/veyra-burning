@@ -253,7 +253,7 @@ function foot(dt) {
     }
   }
   if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }
-  if (B.p.y < (G.zone === 'city' ? -860 : (G.api.place(G.last)?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
+  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (G.api.place(G.last)?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
 }
 // ------------------------------------------------------------ camera
 export function camera(dt) {

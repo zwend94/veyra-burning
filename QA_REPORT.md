@@ -2,6 +2,13 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## The Footings (2026-12-24, branch `claude/affectionate-lovelace-8pfz1p`)
+
+- Syntax check of every module; `node tests/footings.cjs` passed (walk graph, five lifts both ways by input, vendor, both jobs, map listing, save in format 2).
+- `node tests/budget.cjs phone`, limits unchanged: every scene passed, including `street:footings` (178 draws, 825k triangles), except `street:stillwater`, over the 210 draw limit. It also fails on `origin/main` (291 draws).
+- Six further viewpoints inside the Footings on phone settings: 98 to 187 draws. These are not part of the budget job.
+- Screenshots were looked at (desktop software rendering). No real phone. Before release, `node tests/silt.cjs` (its builder is now shared; the name-tag job passed) and `node tests/saves.mjs` passed. Not run: the rest of the suite, including the desktop budget.
+
 ## Operation verification (2026-12-24, branch `fix/operation-verification`)
 
 Released at the user's request before a full suite run on the final code. A full run of commit `1b8c138` was stopped at 55 of 74 jobs (39 passed, 16 failed); the failures were then taken one by one.

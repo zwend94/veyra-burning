@@ -6,6 +6,7 @@ import { createEncounters } from './encounters.js';
 import { createActivities } from './activities.js';
 import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
+import { createFoot } from './footlife.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
 import { createDeepLife } from './deeplife.js';
@@ -537,6 +538,7 @@ const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, 
 const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, silt.jobs); Object.assign(JOB_DEEDS, silt.deeds); Object.assign(NPC, silt.npc); Object.assign(PNAME, silt.names);
 const deeps = createDeeps({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, deeps.jobs); Object.assign(JOB_DEEDS, deeps.deeds); Object.assign(NPC, deeps.npc); Object.assign(PNAME, deeps.names);
 const deeplife = createDeepLife({ step, kill, worth, posOf, toast, converse, choose, sway, stands, shop: { gear: w => gearOpt(w), supply: w => supplyOpt(w) } }); Object.assign(JOBS, deeplife.jobs); Object.assign(JOB_DEEDS, deeplife.deeds); Object.assign(NPC, deeplife.npc); Object.assign(PNAME, deeplife.names);
+const foot = createFoot({ step, kill, worth, posOf, converse }); Object.assign(JOBS, foot.jobs); Object.assign(JOB_DEEDS, foot.deeds); Object.assign(NPC, foot.npc); Object.assign(PNAME, foot.names);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
@@ -554,7 +556,7 @@ JOB_DEEDS.duel = [0];
 const activities = createActivities({ step, bag, kill, converse, choose, sway, stands, worth, posOf, toast, later, leave, hero: () => HERO,
   start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -718,7 +720,7 @@ function services(id) {
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.'), cards(id, 1), ...COURSES.map(c => work(`Time trial: ${c.name}`, 'trial_' + c.id, 'Clock is ready.'))];
     case 'tobin': { const n = G.flags.duels | 0; return !G.flags.blade ? [] : [work(n < RANKS.length ? `Fencing society: ${RANKS[n].name}` : 'Fencing society: a rematch', 'duel', 'We meet on the lawn. We are not technically allowed to.')]; }
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
-    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || deeps.services(id, fee, work) || deeplife.services(id, fee, work) || activities.services(id) || [];
+    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || deeps.services(id, fee, work) || deeplife.services(id, fee, work) || activities.services(id) || foot.services(id, fee, work, supplyOpt, gearOpt) || [];
   }
 }
 
