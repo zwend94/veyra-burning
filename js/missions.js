@@ -137,7 +137,7 @@ function bag() {
 // step = { text, sub?(), marker?(), start(), tick(dt)=>bool, end(), talk?:npcId, onTalk?(), failed?:string, cp?, hot? }
 function step(text, o = {}) {
   const b = bag();
-  const s = { text, cp: o.cp, hot: o.hot, hint: o.hint, talk: o.talk, marker: o.marker, sub: o.sub ? () => o.sub(s) : null };
+  const s = { text, cp: o.cp, hot: o.hot, hint: o.hint, talk: o.talk, marker: o.marker && (() => o.marker(s)), sub: o.sub ? () => o.sub(s) : null };
   s.start = () => { s.done = false; s.failed = null; s.t = 0; s.hits = 0; s.d = {}; o.start?.(s, b); };
   s.tick = dt => { s.t += dt; return !!o.tick?.(s, b, dt) || s.done; };
   s.end = () => b.clear();
@@ -415,7 +415,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); G.api.save(); }
+  job = run(j); event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -429,7 +429,20 @@ function endJob(ok, why) {
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(race ? XP.race : XP.job, 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
     toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
-  } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); }
+  } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); G.api.save(); }
+}
+// Work that can be made again from its kind and seed. Street one-offs have no seed, and the pit is a wager that ends when you leave it
+const remade = j => Number.isFinite(j.seed) && Object.hasOwn(JOBS, j.kind) && !j.kind.startsWith('act_pit');
+// What a save needs to bring the running job back; null for the kept errand (G.flags.trip holds it) or a job that cannot be remade
+function jobState() {
+  if (!job || job.keep || !remade(job)) return null;
+  let i = job.i; while (i > 0 && !job.list[i].cp) i--;
+  return { kind: job.kind, seed: job.seed, i, ...(job.at ? { pos: [job.at.x, job.at.y, job.at.z] } : {}) };
+}
+function resumeJob(o) {
+  if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
+  job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0);
+  toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
 }
 
 // ---------------------------------------------------------------- side jobs
@@ -566,7 +579,7 @@ const activities = createActivities({ step, bag, kill, converse, choose, sway, s
   start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
 // Work the board never offers: it comes from one person, or is not open yet
 const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
-function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
+function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
 function jobBoard() {
@@ -730,7 +743,7 @@ function events(dt) {
 }
 
 // ---------------------------------------------------------------- the calling ("The Hush"), beside the story
-let calling = null, wait = 0, wait2 = 0;
+let calling = null, wait = 0, wait2 = 0, hushAt = 0;
 const spotIn = (id, name) => { const s = G.api.place(id)?.spots?.[name]; return s ? copy(s) : posOf(id); };
 // Walk nodes of a place, as positions
 const nodesOf = id => (G.api.place(id)?.nodes || []).map(n => V3(n[0], n[1], n[2]));
@@ -843,7 +856,7 @@ function hush(dt) {
       if (wait < 4) return;
       wait = 0; G.flags.hushHeard = n + 1; def.hail();
     }
-    calling = run(def);
+    calling = run(def, hushAt); hushAt = 0;
     return;
   }
   const q = calling, i = q.i, r = advance(q, dt);
@@ -860,15 +873,19 @@ function hush(dt) {
 
 // ---------------------------------------------------------------- public API
 export const missions = {
-  start(at) {
+  start(at, saved) {
     halt(story); halt(job); halt(calling);
-    story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0;
+    story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0; hushAt = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at);
     const t = G.flags.trip; if (t && !t.done) job = run(makeJob('journey'), t.at);
+    if (saved) { resumeJob(saved.job); if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
+  // The same for the running job and the calling chapter; both optional fields of a save
+  jobState,
+  hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
     trade.update(dt);
@@ -879,6 +896,7 @@ export const missions = {
     if (job) {
       const i = job.i, r = advance(job, dt);
       if (job.keep && job.i !== i) { G.flags.trip.at = job.i; audio.sfx('ui'); toast(cur(job).text); G.api.save(); }
+      else if (job.i !== i && cur(job).cp) G.api.save();
       if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
     }
     hush(dt);
@@ -888,7 +906,9 @@ export const missions = {
   onDeath() {
     if (story) restart(story);
     if (calling) restart(calling);
-    if (job) endJob(false);
+    // going down sets a job back to its last safe point instead of voiding it; the kept errand already works this way
+    if (job && !job.keep && remade(job) && !job.kind.startsWith('act_')) { toast(`${job.title}: back to the last safe point.`, 'bad'); restart(job); }
+    else if (job) endJob(false); // street one-offs, the pit and warrants end here; the kept errand rewinds inside endJob
     event = null;
   },
   markers() {

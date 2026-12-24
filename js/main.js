@@ -131,7 +131,7 @@ function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'int
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
 const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: n => missions.chapter(n) });
-const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
+const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 let warned = -1e9;
 function save() {
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; return; }
@@ -256,6 +256,16 @@ function hud(dt) {
 }
 function radar(h, pl) {
   const foot = G.mode === 'foot', range = foot ? 55 : G.zone === 'space' ? 3000 : 900, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
+  // structures: collision boxes near the player become footprints, kept in world axes (the radar rotates them)
+  const sR = foot ? range : G.zone === 'space' ? range : 600, sy = foot ? 15 : G.zone === 'space' ? 600 : 80;
+  for (const b of solid(p.x, p.y, p.z, sR, sy)) {
+    if (K.length >= 220) break;
+    const w = b.x1 - b.x0, d = b.z1 - b.z0;
+    if (w > range * 2.5 || d > range * 2.5 || (foot ? w < .5 && d < .5 : w < 10 && d < 10)) continue;
+    const t = b.y1 - p.y + (foot ? 1.7 : 0); // height of the box top over the player's feet (over the ship when flying)
+    if (foot && t < .35) continue; // the floor itself, kerbs
+    K.push([(b.x0 - p.x) / range, (b.z0 - p.z) / range, w / range, d / range, foot ? (t > 2.4 ? 2 : t > 1.1 ? 1 : 0) : (t > 25 ? 2 : t > -60 ? 1 : 0)]);
+  }
   const add = (q, kind) => { const dx = (q.x - p.x) / range, dz = (q.z - p.z) / range, x = dx * c - dz * s, y = -(dx * s + dz * c) * -1; const L = Math.hypot(x, y); B.push({ x: L > .96 ? x / L * .96 : x, y: -(L > .96 ? y / L * .96 : y), kind }); };
   if (foot && active) for (let i = 0; i < active.people.length; i += 1) { const q = active.people[i]; if (!q.down && !q.in && Math.hypot(q.x - p.x, q.z - p.z) < range) add(q, 'civil'); }
   for (const e of G.ents) if (e.alive && e.pos.distanceTo(p) < range * 1.1) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of missions.markers()) if (m?.pos && m.zone === G.zone) add(m.pos, shown(m.kind)); for (const m of postMarkers()) add(m.pos, m.kind); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
@@ -308,7 +318,7 @@ function frame(t) {
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
   audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { unstow(s, CAP); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
-  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
+  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
 function prunePaths() {
