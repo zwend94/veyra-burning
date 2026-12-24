@@ -2,6 +2,12 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Asset and agent-limit change (2026-12-24, no game code changed)
+
+- `claude plugin validate .claude/agents` passed; `asset-researcher` started as a session agent on Haiku with `Bash`, `Write`, `Edit`, `WebSearch` and `WebFetch`.
+- `node tests/suite.cjs syntax` passed with `assets/` in the snapshot. No browser job was run.
+- Not run: the researcher as a spawned subagent, any asset download, the concurrency setting.
+
 ## Agent configuration check (2026-12-24, no game code changed)
 
 - `claude plugin validate .claude/agents` passed (Claude Code 2.1.358).

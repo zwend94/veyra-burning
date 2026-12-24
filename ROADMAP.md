@@ -12,7 +12,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 |---|---|
 | Weapon | An original energy blade that deflects bolts. Done: `CONTRACT.md` now says "no lightsaber lookalikes". |
 | World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
-| Technology | Must run on phones and deploy on Vercel. Today there is no build step and no asset file. Either may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. |
+| Technology | Must run on phones and deploy on Vercel. There is no build step: one may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. Licensed asset files are allowed (`assets/CREDITS.md`). |
 | Order of work | Test and repair what is already built (`HANDOFF.md`) before widening. A phase counts as done when it is played, not when it is written. |
 
 ## Progress, 2026-12-24

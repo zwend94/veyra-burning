@@ -78,7 +78,7 @@ Gamepads and touch screens are also supported.
 
 ## For developers
 
-Three.js r170 as plain ES modules, no build step and no package. Everything but the vendored Three.js and fonts is generated in code. Tests drive the real game in Chromium with Playwright (`node tests/suite.cjs`); the commands are in `CLAUDE.md`.
+Three.js r170 as plain ES modules, no build step and no package. Models, textures and sound are generated in code; licensed asset files may be added under `assets/` (`assets/CREDITS.md`). Tests drive the real game in Chromium with Playwright (`node tests/suite.cjs`); the commands are in `CLAUDE.md`.
 
 | Read | For |
 |---|---|
