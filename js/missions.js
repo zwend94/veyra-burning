@@ -2,8 +2,10 @@
 import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
-import { RUMOURS, LINES } from './lines.js';
+import { RUMOURS, LINES, HUSH_LINES } from './lines.js';
 import { VEH } from './ships.js';
+import { addXp, XP } from './rpg.js';
+import { bump } from './journal.js';
 
 const HERO = 'Carnivorous';
 const CITY = ['halden', 'glass', 'court', 'canopy', 'sump'];
@@ -344,6 +346,7 @@ function finishStory() {
   const q = story; story = null;
   pay(q.reward); G.rep += 3; G.story++;
   toast(`${q.title} complete. +${q.reward} credits`, 'good');
+  addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward);
   q.done?.(); G.api.save(); beginStory();
 }
 function startJob(j) {
@@ -359,6 +362,7 @@ function endJob(ok, why) {
     const extra = q.bonus?.() || 0, tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
+    { const race = q.title === 'Sky race'; addXp(race ? XP.race : XP.job, 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
     toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); G.api.save();
   } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); }
 }
@@ -615,15 +619,141 @@ function events(dt) {
     else if (G.api.playerPos().distanceTo(event.pos) < event.r) { const e = event; event = null; startJob(e.make(e.pos)); }
     return;
   }
-  if (job || ui.isOpen() || (story && cur(story).hot)) return;
+  if (job || ui.isOpen() || (story && cur(story).hot) || (calling && cur(calling).hot)) return;
   if ((timer -= dt) <= 0) { timer = rand(60, 140); newEvent(); }
+}
+
+// ---------------------------------------------------------------- the calling ("The Hush"), beside the story
+let calling = null, wait = 0;
+const spotIn = (id, name) => { const s = G.api.place(id)?.spots?.[name]; return s ? copy(s) : posOf(id); };
+// Walk nodes of a place, as positions
+const nodesOf = id => (G.api.place(id)?.nodes || []).map(n => V3(n[0], n[1], n[2]));
+// Places never move, so a spot picked from their nodes is worked out once
+const once = f => { let v; return () => copy(v ||= f()); };
+const sumpEdge = once(() => {
+  const c = posOf('sump'), far = p => Math.abs(p.x - c.x) + Math.abs(p.z - c.z);
+  return nodesOf('sump').filter(p => Math.abs(p.y - c.y) < 0.5 && Math.max(Math.abs(p.x - c.x), Math.abs(p.z - c.z)) <= 115).sort((a, b) => far(b) - far(a))[0] || c;
+});
+const courtLocker = once(() => {
+  const t = spotIn('court', 'terminal');
+  return nodesOf('court').filter(p => Math.abs(p.y - t.y) < 1.5 && flat(p, t) >= 4).sort((a, b) => flat(a, t) - flat(b, t))[0] || t;
+});
+function customsPosts() {
+  const a = spotIn('anchorage', 'ambush'), l = nodesOf('anchorage').sort((p, q) => flat(p, a) - flat(q, a)).slice(0, 5);
+  return l.length === 5 ? l : around(a, 5, 8);
+}
+const dais = (x, z) => off(spotIn('hollow', 'keystone'), x, 0, z);
+
+// An interaction that appears only when the player comes close
+const reach = (text, { at, label, mark = label, r = 3, use, ...o }) => step(text, {
+  marker: () => ({ zone: 'city', pos: at(), label: mark }),
+  tick: (s, b) => {
+    if (!s.d.h && G.zone === 'city' && G.api.playerPos().distanceTo(at()) < 30) s.d.h = b.interact({ zone: 'city', pos: at(), label, r, f: () => (G.api.onFoot() ? use(s) : toast('Set down first.')) });
+    return false;
+  },
+  ...o,
+});
+const talkAt = (s, pages) => { document.exitPointerLock?.(); converse(pages, () => { s.done = true; }); };
+const tollo = (text, pages) => reach(text, { cp: true, at: sumpEdge, label: 'Speak to the grate', mark: 'Tollo', use: s => talkAt(s, pages) });
+// Leaving the zone removes the targets; that must not count as beating them
+function stay(k, zone) { const t = k.tick; k.tick = dt => { if (G.zone !== zone) k.d.foes = null; return t(dt); }; return k; }
+
+// The three memories, heard in any order
+function echoStep() {
+  const at = i => spotIn('hollow', 'echo' + (i + 1));
+  const s = step('Walk the nave and listen at the three echoes', {
+    cp: true,
+    tick: (s, b) => {
+      for (let i = 0; i < 3; i++) {
+        if (s.d[i] || G.zone !== 'city' || G.api.playerPos().distanceTo(at(i)) >= 30) continue;
+        const h = (s.d[i] = b.interact({ zone: 'city', pos: at(i), label: 'Listen', r: 3.5, f: () => {
+          if (!G.api.onFoot()) return toast('Set down first.');
+          h.remove(); h.heard = true; s.hits++; audio.sfx('pickup'); document.exitPointerLock?.(); converse(HUSH_LINES.echoes[i]);
+        } }));
+      }
+      return s.hits >= 3 && !ui.isOpen();
+    },
+    sub: s => `${s.hits} of 3`,
+  });
+  s.marker = () => { const i = [0, 1, 2].find(k => !s.d?.[k]?.heard); return i === undefined ? null : { zone: 'city', pos: at(i), label: 'Echo' }; };
+  return s;
+}
+function takeBlade() {
+  return reach('Take what is on the plinth', { cp: true, at: () => spotIn('hollow', 'keystone'), label: 'Take the stillblade', mark: 'The plinth', r: 3.5, use: s => {
+    G.flags.blade = 1; G.flags.hush = 1; audio.sfx('win'); ui.banner('The stillblade', 'A ribbon of light, strung taut');
+    for (const t of G.api.touch() ? HUSH_LINES.bladeTouch : HUSH_LINES.bladeToasts) toast(t);
+    s.done = true;
+  } });
+}
+function salvage() {
+  const k = stay(kill('A Dominion salvage team followed you down', { cp: true, hot: true, zone: 'city', range: 90, at: () => spotIn('hollow', 'keystone'), label: 'Salvage team', spawn: b => {
+    G.api.radio(...HUSH_LINES.salvage);
+    return b.troops(['trooper', 'bulwark', 'trooper', 'marksman', 'trooper'], 'dominion', [dais(-7, 22), dais(7, 22), dais(-13, 16), dais(0, 27), dais(13, 16)]);
+  } }), 'city');
+  const t = k.tick;
+  k.tick = dt => { const ok = t(dt); if (ok) { G.api.clearHeat(); G.api.radio(...HUSH_LINES.cleared); } return ok; };
+  return k;
+}
+
+const HUSH = [
+  { title: 'What the Noise Hides', reward: 600, ready: () => G.story >= 2 && !!G.api.place('hollow'),
+    hail: () => { G.api.radio(...HUSH_LINES.hail); toast(HUSH_LINES.hailToast); },
+    steps: () => [
+      goTo('Follow the sound to the edge of the Sump', () => ({ zone: 'city', pos: sumpEdge(), label: 'The sound' }), () => G.api.onFoot() && G.api.playerPos().distanceTo(sumpEdge()) < 14),
+      tollo('Find who is speaking', HUSH_LINES.tollo),
+      goTo('Take your ship down to the Hollow', () => ({ zone: 'city', pos: posOf('hollow'), label: 'The Hollow' }), () => G.api.dockedAt() === 'hollow', { cp: true }),
+      echoStep(),
+      takeBlade(),
+      salvage(),
+      tollo('Return to Tollo at the edge of the Sump', HUSH_LINES.home),
+    ] },
+  { title: 'Three Quiet Rooms', reward: 1200, ready: () => G.story >= 4 && !!G.api.place('anchorage') && !!G.api.place('sorrow'),
+    hail: () => { ui.banner('Three Quiet Rooms', 'The Hush'); G.api.radio(...HUSH_LINES.call); toast('Tollo is calling from the edge of the Sump.'); },
+    done: () => { G.flags.keepsakes = 3; },
+    steps: () => [
+      tollo('Hear Tollo out at the edge of the Sump', HUSH_LINES.ask),
+      reach('Take the reed whistle from the Court evidence locker', { cp: true, at: courtLocker, label: 'Open the evidence locker', mark: 'Evidence locker', use: s => { G.api.radio(...HUSH_LINES.court); G.api.addHeat(2); audio.sfx('pickup'); s.done = true; } }),
+      stay(kill('Clear the customs squad at the Anchorage', { cp: true, hot: true, zone: 'city', range: 60, at: () => spotIn('anchorage', 'ambush'), label: 'Customs squad', spawn: b => {
+        G.api.radio(...HUSH_LINES.customs);
+        return b.troops(['trooper', 'trooper', 'officer', 'marksman', 'trooper'], 'dominion', customsPosts());
+      } }), 'city'),
+      reach('Take the counting cord from the customs crate', { cp: true, at: () => spotIn('anchorage', 'ambush'), label: 'Open the customs crate', mark: 'Customs crate', use: s => { audio.sfx('pickup'); s.done = true; } }),
+      stay(spaceKill('Drive the scrappers off Old Sorrow', 'sorrow', [400, 150, 300], 'lancet', 3, { cp: true, hot: true, label: 'Scrappers' }), 'space'),
+      tollo('Bring the keepsakes to Tollo', HUSH_LINES.return),
+    ] },
+];
+const hushOn = () => !!calling && G.flags.hushIn === (G.flags.hushQ || 0) + 1;
+function hush(dt) {
+  const n = G.flags.hushQ || 0;
+  if (!calling) {
+    const def = HUSH[n];
+    if (!def?.ready()) return;
+    if (G.flags.hushHeard !== n + 1) {
+      const quiet = CITY.includes(G.api.dockedAt()) && !ui.isOpen() && !(story && cur(story).hot);
+      wait = quiet ? wait + dt : 0;
+      if (wait < 4) return;
+      wait = 0; G.flags.hushHeard = n + 1; def.hail();
+    }
+    calling = run(def);
+    return;
+  }
+  const q = calling, i = q.i, r = advance(q, dt);
+  if (r === 'fail') { toast(cur(q).failed, 'bad'); restart(q); }
+  else if (r === 'done') {
+    calling = null; pay(q.reward); G.flags.hushQ = n + 1; delete G.flags.hushIn;
+    addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward);
+    toast(`${q.title} complete. +${q.reward} credits`, 'good'); q.done?.(); G.api.save();
+  } else if (q.i !== i) {
+    if (!i) { G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush'); }
+    audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save();
+  }
 }
 
 // ---------------------------------------------------------------- public API
 export const missions = {
   start(at) {
-    halt(story); halt(job);
-    story = job = event = null; offers = []; timer = rand(60, 140);
+    halt(story); halt(job); halt(calling);
+    story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at);
   },
@@ -640,21 +770,31 @@ export const missions = {
       const r = advance(job, dt);
       if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
     }
+    hush(dt);
     events(dt);
   },
   onDeath() {
     if (story) restart(story);
+    if (calling) restart(calling);
     if (job) endJob(false);
     event = null;
   },
   markers() {
     const out = [];
-    for (const [q, kind] of [[story, 'story'], [job, 'job']]) { const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     return out;
   },
   objective() { return story ? { title: story.title, text: cur(story).text, sub: cur(story).sub?.() || undefined } : null; },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
+  // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
+  callingObjective() { return hushOn() ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
+  // Testing: start calling chapter n (from 0) at step k
+  callingJump(n, k = 0) {
+    halt(calling); calling = null; G.flags.hushQ = n; G.flags.hushHeard = n + 1;
+    if (k) G.flags.hushIn = n + 1; else delete G.flags.hushIn;
+    if (HUSH[n]) calling = run(HUSH[n], k);
+  },
   talkTo(id) {
     const n = NPC[id];
     if (!n) return;

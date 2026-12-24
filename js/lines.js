@@ -497,3 +497,50 @@ export const RADIO = {
     "I am fine. The ship is not fine. I am fine on the ship's behalf, which is not the same thing.",
   ],
 };
+
+// The calling ("The Hush"). Conversation pages are [speaker, line, reply]; radio lines are [speaker, line]
+export const HUSH_LINES = {
+  hail: ['...', 'Under the horns, under the hawkers, under the lifts. A long low note, and it is waiting for you.'],
+  hailToast: 'You hear something under the noise. It is coming from the edge of the Sump.',
+  tollo: [
+    ['Tollo', 'You heard it. Good. I am behind the grate. My legs retired before I did.', 'Who are you?'],
+    ['Tollo', 'Tollo. I swept the floor for the Listeners, filled their lamps and reminded them to eat. The last part was the hard one.', 'What were the Listeners?'],
+    ['Tollo', 'People who could hear the Hush, the quiet under everything. It answers if you ask politely. The Dominion does not care for things that answer other people.', 'And the noise I heard?'],
+    ['Tollo', 'Not noise. Their hall, deep under the city, ringing. It has not done that in thirty-one years. I would know. I have been counting.', 'Why me?'],
+    ['Tollo', 'I did not choose you. If I had, I would have chosen someone with better posture.', 'You cannot even see me.'],
+    ['Tollo', 'I can hear you slouch. Take your ship down, well below the last lit street. Walk the nave and listen before you touch anything.', 'And then touch things?'],
+  ],
+  echoes: [
+    [['First echo', 'Sit down. No, lower. The quiet does not come to people who are busy looking important.', 'Listen.'],
+      ['First echo', 'There. Calm is not having nothing to say. It is letting the other thing finish.', 'Step back.']],
+    [['Second echo', 'I struck him because I was afraid, and it came so easily. It felt like being right.', 'Listen.'],
+      ['Second echo', 'That is Fury. It will always offer to carry you. Ask it where it is going.', 'Step back.']],
+    [['Third echo', 'They are on the stairs. Put the ribbon on the stone and leave the lamps lit.', 'Listen.'],
+      ['Third echo', 'Someone will hear it. Not soon. Be kind to them, they will not know what they are doing.', 'Step back.']],
+  ],
+  bladeToasts: ['4 draws the stillblade', 'Hold the right mouse button to block and turn bolts back', 'F pushes with the Hush'],
+  bladeTouch: ['Tap Swap to draw the stillblade', 'Hold Aim to block and turn bolts back', 'Tap Push to move people with the Hush'],
+  salvage: ['Salvage lead', 'Movement by the dais. Command pays by the relic, and I count that one holding it.'],
+  cleared: ['Tollo', 'I heard that. All of it. Come back up when you can, and wipe your boots.'],
+  home: [
+    ['Tollo', 'You brought it up with you. Hold it nearer the grate. Ah. It still rings flat on the left, as it always did.', 'You knew its owner?'],
+    ['Tollo', 'She left her tea everywhere. She stood on those stairs so that the rest could leave.', 'Did they?'],
+    ['Tollo', 'Some. Keep it wrapped above ground. Take this as well. It is the lamp money, and there are no lamps to fill.', 'I will look after it.'],
+  ],
+  call: ['Tollo', 'It is the grate again. I have been remembering things, at my age. Come and hear them.'],
+  ask: [
+    ['Tollo', 'When the hall fell, the Dominion bagged whatever was lying about and labelled it. Three of those things were people, as near as things can be.', 'What things?'],
+    ['Tollo', 'A reed whistle, held at the Sovereign Court. A child\'s counting cord, in customs at the Anchorage. A lamp key, which left orbit evidence on a liner that never arrived.', 'Old Sorrow.'],
+    ['Tollo', 'That is the one. The Court will notice you. Customs will notice you. The wreck has only scrappers, who notice everything and file nothing.', 'I will bring them home.'],
+  ],
+  court: ['Court registry', 'Evidence locker opened without a countersignature. The registry is displeased.'],
+  customs: ['Customs sergeant', 'That crate is sealed. Step away, or be listed with it.'],
+  wreck: ['...', 'Something small and bright drifts out of the wreck and into your hold. It hums once, pleased.'],
+  return: [
+    ['Tollo', 'Whistle. Cord. Key. Set them by the grate, one at a time. Thank you. I had the places ready.', 'What happens to them now?'],
+    ['Tollo', 'They stay with someone who remembers the names. That is all a quiet room is.', 'You said three rooms.'],
+    ['Tollo', 'Each keepsake opened one. There were other halls, and perhaps someone still sweeping them.', 'Then I will find them.'],
+    ['Tollo', 'Perhaps. When the registry counts its lockers, it will not send salvage men. It will send Silencers. They are very good at doors.', 'When?'],
+    ['Tollo', 'When it goes quiet, and you did not make it so.', 'That is not comforting.'],
+  ],
+};

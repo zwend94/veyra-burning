@@ -10,6 +10,8 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
 import { guardBolt } from './melee.js';
+import { addXp, XP } from './rpg.js';
+import { bump, unlock } from './journal.js';
 
 const F = V3(0, 0, -1), _a = V3(), _b = V3(), _c = V3(), _d = V3(), _e = V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = V3(0, 1, 0);
 export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8 };
@@ -41,6 +43,10 @@ function killed(e, own) {
   const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20 }[e.type] || (e.kind === 'sub' ? 60 : 0); if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr`, 'good'); }
   if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city') addHeat(e.kind === 'troop' ? .4 : 1); }
   if (e.faction === 'civil') { addHeat(1.5); ui.toast('Civilian casualty', 'bad'); }
+  else if (e.faction !== 'kindling') {
+    const [xp, key] = e.kind === 'ship' ? ['ship', 'shipKills'] : e.kind === 'sub' ? ['subsystem', 'subsystems'] : [HINT[e.type] ? 'specialist' : 'trooper', 'footKills'];
+    addXp(XP[xp], xp); bump(key); if (pay) bump('earned', pay); if (e.kind === 'ship') unlock(e.type); if (e.faction === 'dominion') unlock('dominion');
+  }
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
 }
 export function removeEnts(list) { for (const e of list) { e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
