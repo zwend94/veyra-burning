@@ -1,7 +1,7 @@
 // DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
-//  reticle.stick and every other x,y = CSS px; radar rects = [minX,minY,w,h] in blip units
+//  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
 import { G, clamp } from './core.js';
 import { audio } from './audio.js';
 
@@ -161,31 +161,62 @@ function marker(i) {
   return m;
 }
 
-const BLIP = { story: '#ff7a3c', job: '#ffd36b', place: '#5fd0c8', enemy: '#b78aff', hostile: '#b78aff', ally: '#ffb347', way: '#ffe9cf' };
-let radarCtx = null, radarSize = 0;
+const BLIP = { story: '#ff7a3c', job: '#ffd36b', place: '#5fd0c8', enemy: '#b78aff', hostile: '#b78aff', ally: '#ffb347', way: '#ffe9cf', civil: '#a8988a' };
+const RECT = ['rgba(104,196,189,.12)', 'rgba(104,196,189,.22)', 'rgba(122,214,206,.34)']; // structure footprints by height tier
+let radarCtx = null, radarSize = 0, radarBg = null;
 function drawRadar(r, heading) {
   const cv = H.radar, css = cv.clientWidth; if (!css) return;
   const dpr = Math.min(devicePixelRatio || 1, 2), px = Math.round(css * dpr);
-  if (px !== radarSize || !radarCtx) { cv.width = cv.height = radarSize = px; radarCtx = cv.getContext('2d'); }
-  const x = radarCtx, c = css / 2, R = c - 8;
+  if (px !== radarSize || !radarCtx) { cv.width = cv.height = radarSize = px; radarCtx = cv.getContext('2d'); radarBg = null; }
+  const x = radarCtx, c = css / 2, R = c - 8, h = heading || 0;
+  if (!radarBg) { radarBg = x.createRadialGradient(c, c, R * .25, c, c, c); radarBg.addColorStop(0, 'rgba(24,11,16,.56)'); radarBg.addColorStop(.75, 'rgba(18,8,12,.74)'); radarBg.addColorStop(1, 'rgba(10,4,7,.92)'); }
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, css, css);
-  const oct = k => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(c + Math.cos(a) * k, c + Math.sin(a) * k); } x.closePath(); };
-  oct(c - 1); x.fillStyle = 'rgba(22,10,14,.72)'; x.fill(); x.strokeStyle = 'rgba(95,208,200,.55)'; x.lineWidth = 1.5; x.stroke();
-  x.save(); oct(c - 3); x.clip();
-  x.fillStyle = 'rgba(95,208,200,.16)';
-  for (const [rx, ry, w, h] of r.rects || []) x.fillRect(c + rx * R, c - (ry + h) * R, w * R, h * R);
-  oct(R * 0.55); x.strokeStyle = 'rgba(255,233,207,.14)'; x.stroke();
+  const ring = k => { x.beginPath(); x.arc(c, c, k, 0, 7); };
+  ring(c - 1); x.fillStyle = radarBg; x.fill();
+  x.save(); ring(R); x.clip();
+  // structures: footprints in world axes, so the ground turns around the player
+  if (r.rects?.length) {
+    x.save(); x.translate(c, c); x.rotate(h);
+    for (const q of r.rects) { x.fillStyle = RECT[q[4]] || RECT[0]; x.fillRect(q[0] * R, q[1] * R, q[2] * R, q[3] * R); }
+    x.restore();
+  }
+  x.lineWidth = 1; x.strokeStyle = 'rgba(255,233,207,.1)'; ring(R * .38); x.stroke(); ring(R * .72); x.stroke();
+  x.strokeStyle = 'rgba(255,233,207,.06)'; x.beginPath(); x.moveTo(c - R, c); x.lineTo(c + R, c); x.moveTo(c, c - R); x.lineTo(c, c + R); x.stroke();
+  const a = (performance.now() % 2800) / 2800 * Math.PI * 2; // the sweep
+  if (x.createConicGradient) {
+    const g = x.createConicGradient(a, c, c); g.addColorStop(0, 'rgba(95,208,200,0)'); g.addColorStop(.82, 'rgba(95,208,200,0)'); g.addColorStop(1, 'rgba(95,208,200,.18)');
+    x.fillStyle = g; ring(R); x.fill();
+    x.strokeStyle = 'rgba(133,226,218,.35)'; x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); x.stroke();
+  }
   for (const b of r.blips || []) {
-    let bx = b.x, by = b.y; const d = Math.hypot(bx, by); if (d > 1) { bx /= d; by /= d; }
-    const X = c + bx * R, Y = c - by * R; x.fillStyle = BLIP[b.kind] || '#ffe9cf'; x.beginPath();
+    let bx = b.x, by = b.y; const d = Math.hypot(bx, by), out = d > .96; if (out) { bx = bx / d * .96; by = by / d * .96; }
+    const X = c + bx * R, Y = c - by * R, col = BLIP[b.kind] || '#ffe9cf';
+    x.fillStyle = col;
+    if (b.kind === 'civil') { x.globalAlpha = .55; x.beginPath(); x.arc(X, Y, 1.6, 0, 7); x.fill(); x.globalAlpha = 1; continue; }
+    if (out) { // off the dial: a chevron on the rim pointing the way
+      x.save(); x.translate(X, Y); x.rotate(Math.atan2(Y - c, X - c) + Math.PI / 2); x.globalAlpha = .9;
+      x.beginPath(); x.moveTo(0, -5.5); x.lineTo(4.5, 1.5); x.lineTo(-4.5, 1.5); x.closePath(); x.fill(); x.restore(); x.globalAlpha = 1; continue;
+    }
+    x.globalAlpha = .22; x.beginPath(); x.arc(X, Y, 7, 0, 7); x.fill(); x.globalAlpha = 1; // halo
+    x.beginPath();
     if (b.kind === 'enemy' || b.kind === 'hostile') { x.moveTo(X, Y - 4.5); x.lineTo(X + 4, Y + 3.5); x.lineTo(X - 4, Y + 3.5); }
     else if (b.kind === 'story' || b.kind === 'job' || b.kind === 'way') { x.moveTo(X, Y - 5); x.lineTo(X + 5, Y); x.lineTo(X, Y + 5); x.lineTo(X - 5, Y); }
     else x.rect(X - 2.5, Y - 2.5, 5, 5);
     x.fill();
   }
   x.restore();
-  x.fillStyle = '#ffe9cf'; x.beginPath(); x.moveTo(c, c - 7); x.lineTo(c + 5, c + 5); x.lineTo(c, c + 2); x.lineTo(c - 5, c + 5); x.fill();
-  if (heading != null) { x.font = '700 13px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', c + Math.sin(heading) * (R - 3), c - Math.cos(heading) * (R - 3)); }
+  ring(c - 1); x.strokeStyle = 'rgba(255,233,207,.16)'; x.lineWidth = 1; x.stroke();
+  ring(c - 3); x.strokeStyle = 'rgba(95,208,200,.5)'; x.lineWidth = 1.5; x.stroke();
+  x.strokeStyle = 'rgba(255,233,207,.4)'; // rim ticks every 45 degrees, turning with the world
+  for (let i = 0; i < 8; i++) { const t = h - Math.PI / 2 + i * Math.PI / 4, M = i % 2 ? 3 : 5, cs = Math.cos(t), sn = Math.sin(t); x.beginPath(); x.moveTo(c + cs * (c - 2), c + sn * (c - 2)); x.lineTo(c + cs * (c - 2 - M), c + sn * (c - 2 - M)); x.stroke(); }
+  x.beginPath(); x.moveTo(c, c - 7.5); x.lineTo(c + 5.5, c + 6); x.lineTo(c, c + 2.5); x.lineTo(c - 5.5, c + 6); x.closePath(); // the player
+  x.fillStyle = '#ffe9cf'; x.fill(); x.strokeStyle = 'rgba(22,10,14,.7)'; x.lineWidth = 1; x.stroke();
+  if (heading != null) { // north, on the rim
+    const nx = c + Math.sin(h) * (c - 10), ny = c - Math.cos(h) * (c - 10);
+    x.beginPath(); x.arc(nx, ny, 7.5, 0, 7); x.fillStyle = 'rgba(16,7,10,.85)'; x.fill(); x.strokeStyle = 'rgba(255,122,60,.8)'; x.stroke();
+    x.font = '700 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9cf'; x.fillText('N', nx, ny + .5);
+  }
+  if (r.range) { x.font = '600 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,233,207,.55)'; x.fillText(r.range >= 1000 ? r.range / 1000 + ' km' : r.range + ' m', c, css - 14); }
 }
 
 function powers(on, P) {
@@ -622,23 +653,25 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
     const pad = Math.min(56, w * 0.14);
     const k = Math.min((w - pad * 2) / Math.max(x1 - x0, 320), (h - pad * 2) / Math.max(z1 - z0, 320));
     const X = v => w / 2 + (v - (x0 + x1) / 2) * k, Y = v => h / 2 + (v - (z0 + z1) / 2) * k;
-    x.fillStyle = space ? '#0c0a14' : '#1c0d12'; x.fillRect(0, 0, w, h);
+    x.fillStyle = space ? '#0b0912' : '#150a0f'; x.fillRect(0, 0, w, h);
     if (space) {
-      x.fillStyle = 'rgba(255,233,207,.35)';
+      x.fillStyle = 'rgba(255,233,207,.3)';
       for (let i = 0; i < 160; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2);
-      x.strokeStyle = 'rgba(95,208,200,.18)';
+      x.strokeStyle = 'rgba(95,208,200,.12)'; x.lineWidth = 1;
       for (let i = 1; i < 6; i++) { x.beginPath(); x.arc(X(0), Y(0), i * Math.max(w, h) / 9, 0, 7); x.stroke(); }
     } else {
-      let step = 320; while (step * k < 26) step *= 2;
+      let step = 320; while (step * k < 30) step *= 2;
       x.lineWidth = 1;
       for (const [vert, from, span] of [[true, X(0), w], [false, Y(0), h]]) {
         const gap = step * k;
         for (let v = ((from % gap) + gap) % gap, i = 0; v < span; v += gap, i++) {
-          x.strokeStyle = i % 3 ? 'rgba(95,208,200,.14)' : 'rgba(255,122,60,.3)';
+          x.strokeStyle = i % 4 ? 'rgba(95,208,200,.07)' : 'rgba(95,208,200,.16)';
           x.beginPath(); if (vert) { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } x.stroke();
         }
       }
     }
+    const vig = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.hypot(w, h) * .62);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(5,2,3,.55)'); x.fillStyle = vig; x.fillRect(0, 0, w, h);
     const cut = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); };
     for (const p of vis) if (p.link) { x.strokeStyle = '#ffd36b'; x.lineWidth = 1.5; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(X(p.x), Y(p.z)); x.lineTo(X(p.link[0]), Y(p.link[1])); x.stroke(); x.setLineDash([]); }
     pts = [];
@@ -652,30 +685,47 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
         else { x.moveTo(px, py - 8); x.lineTo(px + 8, py); x.lineTo(px, py + 8); x.lineTo(px - 8, py); }
         x.fill();
       } else {
-        cut(px, py, clamp(100 * k, 9, 34)); x.fillStyle = on ? '#2b6e73' : '#3a2229'; x.fill();
-        x.strokeStyle = on ? '#ffe9cf' : '#5fd0c8'; x.lineWidth = 1.5; x.stroke();
+        const nr = clamp(100 * k, 9, 34);
+        x.globalAlpha = .18; cut(px, py, nr + 5); x.fillStyle = on ? '#ff7a3c' : '#5fd0c8'; x.fill(); x.globalAlpha = 1;
+        cut(px, py, nr); x.fillStyle = on ? '#1f5a60' : '#2a141b'; x.fill();
+        x.strokeStyle = on ? '#ffe9cf' : 'rgba(95,208,200,.8)'; x.lineWidth = on ? 2 : 1.5; x.stroke();
       }
-      const off = (space ? 12 : clamp(100 * k, 9, 34)) + 11, tw = x.measureText(p.name).width + 8;
+      const off = (space ? 12 : clamp(100 * k, 9, 34)) + 12, tw = x.measureText(p.name).width + 14;
       const lx = clamp(px, tw / 2 + 2, w - tw / 2 - 2);
       for (const ly of [py + off, py - off]) {
         const b = [lx - tw / 2, ly - 9, lx + tw / 2, ly + 9];
         if (used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
-        used.push(b); x.fillStyle = 'rgba(22,10,14,.85)'; x.fillRect(b[0], b[1], tw, 18); x.fillStyle = on ? '#ff7a3c' : '#ffe9cf'; x.fillText(p.name, lx, ly + 1); break;
+        used.push(b); x.beginPath(); if (x.roundRect) x.roundRect(b[0], b[1], tw, 18, 9); else x.rect(b[0], b[1], tw, 18);
+        x.fillStyle = 'rgba(12,5,8,.82)'; x.fill(); x.strokeStyle = on ? 'rgba(255,122,60,.6)' : 'rgba(255,233,207,.14)'; x.lineWidth = 1; x.stroke();
+        x.fillStyle = on ? '#ff7a3c' : '#ffe9cf'; x.fillText(p.name, lx, ly + 1); break;
       }
     }
-    if (sel) { x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); }
+    if (sel) { x.save(); x.shadowColor = '#ff7a3c'; x.shadowBlur = 12; x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); x.restore(); }
     for (const m of vm) {
       if (m.x == null || m.z == null) continue;
-      const px = X(m.x), py = Y(m.z); x.fillStyle = BLIP[m.kind] || '#ffd36b';
-      x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.fill();
+      const px = X(m.x), py = Y(m.z), col = BLIP[m.kind] || '#ffd36b';
+      x.globalAlpha = m.active ? .3 : .16; x.fillStyle = col; x.beginPath(); x.arc(px, py, 13, 0, 7); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = col; x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.closePath(); x.fill();
       x.strokeStyle = '#160a0e'; x.lineWidth = 2; x.stroke();
     }
     if (player) {
-      x.save(); x.translate(X(player.x), Y(player.z)); x.rotate(-(player.heading || 0));
+      x.save(); x.translate(X(player.x), Y(player.z));
+      x.globalAlpha = .2; x.fillStyle = '#ff7a3c'; x.beginPath(); x.arc(0, 0, 16, 0, 7); x.fill(); x.globalAlpha = 1;
+      x.rotate(-(player.heading || 0));
       x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(0, 4); x.lineTo(-8, 8); x.closePath();
       x.fillStyle = '#ffe9cf'; x.fill(); x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; x.stroke(); x.restore();
     }
-    x.fillStyle = 'rgba(255,233,207,.7)'; x.font = '700 14px "Saira Condensed",sans-serif'; x.fillText('N', w - 16, 18);
+    x.beginPath(); x.arc(w - 26, 26, 14, 0, 7); x.fillStyle = 'rgba(12,5,8,.7)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke();
+    x.fillStyle = '#ff7a3c'; x.beginPath(); x.moveTo(w - 26, 16); x.lineTo(w - 23, 23); x.lineTo(w - 29, 23); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,233,207,.9)'; x.font = '700 12px "Saira Condensed",sans-serif'; x.fillText('N', w - 26, 31);
+    const SC = [100, 200, 500, 1000, 2000, 5000, 10000], mx = Math.min(150, w * .25); // scale bar
+    let len = SC[0]; for (const s of SC) if (s * k <= mx) len = s;
+    const sw = len * k, sx = 18, gy = h - 20;
+    x.strokeStyle = 'rgba(255,233,207,.6)'; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(sx, gy); x.lineTo(sx + sw, gy); x.moveTo(sx, gy - 4); x.lineTo(sx, gy + 4); x.moveTo(sx + sw, gy - 4); x.lineTo(sx + sw, gy + 4); x.stroke();
+    x.textAlign = 'left'; x.font = '600 12px "Saira Condensed",sans-serif'; x.fillStyle = 'rgba(255,233,207,.7)';
+    x.fillText(len >= 1000 ? len / 1000 + ' km' : len + ' m', sx + sw + 8, gy + 1);
+    x.textAlign = 'center';
   }
   cv.onclick = e => {
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;

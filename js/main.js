@@ -242,6 +242,16 @@ function hud(dt) {
 }
 function radar(h, pl) {
   const foot = G.mode === 'foot', range = foot ? 55 : G.zone === 'space' ? 3000 : 900, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
+  // structures: collision boxes near the player become footprints, kept in world axes (the radar rotates them)
+  const sR = foot ? range : G.zone === 'space' ? range : 600, sy = foot ? 15 : G.zone === 'space' ? 600 : 80;
+  for (const b of solid(p.x, p.y, p.z, sR, sy)) {
+    if (K.length >= 220) break;
+    const w = b.x1 - b.x0, d = b.z1 - b.z0;
+    if (w > range * 2.5 || d > range * 2.5 || (foot ? w < .5 && d < .5 : w < 10 && d < 10)) continue;
+    const t = b.y1 - p.y + (foot ? 1.7 : 0); // height of the box top over the player's feet (over the ship when flying)
+    if (foot && t < .35) continue; // the floor itself, kerbs
+    K.push([(b.x0 - p.x) / range, (b.z0 - p.z) / range, w / range, d / range, foot ? (t > 2.4 ? 2 : t > 1.1 ? 1 : 0) : (t > 25 ? 2 : t > -60 ? 1 : 0)]);
+  }
   const add = (q, kind) => { const dx = (q.x - p.x) / range, dz = (q.z - p.z) / range, x = dx * c - dz * s, y = -(dx * s + dz * c) * -1; const L = Math.hypot(x, y); B.push({ x: L > .96 ? x / L * .96 : x, y: -(L > .96 ? y / L * .96 : y), kind }); };
   if (foot && active) for (let i = 0; i < active.people.length; i += 1) { const q = active.people[i]; if (!q.down && !q.in && Math.hypot(q.x - p.x, q.z - p.z) < range) add(q, 'civil'); }
   for (const e of G.ents) if (e.alive && e.pos.distanceTo(p) < range * 1.1) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of missions.markers()) if (m?.pos && m.zone === G.zone) add(m.pos, shown(m.kind)); for (const m of postMarkers()) add(m.pos, m.kind); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
