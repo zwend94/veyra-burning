@@ -2,6 +2,8 @@
 
 Last updated 2026-12-23. `main` is what is live at https://veyra-burning.vercel.app, and every push to it redeploys.
 
+**Read `HANDOFF.md` first: it has the latest state (2026-12-24).**
+
 The long-term direction (open-world RPG, blade and powers, phases 0-9) is in `ROADMAP.md`.
 
 ## Roadmap progress (branch `feature/rpg-roadmap`, 2026-12-24)

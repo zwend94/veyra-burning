@@ -86,6 +86,7 @@ window.PILOT = (async () => {
   async function land(at) {
     const v = G.veh, hz = flat(v.pos, at); if (/Land|Set down/.test(B.prompt()) && hz < 60 && v.vel.length() < 40) { free(); B.tap('KeyE'); await tick(.2); if (G.mode === 'fly') { B.key('KeyW', true); await tick(.4); B.key('KeyW', false); } else await tick(3.5); return; }
     const t = at.clone(), up = v.pos.y - at.y; if (hz > 500) t.y = up > hz * .6 ? at.y + 200 : Math.max(at.y + 160, Math.min(v.pos.y + 200, 620)); else t.y += hz < 120 ? 24 : 60;
+    if (up < -8 && hz < 200) { const out = new V(v.pos.x - at.x || 1, 0, v.pos.z - at.z).setLength(320); B.key('KeyS', false); B.key('KeyC', false); B.flyTo(new V(at.x + out.x, v.pos.y, at.z + out.z), .35); await tick(.1); T.fly += .1; return; } // under the platform: get out from beneath it first
     if (up < 6 && hz < 400) { B.key('KeyC', false); B.flyTo(new V(v.pos.x + (v.pos.x - at.x) * .5, at.y + 260, v.pos.z + (v.pos.z - at.z) * .5), .5); B.key('Space', true); }
     else if (hz < 24 && up < 260) { B.key('KeyW', false); B.key('KeyS', true); B.key('KeyC', true); } else { B.key('KeyC', false); B.key('KeyS', false); const L = v.pos.distanceTo(t); B.flyTo(t, L < 60 ? .07 : L < 350 ? .16 : L < 900 ? .5 : .9); B.key('ShiftLeft', L > 1500); } await tick(.1); T.fly += .1;
   }
@@ -102,7 +103,7 @@ window.PILOT = (async () => {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < 230 && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|rings|kilometre|metres|2500|convoy/i.test(txt);
-      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
         await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
       if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|ring|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
