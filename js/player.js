@@ -11,10 +11,11 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
 import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
-import { stat, rpgState, addXp, XP } from './rpg.js';
+import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { PC, PR, caps } from './space.js';
+import { spec, look, fitOf } from './fleet.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -74,9 +75,11 @@ function die(ship) {
   setTimeout(() => { document.exitPointerLock?.(); const fee = Math.min(400, Math.floor(G.credits * .08)); ui.dead({ text: `${ship ? 'Your ejector seat did its one job.' : 'Someone dragged you to a cot and a drip.'} Recovery fee: ${fee} credits.`, onOk: () => { G.credits -= fee; G.api.respawn(); } }); }, 1500);
 }
 // ------------------------------------------------------------ vehicles
+const GUN0 = spec({ guns: [] }).gun;
 const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
 export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
-  const D = car ? carSpec(car.model) : VEH[type], u = G.upgrades, g = new THREE.Group(), inner = car ? buildCar(car.model, car.color) : buildShip(type, { paint: owned ? G.paint : (Math.abs(Math.round(pos.x * 7)) % 5) }); g.add(inner);
+  const fitted = owned && !car && fitOf(G, type), D = car ? carSpec(car.model) : spec(VEH[type], fitted), u = G.upgrades, g = new THREE.Group(), inner = car ? buildCar(car.model, car.color) : buildShip(type, fitted ? look(fitted) : { paint: Math.abs(Math.round(pos.x * 7)) % 5 }); g.add(inner);
+  if (fitted) setHoldBonus(D.hold);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
@@ -153,7 +156,7 @@ export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos)
 function fly(dt) {
   // on touch the stick steers, so once it is touched the throttle eases to cruise
   const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
-  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
+  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
   if (!busy) {
@@ -166,7 +169,7 @@ function fly(dt) {
   }
   P.dodge = Math.max(0, (P.dodge || 0) - dt); v.rcd = Math.max(0, (v.rcd || 0) - dt);
   // barrel roll: double tap A or D, or the roll button (gamepad D-pad down, touch Roll), toward the stick or A/D
-  const barrel = s => { v.roll = 1; v.rs = s; v.rcd = own(v, 'rollCooldown', 1.6); P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); };
+  const barrel = s => { v.roll = 1; v.rs = s; v.rcd = own(v, 'rollCooldown', D.roll || 1.6); P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); };
   for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) barrel(s); else { v.tap = s; v.tapT = G.time; } }
   if (hit('roll') && D.space && !busy && v.rcd <= 0) barrel(Math.abs(inp.x) > .3 ? Math.sign(inp.x) : Math.abs(k.x) > .3 ? Math.sign(k.x) : 1);
   if (v.roll > 0) v.roll = Math.max(0, v.roll - dt / .55);
@@ -189,15 +192,15 @@ function fly(dt) {
   v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
   audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
-  if (P.since > 9 && v.hull < v.hullMax * .5) v.hull = Math.min(v.hullMax * .5, v.hull + 3 * dt); // field patch, up to half
-  if (P.since > 3.5) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * own(v, 'shipRegen', .11) * dt);
+  if (P.since > 9 && v.hull < v.hullMax * (D.patch || .5)) v.hull = Math.min(v.hullMax * (D.patch || .5), v.hull + 3 * dt); // field patch, up to half
+  if (P.since > 3.5) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * own(v, 'shipRegen', D.regen || .11) * dt);
   // guns
   v.cd -= dt; v.mr += dt; if (v.mr > 9 && v.missiles < rack(v)) { v.missiles++; v.mr = 0; } v.heat = Math.max(0, v.heat - dt * .34); if (v.over && v.heat < .35) v.over = false;
   if (down('fire') && D.guns.length && v.cd <= 0 && !v.over && !busy) {
-    v.cd = .105; v.heat += own(v, 'shipHeat', .035); if (v.heat >= 1) { v.over = true; audio.sfx('empty'); } const n = v.type === 'mule' ? 2 : 1; aimDir(d); const t = G.target; if (t?.alive && hostile(t, P)) { leadPoint(t, c).sub(v.pos).normalize(); if (c.dot(d) > .988) d.copy(c); }
-    for (let i = 0; i < n; i++) { const gp = D.guns[v.gi++ % D.guns.length]; a.set(...gp).applyQuaternion(v.q).add(v.pos); b.copy(v.pos).addScaledVector(d, 700).sub(a).normalize(); bolt(a, b, 1000, { dmg: own(v, 'shipLaserDmg', 11 * (1 + .3 * u.laser)), own: P, fac: 'player', col: COL.player, w: .3, len: 11, life: 1.4 }); } audio.sfx('laser', { vol: .55 });
+    const g = D.gun || GUN0; v.cd = g.cd; v.heat += own(v, 'shipHeat', g.heat); if (v.heat >= 1) { v.over = true; audio.sfx('empty'); } const n = g.n; aimDir(d); const t = G.target; if (t?.alive && hostile(t, P)) { leadPoint(t, c).sub(v.pos).normalize(); if (c.dot(d) > .988) d.copy(c); }
+    for (let i = 0; i < n; i++) { const gp = D.guns[v.gi++ % D.guns.length]; a.set(...gp).applyQuaternion(v.q).add(v.pos); b.copy(v.pos).addScaledVector(d, 700).sub(a).normalize(); if (g.spread) { b.x += rand(-g.spread, g.spread); b.y += rand(-g.spread, g.spread); b.z += rand(-g.spread, g.spread); b.normalize(); } bolt(a, b, g.speed, { dmg: own(v, 'shipLaserDmg', 11 * (1 + .3 * u.laser) * g.dmg), own: P, fac: 'player', col: g.col || COL.player, w: g.w, len: g.len, life: g.life }); } audio.sfx('laser', { vol: .55, pitch: g.pitch });
   }
-  const t = G.target; if (t?.alive && D.missiles && t.pos.distanceTo(v.pos) < 2200) { a.copy(t.pos).sub(v.pos).normalize(); b.copy(F).applyQuaternion(v.q); G.lock = a.dot(b) > .93 ? Math.min(1, (G.lock || 0) + dt / own(v, 'lockTime', 1.3)) : Math.max(0, (G.lock || 0) - dt); if (G.lock >= 1 && !G.lkd) { G.lkd = true; audio.sfx('lock'); } if (G.lock < .8) G.lkd = false; } else G.lock = 0;
+  const t = G.target; if (t?.alive && D.missiles && t.pos.distanceTo(v.pos) < (D.lockRange || 2200)) { a.copy(t.pos).sub(v.pos).normalize(); b.copy(F).applyQuaternion(v.q); G.lock = a.dot(b) > .93 ? Math.min(1, (G.lock || 0) + dt / own(v, 'lockTime', D.lock || 1.3)) : Math.max(0, (G.lock || 0) - dt); if (G.lock >= 1 && !G.lkd) { G.lkd = true; audio.sfx('lock'); } if (G.lock < .8) G.lkd = false; } else G.lock = 0;
   if ((hit('missile') || hit('aim')) && D.missiles && !busy) { if (v.missiles <= 0) audio.sfx('empty'); else { v.missiles--; v.mr = 0; aimDir(d); a.copy(v.pos).addScaledVector(b.copy(UP).applyQuaternion(v.q), -1.5); bolt(a, d, 160 + sp, { dmg: own(v, 'missileDmg', 95 * (1 + .2 * u.missile)), own: P, fac: 'player', col: 0xffd9a0, w: .5, len: 3, life: 7, home: G.lock >= 1 ? t : null, turn: 3.4, boom: 22, trail: 0xff8a3a }); audio.sfx('missile'); G.lock = 0; } }
   if (hit('target')) cycleTarget(); if (hit('view')) setCockpit(!cockpitOn); if (hit('skip')) { if (space) G.api.openMap(); else ui.toast('The skip drive only works in orbit. Climb.', 'info'); }
 }

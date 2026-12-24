@@ -1,0 +1,74 @@
+// Node check for the fleet logic (no browser): fittings and the numbers they give, save cleaning and migration, custom paint builds.
+// node tests/fleet.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
+import { register } from 'node:module';
+import { readFileSync } from 'node:fs';
+const root = new URL('../', import.meta.url);
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { return s === 'three' ? { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true } : next(s, c); }`));
+const F = await import(new URL('js/fleet.js', root));
+const { VEH, PAINT, buildShip } = await import(new URL('js/ships.js', root));
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+// stock: same numbers the flight code used before fleets
+const k0 = F.spec(VEH.kestrel, null), k1 = F.spec(VEH.kestrel, F.blank());
+ok(k0.max === 95 && k0.hull === 120 && k0.gun.cd === .105 && k0.gun.n === 1 && k0.boostTime === 6.5 && k0.regen === .11 && k0.patch === .5, 'stock kestrel matches the old hard-coded numbers');
+ok(JSON.stringify(k0) === JSON.stringify(k1), 'stock fitting changes nothing');
+ok(F.spec(VEH.mule, null).gun.n === 2 && F.spec(VEH.stiletto, null).gun.n === 1, 'mule still fires two bolts per shot');
+const r0 = F.rating(k0, { laser: 0, engine: 0, shield: 0, missile: 0 });
+ok(r0.dps === Math.round(11 / .105) && r0.hold === 12 && r0.range === 1400, 'stock rating: dps, hold, reach');
+ok(F.rating(k0, { laser: 1, engine: 1, shield: 1, missile: 1 }).hull === Math.round(120 * 1.2), 'workshop tiers fold into the rating');
+
+// every module changes the numbers it says it does
+const fit = mods => ({ ...F.blank(), mods: { ...F.STOCK, ...mods } });
+for (const [id, m] of Object.entries(F.MODS)) {
+  const s = F.spec(VEH.kestrel, fit({ [m.slot]: id }));
+  if (!m.price) { ok(JSON.stringify(s) === JSON.stringify(k0), `${id} is stock`); continue; }
+  const keys = [...Object.keys(m.mul), ...Object.keys(m.add)];
+  ok(keys.every(k => near(s[k], m.mul[k] ? k0[k] * m.mul[k] : k0[k] + m.add[k])) && (!m.gun || s.gun.cd === m.gun.cd), `${id} applies ${[...keys, ...(m.gun ? ['gun'] : [])].join(', ')}`);
+}
+ok(F.spec(VEH.mule, fit({ weapon: 'flak' })).gun.n === 6, 'flak on the twin-gun mule fires six pellets');
+ok(F.spec(VEH.mule, null).hold === 6 && F.rating(F.spec(VEH.mule, fit({ utility: 'cargo' }))).hold === 26, 'mule hold 18, 26 with a cargo pod');
+const two = F.spec(VEH.kestrel, fit({ engine: 'sprint', armour: 'plating' }));
+ok(near(two.accel, 2.2 * 1.12 * .9) && near(two.max, 95 * 1.08) && near(two.hull, 180), 'modules in different slots stack');
+for (const id of ['needle', 'lance', 'flak']) { const r = F.rating(F.spec(VEH.kestrel, fit({ weapon: id }))); ok(r.dps > 85 && r.dps < 130, `${id} damage per second ${r.dps} stays near stock ${r0.dps}`); }
+
+// cleaning: bad fittings fall back to stock, never throw
+const c = F.cleanShip({ preset: 3, pattern: 99, colors: [1, 2], mods: { weapon: 'lance', engine: 'pulse', armour: 'nope', utility: 'cargo' }, wear: 4 }, ['cargo']);
+ok(c.preset === 3 && c.pattern === 0 && c.colors === null && c.mods.weapon === 'pulse' && c.mods.engine === 'drive' && c.mods.armour === 'guard' && c.mods.utility === 'cargo' && !('wear' in c), 'cleanShip drops locked, wrong-slot and unknown values');
+ok(F.cleanShip(null).mods.weapon === 'pulse' && F.cleanShip([1, 2]).preset === 0 && F.cleanShip('x', [], 2).preset === 2, 'cleanShip survives junk');
+ok(JSON.stringify(F.cleanMods(['lance', 'lance', 'pulse', 7, 'zzz', 'cargo'])) === '["lance","cargo"]', 'cleanMods keeps known bought modules once');
+ok(JSON.stringify(F.cleanMods('x')) === '[]', 'cleanMods survives junk');
+
+// save upgrade, run from main.js itself with its imports stubbed
+const src = readFileSync(new URL('js/main.js', root), 'utf8'), m0 = src.indexOf('function upgrade(o) {'), m1 = src.indexOf('\n}\n', m0);
+const upgrade = new Function('VEH', 'cleanFleet', 'cleanMods', src.slice(m0, m1 + 2) + '; return upgrade;')(VEH, F.cleanFleet, F.cleanMods);
+const old = { v: 2, story: 3, step: 1, credits: 5000, owned: ['kestrel', 'mule'], ship: 'mule', paint: 2, upgrades: { laser: 1 }, flags: {}, cargo: {} };
+const up = upgrade(old);
+ok(up && up.fleet.kestrel.preset === 2 && up.fleet.mule.preset === 2 && up.fleet.mule.mods.weapon === 'pulse' && Array.isArray(up.mods) && !up.mods.length, 'a pre-fleet save keeps its paint on every owned ship, stock modules');
+ok(upgrade({ story: 0 })?.fleet.kestrel?.preset === 0, 'a format 1 save gets a kestrel fitting');
+const now = { ...old, mods: ['lance', 'bogus'], fleet: { mule: { preset: 1, pattern: 2, colors: [0xe8dcc0, 0x2b6e73, 0xe0622d], mods: { weapon: 'lance', utility: 'rack' } }, lancet: { preset: 4 } } };
+const u2 = upgrade(JSON.parse(JSON.stringify(now)));
+ok(u2.fleet.mule.mods.weapon === 'lance' && u2.fleet.mule.mods.utility === 'bay' && u2.fleet.mule.colors[1] === 0x2b6e73 && u2.fleet.mule.pattern === 2, 'a fleet save round-trips; a module never bought is not fitted');
+ok(!u2.fleet.lancet && u2.fleet.kestrel.preset === 2 && JSON.stringify(u2.mods) === '["lance"]', 'fittings for unowned ships dropped, owned ones filled in');
+ok(upgrade({ ...old, owned: ['nope'] }) === null && upgrade({ ...old, fleet: 'junk' })?.fleet.mule, 'bad owned list still rejects; a junk fleet is rebuilt');
+const g = { paint: 3 }; const f1 = F.fitOf(g, 'stiletto');
+ok(f1.preset === 3 && g.fleet.stiletto === f1 && Array.isArray(g.mods) && F.fitOf(g, 'stiletto') === f1, 'fitOf makes a fitting on first use from the current paint');
+
+// paint: presets build exactly as before, custom schemes are cached and bounded
+const a = buildShip('kestrel', { paint: 2 }), b = buildShip('kestrel', F.look(F.blank(2)));
+ok(a.children[0].geometry === b.children[0].geometry, 'preset paint reuses the old cached geometry');
+const lk = { paint: 0, colors: [0x8e2a2e, 0xe6e4dc, 0xd9a441], pattern: 3 }, c1 = buildShip('stiletto', lk), c2 = buildShip('stiletto', lk);
+ok(c1.children[0].geometry === c2.children[0].geometry && c1.children[0].geometry !== buildShip('stiletto', { paint: 0 }).children[0].geometry, 'custom scheme cached and distinct from the preset');
+const col = c1.children[0].geometry.attributes.color.array; let red = 0; for (let i = 0; i < col.length; i += 3) if (col[i] > col[i + 1] * 2 && col[i] > .1) red++;
+ok(red > 20, 'custom primary colour reaches the hull');
+let disposed = 0; c1.children[0].geometry.addEventListener('dispose', () => disposed++);
+for (let i = 0; i < 20; i++) buildShip('wasp', { colors: [i * 4000, 0x2b6e73, 0xe0622d] });
+ok(disposed === 1, 'old custom schemes are dropped past the cache limit');
+for (const p of F.PATTERNS) ok(p[1].length === 4 && p[1].every(i => i >= 0 && i < 4), `pattern ${p[0]} maps four roles`);
+ok(PAINT.length === 5, 'five factory schemes');
+for (const t of ['kestrel', 'stiletto', 'mule', 'heron']) {
+  const m = buildShip(t, { paint: 1 }), l = m.children[0].geometry, tris = (l.attributes.position.count + m.children[1].geometry.attributes.position.count) / 3; l.computeBoundingBox();
+  ok(tris < 6000 && Math.abs(l.boundingBox.min.y + VEH[t].rest) < .05 && l.boundingBox.min.y >= -VEH[t].r * .55 - .01, `${t}: ${tris} triangles, rests on its skids`);
+}
+ok(VEH.heron.price > 0 && VEH.heron.space && VEH.heron.guns.length === 2, 'heron is for sale and armed');
+console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
