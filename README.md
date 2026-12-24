@@ -1,6 +1,4 @@
-# veyra-burning
-
-Open world
+# Veyra Burning
 
 Veyra Burning is an original 3D sci-fi action game that runs in your browser. You play Carnivorous, a pilot on a planet that is one endless city: walk its districts, fly through its traffic, go up into orbit and join the Kindling against the Dominion.
 
@@ -77,3 +75,20 @@ Sense, Long Second, Mind Sway, Quiet Shell, Mend, Pacify, Crush and Chain Arc ar
 | J | Skip drive (in orbit) |
 
 Gamepads and touch screens are also supported.
+
+## For developers
+
+Three.js r170 as plain ES modules, no build step and no package. Everything but the vendored Three.js and fonts is generated in code. Tests drive the real game in Chromium with Playwright (`node tests/suite.cjs`); the commands are in `CLAUDE.md`.
+
+| Read | For |
+|---|---|
+| `CLAUDE.md` | Commands, architecture and the rules for working here |
+| `HANDOFF.md` | Current state, known failures and what to do next |
+| `ROADMAP.md` | The plan |
+| `CONTRACT.md` | Data shapes, axes and the originality rules |
+| `QA_REPORT.md` | Verified test results |
+| `CHANGELOG.md` | Releases |
+| `docs/COMMERCIAL_STRATEGY.md`, `docs/VISUAL_STANDARDS.md` | Business model (proposed) and the look |
+| `docs/archive/` | Superseded plans, kept for reference |
+
+Pushing to `main` updates the public site, so work happens on a branch cut from `main`. The code is licensed under Apache 2.0 (`LICENSE`).

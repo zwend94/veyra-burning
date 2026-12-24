@@ -4,9 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
 
-`HANDOFF.md` says what is in progress, the status of every feature and what comes next. Read it first. `QA_REPORT.md` holds test results and measurements, `CHANGELOG.md` what changed, `ROADMAP.md` the long-term plan (open-world RPG). Current work happens on `feature/living-city`, which goes into `feature/rpg-roadmap`.
+**Documents** (each fact lives in one place; update that one):
+- `HANDOFF.md`: current state, known failures, next steps, status of every feature. Read it first.
+- `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
+- `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
+- `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
+- `docs/COMMERCIAL_STRATEGY.md` and `docs/VISUAL_STANDARDS.md`: the business model and the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
 
-`CONTRACT.md` holds the data shapes passed between modules, the axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
+## Working rules
+
+- **Branches.** Work on a branch cut from the latest `origin/main`, named for the work. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
+- **Testing.** While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
+- **Agents.** None unless the user asks. When asked: only for self-contained new modules, each with its own files and worktree, at most two at once (Sonnet or Haiku) and three in total; only the lead session edits shared files (`main`, `combat`, `missions`, `districts`, `journal`).
+- **Scope.** No unasked extras, no emoji, no console logging, no assets, no build step (`CONTRACT.md`).
+- **Releasing.** `main` deploys within about a minute (`Publishing`). Ask first, run the suite first, and record the release in `CHANGELOG.md` and the evidence in `QA_REPORT.md`.
 
 ## Commands
 
@@ -35,14 +46,15 @@ node tests/nolock.cjs           # mouse look when pointer lock is refused
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
-# Written, not yet run: safehouse, garage, silencer, journey, silt, trials, touchfly, deeplevels, interiors; node tests/cards.mjs
-# Node checks run once while building: node tests/deeplevels.mjs, node tests/interiors.mjs (both passed)
+# Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
+# Without a browser: node tests/{fleet,hangar,items,saves,econ,contracts,cards,deeplevels,interiors}.mjs
+# HANDOFF.md says which jobs have never run and which fail (fleet.mjs is a stale test)
 ```
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
 
-There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite reruns a failed job once and counts a pass on the retry as a pass, with a note. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
 
 Traps when writing more of these, each of which has produced a wrong conclusion before:
 
@@ -100,6 +112,14 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
 
+**Opening, trade and side quests.** `deadweight.js` is the opening flight (with `hints.js`, control prompts in the player's input style); `economy.js` (pure logic) and `trade.js` are the six markets; `quests.js` holds the five side quests; `contracts.js` the daily and weekly contracts (drawn from the UTC date); `photo.js` photo mode. `crowd.js` also holds routines, witnesses and who is out of doors.
+
+**Deep levels** (`deeplevels.js`, `deeplife.js`): three `under` places along the long drain south of the Undercroft at y -848 (Sumpward Reach, Culvert Cross, Stillwater), joined to the Undercroft by a culvert through a gap in its south wall, with lifts to the Sump, Keelside and Halden. Two syndicate dens (the Brass Hand, the Gutter Choir), the Listener hall gated on `G.flags.hush` (push, pull and leap puzzle; jetpack off inside), jobs `deepdebt` and `deepflood`. State in `G.flags.deepl`.
+
+**Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.
+
+The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
+
 **Improving the game.** Work in rounds: run the suite, fix the worst thing it or the screenshots show, rerun, `--accept`, commit. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
 
 **Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
@@ -109,7 +129,3 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
 The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/` and `js/`, including any new module.
-
-**Deep levels** (`deeplevels.js`, `deeplife.js`): three `under` places along the long drain south of the Undercroft at y -848 (Sumpward Reach, Culvert Cross, Stillwater), joined to the Undercroft by a culvert through a gap in its south wall, with lifts to the Sump, Keelside and Halden. Two syndicate dens (the Brass Hand, the Gutter Choir), the Listener hall gated on `G.flags.hush` (push, pull and leap puzzle; jetpack off inside), jobs `deepdebt` and `deepflood`. State in `G.flags.deepl`.
-
-**Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.

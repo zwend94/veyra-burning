@@ -1,3 +1,20 @@
+> **Archived 2026-12-24. Superseded; kept whole so no requirement is lost.** Written as a proposal on 2026-12-23 from a review of `README.md`, `index.html` and the first 220 lines of `js/main.js` only. Where each part went:
+>
+> | Section | Now |
+> |---|---|
+> | 1-2 Vision, principles | `ROADMAP.md` (goal), `CLAUDE.md` (working rules) |
+> | 3-4 Foundation, Phase Zero audit | Superseded. The game is far past an audit-first start; `CLAUDE.md`, `HANDOFF.md` and `QA_REPORT.md` play that role. The five audit files were not created. |
+> | 5, 7-11, 14 Architecture, world, traversal, gameplay, simulation, RPG, performance | `ROADMAP.md`, "Engineering tracks" (the parts not already in a phase) |
+> | 6 Graphics, art bible | `docs/VISUAL_STANDARDS.md`; rendering work stays in `ROADMAP.md` Phase 6 |
+> | 12-13 Monetization, analytics | `docs/COMMERCIAL_STRATEGY.md` |
+> | 15 Testing | `CLAUDE.md` (commands, traps), `QA_REPORT.md` |
+> | 16 Agent delegation | Not adopted. `CLAUDE.md` keeps the stricter rule the user set for this repository. |
+> | 17 Workflow | `CLAUDE.md`, "Working rules" |
+> | 19 Document list | Replaced by the hierarchy in `README.md` |
+> | 20 Immediate priorities | Not adopted: `HANDOFF.md` holds the real order |
+>
+> The file name in section 19 has no space; the original file had one.
+
 VEYRA BURNING
 
 Open World Modernization & Commercial Development Plan
