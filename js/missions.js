@@ -915,7 +915,7 @@ export const missions = {
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
-    const pool = [...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const pool = [...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, pick(RUMOURS), 'Interesting.']])) },
@@ -927,5 +927,7 @@ export const missions = {
       leave]);
   },
   abandonJob() { if (job) endJob(false, `${job.title} dropped.`); },
+  // A step that must not be disturbed is running
+  hot: () => [story, job, calling].some(q => q && cur(q).hot),
   jobTitle() { return job ? job.title : null; },
 };

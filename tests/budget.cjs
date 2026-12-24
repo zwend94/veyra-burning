@@ -1,0 +1,57 @@
+// Budgets for a phone-sized and a desktop-sized screen: draw calls, triangles, GPU objects and JS heap. node tests/budget.cjs [phone|desktop]
+// Two runs one after the other: phone (844x390, touch, quality 0) and desktop (960x540, quality 2).
+// Scenes: a street-level view across every city district, then a flying skyline and an orbit (as gfx.cjs).
+// LIMITS are measured ceilings, about 20% above the worst scene of each run. They stop growth. They are not proof of phone frame rate: no real phone was used.
+const LIMITS = {
+  phone: { draws: 210, ktris: 1460, geometries: 550, textures: 85, heapMB: 260 }, // worst measured: 168, 1214, 457, 68, 215
+  desktop: { draws: 225, ktris: 1460, geometries: 540, textures: 100, heapMB: 245 }, // worst measured: 185, 1214, 444, 82, 202
+};
+const KEYS = ['draws', 'ktris', 'geometries', 'textures', 'heapMB'];
+const PASSES = [['phone', { w: 844, h: 390, touch: true }, 0], ['desktop', { w: 960, h: 540 }, 2]];
+const STREET = { t: .04, off: [40, 5, 45], at: [-20, 6, -20] }; // as gfx.cjs 'halden-noon'
+const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
+  ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900]],
+  ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
+];
+const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
+
+// Sets up one view in the page, draws it once and returns its numbers. The steps are those of gfx.cjs.
+const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly]) => {
+  const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
+  VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
+  const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
+  const eye = new V(o.x + off[0], o.y + off[1], o.z + off[2]), look = new V(o.x + at[0], o.y + at[1], o.z + at[2]);
+  if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
+  env.t = t; VB.step(1 / 60);
+  if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
+  VB.draw();
+  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: +((performance.memory?.usedJSHeapSize || 0) / 1048576).toFixed(1) };
+}, [place, t, off, at, fly]);
+
+async function pass([name, o, q]) {
+  const [b, p] = await open(o), rows = []; let bad = 0;
+  const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
+  try {
+    await p.click('text=New game'); await p.waitForTimeout(400);
+    const def = await p.evaluate(() => VB.G.quality);
+    ok(def === q, `${name} default quality ${def}, expected ${q}`);
+    if (def !== q) await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
+    const ids = await p.evaluate(() => VB.G.places.filter(pl => pl.zone === 'city').map(pl => pl.id));
+    for (const id of ids) rows.push([`street:${id}`, await view(p, id, STREET.t, STREET.off, STREET.at, false)]);
+    for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
+    const L = LIMITS[name];
+    for (const [s, r] of rows) {
+      const over = KEYS.filter(k => r[k] > L[k]);
+      ok(!over.length, `${name.padEnd(8)}${s.padEnd(26)} draws ${String(r.draws).padStart(4)}  ktris ${String(r.ktris).padStart(5)}  geo ${String(r.geometries).padStart(4)}  tex ${String(r.textures).padStart(3)}  heap ${r.heapMB}MB` + (over.length ? `  over: ${over.join(', ')}` : ''));
+    }
+    fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
+    fs.writeFileSync(path.join(__dirname, 'shots', `budget-${name}.json`), JSON.stringify(Object.fromEntries(rows), null, 1));
+    ok(!p.errs.length, `${name} no page errors`);
+  } finally { await b.close(); }
+  return bad;
+}
+
+(async () => {
+  let bad = 0; for (const pz of PASSES.filter(z => !process.argv[2] || z[0] === process.argv[2])) bad += await pass(pz);
+  if (bad) process.exitCode = 1;
+})().catch(e => { console.log(e); process.exit(1); });

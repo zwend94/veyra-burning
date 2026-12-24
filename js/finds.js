@@ -29,7 +29,7 @@ const echoesFound = () => found().filter(id => id.startsWith('echo')).length;
 extraBonus.push(key => (key === 'focusMax' ? echoesFound() : 0));
 
 // Nodes that can be walked to from where the player arrives. prunePaths leaves some nodes with no links.
-function reachable(pl) {
+export function reachable(pl) {
   const s = pl.spots?.spawn || pl, N = pl.nodes; let a = -1, bd = 1e9;
   N.forEach((n, i) => { const d = Math.hypot(n[0] - s.x, n[2] - s.z); if (pl.links[i].length && d < bd) { bd = d; a = i; } });
   if (a < 0) return N;

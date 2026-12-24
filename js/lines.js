@@ -52,6 +52,13 @@ export const JOBS = [
 ];
 
 export const LINES = {
+  freed: [
+    "They took the violet down on a Tuesday. I have decided I like Tuesdays.",
+    "My cousin hung the amber flag. She is afraid of heights. She did it anyway.",
+    "Nobody checked my papers today. I showed them to a noodle seller out of habit.",
+    "The mast used to hum all night. I cannot sleep without it. I am not complaining.",
+    "There is a queue at the baker again. A real one, for bread.",
+  ],
   any: [
     "Mind the net on your left, it drops things on people who look up.",
     "There is no ground here. There is more city, and then more city under that.",

@@ -5,6 +5,7 @@ import { inp, hit } from './input.js';
 import { flash, particle, sparks, shake } from './fx.js';
 import { hostile, fling, breakGuard } from './combat.js';
 import { eachPerson } from './crowd.js';
+import { tryLift, throwHeld, dropHeld } from './loose.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { stat, rank, active, skill } from './rpg.js';
@@ -43,6 +44,7 @@ function cast(col) {
 function push() {
   const P = G.player; if (P.pushCd > 0 || !spend(PUSH.cost)) return;
   P.pushCd = PUSH.cd; const list = targets(), [fx, fz] = cast(COL); audio.sfx('push'); shake.v = Math.min(1, shake.v + .2);
+  if (G.holding) { throwHeld(); return; } // all of it goes into the thing in the air
   for (let i = 0; i < 40; i++) { const an = Math.atan2(fx, fz) + (Math.random() - .5) * Math.PI / 3, s = 18 + Math.random() * 16; particle(P.pos.x + fx, P.pos.y + (Math.random() - .5) * 1.2, P.pos.z + fz, Math.sin(an) * s, (Math.random() - .3) * 4, Math.cos(an) * s, COL, .35, .4, 0, 2); }
   eachPerson(q => {
     const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz);
@@ -55,8 +57,13 @@ function push() {
   }
 }
 function pull() {
-  const P = G.player; if (P.pullCd > 0) return;
-  const t = targets()[0]; if (!t) { P.pullCd = .3; return; }
+  const P = G.player; if (G.holding) { dropHeld(); P.pullCd = .3; return; }
+  if (P.pullCd > 0) return;
+  // a loose thing comes instead when no enemy is there to take, or it lies closer to the aim line
+  const t = targets()[0], fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), got = tryLift(t ? t.x * fx + t.z * fz : CONE, () => spend(PULL.cost));
+  if (got) { P.pullCd = PULL.cd; cast(0xc9a8ff); audio.sfx('pull'); if (!G.flags.met_lift) { G.flags.met_lift = 1; ui.toast(inp.padOn || inp.touch ? 'Push throws it, pull again sets it down' : 'F throws it, R sets it down', 'info'); } }
+  if (got !== null) return;
+  if (!t) { P.pullCd = .3; return; }
   if (!spend(PULL.cost)) return;
   P.pullCd = PULL.cd; const { e, d, x, z } = t; cast(0xc9a8ff); audio.sfx('pull'); flash(e.pos, 2.4, COL, .35, true);
   for (let i = 0; i < 16; i++) { c.copy(e.pos).lerp(P.pos, i / 16); particle(c.x, c.y, c.z, -x * 9, 0, -z * 9, COL, .3, .3); }
@@ -207,7 +214,7 @@ function arc() {
   };
 }
 
-function endSelf() { const P = G.player; slowT = wardT = senseT = 0; P.ward = 0; G.slow = 1; if (bubble) bubble.visible = false; showSensed(); }
+function endSelf() { dropHeld(); const P = G.player; slowT = wardT = senseT = 0; P.ward = 0; G.slow = 1; if (bubble) bubble.visible = false; showSensed(); }
 // Death, a mission rewinding, another zone, a load
 export function resetPowers() {
   const P = G.player; endSelf(); for (const e of [...held]) release(e); for (const k in cds) cds[k] = 0; P.pushCd = P.pullCd = P.castT = 0; publish(castable());

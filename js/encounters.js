@@ -46,7 +46,7 @@ export function createEncounters(H) {
       base: 60, dist: 200, win: () => stands([['traders', 1]]),
       steps: c => [fight('Get the purse back', c, 'Pickpocket', 'thug', 'pirate', 1, 3)] },
     { id: 'checkpoint', label: 'Dominion checkpoint', title: 'Checkpoint', shout: 'A checkpoint has gone up on the next street.',
-      weight: c => DW({ court: 2, halden: 1 })(c) * (c.day ? 1.5 : .6) * (rep('dominion') <= -10 ? 3 : rep('dominion') >= 20 ? .3 : 1),
+      weight: c => (G.freeHere ? 0 : 1) * DW({ court: 2, halden: 1 })(c) * (c.day ? 1.5 : .6) * (rep('dominion') <= -10 ? 3 : rep('dominion') >= 20 ? .3 : 1),
       base: 150, dist: 400,
       // decided when the encounter starts: a Dominion that has no quarrel with you waves you through
       variant: () => rep('dominion') >= 0,

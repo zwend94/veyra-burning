@@ -52,6 +52,7 @@ export const STATS = {
   pacifyTime: S('add', 5, 'Seconds a pacified enemy stands down'),
   crush: S('add', 0, 'Above 0: crush unlocked (Fury)'),
   crushDmg: S('add', 40, 'Crush damage'),
+  throwDmg: S('add', 45, 'Thrown object damage'),
   arc: S('add', 0, 'Above 0: chain arc unlocked (Fury)'),
   arcTargets: S('add', 2, 'Enemies a chain arc jumps to'),
   arcDmg: S('mul', 30, 'Chain arc damage'),
@@ -503,7 +504,7 @@ export function lootJob(kind, random = Math.random) {
 // ---------------------------------------------------------------- vendors
 // whose standing sets each seller's prices
 export const VENDOR = { odessa: 'kindling', quartermaster: 'kindling', quill: 'traders', cassius: 'traders', ngozi: 'traders', trader: 'traders', brannik: 'traders', bar: 'traders', moth: 'syndicate', grist: 'syndicate', pim: 'syndicate', sable: 'syndicate', hale: 'dominion' };
-export const vendorMul = who => (VENDOR[who] ? priceMul(VENDOR[who]) : 1);
+export const vendorMul = who => (VENDOR[who] ? priceMul(VENDOR[who]) * (G.freeHere ? .9 : 1) : 1);
 // pack items each seller keeps in stock, always
 export const SUPPLIES = { odessa: ['repair_kit', 'shield_cell'], quill: ['cool_gel', 'pulse_cell', 'medkit'], moth: ['stim', 'focus_tonic', 'medkit'], grist: ['repair_kit', 'cool_gel'], sable: ['medkit', 'stim'], quartermaster: ['medkit', 'repair_kit', 'pulse_cell'] };
 export const WARES = { odessa: [['ship', 'coat'], 0], quill: [['gun', 'grip', 'blade'], 1], moth: [['gun', 'coat', 'ship', 'blade'], 2] };

@@ -423,6 +423,9 @@ const THEMES = {
   glass: { bpm: 108, steps: 8, hush: 24, pad: ['triangle', 1600, 0.06], shake: 8, // bustling E Phrygian dominant
     prog: [[52, 56, 59], [53, 57, 60], [52, 56, 59], [50, 53, 57]],
     mel: [[64, 65, 68, 69, 71, 72, 74, 76], 'square', 0.28, 0.05, 2600, 0.55] },
+  free: { bpm: 88, steps: 8, hush: 24, pad: ['triangle', 1200, 0.05], drum: [[0, 2.5], 90], // a garrison after the flags change: G major, unhurried
+    prog: [[43, 47, 50], [48, 52, 55], [50, 54, 57], [43, 47, 50]],
+    mel: [[62, 64, 67, 69, 71, 74, 76], 'triangle', 0.8, 0.12, 2000, 0.35] },
   court: { bpm: 66, steps: 4, hush: 16, pad: ['square', 520, 0.03], drum: [[0, 1, 2, 3], 70], // stiff C minor march
     prog: [[48, 51, 55], [44, 48, 51], [41, 44, 48], [43, 46, 50]],
     mel: [[55, 60, 62, 63, 67], 'sawtooth', 0.8, 0.06, 800, 0.3] },

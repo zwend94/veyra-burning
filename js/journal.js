@@ -106,7 +106,7 @@ const STAT = [
   ['deflects', 'Bolts deflected'], ['walked', 'Distance on foot', dist], ['flown', 'Distance flown', dist], ['chapters', 'Chapters finished'],
   ['jobs', 'Jobs done'], ['races', 'Races won'], ['earned', 'Credits earned'], ['deaths', 'Deaths'], ['districts', 'Districts visited'],
   ['codex', 'Codex entries'],
-  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'],
+  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'],
 ];
 export function bump(key, n = 1) {
   const s = journalState().stats; if (!Number.isFinite(n)) return s[key] || 0;
@@ -146,6 +146,8 @@ export const ACHIEVEMENTS = [
   A('racer', 'Legal If Unseen', 'Win a race.', s => s.races >= 1),
   A('purse', 'Heavy Pockets', 'Earn 10,000 credits.', s => s.earned >= 10000),
   A('tourist', 'Five Floors', 'Visit five districts.', s => s.districts >= 5),
+  A('flag', 'Change of Colours', 'Free a district.', s => s.freed >= 1),
+  A('open_city', 'Open City', 'Free all eleven districts.', s => s.freed >= 11),
   A('reader', 'Well Read', 'Unlock 25 codex entries.', s => s.codex >= 25),
   A('survivor', 'Ten Cots Later', 'Die ten times and keep going.', s => s.deaths >= 10),
   A('level5', 'Getting Somewhere', 'Reach level 5.', s => s.level >= 5),
