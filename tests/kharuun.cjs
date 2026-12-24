@@ -15,6 +15,7 @@ require('./lib.cjs').run(async p => {
     let t = 0, strafe = 0; B.mouse(2, true);
     while (t < maxT && alive().length && VB.P.alive) {
       const e = alive().sort((a, b) => a.pos.distanceTo(VB.P.pos) - b.pos.distanceTo(VB.P.pos))[0];
+      if (VB.P.hp < 55) B.tap('KeyB');   // a medkit, as a player would
       const er = B.face(e.pos.x, e.pos.y + .3, e.pos.z, .7);
       B.mouse(0, er < .06 && !!e.see); strafe += .1; B.key('KeyW', !e.see || e.pos.distanceTo(VB.P.pos) > 16); B.key('KeyD', strafe % 2.4 < 1.2); B.key('KeyA', strafe % 2.4 >= 1.2);
       B.sim(.1); t += .1; await new Promise(r => setTimeout(r));
@@ -118,8 +119,12 @@ require('./lib.cjs').run(async p => {
   console.log('drove to the mast', JSON.stringify(d2));
   const choice = await p.go(async () => {
     let t = 0; while (t < 4 && !VB.ui.isOpen()) { VB.step(.2); t += .2; await new Promise(r => setTimeout(r, 30)); }
-    const opts = [...document.querySelectorAll('.talk .opts button')], b = opts.find(b => b.offsetParent && /Rig it to read dry/i.test(b.textContent));
-    b?.click(); VB.step(.3);
+    for (let i = 0; i < 12; i++) {
+      const b = [...document.querySelectorAll('.talk .opts button')].find(b => b.offsetParent && /Rig it to read dry/i.test(b.textContent));
+      if (b) { b.click(); break; }
+      [...document.querySelectorAll('.talk button.next')].find(b => b.offsetParent)?.click(); await new Promise(r => setTimeout(r, 200)); VB.step(.1);
+    }
+    await new Promise(r => setTimeout(r, 200)); VB.step(.3);
     return { step: VB.G.flags.kharuun?.step, choice: VB.G.flags.kharuun?.choice };
   });
   console.log('mast choice', JSON.stringify(choice));
