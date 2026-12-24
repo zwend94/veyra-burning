@@ -20,16 +20,20 @@ const { open } = require('./lib.cjs'), path = require('path');
     // (re)builds window.H, the input-only helper, without touching game state: needed again after a reload,
     // which wipes every injected script and global along with it.
     const defineH = async () => p.evaluate(async () => {
-      const { G, P } = VB; const pilot = await PILOT; pilot.T.careful = true;
+      const { G, P } = VB; window.W = await import('/js/world.js'); const pilot = await PILOT; pilot.T.careful = true;
       const wait = ms => new Promise(r => setTimeout(r, ms)), prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '';
       const run = s => { for (let i = 0; i < s * 30; i++) { if (!G.frozen) VB.step(1 / 30); } };
       const tile = id => G.api.place(id), at = (id, x, z) => { const t = tile(id); return { x: t.x + x, y: t.y, z: t.z + z }; };
       window.H = { run, prompt, tile, at, pilot, wait, here: () => G.api.placeAt(P.pos)?.id,
+        // the walk-graph planner treats a counter or desk as a wall and routes around it; a player can walk
+        // straight up to one, so step up directly when the target is near and in plain sight (as silt.cjs does)
         async use(to, re, max = 120) {
-          await pilot.walk(() => to, () => re.test(prompt()) && Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 4, max);
+          const near = () => re.test(prompt()) && Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 4;
+          if (Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 8 && W.lineClear(P.pos, { x: to.x, y: to.y + 1.5, z: to.z })) { for (let i = 0; i < 30 && !near(); i++) { B.face(to.x, to.y + 1.4, to.z, .5); B.key('KeyW', true); run(.1); } B.key('KeyW', false); }
+          await pilot.walk(() => to, near, max);
           if (!re.test(prompt())) return false; B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
         },
-        async go(to, max = 120) { await pilot.walk(() => to, () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.2, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3); },
+        async go(to, max = 120) { await pilot.walk(() => to, () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.6, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3); },
         async click(re) {
           for (let i = 0; i < 12; i++) {
             await wait(250);
@@ -60,7 +64,7 @@ const { open } = require('./lib.cjs'), path = require('path');
           const ok = await H.use(h.pos, re); run(1); return { ok, found: cands.length, label: h.label, here: H.here() };
         },
         npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
-        async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+        async job(id, ask) { if (!(await H.use(H.npc(id), new RegExp('Talk to ' + G.npcs[id].name, 'i')))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
       };
     });
     const setup = async () => { await p.evaluate(async () => {
@@ -79,7 +83,8 @@ const { open } = require('./lib.cjs'), path = require('path');
 
     // ---- lead 1: Tallant, at the Silt's tally house
     const l1 = await p.evaluate(async () => {
-      const ok = await H.use(H.npc('tallant'), /Talk to/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
+      const spots = H.tile('silt').spots; await H.go(spots.door); await H.go(spots.tally);
+      const ok = await H.use(H.npc('tallant'), /Talk to Odo Tallant/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
       return { ok, lead: VB.G.flags.ug?.leads?.tallant, title: VB.missions.jobTitle() };
     });
     ok(l1.ok && l1.lead === 1 && l1.title === 'Names on the Wall', `Tallant's lead is asked and recorded ${JSON.stringify(l1)}`);
@@ -88,7 +93,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     const toFootings = await p.evaluate(async () => H.liftByLabel(/Lift down to the Footings/));
     ok(toFootings.ok && toFootings.here === 'footings', `the lift takes the player down to the Footings ${JSON.stringify(toFootings)}`);
     const l2 = await p.evaluate(async () => {
-      const ok = await H.use(H.npc('dessa'), /Talk to/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
+      const ok = await H.use(H.npc('dessa'), /Talk to Dessa/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
       return { ok, lead: VB.G.flags.ug?.leads?.dessa };
     });
     ok(l2.ok && l2.lead === 1, `Dessa's lead is asked and recorded ${JSON.stringify(l2)}`);
@@ -96,7 +101,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     // ---- the merchant stop: buy two bottles of Mabry's stout before the Ratchets, as the design calls for
     const buy = await p.evaluate(async () => {
       const R = await import('/js/rpg.js'), before = R.itemCount('dock_stout');
-      const atMabry = await H.use(H.npc('mabry'), /Talk to/); await H.click(/Browse wares/); await H.wait(400);
+      const atMabry = await H.use(H.npc('mabry'), /Talk to Mabry/); await H.click(/Browse wares/); await H.wait(400);
       const row = () => document.querySelector('.sheeted [data-k="row-dock_stout"]');
       row()?.click(); await H.wait(150); document.querySelector('.sheeted [data-k="do-buy"]')?.click(); await H.wait(150);
       row()?.click(); await H.wait(150); document.querySelector('.sheeted [data-k="do-buy"]')?.click(); await H.wait(150);
@@ -109,7 +114,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     const toDeeps = await p.evaluate(async () => H.liftByLabel(/Lift up to the Undercroft/));
     ok(toDeeps.ok && toDeeps.here === 'deeps', `the lift takes the player up to the Undercroft ${JSON.stringify(toDeeps)}`);
     const l3 = await p.evaluate(async () => {
-      const ok = await H.use(H.npc('lusk'), /Talk to/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
+      const ok = await H.use(H.npc('lusk'), /Talk to Corvina Lusk/); await H.any(); await H.any(); await H.closeTalk(); H.run(.3);
       return { ok, lead: VB.G.flags.ug?.leads?.lusk };
     });
     ok(l3.ok && l3.lead === 1, `Lusk's lead is asked and recorded ${JSON.stringify(l3)}`);
@@ -152,7 +157,7 @@ const { open } = require('./lib.cjs'), path = require('path');
 
     // ---- not offered again
     const again = await p.evaluate(async () => {
-      await H.use(H.npc('vessa'), /Talk to/);
+      await H.use(H.npc('vessa'), /Talk to Vessa/);
       for (let i = 0; i < 10 && !document.querySelector('.talk button.opt'); i++) { document.querySelector('.talk button.next')?.click(); await H.wait(200); H.run(.1); }
       const has = H.hasButton(/What do you make of this/); await H.closeTalk(); H.run(.3); return has;
     });
@@ -164,7 +169,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
     await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') }); await defineH();
     const after = await p.evaluate(async () => {
-      const { G } = VB, ok = await H.use(H.npc('vessa'), /Talk to/); await H.click(/Browse wares/); await H.wait(400);
+      const { G } = VB, ok = await H.use(H.npc('vessa'), /Talk to Vessa/); await H.click(/Browse wares/); await H.wait(400);
       const rows = [...document.querySelectorAll('.sheeted [data-k^="row-"]')].map(b => b.getAttribute('data-k'));
       document.querySelector('.sheeted [data-k="close"]')?.click();
       return { ok, holder: G.flags.ug?.holder, done: G.flags.ug?.done, leads: { ...G.flags.ug?.leads }, rows };
