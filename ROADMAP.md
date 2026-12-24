@@ -114,11 +114,60 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 
 ### Phase 6: Graphics
 
-- **People:** smoother bodies and faces, cloth that moves, better hands; the hero's coat and blade always readable.
-- **Power effects:** screen-space distortion for push and pull, time-slow grade, blade light cast on nearby surfaces.
-- **World:** cloud layers on the climb to orbit, ships that break apart, cover objects, destructible props, more varied street dressing, lit interiors, puddles and neon at night.
-- **Lighting:** cascaded sun shadows on desktop, more local lights through a clustered or baked approach, better skin and metal shading.
-- **Every change is checked at all three quality levels and against the phone budget.** `quality.cjs` exists for exactly this.
+The look is defined in `docs/ART_BIBLE.md` (proposed; no work below starts until the owner approves it). How a change is judged is in `docs/VISUAL_STANDARDS.md`.
+
+**Approach (proposed).** Improve the existing renderer and the code-built world, adding licensed textures or models only where they clearly beat code. Considered and not chosen: an asset-led rebuild (large downloads, new loaders, memory the phone budget does not have) and a renderer replacement (risks every system for little visible gain without new content).
+
+**Pipeline, in priority order.** Each step lists what it improves at once.
+
+| # | Step | Main content | Reaches |
+|---|---|---|---|
+| 1 | Shared light and atmosphere | Per-place key, fill and fog; baked light pools; grade; less washed-out noon haze | Every scene |
+| 2 | Shared materials and shaders | The material families of the art bible in the two shared materials; grime, seams, puddle mask; one small atlas if it earns it | City, districts, ships, interiors |
+| 3 | Ground and underground detail | Replace ball trees; break up flat decks and blank walls; shopfront depth, pipes, cables, stock | 12 districts, deep places |
+| 4 | Elevated districts and skyline | Tower crowns and silhouette variety, landmarks, spaceport hardware | Skyline from everywhere |
+| 5 | Atmospheric flight and cloud | Climb through the decks, crossing continuity, traffic | Every flight |
+| 6 | Space and orbit | Planet night lights, nebula regions, belt and wreck depth, station traffic | Orbit |
+| 7 | People and craft | Silhouettes, faces, hands, nav lights, damage states | Everywhere |
+| 8 | Animation and movement | Weight, idles, anticipation, banking | Everywhere |
+| 9 | Combat effects and cinematics | Impacts by material, Hush distortion, shields, explosions | Fights |
+| 10 | Interface and final polish | HUD quieting, in-world screens | Everywhere |
+
+**Before the first prototype.** `main` is over two budget limits (`QA_REPORT.md`, "Art bible baseline"): Stillwater draw calls, and desktop heap in every scene. A draw-call fix for Stillwater is on `fix/release-readiness`; the heap figure has not been investigated. Prototypes start after release stabilization lands, or the owner accepts "no scene worse than the recorded baseline" as the interim gate. Limits are not raised.
+
+**Prototypes.** Separate milestones, one branch each, in this order.
+
+| | Where | Pipeline steps | Fixed scenes (`gfx.cjs`) | Gameplay checks |
+|---|---|---|---|---|
+| A | Halden Terrace, ground level | 1, 2, 3 | halden-noon, -dusk, -night, -rain; sump as a control | opening, cantina, shop, npc |
+| B | The Anchorage and the climb above it | 4, 5 | anchorage-dusk, skyline-noon, -dusk, sunset, rain-flight | aloft, moves, map |
+| C | Cinder Dock and Iron Meridian approaches, with a fight | 6, part of 9 | orbit, meridian, hangar | flight |
+
+Each prototype: capture the baseline first; make one coherent batch; capture desktop and phone stills and frames during movement (a small capture script is part of A); run `quality.cjs`, `budget.cjs`, `gfx.cjs` and the checks above; record costs; one `visual-critic` review; list the five largest remaining deficiencies; one correction pass. A further round needs a stated reason and the owner's budget. The lead owns shared rendering modules; no agents for mechanical work.
+
+**Acceptance, all three.**
+
+Measured:
+- `quality.cjs` passes at all three settings with no page errors.
+- `budget.cjs` shows no new failure; no scene's draw calls, triangles, geometries, textures or heap rises more than 10% over the baseline recorded at the start of the milestone, and none crosses a limit.
+- The named gameplay checks pass as they did at the start. Collision boxes, walk nodes, layout streams, mission steps and save data are unchanged (checked by diff and by the tests).
+- Each target scene's `det` (edge detail) does not fall and `dark` stays under 0.05 unless the scene is underground; `hot` stays under 0.01.
+
+Seen, in before and after pairs at desktop and phone size:
+- Three materials can be told apart in the foreground without reading colour alone.
+- Every bright area has a visible source.
+- No art-bible "Prohibited" item remains in the target scenes.
+- The route and any enemy are readable on the phone frame.
+- Movement frames show no popping, shimmer or z-fighting that was not there before.
+- The owner approves the pairs. Frame rate on a real device stays unclaimed until measured on one.
+
+Extra for A: no faceted-ball foliage, no featureless deck area over about 100 square metres. For B: the climb to 5200 m has no abrupt colour or density step between captured frames; the Anchorage reads as a spaceport with the HUD hidden. For C: a friendly, an enemy and their fire can be told apart in one phone frame during a fight.
+
+**What the baseline screenshots showed** (headless, 960x540, 24 December): faceted-ball trees in Halden; large uniform decks (Glass Market, Anchorage, Foundry); blank slab walls in Sovereign Court; towers sharing one window grid; flat, dim underground surfaces (Keelside deck); a washed-out noon skyline; a regular net of lights on the planet from orbit.
+
+**Reuse.** `feature/visual-fidelity` is already on `main` (pull requests 17 and 20); `tests/visual.cjs` and `js/gpu.js` come from it.
+
+**Still wanted from the earlier Phase 6 list:** cascaded sun shadows or a cheaper equivalent on desktop, more local lights by a baked or clustered approach, ships that break apart, destructible props and cover, lit interiors, better skin and metal shading, a readable hero coat and blade.
 
 ### Phase 7: Sound and music
 

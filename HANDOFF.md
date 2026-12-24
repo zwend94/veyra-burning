@@ -13,6 +13,8 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
+- `budget.cjs` fails on `main` at `21385ed`: Stillwater draw calls, and desktop heap over 245 MB in every scene (`QA_REPORT.md`, "Art bible baseline").
+
 | What | State |
 |---|---|
 | Suite job `silt`, name-tag job | Passed on 2026-12-24 before the Footings release; it failed earlier. |
