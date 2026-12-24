@@ -107,6 +107,9 @@ function startPad() {
 // ------------------------------------------------------------- HUD build
 const EYE = '<svg viewBox="0 0 32 20" aria-hidden="true"><path class="lid" d="M1 10 9 3h14l8 7-8 7H9z"/><path class="iris" d="M16 4.5 20 10l-4 5.5L12 10z"/></svg>';
 
+// cost and cd mirror PUSH and PULL in powers.js
+const POWERS = [{ act: 'push', key: 'F', name: 'Push', cost: 30, cd: 1.2 }, { act: 'pull', key: 'R', name: 'Pull', cost: 25, cd: 1.5 }];
+
 function bar(parent, name, kind) {
   const r = $('div', 'bar ' + kind, parent), l = $('span', 'lab', r, name), t = $('i', 'trk', r), f = $('i', 'fill', t), v = $('span', 'val', r);
   return { r, l, f, v, set(frac, val) { sty(f, 'transform', `scaleX(${clamp(frac || 0, 0, 1).toFixed(3)})`); if (val != null) txt(v, val); cls(r, 'low', frac < 0.3); } };
@@ -122,7 +125,7 @@ function buildHud() {
   o.tsh = $('i', 'tbar sh', o.tinfo); o.tsh.f = $('i', '', o.tsh); o.thu = $('i', 'tbar hu', o.tinfo); o.thu.f = $('i', '', o.thu);
   o.lock = $('div', 'lockring', o.tgt); o.lockt = $('span', 'locktxt', o.tgt);
   o.stick = $('div', 'stick', h); o.stickLine = $('div', 'stickline', h);
-  o.ret = $('div', 'ret', h); o.ticks = ['n', 'e', 's', 'w'].map(d => $('i', 't ' + d, o.ret)); $('i', 'dot', o.ret); $('i', 'hitx', o.ret);
+  o.ret = $('div', 'ret', h); o.ticks = ['n', 'e', 's', 'w'].map(d => $('i', 't ' + d, o.ret)); $('i', 'dot', o.ret); $('i', 'sweep', o.ret); $('i', 'hitx', o.ret);
 
   const tl = $('div', 'tl', h);
   o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj);
@@ -135,6 +138,9 @@ function buildHud() {
   const bl = $('div', 'plate bl', h);
   o.veh = $('b', 'veh', bl);
   o.hp = bar(bl, 'Health', 'hp'); o.sh = bar(bl, 'Shield', 'sh');
+  o.foc = bar(bl, 'Focus', 'focus'); show(o.foc.r, false);
+  o.pows = $('div', 'pows', bl); show(o.pows, false);
+  o.keys = POWERS.map(p => { const e = $('span', 'pow', o.pows), k = $('kbd', '', e, p.key); $('span', '', e, p.name); return { e, sweep: $('i', 'cd', k) }; });
   const br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
@@ -142,6 +148,8 @@ function buildHud() {
   o.misw = $('div', 'mis', big); $('span', '', o.misw, 'Missiles'); o.mis = $('strong', '', o.misw);
   o.big = big;
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
+  o.blade = $('span', 'bld', o.gun.r); show(o.blade, false);
+  o.combo = $('span', 'combo', o.blade); o.cpips = [0, 1, 2].map(() => $('i', '', o.combo)); o.guard = $('b', '', o.blade, 'Block');
   return o;
 }
 
@@ -178,6 +186,28 @@ function drawRadar(r, heading) {
   if (heading != null) { x.font = '700 13px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', c + Math.sin(heading) * (R - 3), c - Math.cos(heading) * (R - 3)); }
 }
 
+function powers(on, P) {
+  const o = H; show(o.foc.r, on); show(o.pows, on);
+  if (!on) { o.had = undefined; return; }
+  const f = P.focus || 0, now = performance.now();
+  o.foc.set(f / (P.focusMax || 100), Math.floor(f));
+  if (o.had < POWERS[0].cost && f >= POWERS[0].cost) o.readyT = now + 900;
+  o.had = f; cls(o.foc.r, 'ready', now < o.readyT);
+  POWERS.forEach((p, i) => {
+    const deg = Math.ceil(clamp((P[p.act + 'Cd'] || 0) / p.cd, 0, 1) * 60) * 6, fill = deg ? `conic-gradient(transparent ${360 - deg}deg, rgba(10, 4, 6, .78) 0)` : 'none';
+    for (const k of [o.keys[i], o.tpow?.[i]]) if (k) { sty(k.sweep, 'background', fill); cls(k.e, 'dim', f < p.cost); }
+  });
+}
+// Buttons that only exist once the blade or the Hush is unlocked
+function touchHud(foot, bladed, hush) {
+  const o = H, hero = hush || !!G.flags.blade;
+  cls(document.body, 'hero', hero);
+  if (!o.tpow) return;
+  txt(o.aimLabel, bladed ? 'Block' : 'Aim');
+  for (const k of o.tpow) show(k.e, foot && hush);
+  show(o.hero, hero);
+}
+
 function hud(s) {
   ui.init();
   const mode = s.mode || 'foot';
@@ -207,10 +237,18 @@ function hud(s) {
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
     o.thr.set(s.throttle); o.bst.set(s.boost);
   } else o.pack.set(s.pack);
-  txt(o.gun.l, s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', s.energy > 0.85);
+  const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = !!G.flags.hush;
+  txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
+  cls(o.gun.r, 'blade', bladed); show(o.blade, bladed);
+  if (bladed) {
+    show(o.combo, P.combo > 0); o.cpips.forEach((p, i) => cls(p, 'lit', i < P.combo));
+    show(o.guard, P.block > 0.5);
+  }
+  powers(!fly && hush, P);
+  touchHud(!fly, bladed, hush);
 
   const r = s.reticle;
-  show(o.ret, r && r.on);
+  show(o.ret, r && r.on); cls(o.ret, 'blade', bladed);
   if (r && r.on) {
     move(o.ret, r.x, r.y); cls(o.ret, 'hit', r.hit);
     const g = Math.round(6 + (r.spread || 0));
@@ -372,7 +410,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire'], ['Right mouse', 'Aim'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
 ];
 
@@ -620,7 +658,10 @@ function buildTouch() {
   $('div', '', t).id = 'tl-look';
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll' };
-  for (const [act, n] of Object.entries(names)) { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); }
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; }
+  H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
+  H.hero = add('char', 'Hero'); show(H.hero, false);
 }
 
 function clear() { while (stack.length) remove(stack[stack.length - 1]); }

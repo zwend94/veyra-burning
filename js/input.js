@@ -1,7 +1,7 @@
 // Keyboard + mouse (pointer lock when allowed, drag/cursor fallback), gamepad, touch.
 import { G, clamp } from './core.js';
 export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false };
-const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'down', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyV: 'view', KeyX: 'flip', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
+const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'down', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyV: 'view', KeyX: 'flip', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
 // Once the Hush is learned these mean something else on foot
 const FOOT = { KeyF: 'push', KeyR: 'pull' }, PAD_FOOT = { 3: 'push', 11: 'pull' };
 const onFoot = () => G.mode === 'foot' && !!G.flags.hush;
@@ -44,7 +44,7 @@ function initTouch() {
   }
   document.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; b.addEventListener('touchstart', e => { set(a, true, 't'); e.preventDefault(); }, { passive: false }); for (const k of ['touchend', 'touchcancel']) b.addEventListener(k, () => set(a, false, 't')); });
 }
-const PAD = { 0: 'jump', 1: 'down', 2: 'act', 3: 'target', 4: 'missile', 5: 'boost', 6: 'aim', 7: 'fire', 8: 'map', 9: 'menu', 10: 'boost', 11: 'view', 12: 'call', 13: 'charge', 14: 'skip', 15: 'flip' };
+const PAD = { 0: 'jump', 1: 'down', 2: 'act', 3: 'target', 4: 'missile', 5: 'boost', 6: 'aim', 7: 'fire', 8: 'map', 9: 'menu', 10: 'boost', 11: 'view', 12: 'call', 13: 'charge', 14: 'skip', 15: 'flip', 16: 'char', 17: 'char' };
 // Buttons that mean something else in flight: D-pad down is pulse charge on foot and barrel roll in the air
 const PAD_AIR = { 13: 'roll' };
 const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
