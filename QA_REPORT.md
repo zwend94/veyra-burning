@@ -19,7 +19,6 @@ Headless software rendering, one run each; nothing here is a frame rate.
 - Not run: the full suite, desktop budget, tablet, Hush, `tests/tour.cjs`, any screenshot review, independent QA. The hiding of districts and characters in the drain has been measured, not looked at.
 - Game fault fixed earlier on this branch and already on `main` (pull request 27): quest markers crashed escort and rivalry.
 - Browser use this session: all Playwright through the test scripts; no screenshots were viewed.
->>>>>>> origin/main
 
 ## Commerce (2026-12-24, branch `feature/inventory-commerce`)
 
