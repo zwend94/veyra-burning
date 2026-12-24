@@ -30,8 +30,10 @@
 - Phase 5 rest: fleet battles, boarding, ship building, wingmen.
 - Never checked: sound, a real phone or gamepad, real graphics card frame rate.
 
-## Cheapest next steps, in order
-1. npc patch (needs a test first), then finds.
-2. Closer orbit (positions already chosen).
-3. Confirm district NPC dialogue; chase down Hush quest 2.
-Ground level and upper atmosphere are the two big ones.
+## Roadmap priority (Veyra first: phase 4 world, phase 5 orbit — not side features)
+1. **Closer orbit (phase 5):** capitals/relays/wreck/belt are currently 9k-15k out; bring them in so orbit isn't empty. NOT a one-line edit — js/space.js CAPS/BELT plus the den radii, removal thresholds (d>14500) and radar/marker/travel ranges in js/main.js are all tuned to the far distances. Needs a flight.cjs + space-suite playtest pass before main.
+2. **Ground level / deep levels (phase 4):** 'silt' at chunk -2,2, y=-850. WIP branch veyra-wip/ground exists (may be stale).
+3. **Upper atmosphere (phase 5 climb):** js/aloft.js. WIP branch veyra-wip/sky exists (may be stale).
+4. Then: more interiors, safehouses, liberation posts (phase 4 bulk).
+
+Side features NOT on the critical path (deprioritised per user): finds (listener echoes/crates), npc damage patch.
