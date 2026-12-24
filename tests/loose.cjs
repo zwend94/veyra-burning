@@ -33,10 +33,12 @@ require('./lib.cjs').run(async p => {
   p.ok(await p.evaluate(() => !!H.at), 'found a loose object with a clear lane past it');
 
   await t(() => {
-    const { G } = VB, all = H.L.loose(), city = G.places.filter(q => q.zone === 'city' && q.nodes?.length), n = city.map((q, i) => all.filter(o => o.id.startsWith(`loose${G.places.indexOf(q)}_`)).length);
+    // surface districts only: `under` places (Undercroft, deep levels, interiors, garrison) are meant to have none (js/loose.js initLoose)
+    const { G } = VB, all = H.L.loose(), city = G.places.filter(q => q.zone === 'city' && !q.under && q.nodes?.length), n = city.map((q, i) => all.filter(o => o.id.startsWith(`loose${G.places.indexOf(q)}_`)).length);
+    const under = G.places.filter(q => q.under).reduce((s, q) => s + all.filter(o => o.id.startsWith(`loose${G.places.indexOf(q)}_`)).length, 0);
     VB.spawnAt('halden'); const bad = all.filter(o => H.w.solid(o.x, o.y + .15, o.z, .3, .25).length || Math.abs(H.w.groundAt(o.x, o.y, o.z) - (o.y - .35)) > .05).map(o => o.id);
-    return { places: n.length, fewest: Math.min(...n), total: all.length, bad };
-  }, 'about six to a district, on the ground and clear of walls', r => r.total >= r.places * 4 && r.fewest >= 3 && !r.bad.length);
+    return { places: n.length, fewest: Math.min(...n), total: all.length, under, bad };
+  }, 'about six to a district, on the ground and clear of walls, and none underground', r => r.total >= r.places * 4 && r.fewest >= 3 && !r.under && !r.bad.length);
 
   await t(() => {
     const { scene, P } = VB, seen = () => { let n = 0; scene.traverse(m => { if (m.isInstancedMesh && m.material === H.mats.lit && m.visible) n += m.count; }); return n; };
