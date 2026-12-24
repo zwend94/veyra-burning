@@ -2,6 +2,7 @@
 import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { createEncounters } from './encounters.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
 import * as R from './rpg.js';
@@ -663,10 +664,14 @@ function services(id) {
 }
 
 // ---------------------------------------------------------------- world events
+// Street encounters on foot (js/encounters.js); they wait for no story step marked hot
+const encounters = createEncounters({ step, bag, kill, converse, sway, stands, worth, calm: () => !(story && cur(story).hot) });
 function newEvent() {
   const p = G.api.playerPos(), a = rand(0, 6.283);
   if (G.zone === 'city') {
     if (!G.api.onFoot() || !G.api.dockedAt()) return;
+    const enc = encounters.roll(p, a);
+    if (enc) { event = enc; toast(enc.shout); return; }
     event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
       steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
     toast('A shout nearby: someone is being mugged.');
@@ -688,7 +693,7 @@ function newEvent() {
 function events(dt) {
   if (event) {
     event.ttl -= dt;
-    if (G.zone !== event.zone || event.ttl <= 0) event = null;
+    if (G.zone !== event.zone || event.ttl <= 0 || (event.guard && !event.guard())) event = null;
     else if (G.api.playerPos().distanceTo(event.pos) < event.r) { const e = event; event = null; startJob(e.make(e.pos)); }
     return;
   }
@@ -862,6 +867,9 @@ export const missions = {
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
+  // Testing: start the street encounter with this id just ahead of the player
+  encounterJump(id) { const e = encounters.make(id, G.api.playerPos()); return e ? startJob(e.make(e.pos)) : false; },
+  encounterIds: () => encounters.ids(),
   // Testing: start calling chapter n (from 0) at step k
   callingJump(n, k = 0) {
     halt(calling); calling = null; G.flags.hushQ = n; G.flags.hushHeard = n + 1;
