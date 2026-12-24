@@ -2,6 +2,15 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: the Footings
+
+Released at the user's request without a full suite run; what was run is in `QA_REPORT.md`.
+- A ground level: the Footings, a walled district on the city floor directly under the Sump, with a square, streets and people about.
+- Five lifts down and back: one from the Sump, two from the Silt, two from the Undercroft.
+- Three named characters, a vendor, two jobs ("Lights out", "The pump head") and a Ratchet gang.
+- The map draws the Footings just south of the Sump with a dashed link. No ship calls or taxis down there.
+- Saves stay on format 2.
+
 ## 2026-12-24, live: operation verification
 
 Released at the user's request before a full suite run on this code; what was run is in `QA_REPORT.md`.
