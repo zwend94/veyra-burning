@@ -5,7 +5,7 @@ The authority for verified results. Only results from runs that were seen are ma
 ## Stabilization (2026-12-24, branch `fix/gameplay-stabilization`)
 
 - Seen to pass: `trade`, `deeps`, `quest-heist`, `quest-rescue`, `quality`; Node checks `fleet`, `hangar`, `items`, `saves`, `econ`, `contracts`, `cards`, `deeplevels`, `interiors`.
-- `silt`: map, sluice and sifting checks pass. The name-tag job had not passed: the last change to the test (walk through the tally house door) is committed **without a result**.
+- `silt`: map, sluice and sifting checks pass. **The name-tag job fails** (`no prompt` for Tallant), also with the test walking through the tally house door. Cause not settled.
 - Causes: test helpers did not page dialog speech (the harness disables animation frames), matched option text with its number, spent forced random rolls on unrelated code, and let the pilot talk to a passer-by. One game fault: the toll-dodging job passed `steps` as an array, so fighting the raiders threw `def.steps is not a function`.
 - Not run: the full suite, independent QA, screenshots and budgets, the other three quests to completion.
 

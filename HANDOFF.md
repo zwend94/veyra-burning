@@ -15,7 +15,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 | What | State |
 |---|---|
-| Suite job `silt`, name-tag job | Pilot walked to the back wall of the tally house instead of using the door. Test changed, result not seen: run `node tests/silt.cjs` first |
+| Suite job `silt`, name-tag job | Still FAILS (`no prompt` for Tallant). A probe showed the pilot stopping behind the tally house's back wall; walking it through the door spots did not fix the test. Whether a player can reach Tallant has not been checked by play |
 
 Fixed on `fix/gameplay-stabilization` (pull request 15, not merged): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
 
@@ -50,7 +50,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | The Undercroft (`js/deeps.js`, `js/deepslife.js`): stair from the Silt, no pad | Integrated; `deeps` passed |
 | Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three places, two syndicate dens, Listener hall, three lifts, two jobs | Integrated; Node check passed, browser test never run |
 | Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, Ward garrison | Integrated; Node check passed, browser test never run |
-| The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt`: name-tag job unverified |
+| The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt`: name-tag job FAILS |
 | Crowd routines, witnesses, duels (`js/crowd.js`) | Integrated, untested (`tests/duel.cjs` never run) |
 | Daily and weekly contracts (`js/contracts.js`), photo mode (`js/photo.js`) | Integrated; contracts Node check passed; browser untested |
 | Undertow card game (`js/cards.js`), time trials with ghosts (`js/trials.js`) | Integrated; cards Node check passed; browser untested |
@@ -61,7 +61,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 
 ## Next, in order
 
-1. Run `node tests/silt.cjs` and settle the name-tag job.
+1. Settle the `silt` name-tag job: first check by hand that Tallant can be reached through the door.
 2. Review pull request 15.
 3. Run the jobs never run, then the full suite (at most three browsers) and compare with `tests/baseline.json`. Do not weaken a check. Accept the baseline only from a passing run.
 4. Play all five quests and the touch opening at phone and tablet sizes; take screenshots and look at them.
