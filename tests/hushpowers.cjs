@@ -136,8 +136,8 @@ lib.run(async p => {
     return o;
   }, 'death, mission rewind, zone change and respawn all clear the powers', r => r.set.every(Boolean) && [r.death, r.rewind, r.zone, r.load].every(a => a.slice(0, 3).every(v => !v)) && r.death[3] === 'dominion' && r.rewind[3] === 'dominion');
 
-  await t(() => {
-    const o = {}; VB.spawnAt('halden'); H.clear(); H.learn([]); H.tap('KeyI');
+  await t(async () => {
+    const o = {}; VB.spawnAt('halden'); H.clear(); H.learn([]); H.tap('KeyI'); await new Promise(r => setTimeout(r, 250)); // screens ignore input for their first 180 ms
     document.querySelector('[data-k="tab-skills"]').click(); const text = document.querySelector('.char .body').textContent;
     o.idle = /Not yet active/.test(text); o.stats = ['s of slowed time', 's of sway', 'damage the shell takes', 'm sense range', 'health mended', 's of calm', 'crush damage', 'further arc jumps', 'arc damage'].filter(w => !text.includes(w));
     document.querySelector('[data-k="close"]').click(); return o;

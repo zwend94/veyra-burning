@@ -5,7 +5,8 @@ const { open } = require('./lib.cjs'), fs = require('fs');
   const K = n => 'veyra-burning-2-slot' + n, read = n => p.evaluate(k => JSON.parse(localStorage.getItem(k)), K(n));
   const boot = () => p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   const reload = async () => { await p.reload(); await boot(); };
-  const btn = t => p.locator('button', { hasText: t }).last().click();
+  const beat = () => p.waitForTimeout(250); // menus ignore input for their first 180 ms
+  const btn = async t => { await beat(); await p.locator('button', { hasText: t }).last().click(); };
   const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });
   try {
     // ---- a save from before slots existed
@@ -33,7 +34,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     await p.evaluate(() => { VB.G.credits = 31; VB.G.api.save(); });
     ok(JSON.stringify(await read(1)) === JSON.stringify(one) && (await read(3)).credits === 31 && !(await read(2)), 'a new game in slot 3 leaves slots 1 and 2 alone');
     ok(await p.evaluate(() => VB.G.rpg.level === 1 && !VB.G.flags.blade && !VB.G.rpg.inventory.length), 'a new game starts without the other slot\'s level, blade or gear');
-    await reload(); await btn('Load game'); await p.locator('button.opt').first().click(); await playing();
+    await reload(); await btn('Load game'); await beat(); await p.locator('button.opt').first().click(); await playing();
     ok(await p.evaluate(c => VB.G.credits === c && VB.G.rpg.level > 1, one.credits), 'Load game opens slot 1');
 
     // ---- export, then import into another slot
