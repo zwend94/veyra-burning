@@ -203,7 +203,7 @@ function subs(id, kind) {
 function open(id) { G.api.unlockCapital(id); cap(id)?.setShield(false); }
 
 // ---------------------------------------------------------------- story
-const deadWeight = () => createDeadWeight({ step, stages, off });
+const deadWeight = () => createDeadWeight({ step, stages, off, banner: (a, b) => ui.banner(a, b) });
 const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
@@ -409,8 +409,10 @@ function beginStory(at) {
 function finishStory() {
   const q = story; story = null;
   pay(q.reward); G.rep += 3; G.story++;
-  toast(`${q.title} complete. +${q.reward} credits`, 'good');
-  addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
+  ui.bundle(() => {
+    toast(`${q.title} complete. +${q.reward} credits`, 'good');
+    addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
+  });
   q.done?.(); G.api.save(); beginStory();
 }
 function startJob(j) {

@@ -130,6 +130,7 @@ function buildHud() {
   const tl = $('div', 'tl', h);
   o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj); o.ohint = $('span', 'hint', o.obj);
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
+  o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tipk = $('span', 'hint', o.tip);
   o.zone = $('div', 'zone', h);
   const tr = $('div', 'tr', h);
   o.radar = $('canvas', 'radar', tr); o.radar.setAttribute('aria-label', 'Radar');
@@ -260,6 +261,7 @@ function hud(s) {
   const ob = s.objective, jb = s.job;
   show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   show(o.job, jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
+  show(o.tip, s.tip); if (s.tip) { const k = s.tip.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tipk.textContent = ''; for (const [key, what] of s.tip) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
   txt(o.zone, s.zoneName);
   txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);
   const heat = Math.round(s.heat || 0);
@@ -338,11 +340,21 @@ function hud(s) {
 // ------------------------------------------------------------- transient messages
 let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
 
+// At most three cards are up; the rest wait. A warning does not wait, and bundle() folds a burst of rewards into one card.
+let held = null; const waiting = [];
 function toast(text, kind) {
   ui.init();
-  const t = $('div', 'toast ' + (kind || ''), toastBox, text);
-  while (toastBox.children.length > 4) toastBox.firstChild.remove();
-  setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3600);
+  if (held) return void held.push(text);
+  if (toastBox.children.length >= 3) {
+    if (kind !== 'bad') { waiting.push([text, kind]); if (waiting.length > 8) waiting.shift(); return; }
+    toastBox.firstChild.remove();
+  }
+  const t = $('div', 'toast ' + (kind || ''), toastBox, text), ms = 3200 + 900 * (String(text).split('\n').length - 1);
+  setTimeout(() => t.classList.add('out'), ms); setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) toast(...n); }, ms + 400);
+}
+function bundle(fn) {
+  held = [];
+  try { fn(); } finally { const all = held; held = null; if (all.length) toast(all.join('\n'), 'good'); }
 }
 function radio(who, text) {
   ui.init();
@@ -783,4 +795,4 @@ function init(opts) {
   document.getElementById('boot')?.remove();
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };

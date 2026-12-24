@@ -157,6 +157,9 @@ body.touch .pows { display: none; }
 .toast.good { border-color: var(--amber); }
 .toast.bad { border-color: var(--ember); color: #ffc7ab; }
 .toast.out { opacity: 0; }
+.toast { white-space: pre-line; text-align: right; }
+.tip .hint { margin-top: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.tip .hint kbd { font: 700 13px var(--cond); padding: 1px 6px; border-radius: 4px; background: var(--ember); color: var(--ink); }
 .prompt { left: 50%; bottom: calc(150px + var(--safe-b)); transform: translateX(-50%); padding: 8px 18px; font: 600 18px var(--cond); white-space: nowrap; max-width: calc(100vw - 24px); display: flex; gap: 10px; align-items: center; }
 kbd { font-size: 15px; font-weight: 700; min-width: 24px; padding: 0 6px; text-align: center; background: var(--cream); color: var(--ink); text-shadow: none; }
 .fade { position: fixed; inset: 0; z-index: 40; background: #0a0406; opacity: 0; pointer-events: none; transition: opacity .5s; }

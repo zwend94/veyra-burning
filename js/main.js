@@ -35,6 +35,7 @@ import { initSafehouses, updateSafehouses, goto, applyCoat, homeStatus, homeMark
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
 import { quickTick } from './invui.js';
+import { coachTick, resetCoach } from './coach.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
@@ -42,7 +43,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createSaves, stow, unstow } from './saves.js';
-import { tickBuffs, CAP, rpgState, def as itemDef } from './rpg.js';
+import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -245,13 +246,15 @@ function hud(dt) {
   if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy');
   for (const m of [...postMarkers(), ...homeMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) { if (G.waypoint.pos.distanceTo(P.pos) < 150) G.waypoint = null; else mk(G.waypoint.pos, G.waypoint.label, 'way'); }
-  if (G.mode === 'fly') { if (G.zone === 'city') { for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
+  if (G.mode === 'fly') { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
   for (const e of G.ents) if (e.alive && ms.length < 26 && (e.kind === 'troop' ? e.alert && hostile(e, P) && e.pos.distanceTo(P.pos) < 80 : e.kind === 'ship' && G.mode !== 'foot' && e !== G.target && e.faction !== 'civil' && e.pos.distanceTo(P.pos) < 2600)) mk(e.pos, '', hostile(e, P) ? 'enemy' : 'ally');
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }
   const T = G.target; if (T && (!T.alive || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) ms.push({ ...q, label: T.name, dist: S.target.dist, kind: 'enemy' }); } else S.target = S.lead = null;
   for (let i = 1; i < ms.length; i++) for (let j = 0; j < i; j++) { const a = ms[i], b = ms[j]; if (a.label && b.label && Math.abs(a.x - b.x) < 95 && Math.abs(a.y - b.y) < 36) a.y = b.y + (b.y > H * .7 ? -38 : 38); }
+  S.tip = ui.isOpen() || !P.alive ? null : coachTick(dt, { foot: G.mode === 'foot', city: G.mode === 'foot' && G.zone === 'city', story: G.story, hurt: P.hp < 60, medkits: itemCount('medkit') > 0, points: rpgState().points > 0, full: G.fullAt != null && G.time - G.fullAt < 15,
+    foe: G.ents.some(e => e.alive && e.kind === 'troop' && hostile(e, P) && e.pos.distanceTo(P.pos) < 30), mark: id => { const n = G.npcs[id]; if (n && !G.waypoint && n.zone === G.zone) G.waypoint = { zone: n.zone, pos: n.pos, label: n.name || id }; } });
   if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
 }
 function radar(h, pl) {
@@ -318,7 +321,7 @@ function frame(t) {
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
   audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
-  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
+  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); resetCoach(); G.fullAt = null; missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
 function prunePaths() {

@@ -489,7 +489,7 @@ export const JOBLOOT = {
 export const tierFor = base => clamp(base + (rpgState().level >= 10) + (rpgState().level >= 20), 0, 3);
 export const gearSlots = () => ['gun', 'coat', ...(G.flags.blade ? ['blade', 'grip'] : [])];
 let warned = -1e9;
-const full = what => { if (Math.abs((G.time || 0) - warned) < 30) return ''; warned = G.time || 0; return what; };
+const full = what => { G.fullAt = G.time || 0; if (Math.abs((G.time || 0) - warned) < 30) return ''; warned = G.time || 0; return what; };
 // Adds what fits in the hold; returns how many did
 export function addMaterial(key, n) {
   const k = clamp(n | 0, 0, Math.max(0, cargoRoom())); if (k) G.cargo[key] = (G.cargo[key] || 0) + k;
