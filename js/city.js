@@ -27,11 +27,11 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
   vec2 g=vec2(u,vW.y)/cell, id=floor(g), f=fract(g); vec2 fw=fwidth(g); float lod=smoothstep(.16,.6,max(fw.x,fw.y));
   vec2 aa=fw*.7+.001; vec2 m0=smoothstep(vec2(.14,.26)-aa,vec2(.14,.26)+aa,f)*(1.-smoothstep(vec2(.86,.84)-aa,vec2(.86,.84)+aa,f)); float win=m0.x*m0.y;
   float block=h21(floor(vec2(u/26.,vW.y/34.))+vS*17.); float dens=mix(.07,.5,block*block)*mix(.55,1.,vS);
-  float fh=h21(vec2(id.y,floor(u/41.)+vS*29.)); dens=fh>.8?min(.85,dens*2.6):fh<.45?dens*.3:dens;
+  float fh=h21(vec2(id.y,floor(u/41.)+vS*29.)); dens=fh>.8?min(.92,dens*3.2):fh<.42?dens*.5:dens*1.3;
   float bay=3.+floor(h21(vec2(vS*57.,3.))*5.); float pier=step(mod(id.x,bay),.5); win*=1.-pier;
   float r=h21(id+vS*91.); float on=step(1.-dens,r)*(1.-pier);
   vec3 warm=mix(vec3(1.,.58,.25),vec3(1.,.82,.58),h21(id.yx+3.)); vec3 cool=vec3(.45,.8,1.); vec3 wc=mix(warm,cool,step(.86,h21(id+7.)));
-  float w=mix(win*on,.34*dens*(1.-1./bay),lod);
+  float w=mix(win*on,.36*dens,lod);
   vec2 wq=(f-vec2(.14,.26))/vec2(.72,.58); float near=1.-smoothstep(.02,.09,max(fw.x,fw.y)), rr=h21(id*1.7+vS*13.);
   float room=mix(.38,1.25,smoothstep(0.,1.,wq.y)); room*=1.-.75*smoothstep(.035,.02,abs(wq.x-.5)); room*=wq.y>1.-rr*rr*.8?.42:1.; room*=1.-.7*step(.72,h21(id+31.))*step(wq.y,.62)*smoothstep(.13,.1,length((wq-vec2(.2+.6*rr,.3))*vec2(1.,.5))); w*=mix(1.,room,near*win);
   float glass=mix(win,.42*(1.-1./bay),lod);
