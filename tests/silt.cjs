@@ -25,7 +25,9 @@ require('./lib.cjs').run(async p => {
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
       // the prompt of this character, not of a passer-by who happens to stand nearer
       talkTo: id => new RegExp(`Talk to ${G.npcs[id].name || id[0].toUpperCase() + id.slice(1)}`),
-      async job(id, ask) { if (!(await H.use(H.npc(id), H.talkTo(id)))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+      // Tallant is indoors and the walk graph's nearest node is behind the back wall: go in, and out, by the door
+      async through(...names) { for (const k of names) { const q = pl.spots[k]; await pilot.walk(() => q, () => Math.hypot(P.pos.x - q.x, P.pos.z - q.z) < 1.6, 90); } },
+      async job(id, ask) { if (id === 'tallant') await H.through('door', 'tally'); if (!(await H.use(H.npc(id), H.talkTo(id)))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
     };
   });
 
@@ -58,12 +60,13 @@ require('./lib.cjs').run(async p => {
 
   const tag = await p.evaluate(async () => {
     const title = await H.job('tallant', /unclaimed/), asked = [];
-    for (const id of ['vessa', 'tallant', 'sprat']) { asked.push(await H.use(H.npc(id), /Show .* the tag/)); await H.talkOut(); }
+    await H.through('tally', 'door');
+    for (const id of ['vessa', 'tallant', 'sprat']) { if (id === 'tallant') await H.through('door', 'tally'); asked.push(await H.use(H.npc(id), /Show .* the tag/)); await H.talkOut(); if (id === 'tallant') await H.through('tally', 'door'); }
     const box = await H.use(H.pl.spots.tram, /Reach under/), shown = await H.use(H.npc('sprat'), /Show Sprat the box/), cr = VB.G.credits, gave = await H.click(/Give her the box/); await H.talkOut(); H.run(.5);
     return { title, asked, box, shown, gave, paid: VB.G.credits - cr, done: !VB.missions.jobTitle(), flags: VB.G.flags.silt };
   });
   p.ok(tag.done && tag.flags?.drowned === 1 && tag.paid > 0, `the tag is traced and the box returned ${JSON.stringify(tag)}`);
-  const again = await p.evaluate(async () => { const asked = await H.use(H.npc('tallant'), H.talkTo('tallant')), offered = await H.click(/unclaimed/); await H.click(/Leave/); VB.G.api.save(); return { asked, offered, saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.silt }; });
+  const again = await p.evaluate(async () => { await H.through('door', 'tally'); const asked = await H.use(H.npc('tallant'), H.talkTo('tallant')), offered = await H.click(/unclaimed/); await H.click(/Leave/); VB.G.api.save(); return { asked, offered, saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.silt }; });
   p.ok(again.asked && !again.offered && again.saved?.drowned === 1, `the tag is traced once only, and the save remembers ${JSON.stringify(again)}`);
   await p.shot('silt-tally');
 }).catch(e => { console.log(e); process.exit(1); });

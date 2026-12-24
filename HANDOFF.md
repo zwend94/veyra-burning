@@ -13,12 +13,13 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
-| What | Cause | Who is at fault |
-|---|---|---|
-| Suite jobs `silt`, `deeps`, `trade`, `quest-heist`, `quest-rescue` | Not investigated. `silt` is an existing test, so possibly a regression | Unknown: decide game or test before changing either |
-| `node tests/fleet.mjs` (fails at its save-upgrade check: `upgrade is not defined`) | The test slices `function upgrade(o) {` out of `js/main.js`; it now lives in `js/saves.js:11` as `upgrade(o, ships)` | The test (observed 2026-12-24) |
+| What | State |
+|---|---|
+| Suite job `silt`, name-tag job | Pilot walked to the back wall of the tally house instead of using the door. Test changed, result not seen: run `node tests/silt.cjs` first |
 
-Not run since they were written or changed: `quest-investigation`, `quest-escort`, `quest-rivalry`, `touch-*` (the opening by touch), missions 2-8 (mission 7 failed in the suite after `d312f8d`; mission 1 passed later), `gfx`, `budget`, and every other suite job; see `QA_REPORT.md` for what did pass.
+Fixed on `fix/gameplay-stabilization` (pull request 15, not merged): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
+
+Not run since they were written or changed: `quest-investigation`, `quest-escort`, `quest-rivalry` (no result), `touch-*`, missions 2-8, `gfx`, `budget`, and every other suite job; see `QA_REPORT.md`.
 
 ## Problems and doubts (from reading, not from play)
 
@@ -44,24 +45,24 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Saves, character screen, economy, encounters, hijacking, townsfolk damage | Integrated, tested before the merge only |
 | Hush quests 1 and 2 | Integrated, tested before the merge only |
 | Dead Weight opening (`js/deadweight.js`, `js/hints.js`) | Integrated; `opening` and `deadweight` passed in the release run; touch opening not run |
-| Trade: six markets, price events, customs, raiders (`js/economy.js`, `js/trade.js`) | Integrated; `economy` and `econ.mjs` passed; `trade` FAILED |
-| Side quests (`js/quests.js`): heist, rescue, investigation, escort, rivalry | Integrated; heist and rescue FAILED; the other three not run |
-| The Undercroft (`js/deeps.js`, `js/deepslife.js`): stair from the Silt, no pad | Integrated; `deeps` FAILED |
+| Trade: six markets, price events, customs, raiders (`js/economy.js`, `js/trade.js`) | Integrated; `economy`, `econ.mjs` and `trade` passed |
+| Side quests (`js/quests.js`): heist, rescue, investigation, escort, rivalry | Integrated; heist and rescue passed; the other three not run |
+| The Undercroft (`js/deeps.js`, `js/deepslife.js`): stair from the Silt, no pad | Integrated; `deeps` passed |
 | Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three places, two syndicate dens, Listener hall, three lifts, two jobs | Integrated; Node check passed, browser test never run |
 | Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, Ward garrison | Integrated; Node check passed, browser test never run |
-| The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt` FAILED |
+| The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt`: name-tag job unverified |
 | Crowd routines, witnesses, duels (`js/crowd.js`) | Integrated, untested (`tests/duel.cjs` never run) |
 | Daily and weekly contracts (`js/contracts.js`), photo mode (`js/photo.js`) | Integrated; contracts Node check passed; browser untested |
 | Undertow card game (`js/cards.js`), time trials with ghosts (`js/trials.js`) | Integrated; cards Node check passed; browser untested |
 | Sky platforms and their five jobs; orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
-| Items, fleet, hangar, paint, modules | Integrated; items and hangar Node checks passed; `fleet.mjs` fails (stale test) |
+| Items, fleet, hangar, paint, modules | Integrated; items and hangar Node checks passed; `fleet.mjs` passes |
 | Save protection: damaged slots, backups, saving on leaving, full storage | Integrated; `saves` passed in the release run |
 | Safehouses, garage, Silencer, touch flight, the connected journey | Integrated, untested |
 
 ## Next, in order
 
-1. Investigate the five failing suite jobs, `silt` first. Decide whether the game or the test is wrong before changing either; most first failures were the pilot's.
-2. Repair `tests/fleet.mjs` to read `upgrade` from `js/saves.js`.
+1. Run `node tests/silt.cjs` and settle the name-tag job.
+2. Review pull request 15.
 3. Run the jobs never run, then the full suite (at most three browsers) and compare with `tests/baseline.json`. Do not weaken a check. Accept the baseline only from a passing run.
 4. Play all five quests and the touch opening at phone and tablet sizes; take screenshots and look at them.
 5. Look at the things listed under "Problems and doubts", plus: safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the speed slider beside the stick on real phone sizes.
