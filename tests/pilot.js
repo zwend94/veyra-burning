@@ -1,6 +1,6 @@
 // In-page player that can finish whole missions. Reads game state to decide, acts only through DOM input (bot.js) and clicks on visible buttons.
 window.PILOT = (async () => {
-  const { groundAt, lineClear } = await import('/js/world.js'), { G, P, cam, ui, missions } = VB, V = P.pos.constructor;
+  const { groundAt, lineClear, solid, raycast } = await import('/js/world.js'), { G, P, cam, ui, missions } = VB, V = P.pos.constructor;
   const wait = ms => new Promise(r => setTimeout(r, ms)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), T = { t: 0, log: [], fly: 0, walk: 0, fight: 0, deaths: 0 };
   const KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft'];
   const free = () => { for (const k of KEYS) B.key(k, false); B.mouse(0, false); B.mouse(2, false); };
@@ -30,6 +30,25 @@ window.PILOT = (async () => {
     for (let i = 0; i < q.length && !prev.has(a); i++) for (const n of [...pl.links[q[i]]].sort((x, y) => Math.hypot(N[x][0] - from.x, N[x][2] - from.z) - Math.hypot(N[y][0] - from.x, N[y][2] - from.z))) if (!prev.has(n)) { prev.set(n, q[i]); q.push(n); }
     if (!prev.has(a)) return null; const out = []; for (let k = a; k >= 0; k = prev.get(k)) out.push(new V(N[k][0], N[k][1] + 1, N[k][2])); return out;
   }
+  const rnd = n => Math.round(n);
+  // What the body is walking into. solid() recycles its array, so copy immediately.
+  function blockAhead(g) {
+    const a = feet(), dx = g.x - a.x, dz = g.z - a.z, L = Math.hypot(dx, dz) || 1, dir = new V(dx / L, 0, dz / L), o = new V(a.x, a.y + .55, a.z), hit = raycast(o, dir, 4);
+    if (hit >= 4) return null;
+    const b = solid(o.x + dir.x * hit, o.y, o.z + dir.z * hit, .35, .7)[0];
+    return b ? { d: rnd(hit * 10) / 10, box: [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1].map(rnd) } : { d: rnd(hit * 10) / 10 };
+  }
+  function noteStall(g, path) {
+    if ((T.stalls || []).length >= 40) return;
+    const mk = B.mk(), rt = route(P.pos, g), pl = G.api.placeAt(P.pos);
+    (T.stalls = T.stalls || []).push({
+      s: rnd(T.t), obj: B.obj().split(' [')[0], zone: G.zone, mode: G.mode, place: pl?.id || null,
+      pos: [rnd(P.pos.x), rnd(P.pos.y), rnd(P.pos.z)],
+      marker: mk && { z: mk.zone, label: mk.label, p: mk.pos.toArray().map(rnd) },
+      dist: rnd(flat(P.pos, g)), prompt: B.prompt(), path: path ? path.length : 0, route: rt ? rt.length : 0,
+      clear: clear(feet(), g), block: blockAhead(path?.[0] || g),
+    });
+  }
   const enemiesFoot = () => G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction !== 'kindling' && e.faction !== 'civil' && (e.angry || G.heat > 0 || e.faction === 'pirate') && e.pos.distanceTo(P.pos) < 55 && Math.abs(e.pos.y - P.pos.y) < 9 && lineClear(cam.position, e.pos)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
   let strafe = 0;
   async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); await tick(.1); T.fight += .1; }
@@ -42,7 +61,7 @@ window.PILOT = (async () => {
       const g = goal(); if (!path) { path = clear(feet(), g) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
       while (path.length && flat(P.pos, path[0]) < 1.6) { path.shift(); best = 1e9; still = 0; } if (path.length > 1 && clear(feet(), { x: path[1].x, y: path[1].y - 1, z: path[1].z }) && flat(P.pos, path[1]) < 25) { path.shift(); best = 1e9; }
       const w = path[0] || g, d = flat(P.pos, w); B.face(w.x, w.y + .4, w.z, .5); B.key('KeyW', true); B.key('ShiftLeft', d > 6); if (d < best - .15) { best = d; still = 0; } else still += .1;
-      if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; const up = P.pos.y - g.y > 2.6; if (up) { const n = route(P.pos, P.pos)?.[0]; if (n) B.face(n.x, n.y, n.z); } B.key(hop % 2 ? 'KeyA' : 'KeyD', !up); B.key('Space', !up && hop % 4 === 3); hop++; await tick(up ? 1.5 : .7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
+      if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; noteStall(g, path); const up = P.pos.y - g.y > 2.6; if (up) { const n = route(P.pos, P.pos)?.[0]; if (n) B.face(n.x, n.y, n.z); } B.key(hop % 2 ? 'KeyA' : 'KeyD', !up); B.key('Space', !up && hop % 4 === 3); hop++; await tick(up ? 1.5 : .7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
       await tick(.1); T.walk += .1;
     }
     free(); return !!stop();
