@@ -2,9 +2,9 @@
 
 Written 24 December 2026. Branch `feature/visual-fidelity`, draft pull request #17 into `main`. Not merged, not deployed.
 
-- **Latest commit on `main`:** `ec24b46775ac347d87337474bf4c7b2fdddd871e` (24 Dec 2026, "Release operation verification: errand names the item sold, stricter tests, changelog and evidence"). It is merged into this branch at `aef1588`, so the branch is up to date with it.
+- **Latest commit on `main`:** `b89b655` ("The Slack Hawser gets its street door", #19). It is merged into this branch, so the branch is up to date with it.
 - **Work started from:** `fdc7fdb`.
-- **Code state this describes:** `338b769`, plus this document.
+- **Code state the results describe:** `338b769`. `main` at `b89b655` was merged afterwards; its Slack Hawser door fix replaced this branch's own. Only the syntax check and `interiors.mjs` were run after that merge.
 
 ## What changed
 
@@ -18,7 +18,6 @@ Written 24 December 2026. Branch `feature/visual-fidelity`, draft pull request #
 | Ships, pads | `ships.js`, `districts.js` | Less blown-out glow |
 | Interiors | `interiors.js` | Richer rooms; boxes, nodes and spots unchanged |
 | GPU memory | `gpu.js` (new), `weather.js` | Frees buffers and textures of meshes that are hidden, or off screen and over 1 km away |
-| Bug fix, not visual | `interiors.js` `wallFor` | The Slack Hawser had no street door on `main` and could not be entered; now it has one |
 | Tests | `visual.cjs` (new), `blade.cjs` | Screenshot set; `blade.cjs` no longer sticks in a chat |
 
 No asset files or dependencies were added, so there are no credits to record. Save formats and `main.js` are untouched by this work.
@@ -57,7 +56,7 @@ Budget, phone: at the start commit, geometries reached 901 (limit 550) and textu
 
 Proposed edits to the central documents, not made here:
 
-- `HANDOFF.md`: add this branch's state and the Stillwater failure; the Slack Hawser door is fixed on this branch.
+- `HANDOFF.md`: add this branch's state and the Stillwater failure.
 - `QA_REPORT.md`: add the results above once rerun on the merge candidate.
 - `CLAUDE.md`: name `gpu.js` under Rendering and `visual.cjs` under Commands.
 - `CHANGELOG.md`: add an entry at release.

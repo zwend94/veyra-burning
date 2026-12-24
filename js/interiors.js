@@ -4,7 +4,7 @@
 // A door on a facade below leads in. Own rng streams and flat tints, so nothing elsewhere moves. Every room is a place shaped like
 // buildDeeps() returns, with `under: true, home: <district>`. Life inside (barkeeps, regulars, clerks, the garrison) is interiorlife.js.
 import { THREE, G, V3, Kit, mats, rng, sign } from './core.js';
-import { roots, addProvider, raycast, groundAt, solid, lineClear } from './world.js';
+import { roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { linkNodes, populate } from './crowd.js';
 import { placePlayer } from './player.js';
 import { reachable } from './finds.js';
@@ -480,14 +480,13 @@ export function wallFor(pl, used = []) {
   const s = pl.spots.spawn, posts = postList().filter(p => p.town === pl.id), keep = [...Object.values(pl.spots), ...(pl.npcs || []), ...(pl.parked || [])];
   const busy = [...used, ...doorList().map(q => V3(...q.front)), ...G.handles.map(h => h.pos).filter(Boolean)];
   const nodes = [...reachable(pl)].filter(n => Math.abs(n[1] - s.y) < 6).sort((p, q) => Math.hypot(p[0] - s.x, p[2] - s.z) - Math.hypot(q[0] - s.x, q[2] - s.z));
-  // a place with no wall square to a node (the Anchorage) is searched again from points a few steps to either side
-  for (const side of [0, 2, -2, 4, -4, 6, -6, 8, -8]) for (const room of [7, 4]) for (const n of nodes) for (const [ox, oz] of DIRS) {
-    const y = n[1], px = oz ? 1 : 0, pz = ox ? 1 : 0, bx = n[0] + px * side, bz = n[2] + pz * side;
-    if (side && (!lineClear(V3(n[0], y + .55, n[2]), V3(bx, y + .55, bz)) || Math.abs(groundAt(bx, y + .5, bz) - y) > .1)) continue;
-    const D = raycast(a.set(bx, y + 1.2, bz), d.set(ox, 0, oz), 14); if (D > 13 || D < 2) continue;
-    const x = bx + ox * D, z = bz + oz * D;
+  // open docks have few walls near a path: the last pass looks further, over level ground only
+  for (const [room, far] of [[7, 14], [4, 14], [4, 40]]) for (const n of nodes) for (const [ox, oz] of DIRS) {
+    const y = n[1], D = raycast(a.set(n[0], y + 1.2, n[2]), d.set(ox, 0, oz), far); if (D > far - 1 || D < 2) continue;
+    const x = n[0] + ox * D, z = n[2] + oz * D, px = oz ? 1 : 0, pz = ox ? 1 : 0;
     let ok = true;
-    for (const h of [.3, 1.4, 2.9, 3.6]) for (const k of [-1.3, 0, 1.3]) if (ok && Math.abs(raycast(a.set(bx + px * k, y + h, bz + pz * k), d, 14) - D) > .06) ok = false;
+    for (const h of [.3, 1.4, 2.9, 3.6]) for (const k of [-1.3, 0, 1.3]) if (ok && Math.abs(raycast(a.set(n[0] + px * k, y + h, n[2] + pz * k), d, far) - D) > .06) ok = false;
+    for (let t = 1; ok && far > 14 && t < D - 1; t++) if (Math.abs(groundAt(n[0] + ox * t, y + .5, n[2] + oz * t) - y) > .1) ok = false;
     const fx = x - ox * 1.2, fz = z - oz * 1.2;
     if (!ok || Math.abs(groundAt(fx, y + .5, fz) - y) > .1 || solid(fx, y + 1, fz, .5, .8).length) continue;
     if (keep.some(q => Math.hypot(q.x - fx, q.z - fz) < room) || posts.some(p => Math.hypot(p.x - fx, p.z - fz) < room + 3) || pl.pads.some(p => Math.hypot(p.x - fx, p.z - fz) < 16)) continue;
