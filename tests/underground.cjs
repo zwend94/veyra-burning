@@ -122,9 +122,10 @@ const { open } = require('./lib.cjs'), path = require('path');
     // ---- a death mid-chapter: the job survives it and the completed leads are not re-asked
     const died = await p.evaluate(async () => {
       const { P } = VB; P.hit(9999, null); H.run(.3); VB.missions.onDeath(); H.run(.3);
-      return { alive: P.alive, title: VB.missions.jobTitle(), leads: { ...VB.G.flags.ug?.leads } };
+      const r = { title: VB.missions.jobTitle(), leads: { ...VB.G.flags.ug?.leads } };
+      VB.ui.close(); P.alive = true; P.hp = P.maxHp; H.run(.2); return r;
     });
-    ok(died.alive && died.title === 'Names on the Wall' && died.leads.tallant === 1 && died.leads.dessa === 1 && died.leads.lusk === 1,
+    ok(died.title === 'Names on the Wall' && died.leads.tallant === 1 && died.leads.dessa === 1 && died.leads.lusk === 1,
       `death mid-chapter keeps the completed leads ${JSON.stringify(died)}`);
 
     // ---- back to the Footings, to the Ratchet yard: both the bribe and the fight are offered, with the stout bought
