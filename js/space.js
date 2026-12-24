@@ -34,17 +34,17 @@ const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.028, 96, 64), new THR
 atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false; root.add(atm);
 
 export const CAPS = {
-  cinder: { type: 'station', name: 'Cinder Dock', p: [2600, 500, -4200], fac: 'civil', blurb: 'Free station. Traders, fuel, gossip.' },
-  patience: { type: 'carrier', name: 'Long Patience', p: [-10500, 1900, -13500], fac: 'kindling', blurb: 'Kindling carrier, hiding in plain sight.' },
-  meridian: { type: 'dreadnought', name: 'Iron Meridian', p: [10500, 2200, -14500], fac: 'dominion', blurb: 'Dominion dreadnought. Bring friends.' },
-  vigil: { type: 'frigate', name: 'Vigil', p: [6200, 900, -9000], fac: 'dominion', blurb: 'Dominion picket frigate.' },
+  cinder: { type: 'station', name: 'Cinder Dock', p: [400, 300, -1400], fac: 'civil', blurb: 'Free station. Traders, fuel, gossip.' },
+  patience: { type: 'carrier', name: 'Long Patience', p: [-3000, 500, -2400], fac: 'kindling', blurb: 'Kindling carrier, hiding in plain sight.' },
+  meridian: { type: 'dreadnought', name: 'Iron Meridian', p: [3200, 800, -4000], fac: 'dominion', blurb: 'Dominion dreadnought. Bring friends.' },
+  vigil: { type: 'frigate', name: 'Vigil', p: [5200, 500, -2800], fac: 'dominion', blurb: 'Dominion picket frigate.' },
   censure: { type: 'frigate', name: 'Censure', p: [-3500, 700, -11500], fac: 'dominion', blurb: 'Dominion picket frigate.' },
   relay1: { type: 'relay', name: 'Relay one', p: [14500, 1200, -2500], fac: 'dominion', blurb: 'Dominion listening post.' },
   relay2: { type: 'relay', name: 'Relay two', p: [15800, 2100, 1800], fac: 'dominion', blurb: 'Dominion listening post.' },
   relay3: { type: 'relay', name: 'Relay three', p: [13200, 800, 5600], fac: 'dominion', blurb: 'Dominion listening post.' },
   sorrow: { type: 'wreck', name: 'Old Sorrow', p: [2500, 1000, 13500], fac: 'civil', blurb: 'A dead liner. Still full of pockets.' },
 };
-export const BELT = { name: 'Karrow Belt', p: V3(-15500, 1500, 5500), r: 2600, blurb: 'Rocks, miners, scrappers.' };
+export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
 export const caps = {};
 const boxesAll = [];
 export const rocks = [];

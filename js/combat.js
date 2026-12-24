@@ -78,7 +78,7 @@ function shipAI(e, dt) {
   const d = VEH[e.type], ai = e.ai; ai.t -= dt; ai.fire -= dt; ai.brk -= dt; e.sinceHit += dt; if (e.sinceHit > 6 && e.shield < e.shieldMax) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * .06 * dt);
   if (e.scared) e.scared = Math.max(0, e.scared - dt);
   if (ai.t <= 0) {
-    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 5200 : 2400;
+    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 2600 : 2400;
     if (!e.passive && d.guns?.length) {
       if (e.target?.alive && hostile(e, e.target) && Math.random() < .75) best = e.target;
       else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }

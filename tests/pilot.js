@@ -131,7 +131,7 @@ window.PILOT = (async () => {
   }
   let step = null, t0 = 0;
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
-  return { T, async play(until, ms, simMax, over = () => G.story >= until) {
+  return { walk, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
     while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
     free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));

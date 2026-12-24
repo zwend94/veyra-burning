@@ -11,6 +11,7 @@ import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, removeVe
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
 import { VEH } from './ships.js';
 import { missions } from './missions.js';
+import { initFinds, updateFinds } from './finds.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -147,10 +148,10 @@ function ambient(dt) {
   }
   const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 14500) dens.delete(id); };
   if (civ.length < 5) { const a = caps.cinder.pos, out = Math.random() < .5, s = out ? V3(a.x + rand(-500, 500), a.y + 200, a.z + 700) : V3(rand(-4000, 4000), -2600, rand(-6000, 3000)); for (const e of spawnShips(pick(['freighter', 'barge', 'shuttle']), 'civil', 1, s, { spread: 40, dest: out ? V3(rand(-5000, 5000), -3000, rand(-6000, 2000)) : V3(a.x + rand(-300, 300), a.y + 120, a.z + 800) })) e.passive = true; }
-  den('pat', caps.patience.pos, 5000, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
-  if (caps.meridian.alive) den('mer', caps.meridian.pos, 5500, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));
-  den('vig', caps.vigil.pos, 4000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.vigil.pos).setY(1300), { spread: 200 })); den('cen', caps.censure.pos, 4000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.censure.pos).setY(1100), { spread: 200 }));
-  den('belt', BELT.p, 4200, () => spawnShips('scrapper', 'pirate', 3, BELT.p, { spread: 900, skill: .3 }));
+  den('pat', caps.patience.pos, 2500, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
+  if (caps.meridian.alive) den('mer', caps.meridian.pos, 2800, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));
+  den('vig', caps.vigil.pos, 2000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.vigil.pos).setY(900), { spread: 200 })); den('cen', caps.censure.pos, 2000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.censure.pos).setY(1100), { spread: 200 }));
+  den('belt', BELT.p, 2800, () => spawnShips('scrapper', 'pirate', 3, BELT.p, { spread: 900, skill: .3 }));
 }
 // ------------------------------------------------------------ parked city vehicles
 function parked() { for (const pl of G.places) for (const k of pl.parked || []) makeVehicle(k.type, 'city', V3(k.x, k.y + VEH[k.type].rest, k.z), k.yaw).home = true; }
@@ -220,7 +221,7 @@ export function step(dt) {
     updatePlayer(dt); callTick(dt);
     const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
-    updateCombat(dt); missions.update(dt); ambient(dt); musicTick(dt);
+    updateCombat(dt); missions.update(dt); updateFinds(); ambient(dt); musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); } else updateSpace(dt);
@@ -249,7 +250,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); if (!store.get(slotKey(1))) { const old = upgrade(store.get(OLD)); if (old) store.set(slotKey(1), old); } slot = recent() || lastSlot(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); parked(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); if (!store.get(slotKey(1))) { const old = upgrade(store.get(OLD)); if (old) store.set(slotKey(1), old); } slot = recent() || lastSlot(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   document.getElementById('boot')?.remove(); showTitle(); ui.hud({ mode: 'title' });
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

@@ -262,11 +262,14 @@ export function learn(id) {
   return c;
 }
 
+// Other sources of bonuses (finds.js adds its echoes here); each gets the stat key and returns a number
+export const extraBonus = [];
 export function stat(key, base) {
   const d = STATS[key], b = base ?? d?.base ?? 0; if (!d) return b;
   const s = rpgState(); let sum = 0;
   for (const id in s.skills) { const v = SKILLS[id]?.fx[key]; if (v && active(id)) sum += v * s.skills[id]; }
   for (const slot of SLOTS) sum += equippedItem(slot)?.fx[key] || 0;
+  for (const f of extraBonus) sum += f(key) || 0;
   return d.mode === 'mul' ? b * Math.max(.2, 1 + sum) : b + sum;
 }
 
