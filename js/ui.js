@@ -128,7 +128,7 @@ function buildHud() {
   o.ret = $('div', 'ret', h); o.ticks = ['n', 'e', 's', 'w'].map(d => $('i', 't ' + d, o.ret)); $('i', 'dot', o.ret); $('i', 'sweep', o.ret); $('i', 'hitx', o.ret);
 
   const tl = $('div', 'tl', h);
-  o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj);
+  o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj); o.ohint = $('span', 'hint', o.obj);
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
   o.zone = $('div', 'zone', h);
   const tr = $('div', 'tr', h);
@@ -213,6 +213,11 @@ function touchHud(foot, bladed, hush) {
   show(o.hero, hero);
 }
 
+// The keys of the lesson the current step teaches, and the touch controls it lights up
+function coach(o, h) {
+  const k = h ? h.keys.join('|') : ''; if (o.ohint._k === k) return; o.ohint._k = k; o.ohint.textContent = ''; document.body.dataset.coach = h ? h.coach : '';
+  for (const [key, what] of h?.keys || []) { const e = $('span', '', o.ohint); $('kbd', '', e, key); e.append(' ' + what); }
+}
 function hud(s) {
   ui.init();
   const mode = s.mode || 'foot';
@@ -222,7 +227,7 @@ function hud(s) {
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
 
   const ob = s.objective, jb = s.job;
-  show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); }
+  show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   show(o.job, jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
   txt(o.zone, s.zoneName);
   txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);

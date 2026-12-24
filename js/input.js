@@ -1,6 +1,6 @@
 // Keyboard + mouse (pointer lock when allowed, drag/cursor fallback), gamepad, touch.
 import { G, clamp } from './core.js';
-export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false };
+export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false, dev: 'keys' };
 const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'down', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyT: 'cast', KeyZ: 'power', KeyV: 'view', KeyX: 'flip', KeyB: 'quick', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
 // Once the Hush is learned these mean something else on foot
 const FOOT = { KeyF: 'push', KeyR: 'pull' }, PAD_FOOT = { 3: 'push', 11: 'pull', 5: 'cast', 15: 'power' };
@@ -18,14 +18,14 @@ let cv, ever = false, refused = false;
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
 export function initInput(canvas, playing) {
   cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
-  addEventListener('keydown', e => { const a = onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { e.preventDefault(); if (!e.repeat) set(a, true); } });
+  addEventListener('keydown', e => { const a = onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
   addEventListener('keyup', e => { const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); });
   addEventListener('blur', releaseAll);
   document.addEventListener('pointerlockchange', () => { const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked; if (inp.locked) refused = false; if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l'); });
   cv.addEventListener('mousedown', e => { if (!playing() || inp.touch) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? 'aim' : 'fire', true, 'm'); });
   addEventListener('mouseup', e => { set(e.button === 2 ? 'aim' : 'fire', false, 'm'); });
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('mousemove', e => { inp.cx = e.clientX / innerWidth * 2 - 1; inp.cy = e.clientY / innerHeight * 2 - 1; if (playing()) { inp.mx += clamp(e.movementX, -200, 200); inp.my += clamp(e.movementY, -200, 200); } });
+  addEventListener('mousemove', e => { inp.cx = e.clientX / innerWidth * 2 - 1; inp.cy = e.clientY / innerHeight * 2 - 1; if (playing()) { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) inp.dev = 'keys'; inp.mx += clamp(e.movementX, -200, 200); inp.my += clamp(e.movementY, -200, 200); } });
   if (inp.touch) initTouch();
 }
 function initTouch() {
@@ -72,6 +72,7 @@ const edgeTurn = (v, flying) => inp.locked || inp.touch || flying || Math.abs(v)
 export function pollInput(dt, flying) {
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
   if (g) { inp.padOn = true; for (const b in PAD) { const on = !!g.buttons[b]?.pressed, air = flying && PAD_AIR[b], foot = !!PAD_FOOT[b] && onFoot() && (!PAD_CAST[b] || !!G.canCast), walk = !!PAD_WALK[b] && G.mode === 'foot'; set(PAD[b], on && !air && !foot && !walk, 'p' + b); if (PAD_WALK[b]) set(PAD_WALK[b], on && walk, 'p' + b); if (PAD_AIR[b]) set(PAD_AIR[b], on && !!air, 'p' + b); if (PAD_FOOT[b]) set(PAD_FOOT[b], on && foot, 'p' + b); } px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
+  if (g && (px || py || rx || ry || g.buttons.some(b => b?.pressed))) inp.dev = 'pad'; // which device prompts should speak for
   const ax = (down('ar') ? 1 : 0) - (down('al') ? 1 : 0), ay = (down('ad') ? 1 : 0) - (down('au') ? 1 : 0), s = G.sens * .0022;
   // the touch stick walks on foot and steers in flight
   const tx = flying ? 0 : inp.tx || 0, ty = flying ? 0 : inp.ty || 0;

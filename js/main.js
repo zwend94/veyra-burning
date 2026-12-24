@@ -19,6 +19,7 @@ import { initLoose, updateLoose } from './loose.js';
 import { initLiberation, updateLiberation, postMarkers, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { updateJourney } from './journey.js';
+import { updateDeadWeight } from './deadweight.js';
 import { openCards } from './cards.js';
 import { updateTrials } from './trials.js';
 import { callCar } from './garage.js';
@@ -253,7 +254,7 @@ export function step(dt) {
     updatePlayer(dt); callTick(dt);
     const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
-    updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); updateSafehouses(dt); ambient(dt); musicTick(dt);
+    updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); updateSafehouses(dt); ambient(dt); musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateTrials(); } else updateSpace(dt); updateJourney();

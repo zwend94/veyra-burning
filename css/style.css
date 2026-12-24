@@ -44,6 +44,8 @@ body.modal #hud, body.modal .msgs .prompt, body.modal .msgs .radio, body.modal #
 .obj p, .obj small { grid-column: 1 / -1; }
 .obj p { font-size: 14px; }
 .obj small { color: var(--dim); }
+.obj .hint { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 14px; }
+.obj .hint kbd { font: 700 13px var(--cond); padding: 1px 6px; border-radius: 4px; background: var(--ember); color: var(--ink); }
 .obj.job { border-left-color: #ffd36b; }
 .obj > :empty { display: none; }
 .zone { left: 50%; top: calc(12px + var(--safe-t)); transform: translateX(-50%); font: 600 20px var(--cond); white-space: nowrap; }
@@ -295,6 +297,9 @@ body.touch .toasts { top: 212px; right: 10px; }
 body.touch .radio { top: auto; bottom: calc(272px + var(--safe-b)); }
 body.touch .prompt { bottom: calc(232px + var(--safe-b)); }
 body.touch .obj p { font-size: 13px; }
+/* the control the current lesson is about (js/hints.js) */
+body[data-mode="fly"][data-coach~="thr"] #tl-thr, body[data-mode="fly"][data-coach~="fire"] .tb[data-act="fire"], body[data-mode="fly"][data-coach~="target"] .tb[data-act="target"], body[data-mode="fly"][data-coach~="boost"] .tb[data-act="boost"], body[data-mode="fly"][data-coach~="roll"] .tb[data-act="roll"], body[data-mode="fly"][data-coach~="jump"] .tb[data-act="jump"], body[data-mode="fly"][data-coach~="down"] .tb[data-act="down"], body[data-mode="fly"][data-coach~="act"] .tb[data-act="act"] { border-color: var(--ember); box-shadow: 0 0 0 3px rgba(255, 122, 60, .55); animation: coach 1.3s ease-in-out infinite; }
+@keyframes coach { 50% { box-shadow: 0 0 0 7px rgba(255, 122, 60, .12); } }
 /* No room beside the stick on an upright phone, so the slider stands above it */
 @media (max-width: 560px) {
   #tl-thr { --h: 150px; left: 14px; bottom: calc(196px + var(--safe-b)); }
@@ -351,6 +356,6 @@ body.touch .obj p { font-size: 13px; }
   .toasts { top: 190px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .banner, .bar.focus.ready .trk { animation: none; }
+  .banner, .bar.focus.ready .trk, #tl-thr, .tb { animation: none !important; }
   .toast, .fade { transition-duration: .01s !important; }
 }

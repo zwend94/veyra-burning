@@ -8,6 +8,8 @@ import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
 import { createTrials, COURSES } from './trials.js';
 import { createJourney, open as tripOpen } from './journey.js';
+import { createDeadWeight } from './deadweight.js';
+import { hint } from './hints.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
 import * as R from './rpg.js';
@@ -120,7 +122,7 @@ function bag() {
 // step = { text, sub?(), marker?(), start(), tick(dt)=>bool, end(), talk?:npcId, onTalk?(), failed?:string, cp?, hot? }
 function step(text, o = {}) {
   const b = bag();
-  const s = { text, cp: o.cp, hot: o.hot, talk: o.talk, marker: o.marker, sub: o.sub ? () => o.sub(s) : null };
+  const s = { text, cp: o.cp, hot: o.hot, hint: o.hint, talk: o.talk, marker: o.marker, sub: o.sub ? () => o.sub(s) : null };
   s.start = () => { s.done = false; s.failed = null; s.t = 0; s.hits = 0; s.d = {}; o.start?.(s, b); };
   s.tick = dt => { s.t += dt; return !!o.tick?.(s, b, dt) || s.done; };
   s.end = () => b.clear();
@@ -133,13 +135,20 @@ const board = (text, o = {}) => step(text, {
   marker: () => ({ zone: G.zone, pos: copy(G.vehicles.find(v => v.type === G.ship)?.pos || npcAt('odessa')), label: 'Your ship' }),
   tick: flying, ...o,
 });
-const rings = (text, course, o = {}) => step(text, {
-  marker: () => ({ zone: 'city', pos: o.pts?.[o.next?.() || 0] || course()[0], label: 'Rings' }),
-  start: (s, b) => { o.pts = course(); const r = (s.d.r = b.rings(o.pts)); o.next = () => r.next; },
-  tick: s => s.d.r.done,
-  sub: s => `Ring ${Math.min((s.d.r?.next || 0) + 1, o.pts?.length || 1)} of ${o.pts?.length || 1}`,
-  ...o,
-});
+// Several steps kept under one step number, so a chapter can grow without changing what older saves mean.
+// How far it got is in G.flags[key]; each part is a checkpoint. o.end(true) runs when all are done, o.end(false) when interrupted
+const stages = (list, key, o = {}) => {
+  let i = 0; const c = () => list[i];
+  const s = { cp: true, get hot() { return c().hot; }, get text() { return c().text; }, get hint() { return c().hint; }, marker: () => c().marker?.(), sub: () => c().sub?.() };
+  s.start = () => { s.failed = null; s.over = false; i = clamp(G.flags[key] | 0, 0, list.length - 1); c().start(); };
+  s.tick = dt => {
+    const ok = c().tick(dt); s.failed = c().failed; if (s.failed || !ok) return false;
+    if (i === list.length - 1) return (s.over = true);
+    c().end(); G.flags[key] = ++i; c().start(); audio.sfx('ui'); toast(c().text); G.api.save(); return false;
+  };
+  s.end = () => { c().end(); if (s.over) delete G.flags[key]; o.end?.(s.over); };
+  return s;
+};
 // Spawn once the player is close, finish when every target is down
 const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ...o }) => step(text, {
   marker: () => ({ zone, pos: at(), label }),
@@ -179,7 +188,7 @@ function subs(id, kind) {
 function open(id) { G.api.unlockCapital(id); cap(id)?.setShield(false); }
 
 // ---------------------------------------------------------------- story
-const haldenCourse = () => around(posOf('halden'), 6, 150).map((p, i) => p.add(V3(0, 30 + (i % 3) * 18, 0)));
+const deadWeight = () => createDeadWeight({ step, stages, off });
 const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
@@ -188,11 +197,11 @@ const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
     talk('odessa', 'Collect your Kestrel from Odessa', [
       ['Odessa', 'She flies again. I replaced the left coupling, the right coupling, and a sandwich you left in the intake.', 'Was the sandwich all right?'],
-      ['Odessa', 'It was not all right. It had opinions. Now take six laps round Halden before you trust her with cargo.', 'Six. Then lunch.'],
-      ['Odessa', 'Then a delivery. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.']]),
+      ['Odessa', 'It was not all right. It had opinions. Your crate for Marsh is aboard: Canopy Gardens, lower beds. Straight there, and no stunts.', 'No stunts. Then lunch.'],
+      ['Odessa', 'Delivery first. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.']]),
     board('Board the Kestrel', { cp: true }),
-    rings('Test her: fly six rings around Halden', haldenCourse),
-    step('Fly to the Canopy, set down and find Marsh', { talk: 'marsh', cp: true, marker: () => npcMark('marsh'),
+    deadWeight(), // stays step 2, and the landing step 3: saves store the number
+    step('Fly to the Canopy, set down and find Marsh', { talk: 'marsh', cp: true, hint: 'land', marker: () => npcMark('marsh'),
       onTalk: s => converse([
         ['Marsh', 'That crate is breathing. Good. Seedlings ought to.', 'They rode upfront. I sang.'],
         ['Marsh', 'Then they have suffered enough. Forty sprouts for the lower beds, where the Dominion lamps burned out the old ones.', 'They burned your garden?'],
@@ -920,7 +929,7 @@ export const missions = {
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     return out;
   },
-  objective() { return story ? { title: story.title, text: cur(story).text, sub: cur(story).sub?.() || undefined } : null; },
+  objective() { return story ? { title: story.title, text: cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
