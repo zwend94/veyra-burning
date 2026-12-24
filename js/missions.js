@@ -3,6 +3,7 @@ import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { createEncounters } from './encounters.js';
+import { createActivities } from './activities.js';
 import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
@@ -549,8 +550,11 @@ JOBS.duel = () => {
     win: () => { if ((G.flags.duels | 0) < RANKS.length) G.flags.duels = n + 1; bump('duels'); G.api.heal(999); } };
 };
 JOB_DEEDS.duel = [0];
+// Bounty warrants and the arena (js/activities.js). Their jobs are named act_*
+const activities = createActivities({ step, bag, kill, converse, choose, sway, stands, worth, posOf, toast, later, leave, hero: () => HERO,
+  start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -560,6 +564,7 @@ function jobBoard() {
     ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
     ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; jobBoard(); }) }]),
     { t: 'Daily and weekly contracts', f: later(() => G.api.contracts?.()) },
+    { t: 'Bounty warrants and the pit', f: later(() => activities.board()) },
     leave], true);
 }
 const offerJob = (who, sub, line, j) => choose(who, sub, `${line} ${j.desc} It pays ${j.reward}.`, [
@@ -713,7 +718,7 @@ function services(id) {
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.'), cards(id, 1), ...COURSES.map(c => work(`Time trial: ${c.name}`, 'trial_' + c.id, 'Clock is ready.'))];
     case 'tobin': { const n = G.flags.duels | 0; return !G.flags.blade ? [] : [work(n < RANKS.length ? `Fencing society: ${RANKS[n].name}` : 'Fencing society: a rematch', 'duel', 'We meet on the lawn. We are not technically allowed to.')]; }
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
-    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || deeps.services(id, fee, work) || deeplife.services(id, fee, work) || [];
+    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || deeps.services(id, fee, work) || deeplife.services(id, fee, work) || activities.services(id) || [];
   }
 }
 
