@@ -9,7 +9,7 @@ The long-term direction (open-world RPG, blade and powers, phases 0-9) is in `RO
 Committed. "Smoke-tested" means a short scripted browser run with no page errors, not a playtest:
 
 - `ROADMAP.md`; Three.js r170 and Saira fonts served from the repository; `CONTRACT.md` allows the original stillblade.
-- Home-screen install and offline play (`manifest.webmanifest`, `sw.js`, `icon.svg`). Reviewed, not tried in a browser or on a phone.
+- Home-screen install and offline play (`manifest.webmanifest`, `sw.js`, `icon.svg`). Starts with the server off after one visit in desktop Chromium; not tried on a phone. iOS needs a PNG home-screen icon, which does not exist yet.
 - Save format 2: three slots, migration of the old save, mid-chapter checkpoints, export/import. Smoke-tested (a save is written and carries the new data); slots, migration and import not exercised.
 - Stillblade (key 4), light chain and heavy attack, block and deflect, focus, push (F), pull (R), leap. Locked behind `G.flags.blade` and `G.flags.hush`. Smoke-tested: draws, swings, push spends focus.
 - HUD and touch controls for the blade and powers. Not looked at in a browser.
@@ -18,12 +18,14 @@ Committed. "Smoke-tested" means a short scripted browser run with no page errors
 - Two new places: the Anchorage (spaceport) and the Hollow (Listener hall). Screenshots viewed.
 - Cloud decks between the towers and orbit. One street screenshot viewed; flying through them not watched in motion.
 
-In progress (agents, uncommitted): Hollow enclosure plus Ember Foundry and Lantern Pier districts; the remaining Hush powers; loot, alignment, standing, vendor gear and crafting; district music; smoother character models.
+In progress on 2026-12-24: the eight remaining Hush powers; loot, alignment, standing, vendors and crafting; smoother character models; tests for the blade, quests, saves and character screen; hiding distant district detail.
+
+Order set by the user: finish phases 1-2, then Veyra (phase 4), then orbit (phase 5). Anything finished goes to `main` once the full suite passes on this branch. Phase 10 waits.
 
 Not done and important:
 
-- **The full suite has never completed on the development machine** (2 cores, software rendering). No baseline has been accepted since these changes, so it is not known whether chapters 1-8 still play as before for the test bots. Run `VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs` from a clean copy before merging to `main`.
-- `tests/weapons.cjs` was unstable with the installed Chrome 159 before any gameplay change; cause unknown.
+- The full suite ran to the end on 2026-12-24: 21 of 22 jobs passed, all eight chapters included. `gfx` failed: too many draw calls or triangles in skyline-dusk, skyline-noon, sunset and rain-flight.
+- `tests/weapons.cjs` was unstable with Chrome 159 on an earlier machine; it passed in the run above.
 - No tests exist yet for the blade, powers, quest line, save slots or character screen.
 - The Vercel deploy with vendored files and the service worker has not been tried.
 - Nothing has been heard: all new sounds and music are unlistened.

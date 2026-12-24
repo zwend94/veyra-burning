@@ -12,7 +12,7 @@ Play at **https://veyra-burning.vercel.app**. There is nothing to install.
 
 ### From this repository
 
-You need a current browser with WebGL 2, an internet connection (Three.js and the fonts load from a CDN) and Python 3 to serve the files. There is nothing to install or build.
+You need a current browser with WebGL 2, and Python 3 to serve the files. There is nothing to install or build.
 
 ```bash
 git clone https://github.com/zwend94/veyra-burning.git

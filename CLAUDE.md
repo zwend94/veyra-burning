@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js comes from jsDelivr through the import map in `index.html`.
+Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
+
+`ROADMAP.md` is the long-term plan (open-world RPG). That work happens on the branch `feature/rpg-roadmap`.
 
 `PLAN.md` says what is in progress and what has not been checked. Read it first.
 
@@ -67,7 +69,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
 
-**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Only the chapter index is saved, so loading restarts the current chapter from its first step. `G.api.spot(name)` searches only halden, court, sump, meridian, patience and cinder.
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Saves (format 2, three slots, `js/main.js`) hold the chapter and its last checkpoint step. `G.api.spot(name)` searches only halden, court, sump, meridian, patience and cinder.
 
 **Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 
@@ -77,6 +79,10 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Heat.** Patrols hunt by sight (`heatTick` in `combat.js`). `G.hidden` is set after 2.5 s unseen; hunters then search `G.hunt`, the last seen position, no new waves spawn, and heat fades. Rain shortens their sight.
 
+**Blade, powers and role-playing.** `melee.js` (stillblade) and `powers.js` (the Hush) are locked behind `G.flags.blade` and `G.flags.hush`. `rpg.js` holds experience, skills, gear, alignment, standing and crafting as logic only; `rpgui.js` draws the character screen; `journal.js` holds the codex, statistics and achievements. Read every number a skill or item can change through `stat(key, base)`. A new district needs a codex entry and a place in `DISTRICTS` in `journal.js`, or visiting it gives no experience.
+
+**Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
+
 **Improving the game.** Work in rounds: run the suite, fix the worst thing it or the screenshots show, rerun, `--accept`, commit. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
 
 **Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
@@ -85,4 +91,4 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
-The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `css/` and `js/`, including any new module.
+The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/` and `js/`, including any new module.
