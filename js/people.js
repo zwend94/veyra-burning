@@ -1,4 +1,4 @@
-// Character rigs: lofted low-poly people, one mesh per joint, procedural animation.
+// Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { THREE, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 
 const PI = Math.PI, TAU = PI * 2;
@@ -23,25 +23,119 @@ const CY = (k, x, y, z, rt, rb, h, c, seg = 6, o) => k.cyl(x, y, z, rt, rb, h, c
 const GLOW = (k, x, y, z, w, h, d, c, f = 2) => k.box(x, y, z, w, h, d, c, { glow: f });
 const shade = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
 
+// Detail level: 0 squad enemies, 1 named people, 2 the hero. A sixth ring entry is the lowest level that keeps that ring.
+const lvl = lk => lk.hero ? 2 : lk.grunt ? 0 : 1;
+const by = (lk, a, b, c) => [a, b, c][lvl(lk)];
+const at = (lv, rings) => rings.filter(r => (r[5] || 0) <= lv);
+function soup(k, c, v) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); k.add(g, c, 0, 0, 0, 1, 1, 1, F); }
+// cross-section of a ring table at height y
+function section(rings, y) {
+  let i = 0; while (i < rings.length - 2 && rings[i + 1][0] < y) i++;
+  const a = rings[i], b = rings[i + 1], t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1);
+  return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3] || 0, b[3] || 0, t)];
+}
+// z of the front of a lofted surface at (x, y)
+const front = (rings, e, x, y) => { const [rx, rz, cz] = section(rings, y); return cz + rz * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / rx), 2 / e)), e / 2); };
+// A strip lying on a surface: path [[x,y]...], zf gives the surface depth, dir -1 faces backwards.
+function ribbon(k, c, zf, path, wid, lift = 0.004, step = 0.07, dir = 1) {
+  const P = [path[0]], v = [];
+  for (let i = 1; i < path.length; i++) { const [ax, ay] = path[i - 1], [bx, by_] = path[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by_ - ay) / step)); for (let q = 1; q <= n; q++) P.push([lerp(ax, bx, q / n), lerp(ay, by_, q / n)]); }
+  const edge = P.map(([x, y], i) => {
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * wid / 2, ny = dx / l * wid / 2;
+    return [1, -1].map(s => [x + nx * s, y + ny * s, zf(x + nx * s, y + ny * s) + lift * dir]);
+  });
+  for (let i = 0; i < P.length - 1; i++) { const [a, b] = edge[i], [d, e] = edge[i + 1]; if (dir > 0) v.push(...a, ...b, ...e, ...a, ...e, ...d); else v.push(...a, ...e, ...b, ...a, ...d, ...e); }
+  soup(k, c, v);
+}
+// flat oval facing yaw
+function disc(k, c, x, y, z, rx, ry, n = 6, yaw = 0) {
+  const v = [], cs = Math.cos(yaw), sn = Math.sin(yaw), at_ = i => { const a = i / n * TAU, u = Math.cos(a) * rx; return [x + u * cs, y + Math.sin(a) * ry, z - u * sn]; };
+  for (let i = 1; i < n - 1; i++) v.push(...at_(0), ...at_(i), ...at_(i + 1));
+  soup(k, c, v);
+}
+// Curved two-sided cloth panel around one side (s) of a limb, hanging from y0 to y1.
+function panel(k, c, lining, trim, s, y0, y1, rx, rz, n) {
+  const pt = (i, y, f) => { const a = lerp(-0.35, PI + 0.35, i / n), u = Math.sin(a), v = Math.cos(a); return [s * Math.sign(u) * Math.pow(Math.abs(u), 0.7) * rx * f, y, Math.sign(v) * Math.pow(Math.abs(v), 0.7) * rz * f]; };
+  const band = (col, ya, fa, yb, fb, flip) => { const v = []; for (let i = 0; i < n; i++) { const a = pt(i, ya, fa), b = pt(i + 1, ya, fa), d = pt(i, yb, fb), e = pt(i + 1, yb, fb); if ((s > 0) !== flip) v.push(...d, ...e, ...b, ...d, ...b, ...a); else v.push(...d, ...b, ...e, ...d, ...a, ...b); } soup(k, col, v); };
+  const yt = y1 + 0.028, ft = 1 + 0.12 * (y0 - yt) / (y0 - y1);
+  band(c, y0, 0.98, yt, ft, false); band(lining, y0, 0.98, y1, 1.12, true); band(trim, yt, ft, y1, 1.12, false);
+}
+// Normals averaged across faces that meet at less than about 75 degrees, so curves shade round and boxes stay crisp.
+function soften(g) {
+  const p = g.attributes.position.array, nm = g.attributes.normal.array, nt = p.length / 9, face = new Float32Array(nt * 3), unit = new Float32Array(nt * 3), at_ = new Map(), keys = [];
+  for (let t = 0; t < nt; t++) {
+    const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], b_ = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+    const x = ay * bz - az * b_, y = az * bx - ax * bz, z = ax * b_ - ay * bx, l = Math.hypot(x, y, z);
+    face.set([x, y, z], t * 3); if (l > 1e-10) unit.set([x / l, y / l, z / l], t * 3);
+    for (let i = 0; i < 3; i++) { const q = o + i * 3, key = Math.round(p[q] * 4000) + ',' + Math.round(p[q + 1] * 4000) + ',' + Math.round(p[q + 2] * 4000); let list = at_.get(key); if (!list) at_.set(key, list = []); list.push(t); keys.push(list); }
+  }
+  for (let v = 0; v < nt * 3; v++) {
+    const t = (v / 3 | 0) * 3; let x = 0, y = 0, z = 0;
+    for (const o of keys[v]) { const q = o * 3; if (unit[q] * unit[t] + unit[q + 1] * unit[t + 1] + unit[q + 2] * unit[t + 2] > 0.26) { x += face[q]; y += face[q + 1]; z += face[q + 2]; } }
+    const l = Math.hypot(x, y, z);
+    if (l > 1e-10) { nm[v * 3] = x / l; nm[v * 3 + 1] = y / l; nm[v * 3 + 2] = z / l; }
+  }
+  return g;
+}
+
 // ---------------------------------------------------------------- heads (origin at neck base)
+// skull and face rings; the sixth entry drops detail for simpler models
+function skull(lk, lv) {
+  const w = lk.species === 'finned' ? 1.13 : 1, j = lk.jaw ?? 1;
+  return at(lv, [[0.064, 0.02 * j, 0.014, 0.067], [0.073, 0.037 * j, 0.034, 0.05, 0, 1], [0.089, 0.056 * j, 0.063, 0.022], [0.11, 0.067 * j, 0.078, 0.01, 0, 2], [0.132, 0.074 * j, 0.084, 0.005], [0.158, 0.081 * w, 0.088, 0.001, 0, 1],
+    [0.184, 0.083 * w, 0.09, -0.001], [0.212, 0.084 * w, 0.095, -0.003, 0, 1], [0.24, 0.079 * w, 0.092, -0.007], [0.264, 0.064 * w, 0.076, -0.01, 0, 2], [0.282, 0.042, 0.052, -0.01], [0.293, 0.014, 0.018, -0.01, 0, 1]]);
+}
+// A cap of hair over the skull, down to a hairline that sits high at the face and low at the nape.
+function shell(k, c, rings, n, rows, lift, low = 0, turn = 0) {
+  const top = 0.294, col = i => {
+    const a = (i + turn) / n * TAU, f = Math.cos(a), y0 = (f > 0 ? lerp(0.19, 0.245, Math.pow(f, 0.6)) : lerp(0.19, 0.115, Math.pow(-f, 0.7))) - low * clamp(0.6 - f, 0, 1);
+    return Array.from({ length: rows }, (_, r) => {
+      const t = r / rows, y = lerp(y0, top, Math.sin(t * PI / 2)), [rx, rz, cz] = section(rings, y), o = typeof lift === 'function' ? lift(a, t) : lift;
+      const pw = v => Math.sign(v) * Math.pow(Math.abs(v), 0.9);
+      return [pw(Math.sin(a)) * (rx + o), y + o * t, cz + pw(f) * (rz + o)];
+    });
+  };
+  const P = Array.from({ length: n }, (_, i) => col(i)), apex = [0, top + (typeof lift === 'function' ? lift(0, 1) : lift), -0.012], v = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n];
+    for (let r = 0; r < rows - 1; r++) v.push(...a[r], ...b[r], ...b[r + 1], ...a[r], ...b[r + 1], ...a[r + 1]);
+    v.push(...a[rows - 1], ...b[rows - 1], ...apex);
+  }
+  soup(k, c, v);
+}
+// a lock of hair: a flattened, pointed sweep through three points
+function lock(k, c, a, b, d, w, t, n = 6) {
+  const m = q => [(a[q] + b[q]) / 2, (b[q] + d[q]) / 2], P = [a, [m(0)[0], m(1)[0], m(2)[0]], b, [m(0)[1], m(1)[1], m(2)[1]], d], S = [0.55, 1, 0.92, 0.6, 0.04], v = [];
+  const R = P.map((p, r) => Array.from({ length: n }, (_, i) => { const q = i / n * TAU; return [p[0] + Math.sin(q) * w * S[r], p[1] + Math.cos(q) * t * S[r], p[2] + Math.sin(q) * w * 0.3 * S[r]]; }));
+  for (let r = 0; r < R.length - 1; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; v.push(...R[r][i], ...R[r + 1][j], ...R[r][j], ...R[r][i], ...R[r + 1][i], ...R[r + 1][j]); }
+  // wind outwards whichever way the sweep runs
+  const ax = d[0] - a[0], ay = d[1] - a[1], az = d[2] - a[2], e1 = V3(...R[2][0]).sub(V3(...P[2])), e2 = V3(...R[2][1]).sub(V3(...R[2][0]));
+  if (e1.cross(e2).dot(V3(ax, ay, az)) > 0) for (let i = 0; i < v.length; i += 9) for (let q = 0; q < 3; q++) { const x = v[i + 3 + q]; v[i + 3 + q] = v[i + 6 + q]; v[i + 6 + q] = x; }
+  soup(k, c, v);
+}
 function hair(k, lk, lo) {
-  const h = lk.hair, s = lk.hairStyle ?? 0, n = lo ? 6 : 8;
+  const h = lk.hair, s = lk.hairStyle ?? 0, lv = lo ? 0 : lvl(lk);
   if (s < 0) return;
-  // skull cap, set back so the face stays clear
-  L(k, h, [[0.208, 0.09, 0.084, -0.026], [0.25, 0.089, 0.1, -0.012], [0.285, 0.064, 0.076, -0.01], [0.3, 0.022, 0.03, -0.008]], n, 1, 2, 0.5);
-  L(k, h, [[0.12, 0.062, 0.035, -0.066], [0.17, 0.088, 0.05, -0.056], [0.215, 0.09, 0.07, -0.038]], lo ? 6 : 8, 1, 1);
-  if (lo) { if (s === 3) B(k, 0, 0.11, -0.085, 0.17, 0.16, 0.05, h); if (s === 2) B(k, 0, 0.25, -0.11, 0.07, 0.07, 0.06, h); return; }
-  if (s === 1) { // messy tufts
-    const T = [[-0.05, 0.268, 0.068, 0.5, -0.5, 0.075], [0.005, 0.28, 0.078, 0.75, -0.9, 0.09], [0.05, 0.27, 0.062, 0.4, -0.7, 0.07], [-0.075, 0.262, 0.0, -0.1, 0.8, 0.07], [0.078, 0.258, -0.01, -0.2, -0.9, 0.07],
-      [0.01, 0.3, -0.03, -0.7, 0.1, 0.07], [0, 0.265, -0.095, -1.7, 0, 0.07]];
-    for (const [x, y, z, rx, rz, l] of T) CY(k, x, y, z, 0.002, 0.03, l, h, 3, { rx, rz });
-  } else if (s === 2) { L(k, h, [[0.215, 0.025, 0.025, -0.105], [0.25, 0.048, 0.048, -0.115], [0.292, 0.026, 0.026, -0.105]], 7); B(k, 0.01, 0.268, 0.062, 0.12, 0.028, 0.05, h, { rx: 0.35, rz: 0.12 }); }
+  const rings = skull(lk, lo ? 0 : 2), n = lo ? 8 : by(lk, 10, 13, 18);
+  if (lo) { shell(k, h, rings, n, 2, 0.011, 0, 0.5); if (s === 3) B(k, 0, 0.11, -0.085, 0.17, 0.16, 0.05, h); if (s === 2) B(k, 0, 0.25, -0.11, 0.07, 0.07, 0.06, h); return; }
+  const lift = s === 1 ? (a, t) => 0.01 + 0.022 * Math.sin(PI * Math.min(1, t * 0.9)) * clamp(0.6 + Math.cos(a), 0, 1.3) : s === 0 ? (a, t) => 0.006 + 0.006 * t : 0.009;
+  shell(k, h, rings, n, by(lk, 3, 3, 5), lift, s === 3 ? 0.04 : 0);
+  if (s === 1) { // swept, messy top
+    const m = lv === 2 ? 6 : 4, hi = shade(h, 1.25);
+    lock(k, h, [-0.06, 0.255, 0.078], [-0.018, 0.29, 0.088], [0.066, 0.272, 0.088], 0.022, 0.012, m);
+    lock(k, hi, [-0.05, 0.284, 0.035], [0.0, 0.312, 0.052], [0.072, 0.29, 0.056], 0.026, 0.012, m);
+    lock(k, h, [-0.035, 0.298, -0.018], [0.022, 0.316, -0.004], [0.08, 0.282, 0.012], 0.025, 0.011, m);
+    lock(k, h, [-0.02, 0.286, 0.066], [-0.062, 0.282, 0.062], [-0.086, 0.228, 0.048], 0.018, 0.01, m);
+    lock(k, h, [0.03, 0.296, -0.035], [0.0, 0.305, -0.078], [-0.028, 0.265, -0.115], 0.028, 0.011, m);
+    lock(k, h, [-0.042, 0.288, -0.02], [-0.07, 0.274, -0.058], [-0.078, 0.222, -0.093], 0.024, 0.01, m);
+    lock(k, h, [0.046, 0.276, -0.048], [0.072, 0.25, -0.072], [0.074, 0.188, -0.078], 0.022, 0.01, m);
+  } else if (s === 2) { L(k, h, [[0.205, 0.022, 0.022, -0.102], [0.225, 0.043, 0.043, -0.112], [0.252, 0.051, 0.051, -0.117], [0.28, 0.04, 0.04, -0.112], [0.298, 0.014, 0.014, -0.106]], by(lk, 7, 9, 12)); lock(k, h, [-0.05, 0.258, 0.07], [0.012, 0.284, 0.085], [0.072, 0.252, 0.072], 0.028, 0.012); }
   else if (s === 3) {
-    L(k, h, [[0.02, 0.085, 0.022, -0.085], [0.1, 0.105, 0.04, -0.074], [0.2, 0.094, 0.05, -0.055]], 8, 0.7);
-    for (const x of [-0.087, 0.087]) B(k, x, 0.15, 0.015, 0.022, 0.17, 0.06, h, { rz: x > 0 ? 0.06 : -0.06 });
-    B(k, -0.02, 0.262, 0.072, 0.12, 0.026, 0.045, h, { rx: 0.3, rz: -0.18 });
-  } else if (s === 4) { L(k, h, [[0.04, 0.012, 0.012, -0.13], [0.14, 0.033, 0.03, -0.135], [0.23, 0.022, 0.022, -0.1]], 6); CY(k, 0, 0.226, -0.103, 0.026, 0.026, 0.022, lk.coat2, 6, { rx: 0.9 }); }
-  else B(k, 0.012, 0.268, 0.066, 0.12, 0.022, 0.045, h, { rx: 0.3, rz: 0.08 });
+    L(k, h, [[0.012, 0.05, 0.012, -0.092], [0.035, 0.092, 0.026, -0.084], [0.1, 0.108, 0.042, -0.072], [0.16, 0.103, 0.05, -0.06], [0.21, 0.09, 0.048, -0.05]], by(lk, 8, 10, 14), 0.7);
+    for (const x of [-1, 1]) lock(k, h, [x * 0.078, 0.25, 0.04], [x * 0.098, 0.17, 0.03], [x * 0.082, 0.062, 0.022], 0.018, 0.028);
+    lock(k, h, [0.06, 0.27, 0.06], [-0.005, 0.282, 0.092], [-0.085, 0.23, 0.066], 0.03, 0.012);
+  } else if (s === 4) { L(k, h, [[0.035, 0.008, 0.008, -0.128], [0.08, 0.028, 0.026, -0.136], [0.14, 0.035, 0.032, -0.136], [0.2, 0.028, 0.028, -0.118], [0.232, 0.018, 0.018, -0.095]], by(lk, 6, 8, 10)); CY(k, 0, 0.228, -0.102, 0.027, 0.027, 0.022, lk.coat2, 8, { rx: 0.9 }); lock(k, h, [-0.06, 0.262, 0.062], [0, 0.286, 0.082], [0.07, 0.256, 0.066], 0.022, 0.01); }
+  else lock(k, h, [-0.052, 0.262, 0.064], [0.008, 0.284, 0.086], [0.068, 0.262, 0.07], 0.022, 0.01);
 }
 
 function hat(k, lk) {
@@ -50,28 +144,32 @@ function hat(k, lk) {
     L(k, c, [[0.04, 0.12, 0.085, -0.04], [0.13, 0.115, 0.09, -0.05], [0.23, 0.108, 0.094, -0.035], [0.305, 0.07, 0.08, -0.03], [0.33, 0.012, 0.02, -0.04]], 9, 1, 0);
     for (const s of [-1, 1]) B(k, s * 0.098, 0.18, 0.045, 0.028, 0.18, 0.05, c, { rz: s * 0.08 });
     B(k, 0, 0.28, 0.06, 0.15, 0.035, 0.06, c, { rx: 0.3 });
-  } else if (lk.hat === 'cap') { L(k, c, [[0.232, 0.095, 0.108, -0.004], [0.285, 0.09, 0.1, -0.01], [0.31, 0.05, 0.06, -0.02]], 10, 1, 2); B(k, 0, 0.236, 0.11, 0.11, 0.012, 0.06, shade(c, 0.7), { rx: 0.18 }); }
+  } else if (lk.hat === 'cap') { L(k, c, [[0.232, 0.095, 0.108, -0.004], [0.264, 0.096, 0.108, -0.007], [0.29, 0.082, 0.092, -0.012], [0.31, 0.05, 0.06, -0.02], [0.318, 0.015, 0.02, -0.022]], 12, 1, 2); B(k, 0, 0.236, 0.11, 0.11, 0.012, 0.06, shade(c, 0.7), { rx: 0.18 }); }
   else if (lk.hat === 'goggles') { L(k, 0x24262e, [[0.232, 0.092, 0.107, -0.004], [0.258, 0.09, 0.103, -0.006]], 10, 1, 0); for (const x of [-0.033, 0.033]) { CY(k, x, 0.247, 0.102, 0.026, 0.026, 0.018, 0x7d8590, 7, { rx: PI / 2 }); CY(k, x, 0.247, 0.112, 0.018, 0.018, 0.006, lk.lens ?? 0x2b6e73, 7, { rx: PI / 2 }); } }
   else if (lk.hat === 'band') { L(k, c, [[0.214, 0.092, 0.108, -0.004], [0.25, 0.092, 0.106, -0.008], [0.29, 0.06, 0.072, -0.012], [0.302, 0.02, 0.02, -0.012]], 10, 1, 2); B(k, 0.04, 0.2, -0.115, 0.03, 0.09, 0.02, c, { rz: 0.35 }); }
   else if (lk.hat === 'brim') { CY(k, 0, 0.245, -0.005, 0.17, 0.175, 0.012, c, 12); L(k, c, [[0.248, 0.096, 0.11, -0.005], [0.31, 0.078, 0.09, -0.008], [0.318, 0.04, 0.05, -0.008]], 10, 1, 2); CY(k, 0, 0.262, -0.006, 0.101, 0.103, 0.022, shade(c, 0.6), 10); }
 }
 
 function face(k, lk, lo) {
-  const sk = lk.skin, sp = lk.species || 'human', finned = sp === 'finned', wide = finned ? 1.13 : 1, jaw = lk.jaw ?? 1;
-  L(k, shade(sk, 0.86), [[-0.02, 0.05, 0.048, -0.008], [0.1, 0.043, 0.044, -0.004]], lo ? 5 : 7, 1, 0);
-  L(k, sk, [[0.066, 0.03 * jaw, 0.024, 0.058], [0.088, 0.058 * jaw, 0.066, 0.02], [0.118, 0.069 * jaw, 0.083, 0.006], [0.152, 0.081 * wide, 0.092], [0.205, 0.084 * wide, 0.097, -0.002], [0.25, 0.076 * wide, 0.09, -0.008], [0.282, 0.042, 0.052, -0.01]], lo ? 7 : 8, 0.9, 3, lo ? 0 : 0.5);
-  const ex = finned ? 0.056 : 0.032, ez = finned ? 0.079 : 0.091, ry = finned ? 0.45 : 0;
+  const sk = lk.skin, sp = lk.species || 'human', finned = sp === 'finned', lv = lo ? 0 : lvl(lk), e = 0.9, rings = skull(lk, lo ? 0 : lv);
+  L(k, shade(sk, 0.86), [[-0.03, 0.056, 0.052, -0.008], [0.02, 0.045, 0.045, -0.007], [0.105, 0.043, 0.044, -0.004]].filter((_, i) => !lo && lvl(lk) || i !== 1), lo ? 5 : by(lk, 6, 8, 12), 1, 0);
+  L(k, sk, rings, lo ? 8 : by(lk, 8, 11, 18), e, 3, 0);
+  const ex = finned ? 0.056 : 0.032, ry = finned ? 0.45 : 0, ez = front(rings, e, ex, 0.172) + 0.0025;
   for (const s of [-1, 1]) {
-    if (lo) { B(k, s * ex, 0.172, ez, 0.022, 0.012, 0.012, 0x17151a, { ry: s * ry }); continue; }
-    B(k, s * ex, 0.171, ez, 0.028, 0.013, 0.012, finned ? 0xd9a441 : 0xd8d2c8, { ry: s * ry });
-    B(k, s * ex, 0.171, ez + 0.0065, 0.012, 0.013, 0.003, 0x1b1512, { ry: s * ry });
-    B(k, s * (ex + 0.002), 0.192, ez + 0.006, 0.042, 0.011, 0.014, sp === 'human' ? shade(lk.hair, 0.8) : shade(sk, 0.62), { rz: s * (lk.stern ? 0.22 : 0.07), ry: s * (ry || 0.18) });
-    if (sp === 'human') B(k, s * 0.087, 0.162, -0.008, 0.016, 0.04, 0.026, shade(sk, 0.9), { rz: -s * 0.1 });
+    if (lo) { disc(k, 0x17151a, s * ex, 0.172, ez + 0.002, 0.016, 0.009, 4, s * ry); continue; }
+    const n = by(lk, 6, 7, 10);
+    disc(k, finned ? 0xd9a441 : 0xd8d2c8, s * ex, 0.171, ez, 0.0135, 0.0068, n, s * ry);
+    disc(k, 0x1b1512, s * (ex - 0.001) + Math.sin(s * ry) * 0.0015, 0.171, ez + 0.0014, 0.0058, 0.0064, n, s * ry);
+    const brow = sp === 'human' ? shade(lk.hair, 0.8) : shade(sk, 0.62), t = lk.stern ? 0.0055 : 0.0015;
+    ribbon(k, brow, (x, y) => front(rings, e, x, y), [[s * (ex - 0.017), 0.19 - t], [s * ex, 0.195], [s * (ex + 0.02), 0.19 + t]], 0.008, 0.006, 0.03);
+    if (lv) ribbon(k, shade(sk, 0.72), (x, y) => front(rings, e, x, y), [[s * (ex - 0.014), 0.178], [s * ex, 0.1805], [s * (ex + 0.015), 0.177]], 0.004, 0.0035, 0.03);
+    if (sp === 'human') L(k, shade(sk, 0.9), [[0.14, 0.006, 0.008, -0.004, s * 0.082], [0.155, 0.01, 0.014, -0.008, s * 0.085], [0.178, 0.011, 0.017, -0.01, s * 0.087], [0.192, 0.006, 0.01, -0.012, s * 0.085]], by(lk, 4, 6, 8));
   }
   if (lo) return;
-  L(k, shade(sk, 0.95), [[0.128, 0.018, 0.02, 0.092], [0.14, 0.012, 0.022, 0.092], [0.18, 0.005, 0.006, 0.092]], 4, 1, 1);
-  B(k, 0, 0.108, 0.088, 0.038, 0.008, 0.008, shade(sk, 0.55));
-  if (lk.beard) L(k, lk.hair, [[0.052, 0.034, 0.028, 0.056], [0.078, 0.066, 0.07, 0.024], [0.103, 0.072, 0.084, 0.008]], 8, 0.9, 1);
+  L(k, shade(sk, 0.97), [[0.126, 0.012, 0.008, 0.083], [0.134, 0.017, 0.016, 0.086], [0.145, 0.009, 0.017, 0.087], [0.178, 0.0055, 0.008, 0.085], [0.19, 0.003, 0.004, 0.084]], by(lk, 5, 6, 10), 1, 1);
+  ribbon(k, shade(sk, 0.55), (x, y) => front(rings, e, x, y), [[-0.02, 0.109], [0, 0.106], [0.02, 0.109]], 0.0055, 0.003, 0.02);
+  if (lv) ribbon(k, shade(sk, 0.82), (x, y) => front(rings, e, x, y), [[-0.013, 0.099], [0, 0.0975], [0.013, 0.099]], 0.006, 0.0025, 0.02);
+  if (lk.beard) L(k, lk.hair, [[0.048, 0.016, 0.012, 0.064], [0.062, 0.044, 0.036, 0.051], [0.082, 0.064, 0.069, 0.024], [0.1, 0.072, 0.083, 0.008], [0.116, 0.069, 0.074, -0.004]], by(lk, 8, 10, 14), 0.9, 1);
   if (lk.lens !== undefined && lk.hat !== 'goggles') { B(k, 0.034, 0.174, 0.1, 0.046, 0.036, 0.012, 0x3a3128); GLOW(k, 0.034, 0.174, 0.108, 0.03, 0.02, 0.006, lk.lens, 1.6); B(k, 0.075, 0.176, 0.062, 0.02, 0.014, 0.075, 0x3a3128, { ry: 0.45 }); }
 }
 
@@ -115,7 +213,7 @@ function lantern(k, lk, lo) {
 function helmet(k) {
   const c = 0x2a2a34, t = 0x3c3a48;
   CY(k, 0, 0.04, 0, 0.055, 0.07, 0.1, 0x1c1c23, 8);
-  L(k, c, [[0.062, 0.07, 0.08, 0.012], [0.12, 0.098, 0.105, 0.002], [0.26, 0.104, 0.108, -0.002], [0.325, 0.086, 0.09, -0.012], [0.34, 0.05, 0.055, -0.015]], 8, 0.7, 3, 0.5);
+  L(k, c, [[0.062, 0.07, 0.08, 0.012], [0.12, 0.098, 0.105, 0.002], [0.26, 0.104, 0.108, -0.002], [0.306, 0.097, 0.101, -0.008], [0.332, 0.072, 0.076, -0.013], [0.345, 0.03, 0.034, -0.015]], 8, 0.7, 3, 0.5);
   B(k, 0, 0.19, 0.102, 0.135, 0.215, 0.018, t); B(k, 0, 0.19, 0.111, 0.034, 0.17, 0.006, 0x121117);
   GLOW(k, 0, 0.19, 0.115, 0.013, 0.145, 0.004, 0xa06bff, 2.4);
   B(k, 0, 0.318, -0.01, 0.028, 0.035, 0.18, t); B(k, 0, 0.1, -0.085, 0.17, 0.05, 0.05, t, { rx: 0.25 });
@@ -136,124 +234,201 @@ function headGeo(k, lk, lo) {
 const metal = lk => lk.species === 'automaton';
 
 function torsoGeo(k, lk) {
-  const w = lk.build ?? 1, c = lk.coat, c2 = lk.coat2, dk = shade(c, 0.62);
+  const w = lk.build ?? 1, c = lk.coat, c2 = lk.coat2, dk = shade(c, 0.62), lv = lvl(lk), n = by(lk, 8, 10, 18);
   if (metal(lk)) {
-    L(k, shade(lk.skin, 0.45), [[0.0, 0.085, 0.07], [0.17, 0.065, 0.055]], 6);
-    for (const y of [0.05, 0.11]) CY(k, 0, y, 0, 0.09, 0.09, 0.022, lk.skin, 8);
-    L(k, c, [[0.17, 0.11 * w, 0.085], [0.3, 0.165 * w, 0.11], [0.46, 0.17 * w, 0.11], [0.54, 0.1, 0.075]], 8, 0.7);
+    L(k, shade(lk.skin, 0.45), [[0.0, 0.085, 0.07], [0.17, 0.065, 0.055]], 8);
+    for (const y of [0.05, 0.11]) CY(k, 0, y, 0, 0.09, 0.09, 0.022, lk.skin, 12);
+    L(k, c, [[0.17, 0.11 * w, 0.085], [0.21, 0.142 * w, 0.102], [0.3, 0.165 * w, 0.11], [0.46, 0.17 * w, 0.11], [0.515, 0.145 * w, 0.098], [0.54, 0.1, 0.075]], 12, 0.7);
     B(k, 0, 0.38, 0.108, 0.13, 0.15, 0.015, c2); GLOW(k, 0, 0.41, 0.119, 0.05, 0.018, 0.006, lk.glow ?? 0xffb45a, 1.6);
     for (let i = 0; i < 3; i++) B(k, 0, 0.355 - i * 0.022, 0.119, 0.085, 0.008, 0.006, 0x24262e);
-    CY(k, 0, 0.56, 0, 0.045, 0.06, 0.05, lk.skin, 8); B(k, 0, 0.36, -0.12, 0.17, 0.2, 0.04, shade(c, 0.75));
+    CY(k, 0, 0.56, 0, 0.045, 0.06, 0.05, lk.skin, 10); B(k, 0, 0.36, -0.12, 0.17, 0.2, 0.04, shade(c, 0.75));
     return;
   }
-  L(k, c, [[0.0, 0.14 * w, 0.098 * w], [0.12, 0.129 * w, 0.09 * w], [0.29, 0.162 * w, 0.114 * w, 0.006], [0.42, 0.184 * w, 0.116, 0.006], [0.505, 0.176 * w, 0.094, -0.004], [0.55, 0.105, 0.072, -0.006], [0.585, 0.058, 0.054, -0.006]], 8, 0.75, 3, 0.5);
+  const rings = at(lv, [[0.0, 0.14 * w, 0.094 * w], [0.06, 0.131 * w, 0.089 * w, 0, 0, 2], [0.12, 0.127 * w, 0.087 * w], [0.2, 0.14 * w, 0.097 * w, 0.002, 0, 1], [0.29, 0.161 * w, 0.109 * w, 0.006], [0.36, 0.175 * w, 0.112, 0.007, 0, 1],
+    [0.42, 0.183 * w, 0.112, 0.006], [0.47, 0.185 * w, 0.104, 0.001, 0, 2], [0.508, 0.173 * w, 0.092, -0.004], [0.536, 0.14 * w, 0.081, -0.006, 0, 1], [0.558, 0.098, 0.07, -0.006], [0.588, 0.056, 0.052, -0.006]]);
+  L(k, c, rings, n, 0.75, 3, 0.5);
   const fz = y => (y < 0.12 ? 0.09 : y < 0.29 ? lerp(0.09, 0.12, (y - 0.12) / 0.17) : 0.122) * (y < 0.3 ? w : 1) - 0.004;
+  const zf = (x, y) => front(rings, 0.75, x, y), zb = (x, y) => { const [, , cz] = section(rings, y); return 2 * cz - zf(x, y); };
+  const strip = (col, path, wid, lift) => ribbon(k, col, zf, path, wid, lift, by(lk, 0.1, 0.075, 0.05));
   if (lk.trooper) {
-    L(k, 0x3a3947, [[0.27, 0.15 * w, 0.118, 0.014], [0.36, 0.182 * w, 0.132, 0.012], [0.49, 0.168 * w, 0.112, 0.004]], 8, 0.6, 3, 0.5);
+    L(k, 0x3a3947, [[0.262, 0.135 * w, 0.108, 0.014], [0.285, 0.155 * w, 0.121, 0.014], [0.36, 0.182 * w, 0.132, 0.012], [0.49, 0.168 * w, 0.112, 0.004]], 8, 0.6, 3, 0.5);
     for (let i = 0; i < 3; i++) B(k, 0, 0.215 - i * 0.055, fz(0.2) + 0.002, 0.19 - i * 0.012, 0.045, 0.02, 0x33323f);
     B(k, 0, 0.4, 0.143, 0.012, 0.14, 0.008, 0x8f8aa0); B(k, -0.085, 0.43, 0.138, 0.05, 0.02, 0.01, 0x6c4aa8);
-    L(k, 0x22222b, [[0.52, 0.11, 0.09, -0.004], [0.6, 0.082, 0.078, -0.008]], 10, 0.9, 0);
-    B(k, 0, 0.33, -0.135, 0.22, 0.24, 0.07, 0x26262f); for (const x of [-0.06, 0.06]) CY(k, x, 0.36, -0.175, 0.028, 0.028, 0.17, 0x44424f, 6);
+    L(k, 0x22222b, [[0.52, 0.11, 0.09, -0.004], [0.6, 0.082, 0.078, -0.008]], 9, 0.9, 0);
+    B(k, 0, 0.33, -0.135, 0.22, 0.24, 0.07, 0x26262f); for (const x of [-0.06, 0.06]) CY(k, x, 0.36, -0.175, 0.028, 0.028, 0.17, 0x44424f, 7);
     return;
   }
-  // shirt, zip and lapels
-  B(k, 0, 0.43, 0.108, 0.07, 0.17, 0.015, c2, { rx: -0.08 });
-  for (const s of [-1, 1]) B(k, s * 0.052, 0.435, 0.116, 0.04, 0.17, 0.014, dk, { rz: -s * 0.24, rx: -0.08 });
-  B(k, 0.0, 0.2, fz(0.22) + 0.002, 0.016, 0.28, 0.012, dk, { rx: 0.1 });
-  
-  L(k, lk.collar ?? dk, [[0.54, 0.09, 0.08, -0.008], [0.595, 0.068, 0.066, -0.016]], 8, 1, 0);
+  // shirt, zip and lapels, lying on the chest
+  strip(c2, [[0, 0.345], [0, 0.55]], 0.066, 0.004);
+  for (const s of [-1, 1]) strip(dk, [[s * 0.012, 0.335], [s * 0.052, 0.45], [s * 0.058, 0.548]], 0.034, 0.008);
+  strip(dk, [[0, 0.055], [0, 0.34]], 0.013, 0.004);
+  if (lv === 2) { // seams, pocket flap and a stitched yoke
+    for (const s of [-1, 1]) strip(shade(c, 0.78), [[s * 0.098 * w, 0.07], [s * 0.105 * w, 0.25], [s * 0.13 * w, 0.38], [s * 0.145, 0.47]], 0.008, 0.003);
+    ribbon(k, shade(c, 0.72), zb, [[-0.15, 0.47], [0, 0.45], [0.15, 0.47]], 0.012, 0.004, 0.05, -1);
+  }
+  L(k, lk.collar ?? dk, [[0.535, 0.094, 0.082, -0.008], [0.566, 0.078, 0.073, -0.012], [0.597, 0.068, 0.066, -0.016]], by(lk, 8, 10, 16), 1, 0);
   if (lk.hero) {
-    for (const s of [-1, 1]) { CY(k, s * 0.045, 0.522, 0.104, 0.014, 0.002, 0.05, 0xece3cc, 5, { rz: s * 0.3, rx: -0.15 }); }
-    B(k, -0.092, 0.37, 0.118, 0.07, 0.05, 0.012, shade(c, 0.8)); 
+    for (const s of [-1, 1]) strip(0xece3cc, [[s * 0.03, 0.548], [s * 0.055, 0.522], [s * 0.074, 0.5]], 0.024, 0.02);
+    strip(shade(c, 0.76), [[-0.125, 0.37], [-0.062, 0.37]], 0.048, 0.006);
+    strip(0xd9a441, [[-0.122, 0.395], [-0.064, 0.395]], 0.007, 0.009);
   }
   if (lk.scarf !== undefined) {
     const s = lk.scarf;
-    L(k, s, [[0.525, 0.095, 0.085, 0.004], [0.56, 0.085, 0.084, 0.002], [0.598, 0.06, 0.06, -0.006]], 6, 1, 0);
-    B(k, 0.052, 0.44, 0.122, 0.055, 0.17, 0.018, s, { rz: 0.16, rx: -0.12 }); B(k, 0.035, 0.53, 0.092, 0.06, 0.04, 0.035, shade(s, 0.85));
+    L(k, s, [[0.522, 0.09, 0.082, 0.004], [0.54, 0.1, 0.09, 0.004], [0.562, 0.085, 0.082, 0.002], [0.578, 0.082, 0.083, 0], [0.6, 0.058, 0.058, -0.006]], by(lk, 8, 10, 16), 1, 0);
+    strip(s, [[0.04, 0.545], [0.052, 0.47], [0.068, 0.37]], 0.05, 0.014); strip(shade(s, 0.82), [[0.014, 0.548], [0.022, 0.47], [0.028, 0.415]], 0.034, 0.011);
   }
-  if (lk.sash !== undefined) B(k, 0, 0.3, fz(0.32) + 0.004, 0.055, 0.45, 0.012, lk.sash, { rz: -0.66, rx: 0.04 });
-  if (lk.officer) for (const s of [-1, 1]) { B(k, s * 0.135, 0.54, -0.005, 0.085, 0.022, 0.07, 0x8f8aa0, { rz: -s * 0.22 }); for (let i = 0; i < 3; i++) B(k, s * 0.04, 0.36 - i * 0.07, 0.122 - i * 0.008, 0.018, 0.018, 0.012, 0xb9b4c8); }
-  if (lk.vest !== undefined) for (const s of [-1, 1]) B(k, s * 0.093 * w, 0.31, fz(0.31) - 0.004, 0.09 * w, 0.34, 0.022, lk.vest, { rz: -s * 0.08 });
-  if (lk.apron !== undefined) { B(k, 0, 0.23, 0.118 * w, 0.2 * w, 0.36, 0.014, lk.apron, { rx: 0.06 }); for (const s of [-1, 1]) B(k, s * 0.07, 0.47, 0.118, 0.022, 0.16, 0.012, shade(lk.apron, 0.7)); B(k, 0, 0.17, 0.132 * w, 0.11, 0.07, 0.01, shade(lk.apron, 0.8)); }
+  if (lk.sash !== undefined) strip(lk.sash, [[-0.135, 0.13], [0.0, 0.31], [0.14, 0.5]], 0.052, 0.012);
+  if (lk.officer) for (const s of [-1, 1]) { L(k, 0x8f8aa0, [[0.522, 0.03, 0.026, -0.005, s * 0.125], [0.54, 0.048, 0.04, -0.005, s * 0.135], [0.556, 0.03, 0.028, -0.005, s * 0.128]], 8, 0.7); for (let i = 0; i < 3; i++) disc(k, 0xb9b4c8, s * 0.045, 0.36 - i * 0.07, zf(s * 0.045, 0.36 - i * 0.07) + 0.008, 0.011, 0.011, 8); }
+  if (lk.vest !== undefined) for (const s of [-1, 1]) strip(lk.vest, [[s * 0.082 * w, 0.14], [s * 0.098 * w, 0.32], [s * 0.094 * w, 0.49]], 0.085 * w, 0.01);
+  if (lk.apron !== undefined) { strip(lk.apron, [[0, 0.05], [0, 0.41]], 0.2 * w, 0.014); for (const s of [-1, 1]) strip(shade(lk.apron, 0.7), [[s * 0.07, 0.39], [s * 0.066, 0.56]], 0.022, 0.012); strip(shade(lk.apron, 0.8), [[-0.055, 0.17], [0.055, 0.17]], 0.07, 0.019); }
   if (lk.poncho !== undefined) {
-    const p = lk.poncho;
-    L(k, p, [[0.19, 0.25, 0.155], [0.36, 0.262, 0.145], [0.5, 0.228, 0.11, -0.004], [0.59, 0.078, 0.072, -0.008]], 10, 0.8, 0);
-    L(k, shade(p, 0.55), [[0.165, 0.253, 0.157], [0.195, 0.254, 0.159]], 10, 0.8, 0);
+    const p = lk.poncho, m = by(lk, 10, 13, 16);
+    L(k, p, [[0.19, 0.25, 0.155], [0.28, 0.26, 0.152], [0.36, 0.262, 0.145], [0.45, 0.246, 0.125, -0.002], [0.505, 0.222, 0.108, -0.004], [0.548, 0.16, 0.09, -0.006], [0.59, 0.078, 0.072, -0.008]], m, 0.8, 0);
+    L(k, shade(p, 0.55), [[0.165, 0.253, 0.157], [0.195, 0.254, 0.159]], m, 0.8, 0);
     B(k, 0.11, 0.33, 0.148, 0.08, 0.075, 0.012, 0xc4562a, { rz: 0.15, rx: -0.06 }); B(k, -0.09, 0.25, 0.156, 0.065, 0.055, 0.012, 0xb59a78, { rz: -0.2 }); B(k, -0.03, 0.42, -0.14, 0.11, 0.08, 0.012, 0x6b1f24, { rz: 0.1, rx: 0.08 });
   }
   if (lk.pack) {
-    const pc = lk.hero ? 0x4a4e58 : shade(c2, 0.8);
-    L(k, pc, [[0.17, 0.085, 0.04, -0.15], [0.24, 0.115, 0.062, -0.158], [0.46, 0.108, 0.058, -0.152], [0.5, 0.075, 0.035, -0.14]], 6, 0.65, 3, 0.5);
+    const pc = lk.hero ? 0x4a4e58 : shade(c2, 0.8), m = by(lk, 6, 8, 12);
+    L(k, pc, [[0.17, 0.085, 0.04, -0.15], [0.195, 0.105, 0.056, -0.155], [0.25, 0.116, 0.064, -0.158], [0.44, 0.11, 0.06, -0.153], [0.485, 0.093, 0.048, -0.146], [0.503, 0.06, 0.028, -0.138]], m, 0.65, 3, 0.5);
     for (const s of [-1, 1]) {
-      B(k, s * 0.092, 0.42, 0.108, 0.028, 0.24, 0.016, 0x2e2a28, { rx: -0.12 });
-      if (lk.hero) { CY(k, s * 0.085, 0.3, -0.215, 0.038, 0.038, 0.2, 0x7d8590, 5); CY(k, s * 0.085, 0.17, -0.215, 0.028, 0.043, 0.06, 0x24262e, 5); GLOW(k, s * 0.085, 0.137, -0.215, 0.035, 0.008, 0.035, 0x59d8ff, 1.3); }
+      strip(0x2e2a28, [[s * 0.1, 0.3], [s * 0.094, 0.45], [s * 0.086, 0.54]], 0.027, 0.02);
+      if (lk.hero) { L(k, 0x7d8590, [[0.198, 0.031, 0.031, -0.215, s * 0.085], [0.215, 0.039, 0.039, -0.215, s * 0.085], [0.385, 0.039, 0.039, -0.215, s * 0.085], [0.408, 0.028, 0.028, -0.215, s * 0.085], [0.418, 0.008, 0.008, -0.215, s * 0.085]], 12); CY(k, s * 0.085, 0.17, -0.215, 0.028, 0.043, 0.06, 0x24262e, 12); for (const y of [0.245, 0.355]) CY(k, s * 0.085, y, -0.215, 0.0405, 0.0405, 0.012, 0x2b6e73, 12); GLOW(k, s * 0.085, 0.137, -0.215, 0.035, 0.008, 0.035, 0x59d8ff, 1.3); }
     }
     B(k, 0, 0.41, -0.222, 0.07, 0.06, 0.02, lk.hero ? 0x2b6e73 : 0x24262e);
   }
 }
 
+// ---------------------------------------------------------------- the hero's coat tails: cloth inside the hip mesh
+const HEM = [0, 0.3, 0.62, 0.9, 1], COLS = 7, TAIL = [[0.94, 2.93], [3.35, 5.34]];
+const clothRest = (a, t) => [Math.sin(a) * lerp(0.157, 0.19, t), lerp(0.035, -0.285 - 0.075 * Math.max(0, -Math.cos(a)), t), Math.cos(a) * lerp(0.125, 0.155, t)];
+function coatTails(k, lk) {
+  const rest = [], ang = [], depth = [], tri = [], R = HEM.length;
+  for (const [a0, a1] of TAIL) for (let c = 0; c < COLS; c++) for (const t of HEM) { const a = lerp(a0, a1, c / (COLS - 1)); ang.push(a); depth.push(t); rest.push(...clothRest(a, t)); }
+  const start = k.l.reduce((n, e) => n + e.p.length / 3, 0);
+  const strip = (col, r0, r1, side) => {
+    const v = [];
+    for (let p = 0; p < 2; p++) for (let c = 0; c < COLS - 1; c++) for (let r = r0; r < r1; r++) {
+      const i = (p * COLS + c) * R + r, q = side > 0 ? [i, i + 1, i + R + 1, i, i + R + 1, i + R] : [i, i + R + 1, i + 1, i, i + R, i + R + 1];
+      for (const id of q) { tri.push(id * 2 + (side > 0 ? 0 : 1)); v.push(...rest.slice(id * 3, id * 3 + 3)); }
+    }
+    soup(k, col, v);
+  };
+  strip(lk.coat, 0, R - 2, 1); strip(shade(lk.coat, 0.55), R - 2, R - 1, 1); strip(shade(lk.coat, 0.42), 0, R - 1, -1);
+  return { start, rest, ang, depth, tri };
+}
+const cq = new THREE.Quaternion(), th = [V3(), V3()];
+function drape(cl, j, st, dt, fall) {
+  const { rest, ang, depth, tri, start, off, pos, nor, attr } = cl, R = HEM.length, v = clamp(st.v, -3, 7.5), air = st.air, seat = Math.max(st.sit, st.ride);
+  const k = dt > 0 ? 1 - Math.exp(-9 * dt) : 1;
+  th[0].set(0, -1, 0).applyQuaternion(j.legL.quaternion); th[1].set(0, -1, 0).applyQuaternion(j.legR.quaternion);
+  for (let i = 0; i < ang.length; i++) {
+    const a = ang[i], t = depth[i], ux = Math.sin(a), uz = Math.cos(a), o = i * 3, w = Math.pow(t, 1.4);
+    const stir = Math.min(1, Math.abs(v) / 4 + air), flap = Math.sin(st.t * 11 + a * 2.6 + t * 2) * 0.016 * w * stir;
+    const out = (air * 0.075 + Math.abs(v) * 0.004) * w + flap;
+    const tx = ux * out, ty = (air * 0.085 + Math.max(0, v) * 0.008 * Math.max(0, -uz) + seat * 0.16) * w + flap * 0.6, tz = uz * out - v * 0.019 * w * (1 - fall) - seat * 0.04 * w;
+    off[o] += (tx - off[o]) * k; off[o + 1] += (ty - off[o + 1]) * k; off[o + 2] += (tz - off[o + 2]) * k;
+    let x = rest[o] + off[o], y = rest[o + 1] + off[o + 1], z = rest[o + 2] + off[o + 2];
+    if (t > 0) for (let l = 0; l < 2; l++) { // never inside a thigh
+      const d = th[l], leg = l ? j.legR : j.legL, along = clamp((leg.position.y - y) / Math.max(-d.y, 0.4), 0, THIGH);
+      const qx = leg.position.x + d.x * along, qz = leg.position.z + d.z * along, r = lerp(0.097, 0.078, along / THIGH), lat = Math.abs(qx * uz - qz * ux);
+      if (lat >= r) continue;
+      const push = qx * ux + qz * uz + Math.sqrt(r * r - lat * lat) + 0.012 - (x * ux + z * uz);
+      if (push > 0) { x += ux * push; z += uz * push; }
+    }
+    pos[o] = x; pos[o + 1] = y; pos[o + 2] = z;
+  }
+  for (let i = 0; i < ang.length; i++) {
+    const c = (i / R | 0) % COLS, r = i % R, a = (c > 0 ? i - R : i) * 3, b = (c < COLS - 1 ? i + R : i) * 3, u_ = (r > 0 ? i - 1 : i) * 3, d = (r < R - 1 ? i + 1 : i) * 3;
+    const ax = pos[b] - pos[a], ay = pos[b + 1] - pos[a + 1], az = pos[b + 2] - pos[a + 2], bx = pos[d] - pos[u_], by_ = pos[d + 1] - pos[u_ + 1], bz = pos[d + 2] - pos[u_ + 2];
+    const x = by_ * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by_ * ax, l = Math.hypot(x, y, z) || 1;
+    nor[i * 3] = x / l; nor[i * 3 + 1] = y / l; nor[i * 3 + 2] = z / l;
+  }
+  const p = attr.position.array, nm = attr.normal.array;
+  for (let n = 0; n < tri.length; n++) {
+    const id = tri[n] >> 1, s = tri[n] & 1 ? -1 : 1, q = (start + n) * 3, o = id * 3;
+    p[q] = pos[o]; p[q + 1] = pos[o + 1]; p[q + 2] = pos[o + 2]; nm[q] = nor[o] * s; nm[q + 1] = nor[o + 1] * s; nm[q + 2] = nor[o + 2] * s;
+  }
+  attr.position.needsUpdate = attr.normal.needsUpdate = true;
+}
+
 function hipsGeo(k, lk) {
-  const w = lk.build ?? 1;
-  if (metal(lk)) { L(k, lk.coat2, [[-0.08, 0.075, 0.06], [-0.02, 0.13, 0.09], [0.04, 0.1, 0.075]], 8, 0.7); for (const s of [-1, 1]) CY(k, s * 0.1, -0.01, 0, 0.048, 0.048, 0.05, lk.skin, 8, { rz: PI / 2 }); return; }
-  L(k, lk.trousers, [[-0.1, 0.085 * w, 0.072], [-0.035, 0.147 * w, 0.103 * w], [0.05, 0.138 * w, 0.097 * w]], 8, 0.8, 1, 0.5);
+  const w = lk.build ?? 1, n = by(lk, 8, 11, 18), lv = lvl(lk);
+  if (metal(lk)) { L(k, lk.coat2, [[-0.08, 0.075, 0.06], [-0.055, 0.115, 0.082], [-0.02, 0.13, 0.09], [0.04, 0.1, 0.075]], 12, 0.7); for (const s of [-1, 1]) CY(k, s * 0.1, -0.01, 0, 0.048, 0.048, 0.05, lk.skin, 12, { rz: PI / 2 }); return; }
+  L(k, lk.trousers, at(lv, [[-0.118, 0.045 * w, 0.045], [-0.098, 0.1 * w, 0.078, 0, 0, 1], [-0.036, 0.146 * w, 0.101 * w], [0.012, 0.145 * w, 0.101 * w, 0, 0, 2], [0.05, 0.137 * w, 0.096 * w]]), n, 0.8, 1, 0.5);
   const belt = lk.belt ?? 0x332a24;
-  L(k, belt, [[0.015, 0.149 * w, 0.107 * w], [0.068, 0.145 * w, 0.104 * w]], 8, 0.8, 0, 0.5);
+  L(k, belt, [[0.014, 0.149 * w, 0.106 * w], [0.022, 0.152 * w, 0.109 * w, 0, 0, 2], [0.06, 0.149 * w, 0.107 * w, 0, 0, 2], [0.069, 0.144 * w, 0.102 * w]].filter(r => (r[5] || 0) <= lv), n, 0.8, 0, 0.5);
   B(k, 0, 0.042, 0.108 * w, 0.05, 0.042, 0.012, lk.trooper || lk.officer ? 0x8f8aa0 : 0xd9a441);
-  if (lk.hero || lk.trooper || lk.pouches) for (const [x, z, a] of [[0.1, 0.085, 0.55], [-0.09, -0.098, PI]]) { B(k, x * w, 0.012, z * w, 0.062, 0.075, 0.038, shade(belt, 1.5), { ry: a }); }
-  if (lk.hero) { B(k, -0.168, -0.07, 0.005, 0.035, 0.14, 0.075, 0x4b3527, { rx: -0.12 }); B(k, -0.16, 0.015, 0.0, 0.016, 0.07, 0.04, 0x332a24); }
+  if (lk.hero || lk.trooper || lk.pouches) for (const [x, z, a] of [[0.1, 0.085, 0.55], [-0.09, -0.098, PI]]) { B(k, x * w, 0.012, z * w, 0.062, 0.075, 0.038, shade(belt, 1.5), { ry: a }); B(k, x * w, 0.04, z * w, 0.068, 0.022, 0.044, shade(belt, 1.15), { ry: a }); }
+  if (lk.hero) { L(k, 0x4b3527, [[-0.142, 0.012, 0.022, -0.012, -0.168], [-0.125, 0.018, 0.033, -0.008, -0.17], [-0.06, 0.021, 0.04, 0.002, -0.17], [-0.002, 0.018, 0.038, 0.012, -0.166]], 10, 0.6); B(k, -0.16, 0.015, 0.0, 0.016, 0.07, 0.04, 0x332a24); }
   if (lk.apron !== undefined) B(k, 0, -0.08, 0.115 * w, 0.21 * w, 0.24, 0.014, lk.apron, { rx: -0.06 });
+  if (lk.hero) return coatTails(k, lk);
 }
 
 function thighGeo(k, lk, s) {
-  const w = lk.build ?? 1;
-  if (metal(lk)) { CY(k, 0, -0.2, 0, 0.04, 0.032, 0.36, lk.skin, 7); B(k, 0, -0.17, 0.03, 0.065, 0.22, 0.025, lk.coat); CY(k, 0, -THIGH, 0, 0.042, 0.042, 0.085, shade(lk.skin, 0.45), 7, { rz: PI / 2 }); return; }
-  L(k, lk.trousers, [[0.03, 0.072 * w, 0.078 * w], [-0.08, 0.087 * w, 0.09 * w, 0, s * 0.004], [-0.28, 0.07 * w, 0.073 * w], [-THIGH - 0.01, 0.059, 0.063]], 6, 0.85, 3, 0.5);
+  const w = lk.build ?? 1, lv = lvl(lk), n = by(lk, 6, 8, 14);
+  if (metal(lk)) { CY(k, 0, -0.2, 0, 0.04, 0.032, 0.36, lk.skin, 10); L(k, lk.coat, [[-0.285, 0.022, 0.008, 0.03], [-0.25, 0.035, 0.015, 0.03], [-0.09, 0.035, 0.015, 0.03], [-0.055, 0.022, 0.008, 0.03]], 8, 0.6); CY(k, 0, -THIGH, 0, 0.042, 0.042, 0.085, shade(lk.skin, 0.45), 10, { rz: PI / 2 }); return; }
+  L(k, lk.trousers, at(lv, [[0.05, 0.03 * w, 0.035, 0, 0, 1], [0.03, 0.068 * w, 0.075 * w], [-0.04, 0.084 * w, 0.089 * w, 0, s * 0.003], [-0.12, 0.084 * w, 0.087 * w, 0, s * 0.004, 1], [-0.28, 0.069 * w, 0.072 * w], [-0.38, 0.059, 0.063, 0, 0, 1], [-THIGH - 0.008, 0.053, 0.056], [-THIGH - 0.036, 0.03, 0.033, 0, 0, 1]]), n, 0.9, 3, 0.5);
   if (lk.trooper || lk.robe || lk.tails) { // coat panels travel with the leg
     const c = lk.trooper ? 0x2e2e39 : lk.coat, len = lk.trooper ? -0.4 : lk.robe ? -0.45 : -0.24;
-    for (const [z, rx] of [[0.092, -0.035], [-0.096, 0.06]]) B(k, s * 0.008, (len + 0.02) / 2, z * w, 0.14 * w, -len + 0.02, 0.022, c, { rx });
-    B(k, s * 0.087 * w, (len + 0.02) / 2, 0, 0.022, -len + 0.02, 0.19 * w, c, { rz: s * 0.04 });
-    B(k, s * 0.09 * w, len + 0.012, 0, 0.028, 0.022, 0.2 * w, lk.trooper ? 0x6c4aa8 : shade(c, 0.65));
-  } else if (lk.pouches) B(k, s * 0.076 * w, -0.22, 0, 0.022, 0.1, 0.07, shade(lk.trousers, 1.25));
+    panel(k, c, shade(c, 0.55), lk.trooper ? 0x6c4aa8 : shade(c, 0.65), s, 0.025, len, 0.094 * w, 0.099 * w, by(lk, 6, 9, 12));
+  } else if (lk.pouches) L(k, shade(lk.trousers, 1.25), [[-0.272, 0.008, 0.022, 0, s * 0.072 * w], [-0.255, 0.015, 0.037, 0, s * 0.075 * w], [-0.185, 0.015, 0.037, 0, s * 0.081 * w], [-0.17, 0.008, 0.025, 0, s * 0.08 * w]], 8, 0.5);
 }
 
 function shinGeo(k, lk, s) {
-  if (metal(lk)) { CY(k, 0, -0.2, 0, 0.033, 0.026, 0.34, lk.skin, 7); L(k, lk.coat, [[-0.33, 0.046, 0.05, 0.006], [-0.14, 0.044, 0.048, 0.01], [-0.08, 0.028, 0.03, 0.01]], 6, 0.8); CY(k, 0, -SHIN, 0, 0.03, 0.03, 0.07, shade(lk.skin, 0.45), 7, { rz: PI / 2 }); return; }
+  const lv = lvl(lk), n = by(lk, 6, 8, 14);
+  if (metal(lk)) { CY(k, 0, -0.2, 0, 0.033, 0.026, 0.34, lk.skin, 10); L(k, lk.coat, [[-0.33, 0.046, 0.05, 0.006], [-0.22, 0.047, 0.052, 0.009], [-0.12, 0.042, 0.046, 0.01], [-0.08, 0.028, 0.03, 0.01]], 10, 0.8); CY(k, 0, -SHIN, 0, 0.03, 0.03, 0.07, shade(lk.skin, 0.45), 10, { rz: PI / 2 }); return; }
   const boot = lk.boot ?? 0x2e2623;
-  L(k, lk.trousers, [[0.015, 0.06, 0.065], [-0.09, 0.064, 0.072, -0.006], [-0.23, 0.05, 0.055]], 6, 0.85, 1, 0.5);
-  L(k, boot, [[-SHIN - 0.02, 0.048, 0.054], [-0.31, 0.047, 0.055], [-0.19, 0.066, 0.074, -0.004]], 6, 0.85, 3, 0.5);
-  L(k, shade(boot, 1.45), [[-0.215, 0.067, 0.075, -0.004], [-0.182, 0.072, 0.08, -0.004]], 6, 0.85, 0, 0.5);
-  if (lk.trooper) { B(k, 0, -0.16, 0.063, 0.075, 0.2, 0.025, 0x3a3947, { rx: -0.05 }); B(k, 0, -0.035, 0.064, 0.085, 0.07, 0.035, 0x46445a); }
-  else B(k, 0, -0.3, 0.056, 0.082, 0.018, 0.012, 0x8d8f96);
+  L(k, lk.trousers, at(lv, [[0.045, 0.028, 0.03, 0, 0, 1], [0.022, 0.056, 0.06], [-0.035, 0.06, 0.065, -0.001, 0, 1], [-0.1, 0.064, 0.072, -0.007], [-0.16, 0.059, 0.066, -0.005, 0, 2], [-0.23, 0.05, 0.055]]), n, 0.9, 1, 0.5);
+  L(k, boot, at(lv, [[-SHIN - 0.025, 0.046, 0.052], [-0.37, 0.042, 0.048, 0, 0, 1], [-0.31, 0.047, 0.055], [-0.25, 0.058, 0.066, -0.004, 0, 2], [-0.19, 0.066, 0.074, -0.004]]), n, 0.85, 3, 0.5);
+  L(k, shade(boot, 1.45), [[-0.218, 0.066, 0.074, -0.004], [-0.2, 0.072, 0.081, -0.004, 0, 1], [-0.18, 0.069, 0.077, -0.004]].filter(r => (r[5] || 0) <= lv), n, 0.85, 0, 0.5);
+  if (lk.trooper && !lv) { B(k, 0, -0.16, 0.063, 0.075, 0.2, 0.025, 0x3a3947, { rx: -0.05 }); B(k, 0, -0.035, 0.064, 0.085, 0.07, 0.035, 0x46445a); }
+  else if (lk.trooper) { L(k, 0x3a3947, [[-0.27, 0.026, 0.008, 0.062], [-0.22, 0.04, 0.016, 0.062], [-0.09, 0.044, 0.018, 0.062], [-0.06, 0.03, 0.01, 0.06]], 7, 0.6); L(k, 0x46445a, [[-0.078, 0.028, 0.012, 0.06], [-0.045, 0.048, 0.028, 0.056], [-0.002, 0.038, 0.022, 0.054], [0.018, 0.016, 0.01, 0.052]], 7, 0.8); }
+  else L(k, 0x8d8f96, [[-0.31, 0.052, 0.06], [-0.29, 0.052, 0.06]], n, 0.85, 0, 0.5);
 }
 
 function footGeo(k, lk) {
-  const c = metal(lk) ? shade(lk.skin, 0.6) : lk.boot ?? 0x2e2623;
-  L(k, c, [[-0.065, 0.056, 0.118, 0.045], [-0.03, 0.056, 0.11, 0.038], [0.012, 0.047, 0.06, -0.004]], 6, 0.6, 2, 0.5);
-  L(k, shade(c, 0.55), [[-ANKLE, 0.058, 0.122, 0.046], [-0.063, 0.062, 0.127, 0.046]], 6, 0.6, 3, 0.5);
+  const c = metal(lk) ? shade(lk.skin, 0.6) : lk.boot ?? 0x2e2623, n = by(lk, 6, 9, 16);
+  L(k, c, at(lvl(lk), [[-0.066, 0.055, 0.117, 0.045], [-0.04, 0.057, 0.114, 0.042, 0, 1], [-0.02, 0.054, 0.094, 0.028, 0, 1], [-0.002, 0.049, 0.064, 0.002], [0.02, 0.044, 0.05, -0.006, 0, 1]]), n, 0.75, 2, 0.5);
+  L(k, shade(c, 0.55), [[-ANKLE, 0.057, 0.12, 0.046], [-ANKLE + 0.008, 0.062, 0.127, 0.046, 0, 1], [-0.062, 0.06, 0.124, 0.046]].filter(r => (r[5] || 0) <= lvl(lk)), n, 0.7, 3, 0.5);
 }
 
 function upperGeo(k, lk, s) {
-  const w = lk.build ?? 1;
-  if (metal(lk)) { CY(k, 0, 0, 0, 0.055, 0.055, 0.075, lk.coat, 8, { rz: PI / 2 }); CY(k, 0, -0.14, 0, 0.033, 0.028, 0.25, lk.skin, 7); CY(k, 0, -UPPER, 0, 0.036, 0.036, 0.07, shade(lk.skin, 0.45), 7, { rz: PI / 2 }); return; }
+  const w = lk.build ?? 1, lv = lvl(lk), n = by(lk, 6, 8, 14);
+  if (metal(lk)) { CY(k, 0, 0, 0, 0.055, 0.055, 0.075, lk.coat, 12, { rz: PI / 2 }); CY(k, 0, -0.14, 0, 0.033, 0.028, 0.25, lk.skin, 10); CY(k, 0, -UPPER, 0, 0.036, 0.036, 0.07, shade(lk.skin, 0.45), 10, { rz: PI / 2 }); return; }
   const c = lk.sleeve ?? lk.coat;
-  L(k, c, [[0.048, 0.03 * w, 0.035, 0, -s * 0.018], [0.008, 0.062 * w, 0.066 * w, 0, -s * 0.004], [-0.09, 0.057 * w, 0.06 * w], [-UPPER - 0.01, 0.044, 0.047]], 6, 0.85, 3, 0.5);
-  if (lk.trooper) { L(k, 0x3a3947, [[-0.085, 0.078, 0.082, 0, s * 0.012], [0.02, 0.08, 0.084, 0, s * 0.008], [0.072, 0.04, 0.052]], 8, 0.7, 2, 0.5); B(k, s * 0.092, -0.06, 0, 0.012, 0.022, 0.1, 0x8f8aa0); }
-  else if (lk.hero && s > 0) { L(k, 0x2b6e73, [[-0.095, 0.072, 0.082, 0, 0.018], [0.01, 0.082, 0.086, 0, 0.012], [0.072, 0.045, 0.055]], 7, 0.75, 2, 0.5); B(k, 0.096, -0.055, 0, 0.014, 0.018, 0.13, 0xc9c2b4); }
-  else if (lk.pad !== undefined && (s > 0) === (lk.padSide !== 'R')) L(k, lk.pad, [[-0.07, 0.07, 0.078, 0, s * 0.014], [0.02, 0.076, 0.08, 0, s * 0.008], [0.066, 0.04, 0.05]], 7, 0.75, 2, 0.5);
+  L(k, c, at(lv, [[0.058, 0.014 * w, 0.017, 0, -s * 0.022, 1], [0.045, 0.042 * w, 0.047 * w, 0, -s * 0.014], [0.018, 0.06 * w, 0.065 * w, 0, -s * 0.006], [-0.03, 0.062 * w, 0.065 * w, 0, 0, 1], [-0.1, 0.055 * w, 0.058 * w], [-0.2, 0.047, 0.05, 0, 0, 1], [-UPPER - 0.006, 0.039, 0.041], [-UPPER - 0.028, 0.02, 0.022, 0, 0, 1]]), n, 0.9, 3, 0.5);
+  const cap = (col, rx, rz, cx, m) => L(k, col, at(lv, [[-0.096, rx * 0.86, rz * 0.9, 0, s * cx], [-0.04, rx, rz, 0, s * cx, 1], [0.02, rx * 0.95, rz * 0.96, 0, s * cx * 0.7], [0.058, rx * 0.7, rz * 0.74, 0, s * cx * 0.2], [0.078, rx * 0.25, rz * 0.3, 0, -s * 0.008]]), m, 0.85, 2, 0.5);
+  if (lk.trooper) { cap(0x3a3947, 0.078, 0.083, 0.012, by(lk, 7, 9, 12)); B(k, s * 0.089, -0.052, 0, 0.012, 0.022, 0.1, 0x8f8aa0); }
+  else if (lk.hero && s > 0) { cap(0x2b6e73, 0.075, 0.084, 0.018, 14); L(k, 0xc9c2b4, [[-0.066, 0.008, 0.05, 0, 0.09], [-0.048, 0.008, 0.062, 0, 0.09]], 10, 0.7); }
+  else if (lk.pad !== undefined && (s > 0) === (lk.padSide !== 'R')) cap(lk.pad, 0.073, 0.079, 0.014, by(lk, 7, 9, 12));
   else if (lk.patch !== undefined) B(k, s * 0.058 * w, -0.11, 0, 0.012, 0.06, 0.05, lk.patch);
+}
+
+// A relaxed hand hanging below the wrist, palm towards the body, fingers curled.
+function handGeo(k, lk, s, hand) {
+  const lv = lvl(lk), curl = -s, dk = shade(hand, 0.92);
+  if (!lv) { // squad enemies: one mitten and a thumb
+    L(k, hand, [[-0.388, 0.008, 0.024, 0.004, curl * 0.02], [-0.33, 0.018, 0.037, 0.003, curl * 0.002], [-0.253, 0.017, 0.024, 0]], 6, 0.8);
+    B(k, curl * 0.012, -0.3, 0.043, 0.022, 0.06, 0.024, hand, { rx: -0.35 }); return;
+  }
+  L(k, hand, at(lv, [[-0.338, 0.013, 0.034, 0.003, curl * 0.004], [-0.305, 0.019, 0.038, 0.003], [-0.275, 0.019, 0.031, 0.002, 0, 1], [-0.252, 0.017, 0.023, 0]]), by(lk, 6, 8, 12), 0.8);
+  if (lv < 2) L(k, dk, at(lv, [[-0.392, 0.007, 0.022, 0.004, curl * 0.024], [-0.372, 0.011, 0.03, 0.004, curl * 0.013, 1], [-0.345, 0.0125, 0.033, 0.003, curl * 0.004], [-0.325, 0.012, 0.031, 0.003]]), by(lk, 6, 8, 8), 0.7);
+  else for (let i = 0; i < 4; i++) {
+    const z = -0.0235 + i * 0.0168, len = [0.84, 0.97, 1, 0.9][i];
+    L(k, i % 2 ? hand : dk, [[-0.33 - 0.066 * len, 0.004, 0.0045, z, curl * 0.026], [-0.33 - 0.058 * len, 0.0074, 0.0078, z, curl * 0.022], [-0.33 - 0.034 * len, 0.0088, 0.0083, z, curl * 0.01], [-0.318, 0.01, 0.0088, z, curl * 0.001]], 7, 1);
+  }
+  L(k, hand, at(lv, [[-0.344, 0.007, 0.008, 0.052, curl * 0.022], [-0.318, 0.011, 0.012, 0.045, curl * 0.016, 1], [-0.29, 0.013, 0.015, 0.031, curl * 0.006], [-0.268, 0.012, 0.014, 0.016]]), by(lk, 4, 6, 8), 1);
 }
 
 function foreGeo(k, lk, s) {
   if (metal(lk)) {
-    CY(k, 0, -0.12, 0, 0.04, 0.027, 0.2, lk.coat, 7); CY(k, 0, -0.245, 0, 0.022, 0.022, 0.06, shade(lk.skin, 0.45), 6);
+    CY(k, 0, -0.12, 0, 0.04, 0.027, 0.2, lk.coat, 10); CY(k, 0, -0.245, 0, 0.022, 0.022, 0.06, shade(lk.skin, 0.45), 8);
     B(k, 0, -0.295, 0, 0.038, 0.05, 0.065, lk.skin); for (const z of [-0.022, 0.022]) B(k, 0, -0.35, z, 0.018, 0.07, 0.016, lk.skin, { rx: z * 4 }); return;
   }
-  const c = lk.sleeve ?? lk.coat, hand = lk.glove ?? lk.skin, bare = lk.bare;
-  L(k, bare ? lk.skin : c, [[0.012, 0.045, 0.047], [-0.07, 0.048, 0.05], [-0.255, bare ? 0.028 : 0.034, bare ? 0.033 : 0.038]], 5);
-  L(k, bare || lk.cuff !== undefined ? lk.cuff ?? 0x332a24 : shade(c, 0.7), [[-0.262, 0.037, 0.042], [-0.205, 0.041, 0.046]], 5, 1, 0);
-  B(k, 0, -0.295, 0.002, 0.036, 0.07, 0.068, hand);
-  B(k, -s * 0.006, -0.355, 0.004, 0.028, 0.062, 0.064, shade(hand, 0.92), { rz: -s * 0.18 });
-  B(k, -s * 0.014, -0.298, 0.047, 0.024, 0.062, 0.026, hand, { rx: -0.35 });
+  const c = lk.sleeve ?? lk.coat, hand = lk.glove ?? lk.skin, bare = lk.bare, lv = lvl(lk), n = by(lk, 5, 7, 14);
+  L(k, bare ? lk.skin : c, at(lv, [[0.04, 0.022, 0.024, 0, 0, 1], [0.022, 0.041, 0.043], [-0.02, 0.047, 0.049], [-0.08, 0.047, 0.05, 0, 0, 1], [-0.17, 0.04, 0.043, 0, 0, 2], [-0.262, bare ? 0.027 : 0.033, bare ? 0.031 : 0.037]]), n);
+  L(k, bare || lk.cuff !== undefined ? lk.cuff ?? 0x332a24 : shade(c, 0.7), [[-0.264, 0.035, 0.039], [-0.252, 0.039, 0.044], [-0.215, 0.042, 0.047], [-0.204, 0.039, 0.044]].filter((_, i) => lv || i % 2 === 0), n, 1, 0);
+  handGeo(k, lk, s, hand);
 }
 
 function gunGeo(k, lk) {
@@ -299,11 +474,13 @@ export function buildBlade(opt = {}) {
 const cache = new Map();
 function geos(lk) {
   const key = JSON.stringify(lk); let c = cache.get(key); if (c) return c;
-  const mk = (fn, ...a) => { const k = new Kit(); fn(k, lk, ...a); return k; };
+  let cloth = null;
+  const mk = (fn, ...a) => { const k = new Kit(); const r = fn(k, lk, ...a); if (fn === hipsGeo) cloth = r; return k; };
   const parts = { hips: mk(hipsGeo), torso: mk(torsoGeo), head: mk(headGeo), armL: mk(upperGeo, 1), armR: mk(upperGeo, -1), foreL: mk(foreGeo, 1), foreR: mk(foreGeo, -1), legL: mk(thighGeo, 1), legR: mk(thighGeo, -1), shinL: mk(shinGeo, 1), shinR: mk(shinGeo, -1), footL: mk(footGeo), footR: mk(footGeo), gun: mk(gunGeo) };
   if (lk.hero) { const k = new Kit(); B(k, -0.172, 0.04, -0.012, 0.03, 0.075, 0.042, 0x6f4a34, { rx: -0.3 }); parts.holstered = k; }
   c = {};
-  for (const n in parts) c[n] = parts[n].build();
+  for (const n in parts) { c[n] = parts[n].build(); if (c[n].userData.lit) soften(c[n].userData.lit.geometry); }
+  c.cloth = cloth;
   cache.set(key, c); return c;
 }
 
@@ -322,6 +499,12 @@ export function makePerson(look = LOOKS.hero) {
   }
   const gun = joint('gun', j.foreR, 0, -0.305, 0.012); gun.rotation.x = PI / 2; gun.visible = !!lk.gun;
   if (lk.blade) { const b = buildBlade({ color: lk.blade === true ? undefined : lk.blade }); b.position.set(0, -0.305, 0.012); b.rotation.x = PI / 2; b.visible = false; j.foreR.add(b); j.blade = b; }
+  if (src.cloth) { // its own copy of the hip mesh, since the coat moves
+    const mesh = hips.children[0], geo = mesh.geometry.clone(); mesh.geometry = geo;
+    geo.computeBoundingSphere(); geo.boundingSphere.radius += 0.25;
+    const n = src.cloth.ang.length * 3;
+    g.userData.cloth = { ...src.cloth, attr: geo.attributes, off: new Float32Array(n), pos: new Float32Array(n), nor: new Float32Array(n) };
+  }
   if (src.holstered) { const h = src.holstered.clone(); hips.add(h); g.userData.holstered = h; h.visible = !gun.visible; }
   g.userData.j = j; g.userData.look = lk;
   animatePerson(g, {}, 0);
@@ -534,26 +717,28 @@ export function animatePerson(g, s, dt) {
 
   root.rotation.x = -fall * PI / 2;
   root.position.y = fall * (lk.pack ? 0.25 : 0.14) * sc;
+  if (ud.cloth) drape(ud.cloth, j, st, dt, fall);
 }
 
 // ---------------------------------------------------------------- crowd (instanced; near-white so instance colour tints)
 export function crowdParts() {
   const W = 0xe6e6e6, D = 0xa8a8a8, K = 0x55555a;
-  const one = fn => { const k = new Kit(); fn(k); return Kit.merge([...k.l, ...k.g]); };
-  const head = sp => one(k => headGeo(k, { species: sp, skin: { human: 0xc48a64, horned: 0xa8664c, crested: 0x8d9478, finned: 0x6f98a0, automaton: 0xa9a293 }[sp], hair: 0x2a1f1a, hairStyle: sp === 'human' ? 0 : -1, coat2: W }, true));
+  const one = fn => { const k = new Kit(); fn(k); return soften(Kit.merge([...k.l, ...k.g])); };
+  const head = sp => one(k => headGeo(k, { species: sp, skin: { human: 0xc48a64, horned: 0xa8664c, crested: 0x8d9478, finned: 0x6f98a0, automaton: 0xa9a293 }[sp], hair: 0x2a1f1a, hairStyle: sp === 'human' ? 0 : -1, coat2: W, grunt: true }, true));
   return {
     torso: one(k => {
-      L(k, W, [[0, 0.14, 0.098], [0.13, 0.128, 0.09], [0.34, 0.175, 0.118], [0.53, 0.19, 0.095], [0.6, 0.11, 0.07], [0.63, 0.055, 0.05]], 8, 0.8, 3, 0.5);
-      L(k, K, [[-0.06, 0.135, 0.095], [0.06, 0.145, 0.104]], 8, 0.8, 3, 0.5);
-      B(k, 0, 0.3, 0.11, 0.018, 0.46, 0.014, D); for (const s of [-1, 1]) B(k, s * 0.045, 0.52, 0.105, 0.035, 0.13, 0.014, D, { rz: -s * 0.3 });
+      const R = [[0, 0.14, 0.096], [0.13, 0.128, 0.089], [0.36, 0.178, 0.116], [0.5, 0.19, 0.104], [0.57, 0.148, 0.083], [0.632, 0.05, 0.046]], zf = (x, y) => front(R, 0.8, x, y);
+      L(k, W, R, 8, 0.8, 3, 0.5);
+      L(k, K, [[-0.08, 0.09, 0.066], [-0.045, 0.137, 0.096], [0.06, 0.145, 0.104]], 8, 0.8, 3, 0.5);
+      ribbon(k, D, zf, [[0, 0.07], [0, 0.5]], 0.018, 0.005, 0.2); for (const s of [-1, 1]) ribbon(k, D, zf, [[s * 0.02, 0.45], [s * 0.065, 0.59]], 0.032, 0.008, 0.2);
     }),
     robe: one(k => {
       L(k, W, [[-0.56, 0.22, 0.17], [-0.2, 0.17, 0.125], [0.1, 0.14, 0.1], [0.34, 0.178, 0.12], [0.53, 0.205, 0.105], [0.63, 0.06, 0.058]], 9, 0.85);
       L(k, D, [[0.06, 0.149, 0.11], [0.12, 0.147, 0.108]], 9, 0.85, 0); B(k, 0, -0.24, 0.158, 0.02, 0.62, 0.012, D, { rx: -0.11 });
     }),
     head: { human: head('human'), horned: head('horned'), crested: head('crested'), finned: head('finned'), automaton: head('automaton') },
-    arm: one(k => { L(k, W, [[0.04, 0.03, 0.035], [0, 0.062, 0.062], [-0.3, 0.043, 0.045], [-0.5, 0.033, 0.036]], 6); B(k, 0, -0.56, 0, 0.038, 0.12, 0.064, D); }),
-    leg: one(k => { L(k, W, [[0.02, 0.072, 0.078], [-0.42, 0.055, 0.06], [-0.74, 0.042, 0.046]], 6); B(k, 0, -0.74, 0.004, 0.1, 0.12, 0.12, K); B(k, 0, -0.82, 0.05, 0.108, 0.06, 0.22, K); }),
+    arm: one(k => { L(k, W, [[0.048, 0.03, 0.034], [0.012, 0.062, 0.064], [-0.3, 0.043, 0.045], [-0.5, 0.032, 0.035]], 6); B(k, 0, -0.56, 0, 0.038, 0.12, 0.064, D); }),
+    leg: one(k => { L(k, W, [[0.02, 0.074, 0.08], [-0.42, 0.055, 0.06], [-0.74, 0.042, 0.046]], 6); B(k, 0, -0.74, 0.004, 0.1, 0.12, 0.12, K); B(k, 0, -0.82, 0.05, 0.108, 0.06, 0.22, K); }),
   };
 }
 
@@ -561,10 +746,10 @@ export function crowdParts() {
 const base = (o) => ({ species: 'human', skin: 0xc48a64, hair: 0x231a16, hairStyle: 0, coat: 0x6a6258, coat2: 0xb59a78, trousers: 0x34343c, armor: 0, pack: false, gun: false, height: 1.8, ...o });
 export const LOOKS = {
   hero: base({ hero: true, hairStyle: 1, coat: 0xa63f27, coat2: 0x3b3a40, trousers: 0x3a3d47, boot: 0x3d2c22, scarf: 0xd8c9a6, glove: 0x3a2a22, pack: true, armor: 1, collar: 0x7c2f20 }),
-  trooper: base({ trooper: true, coat: 0x2b2b35, coat2: 0x3a3947, trousers: 0x24242d, boot: 0x1d1c22, glove: 0x1f1e26, armor: 2, gun: true, height: 1.88, build: 1.06 }),
-  officer: base({ officer: true, tails: true, stern: true, coat: 0x2b2b35, coat2: 0x8f8aa0, trousers: 0x23232b, sash: 0x6c4aa8, glove: 0x18171d, boot: 0x17161b, hair: 0x55504c, armor: 1, height: 1.84 }),
-  rebel: base({ skin: 0x9a6748, hairStyle: 4, coat: 0x7a6a52, coat2: 0x8a4a32, trousers: 0x4a453a, poncho: 0xb7a58a, lens: 0xffa53d, glove: 0x4b3527, gun: 'carbine', pouches: true, height: 1.77 }),
-  thug: base({ skin: 0xb27855, hairStyle: -1, coat: 0x45423f, coat2: 0x6b1f24, vest: 0x2a2420, bare: true, sleeve: 0x45423f, trousers: 0x3b3730, hat: 'band', hatColor: 0x6b1f24, beard: true, stern: true, build: 1.16, jaw: 1.15, gun: true, height: 1.86, pad: 0x55565c }),
+  trooper: base({ trooper: true, grunt: true, coat: 0x2b2b35, coat2: 0x3a3947, trousers: 0x24242d, boot: 0x1d1c22, glove: 0x1f1e26, armor: 2, gun: true, height: 1.88, build: 1.06 }),
+  officer: base({ officer: true, grunt: true, tails: true, stern: true, coat: 0x2b2b35, coat2: 0x8f8aa0, trousers: 0x23232b, sash: 0x6c4aa8, glove: 0x18171d, boot: 0x17161b, hair: 0x55504c, armor: 1, height: 1.84 }),
+  rebel: base({ grunt: true, skin: 0x9a6748, hairStyle: 4, coat: 0x7a6a52, coat2: 0x8a4a32, trousers: 0x4a453a, poncho: 0xb7a58a, lens: 0xffa53d, glove: 0x4b3527, gun: 'carbine', pouches: true, height: 1.77 }),
+  thug: base({ grunt: true, skin: 0xb27855, hairStyle: -1, coat: 0x45423f, coat2: 0x6b1f24, vest: 0x2a2420, bare: true, sleeve: 0x45423f, trousers: 0x3b3730, hat: 'band', hatColor: 0x6b1f24, beard: true, stern: true, build: 1.16, jaw: 1.15, gun: true, height: 1.86, pad: 0x55565c }),
   odessa: base({ skin: 0x7a4a34, hair: 0xb9b2a8, hairStyle: 2, coat: 0x2b6e73, coat2: 0xe8dcc0, trousers: 0x2f333a, scarf: 0xc4562a, tails: true, height: 1.72, build: 0.94 }),
   brannik: base({ species: 'horned', skin: 0x9c5a44, coat: 0x5c4a36, coat2: 0x2f2b28, apron: 0x6e5a40, bare: true, trousers: 0x3c3830, build: 1.22, jaw: 1.2, height: 1.9, hairStyle: -1 }),
   tamsin: base({ skin: 0xe0ab85, hair: 0x9a3f22, hairStyle: 4, coat: 0x44606a, coat2: 0xd9a441, trousers: 0x2d2f38, hat: 'goggles', pouches: true, glove: 0x4b3527, height: 1.68, build: 0.92 }),
