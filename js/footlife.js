@@ -56,9 +56,9 @@ export function createFoot(H) {
           use('Carry it back to Corm', () => npcOf('corm'), 'Hand over the pump head', 'Old Corm', () => converse([['Old Corm', 'Look at that. Somebody has sat on it. It will forgive them before I do.', 'Glad to help.']]))] };
     },
   };
-  function services(id, fee, work, supply, gear) {
+  function services(id, fee, work) {
     switch (id) {
-      case 'mabry': return [fee('A hot bowl', 12, 'Restores some health', () => G.api.heal(45)), supply(id), gear(id)];
+      case 'mabry': return [fee('A hot bowl', 12, 'Restores some health', () => G.api.heal(45))];
       case 'dessa': return [work('Why are the lamps out?', 'foot_lamps', 'Fuses. Pulled, not blown.')];
       case 'corm': return [work('What happened to the water?', 'foot_pump', 'The Ratchets happened.')];
       default: return null;

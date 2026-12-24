@@ -547,7 +547,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   focusFirst(nav);
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChange: cb } = {}) {
+function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -557,6 +557,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   s.key = e => e.code === 'KeyP' && (s.back(), true);
   button(box, 'Resume', 'btn primary', s.back);
   if (onMap) button(box, 'Map', 'btn', then(onMap));
+  if (onChar) button(box, 'Character and pack', 'btn', then(onChar)); // the only way to the pack on a touch screen
   if (onPhoto) button(box, 'Photo mode', 'btn', then(onPhoto));
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
@@ -580,24 +581,32 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
   const s = sub('map', { label: 'Map' });
   const space = zone === 'space';
   const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : 'Veyra');
-  // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places)
-  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies']], fl = { places: true, objectives: true, enemies: true, ...filter };
+  // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places),
+  // Shops (merchants the hero has found; a second row picks what they deal in)
+  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };
   const fbox = $('div', 'filters', head), fbtn = {};
   for (const [k, label] of FILTERS) { const b = button(fbox, label, 'btn seg', () => { fl[k] = !fl[k]; onFilter?.({ ...fl }); apply(); }); fbtn[k] = b; }
+  const groups = ['All', ...new Set(places.filter(p => p.kind === 'shop').map(p => p.group))], tbtn = {};
+  let tbox = null;
+  let type = 'All';
   const done = () => { if (remove(s)) onClose?.(); };
   s.back = done;
   s.key = e => e.code === 'KeyM' && (done(), true);
   button(head, 'Close', 'btn small', done);
+  tbox = $('div', 'filters types', head); // under the header row, scrolling sideways so it never crowds the chart
+  for (const g of groups) tbtn[g] = button(tbox, g, 'btn seg', () => { type = g; apply(); });
   const cv = $('canvas', 'chart', s.el); cv.setAttribute('aria-label', 'Map of the area');
   const list = $('ul', 'places', s.el);
   const rows = new Map();
   let sel = null, pts = [];
-  const shownPlace = p => p.kind === 'enemy' ? fl.enemies : fl.places;
+  const shownPlace = p => p.kind === 'shop' ? fl.shops && (type === 'All' || p.group === type) : p.kind === 'enemy' ? fl.enemies : fl.places;
   const shownMarker = m => m.active || fl.objectives;
   function apply() {
     for (const [p, li] of rows) li.hidden = !shownPlace(p);
     if (sel && !shownPlace(sel)) sel = null;
     for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
+    if (fl.shops) list.prepend(...[...rows].filter(([p]) => p.kind === 'shop').map(([, li]) => li)); else for (const [p, li] of rows) if (p.kind === 'shop') list.append(li);
+    tbox.hidden = !fl.shops || groups.length < 2; for (const g of groups) tbtn[g].setAttribute('aria-pressed', g === type);
     draw();
   }
   for (const p of places) {
@@ -616,7 +625,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
     const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
     const all = [...places, ...(player ? [player] : [])], vis = places.filter(shownPlace), vm = markers.filter(shownMarker);
-    cv.dataset.marks = `${vis.length} places, ${vm.length} objectives`;
+    const shops = vis.filter(p => p.kind === 'shop').length; cv.dataset.marks = `${vis.length - shops} places, ${vm.length} objectives${shops ? `, ${shops} shops` : ''}`;
     const xs = all.map(p => p.x), zs = all.map(p => p.z);
     const x0 = Math.min(...xs, 0), x1 = Math.max(...xs, 0), z0 = Math.min(...zs, 0), z1 = Math.max(...zs, 0);
     const pad = Math.min(56, w * 0.14);
@@ -646,6 +655,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
     x.font = '600 14px "Saira Condensed","Arial Narrow",sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
     for (const p of [...vis].sort((a, b) => (b === sel) - (a === sel))) {
       const px = X(p.x), py = Y(p.z), on = p === sel; pts.push([px, py, p]);
+      if (p.kind === 'shop') continue;
       if (space) {
         x.fillStyle = BLIP[p.kind] || '#5fd0c8'; x.beginPath();
         if (/station|carrier|frigate|dread|enemy|ally/.test(p.kind + ' ' + p.id) && p.id !== 'belt') { x.moveTo(px - 11, py); x.lineTo(px - 4, py - 6); x.lineTo(px + 11, py); x.lineTo(px - 4, py + 6); }
@@ -663,7 +673,8 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
         used.push(b); x.fillStyle = 'rgba(22,10,14,.85)'; x.fillRect(b[0], b[1], tw, 18); x.fillStyle = on ? '#ff7a3c' : '#ffe9cf'; x.fillText(p.name, lx, ly + 1); break;
       }
     }
-    if (sel) { x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); }
+    for (const p of vis) if (p.kind === 'shop') { const px = X(p.x), py = Y(p.z), on = p === sel; x.fillStyle = on ? '#ff7a3c' : '#ffb347'; x.beginPath(); x.arc(px, py, on ? 6 : 3.5, 0, 7); x.fill(); x.strokeStyle = '#160a0e'; x.lineWidth = 1.5; x.stroke(); if (on) { const tw = x.measureText(p.name).width + 8, lx = clamp(px, tw / 2 + 2, w - tw / 2 - 2); x.fillStyle = 'rgba(22,10,14,.92)'; x.fillRect(lx - tw / 2, py - 28, tw, 18); x.fillStyle = '#ffe9cf'; x.fillText(p.name, lx, py - 18); } }
+    if (sel && sel.kind !== 'shop') { x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); }
     for (const m of vm) {
       if (m.x == null || m.z == null) continue;
       const px = X(m.x), py = Y(m.z); x.fillStyle = BLIP[m.kind] || '#ffd36b';

@@ -76,9 +76,12 @@ function takeLines(bag, id, n) {
 export const freed = m => ((G.flags.posts?.[m.place] | 0) & 7) === 7;
 const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1);
 const gearAsk = (m, item) => R.buyPrice(item, Math.max(.72, factor(m)));
-const ask = (m, d) => Math.ceil(d.value * Math.max(.9, m.mul * factor(m)));
+// hold materials are never asked under 1.15 of value: Grist's counter pays up to the value itself
+const ask = (m, d) => Math.ceil(d.value * Math.max(held(d) ? 1.15 : .9, m.mul * factor(m)));
 // what a merchant pays for one of a stack item or material; what nobody stocks may fetch more than it is worth
 function pays(m, d) {
+  if (m.scrapper && held(d)) return Math.floor(d.value * Math.min(1, 2 - factor(m)));
+  if (d.kind === 'use') return Math.floor(d.value * .3 * (2 - factor(m))); // supplies go back well under cost, or the bench would mint money
   const deals = m.buys.includes(d.kind) || m.buys.includes(d.sub), sold = stockedSomewhere(d.id);
   const rate = !deals ? .4 : sold ? .55 : .9;
   return Math.floor(Math.min(d.value * rate * (2 - factor(m)), d.value * (sold ? .75 : 1.15)));
@@ -343,7 +346,9 @@ export function grant(reward, onceKey) {
 export function clean(flags) {
   if (!plain(flags)) return flags;
   const s = R.rpgState();
-  const gear = it => { try { const g = R.cleanGear(it); return g && { ...g, uid: s.uid++ }; } catch { return null; } };
+  // a stored piece keeps its uid unless another already has it, so loading changes nothing
+  const used = new Set(s.inventory.map(i => i.uid)), own = u => (Number.isInteger(u) && u > 0 && u < s.uid && !used.has(u) ? u : s.uid++);
+  const gear = it => { try { const g = R.cleanGear(it); if (!g) return g; const uid = own(it.uid); used.add(uid); return { ...g, uid }; } catch { return null; } };
   const item = id => (typeof id === 'string' ? R.def(id) : null);
   const stack = d => !!d && (B.PACKED.includes(d.kind) || held(d));
   const int = v => (Number.isInteger(v) && v >= 0 ? v : 0);

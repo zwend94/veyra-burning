@@ -189,12 +189,12 @@ function journal(body, redraw, view) {
 
 // ---------------------------------------------------------------- screen
 let screen = null, styled = false;
-// opts: {tab, vendor}; with a vendor the Inventory tab sells at that seller's prices
+// opts: {tab}
 export function openCharacter(onClose, opts) {
   if (screen) return;
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   J.check();
-  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all', vendor: opts?.vendor || null }, t0 = performance.now();
+  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all' }, t0 = performance.now();
   const el = screen = $('div', 'screen char', document.getElementById('ui'));
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Character');
   const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
@@ -221,12 +221,13 @@ export function openCharacter(onClose, opts) {
   for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
   const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
 
-  const focusables = () => [...box.querySelectorAll('button,[tabindex="0"]')].filter(e => e.offsetParent !== null);
+  const focusables = () => [...box.querySelectorAll('button,input,[tabindex="0"]')].filter(e => e.offsetParent !== null);
   const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };
   const press = () => { const a = document.activeElement; if (a && box.contains(a)) a.click(); else move(1); };
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (e.target.tagName === 'INPUT' && !/^(Tab|Escape|Enter|NumpadEnter|ArrowUp|ArrowDown)/.test(e.code)) return; // typing in the search box
     if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyI$)/.test(e.code)) return;
     e.preventDefault();
     if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;

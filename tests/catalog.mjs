@@ -25,7 +25,8 @@ const badfx = gear.filter(g => !Object.keys(g.fx).length || Object.keys(g.fx).so
 check('every piece of gear changes a real stat', !badfx.length, badfx.map(g => g.id).join());
 const badreq = defs.filter(d => d.req && Object.keys(d.req).some(k => !['level', 'flag', 'faction', 'skill'].includes(k)) || d.req?.faction && !R.FACTIONS.includes(d.req.faction[0]));
 check('requirements name real things', !badreq.length, badreq.map(d => d.id).join());
-check('every priced ship fitting is in the registry', Object.entries(MODS).filter(([, m]) => m.price).every(([id]) => R.def(id)?.kind === 'module'));
+check('every priced ship fitting is in the registry', Object.entries(MODS).filter(([, m]) => m.price).every(([id]) => Object.values(R.DEFS).some(d => d.kind === 'module' && d.mod === id)));
+check('a ship fitting does not take a material\'s id', Object.keys(R.MATERIALS).every(id => R.def(id)?.kind !== 'module') && R.def('plating')?.kind === 'material' && R.def('mod_plating')?.mod === 'plating');
 
 // every consumable does something when it should
 const ship = () => ({ owned: true, hull: 100, hullMax: 1000, shield: 0, shieldMax: 300, boost: .2, missiles: 0, fit: { rack: 6 } });

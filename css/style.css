@@ -221,6 +221,9 @@ dt { font: 700 16px var(--cond); color: var(--teal); }
 .map header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .map .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .map .filters .btn { min-height: 44px; }
+.map .filters.types { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+.map .filters.types .btn { flex: none; }
+.map .filters.types[hidden] { display: none; }
 .chart { width: 100%; height: 100%; min-height: 0; display: block; cursor: crosshair; }
 .places { list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .places li { background: rgba(74, 24, 32, .4); clip-path: var(--cut); padding: 10px 14px 12px; }

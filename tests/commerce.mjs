@@ -269,7 +269,10 @@ const dirty = { merch: { pim: { p: 2.5, got: { steam_bun: 2, x: -1 }, paid: 30, 
 const uid = R.rpgState().uid;
 C.clean(dirty);
 check('known things are kept and the rest dropped', isDeepStrictEqual(dirty.locker.bag, [{ id: 'medkit', n: 7 }, { id: 'liner_bell', n: 50 }, { id: 'reed_whistle', n: 1 }]) && dirty.locker.gear.length === 1 && !dirty.merch.ghost && dirty.merch.pim.p === 0 && isDeepStrictEqual(dirty.merch.pim.got, { steam_bun: 2 }) && dirty.merch.pim.back.length === 2 && dirty.merch.pim.seen === 1, JSON.stringify(dirty));
-check('stored gear gets fresh uids', dirty.locker.gear[0].uid >= uid && dirty.merch.pim.back[1].gear.uid > dirty.locker.gear[0].uid && R.rpgState().uid > dirty.merch.pim.back[1].gear.uid);
+const uids = () => [...R.rpgState().inventory.map(i => i.uid), ...dirty.locker.gear.map(g => g.uid), dirty.merch.pim.back[1].gear.uid], had = uids();
+check('stored gear ends up with uids nothing else has', new Set(had).size === had.length && had.every(u => Number.isInteger(u) && u > 0 && u < R.rpgState().uid) && R.rpgState().uid > uid);
+const counter = R.rpgState().uid; C.clean(dirty);
+check('and keeps them on the next load, using up no new ones', isDeepStrictEqual(uids(), had) && R.rpgState().uid === counter);
 check('an old save gains no new fields', isDeepStrictEqual(C.clean({ met: {} }), { met: {} }));
 
 // ---------------------------------------------------------------- prices, and no profit from any item
@@ -298,8 +301,11 @@ check('the sweep priced every sellable item', things.every(d => sellAt[d.id] !==
 const loops = Object.keys(buyAt).filter(id => sellAt[id] >= buyAt[id]);
 check(`no item sells for what any merchant charges, at any standing (${Object.keys(buyAt).length} stocked)`, !loops.length, loops.map(id => `${id} ${sellAt[id]}>=${buyAt[id]}`).join(' '));
 const worthOf = d => (d.kind === 'gear' ? R.sellValue(R.cleanGear(R.ITEMS[d.id])) : d.value);
-const rich = things.filter(d => d.kind !== 'gear' && sellAt[d.id] > worthOf(d) * (K.stockedSomewhere(d.id) ? .75 : 1.15));
+const rich = things.filter(d => d.kind !== 'gear' && d.kind !== 'material' && sellAt[d.id] > worthOf(d) * (K.stockedSomewhere(d.id) ? .75 : 1.15));
 check('what is stocked sells for at most three quarters of its value, loot for at most 1.15', !rich.length, rich.map(d => d.id).join());
+// Grist's counter pays materials up to their value, as his dialogue always has; no merchant asks under 1.15 of it
+const mats = ['scrap', 'ore', 'plating'];
+check('hold materials sell for at most their value and are never asked at under 1.15 of it', mats.every(id => sellAt[id] <= R.def(id).value && buyAt[id] >= R.def(id).value * 1.15), mats.map(id => `${id} ${sellAt[id]}/${buyAt[id]}`).join(' '));
 
 // ---------------------------------------------------------------- no loop through the bench
 // the lowest price the economy can ever ask for a good: full drift, a quest effect, a lowering event, the best standing

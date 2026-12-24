@@ -397,7 +397,7 @@ export const RECIPES = Object.fromEntries([
   R('up_engine', 'Rebore the engines', 'odessa', { ore: 5, coolant: 4 }, 600, { upgrade: 'engine' }, 'One engine tier.'),
   R('up_pack', 'Refill the boost pack', 'quill', { scrap: 4, coolant: 3 }, 300, { upgrade: 'pack' }, 'One boost pack tier.'),
   R('patch_kits', 'Mix hull patch kits', 'odessa', { scrap: 2, plating: 1 }, 30, { bag: ['repair_kit', 2] }, 'Two kits. Shake well, apply angrily.'),
-  R('gel', 'Can coolant gel', 'quill', { coolant: 1 }, 15, { bag: ['cool_gel', 3] }, 'Three tins from one can. Quill keeps the difference.'),
+  R('gel', 'Can coolant gel', 'quill', { coolant: 1 }, 40, { bag: ['cool_gel', 3] }, 'Three tins from one can. Quill keeps the difference.'),
   R('medkits', 'Pack field medkits', 'grist', { scrap: 2, coolant: 1 }, 40, { bag: ['medkit', 2] }, 'Mostly clean. Grist swears by the sealant.'),
   R('cells', 'Charge a shield cell', 'grist', { lumen: 1, coolant: 1 }, 60, { bag: ['shield_cell', 1] }, 'Lumen glass, cold, and a spark.'),
 ].map(r => [r.id, r]));

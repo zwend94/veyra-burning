@@ -1,0 +1,86 @@
+// Trade end to end through input: walk to a counter, buy, wear and use, sell, stow in the ship locker, save and reload, ride
+// to another district and compare. `node tests/shop.cjs touch` does the same on a phone-sized screen, tapping the screens.
+// Setup only, not part of the trade: the story is skipped past its opening and the purse filled. Walking is by keyboard in both.
+const path = require('path'), touch = process.argv[2] === 'touch', tag = touch ? 'shop-touch' : 'shop';
+require('./lib.cjs').run(async p => {
+  const wait = ms => p.waitForTimeout(ms), press = async sel => { await (touch ? p.tap(sel) : p.click(sel)); await wait(160); }, key = k => press(`[data-k="${k}"]`);
+  const pilot = async () => {
+    if (!(await p.evaluate(() => !!window.B))) await p.addScriptTag({ path: path.join(__dirname, 'bot.js') });
+    await p.waitForFunction(() => window.B && B.inp, null, { polling: 50 }); await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
+    await p.evaluate(async () => { window.R = await import('/js/rpg.js'); window.C = await import('/js/commerce.js'); window.S = await import('/js/storefronts.js'); });
+  };
+  const run = s => p.evaluate(s => { for (let i = 0; i < s * 30; i++) if (!VB.G.frozen) VB.step(1 / 30); }, s);
+  const walk = async (at, re) => p.evaluate(async ([at, re]) => { const prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '', q = await PILOT, ok = () => new RegExp(re).test(prompt()); await q.walk(() => at, ok, 150); for (const k of ['KeyW', 'ShiftLeft']) B.key(k, false); return ok() ? prompt() : null; }, [at, re]);
+  const use = async () => { if (touch) await p.tap('[data-act="act"]'); else await p.keyboard.press('KeyE'); await run(.2); await wait(350); };
+  const sheet = () => p.evaluate(() => document.querySelector('.sheeted h2')?.textContent || '');
+  const state = () => p.evaluate(() => ({ cr: VB.G.credits, medkit: R.itemCount('medkit'), tea: R.itemCount('bitterleaf'), locker: C.locker().bag.reduce((a, e) => a + (e.id === 'medkit' ? e.n : 0), 0), boots: R.equippedItem('boots')?.id || null, buffs: R.rpgState().buffs.map(b => b.id) }));
+  const shot = async n => { await p.shot(`${tag}-${n}`); };
+  const shut = async () => { await key('close'); await run(.2); };
+  const pack = async () => {
+    if (touch) { await p.tap('[data-act="menu"]'); await run(.2); await wait(200); await p.tap('button:has-text("Character and pack")'); } else { await p.keyboard.press('KeyI'); await run(.2); }
+    await wait(300); await key('tab-inventory');
+  };
+  const talk = async (id, name) => {
+    const at = await p.evaluate(id => ({ ...VB.G.npcs[id].pos }), id); if (!(await walk(at, name))) return false; await use();
+    for (let i = 0; i < 6; i++) { const b = await p.evaluate(() => { const n = document.querySelector('.talk button.next'); if (n?.offsetParent) n.click(); return [...document.querySelectorAll('.talk .opts button')].some(b => b.offsetParent && /Browse wares/.test(b.textContent)); }); if (b) break; await wait(200); }
+    await press('.talk .opts button:has-text("Browse wares")'); await wait(350); return true;
+  };
+  const stockRows = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.sheeted [data-k^="row-"]')].map(b => [b.querySelector('span').textContent, parseInt(b.querySelector('em').textContent, 10)])));
+
+  await p.evaluate(() => { const { G } = VB; G.story = 99; VB.missions.start(); G.flags.flown = 1; G.credits = 1500; VB.spawnAt('halden'); }); await pilot(); await run(1);
+
+  // 1-3: on foot to the corner store, and open its counter
+  const counter = await p.evaluate(() => S.stallList().find(s => s.id === 's_halden'));
+  const seen = await walk(counter, 'Browse Croy');
+  p.ok(!!seen, `walked to the corner store: ${seen}`); await shot('street');
+  await use();
+  p.ok(/Croy/.test(await sheet()), `its counter opens: ${await sheet()}`); await shot('buy');
+  const halden = await stockRows();
+
+  // 4-5: buy tea, a medkit and boots
+  const a = await state();
+  await key('row-bitterleaf'); await key('do-buy'); await key('row-medkit'); await key('do-buy'); await key('row-work_boots'); await key('do-buy');
+  const b = await state();
+  p.ok(b.tea === a.tea + 1 && b.medkit === a.medkit + 1 && b.cr < a.cr, `bought tea, a medkit and boots: ${a.cr} to ${b.cr} cr`);
+  const left = await p.evaluate(() => C.listing('s_halden').find(r => r.id === 'medkit').left);
+  await shut();
+
+  // 6: wear the boots and drink the tea
+  await pack();
+  const uid = await p.evaluate(() => R.rpgState().inventory.find(i => i.id === 'work_boots').uid);
+  await shot('inventory'); await key('inv-on-' + uid); await key('inv-use-bitterleaf');
+  const c = await state();
+  p.ok(c.boots === 'work_boots' && c.tea === b.tea - 1 && c.buffs.includes('bitterleaf'), `boots on, the tea drunk and working: ${JSON.stringify(c)}`);
+  await p.keyboard.press('Escape'); await run(.3);
+
+  // 7: sell one medkit back over the same counter
+  await use(); await key('tab-sell'); await key('row-medkit'); await shot('sell'); await key('do-sell');
+  const d = await state();
+  p.ok(d.medkit === c.medkit - 1 && d.cr > c.cr && d.cr - c.cr < b.cr, `sold a medkit for ${d.cr - c.cr} cr`);
+  await shut();
+
+  // 8: to the ship, and stow medkits in its locker
+  const ship = await p.evaluate(() => { const v = VB.G.vehicles.find(v => v.owned); return { x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }; });
+  p.ok(!!(await walk(ship, 'Board')), 'walked to the ship');
+  await pack(); await key('inv-f-locker'); await press('[data-k^="lk-stow-"]'); await shot('locker');
+  const e = await state();
+  p.ok(e.locker >= 1 && e.medkit === d.medkit - e.locker, `${e.locker} medkit(s) stowed in the locker`);
+  await p.keyboard.press('Escape'); await run(.3);
+
+  // 9-10: save, reload, and find it all as it was, the shelf included
+  await p.evaluate(() => VB.G.api.save()); await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await wait(600); await pilot(); await run(1);
+  const f = await state(), still = await p.evaluate(() => C.listing('s_halden').find(r => r.id === 'medkit').left);
+  p.ok(f.cr === e.cr && f.medkit === e.medkit && f.tea === e.tea && f.locker === e.locker && f.boots === 'work_boots' && still === left, `a reload keeps credits, pack, locker, boots and the shelf (${still} medkits left): ${JSON.stringify(f)}`);
+
+  // 11-12: a sky-taxi to the Glass Market and two counters there
+  if (touch) { await p.tap('[data-act="map"]'); } else await p.keyboard.press('KeyM'); await run(.2); await wait(400);
+  await press('.map .filters button:has-text("Shops")'); await shot('map-shops');
+  const found = await p.evaluate(() => [...document.querySelectorAll('.map .places li[data-kind="shop"]')].filter(l => !l.hidden).map(l => l.querySelector('b').textContent));
+  p.ok(found.includes('Croy\'s Corner Store'), `the map lists the shops found: ${found.join(', ')}`);
+  await press('.map .places li:has(b:text-is("Glass Market")) button:has-text("sky-taxi")'); await wait(1600); await run(1);
+  p.ok((await p.evaluate(() => VB.G.api.dockedAt())) === 'glass', 'rode to the Glass Market');
+  p.ok(await talk('cassius', 'Cassius'), 'walked to Cassius and opened the counter'); const glass = await stockRows(); await shot('glass-counter'); await shut();
+  p.ok(glass['Boost charge'] > halden['Boost charge'] && halden['Boost charge'] > 0, `the same boost charge costs ${halden['Boost charge']} cr in Halden and ${glass['Boost charge']} cr here`);
+  const other = Object.keys(glass).filter(k => !(k in halden));
+  p.ok(other.length >= 2, `a different shelf: ${other.join(', ')}`);
+}, touch ? { w: 390, h: 844, touch: true, tap: true } : undefined).catch(e => { console.log(e); process.exit(1); });

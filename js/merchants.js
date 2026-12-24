@@ -68,15 +68,15 @@ M('marsh', 'The Glasshouse', 'medical', 'canopy', 'traders', 1, 700, 'medical co
 M('s_canopy', 'Terrace Provisions', 'food', 'canopy', 'traders', 1.1, 350, 'food drink', S('sunfruit:6 saltroot_stew:5 compass_pie:4 quiet_salts:2 medic_coat'), { keeper: 'Ilo Fenwright' });
 
 // The Sump and under it
-M('grist', 'Grist\'s Scrap', 'salvage', 'sump', 'syndicate', 1, 1200, 'material salvage component', S('repair_kit:3 cool_gel:5 scrap:20 dock_resin:8 circuit:4 salvage_coat dredge_magnet'), { shop: 'gristshed', services: ['craft'] });
+M('grist', 'Grist\'s Scrap', 'salvage', 'sump', 'syndicate', 1, 1200, 'material salvage component', S('repair_kit:3 cool_gel:5 scrap:20 dock_resin:8 circuit:4 salvage_coat dredge_magnet'), { shop: 'gristshed', services: ['craft'], scrapper: true });
 M('moth', 'Moth\'s Exchange', 'underground', 'sump', 'syndicate', 1.15, 3500, 'salvage collectible trinket', S('stim:4 focus_tonic:3 medkit:4 vacuum_gin:3 nerve_patch:3 clean_papers duel_grip bore_mod'), { goods: true, hidden: true });
 M('s_sump', 'Penny\'s Barrow', 'salvage', 'sump', 'syndicate', .95, 600, 'salvage trinket material', [...S('smoked_eel:5 scrap:10 circuit:3 brawl_grip cord_grip'), ...blade('plain_key')], { keeper: 'Rook Penny' });
-M('brine', 'The Choir\'s Table', 'underground', 'sumpward', 'syndicate', 1.15, 2800, 'salvage collectible', [...S('focus_tonic:3 shield_cell:3 repair_kit:3 smoked_eel:4 overload_mod'), ...blade('ember_grip')]);
+M('brine', 'The Choir\'s Table', 'underground', 'sumpward', 'syndicate', 1.15, 2800, 'salvage collectible', [...S('focus_tonic:3 shield_cell:3 repair_kit:3 smoked_eel:4 overload_mod'), ...blade('ember_grip')], { hidden: true });
 M('pellam', 'Pellam\'s Tea and Lamps', 'food', 'cross', 'traders', .95, 200, 'food drink', S('culvert_tea:12 bitterleaf:8 steam_bun:5 quiet_salts:3'));
-M('tibbet', 'The Brass Hand Back Table', 'underground', 'stillwater', 'syndicate', 1.15, 2800, 'collectible trinket salvage', S('medkit:4 stim:2 cool_gel:4 gun_coil:3 sink_mod glass_key'));
+M('tibbet', 'The Brass Hand Back Table', 'underground', 'stillwater', 'syndicate', 1.15, 2800, 'collectible trinket salvage', S('medkit:4 stim:2 cool_gel:4 gun_coil:3 sink_mod glass_key'), { hidden: true });
 M('vessa', 'Dredge Stores', 'general', 'silt', 'traders', 1, 1100, 'salvage material component', [...S('ore:20 scrap:12 culvert_tea:8 weave_fibre:6 repair_kit:2'), ...blade('tether_key')], { goods: true });
 M('sprat', 'Sprat\'s Sorting Tin', 'salvage', 'silt', 'traders', .95, 300, 'trinket salvage', S('circuit:4 smoked_eel:3 glass_candy:3 lucky_chit'));
-M('lusk', 'Lusk\'s Counter', 'underground', 'deeps', 'syndicate', 1.2, 3000, 'collectible artifact', [...S('vacuum_gin:6 clean_papers nerve_patch:3 stim:2 choir_key'), ...when({ story: 3 }, 'soft_soles')], { goods: true });
+M('lusk', 'Lusk\'s Counter', 'underground', 'deeps', 'syndicate', 1.2, 3000, 'collectible artifact', [...S('vacuum_gin:6 clean_papers nerve_patch:3 stim:2 choir_key'), ...when({ story: 3 }, 'soft_soles')], { goods: true, hidden: true });
 M('mabry', 'Mabry\'s Stall', 'food', 'footings', 'traders', .95, 350, 'food salvage', S('noodle_bowl:8 smoked_eel:5 dock_stout:5 scrap:6 key_blank'));
 
 // Keelside, Foundry, Anchorage, Pier
