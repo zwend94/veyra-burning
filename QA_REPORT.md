@@ -51,6 +51,14 @@ The authority for verified results. Only results from runs that were seen are ma
 - Game fault fixed earlier on this branch and already on `main` (pull request 27): quest markers crashed escort and rivalry.
 - Browser use this session: all Playwright through the test scripts; no screenshots were viewed.
 
+## Prototype B, flight and orbit (2026-12-24, branch `feature/art-flight`, from `feature/art-halden`)
+
+Changes (visual only, no colliders, nodes or layout random numbers): far ground is a city-pattern disc (blocks, streets, arteries, lit windows); skyline crown glow; horizon haze band; thinner fog with altitude; running-light trails in flight; nebula and a third star layer; procedural planet (regions, arteries, city cores, sea, clouds, rim); sky and cloud shaders now tone mapped, so the phone sky matches the scene (paler than before; desktop unchanged).
+
+Measured: `capture-air.cjs` (20 views) draws and ktris within about 2% of baseline. `budget.cjs`: same failures as before this work (Stillwater phone 295/210 draws, desktop heap over 245), nothing new; `fly:skyline-dusk` and `fly:orbit` unchanged in draws and ktris. `quality.cjs`, `flight.cjs`, `moves.cjs`, `map.cjs` pass. Layout fingerprints identical for all 36 places.
+
+Review: one visual-critic pass (mixed, leaning improvement) and one correction (sparser planet lights, smaller sun hot spot, brighter night side). Open: the high cloud deck (about 3800 m) is flat beige-white where the old render had warm gaps; fog drives it, not ground colour. Distant skyline still thin at noon. Night stills do not show the sky or trails (a tower fills the frame). Not run: `gfx.cjs`, the full suite, frame rate on a real device, a second review.
+
 ## Prototype A, Halden Terrace (2026-12-24, branch `feature/art-halden`)
 
 Headless software rendering; nothing here is a frame rate and no real device was used.

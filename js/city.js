@@ -427,7 +427,7 @@ export function updateSky(lights, camPos, dt, alt) {
   updateClouds(camPos, inSpace);
   // deep in the undercity the haze turns to sodium glow
   const deep = smooth(-60, -480, alt); if (!inSpace) { env.fogCol.lerp(_a.set(0x4a2417), deep * .7); }
-  floorMesh.material.color.copy(skyU.uLow.value);
+  floorMesh.material.color.copy(skyU.uLow.value).lerp(_a.set(0x5a2a16), .6 * high);
   lights.sun.color.copy(inSpace ? _a.set(0xfff0dc) : skyU.uSunCol.value); lights.sun.intensity = inSpace ? 3.2 : lerp(A[5], B[5], t) * (1 - deep * .8);
   lights.dir = inSpace ? lights.dir || V3() : lights.dir || V3();
   if (inSpace) lights.dir.set(.74, .17, .65).normalize(), env.sunDir.value.copy(lights.dir);
