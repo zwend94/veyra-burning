@@ -36,6 +36,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     ok(await p.evaluate(() => VB.G.rpg.level === 1 && !VB.G.flags.blade && !VB.G.rpg.inventory.length), 'a new game starts without the other slot\'s level, blade or gear');
     await reload(); await btn('Load game'); await beat(); await p.locator('button.opt').first().click(); await playing();
     ok(await p.evaluate(c => VB.G.credits === c && VB.G.rpg.level > 1, one.credits), 'Load game opens slot 1');
+    await p.evaluate(() => VB.G.api.save()); // Continue and export follow the slot saved last
 
     // ---- export, then import into another slot
     await reload(); await btn('Settings'); const [dl] = await Promise.all([p.waitForEvent('download'), btn('Export save')]); const text = fs.readFileSync(await dl.path(), 'utf8'), out = JSON.parse(text);
