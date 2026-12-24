@@ -2,6 +2,12 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: Ring Run mini game at `/mini/`
+
+Published at the user's word without testing. The main game's files are unchanged.
+- Three courses: Halden Terrace on foot ("Halden Village" in the menu), a city flight and an orbit flight, with best times kept under their own key. It runs its own copy of the engine in `mini/js/`, including the unmerged Halden, flight and orbit visuals, and keeps the game's saves and settings in memory only.
+- Not verified: no course has been flown or walked to the finish, and the on-foot Halden course has not been run at all. In one partial run the city course loaded, flew and counted rings.
+
 ## 2026-12-24, live (branch `fix/release-readiness`): drain draw budget and tests that play as a player would
 
 Released at the user's word without a full suite run; what was run is in `QA_REPORT.md`.

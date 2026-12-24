@@ -11,6 +11,12 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 - The agent framework (`.claude/`, `AGENT_WORKFLOW.md`) is configured but has not yet been used on a real task, so its turn limits and worktree integration are unproven. Its settings take effect in sessions started after they are committed.
 
+## Where the graphics work stands (2026-12-24, wrap-up)
+
+- **Ring Run** (`mini/`, live at `/mini/`): published untested. Next: play all three courses to the finish. `mini/js/` is a copy of `feature/art-flight` plus small hooks (no story, no title screen, 3 m ring radius on foot); it does not follow changes to `js/`.
+- **Not on `main`:** art bible (`feature/art-bible`, PR #30, approved), Halden prototype (`feature/art-halden`, PR #31), flight and orbit (`feature/art-flight`, PR #33). `main` has since taken PR #34 (orbital market), so these need `main` merged in again and may conflict.
+- **Open on the visuals:** flat high cloud deck, thin noon skyline; the full suite was started on the merged stack and stopped unfinished (`gfx-2` had failed).
+
 ## Known failures
 
 | What | State |
