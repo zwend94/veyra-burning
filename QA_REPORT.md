@@ -2,11 +2,13 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## Kharuun prototype (2026-12-24, branch `feature/kharuun-prototype`, not on `main`)
+## Kharuun (2026-12-24, live on `main`, released without a full suite run)
 
-- Passed: `node --check --input-type=module` on every file in `js/`. `node tests/saves.mjs` (unaffected; it has no Kharuun-specific case).
-- Passed: a one-off hand-written Playwright smoke test (not part of `tests/`, not kept): boot with no page errors, `VB.spawnAt('ashwater')` lands in `G.zone === 'kharuun'` with `placeAt` resolving it, giving `G.flags.kharuun.rover` and firing the Dustrunner's interact handle enters `drive` mode on a `rover`-type vehicle, holding a real `KeyW` keydown for 2s moves it at a speed consistent with `ROVER.max`, a real `KeyE` keydown exits back to `foot`. This same run caught two bugs that crashed the page on boot before any of it worked: `js/khland.js` was missing the `KPOS`/`KR`/`KTOP` exports `main.js`/`player.js` already imported, and `js/hangar.js`'s per-zone terminal box list had no `kharuun` entry. Both fixed on this branch.
-- **Not run:** `tests/suite.cjs` and every job in it, so there is no comparison against `tests/baseline.json` for this branch, and no confirmation that the shared-file edits (`world.js`, `player.js`, `main.js`, `missions.js`, `hangar.js`) left Veyra's own features working. No screenshot, desktop or mobile. No gamepad or touch input test (the touch CSS and mapping were written, never pressed). No test of mission completion, the reward, the merchant screen, a save/reload cycle while on Kharuun, or draw-call/triangle/heap measurement against the budgets in `CLAUDE.md`. No independent `qa-engineer` or `visual-critic` review.
+- Passed: syntax check of every file in `js/`; after the merge with `main`, every `tests/*.mjs`.
+- `tests/kharuun.cjs`, partial pass: the skip drive to Kharuun, flying in, landing at Ashwater, talking to Hadda and Juno, boarding and re-boarding the Dustrunner, opening Nim's counter, buying a medkit, no page errors.
+- Not yet passed in that job: the scavenger fight, the meter choice, mission completion, save and reload, the climb back to orbit and the return to Veyra. The fight failure led to the death bug below; the climb is under investigation.
+- Fixed from this testing: a ship could not land near Ashwater's people; nothing stopped anyone leaving the map; dying mid-fight removed the scavengers and counted them as beaten (checked by a separate probe: after a death all three and the rover are back).
+- **Not run:** the full suite to the end on the merged code, gamepad, touch driving, budgets, phone screenshots, independent QA or visual review.
 
 ## Deep-levels test fix (2026-12-24, pushed straight to `main`)
 

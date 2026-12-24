@@ -2,7 +2,7 @@
 
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
-This document is the planetary design for all six regions and the five-act campaign. Only the first region and its introductory mission are built; see `HANDOFF.md`, "Kharuun prototype", for exactly what that covers and what was and was not tested.
+This document is the planetary design for all six regions and the five-act campaign. Only the first region and its introductory mission are built and live; see `HANDOFF.md`, "Kharuun", for what that covers and what has not been tested.
 
 ## The six regions (provisional names)
 

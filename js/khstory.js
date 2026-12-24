@@ -103,8 +103,12 @@ export function createStory() {
     handles: cast.map(n => G.api.interact({ zone: 'kharuun', pos: n.pos, r: 3.3, label: `Talk to ${n.id === 'hadda' ? 'Warden Hadda Roun' : n.id === 'juno' ? 'Juno Karsh' : 'Nim Tarry'}`, f: n.f })),
     update(dt) {
       for (const n of cast) animatePerson(n.group, { talk: performance.now() - (n.lastTalk || 0) < 2000 ? 1 : 0 }, dt);
-      if (F.step === 2 && !spawned.some(e => e.khTag === 'wreck')) startWreckFight();
-      if (F.step === 2 && spawned.some(e => e.khTag === 'wreck') && spawned.filter(e => e.khTag === 'wreck').every(e => !e.alive)) { F.step = 3; say('The coupling is clear. The mast is north-west of here.', 'good'); G.api.save(); }
+      if (F.step === 2) {
+        const wreck = spawned.filter(e => e.khTag === 'wreck');
+        // removed with hull left (the player died and the zone was cleared) is not a kill: put them back
+        if (!wreck.length || wreck.some(e => !e.alive && e.hull > 0)) { G.api.removeEnts(wreck.filter(e => e.alive)); for (const e of wreck) spawned.splice(spawned.indexOf(e), 1); startWreckFight(); }
+        else if (wreck.every(e => !e.alive)) { F.step = 3; say('The coupling is clear. The mast is north-west of here.', 'good'); G.api.save(); }
+      }
       if (F.step === 3 && !F._offered) { const p = G.api.playerPos(); if (Math.hypot(p.x - SITES.mast.x, p.z - SITES.mast.z) < 16) { F._offered = true; meterChoice(); } }
       if (F.step === 3 && F.choice) F.step = 4, G.api.save();
     },

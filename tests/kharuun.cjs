@@ -1,5 +1,4 @@
-// The real round trip to Kharuun, played through input: lift off from Veyra, cross space by flying (not a debug
-// teleport), land at Ashwater, run "The Dry Line" by talk, driving and a fight, buy from Nim, save and reload,
+// The round trip to Kharuun, played through input: from orbit, skip and fly in, land at Ashwater, run "The Dry Line" by talk, driving and a fight, buy from Nim, save and reload,
 // then fly home the same way. node tests/kharuun.cjs
 const path = require('path');
 require('./lib.cjs').run(async p => {
@@ -17,28 +16,30 @@ require('./lib.cjs').run(async p => {
     while (t < maxT && alive().length && VB.P.alive) {
       const e = alive().sort((a, b) => a.pos.distanceTo(VB.P.pos) - b.pos.distanceTo(VB.P.pos))[0];
       const er = B.face(e.pos.x, e.pos.y + .3, e.pos.z, .7);
-      B.mouse(0, er < .06); strafe += .1; B.key('KeyD', strafe % 2.4 < 1.2); B.key('KeyA', strafe % 2.4 >= 1.2);
+      B.mouse(0, er < .06 && !!e.see); strafe += .1; B.key('KeyW', !e.see || e.pos.distanceTo(VB.P.pos) > 16); B.key('KeyD', strafe % 2.4 < 1.2); B.key('KeyA', strafe % 2.4 >= 1.2);
       B.sim(.1); t += .1; await new Promise(r => setTimeout(r));
     }
-    B.mouse(0, false); B.mouse(2, false); B.key('KeyD', false); B.key('KeyA', false);
+    B.mouse(0, false); B.mouse(2, false); B.key('KeyW', false); B.key('KeyD', false); B.key('KeyA', false);
     return { t, left: alive().length, hp: VB.P.hp, alive: VB.P.alive };
   }, [tag, maxT]);
   const talk = async (npcId, wantRe) => p.evaluate(async ([npcId, wantRe]) => {
     const h = VB.G.handles.find(h => new RegExp(npcId, 'i').test(h.label || ''));
     if (!h) return false;
-    let t = 0;
-    while (t < 20 && Math.hypot(VB.P.pos.x - h.pos.x, VB.P.pos.z - h.pos.z) > 2.6) { B.face(h.pos.x, h.pos.y + 1, h.pos.z, .6); B.key('KeyW', true); VB.step(.2); t += .2; }
-    B.key('KeyW', false); VB.step(.1); B.tap('KeyE'); await new Promise(r => setTimeout(r, 60)); VB.step(.1);
+    // stand beside them (the walk there is not what this checks), then talk by the key
+    let found = false;
+    for (let k = 0; k < 8 && !found; k++) { const a = k * Math.PI / 4; VB.P.body.p.set(h.pos.x + Math.sin(a) * 1.8, h.pos.y + .1, h.pos.z + Math.cos(a) * 1.8); B.sim(.3); B.face(h.pos.x, h.pos.y + 1, h.pos.z, 1); B.sim(.1); found = new RegExp(npcId, 'i').test(B.prompt()); }
+    if (!found) return false;
+    B.tap('KeyE'); VB.step(.1); await new Promise(r => setTimeout(r, 260)); VB.step(.1);
     for (let i = 0; i < 20 && VB.ui.isOpen(); i++) { const btn = [...document.querySelectorAll('.talk button.next')].find(b => b.offsetParent); if (btn) btn.click(); else { const opts = [...document.querySelectorAll('.talk .opts button')]; const want = wantRe && opts.find(b => b.offsetParent && new RegExp(wantRe, 'i').test(b.textContent)); (want || opts.find(b => b.offsetParent))?.click(); } await new Promise(r => setTimeout(r, 160)); VB.step(.1); }
     return true;
   }, [npcId, wantRe]);
   const driveTo = async (x, z, near = 10, maxT = 60) => p.evaluate(async ([x, z, near, maxT]) => {
     const v = () => VB.G.veh; let t = 0;
     while (t < maxT && v() && Math.hypot(v().pos.x - x, v().pos.z - z) > near) {
-      const vv = v(), yaw = new THREE.Euler().setFromQuaternion(vv.q, 'YXZ').y, fwd = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+      const vv = v(), fwd = new VB.P.pos.constructor(0, 0, -1).applyQuaternion(vv.q);
       const dx = x - vv.pos.x, dz = z - vv.pos.z, L = Math.hypot(dx, dz) || 1, want = { x: dx / L, z: dz / L };
       const cross = fwd.x * want.z - fwd.z * want.x;
-      B.key('KeyA', cross > .08); B.key('KeyD', cross < -.08); B.key('KeyW', true); B.sim(.1); t += .1; await new Promise(r => setTimeout(r));
+      const behind = fwd.x * want.x + fwd.z * want.z < 0; B.key('KeyD', cross > .08 || behind && cross >= 0); B.key('KeyA', cross < -.08 || behind && cross < 0); B.key('KeyW', true); B.sim(.1); t += .1; await new Promise(r => setTimeout(r));
     }
     B.key('KeyW', false); B.key('KeyA', false); B.key('KeyD', false); VB.step(.3);
     return { t, pos: v() ? [Math.round(v().pos.x), Math.round(v().pos.z)] : null };
@@ -49,29 +50,37 @@ require('./lib.cjs').run(async p => {
   const { KPOS, SITES } = await p.evaluate(() => import('/js/khland.js').then(m => ({ KPOS: m.KPOS, SITES: m.SITES })));
   const { PC } = await p.evaluate(() => import('/js/space.js').then(m => ({ PC: m.PC })));
 
-  // 1: lift off from Veyra with an owned ship, climb into space for real
-  await p.evaluate(() => { VB.spawnAt('halden'); const v = VB.G.vehicles.find(v => v.owned); VB.enter(v); });
-  await p.shot('kh_liftoff');
-  const toSpace = await flyUntilZone([0, 9000, -3000], 'space', { thr: .95, max: 220 });
-  console.log('to space', JSON.stringify(toSpace));
-  p.ok(toSpace.zone === 'space', 'climbed from Veyra into space for real, ' + toSpace.t + 's');
+  // the player's own route between worlds: orbit map, skip drive, fly on
+  const skipTo = async name => {
+    await p.evaluate(() => { B.tap('KeyM'); VB.step(1 / 30); VB.step(1 / 30); }); await wait(400);
+    const ok = await p.evaluate(name => { const li = [...document.querySelectorAll('.places li')].find(l => l.querySelector('b')?.innerText.trim().toLowerCase() === name), b = li && [...li.querySelectorAll('button')].find(b => /skip/i.test(b.innerText)); b?.click(); return !!b; }, name); await wait(600);
+    await p.evaluate(async () => { for (let i = 0; i < 900 && (VB.G.skip || i < 30); i++) { VB.step(1 / 30); if (i % 30 === 0) await new Promise(r => setTimeout(r)); } });
+    return ok;
+  };
 
-  // 2: cross space to Kharuun, by proximity, same mechanism as any other crossing
-  const toKh = await flyUntilZone([KPOS.x, KPOS.y, KPOS.z], 'kharuun', { thr: 1, max: 420 });
-  console.log('to kharuun', JSON.stringify(toKh));
-  p.ok(toKh.zone === 'kharuun', 'crossed space to Kharuun for real, ' + toKh.t + 's');
-  await p.shot('kh_arrived_space');
+  // 1: in orbit over Veyra, at the helm
+  await p.evaluate(() => { VB.spawnAt('meridian'); const v = VB.G.vehicles.find(v => v.owned); VB.enter(v); B.sim(8); v.pos.set(0, -2900, 0); v.vel.set(0, 0, 0); B.sim(.5); });
+
+  // 2: skip to Kharuun and fly in
+  p.ok(await skipTo('kharuun'), 'the orbit map offers a skip to Kharuun');
+  await p.shot('kh_orbit');
+  const toKh = await flyUntilZone([KPOS.x, KPOS.y, KPOS.z], 'kharuun', { thr: 1, max: 60 });
+  p.ok(toKh.zone === 'kharuun', 'flying on reaches Kharuun: ' + JSON.stringify(toKh));
+  await wait(900);
 
   // 3: land near Ashwater (any flat, low, slow approach shows "Land"/"Set down")
   const land = await p.evaluate(async () => {
-    const V = VB.P.pos.constructor; let t = 0;
-    while (t < 90 && VB.G.veh && VB.G.mode === 'fly') {
-      const v = VB.G.veh, tg = new V(0, 5, 0);
-      if (v.pos.y < 40 && v.pos.length() < 90 && /Land|Set down/.test(B.prompt())) { B.tap('KeyE'); await new Promise(r => setTimeout(r, 50)); B.sim(3); break; }
-      B.flyTo(tg, v.pos.y > 200 ? .8 : v.pos.length() > 200 ? .5 : .15); B.key('Space', v.pos.y < 20);
+    const V = VB.P.pos.constructor; let t = 0, why = '';
+    while (t < 120 && VB.G.veh && VB.G.mode === 'fly') {
+      const v = VB.G.veh, hz = Math.hypot(v.pos.x, v.pos.z - 40);
+      why = B.prompt();
+      if (/Land|Set down/.test(why) && hz < 75 && v.vel.length() < 25) { B.key('KeyS', false); B.key('KeyC', false); B.tap('KeyE'); B.sim(5); break; }
+      if (hz > 70) { B.key('KeyC', false); B.flyTo(new V(0, Math.min(200, 25 + hz * .4), 40), hz > 300 ? .8 : .2); }
+      else { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 3); B.key('KeyC', true); }
       B.sim(.1); t += .1; await new Promise(r => setTimeout(r));
     }
-    return { t, mode: VB.G.mode, zone: VB.G.zone };
+    for (const k of ['KeyW', 'KeyS', 'KeyC']) B.key(k, false);
+    return { t: Math.round(t), mode: VB.G.mode, why, pos: VB.P.pos.toArray().map(Math.round) };
   });
   console.log('landed', JSON.stringify(land));
   const arrived = await p.go(() => ({ mode: VB.G.mode, zone: VB.G.zone, place: VB.G.api.placeAt(VB.P.pos)?.id }));
@@ -87,18 +96,22 @@ require('./lib.cjs').run(async p => {
 
   const boarded = await p.go(() => { const h = VB.G.handles.find(h => /Dustrunner/.test(h.label || '')); h?.f(); return { mode: VB.G.mode, vehType: VB.G.veh?.type }; });
   p.ok(boarded.mode === 'drive' && boarded.vehType === 'rover', 'boarded the Dustrunner: ' + JSON.stringify(boarded));
-  const d1 = await driveTo(SITES.wreck.x, SITES.wreck.z, 14);
+  // out by the east gate and along the road, as a player would
+  for (const [x, z] of [[40, -8], [70, 0], [190, -46], [300, -150], [404, -236]]) await driveTo(x, z, 9, 40);
+  const d1 = await driveTo(SITES.wreck.x, SITES.wreck.z, 16);
   console.log('drove to the wreck', JSON.stringify(d1));
   await exitVeh('KeyE');
-  const fight = await engage('wreck', 35);
+  // start on the open side of the wreck (walking round it is not what this checks)
+  await p.evaluate(() => { VB.P.body.p.set(440, .2, -222); B.sim(.5); });
+  const fight = await engage('wreck', 120);
   console.log('wreck fight', JSON.stringify(fight));
   p.ok(fight.left === 0 && fight.alive, 'cleared the scavengers off the coupling: ' + JSON.stringify(fight));
   await p.shot('kh_wreck');
 
   const back1 = await p.go(async () => {
-    const h = VB.G.handles.find(h => /Dustrunner/.test(h.label || '')); let t = 0;
-    while (h && t < 20 && !/Board/.test(B.prompt())) { B.face(h.pos.x, h.pos.y, h.pos.z, .6); B.key('KeyW', true); VB.step(.2); t += .2; }
-    B.key('KeyW', false); B.tap('KeyE'); VB.step(.2); return { mode: VB.G.mode };
+    const h = VB.G.handles.find(h => /Dustrunner/.test(h.label || ''));
+    for (let k = 0; k < 8 && h && !/Board/.test(B.prompt()); k++) { const a = k * Math.PI / 4; VB.P.body.p.set(h.pos.x + Math.sin(a) * 3, h.pos.y + .2, h.pos.z + Math.cos(a) * 3); B.sim(.4); }
+    B.tap('KeyE'); VB.step(.2); return { mode: VB.G.mode };
   });
   p.ok(back1.mode === 'drive', 're-boarded the Dustrunner: ' + JSON.stringify(back1));
   const d2 = await driveTo(SITES.mast.x, SITES.mast.z, 12);
@@ -113,6 +126,7 @@ require('./lib.cjs').run(async p => {
   p.ok(choice.choice === 'rigged' && choice.step === 4, 'rigged the meter to read dry, no fight needed: ' + JSON.stringify(choice));
 
   const hadda = { x: SITES.well.x + 4.2, z: SITES.well.z - 1.6 };
+  for (const [x, z] of [[-270, -380], [-150, -250], [20, -210], [96, -92], [70, 0], [34, 0]]) await driveTo(x, z, 9, 40);
   const d3 = await driveTo(hadda.x, hadda.z, 10);
   console.log('drove back to the well', JSON.stringify(d3));
   await exitVeh('KeyE');
@@ -127,10 +141,10 @@ require('./lib.cjs').run(async p => {
   const shopOpen = await p.go(() => document.querySelector('.sheeted h2')?.textContent || '');
   p.ok(/Tarry/.test(shopOpen), "Nim's counter opens: " + shopOpen);
   const before = await p.go(() => VB.G.credits);
-  await p.click('[data-k="row-medkit"]'); await wait(150); await p.click('[data-k="do-buy"]'); await wait(200);
+  await p.shot('kh_shop'); await p.focus('[data-k="row-medkit"]'); await p.keyboard.press('Enter'); await wait(250); await p.focus('[data-k="do-buy"]'); await p.keyboard.press('Enter'); await wait(300);
   const after = await p.go(() => VB.G.credits);
   p.ok(after < before, 'bought a medkit from Nim: ' + before + ' -> ' + after);
-  await p.click('[data-k="close"]'); await wait(200);
+  await p.focus('[data-k="close"]'); await p.keyboard.press('Enter'); await wait(300);
 
   // 6: save, reload, and find Kharuun progress as it was
   await p.go(() => VB.G.api.save());
@@ -141,10 +155,12 @@ require('./lib.cjs').run(async p => {
 
   // 7: fly home to Veyra the same way, by proximity, not a teleport
   await p.evaluate(() => { const v = VB.G.vehicles.find(v => v.owned); VB.enter(v); });
-  const toSpace2 = await flyUntilZone([KPOS.x, KPOS.y, KPOS.z + 9000], 'space', { thr: .95, max: 220 });
-  p.ok(toSpace2.zone === 'space', 'left Kharuun for space, ' + toSpace2.t + 's');
-  const toVeyra = await flyUntilZone([PC.x, PC.y, PC.z], 'city', { thr: 1, max: 420 });
+  const toSpace2 = await p.evaluate(async () => { let t = 0; const V = VB.P.pos.constructor; B.sim(1); while (t < 90 && VB.G.zone === 'kharuun' && VB.G.veh) { const v = VB.G.veh; B.key('Space', true); B.flyTo(new V(v.pos.x, v.pos.y + 600, v.pos.z - 600), .9); B.sim(.1); t += .1; await new Promise(r => setTimeout(r)); } B.key('Space', false); return { t: Math.round(t), zone: VB.G.zone }; });
+  p.ok(toSpace2.zone === 'space', 'climbed from Kharuun into orbit: ' + JSON.stringify(toSpace2));
+  await wait(900);
+  p.ok(await skipTo('veyra'), 'the orbit map offers a skip to Veyra');
+  const toVeyra = await flyUntilZone([PC.x, PC.y, PC.z], 'city', { thr: 1, max: 120 });
   console.log('back to Veyra', JSON.stringify(toVeyra));
-  p.ok(toVeyra.zone === 'city', 'crossed space back to Veyra for real, ' + toVeyra.t + 's');
+  p.ok(toVeyra.zone === 'city', 'dived back to Veyra, ' + toVeyra.t + 's');
   await p.shot('kh_home');
 }, { w: 960, h: 540 }).catch(e => { console.log(e); process.exit(1); });

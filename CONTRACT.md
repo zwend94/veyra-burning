@@ -58,6 +58,8 @@ G.api.spawnTroops(look:'trooper'|'officer'|'thug'|'rebel', faction, [{x,y,z}...]
 G.api.removeEnts(list); G.api.ringSet([Vector3...]) -> {next:index, done:bool, remove()} ; G.api.addHeat(n); G.api.clearHeat(); G.api.place(id) ; G.api.npcPos(id)->Vector3|null ; G.api.interact({zone,pos,label,r,f}) -> handle with remove(); G.api.capital(id) -> {id, subs:[ent], pos, alive, shielded, setShield(bool), destroy()} ; G.api.playerPos()->Vector3 (vehicle or foot); G.api.onFoot(); G.api.save(); G.api.setShip(type); G.api.radio(who,text); G.api.unlockCapital(id)
 City ids (original five): halden, glass, court, canopy, sump. Also in `DISTRICTS`: anchorage, hollow, foundry, pier, collegium, ward, keelside; `journal.js` lists every place, including silt, deeps, sumpward, cross and stillwater. Space ids: cinder (Cinder Dock station), patience (Kindling carrier Long Patience), meridian (Dominion dreadnought Iron Meridian), vigil & censure (Dominion frigates), relay1..3, belt (Karrow Belt asteroids), sorrow (wreck Old Sorrow).
 
+Kharuun: `G.api.toKharuun()` and `G.api.toKharuunSpace()` cross between orbit and the planet (zone ids `city`, `space`, `kharuun`; place id `ashwater`).
+
 ## Items, merchants and trade
 One registry, one pathway: nothing else changes credits or possessions when something changes hands.
 

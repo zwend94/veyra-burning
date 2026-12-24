@@ -29,7 +29,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | 4b, 4c | Built: twelve districts, one merchant network with inventory and ship locker, encounters (26 street kinds), bounty warrants, arena waves (the breakers' pit), street musicians, rooftop skyline tags, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, the Footings, crowd routines, witnesses, duels, time trials, the Undertow card game. Not found in `js/`: graffiti, a scan log |
 | 5 Orbit | Built: closer orbit, traffic, ship modules, fleet and hangar. Not started: fleet battles, boarding, wingmen, a walkable Old Sorrow (not re-checked) |
 | 6-9 | Not started as phases; pieces exist: cloud decks and district music (6, 7), photo mode and a new opening that teaches by doing (8), achievements and statistics, daily and weekly contracts, time trials with ghosts (9). A search of `js/` finds no difficulty setting, key rebinding or hit-stop |
-| 10 Two more worlds | Waits until Veyra is finished |
+| 10 Two more worlds | Started early at the user's request: one region of the first, Kharuun, is live (`docs/KHARUUN.md`). The rest waits until Veyra is finished |
 
 ## The original fantasy (working names, all open to change)
 

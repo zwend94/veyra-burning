@@ -4,7 +4,9 @@ Newest first. "Live" means on `main`.
 
 ## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 
-A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun prototype") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+
+Fixed after release: a ship can land in Ashwater (its people's prompts no longer replace Land), the planet shows from orbit, the map has an edge, and dying in the scavenger fight no longer counts as winning it.
 
 ## 2026-12-24, live: two of the deep-levels test's own faults fixed
 

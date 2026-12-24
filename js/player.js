@@ -3,7 +3,7 @@ import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { buildRover, ROVER, WHEEL_R } from './khrover.js';
-import { KPOS, KR, KTOP } from './khland.js';
+import { KPOS, KR, KTOP, EDGE } from './khland.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -93,6 +93,8 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
   for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
   sync(v); setBox(v); roots[zone].add(g); G.vehicles.push(v); return v;
 }
+// Kharuun's basin ends: nothing on the ground or in its air goes past EDGE
+const fence = p => { const d = Math.hypot(p.x, p.z); if (d > EDGE) { p.x *= EDGE / d; p.z *= EDGE / d; } };
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
 function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
 for (const zn of ['city', 'space', 'kharuun']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
@@ -332,6 +334,7 @@ export function updatePlayer(dt) {
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
   else if (G.mode === 'drive') { driveRover(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.group) animatePerson(rig, { sit: true, speed: 0 }, dt); } }
   else foot(dt);
+  if (G.zone === 'kharuun') fence(G.veh ? G.veh.pos : P.body.p);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
 export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
