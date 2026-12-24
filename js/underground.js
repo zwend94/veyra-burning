@@ -41,7 +41,7 @@ export function createUnderground(H) {
     start: (s, b) => {
       if (st().leads[id]) { s.done = true; return; }
       s.d.h = b.interact({ zone: 'city', pos: npcOf(id), label: `Talk to ${npcName(id)}`, r: 3.4, f: () => {
-        if (s.done) return; s.d.h.remove(); audio.sfx('pickup'); converse(ASK[id], () => { st().leads[id] = 1; s.done = true; });
+        if (s.done) return; audio.sfx('pickup'); converse(ASK[id], () => { st().leads[id] = 1; s.done = true; });
       } });
     },
   });
@@ -52,14 +52,14 @@ export function createUnderground(H) {
     marker: () => mark(spotOf('footings', 'den'), 'Ratchet yard'),
     start: (s, b) => {
       if (st().freed) { s.done = true; return; }
-      s.d.resolved = null; s.d.offered = false; s.d.go = false;
+      s.d.resolved = null; s.d.go = false;
       s.d.h = b.interact({ zone: 'city', pos: spotOf('footings', 'den'), label: 'Approach the yard', r: 3.4, f: () => {
-        if (s.d.offered) return; s.d.offered = true;
+        if (s.d.go) return;
         const canBribe = R.itemCount('dock_stout') >= 2;
         choose('The Ratchet yard', 'Three of them, one shed door', 'Mabry sells the stout at her stall, if the quiet way appeals. Otherwise there is the loud way.', [
           ...(canBribe ? [{ t: 'Offer them the stout (uses 2)', note: 'Calm', f: () => { R.takeItem('dock_stout', 2); sway(4); s.d.resolved = 'bribe'; s.d.go = true; toast('They take the bottles without counting them twice. The shed door is yours.', 'good'); } }] : []),
           { t: 'Go in loud', note: 'Fury', f: () => { s.d.resolved = 'fight'; s.d.go = true; } },
-          { t: 'Not yet', f: () => { s.d.offered = false; } },
+          { t: 'Not yet' },
         ]);
       } });
     },
@@ -82,7 +82,7 @@ export function createUnderground(H) {
     start: (s, b) => {
       if (st().holder) { s.done = true; return; }
       s.d.h = b.interact({ zone: 'city', pos: npcOf('vessa'), label: 'Give Vessa your decision', r: 3.4, f: () => {
-        if (s.done) return; s.d.h.remove();
+        if (s.done) return;
         choose('Vessa Crome', 'The Registry page', 'One page, one seal, and three people who would each like to be the one holding it. You are the one holding it now.', [
           { t: 'Give it to the Kindling', note: 'Calm', f: () => { st().holder = 'kindling'; G.flags.ug_kindling = 1; sway(5); stands([['kindling', 8]]); s.done = true; converse([['Vessa Crome', 'Up it goes, then. They will do something with it. Probably something loud.', 'Probably.']]); } },
           { t: 'Sell it to the Syndicate', note: 'Fury', f: () => { st().holder = 'syndicate'; G.flags.ug_syndicate = 1; sway(-4); stands([['syndicate', 8], ['traders', -3]]); s.done = true; converse([['Vessa Crome', 'Lusk will frame it. Tallant will sulk. I will pretend I never saw it.', 'Wise.']]); } },

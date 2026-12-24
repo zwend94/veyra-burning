@@ -33,22 +33,8 @@ const { open } = require('./lib.cjs'), path = require('path');
           await pilot.walk(() => to, near, max);
           if (!re.test(prompt())) return false; B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
         },
-        // the Footings has real fall hazards the pilot can wander into on a long blind walk; recognize the
-        // "You went down" modal and click through it (player.js's die(), 1.5s real delay before it appears)
-        async recoverIfDead() {
-          for (let i = 0; i < 25 && !H.hasButton(/Get back up/); i++) await wait(100);
-          if (!(await H.click(/Get back up/))) return false;
-          await wait(300); run(.5); return true;
-        },
         async go(to, max = 120) {
-          for (let attempt = 0; attempt < 3; attempt++) {
-            const near = () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.6;
-            if (Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 8 && W.lineClear(P.pos, { x: to.x, y: to.y + 1.5, z: to.z })) { for (let i = 0; i < 30 && !near(); i++) { B.face(to.x, to.y + 1.4, to.z, .5); B.key('KeyW', true); run(.1); } B.key('KeyW', false); }
-            const ok = await pilot.walk(() => to, near, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3);
-            if (ok || P.alive) return ok;
-            await H.recoverIfDead();
-          }
-          return false;
+          await pilot.walk(() => to, () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.6, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3);
         },
         async click(re) {
           for (let i = 0; i < 12; i++) {
@@ -152,14 +138,17 @@ const { open } = require('./lib.cjs'), path = require('path');
     const toYard = await p.evaluate(async () => H.liftByLabel(/Lift down to the Footings/));
     ok(toYard.ok && toYard.here === 'footings', `back down to the Footings for the yard ${JSON.stringify(toYard)}`);
     const yard = await p.evaluate(async () => {
-      const den = H.tile('footings').spots.den; await H.go(den, 150);
-      const seen = await (async () => { for (let i = 0; i < 20; i++) { H.run(.2); if (H.hasButton(/Offer them the stout|Go in loud/)) return true; } return false; })();
+      // the yard is a long walk from the Undercroft's gate; its choice opens only on E, and types out before the buttons show
+      const seen = await H.use(H.tile('footings').spots.den, /Approach the yard/, 240);
+      for (let i = 0; i < 20 && !H.hasButton(/Go in loud/); i++) { document.querySelector('.talk button.next')?.click(); await H.wait(200); H.run(.1); }
+      const reopened = await H.click(/^Leave$/) && await H.use(H.tile('footings').spots.den, /Approach the yard/, 20);
+      for (let i = 0; i < 20 && !H.hasButton(/Go in loud/); i++) { document.querySelector('.talk button.next')?.click(); await H.wait(200); H.run(.1); }
       const bribeOffered = H.hasButton(/Offer them the stout/), fightOffered = H.hasButton(/Go in loud/);
       await H.click(/Offer them the stout/); H.run(1); await H.closeTalk(); H.run(.3);
       const R = await import('/js/rpg.js');
-      return { seen, bribeOffered, fightOffered, stoutLeft: R.itemCount('dock_stout'), freed: VB.G.flags.ug?.freed, foes: VB.G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction === 'pirate').length };
+      return { seen, reopened, bribeOffered, fightOffered, stoutLeft: R.itemCount('dock_stout'), freed: VB.G.flags.ug?.freed, foes: VB.G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction === 'pirate').length };
     });
-    ok(yard.seen && yard.bribeOffered && yard.fightOffered, `both resolutions are offered at the yard ${JSON.stringify(yard)}`);
+    ok(yard.seen && yard.reopened && yard.bribeOffered && yard.fightOffered, `both resolutions are offered at the yard ${JSON.stringify(yard)}`);
     ok(yard.stoutLeft === 0 && yard.freed === 1 && yard.foes === 0, `the bribe spends the stout, frees Dannet, and starts no fight ${JSON.stringify(yard)}`);
 
     // ---- the decision, back at Vessa
@@ -168,6 +157,8 @@ const { open } = require('./lib.cjs'), path = require('path');
     const decide = await p.evaluate(async () => {
       const standBefore = (await import('/js/rpg.js')).rpgState().standing.traders;
       const ok = await H.use(H.npc('vessa'), /Give Vessa your decision/);
+      for (let i = 0; i < 20 && !H.hasButton(/Keep it on the Floor/); i++) { document.querySelector('.talk button.next')?.click(); await H.wait(200); H.run(.1); }
+      await H.click(/^Leave$/); H.run(.3); await H.use(H.npc('vessa'), /Give Vessa your decision/);
       await H.click(/Keep it on the Floor/); H.run(.5); await H.closeTalk(); H.run(.3);
       const R = await import('/js/rpg.js');
       return { ok, holder: VB.G.flags.ug?.holder, floorFlag: VB.G.flags.ug_floor, done: VB.G.flags.ug?.done, title: VB.missions.jobTitle(), standBefore, standAfter: R.rpgState().standing.traders };
