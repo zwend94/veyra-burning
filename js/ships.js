@@ -108,8 +108,8 @@ function gun(k, x, y, z, len, r = 0.09, tip = C.steel) {
 function nozzle(k, x, y, z, r, glow, seg = 14) {
   k.cyl(x, y, z - r * 0.55, r * 1.04, r * 1.22, r * 1.1, C.dark, { rx: H, seg });
   k.tor(x, y, z, r * 0.95, r * 0.13, C.steel, { seg, rs: 5 });
-  k.cyl(x, y, z - 0.02, r * 0.8, r * 0.8, 0.08, glow, { rx: H, seg, glow: 2.2 });
-  k.cyl(x, y, z + 0.05, r * 0.3, r * 0.3, 0.05, 0xffffff, { rx: H, seg: 8, glow: 1.8 });
+  k.cyl(x, y, z - 0.02, r * 0.8, r * 0.8, 0.08, glow, { rx: H, seg, glow: 1.05 });
+  k.cyl(x, y, z + 0.05, r * 0.3, r * 0.3, 0.05, 0xffffff, { rx: H, seg: 8, glow: 1.15 });
 }
 function vents(k, x, y, z, w, n, step, c = BK) { for (let i = 0; i < n; i++) k.box(x, y, z + i * step, w, 0.05, step * 0.5, c); }
 function greeble(k, seed, x0, x1, y, z0, z1, n, cols, s = 1) {
