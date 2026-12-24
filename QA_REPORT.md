@@ -9,6 +9,7 @@ One-off browser scripts, not suite jobs and not kept in the repository, on copie
 - `main`: after taking the grain run or "Beaten to it" and boarding, `Cannot read properties of undefined (reading 'd')`. The same after saving on the grain run and reloading, and the next frame's step threw too.
 - Merge: the job markers read "Grain barge" and "Vantry"; after the reload "Grain barge", and the next step ran. `pilot.travel` took a taxi from Halden to Canopy Gardens.
 - `git merge-tree` of the merge: no conflicts; syntax check of every merged module and of `tests/pilot.js` clean.
+- The one-line fix alone on `main` at `5081b76`: both markers show, a saved grain run reloads and the next step runs, syntax check clean.
 - Not run: `quest-escort`, `quest-rivalry`, `deeplevels`, `interiors`, or any other job with that pull request's test changes. Neither quest was played to the end.
 
 ## Side-work persistence (2026-12-24, branch `claude/confident-curie-aky70o`)

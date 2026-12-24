@@ -2,6 +2,11 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: the grain run and "Beaten to it" no longer crash
+
+Released without a full suite run; what was checked is in `QA_REPORT.md`.
+- Both quests stopped the game once their barge or chase step came up. A saved run that was stuck this way now loads and continues.
+
 ## 2026-12-24, live (18:42 UTC, pull request 24): side work kept
 
 Merged without a full suite run; what was run is in `QA_REPORT.md`.
