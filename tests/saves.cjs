@@ -8,6 +8,8 @@ const { open } = require('./lib.cjs'), fs = require('fs');
   const beat = () => p.waitForTimeout(250); // menus ignore input for their first 180 ms
   const btn = async t => { await beat(); await p.locator('button', { hasText: t }).last().click(); };
   const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });
+  // everything a save has to bring back
+  const state = () => p.evaluate(async () => { const R = await import('/js/rpg.js'), J = await import('/js/journal.js'), { G } = VB, g = { rpg: R.rpgSave(), journal: J.journalSave() }; delete g.journal.stats; for (const k of ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet']) g[k] = G[k]; g.step = VB.missions.step(); return JSON.parse(JSON.stringify(g)); });
   try {
     // ---- a save from before slots existed
     const old = { credits: 777, story: 3, joined: true, flags: { flown: 1 }, upgrades: { laser: 2, shield: 1, engine: 0, blaster: 1, pack: 0, missiles: 0 }, cargo: { scrap: 2 }, rep: 5, last: 'glass', t: .3 };
@@ -30,7 +32,8 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     ok(got[0] === put && got[1] === 1 && got[2] === 'duel_grip' && got[3] === 1, 'experience, skills, gear, alignment, standing, codex and log survive a reload');
 
     // ---- three slots
-    const one = await read(1); await reload(); await btn('New game'); await btn('Empty'); await playing(); // the last empty one: slot 3
+    await reload(); const one = await read(1); await btn('New game'); // leaving the page saves, so read the slot after it
+    await btn('Empty'); await playing(); // the last empty one: slot 3
     await p.evaluate(() => { VB.G.credits = 31; VB.G.api.save(); });
     ok(JSON.stringify(await read(1)) === JSON.stringify(one) && (await read(3)).credits === 31 && !(await read(2)), 'a new game in slot 3 leaves slots 1 and 2 alone');
     ok(await p.evaluate(() => VB.G.rpg.level === 1 && !VB.G.flags.blade && !VB.G.rpg.inventory.length), 'a new game starts without the other slot\'s level, blade or gear');
@@ -48,6 +51,33 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     await p.evaluate(k => { localStorage.removeItem(k); }, K(1)); await give(text); await p.waitForTimeout(100);
     const again = await read(1), strip = o => JSON.stringify({ ...o, at: 0 }); ok(again && strip(again) === strip(out), 'an exported file imports back unchanged');
     await reload(); await btn('Continue'); await playing(); ok(await p.evaluate(c => VB.G.credits === c, one.credits), 'and the imported save plays');
+
+    // ---- leaving saves, and everything the hero owns or has done comes back
+    const want = await p.evaluate(async () => {
+      const R = await import('/js/rpg.js'), { G } = VB, F = await import('/js/fleet.js'); G.credits = 4321; G.joined = true; G.last = 'glass';
+      Object.assign(G.flags, { hush: 1, finds: ['echo-test'], checks: { a_check: 1 }, posts: { halden: 7, glass: 2 }, hushQ: 1 });
+      if (!G.owned.includes('heron')) G.owned.push('heron'); const mod = Object.keys(F.MODS).find(k => F.MODS[k].price > 0); G.mods = [mod]; const c = F.fitOf(G, 'heron'); c.pattern = 2; c.colors = [1, 2, 3]; c.mods[F.MODS[mod].slot] = mod;
+      R.addItem('stim', 1); return null;
+    }).then(() => state());
+    await reload(); await btn('Continue'); await playing(); const have = await state();
+    ok(JSON.stringify(have) === JSON.stringify(want), `closing the page keeps everything ${JSON.stringify(have) === JSON.stringify(want) ? '' : JSON.stringify([want, have])}`);
+
+    // ---- a slot that cannot be read is not empty, and its backup comes back
+    await p.evaluate(() => { VB.G.api.save(); }); await reload(); const good = await read(1);
+    const wreck = async t => { await p.evaluate(([k, t]) => { localStorage.setItem(k, t); }, [K(1), t]); await reload(); };
+    for (const [t, label] of [['{"v":2,"sto', 'Damaged save'], ['{"v":3,"story":1}', 'Made by a newer version'], ['{"v":2,"story":2,"credits":"x"}', 'Damaged save']]) {
+      await wreck(t); await btn('New game'); await beat(); const row = await p.locator('button.opt').first().textContent();
+      ok(row.includes(label) && row.includes('Backup'), `${t} is shown as: ${row}`); await p.locator('button.opt').first().click(); await beat();
+      ok(await p.evaluate(([k, t]) => localStorage.getItem(k) === t, [K(1), t]), 'and picking it for a new game asks first');
+    }
+    await reload(); await btn('Load game'); await beat(); await p.locator('button.opt').first().click(); await btn('Restore'); await beat();
+    const mended = await read(1); ok(mended?.v === 2 && mended.credits === good.credits && mended.story === good.story, 'the backup is restored');
+    ok(await p.evaluate(k => localStorage.getItem(k + '-damaged') === '{"v":2,"story":2,"credits":"x"}', K(1)), 'and the unreadable data is set aside');
+
+    // ---- another tab played the slot since; storage that refuses
+    await reload(); await btn('Continue'); await playing(); await p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.credits = 9; s.at = Date.now() + 5000; localStorage.setItem(k, JSON.stringify(s)); }, K(1));
+    await reload(); ok((await read(1)).credits === 9, 'leaving an old tab does not undo a newer one'); await btn('Continue'); await playing();
+    ok(await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('full'); }; try { VB.G.api.save(); } finally { Storage.prototype.setItem = set; } return /Could not save/.test(document.body.textContent); }), 'a save that cannot be written says so');
     ok(!p.errs.length, 'no page errors');
   } catch (e) { ok(false, e.message.split('\n').slice(0, 4).join(' ')); await p.screenshot({ path: __dirname + '/shots/saves-stopped.png' }); } finally { await b.close(); }
   if (bad) process.exitCode = 1;

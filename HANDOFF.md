@@ -23,30 +23,29 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Sky platforms and their five jobs | Integrated, untested in a browser |
 | Orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
 | Items, fleet, hangar, paint, modules | Integrated, logic tested in Node only |
+| Save protection: damaged slots, backups, saving on leaving, full storage | Integrated, untested |
 | Safehouses, garages, Silencer | Proposed |
 | Connected journey | Proposed |
 | Silt district | Proposed |
 
 ## Known problems
-- A save slot that cannot be read (damaged, or from a newer format) is listed as empty, and New game picks the first empty slot, so it can be overwritten (`js/main.js`, `readSlot`, `slotList`, `begin`).
-- A failed save write is silent, and closing the page does not save.
+- The live site still has the save bug fixed here: an unreadable slot looks empty there, and a new game can replace it.
 - The suite runs a failed job a second time and counts a pass on the retry as a pass, with a note.
-- `fleet.mjs`, `hangar.mjs` and `items.mjs` are not part of the suite.
+- Reloading the page clears the wanted level, because heat is not saved.
 
 ## Next, in the order agreed with the user
-Stop and report after each one.
-1. Confirm earlier fixes; missions 4-8, opening, encounters, economy and gfx against liberation.
-2. Full suite; play the merged systems through input, with new tests for the sky platforms, orbit, hangar and pack.
-3. Saves: the problems above, then persistence of everything.
-4. Phase 4a: safehouses, garages, a Silencer at wanted level 5.
-5. One connected journey from city to orbit and back, with a test that plays it.
-6. The Silt district, only once 1-5 pass.
-
-Then phases 4b, 4c and 5, release to `main` (ask first), phase 3 story and phases 6-9. Phase 10 waits.
+**The user wants testing done last: build the roadmap first.** Write a test with each feature, do not run it, and mark the feature untested. Stop and report after each section.
+1. Saves: built, untested.
+2. Phase 4a: safehouses, garages, a Silencer at wanted level 5. **Next.**
+3. One connected journey from city to orbit and back, with a test that plays it.
+4. The Silt district.
+5. The rest of phases 4b and 4c, then 5, then 3, then 6-9 of `ROADMAP.md`. Phase 10 waits.
+6. All testing: tests for code that is already live first (`hush-2 talk finds enemies blade cantina`), then missions 4-8, opening, encounters, economy, gfx and budget against liberation, then new browser tests for the sky platforms, orbit, hangar and pack, then the full suite, screenshots and fixes.
+7. Release to `main` (ask first).
 
 ## Design for later
 - **Silt:** district at chunk -2,2, y=-850; `js/silt.js`, `js/siltlife.js`, small hooks in `main.js` and `combat.js`, a codex entry in `journal.js`. The city's floor (`FLOOR` in `js/city.js`) is at -900, so only 50 m lie beneath the deck: check supports, flight clearance and falls first.
 
 ## How the user wants the work run
 - No agents unless asked. One feature at a time, committed and pushed as it lands.
-- At most three browsers at once. Test on a snapshot. Never weaken a check to make it pass.
+- Testing comes last. Then: at most three browsers at once, on a snapshot, and never weaken a check to make it pass.

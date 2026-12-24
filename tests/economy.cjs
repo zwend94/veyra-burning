@@ -141,7 +141,7 @@ require('./lib.cjs').run(async p => {
   p.ok(after.cargo === before.cargo && after.chose === before.chose && after.shop === before.shop && after.met === before.met, 'materials, choices and vendor stock survive a reload');
 
   // ---- a save from before any of this
-  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('veyra-burning-2-slot1')); delete s.rpgx; s.cargo = { saltroot: 2 }; s.flags = {}; VB.G.api.save = () => {}; localStorage.setItem('veyra-burning-2-slot1', JSON.stringify(s)); });
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('veyra-burning-2-slot1')); delete s.rpgx; s.cargo = { saltroot: 2 }; s.flags = {}; s.at = Date.now() + 1e6; /* newer than the running game's, or leaving the page would write over it */ VB.G.api.save = () => {}; localStorage.setItem('veyra-burning-2-slot1', JSON.stringify(s)); });
   await load();
   const old = await p.evaluate(() => { for (let i = 0; i < 30; i++) VB.step(1 / 30); return { r: VB.G.rpg, cargo: VB.G.cargo }; });
   p.ok(!old.r.inventory.length && old.r.align === 0 && Object.values(old.r.standing).every(v => !v) && old.cargo.saltroot === 2, 'an old save loads with a clean sheet and keeps its hold');

@@ -10,7 +10,6 @@ import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active 
 import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, removeVehicle, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
 import { VEH } from './ships.js';
-import { cleanFleet, cleanMods } from './fleet.js';
 import { initHangar } from './hangar.js';
 import { missions } from './missions.js';
 import { initFinds, updateFinds } from './finds.js';
@@ -25,11 +24,12 @@ import { RADIO } from './lines.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { createSaves } from './saves.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last', SET = 'veyra-burning-set', cv = document.getElementById('view');
+const SET = 'veyra-burning-set', cv = document.getElementById('view');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
@@ -105,33 +105,27 @@ function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'int
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
-// Bring a save of any older format up to the current one, one version at a time; null if it is not a usable save
-function upgrade(o) {
-  if (!o || typeof o !== 'object' || Array.isArray(o) || !Number.isFinite(o.story) || o.story < 0) return null;
-  let s = { ...o, story: Math.floor(o.story) };
-  if (!s.v) s = { ...s, v: 2, step: 0 };
-  if (s.v !== 2) return null;
-  const bad = (keys, ok) => keys.some(k => s[k] != null && !ok(s[k]));
-  if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], v => typeof v === 'object' && !Array.isArray(v)) || bad(['owned'], v => Array.isArray(v) && v.every(k => VEH[k])) || bad(['ship'], v => !!VEH[v]) || bad(['last'], v => typeof v === 'string')) return null;
-  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned || ['kestrel'], s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
-  return s;
+const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: n => missions.chapter(n) });
+const snapshot = () => ({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t });
+let warned = -1e9;
+function save() {
+  if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; return; }
+  if (performance.now() - warned > 60000) { warned = performance.now(); ui.toast('Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad'); }
 }
-const slotKey = n => SLOT + n, readSlot = n => upgrade(store.get(slotKey(n)));
-const slotList = () => [1, 2, 3].map(n => { const s = readSlot(n); return s ? { n, used: true, chapter: s.story + 1, title: missions.chapter(s.story), credits: s.credits || 0, at: s.at || 0 } : { n, used: false }; });
-const lastSlot = () => { const n = store.get(LAST); return n === 1 || n === 2 || n === 3 ? n : 1; };
-const recent = () => { const l = lastSlot(); return slotList().filter(s => s.used).sort((a, b) => b.at - a.at || (b.n === l) - (a.n === l) || a.n - b.n)[0]?.n || 0; };
-function save() { if (sealed) return; store.set(slotKey(slot), { v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, at: Date.now() }); }
+// Leaving the page saves too, unless another tab has played this slot since. Phones close hidden pages without a further word.
+const leaving = () => { if (playing && !sealed && !disk.stale(slot)) save(); };
+addEventListener('pagehide', leaving); document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
 const saves = {
   slot: () => slot,
-  export() { if (playing) save(); const s = readSlot(slot); return s && { name: `veyra-burning-slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
+  export() { if (playing) save(); const s = playing ? disk.check({ ...snapshot(), at: Date.now() }) : disk.read(slot); return s && { name: `veyra-burning-slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
   import(text) {
-    let s = null; try { s = upgrade(JSON.parse(text)); } catch { } if (!s) return false;
-    store.set(slotKey(slot), { ...s, at: Date.now() }); store.set(LAST, slot);
+    const s = disk.parse(text); if (!s) return false;
+    disk.keep(slot); if (!disk.write(slot, s)) return 'full'; disk.setLast(slot);
     if (playing) { sealed = true; setTimeout(() => location.reload(), 1200); } else setTimeout(showTitle, 0);
     return true;
   },
 };
-const showTitle = () => ui.title({ canContinue: !!recent(), slots: slotList, onNew: n => begin(true, n), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
+const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
 const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) { if (G.zone !== z) clearZone(); G.zone = z; roots.city.visible = z === 'city'; roots.space.visible = z === 'space'; G.target = null; G.heat = z === 'space' ? 0 : G.heat; if (z === 'space') { for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]); armCaps(); } denT = 1; dens.clear(); audio.ambience(z); }
 function spawnAt(id) {
@@ -255,8 +249,8 @@ function frame(t) {
   fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
 }
 function begin(fresh, n) {
-  slot = n === 1 || n === 2 || n === 3 ? n : fresh ? slotList().find(k => !k.used)?.n || lastSlot() : recent() || lastSlot(); store.set(LAST, slot);
-  audio.init(); audio.setVolume(G.volume); const s = !fresh && readSlot(slot); if (s) { for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined);
+  slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
+  audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined);
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
@@ -264,7 +258,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); if (!store.get(slotKey(1))) { const old = upgrade(store.get(OLD)); if (old) store.set(slotKey(1), old); } slot = recent() || lastSlot(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initLoose(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initLoose(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   document.getElementById('boot')?.remove(); showTitle(); ui.hud({ mode: 'title' });
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

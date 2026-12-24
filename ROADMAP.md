@@ -169,6 +169,16 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **New Game Plus** carrying skills and gear into a harder run with the other alignment.
 - **Local best times** for races and trials.
 
+## Cloud sync: what it would need (not planned, no backend exists)
+
+- **Identity:** a sign-in, or a private recovery code for players who do not want an account.
+- **Storage:** one record per player and slot, holding the same format 2 text that export writes (tens of kilobytes at most), plus a revision number.
+- **Conflicts:** upload only over the revision last downloaded. When both sides have moved on, show both with chapter, credits and date and let the player choose. Never merge.
+- **Offline first:** the browser copy stays the one that is played; sync runs after a save and when the page opens, and a failure never blocks play.
+- **Safety:** the server checks size, format and owner, limits how often it is called, and keeps a few earlier revisions. Saves are editable by players, so nothing competitive may trust them.
+- **Privacy:** a privacy notice, deletion on request and a data export.
+- **Cost and hosting:** a function and a database beside the Vercel site; both are new running costs.
+
 ## Order and dependencies
 
 Phase 0 comes first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3, 4 and 5 depend on Phase 2 and can interleave. Phases 6, 7 and 8 run alongside from Phase 1 onward, a slice at a time. Phase 9 comes last.

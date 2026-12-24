@@ -1,0 +1,25 @@
+// Node check for the save slots (no browser): damaged, newer and old saves, backups, a full disk, two tabs.
+// node tests/saves.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
+import { createSaves, upgrade, SLOT, OLD } from '../js/saves.js';
+let bad = 0, t = 1000; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+const ships = { kestrel: 1, heron: 1 }, box = o => { const m = new Map(Object.entries(o || {})); return { m, full: false, getItem: k => m.has(k) ? m.get(k) : null, setItem(k, v) { if (this.full) throw new Error('full'); m.set(k, String(v)); } }; };
+const make = ls => createSaves({ ls, ships, title: n => 'T' + n, now: () => ++t }), S = o => JSON.stringify({ v: 2, story: 1, credits: 5, at: 10, ...o });
+
+let ls = box({ [SLOT + 1]: '{"v":2,"st', [SLOT + 2]: '{"v":3,"story":1}' }), d = make(ls), l = d.list();
+ok(l[0].broken === 'damaged' && !l[0].used && l[1].broken === 'newer' && !l[2].broken && !l[2].used, 'damaged, newer and empty slots are told apart');
+ok(d.free() === 3, 'a new game goes to the empty slot'); d.write(3, { v: 2, story: 0 }); ok(d.free() === 0, 'and to none when only broken ones are left');
+
+ls = box({ [SLOT + 1]: S() }); d = make(ls); d.keep(1); ls.m.set(SLOT + 1, 'junk');
+ok(d.list()[0].backup?.credits === 5, 'a played slot has a backup'); d.keep(1); ok(d.list()[0].backup?.credits === 5, 'junk never replaces the backup');
+ok(d.restore(1) && d.read(1).credits === 5 && ls.m.get(SLOT + '1-damaged') === 'junk', 'the backup is restored and the junk set aside'); ok(!d.restore(2), 'nothing to restore says so');
+
+const old = JSON.stringify({ story: 3, credits: 7 }); ls = box({ [OLD]: old }); d = make(ls); d.migrate(); ok(d.read(1).story === 3 && d.read(1).v === 2, 'the save from before slots moves to slot 1');
+ls = box({ [OLD]: old, [SLOT + 1]: 'junk' }); d = make(ls); d.migrate(); ok(ls.m.get(SLOT + 1) === 'junk', 'but never over something unreadable');
+
+ls = box({ [SLOT + 1]: S() }); d = make(ls); d.keep(1); ok(!d.stale(1), 'a slot just opened is not stale'); ls.m.set(SLOT + 1, S({ at: 1e6 })); ok(d.stale(1), 'another tab makes it stale'); d.write(1, { v: 2, story: 1 }); t = 2e6; d.write(1, { v: 2, story: 1 }); ok(!d.stale(1), 'its own save does not');
+ls.full = true; ok(d.write(1, { v: 2, story: 9 }) === false && d.read(1).story === 1, 'a full disk is reported and leaves the old save');
+
+const s = upgrade({ v: 2, story: 1, flags: { posts: 'x', met: [], finds: ['a'], won: 1 }, cargo: { scrap: 2, ore: 'x' }, extra: 4 }, ships);
+ok(!('posts' in s.flags) && !('met' in s.flags) && s.flags.won === 1 && s.flags.finds.length === 1, 'flags of the wrong shape are dropped, the rest kept'); ok(s.cargo.scrap === 2 && !('ore' in s.cargo), 'so is cargo that is not a number'); ok(s.extra === 4, 'fields this version does not know are kept when read');
+for (const o of [null, [], { story: -1 }, { story: 1, ship: 'constructor' }, { story: 1, owned: ['toaster'] }, { story: 1, v: 1 }]) ok(upgrade(o, ships) === null, `refused: ${JSON.stringify(o)}`);
+if (bad) process.exitCode = 1;

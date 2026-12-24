@@ -15,6 +15,14 @@ Only results from runs that were seen are marked passed. Rendering here is in so
 | Earlier the same session | checks, finds, gfx, budget, enemies, cantina, map, the three Node checks |
 | `49ce38e`, before the merge of `main` | 31 of the 33 suite jobs that finished, missions 1-8 included |
 
+## Saves (built 2026-12-24, untested)
+
+Only the syntax check has been run. `tests/saves.mjs` (new) and `tests/saves.cjs` (extended) are written and wait for the test pass. One existing check now reads slot 1 after the page reload instead of before it, because leaving the page saves; it still compares the whole slot.
+
+From reading the code, a save holds: last place, chapter and checkpoint step, pack, gear, skills and powers, credits, ships with paint and modules, standing, alignment, journal, finds, dialogue checks and Dominion posts. It does not hold the wanted level, the running side job or the map waypoint.
+
+**Exact position: not recommended.** The last place visited plus the mission checkpoint always loads somewhere safe. An exact position could load inside a moved prop, in mid-air or in the middle of a fight, and would need its own checks for little gain.
+
 ## Performance limits
 
 Set in `tests/budget.cjs`, about 20% above the worst scene measured before liberation was added:
@@ -28,7 +36,7 @@ Set in `tests/budget.cjs`, about 20% above the worst scene measured before liber
 
 ## Gameplay audit
 
-Not started. The merged systems are played in step 2.
+Not started. The merged systems are played in the test pass at the end.
 
 ## Not checked
 

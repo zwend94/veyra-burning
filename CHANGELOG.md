@@ -9,6 +9,14 @@ Newest first. "Live" means on `main`.
 - Liberation: a checkpoint, comms mast and barracks in each of eleven districts. A freed district has no patrols, cheaper shops, Kindling fighters and amber flags.
 - Tests: `loose`, `liberation`, and `budget` with phone and desktop ceilings.
 
+### Saves
+- A slot that cannot be read is shown as damaged, or as made by a newer version, instead of empty. A new game asks before replacing it.
+- Each slot keeps a backup from the last time it was opened; Load game can restore it. Unreadable data is set aside, not deleted.
+- Leaving or hiding the page saves, unless another tab has played the slot since.
+- A save the browser refuses to store now says so. Export works from the running game, so it still works then.
+- Save data of the wrong shape inside flags, upgrades or cargo is dropped instead of breaking the game later.
+- The format is still 2: older saves load, and older builds can read new saves.
+
 ### Documentation
 - `HANDOFF.md` now gives the status of every feature. `PLAN.md` is a pointer. New: this file and `QA_REPORT.md`.
 - `CLAUDE.md` covers the modules and tests it had missed. `ROADMAP.md` has a progress table.
