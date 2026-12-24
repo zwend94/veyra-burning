@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, branch `feature/kharuun-prototype`, not live
+
+A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun prototype") and `docs/KHARUUN.md`. Not merged or deployed; `main` is unaffected.
+
 ## 2026-12-24, live (branch `fix/release-readiness`): drain draw budget and tests that play as a player would
 
 Released at the user's word without a full suite run; what was run is in `QA_REPORT.md`.

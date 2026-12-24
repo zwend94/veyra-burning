@@ -1,9 +1,11 @@
 // Collision world: every solid thing is an axis-aligned box, streamed from providers per zone.
 import { THREE, G, V3 } from './core.js';
 
-export const roots = { city: new THREE.Group(), space: new THREE.Group() };
-const providers = { city: [], space: [] };   // fn(x,z,r,out)
+export const roots = { city: new THREE.Group(), space: new THREE.Group(), kharuun: new THREE.Group() };
+const providers = { city: [], space: [], kharuun: [] };   // fn(x,z,r,out)
 export const addProvider = (zone, fn) => providers[zone].push(fn);
+const floors = {};   // zone -> height(x,z): open ground that everything collides with, besides the boxes (a planet's terrain)
+export const setFloor = (zone, fn) => { floors[zone] = fn; };
 
 const pool = [[], [], [], [], [], []]; let pi = 0;
 // All boxes overlapping the cube (x,y,z)±r (vertical half-extent ry). Returned array is recycled after a few calls.
@@ -37,7 +39,18 @@ export function rayBoxes(o, d, max, boxes) {
 const _d = V3();
 export function raycast(o, d, max) {
   const h = max / 2 + 1;
-  return rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
+  const hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
+  return floors[G.zone] ? Math.min(hit, rayFloor(floors[G.zone], o, d, Math.min(max, hit), hit)) : hit;
+}
+function rayFloor(f, o, d, max, miss) {
+  const under = t => o.y + d.y * t < f(o.x + d.x * t, o.z + d.z * t), step = Math.max(2, max / 100);
+  if (under(0)) return miss;   // already below ground: let the boxes decide
+  for (let a = 0; a < max;) {
+    let b = Math.min(max, a + step);
+    if (under(b)) { for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (under(m)) b = m; else a = m; } return b; }
+    a = b;
+  }
+  return miss;
 }
 export function lineClear(a, b) {
   _d.subVectors(b, a); const L = _d.length(); if (L < 0.01) return true; _d.divideScalar(L);
@@ -45,7 +58,7 @@ export function lineClear(a, b) {
 }
 // Highest surface at or below y
 export function groundAt(x, y, z, r = 0.3) {
-  const s = solid(x, y - 1000, z, r, 1000.6); let g = G.zone === 'city' ? -900 : -Infinity;
+  const s = solid(x, y - 1000, z, r, 1000.6), f = floors[G.zone]; let g = f ? f(x, z) : G.zone === 'city' ? -900 : -Infinity;
   for (const b of s) if (b.y1 <= y + 0.6 && b.y1 > g && !b.foot && !b.noland) g = b.y1;
   return g;
 }
@@ -73,8 +86,12 @@ export function moveBody(b, dt) {
       if (b.v.y <= 0) { b.p.y = k.y1; b.land = Math.max(b.land || 0, -b.v.y); b.v.y = 0; b.ground = true; }
       else { b.p.y = k.y0 - b.h - 1e-3; b.v.y = 0; }
     }
+    const floor = floors[G.zone];
+    if (floor) { const y = floor(b.p.x, b.p.z); if (b.p.y <= y) { b.p.y = y; if (b.v.y <= 0) { b.land = Math.max(b.land || 0, -b.v.y); b.v.y = 0; b.ground = true; } } }
   }
   if (!b.ground && wasGround && b.v.y <= 0) {   // stick to small steps going down
+    const floor = floors[G.zone];
+    if (floor) { const y = floor(b.p.x, b.p.z); if (b.p.y - y >= 0 && b.p.y - y < 0.55) { b.p.y = y; b.v.y = 0; b.ground = true; } }
     for (const k of boxes) if (b.p.x + b.w > k.x0 && b.p.x - b.w < k.x1 && b.p.z + b.w > k.z0 && b.p.z - b.w < k.z1 && b.p.y - k.y1 >= 0 && b.p.y - k.y1 < 0.55) { b.p.y = k.y1; b.v.y = 0; b.ground = true; }
   }
 }
@@ -96,5 +113,7 @@ export function pushOut(p, r) {
     if (dep <= 0) continue;
     p.addScaledVector(_n, dep); if (dep > _hit.depth) { _hit.depth = dep; _hit.n.copy(_n); }
   }
+  const floor = floors[G.zone];
+  if (floor) { const dep = floor(p.x, p.z) - (p.y - r); if (dep > 0) { p.y += dep; if (dep > _hit.depth) { _hit.depth = dep; _hit.n.set(0, 1, 0); } } }
   return _hit.depth > 0 ? _hit : null;
 }

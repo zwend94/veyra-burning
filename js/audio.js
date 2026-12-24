@@ -322,7 +322,7 @@ function engRig(k) {
 }
 
 // ---------------------------------------------------------------- ambience beds
-const BEDS = { city: 0.5, space: 0.55, interior: 0.45 };
+const BEDS = { city: 0.5, space: 0.55, interior: 0.45, kharuun: 0.4 };
 
 function buildBeds() {
   const c = ctx;
@@ -353,6 +353,11 @@ function buildBeds() {
   const vent = gain(0.12, inter);
   lfo(0.15, 0.06, vent.gain);
   noise(filt('bandpass', 320, 2.5, vent));
+
+  const dust = bed('kharuun'), dustGain = gain(0.22, dust);   // a dry, gusting wind, no city hum under it
+  lfo(0.045, 0.1, dustGain.gain);
+  noise(filt('bandpass', 420, 0.6, dustGain));
+  noise(filt('highpass', 2400, 0.5, gain(0.02, dust)));
 }
 
 function horn(t) {

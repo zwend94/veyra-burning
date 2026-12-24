@@ -888,6 +888,7 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
+    if (G.zone === 'kharuun') return;   // Veyra's story, jobs and street events wait while the player is away
     trade.update(dt);
     if (story) {
       const r = advance(story, dt);
