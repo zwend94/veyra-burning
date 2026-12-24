@@ -50,14 +50,20 @@ window.PILOT = (async () => {
     });
   }
   const enemiesFoot = () => G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction !== 'kindling' && e.faction !== 'civil' && (e.angry || G.heat > 0 || e.faction === 'pirate') && e.pos.distanceTo(P.pos) < 55 && Math.abs(e.pos.y - P.pos.y) < 9 && lineClear(cam.position, e.pos)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
-  let strafe = 0;
-  async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); await tick(.1); T.fight += .1; }
+  let strafe = 0, dashAt = 0;
+  async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); if (T.careful) await guard(e); await tick(.1); T.fight += .1; }
+  // What a player does besides shooting, by the same keys: give ground to whoever closes, dash (C) from a baton, take a medkit (B) when hurt.
+  async function guard(e) {
+    const near = G.ents.filter(q => q.alive && q.kind === 'troop' && q.faction === e.faction && Math.abs(q.pos.y - P.pos.y) < 3).reduce((d, q) => Math.min(d, q.pos.distanceTo(P.pos) - (q.type === 'baton' ? 3 : 0)), 1e9);
+    B.key('KeyS', near < 9); if (near < 2.5 && T.t > dashAt) { dashAt = T.t + 1.2; await press('KeyC'); }
+    if (P.hp < 60) await press('KeyB');
+  }
   // Walk until `stop()`; fights what it sees on the way. Resolves true when stop() is met.
   async function walk(goal, stop, max = 60) {
     let path = null, best = 1e9, still = 0, t0 = T.t, hop = 0;
     while (T.t - t0 < max && !stop()) {
       if (ui.isOpen() || !P.alive || G.mode !== 'foot') return false;
-      const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false);
+      const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false); B.key('KeyS', false);
       const g = goal(); if (!path) { path = clear(feet(), g) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
       while (path.length && flat(P.pos, path[0]) < 1.6) { path.shift(); best = 1e9; still = 0; } if (path.length > 1 && clear(feet(), { x: path[1].x, y: path[1].y - 1, z: path[1].z }) && flat(P.pos, path[1]) < 25) { path.shift(); best = 1e9; }
       const w = path[0] || g, d = flat(P.pos, w); B.face(w.x, w.y + .4, w.z, .5); B.key('KeyW', true); B.key('ShiftLeft', d > 6); if (d < best - .15) { best = d; still = 0; } else still += .1;
@@ -142,7 +148,7 @@ window.PILOT = (async () => {
   }
   let step = null, t0 = 0;
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
-  return { walk, T, async play(until, ms, simMax, over = () => G.story >= until) {
+  return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
     while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
     free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));

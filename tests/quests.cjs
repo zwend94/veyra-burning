@@ -3,8 +3,8 @@ const QUESTS = {
   heist: { at: 'deeps', giver: 'lusk', ask: 'assessor', got: 'sold|burned', want: 'burned', prices: ['ngozi', 'trader', 'moth', 'vessa', 'lusk', 'cobb'].map(t => [t, '*', .9]) },
   rescue: { at: 'deeps', giver: 'ferrin', ask: 'look worried', want: 'den', prices: [['lusk', '*', 1.2]] },
   investigation: { at: 'canopy', giver: 'marsh', ask: 'wrong with the clinic', want: 'exposed', prices: [['ngozi', 'medgel', .8]] },
-  escort: { at: 'canopy', giver: 'ngozi', ask: 'long face', want: 'hungry', prices: [['moth', 'saltroot', .8], ['vessa', 'saltroot', .8]] },
-  rivalry: { at: 'glass', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
+  escort: { at: 'glass', giver: 'ngozi', ask: 'long face', want: 'hungry', prices: [['moth', 'saltroot', .8], ['vessa', 'saltroot', .8]] },
+  rivalry: { at: 'canopy', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
 };
 const name = process.argv[2] || 'heist', Q = QUESTS[name];
 if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); process.exit(1); }
@@ -12,10 +12,10 @@ if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); proces
 require('./lib.cjs').run(async p => {
   await p.addScriptTag({ path: require('path').join(__dirname, 'pilot.js') });
   await p.evaluate(async at => {
-    const { G, P } = VB, pilot = await PILOT, { lineClear } = await import('/js/world.js'), V = P.pos.constructor;
+    const { G, P } = VB, pilot = await PILOT; pilot.T.careful = true; const { lineClear } = await import('/js/world.js'), V = P.pos.constructor;
     G.story = 99; VB.missions.start(); G.joined = true; G.credits = 500; for (const k of ['met_blade', 'met_hush']) G.flags[k] = 1; VB.spawnAt(at);
     const wait = ms => new Promise(r => setTimeout(r, ms)), prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-    const run = s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } };
+    const run = s => { for (let i = 0; i < s * 30; i++) { if (!G.frozen) VB.step(1 / 30); } };
     const mark = () => VB.missions.markers().find(m => m.kind === 'job');
     const free = () => { for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft']) B.key(k, false); B.mouse(0, false); };
     window.H = { run, prompt, mark, free,
@@ -24,8 +24,8 @@ require('./lib.cjs').run(async p => {
         await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },
-      // the same, at wherever the job's marker points
-      async go(re, max) { const m = mark(); if (!m) return false; return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
+      // the same, at wherever the job's marker points; another district is reached by sky-taxi from the map, as a player would
+      async go(re, max) { const m = mark(); if (!m) return false; const there = G.api.placeAt(m.pos); if (there && G.mode === 'foot' && G.api.placeAt(P.pos) !== there) { await pilot.travel(there.name); run(.5); } return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
       // options stay hidden until the speech is paged to its end (no typing animation in tests)
       async click(re) {
         await wait(250); for (let i = 0; i < 12; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); }
@@ -115,12 +115,14 @@ require('./lib.cjs').run(async p => {
   const got = await p.go(async id => { const R = await import('/js/rpg.js'); return R.itemCount(id) + R.rpgState().inventory.filter(i => i.id === id).length; }, gift);
   p.ok(got === 1, `the job leaves its keepsake, once: ${got} ${gift}`);
   const moved = Object.values(JSON.parse(end.prices)).map(x => `${x.who} ${x.good} ${x.mul}`).sort().join(', '), due = Q.prices.map(x => x.join(' ')).sort().join(', '); p.ok(moved === due, `the choice moves exactly its prices for good (${moved})`);
-  // the grain run ends a district away from its giver, so fly home to ask
-  if (name === 'escort') p.ok(await p.go(async () => (await H.board()) && H.land('canopy', 300)), 'flew back to the Canopy');
+  // both flying quests end a district away from their giver, so fly back to ask
+  const home = { escort: 'glass', rivalry: 'canopy' }[name];
+  if (home) p.ok(await p.go(async id => (await H.board()) && H.land(id, 300), home), `flew back to ${home}`);
   const again = await p.go(async ({ giver, ask }) => {
     if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
     const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };
   }, Q);
   p.ok(again.talked && !again.offered, 'the giver does not offer it again');
+  p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through it without a health refill');
   await p.shot('quest-' + name);
 }).catch(e => { console.log(e); process.exit(1); });

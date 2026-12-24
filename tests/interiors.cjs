@@ -3,10 +3,10 @@
 require('./lib.cjs').run(async p => {
   await p.addScriptTag({ path: require('path').join(__dirname, 'pilot.js') });
   await p.evaluate(async () => {
-    const { G, P } = VB; window.I = await import('/js/interiors.js'); window.Life = await import('/js/interiorlife.js'); window.S = await import('/js/safehouse.js'); const pilot = await PILOT;
+    const { G, P } = VB; window.I = await import('/js/interiors.js'); window.Life = await import('/js/interiorlife.js'); window.S = await import('/js/safehouse.js'); const pilot = await PILOT; pilot.T.careful = true; // no health refill: fights are survived by dash, distance and medkits
     G.story = 99; VB.missions.start(); G.joined = true; G.credits = 5000;
     const wait = ms => new Promise(r => setTimeout(r, ms)), prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '';
-    const run = s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } };
+    const run = s => { for (let i = 0; i < s * 30; i++) { if (!G.frozen) VB.step(1 / 30); } };
     const V = a => ({ x: a[0], y: a[1], z: a[2] });
     window.H = { run, prompt, V,
       async use(at, re, max = 90) {
@@ -22,6 +22,8 @@ require('./lib.cjs').run(async p => {
         }
         return false;
       },
+      // the speech has to be paged to its end before the options show
+      async page() { for (let i = 0; i < 12; i++) { await wait(150); const n = document.querySelector('.talk button.next'); if (!n || !n.offsetParent) return; n.click(); } },
       async out() { for (let i = 0; i < 8 && (VB.ui.isOpen() || document.querySelector('.sheet')); i++) { B.tap('Escape'); await wait(250); run(.1); } },
       // walk to a room's street door from its district's arrival spot, go in, wait for the fade
       async into(id, re) { const r = I.roomList().find(q => q.id === id); VB.spawnAt(r.home); run(.3); const ok = await H.use(V(r.door.front), re); await wait(900); run(.3); return ok && G.api.placeAt(P.pos)?.id === id; },
@@ -58,7 +60,7 @@ require('./lib.cjs').run(async p => {
   // a shop counter inside opens the same seller's shop as the street
   const shop = await p.evaluate(async () => {
     const o = {}; o.in = await H.into('gristshed', /Go into Grist's Back Shed/); const r = I.roomById('gristshed');
-    o.counter = await H.use(r.uses[0].pos, /Grist's counter/); o.name = document.querySelector('.talk h2')?.innerText; o.scrap = /Sell scrap/.test(document.body.innerText); await H.out(); return o;
+    o.counter = await H.use(r.uses[0].pos, /Grist's counter/); o.name = document.querySelector('.talk h2')?.innerText; await H.page(); o.scrap = /Sell scrap/.test(document.body.innerText); await H.out(); return o;
   });
   p.ok(shop.in && shop.counter && /Grist/.test(shop.name || '') && shop.scrap, `the back shed's counter is Grist's shop ${JSON.stringify(shop)}`);
   await p.shot('interior-gristshed');
@@ -85,5 +87,6 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(fort.door && fort.go && fort.at === 'garrison' && fort.hall?.foes === 2 && fort.hostile, `forcing the door starts a fight ${JSON.stringify(fort)}`);
   p.ok(fort.woke?.woke.length === 5 && fort.roster && fort.cleared && fort.post, 'every room fought through, the roster wiped, the Ward barracks post taken');
+  p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through the garrison without a health refill');
   await p.shot('interior-garrison');
 }).catch(e => { console.log(e); process.exit(1); });

@@ -159,7 +159,7 @@ export function buildDeeps() {
 }
 export function updateDeeps(camPos, dt) {
   if (!place) return;
-  place.group.visible = place.pos.distanceTo(camPos) < 900; if (!place.group.visible) return;
+  place.group.visible = place.pos.distanceTo(camPos) < 420; if (!place.group.visible) return;
   // the door climbs into the roof, out of sight above the ceiling
   const want = open() ? H + .2 : 0, y = gate.mesh.position.y; gate.mesh.position.y = y + Math.sign(want - y) * Math.min(Math.abs(want - y), dt * 1.6);
   gate.mesh.visible = gate.mesh.position.y < H;
