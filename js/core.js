@@ -142,10 +142,15 @@ mats.hull.onBeforeCompile = s => {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vOP; varying vec3 vON;
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}
 float plate(vec2 u,float s,out float seam){u/=s;float r=floor(u.y);u.x+=hh(vec2(r,3.))*4.;vec2 k=vec2(1.7+hh(vec2(r,9.))*1.6,1.);vec2 g=vec2(u.x/k.x,u.y);vec2 f=fract(g);vec2 w=fwidth(g)+1e-5;vec2 e=min(f,1.-f)*k;float ww=max(w.x*k.x,w.y);float fade=1.-smoothstep(.12,.6,ww);seam=(1.-smoothstep(.018,.018+ww*1.3,min(e.x,e.y)))*fade;return mix(.5,hh(floor(g)),fade);}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 {vec3 a=abs(vON);vec2 u=a.y>.6?vOP.xz:(a.x>a.z?vOP.zy:vOP.xy);float s1,s2;float p=plate(u,3.,s1),q=plate(u+37.,14.,s2);
-diffuseColor.rgb*=(.84+.2*p)*(.88+.22*q)*(1.-.45*s1)*(1.-.5*s2);}`);
+diffuseColor.rgb*=(.84+.2*p)*(.88+.22*q)*(1.-.45*s1)*(1.-.5*s2);
+if(vON.y>.6){vec2 w=vOP.xz;float near=1.-smoothstep(.04,.3,max(fwidth(w.x),fwidth(w.y)));
+float grime=vn2(w*.23)*.65+vn2(w*.91+17.)*.35;diffuseColor.rgb*=mix(1.,.7+.52*grime,.85);
+diffuseColor.rgb*=1.+near*(.22*(vn2(w*6.)-.5)-.16*smoothstep(.62,.9,vn2(vec2(w.x*.6,w.y*7.)+31.)));
+vec2 j=abs(fract(w/1.5)-.5);diffuseColor.rgb*=1.-.22*near*smoothstep(.47,.495,max(j.x,j.y));}}`);
 };
 
 // ---------------------------------------------------------------- text signs
