@@ -2,6 +2,8 @@
 
 Last updated 2026-12-23. `main` is what is live at https://veyra-burning.vercel.app, and every push to it redeploys.
 
+The long-term direction (open-world RPG, blade and powers, phases 0-9) is in `ROADMAP.md`.
+
 ## Done
 
 - City: tower facade detail, holographic adverts, leafy trees, street lanterns, steam, litter.
