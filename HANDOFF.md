@@ -20,6 +20,8 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
+- `budget.cjs` fails on `main` at `21385ed`: Stillwater draw calls, and desktop heap over 245 MB in every scene (`QA_REPORT.md`, "Art bible baseline").
+
 | What | State |
 |---|---|
 | Full suite, 2026-12-25: 82 of 87 | `budget-desktop` (heap over 245 MB), `gfx-2` (`rain-flight` at its draw limit), `encounters` dice (the pilot shoots bystanders), `interiors` and `blade` (intermittent). `QA_REPORT.md`, "Full suite and three fixes". |

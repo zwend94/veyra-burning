@@ -1,0 +1,289 @@
+# Veyra Burning: art bible
+
+**Status: proposed, awaiting the owner's approval. No graphical work follows from it until then.**
+
+What the game should look like and why. How a change is judged and the rules already enforced are in `VISUAL_STANDARDS.md`; the order of the work and the prototype milestones are in `ROADMAP.md`, Phase 6; data shapes and originality rules are in `CONTRACT.md`.
+
+Hex values marked **code** are what `main` uses today (commit `21385ed`). Values marked **new** are proposals.
+
+## 1. Creative identity
+
+**Veyra is a worked city.** Everything has been built, repaired, repainted and built over. It is warm where people live, cold violet where the Dominion holds, and it gets older and darker the further down you go.
+
+Five rules, in order of precedence when they conflict:
+
+1. **Readable first.** The player can tell floor from drop, enemy from bystander and door from wall at a glance, on a phone.
+2. **One world, one climb.** From the city floor to orbit is one journey. Colour, haze and density change by degrees.
+3. **Use explains shape.** Pipes go somewhere, pads have fuel and markings, stalls have stock. No ornament without a user.
+4. **Light tells you who lives here.** Each place has a key light colour and a reason for it. Neon is signage, not garnish.
+5. **Ours.** Original silhouettes, names and interfaces only (`CONTRACT.md`).
+
+### References and what to take from them
+
+These are references for principles. Nothing recognisable is copied: no characters, vehicles, weapons, buildings, costumes, logos or interface layouts.
+
+| Reference | Governs | Take | Do not take |
+|---|---|---|---|
+| Cyberpunk 2077 | Streets, undergrounds, interiors, industry, elevated districts, skyline, ground combat, NPC dress | Vertical layering, dense foreground detail, mixed materials, signage as culture, pools of light in dark, clothing that shows trade and class | Its brands, chrome body parts as identity, yellow-on-black interface |
+| Star Wars Outlaws (secondary) | Pads, spaceports, sky platforms, traffic, stations, smuggling, civil craft | Lived-in hardware, patched hulls, ground crews, cargo clutter around ships, arrival and departure as events | Any franchise silhouette, prop, costume or sound |
+| No Man's Sky | Climb and descent, flight, space, asteroids, capitals, ship customisation, space trade and exploration | Saturated layered sky, huge distant bodies, strong depth, responsive and readable craft, clear landmarks to fly toward | Its ship, creature and terminal designs |
+
+**Influence by altitude** (share of the look, a guide and not a measurement):
+
+| Band | Height, m | Cyberpunk | Outlaws | No Man's Sky |
+|---|---|---|---|---|
+| Underground | -900 to -430 | 100 | 0 | 0 |
+| Ground and mid districts | -430 to 300 | 90 | 10 | 0 |
+| Sky platforms | 2050 to 4750 | 50 | 40 | 10 |
+| Climb and crossing | 3000 to 5200 | 20 | 30 | 50 |
+| Orbit and space | orbit zone | 0 | 25 | 75 |
+
+## 2. Colour
+
+### Shared palette
+
+| Name | Hex | Source | Use |
+|---|---|---|---|
+| Kindling hull / trim / light | `#b7a58a` `#c4562a` `#ffa53d` | code | Rebels: worn cream, rust, amber |
+| Dominion hull / trim / light | `#2b2b35` `#8f8aa0` `#a06bff` | code | Dominion: charcoal, violet |
+| Engine | `#59d8ff` | code | Thrust, civil technology |
+| Window | `#ffd79a` | code | Occupied rooms |
+| Cream, ember, teal | `#e8dcc0` `#e0622d` `#2b6e73` | code | Civil paint, awnings, cloth |
+| Steel, rust, dark | `#7d8590` `#8a4a32` `#24262e` | code | Structure |
+
+**Reserved meanings.** Violet `#a06bff` means the Dominion and nothing else in new work. Amber means home, Kindling or a safe interaction. Sick green `#9dff5a` means waste, syndicate and the deep. Red blinking is obstruction lights and damage. Faction colours are not changed without the owner.
+
+**Budget per view (new):** one dominant family, one accent, one signal colour. A sign may break it; a whole street may not.
+
+### Sky and atmosphere (code, `city.js`)
+
+| Sun height | Zenith | Horizon | Low haze | Sunlight |
+|---|---|---|---|---|
+| Night | `#070b1a` | `#231a30` | `#5a2410` | `#6f86c8` |
+| Twilight | `#1c1836` | `#74323a` | `#6b2a12` | `#ff7a48` |
+| Golden | `#2f4a68` | `#e08a58` | `#7a3a1c` | `#ffa060` |
+| Day | `#3f7f9c` | `#dcc3a0` | `#8a5a38` | `#ffe2b8` |
+| High noon | `#3a86a8` | `#cfd2c4` | `#8a6a4c` | `#fff2dc` |
+
+Below the city the fog turns to `#4a2417` and the sun fades out. The warm-horizon, teal-zenith pair is Veyra's signature; keep it.
+
+## 3. Architecture and shape language
+
+| Owner | Shapes | Rules |
+|---|---|---|
+| Civil Veyra | Stacked boxes with setbacks, awnings, water tanks, ducts, added floors | Three scales on every facade: mass, bay, fitting. No bare wall wider than 12 m at street level |
+| Dominion | Tall slabs, repeated fins, hard symmetry, few openings, thin vertical violet slots | Order is the menace; detail is rhythm, not clutter |
+| Kindling | Salvaged hulls, lashed panels, tarpaulins, one rust-orange mark | Asymmetric, repaired, portable |
+| Wealth (Canopy, Collegium) | Terraces, domes, colonnades, planting, water | Space and calm are the luxury |
+| Underground | Piers, pipes, vaults, grates, cages, gantries | Structure is visible; something is always overhead |
+| Old Listener | Tall pointed arches, rings, long sight lines, teal channels | Still, symmetrical, unlit except by its own light |
+| Sky and orbit | Trusses, tanks, booms, dishes, docking arms | Nothing streamlined unless it flies |
+
+**Silhouette.** Within a district's view no two adjacent towers share both height band and crown. Crowns come from a set (mast, tank, setback, taper, cone, billboard frame). Each district has one landmark readable from 1 km.
+
+## 4. Materials and textures
+
+Today almost everything is one vertex-coloured standard material (roughness 0.58, metalness 0.18) plus a plated hull variant (0.62, 0.22). That is why concrete, cloth, paint and metal look alike.
+
+**Target material families (new):** all driven by per-vertex data or one shared atlas, so draw calls do not grow.
+
+| Family | Roughness | Metalness | Surface cue |
+|---|---|---|---|
+| Concrete, masonry | 0.9 | 0.0 | Pour lines, streaks, patches |
+| Painted metal | 0.55 | 0.2 | Panel seams, chipped edges |
+| Bare and worn metal | 0.35 | 0.8 | Brushed direction, rust bloom |
+| Glass | 0.1 | 0.0 | Sky tint, lit rooms behind |
+| Cloth, tarp, leather | 0.85 | 0.0 | Weave or grain, soft folds |
+| Ground and deck | 0.8 | 0.0 | Paving scale, grime at edges, puddle mask |
+| Foliage and water | 0.8 / 0.05 | 0.0 | Leaf break-up; moving normals |
+
+**Textures.** Procedural first. Licensed CC0 texture sets are allowed where they clearly beat procedural work, within `assets/CREDITS.md`: tiling, at most 1024 px on desktop and 512 px on phone, packed in atlases, mipmapped. Compressed formats that need a loader or transcoder are a lead decision. Consistent texel scale: a brick or panel is the same size on every building.
+
+**Wear** follows use: grime at the base, streaks below ledges, scuffs on routes, clean where someone cares.
+
+## 5. Lighting and atmosphere
+
+| Setting | Key | Fill | Accent | Haze |
+|---|---|---|---|---|
+| Day street | Low warm sun, hard shadows | Sky colour from above, warm bounce below | Shop windows | Warm, thickens with distance |
+| Night street | Cool moon, weak | Sky glow | Lamps every 12 to 20 m in the district lamp colour, signs | Blue-violet, lit near signs |
+| Rain | Flat cool | Raised | Reflections of signs and windows | Dense, short sight |
+| Underground | None from above | Very low, tinted by the place | Fixtures with visible sources; shafts at openings | Thick, coloured by the nearest source |
+| Interior | One warm practical | Low | Task lamps, screens | None |
+| Sky platforms | Clear strong sun | Cool sky | Pad and marker lights | Cloud below, clear above |
+| Space | One hard sun | Low nebula colour | Engines, windows, weapons | None; depth from parallax and colour |
+
+Rules:
+
+- Every bright patch on a floor or wall has a visible source.
+- A route the player should take is lit more than the way they should not.
+- Black is for shadow, never for a whole surface. Nothing walkable sits at pure black at any quality.
+- Bloom is for sources only. If a sign's lettering cannot be read, it is too bright.
+- Real lights are rationed. Prefer emissive geometry, vertex-baked pools and light sprites; a place may use up to 14 lamp entries (`buildDistrict`).
+
+## 6. Environmental storytelling
+
+Every place answers three questions without text: who works here, what happened lately, who is in charge.
+
+- **Work:** tools, stock and waste that match the trade.
+- **Lately:** one disturbance per place (a patched breach, a burnt stall, fresh Dominion posters, a half-unloaded crate).
+- **Power:** banners, checkpoints and light colour. Liberation changes all three.
+- **People:** washing, bedding, cooking steam, chairs where someone sits, shrines, chalk marks.
+
+Detail clusters at eye level and along routes; rooftops and backs may be simple. Detail draws from its own random stream and adds no collision unless it was planned as cover (`CONTRACT.md`, `CLAUDE.md`).
+
+## 7. Place identities
+
+Names and lore are from `districts.js`, `silt.js`, `deeps.js`, `deeplevels.js`, `footings.js`, `aloft.js`, `interiors.js` and `space.js`. "Deck / trim / light" are **code**.
+
+### Underground
+
+| Place | Identity | Deck / trim / light | Add |
+|---|---|---|---|
+| The Footings (-899) | The city's floor, round the foot of the Sump's pillar; a walled street | concrete `#4a4640`, rust `#66361f`, sodium `#ffa63a` with `#ff4f8a` signs | The pillar as landmark, drips, a night that never ends |
+| The Silt (-850) | Dredging works; what falls in the city ends up here | mud `#3d3024`, rust `#7a4228`, `#ffa63a` with `#9dff5a` | Dredge arms, spoil heaps, sorted salvage |
+| The Undercroft | Pump tunnels, discreet business | brick `#54423a`, stone `#66707a`, `#ffa63a` | Pipe runs with valves, water marks, steam |
+| Sumpward Reach | Rag stalls, old lift shafts, the Gutter Choir | brick, choir teal `#3fa89a` | Hanging cloth, shaft light from above |
+| Culvert Cross | The hub: tea, gossip, a gallery that floods | stone `#8a98a8`, `#ffa63a` | Waterline, warm tea stall against wet stone |
+| Stillwater | The Brass Hand's den and a door nobody opens | iron `#4a443c`, brass `#b08a3a`, `#3fd0c8` at the hall | Still reflective water; quiet rises toward the hall |
+| The Hollow (-620) | A hall of the Listeners, empty and listening | `#94a4b2` / `#6f7e8e` / `#4fd8d0` | Keep sparse: dust, shafts, one slow light in motion |
+| The Sump (-480) | Steam, neon and scrap; syndicate market | `#6c6356` / `#8a5230` / `#7dff5a` | Layered pipes overhead, vent steam, stacked signs |
+
+### Low and ground-level districts
+
+| Place | Identity | Deck / trim / light | Add |
+|---|---|---|---|
+| Keelside (-360) | A liner that came down and has tenants | `#5c4e44` / `#8a5230` / `#ffa04a` | Curved hull ribs and portholes reading as a ship, homes cut into it |
+| Ember Foundry (-240) | Where the city melts itself down | `#766c64` / `#b0802a` / `#ff6a1a` | Molten channels, cranes, heat shimmer, soot gradient |
+| Halden Terrace (0) | Home port; warm brick, loud cantinas, honest grease. The benchmark street | `#8a7668` / `#d9a441` / `#ffb45e` | Shopfronts with depth, awnings, cables, cantina spill light |
+
+### Elevated districts
+
+| Place | Identity | Deck / trim / light | Add |
+|---|---|---|---|
+| The Anchorage (30) | Civil spaceport, long queues, mostly honest cargo | `#6e7078` / `#2f8f8a` / `#ff9a3a` | Fuel lines, ground crew, baggage trains, departure boards |
+| Glass Market (60) | Awnings in every colour, everything priced | `#76838e` / `#e85d9a` / `#6ff0e0` | Canopy layers, goods, price lights; the densest crowd |
+| Orrery Collegium (120) | Lecture tiers, library, a brass sky that keeps time | `#a9a08e` / `#3f8a7a` / `#ffd98a` | The moving orrery as landmark, stone, quiet lawns |
+| Lantern Pier (150) | Evening fair over a long drop | `#8a6248` / `#d9a441` / `#ff5fa8` | Strung lanterns, moving rides, plank wear, loose railing |
+| The Quiet Ward (150) | Dominion detention | `#5f5e68` / `#8f8aa0` / `#a06bff` | Searchlights, fencing, numbered doors, no litter at all |
+| Sovereign Court (180) | Dominion garrison, violet banners, quiet boots | `#72707f` / `#8f8aa0` / `#a06bff` | Cloth banners, checkpoints, lit slot rhythm so walls are not blank |
+| Canopy Gardens (260) | Terraces, clear water, domes for those who can pay | `#c4bcaa` / `#d9a441` / `#ffe6b0` | Real-reading planting and water, glass with interiors |
+
+### Interiors
+
+| Place | Identity | Light |
+|---|---|---|
+| The Slack Hawser | Dockside hall: rope, salt, beer | `#ffb45e` low amber |
+| Seven Kettles | Tea house: low tables, paper screens, steam | `#6ff0e0` over warm lamps |
+| The Drip | Dive under a leaking main | `#7dff5a`, wet floor |
+| Grist's Back Shed | Good scrap before the yard sees it | `#ffa53d` work lamp |
+| Cobb's Spares | A liner sold piece by piece, tagged | `#ffa04a` |
+| Boiler Loft / Room over the Bakery / Bonded Locker 9 / Potting Shed / Mirror Garret | Each safehouse shows its joke: heat glow / flour and morning light / crated rope / vine and soil / windows full of other people's signs | District light colour |
+| Ward Garrison House | Barracks, armoury, duty office | `#a56bff`, hard and even |
+
+### Upper air (Outlaws layered over Cyberpunk)
+
+| Place | Height | Identity |
+|---|---|---|
+| Tether Spire | 2050 | Fuel stop and hot drinks; a mast with pads ringed round it |
+| Driftmarket | 2650 | Market lashed to an ore barge; tarps and cargo nets in wind |
+| Skein Rig | 3450 | Cloud skimmers, hoses, ice on the booms |
+| Earshot Post | 4750 | Stripped Dominion listening post, dishes, one violet light still on |
+
+Cloud decks (code): 1650 (heavy, city glow from below), 3000, 4400 (thin streaks). They are the chapter breaks of the climb.
+
+### Orbit and space
+
+| Place | Identity |
+|---|---|
+| Veyra from above | A lit planet-city: warm street light on the night side, teal-to-ember rim. Lights should read as districts and arteries, not a regular net |
+| Cinder Dock | Free station, warm windows, traffic queue; the friendliest shape in the sky |
+| Long Patience | Kindling carrier: cream and rust, patched, amber bay |
+| Iron Meridian | Dominion dreadnought over the world like a lid; the largest dark shape, violet-lit |
+| Vigil, Censure; relays one to three | Smaller Dominion forms of the same family |
+| Karrow Belt | Rock with three size bands, dust, mined scars, glints of ore |
+| Old Sorrow | Dead liner: broken, dark, a few failing lights, debris that drifts |
+| Spindle and far moon | Fixed landmarks for orientation and scale |
+
+Space colour (new): each region gets a nebula tint so position is readable without the map: ember `#57140d` near the Dominion line, teal `#052b33` toward the belt, dust `#47331f` around the wreck.
+
+## 8. Characters and clothing
+
+- **Silhouette first:** species, trade and faction readable at 25 m on a phone. Change outline (coat length, pack, hat, shoulder) before changing colour.
+- **Dress by class:** dockers in layered work cloth and straps; Court in long, clean, dark coats; Canopy in pale loose cloth; underground in patched weatherproofs; spacers in harness and seals.
+- **The hero** keeps the rust coat `#a63f27`, cream scarf `#d8c9a6` and pack, and is the warmest figure in any scene.
+- **Enemies:** troopers heavy-shouldered charcoal with violet lens line (never white armour); bulwark by its shield; marksman by long weapon and aim light; wisp by its hover glow.
+- **Crowd:** vary height, build, species, hat and load so that no two neighbours match.
+
+## 9. Ships and vehicles
+
+| Family | Language |
+|---|---|
+| Player hulls (Kestrel, Stiletto, Mule, Heron) | Distinct plan outline each; readable cockpit; paint, pattern and fitted modules visible |
+| Dominion (Lancet, Halberd) | Blades and slabs, charcoal, violet, identical units |
+| Kindling (Finch) | Rounded salvage, cream and rust, visible repairs |
+| Pirate (Scrapper) | Mismatched parts |
+| Civil (freighter, barge, shuttle, skycar, Wasp) | Blunt, practical, operator stripes and lights |
+
+Ships face -Z; fighters stay under 6k triangles; origin and collision radius do not change. No X-wing layouts, ball-and-panel fighters or wedge capital ships. Every craft has a nav light scheme that shows its heading at night. Engine glow scales with throttle; damage shows as sparks, smoke and dark panels.
+
+## 10. Animation and movement
+
+- Weight: a lean into starts and stops, a dip on landing, turns that lead with the head.
+- Idles with a job: lean on a rail, smoke a vent's warmth, sort, call out. Crowds never all idle in phase.
+- Attacks have anticipation, contact and recovery; an enemy's wind-up is visible for at least 0.3 s before it can hurt.
+- Cloth and tails lag the body by a few frames; no full cloth simulation.
+- Craft bank into turns, settle on pads with a bounce and vent; capitals move slowly enough to feel their size.
+- Reduced-motion settings damp camera shake and sway.
+
+## 11. Combat, VFX, weather
+
+**Order of reading in a fight:** threat direction, then hit confirmation, then spectacle. No effect may hide an enemy for more than 0.2 s.
+
+| Effect | Look |
+|---|---|
+| Bolts | Short, bright core, faction colour (engine blue or amber friendly, violet Dominion) |
+| Stillblade | Flat ribbon arc, amber or pale teal; violet for Silencers. Never a rod |
+| The Hush | Pressure and distortion: rings, lifted dust, muted colour. Not lightning |
+| Impacts | Material answer: sparks on metal, chips on stone, splash on water |
+| Explosions | Flash, fire, smoke, debris in that order; never fills the screen at play distance |
+| Shields | Brief ripple at the hit point |
+
+**Weather.** Rain (about a third of the time) wets ground, lengthens reflections, shortens sight and empties open streets. Each place modifies it: Canopy drips from glass, Foundry steams, underground stays dry but leaks, above 1650 m there is none. Wind moves cloth, smoke and cloud in one direction at a time.
+
+**Particle ceilings (new, per frame, checked by counting in the prototype):** phone 800, desktop 2500.
+
+## 12. Camera and composition
+
+- Each arrival (lift, door, landing, crossing) frames the place's landmark.
+- Foreground, middle and distance are all occupied in a street view.
+- The hero stays clear of the lower HUD and never fills more than a quarter of the screen.
+- Follow camera field of view is 62 degrees; speed widens it gently and boost more.
+- Flight composes against the horizon until the crossing, then against the nearest large body.
+
+## 13. Interface and HUD
+
+Faces are Saira and Saira Condensed. Colours (code, `style.css`): ink `#160a0e`, oxblood `#4a1820`, cream `#ffe9cf`, dim `#d3bba8`, ember `#ff7a3c`, amber `#ffb347`, teal `#5fd0c8`, violet `#b78aff`. Plates with two cut corners are the house shape.
+
+The HUD fades what is not changing, never covers the centre, keeps body text at 13 px or more and touch targets at 44 px, keeps 4.5:1 text contrast over bright sky, and never relies on colour alone. In-world screens use the same family so the interface belongs to the city.
+
+## 14. Graphics tiers
+
+| | Quality 0 (phone default) | Quality 1 | Quality 2 (desktop default) |
+|---|---|---|---|
+| Passes (code) | Direct render, no post or bloom | Post and bloom, no MSAA | Post, bloom, 4x MSAA |
+| Sun shadow (code) | 1024 | 1024 | 2048 |
+| City detail (code) | None, radius 8 | Light, radius 10 | Full, radius 12 |
+| Materials (new) | Families by vertex data only | Plus normal or grime detail | Plus puddle mask, glass rooms |
+| Lights (new) | Emissive and baked pools | Plus sprites and cones | Plus contact shading, shafts |
+| Effects (new) | Half particles, no distortion | Full particles | Plus distortion, heat shimmer |
+
+**Parity rule:** every tier keeps the same composition, palette and gameplay information. A higher tier adds finish, never an object the player needs.
+
+## 15. Prohibited
+
+Untextured primitives standing in for finished things (faceted-ball trees are the current example); flat single-colour areas over about 100 square metres at play distance; uniform plastic shine; bloom that eats shapes; repeated identical towers side by side; empty decks with no purpose; franchise look-alikes; clutter that hides routes or enemies; a hard visual jump at the city-to-space crossing.
+
+## 16. The crossing
+
+City and space are separate zones joined at 5200 m. The art must hide the seam: the sky darkens and stars appear before it, the same sun direction and planet colours hold on both sides, the last cloud deck gives a shared frame of motion, and orbit opens on Veyra below filling the lower view. Making the two zones one continuous space is an engine change outside this document.

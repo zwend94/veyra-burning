@@ -10,7 +10,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
 - `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
 - `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
-- `docs/COMMERCIAL_STRATEGY.md` and `docs/VISUAL_STANDARDS.md`: the business model and the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
+- `docs/COMMERCIAL_STRATEGY.md`: the business model. `docs/VISUAL_STANDARDS.md`: how visual work is judged; `docs/ART_BIBLE.md`: the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
 
 ## Working rules
 

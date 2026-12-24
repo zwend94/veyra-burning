@@ -51,6 +51,14 @@ The authority for verified results. Only results from runs that were seen are ma
 - Game fault fixed earlier on this branch and already on `main` (pull request 27): quest markers crashed escort and rivalry.
 - Browser use this session: all Playwright through the test scripts; no screenshots were viewed.
 
+## Art bible baseline (2026-12-24, `main` at `21385ed`, no game code changed)
+
+Headless software rendering, one run each; nothing here is a frame rate.
+
+- `node tests/gfx.cjs`: 26 scenes captured, no page errors. It does not judge draw calls against the budget.
+- `node tests/budget.cjs`: **failed**. Phone: one failure, Stillwater 295 draw calls (limit 210); heap 242.2 MB (limit 260). Desktop: heap 256.5 MB in every scene (limit 245), and Stillwater 306 draw calls (limit 225). Worst otherwise: desktop 209 draws, 1214 thousand triangles, 164 geometries, 47 textures. Not rerun; the heap cause was not investigated.
+- `quality.cjs` and the suite were not run.
+
 ## Commerce (2026-12-24, branch `feature/inventory-commerce`)
 
 **Baseline:** full suite on untouched `main` at `6938a47`, before pull requests 23 to 27: 65 of 83 jobs passed. Failed: `encounters`, `deeps`, `interiors`, `bounty`, `journey`, `deeplevels`, `quest-escort`, `quest-investigation`, `quest-rivalry`, `touch-phone-wide`, `budget-phone` (`street:stillwater`, 295 draws), `budget-desktop` (heap 256.5 MB, limit 245), `story-a`, `story-c`, `story-d`, and `node-rooftops`, `node-bounty`, `node-arena`, which the suite lists and have no test file. Nothing was accepted as a new baseline.
