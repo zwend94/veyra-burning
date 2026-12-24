@@ -46,7 +46,7 @@ export function lineClear(a, b) {
 // Highest surface at or below y
 export function groundAt(x, y, z, r = 0.3) {
   const s = solid(x, y - 1000, z, r, 1000.6); let g = G.zone === 'city' ? -900 : -Infinity;
-  for (const b of s) if (b.y1 <= y + 0.6 && b.y1 > g && !b.foot && !b.moving) g = b.y1;
+  for (const b of s) if (b.y1 <= y + 0.6 && b.y1 > g && !b.foot && !b.noland) g = b.y1;
   return g;
 }
 

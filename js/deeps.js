@@ -152,7 +152,7 @@ function door(B) {
 let place = null, gate = null;
 const open = () => !!G.flags.deeps?.gate;
 export function buildDeeps() {
-  const B = builder(); build(B); gate = door(B); const pl = B.done(), X = pl.x, Z = pl.z; roots.city.add(pl.group);
+  const B = builder(); build(B); gate = door(B); const pl = B.done(), X = pl.x, Z = pl.z; for (const k of pl.boxes) if (k.y0 > pl.y + H - .01) k.noland = true; /* nobody parks on the roof */ roots.city.add(pl.group);
   addProvider('city', (x, z, r, o) => { if (Math.abs(x - X) > r + 60 || Math.abs(z - Z) > r + 60) return; for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); const g = gate.box; if (!open() && g.x1 > x - r && g.x0 < x + r && g.z1 > z - r && g.z0 < z + r) o.push(g); });
   pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl); for (const n of pl.npcs) if (G.npcs[n.id]) G.npcs[n.id].name = DEEP_NAMES[n.id];
   return (place = pl);

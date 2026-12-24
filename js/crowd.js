@@ -56,7 +56,7 @@ function armNamed(n) {
 // How much of a place is out of doors: most streets empty at night, the market, the pier and the Sump fill up, and rain sends people in
 const LATE = ['glass', 'pier', 'sump', 'foundry'];
 export function outdoors(pl) {
-  if (pl.cap) return 1; const day = .5 + .5 * Math.cos(env.t * 6.283);
+  if (pl.cap || pl.under) return 1; const day = .5 + .5 * Math.cos(env.t * 6.283);
   return (LATE.includes(pl.id) ? 1 - .3 * day : .45 + .55 * day) * (1 - .3 * (env.rain || 0));
 }
 // Remarks when the stillblade is out, by what people have heard of its owner

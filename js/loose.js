@@ -28,7 +28,7 @@ function shapes() {
 export function initLoose() {
   if (built) return; built = true;
   G.places.forEach((pl, i) => {
-    if (pl.zone !== 'city' || !pl.nodes?.length) return;
+    if (pl.zone !== 'city' || pl.under || !pl.nodes?.length) return;
     const r = rng(9103 + i * 137), nodes = reachable(pl), mine = [];
     for (let t = 0; t < 600 && mine.length < COUNT; t++) {
       const n = nodes[Math.floor(r() * nodes.length)], an = r() * 6.283, off = 1.5 + r(), x = n[0] + Math.sin(an) * off, z = n[2] + Math.cos(an) * off, y = groundAt(x, n[1] + .5, z);

@@ -120,7 +120,7 @@ const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q =>
 // The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
 function sendHome(v) {
   const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
-  if (v.owned) { const p = pl.pads[0]; v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(UP, -Math.PI / 2); ui.toast(`Your ${v.D.name} is flying itself back to ${pl.name}`, 'info'); }
+  if (v.owned) { const p = G.api.padAt(pl); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(UP, -Math.PI / 2); ui.toast(`Your ${v.D.name} is flying itself back to ${pl.name}`, 'info'); }
   else if (v.homeAt) { v.pos.copy(v.homeAt.pos); v.q.copy(v.homeAt.q); }
   v.vel.set(0, 0, 0); v.thr = 0; v.inner.rotation.set(0, 0, 0); v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); sync(v); setBox(v);
 }

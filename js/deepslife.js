@@ -19,7 +19,7 @@ export function createDeeps(H) {
   const npcOf = id => { const p = G.api.npcPos(id); return p ? V3(p.x, p.y, p.z) : posOf('deeps'); };
   const mark = (pos, label) => ({ zone: 'city', pos, label });
   // from outside, the way in is through the Silt
-  const land = () => step('Get down to the Undercroft, by way of the Silt', { marker: () => mark(posOf('silt'), 'The Silt'), tick: () => G.api.dockedAt() === 'deeps' });
+  const land = () => step('Get down to the Undercroft, by way of the Silt', { marker: () => { const s = G.api.dockedAt() === 'silt' && G.api.place('silt').spots.stair; return s ? mark(V3(s.x, s.y, s.z), 'Stair down') : mark(posOf('silt'), 'The Silt'); }, tick: () => G.api.dockedAt() === 'deeps' });
   // one handle; it stays until use() calls ok, so a dialogue closed early can be opened again
   const reach = (text, at, label, tag, use) => step(text, {
     marker: () => mark(at(), tag),

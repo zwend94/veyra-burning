@@ -44,7 +44,7 @@ export function initFinds() {
   boxGeo = new THREE.BoxGeometry(1, .8, .8).translate(0, .4, 0); boxMat = new THREE.MeshLambertMaterial({ color: 0x6b5a44 });
   stripeGeo = new THREE.BoxGeometry(1.02, .12, .82).translate(0, .82, 0); stripeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) });
   G.places.forEach((pl, i) => {
-    if (pl.zone !== 'city' || !pl.nodes?.length) return;
+    if (pl.zone !== 'city' || pl.under || !pl.nodes?.length) return;
     const r = rng(7001 + i * 131), taken = [], nodes = reachable(pl);
     const spot = () => {
       for (let t = 0; t < 80; t++) {

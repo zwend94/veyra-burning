@@ -56,4 +56,14 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(hall.gate === 1 && !hall.shut, `the carved hands open the door ${JSON.stringify(hall)}`); p.ok(hall.done && hall.saved?.hall === 1, 'the cell is visited and the save remembers');
   await p.shot('deeps-cell');
+  // ways in and out: the stair both ways, no taxi, no marker, and a save made here loads with the ship at the Silt
+  const ways = await p.evaluate(async () => {
+    const { G, P } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), at = () => G.api.placeAt(P.pos)?.id, ride = async (s, re) => { const ok = await H.use(s, re); await wait(700); H.run(.3); return ok; }, o = {};
+    o.up = await ride(H.pl.spots.lift, /stair up/); o.silt = at(); o.down = await ride(G.api.place('silt').spots.stair, /stair down/); o.deeps = at();
+    B.tap('KeyM'); H.run(.1); await wait(250); o.rows = [...document.querySelectorAll('.places li b')].map(b => b.textContent); o.taxi = [...document.querySelectorAll('.places button')].some(b => /taxi/i.test(b.innerText)); B.tap('KeyM'); await wait(250); H.run(.1);
+    VB.spawnAt('deeps'); H.run(.2); const v = G.vehicles.find(v => v.owned); o.ship = at(); o.pad = G.api.place('silt').pads.some(q => Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < 1);
+    o.stray = G.handles.filter(h => h.pos && at() === G.api.placeAt(h.pos)?.id).map(h => h.label); VB.env.t = 0; H.run(.2); o.lamps = []; VB.scene.traverse(l => { if (l.isPointLight) o.lamps.push(Math.round(l.intensity)); }); return o;
+  });
+  p.ok(ways.up && ways.silt === 'silt' && ways.down && ways.deeps === 'deeps', `the stair goes both ways ${JSON.stringify(ways)}`); p.ok(!ways.taxi && !ways.rows.includes('The Undercroft'), 'no taxi and no row on the map');
+  p.ok(ways.ship === 'deeps' && ways.pad, 'a save made here loads, with the ship at the Silt'); p.ok(ways.stray.length === 1, 'no echoes or crates inside'); p.ok(ways.lamps.some(n => n > 20), 'lamps are lit at noon');
 }).catch(e => { console.log(e); process.exit(1); });

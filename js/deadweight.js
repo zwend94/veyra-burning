@@ -32,7 +32,7 @@ function place() {
   const g = W.group, loose = W.mode === 'drift' ? .07 : .02; g.position.copy(W.pos); g.rotation.set(0, W.yaw, Math.sin(W.t * .6) * loose);
   g.updateMatrix(); for (const c of W.clamps) { c.pos.copy(c.at).applyMatrix4(g.matrix); if (c.ent) { c.ent.pos.copy(c.pos); c.ent.vel.copy(W.vel); c.ent.group.position.copy(c.pos); } }
   const s = Math.abs(Math.sin(W.yaw)), k = Math.abs(Math.cos(W.yaw)), w = 6.6 * k + 23 * s, l = 6.6 * s + 23 * k;
-  Object.assign(W.box, { x0: W.pos.x - w, x1: W.pos.x + w, y0: W.pos.y - 4.4, y1: W.pos.y + 5, z0: W.pos.z - l, z1: W.pos.z + l, moving: true });
+  Object.assign(W.box, { x0: W.pos.x - w, x1: W.pos.x + w, y0: W.pos.y - 4.4, y1: W.pos.y + 5, z0: W.pos.z - l, z1: W.pos.z + l, noland: true });
 }
 addProvider('city', (x, z, r, out) => { if (W && W.box.x1 > x - r && W.box.x0 < x + r && W.box.z1 > z - r && W.box.z0 < z + r) out.push(W.box); });
 

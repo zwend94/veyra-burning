@@ -19,6 +19,7 @@ let last='',n=0,lines=0;const T0=Date.now();for(let k=0;k<420;k++){
   if(npc){if(G.mode!='foot'||P.pos.distanceTo(npc.pos)>400)VB.spawnAt(npc.place);VB.P.body.p.set(npc.pos.x+Math.sin(npc.yaw)*2,npc.pos.y+.1,npc.pos.z+Math.cos(npc.yaw)*2);M.talkTo(npc.id);r.a='talk '+npc.id;return r}
   const pl=G.places.find(q=>q.zone==G.zone&&q.pos.distanceTo(mk.pos)<30);
   if(G.mode=='foot'&&!npc&&P.pos.distanceTo(mk.pos)>200&&!(pl&&pl.zone=='city')){VB.enter(G.vehicles.find(v=>v.owned));r.a='board';return r}
+  if(G.hulk&&G.story==0&&G.mode=='fly'&&/Second Helping|jammed/.test(o.text)){const h=G.hulk,open=/open sky/.test(o.text);G.veh.pos.copy(open?mk.pos:h.pos).add({x:0,y:open?0:20,z:open?0:70});G.veh.vel.copy(h.vel);G.veh.thr=.3;for(const c of h.clamps)c.ent?.alive&&c.ent.hit(999,P);r.a='beside her';return r}
   if(pl&&pl.cap&&/Dock/i.test(o.text)&&G.mode=='fly'){G.veh.pos.copy(pl.mouth);G.veh.pos.z+=400;G.veh.vel.set(0,0,0);G.veh.thr=0;r.a='press E to dock';r.e=1;return r}
   if(/orbit/i.test(o.text)&&G.mode=='fly'&&G.zone=='city'){G.api.toSpace();r.a='climb';return r}
   if(pl&&/Dock|Land|Deliver|Return|Take/i.test(o.text)&&G.mode=='fly'){VB.spawnAt(pl.id);r.a='land '+pl.id;return r}

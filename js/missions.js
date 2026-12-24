@@ -6,6 +6,7 @@ import { createEncounters } from './encounters.js';
 import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
+import { createDeeps } from './deepslife.js';
 import { createTrials, COURSES } from './trials.js';
 import { createJourney, open as tripOpen } from './journey.js';
 import { createDeadWeight } from './deadweight.js';
@@ -530,6 +531,7 @@ const JOBS = {
 // Upper-atmosphere jobs, sky folk and their names (js/aloftjobs.js)
 const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, toast, makeJob }); Object.assign(JOBS, aloft.jobs); Object.assign(JOB_DEEDS, aloft.deeds); Object.assign(NPC, aloft.npc); Object.assign(PNAME, aloft.names);
 const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, silt.jobs); Object.assign(JOB_DEEDS, silt.deeds); Object.assign(NPC, silt.npc); Object.assign(PNAME, silt.names);
+const deeps = createDeeps({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, deeps.jobs); Object.assign(JOB_DEEDS, deeps.deeds); Object.assign(NPC, deeps.npc); Object.assign(PNAME, deeps.names);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
 // The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
@@ -543,7 +545,7 @@ JOBS.duel = () => {
 };
 JOB_DEEDS.duel = [0];
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || silt.locked(k);
+const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || silt.locked(k) || deeps.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -718,7 +720,7 @@ function services(id) {
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.'), cards(id, 1), ...COURSES.map(c => work(`Time trial: ${c.name}`, 'trial_' + c.id, 'Clock is ready.'))];
     case 'tobin': { const n = G.flags.duels | 0; return !G.flags.blade ? [] : [work(n < RANKS.length ? `Fencing society: ${RANKS[n].name}` : 'Fencing society: a rematch', 'duel', 'We meet on the lawn. We are not technically allowed to.')]; }
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
-    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || [];
+    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || deeps.services(id, fee, work) || [];
   }
 }
 
@@ -729,7 +731,7 @@ function newEvent() {
   const p = G.api.playerPos(), a = rand(0, 6.283);
   if (G.zone === 'city') {
     { const e = aloft.event(p, a); if (e) { event = e; return; } }
-    if (!G.api.onFoot() || !G.api.dockedAt()) return;
+    if (!G.api.onFoot() || !G.api.dockedAt() || G.api.place(G.api.dockedAt()).under) return; // nothing spawns inside walls
     const enc = encounters.roll(p, a);
     if (enc) { event = enc; toast(enc.shout); return; }
     event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),

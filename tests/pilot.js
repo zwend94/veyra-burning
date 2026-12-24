@@ -103,13 +103,14 @@ window.PILOT = (async () => {
     if (G.mode === 'foot') {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
-      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < 230 && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|rings|kilometre|metres|2500|convoy/i.test(txt);
+      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < 230 && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
       if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
         await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
-      if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|\brings?\b|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
+      if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|Second Helping|jammed clamps|traffic lanes|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
     }
     const v = G.veh; if (!v) return tick(.1); B.key('Space', false);
+    if (G.hulk && G.story === 0 && m && /Second Helping|jammed clamps|traffic lanes/.test(txt)) return deadWeight(txt, m);
     if (!m && G.heat > 0) { fire(false); const h = spaceFoes(1600)[0], far = G.places.filter(q => q.zone === 'city').sort((a, b) => flat(b.pos, v.pos) - flat(a.pos, v.pos))[0].pos; let best = null, bs = -1e9;
       for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, q = new V(v.pos.x + Math.cos(an) * 320, -40, v.pos.z + Math.sin(an) * 320), dir = q.clone().sub(v.pos).normalize(); if (!lineClear(v.pos, q)) continue; const s = dir.dot(fwd()) * 1.2 + (h && !lineClear(h.pos, q) ? 1.5 : 0) + dir.dot(far.clone().sub(v.pos).normalize()) * .6; if (s > bs) { bs = s; best = q; } }
       B.flyTo(best || v.pos.clone().add(new V(fwd().x * 300, 120, fwd().z * 300)), 1); B.key('ShiftLeft', true); T.flee = (T.flee || 0) + .1; return tick(.1); }
@@ -127,8 +128,17 @@ window.PILOT = (async () => {
       const parts = /dish/i.test(txt) ? 'dish' : /generator/i.test(txt) ? 'gen' : /core/i.test(txt) ? 'core' : '', S = parts ? G.ents.filter(e => e.alive && e.kind === 'sub' && e.type === parts && !e.inv && e.pos.distanceTo(m.pos) < 1500).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos)) : [], F = spaceFoes(D < 2500 ? 1800 : 700);
       if (S.length && (!F.length || F[0].pos.distanceTo(v.pos) > 450)) return dogfight(S[0]); if (F.length) return dogfight(F[0]); fire(false); B.flyTo(m.pos, D < 400 ? .3 : 1); B.key('ShiftLeft', D > 1200); T.fly += .1; return tick(.1);
     }
-    if (/\brings?\b/i.test(txt)) { fire(false); if (v.vel.length() < 5) { B.key('Space', true); await tick(1.5); B.key('Space', false); } B.flyTo(m.pos, .5); T.fly += .1; return tick(.1); }
     const F = spaceFoes(700); if (F.length && !/heat/i.test(txt)) return dogfight(F[0]); fire(false); const pl = near(m.pos, 'city'); return land(new V(...pl.pads.map(p => [p.x, p.y, p.z]).sort((a, b) => Math.hypot(a[0] - m.pos.x, a[2] - m.pos.z) - Math.hypot(b[0] - m.pos.x, b[2] - m.pos.z))[0]));
+  }
+  // ---- the opening flight, "Dead Weight"
+  async function deadWeight(txt, m) {
+    const v = G.veh, h = G.hulk, D = h.pos.distanceTo(v.pos), thr = u => Math.max(0, Math.min(1, u)), keep = gap => thr((h.vel.length() + gap * .3) / v.D.max); T.fly += .1; B.key('ShiftLeft', false); B.key('KeyC', false);
+    if (/traffic lanes/i.test(txt)) { fire(false); B.flyTo(m.pos, 1); B.key('ShiftLeft', true); if ((T.rollT = (T.rollT || 0) + .1) > 4) { T.rollT = 0; T.rolls = (T.rolls || 0) + 1; B.tap('KeyD'); await tick(.07); B.tap('KeyD'); } return tick(.1); }
+    if (/open sky/i.test(txt)) { fire(false); const lost = m.label !== 'Open sky'; B.flyTo(m.pos, lost ? .7 : D > 330 ? .12 : D < 180 ? .7 : .48); return tick(.1); }
+    const stern = h.pos.clone().add(new V(0, 14, 95)), far = v.pos.distanceTo(stern), hz = flat(v.pos, stern);
+    if (far > 220) { fire(false); const t = stern.clone(); if (hz > 300 && v.pos.y < t.y - 40) t.y = v.pos.y + hz * .9; if (v.pos.y < 60) B.key('Space', true); B.flyTo(t, far > 700 ? 1 : .6); B.key('ShiftLeft', far > 1200 && v.pos.y > 500); return tick(.1); }
+    if (/clamps/i.test(txt)) { const gap = D - 105; B.flyTo(m.pos, keep(gap)); const ca = fwd().dot(m.pos.clone().sub(v.pos).normalize()); fire(ca > .985 && !v.over); T.fight += .1; return tick(.1); }
+    fire(false); B.flyTo(stern.clone().add(new V(0, 0, -260)), keep(v.pos.z - stern.z)); return tick(.1);
   }
   let step = null, t0 = 0;
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.

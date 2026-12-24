@@ -87,8 +87,8 @@ const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
 });
 
 // ------------------------------------------------------------ chunk generation
-// The second entry clears the block over the Silt (js/silt.js), which is not in DISTRICTS: adding it there would shift the skyline around it
-const cache = new Map(), dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }].map(d => [d.cx + ',' + d.cz, d]));
+// The extra entries clear the blocks over the Silt and the Undercroft (js/silt.js, js/deeps.js), which are not in DISTRICTS: adding them there would shift the skyline around them
+const cache = new Map(), dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }].map(d => [d.cx + ',' + d.cz, d]));
 const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
 export function chunk(ix, iz) {
