@@ -52,7 +52,7 @@ require('./lib.cjs').run(async p => {
   p.ok(await isFound(crate), `crate ${crate} still collected after reload`);
   p.ok(reloaded.credits === afterCrate.credits, `credits kept after reload (${reloaded.credits})`);
   p.ok(reloaded.focusMax === afterEcho.focusMax, `max focus bonus kept after reload (${reloaded.focusMax})`);
-  p.ok(reloaded.echoes === afterCrate.echoes && reloaded.crates === afterCrate.crates, 'journal counts kept after reload');
+  p.ok(reloaded.echoes === again.echoes && reloaded.crates === afterCrate.crates, 'journal counts kept after reload');
   p.ok(reloaded.flags.includes(echo) && reloaded.flags.includes(crate), 'G.flags.finds holds both ids');
   const hidden = await p.evaluate(async ([a, b]) => { const F = await import('/js/finds.js'); const v = id => F.finds().find(f => f.id === id)?.found; return v(a) && v(b); }, [echo, crate]);
   p.ok(hidden, 'collected finds are not offered again');
