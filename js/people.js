@@ -513,11 +513,13 @@ function swingTrail(owner, color, len) {
   geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setDrawRange(0, 0);
   const mesh = new THREE.Mesh(geo, haloMat), hist = [], c = new THREE.Color(color);
   mesh.frustumCulled = false; mesh.visible = false;
+  // free the GPU buffers whenever the trail is dark, so a removed blade carrier leaves nothing behind
+  const show = v => { if (mesh.visible && !v) geo.dispose(); mesh.visible = v; };
   // world matrices are refreshed once before each frame is drawn, which is when the blade has its final pose
   mesh.updateMatrixWorld = function (force) {
     THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
     const now = G.time, on = owner.userData.on || 0, last = hist[hist.length - 1];
-    if (!owner.visible || on < 0.5) { hist.length = 0; mesh.visible = false; return; }
+    if (!owner.visible || on < 0.5) { hist.length = 0; show(false); return; }
     if (last && now === last.t) return;
     const m = this.matrixWorld, base = V3(0, 0, BLADE_Z + len * 0.25).applyMatrix4(m), tip = V3(0, 0, BLADE_Z + len * on).applyMatrix4(m), dir = tip.clone().sub(base).normalize();
     if (last && (now < last.t || now - last.t > 0.2 || last.base.distanceTo(base) > 3)) hist.length = 0;
@@ -525,7 +527,7 @@ function swingTrail(owner, color, len) {
     // only a turning blade leaves light behind: carrying it while running or flying does not
     const k = prev ? smooth(3.5, 9, prev.dir.angleTo(dir) / (now - prev.t)) : 0;
     hist.push({ t: now, base, tip, dir, k }); while (hist.length > TRAIL || now - hist[0].t > LIFE) hist.shift();
-    if (hist.length < 2) { mesh.visible = false; return; }
+    if (hist.length < 2) { show(false); return; }
     tInv.copy(m).invert();
     let v = 0, lit = 0;
     const point = (a, b, u, outer) => {
@@ -538,7 +540,7 @@ function swingTrail(owner, color, len) {
       const a = hist[i], b = hist[i + 1], u0 = q / SUB, u1 = (q + 1) / SUB;
       point(a, b, u0, false); point(a, b, u0, true); point(a, b, u1, true); point(a, b, u0, false); point(a, b, u1, true); point(a, b, u1, false);
     }
-    geo.setDrawRange(0, v); pos.needsUpdate = col.needsUpdate = true; mesh.visible = lit > 0.01;
+    geo.setDrawRange(0, v); pos.needsUpdate = col.needsUpdate = true; show(lit > 0.01);
   };
   return mesh;
 }
