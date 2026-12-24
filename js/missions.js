@@ -599,7 +599,7 @@ function cassiusShop() {
 const trade = createTrade({ toast, spend, leave, name: id => NPC[id][0], line: id => NPC[id][3 + stage()],
   choose: (name, sub, text, opts, wide, onClose) => ui.choose({ name, sub, text, opts, wide, onClose }),
   calm: () => !ui.isOpen() && !missions.hot() && !job && G.player.alive && G.mode !== 'auto',
-  raid: () => { const c = copy(G.api.playerPos()); startJob({ title: 'Toll dodging', kind: 'raiders', reward: worth(80, 400), steps: [kill('See off the raiders', { hot: true, zone: G.zone, range: 1e5, at: () => c, label: 'Raiders', spawn: b => b.ships('scrapper', 'pirate', 3, off(c, 0, 60, -420), { spread: 90, name: 'Raider', skill: .3 }) })] }); } });
+  raid: () => { const c = copy(G.api.playerPos()); startJob({ title: 'Toll dodging', kind: 'raiders', reward: worth(80, 400), steps: () => [kill('See off the raiders', { hot: true, zone: G.zone, range: 1e5, at: () => c, label: 'Raiders', spawn: b => b.ships('scrapper', 'pirate', 3, off(c, 0, 60, -420), { spread: 90, name: 'Raider', skill: .3 }) })] }); } });
 
 // ---------------------------------------------------------------- gear and crafting
 const effects = it => Object.entries(it.fx).map(([k, v]) => G.api.effect(k, v)).join(', ');
