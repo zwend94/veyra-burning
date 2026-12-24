@@ -89,7 +89,7 @@ export function createSilt(H) {
   // Services of the Silt's folk; fee and work are missions.js's own option builders
   function services(id, fee, work) {
     switch (id) {
-      case 'vessa': return [work('Anything that needs turning?', 'sluice', 'Three things, in the right order.')];
+      case 'vessa': return [work('Anything that needs turning?', 'sluice', 'Three things, in the right order.'), ...(G.flags.ug?.ch ? [] : [work('What do you make of this?', 'ug1', 'Three satchels off the belt. Violet stamps, and no names filled in.')])];
       case 'sprat': return [fee('A tin of pump-house broth', 14, 'Restores some health', () => G.api.heal(40)), work('Found anything you cannot reach?', 'sift', 'Funny. Four things.')];
       case 'tallant': return locked('drowned') ? [] : [work('Anything unclaimed?', 'drowned', 'As it happens, one name has been bothering me.')];
       default: return null;

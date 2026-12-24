@@ -6,7 +6,7 @@ import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.

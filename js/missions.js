@@ -10,6 +10,7 @@ import { createFoot } from './footlife.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
 import { createDeepLife } from './deeplife.js';
+import { createUnderground } from './underground.js';
 import { createQuests } from './quests.js';
 import { createTrade } from './trade.js';
 import { createTrials, COURSES } from './trials.js';
@@ -561,6 +562,9 @@ const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, swa
 const deeps = createDeeps({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, deeps.jobs); Object.assign(JOB_DEEDS, deeps.deeds); Object.assign(NPC, deeps.npc); Object.assign(PNAME, deeps.names);
 const deeplife = createDeepLife({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, deeplife.jobs); Object.assign(JOB_DEEDS, deeplife.deeds); Object.assign(NPC, deeplife.npc); Object.assign(PNAME, deeplife.names);
 const foot = createFoot({ step, kill, worth, posOf, converse }); Object.assign(JOBS, foot.jobs); Object.assign(JOB_DEEDS, foot.deeds); Object.assign(NPC, foot.npc); Object.assign(PNAME, foot.names);
+// The underground campaign, chapter 1 (js/underground.js, docs/UNDERGROUND_CAMPAIGN.md). npcName reads the table above,
+// already merged with the names the Silt and Undercroft modules add.
+const ug = createUnderground({ step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
@@ -578,7 +582,7 @@ JOB_DEEDS.duel = [0];
 const activities = createActivities({ step, bag, kill, converse, choose, sway, stands, worth, posOf, toast, later, leave, hero: () => HERO,
   start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
