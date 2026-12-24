@@ -12,7 +12,7 @@ exports.open = async (o = {}) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const srv = await serve(), args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
   b.on('disconnected', () => srv.close());
-  const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1 }); // o.dpr: 2 for pictures people will look at
+  const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.tap }); // o.dpr: 2 for pictures people will look at; o.tap: real touch events, so p.tap works
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); });
   await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   // o.touch: report a coarse pointer, so the game builds its touch buttons

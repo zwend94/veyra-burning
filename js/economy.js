@@ -2,16 +2,17 @@
 export const GOODS = {
   saltroot: { name: 'Saltroot', base: 22 }, coolant: { name: 'Coolant', base: 48 }, lumen: { name: 'Lumen glass', base: 90 },
   medgel: { name: 'Medgel', base: 140 }, quiet: { name: 'Quiet glass', base: 210, illegal: true }, // Listener shards
+  spice: { name: 'Red spice', base: 60 }, filters: { name: 'Air filters', base: 75 }, silk: { name: 'Canopy silk', base: 120 },
 };
 
 // mul: what a good is worth there. buysOnly: taken off you, never on the shelf
 export const MARKETS = [
-  { who: 'ngozi', place: 'canopy', name: 'Canopy Gardens', mul: { saltroot: 0.7, coolant: 1.15, lumen: 1.25, medgel: 1.1, quiet: 1.25 }, buysOnly: ['quiet'] },
-  { who: 'trader', place: 'cinder', name: 'Cinder Dock', mul: { saltroot: 1.3, coolant: 0.72, lumen: 1.05, medgel: 1.3, quiet: 1.35 }, buysOnly: ['quiet'] },
-  { who: 'moth', place: 'sump', name: 'The Sump', mul: { saltroot: 1.1, coolant: 1.2, lumen: 0.72, medgel: 0.75, quiet: 0.85 } },
-  { who: 'vessa', place: 'silt', name: 'The Silt', mul: { saltroot: 1.3, coolant: 1.35, lumen: 0.95, medgel: 1.3 } },
-  { who: 'lusk', place: 'deeps', name: 'The Undercroft', mul: { saltroot: 0.95, medgel: 1.35, lumen: 1.3, quiet: 0.8 } },
-  { who: 'cobb', place: 'keelside', name: 'Keelside', mul: { saltroot: 1.2, coolant: 0.68, lumen: 0.7, medgel: 1.05 } },
+  { who: 'ngozi', place: 'canopy', name: 'Canopy Gardens', mul: { saltroot: 0.7, coolant: 1.15, lumen: 1.25, medgel: 1.1, quiet: 1.25, silk: 0.7, spice: 1.15 }, buysOnly: ['quiet'] },
+  { who: 'trader', place: 'cinder', name: 'Cinder Dock', mul: { saltroot: 1.3, coolant: 0.72, lumen: 1.05, medgel: 1.3, quiet: 1.35, silk: 1.3, spice: 1.3 }, buysOnly: ['quiet'] },
+  { who: 'moth', place: 'sump', name: 'The Sump', mul: { saltroot: 1.1, coolant: 1.2, lumen: 0.72, medgel: 0.75, quiet: 0.85, spice: 0.75, silk: 1.15 } },
+  { who: 'vessa', place: 'silt', name: 'The Silt', mul: { saltroot: 1.3, coolant: 1.35, lumen: 0.95, medgel: 1.3, filters: 1.25, spice: 1.2 } },
+  { who: 'lusk', place: 'deeps', name: 'The Undercroft', mul: { saltroot: 0.95, medgel: 1.35, lumen: 1.3, quiet: 0.8, filters: 1.35 } },
+  { who: 'cobb', place: 'keelside', name: 'Keelside', mul: { saltroot: 1.2, coolant: 0.68, lumen: 0.7, medgel: 1.05, filters: 0.7 } },
 ];
 
 export const EVENTS = [
@@ -35,7 +36,7 @@ export const EVENTS = [
 
 const DRIFT = 0.4, STEP = 0.025, KEEP = 0.78, FLOOR = 0.8, // FLOOR stops the best reputation undercutting what a sale pays
   LO = 0.6, HI = 1.7, FADE = 45, RELAX = 400, // drift recovery
-  MEMORY = 600, APPETITE = 40000; // recent sales squeeze every buyer: bounds what any amount of hauling can earn per hour
+  HIST = 6, MEMORY = 600, APPETITE = 40000; // recent sales squeeze every buyer: bounds what any amount of hauling can earn per hour
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
@@ -96,7 +97,7 @@ function tables(flags) {
   if (!isObj(flags.drift)) flags.drift = {};
   if (!isObj(flags.econ)) flags.econ = {};
   const c = flags.econ;
-  for (const k of ['seen', 'lasting']) if (!isObj(c[k])) c[k] = {};
+  for (const k of ['seen', 'lasting', 'hist']) if (!isObj(c[k])) c[k] = {};
   if (!Array.isArray(c.events)) c.events = [];
   c.clock = Math.max(0, num(c.clock));
   c.sold = clamp(num(c.sold), 0, APPETITE);
@@ -132,6 +133,7 @@ export function clean(flags) {
     if (lastingOk(c.lasting[k])) c.lasting[k].mul = clamp(c.lasting[k].mul, 0.75, 1.3);
     else delete c.lasting[k];
   }
+  for (const k of Object.keys(c.hist)) if (!market(k) || !isObj(c.hist[k])) delete c.hist[k];
   for (const k of Object.keys(c.seen)) if (!market(k) || !isObj(c.seen[k]) || !isObj(c.seen[k].prices) || !Number.isFinite(c.seen[k].at)) delete c.seen[k];
   return flags;
 }
@@ -171,11 +173,22 @@ export function news(flags, place) {
   return (k && running(flags).find(({ e }) => whos(e).includes(k.who))?.e.talk) || null;
 }
 
+// another world's goods and markets join the same tables; call before a save is loaded
+export function registerGood(id, g) { if (!has(GOODS, id) && Number.isFinite(g?.base) && g.base > 0) GOODS[id] = { ...g }; }
+export function registerMarket(m) { if (m?.who && isObj(m.mul) && !market(m.who)) MARKETS.push({ ...m, mul: Object.fromEntries(Object.entries(m.mul).filter(([g, v]) => has(GOODS, g) && v > 0)) }); }
+
+// what a market last paid, oldest first, one entry each time the price had moved since the last look
+export const history = (flags, who, good) => { const h = econOf(flags).hist?.[who]?.[good]; return Array.isArray(h) ? h.filter(Number.isFinite).slice(-HIST) : []; };
+
 export function see(flags, who, m = 1) {
   const k = market(who);
   if (!k) return;
   const c = tables(flags), prices = {};
-  for (const g in k.mul) prices[g] = { buy: buyPrice(flags, who, g, m), sell: sellPrice(flags, who, g, m) };
+  const past = isObj(c.hist[who]) ? c.hist[who] : (c.hist[who] = {});
+  for (const g in k.mul) {
+    prices[g] = { buy: buyPrice(flags, who, g, m), sell: sellPrice(flags, who, g, m) };
+    const h = history(flags, who, g); if (h.at(-1) !== prices[g].sell) past[g] = [...h, prices[g].sell].slice(-HIST);
+  }
   c.seen[who] = { at: c.clock, prices };
 }
 

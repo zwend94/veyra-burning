@@ -12,6 +12,8 @@ import { missions } from './missions.js';
 import * as R from './rpg.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { MARKETS, lasting } from './economy.js';
+import { merchants } from './merchants.js';
 
 export const TOWNS = ['halden', 'glass', 'canopy', 'sump', 'anchorage', 'foundry', 'pier', 'collegium', 'keelside', 'ward', 'court'];
 const LAST = { court: 5 };          // how many other districts must be free before the garrison can fall
@@ -113,6 +115,14 @@ function dress(p) {
   p.g?.removeFromParent(); p.g = model(p.kind, free); p.g.position.copy(p.pos); p.g.rotation.y = p.yaw; roots.city.add(p.g); p.shown = free;
 }
 export function takePost(town, k) { if (taken(town, k)) return; const p = posts.find(q => q.town === town && q.kind === k); if (p) take(p); else { const f = flags(); f[town] = (f[town] | 0) | 1 << k; } }
+// what a free district changes for trade: its market's goods come cheaper for good, and shelves held back appear
+function reopen(p) {
+  const k = MARKETS.find(m => m.place === p.town), news = [];
+  if (k) { for (const g in k.mul) lasting(G.flags, `free_${p.town}_${g}`, k.who, g, .92); news.push(`goods at ${k.name} come in cheaper`); }
+  const shops = merchants().filter(m => m.place === p.town && m.stock.some(e => e[2]?.freed));
+  if (shops.length) news.push(`new stock at ${shops.map(m => m.name).join(' and ')}`);
+  if (news.length) { const text = `Trade: ${news.join('; ')}`; ui.toast(text, 'good'); note(text); }
+}
 function take(p) {
   const K = KIND[p.kind], f = flags(); f[p.town] = (f[p.town] | 0) | 1 << p.kind; p.guards = null; dress(p);
   G.credits += 150; bump('posts'); bump('earned', 150); R.addXp(60, 'post'); audio.sfx('win'); ui.toast(`${K.done}  +150 cr`, 'good'); note(`${p.pl.name}: ${K.name.toLowerCase()} taken`);
@@ -120,6 +130,7 @@ function take(p) {
     const n = freeCount(); G.credits += 800; bump('freed'); bump('earned', 800); R.addXp(250, 'liberation'); G.api.clearHeat();
     const s = R.stand('kindling', 8); R.stand('traders', 3); if (s) ui.toast(s, 'good');
     ui.banner(`${p.pl.name} is free`, n === TOWNS.length ? 'The last violet flag in Veyra is down' : 'Amber flags, shorter queues, better soup'); audio.sting('chapter'); ui.toast('+800 cr. Shops here charge a tenth less', 'good'); note(`${p.pl.name} is free (${n} of ${TOWNS.length})`);
+    reopen(p);
     G.api.radio('Tamsin', pick(['They are taking the violet down with their bare hands. Come and see.', 'One more street that sleeps tonight. Well done.', 'Word travels faster than patrols do. The next one will be easier.']));
   } else if (count(p.town) === 1) ui.toast(`${p.pl.name}: two posts left`, 'info');
   G.api.save();

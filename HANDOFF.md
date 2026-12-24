@@ -4,7 +4,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## State
 
-- `main` holds everything through pull request 26 and the escort and rivalry fix, and deploys to https://veyra-burning.vercel.app (live site not checked since 21, the Footings). Start new work from `main`. Open work not on `main`, both drafts from other sessions: pull request 22 (`fix/release-readiness`: test changes, and the same crash fix; merged cleanly with `main` before this fix) and pull request 25 (`feature/inventory-commerce`: commerce and inventory; conflicts with `main` in `css/style.css`, `js/main.js`, `js/missions.js` and `js/ui.js`). Older branches and pull requests 10 and 11 predate `main`.
+- `main` holds everything through pull request 26 and the escort and rivalry fix, and deploys to https://veyra-burning.vercel.app (live site not checked since 21, the Footings). Start new work from `main`. Open work not on `main`: draft pull request 22 (`fix/release-readiness`: test changes and the same crash fix), from another session. Older branches and pull requests 10 and 11 predate `main`.
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
@@ -19,6 +19,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 | Suite jobs `deeplevels`, `interiors` | Failing, cause not settled (`QA_REPORT.md`, "Operation verification"). |
 | `quest-investigation`, `quest-escort`, `quest-rivalry`, `journey` | Not seen to pass (same section). |
 | Phone budget, `street:stillwater` | Over the draw-call limit (`QA_REPORT.md`, "The Footings"). |
+| Full run of `main` at `6938a47` (before 23 to 27): 18 of 83 jobs | Also `encounters`, `bounty`, `story-a`, `-c`, `-d`, `touch-phone-wide`, desktop budget heap, and three Node jobs listed with no test file (`QA_REPORT.md`, "Commerce"). |
 
 Fixed and merged (pull request 15): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
 
@@ -29,6 +30,7 @@ Not run since they were written or changed: `touch-*`, missions 2-8, `gfx`, `bud
 - The culvert still reads as the Undercroft for the HUD place name.
 - Interior doors are placed on real facades by code and have never been looked at; a district with no good wall gets no door. Also unknown: draw calls with the deep places in view, whether the pilot makes the Listener hall leap, garrison difficulty.
 - Undercroft: lamps may look dim by day; a ship can land on its flat roof.
+- Commerce: two bench recipes (`gun_roll`, `key_roll`) still sell on average for more than they cost, as on `main`; a merchant's purse bounds it. `economy.js` and the missions table still call Ngozi's market Canopy Gardens although Ngozi stands in the Glass Market, so freeing the Canopy cheapens prices at Ngozi's stall.
 - Economy: price drift per unit was lowered from 0.06 to 0.025 and a sales squeeze added; whether it feels right in play is unchecked.
 
 ## Status of features
@@ -64,6 +66,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Bounty warrants, the breakers' pit, skyline tags, more street encounters (pull request 18) | Integrated; `encounters` passed; `arena`, `bounty` and `rooftops` have no result in `QA_REPORT.md` |
 | Minimap with building footprints, new map screen (pull request 23) | Integrated; no result in `QA_REPORT.md` for this code |
 | Side work kept across reload and death | Integrated; `jobsave` passed, `saves` passed before the last change (`QA_REPORT.md`) |
+| Commerce and inventory: item registry, 38 merchants, one merchant screen, 11 stalls, ship locker (`js/{catalog,commerce,merchants,shop,storefronts,invui}.js`; shapes in `CONTRACT.md`) | Integrated (pull request 28); what passed is in `QA_REPORT.md`, "Commerce" |
 
 ## Structural gaps (2026-12-24, from reading the code, not from play)
 

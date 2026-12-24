@@ -57,3 +57,13 @@ G.api.spawnShips(type, faction, n, posVec3, {spread, target, name, level}) -> [e
 G.api.spawnTroops(look:'trooper'|'officer'|'thug'|'rebel', faction, [{x,y,z}...], {alert:true}) -> [ent]
 G.api.removeEnts(list); G.api.ringSet([Vector3...]) -> {next:index, done:bool, remove()} ; G.api.addHeat(n); G.api.clearHeat(); G.api.place(id) ; G.api.npcPos(id)->Vector3|null ; G.api.interact({zone,pos,label,r,f}) -> handle with remove(); G.api.capital(id) -> {id, subs:[ent], pos, alive, shielded, setShield(bool), destroy()} ; G.api.playerPos()->Vector3 (vehicle or foot); G.api.onFoot(); G.api.save(); G.api.setShip(type); G.api.radio(who,text); G.api.unlockCapital(id)
 City ids (original five): halden, glass, court, canopy, sump. Also in `DISTRICTS`: anchorage, hollow, foundry, pier, collegium, ward, keelside; `journal.js` lists every place, including silt, deeps, sumpward, cross and stillwater. Space ids: cinder (Cinder Dock station), patience (Kindling carrier Long Patience), meridian (Dominion dreadnought Iron Meridian), vigil & censure (Dominion frigates), relay1..3, belt (Karrow Belt asteroids), sorrow (wreck Old Sorrow).
+
+## Items, merchants and trade
+One registry, one pathway: nothing else changes credits or possessions when something changes hands.
+
+- **Item** (`rpg.js def(id)`): `{id, name, desc, kind, sub, rarity 0..4, value, stack, req, tags}`; kinds are `gear` (slot, fx), `use` (fx), `part`, `material` and `trade` (ride in the ship's hold), `valuable`, `quest` (never sold or dropped), `module` (`mod`), `cosmetic` (`look`). New content is data in `js/catalog.js`; `fx` keys must be ones `stat(key, base)` reads.
+- **Merchant** (`merchants.js registerMerchant`): `{id, who, name, spec, place, zone, faction, rep:[faction, n], mul .95..1.4, buys:[kinds or tags], purse, stock:[[itemId, qty, {rep|flag|freed}?]], goods, services, shop, hidden, stall}`. `goods: true` also trades the commodities of `economy.js`. An id starting `s_` has a street stall from `storefronts.js`.
+- **Pathway** (`commerce.js`): `listing(mid)`, `buy(mid, key, n)`, `offers(mid)`, `sell(mid, ref, n)`, `buybacks(mid)`, `buyback(mid, i)`, `transfer(from, to, ref, n)` between `pack`, `stash` and `locker`, `discard`, `split`, `earn`, `spend`, `grant(reward, onceKey)`. Writes return `{ok, why?}` and are all or nothing; none saves, the caller does. Stock renews every `RESTOCK` seconds of play.
+- **Saved** as optional fields of format 2: `flags.merch`, `flags.locker`, `flags.looks`, `flags.granted`, and `flags.ext` (what an older build would otherwise drop).
+- A future world adds items, merchants (`registerMerchant`), goods and markets (`economy.js registerGood`, `registerMarket`).
+

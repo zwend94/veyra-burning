@@ -12,7 +12,9 @@ require('./lib.cjs').run(async p => {
     }
     return null;
   };
-  const shut = async () => { for (let i = 0; i < 6 && await open(); i++) { await settle(); await p.keyboard.press('Escape'); } };
+  const shut = async () => { if (await p.$('.sheeted [data-k="close"]')) await p.click('.sheeted [data-k="close"]'); for (let i = 0; i < 6 && await open(); i++) { await settle(); await p.keyboard.press('Escape'); } };
+  // the merchant screen: click the control with this key
+  const press = async k => { await p.click(`.sheeted [data-k="${k}"]`); await settle(); };
   const talk = async (place, id) => { await shut(); await p.evaluate(([place, id]) => { if (VB.G.places.find(q => q.id === place) && VB.G.api.dockedAt() !== place) VB.spawnAt(place); const n = VB.G.npcs[id]; VB.P.body.p.set(n.pos.x + Math.sin(n.yaw) * 2, n.pos.y + .1, n.pos.z + Math.cos(n.yaw) * 2); B.sim(.2); VB.missions.talkTo(id); }, [place, id]); };
   const state = () => p.evaluate(() => ({ align: VB.G.rpg.align, standing: { ...VB.G.rpg.standing }, inv: VB.G.rpg.inventory.map(i => i.name), cargo: { ...VB.G.cargo }, credits: VB.G.credits }));
   await p.evaluate(async () => { window.R = await import('/js/rpg.js'); window.L = await import('/js/lines.js'); VB.G.credits = 50000; VB.G.story = 1; VB.missions.start(); });   // past the first chapter, so Odessa has no story business
@@ -44,10 +46,11 @@ require('./lib.cjs').run(async p => {
   await p.evaluate(() => { VB.G.cargo = {}; VB.G.rpg.inventory = []; });
 
   // ---- buy and sell at Quill
-  await talk('glass', 'quill'); await pick('Buy and sell gear'); await settle(); await p.keyboard.press('e'); await settle(); await p.shot('economy-vendor');
-  const c0 = (await state()).credits, bought = await pick('^Buy '), s1 = await state();
-  p.ok(bought && s1.inv.length === 1 && s1.credits < c0, `bought ${s1.inv[0]} for ${c0 - s1.credits} cr`);
-  await pick('Sell gear'); await pick('^Sell '); const s2 = await state();
+  await talk('glass', 'quill'); await pick('Browse wares'); await settle(); await p.shot('economy-vendor');
+  const c0 = (await state()).credits; await press('row-ware:0'); await press('do-buy'); const s1 = await state();
+  p.ok(s1.inv.length === 1 && s1.credits < c0, `bought ${s1.inv[0]} for ${c0 - s1.credits} cr`);
+  const uid = await p.evaluate(() => VB.G.rpg.inventory[0]?.uid);
+  await press('tab-sell'); await press('row-g' + uid); await press('do-sell'); const s2 = await state();
   p.ok(!s2.inv.length && s2.credits > s1.credits && s2.credits < c0, `sold it back for ${s2.credits - s1.credits} cr, less than it cost`);
   await shut();
 
@@ -60,8 +63,8 @@ require('./lib.cjs').run(async p => {
   p.ok(!loop.length, 'gear always sells for less than it costs ' + loop.slice(0, 3));
   for (const [v, drift] of [[100, 0], [100, -0.4], [100, 0.4], [-100, 0]]) {
     await p.evaluate(([v, drift]) => { const G = VB.G; G.rpg.standing.traders = v; G.cargo = {}; G.flags.drift = {}; for (const g of ['saltroot', 'coolant', 'lumen', 'medgel']) G.flags.drift['ngozi' + g] = drift; G.credits = 5000; }, [v, drift]);
-    await talk('canopy', 'ngozi'); await pick('Trade goods');
-    for (const g of ['Saltroot', 'Coolant', 'Lumen glass', 'Medgel']) { await pick('^Buy ' + g); await pick('^Sell ' + g); }
+    await talk('canopy', 'ngozi'); await pick('Browse wares');
+    for (const g of ['saltroot', 'coolant', 'lumen', 'medgel']) { await press('tab-buy'); await press('row-' + g); await press('do-buy'); await press('tab-sell'); await press('row-c' + g); await press('do-sell'); }
     const after = await state(); await shut();
     p.ok(after.credits < 5000 && !Object.values(after.cargo).some(n => n), `buying and selling back at standing ${v}, drift ${drift} lost ${Math.round(5000 - after.credits)} cr`);
   }
@@ -73,17 +76,17 @@ require('./lib.cjs').run(async p => {
   p.ok(hi < mid && mid < lo, `upgrade price ${hi} / ${mid} / ${lo} cr when sworn / neutral / hostile`);
 
   // ---- crafting through the dialogue
-  await talk('halden', 'odessa'); await pick('Craft something');
-  const short = await pick('Wrap a grip'); p.ok(/^disabled:.*Short of parts: 3 scrap/.test(short || ''), 'crafting says why it cannot');
+  await talk('halden', 'odessa'); await pick('Craft something'); await settle(); await press('row-cord_grip');
+  const short = await p.evaluate(() => document.querySelector('.sheeted .side').textContent); p.ok(/3 scrap \(0\)/.test(short) && /Not enough|Needs|Short/i.test(short), `crafting says why it cannot: ${short}`);
   await shut(); await p.evaluate(() => { VB.G.cargo = { scrap: 7, plating: 1 }; VB.G.credits = 1000; });
-  await talk('halden', 'odessa'); await pick('Craft something'); await p.keyboard.press('e'); await settle(); await p.shot('economy-craft');
-  await pick('Wrap a grip'); const k = await state();
+  await talk('halden', 'odessa'); await pick('Craft something'); await settle(); await p.shot('economy-craft');
+  await press('row-cord_grip'); await press('do-craft'); const k = await state();
   p.ok(k.inv.includes('Cord-wrapped Grip') && k.cargo.scrap === 4 && k.credits === 960, 'wrapped a grip: 3 scrap and 40 cr spent');
-  await pick('Stitch a coat'); const k2 = await state();
+  await press('row-work_coat'); await press('do-craft'); const k2 = await state();
   p.ok(k2.inv.includes('Dock Coat') && !k2.cargo.scrap && !k2.cargo.plating, 'stitched a coat');
   await shut();
   await talk('sump', 'grist'); await p.evaluate(() => { VB.G.cargo = { scrap: 4 }; }); await shut();
-  await talk('sump', 'grist'); await pick('Craft something'); await pick('Press plating');
+  await talk('sump', 'grist'); await pick('Craft something'); await settle(); await press('row-press_plate'); await press('do-craft');
   p.ok((await state()).cargo.plating === 1, 'Grist pressed scrap into plating'); await shut();
 
   // ---- the Gear tab, filled, and fitting a piece moves a rating
