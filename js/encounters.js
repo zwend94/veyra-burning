@@ -27,7 +27,9 @@ const nodes = () => {
     const b = pl.nodes[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 3);
     for (let j = 0; j <= n; j++) out.push(V3(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n));
   }));
-  return out;
+  // not beside a terminal, door or lift: E would work that instead
+  const taken = (G.handles || []).filter(h => h.zone === 'city' && h.pos);
+  return out.filter(q => taken.every(h => Math.abs(h.pos.y - q.y) > 4 || flat(h.pos, q) > (h.r || 3) + 3));
 };
 // each wanted point moved to the nearest walk point, no two sharing one
 const footing = pts => {
