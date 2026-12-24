@@ -51,6 +51,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three places, two syndicate dens, Listener hall, three lifts, two jobs | Integrated; Node check passed, browser test never run |
 | Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, Ward garrison | Integrated; Node check passed, browser test never run |
 | The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt`: name-tag job FAILS |
+| The Footings (`js/footings.js`, `js/footlife.js`): ground level under the Sump, five lifts, three named folk, a vendor, two jobs, a gang | Integrated; `footings` passed; not played on a real phone; death and job failure there untested |
 | Crowd routines, witnesses, duels (`js/crowd.js`) | Integrated, untested (`tests/duel.cjs` never run) |
 | Daily and weekly contracts (`js/contracts.js`), photo mode (`js/photo.js`) | Integrated; contracts Node check passed; browser untested |
 | Undertow card game (`js/cards.js`), time trials with ghosts (`js/trials.js`) | Integrated; cards Node check passed; browser untested |

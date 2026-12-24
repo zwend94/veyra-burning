@@ -640,6 +640,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
       }
     }
     const cut = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); };
+    for (const p of vis) if (p.link) { x.strokeStyle = '#ffd36b'; x.lineWidth = 1.5; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(X(p.x), Y(p.z)); x.lineTo(X(p.link[0]), Y(p.link[1])); x.stroke(); x.setLineDash([]); }
     pts = [];
     const used = [];
     x.font = '600 14px "Saira Condensed","Arial Narrow",sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';

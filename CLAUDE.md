@@ -117,6 +117,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Kept side work.** A job with `keep: true` (only `journey.js` so far) is saved in `G.flags.trip`, rewinds to its last `cp` step on death or failure instead of ending, and resumes in `missions.start`. Jobs the board must not offer are named in `offBoard` in `missions.js`.
 
+**The Footings** (`footings.js`, `footlife.js`): the ground level, a walled district at y -899 in the Sump's cell (already cleared of towers), round the foot of the Sump's central pillar, built with the Silt's `builder`. `pl.floor` lifts the -860 fall rescue there, blocks ship calls and taxis, and the map draws it `MAP_DZ` south of the Sump with a dashed link. Five lifts (`initFootLifts`): one from the Sump, two from the Silt, two from the Undercroft. Inside the walls other places are not drawn, to hold the phone draw budget. Walk-through: `node tests/footings.cjs`.
+
 **The Silt** (`silt.js`, `siltlife.js`) is built outside `DISTRICTS`; its city block is cleared by an extra entry in `dset` in `city.js`. Putting it in `DISTRICTS` would shift the skyline around it.
 
 **Touch flight.** `inp.thr` is the slider (0 to 1, null when untouched). `v.hand` is set once the player has chosen a throttle; until then steering eases to cruise.

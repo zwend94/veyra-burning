@@ -29,8 +29,8 @@ for (const e of [
 // ------------------------------------------------------------ builder (local coordinates, ground top at y=0)
 const UPV = V3(0, 1, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = V3();
 const f = (o = {}) => ({ ...o, flat: true });
-function builder() {
-  const X = (SILT.cx + .5) * 320, Y = SILT.y, Z = (SILT.cz + .5) * 320, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], pads = [], signs = [], local = [];
+export function builder(def = SILT) {
+  const X = (def.cx + .5) * 320, Y = def.y, Z = (def.cz + .5) * 320, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], pads = [], signs = [], local = [];
   group.position.set(X, Y, Z);
   const B = {
     K, group,
@@ -58,7 +58,7 @@ function builder() {
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       const free = n => !boxes.some(b => b.x0 < n[0] + .7 && b.x1 > n[0] - .7 && b.z0 < n[2] + .7 && b.z1 > n[2] - .7 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8) && !local.some(([x, z]) => Math.abs(n[0] - X - x) < 9.5 && Math.abs(n[2] - Z - z) < 9.5);
       // the arrival node sits outside the pad's keep-clear square, so it survives the filter
-      return { id: SILT.id, name: SILT.name, blurb: SILT.blurb, zone: 'city', x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: 977, folk: SILT.folk, group, boxes, pads, nodes: nodes.filter(free), npcs, spots, lamps, parked: [] };
+      return { id: def.id, name: def.name, blurb: def.blurb, zone: 'city', x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: def.seed || 977, folk: def.folk, group, boxes, pads, nodes: nodes.filter(free), npcs, spots, lamps, parked: [] };
     },
   };
   return B;
