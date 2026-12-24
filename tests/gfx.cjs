@@ -1,6 +1,6 @@
-// Renders fixed scenes and measures them. node tests/gfx.cjs [name filter]    images: tests/shots/gfx-*.png, numbers: tests/shots/gfx.json
+// Renders fixed scenes and measures them. node tests/gfx.cjs [name filter or part, e.g. 1/3]    images: tests/shots/gfx-*.png, numbers: tests/shots/gfx.json
 // draws/tris come from the renderer. lum = mean brightness, con = contrast, sat = colour, det = fine detail, dark/hot = share of crushed or blown pixels.
-const fs = require('fs'), path = require('path'), only = process.argv[2];
+const fs = require('fs'), path = require('path'), part = /^(\d)\/(\d)$/.exec(process.argv[2] || ''), only = part ? '' : process.argv[2]; // 1/3: the first of three parts, so they can run side by side
 const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn), camera offset from the place, look-at offset, ('fly' puts the ship in frame)
   ['halden-dusk', 'halden', .235, [70, 9, 60], [0, 6, 0]], ['halden-noon', 'halden', .04, [40, 5, 45], [-20, 6, -20]], ['halden-rain', 'halden', .45, [40, 3, 45], [-20, 6, -20], '', 1], ['halden-night', 'halden', .45, [40, 5, 45], [-20, 6, -20]],
   ['court-dusk', 'court', .22, [60, 8, 40], [0, 10, 0]], ['canopy-day', 'canopy', .08, [80, 24, 80], [0, 6, 0]], ['sump', 'sump', .1, [70, 14, 70], [0, 6, 0]], ['glass-night', 'glass', .5, [90, 20, 60], [0, 10, 0]],
@@ -13,7 +13,8 @@ const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn
   ['hangar', 'patience', .4, [18, 6, 20], [-10, 3, -40]], ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0], 'fly'], ['meridian', 'meridian', .4, [500, 260, 900], [0, 0, 0], 'fly']];
 (async () => {
   const [b, p] = await require('./lib.cjs').open({ w: 960, h: 540 }); await p.click('text=New game'); await p.waitForTimeout(400); const out = {};
-  for (const [name, place, t, off, at, fly, rain] of S) {
+  for (const [i, [name, place, t, off, at, fly, rain]] of S.entries()) {
+    if (part && i % part[2] !== part[1] - 1) continue;
     if (only && !name.includes(only)) continue;
     out[name] = await p.evaluate(async ([place, t, off, at, fly, rain]) => {
       const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') { G.mode = 'foot'; } VB.spawnAt(place); env.t = t; env.force = rain || 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
@@ -28,5 +29,5 @@ const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn
     }, [place, t, off, at, fly, rain]);
     await p.shot('gfx-' + name); console.log(name.padEnd(14), JSON.stringify(out[name]));
   }
-  fs.writeFileSync(path.join(__dirname, 'shots', 'gfx.json'), JSON.stringify(out, null, 1)); console.log((p.errs.length ? 'FAIL  ' : 'ok    ') + 'no page errors'); await b.close(); if (p.errs.length) process.exitCode = 1;
+  fs.writeFileSync(path.join(__dirname, 'shots', part ? `gfx-${part[1]}.json` : 'gfx.json'), JSON.stringify(out, null, 1)); console.log((p.errs.length ? 'FAIL  ' : 'ok    ') + 'no page errors'); await b.close(); if (p.errs.length) process.exitCode = 1;
 })().catch(e => { console.log(e); process.exit(1); });
