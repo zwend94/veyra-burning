@@ -1,9 +1,42 @@
 {
   "env": {
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1",
-    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3"
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3",
+    "ENABLE_TOOL_SEARCH": "true"
   },
   "worktree": {
     "baseRef": "head"
+  },
+  "enabledPlugins": {
+    "notebook-artifact@synced": false,
+    "form-artifact@synced": false,
+    "app-artifact@synced": false,
+    "unreal-engine-skills-for-claude-code@synced": false,
+    "claude-code-setup@synced": false,
+    "plugin-dev@synced": false,
+    "dropbox@synced": false,
+    "pdf-viewer@synced": false,
+    "brightdata-plugin@synced": false,
+    "bio-research@synced": false,
+    "legal@synced": false,
+    "productivity@synced": false,
+    "cowork-plugin-management@synced": false
+  },
+  "disableClaudeAiConnectors": true,
+  "skillOverrides": {
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:iphone-widget-builder": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:mcp-builder": "off"
   }
 }
