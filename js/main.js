@@ -145,12 +145,12 @@ function ambient(dt) {
     if (G.mode === 'foot' && ['court', 'ward'].includes(placeAt(p)?.id) && !G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion')) spawnTroops('trooper', 'dominion', c.nodes.filter((n, i) => i % 5 === 2).slice(0, 7).map(n => ({ x: n[0], y: n[1], z: n[2] })));
     return;
   }
-  const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 14500) dens.delete(id); };
-  if (civ.length < 5) { const a = caps.cinder.pos, out = Math.random() < .5, s = out ? V3(a.x + rand(-500, 500), a.y + 200, a.z + 700) : V3(rand(-4000, 4000), -2600, rand(-6000, 3000)); for (const e of spawnShips(pick(['freighter', 'barge', 'shuttle']), 'civil', 1, s, { spread: 40, dest: out ? V3(rand(-5000, 5000), -3000, rand(-6000, 2000)) : V3(a.x + rand(-300, 300), a.y + 120, a.z + 800) })) e.passive = true; }
-  den('pat', caps.patience.pos, 5000, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
-  if (caps.meridian.alive) den('mer', caps.meridian.pos, 5500, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));
-  den('vig', caps.vigil.pos, 4000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.vigil.pos).setY(1300), { spread: 200 })); den('cen', caps.censure.pos, 4000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.censure.pos).setY(1100), { spread: 200 }));
-  den('belt', BELT.p, 4200, () => spawnShips('scrapper', 'pirate', 3, BELT.p, { spread: 900, skill: .3 }));
+  const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 7000) dens.delete(id); };
+  if (civ.length < 5) { const a = caps.cinder.pos, out = Math.random() < .5, s = out ? V3(a.x + rand(-500, 500), a.y + 200, a.z + 700) : V3(rand(-2500, 2500), -2600, rand(-3000, 1500)); for (const e of spawnShips(pick(['freighter', 'barge', 'shuttle']), 'civil', 1, s, { spread: 40, dest: out ? V3(rand(-3000, 3000), -3000, rand(-3500, 1500)) : V3(a.x + rand(-300, 300), a.y + 120, a.z + 800) })) e.passive = true; }
+  den('pat', caps.patience.pos, 2400, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
+  if (caps.meridian.alive) den('mer', caps.meridian.pos, 2800, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));
+  den('vig', caps.vigil.pos, 2000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.vigil.pos).setY(caps.vigil.pos.y + 400), { spread: 200 })); den('cen', caps.censure.pos, 2000, () => spawnShips('lancet', 'dominion', 2, V3().copy(caps.censure.pos).setY(caps.censure.pos.y + 400), { spread: 200 }));
+  den('belt', BELT.p, BELT.r + 700, () => spawnShips('scrapper', 'pirate', 3, BELT.p, { spread: 900, skill: .3 }));
 }
 // ------------------------------------------------------------ parked city vehicles
 function parked() { for (const pl of G.places) for (const k of pl.parked || []) makeVehicle(k.type, 'city', V3(k.x, k.y + VEH[k.type].rest, k.z), k.yaw).home = true; }

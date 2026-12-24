@@ -304,10 +304,10 @@ const STORY = [
       ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
       ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.', 'launch']]),
     kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
-      at: () => off(posOf('meridian'), 0, 250, 2700),
+      at: () => off(posOf('meridian'), -400, 250, 2700),
       spawn: b => {
         open('meridian');
-        const at = off(posOf('meridian'), 0, 250, 2700);
+        const at = off(posOf('meridian'), -400, 250, 2700);
         b.ships('finch', 'kindling', 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
         G.api.radio('Deke', 'All wings, this is the one. Gerald says hello.');
         return [...b.ships('lancet', 'dominion', 8, off(at, -300, 0, 0), { spread: 250 }), ...b.ships('halberd', 'dominion', 3, off(at, 300, 40, 0), { spread: 200 })];
