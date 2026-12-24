@@ -312,7 +312,7 @@ export function camera(dt) {
 export function interaction() {
   if (G.mode === 'drive') return G.veh ? { t: 'Get out', f: exitRover } : null;
   if (G.mode === 'fly') {
-    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && G.zone !== 'kharuun' && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
     if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
