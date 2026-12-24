@@ -3,6 +3,7 @@ import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { createEncounters } from './encounters.js';
+import { createAloft } from './aloftjobs.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
 import * as R from './rpg.js';
@@ -511,6 +512,8 @@ const JOBS = {
       }, fail: st => (gone(st.d.ward) ? 'The shuttle did not make it.' : null) }); return [s]; } };
   },
 };
+// Upper-atmosphere jobs, sky folk and their names (js/aloftjobs.js)
+const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, toast, makeJob }); Object.assign(JOBS, aloft.jobs); Object.assign(JOB_DEEDS, aloft.deeds); Object.assign(NPC, aloft.npc); Object.assign(PNAME, aloft.names);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS)); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -668,7 +671,7 @@ function services(id) {
     case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined)];
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.')];
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
-    default: return [];
+    default: return aloft.services(id, fee, work) || [];
   }
 }
 
@@ -678,6 +681,7 @@ const encounters = createEncounters({ step, bag, kill, converse, sway, stands, w
 function newEvent() {
   const p = G.api.playerPos(), a = rand(0, 6.283);
   if (G.zone === 'city') {
+    { const e = aloft.event(p, a); if (e) { event = e; return; } }
     if (!G.api.onFoot() || !G.api.dockedAt()) return;
     const enc = encounters.roll(p, a);
     if (enc) { event = enc; toast(enc.shout); return; }
