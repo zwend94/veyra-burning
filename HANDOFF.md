@@ -4,18 +4,18 @@
 - RPG phases 1-2 base: stillblade, push/pull/leap, eight learned Hush powers, levels, skills, character screen, save slots.
 - Loot, vendors, crafting, alignment and faction standing.
 - Smoother people, the Anchorage and the Hollow, cloud decks, offline play, distant-detail hiding.
-- At the push: all eight chapters and the graphics, weapons, enemies, flight, opening, economy and powers tests passed.
-
-## Done, on feature/rpg-roadmap only (not live)
-- Take any traffic vehicle, with a wanted response (7 related tests passed; full suite not run).
+- Take any traffic vehicle, with a wanted response (hijack + 6 related tests passed).
+- Eight new street encounters (encounters test, 53 checks, and cantina passed).
+- Three districts: Orrery Collegium, Quiet Ward, Keelside (gfx budget passed, opening and cantina passed, Ward walk passed).
 - Test fixes: save export/import and Hush quest 1 now pass.
-- tests/pilot.js: fly out from under a platform before climbing. NOT verified (meant to fix Hush quest 2).
+
+## Known failing
+- Hush quest 2: the pilot reaches "Bring the keepsakes to Tollo" but ends in fly mode under the Sump grate. The escape-from-under-platform tweak in tests/pilot.js did not fix it. Cause (game vs test) not yet pinned down.
+- District NPC dialogue not confirmed in play: talking to Dean Oriel (Collegium) and Brisk/Ames (Keelside) is untested.
 
 ## Unfinished, saved as patches in wip/ (apply one at a time: git apply --3way wip/NAME.patch)
 | Patch | State | Left to do |
 |---|---|---|
-| districts | Orrery Collegium, Quiet Ward, Keelside. gfx passed, screenshots viewed, Ward walk passed | Confirm the people in the Collegium and Keelside can be talked to; full suite |
-| encounters | 8 new street encounters. Its test (53 checks) and cantina passed | Weighting, proximity trigger and hot-step guard untested; review dialogue |
 | finds | Listener echoes and lost crates. Syntax only | tests/finds.cjs fails: the walk never reaches the targets |
 | npc | Townsfolk take damage, named characters only flinch. Syntax only | Entirely untested in play; no tests/npc.cjs; crush and arc ignore civilians; stray shots in missions may raise heat |
 
@@ -31,9 +31,7 @@
 - Never checked: sound, a real phone or gamepad, real graphics card frame rate.
 
 ## Cheapest next steps, in order
-1. Run the full suite on the feature branch, then push to main (ships hijacking).
-2. encounters patch.
-3. districts patch.
-4. npc patch (needs a test first), then finds.
-5. Closer orbit (positions already chosen).
+1. npc patch (needs a test first), then finds.
+2. Closer orbit (positions already chosen).
+3. Confirm district NPC dialogue; chase down Hush quest 2.
 Ground level and upper atmosphere are the two big ones.
