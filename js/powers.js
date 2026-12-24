@@ -81,7 +81,7 @@ const CAST = {
 };
 const SLOW = .3, WARD_TIME = 12, SENSE_TIME = 6, NEAR = 14, JUMP = 9;
 // how hard a mind each rank of sway can turn; a drone has none
-const MINDS = [['trooper', 'thug', 'rebel'], ['officer'], ['marksman', 'bulwark']];
+const MINDS = [['trooper', 'thug', 'rebel'], ['officer'], ['marksman', 'bulwark', 'baton']];
 const cds = {}, held = new Set();   // held: troops swayed or pacified
 let picked = 'sense', slowT = 0, wardT = 0, senseT = 0, zone = null, bubble = null, ping = 0;
 G.slow = 1;
