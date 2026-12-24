@@ -1,5 +1,8 @@
 // Role-playing core: experience, skill trees, stats, alignment, standing, gear and crafting. Logic only; state lives in G.rpg.
 import { G, clamp, rng } from './core.js';
+import * as B from './inventory.js';
+import { CAP } from './inventory.js';
+export { CAP, DEFS, KINDS, HELD, def, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
 export const MAXLEVEL = 30;
@@ -139,7 +142,6 @@ export const skill = id => SKILLS[id];
 // ---------------------------------------------------------------- gear
 export const SLOTS = ['blade', 'grip', 'gun', 'coat', 'ship1', 'ship2'];
 export const RARITY = ['common', 'fine', 'rare', 'relic'];
-export const CAP = 40;
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
 export const ITEMS = Object.fromEntries([
   I('plain_key', 'blade', 0, 'Quarry Keystone', { bladeDmg: .05 }, 'A dull stone that holds the ribbon taut. No complaints.'),
@@ -198,7 +200,7 @@ export function rollItem(slot, seed, tier = 0) {
 export const FACTIONS = ['kindling', 'dominion', 'syndicate', 'traders'];
 const fresh = () => ({
   xp: 0, level: 1, points: 0, skills: {}, align: 0, standing: { kindling: 0, dominion: 0, syndicate: 0, traders: 0 },
-  inventory: [], equipped: { blade: null, grip: null, gun: null, coat: null, ship1: null, ship2: null }, stats: {}, uid: 1,
+  inventory: [], bag: [{ id: 'medkit', n: 2 }], equipped: { blade: null, grip: null, gun: null, coat: null, ship1: null, ship2: null }, stats: {}, uid: 1,
 });
 export function rpgState() { return G.rpg || (G.rpg = fresh()); }
 export const rpgSave = () => JSON.parse(JSON.stringify(rpgState()));
@@ -226,6 +228,9 @@ export function rpgLoad(saved) {
     s.inventory.push({ id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: clamp(num(it.rarity) | 0, 0, 3), fx, desc: String(it.desc || base.desc || ''), uid: it.uid });
   }
   s.uid = Math.max(num(o.uid, 1), 1, ...[...seen].map(u => u + 1));
+  // saves from before the pack held anything but gear start with the same two medkits as a new game
+  if (Object.hasOwn(o, 'bag')) s.bag = B.loadBag(o.bag, s.inventory.length);
+  else s.bag = s.bag.slice(0, B.room({ inventory: s.inventory, bag: [] }));
   const used = new Set();
   for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); if (it && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
   return (G.rpg = s);
@@ -300,7 +305,7 @@ const find = uid => rpgState().inventory.find(i => i.uid === uid);
 export function equippedItem(slot) { const u = rpgState().equipped[slot]; return u == null ? null : find(u) || null; }
 export function give(item) {
   const s = rpgState(), it = typeof item === 'string' ? (Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
-  if (!it || s.inventory.length >= CAP) return false;
+  if (!it || B.used(s) >= CAP) return false;
   const e = { ...it, fx: { ...it.fx }, uid: s.uid++ }; s.inventory.push(e); return e;
 }
 export function equip(uid, where) {
@@ -330,6 +335,26 @@ export function sell(uid, mul = 1) {
   const it = remove(uid); if (!it) return 0;
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
+for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot });
+
+// ---------------------------------------------------------------- the pack: stacks of consumables, valuables and quest items (js/inventory.js)
+export const packUsed = () => B.used(rpgState());
+export const packRoom = () => B.room(rpgState());
+export const itemCount = id => B.count(rpgState(), id);
+export const itemFits = id => B.fits(rpgState(), id);
+export const addItem = (id, n = 1) => B.addTo(rpgState(), id, n);
+export const takeItem = (id, n = 1) => B.takeFrom(rpgState(), id, n);
+export const dropItem = (id, n = 1) => B.dropFrom(rpgState(), id, n);
+export const useItem = id => B.useFrom(rpgState(), id);
+export const sortPack = () => B.sortBag(rpgState());
+export function sellItem(id, mul = 1) {
+  const v = B.itemSellPrice(id, mul); if (!v || !takeItem(id, 1)) return 0;
+  G.credits += v; return v;
+}
+export function buyItem(id, mul = 1) {
+  const p = B.itemBuyPrice(id, mul); if (!p || G.credits < p || !itemFits(id)) return false;
+  G.credits -= p; return addItem(id, 1) === 1;
+}
 
 // ---------------------------------------------------------------- crafting
 export const MATERIALS = { scrap: 'Scrap', ore: 'Belt ore', plating: 'Hull plating', coolant: 'Coolant', lumen: 'Lumen glass' };
@@ -346,6 +371,10 @@ export const RECIPES = Object.fromEntries([
   R('up_shield', 'Rework the shield', 'odessa', { plating: 5, coolant: 3 }, 500, { upgrade: 'shield' }, 'One shield tier.'),
   R('up_engine', 'Rebore the engines', 'odessa', { ore: 5, coolant: 4 }, 600, { upgrade: 'engine' }, 'One engine tier.'),
   R('up_pack', 'Refill the boost pack', 'quill', { scrap: 4, coolant: 3 }, 300, { upgrade: 'pack' }, 'One boost pack tier.'),
+  R('patch_kits', 'Mix hull patch kits', 'odessa', { scrap: 2, plating: 1 }, 30, { bag: ['repair_kit', 2] }, 'Two kits. Shake well, apply angrily.'),
+  R('gel', 'Can coolant gel', 'quill', { coolant: 1 }, 15, { bag: ['cool_gel', 3] }, 'Three tins from one can. Quill keeps the difference.'),
+  R('medkits', 'Pack field medkits', 'grist', { scrap: 2, coolant: 1 }, 40, { bag: ['medkit', 2] }, 'Mostly clean. Grist swears by the sealant.'),
+  R('cells', 'Charge a shield cell', 'grist', { lumen: 1, coolant: 1 }, 60, { bag: ['shield_cell', 1] }, 'Lumen glass, cold, and a spark.'),
 ].map(r => [r.id, r]));
 
 export const craftCost = (id, mul = 1) => Math.ceil(RECIPES[id].cost * mul);
@@ -356,7 +385,8 @@ export function canCraft(id, mul = 1) {
   if (short) return no(`Needs ${short[1]} ${MATERIALS[short[0]].toLowerCase()}`);
   if (G.credits < craftCost(id, mul)) return no('Not enough credits');
   if (r.gives.upgrade && G.upgrades[r.gives.upgrade] >= 3) return no('Nothing better exists');
-  if ((r.gives.item || r.gives.roll) && rpgState().inventory.length >= CAP) return no('Stash full');
+  if ((r.gives.item || r.gives.roll) && packRoom() < 1) return no('Pack full');
+  if (r.gives.bag && itemFits(r.gives.bag[0]) < r.gives.bag[1]) return no('Pack full');
   return { ok: true, why: '' };
 }
 export function craft(id, mul = 1) {
@@ -368,6 +398,7 @@ export function craft(id, mul = 1) {
   if (r.gives.item) out.item = give(r.gives.item);
   if (r.gives.roll) { const [slot, tier] = r.gives.roll, seed = [...id].reduce((h, ch) => Math.imul(h, 31) + ch.charCodeAt(0) | 0, made * 7919); out.item = give(rollItem(slot, seed, tier)); }
   if (r.gives.upgrade) { G.upgrades[r.gives.upgrade]++; out.upgrade = r.gives.upgrade; }
+  if (r.gives.bag) { addItem(...r.gives.bag); out.bag = r.gives.bag; }
   if (r.gives.mat) { for (const [k, n] of Object.entries(r.gives.mat)) G.cargo[k] = (G.cargo[k] || 0) + n; out.mat = r.gives.mat; }
   return out;
 }
@@ -403,6 +434,20 @@ export const DROPS = {
   sub: [.7, 1, ['plating', 'coolant', 'lumen'], .1, 1],
 };
 const SHIPS = ['lancet', 'scrapper', 'halberd', 'freighter'];
+// by enemy: chance of one pack item, and which
+export const FINDS = {
+  trooper: [.1, ['medkit', 'medkit', 'cool_gel', 'chit']], thug: [.18, ['chit', 'chit', 'medkit', 'filament']],
+  officer: [.4, ['signet', 'stim', 'medkit', 'chit']], bulwark: [.3, ['shield_cell', 'medkit']], marksman: [.3, ['pulse_cell', 'cool_gel', 'signet']],
+  wisp: [.2, ['cool_gel', 'pulse_cell']], lancet: [.12, ['repair_kit', 'shield_cell']], scrapper: [.2, ['repair_kit', 'chit', 'filament']],
+  halberd: [.35, ['repair_kit', 'shield_cell', 'signet']], freighter: [.5, ['filament', 'chit', 'repair_kit', 'chime']], sub: [.25, ['repair_kit', 'shield_cell']],
+};
+// by job kind: chance of a pack item, and which; chapters and the Hush quests always leave one
+export const JOBFINDS = {
+  courier: [.3, ['medkit', 'chit']], fare: [.3, ['chit']], thugs: [.4, ['medkit', 'stim', 'chit']], scrappers: [.4, ['repair_kit', 'filament']], race: [.4, ['cool_gel', 'repair_kit']],
+  smuggle: [.5, ['filament', 'chime', 'signet']], relay: [.4, ['shield_cell', 'repair_kit']], mine: [.3, ['repair_kit']], salvage: [.5, ['filament', 'repair_kit', 'chit']],
+  convoy: [.4, ['repair_kit', 'shield_cell']], distress: [.5, ['medkit', 'stim', 'repair_kit']], mugging: [.5, ['chit', 'medkit']], skirmish: [.4, ['medkit', 'pulse_cell']],
+  chapter: [1, ['stim', 'shield_cell', 'repair_kit', 'signet']], hush: [1, ['focus_tonic', 'chime']],
+};
 // materials a finished job leaves you with, by job kind
 export const JOBLOOT = {
   courier: { scrap: 1 }, fare: { scrap: 1 }, thugs: { scrap: 2 }, scrappers: { scrap: 2, ore: 1 }, race: { coolant: 1 },
@@ -422,9 +467,16 @@ export function addMaterial(key, n) {
 function collect(mats, slot, tier, random) {
   const got = [];
   for (const [key, n] of Object.entries(mats)) { const k = addMaterial(key, n); if (k) got.push(`${k} ${MATERIALS[key].toLowerCase()}`); if (k < n) { const w = full('Hold full'); if (w) got.push(w); } }
-  if (slot) { const it = give(rollItem(slot, Math.floor(random() * 1e9), tierFor(tier))); got.push(it ? it.name : full('Stash full')); }
+  if (slot) { const it = give(rollItem(slot, Math.floor(random() * 1e9), tierFor(tier))); got.push(it ? it.name : full('Pack full')); }
   return got.filter(Boolean).join(', ');
 }
+// One pack item from a FINDS row, drawn after everything else so the earlier rolls are unchanged
+function find1(row, random, mul = 1) {
+  if (!row || random() >= row[0] * mul) return '';
+  const id = row[1][Math.floor(random() * row[1].length)];
+  return addItem(id, 1) ? B.DEFS[id].name : full('Pack full');
+}
+const join = (...l) => l.filter(Boolean).join(', ');
 // Salvage from an enemy the hero destroyed. Returns a short list of what was picked up, or ''.
 export function lootKill(e, random = Math.random) {
   const d = DROPS[e.kind === 'sub' ? 'sub' : e.type]; if (!d) return '';
@@ -432,20 +484,23 @@ export function lootKill(e, random = Math.random) {
   const n = (Math.floor(expect) + (random() < expect % 1)) * many, mats = n ? { [kinds[Math.floor(random() * kinds.length)]]: n } : {};
   let slot = null;
   if (random() < gear * mul) { const s = gearSlots(); slot = e.kind === 'sub' || SHIPS.includes(e.type) ? 'ship' : s[Math.floor(random() * s.length)]; }
-  return collect(mats, slot, tier, random);
+  return join(collect(mats, slot, tier, random), find1(FINDS[e.kind === 'sub' ? 'sub' : e.type], random, stat('lootMul', 1)));
 }
 // Pay in kind for a finished job or chapter. Chapters always bring a piece of gear.
 export function lootJob(kind, random = Math.random) {
   const mul = stat('lootMul', 1), mats = {};
   for (const [k, n] of Object.entries(JOBLOOT[kind] || {})) { const x = n * mul; mats[k] = Math.floor(x) + (random() < x % 1); }
   const sure = kind === 'chapter' || kind === 'hush', s = [...gearSlots(), 'ship'];
-  return collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random);
+  const got = collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random);
+  return join(got, find1(JOBFINDS[kind], random, sure ? 1 : mul));
 }
 
 // ---------------------------------------------------------------- vendors
 // whose standing sets each seller's prices
 export const VENDOR = { odessa: 'kindling', quartermaster: 'kindling', quill: 'traders', cassius: 'traders', ngozi: 'traders', trader: 'traders', brannik: 'traders', bar: 'traders', moth: 'syndicate', grist: 'syndicate', pim: 'syndicate', sable: 'syndicate', hale: 'dominion' };
 export const vendorMul = who => (VENDOR[who] ? priceMul(VENDOR[who]) : 1);
+// pack items each seller keeps in stock, always
+export const SUPPLIES = { odessa: ['repair_kit', 'shield_cell'], quill: ['cool_gel', 'pulse_cell', 'medkit'], moth: ['stim', 'focus_tonic', 'medkit'], grist: ['repair_kit', 'cool_gel'], sable: ['medkit', 'stim'], quartermaster: ['medkit', 'repair_kit', 'pulse_cell'] };
 export const WARES = { odessa: [['ship', 'coat'], 0], quill: [['gun', 'grip', 'blade'], 1], moth: [['gun', 'coat', 'ship', 'blade'], 2] };
 // Three pieces per vendor, the same until the period changes
 export function wares(who, period) {
