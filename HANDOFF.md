@@ -4,7 +4,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## State
 
-- `main` (pull request 21, the Footings) is live at https://veyra-burning.vercel.app and holds everything built so far. No other remote branch holds a commit that `main` lacks (checked 2026-12-24), so old branches are obsolete; start new work from `main`.
+- `main` (pull request 21, the Footings) is live at https://veyra-burning.vercel.app and holds everything built so far. Start new work from `main`. Open work not on `main`: pull request 22 (`fix/release-readiness`, another session: test repairs and the escort and rivalry crash fix) and the side-work persistence on `claude/confident-curie-aky70o`. Older branches are obsolete (squash-merged or superseded).
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
@@ -26,7 +26,6 @@ Not run since they were written or changed: `quest-investigation`, `quest-escort
 - The culvert still reads as the Undercroft for the HUD place name.
 - Interior doors are placed on real facades by code and have never been looked at; a district with no good wall gets no door. Also unknown: draw calls with the deep places in view, whether the pilot makes the Listener hall leap, garrison difficulty.
 - Undercroft: lamps may look dim by day; a ship can land on its flat roof.
-- Reloading the page clears the wanted level, because heat is not saved.
 - Economy: price drift per unit was lowered from 0.06 to 0.025 and a sales squeeze added; whether it feels right in play is unchecked.
 
 ## Status of features
@@ -59,13 +58,35 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Items, fleet, hangar, paint, modules | Integrated; items and hangar Node checks passed; `fleet.mjs` passes |
 | Save protection: damaged slots, backups, saving on leaving, full storage | Integrated; `saves` passed in the release run |
 | Safehouses, garage, Silencer, touch flight, the connected journey | Integrated, untested |
+| Side work kept across reload and death (on `claude/confident-curie-aky70o`, not on `main`) | Integrated; `jobsave` and `saves` passed |
 
-## Next, in order
+## Structural gaps (2026-12-24, from reading the code, not from play)
 
-1. Walk the Footings on a real phone.
-2. Independent QA, screenshots and budgets for the stabilization work: not done.
-3. Run the jobs never run, then the full suite (at most three browsers) and compare with `tests/baseline.json`. Do not weaken a check. Accept the baseline only from a passing run.
-4. Play all five quests and the touch opening at phone and tablet sizes; take screenshots and look at them.
-5. Look at the things listed under "Problems and doubts", plus: safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the speed slider beside the stick on real phone sizes.
-6. Then the roadmap, in this order: what remains of Phases 4b and 4c (more encounters; the unchecked activities listed in `ROADMAP.md`), then 5, then 3, then 6-9. Phase 10 waits.
-7. Release to `main` only after asking the user.
+1. **Side work did not survive a reload or a death.** Fixed on `claude/confident-curie-aky70o`: board jobs, quests and calling chapters are saved, and going down rewinds a job instead of voiding it. Street one-offs, the pit and bounty warrants still end on death by design; the pit is also not saved.
+2. **The escort and rivalry quests crash on `main`** (`step()` calls `marker` without the step). Fixed in pull request 22; merge it first.
+3. **Faction standing barely matters.** It moves prices, some dialogue checks, one encounter weight and customs; nothing gives access, ambushes or street reactions (`ROADMAP.md` Phase 2 promises all three).
+4. **Character level barely matters.** It sets loot tier and a trade roll; no enemy, job or place reads it, so later play does not change.
+5. **Much of what is on `main` has never been seen working** (see "Known failures"): `deeplevels`, `interiors`, three quests, the journey, `touch-*`, `budget-*`.
+
+## Implementation queue (for Sonnet sessions)
+
+Each item: branch from `main`, run the named jobs, record results in `QA_REPORT.md`.
+
+| Order | Work | Files | Done when | Needs |
+|---|---|---|---|---|
+| 1 | Merge pull request 22 and this branch (ask the user), then finish the three unproven quests | `tests/quests.cjs`, `tests/pilot.js`, `js/quests.js` | `quest-investigation`, `-escort`, `-rivalry` and `jobsave` pass | user's word to merge |
+| 2 | Settle the `deeplevels` and `interiors` failures: test or game | `tests/{deeplevels,interiors}.cjs`, `js/deeplevels.js`, `js/interiors.js` | both pass on two runs without weakened checks | 1 |
+| 3 | Full suite, at most three browsers, then `--accept` only if clean; record new failures | `tests/baseline.json` | every job passes or is listed with its cause | 1, 2 |
+| 4 | Standing has consequences: at `hostile`, that faction's sellers refuse or surcharge and its people attack or shun; at `sworn`, one perk each. Read through `standingName()` | new `js/factions.js`; hooks in `js/missions.js` `services`, `js/encounters.js` weights, `js/main.js` `ambient` | a new `tests/factions.cjs` shows each effect at both ends; `saves`, `npc`, `encounters` still pass | 3 |
+| 5 | Level matters: job board tiers unlocked by level, with more enemies and pay (scale counts, not story chapters 1-8) | `js/missions.js` `JOBS`, `worth`, `fillBoard`; `js/rpg.js` `tierFor` | board at level 1 and level 12 differ; `campaign` 1 and 8 unchanged | 3 |
+| 6 | Show contract progress in play: a toast when a contract completes | `js/contracts.js`, `js/main.js` `syncContracts` call | node `contracts.mjs` passes; toast seen once per contract | none |
+
+Parallel: 2 and 6 are independent of each other and of 1. 4 and 5 both edit `js/missions.js`, so run them one after the other.
+
+Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose steps depend on other state must rebuild it in `steps()`; a choice made before a `cp` step would be lost on reload (no quest step after a choice has `cp` today, keep it so or store the choice). `js/missions.js` is about 1000 lines and owned by the lead.
+
+## Also open
+
+- Walk the Footings on a real phone; screenshots, budgets and independent QA for the stabilization work.
+- Look at the things under "Problems and doubts", plus safehouse doors, Silt nodes and pads, time trial routes and medal times, the buoy at (1000, -600, 400) against the orbit lanes, how hard the Silencer is, the speed slider on real phone sizes.
+- Then the roadmap: the rest of Phases 4b and 4c, then 5, then 3, then 6-9. Release to `main` only after asking the user.

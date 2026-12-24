@@ -18,6 +18,9 @@ export function upgrade(o, ships) {
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
   for (const f of ['upgrades', 'cargo']) if (s[f]) s[f] = Object.fromEntries(Object.entries(s[f]).filter(([, v]) => Number.isFinite(v)));
   if ('heat' in s) { if (Number.isFinite(s.heat)) s.heat = Math.max(0, Math.min(5, s.heat)); else delete s.heat; } // wanted level: optional, and not worth losing a save over
+  if ('hstep' in s && !(Number.isInteger(s.hstep) && s.hstep >= 0)) delete s.hstep; // calling checkpoint: optional
+  { const j = s.job; // the running side job: optional; a bad one is dropped, never fatal
+    if ('job' in s && !(plain(j) && typeof j.kind === 'string' && Number.isFinite(j.seed) && Number.isInteger(j.i) && j.i >= 0 && (j.pos == null || (Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite))))) delete s.job; }
   s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned || ['kestrel'], s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
   return s;
 }
