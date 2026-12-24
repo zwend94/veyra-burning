@@ -2,7 +2,23 @@
 
 Current effort: **The Living City**, on `feature/living-city`, created from `06b9e5a` (the tip of `claude/eager-hamilton-3pfbg4`). It goes into `feature/rpg-roadmap` by pull request. Nothing goes to `main` without asking the user: `main` is the live site.
 
-## Released to main on 2026-12-24 with known failures (read this first)
+## Latest: deep levels and interiors, live on 2026-12-24 15:06 UTC (read this first)
+
+Merged to `main` by pull request 12 (`a326684`) on the user's word. Nothing in it has run in a browser: the session that built it had no Chromium.
+
+**What went live**
+- **Deep levels** (`js/deeplevels.js`, `js/deeplife.js`): three `under` places on the cz 3/4 chunk line at y -848 (Sumpward Reach, Culvert Cross, Stillwater), reached through a culvert from a new gap in the Undercroft's south wall (`js/deeps.js`) and by lifts from the Sump, Keelside and Halden. Two syndicate dens (Brass Hand, Gutter Choir) with bosses, fences, Undertow and dice; eleven named folk; jobs `deepdebt` and `deepflood`; the Listener hall, gated on `G.flags.hush` (push door, pull counterweight, push stone, leap; jetpack off inside). State in `G.flags.deepl`.
+- **Interiors** (`js/interiors.js`, `js/interiorlife.js`): eleven sealed rooms at y 6000 over their districts: cantinas The Slack Hawser, Seven Kettles and The Drip; shops Grist's Back Shed and Cobb's Spares; an apartment behind each safehouse door; the five-room Ward Garrison House, which takes the Ward barracks post through the new `liberation.js takePost`. While indoors the city's top-level objects are hidden; `indoorLight` and `indoorPost` in `main.js` remove sun, fog and weather.
+
+**Checked:** syntax check; `node tests/deeplevels.mjs` and `node tests/interiors.mjs` pass; `items.mjs` and `hangar.mjs` still pass. `fleet.mjs` already failed on `main` before this (it looks for `upgrade()` in `main.js`, which has moved).
+
+**Not checked:** `tests/deeplevels.cjs` and `tests/interiors.cjs` are written and listed in `tests/suite.cjs`, never run. Unknown: where interior doors land on real facades (a district with no good wall gets none), draw calls with the deep places in view, whether the pilot makes the hall leap, garrison difficulty, HUD shows "The Undercroft" in the culvert.
+
+**The private claude.ai copy is behind `main`.** It is still at pull request 6 (version 1798080170-fec0). 46 served files differ from `main` and nothing needs removing. The update was stopped by the user before those files were read and published; it is still to do if wanted.
+
+**Next, from the user's last choices:** the five failing tests below (silt first), then the unrun jobs, then phases 4b/4c leftovers (crowd routines and witnesses, duels, more encounters), 5, 3, 6-9.
+
+## Released to main on 2026-12-24 with known failures
 
 The user asked for it to go live without finishing the tests. It supersedes "Next release" below.
 
@@ -25,7 +41,7 @@ The user asked for it to go live without finishing the tests. It supersedes "Nex
 5. Add the new modules and tests to CLAUDE.md. Update the private claude.ai artifact if wanted (a push does not).
 
 ## Where things are
-- **Live** (`main`, https://veyra-burning.vercel.app): everything up to `c916b84`, merged by pull request 9. That code never had a full suite run. It includes dialogue checks, finds, map filters, baton guard, flanking, hangar, items, sky platforms and orbit traffic.
+- **Live** (`main`, https://veyra-burning.vercel.app): everything up to `a326684` (pull request 12, deep levels and interiors). Before that, up to `c916b84`, merged by pull request 9. That code never had a full suite run. It includes dialogue checks, finds, map filters, baton guard, flanking, hangar, items, sky platforms and orbit traffic.
 - **On this branch, not live:** throwing (`js/loose.js`), liberation (`js/liberation.js`), budgets (`tests/budget.cjs`).
 
 ## Status
