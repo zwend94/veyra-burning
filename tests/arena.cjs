@@ -111,7 +111,7 @@ lib.run(async p => {
     s = await state(); won = !s.job && s.a.cleared[0] === 1;
     if (won) {
       p.ok(s.a.best[0] === 3, 'all three waves fought with the mouse');
-      p.ok(await prize() === before + 1, 'first win gives the tier\'s item of gear');
+      const got = await prize(); p.ok(got === before + 1, `first win gives the tier's item of gear (${before} -> ${got}, pack ${(await state()).pack}, owed ${(await state()).a.owed})`);
       p.ok(s.credits >= 1000 - 60 + 260, `purse paid (${s.credits - 940} cr with kill pay)`);
     } else { await p.evaluate(() => { if (!VB.P.alive) VB.G.api.respawn(); }); await wait(1900); await close(); await sim(.3); }
   }

@@ -83,7 +83,7 @@ const flow = (async () => {
       if (done || go) p.ok(done && s.credits > a.credits, `taken by force with the mouse: rank ${s.b.won}, +${s.credits - a.credits} cr, ${r.hp} hp left`);
     }
     p.ok((await state()).troops <= 4, 'only bodies left, which fade');
-    await sim(8); p.ok((await state()).troops === 0, 'bodies gone');
+    await sim(8); const rest = await p.evaluate(() => VB.G.ents.filter(e => e.kind === 'troop').map(e => `${e.type} ${e.faction} ${e.alive ? 'alive' : 'dead ' + Math.round(e.dead)}`)); p.ok(!rest.length, `bodies gone ${rest.join(', ')}`);
 
     // ---- rank 2 opens tier 2
     await later(400); await ledger(); l = await list();
@@ -98,7 +98,8 @@ const flow = (async () => {
     p.ok(soft && soft.off, 'the skill talk-down is shown locked without the skill');
     await pick(/by force/); await sim(1);
     await p.evaluate(() => { VB.missions.abandonJob(); B.sim(.3); });
-    s = await state(); p.ok(!s.job && s.troops === 0 && s.handles === h0 && s.b.c[1] === 0, 'abandon mid-fight leaves no troops or handles and keeps the warrant');
+    s = await state(); p.ok(!s.job && s.troops === 0 && s.handles === h0 && s.b.c[1] === 0, `abandon mid-fight leaves no troops or handles and keeps the warrant (${s.troops} troops, ${s.handles - h0} handles)`);
+    await ledger(); l = await list(); p.ok(l[1].off && /New warrant in/.test(l[1].t), 'a warrant dropped mid-fight closes its slot for a while'); await close(); await later(400);
 
     // ---- with the skill, the same man comes quietly
     await p.evaluate(() => { VB.G.rpg.skills.sway = 1; });
