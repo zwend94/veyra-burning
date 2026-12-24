@@ -12,6 +12,9 @@ export const DISTRICTS = [
   { id: 'hollow', name: 'The Hollow', cx: 0, cz: -7, y: -620, blurb: 'A hall of the Listeners. Nobody comes here. Something still does the listening.' },
   { id: 'foundry', name: 'Ember Foundry', cx: -8, cz: 0, y: -240, blurb: 'Where the city melts itself down. Hard hats advised, not supplied.' },
   { id: 'pier', name: 'Lantern Pier', cx: 10, cz: -4, y: 150, blurb: 'Open every evening. Winnings are not guaranteed, nor is the railing.' },
+  { id: 'collegium', name: 'Orrery Collegium', cx: 4, cz: 3, y: 120, blurb: 'Lecture tiers, a great library and a brass sky that still keeps time.' },
+  { id: 'ward', name: 'The Quiet Ward', cx: 7, cz: -8, y: 150, blurb: 'Dominion detention. Visiting hours are posted: there are none.' },
+  { id: 'keelside', name: 'Keelside', cx: -7, cz: 6, y: -360, blurb: 'A liner came down here and never left. Now it has tenants.' },
 ];
 
 const PI = Math.PI, H = PI / 2;
@@ -40,6 +43,12 @@ const STYLE = {
     walls: [0x6a3a2a, 0x54484a, 0x7a6248, 0x4a5058], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
   pier: { deck: 0x8a6248, glow: 0xff5fa8, trim: 0xd9a441, rail: 0x8a5a68, under: 0x3a2c2a,
     walls: [0x6b1f4a, 0x1f5a66, 0x8a4a2a, 0x4a2f68], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
+  collegium: { deck: 0xa9a08e, glow: 0xffd98a, trim: 0x3f8a7a, rail: 0x8a6a48, under: 0x5c564c,
+    walls: [0xc8bca2, 0xb59a7c, 0xa8b0a4, 0x8a5a48], win: [0xffd98a, 0xfff0c8, 0x9fe8d8], litP: 0.5, lamp: 0xffd98a, folk: 55 },
+  ward: { deck: 0x5f5e68, glow: 0xa06bff, trim: 0x8f8aa0, rail: 0x55536a, under: 0x2e2e38,
+    walls: [0x4a4a58, 0x57556a], win: [0xa06bff, 0xdfe2ff], lamp: 0xc9b0ff, folk: 16 },
+  keelside: { deck: 0x5c4e44, glow: 0xffa04a, trim: 0x8a5230, rail: 0x6a5040, under: 0x2e2622,
+    walls: [0x8a5a3c, 0x4f6a64, 0x7a6a4a, 0x6a4a58, 0x5a6470, 0x94583a], win: [0xffb45e, 0x7ad8c0, 0xffd79a, 0xff6a5a], lamp: 0xffa860, folk: 65 },
 };
 
 // Rows run north (-z) to south. T tower, M market, P park, C centre, others are places (letter:door direction).
@@ -1169,6 +1178,236 @@ export function buildDistrict(def) {
     W.spot('spawn', -114, 6);
     return finish(pads);
   }
+
+  // ------------------------------------------------------------ deck with a landing pad on each side (university, prison, liner)
+  function quarters() {
+    W.col(0, 0, 240, 240, -10, 0); W.b(0, 0, 240, 240, -10, -0.05, S.under); W.add(quad, S.deck, 0, 0, 0, 240, 240, 1, { rx: -H }); keel(240, 240);
+    for (let f = 0; f < 4; f++) {
+      const P = frame(0, 0, f); // built on the +z side
+      P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, 0x34343c); P.add(quad, 0x4a4a54, 0, 0, 136, 32, 32, 1, { rx: -H });
+      P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.6 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
+      P.b(0, 120.2, 240, 0.5, -1.4, -0.6, S.trim);
+      for (let x = -108; x <= 108; x += 12) { P.b(x, 120.15, 1.2, 0.6, -10, -1.4, 0x2a2a30); P.win(x + 6, -5, 120.08, 5, 1, pk(S.win), 0, { glow: 0.85 }); }
+      for (const e of [-1, 1]) {
+        P.b(e * 9, 136, 3, 30, -4, -2.4, 0x2a2a30); P.add(unit, S.under, e * 9, -8, 130, 1.6, 1.6, 22, { rx: -0.5 });
+        P.col(e * 68, 119.8, 104, 0.3, 0, 1.1); P.b(e * 68, 119.8, 104, 0.16, 1, 1.12, S.rail); P.b(e * 68, 119.8, 104, 0.08, 0.55, 0.63, S.rail);
+        for (let x = 16; x <= 120; x += 8) P.b(e * Math.min(x, 119.8), 119.8, 0.16, 0.2, 0, 1.05, 0x2c2c32);
+        lampPost(P, e * 18, 117.5);
+      }
+      P.node(0, 136); P.node(0, 116);
+    }
+    for (const e of [-1, 1]) for (const u of [-112, -84, -56, -28, 28, 56, 84, 112]) { W.node(e * 112, u); if (Math.abs(u) < 112) W.node(u, e * 112); }
+    W.spot('spawn', 124, 0);
+  }
+  const ground = (x, z, w, d, col, y = 0.03, o) => W.add(quad, col, x, y, z, w, d, 1, { rx: -H, ...o });
+  const quarterPads = [[136, 0], [-136, 0], [0, 136], [0, -136]];
+  const moor = list => { for (const [type, x, z, yaw] of list) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw }); };
+
+  function collegium() {
+    const STONE = 0xc8bca2, PALE = 0xe0d6bc, COPPER = 0x3f8a7a, BRASS = 0xc9973f, WOOD = 0x6a4a34, LAWN = 0x567a40;
+    quarters();
+    // paths and lawns of the great quad
+    for (const v of [-48, 48]) { ground(v, 0, 8, 200, 0x8a8272, 0.035); ground(0, v, 200, 8, 0x8a8272, 0.04); }
+    ground(0, 0, 8, 232, PALE, 0.05); ground(0, 0, 232, 8, PALE, 0.055);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      ground(sx * 22, sz * 22, 34, 34, LAWN, 0.045);
+      tree(W, sx * 30, sz * 30, 1.5); tree(W, sx * 30, sz * 12, 1.1); bench(W, sx * 16, sz * 7, true); bench(W, sx * 7, sz * 16, false); lampPost(W, sx * 7, sz * 38);
+      W.node(sx * 22, sz * 22); W.node(sx * 48, sz * 48);
+    }
+    // the orrery: a fixed plinth and sun, with the orbits turning above the walkers' heads
+    W.solid(0, 0, 9, 9, 0, 0.45, STONE); W.solid(0, 0, 5, 5, 0, 0.9, PALE); W.cyl(0, 6, 0, 0.35, 0.7, 10, BRASS, { seg: 10 }); W.col(0, 0, 1.4, 1.4, 0.9, 11);
+    W.add(blob, 0xffc060, 0, 12, 0, 3.4, 3.4, 3.4, { glow: 1.9 });
+    const Q = new Kit();
+    [[5, 0x58d8d0, 0.9], [8, 0xc4562a, 1.5], [11, 0x8fa0ff, 2.3], [14, 0xd9b45a, 1.8]].forEach(([r, col, s], i) => {
+      const ring = new THREE.TorusGeometry(r, 0.09, 3, 48).toNonIndexed(), a = i * 1.9 + 0.5;
+      Q.add(ring, BRASS, 0, 0, 0, 1, 1, 1, { rx: H });
+      Q.add(blob, col, Math.cos(a) * r, 0, Math.sin(a) * r, s, s, s, { glow: 0.55 }); Q.add(unit, BRASS, Math.cos(a) * r / 2, -0.15, Math.sin(a) * r / 2, r, 0.08, 0.08, { ry: -a });
+    });
+    const spin = Q.build({ mat: mats.hull }); spin.position.y = 10; group.add(spin);
+    spin.traverse(m => { if (m.isMesh) m.onBeforeRender = () => { spin.rotation.y = G.time * 0.08; }; });
+    W.lamp(0, 8, 6); W.spot('orrery', 0, 7);
+    for (const [x, z] of [[0, 8], [0, -8], [8, 0], [-8, 0], [0, 30], [0, -30], [30, 0], [-30, 0], [0, 48], [0, -48], [48, 0], [-48, 0], [0, 76], [0, 96], [-48, 24], [-48, -24], [48, 24], [48, -24], [-24, 48], [24, 48], [-24, -48], [24, -48], [96, 48], [96, -48], [-96, 48], [-96, -48], [48, 96], [-48, 96], [48, -96], [-48, -96]]) W.node(x, z);
+    // cloister walks along three sides of the quad
+    for (const [f, len] of [[1, 36], [3, 36], [0, 36]]) {
+      const P = frame(0, 0, f);
+      for (let x = -len; x <= len; x += 8) if (Math.abs(x) > 6) for (const z of [39, 43]) { P.cyl(x, 2.2, z, 0.3, 0.34, 4.4, PALE, { seg: 8 }); P.col(x, z, 0.6, 0.6, 0, 4.4); }
+      for (const e of [-1, 1]) { P.b(e * 22, 41, 30, 5, 4.4, 4.8, STONE); P.b(e * 22, 41, 30.4, 5.4, 4.8, 5.1, COPPER); P.col(e * 22, 41, 30.4, 5.4, 4.4, 5.1); P.b(e * 22, 41, 26, 0.12, 4.28, 4.36, S.glow, { glow: 1.1 }); }
+    }
+    // the Long Library, north of the quad
+    const L = frame(0, -76, 0);
+    hall(L, 'THE LONG LIBRARY', '#ffd98a', { wall: STONE, inner: 0x8a7a62, floor: 0x5a4636, rug: 0x2f5a50, light: 0xffd98a, awn: COPPER });
+    const BOOKS = [0x8a3a30, 0x2f5a6a, 0xc9a24f, 0x4a6a3a, 0x6a3a62, 0xd8cfb8];
+    shelves(L, 0, -11.8, 26, true, BOOKS, 5.6); for (const e of [-1, 1]) { shelves(L, e * 13.8, -2, 18, false, BOOKS, 5.6); shelves(L, e * 7, -2, 10, false, BOOKS); table(L, e * 10.5, 7, 1); }
+    counter(L, 0, -6, 9, WOOD); L.npc('wenna', 0, -6.5, 'archivist'); L.node(0, 0); L.node(0, 9); L.node(0, 16);
+    for (let x = -17; x <= 17; x += 6.8) { W.cyl(x, 4.6, -60.5, 0.55, 0.65, 9.2, PALE, { seg: 10 }); W.col(x, -60.5, 1.1, 1.1, 0, 9.2); }
+    W.b(0, -61.5, 38, 5, 9.2, 10.4, STONE); W.b(0, -61.5, 39, 5.6, 10.4, 10.9, COPPER); W.b(0, -76, 16, 16, 7, 12, STONE); W.add(dome, COPPER, 0, 12, -76, 17, 13, 17); W.add(gem, S.glow, 0, 19.6, -76, 1, 2.2, 1, { glow: 2 });
+    for (const e of [-1, 1]) { W.cyl(e * 26, 10, -92, 3.4, 4, 20, STONE, { seg: 10 }); W.col(e * 26, -92, 7, 7, 0, 20); W.add(dome, COPPER, e * 26, 20, -92, 8, 9, 8); for (let y = 4; y < 18; y += 4) W.b(e * 26, -88.2, 1, 0.3, y, y + 2.2, pk(S.win), { glow: 1 }); }
+    W.spot('library', 0, -70);
+    // lecture tiers to the west, open to the sky, facing the lectern
+    for (let i = 0; i < 5; i++) { const h = (i + 1) * 0.45, x = -76 - i * 3; W.solid(x, 0, 3, 36, 0, h, i & 1 ? STONE : PALE); W.b(x + 0.9, 0, 0.6, 34, h, h + 0.04, WOOD); }
+    W.solid(-91.5, 0, 2, 40, 0, 6, STONE); W.b(-91.5, 0, 2.4, 40.4, 6, 6.4, COPPER);
+    for (const e of [-1, 1]) { W.solid(-82, e * 19, 17, 1.4, 0, 3.2, STONE); W.b(-82, e * 19, 17.4, 1.8, 3.2, 3.5, COPPER); }
+    W.solid(-66, 0, 2, 1.2, 0, 1.15, WOOD); W.b(-66, 0, 2.3, 1.5, 1.15, 1.3, BRASS); W.solid(-59, 0, 0.6, 22, 0, 7, 0x2c3a38); for (let i = 0; i < 16; i++) W.win(-59.34, between(2.4, 6.2), between(-9, 9), between(0.8, 3.6), 0.14, 0x9fe8d8, -H, { glow: 1.1 });
+    W.npc('oriel', -68, 0, 'dean', -H); W.node(-70, 0); W.node(-70, 26); W.node(-70, -26); W.lamp(-70, 5, 0);
+    W.sign('TIERS OF INQUIRY', 14, '#ffd98a', -58.6, 8, 0, H); W.spot('lecture', -63, 0);
+    // observatory to the east
+    W.cyl(82, 8, 0, 13, 14, 16, STONE, { seg: 16 }); W.col(82, 0, 26, 16, 0, 16); W.col(82, 0, 16, 26, 0, 16);
+    for (const y of [5, 10, 16]) W.cyl(82, y, 0, 14.2, 14.2, 0.6, COPPER, { seg: 16 });
+    W.add(dome, COPPER, 82, 16.2, 0, 27, 23, 27); W.cyl(73, 28, 0, 2, 2.6, 17, BRASS, { rz: 0.9, seg: 10 }); W.cyl(66.4, 33.3, 0, 2.3, 2.3, 1, 0x9fe8ff, { rz: 0.9, seg: 10, glow: 1.2 });
+    W.b(68, 0, 0.6, 4, 0, 4.6, 0x2a2420); W.b(67.8, 0, 0.3, 4.6, 4.6, 5, S.glow, { glow: 1.4 });
+    for (let i = 0; i < 10; i++) { const a = i * PI / 5 + 0.3; W.add(quad, pk(S.win), 82 + Math.cos(a) * 13.45, 7.6, Math.sin(a) * 13.45, 1.6, 2.6, 1, { ry: H - a, glow: 1 }); }
+    W.sign('OBSERVATORY', 10, '#9fe8d8', 67, 7.5, 0, -H); W.spot('observatory', 62, 0);
+    // gatehouse and the students' court to the south
+    for (const e of [-1, 1]) { W.solid(e * 8, 94, 4, 4, 0, 12, STONE); W.b(e * 8, 94, 4.6, 4.6, 12, 12.6, COPPER); W.add(dome, COPPER, e * 8, 12.6, 94, 5, 6, 5); }
+    W.b(0, 94, 12, 2, 7.6, 11, STONE); W.col(0, 94, 12, 2, 7.6, 11); W.sign('ORRERY COLLEGIUM', 11, '#ffd98a', 0, 9.3, 95.1); W.sign('ASK BETTER QUESTIONS', 11, '#9fe8d8', 0, 9.3, 92.9, PI);
+    stall(W, -24, 66, 0, 0x2f8f8a); stall(W, 24, 66, 0, 0xc4562a);
+    for (const x of [-34, -14, 14, 34]) table(W, x, 80, 1);
+    W.npc('tobin', 12, 72, 'student'); W.node(-24, 74); W.node(24, 74); W.node(12, 76); W.lamp(-20, 5, 72); W.lamp(20, 5, 72);
+    // halls of residence in the corners
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(frame(sx * 82, sz * 78, 0), between(24, 28), between(22, 26), between(24, 40));
+    for (const sx of [-1, 1]) for (const z of [-20, 20]) { tree(W, sx * 104, z, 1.3); planter(W, sx * 62, z * 2.6, 3, 3); }
+    W.lamp(0, 6, -56); W.lamp(58, 5, 8);
+    moor([['skycar', -30, 104, 0], ['wasp', 30, 104, PI], ['skycar', 104, 40, H]]);
+    return finish(quarterPads);
+  }
+
+  function ward() {
+    const WALL = 0x44424f, DARK = 0x2b2b35, IRON = 0x1f1f27, STEEL = 0x8f8aa0, V = S.glow;
+    quarters();
+    ground(0, 0, 196, 196, 0x52515c, 0.03); ground(0, 108, 14, 24, DARK, 0.035);
+    for (const e of [-1, 1]) { ground(e * 24, 10, 0.4, 56, 0xd8d0bc, 0.045); ground(0, 10 + e * 28, 48, 0.4, 0xd8d0bc, 0.05); ground(0, 56 + e * 3, 90, 0.3, 0xd9a441, 0.055); }
+    // the outer wall, with the single gate to the south
+    const wall = (x, z, w, d) => { W.solid(x, z, w, d, 0, 9, WALL); W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
+    wall(0, -100, 202, 2); for (const e of [-1, 1]) { wall(e * 100, 0, 2, 198); wall(e * 54, 100, 90, 2); W.solid(e * 8.2, 100, 3, 5, 0, 13, DARK); W.add(gem, V, e * 8.2, 14.4, 100, 1.4, 2.4, 1.4, { glow: 2 }); banner(W, e * 14, 8.6, 101.1, 0, 6); banner(W, e * 30, 8.6, 101.1, 0, 6); }
+    W.b(0, 100, 13.4, 3, 9.4, 12, DARK); W.col(0, 100, 13.4, 3, 9.4, 12); W.sign('THE QUIET WARD\nBE CALM. BE COUNTED.', 12, '#c9b0ff', 0, 10.7, 101.6, 0, { ratio: 4 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { watch(sx * 100, sz * 100); W.add(unit, V, sx * 84, 10, sz * 84, 1.4, 0.2, 40, { ry: sx * sz * PI / 4, rx: sz * 0.42, glow: 0.45 }); }
+    // the eye: one tower that sees every door
+    W.solid(0, -22, 14, 14, 0, 3, DARK); W.solid(0, -22, 7, 7, 3, 28, WALL); W.solid(0, -22, 13, 13, 28, 29, DARK); W.col(0, -22, 12, 12, 29, 35);
+    W.b(0, -22, 11, 11, 29, 33, V, { glow: 0.85 }); W.b(0, -22, 14, 14, 33, 34.2, DARK); W.b(0, -22, 8, 8, 34.2, 36, WALL);
+    for (let i = -5.5; i <= 5.5; i += 2.75) for (const e of [-1, 1]) { W.b(i, -22 + e * 5.6, 0.3, 0.3, 29, 33, IRON); W.b(e * 5.6, -22 + i, 0.3, 0.3, 29, 33, IRON); }
+    W.add(gem, 0xe0c8ff, 0, 40, -22, 2.4, 4.6, 2.4, { glow: 2.4 }); for (let f = 0; f < 4; f++) { const k = frame0(W, 0, -22, f * H); k.b(0, 3.55, 0.5, 0.12, 4, 27, V, { glow: 1.2 }); }
+    // cell blocks: eight cells each; one door in each stands open
+    [[-78, -6, 1, 'A', 6], [78, -6, 3, 'B', 1], [0, -82, 0, 'C', 4]].forEach(([x, z, dir, name, open]) => {
+      const F = frame(x, z, dir);
+      F.solid(0, -5, 49, 1, 0, 6.4, DARK);
+      for (let i = 0; i <= 8; i++) F.solid(-24 + i * 6, -1, 0.5, 7.4, 0, 6.4, WALL);
+      for (let i = 0; i < 8; i++) {
+        const c = -21 + i * 6, shut = i !== open;
+        F.b(c - 1.4, -3.4, 2.4, 2, 0.5, 0.75, STEEL); F.b(c - 1.4, -3.4, 2.2, 1.8, 0.75, 0.95, 0x6a5a3a); F.col(c - 1.4, -3.4, 2.4, 2, 0, 0.95);
+        F.b(c, -4.45, 1.6, 0.08, 4.2, 4.6, 0xdfe2ff, { glow: 0.9 });
+        if (shut) { F.col(c, 2.7, 5.5, 0.3, 0, 6.4); for (let k = -2.4; k <= 2.4; k += 0.6) F.b(c + k, 2.7, 0.1, 0.1, 0, 4.6, 0x9a96ac); F.b(c, 2.7, 5.5, 0.18, 2.3, 2.45, IRON); }
+        else for (let k = 0; k < 4; k++) F.b(c - 2.6, 3.1 + k * 0.5, 0.1, 0.1, 0, 4.6, 0x9a96ac);
+        F.b(c, 2.7, 5.5, 0.3, 4.6, 6.4, DARK); F.b(c, 2.9, 1.2, 0.08, 5.2, 5.6, shut ? V : 0x6ff0a0, { glow: 1.6 });
+        F.win(c, 10, 3.06, 0.5, 2.2, pk(S.win), 0, { glow: 0.9 });
+      }
+      F.solid(0, -1, 49, 8, 6.4, 7, DARK); F.solid(0, -1, 49, 8, 7, 13, WALL); F.b(0, -1, 50, 9, 13, 13.6, DARK); F.b(0, 3.05, 48, 0.1, 12.2, 12.4, V, { glow: 1.1 });
+      F.sign('BLOCK ' + name, 7, '#c9b0ff', 0, 8, 3.25);
+      F.node(0, 9); F.node(-18, 9); F.node(18, 9); F.lamp(0, 5, 7);
+      if (name === 'A') { F.npc('rusk', -21 + open * 6 + 0.9, 0.6, 'prisoner'); F.spot('cell', -21 + open * 6, 5); }
+    });
+    // intake office by the gate, guard room opposite
+    const O = frame(-56, 70, 0);
+    hall(O, 'INTAKE', '#a06bff', { wall: DARK, inner: WALL, floor: 0x2c2c36, rug: 0x2a2438, light: 0xc9b0ff, awn: 0x45217a });
+    counter(O, 0, -5, 12, WALL); O.npc('ossel', 0, -5.5, 'warden'); console_(O, -4, -8, V); console_(O, 4, -8, V); shelves(O, 0, -11.8, 22, true, [0x55536a, 0x8f8aa0, 0x45217a, 0xd8d0bc]); O.node(0, 4); O.node(0, 16);
+    barracks(frame(56, 70, 0), 'GUARD ROOM');
+    // exercise yard
+    for (const x of [-18, 18]) for (const z of [0, 20]) bench(W, x, z, false);
+    for (const x of [-12, -4, 4, 12]) { W.solid(x, 36, 1.6, 0.6, 0, 0.5, STEEL); W.cyl(x, 0.75, 36, 0.12, 0.12, 2.4, IRON, { rz: H, seg: 6 }); for (const e of [-1, 1]) W.cyl(x + e * 1.1, 0.75, 36, 0.55, 0.55, 0.25, IRON, { rz: H, seg: 8 }); }
+    for (const [x, z] of [[-40, 34], [40, 34], [-40, -50], [40, -50], [-22, 82], [22, 82]]) { lampPost(W, x, z); W.lamp(x, 4.6, z); }
+    for (const x of [-9, 9]) { W.solid(x, 76, 1, 14, 0, 1.2, STEEL); W.b(x, 76, 1.1, 14.1, 1.2, 1.4, V, { glow: 0.9 }); crates(W, x * 2.4, 90); }
+    // the waiting bench outside, where nobody is ever called
+    bench(W, 22, 107, true); W.sign('VISITING HOURS: NONE', 9, '#c9b0ff', 22, 3.4, 101.3); W.npc('mirel', 19, 108, 'waiting'); W.spot('gate', 0, 106);
+    for (const [x, z] of [[0, 106], [0, 92], [0, 76], [0, 56], [0, 36], [0, 8], [0, -6], [-30, 10], [30, 10], [-30, -30], [30, -30], [-30, 40], [30, 40], [-30, 56], [30, 56], [-44, -60], [44, -60], [0, -50], [-30, -60], [30, -60], [18, 108], [-48, 112]]) W.node(x, z);
+    moor([['skycar', -40, 110, H], ['wasp', 44, 110, -H]]);
+    return { ...finish(quarterPads), uniform: [0xc98a3a, 0xb87830, 0xa86a2c] };
+  }
+
+  function keelside() {
+    const HULL = 0xb8ae98, RED = 0x8a3a30, RIB = 0x5a4c44, RUST = 0x7a4a30, DARK = 0x2a2422, AMB = 0xffa04a;
+    quarters();
+    for (let i = 0; i < 90; i++) ground(between(-112, 112), between(-112, 112), between(4, 14), between(3, 10), pk([0x4a3e36, 0x6a584a, 0x52463a, 0x6a4632]), 0.02 + (i % 7) * 0.004);
+    for (let x = 36; x < 104; x += 11) ground(x, 27, 9, 4, 0x2a211c, 0.06);
+    // midships: a walkable promenade, z -18..18, torn open in three places per side
+    ground(0, 0, 80, 34, 0x6a4a38, 0.07);
+    for (const e of [-1, 1]) {
+      for (const [x0, x1] of [[-40, -31], [-23, -5], [5, 23], [31, 40]]) {
+        const cx = (x0 + x1) / 2, w = x1 - x0;
+        W.solid(cx, e * 17.4, w, 1.2, 0, 12, HULL); W.b(cx, e * 18.05, w, 0.14, 7.4, 9, RED);
+        for (let x = x0 + 2.5; x < x1 - 1; x += 4) { W.win(x, 4.4, e * 18.08, 1.5, 1.5, R() < 0.6 ? pk(S.win) : 0x1a1c22, e < 0 ? PI : 0, { glow: 0.9 }); W.b(x, e * 18.1, 1.9, 0.08, 3.5, 3.62, RIB); }
+        for (const x of [x0 + 0.3, x1 - 0.3]) W.b(x, e * 17.4, 0.6, 1.6, 0, between(9, 12), RUST);
+      }
+      for (const x of [-27, 0, 27]) { const w = x ? 8 : 10; W.solid(x, e * 17.4, w, 1.2, 8, 12, HULL); W.b(x, e * 18.05, w, 0.14, 8, 9, RED); W.add(unit, RUST, x + 2, 6.8, e * 18.3, 0.5, 3.4, 0.3, { rz: 0.5 }); }
+      // the belly curves in below the sheer
+      W.add(unit, RIB, 0, 1.1, e * 18.5, 9, 1.6, 0.6, { rx: e * 0.5 });
+    }
+    for (let x = -36; x <= 36; x += 12) { for (const e of [-1, 1]) W.b(x, e * 16.5, 0.8, 0.8, 0, 11.4, RIB); W.b(x, 0, 0.8, 34, 11.2, 12, RIB); if (x % 24) W.b(x + 3, 0, 0.3, 6, 11, 11.2, 0xffd9a0, { glow: 1.5 }); }
+    W.solid(0, 0, 80, 36, 12, 13, RIB); ground(0, 0, 80, 36, 0x7a6250, 13.02);
+    for (const x of [-20, 0, 20]) W.lamp(x, 7, 0);
+    // bulkheads at both ends, each with a doorway
+    for (const x of [-39.6, 39.6]) { for (const e of [-1, 1]) W.solid(x, e * 10.5, 0.8, 13, 0, 12, 0x6a6258); W.solid(x, 0, 0.8, 8, 6, 12, 0x6a6258); W.b(x, 0, 1, 8.2, 5.8, 6, AMB, { glow: 1.3 }); }
+    W.solid(39, 0, 0.3, 8, 0, 6, DARK);
+    // the soup deck and the market stalls inside
+    stall(W, -14, -12, 0, 0xc4562a); W.npc('brisk', -14, -10.7, 'soup cook'); stall(W, 14, -12, 0, 0x2f8f8a); stall(W, 16, 12, PI, 0xd9a441);
+    for (const x of [-28, -20, 28]) table(W, x, 9, 0.9);
+    for (const [x, z] of [[-34, -13], [33, 12], [30, -13]]) crates(W, x, z);
+    for (const x of [-30, -18, -6, 6, 18, 30]) W.node(x, 0); for (const x of [-27, 0, 27]) for (const z of [-12, 12, -23, 23]) W.node(x, z);
+    W.node(-14, -7); W.spot('soup', -14, -6);
+    // stern: the drive section, sealed, with its three great nozzles
+    W.col(70, 0, 44, 36, 0, 16); W.b(70, 0, 44, 36, 2, 14, HULL); W.b(70, 0, 44, 30, 0, 2, RIB); W.b(70, 0, 42, 30, 14, 16, RIB); W.b(70, 0, 44.2, 36.2, 7.4, 9, RED);
+    for (const e of [-1, 1]) { W.add(unit, HULL, 70, 14, e * 16, 44, 4.2, 4.2, { rx: PI / 4 }); for (let x = 54; x <= 88; x += 4) W.win(x, 4.6, e * 18.14, 1.3, 1.3, R() < 0.4 ? pk(S.win) : 0x1a1c22, e < 0 ? PI : 0, { glow: 0.85 }); }
+    for (const [z, y, r] of [[-10, 7, 7], [10, 7, 7], [0, 17, 4.6]]) { W.cyl(95, y, z, r, r * 0.7, 8, 0x4a4440, { rz: -H, seg: 14 }); W.cyl(99.1, y, z, r * 0.82, r * 0.82, 0.3, 0x14100e, { rz: H, seg: 14 }); W.cyl(99.3, y, z, r * 0.3, r * 0.3, 0.3, 0xff7a3a, { rz: H, seg: 10, glow: 1.4 }); W.col(95, z, 8, r * 2, 0, y + r); }
+    W.b(62, 0, 14, 2, 16, 27, HULL); W.b(60, 0, 8, 2.2, 27, 30, RED); W.col(62, 0, 14, 2, 16, 27);
+    W.npc('cobb', 62, 24, 'breaker'); W.node(62, 26); W.spot('engines', 62, 28); console_(W, 68, 20, AMB); crates(W, 72, 23);
+    // bow: broken off, nose dug into the deck
+    W.col(-72, 0, 32, 34, 0, 13); W.col(-94, 0, 14, 22, 0, 8);
+    W.add(unit, HULL, -72, 5.6, 0, 33, 12, 34, { rz: 0.07 }); W.add(unit, RED, -72, 7.2, 0, 33.2, 1.5, 34.2, { rz: 0.07 }); W.add(tapered, HULL, -93, 2.8, 0, 20, 17, 30, { rz: H + 0.12 });
+    for (let i = 0; i < 16; i++) W.add(unit, pk([RUST, RIB, HULL]), -55.4 + between(-0.6, 1), between(1, 12), between(-16, 16), between(0.4, 2.4), between(0.3, 2), between(0.4, 3), { rx: R(), ry: R(), rz: R() });
+    for (const e of [-1, 1]) for (let x = -84; x <= -60; x += 4) W.win(x, 4.8 + (x + 72) * 0.07, e * 17.16, 1.3, 1.3, R() < 0.45 ? pk(S.win) : 0x1a1c22, e < 0 ? PI : 0, { glow: 0.85 });
+    W.sign('GRAND TAMARIND', 24, '#ffd9a0', -72, 10.6, 17.5); W.sign('GRAND TAMARIND', 24, '#ffd9a0', 70, 11.4, -18.3, PI);
+    for (const z of [-22, -11, 0, 11, 22]) W.node(-48, z); W.node(-48, -30); W.node(-48, 30);
+    // stair up the south side, 26 half-metre steps, onto the hull's back
+    for (let i = 1; i <= 26; i++) { const x = 16 - i * 0.9; W.solid(x, 20.6, 0.9, 3.2, i > 6 ? i * 0.5 - 0.8 : 0, i * 0.5, i & 1 ? RUST : RIB); if (i % 5 === 0) W.solid(x, 22, 0.4, 0.4, 0, i * 0.5 - 0.5, RIB); W.b(x, 22.1, 0.9, 0.12, i * 0.5 + 1, i * 0.5 + 1.1, AMB); }
+    W.solid(-9.4, 20.1, 4, 4.2, 12.4, 13, RIB); W.node(17.5, 20.6); W.node(15, 20.6, 0.5); W.node(-7, 20.6, 13); W.node(-9.4, 20.6, 13); W.node(-9.4, 14, 13);
+    for (const [x, z, w] of [[-25.7, 17.8, 28.6], [16.3, 17.8, 47.4], [0, -17.8, 80]]) { W.col(x, z, w, 0.3, 13, 14.1); W.b(x, z, w, 0.14, 14, 14.12, S.rail); for (let t = -w / 2; t <= w / 2; t += 4) W.b(x + t, z, 0.14, 0.14, 13, 14.05, RIB); }
+    for (const x of [-39.8, 39.8]) { W.col(x, 0, 0.3, 36, 13, 14.1); W.b(x, 0, 0.14, 36, 14, 14.12, S.rail); }
+    function shack(x, z, w, d, y = 0, face = 1) {
+      const col = pk(S.walls), h = between(3, 4.2), two = y === 0 && R() < 0.35;
+      W.solid(x, z, w, d, y, y + h, col);
+      for (let i = -w / 2 + 0.6; i < w / 2; i += 1.7) W.b(x + i, z, 0.16, d + 0.12, y, y + h, 0x4a3a32);
+      W.add(unit, pk([RUST, 0x55585e, 0x6a6a4a]), x, y + h + 0.3, z, w + 0.9, 0.18, d + 0.9, { rx: between(-0.08, 0.08), rz: between(-0.05, 0.05) }); W.col(x, z, w, d, y + h, y + h + 0.3);
+      const f = z + face * (d / 2 + 0.08), ry = face < 0 ? PI : 0;
+      W.b(x - w * 0.22, f, 1.5, 0.1, y, y + 2.4, DARK); W.win(x + w * 0.22, y + 1.9, f + face * 0.01, 1.6, 1.1, pk(S.win), ry, { glow: 1 }); W.b(x, f + face * 0.6, w * 0.8, 1.3, y + 2.7, y + 2.82, pk([RED, 0x2f6a64, 0xb08a3a]));
+      if (two) { const w2 = w * between(0.55, 0.75); W.solid(x + (w - w2) / 2, z, w2, d * 0.75, y + h + 0.3, y + h * 1.85, pk(S.walls)); W.win(x + (w - w2) / 2, y + h + 1.6, z + face * (d * 0.375 + 0.06), 1.4, 1, pk(S.win), ry, { glow: 1 }); }
+      else if (R() < 0.5) { W.cyl(x + w * 0.25, y + h + 1.2, z, 0.8, 0.8, 1.6, pk([0x55585e, RUST]), { seg: 8 }); W.cyl(x - w * 0.3, y + h + 1.4, z, 0.14, 0.14, 2.4, DARK, { seg: 5 }); }
+    }
+    // shanty rows either side, with ten-metre alleys between
+    for (const sz of [-1, 1]) for (const rz of [44, 68, 92]) for (let x = -84; x <= 84; x += 24) {
+      const z = sz * rz;
+      if (R() < 0.13 || (sz > 0 && rz === 44 && Math.abs(x) < 20)) { if (R() < 0.6) { barrel(W, x - 2, z, RUST); barrel(W, x - 0.8, z + 0.4, 0x4f6a64); crates(W, x + 3, z - 1); } continue; }
+      shack(x + between(-1, 1), z, between(10, 13), between(7, 10), 0, -sz);
+    }
+    for (const x of [-30, -16, 24]) shack(x, -8, between(7, 9), between(6, 8), 13, 1);
+    shack(20, 9, 8, 6, 13, -1); W.npc('ames', 2, 2, 'purser', 0, 13); W.spot('roof', 2, 6, 13);
+    for (const x of [-32, -16, 0, 16, 32]) W.node(x, 2, 13);
+    for (const sz of [-1, 1]) for (const z of [32, 56, 80, 104]) for (let x = -96; x <= 96; x += 24) W.node(x, sz * z);
+    // washing and lantern lines across the alleys
+    for (const sz of [-1, 1]) for (const z of [56, 80]) for (let x = -84; x <= 60; x += 48) {
+      W.b(x + 12, sz * z, 24, 0.04, 6.2, 6.24, DARK);
+      for (let t = 2; t < 23; t += 2.4) if (R() < 0.6) W.b(x + t, sz * z, between(0.7, 1.5), 0.05, between(4.6, 5.3), 6.2, pk([0xd8cfb8, 0x8a3a30, 0x4f7a80, 0xc9973f]));
+      else W.add(gem, pk(S.win), x + t, 5.8, sz * z, 0.4, 0.55, 0.4, { glow: 1.7 });
+      for (const t of [0, 24]) W.solid(x + t, sz * z, 0.25, 0.25, 0, 6.3, DARK);
+    }
+    W.sign('KEELSIDE', 14, '#ffa04a', 106, 8, -22, H); gate(106, -22);
+    for (const [x, z] of [[-60, 56], [0, 56], [60, -56], [-36, -80], [36, 80]]) W.lamp(x + 3, 4.5, z);
+    W.lamp(62, 6, 26); W.lamp(-48, 6, 0); W.lamp(0, 16, 6);
+    for (const [x, z] of [[-48, 24], [48, -26], [-72, -56], [24, 56]]) { vents.push([ox + x, oy + 0.1, oz + z]); W.b(x, z, 1.3, 1.3, 0.05, 0.1, DARK); }
+    moor([['wasp', -106, 30, H], ['wasp', 106, 40, -H], ['skycar', -106, -44, 0]]);
+    return finish(quarterPads);
+  }
+
+  if (id === 'collegium') return collegium();
+  if (id === 'ward') return ward();
+  if (id === 'keelside') return keelside();
 
   if (id === 'anchorage') return anchorage();
   if (id === 'hollow') return hollow();

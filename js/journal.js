@@ -24,6 +24,16 @@ export const CODEX = Object.fromEntries([
   E('people', 'fennimore', 'Fennimore', 'Runs dice in the Sump. The dice are honest; he checked, and was disappointed.'),
   E('people', 'pim', 'Pim', 'Sells noodles in the Sump, mostly identifiable. Advises eating first and overthrowing after.'),
 
+  E('people', 'oriel', 'Dean Oriel', 'Lectures in the open tiers of the Collegium, partly on principle and partly because the roof fund was cut.'),
+  E('people', 'wenna', 'Wenna', 'Archivist of the Long Library. Some shelves are empty by order of the Dominion. She remembers what stood on them.'),
+  E('people', 'tobin', 'Tobin', 'A student in his seventh year of a three-year course.'),
+  E('people', 'ossel', 'Warden Ossel', 'Runs the Quiet Ward. Proud of the quiet.'),
+  E('people', 'rusk', 'Rusk', 'Prisoner in Block A. His door has been open for a month and he has declined to mention it.'),
+  E('people', 'mirel', 'Mirel', 'Waits on the bench outside the Ward for a sister who is still being processed.'),
+  E('people', 'brisk', 'Auntie Brisk', 'Feeds Keelside from the old promenade deck. Credit is extended to anyone who washes a bowl.'),
+  E('people', 'cobb', 'Cobb', 'A breaker who has been taking the liner apart for twenty years, carefully, so that it stays up.'),
+  E('people', 'ames', 'Purser Ames', 'The Grand Tamarind\'s purser automaton. Regrets to inform passengers of a short delay.'),
+
   E('places', 'halden', 'Halden Terrace', 'Home port. Warm brick, loud cantinas and honest grease.'),
   E('places', 'glass', 'Glass Market', 'Awnings in every colour and a price on everything under them. Some things have two.'),
   E('places', 'court', 'Sovereign Court', 'The Dominion garrison. Violet banners, quiet boots and very clean steps that nobody enjoys.'),
@@ -33,6 +43,9 @@ export const CODEX = Object.fromEntries([
   E('places', 'hollow', 'The Hollow', 'A ruined hall of the Listeners, far below the streets. Nobody comes here. Something still does the listening.'),
   E('places', 'foundry', 'Ember Foundry', 'Where the city melts itself down and starts again. Hard hats advised, not supplied.'),
   E('places', 'pier', 'Lantern Pier', 'Lights, stalls and one very slow wheel. Winnings are not guaranteed, nor is the railing.'),
+  E('places', 'collegium', 'Orrery Collegium', 'The university quarter. A brass sky turns over the quad and the library lends to anyone who brings things back.'),
+  E('places', 'ward', 'The Quiet Ward', 'Dominion detention on its own platform. One gate, one tower, and doors counted twice a night.'),
+  E('places', 'keelside', 'Keelside', 'The liner Grand Tamarind came down and was never towed away. Several thousand people consider this a stroke of luck.'),
   E('places', 'cinder', 'Cinder Dock', 'A free station in orbit. Traders, fuel and gossip, in ascending order of value.'),
   E('places', 'patience', 'Long Patience', 'The Kindling carrier, hiding in plain sight. Named by someone with a sense of how long this would take.'),
   E('places', 'meridian', 'Iron Meridian', 'The Dominion dreadnought that sits over Veyra like a lid. Bring friends.'),
@@ -62,7 +75,7 @@ export const CODEX = Object.fromEntries([
   E('hush', 'fury', 'Fury', 'The loud path. It works at once and sends the bill later.'),
 ].map(e => [e.id, e]));
 
-const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier'];
+const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier', 'collegium', 'ward', 'keelside'];
 const fresh = () => ({ codex: [], stats: {}, log: [], achieved: [] });
 export function journalState() { return G.journal || (G.journal = fresh()); }
 export const journalSave = () => JSON.parse(JSON.stringify(journalState()));

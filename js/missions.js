@@ -11,7 +11,7 @@ const { addXp, XP, cargoRoom } = R;
 
 const HERO = 'Carnivorous';
 const CITY = ['halden', 'glass', 'court', 'canopy', 'sump'];
-const PNAME = { halden: 'Halden', glass: 'the Glass Quarter', court: 'the Court', canopy: 'the Canopy', sump: 'the Sump', cinder: 'Cinder Dock', patience: 'the Long Patience', meridian: 'the Iron Meridian', belt: 'the Karrow Belt', sorrow: 'Old Sorrow' };
+const PNAME = { collegium: 'the Collegium', ward: 'the Ward', keelside: 'Keelside', halden: 'Halden', glass: 'the Glass Quarter', court: 'the Court', canopy: 'the Canopy', sump: 'the Sump', cinder: 'Cinder Dock', patience: 'the Long Patience', meridian: 'the Iron Meridian', belt: 'the Karrow Belt', sorrow: 'Old Sorrow' };
 
 // name, title, home, story-stage chat: newcomer, joined, deep in, after the win
 const NPC = {
@@ -36,6 +36,15 @@ const NPC = {
   grist: ['Grist', 'Scrap merchant', 'sump', 'Bring me broken things. I do not judge how they broke.', 'Dominion plating melts nicely. Purely an observation.', 'War is good for scrap. I hate that about it.', 'Biggest wreck in history fell out of the sky. I wept with joy.'],
   hob: ['Hob', 'Dockmaster', 'cinder', 'Berth fee is waived if you do not hit anything. You will pay.', 'Your transponder says "fishing charter". Bold.', 'Dominion asked for my logs. I gave them a recipe.', 'Berth is yours. Permanently. Please still do not hit anything.'],
   contact: ['The Contact', 'Nobody in particular', 'cinder', 'You did not see me. I was never very visible.', 'The Kindling pays in gratitude. I pay in money. Choose.', 'There are pirates with your face on a poster. Flattering likeness.', 'With the Dominion gone I may have to get a name.'],
+  oriel: ['Dean Oriel', 'Orrery Collegium', 'collegium', 'Every question is welcome. The ones about the Dominion are welcome quietly.', 'Half my third row has stopped attending. I mark them present.', 'They removed Listener history from the syllabus. I now teach it as astronomy.', 'First lecture in years with the doors open. I forgot my notes.'],
+  wenna: ['Wenna', 'Archivist, the Long Library', 'collegium', 'Silence, please. Or interesting noise.', 'A Listener manuscript is just a manuscript if you file it under plumbing.', 'The Dominion sent a list of banned books. Very useful. I had missed two.', 'I am unsealing the lower stacks. Bring a lamp and no soup.'],
+  tobin: ['Tobin', 'Student, seventh year', 'collegium', 'If anyone asks, I am at the library.', 'I joined a reading group. We have not read anything. We have painted a lot.', 'My thesis was on Dominion law. It keeps changing. I may never finish. Wonderful.', 'They want my thesis by spring. I preferred the war.'],
+  ossel: ['Warden Ossel', 'The Quiet Ward', 'ward', 'State your business, then take it elsewhere.', 'Your face is nearly on one of my forms. Nearly.', 'Intake has doubled. I requested walls. They sent forms.', 'I have been asked to open the doors. I am looking for the correct form.'],
+  rusk: ['Rusk', 'Prisoner, Block A', 'ward', 'My door does not lock. Do not tell them. Where would I go?', 'Amber light in the sky again. The whole block pretended to sleep.', 'The guards are frightened. You can tell by how politely they count.', 'They said I could leave. I am finishing my soup first.'],
+  mirel: ['Mirel', 'Waiting at the gate', 'ward', 'My sister went in for asking a question. I am careful to have none.', 'If your friends ever come through that gate, she is in Block C.', 'They have stopped saying "soon". I preferred "soon".', 'She came out this morning. I still sit here. Habit.'],
+  brisk: ['Auntie Brisk', 'Soup deck, Keelside', 'keelside', 'Sit. Eat. Argue afterwards.', 'Half the bowls here have fed somebody the Dominion is looking for. Which half, I forget.', 'Patrols do not come down. The stairs defeat them.', 'Free soup today. It is the same soup. Do not look like that.'],
+  cobb: ['Cobb', 'Breaker', 'keelside', 'Do not lean on that. It is holding up a family.', 'Drive cores are still warm after twenty years. I sleep very close. Lovely.', 'Somebody wants liner plate for a warship. I did not ask which colour flag.', 'Plenty of fresh wreckage lately. I am an old man spoilt.'],
+  ames: ['Purser Ames', 'Grand Tamarind', 'keelside', 'Welcome aboard. We regret a short delay of twenty-one years.', 'Passengers are reminded that rebellion is not permitted on the promenade deck.', 'I have logged nine hundred Dominion patrols. None held a ticket.', 'I am told conditions have improved. Departure remains under review.'],
   jinx: ['Jinx', 'Race marshal', 'glass', 'Six rings, one winner, and a great deal of crying.', 'Racing is legal if nobody official can keep up.', 'The patrols bet on you. They lost. Very awkward.', 'Official league now. There are forms. I am devastated.'],
 };
 const SPACEFOLK = ['varro', 'deke', 'quartermaster', 'hob', 'trader', 'bar', 'contact'];

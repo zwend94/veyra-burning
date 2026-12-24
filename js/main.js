@@ -49,7 +49,7 @@ addEventListener('resize', size);
 // ------------------------------------------------------------ places
 const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
-const NAMES = { odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9' };
+const NAMES = { odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
 async function buildPlaces() {
   for (let i = 0; i < DISTRICTS.length; i++) {
     const D = DISTRICTS[i], b = buildDistrict(D), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
@@ -142,7 +142,7 @@ function ambient(dt) {
   if (G.zone === 'city') {
     if (civ.length < 6) { const an = rand(0, 6.28), s = V3(p.x + Math.cos(an) * 2300, rand(420, 900), p.z + Math.sin(an) * 2300), t = pick(['barge', 'freighter', 'shuttle', 'shuttle']); for (const e of spawnShips(t, 'civil', 1, s, { spread: 10, dest: V3(p.x - Math.cos(an) * 2300 + rand(-900, 900), s.y, p.z - Math.sin(an) * 2300 + rand(-900, 900)) })) e.passive = true; }
     const c = place('court'); if (p.distanceTo(c.pos) < 2200 && !dens.has('court')) { dens.set('court', spawnShips('lancet', 'dominion', 3, V3(c.x, c.y + 260, c.z), { spread: 150 })); if (G.mode === 'foot') dens.set('ct', 1); } if (p.distanceTo(c.pos) > 4200) dens.delete('court');
-    if (G.mode === 'foot' && placeAt(p)?.id === 'court' && !G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion')) spawnTroops('trooper', 'dominion', c.nodes.filter((n, i) => i % 5 === 2).slice(0, 7).map(n => ({ x: n[0], y: n[1], z: n[2] })));
+    if (G.mode === 'foot' && ['court', 'ward'].includes(placeAt(p)?.id) && !G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion')) spawnTroops('trooper', 'dominion', c.nodes.filter((n, i) => i % 5 === 2).slice(0, 7).map(n => ({ x: n[0], y: n[1], z: n[2] })));
     return;
   }
   const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 14500) dens.delete(id); };

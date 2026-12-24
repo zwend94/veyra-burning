@@ -6,6 +6,8 @@ const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn
   ['court-dusk', 'court', .22, [60, 8, 40], [0, 10, 0]], ['canopy-day', 'canopy', .08, [80, 24, 80], [0, 6, 0]], ['sump', 'sump', .1, [70, 14, 70], [0, 6, 0]], ['glass-night', 'glass', .5, [90, 20, 60], [0, 10, 0]],
   ['anchorage-dusk', 'anchorage', .22, [-55, 62, 178], [4, 6, -30]], ['hollow', 'hollow', .1, [3.5, 14, 6], [-0.5, 6, -82]],
   ['foundry-dusk', 'foundry', .22, [135, 105, 115], [0, 0, -22]], ['pier-night', 'pier', .5, [45, 55, 148], [-4, 6, -10]],
+  ['collegium-day', 'collegium', .08, [95, 62, 150], [-8, 6, -20]], ['collegium-quad', 'collegium', .2, [6, 3, 38], [0, 8, -20]], ['ward-dusk', 'ward', .22, [120, 90, 190], [-5, 0, -5]], ['ward-yard', 'ward', .45, [34, 7, 52], [-20, 6, -30]],
+  ['keelside', 'keelside', .15, [90, 70, 150], [-10, 0, 0]], ['keelside-deck', 'keelside', .45, [34, 4, 3], [-30, 3.5, -4]],
   ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900], 'fly'], ['skyline-noon', 'halden', .0, [600, 420, 400], [-900, 0, -900], 'fly'], ['skyline-night', 'halden', .5, [420, 200, 700], [-900, 40, -900], 'fly'],
   ['sunset', 'halden', .232, [300, 330, 500], [2000, 330, 1290], 'fly'], ['rain-flight', 'glass', .3, [420, 200, 700], [-900, 40, -900], 'fly', 1],
   ['hangar', 'patience', .4, [18, 6, 20], [-10, 3, -40]], ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0], 'fly'], ['meridian', 'meridian', .4, [500, 260, 900], [0, 0, 0], 'fly']];
