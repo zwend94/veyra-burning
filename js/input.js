@@ -12,7 +12,7 @@ function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = o
 export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
-export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; }
+export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
 let cv, ever = false, refused = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
@@ -37,6 +37,20 @@ function initTouch() {
     const up = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; inp.tx = inp.ty = 0; put(0, 0); ring.style.left = ring.style.top = ring.style.bottom = ''; st.classList.remove('on'); } };
     st.addEventListener('touchstart', e => { e.preventDefault(); if (id !== null) return; const t = e.changedTouches[0], b = st.getBoundingClientRect(), h = ring.offsetWidth / 2; id = t.identifier; ox = t.clientX; oy = t.clientY; ring.style.left = ox - b.left - h + 'px'; ring.style.top = oy - b.top - h + 'px'; ring.style.bottom = 'auto'; st.classList.add('on'); mv(e); }, { passive: false });
     st.addEventListener('touchmove', mv, { passive: false }); st.addEventListener('touchend', up); st.addEventListener('touchcancel', up);
+  }
+  // Throttle slider: inp.thr is 0 to 1 while a thumb is on it, null otherwise. Its ends snap, so stop and full are easy to reach
+  const th = document.getElementById('tl-thr'); let hid = null;
+  if (th) {
+    const mv = e => { for (const t of e.changedTouches) if (t.identifier === hid) { const b = th.getBoundingClientRect(), u = (b.bottom - 14 - t.clientY) / (b.height - 28); inp.thr = u < .06 ? 0 : u > .94 ? 1 : u; } e.preventDefault(); };
+    const up = e => { for (const t of e.changedTouches) if (t.identifier === hid) { hid = null; inp.thr = null; th.classList.remove('on'); } };
+    th.addEventListener('touchstart', e => { e.preventDefault(); if (hid !== null) return; hid = e.changedTouches[0].identifier; th.classList.add('on'); mv(e); }, { passive: false });
+    th.addEventListener('touchmove', mv, { passive: false }); th.addEventListener('touchend', up); th.addEventListener('touchcancel', up);
+  }
+  // Dragging the thumb that holds Fire also aims, so the other hand is free for the throttle
+  const fb = document.querySelector('.tb[data-act="fire"]'); let fid = null, fx = 0, fy = 0;
+  if (fb) {
+    fb.addEventListener('touchstart', e => { const t = e.changedTouches[0]; fid = t.identifier; fx = t.clientX; fy = t.clientY; });
+    fb.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === fid) { inp.mx += (t.clientX - fx) * 2.4; inp.my += (t.clientY - fy) * 2.4; fx = t.clientX; fy = t.clientY; } e.preventDefault(); }, { passive: false });
   }
   let lid = null, px = 0, py = 0; const zone = [cv, document.getElementById('tl-look')].filter(Boolean);
   for (const z of zone) {
@@ -66,8 +80,8 @@ export function pollInput(dt, flying) {
   inp.lx = (inp.mx * s) + edgeTurn(inp.cx, flying) * 2.2 * dt + (rx * Math.abs(rx) * 2.8 + ax * 1.9) * dt; inp.ly = (inp.my * s + edgeTurn(inp.cy, flying) * 1.1 * dt + (ry * Math.abs(ry) * 2 + ay * 1.4) * dt) * iv;
   if (flying) {
     const k = inp.stick;
-    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (inp.touch && (inp.tx || inp.ty)) { k.x = inp.tx; k.y = inp.ty * iv; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
-    else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } const d = Math.exp(-(inp.touch ? 2.6 : 1.15) * dt); k.x *= d; k.y *= d; }
+    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (inp.touch && (inp.tx || inp.ty)) { k.x = inp.tx; k.y = inp.ty * iv; k.held = true; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
+    else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } if (inp.mx || inp.my) k.held = false; const d = Math.exp(-(inp.touch ? k.held ? 8 : 2.6 : 1.15) * dt); k.x *= d; k.y *= d; } // a released stick centres quickly
     else { const f = v => { const a = Math.abs(v); return a < .06 ? 0 : clamp(Math.sign(v) * (a - .06) * 1.5, -1, 1); }; k.x = f(inp.cx); k.y = f(inp.cy) * iv; }
   }
   inp.mx = inp.my = 0;

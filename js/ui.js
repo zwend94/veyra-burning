@@ -242,7 +242,7 @@ function hud(s) {
   if (fly) {
     txt(o.speed, Math.round(s.speed || 0)); show(o.altw, s.alt != null); txt(o.alt, Math.round(s.alt || 0));
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
-    o.thr.set(s.throttle); o.bst.set(s.boost);
+    o.thr.set(s.throttle); o.bst.set(s.boost); if (o.lever) { const n = Math.round((s.throttle || 0) * 100); if (n !== o.leverV) { o.leverV = n; o.lever.style.setProperty('--v', n / 100); txt(o.leverN, n ? n + '%' : 'Stop'); } }
   } else o.pack.set(s.pack);
   const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = !!G.flags.hush;
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
@@ -439,7 +439,7 @@ function controls() {
     const dl = $('dl', '', c);
     for (const [k, v] of rows) { $('dt', '', dl, k); $('dd', '', dl, v); }
   }
-  $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks.');
+  $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
   back.focus({ preventScroll: true });
 }
 function settings(arg) {
@@ -685,7 +685,9 @@ function buildTouch() {
   const t = $('div', '', document.body); t.id = 'touch';
   $('div', '', t).id = 'tl-look';
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
-  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll' };
+  // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
+  const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
+  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip' };
   const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });

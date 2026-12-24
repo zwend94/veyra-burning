@@ -237,6 +237,13 @@ body[data-mode="title"] #touch, body:not([data-mode]) #touch { display: none; }
 #tl-stick i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255, 233, 207, .4); transform: translate(var(--x, 0px), var(--y, 0px)); }
 #tl-stick.on i { border-color: rgba(255, 233, 207, .6); }
 #tl-stick.on i::after { background: rgba(255, 233, 207, .6); }
+#tl-thr { --h: 190px; position: absolute; left: 172px; bottom: calc(30px + var(--safe-b)); width: 56px; height: var(--h); border-radius: 12px; border: 1.5px solid rgba(255, 233, 207, .45); background: rgba(28, 11, 16, .6); color: var(--cream); font: 600 12px var(--cond); text-align: center; pointer-events: auto; touch-action: none; }
+body:not([data-mode="fly"]) #tl-thr { display: none; }
+#tl-thr i { position: absolute; left: 50%; bottom: 14px; width: 8px; height: calc(100% - 28px); margin-left: -4px; border-radius: 4px; background: linear-gradient(var(--ember), var(--teal)); opacity: .55; }
+#tl-thr b { position: absolute; left: 4px; right: 4px; height: 20px; bottom: calc(4px + (100% - 28px) * var(--v, 0)); border-radius: 6px; background: var(--cream); opacity: .85; }
+#tl-thr.on { border-color: var(--teal); } #tl-thr.on b { background: var(--teal); opacity: 1; }
+#tl-thr span, #tl-thr small { position: absolute; left: -10px; right: -10px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+#tl-thr span { bottom: 100%; } #tl-thr small { top: 100%; font-size: 12px; }
 .tb { position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 233, 207, .45); background: rgba(28, 11, 16, .6); color: var(--cream); font: 600 14px var(--cond); pointer-events: auto; touch-action: none; }
 .tb:active { background: var(--ember); color: var(--ink); }
 .tb[data-act="fire"] { right: 16px; bottom: calc(46px + var(--safe-b)); width: 80px; height: 80px; font-size: 18px; border-color: var(--ember); }
@@ -248,7 +255,8 @@ body[data-mode="foot"] .tb[data-act="missile"] { right: 166px; bottom: calc(30px
 .tb[data-act="call"], .tb[data-act="target"] { right: 16px; bottom: calc(204px + var(--safe-b)); }
 .tb[data-act="down"] { right: 166px; bottom: calc(30px + var(--safe-b)); }
 .tb[data-act="roll"] { display: none; right: 166px; bottom: calc(96px + var(--safe-b)); }
-body[data-mode="fly"] .tb[data-act="roll"] { display: block; }
+.tb[data-act="flip"] { display: none; right: 166px; bottom: calc(162px + var(--safe-b)); }
+body[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) { display: block; }
 .tb[data-act="map"], .tb[data-act="menu"] { top: calc(156px + var(--safe-t)); width: 52px; height: 44px; border-radius: 8px; }
 .tb[data-act="menu"] { right: 12px; }
 .tb[data-act="map"] { right: 70px; }
@@ -287,6 +295,11 @@ body.touch .toasts { top: 212px; right: 10px; }
 body.touch .radio { top: auto; bottom: calc(272px + var(--safe-b)); }
 body.touch .prompt { bottom: calc(232px + var(--safe-b)); }
 body.touch .obj p { font-size: 13px; }
+/* No room beside the stick on an upright phone, so the slider stands above it */
+@media (max-width: 560px) {
+  #tl-thr { --h: 150px; left: 14px; bottom: calc(196px + var(--safe-b)); }
+  body.touch[data-mode="fly"] .radio { bottom: calc(374px + var(--safe-b)); }
+}
 
 @media (max-width: 1100px) {
   .radio { max-width: min(460px, calc(100vw - 24px)); top: auto; bottom: calc(196px + var(--safe-b)); width: max-content; }
@@ -322,6 +335,10 @@ body.touch .obj p { font-size: 13px; }
   body.touch .tb[data-act="menu"] { right: 118px; }
   body.touch .tb[data-act="map"] { right: 176px; }
   body.touch .toasts, body.touch.hero .toasts { top: 60px; right: 118px; }
+  #tl-thr { --h: 140px; }
+  /* Target takes the slot Roll has on taller screens */
+  body.touch .tb[data-act="roll"] { right: 232px; bottom: calc(30px + var(--safe-b)); }
+  body.touch .tb[data-act="flip"] { right: 232px; bottom: calc(96px + var(--safe-b)); }
   /* Ship takes the slot beside Swap here */
   body.touch .tb[data-act="push"] { bottom: calc(162px + var(--safe-b)); }
   body.touch .tb[data-act="pull"] { right: 232px; bottom: calc(96px + var(--safe-b)); }
