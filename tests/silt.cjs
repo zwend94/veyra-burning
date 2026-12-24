@@ -12,10 +12,20 @@ require('./lib.cjs').run(async p => {
         await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },
-      async click(re) { await wait(250); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      // options appear only after the speech is typed out, which needs animation frames: press Next to the end first
+      async click(re) {
+        for (let i = 0; i < 12; i++) {
+          await wait(250);
+          const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await wait(250); run(.2); return true; }
+          const n = document.querySelector('.talk button.next'); if (!n || !n.offsetParent) return false; n.click();
+        }
+        return false;
+      },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
-      async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+      // the prompt of this character, not of a passer-by who happens to stand nearer
+      talkTo: id => new RegExp(`Talk to ${G.npcs[id].name || id[0].toUpperCase() + id.slice(1)}`),
+      async job(id, ask) { if (!(await H.use(H.npc(id), H.talkTo(id)))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
     };
   });
 
@@ -53,7 +63,7 @@ require('./lib.cjs').run(async p => {
     return { title, asked, box, shown, gave, paid: VB.G.credits - cr, done: !VB.missions.jobTitle(), flags: VB.G.flags.silt };
   });
   p.ok(tag.done && tag.flags?.drowned === 1 && tag.paid > 0, `the tag is traced and the box returned ${JSON.stringify(tag)}`);
-  const again = await p.evaluate(async () => { await H.use(H.npc('tallant'), /Talk to/); const offered = await H.click(/unclaimed/); await H.click(/Leave/); VB.G.api.save(); return { offered, saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.silt }; });
-  p.ok(!again.offered && again.saved?.drowned === 1, `the tag is traced once only, and the save remembers ${JSON.stringify(again)}`);
+  const again = await p.evaluate(async () => { const asked = await H.use(H.npc('tallant'), H.talkTo('tallant')), offered = await H.click(/unclaimed/); await H.click(/Leave/); VB.G.api.save(); return { asked, offered, saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.silt }; });
+  p.ok(again.asked && !again.offered && again.saved?.drowned === 1, `the tag is traced once only, and the save remembers ${JSON.stringify(again)}`);
   await p.shot('silt-tally');
 }).catch(e => { console.log(e); process.exit(1); });
