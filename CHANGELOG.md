@@ -2,6 +2,13 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live (branch `fix/release-readiness`): drain draw budget and tests that play as a player would
+
+Released at the user's word without a full suite run; what was run is in `QA_REPORT.md`.
+- Stillwater on a phone drew 295 calls against a limit of 210; it now draws 205. Named characters below -250 m show within 70 m (was 160), the deep places within 420 m (was 900), and other districts are not drawn while the camera is inside a deep level, as in the Footings.
+- Tests: the pilot can fight carefully (back off, dash, medkit), and the deep-level, interior and quest tests no longer refill health, page dialogue as a player would, and travel by taxi to a giver in another district. The suite gives the long jobs the same time allowance as the quests.
+- Known: `deeplevels` (the leap across the last gap) and `interiors` (the garrison fight) fail on this code; both also fail without the draw change. Not diagnosed.
+
 ## 2026-12-24, live (pull request 28): commerce and inventory
 
 Released at the user's word without a full suite run on this code; what was run is in `QA_REPORT.md`.
