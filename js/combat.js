@@ -233,6 +233,8 @@ let calm = 0, wave = 0, look = 0; const HIDE = 2.5; G.hunt = V3(); G.hidden = fa
 export function addHeat(n) { if (G.zone !== 'city') return; const o = Math.ceil(G.heat); G.heat = clamp(G.heat + n, 0, 5); if (n > 0) { calm = 0; G.hidden = false; G.hunt.copy(G.player.pos); } if (Math.ceil(G.heat) > o) { audio.sfx('heat'); if (o === 0) ui.toast('The Dominion is looking for you', 'bad'); } }
 export function clearHeat() { G.heat = 0; G.hidden = false; calm = 0; removeEnts(G.ents.filter(e => e.heatSpawn)); for (const e of G.ents) e.angry = false; }
 const sees = (e, p, air) => { const d = e.pos.distanceTo(p.pos); return d < (air ? 110 : 8) || d < (air ? 950 : 48) * (1 - .35 * (env.rain || 0)) && lineClear(e.pos, p.pos); };
+// Is any Dominion patrol or trooper in a position to see what happens at p?
+export const seenByDominion = p => G.ents.some(e => e.alive && e.faction === 'dominion' && (e.kind === 'troop' || e.kind === 'ship') && !(e.calm > 0) && e.pos.distanceTo(p) < (e.kind === 'ship' ? 700 : 70) * (1 - .35 * (env.rain || 0)) && lineClear(e.pos, p));
 function heatTick(dt) {
   if (G.zone !== 'city' || G.heat <= 0) return; const p = G.player, air = G.mode === 'fly', dom = e => e.alive && e.faction === 'dominion' && e.kind === (air ? 'ship' : 'troop');
   if ((look -= dt) <= 0) { look = .25; if (G.ents.some(e => dom(e) && sees(e, p, air))) { if (G.hidden) ui.radio('Dominion control', 'Target sighted. Close in.'); calm = 0; G.hunt.copy(p.pos); } }

@@ -1,11 +1,11 @@
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
-import { VEH, buildShip, cockpit } from './ships.js';
+import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
-import { COL, hostile, addHeat } from './combat.js';
+import { COL, hostile, addHeat, seenByDominion } from './combat.js';
 import { scare } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -13,7 +13,7 @@ import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } fro
 import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
 import { stat, rpgState, addXp, XP } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
-import { TOP, carAt } from './city.js';
+import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { PC, PR, caps } from './space.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
@@ -75,16 +75,16 @@ function die(ship) {
 }
 // ------------------------------------------------------------ vehicles
 const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
-export function makeVehicle(type, zone, pos, yaw, owned = false) {
-  const D = VEH[type], u = G.upgrades, g = new THREE.Group(), inner = buildShip(type, { paint: owned ? G.paint : (Math.abs(Math.round(pos.x * 7)) % 5) }); g.add(inner);
+export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
+  const D = car ? carSpec(car.model) : VEH[type], u = G.upgrades, g = new THREE.Group(), inner = car ? buildCar(car.model, car.color) : buildShip(type, { paint: owned ? G.paint : (Math.abs(Math.round(pos.x * 7)) % 5) }); g.add(inner);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
-  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
+  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
   for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
   sync(v); setBox(v); roots[zone].add(g); G.vehicles.push(v); return v;
 }
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
-function setBox(v) { const r = v.D.r, s = v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]; a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
+function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
 for (const zn of ['city', 'space']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
 export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
 export const myShip = () => G.vehicles.find(v => v.owned);
@@ -98,12 +98,37 @@ let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
   if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
+  if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
-  if (v.type === 'wasp' || v.type === 'skycar') { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
+  if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
   if (v.zone === 'space' && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
   else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
+// ------------------------------------------------------------ hijacking
+let report = null;
+// Someone near enough to call it in: another driver, or a bystander on the street
+const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
+// The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
+function sendHome(v) {
+  const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
+  if (v.owned) { const p = pl.pads[0]; v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(UP, -Math.PI / 2); ui.toast(`Your ${v.D.name} is flying itself back to ${pl.name}`, 'info'); }
+  else if (v.homeAt) { v.pos.copy(v.homeAt.pos); v.q.copy(v.homeAt.q); }
+  v.vel.set(0, 0, 0); v.thr = 0; v.inner.rotation.set(0, 0, 0); v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); sync(v); setBox(v);
+}
+export function hijack(c) {
+  if (G.zone !== 'city' || (G.mode !== 'foot' && G.mode !== 'fly') || c.dead > 0) return;
+  const got = takeCar(c), old = G.veh;
+  if (old) { setCockpit(false); old.parked = true; G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); sendHome(old); }
+  // forget stolen cars left far behind
+  for (const k of [...G.vehicles]) if (k.car && k.pos.distanceTo(got.pos) > 900) removeVehicle(k);
+  const v = makeVehicle('skycar', 'city', got.pos, Math.atan2(-got.vel.x, -got.vel.z), false, { model: got.model, color: got.color }); v.taken = true;
+  P.pos.copy(got.pos); enter(v); v.vel.copy(got.vel); v.thr = clamp(got.vel.length() / v.D.max, 0, 1); camS.q.copy(v.q);
+  ui.toast(`Hijacked a ${v.D.name.toLowerCase()}`, 'good');
+  if (seenByDominion(v.pos)) { report = null; addHeat(2); ui.toast('A Dominion patrol saw you take it', 'bad'); }
+  else if (bystander(v.pos)) report = { t: 5 };
+}
+function reportTick(dt) { if (report && (report.t -= dt) <= 0) { report = null; if (G.zone === 'city' && P.alive) { ui.toast('A witness reported the theft', 'bad'); addHeat(1); } } }
 function leave() {
   const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; let ok = false; const R = v.D.r * .5 + 1.4;
@@ -239,6 +264,7 @@ export function camera(dt) {
 export function interaction() {
   if (G.mode === 'fly') {
     const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
     if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
@@ -246,16 +272,17 @@ export function interaction() {
   for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, -4, { t: h.label, f: h.f });
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
+  if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
   for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned ? `Board the ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }
 export function updatePlayer(dt) {
-  P.since += dt; growth(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
+  P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
   else foot(dt);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
-export function hardFoot() { auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
+export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };
