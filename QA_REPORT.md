@@ -10,6 +10,17 @@ Headless software rendering, one run each; nothing here is a frame rate.
 - `node tests/budget.cjs`: **failed**. Phone: one failure, Stillwater 295 draw calls (limit 210); heap 242.2 MB (limit 260). Desktop: heap 256.5 MB in every scene (limit 245), and Stillwater 306 draw calls (limit 225). Worst otherwise: desktop 209 draws, 1214 thousand triangles, 164 geometries, 47 textures. Not rerun; the heap cause was not investigated.
 - `quality.cjs` and the suite were not run.
 
+## Release readiness (2026-12-24, branch `fix/release-readiness`, released to `main` without a full suite run)
+
+- Passed: syntax check of every module; `node tests/budget.cjs phone` (every scene, `street:stillwater` 205 draws of 210; before the change 295); `quest-heist`, `quest-rescue`, `quest-investigation`, `bounty` in a partial suite run on the merge with pull request 28.
+- Before `main` was merged in: `interiors` passed in full (13 garrison foes, no death) and `deeplevels` passed except the hall and lifts, which were not seen.
+- **Failing on the final code:** `deeplevels` ("a leap crosses the last gap, the echo raises focus, and a way back rises"; the other checks and all three lifts pass) and `interiors` (the garrison fight and the no-refill check; two runs). Both fail identically on `1c2959d`, before the draw change, so it did not cause them. Cause not settled; a change from pull request 28 or random fights are candidates.
+- Failed in that partial run, not rerun with the longer time limit: `deeps`, `encounters`. Not finished: `quest-escort`, `quest-rivalry`, `journey`, the story segments, `touch-phone-wide`; the run was stopped.
+- Not run: the full suite, desktop budget, tablet, Hush, `tests/tour.cjs`, any screenshot review, independent QA. The hiding of districts and characters in the drain has been measured, not looked at.
+- Game fault fixed earlier on this branch and already on `main` (pull request 27): quest markers crashed escort and rivalry.
+- Browser use this session: all Playwright through the test scripts; no screenshots were viewed.
+>>>>>>> origin/main
+
 ## Commerce (2026-12-24, branch `feature/inventory-commerce`)
 
 **Baseline:** full suite on untouched `main` at `6938a47`, before pull requests 23 to 27: 65 of 83 jobs passed. Failed: `encounters`, `deeps`, `interiors`, `bounty`, `journey`, `deeplevels`, `quest-escort`, `quest-investigation`, `quest-rivalry`, `touch-phone-wide`, `budget-phone` (`street:stillwater`, 295 draws), `budget-desktop` (heap 256.5 MB, limit 245), `story-a`, `story-c`, `story-d`, and `node-rooftops`, `node-bounty`, `node-arena`, which the suite lists and have no test file. Nothing was accepted as a new baseline.

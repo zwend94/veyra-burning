@@ -4,10 +4,10 @@
 require('./lib.cjs').run(async p => {
   await p.addScriptTag({ path: require('path').join(__dirname, 'pilot.js') });
   await p.evaluate(async () => {
-    const { G, P } = VB; window.W = await import('/js/world.js'); window.D = await import('/js/deeplevels.js'); const pilot = await PILOT;
+    const { G, P } = VB; window.W = await import('/js/world.js'); window.D = await import('/js/deeplevels.js'); const pilot = await PILOT; pilot.T.careful = true; // no health refill: fights are survived by dash, distance and medkits
     G.story = 99; VB.missions.start(); G.joined = true; G.credits = 2000; for (const k of ['met_blade', 'met_hush', 'met_lift']) G.flags[k] = 1; VB.spawnAt('cross');
     const wait = ms => new Promise(r => setTimeout(r, ms)), prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '';
-    const run = s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } };
+    const run = s => { for (let i = 0; i < s * 30; i++) { if (!G.frozen) VB.step(1 / 30); } };
     const tile = id => G.api.place(id), at = (id, x, z) => { const t = tile(id); return { x: t.x + x, y: t.y, z: t.z + z }; };
     window.H = { run, prompt, tile, at, pilot, wait, here: () => G.api.placeAt(P.pos)?.id,
       async use(to, re, max = 120) {
@@ -71,6 +71,7 @@ require('./lib.cjs').run(async p => {
     return { title, key, talked, leaned, crew, settled, done: !VB.missions.jobTitle(), debts: G.flags.deepl?.debts };
   });
   p.ok(debt.crew === 3 && debt.done && debt.debts >= 1, `the debt is collected the hard way ${JSON.stringify(debt)}`);
+  p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through both jobs without a health refill');
 
   // the fence buys, the card table opens
   const den = await p.evaluate(async () => {
