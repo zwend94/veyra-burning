@@ -6,6 +6,11 @@
 <meta name="claude:search" content="Veyra Burning is an original 3D sci-fi action game set on a planet-city and the space above it. You play Carnivorous: run and boost across city platforms, call your ship, fly into dogfights against the Dominion, and take jobs for the rebel Kindling. Works with keyboard and mouse, gamepad or touch.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#160a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three/build/three.module.min.js","three/addons/":"./js/vendor/three/examples/jsm/"}}</script>
@@ -27,6 +32,9 @@
   window.addEventListener('error', function (e) { var t = e.target; if (t === window || (t && t.tagName === 'SCRIPT')) fail(); }, true);
   window.addEventListener('unhandledrejection', fail);
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 <script type="module" src="js/main.js"></script>
 </body>

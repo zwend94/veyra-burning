@@ -1,0 +1,19 @@
+{
+  "name": "Veyra Burning",
+  "short_name": "Veyra",
+  "description": "An original 3D sci-fi action game: run and fly over a burning planet-city and take on the Dominion from the air.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#160a0e",
+  "theme_color": "#160a0e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
