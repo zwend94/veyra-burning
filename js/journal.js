@@ -52,6 +52,7 @@ export const CODEX = Object.fromEntries([
   E('places', 'sorrow', 'Old Sorrow', 'A dead liner, still full of pockets. Something else goes through them too.'),
   E('places', 'belt', 'Karrow Belt', 'Rocks, miners and scrappers. The rocks are the easiest to get on with.'),
   E('places', 'relays', 'The Listening Posts', 'Three Dominion relays far out from Veyra. They hear a great deal and understand very little of it.'),
+  E('places', 'ashwater', 'Ashwater', 'A frontier spaceport on Kharuun, a dry world a skip drive away. Sandstone, striped canopies and a cistern that has not filled in two years.'),
 
   E('factions', 'kindling', 'The Kindling', 'The rebels: worn cream paint, amber light and more resolve than spare parts. They ask for volunteers and prefer ones that steer.'),
   E('people', 'silencer', 'Silencers', 'They hear the quiet as well as you do. They were taught to hate it. One comes when the ordinary hunt has failed, and it comes alone.'),

@@ -67,7 +67,7 @@ function preview(canvas) {
 // A kiosk beside each place's first pad, a short way toward where people arrive. One lit and one glow mesh per place, hidden with the district's far detail.
 const where = {};
 function terminals() {
-  const boxes = { city: [], space: [] };
+  const boxes = { city: [], space: [], kharuun: [] };
   for (const pl of G.places) {
     const p = pl.pads?.[0], s = pl.spots?.spawn; if (!p || pl.cap?.faction === 'dominion') continue;
     const dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 1, L = Math.hypot(dx, dz) || 1, was = G.zone; G.zone = pl.zone;
@@ -93,7 +93,7 @@ function terminals() {
     where[pl.id] = pos;
     G.handles.push({ get zone() { return G.mode === 'foot' ? zn : ''; }, pos, r: 2.6, label: 'Open the hangar', f: () => openHangar(), remove() { } });
   }
-  for (const zn of ['city', 'space']) { const B = boxes[zn]; if (B.length) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); }); }
+  for (const zn of ['city', 'space', 'kharuun']) { const B = boxes[zn]; if (B.length) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); }); }
 }
 export function initHangar() {
   G.api.hangar = tab => setTimeout(() => openHangar(tab), 40);   // after the dialogue that asked has closed

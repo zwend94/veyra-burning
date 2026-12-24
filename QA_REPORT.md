@@ -2,6 +2,17 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Kharuun prototype (2026-12-24, branch `feature/kharuun-prototype`, not on `main`)
+
+- Passed: `node --check --input-type=module` on every file in `js/`. `node tests/saves.mjs` (unaffected; it has no Kharuun-specific case).
+- Passed: a one-off hand-written Playwright smoke test (not part of `tests/`, not kept): boot with no page errors, `VB.spawnAt('ashwater')` lands in `G.zone === 'kharuun'` with `placeAt` resolving it, giving `G.flags.kharuun.rover` and firing the Dustrunner's interact handle enters `drive` mode on a `rover`-type vehicle, holding a real `KeyW` keydown for 2s moves it at a speed consistent with `ROVER.max`, a real `KeyE` keydown exits back to `foot`. This same run caught two bugs that crashed the page on boot before any of it worked: `js/khland.js` was missing the `KPOS`/`KR`/`KTOP` exports `main.js`/`player.js` already imported, and `js/hangar.js`'s per-zone terminal box list had no `kharuun` entry. Both fixed on this branch.
+- **Not run:** `tests/suite.cjs` and every job in it, so there is no comparison against `tests/baseline.json` for this branch, and no confirmation that the shared-file edits (`world.js`, `player.js`, `main.js`, `missions.js`, `hangar.js`) left Veyra's own features working. No screenshot, desktop or mobile. No gamepad or touch input test (the touch CSS and mapping were written, never pressed). No test of mission completion, the reward, the merchant screen, a save/reload cycle while on Kharuun, or draw-call/triangle/heap measurement against the budgets in `CLAUDE.md`. No independent `qa-engineer` or `visual-critic` review.
+
+## Deep-levels test fix (2026-12-24, pushed straight to `main`)
+
+- `node tests/deeplevels.cjs`: all 15 checks pass, no page errors. Two faults in the test, not the game: it tried to sell a medkit from a pack that had none (now adds one first); and it walked the return trip from the Listener hall with the generic pathfinder, which does not know the hall's raised bridge deck is passable once raised, so the pilot got stuck against the deck's edge (now walks it by held keys, as a player would, matching `CLAUDE.md`'s rule to drive gameplay by input).
+- Syntax check of every module: clean.
+
 ## Release readiness (2026-12-24, branch `fix/release-readiness`, released to `main` without a full suite run)
 
 - Passed: syntax check of every module; `node tests/budget.cjs phone` (every scene, `street:stillwater` 205 draws of 210; before the change 295); `quest-heist`, `quest-rescue`, `quest-investigation`, `bounty` in a partial suite run on the merge with pull request 28.

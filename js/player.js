@@ -2,6 +2,8 @@
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
+import { buildRover, ROVER, WHEEL_R } from './khrover.js';
+import { KPOS, KR, KTOP } from './khland.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -17,7 +19,7 @@ import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { PC, PR, caps } from './space.js';
 import { spec, look, fitOf } from './fleet.js';
 
-const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
+const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion(), KPOSV = V3(KPOS.x, KPOS.y, KPOS.z);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
@@ -93,8 +95,42 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
 }
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
 function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
-for (const zn of ['city', 'space']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
+for (const zn of ['city', 'space', 'kharuun']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
 export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
+// ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
+export function makeRover(pos, yaw) {
+  const { group, wheels } = buildRover(), v = { type: 'rover', D: ROVER, zone: 'kharuun', pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group, inner: group, owned: false, kept: true, hull: 60, hullMax: 60, shield: 0, shieldMax: 0, missiles: 0, parked: true, vel: V3(), thr: 0, boost: 1, heat: 0, flames: [], bank: 0, wheels, rover: true };
+  sync(v); setBox(v); roots.kharuun.add(group); G.vehicles.push(v); return v;
+}
+export function enterRover(v) {
+  if (G.mode !== 'foot' || !v) return; G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
+  v.group.add(rig); rig.position.set(0, v.D.seatY - .55, .3); rig.rotation.set(0, Math.PI, 0); rig.visible = true;
+  audio.sfx('dock'); audio.engine(true, 0, 'car');
+}
+export function exitRover() {
+  const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
+  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y, R2 = v.D.r * .5 + 1.5; let ok = false;
+  for (const k of [1, -1, 0, 2]) { const an = yaw + (k === 1 ? 0 : k === -1 ? Math.PI : k === 0 ? Math.PI / 2 : -Math.PI / 2), x = v.pos.x - Math.cos(an) * R2, z = v.pos.z + Math.sin(an) * R2, y = groundAt(x, v.pos.y + 1, z); if (Math.abs(y - (v.pos.y - v.D.rest)) < 1.4) { P.body.p.set(x, y + .05, z); ok = true; break; } }
+  if (!ok) P.body.p.set(v.pos.x, v.pos.y + .6, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; audio.engine(false); audio.sfx('dock');
+  const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
+}
+function driveRover(dt) {
+  const v = G.veh, D = v.D, steerIn = clamp(inp.x || 0, -1, 1), throttleIn = clamp(inp.touch && inp.thr != null ? inp.thr : inp.y, -1, 1);
+  const boosting = down('boost') && v.boost > 0; if (boosting) v.boost = Math.max(0, v.boost - dt / D.boostTime); else v.boost = Math.min(1, v.boost + dt / 6);
+  a.copy(F).applyQuaternion(v.q); const fwdSpeed = v.vel.dot(a);
+  const targetSpeed = throttleIn * (boosting && throttleIn > 0 ? D.boost : D.max), speedFactor = clamp(Math.abs(fwdSpeed) / 5, .2, 1);
+  v.thr = damp(v.thr, targetSpeed, 3.2, dt);
+  v.wy = damp(v.wy || 0, -steerIn * D.turn * speedFactor * (fwdSpeed < -.3 ? -1 : 1), 7, dt);
+  v.q.multiply(q1.setFromAxisAngle(UP, v.wy * dt)); v.q.normalize();
+  a.copy(F).applyQuaternion(v.q); v.vel.copy(a).multiplyScalar(v.thr);
+  v.pos.addScaledVector(v.vel, dt);
+  const bonk = pushOut(v.pos, D.r * .5); if (bonk) { const into = -v.vel.dot(bonk.n); if (into > 0) { v.vel.addScaledVector(bonk.n, into * 1.1); v.thr *= .5; } }
+  const g = groundAt(v.pos.x, v.pos.y + 1.4, v.pos.z); v.pos.y = g + D.rest;
+  v.bank = damp(v.bank, clamp(-steerIn * .3, -1, 1), 5, dt); v.inner.rotation.set(0, 0, v.bank);
+  sync(v); for (const w of v.wheels) w.rotation.x -= fwdSpeed * dt / WHEEL_R;
+  audio.engine(true, clamp(Math.abs(fwdSpeed) / D.boost, .08, 1), 'car');
+}
+
 export const myShip = () => G.vehicles.find(v => v.owned);
 export function setShip(type) {
   const o = myShip(); G.ship = type; if (!G.owned.includes(type)) G.owned.push(type); if (!o) return;
@@ -187,12 +223,13 @@ function fly(dt) {
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;
-  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (v.pos.y > TOP) return G.api.toSpace(); }
+  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (!D.space && v.pos.y > (G.zone === 'kharuun' ? KTOP : TOP)) return G.zone === 'kharuun' ? G.api.toKharuunSpace() : G.api.toSpace(); }
   else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
+  else if (v.pos.distanceTo(KPOSV) < KR + 500) return G.api.toKharuun();
   // low and fast through a street knocks people over
-  if (!space && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
+  if (!space && G.zone === 'city' && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
   // traffic knocks
-  const car = !space && carAt(v.pos, D.r * .5);
+  const car = !space && G.zone === 'city' && carAt(v.pos, D.r * .5);
   if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
   v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
@@ -273,6 +310,7 @@ export function camera(dt) {
 }
 // ------------------------------------------------------------ interaction choice
 export function interaction() {
+  if (G.mode === 'drive') return G.veh ? { t: 'Get out', f: exitRover } : null;
   if (G.mode === 'fly') {
     const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
@@ -292,6 +330,7 @@ export function updatePlayer(dt) {
   P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
+  else if (G.mode === 'drive') { driveRover(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.group) animatePerson(rig, { sit: true, speed: 0 }, dt); } }
   else foot(dt);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }

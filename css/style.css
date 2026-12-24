@@ -245,7 +245,7 @@ body[data-mode="title"] #touch, body:not([data-mode]) #touch { display: none; }
 #tl-stick.on i { border-color: rgba(255, 233, 207, .6); }
 #tl-stick.on i::after { background: rgba(255, 233, 207, .6); }
 #tl-thr { --h: 190px; position: absolute; left: 172px; bottom: calc(30px + var(--safe-b)); width: 56px; height: var(--h); border-radius: 12px; border: 1.5px solid rgba(255, 233, 207, .45); background: rgba(28, 11, 16, .6); color: var(--cream); font: 600 12px var(--cond); text-align: center; pointer-events: auto; touch-action: none; }
-body:not([data-mode="fly"]) #tl-thr { display: none; }
+body:not([data-mode="fly"]):not([data-mode="drive"]) #tl-thr { display: none; }
 #tl-thr i { position: absolute; left: 50%; bottom: 14px; width: 8px; height: calc(100% - 28px); margin-left: -4px; border-radius: 4px; background: linear-gradient(var(--ember), var(--teal)); opacity: .55; }
 #tl-thr b { position: absolute; left: 4px; right: 4px; height: 20px; bottom: calc(4px + (100% - 28px) * var(--v, 0)); border-radius: 6px; background: var(--cream); opacity: .85; }
 #tl-thr.on { border-color: var(--teal); } #tl-thr.on b { background: var(--teal); opacity: 1; }
@@ -281,6 +281,7 @@ body.touch.hero .toasts { top: 262px; }
 body:not([data-mode="foot"]) .in-air { display: inline; }
 body[data-mode="foot"] :is([data-act="target"], [data-act="down"]),
 body:not([data-mode="foot"]) :is([data-act="aim"], [data-act="call"]) { display: none; }
+body[data-mode="drive"] :is([data-act="fire"], [data-act="jump"], [data-act="boost"], [data-act="missile"], [data-act="down"], [data-act="target"], [data-act="push"], [data-act="pull"], [data-act="cast"], [data-act="power"]) { display: none; }
 
 body.touch .tl { top: calc(112px + var(--safe-t)); left: 10px; width: min(280px, calc(100vw - 148px)); }
 body.touch .bl, body.touch .br { bottom: auto; top: calc(8px + var(--safe-t)); width: min(170px, calc(50vw - 66px)); padding: 5px 10px 6px; gap: 2px; }
