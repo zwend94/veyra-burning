@@ -78,6 +78,28 @@ function soften(g) {
   return g;
 }
 
+// ---------------------------------------------------------------- material and joints
+// Characters only: a cool rim at grazing angles and a small lift of their own colour, so a figure stands off a dark deck
+// with or without the post passes. Also fits the instanced crowd, whose colour is already in diffuseColor.
+export const figureMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0.14 });
+figureMat.onBeforeCompile = s => {
+  s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+outgoingLight += diffuseColor.rgb * (0.05 + rim * 0.7) + vec3(0.11, 0.15, 0.24) * rim; }
+#include <opaque_fragment>`);
+};
+// a low-poly ball about a joint pivot, so limbs stay joined however they bend
+const joint_ = (k, c, r, n, y = 0) => L(k, c, [[y - r, r * 0.4, r * 0.4], [y - r * 0.55, r * 0.9, r * 0.9], [y + r * 0.55, r * 0.9, r * 0.9], [y + r, r * 0.4, r * 0.4]], n, 1, 0, 0.5);
+const ACCENTS = [0xc4562a, 0x2b6e73, 0xd9a441, 0x8f3038, 0x4f8a4c];
+// One of three extra shapes in an accent colour, fixed by the look's own colours, so neighbours differ in outline
+function accent(k, lk, w) {
+  if (lk.hero || lk.trooper || lk.officer || lk.poncho !== undefined) return;
+  const h = ((lk.coat >>> 3) ^ (lk.coat2 >>> 7) ^ (lk.coat >>> 13) ^ Math.round(lk.height * 100)) >>> 0, kind = h % 3, n = by(lk, 8, 10, 14);
+  let c = lk.accent ?? ACCENTS[h % ACCENTS.length]; if (c === lk.coat) c = ACCENTS[(h + 2) % ACCENTS.length];
+  if (kind === 0) L(k, c, [[0.548, 0.097, 0.085, -0.012], [0.628, 0.096, 0.088, -0.024]], n, 1, 0, 0.5); // high collar
+  else if (kind === 1) L(k, c, [[0.462, 0.232 * w, 0.132, -0.004], [0.535, 0.19 * w, 0.108, -0.008], [0.586, 0.07, 0.064, -0.008]], n, 0.8, 0, 0.5); // short shoulder cape
+  else { B(k, -0.15 * w, 0.03, 0.035, 0.07, 0.12, 0.11, shade(c, 0.85)); B(k, -0.15 * w, 0.085, 0.035, 0.078, 0.028, 0.12, c); ribbon(k, c, (x, y) => 0.1 + 0.018 * Math.sin(PI * y / 0.6), [[-0.14 * w, 0.08], [0.12 * w, 0.5]], 0.028, 0.014, 0.12); } // satchel and strap
+}
+
 // ---------------------------------------------------------------- heads (origin at neck base)
 // skull and face rings; the sixth entry drops detail for simpler models
 function skull(lk, lv) {
@@ -158,14 +180,16 @@ function face(k, lk, lo) {
   for (const s of [-1, 1]) {
     if (lo) { disc(k, 0x17151a, s * ex, 0.172, ez + 0.002, 0.016, 0.009, 4, s * ry); continue; }
     const n = by(lk, 6, 7, 10);
-    disc(k, finned ? 0xd9a441 : 0xd8d2c8, s * ex, 0.171, ez, 0.0135, 0.0068, n, s * ry);
-    disc(k, 0x1b1512, s * (ex - 0.001) + Math.sin(s * ry) * 0.0015, 0.171, ez + 0.0014, 0.0058, 0.0064, n, s * ry);
-    const brow = sp === 'human' ? shade(lk.hair, 0.8) : shade(sk, 0.62), t = lk.stern ? 0.0055 : 0.0015;
-    ribbon(k, brow, (x, y) => front(rings, e, x, y), [[s * (ex - 0.017), 0.19 - t], [s * ex, 0.195], [s * (ex + 0.02), 0.19 + t]], 0.008, 0.006, 0.03);
+    disc(k, finned ? 0xd9a441 : 0xe4ded2, s * ex, 0.171, ez, 0.0152, 0.0078, n, s * ry);
+    disc(k, 0x1b1512, s * (ex - 0.001) + Math.sin(s * ry) * 0.0015, 0.171, ez + 0.0014, 0.007, 0.0076, n, s * ry);
+    const brow = sp === 'human' ? shade(lk.hair, 0.6) : shade(sk, 0.5), t = lk.stern ? 0.0055 : 0.0015;
+    ribbon(k, brow, (x, y) => front(rings, e, x, y), [[s * (ex - 0.017), 0.19 - t], [s * ex, 0.195], [s * (ex + 0.022), 0.19 + t]], 0.012, 0.007, 0.03);
     if (lv) ribbon(k, shade(sk, 0.72), (x, y) => front(rings, e, x, y), [[s * (ex - 0.014), 0.178], [s * ex, 0.1805], [s * (ex + 0.015), 0.177]], 0.004, 0.0035, 0.03);
     if (sp === 'human') L(k, shade(sk, 0.9), [[0.14, 0.006, 0.008, -0.004, s * 0.082], [0.155, 0.01, 0.014, -0.008, s * 0.085], [0.178, 0.011, 0.017, -0.01, s * 0.087], [0.192, 0.006, 0.01, -0.012, s * 0.085]], by(lk, 4, 6, 8));
   }
-  if (lo) return;
+  if (lo) { // crowd heads: one brow bar and a nose wedge
+    B(k, 0, 0.192, ez - 0.002, ex * 2 + 0.034, 0.011, 0.012, shade(sk, 0.55)); B(k, 0, 0.148, 0.09, 0.018, 0.045, 0.022, shade(sk, 0.93), { rx: -0.25 }); return;
+  }
   L(k, shade(sk, 0.97), [[0.126, 0.012, 0.008, 0.083], [0.134, 0.017, 0.016, 0.086], [0.145, 0.009, 0.017, 0.087], [0.178, 0.0055, 0.008, 0.085], [0.19, 0.003, 0.004, 0.084]], by(lk, 5, 6, 10), 1, 1);
   ribbon(k, shade(sk, 0.55), (x, y) => front(rings, e, x, y), [[-0.02, 0.109], [0, 0.106], [0.02, 0.109]], 0.0055, 0.003, 0.02);
   if (lv) ribbon(k, shade(sk, 0.82), (x, y) => front(rings, e, x, y), [[-0.013, 0.099], [0, 0.0975], [0.013, 0.099]], 0.006, 0.0025, 0.02);
@@ -244,8 +268,8 @@ function torsoGeo(k, lk) {
     CY(k, 0, 0.56, 0, 0.045, 0.06, 0.05, lk.skin, 10); B(k, 0, 0.36, -0.12, 0.17, 0.2, 0.04, shade(c, 0.75));
     return;
   }
-  const rings = at(lv, [[0.0, 0.14 * w, 0.094 * w], [0.06, 0.131 * w, 0.089 * w, 0, 0, 2], [0.12, 0.127 * w, 0.087 * w], [0.2, 0.14 * w, 0.097 * w, 0.002, 0, 1], [0.29, 0.161 * w, 0.109 * w, 0.006], [0.36, 0.175 * w, 0.112, 0.007, 0, 1],
-    [0.42, 0.183 * w, 0.112, 0.006], [0.47, 0.185 * w, 0.104, 0.001, 0, 2], [0.508, 0.173 * w, 0.092, -0.004], [0.536, 0.14 * w, 0.081, -0.006, 0, 1], [0.558, 0.098, 0.07, -0.006], [0.588, 0.056, 0.052, -0.006]]);
+  const rings = at(lv, [[0.0, 0.14 * w, 0.094 * w], [0.06, 0.131 * w, 0.089 * w, 0, 0, 2], [0.12, 0.119 * w, 0.084 * w], [0.2, 0.135 * w, 0.095 * w, 0.002, 0, 1], [0.29, 0.161 * w, 0.109 * w, 0.006], [0.36, 0.175 * w, 0.112, 0.007, 0, 1],
+    [0.42, 0.183 * w, 0.112, 0.006], [0.47, 0.194 * w, 0.106, 0.001, 0, 2], [0.508, 0.184 * w, 0.094, -0.004], [0.536, 0.148 * w, 0.082, -0.006, 0, 1], [0.558, 0.098, 0.07, -0.006], [0.588, 0.056, 0.052, -0.006]]);
   L(k, c, rings, n, 0.75, 3, 0.5);
   const fz = y => (y < 0.12 ? 0.09 : y < 0.29 ? lerp(0.09, 0.12, (y - 0.12) / 0.17) : 0.122) * (y < 0.3 ? w : 1) - 0.004;
   const zf = (x, y) => front(rings, 0.75, x, y), zb = (x, y) => { const [, , cz] = section(rings, y); return 2 * cz - zf(x, y); };
@@ -272,6 +296,7 @@ function torsoGeo(k, lk) {
     strip(shade(c, 0.76), [[-0.125, 0.37], [-0.062, 0.37]], 0.048, 0.006);
     strip(0xd9a441, [[-0.122, 0.395], [-0.064, 0.395]], 0.007, 0.009);
   }
+  accent(k, lk, w);
   if (lk.scarf !== undefined) {
     const s = lk.scarf;
     L(k, s, [[0.522, 0.09, 0.082, 0.004], [0.54, 0.1, 0.09, 0.004], [0.562, 0.085, 0.082, 0.002], [0.578, 0.082, 0.083, 0], [0.6, 0.058, 0.058, -0.006]], by(lk, 8, 10, 16), 1, 0);
@@ -357,7 +382,9 @@ function hipsGeo(k, lk) {
   L(k, lk.trousers, at(lv, [[-0.118, 0.045 * w, 0.045], [-0.098, 0.1 * w, 0.078, 0, 0, 1], [-0.036, 0.146 * w, 0.101 * w], [0.012, 0.145 * w, 0.101 * w, 0, 0, 2], [0.05, 0.137 * w, 0.096 * w]]), n, 0.8, 1, 0.5);
   const belt = lk.belt ?? 0x332a24;
   L(k, belt, [[0.014, 0.149 * w, 0.106 * w], [0.022, 0.152 * w, 0.109 * w, 0, 0, 2], [0.06, 0.149 * w, 0.107 * w, 0, 0, 2], [0.069, 0.144 * w, 0.102 * w]].filter(r => (r[5] || 0) <= lv), n, 0.8, 0, 0.5);
-  B(k, 0, 0.042, 0.108 * w, 0.05, 0.042, 0.012, lk.trooper || lk.officer ? 0x8f8aa0 : 0xd9a441);
+  // jacket hem standing off the belt
+  if (!lk.hero && !lk.trooper && !lk.robe && lk.poncho === undefined) L(k, shade(lk.coat, 0.82), [[-0.045, 0.172 * w, 0.126 * w], [0.064, 0.154 * w, 0.111 * w]], n, 0.8, 0, 0.5);
+  B(k, 0, 0.042, 0.128 * w, 0.05, 0.042, 0.012, lk.trooper || lk.officer ? 0x8f8aa0 : 0xd9a441);
   if (lk.hero || lk.trooper || lk.pouches) for (const [x, z, a] of [[0.1, 0.085, 0.55], [-0.09, -0.098, PI]]) { B(k, x * w, 0.012, z * w, 0.062, 0.075, 0.038, shade(belt, 1.5), { ry: a }); B(k, x * w, 0.04, z * w, 0.068, 0.022, 0.044, shade(belt, 1.15), { ry: a }); }
   if (lk.hero) { L(k, 0x4b3527, [[-0.142, 0.012, 0.022, -0.012, -0.168], [-0.125, 0.018, 0.033, -0.008, -0.17], [-0.06, 0.021, 0.04, 0.002, -0.17], [-0.002, 0.018, 0.038, 0.012, -0.166]], 10, 0.6); B(k, -0.16, 0.015, 0.0, 0.016, 0.07, 0.04, 0x332a24); }
   if (lk.apron !== undefined) B(k, 0, -0.08, 0.115 * w, 0.21 * w, 0.24, 0.014, lk.apron, { rx: -0.06 });
@@ -368,6 +395,7 @@ function thighGeo(k, lk, s) {
   const w = lk.build ?? 1, lv = lvl(lk), n = by(lk, 6, 8, 14);
   if (metal(lk)) { CY(k, 0, -0.2, 0, 0.04, 0.032, 0.36, lk.skin, 10); L(k, lk.coat, [[-0.285, 0.022, 0.008, 0.03], [-0.25, 0.035, 0.015, 0.03], [-0.09, 0.035, 0.015, 0.03], [-0.055, 0.022, 0.008, 0.03]], 8, 0.6); CY(k, 0, -THIGH, 0, 0.042, 0.042, 0.085, shade(lk.skin, 0.45), 10, { rz: PI / 2 }); return; }
   L(k, lk.trousers, at(lv, [[0.05, 0.03 * w, 0.035, 0, 0, 1], [0.03, 0.068 * w, 0.075 * w], [-0.04, 0.084 * w, 0.089 * w, 0, s * 0.003], [-0.12, 0.084 * w, 0.087 * w, 0, s * 0.004, 1], [-0.28, 0.069 * w, 0.072 * w], [-0.38, 0.059, 0.063, 0, 0, 1], [-THIGH - 0.008, 0.053, 0.056], [-THIGH - 0.036, 0.03, 0.033, 0, 0, 1]]), n, 0.9, 3, 0.5);
+  joint_(k, lk.trousers, 0.079 * w, by(lk, 6, 8, 14));
   if (lk.trooper || lk.robe || lk.tails) { // coat panels travel with the leg
     const c = lk.trooper ? 0x2e2e39 : lk.coat, len = lk.trooper ? -0.4 : lk.robe ? -0.45 : -0.24;
     panel(k, c, shade(c, 0.55), lk.trooper ? 0x6c4aa8 : shade(c, 0.65), s, 0.025, len, 0.094 * w, 0.099 * w, by(lk, 6, 9, 12));
@@ -378,6 +406,7 @@ function shinGeo(k, lk, s) {
   const lv = lvl(lk), n = by(lk, 6, 8, 14);
   if (metal(lk)) { CY(k, 0, -0.2, 0, 0.033, 0.026, 0.34, lk.skin, 10); L(k, lk.coat, [[-0.33, 0.046, 0.05, 0.006], [-0.22, 0.047, 0.052, 0.009], [-0.12, 0.042, 0.046, 0.01], [-0.08, 0.028, 0.03, 0.01]], 10, 0.8); CY(k, 0, -SHIN, 0, 0.03, 0.03, 0.07, shade(lk.skin, 0.45), 10, { rz: PI / 2 }); return; }
   const boot = lk.boot ?? 0x2e2623;
+  joint_(k, lk.trousers, 0.058, n);
   L(k, lk.trousers, at(lv, [[0.045, 0.028, 0.03, 0, 0, 1], [0.022, 0.056, 0.06], [-0.035, 0.06, 0.065, -0.001, 0, 1], [-0.1, 0.064, 0.072, -0.007], [-0.16, 0.059, 0.066, -0.005, 0, 2], [-0.23, 0.05, 0.055]]), n, 0.9, 1, 0.5);
   L(k, boot, at(lv, [[-SHIN - 0.025, 0.046, 0.052], [-0.37, 0.042, 0.048, 0, 0, 1], [-0.31, 0.047, 0.055], [-0.25, 0.058, 0.066, -0.004, 0, 2], [-0.19, 0.066, 0.074, -0.004]]), n, 0.85, 3, 0.5);
   L(k, shade(boot, 1.45), [[-0.218, 0.066, 0.074, -0.004], [-0.2, 0.072, 0.081, -0.004, 0, 1], [-0.18, 0.069, 0.077, -0.004]].filter(r => (r[5] || 0) <= lv), n, 0.85, 0, 0.5);
@@ -398,6 +427,7 @@ function upperGeo(k, lk, s) {
   const c = lk.sleeve ?? lk.coat;
   L(k, c, at(lv, [[0.058, 0.014 * w, 0.017, 0, -s * 0.022, 1], [0.045, 0.042 * w, 0.047 * w, 0, -s * 0.014], [0.018, 0.06 * w, 0.065 * w, 0, -s * 0.006], [-0.03, 0.062 * w, 0.065 * w, 0, 0, 1], [-0.1, 0.055 * w, 0.058 * w], [-0.2, 0.047, 0.05, 0, 0, 1], [-UPPER - 0.006, 0.039, 0.041], [-UPPER - 0.028, 0.02, 0.022, 0, 0, 1]]), n, 0.9, 3, 0.5);
   const cap = (col, rx, rz, cx, m) => L(k, col, at(lv, [[-0.096, rx * 0.86, rz * 0.9, 0, s * cx], [-0.04, rx, rz, 0, s * cx, 1], [0.02, rx * 0.95, rz * 0.96, 0, s * cx * 0.7], [0.058, rx * 0.7, rz * 0.74, 0, s * cx * 0.2], [0.078, rx * 0.25, rz * 0.3, 0, -s * 0.008]]), m, 0.85, 2, 0.5);
+  joint_(k, c, 0.062 * w, n);
   if (lk.trooper) { cap(0x3a3947, 0.078, 0.083, 0.012, by(lk, 7, 9, 12)); B(k, s * 0.089, -0.052, 0, 0.012, 0.022, 0.1, 0x8f8aa0); }
   else if (lk.hero && s > 0) { cap(0x2b6e73, 0.075, 0.084, 0.018, 14); L(k, 0xc9c2b4, [[-0.066, 0.008, 0.05, 0, 0.09], [-0.048, 0.008, 0.062, 0, 0.09]], 10, 0.7); }
   else if (lk.pad !== undefined && (s > 0) === (lk.padSide !== 'R')) cap(lk.pad, 0.073, 0.079, 0.014, by(lk, 7, 9, 12));
@@ -427,7 +457,9 @@ function foreGeo(k, lk, s) {
   }
   const c = lk.sleeve ?? lk.coat, hand = lk.glove ?? lk.skin, bare = lk.bare, lv = lvl(lk), n = by(lk, 5, 7, 14);
   L(k, bare ? lk.skin : c, at(lv, [[0.04, 0.022, 0.024, 0, 0, 1], [0.022, 0.041, 0.043], [-0.02, 0.047, 0.049], [-0.08, 0.047, 0.05, 0, 0, 1], [-0.17, 0.04, 0.043, 0, 0, 2], [-0.262, bare ? 0.027 : 0.033, bare ? 0.031 : 0.037]]), n);
-  L(k, bare || lk.cuff !== undefined ? lk.cuff ?? 0x332a24 : shade(c, 0.7), [[-0.264, 0.035, 0.039], [-0.252, 0.039, 0.044], [-0.215, 0.042, 0.047], [-0.204, 0.039, 0.044]].filter((_, i) => lv || i % 2 === 0), n, 1, 0);
+  joint_(k, bare ? lk.skin : c, 0.046, by(lk, 6, 8, 12));
+  // gloves get a flared gauntlet cuff in their own colour
+  L(k, lk.glove ?? (bare || lk.cuff !== undefined ? lk.cuff ?? 0x332a24 : shade(c, 0.7)), [[-0.264, 0.035, 0.039], [-0.252, 0.039, 0.044], [-0.215, 0.044, 0.049], [-0.204, lk.glove === undefined ? 0.039 : 0.05, lk.glove === undefined ? 0.044 : 0.056]].filter((_, i) => lv || i % 2 === 0), n, 1, 0);
   handGeo(k, lk, s, hand);
 }
 
@@ -479,7 +511,7 @@ function geos(lk) {
   const parts = { hips: mk(hipsGeo), torso: mk(torsoGeo), head: mk(headGeo), armL: mk(upperGeo, 1), armR: mk(upperGeo, -1), foreL: mk(foreGeo, 1), foreR: mk(foreGeo, -1), legL: mk(thighGeo, 1), legR: mk(thighGeo, -1), shinL: mk(shinGeo, 1), shinR: mk(shinGeo, -1), footL: mk(footGeo), footR: mk(footGeo), gun: mk(gunGeo) };
   if (lk.hero) { const k = new Kit(); B(k, -0.172, 0.04, -0.012, 0.03, 0.075, 0.042, 0x6f4a34, { rx: -0.3 }); parts.holstered = k; }
   c = {};
-  for (const n in parts) { c[n] = parts[n].build(); if (c[n].userData.lit) soften(c[n].userData.lit.geometry); }
+  for (const n in parts) { c[n] = parts[n].build({ mat: figureMat }); if (c[n].userData.lit) soften(c[n].userData.lit.geometry); }
   c.cloth = cloth;
   cache.set(key, c); return c;
 }
@@ -727,18 +759,21 @@ export function crowdParts() {
   const head = sp => one(k => headGeo(k, { species: sp, skin: { human: 0xc48a64, horned: 0xa8664c, crested: 0x8d9478, finned: 0x6f98a0, automaton: 0xa9a293 }[sp], hair: 0x2a1f1a, hairStyle: sp === 'human' ? 0 : -1, coat2: W, grunt: true }, true));
   return {
     torso: one(k => {
-      const R = [[0, 0.14, 0.096], [0.13, 0.128, 0.089], [0.36, 0.178, 0.116], [0.5, 0.19, 0.104], [0.57, 0.148, 0.083], [0.632, 0.05, 0.046]], zf = (x, y) => front(R, 0.8, x, y);
+      const R = [[0, 0.14, 0.096], [0.13, 0.116, 0.084], [0.36, 0.182, 0.118], [0.5, 0.214, 0.108], [0.565, 0.19, 0.09], [0.632, 0.055, 0.05]], zf = (x, y) => front(R, 0.8, x, y);
       L(k, W, R, 8, 0.8, 3, 0.5);
       L(k, K, [[-0.08, 0.09, 0.066], [-0.045, 0.137, 0.096], [0.06, 0.145, 0.104]], 8, 0.8, 3, 0.5);
       ribbon(k, D, zf, [[0, 0.07], [0, 0.5]], 0.018, 0.005, 0.2); for (const s of [-1, 1]) ribbon(k, D, zf, [[s * 0.02, 0.45], [s * 0.065, 0.59]], 0.032, 0.008, 0.2);
+        L(k, D, [[0.6, 0.07, 0.066], [0.665, 0.062, 0.06]], 8, 1, 0); // collar
+        L(k, K, [[0.045, 0.15, 0.108], [0.085, 0.14, 0.1]], 8, 0.8, 0, 0.5); // belt
+        L(k, W, [[-0.075, 0.168, 0.12], [0.046, 0.147, 0.106]], 8, 0.8, 0, 0.5); // coat hem
     }),
     robe: one(k => {
       L(k, W, [[-0.56, 0.22, 0.17], [-0.2, 0.17, 0.125], [0.1, 0.14, 0.1], [0.34, 0.178, 0.12], [0.53, 0.205, 0.105], [0.63, 0.06, 0.058]], 9, 0.85);
       L(k, D, [[0.06, 0.149, 0.11], [0.12, 0.147, 0.108]], 9, 0.85, 0); B(k, 0, -0.24, 0.158, 0.02, 0.62, 0.012, D, { rx: -0.11 });
     }),
     head: { human: head('human'), horned: head('horned'), crested: head('crested'), finned: head('finned'), automaton: head('automaton') },
-    arm: one(k => { L(k, W, [[0.048, 0.03, 0.034], [0.012, 0.062, 0.064], [-0.3, 0.043, 0.045], [-0.5, 0.032, 0.035]], 6); B(k, 0, -0.56, 0, 0.038, 0.12, 0.064, D); }),
-    leg: one(k => { L(k, W, [[0.02, 0.074, 0.08], [-0.42, 0.055, 0.06], [-0.74, 0.042, 0.046]], 6); B(k, 0, -0.74, 0.004, 0.1, 0.12, 0.12, K); B(k, 0, -0.82, 0.05, 0.108, 0.06, 0.22, K); }),
+    arm: one(k => { L(k, W, [[0.055, 0.042, 0.046], [0.008, 0.068, 0.07], [-0.3, 0.05, 0.052], [-0.5, 0.032, 0.035]], 6); L(k, D, [[-0.51, 0.046, 0.05], [-0.45, 0.044, 0.048]], 6, 1, 0); B(k, 0, -0.56, 0, 0.038, 0.12, 0.064, D); }),
+    leg: one(k => { L(k, W, [[0.04, 0.05, 0.055], [-0.02, 0.082, 0.086], [-0.42, 0.062, 0.066], [-0.74, 0.042, 0.046]], 6); B(k, 0, -0.74, 0.004, 0.1, 0.12, 0.12, K); B(k, 0, -0.82, 0.05, 0.108, 0.06, 0.22, K); }),
   };
 }
 
