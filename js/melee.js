@@ -2,7 +2,7 @@
 import { G, V3, clamp, damp } from './core.js';
 import { lineClear, groundAt } from './world.js';
 import { inp, down, hit } from './input.js';
-import { flash, particle, sparks, shake } from './fx.js';
+import { flash, sparks, shake } from './fx.js';
 import { COL, hostile, fling, breakGuard } from './combat.js';
 import { eachPerson } from './crowd.js';
 import { addFocus } from './powers.js';
@@ -13,7 +13,7 @@ import { bump } from './journal.js';
 
 export const BLADE_SLOT = 3;
 const HOLD = .35, CHAIN = .45, DEFLECT = .25, BLADE_COL = 0xffb347, a = V3(), b = V3();
-// dur seconds; trail: blade yaw from/to, elevation from/to, strike start/end (matches the swing poses in people.js)
+// dur seconds; trail: blade yaw from/to, elevation from/to (unused: people.js draws the arc from the blade itself), strike start/end (matches the swing poses in people.js)
 const SWINGS = {
   0: { dur: .42, dmg: 32, reach: 2.6, arc: 55, trail: [1.9, -2, .35, -.25, .2, .5], pitch: 1 },
   1: { dur: .42, dmg: 32, reach: 2.6, arc: 55, trail: [-2, 1.9, -.2, .4, .2, .5], pitch: 1.1 },
@@ -80,13 +80,6 @@ function strike() {
   });
   if (n) shake.v = Math.min(1, shake.v + (kind === 'heavy' ? .4 : .07));
 }
-function trail() {
-  const P = G.player, { S, t, yaw } = swing, [y0, y1, e0, e1, s0, s1] = S.trail; if (t < s0 || t > s1 + .06) return;
-  for (let i = 0; i < 4; i++) {
-    const u = clamp((t - s0 - i * .02) / (s1 - s0), 0, 1), k = u * u * (3 - 2 * u), an = yaw + y0 + (y1 - y0) * k, el = e0 + (e1 - e0) * k;
-    for (const r of [1.15, 1.45, 1.75]) particle(P.pos.x + Math.sin(an) * Math.cos(el) * r, P.pos.y + .35 + Math.sin(el) * r, P.pos.z + Math.cos(an) * Math.cos(el) * r, 0, 0, 0, BLADE_COL, .2, .13);
-  }
-}
 // Call from the on-foot update before the body moves. armed: the blade is the chosen weapon.
 export function updateMelee(dt, B, armed) {
   const P = G.player, pressed = hit('fire');
@@ -108,7 +101,7 @@ export function updateMelee(dt, B, armed) {
   if (swing) {
     swing.t += dt / swing.S.dur;
     if (!swing.done && swing.t >= (swing.S.trail[4] + swing.S.trail[5]) / 2) { swing.done = true; strike(); }
-    trail(); if (swing.t >= 1) { swing = null; next = CHAIN; }
+    if (swing.t >= 1) { swing = null; next = CHAIN; }
   } else if ((next -= dt) <= 0) chain = 0;
   P.combo = chain;
   if (lunge) { B.v.x = lunge.x; B.v.z = lunge.z; if ((lunge.t -= dt) <= 0) { B.v.x = B.v.z = 0; lunge = null; } }
