@@ -64,6 +64,7 @@ export const DEFS = Object.fromEntries([
   D('coolant', 'material', 1, 99, 48, 'Coolant', 'Cold blue gel in a sealed can. Traders want it too.'),
   D('lumen', 'material', 2, 99, 90, 'Lumen glass', 'Glass that keeps a little light. Keystones are cut from it.'),
   D('saltroot', 'trade', 0, 99, 22, 'Saltroot', 'Crates of the stuff. Cheap in Halden, dear in orbit.'),
+  D('quiet', 'trade', 2, 99, 210, 'Quiet glass', 'Listener shards. They hum when nobody speaks. Customs dislike them.'),
   D('medgel', 'trade', 1, 99, 140, 'Medgel', 'Hospital stock, bought and sold by the crate.'),
 ].map(d => [d.id, d]));
 export const def = id => (Object.hasOwn(DEFS, id) ? DEFS[id] : null);

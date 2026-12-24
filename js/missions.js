@@ -7,6 +7,7 @@ import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
+import { createTrade } from './trade.js';
 import { createTrials, COURSES } from './trials.js';
 import { createJourney, open as tripOpen } from './journey.js';
 import { createDeadWeight } from './deadweight.js';
@@ -591,21 +592,10 @@ function cassiusShop() {
     }), leave], true);
 }
 
-const GOODS = { saltroot: ['Saltroot', 22], coolant: ['Coolant', 48], lumen: ['Lumen glass', 90], medgel: ['Medgel', 140] };
-const MARKET = { ngozi: { saltroot: 0.7, coolant: 1.15, lumen: 1.25, medgel: 1.1 }, trader: { saltroot: 1.3, coolant: 0.72, lumen: 1.05, medgel: 1.3 }, moth: { saltroot: 1.1, coolant: 1.2, lumen: 0.72, medgel: 0.75 } };
-const drift = () => (G.flags.drift ||= {});
-const price = (who, g) => GOODS[g][1] * MARKET[who][g] * (1 + (drift()[who + g] || 0));
-const nudge = (who, g, d) => { drift()[who + g] = clamp((drift()[who + g] || 0) + d, -0.4, 0.4); };
-function marketShop(who) {
-  const opts = [];
-  for (const g in GOODS) {
-    // selling is priced as if the drop it causes had already happened, so buying and selling back always loses
-    const m = R.vendorMul(who), buy = Math.ceil(price(who, g) * m), have = G.cargo[g] || 0, after = 1 + Math.max(-0.4, (drift()[who + g] || 0) - 0.06), sell = Math.floor(GOODS[g][1] * MARKET[who][g] * after * 0.78 / Math.max(1, m));
-    opts.push({ t: `Buy ${GOODS[g][0]} (${buy} cr)`, note: `Holding ${have}`, off: G.credits < buy || cargoRoom() <= 0, f: later(() => { if (spend(buy)) { G.cargo[g] = have + 1; nudge(who, g, 0.06); G.api.save(); } marketShop(who); }) });
-    if (have) opts.push({ t: `Sell ${GOODS[g][0]} (${sell} cr)`, f: later(() => { G.cargo[g] = have - 1; G.credits += sell; nudge(who, g, -0.06); audio.sfx('buy'); G.api.save(); marketShop(who); }) });
-  }
-  choose(NPC[who][0], `${G.credits} cr. Hold ${R.HOLD - cargoRoom()}/${R.HOLD}`, NPC[who][3 + stage()], [...opts, leave], true);
-}
+const trade = createTrade({ toast, spend, leave, name: id => NPC[id][0], line: id => NPC[id][3 + stage()],
+  choose: (name, sub, text, opts, wide, onClose) => ui.choose({ name, sub, text, opts, wide, onClose }),
+  calm: () => !ui.isOpen() && !missions.hot() && !job && G.player.alive && G.mode !== 'auto',
+  raid: () => { const c = copy(G.api.playerPos()); startJob({ title: 'Toll dodging', kind: 'raiders', reward: worth(80, 400), steps: [kill('See off the raiders', { hot: true, zone: G.zone, range: 1e5, at: () => c, label: 'Raiders', spawn: b => b.ships('scrapper', 'pirate', 3, off(c, 0, 60, -420), { spread: 90, name: 'Raider', skill: .3 }) })] }); } });
 
 // ---------------------------------------------------------------- gear and crafting
 const effects = it => Object.entries(it.fx).map(([k, v]) => G.api.effect(k, v)).join(', ');
@@ -704,8 +694,7 @@ function services(id) {
       ['Odessa', 'Nobody. That is how things go dark. Vane at the Tether Spire has a lamp for it. You will want a repair kit, and a ship you have actually looked at.', 'I will light it.']], () => startJob(makeJob('journey')))) }] : []), { t: 'Workshop', f: later(odessaShop) }, { t: 'Hangar: ships, paint, modules', f: later(() => G.api.hangar?.()) }, gearOpt(id), craftOpt(id)];
     case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }, gearOpt(id), craftOpt(id)];
     case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }, { t: 'Shipyard and hangar', f: later(() => G.api.hangar?.('yard')) }];
-    case 'ngozi': case 'trader': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
-    case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }, gearOpt(id), cards(id, 2)];
+    case 'moth': return [gearOpt(id), cards(id, 2)];
     case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }, ...(id === 'pim' ? [] : [cards(id, id === 'bar' ? 1 : 0)])];
     case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }, cards(id, 2)];
     case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => { G.api.clearHeat(); stands([['syndicate', 2]]); }, G.heat <= 0),
@@ -905,7 +894,7 @@ export const missions = {
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    for (const k in G.flags.drift) G.flags.drift[k] *= Math.exp(-dt / 400);
+    trade.update(dt);
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
@@ -950,7 +939,7 @@ export const missions = {
     if (story && cur(story).talk === id) return cur(story).onTalk();
     if (id === 'ledger') return jobBoard();
     const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
-    choose(n[0], n[1], line, [...services(id), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], pick(RUMOURS), 'Noted.']])) }, leave]);
+    choose(n[0], n[1], line, [...(trade.sells(id) ? [{ t: 'Trade goods', f: later(() => trade.shop(id)) }] : []), ...services(id), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -967,7 +956,7 @@ export const missions = {
     const pool = [...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
-      { t: 'What is the talk?', f: later(() => converse([[who, pick(RUMOURS), 'Interesting.']])) },
+      { t: 'What is the talk?', f: later(() => converse([[who, trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },
       { t: 'Got any work?', off: !!job, f: later(() => (Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
         : converse([[who, pick(pool) || 'Not today.', 'Fair enough.']]))) },
       { t: 'Here, for your trouble (25 cr)', note: 'Calm', off: !!met[key] || G.credits < 25, f: later(() => { if (spend(25)) { met[key] = 1; sway(2); stands([['traders', .5]]); G.api.save(); converse([[who, 'For me? Nobody hands anything out up here. Thank you.', 'Mind how you go.']]); } }) },
