@@ -5,6 +5,8 @@ import { audio } from './audio.js';
 import * as E from './economy.js';
 import * as R from './rpg.js';
 
+// The dice behind a stop on the way: whether a loaded ship is met, by whom, and whether a bluff works. Tests replace `roll`; nothing else reads it.
+export const dice = { roll: () => Math.random() };
 const HEAR = 6; // seconds between two radio lines, so neither is cut off
 export function createTrade(H) {
   const { choose, toast, spend, leave, line, name, calm, raid } = H;
@@ -33,7 +35,7 @@ export function createTrade(H) {
     let done = false; const take = o => { if (done) return; done = true; G.frozen = false; o.do(); }; G.frozen = true; audio.sfx('radio', { vol: .5 });
     choose(who, sub, text, opts.map(o => ({ ...o, f: () => take(o) })), true, () => { G.frozen = false; queueMicrotask(() => take(opts[0])); });
   }
-  const officer = (choice, bonus) => settle(E.customs(G.cargo, choice, { credits: G.credits, bonus, rnd: Math.random }));
+  const officer = (choice, bonus) => settle(E.customs(G.cargo, choice, { credits: G.credits, bonus, rnd: dice.roll }));
   function customs(r) {
     const bribe = Math.ceil(r.value * .2), nerve = Math.max(0, Math.min(.3, (G.rpg?.level || 1) * .01 + (G.rpg?.standing?.dominion || 0) * .002));
     stop('Customs cutter', `Your hold: about ${r.value} cr`, r.text, [
@@ -55,13 +57,13 @@ export function createTrade(H) {
     if (here) {
       const m = marketAt(here); if (m && here !== last) E.see(G.flags, m.who, R.vendorMul(m.who));
       // a hold that came in by taxi, or too quickly to be met, is looked at on the pad
-      if (trip && here !== trip.from && !trip.done && calm() && !G.api.place(here).under) { trip.done = true; const r = E.risk(G.flags, G.cargo, { from: trip.from, to: here, heat: G.heat, rnd: Math.random }); if (r?.kind === 'customs') customs(r); }
+      if (trip && here !== trip.from && !trip.done && calm() && !G.api.place(here).under) { trip.done = true; const r = E.risk(G.flags, G.cargo, { from: trip.from, to: here, heat: G.heat, rnd: dice.roll }); if (r?.kind === 'customs') customs(r); }
       last = here; trip = null; return;
     }
     if (last && !trip) trip = { from: last, t: 0, done: false };
     if (!trip || trip.done || G.mode !== 'fly' || !calm() || G.heat > 0) return;
     if ((trip.t += dt) < 14) return; trip.done = true;
-    const r = E.risk(G.flags, G.cargo, { from: trip.from, to: null, heat: G.heat, rnd: Math.random }); if (r) (r.kind === 'customs' ? customs : pirates)(r);
+    const r = E.risk(G.flags, G.cargo, { from: trip.from, to: null, heat: G.heat, rnd: dice.roll }); if (r) (r.kind === 'customs' ? customs : pirates)(r);
   }
   return {
     shop, sells: who => !!at(who),

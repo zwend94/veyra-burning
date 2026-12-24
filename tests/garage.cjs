@@ -7,7 +7,7 @@ require('./lib.cjs').run(async p => {
     // a car as hijack() leaves it, set down beside the pad
     H.stolen = (m, c) => { const s = P.pos, v = Pl.makeVehicle('skycar', 'city', s.clone().set(s.x + 6, s.y, s.z), 0, false, { model: m, color: c }); v.taken = true; return v; };
   });
-  const open = async () => { await p.evaluate(() => VB.G.api.hangar('garage')); await p.waitForTimeout(120); };
+  const open = async () => { await p.evaluate(() => VB.G.api.hangar('garage')); await p.waitForTimeout(400); };   // a sheet ignores clicks for its first 180 ms
   await p.evaluate(() => { H.stolen(4, 0xc4562a); H.run(.2); }); await open(); await p.shot('garage');
   const kept = await p.evaluate(() => { const ok = H.press('keep'), g = C.garage(); return { ok, cars: g.cars, cr: VB.G.credits, out: !!C.outside(g.cars[0]), again: !!C.waiting() }; });
   p.ok(kept.ok && kept.cars.length === 1 && kept.cars[0].m === 4 && kept.cr === 4850 && kept.out && !kept.again, `new plates keep the car ${JSON.stringify(kept)}`);

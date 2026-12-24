@@ -8,7 +8,8 @@ await p.evaluate(async () => {
   const sees = q => Math.abs(q.y - VB.P.pos.y) < 2 && lineClear(VB.cam.position, chest(q));
   window.T = {
     folk: () => (VB.G.places.find(q => q.id === 'halden').people.filter(a => !a.in)),
-    named: () => Object.values(VB.G.npcs).filter(n => n.zone === 'city' && n.place === 'halden' && !n.hidden).sort((a, b) => ((sees(b) && dist(b) < 40) - (sees(a) && dist(a) < 40)) || dist(a) - dist(b)),
+    // the nearest one: a long view across the plaza can show somebody a minute's walk away
+    named: () => Object.values(VB.G.npcs).filter(n => n.zone === 'city' && n.place === 'halden' && !n.hidden).sort((a, b) => dist(a.pos) - dist(b.pos)),
     dist, sees,
     // waypoints over the district's walk graph, from the player to the node nearest q
     route(q) {

@@ -5,8 +5,12 @@ require('./lib.cjs').run(async p => {
   await p.go(() => { VB.spawnAt('halden'); B.sim(.3); return 1; });
 
   // walk the player next to a point, as the cantina test does
-  const walk = (x, y, z) => p.go(([x, y, z]) => { VB.P.body.p.set(x + 1.2, y + .1, z); B.sim(.2); return 1; }, [x, y, z]);
-  const handles = () => p.go(() => VB.G.handles.filter(h => h.zone === 'city').map(h => [h.pos.x, h.pos.y, h.pos.z]));
+  // (from whichever side offers the encounter's own prompt, facing it: a hangar terminal or a door can be the nearer choice from another)
+  const walk = (x, y, z) => p.go(([x, y, z]) => { const h = VB.G.handles.find(h => h.pos.x === x && h.pos.z === z), own = () => h && B.prompt().includes(typeof h.label === 'function' ? h.label() : h.label);
+    for (let i = 0; i < 8 && !(i && own()); i++) { const a = i * .785; VB.P.body.p.set(x + Math.cos(a), y + .1, z + Math.sin(a)); B.sim(.1); B.face(x, y + 1, z, 1); B.sim(.1); } if (h && !own()) throw new Error('its prompt never shows: ' + h.label + ' / ' + B.prompt()); return B.prompt(); }, [x, y, z]);
+  // the handles the encounter itself added: those not in the city before its jump (street doors, hangars, lifts are not its)
+  const handles = () => p.go(() => VB.G.handles.filter(h => h.zone === 'city' && !(window.__pre || []).includes(h)).map(h => [h.pos.x, h.pos.y, h.pos.z]));
+  const jump = id => p.go(id => { window.__pre = VB.G.handles.slice(); return VB.missions.encounterJump(id); }, id);
   const state = () => p.go(() => {
     const m = VB.missions, job = m.jobObjective();
     return { job: job && job.title, text: job && job.text, ents: VB.G.ents.length, alive: VB.G.ents.filter(e => e.kind === 'troop' && e.alive).length, troops: VB.G.ents.filter(e => e.kind === 'troop').length, handles: VB.G.handles.length, credits: VB.G.credits, markers: m.markers().filter(k => k.kind === 'job').length };
@@ -32,7 +36,7 @@ require('./lib.cjs').run(async p => {
     // each one starts from the same spot, with the Dominion neutral (kindling wins lower it)
     await p.go(() => { VB.missions.abandonJob(); VB.G.rpg.standing.dominion = 0; VB.spawnAt('halden'); B.sim(.3); return 1; });
     const before = await state();
-    const started = await p.go(id => VB.missions.encounterJump(id), id);
+    const started = await jump(id);
     await p.sim(.4);
     const mid = await state();
     p.ok(started && mid.job, `${id}: starts as a job (${mid.job || 'none'}: ${mid.text || ''})`);
@@ -64,7 +68,7 @@ require('./lib.cjs').run(async p => {
   // Dominion checkpoint, both ways: waved through when the Dominion is not against the player, a fight when it is
   await p.go(() => { VB.missions.abandonJob(); VB.G.rpg.standing.dominion = -20; VB.step(.1); return 1; });
   const hostile = await state();
-  await p.go(() => VB.missions.encounterJump('checkpoint'));
+  await jump('checkpoint');
   await p.sim(.4);
   const hot = await state();
   p.ok(hot.alive > hostile.alive, `checkpoint (hostile): troopers come out (${hot.alive - hostile.alive} new)`);
@@ -76,4 +80,14 @@ require('./lib.cjs').run(async p => {
   // Unknown id is refused without starting anything
   const none = await p.go(() => VB.missions.encounterJump('no-such-encounter'));
   p.ok(!none, 'unknown encounter id starts nothing');
+
+  // street events come up where somebody can stand: within reach there is level ground and no wall
+  const placed = await p.go(async () => {
+    const W = await import('/js/world.js'), out = { n: 0, bad: 0, none: 0 }, P = VB.P, G = VB.G; G.api.clearHeat();
+    const stand = q => { for (let i = 0; i < 17; i++) { const a = i * .785, d = i ? (i > 8 ? 2.4 : 1.2) : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = W.groundAt(x, q.y + .4, z); if (Math.abs(g - (q.y - 1.1)) < 3 && !W.solid(x, g + 1, z, .35, .8).length) return true; } return false; };
+    for (const id of ['court', 'sump', 'halden']) { VB.spawnAt(id); B.sim(.1); const pl = G.places.find(q => q.id === id), N = pl.nodes.filter((n, i) => pl.links[i].length);
+      for (let i = 0; i < 40; i++) { const k = N[Math.floor(i / 40 * N.length)]; P.body.p.set(k[0], k[1] + .1, k[2]); P.pos.set(k[0], k[1] + 1.1, k[2]); const q = VB.missions.eventJump(); if (!q) { out.none++; continue; } out.n++; if (!stand(q)) out.bad++; } }
+    return out;
+  });
+  p.ok(placed.n > 100 && !placed.bad, `street events are placed where somebody can stand ${JSON.stringify(placed)}`);
 }).catch(e => { console.log(e); process.exit(1); });

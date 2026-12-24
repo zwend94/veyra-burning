@@ -143,7 +143,7 @@ const board = (text, o = {}) => step(text, {
 // How far it got is in G.flags[key]; each part is a checkpoint. o.end(true) runs when all are done, o.end(false) when interrupted
 const stages = (list, key, o = {}) => {
   let i = 0; const c = () => list[i];
-  const s = { cp: true, get hot() { return c().hot; }, get text() { return c().text; }, get hint() { return c().hint; }, marker: () => c().marker?.(), sub: () => c().sub?.() };
+  const s = { cp: true, get hot() { return c().hot; }, get fight() { return c().fight; }, get text() { return c().text; }, get hint() { return c().hint; }, marker: () => c().marker?.(), sub: () => c().sub?.() };
   s.start = () => { s.failed = null; s.over = false; i = clamp(G.flags[key] | 0, 0, list.length - 1); c().start(); };
   s.tick = dt => {
     const ok = c().tick(dt); s.failed = c().failed; if (s.failed || !ok) return false;
@@ -154,7 +154,7 @@ const stages = (list, key, o = {}) => {
   return s;
 };
 // Spawn once the player is close, finish when every target is down
-const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ...o }) => step(text, {
+const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ...o }) => Object.assign(step(text, {
   marker: () => ({ zone, pos: at(), label }),
   tick: (s, b) => {
     if (!s.d.foes) { if (G.zone === zone && G.api.playerPos().distanceTo(at()) < range) s.d.foes = spawn(b, s); return false; }
@@ -163,7 +163,7 @@ const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ..
   },
   sub: s => (s.d.foes ? `${s.d.foes.filter(e => e.alive).length} left` : ''),
   ...o,
-});
+}), { fight: true });
 const interact = (text, { zone, at, label, r = 3, times = 1, ...o }) => step(text, {
   marker: () => ({ zone, pos: at(0), label }),
   start: (s, b) => {
@@ -721,13 +721,15 @@ function services(id) {
 // Street encounters on foot (js/encounters.js); they wait for no story step marked hot
 const encounters = createEncounters({ step, bag, kill, converse, sway, stands, worth, calm: () => !(story && cur(story).hot) });
 function newEvent() {
-  const p = G.api.playerPos(), a = rand(0, 6.283);
+  const p = G.api.playerPos(); let a = rand(0, 6.283);
   if (G.zone === 'city') {
     { const e = aloft.event(p, a); if (e) { event = e; return; } }
     if (!G.api.onFoot() || !G.api.dockedAt() || G.api.place(G.api.dockedAt()).under) return; // nothing spawns inside walls
+    // 24 m off in the first direction with somewhere to stand: not in a wall, not past an edge
+    const at = a => off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24); let n = 0; while (n < 16 && !G.api.footing(at(a + n * .3927))) n++; if (n > 15) return; a += n * .3927;
     const enc = encounters.roll(p, a);
     if (enc) { event = enc; toast(enc.shout); return; }
-    event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
+    event = { zone: 'city', pos: at(a), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
       steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
     toast('A shout nearby: someone is being mugged.');
   } else {
@@ -931,6 +933,8 @@ export const missions = {
   // Testing: start the street encounter with this id just ahead of the player
   encounterJump(id) { const e = encounters.make(id, G.api.playerPos()); return e ? startJob(e.make(e.pos)) : false; },
   encounterIds: () => encounters.ids(),
+  // Testing: roll a street event now and say where it is
+  eventJump() { event = null; newEvent(); const e = event; event = null; return e && e.pos; },
   // Testing: start calling chapter n (from 0) at step k
   callingJump(n, k = 0) {
     halt(calling); calling = null; G.flags.hushQ = n; G.flags.hushHeard = n + 1;
@@ -973,5 +977,6 @@ export const missions = {
   startTrial: id => startJob(makeJob('trial_' + id)),
   // A step that must not be disturbed is running
   hot: () => [story, job, calling].some(q => q && cur(q).hot),
+  fighting: () => [story, job, calling].some(q => q && cur(q).fight),   // the step under way is a fight that starts over when loaded
   jobTitle() { return job ? job.title : null; },
 };

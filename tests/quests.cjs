@@ -1,10 +1,10 @@
 // The five side quests of quests.js, one per run, played through input: node tests/quests.cjs heist|rescue|investigation|escort|rivalry
 const QUESTS = {
-  heist: { at: 'deeps', giver: 'lusk', ask: 'assessor', got: 'sold|burned', want: 'burned', mul: .9 },
-  rescue: { at: 'deeps', giver: 'ferrin', ask: 'look worried', want: 'den', mul: 1.2 },
-  investigation: { at: 'canopy', giver: 'marsh', ask: 'wrong with the clinic', want: 'exposed', mul: .8 },
-  escort: { at: 'canopy', giver: 'ngozi', ask: 'long face', want: 'hungry', mul: .8 },
-  rivalry: { at: 'glass', giver: 'jinx', ask: 'best runs', want: 'partner', mul: .85 },
+  heist: { at: 'deeps', giver: 'lusk', ask: 'assessor', got: 'sold|burned', want: 'burned', prices: ['ngozi', 'trader', 'moth', 'vessa', 'lusk', 'cobb'].map(t => [t, '*', .9]) },
+  rescue: { at: 'deeps', giver: 'ferrin', ask: 'look worried', want: 'den', prices: [['lusk', '*', 1.2]] },
+  investigation: { at: 'canopy', giver: 'marsh', ask: 'wrong with the clinic', want: 'exposed', prices: [['ngozi', 'medgel', .8]] },
+  escort: { at: 'canopy', giver: 'ngozi', ask: 'long face', want: 'hungry', prices: [['moth', 'saltroot', .8], ['vessa', 'saltroot', .8]] },
+  rivalry: { at: 'glass', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
 };
 const name = process.argv[2] || 'heist', Q = QUESTS[name];
 if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); process.exit(1); }
@@ -32,7 +32,7 @@ require('./lib.cjs').run(async p => {
         const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test((b.querySelector('.tx') || b).textContent)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
-      async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+      async job(id, ask) { if (!(await H.use(H.npc(id), new RegExp('Talk to.*' + id, 'i')))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
       async board() {
         const v = G.vehicles.find(v => v.owned && v.zone === G.zone); if (!v) return false;
         await pilot.walk(() => ({ x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }), () => /Board/.test(prompt()), 90);
@@ -111,11 +111,11 @@ require('./lib.cjs').run(async p => {
   const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.econ?.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
   p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
   p.ok(end.saved === Q.want, 'the save remembers it');
-  p.ok(end.prices.includes(String(Q.mul).replace(/^0/, '')) || end.prices.includes(String(Q.mul)), `the choice moves a price for good (${end.prices})`);
+  const moved = Object.values(JSON.parse(end.prices)).map(x => `${x.who} ${x.good} ${x.mul}`).sort().join(', '), due = Q.prices.map(x => x.join(' ')).sort().join(', '); p.ok(moved === due, `the choice moves exactly its prices for good (${moved})`);
   // the grain run ends a district away from its giver, so fly home to ask
   if (name === 'escort') p.ok(await p.go(async () => (await H.board()) && H.land('canopy', 300)), 'flew back to the Canopy');
   const again = await p.go(async ({ giver, ask }) => {
-    if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), /Talk to/))) return { talked: false };
+    if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
     const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };
   }, Q);
   p.ok(again.talked && !again.offered, 'the giver does not offer it again');

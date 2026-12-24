@@ -62,6 +62,21 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     await reload(); await btn('Continue'); await playing(); const have = await state();
     ok(JSON.stringify(have) === JSON.stringify(want), `closing the page keeps everything ${JSON.stringify(have) === JSON.stringify(want) ? '' : JSON.stringify([want, have])}`);
 
+    // ---- the wanted level: kept over a reload, as a search that can be escaped; never where it would be unfair
+    const wanted = async f => { await p.evaluate(f); await p.evaluate(() => VB.G.api.save()); await reload(); await btn('Continue'); await playing(); return p.evaluate(() => ({ heat: VB.G.heat, hidden: VB.G.hidden, near: VB.G.ents.filter(e => e.alive && e.faction === 'dominion' && e.pos.distanceTo(VB.P.pos) < 60).length, hunt: VB.G.hunt.distanceTo(VB.P.pos), zone: VB.G.zone })); };
+    const chased = await wanted(() => { const { G } = VB; G.story = 99; VB.missions.start(); VB.spawnAt('halden'); G.api.clearHeat(); G.api.addHeat(3); });
+    ok(chased.heat > 2.5 && chased.heat <= 3, `reloading keeps the wanted level ${JSON.stringify(chased)}`); ok(chased.hidden && !chased.near && chased.hunt < 5, 'patrols search from where the hero wakes, and none is waiting there');
+    const lit = () => p.evaluate(() => { VB.step(1 / 60); return document.querySelectorAll('.heat .pip.lit').length; }); ok(await lit() === 3, 'and the HUD shows it');
+    const lost = await p.evaluate(() => { const { G, P } = VB; let t = 0; for (; t < 60 && G.heat > 0; t += 1 / 30) { P.hp = P.maxHp; VB.step(1 / 30); } return { t: Math.round(t), heat: G.heat }; }); ok(lost.heat === 0 && lost.t > 5, `it fades by staying out of sight ${JSON.stringify(lost)}`);
+    ok((await wanted(() => { VB.G.api.clearHeat(); })).heat === 0, 'no wanted level, none after a reload');
+    ok((await wanted(() => { VB.G.api.addHeat(3); VB.P.alive = false; })).heat === 0, 'leaving while down does not keep it: getting up clears it too');
+    ok((await wanted(() => { const { G } = VB; G.story = 1; for (let k = 1; k < 9; k++) { VB.missions.start(k); if (VB.missions.fighting()) break; } if (!VB.missions.fighting()) throw new Error('no fight to test with'); G.api.addHeat(3); })).heat === 0, 'a checkpoint inside a fight starts without it');
+    const trip = await wanted(() => { const { G } = VB; G.story = 5; VB.missions.start(0); if (!VB.missions.hot() || VB.missions.fighting()) throw new Error('not the quiet hot checkpoint this is about'); VB.spawnAt('halden'); G.api.clearHeat(); G.api.addHeat(4); }); ok(trip.heat > 3.5 && trip.hidden, `a checkpoint on the way somewhere, with no fight, keeps it ${JSON.stringify(trip)}`);
+    const space = await wanted(() => { const { G } = VB; G.story = 99; G.joined = true; VB.missions.start(); G.api.addHeat(3); G.last = 'cinder'; }); ok(space.heat === 0 && space.zone === 'space', `nor does it follow into orbit ${JSON.stringify(space)}`);
+    const raw = async heat => { await p.evaluate(() => { VB.spawnAt('halden'); VB.G.api.clearHeat(); VB.G.api.save(); }); await reload(); await p.evaluate(([k, heat]) => { const s = JSON.parse(localStorage.getItem(k)); if (heat === undefined) delete s.heat; else s.heat = heat; localStorage.setItem(k, JSON.stringify(s)); }, [K(1), heat]); await btn('Continue'); await playing(); return p.evaluate(() => ({ heat: VB.G.heat, credits: VB.G.credits })); };
+    const none = await raw(undefined), junk = await raw('lots'), much = await raw(900); ok(none.heat === 0 && none.credits === 4321 && junk.heat === 0 && junk.credits === 4321 && much.heat <= 5 && much.heat > 4, `old saves, damaged and absurd levels all load ${JSON.stringify([none, junk, much])}`);
+    await p.evaluate(() => { VB.G.api.clearHeat(); VB.G.api.save(); });
+
     // ---- a slot that cannot be read is not empty, and its backup comes back
     await p.evaluate(() => { VB.G.api.save(); }); await reload(); const good = await read(1);
     const wreck = async t => { await p.evaluate(([k, t]) => { localStorage.setItem(k, t); }, [K(1), t]); await reload(); };
