@@ -1429,9 +1429,9 @@ export function buildDistrict(def) {
     const P = frame(0, 0, f); // built on the +z side
     P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, 0x34343c);
     P.add(quad, 0x4a4a54, 0, 0, 136, 32, 32, 1, { rx: -H });
-    P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.8 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
+    P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.15 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
     for (const e of [-1, 1]) {
-      P.b(e * 15.85, 136, 0.3, 32, -0.3, 0.04, S.glow, { glow: 1.6 }); P.b(0, 136 + e * 15.85, 31.4, 0.3, -0.3, 0.04, S.glow, { glow: 1.6 });
+      P.b(e * 15.85, 136, 0.3, 32, -0.3, 0.04, S.glow, { glow: 0.95 }); P.b(0, 136 + e * 15.85, 31.4, 0.3, -0.3, 0.04, S.glow, { glow: 0.95 });
       P.add(unit, S.under, e * 9, -8, 130, 1.6, 1.6, 22, { rx: -0.5 }); P.b(e * 9, 136, 3, 30, -4, -2.4, 0x2a2a30);
       // railing either side of the pad gap
       P.col(e * 68, 119.8, 104, 0.3, 0, 1.1);
