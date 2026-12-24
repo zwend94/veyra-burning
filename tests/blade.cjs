@@ -23,7 +23,7 @@ require('./lib.cjs').run(async p => {
     // and give the pointer lock time to drop, or the game takes the drop for a request to pause
     T.dismiss = async () => {
       const real = ms => new Promise(r => setTimeout(r, ms));
-      for (let i = 0; i < 20 && VB.ui.isOpen(); i++) { await real(250); B.tap('Escape'); B.tap('KeyE'); await real(50); T.run(.1); }
+      for (let i = 0; i < 20 && VB.ui.isOpen(); i++) { await real(250); const n = document.querySelector('.talk .next'); if (n && !n.hidden) n.click(); else [...document.querySelectorAll('.talk button')].find(b => b.offsetParent && /^\W*\d?\W*(Leave|Goodbye)/.test(b.innerText))?.click() ?? B.tap('Escape'); await real(50); T.run(.1); }
       await real(300); T.run(.1);
     };
     T.reset = () => {
