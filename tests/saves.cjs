@@ -1,0 +1,52 @@
+// Saves through the real menus: format 1 migration, mid-chapter checkpoints, three slots, export and import, bad files, role-playing data.
+const { open } = require('./lib.cjs'), fs = require('fs');
+(async () => {
+  const [b, p] = await open(); let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
+  const K = n => 'veyra-burning-2-slot' + n, read = n => p.evaluate(k => JSON.parse(localStorage.getItem(k)), K(n));
+  const boot = () => p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  const reload = async () => { await p.reload(); await boot(); };
+  const btn = t => p.locator('button', { hasText: t }).last().click();
+  const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });
+  try {
+    // ---- a save from before slots existed
+    const old = { credits: 777, story: 3, joined: true, flags: { flown: 1 }, upgrades: { laser: 2, shield: 1, engine: 0, blaster: 1, pack: 0, missiles: 0 }, cargo: { scrap: 2 }, rep: 5, last: 'glass', t: .3 };
+    await p.evaluate(o => { localStorage.clear(); localStorage.setItem('veyra-burning-1', JSON.stringify(o)); }, old); await reload();
+    await btn('Continue'); await playing();
+    let g = await p.evaluate(() => ({ credits: VB.G.credits, story: VB.G.story, joined: VB.G.joined, laser: VB.G.upgrades.laser, scrap: VB.G.cargo.scrap, last: VB.G.last, level: VB.G.rpg.level }));
+    ok(g.credits === 777 && g.story === 3 && g.joined && g.laser === 2 && g.scrap === 2 && g.last === 'glass' && g.level === 1, `a format 1 save continues with everything it held ${JSON.stringify(g)}`);
+    ok((await read(1)).v === 2, 'and is kept as format 2 in slot 1');
+
+    // ---- a checkpoint in the middle of a chapter
+    const cp = await p.evaluate(() => { VB.G.story = 1; let n = 0; for (let k = 1; k < 9 && !n; k++) { VB.missions.start(k); n = VB.missions.step(); } const o = VB.missions.objective(); VB.G.api.save(); return { step: n, text: o.text }; });
+    await reload(); await btn('Continue'); await playing();
+    const back = await p.evaluate(() => ({ step: VB.missions.step(), text: VB.missions.objective().text, story: VB.G.story }));
+    ok(cp.step > 0 && back.story === 1 && back.step === cp.step && back.text === cp.text, `loading resumes at checkpoint ${cp.step}: ${back.text}`);
+
+    // ---- role-playing and journal data
+    const put = await p.evaluate(async () => { const R = await import('/js/rpg.js'), J = await import('/js/journal.js'); R.addXp(1200, 'test'); R.learn('keen'); const it = R.give('duel_grip'); R.equip(it.uid); R.shift(-12); R.addStanding('traders', 9); J.unlock('pier'); J.note('A test was here'); VB.G.flags.blade = 1; VB.G.api.save(); return JSON.stringify([R.rpgSave(), J.journalSave().codex, J.log().length]); });
+    await reload(); await btn('Continue'); await playing();
+    const got = await p.evaluate(async () => { const R = await import('/js/rpg.js'), J = await import('/js/journal.js'); return [JSON.stringify([R.rpgSave(), J.journalSave().codex, J.log().length]), VB.G.flags.blade, R.equippedItem('grip')?.id, R.rank('keen')]; });
+    ok(got[0] === put && got[1] === 1 && got[2] === 'duel_grip' && got[3] === 1, 'experience, skills, gear, alignment, standing, codex and log survive a reload');
+
+    // ---- three slots
+    const one = await read(1); await reload(); await btn('New game'); await btn('Empty'); await playing(); // the last empty one: slot 3
+    await p.evaluate(() => { VB.G.credits = 31; VB.G.api.save(); });
+    ok(JSON.stringify(await read(1)) === JSON.stringify(one) && (await read(3)).credits === 31 && !(await read(2)), 'a new game in slot 3 leaves slots 1 and 2 alone');
+    ok(await p.evaluate(() => VB.G.rpg.level === 1 && !VB.G.flags.blade && !VB.G.rpg.inventory.length), 'a new game starts without the other slot\'s level, blade or gear');
+    await reload(); await btn('Load game'); await p.locator('button.opt').first().click(); await playing();
+    ok(await p.evaluate(c => VB.G.credits === c && VB.G.rpg.level > 1, one.credits), 'Load game opens slot 1');
+
+    // ---- export, then import into another slot
+    await reload(); await btn('Settings'); const [dl] = await Promise.all([p.waitForEvent('download'), btn('Export save')]); const text = fs.readFileSync(await dl.path(), 'utf8'), out = JSON.parse(text);
+    ok(/slot1\.json$/.test(dl.suggestedFilename()) && out.v === 2 && out.credits === one.credits, `export writes ${dl.suggestedFilename()}`);
+    const give = async t => { const [fc] = await Promise.all([p.waitForEvent('filechooser'), btn('Import save')]); await fc.setFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(t) }); await p.waitForTimeout(250); };
+    const was = await p.evaluate(() => JSON.stringify(localStorage)); let wrong = 0;
+    for (const t of ['not json', '[]', 'null', '{"a":1}', '{"v":3,"story":1}', '{"story":-1}', '{"story":1,"credits":"lots"}', '{"story":1,"ship":"toaster"}', '{"story":1,"owned":["toaster"]}']) { await give(t); if (await p.evaluate(() => JSON.stringify(localStorage)) !== was) { wrong++; console.log('  accepted', t); } }
+    ok(!wrong, 'files that are not saves are refused and change nothing');
+    await p.evaluate(k => { localStorage.removeItem(k); }, K(1)); await give(text); await p.waitForTimeout(100);
+    const again = await read(1), strip = o => JSON.stringify({ ...o, at: 0 }); ok(again && strip(again) === strip(out), 'an exported file imports back unchanged');
+    await reload(); await btn('Continue'); await playing(); ok(await p.evaluate(c => VB.G.credits === c, one.credits), 'and the imported save plays');
+    ok(!p.errs.length, 'no page errors');
+  } catch (e) { ok(false, e.message.split('\n').slice(0, 4).join(' ')); await p.screenshot({ path: __dirname + '/shots/saves-stopped.png' }); } finally { await b.close(); }
+  if (bad) process.exitCode = 1;
+})().catch(e => { console.log(e); process.exit(1); });
