@@ -1,5 +1,7 @@
 // Procedural WebAudio only: every sound is synthesised here, no assets.
-const MAX_VOICES = 24, THROTTLE = 0.035, MUSIC_FADE = 1.5;
+const MAX_VOICES = 24, THROTTLE = 0.035, MUSIC_FADE = 1.5, PLACE_FADE = 3.5;
+const MAX_MUSIC = 40; // music has its own budget; a whole bar is queued at once, so most of these are not sounding yet
+const AMB_GAIN = 0.7, ENG_GAIN = 0.6;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pickOf = arr => arr[(Math.random() * arr.length) | 0];
@@ -7,7 +9,9 @@ const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 const hidden = () => typeof document !== 'undefined' && document.hidden;
 
 let ctx = null, noiseBuf = null, master = null, sfxBus = null, musBus = null, ambBus = null, engBus = null, verbIn = null;
+let musDuck = null, musLp = null, musPause = null, stingBus = null, tensBus = null, bladeBus = null;
 let vol = 0.7, active = 0, timer = null, nextHorn = 0, bedKind = 'off';
+let musLive = 0, tension = 0, nextPulse = 0, paused = false, duckUntil = 0;
 const lastPlay = {}, engines = {}, beds = {}, tracks = [];
 
 // ---------------------------------------------------------------- voices
@@ -245,7 +249,7 @@ let bladeRig = null;
 function makeBladeRig() {
   const c = ctx, out = c.createGain(), lfo = c.createOscillator(), depth = c.createGain(), shim = c.createGain(), oscs = [lfo], nodes = [out, depth, shim];
   out.gain.value = 0;
-  out.connect(sfxBus);
+  out.connect(bladeBus);
   shim.connect(out);
   lfo.frequency.value = 3.1; depth.gain.value = 0.35; lfo.connect(depth); depth.connect(shim.gain);
   for (const [f, amp, dst] of [[146.8, 0.5, out], [587.3, 0.22, out], [589.6, 0.18, out], [1363, 0.09, shim], [2496, 0.035, shim]]) {
@@ -324,20 +328,36 @@ function horn(t) {
 // ---------------------------------------------------------------- music
 // Original generative score. Each bar is generated just ahead of time by the lookahead pump.
 const TITLE_PROG = [[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]]; // Am G F E
-const CALM_PROG = [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52]];   // Dm Bb C Am
 const LEAD = [69, 71, 72, 74, 76, 77, 79, 81];
-const DOR = [62, 64, 65, 67, 69, 71, 72, 74];
 const BASS = [[33, 33, 45, 33, 40, 38, 33, 31], [33, 36, 33, 45, 40, 33, 38, 36]];
 
-function pad(T, t, d, notes, amp) {
-  const V = open(T.out); V.t0 = t;
-  for (const m of notes) tone(V, { f: hz(m), type: 'sawtooth', d, amp, atk: 1.2, rel: 2.2, det: rnd(-6, 6), filt: { type: 'lowpass', f: 900, q: 0.5 } });
+// The Hush: a rising fifth, a half step down, then a long fall. [beats after the start, midi note]
+const HUSH = [[0, 76], [0.75, 83], [1.5, 82], [3, 71]];
+
+// One voice of the score or a sting; dropped when the budget is spent unless forced.
+function play(dst, t, fn, force) {
+  if (!force && musLive >= MAX_MUSIC) return;
+  const V = open(dst); V.t0 = t;
+  musLive++;
+  V.onDone = () => { musLive--; };
+  fn(V);
+}
+
+function hush(dst, t, beat, amp, force) {
+  for (const [at, m] of HUSH) play(dst, t + at * beat, V => glass(V, hz(m), 2.4, amp), force);
+}
+
+function pad(T, t, d, notes, amp, type = 'sawtooth', cut = 900) {
+  play(T.out, t, V => {
+    for (const m of notes) tone(V, { f: hz(m), type, d, amp, atk: 1.2, rel: 2.2, det: rnd(-6, 6), filt: { type: 'lowpass', f: cut, q: 0.5 } });
+  });
 }
 
 function bell(T, t, m, amp) {
-  const V = open(T.out); V.t0 = t;
-  tone(V, { f: hz(m), d: 2.8, amp, atk: 0.006 });
-  tone(V, { f: hz(m) * 2.76, d: 1.1, amp: amp * 0.3, atk: 0.004 });
+  play(T.out, t, V => {
+    tone(V, { f: hz(m), d: 2.8, amp, atk: 0.006 });
+    tone(V, { f: hz(m) * 2.76, d: 1.1, amp: amp * 0.3, atk: 0.004 });
+  });
 }
 
 function titleBar(T, t, n, b) {
@@ -350,62 +370,142 @@ function titleBar(T, t, n, b) {
   }
 }
 
-function calmBar(T, t, n, b) {
-  if (n % 2 === 0) pad(T, t, 2 * b + 1.5, CALM_PROG[(n >> 1) & 3], 0.045);
-  for (let j = 0; j < 8; j++) {
-    if (Math.random() < 0.3) {
-      const V = open(T.out); V.t0 = t + (j * b) / 8 + rnd(0, 0.02);
-      tone(V, { f: hz(pickOf(DOR)), type: 'triangle', d: 0.9, amp: 0.12, atk: 0.003, filt: { type: 'lowpass', f: 2400 } });
-    }
+// The on-foot and flight score, one theme per district id. `_` covers open sky, orbit and districts added later.
+// prog: a chord per two bars. mel: [notes, waveform, length, level, lowpass, chance per step]. hush: bars between motifs.
+const THEMES = {
+  _: { bpm: 84, steps: 8, hush: 16, pad: ['sawtooth', 900, 0.045], // D Dorian
+    prog: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52]],
+    mel: [[62, 64, 65, 67, 69, 71, 72, 74], 'triangle', 0.9, 0.12, 2400, 0.3] },
+  halden: { bpm: 92, steps: 8, hush: 24, pad: ['sawtooth', 750, 0.04], drum: [[0, 2.5], 95], // warm D Mixolydian
+    prog: [[50, 54, 57], [48, 52, 55], [43, 47, 50], [50, 54, 57]],
+    mel: [[62, 66, 67, 69, 72, 74, 78], 'triangle', 0.7, 0.12, 1900, 0.35] },
+  glass: { bpm: 108, steps: 8, hush: 24, pad: ['triangle', 1600, 0.06], shake: 8, // bustling E Phrygian dominant
+    prog: [[52, 56, 59], [53, 57, 60], [52, 56, 59], [50, 53, 57]],
+    mel: [[64, 65, 68, 69, 71, 72, 74, 76], 'square', 0.28, 0.05, 2600, 0.55] },
+  court: { bpm: 66, steps: 4, hush: 16, pad: ['square', 520, 0.03], drum: [[0, 1, 2, 3], 70], // stiff C minor march
+    prog: [[48, 51, 55], [44, 48, 51], [41, 44, 48], [43, 46, 50]],
+    mel: [[55, 60, 62, 63, 67], 'sawtooth', 0.8, 0.06, 800, 0.3] },
+  canopy: { bpm: 72, steps: 6, hush: 16, pad: ['sine', 2000, 0.08], ring: true, // airy F Lydian bells
+    prog: [[53, 57, 60], [55, 59, 62], [52, 55, 59], [57, 60, 64]],
+    mel: [[72, 74, 76, 79, 81, 83, 84], 'sine', 1.8, 0.07, 6000, 0.3] },
+  sump: { bpm: 76, steps: 8, hush: 24, pad: ['sawtooth', 420, 0.06], drum: [[0, 1.75], 60], drip: 0.3, // murky B Locrian
+    prog: [[47, 50, 53], [48, 52, 55], [47, 50, 53], [45, 48, 52]],
+    mel: [[47, 48, 50, 53, 55, 59], 'sawtooth', 0.45, 0.11, 650, 0.35] },
+  anchorage: { bpm: 88, steps: 4, hush: 24, pad: ['triangle', 1100, 0.07], chime: true, // open fifths and boarding chimes
+    prog: [[48, 55, 62], [53, 60, 67], [46, 53, 60], [51, 58, 65]],
+    mel: [[60, 62, 65, 67, 70, 72], 'sine', 1.3, 0.1, 3000, 0.45] },
+  hollow: { bpm: 48, steps: 4, hush: 4, pad: ['sine', 1200, 0.08], ring: true, // sparse whole tones
+    prog: [[40, 46, 50], [38, 44, 48], [42, 48, 52], [40, 46, 50]],
+    mel: [[64, 66, 68, 70, 72, 74], 'sine', 2.8, 0.05, 5000, 0.12] },
+  foundry: { bpm: 100, steps: 8, hush: 24, pad: ['sawtooth', 480, 0.045], drum: [[0, 1, 2, 3], 80], anvil: true, // heavy E Aeolian
+    prog: [[40, 47, 52], [36, 43, 48], [38, 45, 50], [40, 47, 52]],
+    mel: [[52, 55, 57, 59, 62, 64], 'square', 0.22, 0.06, 900, 0.4] },
+  pier: { bpm: 116, steps: 6, hush: 24, pad: ['triangle', 1300, 0.06], oompah: true, // lilting B flat fairground
+    prog: [[46, 50, 53], [51, 55, 58], [53, 57, 60], [46, 50, 53]],
+    mel: [[70, 72, 74, 75, 77, 79, 81, 82], 'square', 0.3, 0.045, 2200, 0.65] },
+};
+const themeId = id => (Object.hasOwn(THEMES, id) ? id : '_');
+
+function placeBar(T, t, n, b) {
+  const H = THEMES[T.theme], beat = b / 4, chord = H.prog[(n >> 1) & 3], [notes, type, d, amp, cut, p] = H.mel;
+  if (n % 2 === 0) pad(T, t, 2 * b + 1.5, chord, H.pad[2], H.pad[0], H.pad[1]);
+  for (let j = 0; j < H.steps; j++) {
+    if (Math.random() >= p) continue;
+    const f = hz(pickOf(notes));
+    play(T.out, t + (j * b) / H.steps + rnd(0, 0.02), V => {
+      tone(V, { f, type, d, amp, atk: 0.003, filt: { type: 'lowpass', f: cut } });
+      if (H.ring) tone(V, { f: f * 2.76, d: d * 0.4, amp: amp * 0.25, atk: 0.003 });
+    });
   }
+  if (H.drum) for (const at of H.drum[0]) {
+    const f = H.drum[1];
+    play(T.out, t + at * beat, V => tone(V, { f: f * 1.5, to: f * 0.7, sw: 0.14, d: 0.24, amp: 0.2, atk: 0.003 }));
+  }
+  if (H.shake) for (let j = 0; j < H.shake; j++) play(T.out, t + (j * b) / H.shake, V => nz(V, { d: 0.05, amp: j % 2 ? 0.05 : 0.025, atk: 0.008, filt: { type: 'highpass', f: 5500 } }));
+  if (H.drip && Math.random() < H.drip * 2) play(T.out, t + rnd(0, b), V => tone(V, { f: rnd(700, 1300), to: 2200, sw: 0.07, d: 0.1, amp: 0.05, atk: 0.002 }));
+  if (H.chime && n % 4 === 1) [[0, 79], [0.6, 74]].forEach(([at, m]) => bell(T, t + at * beat, m, 0.07));
+  if (H.anvil) for (const at of [1, 3]) play(T.out, t + at * beat, V => glass(V, 523, 0.25, 0.08));
+  if (H.oompah) for (let j = 0; j < 4; j++) {
+    const m = j % 2 ? chord[1] : chord[0] - 12;
+    play(T.out, t + j * beat, V => tone(V, { f: hz(m), type: 'triangle', d: j % 2 ? 0.14 : 0.3, amp: j % 2 ? 0.09 : 0.18, atk: 0.004 }));
+  }
+  if (n % H.hush === H.hush - 1) hush(T.out, t, beat * 0.75, 0.045);
 }
 
 // 5-against-4: five kicks spread over the four-beat bar, against four beats of snare and hats; bass ostinato in eighths.
 function combatBar(T, t, n, b) {
-  for (let k = 0; k < 5; k++) {
-    const V = open(T.out); V.t0 = t + (k * b) / 5;
-    tone(V, { f: 120, to: 42, sw: 0.12, d: 0.26, amp: 0.45, atk: 0.002 });
-  }
+  for (let k = 0; k < 5; k++) play(T.out, t + (k * b) / 5, V => tone(V, { f: 120, to: 42, sw: 0.12, d: 0.26, amp: 0.45, atk: 0.002 }));
   for (let k = 0; k < 4; k++) {
-    const V = open(T.out); V.t0 = t + (k * b) / 4;
-    if (k % 2 === 1) nz(V, { d: 0.14, amp: 0.22, filt: { type: 'bandpass', f: 1100, q: 1 } });
-    nz(V, { d: 0.03, amp: 0.05, atk: 0.001, filt: { type: 'highpass', f: 7000 } });
+    play(T.out, t + (k * b) / 4, V => {
+      if (k % 2 === 1) nz(V, { d: 0.14, amp: 0.22, filt: { type: 'bandpass', f: 1100, q: 1 } });
+      nz(V, { d: 0.03, amp: 0.05, atk: 0.001, filt: { type: 'highpass', f: 7000 } });
+    });
   }
   const pat = BASS[n & 1];
-  for (let j = 0; j < 8; j++) {
-    const V = open(T.out); V.t0 = t + (j * b) / 8;
-    tone(V, { f: hz(pat[j]), type: 'sawtooth', d: 0.2, amp: 0.12, atk: 0.004, filt: { type: 'lowpass', f: 260, q: 3 } });
-  }
+  for (let j = 0; j < 8; j++) play(T.out, t + (j * b) / 8, V => tone(V, { f: hz(pat[j]), type: 'sawtooth', d: 0.2, amp: 0.12, atk: 0.004, filt: { type: 'lowpass', f: 260, q: 3 } }));
 }
 
-// bpm sets the beat; each bar is four beats.
+// bpm sets the beat; each bar is four beats. calm takes its bpm from the theme.
 const SCORE = {
   title: { bpm: 60, gain: 0.42, bar: titleBar },
-  calm: { bpm: 84, gain: 0.4, bar: calmBar },
+  calm: { gain: 0.4, bar: placeBar },
   combat: { bpm: 132, gain: 0.5, bar: combatBar },
 };
 
-function startTrack(name) {
-  const now = ctx.currentTime, out = ctx.createGain(), send = ctx.createGain();
+function startTrack(name, theme, fade) {
+  const now = ctx.currentTime, out = ctx.createGain();
   out.gain.setValueAtTime(0, now);
-  out.gain.linearRampToValueAtTime(SCORE[name].gain, now + MUSIC_FADE);
-  send.gain.value = 0.2;
-  out.connect(musBus); out.connect(send); send.connect(verbIn);
-  tracks.push({ name, out, send, next: now + 0.1, bar: 0, deg: 3, dead: false });
+  out.gain.linearRampToValueAtTime(SCORE[name].gain, now + fade);
+  out.connect(musDuck);
+  const bpm = SCORE[name].bpm || THEMES[theme].bpm;
+  tracks.push({ name, theme, bpm, out, next: now + 0.1, bar: 0, deg: 3, dead: false });
 }
 
-function stopTrack(T) {
+function stopTrack(T, fade) {
   const now = ctx.currentTime;
   T.dead = true;
   T.out.gain.cancelScheduledValues(now);
   T.out.gain.setValueAtTime(T.out.gain.value, now);
-  T.out.gain.linearRampToValueAtTime(0, now + MUSIC_FADE);
+  T.out.gain.linearRampToValueAtTime(0, now + fade);
   setTimeout(() => {
-    T.out.disconnect(); T.send.disconnect();
+    T.out.disconnect();
     const i = tracks.indexOf(T);
     if (i >= 0) tracks.splice(i, 1);
-  }, MUSIC_FADE * 1000 + 200);
+  }, fade * 1000 + 200);
 }
+
+// ---------------------------------------------------------------- tension
+// A throb on the beat of whatever is playing: quarters, then eighths with a tick as things get worse.
+function pulse(now) {
+  const T = tracks.find(k => !k.dead), beat = 60 / (T ? T.bpm : 84), step = tension > 0.5 ? beat / 2 : beat;
+  if (nextPulse < now || nextPulse > now + 2 * beat) nextPulse = now + 0.05;
+  const root = T?.name === 'calm' ? THEMES[T.theme].prog[0][0] : 45, f = hz(36 + (root % 12));
+  while (nextPulse < now + 0.4) {
+    play(tensBus, nextPulse, V => {
+      tone(V, { f: f * 2, to: f, sw: 0.08, type: 'triangle', d: 0.2, amp: 0.3, atk: 0.004 });
+      tone(V, { f: f * 4, type: 'sawtooth', d: 0.12, amp: 0.05, atk: 0.004, filt: { type: 'lowpass', f: 500 + 900 * tension, q: 4 } });
+      if (tension > 0.7) nz(V, { t: step / 2, d: 0.03, amp: 0.08, atk: 0.001, filt: { type: 'highpass', f: 6000 } });
+    });
+    nextPulse += step;
+  }
+}
+
+const STINGS = {
+  hush(t) { hush(stingBus, t, 0.45, 0.16, true); return 3; },
+  level(t) {
+    [64, 71, 76, 83, 88].forEach((m, i) => play(stingBus, t + i * 0.09, V => glass(V, hz(m), 1.4, 0.13), true));
+    return 1.4;
+  },
+  chapter(t) {
+    hush(stingBus, t, 0.35, 0.14, true);
+    play(stingBus, t + 1.5, V => {
+      for (const m of [52, 59, 64, 68]) tone(V, { f: hz(m), type: 'triangle', d: 2.8, amp: 0.09, atk: 0.3, rel: 2 });
+    }, true);
+    play(stingBus, t + 1.7, V => glass(V, hz(80), 2.6, 0.1), true);
+    return 3.8;
+  },
+};
+const lastSting = {};
 
 // ---------------------------------------------------------------- scheduler
 function pump() {
@@ -413,11 +513,12 @@ function pump() {
   const now = ctx.currentTime;
   for (const T of tracks) {
     if (T.dead) continue;
-    const S = SCORE[T.name], b = 240 / S.bpm;
+    const b = 240 / T.bpm;
     if (T.next < now) T.next = now + 0.05;
-    while (T.next < now + 0.4) { S.bar(T, T.next, T.bar++, b); T.next += b; }
+    while (T.next < now + 0.4) { SCORE[T.name].bar(T, T.next, T.bar++, b); T.next += b; }
   }
-  if (bedKind === 'city' && now > nextHorn) { horn(now + 0.05); nextHorn = now + rnd(7, 16); }
+  if (tension > 0.05 && !paused) pulse(now);
+  if (bedKind === 'city' && !paused && now > nextHorn) { horn(now + 0.05); nextHorn = now + rnd(7, 16); }
 }
 
 // ---------------------------------------------------------------- public API
@@ -438,14 +539,26 @@ export const audio = {
       master.connect(comp); comp.connect(c.destination);
 
       sfxBus = c.createGain(); sfxBus.connect(master);
+      bladeBus = c.createGain(); bladeBus.connect(sfxBus);
       musBus = c.createGain(); musBus.gain.value = 0.8; musBus.connect(master);
-      ambBus = c.createGain(); ambBus.gain.value = 0.7; ambBus.connect(master);
-      engBus = c.createGain(); engBus.gain.value = 0.6; engBus.connect(master);
+      ambBus = c.createGain(); ambBus.gain.value = AMB_GAIN; ambBus.connect(master);
+      engBus = c.createGain(); engBus.gain.value = ENG_GAIN; engBus.connect(master);
 
       verbIn = c.createGain();
       const conv = c.createConvolver(), verbOut = c.createGain();
       conv.buffer = irBuffer(c); verbOut.gain.value = 0.5;
       verbIn.connect(conv); conv.connect(verbOut); verbOut.connect(master);
+
+      // music: tracks and pulse -> duck (stings) -> muffle and level (menus) -> bus; reverb is fed after both
+      musDuck = c.createGain();
+      musLp = c.createBiquadFilter(); musLp.type = 'lowpass'; musLp.Q.value = 0; musLp.frequency.value = 18000;
+      musPause = c.createGain();
+      const musSend = c.createGain(); musSend.gain.value = 0.2;
+      musDuck.connect(musLp); musLp.connect(musPause); musPause.connect(musBus); musPause.connect(musSend); musSend.connect(verbIn);
+      tensBus = c.createGain(); tensBus.gain.value = 0; tensBus.connect(musDuck);
+      stingBus = c.createGain(); stingBus.gain.value = 0.8; stingBus.connect(master);
+      const stingSend = c.createGain(); stingSend.gain.value = 0.35;
+      stingBus.connect(stingSend); stingSend.connect(verbIn);
 
       ctx = c;
       timer = setInterval(pump, 80);
@@ -521,12 +634,44 @@ export const audio = {
     for (const k in beds) beds[k].gain.setTargetAtTime(k === bedKind ? BEDS[k] : 0, t, 1.2);
   },
 
-  music(name = 'off') {
+  // name: 'title' | 'calm' | 'combat' | 'off'. place is a district id and picks the calm theme.
+  music(name = 'off', { place } = {}) {
     if (!ctx) return;
-    const want = SCORE[name] ? name : null;
+    const want = SCORE[name] ? name : null, theme = want === 'calm' ? themeId(place) : '_';
     const live = tracks.filter(T => !T.dead);
-    if (live.length === 1 && live[0].name === want) return;
-    live.forEach(stopTrack);
-    if (want) startTrack(want);
+    if (live.length === 1 && live[0].name === want && live[0].theme === theme) return;
+    const fade = live[0]?.name === want ? PLACE_FADE : MUSIC_FADE;
+    live.forEach(T => stopTrack(T, fade));
+    if (want) startTrack(want, theme, fade);
+  },
+
+  // One-shot 'hush' | 'level' | 'chapter' over briefly ducked music.
+  sting(name) {
+    if (!ctx || ctx.state !== 'running' || !Object.hasOwn(STINGS, name)) return;
+    const now = ctx.currentTime;
+    if (now - (lastSting[name] ?? -9) < 0.5) return;
+    lastSting[name] = now;
+    duckUntil = Math.max(duckUntil, now + STINGS[name](now + 0.02));
+    musDuck.gain.cancelScheduledValues(now);
+    musDuck.gain.setTargetAtTime(0.3, now, 0.08);
+    musDuck.gain.setTargetAtTime(1, duckUntil, 0.5);
+  },
+
+  tension(k = 0) {
+    if (!ctx) return;
+    tension = clamp(+k || 0, 0, 1);
+    tensBus.gain.setTargetAtTime(tension > 0.05 ? 0.35 + 0.65 * tension : 0, ctx.currentTime, 0.6);
+  },
+
+  // Menus: music low and muffled, ambience low, engines and the stillblade silent.
+  pause(on) {
+    if (!ctx) return;
+    paused = !!on;
+    const t = ctx.currentTime, set = (p, v) => p.setTargetAtTime(v, t, 0.08);
+    set(musPause.gain, paused ? 0.35 : 1);
+    set(musLp.frequency, paused ? 500 : 18000);
+    set(ambBus.gain, paused ? AMB_GAIN * 0.25 : AMB_GAIN);
+    set(engBus.gain, paused ? 0 : ENG_GAIN);
+    set(bladeBus.gain, paused ? 0 : 1);
   },
 };
