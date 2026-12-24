@@ -29,6 +29,10 @@ export const CODEX = Object.fromEntries([
   E('places', 'court', 'Sovereign Court', 'The Dominion garrison. Violet banners, quiet boots and very clean steps that nobody enjoys.'),
   E('places', 'canopy', 'Canopy Gardens', 'Terraces, clear water and glass domes for those who can pay. The rest can look up.'),
   E('places', 'sump', 'The Sump', 'Steam, neon and scrap beneath the city. It is where things fall, including people, who then open shops.'),
+  E('places', 'anchorage', 'The Anchorage', 'The civil spaceport. Long queues, late departures and honest cargo, mostly.'),
+  E('places', 'hollow', 'The Hollow', 'A ruined hall of the Listeners, far below the streets. Nobody comes here. Something still does the listening.'),
+  E('places', 'foundry', 'Ember Foundry', 'Where the city melts itself down and starts again. Hard hats advised, not supplied.'),
+  E('places', 'pier', 'Lantern Pier', 'Lights, stalls and one very slow wheel. Winnings are not guaranteed, nor is the railing.'),
   E('places', 'cinder', 'Cinder Dock', 'A free station in orbit. Traders, fuel and gossip, in ascending order of value.'),
   E('places', 'patience', 'Long Patience', 'The Kindling carrier, hiding in plain sight. Named by someone with a sense of how long this would take.'),
   E('places', 'meridian', 'Iron Meridian', 'The Dominion dreadnought that sits over Veyra like a lid. Bring friends.'),
@@ -58,7 +62,7 @@ export const CODEX = Object.fromEntries([
   E('hush', 'fury', 'Fury', 'The loud path. It works at once and sends the bill later.'),
 ].map(e => [e.id, e]));
 
-const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump'];
+const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier'];
 const fresh = () => ({ codex: [], stats: {}, log: [], achieved: [] });
 export function journalState() { return G.journal || (G.journal = fresh()); }
 export const journalSave = () => JSON.parse(JSON.stringify(journalState()));
@@ -126,7 +130,7 @@ export const ACHIEVEMENTS = [
   A('story', 'Meridian Falls', 'Finish all eight chapters.', s => s.chapters >= 8),
   A('racer', 'Legal If Unseen', 'Win a race.', s => s.races >= 1),
   A('purse', 'Heavy Pockets', 'Earn 10,000 credits.', s => s.earned >= 10000),
-  A('tourist', 'Five Floors', 'Visit all five districts.', s => s.districts >= 5),
+  A('tourist', 'Five Floors', 'Visit five districts.', s => s.districts >= 5),
   A('reader', 'Well Read', 'Unlock 25 codex entries.', s => s.codex >= 25),
   A('survivor', 'Ten Cots Later', 'Die ten times and keep going.', s => s.deaths >= 10),
   A('level5', 'Getting Somewhere', 'Reach level 5.', s => s.level >= 5),
