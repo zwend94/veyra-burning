@@ -18,6 +18,7 @@ Performance: one Kit -> one lit + one glow mesh. Merge aggressively.
 - Player-flyable: kestrel (hero starfighter, 95/230, starts owned, price 0), stiletto (light, fast racer-interceptor, price 9000), mule (armoured hauler gunship, price 14000), skycar (city car, space:false, 70/120), wasp (hoverbike with a visible saddle, space:false, 60/110; rider visible).
 - AI: lancet (Dominion interceptor), halberd (Dominion gunship), finch (Kindling wingman), scrapper (pirate), freighter (civil, ~45 m), barge (civil ~70 m), shuttle (civil ~18 m).
 `export function buildShip(type, opt)` -> THREE.Group (fresh Group each call, geometry cached & shared; opt.paint 0-4 = alternate schemes for player ships). Under 6k triangles for fighters. No gear legs lower than y=-r*0.55; ships parked rest with origin `VEH[type].rest` metres above ground (provide `rest`).
+Also player-flyable: heron (courier, price 11500, `hold: 4`). Optional VEH fields: `twin` (bolts per trigger pull, mule 2), `hold` (extra cargo units). `buildShip` also takes `opt.colors` ([primary, secondary, accent] hex) and `opt.pattern` (index into `PATTERNS` in fleet.js) for player ships.
 `export function trafficGeos()` -> array of 5 `{lit:BufferGeometry, glow:BufferGeometry}` distinct flying-car types facing -Z, each <=250 tris, lit body mostly near-white (instance colour multiplies it), glow = headlights front, tail lights rear, a little underglow.
 `export function cockpit()` -> Group, first-person dashboard/struts, camera at origin looking -Z, everything within 0.35..1.6 m, leaving the central 70% clear.
 

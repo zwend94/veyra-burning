@@ -4,6 +4,7 @@ import { roots, addProvider } from './world.js';
 import { buildCapital, asteroidGeos } from './capitals.js';
 import { env } from './city.js';
 import { explode, flash, sparks } from './fx.js';
+import { buildOrbit, updateOrbit } from './orbittraffic.js';
 
 const root = roots.space;
 export const PR = 36000, PC = V3(0, -40500, 0);
@@ -34,17 +35,17 @@ const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.028, 96, 64), new THR
 atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false; root.add(atm);
 
 export const CAPS = {
-  cinder: { type: 'station', name: 'Cinder Dock', p: [2600, 500, -4200], fac: 'civil', blurb: 'Free station. Traders, fuel, gossip.' },
-  patience: { type: 'carrier', name: 'Long Patience', p: [-10500, 1900, -13500], fac: 'kindling', blurb: 'Kindling carrier, hiding in plain sight.' },
-  meridian: { type: 'dreadnought', name: 'Iron Meridian', p: [10500, 2200, -14500], fac: 'dominion', blurb: 'Dominion dreadnought. Bring friends.' },
-  vigil: { type: 'frigate', name: 'Vigil', p: [6200, 900, -9000], fac: 'dominion', blurb: 'Dominion picket frigate.' },
-  censure: { type: 'frigate', name: 'Censure', p: [-3500, 700, -11500], fac: 'dominion', blurb: 'Dominion picket frigate.' },
-  relay1: { type: 'relay', name: 'Relay one', p: [14500, 1200, -2500], fac: 'dominion', blurb: 'Dominion listening post.' },
-  relay2: { type: 'relay', name: 'Relay two', p: [15800, 2100, 1800], fac: 'dominion', blurb: 'Dominion listening post.' },
-  relay3: { type: 'relay', name: 'Relay three', p: [13200, 800, 5600], fac: 'dominion', blurb: 'Dominion listening post.' },
-  sorrow: { type: 'wreck', name: 'Old Sorrow', p: [2500, 1000, 13500], fac: 'civil', blurb: 'A dead liner. Still full of pockets.' },
+  cinder: { type: 'station', name: 'Cinder Dock', p: [400, 300, -1400], fac: 'civil', blurb: 'Free station. Traders, fuel, gossip.' },
+  patience: { type: 'carrier', name: 'Long Patience', p: [-3000, 500, -2400], fac: 'kindling', blurb: 'Kindling carrier, hiding in plain sight.' },
+  meridian: { type: 'dreadnought', name: 'Iron Meridian', p: [3200, 800, -4000], fac: 'dominion', blurb: 'Dominion dreadnought. Bring friends.' },
+  vigil: { type: 'frigate', name: 'Vigil', p: [5200, 500, -2800], fac: 'dominion', blurb: 'Dominion picket frigate.' },
+  censure: { type: 'frigate', name: 'Censure', p: [-800, 700, -6200], fac: 'dominion', blurb: 'Dominion picket frigate.' },
+  relay1: { type: 'relay', name: 'Relay one', p: [8200, 900, -200], fac: 'dominion', blurb: 'Dominion listening post.' },
+  relay2: { type: 'relay', name: 'Relay two', p: [8600, 1500, 2600], fac: 'dominion', blurb: 'Dominion listening post.' },
+  relay3: { type: 'relay', name: 'Relay three', p: [7000, 600, 5000], fac: 'dominion', blurb: 'Dominion listening post.' },
+  sorrow: { type: 'wreck', name: 'Old Sorrow', p: [1800, 700, 5600], fac: 'civil', blurb: 'A dead liner. Still full of pockets.' },
 };
-export const BELT = { name: 'Karrow Belt', p: V3(-15500, 1500, 5500), r: 2600, blurb: 'Rocks, miners, scrappers.' };
+export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
 export const caps = {};
 const boxesAll = [];
 export const rocks = [];
@@ -66,6 +67,7 @@ export function buildSpace() {
     const m = ms[i % ms.length]; M.compose(p, q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), V3(s * (.8 + r() * .5), s, s)); m.setMatrixAt(m.count++, M);
     rocks.push({ p, r: s * .92 }); const k = s * .62; boxesAll.push({ x0: p.x - k, x1: p.x + k, y0: p.y - k, y1: p.y + k, z0: p.z - k, z1: p.z + k });
   }
+  buildOrbit({ caps, PC, PR, BELT, sun: env.sunDir });
 }
 addProvider('space', (x, z, r, out) => {
   for (const id in caps) { const c = caps[id]; if (!c.alive) continue; if (Math.abs(x - c.pos.x) < c.r + r + 80 && Math.abs(z - c.pos.z) < c.r + r + 80) for (const b of c.boxes) out.push(b); }
@@ -74,7 +76,7 @@ addProvider('space', (x, z, r, out) => {
 const _v = V3();
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
 export function updateSpace(dt) {
-  planet.material.uniforms.uT.value += dt;
+  planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;
     c.group.visible = c.alive || c.dying > 0;

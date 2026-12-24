@@ -78,7 +78,7 @@ function shipAI(e, dt) {
   const d = VEH[e.type], ai = e.ai; ai.t -= dt; ai.fire -= dt; ai.brk -= dt; e.sinceHit += dt; if (e.sinceHit > 6 && e.shield < e.shieldMax) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * .06 * dt);
   if (e.scared) e.scared = Math.max(0, e.scared - dt);
   if (ai.t <= 0) {
-    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 5200 : 2400;
+    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 2600 : 2400;
     if (!e.passive && d.guns?.length) {
       if (e.target?.alive && hostile(e, e.target) && Math.random() < .75) best = e.target;
       else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
@@ -283,7 +283,7 @@ export function updateCombat(real) {
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
     if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
-    if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 14000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
+    if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 7000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
   updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
 }

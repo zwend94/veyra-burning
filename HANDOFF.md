@@ -23,8 +23,13 @@
 
 ## Not started (design only)
 - **Ground level:** 'silt' district at chunk -2,2, y=-850; js/silt.js (geometry), js/siltlife.js (events, people), small hooks in main.js and combat.js, a codex entry in journal.js.
-- **Closer orbit (js/space.js CAPS):** cinder 400,300,-1400; patience -3000,500,-2400; meridian 3200,800,-4000; vigil 5200,500,-2800; belt -4000,400,1600. Shrink den radii in main.js and fighter AI range 5200 to 2600; check mission coordinates.
-- **Upper atmosphere:** new js/aloft.js with platforms, traffic and events.
+- **Closer orbit:** built on branch claude/code-run-193ba8, not yet played. CAPS and BELT moved in (`js/space.js`), den radii and fighter range halved, the Dominion screen battle line moved off Vigil. `js/orbittraffic.js`: instanced freighter and shuttle lanes, a docking queue at Cinder, visual-only Dominion patrol pairs, a moon, the Spindle space elevator. The smuggling job pays about 700 instead of 900 because the run is shorter.
+- **Upper atmosphere:** built on branch claude/code-run-193ba8, not yet played in a browser. `js/aloft.js` (four sky platforms: Tether Spire 2050 m, Driftmarket 2650 m, Skein Rig 3450 m, Earshot Post 4750 m; lanes of craft to orbit; job canisters via `G.api.pod`) and `js/aloftjobs.js` (Vane, Orlo, Kettle; jobs skyrace, skimmer, earshot, adrift, hunters; two flying-high world events). Checked only by Node: walk graphs, pad clearance, gate placement and every job's steps with mocked `G.api`.
+
+## Also on branch claude/code-run-193ba8 (not yet played)
+- **Items and inventory:** `js/inventory.js` (item table, stacks, 48 slots, usables), `js/invui.js` (Inventory tab on I, quick-use medkit on B or D-pad left, HUD count, touch button placed by guess). Supplies at Odessa, Quill, Moth, Grist, Sable, quartermaster. `node tests/items.mjs`.
+- **Fleet and hangar:** see CLAUDE.md. New hull: Heron.
+- Before merging to main: run `node tests/suite.cjs` (m2-m8, gfx, quality, flight especially) in a machine with Chromium.
 
 ## Also still to do
 - Phases 1-2 leftovers: throw, baton guard, flanking troopers, skill and alignment checks in dialogue, map filters, phone budgets.
