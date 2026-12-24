@@ -114,9 +114,9 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 
 ### Phase 6: Graphics
 
-The look is defined in `docs/ART_BIBLE.md` (proposed; no work below starts until the owner approves it). How a change is judged is in `docs/VISUAL_STANDARDS.md`.
+The look is defined in `docs/ART_BIBLE.md` (direction approved 24 December 2026). How a change is judged is in `docs/VISUAL_STANDARDS.md`.
 
-**Approach (proposed).** Improve the existing renderer and the code-built world, adding licensed textures or models only where they clearly beat code. Considered and not chosen: an asset-led rebuild (large downloads, new loaders, memory the phone budget does not have) and a renderer replacement (risks every system for little visible gain without new content).
+**Approach.** Improve the existing renderer and the code-built world, adding licensed textures or models only where they clearly beat code. Considered and not chosen: an asset-led rebuild (large downloads, new loaders, memory the phone budget does not have) and a renderer replacement (risks every system for little visible gain without new content).
 
 **Pipeline, in priority order.** Each step lists what it improves at once.
 
@@ -133,7 +133,15 @@ The look is defined in `docs/ART_BIBLE.md` (proposed; no work below starts until
 | 9 | Combat effects and cinematics | Impacts by material, Hush distortion, shields, explosions | Fights |
 | 10 | Interface and final polish | HUD quieting, in-world screens | Everywhere |
 
-**Before the first prototype.** `main` is over two budget limits (`QA_REPORT.md`, "Art bible baseline"): Stillwater draw calls, and desktop heap in every scene. A draw-call fix for Stillwater is on `fix/release-readiness`; the heap figure has not been investigated. Prototypes start after release stabilization lands, or the owner accepts "no scene worse than the recorded baseline" as the interim gate. Limits are not raised.
+**Gate.** The owner chose to start before release stabilization lands (24 December 2026), so the interim gate is "no scene worse than the recorded baseline". `main` is still over two budget limits (`QA_REPORT.md`, "Art bible baseline"). Limits are not raised.
+
+**Status, 24 December 2026.**
+
+- [x] Art bible and pipeline; direction approved
+- [x] Prototype A, Halden Terrace: built, reviewed once and corrected once (`docs/URBAN_KIT.md`); **awaiting the owner's approval**
+- [ ] Prototype B, flight and the view from the air: skyline silhouettes, haze depth, the climb through cloud, engine and running lights. Asked for by the owner ahead of Halden's approval
+- [ ] Prototype C, orbit and space: planet night side, nebula, belt and wreck depth, station traffic, combat readability. Asked for with B
+- [ ] Other ground districts: not until Halden is approved
 
 **Prototypes.** Separate milestones, one branch each, in this order.
 

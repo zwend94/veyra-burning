@@ -13,6 +13,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
+- Halden Terrace prototype (branch `feature/art-halden`, awaiting approval, not merged): urban kit in `js/urban.js` and `js/looks.js`; measurements in `QA_REPORT.md`, "Prototype A".
 - `budget.cjs` fails on `main` at `21385ed`: Stillwater draw calls, and desktop heap over 245 MB in every scene (`QA_REPORT.md`, "Art bible baseline").
 
 | What | State |

@@ -2,6 +2,23 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Prototype A, Halden Terrace (2026-12-24, branch `feature/art-halden`)
+
+Headless software rendering; nothing here is a frame rate and no real device was used.
+
+| Halden street scene | Before | After | Change |
+|---|---|---|---|
+| Phone draws / ktris / geometries / textures / heap MB | 176 / 862 / 163 / 20 / 242.2 | 177 / 949 / 165 / 21 / 256.5 | ktris +10.1% (my rule: 10%), heap +5.9% |
+| Desktop draws / ktris / geometries / textures / heap MB | 193 / 980 / 164 / 35 / 256.5 | 195 / 1069 / 167 / 36 / 272.8 | ktris +9.1%, heap +6.4% |
+
+- No new scene crosses a limit. Desktop heap was already over 245 MB in every scene and is now higher; Stillwater draw calls are unchanged and still over.
+- `quality.cjs`: passes at all three settings. `shop.cjs`, `npc.cjs`: pass. `opening.cjs`: fails "Dead Weight flown by input alone" and "takes about three minutes", as it did before the change. `cantina.cjs`: intermittent both before and after (mission 1 fight).
+- Collision boxes, walk nodes, NPCs, spots, pads and lamps: fingerprints identical for all 36 places (`tests/capture.cjs`).
+- Edge detail (`gfx.cjs` det), before to after: noon .036 to .039, dusk .045 to .044, rain .043 to .042, night .047 to .043. The "does not fall" criterion is missed at dusk, rain and night.
+- One `visual-critic` review: five deficiencies, verdict fail on one new defect (contour lines on the road), one correction pass. The defect is gone; no second review.
+- Still weak: leaf crowns read as large flat cards; the large red halls stay flat at distance; the night road is dark.
+- Not run: the full suite.
+
 ## Art bible baseline (2026-12-24, `main` at `21385ed`, no game code changed)
 
 Headless software rendering, one run each; nothing here is a frame rate.

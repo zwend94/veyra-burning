@@ -1,6 +1,6 @@
 # Veyra Burning: art bible
 
-**Status: proposed, awaiting the owner's approval. No graphical work follows from it until then.**
+**Status: direction approved by the owner, 24 December 2026.**
 
 What the game should look like and why. How a change is judged and the rules already enforced are in `VISUAL_STANDARDS.md`; the order of the work and the prototype milestones are in `ROADMAP.md`, Phase 6; data shapes and originality rules are in `CONTRACT.md`.
 

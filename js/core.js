@@ -55,7 +55,7 @@ export class Kit {
       out[k] = e[0] * X + e[4] * Y + e[8] * Z + e[12]; out[k + 1] = e[1] * X + e[5] * Y + e[9] * Z + e[13]; out[k + 2] = e[2] * X + e[6] * Y + e[10] * Z + e[14];
     }
     _c.set(c); let f = o.glow || (o.flat ? 1 : 0.94 + jit() * 0.12);
-    (o.glow ? this.g : this.l).push({ p: out, r: _c.r * f, g: _c.g * f, b: _c.b * f });
+    (o.glow ? this.g : this.l).push({ p: out, r: _c.r * f, g: _c.g * f, b: _c.b * f, s: o.surf }); // surf: surface family, read by urban.js
     return this;
   }
   box(x, y, z, w, h, d, c, o) { return this.add(prim.box, c, x, y, z, w, h, d, o); }
@@ -98,13 +98,21 @@ export class Kit {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3));
     return this.add(g, c, o.x || 0, y, o.z || 0, 1, th, 1, o);
   }
-  static merge(list) {
+  // compact: colour in 16 bits and normals in 8, to save memory where a district carries a lot of detail
+  static merge(list, compact) {
     let n = 0; for (const e of list) n += e.p.length;
     const pos = new Float32Array(n), col = new Float32Array(n); let k = 0;
     for (const e of list) { pos.set(e.p, k); for (let i = 0; i < e.p.length; i += 3) { col[k + i] = e.r; col[k + i + 1] = e.g; col[k + i + 2] = e.b; } k += e.p.length; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.computeVertexNormals(); return g;
+    g.computeVertexNormals();
+    if (compact) {
+      const nr = g.attributes.normal.array, ni = new Int8Array(nr.length), ci = new Uint16Array(col.length);
+      for (let i = 0; i < nr.length; i++) { ni[i] = Math.round(nr[i] * 127); ci[i] = Math.round(Math.min(1, col[i]) * 65535); }
+      g.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(ci, 3, true));
+    }
+    if (list.some(e => e.s)) { const s = new Uint8Array(n / 3); let j = 0; for (const e of list) { s.fill(e.s || 0, j, j += e.p.length / 3); } g.setAttribute('surf', new THREE.BufferAttribute(s, 1)); }
+    return g;
   }
   litGeo() { return Kit.merge(this.l); }
   glowGeo() { return Kit.merge(this.g); }
@@ -120,8 +128,8 @@ export class Kit {
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
     const fill = (g, lit, glow) => {
-      if (lit.length) { const m = new THREE.Mesh(Kit.merge(lit), o.mat || mats.lit); m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
-      if (glow.length) { const m = new THREE.Mesh(Kit.merge(glow), mats.glow); g.add(m); g.userData.glow = m; }
+      if (lit.length) { const m = new THREE.Mesh(Kit.merge(lit, o.compact), o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
+      if (glow.length) { const m = new THREE.Mesh(Kit.merge(glow), o.glow || mats.glow); g.add(m); g.userData.glow = m; }
     };
     fill(grp, L, Gl);
     if (dL) { const det = new THREE.Group(); fill(det, dL, dG); grp.add(det); grp.userData.detail = det; }
