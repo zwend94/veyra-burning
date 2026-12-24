@@ -54,6 +54,10 @@ Later in the story you get the Stillblade and learn the Hush.
 | F (gamepad Y, or Push on touch) | Push |
 | R (gamepad right stick click, or Pull on touch) | Pull |
 | Space twice | Leap |
+| T (gamepad RB, or the Cast button on touch) | Cast the chosen power |
+| Z (gamepad D-pad right, or the Next button on touch) | Choose the next learned power |
+
+Sense, Long Second, Mind Sway, Quiet Shell, Mend, Pacify, Crush and Chain Arc are learned on the character screen, cost focus and work on foot. Calm and Fury powers go dormant when your alignment moves away from them.
 
 | Flying | |
 |---|---|

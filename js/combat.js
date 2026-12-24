@@ -141,9 +141,9 @@ export function spawnTroops(looks, faction, at, o = {}) {
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
-    e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return;
+    e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return; e.calm = 0;
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
-      e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } killed(e, own); } };
+      e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } if (e.swayed) e.faction = e.swayed.faction; killed(e, own); } };
     g.position.copy(e.b.p); roots[G.zone].add(g); G.ents.push(e); return e;
   });
 }
@@ -175,6 +175,7 @@ function wispAI(e, dt) {
   e.cd -= dt; e.stag = Math.max(0, (e.stag || 0) - dt); const p = G.player; let t = null, bd = 60;
   if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (e.alert ? 120 : 24)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; t = o; } }
+  if (e.calm > 0) t = null;
   e.ang += dt * .7 * e.side; if (t) _a.set(t.pos.x + Math.cos(e.ang) * 8, t.pos.y + 2.4 + Math.sin(G.time * 1.3 + e.id) * .6, t.pos.z + Math.sin(e.ang) * 8); else _a.set(e.home.x, e.home.y + 2.7, e.home.z);
   _a.sub(e.pos); const L = _a.length(); _a.multiplyScalar(Math.min(7, L * 1.6) / Math.max(.01, L)); e.fl.lerp(_a, 1 - Math.exp(-2.4 * dt));
   const sp = e.fl.length(); if (sp > .05) { _b.copy(e.fl).divideScalar(sp); if (raycast(e.pos, _b, sp * dt + .7) < sp * dt + .7) { e.fl.multiplyScalar(-.5); if ((e.flip || 0) < G.time) { e.side *= -1; e.flip = G.time + 1; } } else e.pos.addScaledVector(e.fl, dt); }
@@ -190,6 +191,7 @@ function troopAI(e, dt) {
   let t = null, bd = 60; const p = G.player;
   if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (e.alert ? 220 : 22)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; t = o; } }
+  if (e.calm > 0) { t = null; if (e.beam) { e.beam.visible = false; e.lockT = 0; } }
   if (t) {
     _a.copy(t.pos).sub(e.pos); const yaw = Math.atan2(_a.x, _a.z); e.see = ((e.k = (e.k || 0) + 1) + e.id) % 8 === 0 ? lineClear(_b.copy(e.pos).setY(e.pos.y + .4), t.pos) : e.see;
     if (e.see && t === p) meet(e); if (e.plate) e.plate.material.opacity = damp(e.plate.material.opacity, .5, 5, dt);
@@ -233,10 +235,10 @@ function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d),
 function boom(b) {
   explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own); b.on = false;
 }
-export function updateBolts(dt) {
+export function updateBolts(real) {
   const p = G.player;
   for (const b of bolts) {
-    if (!b.on) continue; b.l -= dt; b.t += dt; if (b.l <= 0) { if (b.boom) boom(b); else b.on = false; continue; }
+    if (!b.on) continue; const dt = b.own === p ? real : real * G.slow; b.l -= dt; b.t += dt; if (b.l <= 0) { if (b.boom) boom(b); else b.on = false; continue; }
     if (b.home) { if (!b.home.alive) b.home = null; else { const s = b.v.length(); _a.copy(b.home.pos).addScaledVector(b.home.vel, .15).sub(b.p).normalize(); _b.copy(b.v).normalize().lerp(_a, Math.min(1, b.turn * dt)).normalize(); b.v.copy(_b).multiplyScalar(s + 160 * dt); } }
     if (b.grav) b.v.y -= b.grav * dt;
     if (b.trail) particle(b.p.x, b.p.y, b.p.z, rand(-2, 2), rand(-2, 2), rand(-2, 2), b.trail, b.w * 7, .7);
@@ -249,12 +251,14 @@ export function updateBolts(dt) {
     b.p.addScaledVector(b.v, dt);
   }
 }
-export function updateCombat(dt) {
+export function updateCombat(real) {
+  // the Long Second slows everything that is not the hero
+  const dt = real * G.slow;
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
     if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 14000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
-  updateBolts(dt); heatTick(dt); G.hitT = Math.max(0, (G.hitT || 0) - dt);
+  updateBolts(real); heatTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);
 }
 export { reviveCap };

@@ -141,6 +141,8 @@ function buildHud() {
   o.foc = bar(bl, 'Focus', 'focus'); show(o.foc.r, false);
   o.pows = $('div', 'pows', bl); show(o.pows, false);
   o.keys = POWERS.map(p => { const e = $('span', 'pow', o.pows), k = $('kbd', '', e, p.key); $('span', '', e, p.name); return { e, sweep: $('i', 'cd', k) }; });
+  { const e = $('span', 'pow sel', o.pows), k = $('kbd', '', e, 'T'); o.sel = { e, name: $('span', '', e), cost: $('small', '', e), next: $('small', 'next', e, 'Z next'), sweep: $('i', 'cd', k) }; show(e, false); }
+  o.veil = $('div', 'slowveil', h); show(o.veil, false);
   const br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
@@ -193,10 +195,12 @@ function powers(on, P) {
   o.foc.set(f / (P.focusMax || 100), Math.floor(f));
   if (o.had < POWERS[0].cost && f >= POWERS[0].cost) o.readyT = now + 900;
   o.had = f; cls(o.foc.r, 'ready', now < o.readyT);
-  POWERS.forEach((p, i) => {
-    const deg = Math.ceil(clamp((P[p.act + 'Cd'] || 0) / p.cd, 0, 1) * 60) * 6, fill = deg ? `conic-gradient(transparent ${360 - deg}deg, rgba(10, 4, 6, .78) 0)` : 'none';
-    for (const k of [o.keys[i], o.tpow?.[i]]) if (k) { sty(k.sweep, 'background', fill); cls(k.e, 'dim', f < p.cost); }
-  });
+  const sweep = (k, left, cost) => { const deg = Math.ceil(clamp(left, 0, 1) * 60) * 6; sty(k.sweep, 'background', deg ? `conic-gradient(transparent ${360 - deg}deg, rgba(10, 4, 6, .78) 0)` : 'none'); cls(k.e, 'dim', f < cost); };
+  POWERS.forEach((p, i) => { for (const k of [o.keys[i], o.tpow?.[i]]) if (k) sweep(k, (P[p.act + 'Cd'] || 0) / p.cd, p.cost); });
+  // the chosen learned power: name, focus cost and cooldown
+  const c = P.sel; show(o.sel.e, c); if (!c) return;
+  for (const k of [o.sel, o.tcast]) if (k) { txt(k.name, c.name); txt(k.cost, Math.round(c.cost)); sweep(k, c.cd / c.max, c.cost); }
+  show(o.sel.next, c.n > 1);
 }
 // Buttons that only exist once the blade or the Hush is unlocked
 function touchHud(foot, bladed, hush) {
@@ -205,6 +209,7 @@ function touchHud(foot, bladed, hush) {
   if (!o.tpow) return;
   txt(o.aimLabel, bladed ? 'Block' : 'Aim');
   for (const k of o.tpow) show(k.e, foot && hush);
+  const sel = foot && hush && G.player.sel; show(o.tcast.e, sel); show(o.tnext, sel && sel.n > 1);
   show(o.hero, hero);
 }
 
@@ -229,7 +234,9 @@ function hud(s) {
   txt(o.hp.l, fly ? 'Hull' : 'Health');
   const hv = fly ? s.hull : s.health, hm = (fly ? s.hullMax : s.healthMax) || 100;
   o.hp.set(hv / hm, Math.ceil(hv || 0));
-  show(o.sh.r, s.shieldMax > 0); o.sh.set(s.shield / (s.shieldMax || 1), Math.ceil(s.shield || 0));
+  const ward = !fly && G.player?.ward > 0 ? G.player : null; txt(o.sh.l, ward ? 'Ward' : 'Shield');
+  show(o.sh.r, ward || s.shieldMax > 0); if (ward) o.sh.set(ward.ward / ward.wardMax, Math.ceil(ward.ward)); else o.sh.set(s.shield / (s.shieldMax || 1), Math.ceil(s.shield || 0));
+  show(o.veil, !fly && G.slow < 1);
 
   show(o.big, fly); show(o.thr.r, fly); show(o.bst.r, fly); show(o.pack.r, !fly);
   if (fly) {
@@ -410,7 +417,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive']]],
 ];
 
@@ -662,6 +669,8 @@ function buildTouch() {
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
+  { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }
+  H.tnext = add('power', 'Next'); show(H.tnext, false);
 }
 
 function clear() { while (stack.length) remove(stack[stack.length - 1]); }

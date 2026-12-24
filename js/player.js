@@ -10,7 +10,7 @@ import { scare } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
-import { tickPowers, updatePowers, tryLeap } from './powers.js';
+import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
 import { stat, rpgState, addXp, XP } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { TOP, carAt } from './city.js';
@@ -28,7 +28,7 @@ export const WEAPONS = [
 export const P = {
   faction: 'player', kind: 'player', name: 'Carnivorous', alive: true, hp: 100, maxHp: 100, pos: V3(), vel: V3(), r: .6,
   body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, weapon: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
-  focus: 0, focusMax: 100, block: 0, combo: 0, pushCd: 0, pullCd: 0,
+  focus: 0, focusMax: 100, ward: 0, sel: null, block: 0, combo: 0, pushCd: 0, pullCd: 0,
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
 let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
@@ -36,10 +36,11 @@ export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...
 
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
+  if (G.mode === 'foot') { dmg = soak(stat('dmgTaken', dmg)); if (dmg <= 0) return; }
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
   if (G.mode === 'fly') { const v = G.veh; if (v.shield > 0) { v.shield -= dmg; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield; v.shield = 0; } } else { v.hull -= dmg; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
-  else { P.hp -= stat('dmgTaken', dmg); audio.sfx('hurt'); if (P.hp <= 0) die(false); }
+  else { P.hp -= dmg; audio.sfx('hurt'); if (P.hp <= 0) die(false); }
 };
 // Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
 export function applyStats(fill) {

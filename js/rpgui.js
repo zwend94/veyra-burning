@@ -18,8 +18,8 @@ const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
 const SLOT = { blade: 'Keystone', grip: 'Grip', gun: 'Gun mod', coat: 'Coat', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
-// powers the game cannot use yet
-const IDLE = new Set(['slow', 'sway', 'ward', 'sense', 'mend', 'pacify', 'crush', 'arc']);
+// powers thrown with cast, and anything a skill's line does not say
+const CASTS = { sense: 'Rank 2 also shows things to find.', slow: 'Enemies, their shots and ships slow. You do not.', sway: 'Rank 1 turns troopers and thugs, rank 2 officers, rank 3 marksmen and shield troopers.', ward: 'Lasts until spent, or a few seconds.', mend: 'Heals you and Kindling fighters nearby.', pacify: 'Hitting one wakes it.', crush: 'One enemy, through any shield.', arc: 'Jumps between enemies standing close.' };
 const WORDS = {
   hpMax: 'maximum health', hpRegen: 'health regained per second', dmgTaken: 'damage taken', bladeDmg: 'blade damage', chainDmg: 'chain cut damage',
   heavyCharge: 'heavy cut charge time', deflectWindow: 's deflect window', lungeRange: 'm lunge reach', finisherDmg: 'finisher damage', riposteDmg: 'riposte damage',
@@ -29,6 +29,8 @@ const WORDS = {
   shipHull: 'ship hull', shipShield: 'ship shield', shipRegen: 'shield recovery', shipSpeed: 'ship speed', boostTime: 'ship boost time',
   shipLaserDmg: 'ship laser damage', missileDmg: 'missile damage', missileCount: 'missiles carried', lockTime: 'missile lock time',
   rollCooldown: 'barrel roll cooldown', skipCharge: 'skip spool time', lootMul: 'salvage found',
+  senseRange: 'm sense range', slowTime: 's of slowed time', swayTime: 's of sway', wardHp: 'damage the shell takes', mendHeal: 'health mended',
+  pacifyTime: 's of calm', crushDmg: 'crush damage', arcTargets: 'further arc jumps', arcDmg: 'arc damage',
 };
 const FLAGS = { deflectAim: 'Deflected bolts hit harder', finisher: 'Unlocks the finisher', riposte: 'Unlocks the riposte' };
 export function effect(key, v) {
@@ -61,7 +63,6 @@ const CSS = `
 .char .card p, .char .card small { font-size: 13px; }
 .char .card small, .char .locked { color: var(--dim); }
 .char .card.got { border-left-color: var(--amber); }
-.char .card.idle { border-left-style: dashed; }
 .char .card .why { color: var(--ember); }
 .char .card .btn { align-self: flex-start; min-width: 96px; }
 .char .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
@@ -115,15 +116,15 @@ function skills(body, redraw) {
   for (const [t, nodes] of Object.entries(R.TREES)) {
     const col = $('section', '', trees); $('h3', '', col, TREE[t]);
     for (const n of nodes) {
-      const rank = R.rank(n.id), c = R.canLearn(n.id), idle = IDLE.has(n.id);
-      const card = $('div', `card${rank ? ' got' : ''}${idle ? ' idle' : ''}`, col), head = $('b', '', card);
+      const rank = R.rank(n.id), c = R.canLearn(n.id);
+      const card = $('div', `card${rank ? ' got' : ''}`, col), head = $('b', '', card);
       $('span', '', head, n.name); $('span', '', head, `${rank}/${n.max}`);
       $('p', '', card, n.desc);
+      if (CASTS[n.id]) $('small', '', card, `Cast power. ${CASTS[n.id]}`);
       const fx = Object.entries(n.fx).filter(([k]) => WORDS[k] || FLAGS[k]).map(([k, v]) => effect(k, v));
-      if (fx.length && !idle) $('small', '', card, `Per rank: ${fx.join(', ')}`);
+      if (fx.length) $('small', '', card, `Per rank: ${fx.join(', ')}`);
       const needs = [`level ${n.level}`, ...n.req.map(r => R.skill(r).name), ...(n.align ? [`${cap(n.align.side)} ${n.align.at}`] : [])];
       $('small', '', card, `Cost 1 point. Needs ${needs.join(', ')}.`);
-      if (idle) $('small', 'why', card, 'Not yet active');
       if (rank && !R.active(n.id)) $('small', 'why', card, 'Dormant: your alignment has moved');
       if (!c.ok) $('small', 'why', card, c.why);
       if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { if (R.learn(n.id).ok) { audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);

@@ -232,6 +232,47 @@ const SFX = {
     tone(V, { f: 55, to: 150, sw: 0.34, d: 0.36, amp: 0.2, atk: 0.28, rel: 0.05 });
     tone(V, { t: 0.33, f: 110, to: 42, sw: 0.15, d: 0.22, amp: 0.5, atk: 0.003 });
   },
+  // learned powers: glass for the quiet ones, low pressure for the angry ones
+  sense(V) {
+    glass(V, 1480, 1.1, 0.07);
+    tone(V, { f: 370, to: 740, sw: 0.6, d: 0.9, amp: 0.08, atk: 0.2, rel: 0.4 });
+  },
+  slow(V) {
+    tone(V, { f: 520, to: 65, sw: 0.7, type: 'triangle', d: 1, amp: 0.3, atk: 0.01, rel: 0.3 });
+    nz(V, { d: 0.9, amp: 0.14, atk: 0.05, filt: { type: 'lowpass', f: 3000, to: 200, sw: 0.8, q: 1.5 } });
+    glass(V, 660, 1.4, 0.05);
+  },
+  sway(V) {
+    tone(V, { f: 330, to: 392, sw: 0.4, d: 0.7, amp: 0.14, atk: 0.12, rel: 0.3 });
+    tone(V, { f: 333, to: 494, sw: 0.4, d: 0.8, amp: 0.1, atk: 0.2, rel: 0.3 });
+    glass(V, 990, 0.7, 0.05);
+  },
+  ward(V) {
+    tone(V, { f: 130, to: 196, sw: 0.25, type: 'triangle', d: 0.6, amp: 0.3, atk: 0.06, rel: 0.3 });
+    glass(V, 784, 1, 0.09);
+  },
+  wardBreak(V) {
+    glass(V, 1320, 0.5, 0.14);
+    glass(V, 987, 0.4, 0.1);
+    nz(V, { d: 0.18, amp: 0.25, atk: 0.001, filt: { type: 'highpass', f: 2800 } });
+  },
+  mend(V) {
+    [523.25, 659.25, 783.99].forEach((f, i) => tone(V, { t: i * 0.11, f, d: 0.8, amp: 0.1, atk: 0.04, rel: 0.4 }));
+  },
+  pacify(V) {
+    [392, 493.88, 587.33].forEach(f => tone(V, { f, d: 1.6, amp: 0.07, atk: 0.35, rel: 0.7 }));
+    nz(V, { d: 1.2, amp: 0.06, atk: 0.4, filt: { type: 'lowpass', f: 900, q: 0.8 } });
+  },
+  crush(V) {
+    tone(V, { f: 120, to: 34, sw: 0.3, type: 'sawtooth', d: 0.4, amp: 0.4, atk: 0.003, filt: { type: 'lowpass', f: 500, q: 3 } });
+    nz(V, { d: 0.2, amp: 0.3, atk: 0.02, filt: { type: 'bandpass', f: 1200, to: 200, sw: 0.18, q: 2 } });
+    nz(V, { t: 0.14, d: 0.05, amp: 0.35, atk: 0.001, filt: { type: 'highpass', f: 1800 } });
+  },
+  arc(V) {
+    for (let i = 0; i < 7; i++) nz(V, { t: i * rnd(0.03, 0.05), d: 0.035, amp: 0.3, atk: 0.001, filt: { type: 'bandpass', f: rnd(1800, 5200), q: 5 } });
+    tone(V, { f: 1100, to: 220, sw: 0.25, type: 'square', d: 0.3, amp: 0.05, atk: 0.002, filt: { type: 'lowpass', f: 2400 } });
+    glass(V, 2100, 0.35, 0.06);
+  },
   focus(V) {
     tone(V, { f: 880, d: 0.7, amp: 0.07, atk: 0.02 });
     tone(V, { t: 0.09, f: 1318.5, d: 0.9, amp: 0.06, atk: 0.02 });

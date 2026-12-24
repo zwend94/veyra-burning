@@ -323,7 +323,7 @@ function run(def, at) {
 const cur = q => q.list[q.i];
 function halt(q) { if (q) cur(q).end(); }
 function restart(q) {
-  cur(q).end();
+  G.resetPowers?.(); cur(q).end();
   while (q.i > 0 && !q.list[q.i].cp) q.i--;
   cur(q).start();
 }

@@ -85,7 +85,12 @@ body.modal #hud, body.modal .msgs .prompt, body.modal .msgs .radio, body.modal #
 .combo { display: flex; gap: 5px; }
 .combo i { width: 12px; height: 8px; transform: skewX(-24deg); background: rgba(255, 233, 207, .18); }
 .combo i.lit { background: var(--amber); }
-.pows { display: flex; gap: 14px; font: 500 14px var(--cond); }
+.pows { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 14px var(--cond); }
+.pow.sel { flex-basis: 100%; color: #d9fbf4; }
+.pow.sel small { color: var(--dim); font-size: 13px; }
+.pow.sel small:not(.next)::after { content: ' focus'; }
+.pow.sel .next { margin-left: auto; }
+#hud > .slowveil { inset: 0; box-shadow: inset 0 0 18vmin 4vmin rgba(95, 190, 220, .42); }
 .pow { display: flex; align-items: center; gap: 6px; }
 .pow kbd { position: relative; overflow: hidden; text-align: center; }
 .pow.dim { opacity: .45; }
@@ -247,6 +252,11 @@ body[data-mode="fly"] .tb[data-act="roll"] { display: block; }
 .tb[data-act="map"] { right: 70px; }
 .tb[data-act="push"], .tb[data-act="pull"] { right: 166px; bottom: calc(96px + var(--safe-b)); border-color: var(--teal); }
 .tb[data-act="pull"] { bottom: calc(162px + var(--safe-b)); }
+.tb[data-act="cast"], .tb[data-act="power"] { right: 16px; bottom: calc(268px + var(--safe-b)); border-color: var(--teal); }
+.tb[data-act="cast"] { font-size: 12px; line-height: 1.05; padding: 2px; }
+.tb[data-act="cast"] span span, .tb[data-act="cast"] small { display: block; }
+.tb[data-act="cast"] small { color: #d9fbf4; font-size: 11px; }
+.tb[data-act="power"] { bottom: calc(332px + var(--safe-b)); }
 .tb.dim { opacity: .45; }
 .tb[data-act="char"] { right: 12px; top: calc(206px + var(--safe-t)); width: 52px; height: 44px; border-radius: 8px; }
 body.touch.hero .toasts { top: 262px; }
@@ -314,6 +324,8 @@ body.touch .obj p { font-size: 13px; }
   body.touch .tb[data-act="push"] { bottom: calc(162px + var(--safe-b)); }
   body.touch .tb[data-act="pull"] { right: 232px; bottom: calc(96px + var(--safe-b)); }
   body.touch .tb[data-act="char"] { top: calc(8px + var(--safe-t)); right: 234px; }
+  body.touch .tb[data-act="cast"] { right: 232px; bottom: calc(162px + var(--safe-b)); }
+  body.touch .tb[data-act="power"] { right: 298px; bottom: calc(96px + var(--safe-b)); }
   body.touch .prompt, body.touch .radio { bottom: calc(100px + var(--safe-b)); }
   body.touch .radio { bottom: calc(148px + var(--safe-b)); }
   .radar { width: 110px; height: 110px; }
