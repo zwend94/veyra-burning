@@ -136,7 +136,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     const toYard = await p.evaluate(async () => H.liftByLabel(/Lift down to the Footings/));
     ok(toYard.ok && toYard.here === 'footings', `back down to the Footings for the yard ${JSON.stringify(toYard)}`);
     const yard = await p.evaluate(async () => {
-      const den = H.tile('footings').spots.den; await H.go(den, 60);
+      const den = H.tile('footings').spots.den; await H.go(den, 150);
       const seen = await (async () => { for (let i = 0; i < 20; i++) { H.run(.2); if (H.hasButton(/Offer them the stout|Go in loud/)) return true; } return false; })();
       const bribeOffered = H.hasButton(/Offer them the stout/), fightOffered = H.hasButton(/Go in loud/);
       await H.click(/Offer them the stout/); H.run(1); await H.closeTalk(); H.run(.3);
