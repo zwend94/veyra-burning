@@ -1,7 +1,7 @@
 // Life in the deep levels: the Brass Hand and the Gutter Choir (a boss, a fence and two at the door each), the tea stall,
 // the pump warden and the automaton by the far door; two repeatable jobs (a debt to collect, the Drowned Gallery to drain)
-// and the dens' tables (Undertow with Tarrow or Saffi, bones with Saffi). Same H helpers as siltlife.js, plus H.shop
-// ({ gear, supply } option makers from missions.js, optional); it reaches the engine only through G.api.
+// and the dens' tables (Undertow with Tarrow or Saffi, bones with Saffi). Same H helpers as siltlife.js;
+// it reaches the engine only through G.api.
 import { G, V3 } from './core.js';
 import { audio } from './audio.js';
 import { PERSONAS } from './cards.js';
@@ -123,7 +123,6 @@ export function createDeepLife(H) {
     G.api.save?.(); bones(`You: ${me.join(' and ')}. Saffi: ${her.join(' and ')}. ${said}`);
   }
   const cards = (who, skill) => ({ t: 'Play Undertow', note: 'Cards, for credits', f: () => G.api.cards?.(who, { name: NPC[who][0], skill }) });
-  const fence = who => [...(H.shop?.gear ? [H.shop.gear(who)] : []), ...(H.shop?.supply ? [H.shop.supply(who)] : []), { t: 'Sell from your pack', note: 'Valuables, supplies and gear', f: () => G.api.pack?.(who) }];
   const listen = () => converse(G.flags.hush ? [
     ['Hessel', 'The door is not locked. It is waiting to be pushed by someone who does not use their hands.', 'Like this?'],
     ['Hessel', 'Past it, I am told, a bridge comes when it is called and a stone goes where it is sent. And the last gap is crossed by trusting the quiet.', 'Told by whom?'],
@@ -133,7 +132,7 @@ export function createDeepLife(H) {
   function services(id, fee, work) {
     switch (id) {
       case 'tarrow': return [work('Anyone owe you money?', 'deepdebt', 'Somebody always does. Here is today\'s somebody.'), cards('tarrow', 2)];
-      case 'tibbet': case 'brine': return fence(id);
+      case 'tibbet': case 'brine': return [];   // fences: their trade is on the merchant screen
       case 'saffi': return [{ t: 'Play bones', note: 'Dice, for credits', f: () => bones() }, cards('saffi', 1), fee('Buy a verse from the Choir', 30, 'They sing you out of trouble: one less heat', () => G.api.addHeat(-1), G.heat <= 0)];
       case 'pellam': return [fee('A cup of culvert tea', 10, 'Restores some health', () => G.api.heal(35))];
       case 'yarrow': return [work('Need a hand at the pumps?', 'deepflood', 'Two hands. Three if you have them.')];

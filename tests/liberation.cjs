@@ -24,10 +24,13 @@ require('./lib.cjs').run(async p => {
     for (const e of g) e.hit(9999, P); const heat = G.heat; H.run(.4, 1); H.at(q); const prompt = H.prompt(), cr = G.credits; for (const c of ['keydown', 'keyup']) { dispatchEvent(new KeyboardEvent(c, { code: 'KeyE' })); H.run(1 / 30, 1); } H.run(.3, 1);
     return { t, k, prompt, heat: +heat.toFixed(1), paid: G.credits - cr, taken: H.get(t, k).taken, free: L.isFree(t) };
   }, [t, k]);
+  const shelf = () => p.evaluate(async () => (await import('/js/commerce.js')).listing('s_halden').find(r => r.id === 'compass_pie')?.why), poor = await shelf();
   const a = await p.evaluate(() => R.vendorMul('odessa')), one = await take('halden', 0);
   p.ok(one.taken && /barrier/.test(one.prompt) && one.paid === 150 && one.heat > 0 && !one.free, `beating the guards lets the hero take it ${JSON.stringify(one)}`);
   await p.shot('liberation-post'); const two = await take('halden', 1), three = await take('halden', 2);
   p.ok(two.taken && three.taken && three.free, `mast and barracks fall too, and Halden is free ${JSON.stringify([two, three])}`);
+  const rich = await shelf();
+  p.ok(poor === 'Once this district is free' && rich !== poor && rich !== undefined, `the corner store's new line opens once Halden is free: ${poor} then ${rich || 'on sale'}`);
   const after = await p.evaluate(async () => {
     const { G, P } = VB; H.run(3, 1); const o = { mul: R.vendorMul('odessa'), free: G.freeHere, heat: G.heat, friends: G.ents.filter(e => e.kind === 'troop' && e.faction === 'kindling').length, stats: { ...G.journal.stats } };
     G.heat = 3; H.run(25, 1); o.waves = G.ents.filter(e => e.heatSpawn).length; o.heatAfter = G.heat; G.api.clearHeat(); G.api.save(); o.saved = JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.posts; return o;

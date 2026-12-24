@@ -75,8 +75,8 @@ require('./lib.cjs').run(async p => {
 
   // the fence buys, the card table opens
   const den = await p.evaluate(async () => {
-    const o = {}; o.fence = await H.use(H.npc('tibbet'), /Talk to/); o.sells = await H.click(/Sell from your pack/); await H.wait(400); o.pack = /Selling to/.test(document.querySelector('.screen.char')?.innerText || '');
-    { const R = await import('/js/rpg.js'), n = R.itemCount('medkit'), cr = VB.G.credits, b = [...document.querySelectorAll('.screen.char [data-k^="inv-sell-"]')].find(b => /medkit/i.test(b.closest('.card')?.innerText || '')); b?.click(); await H.wait(150); o.gone = n - R.itemCount('medkit'); o.paid = VB.G.credits - cr; } B.tap('Escape'); await H.wait(300); H.run(.2);
+    const o = {}; o.fence = await H.use(H.npc('tibbet'), /Talk to/); o.sells = await H.click(/Browse wares/); await H.wait(400); o.pack = /The Brass Hand/.test(document.querySelector('.sheeted h2')?.textContent || '');
+    { const R = await import('/js/rpg.js'), n = R.itemCount('medkit'), cr = VB.G.credits, key = k => document.querySelector(`.sheeted [data-k="${k}"]`); key('tab-sell')?.click(); await H.wait(150); key('row-medkit')?.click(); await H.wait(150); key('do-sell')?.click(); await H.wait(150); o.gone = n - R.itemCount('medkit'); o.paid = VB.G.credits - cr; key('close')?.click(); } await H.wait(300); H.run(.2);
     o.host = await H.use(H.npc('tarrow'), /Talk to/); o.cards = await H.click(/Play Undertow/); await H.wait(600); o.table = document.querySelector('.sheeted')?.getAttribute('aria-label') === 'Undertow'; B.tap('Escape'); await H.wait(300); H.run(.2); return o;
   });
   p.ok(den.sells && den.pack && den.gone === 1 && den.paid > 0 && den.cards && den.table, `Tibbet buys from the pack and Tarrow deals Undertow ${JSON.stringify(den)}`);

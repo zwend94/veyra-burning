@@ -51,6 +51,7 @@ node tests/campaign.cjs 6       # play a whole mission (1-8) through input only;
 node tests/gfx.cjs sunset       # fixed scenes by name: screenshots plus brightness, contrast, draw calls
 node tests/enemies.cjs          # shield trooper, marksman and gun drone behaviour
 node tests/weapons.cjs          # keys 1-3 and Q, and what each gun fires
+node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two districts, by input; `touch` for a phone screen
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
@@ -59,8 +60,8 @@ node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
-# Without a browser: node tests/{fleet,hangar,items,saves,econ,contracts,cards,deeplevels,interiors}.mjs
-# HANDOFF.md says which jobs have never run and which fail (fleet.mjs is a stale test)
+# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors}.mjs
+# HANDOFF.md says which jobs have never run and which fail
 ```
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
@@ -74,18 +75,19 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 - A long synchronous loop inside one `evaluate` never lets promises settle, so pointer lock, `ui.fade` and the city/space crossing do not finish. Yield with `setTimeout` between steps.
 - `waitForFunction` polls on `requestAnimationFrame` by default, which the harness disables. Pass `polling`.
 - `VB.G.frozen = true` also turns input off.
+- A dialogue pages its text before showing options: click `button.next` until `button.opt` appears. Menus and dialogues ignore input for their first 180 ms.
 - `campaign.cjs` numbers missions 1-8 as players see them; `G.story` and `story.cjs` count from 0.
 - A rendering change that looks right at quality 2 can be broken at 1 (it once drew a black screen, hidden by MSAA). Run `quality.cjs`.
 
 ## Architecture
 
-**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `weather`, `post`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules.
+**Layers.** `core.js` is the kernel: the global state object `G`, maths, the seeded `rng`, the `Kit` mesh builder and shared materials. Content modules (`ships`, `capitals`, `districts`, `people`, `lines`, `audio`) build things and know nothing about the running game. Engine modules (`world`, `city`, `space`, `weather`, `post`, `fx`, `combat`, `crowd`, `input`, `player`) run it. `missions.js` reaches the engine only through `G.api`, which `main.js` assembles along with boot, zones, saving, the map, the HUD feed and the frame loop. Keep new story or job code behind `G.api` rather than importing engine modules (`journey.js`, `trials.js`, `deadweight.js` and `silencer.js` already import `world.js`, `fx.js` or `city.js`; do not copy that).
 
 **State.** `G.zone` is `city` or `space`; `G.mode` is `title`, `foot`, `fly` or `auto` (scripted docking or landing). `P` in `player.js` (also `G.player`) is the player. An open dialog keeps the world running with input zeroed and the player invulnerable (`G.safe`); pause and map stop `step` altogether (`G.frozen`).
 
 **Two zones, separate coordinates.** Each has its own scene root in `world.js` (`roots.city`, `roots.space`), and only the active one is visible. Climbing past `TOP` (5200 m) crosses to space; approaching the planet crosses back. `setZone` removes the old zone's entities. The city is streamed in `CH` (320 m) chunks, and districts are hand-built platforms placed on that grid.
 
-**Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
+**Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. `solid()` returns one of six pooled arrays that later calls reuse: read it at once, never keep it. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
 
 **Entities.** `G.ents` mixes `ship`, `troop` and `sub` (capital ship parts) entries, all with `hit(dmg, owner)`. `hostile(a, b)` in `combat.js` decides who fights. The Dominion attacks the player only if the entity is `angry`, `G.heat > 0`, or in space once `G.joined`. Mission troops are made angry by `bag().troops`; `bag().ships` does not do this, so Dominion ships spawned by a mission in the city stay passive until provoked. `clearHeat()` resets `angry` on everyone, mission enemies included.
 
@@ -95,7 +97,15 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
 
-**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Saves (format 2, three slots) hold the chapter and its last checkpoint step: `snapshot` in `js/main.js` says what goes in, `js/saves.js` reads, checks, backs up and restores. Stay on format 2 and add optional fields only, since builds in use refuse other numbers. A page reload in a test saves first. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `board`, `kill`, `interact`, `escape`, `loseHeat`, `stages`). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`, as do board jobs on death (not street one-offs, the pit or warrants); a running job is saved as `job` (kind, seed, checkpoint) and the calling's checkpoint as `hstep`; `hot: true` suppresses random world events. Saves (format 2, three slots) hold the chapter and its last checkpoint step: `snapshot` in `js/main.js` says what goes in, `js/saves.js` reads, checks, backs up and restores. Stay on format 2 and add optional fields only, since builds in use refuse other numbers. A page reload in a test saves first. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
+
+**Jobs.** One runs at a time: `{ title, reward, desc, steps(), bonus?, win?, keep?, begin?, drop? }`, to which `makeJob` adds `kind`, `seed` and `at`. Job modules are `createX(helpers)` factories returning `jobs`, `deeds` and usually `npc`, which `missions.js` merges. Restarting a step runs its `end()` and `start()` but not `steps()`: `s.d` is reset, while variables closed over in `steps()` survive a death and are lost on reload. `sub`, `onTalk` and a `marker` passed to `step()` receive the step.
+
+**Rewards.** Chapters (`finishStory`), jobs (`endJob`) and calling chapters (`hush`) pay credits, add XP, `bump` journal statistics and call `lootJob(kind)`; alignment and standing come from `JOB_DEEDS[kind]` or `CHAPTER_STANDING`. A kind with no `JOBLOOT` or `JOBFINDS` row in `rpg.js` leaves no materials or pack item. Contracts count the journal statistics, so new activity counts toward them only if it `bump`s them.
+
+**What a save holds.** `snapshot` in `js/main.js` writes it. `begin` copies the `FIELDS` list back into `G` and applies `step`, `job`, `hstep`, `heat` and `t`; `rpgx` (role-playing and journal) goes through `rpgui.js`. `G.flags` is saved whole, so new persistent state belongs there; a flag holding a table is listed in `TABLES` in `js/saves.js`, and `upgrade` there cleans optional fields.
+
+**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`.
 
 **Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 
@@ -115,7 +125,13 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Screens.** `sheet.js` is the shell for full-screen pages (hangar, safehouse, cards): `openSheet({ title, tabs, show, onClose })`, buttons with a `data-k` key, keyboard, gamepad and touch navigation.
 
+**Minimap and map.** `radar()` in `js/main.js` fills `S.radar` every third frame and `drawRadar` in `ui.js` draws it: `blips` are `{x, y, kind}` already turned to the view; `rects` are `[minX, minZ, w, d, tier]` in the same units on world axes, turned by the heading when drawn. Footprints are collision boxes near the player (at most 220, tier by height), so anything without a box does not show. `openMap` feeds `ui.map()`; `tests/map.cjs` depends on `.map .places li`, `.chart` with `data-marks` and `aria-pressed` on the filter buttons.
+
+**Commerce.** `commerce.js` is the only way credits and possessions change hands; data shapes are in `CONTRACT.md`. `merchants.js` is the registry, `shop.js` the one merchant screen (opened from dialogue through `G.api.shop(merchantId, tab)` or from a stall), `storefronts.js` the street stalls (placed with its own `rng`), `catalog.js` item data. Never add a second shop list or a direct `G.credits -=` for goods. Checks: `node tests/commerce.mjs`, `catalog.mjs`, `items.mjs`; `node tests/shop.cjs` (add `touch`) plays the whole loop.
+
 **Kept side work.** A job with `keep: true` (only `journey.js` so far) is saved in `G.flags.trip`, rewinds to its last `cp` step on death or failure instead of ending, and resumes in `missions.start`. Jobs the board must not offer are named in `offBoard` in `missions.js`.
+
+**The Footings** (`footings.js`, `footlife.js`): the ground level, a walled district at y -899 in the Sump's cell (already cleared of towers), round the foot of the Sump's central pillar, built with the Silt's `builder`. `pl.floor` lifts the -860 fall rescue there, blocks ship calls and taxis, and the map draws it `MAP_DZ` south of the Sump with a dashed link. Five lifts (`initFootLifts`): one from the Sump, two from the Silt, two from the Undercroft. Inside the walls other places are not drawn, to hold the phone draw budget. Walk-through: `node tests/footings.cjs`.
 
 **The Silt** (`silt.js`, `siltlife.js`) is built outside `DISTRICTS`; its city block is cleared by an extra entry in `dset` in `city.js`. Putting it in `DISTRICTS` would shift the skyline around it.
 

@@ -16,7 +16,7 @@ check('new game starts with two medkits', R.itemCount('medkit') === 2);
 check('one slot used', R.packUsed() === 1 && R.packRoom() === R.CAP - 1);
 
 // every item has the table's fields
-const bad1 = Object.values(R.DEFS).filter(d => !d.id || !d.name || !R.KINDS[d.kind] || !(d.rarity >= 0 && d.rarity <= 3) || !(d.stack >= 1) || !(d.value >= 0) || typeof d.desc !== 'string');
+const bad1 = Object.values(R.DEFS).filter(d => !d.id || !d.name || !R.KINDS[d.kind] || !(d.rarity >= 0 && d.rarity <= 4) || !(d.stack >= 1) || !(d.value >= 0) || typeof d.desc !== 'string');
 check('item table complete, gear registered', !bad1.length && R.def('work_coat')?.kind === 'gear' && R.def('scrap')?.kind === 'material', bad1.map(d => d.id).join());
 check('every usable has an effect', ['medkit', 'stim', 'focus_tonic', 'shield_cell', 'repair_kit', 'cool_gel', 'pulse_cell'].every(id => typeof R.def(id).use === 'function'));
 

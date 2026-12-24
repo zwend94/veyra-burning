@@ -5,15 +5,19 @@ require('./lib.cjs').run(async p => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     window.T = { wait, run: s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } },
       async pick(re) { await wait(220); for (let i = 0; i < 6; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); } const b = [...document.querySelectorAll('button.opt')].find(b => b.offsetParent && !b.disabled && re.test(b.querySelector('.tx').textContent)); if (!b) return null; const t = b.innerText.replace(/\s+/g, ' '); b.click(); await wait(220); return t; },
-      text: () => document.querySelector('.say')?.innerText || '', shut: async () => { while (VB.ui.isOpen()) { [...document.querySelectorAll('header button')].at(-1).click(); await wait(120); } T.run(.2); } };
+      text: () => document.querySelector('.sheeted .body')?.innerText || document.querySelector('.say')?.innerText || '',
+      // the merchant screen: its price board, and its Close button
+      async prices() { document.querySelector('.sheeted [data-k="tab-prices"]')?.click(); await wait(150); },
+      async close() { document.querySelector('.sheeted [data-k="close"]')?.click(); await wait(200); await T.shut(); },
+      shut: async () => { while (VB.ui.isOpen()) { [...document.querySelectorAll('header button')].at(-1).click(); await wait(120); } T.run(.2); } };
   });
   const m = await p.evaluate(async () => {
     const { G } = VB, out = {}; G.credits = 5000; G.cargo = {};
-    for (const [who, place] of [['ngozi', 'canopy'], ['moth', 'sump'], ['vessa', 'silt'], ['lusk', 'deeps'], ['cobb', 'keelside'], ['trader', 'cinder']]) { VB.spawnAt(place); T.run(.3); await T.shut(); VB.missions.talkTo(who); const open = await T.pick(/^\d? ?Trade goods/); await T.wait(200); await T.pick(/^x$/); out[who] = { open: !!open, goods: [...document.querySelectorAll('button.opt')].filter(b => /Buy/.test(b.innerText)).length }; await T.shut(); }
-    VB.missions.talkTo('trader'); await T.pick(/Trade goods/); await T.pick(/Prices elsewhere/); await T.pick(/^x$/); out.board = T.text(); await T.shut(); return out;
+    for (const [who, place] of [['ngozi', 'canopy'], ['moth', 'sump'], ['vessa', 'silt'], ['lusk', 'deeps'], ['cobb', 'keelside'], ['trader', 'cinder']]) { VB.spawnAt(place); T.run(.3); await T.shut(); VB.missions.talkTo(who); const open = await T.pick(/Browse wares/); await T.wait(200); out[who] = { open: !!open, goods: (await import('/js/commerce.js')).listing(who).filter(r => (r.kind === 'trade' || r.kind === 'material') && document.querySelector(`.sheeted [data-k="row-${r.key}"]`)).length }; await T.close(); }
+    VB.missions.talkTo('trader'); await T.pick(/Browse wares/); await T.prices(); out.board = T.text(); await T.close(); return out;
   });
   for (const k of ['ngozi', 'moth', 'vessa', 'lusk', 'cobb', 'trader']) p.ok(m[k].open && m[k].goods >= 3, `${k} trades ${m[k].goods} goods`); p.ok(['Canopy', 'Sump', 'Silt', 'Undercroft', 'Keelside'].every(n => m.board.includes(n)), `the board shows the last seen prices: ${m.board.slice(0, 160)}`);
-  await p.evaluate(async () => { VB.missions.talkTo('trader'); await T.pick(/Trade goods/); await T.pick(/Prices elsewhere/); await T.pick(/^x$/); }); await p.shot('trade-board'); await p.evaluate(() => T.shut());
+  await p.evaluate(async () => { VB.missions.talkTo('trader'); await T.pick(/Browse wares/); await T.prices(); }); await p.shot('trade-board'); await p.evaluate(() => T.close());
 
   // a loaded ship is stopped: force the roll, then answer through the dialogue
   const way = (cargo, roll, answer) => p.evaluate(async ([cargo, roll, answer]) => {

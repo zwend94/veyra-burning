@@ -1,33 +1,53 @@
-// The Inventory tab of the character screen, and the quick medkit on the HUD (B, gamepad D-pad left on foot, a touch button).
+// The Inventory tab of the character screen, the ship's locker, and the quick-use slots (B, 5 and 6, gamepad D-pad left
+// on foot, a touch button). Selling happens at a merchant (shop.js); storing and discarding go through commerce.js.
 import { G } from './core.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { inp } from './input.js';
 import { applyStats } from './player.js';
+import { icon } from './icons.js';
 import * as R from './rpg.js';
+import * as C from './commerce.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-const FILTERS = { all: 'All', gear: 'Gear', use: 'Consumables', valuable: 'Valuables', quest: 'Quest', hold: 'Hold' };
-const SLOT = { blade: 'keystone', grip: 'grip', gun: 'gun mod', coat: 'coat', ship: 'ship module' };
-const VENDOR = { odessa: 'Odessa', quill: 'Quill', moth: 'Moth', grist: 'Grist', sable: 'Sable', quartermaster: 'the quartermaster' };
+const FILTERS = { all: 'All', worn: 'Equipped', gear: 'Gear', use: 'Consumables', part: 'Components', valuable: 'Valuables', quest: 'Quest', hold: 'Hold', locker: 'Ship locker' };
+const SORTS = { kind: 'Kind', name: 'Name', rarity: 'Rarity', value: 'Value' };
+export const SLOT = { blade: 'keystone', grip: 'grip', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module' };
+const LOW = new Set(['dmgTaken', 'heavyCharge', 'focusCost', 'gunSpread', 'pulseRecharge', 'dashCooldown', 'rollCooldown', 'skipCharge', 'lockTime', 'shipHeat']);
+// Lines for a piece of gear, against what is worn in its slot now
+export function compare(box, it, effect, own) {
+  const slot = it.slot === 'ship' ? 'ship1' : it.slot, now = own ? null : R.equippedItem(slot);
+  if (!own) $('small', '', box, now ? `Against your ${now.name}` : 'Nothing worn in that slot');
+  for (const k of new Set([...Object.keys(it.fx), ...Object.keys(now?.fx || {})])) {
+    const a = it.fx[k] || 0, was = now?.fx[k] || 0, d = a - was, line = $('p', '', box, a ? effect(k, a) : `Loses ${effect(k, was)}`);
+    if (now && a && Math.abs(d) > 1e-6) { const good = LOW.has(k) ? d < 0 : d > 0; $('span', good ? 'up' : 'down', line, good ? '  better' : '  worse'); }
+  }
+}
 
 const CSS = `
 .char .inv-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .char .inv-top .msg { flex: 1; min-width: 160px; font: 600 15px var(--cond); color: var(--amber); }
 .char .inv-top .msg.no { color: var(--ember); }
+.char .inv-top input { min-width: 0; width: 170px; min-height: 40px; padding: 0 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 233, 207, .35); color: var(--cream); font: 600 16px var(--cond); }
+.char .inv-top .btn { min-height: 40px; }
+.char .cap { width: 90px; height: 6px; background: rgba(255, 233, 207, .18); } .char .cap i { display: block; height: 100%; background: var(--teal); transform-origin: left; }
 .char .card .n { font: 700 16px var(--cond); color: var(--cream); white-space: nowrap; }
 .char .card .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .char .card .acts .btn { min-width: 76px; min-height: 40px; }
 .char .card.kq { border-left-color: var(--amber); border-left-style: double; }
+.char .card .ico { width: 22px; height: 22px; flex: none; margin-right: 6px; vertical-align: -5px; }
+.char .card .up { color: var(--teal); } .char .card .down { color: var(--ember); }
+.char .list.rows { grid-template-columns: 1fr; } .char .list.rows .card p, .char .list.rows .card small { display: none; }
 .qk { display: flex; align-items: center; gap: 6px; font: 600 14px var(--cond); }
 .qk b { font-size: 17px; color: var(--cream); }
 .qk.none { opacity: .45; }
 .qk kbd { margin-left: auto; padding: 0 5px; border: 1px solid rgba(255, 233, 207, .4); border-radius: 3px; font: 600 12px var(--cond); }
 .tb.qkb { right: 70px; top: calc(206px + var(--safe-t)); width: 52px; height: 44px; border-radius: 8px; font-size: 12px; line-height: 1.05; }
-@media (max-height: 560px) { body.touch .tb.qkb { top: calc(8px + var(--safe-t)); right: 292px; } }
+.tb.qkb.q2 { right: 128px; } .tb.qkb.q3 { right: 186px; }
+@media (max-height: 560px) { body.touch .tb.qkb { top: calc(8px + var(--safe-t)); right: 292px; } body.touch .tb.qkb.q2 { right: 350px; } body.touch .tb.qkb.q3 { right: 408px; } }
 `;
 let styled = false;
 const style = () => { if (!styled) { styled = true; $('style', '', document.head, CSS); } };
@@ -35,84 +55,134 @@ const style = () => { if (!styled) { styled = true; $('style', '', document.head
 // every row the tab can show: gear pieces, pack stacks (one row per item), the hold
 function rows() {
   const s = R.rpgState(), out = [];
-  for (const it of s.inventory) out.push({ key: 'g' + it.uid, kind: 'gear', name: it.name, rarity: it.rarity, n: 1, it });
+  for (const it of s.inventory) out.push({ key: 'g' + it.uid, kind: 'gear', name: it.name, rarity: it.rarity, value: R.sellValue(it), n: 1, it, d: R.def(it.id), on: R.SLOTS.find(k => s.equipped[k] === it.uid) });
   const seen = new Set();
-  for (const e of s.bag) if (!seen.has(e.id)) { seen.add(e.id); const d = R.def(e.id); out.push({ key: 'b' + e.id, kind: d.kind, name: d.name, rarity: d.rarity, n: R.itemCount(e.id), stacks: s.bag.filter(x => x.id === e.id).length, d }); }
-  for (const [id, n] of Object.entries(G.cargo || {})) { const d = R.def(id); if (d && n > 0 && R.HELD.includes(d.kind)) out.push({ key: 'h' + id, kind: 'hold', name: d.name, rarity: d.rarity, n, d }); }
+  for (const e of s.bag) if (!seen.has(e.id)) { seen.add(e.id); const d = R.def(e.id); out.push({ key: 'b' + e.id, kind: d.kind, name: d.name, rarity: d.rarity, value: d.value, n: R.itemCount(e.id), stacks: s.bag.filter(x => x.id === e.id).length, d }); }
+  for (const [id, n] of Object.entries(G.cargo || {})) { const d = R.def(id); if (d && n > 0 && R.HELD.includes(d.kind)) out.push({ key: 'h' + id, kind: 'hold', name: d.name, rarity: d.rarity, value: d.value, n, d }); }
   return out;
+}
+const ORDER = Object.keys(R.KINDS), by = { name: (a, b) => a.name.localeCompare(b.name), rarity: (a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name), value: (a, b) => b.value - a.value || a.name.localeCompare(b.name), kind: (a, b) => ORDER.indexOf(a.d?.kind || a.kind) - ORDER.indexOf(b.d?.kind || b.kind) || b.rarity - a.rarity || a.name.localeCompare(b.name) };
+// the locker is aboard the ship: at the helm, or on foot within reach of it
+export function atShip() {
+  if (G.mode !== 'foot') return true;
+  const v = (G.vehicles || []).find(q => q.owned); return !!v && v.zone === G.zone && v.pos.distanceTo(G.player.pos) < 40;
 }
 
 export function inventory(body, redraw, view, { effect }) {
   style();
-  const s = R.rpgState(), m = view.vendor ? R.vendorMul(view.vendor) : 1, filter = view.filter || 'all';
+  const s = R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
   const done = (msg, good = true) => { view.msg = msg; view.bad = !good; view.armed = null; audio.sfx(good ? 'pickup' : 'deny'); redraw(); };
-  const gearChanged = msg => { applyStats(); done(msg); };
+  const moved = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } done(r.ok ? msg : r.why, r.ok); };
   // a drop needs a second press on the same button
   const arm = (key, f) => { if (view.armed === key) { view.armed = null; f(); } else { view.armed = key; redraw(); } };
+  const refOf = r => (r.kind === 'gear' ? { gear: r.it.uid } : r.kind === 'hold' ? { cargo: r.d.id } : { item: r.d.id });
 
   const top = $('div', 'inv-top', body);
   $('h3', '', top, `Pack ${R.packUsed()}/${R.CAP}`).style.margin = '0';
-  button(top, 'Sort', 'btn small', 'inv-sort', () => { R.sortPack(); done('Sorted and stacked'); });
-  const msg = $('span', `msg${view.bad ? ' no' : ''}`, top, view.msg || (view.vendor ? `Selling to ${VENDOR[view.vendor] || cap(view.vendor)}` : ''));
+  $('i', '', $('div', 'cap', top)).style.transform = `scaleX(${Math.min(1, R.packUsed() / R.CAP)})`;
+  $('span', '', top, `${G.credits} cr`);
+  const find = $('input', '', top); find.type = 'search'; find.placeholder = 'Search'; find.value = view.q || ''; find.dataset.k = 'inv-search'; find.setAttribute('aria-label', 'Search the pack');
+  button(top, `Sort: ${SORTS[sort]}`, 'btn small', 'inv-sort', () => { const k = Object.keys(SORTS); view.sort = k[(k.indexOf(sort) + 1) % k.length]; if (view.sort === 'kind') R.sortPack(); done(`Sorted by ${SORTS[view.sort].toLowerCase()}`); });
+  button(top, view.rows ? 'Grid' : 'List', 'btn small', 'inv-view', () => { view.rows = !view.rows; redraw(); });
+  const msg = $('span', `msg${view.bad ? ' no' : ''}`, top, view.msg || '');
   msg.setAttribute('aria-live', 'polite');
   const tabs = $('div', 'tabs', body);
   for (const [k, name] of Object.entries(FILTERS)) button(tabs, name, 'btn seg', 'inv-f-' + k, () => { view.filter = k; view.armed = null; view.msg = ''; redraw(); }).setAttribute('aria-pressed', filter === k);
 
-  const list = rows().filter(r => filter === 'all' || r.kind === filter);
-  if (!list.length) return $('p', 'note', body, filter === 'hold' ? 'The hold is empty. Materials and trade goods ride in your ship.' : 'Nothing of that kind. Fights, jobs and vendors all hand things over.');
-  const grid = $('div', 'list', body);
+  const cards = [], search = () => { const q = find.value.trim().toLowerCase(); view.q = find.value; for (const [card, text] of cards) card.hidden = !!q && !text.includes(q); };
+  find.oninput = search;
+  const make = (grid, r, cls = '') => {
+    const card = $('div', `card r${r.rarity}${cls}`, grid), head = $('b', '', card), title = $('span', '', head);
+    title.appendChild(icon(r.d)); title.appendChild(document.createTextNode(r.name)); if (r.n > 1) $('span', 'n', head, `x${r.n}`);
+    cards.push([card, `${r.name} ${r.d?.desc || ''} ${R.KINDS[r.d?.kind] || ''} ${R.RARITY[r.rarity]} ${r.d?.sub || ''}`.toLowerCase()]);
+    return card;
+  };
+  const acts = card => card.querySelector('.acts') || $('div', 'acts', card);
+  if (filter === 'locker') return locker(body, { make, acts, search, done, moved, view });
+
+  const list = rows().filter(r => filter === 'all' || (filter === 'worn' ? r.on : r.kind === filter)).sort(by[sort]);
+  if (!list.length) return $('p', 'note', body, filter === 'hold' ? 'The hold is empty. Materials and trade goods ride in your ship.' : filter === 'worn' ? 'Nothing equipped.' : 'Nothing of that kind. Fights, jobs and merchants all hand things over.');
+  const grid = $('div', `list${view.rows ? ' rows' : ''}`, body);
   for (const r of list) {
-    const card = $('div', `card r${r.rarity}${r.kind === 'quest' ? ' kq' : ''}`, grid), head = $('b', '', card);
-    $('span', '', head, r.name); if (r.n > 1) $('span', 'n', head, `x${r.n}`);
-    const acts = () => card.querySelector('.acts') || $('div', 'acts', card);
+    const card = make(grid, r, r.kind === 'quest' ? ' kq' : '');
     if (r.kind === 'gear') {
-      const it = r.it, on = R.SLOTS.find(k => s.equipped[k] === it.uid), price = R.sellPrice(it, m);
-      $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}`);
-      for (const [k, v] of Object.entries(it.fx)) $('p', '', card, effect(k, v));
+      const it = r.it, on = r.on, why = R.unmet(R.ITEMS[it.id]?.req);
+      $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}. Worth about ${R.sellValue(it)} cr`);
+      compare(card, it, effect, !!on);
       if (it.desc) $('small', '', card, it.desc);
-      $('small', '', card, view.vendor ? `Sells for ${price} cr` : `Worth about ${R.sellValue(it)} cr`);
-      const a = acts();
-      if (on) button(a, 'Unequip', 'btn small', 'inv-off-' + it.uid, () => { R.unequip(on); gearChanged(`Took off ${it.name}`); });
-      if (it.slot === 'ship') { for (const [i, k] of ['ship1', 'ship2'].entries()) if (on !== k) button(a, `Fit bay ${i + 1}`, 'btn small', `inv-fit-${it.uid}-${k}`, () => { R.equip(it.uid, k); gearChanged(`Fitted ${it.name}`); }); }
-      else if (!on) button(a, 'Equip', 'btn small', 'inv-on-' + it.uid, () => { R.equip(it.uid); gearChanged(`Equipped ${it.name}`); });
-      if (view.vendor) button(a, 'Sell', 'btn small', 'inv-sell-' + r.key, () => { if (on) return done('Take it off first', false); const v = R.sell(it.uid, m); audio.sfx('buy'); gearChanged(`Sold ${it.name} for ${v} cr`); }).setAttribute('aria-disabled', !!on);
+      if (why && !on) $('small', 'why', card, why);
+      const a = acts(card);
+      if (on) button(a, 'Unequip', 'btn small', 'inv-off-' + it.uid, () => { R.unequip(on); applyStats(); G.api.save?.(); done(`Took off ${it.name}`); });
+      const wear = (k, text, key) => button(a, text, 'btn small', key, () => moved({ ok: !!R.equip(it.uid, k), why }, `Equipped ${it.name}`)).setAttribute('aria-disabled', !!why);
+      if (it.slot === 'ship') { for (const [i, k] of ['ship1', 'ship2'].entries()) if (on !== k) wear(k, `Fit bay ${i + 1}`, `inv-fit-${it.uid}-${k}`); }
+      else if (!on) wear(undefined, 'Equip', 'inv-on-' + it.uid);
       const dk = 'inv-drop-' + r.key;
-      button(a, view.armed === dk ? 'Drop: sure?' : 'Drop', 'btn small', dk, () => { if (on) return done('Take it off first', false); arm(dk, () => { R.remove(it.uid); gearChanged(`Dropped ${it.name}`); }); }).setAttribute('aria-disabled', !!on);
+      button(a, view.armed === dk ? 'Drop: sure?' : 'Drop', 'btn small', dk, () => { if (on) return done('Take it off first', false); arm(dk, () => moved(C.discard({ gear: it.uid }, 1), `Dropped ${it.name}`)); }).setAttribute('aria-disabled', !!on);
       continue;
     }
-    const d = r.d;
-    $('small', '', card, `${cap(R.RARITY[d.rarity])} ${(r.kind === 'hold' ? R.KINDS[d.kind] : R.KINDS[r.kind]).toLowerCase()}${r.stacks > 1 ? `, ${r.stacks} slots` : ''}${r.kind === 'quest' ? ', takes no slot' : ''}`);
+    const d = r.d, slot = s.quick.indexOf(d.id);
+    $('small', '', card, `${cap(R.RARITY[d.rarity])} ${(R.KINDS[d.kind] || '').toLowerCase()}${r.stacks > 1 ? `, ${r.stacks} slots` : ''}${r.kind === 'quest' ? ', takes no slot' : ''}${slot >= 0 ? `. Quick slot ${slot + 1}` : ''}`);
     $('p', '', card, d.desc);
-    if (r.kind === 'quest') { $('small', '', card, 'Kept until it is handed over.'); card.tabIndex = 0; continue; }
-    if (r.kind === 'hold') $('small', '', card, `In the ship's hold (${R.HOLD - R.cargoRoom()}/${R.HOLD}). Traders and benches deal in these.`);
-    else $('small', '', card, view.vendor ? `Sells for ${R.itemSellPrice(d.id, m)} cr each` : `Stacks to ${d.stack}. Worth about ${d.value} cr`);
-    const a = acts();
-    if (d.use) button(a, 'Use', 'btn small primary', 'inv-use-' + d.id, () => { const u = R.useItem(d.id); done(u.ok ? `${d.name}: ${u.msg}` : u.why, u.ok); });
-    if (view.vendor && r.kind !== 'hold') button(a, 'Sell', 'btn small', 'inv-sell-' + r.key, () => { const v = R.sellItem(d.id, m); audio.sfx('buy'); done(`Sold ${d.name} for ${v} cr`); });
+    if (r.kind === 'quest') { $('small', '', card, 'Protected: kept until it is handed over.'); card.tabIndex = 0; continue; }
+    if (r.kind === 'hold') $('small', '', card, `In the ship's hold (${R.holdSize() - R.cargoRoom()}/${R.holdSize()}). Traders and benches deal in these.`);
+    else $('small', '', card, `Stacks to ${d.stack}. Worth about ${d.value} cr`);
+    const a = acts(card);
+    if (d.use) {
+      button(a, 'Use', 'btn small primary', 'inv-use-' + d.id, () => { const u = R.useItem(d.id); if (u.ok) { applyStats(); G.api.save?.(); } done(u.ok ? `${d.name}: ${u.msg}` : u.why, u.ok); });
+      $('small', 'qlabel', a, 'Quick slot').style.cssText = 'align-self:center';
+      for (let i = 0; i < 3; i++) button(a, `${i + 1}`, 'btn small', `inv-q-${d.id}-${i}`, () => { s.quick = s.quick.map((q, k) => (k === i ? (q === d.id ? '' : d.id) : q === d.id ? '' : q)); G.api.save?.(); done(s.quick[i] ? `${d.name} on quick slot ${i + 1}` : `Quick slot ${i + 1} cleared`); }).setAttribute('aria-pressed', slot === i);
+    }
+    if (r.n > 1 && r.kind !== 'hold') button(a, 'Split', 'btn small', 'inv-split-' + d.id, () => moved(C.split(d.id), `Split ${d.name}`));
     const dk = 'inv-drop-' + r.key;
-    button(a, view.armed === dk ? 'Drop one: sure?' : 'Drop one', 'btn small', dk, () => arm(dk, () => {
-      if (r.kind === 'hold') { if (!(G.cargo[d.id] -= 1)) delete G.cargo[d.id]; } else R.dropItem(d.id, 1);
-      done(`Dropped one: ${d.name}`);
-    }));
+    button(a, view.armed === dk ? 'Drop one: sure?' : 'Drop one', 'btn small', dk, () => arm(dk, () => moved(C.discard(refOf(r), 1), `Dropped one: ${d.name}`)));
   }
+  search();
+}
+
+// Pack on one side, the ship's locker on the other; each line moves one or the whole stack
+function locker(body, { make, acts, search, moved, view }) {
+  const here = atShip(), box = C.locker(), used = box.gear.length + box.bag.length;
+  if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
+  const side = (title, entries, to, from, verb, pre) => {
+    $('h3', '', body, title);
+    if (!entries.length) return $('p', 'note', body, 'Nothing here.');
+    const grid = $('div', `list${view.rows ? ' rows' : ''}`, body);
+    for (const r of entries) {
+      const card = make(grid, r), a = acts(card), ref = r.it ? { gear: r.it.uid } : { item: r.d.id };
+      $('small', '', card, `${cap(R.RARITY[r.rarity])} ${(R.KINDS[r.d?.kind] || 'Gear').toLowerCase()}`);
+      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(atShip() ? C.transfer(from, to, ref, n) : { ok: false, why: 'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
+      go(1, r.n > 1 ? `${verb} one` : verb, `${pre}-${r.key}`); if (r.n > 1) go(r.n, `${verb} all`, `${pre}all-${r.key}`);
+    }
+  };
+  const stored = [...box.gear.map(it => ({ key: 'g' + it.uid, name: it.name, rarity: it.rarity, n: 1, it, d: R.def(it.id) })), ...box.bag.map(e => { const d = R.def(e.id); return { key: 'b' + e.id, name: d.name, rarity: d.rarity, n: e.n, d }; })];
+  side(`In the locker ${used}/${C.lockerCap()}`, stored, 'pack', 'locker', 'Take', 'lk-take');
+  side(`In the pack ${R.packUsed()}/${R.CAP}`, rows().filter(r => r.kind !== 'hold' && r.kind !== 'quest' && !r.on), 'locker', 'pack', 'Stow', 'lk-stow');
+  search();
 }
 
 // ---------------------------------------------------------------- quick use
-let hud = null, tb = null, tapped = false, shown = '';
-const pickQuick = () => (G.mode === 'foot' ? (R.itemCount('medkit') || !R.itemCount('stim') ? 'medkit' : 'stim') : 'repair_kit');
-// Once a frame from main.js while playing; pressed is hit('quick')
-export function quickTick(pressed) {
+let hud = null, tb = [], tapped = -1, shown = '';
+const AUTO = () => (G.mode === 'foot' ? (R.itemCount('medkit') || !R.itemCount('stim') ? 'medkit' : 'stim') : 'repair_kit');
+// slot 1 falls back to the best remedy to hand; slots 2 and 3 are empty until something is put on them
+const inSlot = i => R.rpgState().quick[i] || (i ? '' : AUTO());
+function fire(i) {
+  const id = inSlot(i), d = id && R.def(id); if (!d) return;
+  const r = R.itemCount(id) ? R.useItem(id) : { ok: false, why: `No ${d.name.toLowerCase()} left` };
+  if (r.ok) applyStats();
+  audio.sfx(r.ok ? 'pickup' : 'deny'); ui.toast(r.ok ? `${d.name}: ${r.msg}` : r.why, r.ok ? 'good' : 'info');
+}
+// Once a frame from main.js while playing; pressed holds hit('quick'), hit('quick2'), hit('quick3')
+export function quickTick(...pressed) {
   style();
   if (!hud) { const bl = document.querySelector('#hud .bl'); if (bl) { hud = $('div', 'qk', bl); hud.l = $('span', '', hud); hud.n = $('b', '', hud); hud.k = $('kbd', '', hud); } }
-  if (!tb && inp.touch) { const t = document.getElementById('touch'); if (t) { tb = $('button', 'tb qkb', t); tb.type = 'button'; tb.addEventListener('touchstart', e => { e.preventDefault(); tapped = true; }, { passive: false }); } }
-  const id = pickQuick(), d = R.def(id), n = R.itemCount(id), foot = G.mode === 'foot', fly = G.mode === 'fly';
-  if ((pressed || tapped) && (foot || fly) && G.player?.alive && !ui.isOpen()) {
-    const r = n ? R.useItem(id) : { ok: false, why: `No ${d.name.toLowerCase()}s left` };
-    audio.sfx(r.ok ? 'pickup' : 'deny'); ui.toast(r.ok ? `${d.name}: ${r.msg}` : r.why, r.ok ? 'good' : 'info');
-  }
-  tapped = false;
-  const left = R.itemCount(id), on = foot || (fly && left > 0), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
-  const now = `${on}|${id}|${left}|${key}`; if (now === shown) return; shown = now;
-  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = foot ? 'Medkits' : 'Patch kits'; if (id === 'stim') hud.l.textContent = 'Stims'; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
-  if (tb) { tb.hidden = !on || !left; tb.textContent = `${id === 'repair_kit' ? 'Patch' : id === 'stim' ? 'Stim' : 'Medkit'} ${left}`; }
+  if (!tb.length && inp.touch) { const t = document.getElementById('touch'); if (t) tb = [0, 1, 2].map(i => { const b = $('button', `tb qkb q${i + 1}`, t); b.type = 'button'; b.addEventListener('touchstart', e => { e.preventDefault(); tapped = i; }, { passive: false }); return b; }); }
+  const foot = G.mode === 'foot', fly = G.mode === 'fly';
+  if ((foot || fly) && G.player?.alive && !ui.isOpen()) for (let i = 0; i < 3; i++) if (pressed[i] || tapped === i) fire(i);
+  tapped = -1;
+  const id = inSlot(0), left = R.itemCount(id), on = foot || (fly && left > 0), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
+  const rest = [1, 2].map(i => { const q = inSlot(i); return q ? `${q}:${R.itemCount(q)}` : ''; });
+  const now = `${on}|${id}|${left}|${key}|${rest}`; if (now === shown) return; shown = now;
+  const label = q => R.def(q).name.split(' ').pop();
+  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = id === 'medkit' ? 'Medkits' : id === 'stim' ? 'Stims' : id === 'repair_kit' ? 'Patch kits' : R.def(id).name; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
+  tb.forEach((b, i) => { const q = inSlot(i), n = q ? R.itemCount(q) : 0; b.hidden = !(foot || fly) || !n; if (q) b.textContent = `${q === 'repair_kit' ? 'Patch' : q === 'medkit' ? 'Medkit' : q === 'stim' ? 'Stim' : label(q)} ${n}`; });
 }

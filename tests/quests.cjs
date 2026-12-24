@@ -111,6 +111,9 @@ require('./lib.cjs').run(async p => {
   const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.econ?.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
   p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
   p.ok(end.saved === Q.want, 'the save remembers it');
+  const gift = { heist: 'founding_coin', rescue: 'mag_boots', investigation: 'saint_coil', escort: 'cargo_net', rivalry: 'leapers' }[name];
+  const got = await p.go(async id => { const R = await import('/js/rpg.js'); return R.itemCount(id) + R.rpgState().inventory.filter(i => i.id === id).length; }, gift);
+  p.ok(got === 1, `the job leaves its keepsake, once: ${got} ${gift}`);
   const moved = Object.values(JSON.parse(end.prices)).map(x => `${x.who} ${x.good} ${x.mul}`).sort().join(', '), due = Q.prices.map(x => x.join(' ')).sort().join(', '); p.ok(moved === due, `the choice moves exactly its prices for good (${moved})`);
   // both flying quests end a district away from their giver, so fly back to ask
   const home = { escort: 'glass', rivalry: 'canopy' }[name];

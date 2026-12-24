@@ -77,7 +77,7 @@ export const CODEX = Object.fromEntries([
   E('hush', 'fury', 'Fury', 'The loud path. It works at once and sends the bill later.'),
 ].map(e => [e.id, e]));
 
-const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier', 'collegium', 'ward', 'keelside', 'silt', 'deeps', 'sumpward', 'cross', 'stillwater'];
+const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier', 'collegium', 'ward', 'keelside', 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings'];
 const fresh = () => ({ codex: [], stats: {}, log: [], achieved: [] });
 export function journalState() { return G.journal || (G.journal = fresh()); }
 export const journalSave = () => JSON.parse(JSON.stringify(journalState()));
@@ -169,7 +169,7 @@ export function check() {
   const j = journalState(), r = G.rpg;
   const s = {
     ...counts(), level: r?.level || 1, align: r?.align || 0, standing: { kindling: 0, ...r?.standing }, crafted: r?.stats.crafted || 0,
-    relics: r?.inventory.filter(i => i.rarity === 3).length || 0, geared: Object.values(r?.equipped || {}).filter(u => u != null).length,
+    relics: r?.inventory.filter(i => i.rarity >= 3).length || 0, geared: Object.values(r?.equipped || {}).filter(u => u != null).length,
   };
   const got = ACHIEVEMENTS.filter(a => !j.achieved.includes(a.id) && a.test(s));
   for (const a of got) j.achieved.push(a.id);

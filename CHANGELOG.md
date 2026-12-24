@@ -2,6 +2,43 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live (pull request 28): commerce and inventory
+
+Released at the user's word without a full suite run on this code; what was run is in `QA_REPORT.md`.
+- 38 merchants on one merchant screen, street stalls for eleven, shops as a map filter.
+- A larger item catalog with rarities, new gear slots and timed food and drink; an inventory with search, sorting, comparisons, quick slots and a ship locker. The pause menu reaches it, so touch screens can.
+- Keepsakes from chapters and longer jobs; freeing a district opens new stock.
+- The map shows distances again and offers taxis only where they apply.
+- Saves stay on format 2.
+
+## 2026-12-24, live: the grain run and "Beaten to it" no longer crash
+
+Released without a full suite run; what was checked is in `QA_REPORT.md`.
+- Both quests stopped the game once their barge or chase step came up. A saved run that was stuck this way now loads and continues.
+
+## 2026-12-24, live (18:42 UTC, pull request 24): side work kept
+
+Merged without a full suite run; what was run is in `QA_REPORT.md`.
+- A running board job, side quest or calling chapter is saved and resumes after a reload from its last checkpoint.
+- Going down rewinds a board job or side quest to that checkpoint instead of ending it. Street events, the breakers' pit and bounty warrants still end.
+- Saves stay on format 2 with two optional fields (`job`, `hstep`).
+- Known: the grain run and "Beaten to it" throw once their barge or chase step is up (a fault older than this release), and because the job is now saved, a reload does not clear it. The fix is in pull request 22, not merged.
+
+## 2026-12-24, live (18:40 UTC, pull request 23): minimap and map screen
+
+Merged without a full suite run. The pull request reports the syntax check, screenshots and `tests/map.cjs` passing on an earlier base.
+- Minimap: a round dial with building and structure footprints that turn with you, a radar sweep, a north marker, a range label and rim arrows for targets off the dial.
+- Map screen: new background and grid, pill labels, marker glow, a north compass and a scale bar.
+
+## 2026-12-24, live: the Footings
+
+Released at the user's request without a full suite run; what was run is in `QA_REPORT.md`.
+- A ground level: the Footings, a walled district on the city floor directly under the Sump, with a square, streets and people about.
+- Five lifts down and back: one from the Sump, two from the Silt, two from the Undercroft.
+- Three named characters, a vendor, two jobs ("Lights out", "The pump head") and a Ratchet gang.
+- The map draws the Footings just south of the Sump with a dashed link. No ship calls or taxis down there.
+- Saves stay on format 2.
+
 ## 2026-12-24, live: operation verification
 
 Released at the user's request before a full suite run on this code; what was run is in `QA_REPORT.md`.

@@ -2,6 +2,44 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Commerce (2026-12-24, branch `feature/inventory-commerce`)
+
+**Baseline:** full suite on untouched `main` at `6938a47`, before pull requests 23 to 27: 65 of 83 jobs passed. Failed: `encounters`, `deeps`, `interiors`, `bounty`, `journey`, `deeplevels`, `quest-escort`, `quest-investigation`, `quest-rivalry`, `touch-phone-wide`, `budget-phone` (`street:stillwater`, 295 draws), `budget-desktop` (heap 256.5 MB, limit 245), `story-a`, `story-c`, `story-d`, and `node-rooftops`, `node-bounty`, `node-arena`, which the suite lists and have no test file. Nothing was accepted as a new baseline.
+
+**Seen to pass on the branch before `main` (23 to 27) was merged in**, so not yet on the merged code:
+- `node tests/shop.cjs` and `node tests/shop.cjs touch` (390x844): walk to a stall, buy, wear, use, sell, stow in the ship locker, save and reload, taxi to the Glass Market, compare prices and shelves. Start of game and purse set up through the debug handle; walking by keyboard in both.
+- `trade`, `economy`, `character`, `safehouse`, `saves`, `liberation`, `quests heist` and `quests rescue` (with their one-time keepsakes).
+- `budget phone`: every scene within limits except `street:stillwater` (295 draws, as on `main`). Heap 256.5 MB against 242.2 on `main`, limit 260. Desktop not run.
+- Screenshots looked at: stall, buy, sell, inventory, ship locker, dealer, map with shops (desktop and 390x844). Two phone faults found this way and fixed: the list spilled under the detail panel, and the map's shop types widened the page.
+
+**Seen to pass on the merged code:** syntax check of every module; Node `items`, `catalog`, `commerce`, `econ`, `saves`, `hangar`, `contracts`, `fleet`, `cards`, `deeplevels`, `interiors`. The `deeplevels` check that looked for the fences' old option now checks that both fences buy from the pack.
+
+**Released without the full suite, at the user's word.** An independent QA agent, stopped early, found three faults, all fixed before release: the ship locker moved things from anywhere; loading a full pack with quest items aboard unequipped new gear; a second press on Sell sold the next item. It did not check gamepad, 10 of 11 stalls, 37 of 38 counters, phone landscape or tablet. On the final code: syntax and the eleven Node checks passed, and `map` passed. Other browser jobs were still running or not rerun when this was pushed.
+
+## Pull request 22 crash fix (2026-12-24, its head `579cfb2` merged with `main` at `4d58a12`)
+
+One-off browser scripts, not suite jobs and not kept in the repository, on copies of `main` and of the merge.
+
+- `main`: after taking the grain run or "Beaten to it" and boarding, `Cannot read properties of undefined (reading 'd')`. The same after saving on the grain run and reloading, and the next frame's step threw too.
+- Merge: the job markers read "Grain barge" and "Vantry"; after the reload "Grain barge", and the next step ran. `pilot.travel` took a taxi from Halden to Canopy Gardens.
+- `git merge-tree` of the merge: no conflicts; syntax check of every merged module and of `tests/pilot.js` clean.
+- The one-line fix alone on `main` at `5081b76`: both markers show, a saved grain run reloads and the next step runs, syntax check clean.
+- Not run: `quest-escort`, `quest-rivalry`, `deeplevels`, `interiors`, or any other job with that pull request's test changes. Neither quest was played to the end.
+
+## Side-work persistence (2026-12-24, branch `claude/confident-curie-aky70o`)
+
+- Passed on the final code: syntax check of every module; `node tests/jobsave.cjs` (a board job survives a reload and a death, dropping it sticks, a street encounter still ends on death, a calling chapter resumes at its checkpoint, a save without the new fields loads).
+- Passed before the last change to `js/missions.js` (which narrowed the death rewind): `node tests/saves.cjs`, all checks.
+- `arena`, `bounty`, `encounters` and `quests heist,rescue` were started on the final code and stopped at the user's word before finishing: no result.
+- The test calls `respawn()` directly rather than being killed in play. Not run: the full suite, a kept job replayed to completion after a reload, the pit exclusion by itself.
+
+## The Footings (2026-12-24, branch `claude/affectionate-lovelace-8pfz1p`)
+
+- Syntax check of every module; `node tests/footings.cjs` passed (walk graph, five lifts both ways by input, vendor, both jobs, map listing, save in format 2).
+- `node tests/budget.cjs phone`, limits unchanged: every scene passed, including `street:footings` (178 draws, 825k triangles), except `street:stillwater`, over the 210 draw limit. It also fails on `origin/main` (291 draws).
+- Six further viewpoints inside the Footings on phone settings: 98 to 187 draws. These are not part of the budget job.
+- Screenshots were looked at (desktop software rendering). No real phone. Before release, `node tests/silt.cjs` (its builder is now shared; the name-tag job passed) and `node tests/saves.mjs` passed. Not run: the rest of the suite, including the desktop budget.
+
 ## Operation verification (2026-12-24, branch `fix/operation-verification`)
 
 Released at the user's request before a full suite run on the final code. A full run of commit `1b8c138` was stopped at 55 of 74 jobs (39 passed, 16 failed); the failures were then taken one by one.

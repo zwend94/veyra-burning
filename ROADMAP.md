@@ -26,7 +26,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | 2 Role-playing core | Built; the stash is in the safehouses |
 | 3 Story acts II and III | Not started: no Act II or III code exists. Of the side stories, five are built (heist, rescue, investigation, escort, rivalry); companions are not |
 | 4a | Built: safehouses, garages, the Silencer, a connected journey |
-| 4b, 4c | Built: twelve districts, encounters, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, crowd routines, witnesses, duels, time trials, the Undertow card game. Not built or not checked against the code: encounters beyond the current set (target about 25), bounty hunting, arena waves, street musicians, rooftop climbs, graffiti, scan log |
+| 4b, 4c | Built: twelve districts, one merchant network with inventory and ship locker, encounters (26 street kinds), bounty warrants, arena waves (the breakers' pit), street musicians, rooftop skyline tags, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, the Footings, crowd routines, witnesses, duels, time trials, the Undertow card game. Not found in `js/`: graffiti, a scan log |
 | 5 Orbit | Built: closer orbit, traffic, ship modules, fleet and hangar. Not started: fleet battles, boarding, wingmen, a walkable Old Sorrow (not re-checked) |
 | 6-9 | Not started as phases; pieces exist: cloud decks and district music (6, 7), photo mode and a new opening that teaches by doing (8), achievements and statistics, daily and weekly contracts, time trials with ghosts (9). A search of `js/` finds no difficulty setting, key rebinding or hit-stop |
 | 10 Two more worlds | Waits until Veyra is finished |

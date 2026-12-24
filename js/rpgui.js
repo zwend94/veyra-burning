@@ -18,7 +18,7 @@ const TABS = { hero: 'Hero', skills: 'Skills', gear: 'Gear', inventory: 'Invento
 const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
-const SLOT = { blade: 'Keystone', grip: 'Grip', gun: 'Gun mod', coat: 'Coat', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
+const SLOT = { blade: 'Keystone', grip: 'Grip', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
 // powers thrown with cast, and anything a skill's line does not say
 const CASTS = { sense: 'Rank 2 also shows things to find.', slow: 'Enemies, their shots and ships slow. You do not.', sway: 'Rank 1 turns troopers and thugs, rank 2 officers, rank 3 marksmen and shield troopers.', ward: 'Lasts until spent, or a few seconds.', mend: 'Heals you and Kindling fighters nearby.', pacify: 'Hitting one wakes it.', crush: 'One enemy, through any shield.', arc: 'Jumps between enemies standing close.' };
 const WORDS = {
@@ -68,8 +68,8 @@ const CSS = `
 .char .card .btn { align-self: flex-start; min-width: 96px; }
 .char .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
 .char .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.char .r0 { border-left-color: var(--cream); } .char .r1 { border-left-color: var(--teal); } .char .r2 { border-left-color: var(--violet); } .char .r3 { border-left-color: var(--amber); }
-.char .r1 b { color: var(--teal); } .char .r2 b { color: var(--violet); } .char .r3 b { color: var(--amber); }
+.char .r0 { border-left-color: var(--cream); } .char .r1 { border-left-color: var(--teal); } .char .r2 { border-left-color: var(--violet); } .char .r3 { border-left-color: var(--amber); } .char .r4 { border-left-color: var(--ember); }
+.char .r1 b { color: var(--teal); } .char .r2 b { color: var(--violet); } .char .r3 b { color: var(--amber); } .char .r4 b { color: var(--ember); }
 .char .acts { margin-top: 2px; }
 @media (max-width: 900px) { .char .trees { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .char .trees { grid-template-columns: 1fr; } }
@@ -144,7 +144,7 @@ function gear(body, redraw) {
     if (it) button(card, 'Unequip', 'btn small', 'off-' + k, () => { R.unequip(k); changed(); });
   }
   const room = R.cargoRoom();
-  $('h3', '', body, `Materials. Hold ${R.HOLD - room}/${R.HOLD}`);
+  $('h3', '', body, `Materials. Hold ${R.holdSize() - room}/${R.holdSize()}`);
   const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
   if (mats.length) pairs($('div', 'card', body), mats.map(([k, name]) => [name, String(G.cargo[k])]));
   else $('p', 'note', body, 'No parts. Fights and jobs leave them behind; Odessa, Quill and Grist work them.');
@@ -189,12 +189,12 @@ function journal(body, redraw, view) {
 
 // ---------------------------------------------------------------- screen
 let screen = null, styled = false;
-// opts: {tab, vendor}; with a vendor the Inventory tab sells at that seller's prices
+// opts: {tab}
 export function openCharacter(onClose, opts) {
   if (screen) return;
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   J.check();
-  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all', vendor: opts?.vendor || null }, t0 = performance.now();
+  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all' }, t0 = performance.now();
   const el = screen = $('div', 'screen char', document.getElementById('ui'));
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Character');
   const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
@@ -221,12 +221,13 @@ export function openCharacter(onClose, opts) {
   for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
   const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
 
-  const focusables = () => [...box.querySelectorAll('button,[tabindex="0"]')].filter(e => e.offsetParent !== null);
+  const focusables = () => [...box.querySelectorAll('button,input,[tabindex="0"]')].filter(e => e.offsetParent !== null);
   const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };
   const press = () => { const a = document.activeElement; if (a && box.contains(a)) a.click(); else move(1); };
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    if (e.target.tagName === 'INPUT' && !/^(Tab|Escape|Enter|NumpadEnter|ArrowUp|ArrowDown)/.test(e.code)) return; // typing in the search box
     if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyI$)/.test(e.code)) return;
     e.preventDefault();
     if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;

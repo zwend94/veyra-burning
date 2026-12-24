@@ -158,7 +158,10 @@ ds[2].start(); ds[2].tick(0); ok(ds[2].d.foes.length === 3 && !ds[2].tick(0), 'l
 for (const e of ds[2].d.foes) e.alive = false; ok(ds[2].tick(0) && debt.bonus() > 0, 'beating them pays a bonus');
 debt.win(); ok(!G.flags.deepl.debtor && G.flags.deepl.debts === 1, 'the debt is settled and counted');
 const fee = (t, base, note, f, off) => ({ t, note, f, off }), work = (t, kind) => ({ t, kind });
-ok(life.services('tarrow', fee, work).some(o => o.kind === 'deepdebt') && life.services('yarrow', fee, work).some(o => o.kind === 'deepflood') && life.services('tibbet', fee, work).some(o => /pack/.test(o.t)) && life.services('saffi', fee, work).some(o => /bones/.test(o.t)) && life.services('nobody', fee, work) === null, 'services: a debt from Tarrow, the pumps from Yarrow, fences buy, Saffi plays bones');
+ok(life.services('tarrow', fee, work).some(o => o.kind === 'deepdebt') && life.services('yarrow', fee, work).some(o => o.kind === 'deepflood') && life.services('saffi', fee, work).some(o => /bones/.test(o.t)) && life.services('nobody', fee, work) === null, 'services: a debt from Tarrow, the pumps from Yarrow, Saffi plays bones');
+// the two fences trade on the merchant screen: each names its merchant and pays for what is in the pack
+const Trade = await imp('commerce.js'), Rpg = await imp('rpg.js'), Shops = await imp('merchants.js'); Rpg.addItem('medkit', 1);
+ok(['tibbet', 'brine'].every(who => { const m = Shops.merchants().find(q => q.who === who); return m && Trade.offers(m.id).some(o => o.id === 'medkit' && o.ok && o.price > 0); }), 'both fences buy from the pack');
 G.credits = 1000; life.services('saffi', fee, work)[0].f(); let n = 0; while (n++ < 400) { menu.find(o => /Bet 25/.test(o.t)).f(); } ok(G.credits < 1000 + 400 * 25 && G.credits > 1000 - 400 * 25, `bones: 400 bets of 25 leave ${G.credits} cr (the house keeps ties)`);
 
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
