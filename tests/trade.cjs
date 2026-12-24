@@ -17,15 +17,18 @@ require('./lib.cjs').run(async p => {
 
   // a loaded ship is stopped: force the roll, then answer through the dialogue
   const way = (cargo, roll, answer) => p.evaluate(async ([cargo, roll, answer]) => {
-    const { G } = VB; G.api.clearHeat(); G.rpg.standing.dominion = 0; VB.spawnAt('halden'); G.cargo = {}; T.run(.5); await T.shut(); G.cargo = { ...cargo }; G.credits = 3000; VB.enter(G.vehicles.find(v => v.owned)); const v = G.veh; v.pos.set(160, 900, 160); // fake only the rolls E.risk asks for: the rest of the frame draws from Math.random too and would use them up
-    const real = Math.random; let n = 0; const fake = () => (n < roll.length && /\brisk \(.*\/economy\.js/.test(new Error().stack) ? roll[n++] : real());
-    for (let i = 0; i < 40 * 30 && !VB.ui.isOpen(); i++) { v.vel.set(0, 0, 0); v.pos.set(160, 900, 160); Math.random = fake; VB.step(1 / 30); Math.random = real; }
-    const ask = T.text(), open = VB.ui.isOpen(), frozen = G.frozen; let q = 0; Math.random = () => (q < 1 ? (q++, .01) : real()); const took = await T.pick(new RegExp(answer)); Math.random = real; T.run(1); return { open, frozen, ask, took, cargo: { ...G.cargo }, credits: G.credits, heat: G.heat, job: VB.missions.jobTitle(), free: !G.frozen };
+    const { G } = VB; G.api.clearHeat(); G.rpg.standing.dominion = 0; VB.spawnAt('halden'); G.cargo = {}; T.run(.5); await T.shut(); G.cargo = { ...cargo }; G.credits = 3000; VB.enter(G.vehicles.find(v => v.owned)); const v = G.veh; v.pos.set(160, 900, 160); // the road's own dice (js/trade.js) give the listed rolls, then random ones; nothing else in the frame draws from them
+    const { dice } = await import('/js/trade.js'), real = dice.roll; let used = 0; dice.roll = () => (used < roll.length ? roll[used++] : real());
+    for (let i = 0; i < 40 * 30 && !VB.ui.isOpen(); i++) { v.vel.set(0, 0, 0); v.pos.set(160, 900, 160); VB.step(1 / 30); }
+    const ask = T.text(), open = VB.ui.isOpen(), frozen = G.frozen; const took = await T.pick(new RegExp(answer)); T.run(1); dice.roll = real; return { used, open, frozen, ask, took, cargo: { ...G.cargo }, credits: G.credits, heat: G.heat, job: VB.missions.jobTitle(), free: !G.frozen };
   }, [cargo, roll, answer]);
   const low = [.0001, .0001], none = await way({}, low, 'x'); p.ok(!none.open, 'an empty hold is left alone');
   const d = await way({ medgel: 12, quiet: 4 }, low, 'Declare'); p.ok(d.open && d.frozen && d.free && !d.cargo.quiet && d.cargo.medgel === 12 && d.credits < 3000, `declaring: contraband taken, a fine paid ${JSON.stringify(d)}`);
   const b = await way({ medgel: 12, quiet: 4 }, low, 'on the seat'); p.ok(b.cargo.quiet === 4 && b.credits < 3000 && !b.heat, `a bribe keeps the cargo ${JSON.stringify(b)}`);
   const run = await way({ medgel: 12, quiet: 4 }, low, 'throttle'); p.ok(run.cargo.quiet === 4 && run.credits === 3000 && run.heat > 0, `running keeps the cargo and starts a chase ${JSON.stringify(run)}`);
+  p.ok([d, b, run].every(r => r.used === 2), 'each stop took exactly two rolls of the road dice');
+  const yes = await way({ medgel: 12, quiet: 4 }, [...low, .01], 'laundry'); p.ok(yes.used === 3 && yes.cargo.quiet === 4 && yes.credits === 3000 && !yes.heat, `a bluff that works costs nothing ${JSON.stringify(yes)}`);
+  const no = await way({ medgel: 12, quiet: 4 }, [...low, .999], 'laundry'); p.ok(no.used === 3 && !no.cargo.quiet && no.credits < 3000 && no.heat > 0, `one that fails loses the glass and brings a patrol ${JSON.stringify(no)}`);
   const pay = await way({ medgel: 12 }, [.0001, .9999], 'quarter'); p.ok(pay.cargo.medgel === 9 && pay.credits === 3000, `raiders take their quarter ${JSON.stringify(pay)}`);
   const f = await way({ medgel: 12 }, [.0001, .9999], 'Arm the guns'); p.ok(f.cargo.medgel === 12 && /Toll/.test(f.job || ''), `or have to fight for it ${JSON.stringify(f)}`);
 
