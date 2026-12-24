@@ -1,51 +1,34 @@
 # Handoff, 2026-12-24
 
-Current effort: **The Living City**, on `feature/living-city`, created from `06b9e5a` (the tip of `claude/eager-hamilton-3pfbg4`). It goes into `feature/rpg-roadmap` by pull request. Nothing goes to `main` without asking the user: `main` is the live site.
+Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
-## Latest: deep levels and interiors, live on 2026-12-24 15:06 UTC (read this first)
+## State
 
-Merged to `main` by pull request 12 (`a326684`) on the user's word. Nothing in it has run in a browser: the session that built it had no Chromium.
+- `main` (`486b5f8`) is live at https://veyra-burning.vercel.app and holds everything built so far. No other remote branch holds a commit that `main` lacks (checked 2026-12-24), so old branches are obsolete; start new work from `main`.
+- The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
+- **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
+- The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
 
-**What went live**
-- **Deep levels** (`js/deeplevels.js`, `js/deeplife.js`): three `under` places on the cz 3/4 chunk line at y -848 (Sumpward Reach, Culvert Cross, Stillwater), reached through a culvert from a new gap in the Undercroft's south wall (`js/deeps.js`) and by lifts from the Sump, Keelside and Halden. Two syndicate dens (Brass Hand, Gutter Choir) with bosses, fences, Undertow and dice; eleven named folk; jobs `deepdebt` and `deepflood`; the Listener hall, gated on `G.flags.hush` (push door, pull counterweight, push stone, leap; jetpack off inside). State in `G.flags.deepl`.
-- **Interiors** (`js/interiors.js`, `js/interiorlife.js`): eleven sealed rooms at y 6000 over their districts: cantinas The Slack Hawser, Seven Kettles and The Drip; shops Grist's Back Shed and Cobb's Spares; an apartment behind each safehouse door; the five-room Ward Garrison House, which takes the Ward barracks post through the new `liberation.js takePost`. While indoors the city's top-level objects are hidden; `indoorLight` and `indoorPost` in `main.js` remove sun, fog and weather.
+## Known failures
 
-**Checked:** syntax check; `node tests/deeplevels.mjs` and `node tests/interiors.mjs` pass; `items.mjs` and `hangar.mjs` still pass. `fleet.mjs` already failed on `main` before this (it looks for `upgrade()` in `main.js`, which has moved).
+| What | Cause | Who is at fault |
+|---|---|---|
+| Suite jobs `silt`, `deeps`, `trade`, `quest-heist`, `quest-rescue` | Not investigated. `silt` is an existing test, so possibly a regression | Unknown: decide game or test before changing either |
+| `node tests/fleet.mjs` (fails at its save-upgrade check: `upgrade is not defined`) | The test slices `function upgrade(o) {` out of `js/main.js`; it now lives in `js/saves.js:11` as `upgrade(o, ships)` | The test (observed 2026-12-24) |
 
-**Not checked:** `tests/deeplevels.cjs` and `tests/interiors.cjs` are written and listed in `tests/suite.cjs`, never run. Unknown: where interior doors land on real facades (a district with no good wall gets none), draw calls with the deep places in view, whether the pilot makes the hall leap, garrison difficulty, HUD shows "The Undercroft" in the culvert.
+Not run since they were written or changed: `quest-investigation`, `quest-escort`, `quest-rivalry`, `touch-*` (the opening by touch), missions 2-8 (mission 7 failed in the suite after `d312f8d`; mission 1 passed later), `gfx`, `budget`, and every other suite job; see `QA_REPORT.md` for what did pass.
 
-**The private claude.ai copy is behind `main`.** It is still at pull request 6 (version 1798080170-fec0). 46 served files differ from `main` and nothing needs removing. The update was stopped by the user before those files were read and published; it is still to do if wanted.
+## Problems and doubts (from reading, not from play)
 
-**Next, from the user's last choices:** the five failing tests below (silt first), then the unrun jobs, then phases 4b/4c leftovers (crowd routines and witnesses, duels, more encounters), 5, 3, 6-9.
+- The culvert still reads as the Undercroft for the HUD place name.
+- Interior doors are placed on real facades by code and have never been looked at; a district with no good wall gets no door. Also unknown: draw calls with the deep places in view, whether the pilot makes the Listener hall leap, garrison difficulty.
+- Undercroft: lamps may look dim by day; a ship can land on its flat roof.
+- Reloading the page clears the wanted level, because heat is not saved.
+- Economy: price drift per unit was lowered from 0.06 to 0.025 and a sales squeeze added; whether it feels right in play is unchecked.
 
-## Released to main on 2026-12-24 with known failures
+## Status of features
 
-The user asked for it to go live without finishing the tests. It supersedes "Next release" below.
-
-**Done and on `main`**
-- Dead Weight replaces the opening rings (`js/deadweight.js`, `js/hints.js`); older saves load without a remap.
-- The Undercroft, by a stair from the Silt (`js/deeps.js`, `js/deepslife.js`); no pad, taxi or map row.
-- Trade: six markets, price events on the radio, last seen prices, customs and raiders (`js/economy.js`, `js/trade.js`).
-- Five side quests: heist, rescue, investigation, escort, rivalry (`js/quests.js`).
-
-**Test run (partial, stopped by the user)**
-- Passed: syntax, quality, opening, m1, map, saves, economy, deadweight. `node tests/econ.mjs` passed; `items.mjs` and `saves.mjs` printed no failures.
-- FAILED, cause not investigated: `silt` (an existing test, so possibly a regression), `deeps`, `trade`, `quest-heist`, `quest-rescue`.
-- Not run: quest-investigation, quest-escort, quest-rivalry, touch-* (opening by touch), missions 2-8, gfx, budgets, and every other suite job.
-
-**To do**
-1. Investigate the five failures, `silt` first. Decide game or test fault before changing either.
-2. Run the jobs above that were not run, then the full suite (at most 3 browsers); compare with the baseline, do not weaken checks.
-3. Play all five quests and the touch opening at phone and tablet sizes; take screenshots (none were shown).
-4. Economy: the agent raised drift per unit from today's 0.06 down to 0.025 and added a sales squeeze; check it feels right in play.
-5. Add the new modules and tests to CLAUDE.md. Update the private claude.ai artifact if wanted (a push does not).
-
-## Where things are
-- **Live** (`main`, https://veyra-burning.vercel.app): everything up to `a326684` (pull request 12, deep levels and interiors). Before that, up to `c916b84`, merged by pull request 9. That code never had a full suite run. It includes dialogue checks, finds, map filters, baton guard, flanking, hangar, items, sky platforms and orbit traffic.
-- **On this branch, not live:** throwing (`js/loose.js`), liberation (`js/liberation.js`), budgets (`tests/budget.cjs`).
-
-## Status
-Implemented: code exists. Integrated: wired into the game. Tested: its test passed on the code named in `QA_REPORT.md`.
+Implemented: code exists. Integrated: wired into the game. Tested: its test passed (the code named in `QA_REPORT.md`). Everything below is on `main`.
 
 | Feature | Status |
 |---|---|
@@ -55,63 +38,30 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Finds, map filters | Integrated, tested |
 | Liberation: three posts in each of eleven districts | Integrated, tested alone; effect on missions and draw calls untested |
 | Phone and desktop budgets | Integrated, tested before liberation |
-| Missions 1-8, opening, flight, quality settings | Integrated, tested before the merge of `main` only |
+| Missions 1-8, flight, quality settings | Integrated, tested before the merge of `main` only (mission 1, quality and the opening passed again in the release run) |
 | Saves, character screen, economy, encounters, hijacking, townsfolk damage | Integrated, tested before the merge only |
 | Hush quests 1 and 2 | Integrated, tested before the merge only |
-| Sky platforms and their five jobs | Integrated, untested in a browser |
-| Orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
-| Items, fleet, hangar, paint, modules | Integrated, logic tested in Node only |
-| Save protection: damaged slots, backups, saving on leaving, full storage | Integrated, untested |
-| Safehouses (`js/safehouse.js`): five rooms, shared stash, wardrobe, bed, trophies, travel | Integrated, untested |
-| Garage (`js/garage.js`, page in `js/hangar.js`): keep, call, respray, sell hijacked cars | Integrated, untested |
-| Silencer (`js/silencer.js`): violet blade, wanted level 5 only | Integrated, untested |
-| Touch flight: Speed slider, Flip button, aiming with the Fire thumb | Integrated, untested |
-| Connected journey (`js/journey.js`): "A Light for the Long Way", from Odessa to orbit and back | Integrated, untested |
-| The Silt (`js/silt.js`, `js/siltlife.js`): dredging works, three folk, three linked jobs, a lift to the Sump | Integrated, untested |
-| Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three linked places, two syndicate dens, a Listener hall, lifts to three districts, two jobs | Integrated, untested (Node check passed) |
-| Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, the Ward garrison | Integrated, untested (Node check passed) |
-| Undertow, a card game (`js/cards.js`); six time trials with ghosts (`js/trials.js`) | Integrated, untested |
+| Dead Weight opening (`js/deadweight.js`, `js/hints.js`) | Integrated; `opening` and `deadweight` passed in the release run; touch opening not run |
+| Trade: six markets, price events, customs, raiders (`js/economy.js`, `js/trade.js`) | Integrated; `economy` and `econ.mjs` passed; `trade` FAILED |
+| Side quests (`js/quests.js`): heist, rescue, investigation, escort, rivalry | Integrated; heist and rescue FAILED; the other three not run |
+| The Undercroft (`js/deeps.js`, `js/deepslife.js`): stair from the Silt, no pad | Integrated; `deeps` FAILED |
+| Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three places, two syndicate dens, Listener hall, three lifts, two jobs | Integrated; Node check passed, browser test never run |
+| Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, Ward garrison | Integrated; Node check passed, browser test never run |
+| The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt` FAILED |
+| Crowd routines, witnesses, duels (`js/crowd.js`) | Integrated, untested (`tests/duel.cjs` never run) |
+| Daily and weekly contracts (`js/contracts.js`), photo mode (`js/photo.js`) | Integrated; contracts Node check passed; browser untested |
+| Undertow card game (`js/cards.js`), time trials with ghosts (`js/trials.js`) | Integrated; cards Node check passed; browser untested |
+| Sky platforms and their five jobs; orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
+| Items, fleet, hangar, paint, modules | Integrated; items and hangar Node checks passed; `fleet.mjs` fails (stale test) |
+| Save protection: damaged slots, backups, saving on leaving, full storage | Integrated; `saves` passed in the release run |
+| Safehouses, garage, Silencer, touch flight, the connected journey | Integrated, untested |
 
-## Known problems
-- `node tests/fleet.mjs` fails on main before these changes: it looks for `upgrade()` in main.js, which has moved.
-- Deep levels: the culvert still reads as the Undercroft for the HUD place name. Interiors: doors are placed on real facades by code and have never been looked at; a district with no good wall gets no door.
-- The live site still has the save bug fixed here: an unreadable slot looks empty there, and a new game can replace it.
-- The suite runs a failed job a second time and counts a pass on the retry as a pass, with a note.
-- Reloading the page clears the wanted level, because heat is not saved.
+## Next, in order
 
-## Next, in the order agreed with the user
-**The user wants testing done last: build the roadmap first.** Write a test with each feature, do not run it, and mark the feature untested. Do not stop between sections: commit, push, post two lines, go on.
-1. Saves: built, untested.
-2. Phase 4a, the connected journey and the Silt: built, untested.
-3. Touch flight controls, asked for by the user on 2026-12-24: "no way to control the throttle on an iPad or iPhone". Built, untested.
-4. The rest of phases 4b and 4c (**next**: deep levels, interiors, crowd routines and witnesses, duels, more encounters), then 5, then 3, then 6-9 of `ROADMAP.md`. Phase 10 waits.
-5. All testing: tests for code that is already live first (`hush-2 talk finds enemies blade cantina`), then missions 4-8, opening, encounters, economy, gfx and budget against liberation, then new browser tests for the sky platforms, orbit, hangar and pack, then the full suite, screenshots and fixes.
-6. Release to `main` (ask first).
-
-## Design for later
-- **To look at in the test pass:** safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms, and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the slider beside the stick on real phone sizes.
-
-## How the user wants the work run
-- Sub-agents only for self-contained new modules: up to two Sonnet or two Haiku at once, three at most, each with its own files and worktree. Shared files (`main`, `combat`, `missions`, `districts`, `journal`) are edited only by the lead session.
-- While building, run only the syntax check.
-- Testing comes last. Then: at most three browsers at once, on a snapshot, and never weaken a check to make it pass.
-
-## The Undercroft (next session)
-
-Parked in `wip/undercroft/` (not deployed, not imported): `deeps.js`, `deepslife.js`, `deeps.cjs`. Untested. To build: move the two modules to `js/` and the test to `tests/`, then:
-- A mostly enclosed place at chunk (-2,3), south of the Silt, floor y=-848 (it cannot sit under the Silt: the on-foot rescue starts below -860). It has no pads (`under: true, home: 'silt'`).
-- `main.js`: import, push `buildDeeps()` after `buildSilt()`, add `'deeps'` to the spot list, call `updateDeeps`; `spawnAt` must use the home place's pad (else loading a save made there crashes); skip `under` places on the map and in flight markers.
-- `player.js sendHome`: same home-pad fallback. `city.js` `dset`: `{ cx: -2, cz: 3 }`. `missions.js`: merge `createDeeps` like `createSilt`; no street events at `under` places. `finds.js`, `loose.js`: skip `under`.
-- Travel: a stair handle at Silt local (-56,20), world (-536,-850,820), paired with `deeps.spots.lift`.
-- Doubts: lamps may look dim by day; a ship can land on the flat roof.
-
-
-## Next release (asked for on 2026-12-24, after the live release d312f8d)
-
-Fix missions 1 and 7 first (both failed in the suite after d312f8d; they passed at the last baseline). Then, on `feature/living-city`, extending existing systems:
-1. **"Dead Weight"** replaces the rings step of the opening (keep Odessa before it and the Canopy landing after): a steering-dead freighter drifts toward Halden's towers; match speed and hold alongside while its pilot talks (throttle); shoot off three jammed clamps (aiming); lose a Dominion patrol through traffic (boost, roll); guide it clear; land at the Canopy. About 3 minutes, forgiving, with checkpoints; prompts for keyboard, gamepad and touch (Speed slider). Old saves, including ones made during the rings step, must load at a sensible point. Update `opening.cjs` and the pilot. Leave Jinx's time trials alone.
-2. **The Undercroft**: from `wip/undercroft/` (also `wt/silt` 2f5f840), every hook listed above; no pad, so fix `spawnAt` and `sendHome` first; enter by a stair from the Silt, no sky-taxi; no street events, echoes or crates inside it; lamps lit by day.
-3. **Economy**: prices by district, supply, reputation and events, recovering over time; trade routes with customs, pirates, contraband; shortages, strikes, blockades announced by radio and NPCs; last seen price per district; a Node test that simulates the best route and caps its profit.
-4. **Side quests**: one polished heist, rescue, investigation, escort and rivalry, each with named characters, a real choice and a lasting effect; at least two in the Undercroft, at least two tied to the economy; no fetch quests, no rings.
-
-Rules: agents only Sonnet or Haiku, up to 2 at once and 3 in total, self-contained new modules in their own worktrees; only the lead edits shared files. Syntax check only while building; commit, push and post two lines per part. Done means: full suite passes (3 browsers at most, no weakened checks); opening and all five quests played through real input; opening also by touch at phone and tablet size; budgets and three graphics settings pass; older saves load, including one from the rings step; screenshots and honest results shown; **ask before pushing to main**.
+1. Investigate the five failing suite jobs, `silt` first. Decide whether the game or the test is wrong before changing either; most first failures were the pilot's.
+2. Repair `tests/fleet.mjs` to read `upgrade` from `js/saves.js`.
+3. Run the jobs never run, then the full suite (at most three browsers) and compare with `tests/baseline.json`. Do not weaken a check. Accept the baseline only from a passing run.
+4. Play all five quests and the touch opening at phone and tablet sizes; take screenshots and look at them.
+5. Look at the things listed under "Problems and doubts", plus: safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the speed slider beside the stick on real phone sizes.
+6. Then the roadmap, in this order: what remains of Phases 4b and 4c (more encounters; the unchecked activities listed in `ROADMAP.md`), then 5, then 3, then 6-9. Phase 10 waits.
+7. Release to `main` only after asking the user.

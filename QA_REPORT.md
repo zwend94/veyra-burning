@@ -1,6 +1,14 @@
 # QA report
 
-Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
+The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
+
+## Documentation reconciliation run (2026-12-24, code `486b5f8`, no browser)
+
+Run for this report, nothing else:
+- Syntax check of every module in `js/`: clean.
+- Node checks passed: `hangar`, `items`, `saves`, `econ`, `contracts`, `cards`, `deeplevels`, `interiors`.
+- **`node tests/fleet.mjs` fails**: it passes its first checks, then stops with `ReferenceError: upgrade is not defined`. It slices `function upgrade(o) {` out of `js/main.js`; the function is now `upgrade(o, ships)` in `js/saves.js:11`. A stale test, not a game fault.
+- No browser job was run. The deep levels and interiors pass pull request 12's Node checks only; their browser tests have never run.
 
 ## Release of 2026-12-24 (partial run)
 

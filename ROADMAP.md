@@ -1,59 +1,35 @@
 # Veyra Burning: from action game to open-world space-fantasy RPG
 
+The one development roadmap. What is built and what fails today is in `HANDOFF.md`; test evidence is in `QA_REPORT.md`; releases are in `CHANGELOG.md`. The starting-point survey and the superseded modernization plan are in `docs/archive/`.
+
 ## Goal
 
-Keep everything the game has today and grow it into a full open-world RPG in the spirit of Grand Theft Auto, Red Dead Redemption 2 and No Man's Sky, with a space-fantasy flavour: Carnivorous becomes a blade-and-powers adept of a lost mystic order.
+Keep everything the game has today and grow it into a full open-world RPG in the spirit of Grand Theft Auto, Red Dead Redemption 2 and No Man's Sky, with a space-fantasy flavour: Carnivorous becomes a blade-and-powers adept of a lost mystic order. The aim is not a larger game but one worth returning to: preserve what works and do not rebuild a working system without a demonstrated gameplay or technical benefit.
 
 ## Decisions already made
 
 | Question | Answer |
 |---|---|
-| Weapon | An original energy blade that deflects bolts. `CONTRACT.md` changes from "no light swords" to "no lightsaber lookalikes". |
+| Weapon | An original energy blade that deflects bolts. Done: `CONTRACT.md` now says "no lightsaber lookalikes". |
 | World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
-| Technology | Must run on phones and deploy on Vercel. A build step or authored assets are allowed where needed. |
+| Technology | Must run on phones and deploy on Vercel. Today there is no build step and no asset file. Either may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. |
+| Order of work | Test and repair what is already built (`HANDOFF.md`) before widening. A phase counts as done when it is played, not when it is written. |
 
 ## Progress, 2026-12-24
 
-The sections below this one describe the game before the work began. `HANDOFF.md` has the status of each feature.
+"Built" means the code is on `main`. Which parts have passed a test is in `HANDOFF.md` and `QA_REPORT.md`; most of what is built since the last full suite run has never run in a browser.
 
 | Phase | State |
 |---|---|
 | 0 Foundations | Done: local Three.js and fonts, save format 2, offline play, budgets |
 | 1 Adept slice | Built: blade, push, pull, throw, leap, baton guard, flanking |
 | 2 Role-playing core | Built; the stash is in the safehouses |
-| 3 Story acts II and III | Not started |
-| 4a | Built; safehouses, garages and the Silencer untested |
-| 4b, 4c | Districts, encounters, hijacking and the upper atmosphere built; the Silt, time trials and card game built, untested; the deep levels, interiors, routines and duels not started |
-| 5 Orbit | Closer orbit, traffic and ship modules built; fleet battles, boarding, wingmen and a walkable Old Sorrow not started |
-| 6-9 | Not started as phases; pieces exist (cloud decks, district music, achievements) |
+| 3 Story acts II and III | Not started: no Act II or III code exists. Of the side stories, five are built (heist, rescue, investigation, escort, rivalry); companions are not |
+| 4a | Built: safehouses, garages, the Silencer, a connected journey |
+| 4b, 4c | Built: twelve districts, encounters, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, crowd routines, witnesses, duels, time trials, the Undertow card game. Not built or not checked against the code: encounters beyond the current set (target about 25), bounty hunting, arena waves, street musicians, rooftop climbs, graffiti, scan log |
+| 5 Orbit | Built: closer orbit, traffic, ship modules, fleet and hangar. Not started: fleet battles, boarding, wingmen, a walkable Old Sorrow (not re-checked) |
+| 6-9 | Not started as phases; pieces exist: cloud decks and district music (6, 7), photo mode and a new opening that teaches by doing (8), achievements and statistics, daily and weekly contracts, time trials with ghosts (9). A search of `js/` finds no difficulty setting, key rebinding or hit-stop |
 | 10 Two more worlds | Waits until Veyra is finished |
-
-## What existed at the start (from reading the code)
-
-- **World:** 5 walkable districts (Halden, Glass Market, Sovereign Court, Canopy Gardens, the Sump) on a streamed endless city; orbit with a station, a carrier, a dreadnought, 2 frigates, 3 relays, a wreck and an asteroid belt; three walkable ship interiors.
-- **Play:** on-foot shooting (3 guns sharing heat, dash, boost pack, pulse charge), flight (5 player vehicles, missiles, barrel roll, skip drive), a 0-5 wanted level with line-of-sight hiding, 3 specialist ground enemies.
-- **Content:** 8 story chapters ending with the dreadnought's destruction; 11 side-job types; world events (mugging, distress call, skirmish); 22 named characters; shops for 6 upgrade tracks (3 tiers each), 3 ships and paint; trading in 4 goods; diner, dice, medic, bribes.
-- **Presentation:** generated music (title, calm, combat), synthesised effects, day/night, rain, a post-processing pass, 3 quality levels with automatic downgrade; keyboard and mouse, gamepad, touch.
-- **Tests:** a Playwright suite that plays every chapter through input events and checks pictures and triangle counts against a baseline.
-
-## The biggest gaps
-
-1. **Nothing to do after chapter 8.** The story ends and no new systems open. This is the largest retention problem.
-2. **No character growth.** No experience, levels, skills, gear or inventory; upgrades are six linear price ladders.
-3. **No melee and no powers.** The requested hero fantasy does not exist yet.
-4. **Choices do not matter.** One reputation number, one branch (join now or later), no consequences.
-5. **The world is thin between the five districts.** Streamed towers cannot be walked; the deep levels are empty; traffic cannot be hijacked; townsfolk have no routines.
-6. **Saving keeps only the chapter number.** A longer game needs mid-chapter saves, slots and versioned migration.
-7. **Feel and onboarding:** no difficulty setting, key rebinding, hit-stop, photo mode, achievements or statistics.
-8. **Loading depended on a CDN** (fixed in phase 0). With jsDelivr unreachable the game shows its failure screen. No offline play.
-
-## Not verified while planning (historical)
-
-- I could not play the game: the browser in this environment cannot reach jsDelivr, so the page stops at its "could not load" message. Every judgement above comes from the code, not from play.
-- The test suite was not run: `playwright` is not installed here.
-- `PLAN.md` already listed sound, real-GPU frame rate, a physical gamepad, a phone and side jobs as unchecked. Those are still unchecked; see `QA_REPORT.md`.
-
-Phase 0 fixes the first two so later phases are judged by play, not by reading.
 
 ## The original fantasy (working names, all open to change)
 
@@ -67,19 +43,19 @@ Guard rails for the rewritten contract: no Star Wars names, phrases, ship or hel
 
 ## Approach
 
-Build a small playable slice of the new fantasy first, prove it is fun, then widen. Every round follows the repository's existing habit: run the suite, fix the worst thing, rerun, accept the baseline, commit. Work happens on `feature/living-city`, because pushing to `main` deploys to the public site.
+Build a small playable slice of the new fantasy first, prove it is fun, then widen. Every round follows the repository's habit: run the suite, fix the worst thing, rerun, accept the baseline, commit. Work happens on a branch cut from `main`; pushing to `main` deploys to the public site, so it happens only on the user's word (`CLAUDE.md`, "Working rules").
 
-New systems go in new modules so the existing ones stay readable: `powers.js`, `melee.js`, `rpg.js` (experience, skills, gear, alignment, factions), `journal.js` (quest log, codex, statistics). Story and job code keeps reaching the engine only through `G.api`.
+New systems go in new modules so the existing ones stay readable. Story and job code keeps reaching the engine only through `G.api`.
 
 ## Phases
 
 ### Phase 0: Foundations
 
-- **Contract and docs:** rewrite the originality section of `CONTRACT.md`; record the new modules and `G.api` additions; update `CLAUDE.md` and `PLAN.md`.
+- **Contract and docs:** rewrite the originality section of `CONTRACT.md`; record the new modules and `G.api` additions; update `CLAUDE.md`.
 - **Local Three.js:** serve Three.js r170 and the fonts from the repository instead of a CDN. This removes the load failure, lets the tests run without a network and makes offline play possible.
 - **Test environment:** install Playwright, run the full suite, record the real baseline, and look at the screenshots.
 - **Save format 2:** version number, migration from the current save, three slots, autosave at checkpoints inside a chapter, export and import as a file.
-- **Build step:** stay without one unless a later phase shows a concrete need (the likely one is bundling for phone load time). Decide then, with measurements.
+- **Build step:** none so far. Revisit only with measurements (the likely case is bundling for phone load time).
 - **Budgets:** set phone and desktop limits for draw calls, triangles and memory in the suite, alongside the existing 25% triangle rule.
 
 ### Phase 1: The adept slice
@@ -91,7 +67,7 @@ New systems go in new modules so the existing ones stay readable: `powers.js`, `
 - **Enemies that answer it:** troopers that keep distance and flank, a baton-carrying melee guard, bulwarks whose shield can be pulled away.
 - **Controls:** keyboard, gamepad and touch layouts for blade and powers. Touch gets a power wheel; phones are a first-class target.
 - **One quest to try it in:** "What the Noise Hides", placed after chapter 2. Carnivorous falls into the deep levels, finds a Listener hall and the blade. The eight existing chapters keep their steps and order.
-- **Tests:** `tests/blade.cjs` and `tests/powers.cjs`, driven by input events, plus pilot support for melee.
+- **Tests:** `tests/blade.cjs` and `tests/hushpowers.cjs`, driven by input events, plus pilot support for melee.
 
 Stop here and play it. If the blade and powers are not fun, fix that before any breadth.
 
@@ -168,6 +144,18 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **New Game Plus** carrying skills and gear into a harder run with the other alignment.
 - **Local best times** for races and trials.
 
+## Engineering tracks
+
+Cross-cutting work from the archived modernization plan (`docs/archive/OPEN_WORLD_MODERNIZATION_PLAN.md`) that no phase above already holds. Proposed, not scheduled; each needs measurement before work starts, and none may break old saves.
+
+- **Architecture:** `main.js` still assembles boot, zones, saving, the map, the HUD feed, `G.api` and the frame loop. Separate these into services only gradually and only where coupling causes a measured problem; give the shared `G` state explicit ownership; load districts asynchronously; free resources when a zone or place unloads; report errors; move gameplay numbers into configuration; add continuous integration for the Node checks and the suite.
+- **Performance:** targets are 60 frames per second preferred and a stable 30 as the floor, zero critical runtime errors and no known reproducible save corruption, on an iPhone 13, a Pixel 7, current desktop browsers and tablets. These are targets, not results: nothing has been measured on a real device (`QA_REPORT.md`). The gate today is `tests/budget.cjs`.
+- **Seamless traversal:** foot, ship, take-off, city traffic, climb, orbit, docking or landing and back on foot should read as one journey. Loading boundaries may stay where needed but sit behind cinematic transitions. Improve the existing crossing incrementally.
+- **Living world:** an encounter director with bounded simulation budgets, cooldowns and cleanup, drawing on schedules, merchants, faction relations and district events so that each event offers a decision. Partly present in `encounters.js`, `crowd.js` and `economy.js`.
+- **Accessibility:** control sensitivity, camera settings, interface scaling and touch assistance, in addition to the options in Phase 8.
+- **Progression loop:** explore, discover, complete activities, earn, upgrade, unlock, explore further; avoid grinding and artificial barriers.
+- **Commercial plan** and **visual standards** have their own documents: `docs/COMMERCIAL_STRATEGY.md`, `docs/VISUAL_STANDARDS.md`.
+
 ## Cloud sync: what it would need (not planned, no backend exists)
 
 - **Identity:** a sign-in, or a private recovery code for players who do not want an account.
@@ -180,7 +168,7 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 
 ## Order and dependencies
 
-Phase 0 comes first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3, 4 and 5 depend on Phase 2 and can interleave. Phases 6, 7 and 8 run alongside from Phase 1 onward, a slice at a time. Phase 9 comes last.
+Phase 0 came first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3, 4 and 5 depend on Phase 2 and can interleave. Phases 6, 7 and 8 run alongside from Phase 1 onward, a slice at a time. Phase 9 comes last. Testing what is built comes before new breadth (`HANDOFF.md`).
 
 ## Risks
 
@@ -195,7 +183,8 @@ Phase 0 comes first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3
 
 - Final names for the Hush, the Listeners, the stillblade and the Silencers.
 - Whether the hero stays Carnivorous only, or the player can change appearance.
-- Whether a build step is worth adding, decided by phone load measurements in Phase 0.
+- Whether a build step is worth adding, decided by phone load measurements.
+- How the Apache 2.0 licence and any commercial plan fit together (`docs/COMMERCIAL_STRATEGY.md`).
 
 ### Phase 10: Two more worlds (after Veyra is finished)
 
