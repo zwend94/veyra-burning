@@ -13,7 +13,23 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
 | Technology | Must run on phones and deploy on Vercel. A build step or authored assets are allowed where needed. |
 
-## What exists today (from reading the code)
+## Progress, 2026-12-24
+
+The sections below this one describe the game before the work began. `HANDOFF.md` has the status of each feature.
+
+| Phase | State |
+|---|---|
+| 0 Foundations | Done: local Three.js and fonts, save format 2, offline play, budgets |
+| 1 Adept slice | Built: blade, push, pull, throw, leap, baton guard, flanking |
+| 2 Role-playing core | Built, except a stash (comes with safehouses) |
+| 3 Story acts II and III | Not started |
+| 4a | Liberation built; safehouses, garages and the Silencer not started |
+| 4b, 4c | Districts, encounters, hijacking and the upper atmosphere built; the deep levels, interiors, routines, duels, races and card game not started |
+| 5 Orbit | Closer orbit, traffic and ship modules built; fleet battles, boarding, wingmen and a walkable Old Sorrow not started |
+| 6-9 | Not started as phases; pieces exist (cloud decks, district music, achievements) |
+| 10 Two more worlds | Waits until Veyra is finished |
+
+## What existed at the start (from reading the code)
 
 - **World:** 5 walkable districts (Halden, Glass Market, Sovereign Court, Canopy Gardens, the Sump) on a streamed endless city; orbit with a station, a carrier, a dreadnought, 2 frigates, 3 relays, a wreck and an asteroid belt; three walkable ship interiors.
 - **Play:** on-foot shooting (3 guns sharing heat, dash, boost pack, pulse charge), flight (5 player vehicles, missiles, barrel roll, skip drive), a 0-5 wanted level with line-of-sight hiding, 3 specialist ground enemies.
@@ -30,13 +46,13 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 5. **The world is thin between the five districts.** Streamed towers cannot be walked; the deep levels are empty; traffic cannot be hijacked; townsfolk have no routines.
 6. **Saving keeps only the chapter number.** A longer game needs mid-chapter saves, slots and versioned migration.
 7. **Feel and onboarding:** no difficulty setting, key rebinding, hit-stop, photo mode, achievements or statistics.
-8. **Loading depends on a CDN.** With jsDelivr unreachable the game shows its failure screen. No offline play.
+8. **Loading depended on a CDN** (fixed in phase 0). With jsDelivr unreachable the game shows its failure screen. No offline play.
 
-## Not verified while planning
+## Not verified while planning (historical)
 
 - I could not play the game: the browser in this environment cannot reach jsDelivr, so the page stops at its "could not load" message. Every judgement above comes from the code, not from play.
 - The test suite was not run: `playwright` is not installed here.
-- `PLAN.md` in the repository already lists sound, real-GPU frame rate, a physical gamepad, a phone and side jobs as unchecked. Those stay unchecked.
+- `PLAN.md` already listed sound, real-GPU frame rate, a physical gamepad, a phone and side jobs as unchecked. Those are still unchecked; see `QA_REPORT.md`.
 
 Phase 0 fixes the first two so later phases are judged by play, not by reading.
 
@@ -52,7 +68,7 @@ Guard rails for the rewritten contract: no Star Wars names, phrases, ship or hel
 
 ## Approach
 
-Build a small playable slice of the new fantasy first, prove it is fun, then widen. Every round follows the repository's existing habit: run the suite, fix the worst thing, rerun, accept the baseline, commit. Work happens on a branch, because pushing to `main` deploys to the public site.
+Build a small playable slice of the new fantasy first, prove it is fun, then widen. Every round follows the repository's existing habit: run the suite, fix the worst thing, rerun, accept the baseline, commit. Work happens on `feature/living-city`, because pushing to `main` deploys to the public site.
 
 New systems go in new modules so the existing ones stay readable: `powers.js`, `melee.js`, `rpg.js` (experience, skills, gear, alignment, factions), `journal.js` (quest log, codex, statistics). Story and job code keeps reaching the engine only through `G.api`.
 

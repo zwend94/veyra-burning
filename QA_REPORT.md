@@ -1,0 +1,42 @@
+# QA report
+
+Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
+
+## Living City, step 0: baseline (2026-12-24)
+
+- Code: `06b9e5a`. Chromium 159.0.8154.112 starts in this environment.
+- **Run here:** syntax check of all 37 modules: clean. No browser test has been run on this branch yet.
+- **Reported by the previous session, not repeated here:**
+
+| Code | Passed |
+|---|---|
+| Final | loose, liberation, blade |
+| Just before liberation | hushpowers, talk |
+| Earlier the same session | checks, finds, gfx, budget, enemies, cantina, map, the three Node checks |
+| `49ce38e`, before the merge of `main` | 31 of the 33 suite jobs that finished, missions 1-8 included |
+
+## Performance limits
+
+Set in `tests/budget.cjs`, about 20% above the worst scene measured before liberation was added:
+
+| | Draw calls | Thousand triangles | Geometries | Textures | Heap, MB |
+|---|---|---|---|---|---|
+| Phone, worst measured | 168 | 1214 | 457 | 68 | 215 |
+| Phone, limit | 210 | 1460 | 550 | 85 | 260 |
+| Desktop, worst measured | 185 | 1214 | 444 | 82 | 202 |
+| Desktop, limit | 225 | 1460 | 540 | 100 | 245 |
+
+## Gameplay audit
+
+Not started. The merged systems are played in step 2.
+
+## Not checked
+
+- Sound and music: nobody has listened to them.
+- A real phone, a physical gamepad, frame rate on a real graphics card.
+- Home-screen install on a phone; iOS needs a PNG icon, which does not exist.
+- Liberation: music, banners and flags by eye; draw calls; interference with missions.
+- Map filters: Objectives with a second objective; Enemies in orbit.
+- Crush and Chain Arc against civilians; stray shots in missions raising heat.
+- Flying through the cloud decks, watched in motion.
+- Trees and lantern strings close up; the big explosion fills much of the view from close range.

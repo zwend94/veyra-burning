@@ -1,42 +1,52 @@
 # Handoff, 2026-12-24
 
-## Done and live (main, https://veyra-burning.vercel.app)
-- RPG phases 1-2 base: stillblade, push/pull/leap, eight learned Hush powers, levels, skills, character screen, save slots.
-- Loot, vendors, crafting, alignment and faction standing.
-- Smoother people, the Anchorage and the Hollow, cloud decks, offline play, distant-detail hiding.
-- Take any traffic vehicle, with a wanted response (hijack + 6 related tests passed).
-- Eight new street encounters (encounters test, 53 checks, and cantina passed).
-- Three districts: Orrery Collegium, Quiet Ward, Keelside (gfx budget passed, opening and cantina passed, Ward walk passed).
-- Townsfolk take damage and can be killed; named characters only flinch (npc, weapons, enemies, blade, powers, cantina, opening tests passed).
-- Test fixes: save export/import and Hush quest 1 now pass.
+Current effort: **The Living City**, on `feature/living-city`, created from `06b9e5a` (the tip of `claude/eager-hamilton-3pfbg4`). It goes into `feature/rpg-roadmap` by pull request. Nothing goes to `main` without asking the user: `main` is the live site.
 
-## Done on `claude/eager-hamilton-3pfbg4`, not on `main`
-Built on `feature/rpg-roadmap` (pull request 7: closer orbit, finds, map filters, baton guard, flanking) with `main` merged in (pull request 6: hangar, fleet, items, sky platforms, orbit traffic).
-- Dialogue checks (`js/checks.js`): skill, alignment, standing and level options, shown greyed out until met.
-- Throwing (`js/loose.js`): pull lifts a crate or wreckage, push throws it.
-- Phone and desktop budgets (`tests/budget.cjs`): ceilings about 20% above what was measured.
-- Phase 4a, 1 of 4, liberating districts (`js/liberation.js`): three posts in each of eleven districts; a freed district has no patrols, cheaper shops, Kindling fighters, amber flags.
+## Where things are
+- **Live** (`main`, https://veyra-burning.vercel.app): everything up to `c916b84`, merged by pull request 9. That code never had a full suite run. It includes dialogue checks, finds, map filters, baton guard, flanking, hangar, items, sky platforms and orbit traffic.
+- **On this branch, not live:** throwing (`js/loose.js`), liberation (`js/liberation.js`), budgets (`tests/budget.cjs`).
 
-## Test state
-- Passed on the current code: loose, liberation, blade. Passed just before liberation: hushpowers, talk.
-- Passed earlier in the session: checks, finds, gfx (three parts), budget (both passes), enemies, cantina, map, the three Node checks.
-- **The full suite has not been run since `main` was merged in.** Missions, flight, quality and story jobs are untested.
+## Status
+Implemented: code exists. Integrated: wired into the game. Tested: its test passed on the code named in `QA_REPORT.md`.
 
-## Not checked
-- Liberation: the new music, banners and flags by eye; its draw-call cost in `budget.cjs`; whether posts get in the way of missions.
-- Map filters: the Objectives filter with a second objective, and the Enemies filter in orbit.
-- Crush and arc against civilians; stray shots in missions raising heat.
-- Sound, a real phone or gamepad, frame rate on a real graphics card.
+| Feature | Status |
+|---|---|
+| Stillblade, Hush powers, throwing | Integrated, tested |
+| Baton guard, flanking troopers | Integrated, tested |
+| Dialogue checks, talking to Oriel, Brisk and Ames | Integrated, tested |
+| Finds, map filters | Integrated, tested |
+| Liberation: three posts in each of eleven districts | Integrated, tested alone; effect on missions and draw calls untested |
+| Phone and desktop budgets | Integrated, tested before liberation |
+| Missions 1-8, opening, flight, quality settings | Integrated, tested before the merge of `main` only |
+| Saves, character screen, economy, encounters, hijacking, townsfolk damage | Integrated, tested before the merge only |
+| Hush quests 1 and 2 | Integrated, tested before the merge only |
+| Sky platforms and their five jobs | Integrated, untested in a browser |
+| Orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
+| Items, fleet, hangar, paint, modules | Integrated, logic tested in Node only |
+| Safehouses, garages, Silencer | Proposed |
+| Connected journey | Proposed |
+| Silt district | Proposed |
+
+## Known problems
+- A save slot that cannot be read (damaged, or from a newer format) is listed as empty, and New game picks the first empty slot, so it can be overwritten (`js/main.js`, `readSlot`, `slotList`, `begin`).
+- A failed save write is silent, and closing the page does not save.
+- The suite runs a failed job a second time and counts a pass on the retry as a pass, with a note.
+- `fleet.mjs`, `hangar.mjs` and `items.mjs` are not part of the suite.
 
 ## Next, in the order agreed with the user
-1. Phase 4a: safehouses, garages (build on the hangar), a Silencer at wanted level 5.
-2. Full suite, fixes, then stop with a summary and an estimate for Phase 4b.
-3. Phase 4b: ground level, deep levels, interiors, upper atmosphere.
-4. Phase 4c, phase 5, then release to `main` (ask the user first). Phase 3 story and phases 6-9 after. Phase 10 waits.
+Stop and report after each one.
+1. Confirm earlier fixes; missions 4-8, opening, encounters, economy and gfx against liberation.
+2. Full suite; play the merged systems through input, with new tests for the sky platforms, orbit, hangar and pack.
+3. Saves: the problems above, then persistence of everything.
+4. Phase 4a: safehouses, garages, a Silencer at wanted level 5.
+5. One connected journey from city to orbit and back, with a test that plays it.
+6. The Silt district, only once 1-5 pass.
 
-## Designs for later
-- **Ground level:** 'silt' district at chunk -2,2, y=-850; `js/silt.js`, `js/siltlife.js`, small hooks in `main.js` and `combat.js`, a codex entry in `journal.js`.
+Then phases 4b, 4c and 5, release to `main` (ask first), phase 3 story and phases 6-9. Phase 10 waits.
+
+## Design for later
+- **Silt:** district at chunk -2,2, y=-850; `js/silt.js`, `js/siltlife.js`, small hooks in `main.js` and `combat.js`, a codex entry in `journal.js`. The city's floor (`FLOOR` in `js/city.js`) is at -900, so only 50 m lie beneath the deck: check supports, flight clearance and falls first.
 
 ## How the user wants the work run
-- One feature at a time, committed as it lands. Agents only for self-contained jobs (Sonnet for modules, Haiku for tests and simple content), pinged every 45 seconds, with a report to the user every 5 minutes. Keep token use low.
-- Give every browser test one shared lock when agents run; three browsers at once is the limit.
+- No agents unless asked. One feature at a time, committed and pushed as it lands.
+- At most three browsers at once. Test on a snapshot. Never weaken a check to make it pass.

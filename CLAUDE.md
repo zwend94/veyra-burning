@@ -4,9 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
 
-`ROADMAP.md` is the long-term plan (open-world RPG). That work happens on the branch `feature/rpg-roadmap`.
-
-`PLAN.md` says what is in progress and what has not been checked. Read it first.
+`HANDOFF.md` says what is in progress, the status of every feature and what comes next. Read it first. `QA_REPORT.md` holds test results and measurements, `CHANGELOG.md` what changed, `ROADMAP.md` the long-term plan (open-world RPG). Current work happens on `feature/living-city`, which goes into `feature/rpg-roadmap`.
 
 `CONTRACT.md` holds the data shapes passed between modules, the axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
 
@@ -35,6 +33,9 @@ node tests/quality.cjs          # all three graphics settings draw without shade
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
+node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
+node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
+# One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
 ```
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
@@ -69,7 +70,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
 
-**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Saves (format 2, three slots, `js/main.js`) hold the chapter and its last checkpoint step. `G.api.spot(name)` searches only halden, court, sump, meridian, patience and cinder.
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `kill`, `rings`, `interact`, `escape`, ...). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`; `hot: true` suppresses random world events. Saves (format 2, three slots, `js/main.js`) hold the chapter and its last checkpoint step. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
 
 **Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 
@@ -81,7 +82,11 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Blade, powers and role-playing.** `melee.js` (stillblade) and `powers.js` (the Hush) are locked behind `G.flags.blade` and `G.flags.hush`. `rpg.js` holds experience, skills, gear, alignment, standing and crafting as logic only; `rpgui.js` draws the character screen; `journal.js` holds the codex, statistics and achievements. Read every number a skill or item can change through `stat(key, base)`. A new district needs a codex entry and a place in `DISTRICTS` in `journal.js`, or visiting it gives no experience.
 
-**Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`, `node tests/items.mjs` (pack and items).
+**Things in the districts.** `finds.js` (echoes, lost crates), `loose.js` (crates and wreckage the Hush lifts and throws) and `liberation.js` (Dominion posts) each place their items with their own `rng` beside reachable walk nodes. Posts appear once `G.joined`, are solid, and are kept as bits in `G.flags.posts[place]`; guards are not placed while `missions.hot()`. `checks.js` holds dialogue checks. Encounters are in `encounters.js`.
+
+**Upper air and orbit traffic.** `aloft.js` builds the four sky platforms (city zone, up to 4750 m), `aloftjobs.js` their people and jobs. `orbittraffic.js` draws lanes, the docking queue and the Spindle.
+
+**Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. `inventory.js` holds the pack (48 slots) and items, `invui.js` its screen. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`, `node tests/items.mjs` (pack and items).
 
 **Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
 
