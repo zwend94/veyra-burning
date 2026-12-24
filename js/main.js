@@ -319,7 +319,7 @@ function relight(dt = 0) {
   fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick();
   let ex;
   if (G.zone === 'kharuun') { ex = kharuun.relight(env, lights, scene, G.quality === 0); renderer.toneMappingExposure = ex; }
-  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = G.zone === 'space' ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density; scene.environmentIntensity = G.zone === 'space' ? .3 : .34 + .2 * (1 - env.night.value); }
+  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = G.zone === 'space' ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = G.zone === 'space' ? .3 : .34 + .2 * (1 - env.night.value); }
   const L = lights.sun; L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld(); footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
 }
 const sunC = new THREE.Color();
