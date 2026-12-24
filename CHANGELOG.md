@@ -2,6 +2,15 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live (pull request 28): commerce and inventory
+
+Released at the user's word without a full suite run on this code; what was run is in `QA_REPORT.md`.
+- 38 merchants on one merchant screen, street stalls for eleven, shops as a map filter.
+- A larger item catalog with rarities, new gear slots and timed food and drink; an inventory with search, sorting, comparisons, quick slots and a ship locker. The pause menu reaches it, so touch screens can.
+- Keepsakes from chapters and longer jobs; freeing a district opens new stock.
+- The map shows distances again and offers taxis only where they apply.
+- Saves stay on format 2.
+
 ## 2026-12-24, live: the grain run and "Beaten to it" no longer crash
 
 Released without a full suite run; what was checked is in `QA_REPORT.md`.

@@ -49,6 +49,8 @@ export function openShop(mid, tab) {
   const place = () => G.api.place?.(m.place)?.name || m.place;
   const say = (msg, good = true) => { v.msg = msg; v.bad = !good; audio.sfx(good ? 'buy' : 'deny'); };
   const commit = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
+  // when the line a deal was on has left the list, nothing is picked: a second press must not deal in its neighbour
+  const gone = (r, left, msg) => { if (r.ok && left()) { const text = msg(r); v.sel = ''; commit(r, () => text); v.n = 1; } else commit(r, msg); };
   const select = (key, act) => { const again = v.sel === key; v.sel = key; if (!again) { v.n = 1; v.msg = ''; } draw(); if (again) sh.find(act)?.focus(); };
 
   function row(body, key, name, sub, price, rarity, ok, act) {
@@ -76,7 +78,7 @@ export function openShop(mid, tab) {
     const list = C.listing(mid), kinds = [...new Set(list.map(r => r.kind))];
     if (kinds.length > 1) {
       const chips = $('div', 'chips', body);
-      for (const k of ['all', ...kinds]) button(chips, k === 'all' ? 'All' : R.KINDS[k] || k, 'btn seg', 'f-' + k, () => { v.filter = k; v.sel = null; draw(); }).setAttribute('aria-pressed', v.filter === k);
+      for (const k of ['all', ...kinds]) button(chips, k === 'all' ? 'All' : R.KINDS[k] || k, 'btn seg', 'f-' + k, () => { v.filter = k; v.sel = null; v.n = 1; draw(); }).setAttribute('aria-pressed', v.filter === k);
     }
     const shown = list.filter(r => v.filter === 'all' || r.kind === v.filter);
     if (!shown.length) $('p', 'note', body, 'Nothing on the shelves. New stock comes in as time passes.');
@@ -99,7 +101,7 @@ export function openShop(mid, tab) {
     const list = C.offers(mid), key = o => o.ref.gear != null ? 'g' + o.ref.gear : o.ref.item || 'c' + o.ref.cargo;
     if (!list.length) return $('p', 'note', body, 'You have nothing to sell. Fights, salvage and jobs all leave things in your pack and hold.');
     for (const o of list) row(body, key(o), o.name, `You have ${o.have}${o.ok ? '' : `. ${o.why}`}`, o.ok ? `${o.price} cr` : '-', R.def(o.id)?.rarity || 0, o.ok, 'do-sell');
-    const o = list.find(q => key(q) === v.sel) || list[0]; v.sel = key(o);
+    const o = list.find(q => key(q) === v.sel) || (v.sel === '' ? null : list[0]); if (!o) return $('p', 'note', side, 'Pick something to sell.'); v.sel = key(o);
     const own = o.ref.gear != null ? R.rpgState().inventory.find(i => i.uid === o.ref.gear) : null;
     head(side, o.id, o.name, own ? own.rarity : R.def(o.id)?.rarity || 0);
     if (own) compare(side, own, effect, true);
@@ -108,17 +110,17 @@ export function openShop(mid, tab) {
     if (o.ok) $('div', 'total', side, `About ${o.price * v.n} cr`);
     if (!o.ok) $('p', 'why', side, o.why);
     const a = $('div', 'acts', side);
-    button(a, 'Sell', 'btn primary', 'do-sell', () => commit(C.sell(mid, o.ref, v.n), x => `Sold ${v.n > 1 ? `${v.n} x ` : ''}${o.name} for ${x.total} cr`)).setAttribute('aria-disabled', !o.ok);
+    button(a, 'Sell', 'btn primary', 'do-sell', () => gone(C.sell(mid, o.ref, v.n), () => !C.offers(mid).some(q => key(q) === v.sel), x => `Sold ${v.n > 1 ? `${v.n} x ` : ''}${o.name} for ${x.total} cr`)).setAttribute('aria-disabled', !o.ok);
   }
 
   function backTab(side, body) {
     const list = C.buybacks(mid);
     if (!list.length) $('p', 'note', body, 'Nothing you sold here is still behind the counter.');
     for (const b of list) row(body, 'b' + b.i, b.name, b.n > 1 ? `${b.n} of them` : 'As you left it', `${b.price} cr`, 0, G.credits >= b.price, 'do-back');
-    const b = list.find(q => 'b' + q.i === v.sel) || list[0]; if (!b) return;
+    const b = list.find(q => 'b' + q.i === v.sel) || (v.sel === '' ? null : list[0]); if (!b) return list.length && $('p', 'note', side, 'Pick something to buy back.');
     v.sel = 'b' + b.i;
     $('h3', '', side, b.name); $('p', '', side, 'Returned for exactly what you were paid.');
-    button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => commit(C.buyback(mid, b.i), () => `${b.name} is yours again`));
+    button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => gone(C.buyback(mid, b.i), () => true, () => `${b.name} is yours again`));
   }
 
   function benchTab(side, body) {

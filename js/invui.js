@@ -150,7 +150,7 @@ function locker(body, { make, acts, search, moved, view }) {
     for (const r of entries) {
       const card = make(grid, r), a = acts(card), ref = r.it ? { gear: r.it.uid } : { item: r.d.id };
       $('small', '', card, `${cap(R.RARITY[r.rarity])} ${(R.KINDS[r.d?.kind] || 'Gear').toLowerCase()}`);
-      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(C.transfer(from, to, ref, n), `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
+      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(atShip() ? C.transfer(from, to, ref, n) : { ok: false, why: 'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
       go(1, r.n > 1 ? `${verb} one` : verb, `${pre}-${r.key}`); if (r.n > 1) go(r.n, `${verb} all`, `${pre}all-${r.key}`);
     }
   };

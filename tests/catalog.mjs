@@ -77,6 +77,16 @@ check('and come back with nothing doubled or lost', R.itemCount('compass_pie') =
 const full = clone(stored); full.rpgx.rpg.inventory = Array.from({ length: R.CAP - full.rpgx.rpg.bag.length }, (_, i) => ({ id: 'work_coat', slot: 'coat', uid: 100 + i, rarity: 0, fx: {} }));
 const over = unstow(upgrade(full, { kestrel: 1 }), R.CAP);
 check('what no longer fits goes to the locker', over.flags.locker.gear.length === 1 && over.flags.locker.bag.length === 2);
+// a full pack with quest items aboard: they take no slot, so nothing worn is pushed into the locker
+{
+  const pack = Array.from({ length: R.CAP - 2 }, (_, i) => ({ id: 'work_coat', slot: 'coat', uid: i + 1 }));
+  const o = { rpgx: { rpg: { inventory: pack, bag: [{ id: 'lamp_key', n: 1 }, { id: 'reed_whistle', n: 1 }], equipped: {}, uid: 99 } }, flags: { ext: { gear: [{ id: 'work_boots', slot: 'boots', uid: 200 }, { id: 'dust_goggles', slot: 'visor', uid: 201 }], equipped: { boots: 200, visor: 201 } } } };
+  const got = unstow(o, R.CAP, e => R.def(e?.id)?.kind !== 'quest');
+  check('quest items do not count against the pack when new gear comes back', got.rpgx.rpg.equipped.boots === 200 && got.rpgx.rpg.equipped.visor === 201 && !got.flags.locker.gear.length);
+  const full = { flags: { homes: { gear: Array.from({ length: 160 }, () => ({ id: 'work_coat', slot: 'coat' })), bag: [] }, ext: { homeGear: [{ id: 'work_boots', slot: 'boots' }], homeBag: [{ id: 'steam_bun', n: 2 }] } } };
+  const over = unstow(full, R.CAP);
+  check('what a full stash has no room for waits in the locker', over.flags.homes.gear.length === 160 && !over.flags.homes.bag.length && over.flags.locker.gear.length === 1 && over.flags.locker.bag.length === 1);
+}
 check('a save from before the catalog loads unchanged', JSON.stringify(unstow({ rpgx: { rpg: { bag: [{ id: 'medkit', n: 1 }] } }, flags: {} }, R.CAP)) === '{"rpgx":{"rpg":{"bag":[{"id":"medkit","n":1}]}},"flags":{}}');
 let thrown = '';
 for (const junk of [{ ext: 'x' }, { ext: { gear: 'x', bag: [null, 3], equipped: 7, homeGear: {} }, homes: 'no' }, { ext: {}, locker: [] }]) { try { const s = unstow(upgrade({ v: 2, story: 0, rpgx: { rpg: { inventory: 'x', bag: null } }, flags: junk }, { kestrel: 1 }), R.CAP); R.rpgLoad(s.rpgx.rpg); } catch (e) { thrown = e.message; } }

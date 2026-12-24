@@ -59,6 +59,25 @@ require('./lib.cjs').run(async p => {
   p.ok(d.medkit === c.medkit - 1 && d.cr > c.cr && d.cr - c.cr < b.cr, `sold a medkit for ${d.cr - c.cr} cr`);
   await shut();
 
+  // selling the last of something picks nothing else: pressing on sells nothing more
+  await p.evaluate(() => R.addItem('stim', 1)); // setup
+  await use(); await key('tab-sell'); await key('row-stim');
+  const box = await p.locator('[data-k="do-sell"]').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2, hit = async () => { await (touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y)); await wait(200); };
+  await hit(); const sold = await state(); await hit(); await p.keyboard.press('Enter'); await wait(200); await p.keyboard.press('Enter'); await wait(200);
+  const after = await state();
+  p.ok(sold.medkit === d.medkit && after.medkit === sold.medkit && after.cr === sold.cr, `pressing Sell again after the last one sells nothing else (${after.medkit} medkits, ${after.cr} cr)`);
+  if (await p.$('.sheeted [data-k="close"]')) await shut();
+
+  // the locker is aboard the ship: from here its buttons move nothing
+  await p.evaluate(() => C.transfer('pack', 'locker', { item: 'medkit' }, 1)); // setup
+  await pack(); await key('inv-f-locker');
+  const far = await state(), take = await p.locator('[data-k^="lk-take-"]').first().boundingBox();
+  await (touch ? p.touchscreen.tap(take.x + take.width / 2, take.y + take.height / 2) : p.mouse.click(take.x + take.width / 2, take.y + take.height / 2)); await wait(250);
+  const still2 = await state();
+  p.ok(still2.locker === far.locker && still2.medkit === far.medkit && far.locker === 1, 'away from the ship the locker keeps what it holds');
+  await p.keyboard.press('Escape'); await run(.3);
+  await p.evaluate(() => C.transfer('locker', 'pack', { item: 'medkit' }, 1)); // setup undone
+
   // 8: to the ship, and stow medkits in its locker
   const ship = await p.evaluate(() => { const v = VB.G.vehicles.find(v => v.owned); return { x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }; });
   p.ok(!!(await walk(ship, 'Board')), 'walked to the ship');

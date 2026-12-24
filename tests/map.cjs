@@ -2,8 +2,8 @@ require('./lib.cjs').run(async p => { // the map (M): filter buttons hide places
 await p.go(() => VB.spawnAt('halden'));
 await p.waitForTimeout(300);
 const read = () => p.go(() => {
-  const lis = [...document.querySelectorAll('.map .places li')], cv = document.querySelector('.map .chart');
-  return { open: !!document.querySelector('.map') && VB.ui.isOpen(), rows: lis.filter(l => !l.hidden).length, rowsAll: lis.length, marks: cv?.dataset.marks,
+  const all = [...document.querySelectorAll('.map .places li')], lis = all.filter(l => l.dataset.kind !== 'shop'), cv = document.querySelector('.map .chart'); // shops have their own filter, off at first
+  return { open: !!document.querySelector('.map') && VB.ui.isOpen(), rows: lis.filter(l => !l.hidden).length, rowsAll: lis.length, marks: cv?.dataset.marks, shops: all.length - lis.length, shopsShown: all.filter(l => l.dataset.kind === 'shop' && !l.hidden).length,
     pressed: Object.fromEntries([...document.querySelectorAll('.map .filters button')].map(b => [b.textContent, b.getAttribute('aria-pressed')])),
     active: VB.missions.markers().filter(m => m.zone === 'city' && m.kind === 'story').length, objs: VB.missions.markers().filter(m => m.zone === 'city').length };
 });
@@ -13,7 +13,13 @@ await p.keyboard.press('KeyM'); await p.waitForTimeout(150); await p.sim(.1); aw
 const a = await read();
 p.ok(a.open && a.rowsAll > 0 && a.rows === a.rowsAll, `M opens the map with every row shown (${a.rows} of ${a.rowsAll})`);
 p.ok(['Places', 'Objectives', 'Enemies'].every(k => a.pressed[k] === 'true'), 'all three filters start on');
+p.ok(a.shops > 0 && !a.shopsShown && a.pressed.Shops === 'false', `the shops filter starts off (${a.shops} shops behind it)`);
+await btn('Shops'); await p.waitForTimeout(150); const s1 = await read(); await btn('Shops'); await p.waitForTimeout(150); const s0 = await read();
+p.ok(s1.shopsShown === s1.shops && s1.marks.endsWith(`${s1.shops} shops`) && !s0.shopsShown && s0.marks === a.marks, `Shops on lists and draws them, off puts them away ("${s1.marks}")`);
 p.ok(a.marks && a.marks.startsWith(`${a.rowsAll} places`), `canvas draws every place: "${a.marks}"`);
+const rows = await p.go(() => [...document.querySelectorAll('.map .places li')].map(l => ({ dist: l.querySelector('em').textContent, taxi: [...l.querySelectorAll('button')].some(b => /sky-taxi/.test(b.textContent)) })));
+p.ok(rows.every(r => /\d/.test(r.dist) && !/NaN|undefined/.test(r.dist)), `every row says how far it is (${rows.slice(0, 3).map(r => r.dist).join(', ')})`);
+p.ok(rows.some(r => r.taxi) && rows.some(r => !r.taxi), `no taxi to where you already stand (${rows.filter(r => r.taxi).length} of ${rows.length} rows offer one)`);
 
 await btn('Places'); await p.waitForTimeout(150);
 const b = await read();
