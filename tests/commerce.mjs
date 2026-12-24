@@ -317,5 +317,9 @@ for (const rec of Object.values(R.RECIPES).filter(q => q.gives.bag)) {
   check(`${rec.id}: the output never sells for more than the parts and the bench cost`, out <= inputs(floor) + cost, `sells ${out}; parts and bench ${inputs(floor) + cost} at the lowest, ${inputs(quiet) + cost} on a quiet market`);
 }
 
+const { TOWNS } = await import('../js/liberation.js').catch(() => ({ TOWNS: ['halden', 'glass', 'canopy', 'sump', 'anchorage', 'foundry', 'pier', 'collegium', 'keelside', 'ward', 'court'] }));
+const dull = TOWNS.filter(t => !all.some(m => m.place === t && m.stock.some(e => e[2]?.freed)));
+check('freeing any district puts something new on a shelf there', !dull.length, dull.join(' '));
+
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exit(bad ? 1 : 0);
