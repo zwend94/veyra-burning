@@ -79,14 +79,8 @@ function soften(g) {
 }
 
 // ---------------------------------------------------------------- material and joints
-// Characters only: a cool rim at grazing angles and a small lift of their own colour, so a figure stands off a dark deck
-// with or without the post passes. Also fits the instanced crowd, whose colour is already in diffuseColor.
+// Characters only.
 export const figureMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0.14 });
-figureMat.onBeforeCompile = s => {
-  s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
-outgoingLight += diffuseColor.rgb * (0.05 + rim * 0.7) + vec3(0.11, 0.15, 0.24) * rim; }
-#include <opaque_fragment>`);
-};
 // a low-poly ball about a joint pivot, so limbs stay joined however they bend
 const joint_ = (k, c, r, n, y = 0) => L(k, c, [[y - r, r * 0.4, r * 0.4], [y - r * 0.55, r * 0.9, r * 0.9], [y + r * 0.55, r * 0.9, r * 0.9], [y + r, r * 0.4, r * 0.4]], n, 1, 0, 0.5);
 const ACCENTS = [0xc4562a, 0x2b6e73, 0xd9a441, 0x8f3038, 0x4f8a4c];
