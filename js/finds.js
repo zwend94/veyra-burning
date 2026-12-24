@@ -88,7 +88,7 @@ export function updateFinds() {
   if (echoes !== lastEchoes) { lastEchoes = echoes; applyStats(); }
   for (const it of items) {
     const taken = got.includes(it.id);
-    it.g.visible = !taken;
+    it.g.visible = !taken && p.distanceToSquared(it.pos) < 220 * 220; // too small to see further off, and each costs draw calls
     if (taken) continue;
     if (it.kind === 'echo') it.g.children[0].position.y = 1.3 + Math.sin(G.time * 2 + it.phase) * .15;
     if (foot && Math.abs(p.y - it.pos.y) < RISE && Math.hypot(p.x - it.pos.x, p.z - it.pos.z) < REACH) collect(it);
