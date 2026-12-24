@@ -7,6 +7,7 @@ import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
+import { createQuests } from './quests.js';
 import { createTrade } from './trade.js';
 import { createTrials, COURSES } from './trials.js';
 import { createJourney, open as tripOpen } from './journey.js';
@@ -403,7 +404,7 @@ function finishStory() {
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
   job = run(j); event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); G.api.save(); }
-  ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text);
+  ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
 function endJob(ok, why) {
@@ -533,6 +534,7 @@ const JOBS = {
 const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, toast, makeJob }); Object.assign(JOBS, aloft.jobs); Object.assign(JOB_DEEDS, aloft.deeds); Object.assign(NPC, aloft.npc); Object.assign(PNAME, aloft.names);
 const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, silt.jobs); Object.assign(JOB_DEEDS, silt.deeds); Object.assign(NPC, silt.npc); Object.assign(PNAME, silt.names);
 const deeps = createDeeps({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, deeps.jobs); Object.assign(JOB_DEEDS, deeps.deeds); Object.assign(NPC, deeps.npc); Object.assign(PNAME, deeps.names);
+const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
 // The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
@@ -546,7 +548,7 @@ JOBS.duel = () => {
 };
 JOB_DEEDS.duel = [0];
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || silt.locked(k) || deeps.locked(k);
+const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || silt.locked(k) || deeps.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -939,7 +941,7 @@ export const missions = {
     if (story && cur(story).talk === id) return cur(story).onTalk();
     if (id === 'ledger') return jobBoard();
     const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
-    choose(n[0], n[1], line, [...(trade.sells(id) ? [{ t: 'Trade goods', f: later(() => trade.shop(id)) }] : []), ...services(id), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
+    choose(n[0], n[1], line, [...(trade.sells(id) ? [{ t: 'Trade goods', f: later(() => trade.shop(id)) }] : []), ...services(id), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

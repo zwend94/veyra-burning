@@ -71,7 +71,7 @@ const RIVAL = {
 };
 
 export function createQuests(H) {
-  const { step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, lasting } = H;
+  const { step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, lasting, land } = H;
   const vec = a => V3(a[0], a[1], a[2]);
   const spotOf = k => { const s = G.api.place('deeps')?.spots?.[k]; return s ? V3(s.x, s.y, s.z) : posOf('deeps'); };
   const npcOf = id => { const p = G.api.npcPos(id); return p ? V3(p.x, p.y, p.z) : npcMark(id).pos; };
@@ -94,7 +94,6 @@ export function createQuests(H) {
   };
 
   let picked = null; // the choice made in the running job
-  const land = () => step('Get down to the Undercroft, by way of the Silt', { marker: () => mark(posOf('silt'), 'The Silt'), tick: () => G.api.dockedAt() === 'deeps' });
   // one handle; it stays until use() calls ok, so a dialogue closed early can be opened again
   const reach = (text, at, label, tag, use, o = {}) => step(text, {
     ...o, marker: () => mark(at(), tag),

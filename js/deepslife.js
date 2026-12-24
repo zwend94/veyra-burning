@@ -92,5 +92,5 @@ export function createDeeps(H) {
       default: return null;
     }
   }
-  return { npc: NPC, names: { deeps: 'the Undercroft' }, deeds: DEEDS, jobs: JOBS, services, locked, ids: ['deeps'] };
+  return { npc: NPC, names: { deeps: 'the Undercroft' }, deeds: DEEDS, jobs: JOBS, services, locked, land, ids: ['deeps'] };
 }

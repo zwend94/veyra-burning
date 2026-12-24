@@ -105,7 +105,7 @@ require('./lib.cjs').run(async p => {
   const played = await p.go(PLAY[name]);
   if (name === 'escort' || name === 'rivalry') await p.go(() => ({ obj: VB.missions.jobObjective(), mode: VB.G.mode, hull: VB.G.veh?.hull }));
 
-  const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
+  const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.econ?.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
   p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
   p.ok(end.saved === Q.want, 'the save remembers it');
   p.ok(end.prices.includes(String(Q.mul).replace(/^0/, '')) || end.prices.includes(String(Q.mul)), `the choice moves a price for good (${end.prices})`);
