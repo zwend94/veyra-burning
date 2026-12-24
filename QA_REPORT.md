@@ -2,6 +2,10 @@
 
 Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Release of 2026-12-24 (partial run)
+
+Passed: syntax, quality, opening, m1 (177 s, 0 deaths), map, saves, economy, deadweight, econ.mjs. Failed, not investigated: silt, deeps, trade, quest-heist, quest-rescue. Everything else was not run; the user stopped testing to release.
+
 ## Living City, step 0: baseline (2026-12-24)
 
 - Code: `06b9e5a`. Chromium 159.0.8154.112 starts in this environment.

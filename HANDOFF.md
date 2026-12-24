@@ -2,6 +2,28 @@
 
 Current effort: **The Living City**, on `feature/living-city`, created from `06b9e5a` (the tip of `claude/eager-hamilton-3pfbg4`). It goes into `feature/rpg-roadmap` by pull request. Nothing goes to `main` without asking the user: `main` is the live site.
 
+## Released to main on 2026-12-24 with known failures (read this first)
+
+The user asked for it to go live without finishing the tests. It supersedes "Next release" below.
+
+**Done and on `main`**
+- Dead Weight replaces the opening rings (`js/deadweight.js`, `js/hints.js`); older saves load without a remap.
+- The Undercroft, by a stair from the Silt (`js/deeps.js`, `js/deepslife.js`); no pad, taxi or map row.
+- Trade: six markets, price events on the radio, last seen prices, customs and raiders (`js/economy.js`, `js/trade.js`).
+- Five side quests: heist, rescue, investigation, escort, rivalry (`js/quests.js`).
+
+**Test run (partial, stopped by the user)**
+- Passed: syntax, quality, opening, m1, map, saves, economy, deadweight. `node tests/econ.mjs` passed; `items.mjs` and `saves.mjs` printed no failures.
+- FAILED, cause not investigated: `silt` (an existing test, so possibly a regression), `deeps`, `trade`, `quest-heist`, `quest-rescue`.
+- Not run: quest-investigation, quest-escort, quest-rivalry, touch-* (opening by touch), missions 2-8, gfx, budgets, and every other suite job.
+
+**To do**
+1. Investigate the five failures, `silt` first. Decide game or test fault before changing either.
+2. Run the jobs above that were not run, then the full suite (at most 3 browsers); compare with the baseline, do not weaken checks.
+3. Play all five quests and the touch opening at phone and tablet sizes; take screenshots (none were shown).
+4. Economy: the agent raised drift per unit from today's 0.06 down to 0.025 and added a sales squeeze; check it feels right in play.
+5. Add the new modules and tests to CLAUDE.md. Update the private claude.ai artifact if wanted (a push does not).
+
 ## Where things are
 - **Live** (`main`, https://veyra-burning.vercel.app): everything up to `c916b84`, merged by pull request 9. That code never had a full suite run. It includes dialogue checks, finds, map filters, baton guard, flanking, hangar, items, sky platforms and orbit traffic.
 - **On this branch, not live:** throwing (`js/loose.js`), liberation (`js/liberation.js`), budgets (`tests/budget.cjs`).

@@ -2,7 +2,15 @@
 
 Newest first. "Live" means on `main`.
 
-## Unreleased: The Living City (`feature/living-city`)
+## 2026-12-24, live: Dead Weight, the Undercroft, trade and side quests
+
+Released with known test failures; see HANDOFF.md.
+- New opening flight, "Dead Weight", in place of the rings.
+- The Undercroft, reached by a stair from the Silt.
+- Six markets with price events, a price board, customs and raiders.
+- Five side quests: a heist, a rescue, an investigation, an escort and a rivalry.
+
+## The Living City (included in the release above)
 
 ### Added since the live version (all untested until the final pass)
 - Touch flight: a Speed slider sets the throttle and it stays there; before, steering forced it to cruise and only Boost changed speed. Boost returns to the set speed. New Flip button, the Fire thumb also aims, a released stick centres at once, and Roll and Target no longer overlap on a sideways phone.
