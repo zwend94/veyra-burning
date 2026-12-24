@@ -14,7 +14,7 @@ The authority for verified results. Only results from runs that were seen are ma
 
 **Seen to pass on the merged code:** syntax check of every module; Node `items`, `catalog`, `commerce`, `econ`, `saves`, `hangar`, `contracts`, `fleet`, `cards`, `deeplevels`, `interiors`. The `deeplevels` check that looked for the fences' old option now checks that both fences buy from the pack.
 
-**Released without the full suite, at the user's word.** An independent QA agent, stopped early, found three faults, all fixed before release: the ship locker moved things from anywhere; loading a full pack with quest items aboard unequipped new gear; a second press on Sell sold the next item. It did not check gamepad, 10 of 11 stalls, 37 of 38 counters, phone landscape or tablet. On the final code: syntax and the eleven Node checks passed, and `map` passed. Other browser jobs were still running or not rerun when this was pushed.
+**Released without the full suite, at the user's word.** An independent QA agent, stopped early, found three faults, all fixed before release: the ship locker moved things from anywhere; loading a full pack with quest items aboard unequipped new gear; a second press on Sell sold the next item. It did not check gamepad, 10 of 11 stalls, 37 of 38 counters, phone landscape or tablet. On the final code: syntax and the eleven Node checks passed, and `map` passed before the merge. `saves`, `jobsave`, `shop` and `shop touch` were still running then; they passed on the same code, as did `economy`, `trade`, `liberation`, `character` and `safehouse` run after it. The full suite has not run on it.
 
 ## Pull request 22 crash fix (2026-12-24, its head `579cfb2` merged with `main` at `4d58a12`)
 
