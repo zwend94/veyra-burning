@@ -135,13 +135,17 @@ const { open } = require('./lib.cjs'), path = require('path');
     });
     ok(l3.ok && l3.lead === 1, `Lusk's lead is asked and recorded ${JSON.stringify(l3)}`);
 
-    // ---- a death mid-chapter: the job survives it and the completed leads are not re-asked
+    // ---- a death mid-chapter: the job survives it and the completed leads are not re-asked.
+    // die() (player.js) opens "You went down" 1.5s of real time after the hit, and only clicking its
+    // own button calls G.api.respawn() (which revives the player and calls missions.onDeath() itself);
+    // forcing P.alive back on without that leaves the modal to pop up, unhandled, much later.
     const died = await p.evaluate(async () => {
-      const { P } = VB; P.hit(9999, null); H.run(.3); VB.missions.onDeath(); H.run(.3);
-      const r = { title: VB.missions.jobTitle(), leads: { ...VB.G.flags.ug?.leads } };
-      VB.ui.close(); P.alive = true; P.hp = P.maxHp; H.run(.2); return r;
+      const { P } = VB; P.hit(9999, null); H.run(.3);
+      for (let i = 0; i < 30 && !H.hasButton(/Get back up/); i++) await H.wait(100);
+      const got = await H.click(/Get back up/); H.run(.3);
+      return { got, alive: P.alive, title: VB.missions.jobTitle(), leads: { ...VB.G.flags.ug?.leads } };
     });
-    ok(died.title === 'Names on the Wall' && died.leads.tallant === 1 && died.leads.dessa === 1 && died.leads.lusk === 1,
+    ok(died.got && died.alive && died.title === 'Names on the Wall' && died.leads.tallant === 1 && died.leads.dessa === 1 && died.leads.lusk === 1,
       `death mid-chapter keeps the completed leads ${JSON.stringify(died)}`);
 
     // ---- back to the Footings, to the Ratchet yard: both the bribe and the fight are offered, with the stout bought
