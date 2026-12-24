@@ -63,10 +63,10 @@ function build(B) {
   const r = rng(83311), K = B.K, rr = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
   // the block: floor, roof, outer shell and the piles under it (to the city floor, 52 m down)
   B.solid(0, -1, 92, 106, -2, 0, DARK); B.solid(0, -1, 92, 106, H, H + 1, DARK);
-  B.room(-45, 45, -53, 51, {}, IRON);
+  B.room(-45, 45, -53, 51, { s: [-8, -4] }, IRON);
   for (const x of [-40, 0, 40]) for (const z of [-48, 0, 46]) B.solid(x, z, 3, 3, -52, -2, DARK);
   // rooms and tunnels
-  B.room(-10, 10, 31, 50, { n: [-3, 3] }, BRICK);                                       // lift hall
+  B.room(-10, 10, 31, 50, { n: [-3, 3], s: [-8, -4] }, BRICK);                                       // lift hall
   B.room(-3, 3, 7, 30, { n: [-3, 3], s: [-3, 3] }, BRICK);                              // south tunnel
   B.room(-16, 16, -14, 6, { n: [-3, 3], s: [-3, 3], w: [-7, -1], e: [-7, -1] }, STONE); // cistern
   B.room(17, 23, -7, -1, { w: [-7, -1], e: [-7, -1] }, BRICK);
