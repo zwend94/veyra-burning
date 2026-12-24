@@ -53,3 +53,13 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 - Sub-agents only for self-contained new modules: up to two Sonnet or two Haiku at once, three at most, each with its own files and worktree. Shared files (`main`, `combat`, `missions`, `districts`, `journal`) are edited only by the lead session.
 - While building, run only the syntax check.
 - Testing comes last. Then: at most three browsers at once, on a snapshot, and never weaken a check to make it pass.
+
+## The Undercroft (next session)
+
+Parked in `wip/undercroft/` (not deployed, not imported): `deeps.js`, `deepslife.js`, `deeps.cjs`. Untested. To build: move the two modules to `js/` and the test to `tests/`, then:
+- A mostly enclosed place at chunk (-2,3), south of the Silt, floor y=-848 (it cannot sit under the Silt: the on-foot rescue starts below -860). It has no pads (`under: true, home: 'silt'`).
+- `main.js`: import, push `buildDeeps()` after `buildSilt()`, add `'deeps'` to the spot list, call `updateDeeps`; `spawnAt` must use the home place's pad (else loading a save made there crashes); skip `under` places on the map and in flight markers.
+- `player.js sendHome`: same home-pad fallback. `city.js` `dset`: `{ cx: -2, cz: 3 }`. `missions.js`: merge `createDeeps` like `createSilt`; no street events at `under` places. `finds.js`, `loose.js`: skip `under`.
+- Travel: a stair handle at Silt local (-56,20), world (-536,-850,820), paired with `deeps.spots.lift`.
+- Doubts: lamps may look dim by day; a ship can land on the flat roof.
+

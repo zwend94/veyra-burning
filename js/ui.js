@@ -542,7 +542,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   focusFirst(nav);
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onChange: cb } = {}) {
+function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -552,6 +552,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onC
   s.key = e => e.code === 'KeyP' && (s.back(), true);
   button(box, 'Resume', 'btn primary', s.back);
   if (onMap) button(box, 'Map', 'btn', then(onMap));
+  if (onPhoto) button(box, 'Photo mode', 'btn', then(onPhoto));
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });

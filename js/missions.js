@@ -543,6 +543,7 @@ function jobBoard() {
   choose('Ledger', 'Job board', job ? `You are on the clock: ${job.title}.` : NPC.ledger[3 + stage()], [
     ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
     ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; jobBoard(); }) }]),
+    { t: 'Daily and weekly contracts', f: later(() => G.api.contracts?.()) },
     leave], true);
 }
 const offerJob = (who, sub, line, j) => choose(who, sub, `${line} ${j.desc} It pays ${j.reward}.`, [
