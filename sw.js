@@ -19,6 +19,15 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(IMMUTABLE.test(url.pathname) ? cacheFirst(e.request) : networkFirst(e.request, url));
 });
 
+// The page sends the files it loaded before this worker took control, so offline play works after a single visit
+self.addEventListener('message', (e) => {
+  if (!Array.isArray(e.data?.keep)) return;
+  e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(e.data.keep.map(async (u) => {
+    const url = new URL(u, self.location.href);
+    if (url.origin === self.location.origin && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
+  }))));
+});
+
 async function cacheFirst(req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req);
