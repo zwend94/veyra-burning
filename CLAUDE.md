@@ -35,7 +35,8 @@ node tests/nolock.cjs           # mouse look when pointer lock is refused
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
-# Written, not yet run: safehouse, garage, silencer, journey, silt, trials, touchfly; node tests/cards.mjs
+# Written, not yet run: safehouse, garage, silencer, journey, silt, trials, touchfly, deeplevels, interiors; node tests/cards.mjs
+# Node checks run once while building: node tests/deeplevels.mjs, node tests/interiors.mjs (both passed)
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
 ```
 
@@ -108,3 +109,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
 The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/` and `js/`, including any new module.
+
+**Deep levels** (`deeplevels.js`, `deeplife.js`): three `under` places along the long drain south of the Undercroft at y -848 (Sumpward Reach, Culvert Cross, Stillwater), joined to the Undercroft by a culvert through a gap in its south wall, with lifts to the Sump, Keelside and Halden. Two syndicate dens (the Brass Hand, the Gutter Choir), the Listener hall gated on `G.flags.hush` (push, pull and leap puzzle; jetpack off inside), jobs `deepdebt` and `deepflood`. State in `G.flags.deepl`.
+
+**Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.

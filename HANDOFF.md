@@ -52,9 +52,13 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Touch flight: Speed slider, Flip button, aiming with the Fire thumb | Integrated, untested |
 | Connected journey (`js/journey.js`): "A Light for the Long Way", from Odessa to orbit and back | Integrated, untested |
 | The Silt (`js/silt.js`, `js/siltlife.js`): dredging works, three folk, three linked jobs, a lift to the Sump | Integrated, untested |
+| Deep levels (`js/deeplevels.js`, `js/deeplife.js`): three linked places, two syndicate dens, a Listener hall, lifts to three districts, two jobs | Integrated, untested (Node check passed) |
+| Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, the Ward garrison | Integrated, untested (Node check passed) |
 | Undertow, a card game (`js/cards.js`); six time trials with ghosts (`js/trials.js`) | Integrated, untested |
 
 ## Known problems
+- `node tests/fleet.mjs` fails on main before these changes: it looks for `upgrade()` in main.js, which has moved.
+- Deep levels: the culvert still reads as the Undercroft for the HUD place name. Interiors: doors are placed on real facades by code and have never been looked at; a district with no good wall gets no door.
 - The live site still has the save bug fixed here: an unreadable slot looks empty there, and a new game can replace it.
 - The suite runs a failed job a second time and counts a pass on the retry as a pass, with a note.
 - Reloading the page clears the wanted level, because heat is not saved.

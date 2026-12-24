@@ -112,6 +112,7 @@ function dress(p) {
   const free = +taken(p.town, p.kind); if (p.shown === free && p.g) return;
   p.g?.removeFromParent(); p.g = model(p.kind, free); p.g.position.copy(p.pos); p.g.rotation.y = p.yaw; roots.city.add(p.g); p.shown = free;
 }
+export function takePost(town, k) { if (taken(town, k)) return; const p = posts.find(q => q.town === town && q.kind === k); if (p) take(p); else { const f = flags(); f[town] = (f[town] | 0) | 1 << k; } }
 function take(p) {
   const K = KIND[p.kind], f = flags(); f[p.town] = (f[p.town] | 0) | 1 << p.kind; p.guards = null; dress(p);
   G.credits += 150; bump('posts'); bump('earned', 150); R.addXp(60, 'post'); audio.sfx('win'); ui.toast(`${K.done}  +150 cr`, 'good'); note(`${p.pl.name}: ${K.name.toLowerCase()} taken`);
