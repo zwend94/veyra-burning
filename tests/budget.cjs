@@ -12,6 +12,7 @@ const STREET = { t: .04, off: [40, 5, 45], at: [-20, 6, -20] }; // as gfx.cjs 'h
 const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900]],
   ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
+  ['spindle', 'cinder', .4, [-1000, 760, 3990], [-1000, 720, 3590]], // the market row on the Spindle's +z side; offsets are from Cinder Dock
 ];
 const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
 

@@ -2,9 +2,19 @@
 
 Newest first. "Live" means on `main`.
 
-## 2026-12-24, branch `feature/kharuun-prototype`, not live
+## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 
-A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun prototype") and `docs/KHARUUN.md`. Not merged or deployed; `main` is unaffected.
+A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun prototype") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+
+## 2026-12-24, live: two of the deep-levels test's own faults fixed
+
+- `tests/deeplevels.cjs` tried to sell a medkit from an empty pack, and walked back from the Listener hall by the generic pathfinder, which does not know the raised bridge deck and got the pilot stuck against it. No game code changed; all 15 checks now pass.
+
+## 2026-12-24, live: Ring Run mini game at `/mini/`
+
+Published at the user's word without testing. The main game's files are unchanged.
+- Three courses: Halden Terrace on foot ("Halden Village" in the menu), a city flight and an orbit flight, with best times kept under their own key. It runs its own copy of the engine in `mini/js/`, including the unmerged Halden, flight and orbit visuals, and keeps the game's saves and settings in memory only.
+- Not verified: no course has been flown or walked to the finish, and the on-foot Halden course has not been run at all. In one partial run the city course loaded, flew and counted rings.
 
 ## 2026-12-24, live (branch `fix/release-readiness`): drain draw budget and tests that play as a player would
 

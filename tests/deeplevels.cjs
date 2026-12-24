@@ -76,7 +76,7 @@ require('./lib.cjs').run(async p => {
   // the fence buys, the card table opens
   const den = await p.evaluate(async () => {
     const o = {}; o.fence = await H.use(H.npc('tibbet'), /Talk to/); o.sells = await H.click(/Browse wares/); await H.wait(400); o.pack = /The Brass Hand/.test(document.querySelector('.sheeted h2')?.textContent || '');
-    { const R = await import('/js/rpg.js'), n = R.itemCount('medkit'), cr = VB.G.credits, key = k => document.querySelector(`.sheeted [data-k="${k}"]`); key('tab-sell')?.click(); await H.wait(150); key('row-medkit')?.click(); await H.wait(150); key('do-sell')?.click(); await H.wait(150); o.gone = n - R.itemCount('medkit'); o.paid = VB.G.credits - cr; key('close')?.click(); } await H.wait(300); H.run(.2);
+    { const R = await import('/js/rpg.js'); R.addItem('medkit', 1); const n = R.itemCount('medkit'), cr = VB.G.credits, key = k => document.querySelector(`.sheeted [data-k="${k}"]`); key('tab-sell')?.click(); await H.wait(150); key('row-medkit')?.click(); await H.wait(150); key('do-sell')?.click(); await H.wait(150); o.gone = n - R.itemCount('medkit'); o.paid = VB.G.credits - cr; key('close')?.click(); } await H.wait(300); H.run(.2);
     o.host = await H.use(H.npc('tarrow'), /Talk to/); o.cards = await H.click(/Play Undertow/); await H.wait(600); o.table = document.querySelector('.sheeted')?.getAttribute('aria-label') === 'Undertow'; B.tap('Escape'); await H.wait(300); H.run(.2); return o;
   });
   p.ok(den.sells && den.pack && den.gone === 1 && den.paid > 0 && den.cards && den.table, `Tibbet buys from the pack and Tarrow deals Undertow ${JSON.stringify(den)}`);
@@ -92,8 +92,8 @@ require('./lib.cjs').run(async p => {
     await H.go(L(116, -19)); await H.face(L(140, -19)); P.focus = P.focusMax;
     B.key('KeyW', true); B.key('ShiftLeft', true); H.run(.45); B.tap('Space'); H.run(.18); B.tap('Space'); H.run(2.2); B.key('KeyW', false); B.key('ShiftLeft', false); H.run(.5);
     o.across = P.pos.x - E.x > 133.5 && Math.abs(P.pos.y - (E.y + 1.1)) < .3;
-    await H.go(L(143, -17)); H.run(.5); o.echo = G.flags.deepl?.echo; o.focus = P.focusMax; H.run(6);
-    await H.go(L(110, -19)); o.back = P.pos.x - E.x < 120; return o;
+    H.run(.5); o.echo = G.flags.deepl?.echo; o.focus = P.focusMax; H.run(6); // the landing is within reach of the echo; the pilot's graph route would cut the corner into the pit
+    await H.face(L(100, -19)); B.key('KeyW', true); B.key('ShiftLeft', true); H.run(3.5); B.key('KeyW', false); B.key('ShiftLeft', false); H.run(.5); o.back = P.pos.x - E.x < 120 && P.pos.y > E.y; return o; // by keys along the deck, as a player would
   });
   p.ok(hall.door && hall.bridge && hall.stone, `push opens the door, pull raises the bridge, three pushes seat the stone ${JSON.stringify(hall)}`);
   p.ok(hall.across && hall.echo && hall.focus > 100 && hall.back, 'a leap crosses the last gap, the echo raises focus, and a way back rises');

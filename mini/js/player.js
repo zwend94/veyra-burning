@@ -1,0 +1,299 @@
+// Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
+import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
+import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
+import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
+import { makePerson, animatePerson, LOOKS } from './people.js';
+import { inp, down, hit } from './input.js';
+import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
+import { COL, hostile, addHeat, seenByDominion } from './combat.js';
+import { scare, personOnRay, eachPerson } from './crowd.js';
+import { audio } from './audio.js';
+import { ui } from './ui.js';
+import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
+import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
+import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
+import { bump, note, unlock, check } from './journal.js';
+import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
+import { PC, PR, caps } from './space.js';
+import { spec, look, fitOf } from './fleet.js';
+
+const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
+export const WEAPONS = [
+  { name: 'Sidearm', cd: .17, heat: .085, dmg: 24, n: 1, spread: 0, speed: 210, w: .07, len: 1.3, life: 1.2, kick: .006, pitch: 1 },
+  { name: 'Scattergun', cd: .8, heat: .27, dmg: 11, n: 8, spread: .045, speed: 170, w: .05, len: .7, life: .22, kick: .022, pitch: .65 },
+  { name: 'Longbolt', cd: 1.15, heat: .4, dmg: 95, n: 1, spread: 0, speed: 420, w: .11, len: 4, life: 1, kick: .03, pitch: .5 },
+  { name: 'Stillblade' },
+];
+export const P = {
+  faction: 'player', kind: 'player', name: 'Carnivorous', alive: true, hp: 100, maxHp: 100, pos: V3(), vel: V3(), r: .6,
+  body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, weapon: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
+  focus: 0, focusMax: 100, ward: 0, sel: null, block: 0, combo: 0, pushCd: 0, pullCd: 0,
+};
+G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
+let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
+export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
+
+// The hero in other colours: a new rig takes the old one's place
+export function dressHero(look = {}) {
+  const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
+  old.parent?.add(n); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
+}
+P.hit = (dmg, own, dir) => {
+  if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
+  if (G.mode === 'foot') { dmg = soak(stat('dmgTaken', dmg)); if (dmg <= 0) return; }
+  if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
+  ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
+  if (G.mode === 'fly') { const v = G.veh; if (v.shield > 0) { v.shield -= dmg; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield; v.shield = 0; } } else { v.hull -= dmg; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
+  else { P.hp -= dmg; audio.sfx('hurt'); if (P.hp <= 0) die(false); }
+};
+// Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
+export function applyStats(fill) {
+  const hp = stat('hpMax', 100), focus = stat('focusMax', 100), n = stat('pulseCharges', 3);
+  if (hp < P.maxHp) P.hp = Math.min(P.hp, hp);
+  if (focus < P.focusMax) P.focus = Math.min(P.focus, focus);
+  if (n < (P.chargeMax ?? 3)) P.charges = Math.min(P.charges, n);
+  P.maxHp = hp; P.focusMax = focus; P.chargeMax = n;
+  if (fill) { if (P.alive) P.hp = hp; P.charges = n; }
+  const v = myShip(); if (v) fitShip(v, fill);
+}
+const own = (v, key, base) => v.owned ? stat(key, base) : base;
+const rack = v => own(v, 'missileCount', v.D.missiles + (v.owned ? G.upgrades.missile * 3 : 0));
+function fitShip(v, fill) {
+  for (const [k, key] of [['hull', 'shipHull'], ['shield', 'shipShield']]) { const m = stat(key, 1); if (m !== v.fit[k]) { const f = m / v.fit[k]; v[k] *= f; v[k + 'Max'] *= f; v.fit[k] = m; } }
+  const max = rack(v); if (fill) v.missiles = max; else if (max < v.fit.rack) v.missiles = Math.min(v.missiles, max); v.fit.rack = max;
+}
+let seenLv = 1, watchT = 0;
+export function resetGrowth() { seenLv = rpgState().level; watchT = 0; applyStats(true); }
+// Level-ups from any source are announced here; discoveries and achievements are checked once a second
+function growth(dt) {
+  applyStats(); bump('time', dt);
+  const lv = rpgState().level; if (lv > seenLv) { ui.toast(`Level ${lv}. Skill point earned`, 'good'); audio.sfx('win'); note(`Reached level ${lv}`); } seenLv = lv;
+  if ((watchT -= dt) > 0) return; watchT = 1;
+  const pl = G.mode === 'foot' && G.api.placeAt?.(P.pos); if (pl && unlock(pl.id)) addXp(XP.discovery, 'discovery');
+  if (G.flags.hush) unlock('hush'); if (G.flags.blade) unlock('stillblade'); if (G.joined) unlock('kindling'); unlock(G.ship);
+  for (const k of check()) ui.toast(`Achievement: ${k.name}`, 'good');
+}
+function die(ship) {
+  P.alive = false; P.deadT = 0; P.hp = 0; bump('deaths'); if (ship && G.veh) { explode(G.veh.pos, 2.4, true); G.veh.group.visible = false; }
+  setTimeout(() => { document.exitPointerLock?.(); const fee = Math.min(400, Math.floor(G.credits * .08)); ui.dead({ text: `${ship ? 'Your ejector seat did its one job.' : 'Someone dragged you to a cot and a drip.'} Recovery fee: ${fee} credits.`, onOk: () => { G.credits -= fee; G.api.respawn(); } }); }, 1500);
+}
+// ------------------------------------------------------------ vehicles
+const GUN0 = spec({ guns: [] }).gun;
+const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
+export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
+  const fitted = owned && !car && fitOf(G, type), D = car ? carSpec(car.model) : spec(VEH[type], fitted), u = G.upgrades, g = new THREE.Group(), inner = car ? buildCar(car.model, car.color) : buildShip(type, fitted ? look(fitted) : { paint: Math.abs(Math.round(pos.x * 7)) % 5 }); g.add(inner);
+  if (fitted) setHoldBonus(D.hold);
+  const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
+  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
+  v.missiles = fit.rack = rack(v);
+  for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
+  sync(v); setBox(v); roots[zone].add(g); G.vehicles.push(v); return v;
+}
+const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
+function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
+for (const zn of ['city', 'space']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
+export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
+export const myShip = () => G.vehicles.find(v => v.owned);
+export function setShip(type) {
+  const o = myShip(); G.ship = type; if (!G.owned.includes(type)) G.owned.push(type); if (!o) return;
+  const flying = G.veh === o, yaw = new THREE.Euler().setFromQuaternion(o.q, 'YXZ').y, p = o.pos.clone(); if (o.parked) p.y += VEH[type].rest - o.D.rest; const n = makeVehicle(type, o.zone, p, yaw, true); n.vel.copy(o.vel); n.thr = o.thr; n.parked = o.parked; removeVehicle(o); if (flying) { G.veh = n; }
+}
+export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.shield = v.shieldMax; v.missiles = rack(v); } }
+
+let auto = null;
+function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
+export function enter(v) {
+  if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
+  if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
+  G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
+  if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
+  const pl = G.api.placeAt(v.pos);
+  if (v.zone === 'space' && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
+  else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
+}
+// ------------------------------------------------------------ hijacking
+let report = null;
+// Someone near enough to call it in: another driver, or a bystander on the street
+const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => !q.down && !q.in && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
+// The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
+function sendHome(v) {
+  const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
+  if (v.owned) { const p = G.api.padAt(pl); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(UP, -Math.PI / 2); ui.toast(`Your ${v.D.name} is flying itself back to ${pl.name}`, 'info'); }
+  else if (v.homeAt) { v.pos.copy(v.homeAt.pos); v.q.copy(v.homeAt.q); }
+  v.vel.set(0, 0, 0); v.thr = 0; v.inner.rotation.set(0, 0, 0); v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); sync(v); setBox(v);
+}
+export function hijack(c) {
+  if (G.zone !== 'city' || (G.mode !== 'foot' && G.mode !== 'fly') || c.dead > 0) return;
+  const got = takeCar(c), old = G.veh;
+  if (old) { setCockpit(false); old.parked = true; G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); sendHome(old); }
+  // forget stolen cars left far behind
+  for (const k of [...G.vehicles]) if (k.car && !k.kept && k.pos.distanceTo(got.pos) > 900) removeVehicle(k);
+  const v = makeVehicle('skycar', 'city', got.pos, Math.atan2(-got.vel.x, -got.vel.z), false, { model: got.model, color: got.color }); v.taken = true;
+  P.pos.copy(got.pos); enter(v); v.vel.copy(got.vel); v.thr = clamp(got.vel.length() / v.D.max, 0, 1); camS.q.copy(v.q);
+  ui.toast(`Hijacked a ${v.D.name.toLowerCase()}`, 'good');
+  if (seenByDominion(v.pos)) { report = null; addHeat(2); ui.toast('A Dominion patrol saw you take it', 'bad'); }
+  else if (bystander(v.pos)) report = { t: 5 };
+}
+function reportTick(dt) { if (report && (report.t -= dt) <= 0) { report = null; if (G.zone === 'city' && P.alive) { ui.toast('A witness reported the theft', 'bad'); addHeat(1); } } }
+function leave() {
+  const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
+  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; let ok = false; const R = v.D.r * .5 + 1.4;
+  for (const k of [1, -1, 0, 2]) { const an = yaw + (k === 1 ? 0 : k === -1 ? Math.PI : k === 0 ? Math.PI / 2 : -Math.PI / 2), x = v.pos.x - Math.cos(an) * R, z = v.pos.z + Math.sin(an) * R, y = groundAt(x, v.pos.y + 1, z); if (Math.abs(y - (v.pos.y - v.D.rest)) < 1.2 && !solid(x, y + 1.3, z, .4, .8).some(k => !k.foot)) { P.body.p.set(x, y + .05, z); ok = true; break; } }
+  if (!ok) P.body.p.set(v.pos.x, v.box.y1 + .1, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
+}
+function tryLand() {
+  const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
+  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
+}
+export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
+function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
+export function skipTo(pos, r, name) {
+  const v = G.veh; if (!v || G.zone !== 'space' || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
+  const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
+  G.skip = { t: 0, dst, face: name === 'Veyra' ? V3(0, -9000, 0) : V3().copy(pos), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+}
+function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
+// ------------------------------------------------------------ flight
+export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y * .16, -1).normalize().applyQuaternion(G.veh.q); }
+export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
+function fly(dt) {
+  // on touch the slider sets the throttle and it stays there; until the slider is used, steering eases the throttle to cruise
+  const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
+  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && inp.y) v.hand = 1; if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = inp.thr; } else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
+  const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
+  const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
+  if (!busy) {
+    v.wy = damp(v.wy || 0, -yawIn * T * .95, 7, dt); v.wx = damp(v.wx || 0, -ease(k.y) * T, 7, dt); v.wz = damp(v.wz || 0, -rollIn * 2.6, 6, dt);
+    v.q.multiply(q1.setFromAxisAngle(UP, v.wy * dt)).multiply(q1.setFromAxisAngle(X, v.wx * dt)).multiply(q1.setFromAxisAngle(Z, v.wz * dt));
+    a.copy(X).applyQuaternion(v.q); b.copy(F).applyQuaternion(v.q); if (!space && Math.abs(rollIn) < .1 && Math.abs(b.y) < .93) v.q.multiply(q1.setFromAxisAngle(Z, -a.y * dt * (D.space ? 1.5 : 4)));
+    if (!D.space && Math.abs(b.y) > .75) v.q.multiply(q1.setFromAxisAngle(X, -Math.sign(b.y) * dt * T * 1.1)); v.q.normalize();
+    if (hit('flip') && !v.flip && D.space) { v.flip = 1; v.fq = v.q.clone().multiply(q1.setFromAxisAngle(UP, Math.PI)); audio.sfx('pack'); }
+    if (v.flip) { v.flip -= dt / .55; v.q.slerp(v.fq, 1 - Math.exp(-9 * dt)); if (v.flip <= 0) { v.flip = 0; } }
+  }
+  P.dodge = Math.max(0, (P.dodge || 0) - dt); v.rcd = Math.max(0, (v.rcd || 0) - dt);
+  // barrel roll: double tap A or D, or the roll button (gamepad D-pad down, touch Roll), toward the stick or A/D
+  const barrel = s => { v.roll = 1; v.rs = s; v.rcd = own(v, 'rollCooldown', D.roll || 1.6); P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); };
+  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) barrel(s); else { v.tap = s; v.tapT = G.time; } }
+  if (hit('roll') && D.space && !busy && v.rcd <= 0) barrel(Math.abs(inp.x) > .3 ? Math.sign(inp.x) : Math.abs(k.x) > .3 ? Math.sign(k.x) : 1);
+  if (v.roll > 0) v.roll = Math.max(0, v.roll - dt / .55);
+  // threading the needle: fast and close to something solid earns boost back
+  if (D.space && !space && v.vel.length() > 70) { if ((v.sk = (v.sk || 0) - dt) <= 0) { v.sk = .12; let m = 99; for (const k of solid(v.pos.x, v.pos.y, v.pos.z, 22)) { if (k.foot) continue; m = Math.min(m, Math.hypot(Math.max(k.x0 - v.pos.x, 0, v.pos.x - k.x1), Math.max(k.y0 - v.pos.y, 0, v.pos.y - k.y1), Math.max(k.z0 - v.pos.z, 0, v.pos.z - k.z1))); } v.skim = m < 20; } if (v.skim) { v.boost = Math.min(1, v.boost + dt * .3); P.skimT = (P.skimT || 0) + dt; if (P.skimT > .8 && !G.flags.skim) { G.flags.skim = 1; ui.toast('Close flying refills your boost', 'good'); } } } else v.skim = false;
+  const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26); a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target); a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
+  v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
+  const h = pushOut(v.pos, D.r * .55);
+  if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42); if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
+    // slide the nose along the wall so a scrape never pins the ship
+    b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
+  if (!P.alive) return;
+  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (v.pos.y > TOP) return G.api.toSpace(); }
+  else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
+  // low and fast through a street knocks people over
+  if (!space && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
+  // traffic knocks
+  const car = !space && carAt(v.pos, D.r * .5);
+  if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
+  v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
+  const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
+  audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
+  if (P.since > 9 && v.hull < v.hullMax * (D.patch || .5)) v.hull = Math.min(v.hullMax * (D.patch || .5), v.hull + 3 * dt); // field patch, up to half
+  if (P.since > 3.5) v.shield = Math.min(v.shieldMax, v.shield + v.shieldMax * own(v, 'shipRegen', D.regen || .11) * dt);
+  // guns
+  v.cd -= dt; v.mr += dt; if (v.mr > 9 && v.missiles < rack(v)) { v.missiles++; v.mr = 0; } v.heat = Math.max(0, v.heat - dt * .34); if (v.over && v.heat < .35) v.over = false;
+  if (down('fire') && D.guns.length && v.cd <= 0 && !v.over && !busy) {
+    const g = D.gun || GUN0; v.cd = g.cd; v.heat += own(v, 'shipHeat', g.heat); if (v.heat >= 1) { v.over = true; audio.sfx('empty'); } const n = g.n; aimDir(d); const t = G.target; if (t?.alive && hostile(t, P)) { leadPoint(t, c).sub(v.pos).normalize(); if (c.dot(d) > .988) d.copy(c); }
+    for (let i = 0; i < n; i++) { const gp = D.guns[v.gi++ % D.guns.length]; a.set(...gp).applyQuaternion(v.q).add(v.pos); b.copy(v.pos).addScaledVector(d, 700).sub(a).normalize(); if (g.spread) { b.x += rand(-g.spread, g.spread); b.y += rand(-g.spread, g.spread); b.z += rand(-g.spread, g.spread); b.normalize(); } bolt(a, b, g.speed, { dmg: own(v, 'shipLaserDmg', 11 * (1 + .3 * u.laser) * g.dmg), own: P, fac: 'player', col: g.col || COL.player, w: g.w, len: g.len, life: g.life }); } audio.sfx('laser', { vol: .55, pitch: g.pitch });
+  }
+  const t = G.target; if (t?.alive && D.missiles && t.pos.distanceTo(v.pos) < (D.lockRange || 2200)) { a.copy(t.pos).sub(v.pos).normalize(); b.copy(F).applyQuaternion(v.q); G.lock = a.dot(b) > .93 ? Math.min(1, (G.lock || 0) + dt / own(v, 'lockTime', D.lock || 1.3)) : Math.max(0, (G.lock || 0) - dt); if (G.lock >= 1 && !G.lkd) { G.lkd = true; audio.sfx('lock'); } if (G.lock < .8) G.lkd = false; } else G.lock = 0;
+  if ((hit('missile') || hit('aim')) && D.missiles && !busy) { if (v.missiles <= 0) audio.sfx('empty'); else { v.missiles--; v.mr = 0; aimDir(d); a.copy(v.pos).addScaledVector(b.copy(UP).applyQuaternion(v.q), -1.5); bolt(a, d, 160 + sp, { dmg: own(v, 'missileDmg', 95 * (1 + .2 * u.missile)), own: P, fac: 'player', col: 0xffd9a0, w: .5, len: 3, life: 7, home: G.lock >= 1 ? t : null, turn: 3.4, boom: 22, trail: 0xff8a3a }); audio.sfx('missile'); G.lock = 0; } }
+  if (hit('target')) cycleTarget(); if (hit('view')) setCockpit(!cockpitOn); if (hit('skip')) { if (space) G.api.openMap(); else ui.toast('The skip drive only works in orbit. Climb.', 'info'); }
+}
+export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || e === G.target || e.inv || e.kind === 'troop') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000)) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
+function skipTick(dt) {
+  const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', 1.4)) : dt; a.copy(s.t < 3.6 ? s.dst : s.face).sub(v.pos).normalize(); q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a, UP)); v.q.slerp(q1, 1 - Math.exp(-3.5 * dt));
+  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; v.pos.copy(s.dst); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(80); v.thr = .5; ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
+}
+// ------------------------------------------------------------ on foot
+function foot(dt) {
+  const B = P.body, u = G.upgrades; P.camYaw -= inp.lx * (P.aim > .5 ? .6 : 1); P.camPitch = clamp(P.camPitch - inp.ly * (P.aim > .5 ? .6 : 1), -1.25, 1.15);
+  if (P.weapon === BLADE_SLOT && !G.flags.blade) P.weapon = 0;
+  const bladed = P.weapon === BLADE_SLOT;
+  P.shootT -= dt; const aiming = !bladed && (down('aim') || P.shootT > 0); P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
+  const sy = Math.sin(P.camYaw), cy = Math.cos(P.camYaw); a.set(-sy * inp.y + cy * inp.x, 0, -cy * inp.y - sy * inp.x); const m = Math.min(1, a.length()); if (m > .01) a.normalize();
+  const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : run ? 8.6 : 5) * (swinging() ? .45 : 1), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
+  updateMelee(dt, B, bladed);
+  P.dodge = Math.max(0, (P.dodge || 0) - dt); P.dcd = Math.max(0, (P.dcd || 0) - dt);
+  if (hit('down') && P.dcd <= 0) { P.dcd = stat('dashCooldown', 1.1); P.dodge = .32; P.dodged = false; if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
+  if (P.dodge > 0 && P.dv) { B.v.x = P.dv[0] * 19; B.v.z = P.dv[1] * 19; }
+  P.coyote = B.ground ? .12 : P.coyote - dt; const jumped = hit('jump'); if (jumped) P.buf = .14; else P.buf -= dt;
+  if (P.buf > 0 && P.coyote > 0) { B.v.y = 8; P.buf = P.coyote = 0; B.ground = false; P.jt = 0; audio.sfx('jump'); } P.jt = (P.jt || 0) + dt;
+  tryLeap(B, jumped, a.x, a.z, m > .1); if (P.dodge > 0) P.leap = null; if (P.leap) { B.v.x = P.leap.x; B.v.z = P.leap.z; }
+  // the pack caps climb speed, so it waits until a leap tops out
+  const packing = down('jump') && !B.ground && P.jt > .22 && P.pack > 0 && !P.dry && !(P.leap && B.v.y > 0);
+  if (packing) { P.pack -= dt / stat('packTime', 1.9 + .8 * u.pack); if (P.pack <= 0) P.dry = true; B.v.y = Math.min(stat('packClimb', 9 + u.pack), B.v.y + 46 * dt); if (m > .1) { B.v.x += a.x * 12 * dt; B.v.z += a.z * 12 * dt; } if (!(P.pt > 0)) { audio.sfx('pack', { vol: .5 }); P.pt = .16; } P.pt -= dt; for (const s of [-.14, .14]) particle(B.p.x + Math.cos(P.yaw) * s - Math.sin(P.yaw) * .28, B.p.y + 1.05, B.p.z - Math.sin(P.yaw) * s - Math.cos(P.yaw) * .28, rand(-1, 1), -8, rand(-1, 1), 0x7fdcff, .35, .3); }
+  if (B.ground) { P.pack = Math.min(1, P.pack + dt * .7); if (P.pack > .15) P.dry = false; }
+  B.v.y -= 22 * dt; if (B.v.y < -48) B.v.y = -48; B.land = 0; const was = B.ground; moveBody(B, dt); if (B.ground || B.wall) P.leap = null;
+  if (!was && B.ground) { audio.sfx('land', { vol: clamp(B.land / 18, .2, 1) }); if (B.land > 21) P.hit((B.land - 19) * 3.2); if (!P.alive) return; }
+  const v = Math.hypot(B.v.x, B.v.z); if (B.ground && v > 1) { bump('walked', v * dt); P.step += v * dt; if (P.step > (run ? 2.3 : 1.55)) { P.step = 0; audio.sfx('step', { vol: run ? .5 : .3 }); } }
+  P.pos.copy(B.p).y += 1.1; P.vel.copy(B.v); P.r = .5;
+  updatePowers();
+  const turn = meleeYaw() ?? (P.castT > 0 ? P.camYaw + Math.PI : null), face = turn ?? (aiming ? P.camYaw + Math.PI : v > .4 ? Math.atan2(B.v.x, B.v.z) : P.yaw); P.yaw += angDelta(P.yaw, face) * Math.min(1, dt * (aiming || turn != null ? 18 : 11));
+  rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = !bladed && P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: bladed ? 0 : P.aim, pitch: P.camPitch, blade: bladed ? 1 : 0, swing: swingPose(), block: P.block, cast: P.castT > 0 ? 1 : 0 }, dt);
+  P.since > 5 && (P.hp = Math.min(P.maxHp, P.hp + stat('hpRegen', 14) * dt));
+  P.cd -= dt; P.energy = Math.max(0, P.energy - dt * stat('heatCool', .42)); if (P.hot && P.energy < .3) P.hot = false; if (P.charges < stat('pulseCharges', 3)) { P.chargeT += dt; if (P.chargeT > stat('pulseRecharge', 14)) { P.charges++; P.chargeT = 0; } }
+  { let w = P.weapon; const n = G.flags.blade ? WEAPONS.length : BLADE_SLOT; if (hit('missile')) w = (w + 1) % n; for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) { if (i < n) w = i; else ui.toast('You have nothing in that slot yet', 'info'); } if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
+  const shot = P.weapon !== BLADE_SLOT && down('fire'); if (shot) P.shootT = .9;
+  if (shot && P.cd <= 0 && P.aim > .4) {
+    if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
+      const W = WEAPONS[P.weapon], spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
+      for (const e of G.ents) { if (!e.alive || !(hostile(e, P) || e.faction !== 'kindling')) continue; a.copy(e.pos).sub(o); const t = a.dot(d); if (t < 1.5 || t > L) continue; const off = a.addScaledVector(d, -t).length(); if (off < e.r + t * .02) { L = t; d.copy(e.pos).sub(o).normalize(); break; } }
+      const who = personOnRay(o, d, L, 0, camS.d + .7); if (who) L = who.t;
+      b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (spread) { c.x += rand(-spread, spread); c.y += rand(-spread, spread); c.z += rand(-spread, spread); c.normalize(); } bolt(a, c, W.speed, { dmg: stat(['sidearmDmg', 'scatterDmg', 'longboltDmg'][P.weapon], W.dmg * (1 + .35 * u.blaster)), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);
+    }
+  }
+  if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }
+  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (G.api.place(G.last)?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
+}
+// ------------------------------------------------------------ camera
+export function camera(dt) {
+  let fov = 62, sh = calm ? 0 : shake.v * shake.v;
+  if (G.mode === 'foot') {
+    const cp = Math.cos(P.camPitch); d.set(-Math.sin(P.camYaw) * cp, Math.sin(P.camPitch), -Math.cos(P.camYaw) * cp); const dist = lerp(3.7, 1.75, P.aim); camS.side = lerp(.5, .62, P.aim);
+    a.copy(P.body.p); camS.y = Math.abs((camS.y ?? a.y) - a.y) > 2 ? a.y : damp(camS.y ?? a.y, a.y, 22, dt); a.y = camS.y + 1.62; b.set(Math.cos(P.camYaw), 0, -Math.sin(P.camYaw)); const s = Math.min(camS.side, raycast(a, b, camS.side + .25) - .25); a.addScaledVector(b, Math.max(0, s)); b.copy(d).negate(); const L = Math.min(dist, raycast(a, b, dist + .3) - .28); camS.d = L < camS.d ? Math.max(.25, L) : damp(camS.d, L, 7, dt);
+    cam.position.copy(a).addScaledVector(b, camS.d); a.copy(cam.position).add(d); cam.up.set(0, 1, 0); cam.lookAt(a); fov = lerp(64, 48, P.aim) + clamp(P.vel.length() - 6, 0, 3); rig.visible = camS.d > .75 && P.alive !== null; sh *= .12; if (cam.near !== .12) { cam.near = .12; cam.far = 9000; cam.updateProjectionMatrix(); }
+  } else if (G.veh) {
+    const v = G.veh, D = v.D; camS.q.slerp(v.q, 1 - Math.exp(-(cockpitOn ? 30 : 6.5) * dt)); if (G.mode === 'auto') camS.q.slerp(v.q, 1 - Math.exp(-3 * dt));
+    if (cockpitOn) { cam.position.set(0, D.seatY + .75, -.6).applyQuaternion(v.q).add(v.pos); cam.quaternion.copy(v.q).multiply(q1.setFromAxisAngle(Z, v.bank * .35)); }
+    else { const pull = 1 + clamp(v.vel.length() / (D.boost * 2), 0, 1) * .22; a.set(0, D.cam * .27, D.cam * pull).applyQuaternion(camS.q); const L = a.length(); a.divideScalar(L); const r = Math.min(L, raycast(v.pos, a, L + 1) - .8); camS.d = r < camS.d ? Math.max(3, r) : damp(camS.d, r, 4, dt); cam.position.copy(v.pos).addScaledVector(a, camS.d); cam.quaternion.copy(camS.q).multiply(q1.setFromAxisAngle(X, -.07)); }
+    fov = 64 + clamp(v.vel.length() / D.boost, 0, 1.6) * 12 + (G.skip?.on || 0) * 30; sh *= .7; const n = cockpitOn ? .08 : 1; if (cam.near !== n) { cam.near = n; cam.far = 130000; cam.updateProjectionMatrix(); }
+  }
+  if (sh > .001) { cam.position.x += rand(-sh, sh); cam.position.y += rand(-sh, sh); } camS.fov = damp(camS.fov, fov, 5, dt); if (Math.abs(cam.fov - camS.fov) > .05) { cam.fov = camS.fov; cam.updateProjectionMatrix(); }
+  const v = G.veh, sp = v ? v.vel.length() : 0, k = G.skip?.on || 0; updateStreaks(sp, Math.max(k, G.mode === 'fly' ? clamp((sp - 130) / 260, 0, .4) : 0), k > .02, dt);
+}
+// ------------------------------------------------------------ interaction choice
+export function interaction() {
+  if (G.mode === 'fly') {
+    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
+    if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
+    const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
+  }
+  if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };
+  for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, -4, { t: h.label, f: h.f });
+  // a named story character within reach beats any crowd person, however close the bystander is
+  let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
+  if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
+  for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) consider(q, G.witness?.q === q ? 3 : 2.1, G.witness?.q === q ? -3 : .8, { t: G.witness?.q === q ? `Stop ${q.name}, who saw you` : `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
+  return best;
+}
+export function updatePlayer(dt) {
+  P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
+  if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
+  else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
+  else foot(dt);
+}
+export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
+export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
+export { sync, setBox };
