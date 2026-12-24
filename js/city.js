@@ -256,6 +256,66 @@ void main(){vec3 v=normalize(d);float sd=max(dot(v,uSun),0.);
  gl_FragColor=vec4(c,1.);}` }));
 sky.renderOrder = -100; sky.frustumCulled = false;
 
+// ------------------------------------------------------------ cloud decks over the city
+// Flat sheets that follow the camera in x/z; the shapes come from noise in world space. A veil covers the view inside a deck.
+const DECKS = [ // height, gap between sheets, sheets at quality 2, noise scale x,z, wind, cover, opacity, reach, city glow, veil
+  { h: 1650, gap: 90, n: 2, s: [1 / 1300, 1 / 1300], w: [14, 5], cover: .38, op: .93, r: 26000, glow: 1, veil: .7 },
+  { h: 3000, gap: 140, n: 2, s: [1 / 2400, 1 / 2000], w: [-9, 16], cover: .42, op: .8, r: 38000, glow: .5, veil: .78 },
+  { h: 4400, gap: 0, n: 1, s: [1 / 5200, 1 / 1100], w: [34, 3], cover: .36, op: .34, r: 55000, glow: .15, veil: .25 },
+];
+const cloudGLSL = `uniform vec3 uTop,uHor,uSun,uSunCol; uniform float uNight,uTime,uRain,uCover,uGlow; uniform vec2 uScale,uWind; uniform int uOct;
+float ch(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float cn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ch(i),ch(i+vec2(1,0)),f.x),mix(ch(i+vec2(0,1)),ch(i+1.),f.x),f.y);}
+float field(vec2 p,float fw){float a=.5,s=0.,m=0.;if(uOct>3)p+=(vec2(cn(p*2.3),cn(p*2.3+5.2))-.5)*.55;for(int i=0;i<uOct;i++){s+=a*mix(cn(p),.5,smoothstep(.35,.9,fw));m+=a;a*=.55;fw*=2.;p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;}return s/m;}
+float edge(){return .5+(.5-uCover-uRain*.34)*.42;}
+vec3 cloudCol(float lf,float thick,float under){float day=smoothstep(-.05,.45,uSun.y), night=smoothstep(.5,1.,uNight);
+ float dim=1.-.55*night; vec3 shade=(mix(uHor,uTop,.65)*.62+vec3(.012,.022,.045)+vec3(.07,.08,.11)*day)*dim, sun=(mix(uHor,uSunCol,.55)*.85+vec3(.3,.31,.33)*day)*dim;
+ vec3 glow=vec3(.2,.075,.024)*night*uGlow*mix(.25+.4*(1.-thick),.45+.55*thick,under);
+ return mix(mix(shade,sun,lf),mix(uHor,uTop,.35)*(.66-.34*thick),uRain*.85)+glow;}`;
+const cloudU = o => ({ uTop: skyU.uTop, uHor: skyU.uHor, uSun: env.sunDir, uSunCol: skyU.uSunCol, uNight: env.night, uTime: skyU.uTime, uRain: skyU.uRain, uOct: { value: 5 }, uCover: { value: 0 }, uGlow: { value: 0 }, uScale: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, ...o });
+const sheetG = new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2);
+for (const d of DECKS) {
+  const g = new THREE.InstancedBufferGeometry(); g.index = sheetG.index; g.setAttribute('position', sheetG.attributes.position);
+  const u = d.u = cloudU({ uFog: { value: env.fogCol }, uH: { value: d.h }, uGap: { value: d.gap }, uR: { value: d.r }, uOp: { value: d.op }, uN: { value: 1 }, uFlip: { value: 0 } });
+  u.uCover.value = d.cover; u.uGlow.value = d.glow; u.uScale.value.fromArray(d.s); u.uWind.value.fromArray(d.w);
+  d.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false, uniforms: u,
+    vertexShader: `uniform float uH,uGap,uR; uniform int uN,uFlip; varying vec3 vW; varying float vK;
+void main(){int k=uFlip==1?uN-1-gl_InstanceID:gl_InstanceID; vK=float(k); vec4 w=modelMatrix*vec4(position*uR,1.); w.y=uH+(vK-float(uN-1)*.5)*uGap; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `${cloudGLSL}
+uniform vec3 uFog; uniform float uR,uOp; uniform int uN; varying vec3 vW; varying float vK;
+void main(){vec3 ray=vW-cameraPosition; float hd=length(ray.xz); vec3 v=normalize(ray); vec2 p=(vW.xz+uWind*uTime)*uScale; float fw=length(fwidth(p));
+ float fade=(1.-smoothstep(uR*.22,uR*.92,hd))*smoothstep(10.,190.,abs(ray.y)); if(fade<=0.) discard;
+ float n=field(p,fw), t=edge()+vK*.05, soft=.02+min(fw,.6)*.1, a=smoothstep(t-soft,t+soft+.045,n); if(a<=.004) discard;
+ float thick=smoothstep(t,t+.18,n), sunUp=smoothstep(-.12,.08,uSun.y), sd=max(dot(v,uSun),0.), under=step(0.,ray.y);
+ float lit=uOct>3?clamp(.5+(n-field(p+uSun.xz*.2+vec2(.1,.06),fw))*4.5,0.,1.):1.-thick*.7;
+ float top=uN>1?vK/float(uN-1):.5;
+ vec3 c=cloudCol(mix(.45+.4*lit+.15*top,(.45+.65*lit)*(1.-.8*thick),under),thick,under);
+ c+=uSunCol*(pow(sd,8.)*.55+pow(sd,80.)*1.5)*(1.-thick*.8)*sunUp*(1.-uRain);
+ c=mix(c,uFog,smoothstep(uR*.12,uR*.7,hd)*.75);
+ gl_FragColor=vec4(c,a*uOp*fade*(1.-.65*pow(sd,160.)*sunUp));}` }));
+  d.mesh.frustumCulled = false; sky.add(d.mesh);
+}
+const veilU = cloudU({ uCam: { value: V3() }, uAmt: { value: 0 } });
+const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, uniforms: veilU,
+  vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `${cloudGLSL}
+uniform vec3 uCam; uniform float uAmt; varying vec2 vUv;
+void main(){float n=field((uCam.xz+uWind*uTime)*uScale,0.), c=smoothstep(edge()-.1,edge()+.12,n);
+ float w=cn(vUv*vec2(3.,2.2)+vec2(uTime*.6,uCam.y*.022))*.65+cn(vUv*vec2(8.,5.)+vec2(-uTime,uCam.y*.05))*.35;
+ gl_FragColor=vec4(cloudCol(.45+.25*w,.4,.5),uAmt*mix(.45,1.,c)*(.7+.6*w));}` }));
+veil.frustumCulled = false; veil.renderOrder = 10; veil.visible = false; sky.add(veil);
+function updateClouds(cam, inSpace) {
+  const hi = G.quality > 1; let amt = 0;
+  for (let i = 0; i < DECKS.length; i++) {
+    const d = DECKS[i], u = d.u, m = d.mesh, n = hi ? d.n : 1, away = Math.abs(cam.y - d.h);
+    m.visible = !inSpace; m.position.set(cam.x, 0, cam.z); m.renderOrder = -50 - away / 1000;
+    m.geometry.instanceCount = u.uN.value = n; u.uFlip.value = cam.y < d.h ? 1 : 0; u.uOct.value = hi ? 5 : 3;
+    const a = inSpace ? 0 : d.veil * (1 - smooth(20, d.gap * .5 + 210, away));
+    if (a > amt) { amt = a; veilU.uCover.value = d.cover; veilU.uGlow.value = d.glow; veilU.uScale.value.copy(u.uScale.value); veilU.uWind.value.copy(u.uWind.value); veilU.uOct.value = u.uOct.value; }
+  }
+  veil.visible = amt > .005; veilU.uAmt.value = amt; veilU.uCam.value.copy(cam);
+}
+
 const KEY = [ // e = sun elevation; top, horizon, low(depths), sun, sunI, hemiI, exposure
   [-0.35, 0x070b1a, 0x231a30, 0x5a2410, 0x6f86c8, 0.5, 0.55, 1.15],
   [-0.08, 0x1c1836, 0x74323a, 0x6b2a12, 0xff7a48, 0.7, 0.7, 1.1],
@@ -274,6 +334,7 @@ export function updateSky(lights, camPos, dt, alt) {
   skyU.uSpace.value = inSpace ? 1 : up * .93; skyU.uTime.value = G.time; skyU.uRain.value = env.rain || 0;
   skyU.uTop.value.lerpColors(A[1], B[1], t); skyU.uHor.value.lerpColors(A[2], B[2], t); skyU.uLow.value.lerpColors(A[3], B[3], t); skyU.uSunCol.value.lerpColors(A[4], B[4], t);
   env.fogCol.copy(skyU.uHor.value).lerp(_a.copy(skyU.uTop.value), .18);
+  updateClouds(camPos, inSpace);
   // deep in the undercity the haze turns to sodium glow
   const deep = smooth(-60, -480, alt); if (!inSpace) { env.fogCol.lerp(_a.set(0x4a2417), deep * .7); }
   floorMesh.material.color.copy(skyU.uLow.value);
