@@ -36,10 +36,11 @@ Progress is saved in the browser you play in. The online version and your local 
 | C | Dash; shots miss you while it lasts |
 | 1 / 2 / 3, or Q | Sidearm, scattergun (close range), longbolt (slow, heavy, breaks shields) |
 | G | Pulse charge |
-| E | Interact |
+| E | Interact; browse a stall |
+| B, 5, 6 (gamepad D-pad left for the first; numbered buttons on touch) | Use what is on quick slots 1 to 3 (first holds medkits unless you change it) |
 | H | Call your ship |
 | M | Map |
-| I | Character screen (gamepad: Guide or touchpad button; touch: Hero) |
+| I | Character screen and pack (gamepad: Guide or touchpad button; touch: Hero, or Character and pack in the pause menu) |
 | Esc or P | Pause |
 
 Later in the story you get the Stillblade and learn the Hush.

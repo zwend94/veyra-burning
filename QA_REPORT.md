@@ -2,6 +2,18 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Commerce (2026-12-24, branch `feature/inventory-commerce`)
+
+**Baseline:** full suite on untouched `main` at `6938a47`, before pull requests 23 to 27: 65 of 83 jobs passed. Failed: `encounters`, `deeps`, `interiors`, `bounty`, `journey`, `deeplevels`, `quest-escort`, `quest-investigation`, `quest-rivalry`, `touch-phone-wide`, `budget-phone` (`street:stillwater`, 295 draws), `budget-desktop` (heap 256.5 MB, limit 245), `story-a`, `story-c`, `story-d`, and `node-rooftops`, `node-bounty`, `node-arena`, which the suite lists and have no test file. Nothing was accepted as a new baseline.
+
+**Seen to pass on the branch before `main` (23 to 27) was merged in**, so not yet on the merged code:
+- `node tests/shop.cjs` and `node tests/shop.cjs touch` (390x844): walk to a stall, buy, wear, use, sell, stow in the ship locker, save and reload, taxi to the Glass Market, compare prices and shelves. Start of game and purse set up through the debug handle; walking by keyboard in both.
+- `trade`, `economy`, `character`, `safehouse`, `saves`, `liberation`, `quests heist` and `quests rescue` (with their one-time keepsakes).
+- `budget phone`: every scene within limits except `street:stillwater` (295 draws, as on `main`). Heap 256.5 MB against 242.2 on `main`, limit 260. Desktop not run.
+- Screenshots looked at: stall, buy, sell, inventory, ship locker, dealer, map with shops (desktop and 390x844). Two phone faults found this way and fixed: the list spilled under the detail panel, and the map's shop types widened the page.
+
+**Seen to pass on the merged code:** syntax check of every module; Node `items`, `catalog`, `commerce`, `econ`, `saves`, `hangar`, `contracts`, `fleet`, `cards`, `deeplevels`, `interiors`. The `deeplevels` check that looked for the fences' old option now checks that both fences buy from the pack.
+
 ## Pull request 22 crash fix (2026-12-24, its head `579cfb2` merged with `main` at `4d58a12`)
 
 One-off browser scripts, not suite jobs and not kept in the repository, on copies of `main` and of the merge.
