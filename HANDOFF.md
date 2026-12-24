@@ -22,7 +22,8 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 | What | State |
 |---|---|
 | Suite job `silt`, name-tag job | Passed on 2026-12-24 before the Footings release; it failed earlier. |
-| `deeplevels`: "a leap crosses the last gap..."; `interiors`: the garrison fight and "lived through the garrison" | Fail on `main` merged with the release-readiness tests, with and without the draw change; the rest of both jobs passes. Passed (garrison) before pull request 28 was merged in. Cause not settled: the game or the pilot. `QA_REPORT.md`, "Release readiness". |
+| `deeplevels`: "a leap crosses the last gap..." | Fixed: two faults in the test itself (an empty pack to sell from; a return walk that used the generic pathfinder, which does not know the hall's raised bridge deck). All 15 checks now pass. `QA_REPORT.md`, "Deep-levels test fix". |
+| `interiors`: the garrison fight and "lived through the garrison" | Still fails on `main`. Passed before pull request 28 was merged in. Cause not settled: the game or the pilot. `QA_REPORT.md`, "Release readiness". |
 | `quest-escort`, `quest-rivalry`, `journey` | Not seen to pass. `quest-heist`, `-rescue`, `-investigation` passed. |
 | `deeps`, `encounters` | Failed at the old time limit in one run; not rerun with the longer one. |
 | Phone budget, `street:stillwater` | Passes at 205 draws of 210; little headroom. Desktop heap (256.5 MB, limit 245) not touched. |

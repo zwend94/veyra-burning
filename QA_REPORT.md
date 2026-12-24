@@ -2,6 +2,11 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Deep-levels test fix (2026-12-24, pushed straight to `main`)
+
+- `node tests/deeplevels.cjs`: all 15 checks pass, no page errors. Two faults in the test, not the game: it tried to sell a medkit from a pack that had none (now adds one first); and it walked the return trip from the Listener hall with the generic pathfinder, which does not know the hall's raised bridge deck is passable once raised, so the pilot got stuck against the deck's edge (now walks it by held keys, as a player would, matching `CLAUDE.md`'s rule to drive gameplay by input).
+- Syntax check of every module: clean.
+
 ## Release readiness (2026-12-24, branch `fix/release-readiness`, released to `main` without a full suite run)
 
 - Passed: syntax check of every module; `node tests/budget.cjs phone` (every scene, `street:stillwater` 205 draws of 210; before the change 295); `quest-heist`, `quest-rescue`, `quest-investigation`, `bounty` in a partial suite run on the merge with pull request 28.

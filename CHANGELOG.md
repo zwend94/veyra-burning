@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: two of the deep-levels test's own faults fixed
+
+- `tests/deeplevels.cjs` tried to sell a medkit from an empty pack, and walked back from the Listener hall by the generic pathfinder, which does not know the raised bridge deck and got the pilot stuck against it. No game code changed; all 15 checks now pass.
+
 ## 2026-12-24, live: Ring Run mini game at `/mini/`
 
 Published at the user's word without testing. The main game's files are unchanged.
