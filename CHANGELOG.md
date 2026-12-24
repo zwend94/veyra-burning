@@ -4,10 +4,14 @@ Newest first. "Live" means on `main`.
 
 ## Unreleased
 
-- On `fix/gameplay-stabilization` (pull request 15, not live): choosing to fight the trade raiders no longer crashes; test repairs for `trade`, `deeps`, `quest-heist`, `quest-rescue`, `fleet.mjs`. `silt` still fails on its name-tag job.
 - Licensed asset files allowed under `assets/` (none added yet); the asset researcher can download them; three agents may run at once. No game code changed.
 - Documentation reconciled: one hierarchy, superseded plans moved to `docs/archive/`, commercial and visual documents split out, obsolete branch references removed. No game code changed.
 - Agent workflow for development sessions: nine agent definitions in `.claude/agents/`, delegation limits, `AGENT_WORKFLOW.md`. No game code changed.
+
+## 2026-12-24, live (15:51 UTC, pull request 15): stabilization
+
+Released without a full suite run.
+- Choosing to fight the trade raiders no longer crashes; test repairs for `trade`, `deeps`, `quest-heist`, `quest-rescue`, `fleet.mjs`. `silt` still fails on its name-tag job (see `QA_REPORT.md`).
 
 ## 2026-12-24, live (15:06 UTC, pull request 12): deep levels and interiors
 

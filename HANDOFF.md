@@ -4,7 +4,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## State
 
-- `main` (`486b5f8`) is live at https://veyra-burning.vercel.app and holds everything built so far. No other remote branch holds a commit that `main` lacks (checked 2026-12-24), so old branches are obsolete; start new work from `main`.
+- `main` (pull request 15) is live at https://veyra-burning.vercel.app and holds everything built so far. No other remote branch holds a commit that `main` lacks (checked 2026-12-24), so old branches are obsolete; start new work from `main`.
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
@@ -17,7 +17,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 |---|---|
 | Suite job `silt`, name-tag job | Still FAILS (`no prompt` for Tallant). A probe showed the pilot stopping behind the tally house's back wall; walking it through the door spots did not fix the test. Whether a player can reach Tallant has not been checked by play |
 
-Fixed on `fix/gameplay-stabilization` (pull request 15, not merged): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
+Fixed and merged (pull request 15): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
 
 Not run since they were written or changed: `quest-investigation`, `quest-escort`, `quest-rivalry` (no result), `touch-*`, missions 2-8, `gfx`, `budget`, and every other suite job; see `QA_REPORT.md`.
 
@@ -62,7 +62,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 ## Next, in order
 
 1. Settle the `silt` name-tag job: first check by hand that Tallant can be reached through the door.
-2. Review pull request 15.
+2. Independent QA, screenshots and budgets for the stabilization work: not done.
 3. Run the jobs never run, then the full suite (at most three browsers) and compare with `tests/baseline.json`. Do not weaken a check. Accept the baseline only from a passing run.
 4. Play all five quests and the touch opening at phone and tablet sizes; take screenshots and look at them.
 5. Look at the things listed under "Problems and doubts", plus: safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the speed slider beside the stick on real phone sizes.
