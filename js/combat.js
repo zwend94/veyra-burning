@@ -9,6 +9,7 @@ import { caps, killCap, reviveCap } from './space.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
+import { guardBolt } from './melee.js';
 
 const F = V3(0, 0, -1), _a = V3(), _b = V3(), _c = V3(), _d = V3(), _e = V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = V3(0, 1, 0);
 export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8 };
@@ -135,10 +136,25 @@ export function spawnTroops(looks, faction, at, o = {}) {
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return;
-      if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) { e.plate.visible = false; e.stag = 1.4; debris(e.pos, 6, 7, .16, 1); sparks(e.pos, 18, COL[faction], 9, .2, .5); } }
+      if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
       e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } killed(e, own); } };
     g.position.copy(e.b.p); roots[G.zone].add(g); G.ents.push(e); return e;
   });
+}
+export function breakGuard(e) { e.guard = 0; e.plate.visible = false; e.stag = 1.4; debris(e.pos, 6, 7, .16, 1); sparks(e.pos, 18, COL[e.faction], 9, .2, .5); }
+// Thrown by the blade or the Hush: physics takes over for T seconds. slam is the damage for meeting a wall.
+export function fling(e, vx, vy, vz, T, grip, slam) { e.b.v.set(vx, vy, vz); e.b.ground = false; e.thrown = T; e.grip = grip; e.slam = slam; e.stag = Math.max(e.stag || 0, T); }
+function slide(e, dt) {
+  const b = e.b, sp = Math.hypot(b.v.x, b.v.z); b.v.y = Math.max(-48, b.v.y - 22 * dt); moveBody(b, dt);
+  if (b.wall && e.slam && sp > 6) { const d = e.slam; e.slam = 0; sparks(e.pos, 14, 0xfff0c0, 9, .2, .4); audio.sfx('land', { vol: .7 }); e.hit(d, G.player); }
+  if (b.ground) { const k = Math.exp(-e.grip * dt); b.v.x *= k; b.v.z *= k; }
+  e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p);
+}
+function thrownAI(e, dt) {
+  e.thrown -= dt; e.lockT = 0; e.path = null; if (e.beam) e.beam.visible = false;
+  slide(e, dt); if (!e.b.ground) { e.thrown = Math.max(e.thrown, .2); e.stag = Math.max(e.stag, .2); }
+  if (e.alive && e.b.p.y < e.home.y - 60) e.hit(e.hull, G.player);
+  animatePerson(e.group, { speed: 0, stagger: 1, air: !e.b.ground, dead: 0 }, dt);
 }
 // Breadth-first route over the place's walk graph
 function route(from, to) {
@@ -164,6 +180,7 @@ function wispAI(e, dt) {
 }
 function troopAI(e, dt) {
   const b = e.b; let speed = 0, aim = 0, pitch = 0; e.cd -= dt; e.stag = Math.max(0, (e.stag || 0) - dt);
+  if (e.thrown > 0) return thrownAI(e, dt);
   let t = null, bd = 60; const p = G.player;
   if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (e.alert ? 220 : 22)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; t = o; } }
@@ -221,7 +238,7 @@ export function updateBolts(dt) {
     for (const e of G.ents) { if (!e.alive || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && e.faction === 'kindling')) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
     if (b.own !== p && p.alive && b.fac !== 'kindling') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
     const w = raycast(b.p, _d, L); if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }
-    if (hitE) { b.p.addScaledVector(_d, ht); if (b.boom) boom(b); else { hitE.hit(b.dmg, b.own, _d); b.on = false; if (b.own === p) { G.hitT = .12; audio.sfx('hit', { vol: .5 }); } sparks(b.p, 4, b.col, b.w * 40 + 3, b.w * 2 + .05, .3); } continue; }
+    if (hitE) { b.p.addScaledVector(_d, ht); if (b.boom) boom(b); else if (!(hitE === p && guardBolt(b, _d))) { hitE.hit(b.dmg, b.own, _d); b.on = false; if (b.own === p) { G.hitT = .12; audio.sfx('hit', { vol: .5 }); } sparks(b.p, 4, b.col, b.w * 40 + 3, b.w * 2 + .05, .3); } continue; }
     if (b.own === p && G.zone === 'city' && G.mode === 'fly') for (const c of traffic) if (c.dead <= 0 && Math.abs(c.p.x - b.p.x) < 30 && segHit(b.p, _d, L, c.p, 4.5) >= 0) { c.dead = 14; explode(c.p, .9); b.on = false; addHeat(.8); break; }
     b.p.addScaledVector(b.v, dt);
   }
@@ -229,7 +246,7 @@ export function updateBolts(dt) {
 export function updateCombat(dt) {
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
-    if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
+    if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 14000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
   updateBolts(dt); heatTick(dt); G.hitT = Math.max(0, (G.hitT || 0) - dt);

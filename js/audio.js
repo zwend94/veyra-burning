@@ -194,7 +194,69 @@ const SFX = {
     tone(V, { f: 700, d: 0.08, amp: 0.12, atk: 0.003 });
     tone(V, { t: 0.06, f: 1050, d: 0.12, amp: 0.12, atk: 0.003 });
   },
+  // stillblade and the Hush: struck glass, air and low pressure
+  bladeOn(V) {
+    glass(V, 1175, 0.9, 0.11);
+    tone(V, { f: 73, to: 147, sw: 0.5, type: 'triangle', d: 0.7, amp: 0.2, atk: 0.18, rel: 0.4 });
+    tone(V, { f: 110, to: 220, sw: 0.5, d: 0.6, amp: 0.08, atk: 0.22, rel: 0.3 });
+  },
+  bladeOff(V) {
+    glass(V, 880, 0.4, 0.06);
+    tone(V, { f: 147, to: 65, sw: 0.3, type: 'triangle', d: 0.35, amp: 0.16, atk: 0.01 });
+  },
+  swing(V) {
+    nz(V, { d: 0.22, amp: 0.3, atk: 0.08, filt: { type: 'bandpass', f: 800 * V.f, to: 2600 * V.f, sw: 0.18, q: 1.6 } });
+    tone(V, { f: 2350, to: 2800, sw: 0.18, d: 0.24, amp: 0.025, atk: 0.06 });
+    tone(V, { f: 3520, to: 3900, sw: 0.18, d: 0.2, amp: 0.015, atk: 0.07 });
+  },
+  clash(V) {
+    glass(V, 1900, 0.6, 0.16);
+    nz(V, { d: 0.035, amp: 0.3, atk: 0.001, filt: { type: 'highpass', f: 3500 } });
+    tone(V, { f: 140, to: 55, sw: 0.12, d: 0.16, amp: 0.45, atk: 0.002 });
+  },
+  deflect(V) {
+    tone(V, { f: 3100, to: 1750, sw: 0.09, d: 0.35, amp: 0.16, atk: 0.001 });
+    tone(V, { f: 4650, to: 2900, sw: 0.07, d: 0.14, amp: 0.06, atk: 0.001 });
+    nz(V, { d: 0.015, amp: 0.22, atk: 0.001, filt: { type: 'highpass', f: 5000 } });
+  },
+  push(V) {
+    tone(V, { f: 95, to: 38, sw: 0.35, d: 0.45, amp: 0.55, atk: 0.004 });
+    nz(V, { d: 0.55, amp: 0.25, atk: 0.1, filt: { type: 'lowpass', f: 250 * V.f, to: 1500 * V.f, sw: 0.22, q: 1 } });
+  },
+  pull(V) {
+    nz(V, { d: 0.36, amp: 0.25, atk: 0.3, rel: 0.05, filt: { type: 'bandpass', f: 300 * V.f, to: 1800 * V.f, sw: 0.34, q: 1.4 } });
+    tone(V, { f: 55, to: 150, sw: 0.34, d: 0.36, amp: 0.2, atk: 0.28, rel: 0.05 });
+    tone(V, { t: 0.33, f: 110, to: 42, sw: 0.15, d: 0.22, amp: 0.5, atk: 0.003 });
+  },
+  focus(V) {
+    tone(V, { f: 880, d: 0.7, amp: 0.07, atk: 0.02 });
+    tone(V, { t: 0.09, f: 1318.5, d: 0.9, amp: 0.06, atk: 0.02 });
+    tone(V, { t: 0.18, f: 1760, d: 0.8, amp: 0.03, atk: 0.02 });
+  },
 };
+
+// inharmonic partials of a struck pane
+function glass(V, f, d, amp) {
+  [[1, 1], [2.32, 0.55], [4.25, 0.25]].forEach(([r, a], i) => tone(V, { f: f * r, d: d / (1 + i * 0.6), amp: amp * a, atk: 0.001 }));
+}
+
+// ---------------------------------------------------------------- stillblade drone
+let bladeRig = null;
+function makeBladeRig() {
+  const c = ctx, out = c.createGain(), lfo = c.createOscillator(), depth = c.createGain(), shim = c.createGain(), oscs = [lfo], nodes = [out, depth, shim];
+  out.gain.value = 0;
+  out.connect(sfxBus);
+  shim.connect(out);
+  lfo.frequency.value = 3.1; depth.gain.value = 0.35; lfo.connect(depth); depth.connect(shim.gain);
+  for (const [f, amp, dst] of [[146.8, 0.5, out], [587.3, 0.22, out], [589.6, 0.18, out], [1363, 0.09, shim], [2496, 0.035, shim]]) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = f; g.gain.value = amp; o.connect(g); g.connect(dst);
+    oscs.push(o); nodes.push(o, g);
+  }
+  oscs.forEach(o => o.start());
+  lfo.onended = () => [lfo, ...nodes].forEach(n => n.disconnect());
+  return { out, lfo, oscs };
+}
 
 // ---------------------------------------------------------------- engines
 const ENG = { ship: { f: 52, cut: 420, nz: 700 }, car: { f: 38, cut: 260, nz: 350 }, bike: { f: 64, cut: 620, nz: 1100 } };
@@ -436,6 +498,19 @@ export const audio = {
     e.o2.frequency.setTargetAtTime(e.f * 2.01 * (1 + 1.1 * x), t, 0.1);
     e.lp.frequency.setTargetAtTime(e.cut * (0.5 + 2 * x), t, 0.2);
     e.out.gain.setTargetAtTime(on ? 0.04 + 0.12 * x : 0, t, on ? 0.25 : 0.2);
+  },
+
+  blade(on, speed = 0) {
+    if (!ctx || (!on && !bladeRig)) return;
+    const B = bladeRig || (bladeRig = makeBladeRig()), t = ctx.currentTime, x = clamp(+speed || 0, 0, 1);
+    if (!on) {
+      B.out.gain.setTargetAtTime(0, t, 0.05);
+      B.oscs.forEach(o => o.stop(t + 0.35));
+      bladeRig = null;
+      return;
+    }
+    for (const o of B.oscs) if (o !== B.lfo) o.detune.setTargetAtTime(220 * x, t, 0.07);
+    B.out.gain.setTargetAtTime(0.03 + 0.035 * x, t, 0.08);
   },
 
   ambience(kind = 'off') {

@@ -268,6 +268,33 @@ function gunGeo(k, lk) {
   }
 }
 
+// ---------------------------------------------------------------- stillblade
+// Origin at the grip, blade along +Z, ribbon flat in the YZ plane (edges at +-Y), same axes as the gun pivot.
+const BLADE_Z = 0.1, bladeCache = new Map();
+function bladeParts(color, len) {
+  const key = color + '|' + len; let c = bladeCache.get(key); if (c) return c;
+  const m = 0x8a8f99, hot = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.45).getHex();
+  const grip = new Kit(), rib = new Kit(), stone = new Kit();
+  CY(grip, 0, 0, -0.02, 0.017, 0.019, 0.18, 0x2a2622, 6, { rx: PI / 2 }); B(grip, 0, 0, -0.045, 0.041, 0.041, 0.014, 0x6f4a34); B(grip, 0, 0, -0.118, 0.03, 0.03, 0.022, m);
+  B(grip, 0, 0, 0.075, 0.022, 0.076, 0.016, m); for (const y of [-0.031, 0.031]) B(grip, 0, y, 0.098, 0.014, 0.012, 0.04, m);
+  GLOW(grip, 0, 0, 0.088, 0.008, 0.03, 0.008, color, 1.6);
+  rib.box(0, 0, len * 0.42, 0.005, 0.05, len * 0.84, color, { glow: 2.4 });
+  rib.taper(0, 0, len * 0.92, 0.005, len * 0.16, 0.05, 1, 0.35, hot, { rx: PI / 2, glow: 2.4 });
+  B(rib, 0, 0, len / 2, 0.011, 0.007, len, 0x15131a);
+  CY(stone, 0, 0, 0.03, 0, 0.028, 0.06, shade(hot, 0.8), 4, { rx: PI / 2 }); stone.cyl(0, 0, -0.02, 0.028, 0, 0.04, hot, { seg: 4, rx: PI / 2, glow: 1.5 });
+  c = { grip: grip.build(), rib: rib.build({ cast: false }), stone: stone.build() };
+  bladeCache.set(key, c); return c;
+}
+export function buildBlade(opt = {}) {
+  const len = opt.len ?? 1.1, src = bladeParts(opt.color ?? 0xffb347, len), g = new THREE.Group(), ud = g.userData;
+  const part = n => { const o = new THREE.Group(); for (const m of src[n].children) { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; o.add(c); } g.add(o); return o; };
+  part('grip'); const rib = part('rib'), stone = part('stone'); rib.position.z = BLADE_Z;
+  ud.len = len;
+  ud.setOn = k => { k = clamp(+k || 0, 0, 1); ud.on = k; rib.visible = k > 0.001; rib.scale.z = Math.max(k, 0.001); stone.position.z = BLADE_Z + len * k + lerp(0.02, 0.075, k); ud.tip = stone.position.z + 0.06; };
+  ud.setOn(1);
+  return g;
+}
+
 // ---------------------------------------------------------------- rig
 const cache = new Map();
 function geos(lk) {
@@ -294,6 +321,7 @@ export function makePerson(look = LOOKS.hero) {
     joint('foot' + S, shin, 0, -SHIN, 0);
   }
   const gun = joint('gun', j.foreR, 0, -0.305, 0.012); gun.rotation.x = PI / 2; gun.visible = !!lk.gun;
+  if (lk.blade) { const b = buildBlade({ color: lk.blade === true ? undefined : lk.blade }); b.position.set(0, -0.305, 0.012); b.rotation.x = PI / 2; b.visible = false; j.foreR.add(b); j.blade = b; }
   if (src.holstered) { const h = src.holstered.clone(); hips.add(h); g.userData.holstered = h; h.visible = !gun.visible; }
   g.userData.j = j; g.userData.look = lk;
   animatePerson(g, {}, 0);
@@ -302,6 +330,7 @@ export function makePerson(look = LOOKS.hero) {
 
 // ---------------------------------------------------------------- animation
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), eu = new THREE.Euler();
+const bP = V3(), bD = V3(), bH = V3(), bA = V3(), bX = V3(), bY = V3(), bZ = V3(), bC = V3(), bQ = new THREE.Quaternion(), bQ2 = new THREE.Quaternion();
 const u = V3(), v = V3(), X = V3(), Y = V3(), Z = V3(), T = V3(), E = V3(), S = V3(), pole = V3(), dir = V3(), hR = V3(), hL = V3(), qT = new THREE.Quaternion();
 
 // Two-bone IK in the parent's space. s=-1 arm (elbow to pole), s=+1 leg (knee to pole). Blends by w over the current pose.
@@ -320,14 +349,32 @@ function ik(up, low, target, pl, a, b, s, w) {
   up.quaternion.slerp(q1, w); q2.setFromEuler(eu.set(s * bend, 0, 0)); low.quaternion.slerp(q2, w);
 }
 
+// Swings: hand yaw, elevation at start and end; blade yaw, elevation at start and end; reach; end of wind-up; end of strike; lean.
+// Yaw 0 is forward, positive to the left.
+const SWINGS = {
+  0: [1.0, 0.25, -1.3, -0.3, 1.9, 0.35, -2.0, -0.25, 0.4, 0.2, 0.5, 0.06],
+  1: [-1.3, -0.25, 1.0, 0.3, -2.0, -0.2, 1.9, 0.4, 0.4, 0.2, 0.5, 0.06],
+  2: [-0.15, 1.35, 0, -0.7, 0, 2.2, 0, -0.45, 0.42, 0.24, 0.52, 0.3],
+  heavy: [-0.7, 1.0, 0.7, -0.75, -2.3, 0.9, 1.6, -0.5, 0.44, 0.38, 0.62, 0.38],
+};
+const polar = (o, a, e) => o.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+// Orientation with +Z along z and +Y as close to hint as it can be.
+function faceQ(q, z, hint) {
+  bZ.copy(z).normalize(); bX.crossVectors(hint, bZ); if (bX.lengthSq() < 1e-8) bX.set(1, 0, 0);
+  bX.normalize(); bY.crossVectors(bZ, bX); return q.setFromRotationMatrix(m4.makeBasis(bX, bY, bZ));
+}
+
 export function animatePerson(g, s, dt) {
   const ud = g.userData, j = ud.j, lk = ud.look, root = g.children[0];
-  const st = ud.a || (ud.a = { ph: 0, t: Math.random() * 20, v: 0, move: 0, air: 0, aim: 0, talk: 0, sit: 0, ride: 0, dead: 0, land: 0, hipY: HIP - 0.012, pitch: 0, first: true });
+  const st = ud.a || (ud.a = { ph: 0, t: Math.random() * 20, v: 0, move: 0, air: 0, aim: 0, talk: 0, sit: 0, ride: 0, dead: 0, land: 0, hipY: HIP - 0.012, pitch: 0, blade: 0, block: 0, stag: 0, cast: 0, sw: 0, two: 0, first: true });
   dt = Math.min(dt || 0, 0.1);
   const ease = (k, target, rate) => { st[k] = st.first && dt === 0 ? target : damp(st[k], target, rate, dt); };
   const speed = s.speed || 0, wasAir = st.air;
   ease('v', speed, 8); ease('move', smooth(0.05, 0.6, Math.abs(speed)), 9); ease('air', s.air ? 1 : 0, 10); ease('aim', clamp(+s.aim || 0, 0, 1), 14);
   ease('talk', s.talk ? 1 : 0, 6); ease('sit', s.sit ? 1 : 0, 7); ease('ride', s.ride ? 1 : 0, 7); ease('dead', clamp(+s.dead || 0, 0, 1), 9); ease('pitch', clamp(s.pitch || 0, -1.2, 1.2), 18);
+  ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', clamp(+s.stagger || 0, 0, 1), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
+  if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
+  ease('sw', s.swing ? 1 : 0, 22); ease('two', s.swing && s.swing.kind === 'heavy' ? 1 : 0, 14);
   st.first = false;
   if (wasAir > 0.5 && !s.air) st.land = 1;
   st.land = damp(st.land, 0, 7, dt); st.t += dt;
@@ -392,6 +439,29 @@ export function animatePerson(g, s, dt) {
     arm.rotation.set(ax, 0, az); fore.rotation.set(ex, 0, 0);
   }
 
+  // melee: stance, twist and knock-back over the free pose
+  const bl = st.blade * alive, blk = st.block * alive, stag = st.stag * alive, cast = st.cast * alive, mel = Math.max(bl, blk, st.sw * alive);
+  let SW = null, sK = 0, sW = 0;
+  if (mel > 0.001 || stag > 0.001 || cast > 0.001) {
+    let ty = bl * 0.2 * (1 - move * 0.5) * (1 - blk * 0.5), tx = 0, punch = 0;
+    if (st.sw > 0.001) {
+      SW = SWINGS[st.sk] || SWINGS[0]; const t = st.sT, strike = smooth(SW[9], SW[10], t), wind = smooth(0, SW[9], t) * (1 - smooth(SW[9], SW[9] + 0.1, t));
+      sK = strike - 0.1 * wind; sW = st.sw * alive * (1 - smooth(0.72, 1, t)); punch = strike * sW;
+      ty = lerp(ty, lerp(SW[0], SW[2], sK) * 0.5, sW); tx = SW[11] * (punch - 0.5 * wind * sW);
+    }
+    ty -= cast * 0.3; ty += stag * 0.2; tx -= stag * 0.38;
+    j.torso.rotation.x += tx; j.torso.rotation.y += ty * 0.75; j.hips.rotation.y += ty * 0.25;
+    j.head.rotation.x -= tx * 0.5 + stag * 0.22; j.head.rotation.y -= ty * 0.6;
+    j.hips.position.y -= 0.03 * bl * (1 - move) + 0.03 * punch + 0.06 * stag; j.hips.position.z += 0.07 * punch - 0.1 * stag;
+    for (const f of feet) { f.z -= f.side * 0.09 * bl * (1 - move); f.x += f.side * 0.025 * bl * (1 - move); }
+    const gl = bl * (1 - move * 0.6) * 0.7;
+    j.armL.rotation.x = lerp(j.armL.rotation.x, -0.3, gl); j.armL.rotation.z = lerp(j.armL.rotation.z, 0.28, gl); j.foreL.rotation.x = lerp(j.foreL.rotation.x, -1, gl);
+    if (stag > 0.001) for (const [side, S_] of [[1, 'L'], [-1, 'R']]) {
+      const arm = j['arm' + S_], fore = j['fore' + S_];
+      arm.rotation.x = lerp(arm.rotation.x, -0.55, stag); arm.rotation.z = lerp(arm.rotation.z, side * 0.85, stag); fore.rotation.x = lerp(fore.rotation.x, -0.5, stag);
+    }
+  }
+
   // aiming and handlebars
   const armed = aim * alive, long = lk.trooper || lk.gun === 'carbine';
   qT.copy(j.hips.quaternion).multiply(j.torso.quaternion); q3.copy(qT).invert();
@@ -417,6 +487,35 @@ export function animatePerson(g, s, dt) {
     q2.setFromEuler(eu.set(-st.pitch, 0, 0)); j.gun.quaternion.slerp(q1.multiply(q2), armed);
   }
   if (ud.holstered) ud.holstered.visible = !j.gun.visible;
+
+  // blade hand: guard, block and swings are a hand position and a blade direction in root space, eased, then solved
+  if (j.blade) j.blade.rotation.set(PI / 2, 0, 0);
+  if (mel > 0.001 || cast > 0.001) bC.set(0, 0.45, 0).applyQuaternion(j.torso.quaternion).applyQuaternion(j.hips.quaternion).add(j.hips.position);
+  if (mel > 0.001) {
+    const car = run * move;
+    bP.set(lerp(-0.12, -0.3, car), lerp(-0.22, -0.4, car), lerp(0.34, 0.08, car));
+    faceQ(bQ, bD.set(lerp(0.2, -0.15, car), lerp(0.7, -0.45, car), lerp(0.7, -0.85, car)), bH.set(0.8, 0.5 * car, 0.6 * (1 - car))); // the flat is turned to show from behind
+    if (blk > 0.001) { bP.lerp(bA.set(-0.3, 0.02, 0.36), blk); bQ.slerp(faceQ(bQ2, bD.set(0.75, 0.6, 0.22), bH.set(0, 1, 0)), blk); }
+    if (sW > 0.001) {
+      polar(bA, lerp(SW[0], SW[2], sK), lerp(SW[1], SW[3], sK)).multiplyScalar(SW[8]); bA.x -= 0.08; bA.y -= 0.06; bA.z += 0.02; bP.lerp(bA, sW);
+      const k2 = sK + 0.03; polar(bD, lerp(SW[4], SW[6], sK), lerp(SW[5], SW[7], sK)); polar(bH, lerp(SW[4], SW[6], k2), lerp(SW[5], SW[7], k2)).sub(bD);
+      bQ.slerp(faceQ(bQ2, bD, bH), sW);
+    }
+    if (!st.bp) { st.bp = V3(); st.bq = new THREE.Quaternion(); }
+    const kf = !(st.mw > 0.01) || dt === 0 ? 1 : 1 - Math.exp(-60 * dt);
+    st.bp.lerp(bP, kf); st.bq.slerp(bQ, kf);
+    const wR = mel * (1 - stag * 0.75), wL = st.two * wR * (1 - cast);
+    hR.copy(bC).add(st.bp); toTorso(hR);
+    ik(j.armR, j.foreR, hR, pole.set(-0.8, -0.7, -0.15), UPPER, FORE, -1, wR);
+    if (wL > 0.001) { hL.set(0, 0, -0.085).applyQuaternion(st.bq).add(st.bp).add(bC); toTorso(hL); ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, wL); }
+    if (j.blade) { q1.copy(qT).multiply(j.armR.quaternion).multiply(j.foreR.quaternion).invert(); j.blade.quaternion.slerp(q1.multiply(st.bq), wR); }
+  }
+  st.mw = mel;
+  // off hand thrust out along the look direction
+  if (cast > 0.001) {
+    hL.copy(bC).addScaledVector(dir, 0.5); hL.x += 0.13; hL.y -= 0.04; toTorso(hL);
+    ik(j.armL, j.foreL, hL, pole.set(0.5, -1, -0.2), UPPER, FORE, -1, cast);
+  }
 
   // legs
   for (const f of feet) {

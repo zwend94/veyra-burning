@@ -311,9 +311,11 @@ function pitch(s) {
 // ---------------------------------------------------------------- runner
 let story = null, job = null, event = null, offers = [], timer = 90;
 
-function run(def) {
+// `at` resumes from a checkpoint: the nearest step at or before it that has `cp`, as restart() would pick
+function run(def, at) {
   const q = { ...def, list: def.steps(), i: 0 };
-  q.list[0].start();
+  if (Number.isInteger(at) && at > 0 && at < q.list.length) { q.i = at; while (q.i > 0 && !q.list[q.i].cp) q.i--; }
+  cur(q).start();
   return q;
 }
 const cur = q => q.list[q.i];
@@ -330,12 +332,12 @@ function advance(q, dt) {
   s.end();
   if (q.i + 1 >= q.list.length) return 'done';
   q.i++; cur(q).start();
-  if (q === story) { audio.sfx('ui'); toast(cur(q).text); }
+  if (q === story) { audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
-function beginStory() {
+function beginStory(at) {
   const def = STORY[G.story];
-  story = def ? run(def) : null;
+  story = def ? run(def, at) : null;
   if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`); toast(cur(story).text); }
 }
 function finishStory() {
@@ -619,12 +621,15 @@ function events(dt) {
 
 // ---------------------------------------------------------------- public API
 export const missions = {
-  start() {
+  start(at) {
     halt(story); halt(job);
     story = job = event = null; offers = []; timer = rand(60, 140);
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
-    beginStory();
+    beginStory(at);
   },
+  // Index of the checkpoint the story would rewind to now; this is what a save records
+  step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
+  chapter: i => STORY[i]?.title || null,
   update(dt) {
     for (const k in G.flags.drift) G.flags.drift[k] *= Math.exp(-dt / 400);
     if (story) {

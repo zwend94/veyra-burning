@@ -9,24 +9,28 @@ import { COL, hostile, addHeat } from './combat.js';
 import { scare } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
+import { tickPowers, updatePowers, tryLeap } from './powers.js';
 import { TOP, carAt } from './city.js';
 import { PC, PR, caps } from './space.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Carnivorous carries all three. They share one heat bar. spread is radians per pellet.
+// Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
   { name: 'Sidearm', cd: .17, heat: .085, dmg: 24, n: 1, spread: 0, speed: 210, w: .07, len: 1.3, life: 1.2, kick: .006, pitch: 1 },
   { name: 'Scattergun', cd: .8, heat: .27, dmg: 11, n: 8, spread: .045, speed: 170, w: .05, len: .7, life: .22, kick: .022, pitch: .65 },
   { name: 'Longbolt', cd: 1.15, heat: .4, dmg: 95, n: 1, spread: 0, speed: 420, w: .11, len: 4, life: 1, kick: .03, pitch: .5 },
+  { name: 'Stillblade' },
 ];
 export const P = {
   faction: 'player', kind: 'player', name: 'Carnivorous', alive: true, hp: 100, maxHp: 100, pos: V3(), vel: V3(), r: .6,
   body: { p: V3(), v: V3(), w: .36, h: 1.8, ground: true, land: 0 }, yaw: 0, camYaw: 0, camPitch: -.08, pack: 1, energy: 0, hot: false, charges: 3, chargeT: 0, weapon: 0, cd: 0, since: 9, aim: 0, coyote: 0, buf: 0, step: 0, shootT: 0,
+  focus: 0, focusMax: 100, block: 0, combo: 0, pushCd: 0, pullCd: 0,
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
 let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
-export function initPlayer(camera, scene) { cam = camera; rig = makePerson(LOOKS.hero); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
+export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
@@ -146,27 +150,33 @@ function skipTick(dt) {
 // ------------------------------------------------------------ on foot
 function foot(dt) {
   const B = P.body, u = G.upgrades; P.camYaw -= inp.lx * (P.aim > .5 ? .6 : 1); P.camPitch = clamp(P.camPitch - inp.ly * (P.aim > .5 ? .6 : 1), -1.25, 1.15);
-  P.shootT -= dt; const aiming = down('aim') || P.shootT > 0; P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
+  if (P.weapon === BLADE_SLOT && !G.flags.blade) P.weapon = 0;
+  const bladed = P.weapon === BLADE_SLOT;
+  P.shootT -= dt; const aiming = !bladed && (down('aim') || P.shootT > 0); P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
   const sy = Math.sin(P.camYaw), cy = Math.cos(P.camYaw); a.set(-sy * inp.y + cy * inp.x, 0, -cy * inp.y - sy * inp.x); const m = Math.min(1, a.length()); if (m > .01) a.normalize();
-  const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : run ? 8.6 : 5), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
+  const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : run ? 8.6 : 5) * (swinging() ? .45 : 1), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
+  updateMelee(dt, B, bladed);
   P.dodge = Math.max(0, (P.dodge || 0) - dt); P.dcd = Math.max(0, (P.dcd || 0) - dt);
   if (hit('down') && P.dcd <= 0) { P.dcd = 1.1; P.dodge = .32; P.dodged = false; if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
   if (P.dodge > 0 && P.dv) { B.v.x = P.dv[0] * 19; B.v.z = P.dv[1] * 19; }
-  P.coyote = B.ground ? .12 : P.coyote - dt; if (hit('jump')) P.buf = .14; else P.buf -= dt;
+  P.coyote = B.ground ? .12 : P.coyote - dt; const jumped = hit('jump'); if (jumped) P.buf = .14; else P.buf -= dt;
   if (P.buf > 0 && P.coyote > 0) { B.v.y = 8; P.buf = P.coyote = 0; B.ground = false; P.jt = 0; audio.sfx('jump'); } P.jt = (P.jt || 0) + dt;
-  const packing = down('jump') && !B.ground && P.jt > .22 && P.pack > 0 && !P.dry;
+  tryLeap(B, jumped, a.x, a.z, m > .1); if (P.dodge > 0) P.leap = null; if (P.leap) { B.v.x = P.leap.x; B.v.z = P.leap.z; }
+  // the pack caps climb speed, so it waits until a leap tops out
+  const packing = down('jump') && !B.ground && P.jt > .22 && P.pack > 0 && !P.dry && !(P.leap && B.v.y > 0);
   if (packing) { P.pack -= dt / (1.9 + .8 * u.pack); if (P.pack <= 0) P.dry = true; B.v.y = Math.min(9 + u.pack, B.v.y + 46 * dt); if (m > .1) { B.v.x += a.x * 12 * dt; B.v.z += a.z * 12 * dt; } if (!(P.pt > 0)) { audio.sfx('pack', { vol: .5 }); P.pt = .16; } P.pt -= dt; for (const s of [-.14, .14]) particle(B.p.x + Math.cos(P.yaw) * s - Math.sin(P.yaw) * .28, B.p.y + 1.05, B.p.z - Math.sin(P.yaw) * s - Math.cos(P.yaw) * .28, rand(-1, 1), -8, rand(-1, 1), 0x7fdcff, .35, .3); }
   if (B.ground) { P.pack = Math.min(1, P.pack + dt * .7); if (P.pack > .15) P.dry = false; }
-  B.v.y -= 22 * dt; if (B.v.y < -48) B.v.y = -48; B.land = 0; const was = B.ground; moveBody(B, dt);
+  B.v.y -= 22 * dt; if (B.v.y < -48) B.v.y = -48; B.land = 0; const was = B.ground; moveBody(B, dt); if (B.ground || B.wall) P.leap = null;
   if (!was && B.ground) { audio.sfx('land', { vol: clamp(B.land / 18, .2, 1) }); if (B.land > 21) P.hit((B.land - 19) * 3.2); if (!P.alive) return; }
   const v = Math.hypot(B.v.x, B.v.z); if (B.ground && v > 1) { P.step += v * dt; if (P.step > (run ? 2.3 : 1.55)) { P.step = 0; audio.sfx('step', { vol: run ? .5 : .3 }); } }
   P.pos.copy(B.p).y += 1.1; P.vel.copy(B.v); P.r = .5;
-  const face = aiming ? P.camYaw + Math.PI : v > .4 ? Math.atan2(B.v.x, B.v.z) : P.yaw; P.yaw += angDelta(P.yaw, face) * Math.min(1, dt * (aiming ? 18 : 11));
-  rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: P.aim, pitch: P.camPitch }, dt);
+  updatePowers();
+  const turn = meleeYaw() ?? (P.castT > 0 ? P.camYaw + Math.PI : null), face = turn ?? (aiming ? P.camYaw + Math.PI : v > .4 ? Math.atan2(B.v.x, B.v.z) : P.yaw); P.yaw += angDelta(P.yaw, face) * Math.min(1, dt * (aiming || turn != null ? 18 : 11));
+  rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = !bladed && P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: bladed ? 0 : P.aim, pitch: P.camPitch, blade: bladed ? 1 : 0, swing: swingPose(), block: P.block, cast: P.castT > 0 ? 1 : 0 }, dt);
   P.since > 5 && (P.hp = Math.min(P.maxHp, P.hp + 14 * dt));
   P.cd -= dt; P.energy = Math.max(0, P.energy - dt * .42); if (P.hot && P.energy < .3) P.hot = false; if (P.charges < 3) { P.chargeT += dt; if (P.chargeT > 14) { P.charges++; P.chargeT = 0; } }
-  { let w = P.weapon; if (hit('missile')) w = (w + 1) % WEAPONS.length; for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) w = i; if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
-  const shot = down('fire'); if (shot) P.shootT = .9;
+  { let w = P.weapon; const n = G.flags.blade ? WEAPONS.length : BLADE_SLOT; if (hit('missile')) w = (w + 1) % n; for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) { if (i < n) w = i; else ui.toast('You have nothing in that slot yet', 'info'); } if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
+  const shot = P.weapon !== BLADE_SLOT && down('fire'); if (shot) P.shootT = .9;
   if (shot && P.cd <= 0 && P.aim > .4) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
       const W = WEAPONS[P.weapon]; P.cd = W.cd; P.energy += W.heat; if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
@@ -209,11 +219,11 @@ export function interaction() {
   return best;
 }
 export function updatePlayer(dt) {
-  P.since += dt; if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
+  P.since += dt; tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
   else foot(dt);
 }
-export function placePlayer(x, y, z, yaw) { P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
+export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
 export function hardFoot() { auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

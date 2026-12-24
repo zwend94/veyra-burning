@@ -18,7 +18,7 @@ const sty = (e, k, v) => { const c = e._s || (e._s = {}); if (c[k] !== v) e.styl
 const cls = (e, k, on) => { const c = e._c || (e._c = {}); on = !!on; if (c[k] !== on) e.classList.toggle(k, c[k] = on); };
 const move = (e, x, y, extra = '') => sty(e, 'transform', `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)${extra}`);
 
-let root, hudEl, H, onChange = null, inited = false;
+let root, hudEl, H, onChange = null, io = null, inited = false;
 const stack = [];
 
 // ------------------------------------------------------------- screen stack
@@ -418,7 +418,47 @@ function settings(arg) {
   const qs = ['Low', 'Medium', 'High'].map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
   const paintQ = () => qs.forEach((b, i) => b.setAttribute('aria-pressed', G.quality === i));
   paintQ();
+  if (io) {
+    const r = $('div', 'row', body); $('span', '', r, `Save slot ${io.slot()}`);
+    const g = $('div', 'segs', r), note = $('p', 'note', body); note.setAttribute('aria-live', 'polite');
+    const say = (text, kind) => { note.textContent = text; toast(text, kind); };
+    button(g, 'Export save', 'btn seg', () => {
+      const f = io.export(); if (!f) return say('Nothing is saved in this slot yet.', 'bad');
+      const a = $('a', '', document.body), url = URL.createObjectURL(new Blob([f.text], { type: 'application/json' }));
+      a.href = url; a.download = f.name; a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      say(`Slot ${io.slot()} exported as ${f.name}.`, 'good');
+    });
+    button(g, 'Import save', 'btn seg', () => {
+      const i = $('input'); i.type = 'file'; i.accept = '.json,application/json';
+      i.onchange = async () => {
+        const f = i.files[0]; if (!f) return; let ok = false;
+        try { ok = f.size < 1e6 && io.import(await f.text()); } catch { }
+        say(ok ? `Save imported into slot ${io.slot()}.` : 'That file is not a Veyra Burning save.', ok ? 'good' : 'bad');
+      };
+      i.click();
+    });
+  }
   focusFirst(s.el);
+}
+const when = at => at ? new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Earlier save';
+const slotName = o => o.title ? `Chapter ${o.chapter}: ${o.title}` : 'Story complete';
+// Pick one of the save slots; `empty` says whether unused slots can be chosen
+function slots({ title: head, list = [], empty, onPick }) {
+  const { body, back } = page('slots', head);
+  const l = $('div', 'opts', body);
+  for (const o of list) {
+    const b = button(l, null, 'btn opt', () => onPick?.(o));
+    b.disabled = !o.used && !empty;
+    $('kbd', '', b, o.n); $('span', 'tx', b, o.used ? slotName(o) : 'Empty');
+    if (o.used) $('em', '', b, `${o.credits} cr, ${when(o.at)}`);
+  }
+  (focusables(l)[0] || back).focus({ preventScroll: true });
+}
+function confirm(head, text, yes, fn) {
+  const { body, back } = page('confirm', head);
+  $('p', '', body, text);
+  button(body, yes, 'btn', fn);
+  back.focus({ preventScroll: true });
 }
 function credits() {
   const { body, back } = page('credits', 'Credits');
@@ -428,7 +468,7 @@ function credits() {
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, onNew, onContinue, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onNew, onContinue, onLoad, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
@@ -437,7 +477,13 @@ function title({ canContinue, onNew, onContinue, onChange: cb } = {}) {
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
   if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
-  button(nav, 'New game', canContinue ? 'btn' : 'btn primary', go(onNew));
+  const pick = (head, empty, fn) => slots({ title: head, list: list(), empty, onPick: o => {
+    const start = () => { clear(); fn?.(o.n); };
+    if (empty && o.used) confirm(`Overwrite slot ${o.n}?`, `${slotName(o)}, ${o.credits} cr, ${when(o.at)}. A new game here replaces it.`, 'Overwrite', start); else start();
+  } });
+  const used = () => !!list?.().some(o => o.used);
+  button(nav, 'New game', canContinue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
+  if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
   button(nav, 'Credits', 'btn', credits);
@@ -581,6 +627,7 @@ function clear() { while (stack.length) remove(stack[stack.length - 1]); }
 
 function init(opts) {
   if (opts?.onChange) onChange = opts.onChange;
+  if (opts?.saves) io = opts.saves;
   if (inited) return; inited = true;
   hudEl = document.getElementById('hud'); root = document.getElementById('ui');
   H = buildHud();

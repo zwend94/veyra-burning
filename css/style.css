@@ -163,14 +163,16 @@ kbd { font-size: 15px; font-weight: 700; min-width: 24px; padding: 0 6px; text-a
 .opt em { font-style: normal; font-size: 15px; color: var(--amber); text-align: right; max-width: 45%; }
 .next { align-self: flex-end; }
 
-.pause, .controls, .settings, .credits, .dead { display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(18, 6, 10, .8); }
+.pause, .controls, .settings, .credits, .slots, .confirm, .dead { display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(18, 6, 10, .8); }
 .menu { width: min(320px, 100%); max-height: 100%; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
 .menu h2 { margin-bottom: 8px; }
 .menu > * { flex: none; }
 .sheet { width: min(680px, 100%); max-height: 100%; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
 .sheet .body { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .sheet .body > * { flex: none; }
-.sheet > .btn { align-self: flex-start; min-width: 140px; flex: none; }
+.sheet > .btn, .confirm .body > .btn { align-self: flex-start; min-width: 140px; flex: none; }
+.slots .opt { min-height: 56px; }
+.slots .opt em { max-width: 55%; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .cols h3 { font-size: 22px; color: var(--ember); border-bottom: 1px solid rgba(255, 233, 207, .25); margin-bottom: 8px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
