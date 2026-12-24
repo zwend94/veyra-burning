@@ -49,9 +49,10 @@ function blood(e) {
 let report = null;
 G.civHurt = (q, down) => {
   harm(down ? 6 : 2, down ? 3 : 1); if (G.zone !== 'city') return; const n = down ? 1.2 : .6;
-  if (seenByDominion(V3(q.x, q.y + 1.2, q.z))) { report = null; addHeat(n); } else if (others(q, 28)) report = { t: report?.t ?? 4, n: Math.max(n, report?.n || 0) };
+  if (seenByDominion(V3(q.x, q.y + 1.2, q.z))) { report = G.witness = null; addHeat(n); } else { const w = others(q, 28); if (w) { report = { t: report?.t ?? 7, n: Math.max(n, report?.n || 0) }; if (!G.witness && w.wait !== undefined) { G.witness = { q: w, done() { report = G.witness = null; } }; ui.toast(`${w.name} saw that, and is going to call it in`, 'bad'); } } }
 };
-function reportTick(dt) { if (report && (report.t -= dt) <= 0) { const n = report.n; report = null; if (G.zone === 'city' && G.player.alive) { ui.toast('A witness reported you', 'bad'); addHeat(n); } } }
+// The clock stops while the hero is talking to the witness (missions.crowdTalk); a witness who falls cannot report
+function reportTick(dt) { const w = G.witness; if (w && (w.q.down || w.q.in || G.zone !== 'city')) { if (w.q.down) report = null; G.witness = null; } if (w && w.q.talk > 0 && G.safe) return; if (report && (report.t -= dt) <= 0) { const n = report.n; report = G.witness = null; if (G.zone === 'city' && G.player.alive) { ui.toast('A witness reported you', 'bad'); addHeat(n); } } }
 function hitShip(e, dmg, own) {
   if (!e.alive) return; e.sinceHit = 0; if (own === G.player) { provoke(e); if (e.faction === 'civil' && !e.struck) { e.struck = true; harm(4, 2); } } if (e.shield > 0) { e.shield -= dmg; if (e.shield < 0) { e.hull += e.shield; e.shield = 0; } sparks(e.pos, 4, 0x7fd8ff, 12, .8, .3); } else { e.hull -= dmg; sparks(e.pos, 7, 0xffb060, 18, .7, .5); }
   if (own === G.player) { if (e.faction === 'dominion') { e.angry = true; if (G.zone === 'city') addHeat(.35); } else if (e.faction === 'civil') { addHeat(.5); e.scared = 6; } if (hostile(e, G.player)) e.ai.tgt = G.player; }
@@ -164,11 +165,11 @@ function buildWisp(col) {
 }
 export function spawnTroops(looks, faction, at, o = {}) {
   return at.map((p, i) => {
-    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, silencer: Hunter.HP }[look] || 65;
+    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : look === 'duelist' ? Hunter.partner(o.rank) : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, silencer: Hunter.HP, duelist: Hunter.RANKS[o.rank | 0].hp }[look] || 65;
     const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard', silencer: 'Silencer' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
-    if (look === 'baton') arm(g); if (look === 'silencer') Hunter.arm(e);
+    if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }

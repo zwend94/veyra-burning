@@ -4,6 +4,7 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { createEncounters } from './encounters.js';
 import { createAloft } from './aloftjobs.js';
+import { RANKS } from './silencer.js';
 import { createSilt } from './siltlife.js';
 import { createTrials, COURSES } from './trials.js';
 import { createJourney, open as tripOpen } from './journey.js';
@@ -108,7 +109,7 @@ function bag() {
   let ents = [], things = [];
   return {
     ships(...a) { const l = G.api.spawnShips(...a) || []; ents.push(...l); return l; },
-    troops(look, faction, pts) { const l = G.api.spawnTroops(look, faction, pts, { alert: true }) || []; for (const e of l) e.angry = e.faction !== 'kindling'; ents.push(...l); return l; },
+    troops(look, faction, pts, o) { const l = G.api.spawnTroops(look, faction, pts, { alert: true, ...o }) || []; for (const e of l) e.angry = e.faction !== 'kindling'; ents.push(...l); return l; },
     rings(pts) { const r = G.api.ringSet(pts); things.push(r); return r; },
     interact(o) { const h = G.api.interact(o); things.push(h); return h; },
     clear() { if (ents.length) G.api.removeEnts(ents); for (const t of things) t.remove(); ents = []; things = []; },
@@ -522,8 +523,18 @@ const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, 
 const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, silt.jobs); Object.assign(JOB_DEEDS, silt.deeds); Object.assign(NPC, silt.npc); Object.assign(PNAME, silt.names);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
+// The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
+JOBS.duel = () => {
+  const n = Math.min(RANKS.length - 1, G.flags.duels | 0), k = RANKS[n], at = () => { const p = G.api.npcPos('tobin') || posOf('collegium'), q = (G.api.place('collegium')?.nodes || []).filter((_, i, l) => G.api.place('collegium').links[i].length).map(n => [n, Math.hypot(n[0] - p.x, n[2] - p.z)]).filter(([, d]) => d > 7).sort((a, b) => a[1] - b[1])[0]?.[0]; return q ? V3(q[0], q[1], q[2]) : p; };
+  let c = null;
+  return { title: `Duel: ${k.name}`, reward: k.pay, desc: `Blades only, on the lawn. The first to be beaten back yields. ${k.name} is waiting.`, steps: () => {
+    c = at(); return [kill(`Beat ${k.name} with the stillblade`, { hot: true, zone: 'city', range: 40, at: () => c, label: k.name, spawn: b => { G.api.radio('Tobin', 'Salute. No, the other arm. Begin.'); return b.troops('duelist', 'pirate', [c], { rank: n, name: k.name }); },
+      fail: () => { const P = G.player; if (P.hp > P.maxHp * .2) return null; G.api.heal(P.maxHp); return 'You yield. Tobin writes it down, kindly.'; } })]; },
+    win: () => { if ((G.flags.duels | 0) < RANKS.length) G.flags.duels = n + 1; bump('duels'); G.api.heal(999); } };
+};
+JOB_DEEDS.duel = [0];
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k === 'journey' || k.startsWith('trial_') || silt.locked(k);
+const offBoard = k => k === 'journey' || k === 'duel' || k.startsWith('trial_') || silt.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -695,6 +706,7 @@ function services(id) {
     case 'contact': return [work('Who needs removing?', 'scrappers', 'Lean close.'), work('Moving anything quiet?', 'smuggle', 'Officially, no.')];
     case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined), supplyOpt(id)];
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.'), cards(id, 1), ...COURSES.map(c => work(`Time trial: ${c.name}`, 'trial_' + c.id, 'Clock is ready.'))];
+    case 'tobin': { const n = G.flags.duels | 0; return !G.flags.blade ? [] : [work(n < RANKS.length ? `Fencing society: ${RANKS[n].name}` : 'Fencing society: a rematch', 'duel', 'We meet on the lawn. We are not technically allowed to.')]; }
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
     default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || [];
   }
@@ -930,6 +942,16 @@ export const missions = {
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
+    const w = G.witness;
+    if (w && w.q.name === person.name && w.q.x === person.x) {
+      const end = (page, n) => () => { w.done(); if (n) sway(n); converse([[who, ...page]]); };
+      return choose(who, `${sub}. Saw what you did`, 'I saw it. I saw all of it. I am going to tell someone, and I am going to do it loudly.', [
+        { t: 'Here. For the shock (60 cr)', off: G.credits < 60, f: later(() => { if (spend(60)) end(['It was dark. It was raining. I was somewhere else.', 'Very sensible.'])(); }) },
+        { t: 'It was an accident. I will see they are looked after', note: `[${Checks.tag({ align: 'calm' })}]`, off: !Checks.met({ align: 'calm' }), f: later(end(['You mean that. All right. All right. But go and do it now.', 'Going now.'], 2)) },
+        { t: 'You saw nothing', note: `[${Checks.tag({ skill: ['sway', 1] })}]`, off: !Checks.met({ skill: ['sway', 1] }), f: later(end(['I saw nothing. Odd. I have been standing here a while.', 'Mind how you go.'])) },
+        { t: 'Then you will be next', note: 'Fury', f: later(end(['I have children. I saw nothing. Please.', 'Good.'], -5)) },
+        { t: 'Go on, then. Tell them', f: later() }]);
+    }
     const pool = [...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [

@@ -107,7 +107,7 @@ const STAT = [
   ['deflects', 'Bolts deflected'], ['walked', 'Distance on foot', dist], ['flown', 'Distance flown', dist], ['chapters', 'Chapters finished'],
   ['jobs', 'Jobs done'], ['races', 'Races won'], ['earned', 'Credits earned'], ['deaths', 'Deaths'], ['districts', 'Districts visited'],
   ['codex', 'Codex entries'],
-  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'], ['homes', 'Rooms bought'], ['silencers', 'Silencers defeated'],
+  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'], ['homes', 'Rooms bought'], ['silencers', 'Silencers defeated'], ['duels', 'Duels won'],
 ];
 export function bump(key, n = 1) {
   const s = journalState().stats; if (!Number.isFinite(n)) return s[key] || 0;
@@ -154,6 +154,7 @@ export const ACHIEVEMENTS = [
   A('level5', 'Getting Somewhere', 'Reach level 5.', s => s.level >= 5),
   A('level15', 'Seasoned', 'Reach level 15.', s => s.level >= 15),
   A('level30', 'Nothing Left to Prove', 'Reach level 30.', s => s.level >= 30),
+  A('fencer', 'Society Champion', 'Beat every partner in the fencing society.', s => s.duels >= 5),
   A('unsilenced', 'Still Talking', 'Defeat a Silencer.', s => s.silencers >= 1),
   A('home', 'A Door of One\'s Own', 'Buy a safehouse.', s => s.homes >= 1),
   A('calm', 'Still Water', 'Walk the Calm path.', s => s.align >= 30),

@@ -4,6 +4,8 @@ import { roots, solid, rayBoxes } from './world.js';
 import { crowdParts, makePerson, animatePerson, LOOKS } from './people.js';
 import { NAMES, JOBS, LINES } from './lines.js';
 import { mats } from './core.js';
+import { env } from './city.js';
+import { rpgState } from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 
@@ -51,8 +53,18 @@ function armNamed(n) {
   Object.defineProperties(n, { x: { get: () => n.pos.x }, y: { get: () => n.pos.y }, z: { get: () => n.pos.z } }); n.hurt = 0; n.sore = -99;
   n.hit = (dmg, own) => { if (own !== G.player || !(dmg > 0)) return; n.hurt = .5; if (G.time < n.sore) return; n.sore = G.time + 12; n.talk = 3; cryT = 0; cry(n.name, NAMED, n.pos); G.civHurt?.(n, false); };
 }
+// How much of a place is out of doors: most streets empty at night, the market, the pier and the Sump fill up, and rain sends people in
+const LATE = ['glass', 'pier', 'sump', 'foundry'];
+export function outdoors(pl) {
+  if (pl.cap) return 1; const day = .5 + .5 * Math.cos(env.t * 6.283);
+  return (LATE.includes(pl.id) ? 1 - .3 * day : .45 + .55 * day) * (1 - .3 * (env.rain || 0));
+}
+// Remarks when the stillblade is out, by what people have heard of its owner
+const BLADE = { calm: ['That is the one who mends people. Let them by.', 'I thought those were a story. It is quieter than the story.'], fury: ['Do not look at it. Do not look at them.', 'That light. Walk. Do not run, walk.'], plain: ['Is that... no. Keep moving.', 'My grandmother drew one of those once. She burned the drawing.'] };
+let bladeT = 0;
+function mutter(a) { if (G.time < bladeT) return; bladeT = G.time + 45; const n = rpgState().align || 0; ui.toast(`${a.name}: "${pick(BLADE[n > 20 ? 'calm' : n < -20 ? 'fury' : 'plain'])}"`, 'info'); }
 export function eachPerson(fn) {
-  if (active && active.zone === G.zone) for (const a of active.people) if (!a.down) fn(a);
+  if (active && active.zone === G.zone) for (const a of active.people) if (!a.down && !a.in) fn(a);
   for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden && n.group.visible) fn(n); }
 }
 export function others(me, r) { let best = null; eachPerson(q => { if (!best && q !== me && Math.abs(q.y - me.y) < 6 && Math.hypot(q.x - me.x, q.z - me.z) < r) best = q; }); return best; }
@@ -77,11 +89,13 @@ export let active = null; const near = [], fwd = V3();
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
   for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
-  active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
+  const fresh = active !== pl, share = pl ? outdoors(pl) : 1, drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
   root.visible = !!pl; near.length = 0;
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
   if (pl) for (const a of pl.people) {
     let pd = Math.hypot(p.x - a.x, p.z - a.z), gone = 0; tip = 0;
+    // a fixed order of who goes home first; nobody comes or goes in plain sight
+    const late = (idx++ * .618034) % 1; if ((fresh || pd > 45) && !a.down) a.in = late > share; if (a.in) continue;
     if (a.down) {
       const t = G.time - a.down; if (t > BACK) newcomer(pl, a, p); if (a.down) { if (t > SINK + 1.5) continue; gone = Math.max(0, t - SINK) * .25; tip = Math.min(1, t * t * 5) * 1.52; }
       pd = Math.hypot(p.x - a.x, p.z - a.z);
@@ -99,6 +113,7 @@ export function updateCrowd(p, dt) {
       if (D < 1.2) { const o = pl.links[a.to]; let nx = o[Math.floor(Math.random() * o.length)]; if (nx === a.n && o.length > 1) nx = o[Math.floor(Math.random() * o.length)]; if (scareT) { let far = -1; for (const k of o) { const q = pl.nodes[k], w = Math.hypot(q[0] - sp.x, q[2] - sp.z); if (w > far) { far = w; nx = k; } } } a.n = a.to; a.to = nx; if (Math.random() < .22) a.wait = rand(2, 14); }
       const want = Math.atan2(dx, dz); a.yaw += angDelta(a.yaw, want) * Math.min(1, dt * 5); let sx = Math.sin(a.yaw) * v, sz = Math.cos(a.yaw) * v;
       if (pd < 1.1 && G.mode === 'foot') { sx += (a.x - p.x) / pd * 2; sz += (a.z - p.z) / pd * 2; }
+      if (drawn && pd < 5 && Math.abs(a.y - p.y) < 3) { sx += (a.x - p.x) / (pd || 1) * 2.4; sz += (a.z - p.z) / (pd || 1) * 2.4; mutter(a); }
       a.x += sx * dt; a.z += sz * dt; a.y += (tgt[1] - a.y) * Math.min(1, dt * 2);
     }
     a.ph += dt * v * 3.4; const sw = v > 0 ? Math.min(.95, .28 + v * .17) : 0, s = Math.sin(a.ph) * sw, h = a.h, br = Math.sin(G.time * 1.6 + a.ox * 9) * .008, hip = a.y - gone + .87 * h - Math.abs(Math.cos(a.ph)) * 0 + (v ? -Math.abs(s) * .07 : 0) + br, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), lean = a.down ? 0 : a.hurt > 0 ? -.4 : v > 3 ? .18 : .03, panic = !a.down && (a.hurt > 0 || (v > 3 && a.ox > 0));

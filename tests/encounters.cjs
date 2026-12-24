@@ -26,6 +26,7 @@ require('./lib.cjs').run(async p => {
   const plan = [
     ['pickpocket', 'fight'], ['drones', 'fight'], ['crates', 'walk'], ['valves', 'walk'],
     ['speaker', 'talk'], ['runner', 'talk'], ['checkpoint', 'talk'], ['parcel', 'carry'],
+    ['debt', 'fight'], ['burst', 'walk'], ['lantern', 'walk'], ['busker', 'talk'],
   ];
   for (const [id, how] of plan) {
     // each one starts from the same spot, with the Dominion neutral (kindling wins lower it)

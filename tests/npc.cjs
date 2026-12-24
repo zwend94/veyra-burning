@@ -7,7 +7,7 @@ await p.evaluate(async () => {
   const chest = q => new V(q.x, q.y + 1.15, q.z), dist = q => Math.hypot(q.x - VB.P.pos.x, q.z - VB.P.pos.z);
   const sees = q => Math.abs(q.y - VB.P.pos.y) < 2 && lineClear(VB.cam.position, chest(q));
   window.T = {
-    folk: () => (VB.G.places.find(q => q.id === 'halden').people),
+    folk: () => (VB.G.places.find(q => q.id === 'halden').people.filter(a => !a.in)),
     named: () => Object.values(VB.G.npcs).filter(n => n.zone === 'city' && n.place === 'halden' && !n.hidden).sort((a, b) => (sees(b) - sees(a)) || dist(a) - dist(b)),
     dist, sees,
     // waypoints over the district's walk graph, from the player to the node nearest q

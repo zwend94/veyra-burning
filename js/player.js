@@ -116,7 +116,7 @@ export function enter(v) {
 // ------------------------------------------------------------ hijacking
 let report = null;
 // Someone near enough to call it in: another driver, or a bystander on the street
-const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => !q.down && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
+const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => !q.down && !q.in && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
 // The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
 function sendHome(v) {
   const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
@@ -285,7 +285,7 @@ export function interaction() {
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
   for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
-  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) consider(q, G.witness?.q === q ? 3 : 2.1, G.witness?.q === q ? -3 : .8, { t: G.witness?.q === q ? `Stop ${q.name}, who saw you` : `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }
 export function updatePlayer(dt) {
