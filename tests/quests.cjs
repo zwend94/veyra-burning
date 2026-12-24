@@ -26,7 +26,10 @@ require('./lib.cjs').run(async p => {
       },
       // the same, at wherever the job's marker points
       async go(re, max) { const m = mark(); if (!m) return false; return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
-      async click(re) { await wait(250); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      // options stay hidden until the speech is paged to its end (no typing animation in tests)
+      async click(re) {
+        await wait(250); for (let i = 0; i < 12; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); }
+        const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test((b.querySelector('.tx') || b).textContent)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
       async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
