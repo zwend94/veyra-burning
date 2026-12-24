@@ -4,7 +4,7 @@ require('./lib.cjs').run(async p => {
     const { G, P } = VB; G.story = 99; VB.missions.start(); G.joined = true; for (const k of ['met_blade', 'met_hush']) G.flags[k] = 1;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     window.T = { wait, run: s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } },
-      async pick(re) { await wait(220); for (let i = 0; i < 6; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); } const b = [...document.querySelectorAll('button.opt')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return null; const t = b.innerText.replace(/\s+/g, ' '); b.click(); await wait(220); return t; },
+      async pick(re) { await wait(220); for (let i = 0; i < 6; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); } const b = [...document.querySelectorAll('button.opt')].find(b => b.offsetParent && !b.disabled && re.test(b.querySelector('.tx').textContent)); if (!b) return null; const t = b.innerText.replace(/\s+/g, ' '); b.click(); await wait(220); return t; },
       text: () => document.querySelector('.say')?.innerText || '', shut: async () => { while (VB.ui.isOpen()) { [...document.querySelectorAll('header button')].at(-1).click(); await wait(120); } T.run(.2); } };
   });
   const m = await p.evaluate(async () => {
@@ -17,8 +17,9 @@ require('./lib.cjs').run(async p => {
 
   // a loaded ship is stopped: force the roll, then answer through the dialogue
   const way = (cargo, roll, answer) => p.evaluate(async ([cargo, roll, answer]) => {
-    const { G } = VB; G.api.clearHeat(); G.rpg.standing.dominion = 0; VB.spawnAt('halden'); G.cargo = {}; T.run(.5); await T.shut(); G.cargo = { ...cargo }; G.credits = 3000; VB.enter(G.vehicles.find(v => v.owned)); const v = G.veh; v.pos.set(160, 900, 160); const real = Math.random; let n = 0; const fake = () => (n < roll.length ? roll[n++] : real());
-    for (let i = 0; i < 40 * 30 && !VB.ui.isOpen(); i++) { v.vel.set(0, 0, 0); v.pos.set(160, 900, 160); if (i > 13 * 30) Math.random = () => fake(); VB.step(1 / 30); n = VB.ui.isOpen() ? n : 0; Math.random = real; }
+    const { G } = VB; G.api.clearHeat(); G.rpg.standing.dominion = 0; VB.spawnAt('halden'); G.cargo = {}; T.run(.5); await T.shut(); G.cargo = { ...cargo }; G.credits = 3000; VB.enter(G.vehicles.find(v => v.owned)); const v = G.veh; v.pos.set(160, 900, 160); // fake only the rolls E.risk asks for: the rest of the frame draws from Math.random too and would use them up
+    const real = Math.random; let n = 0; const fake = () => (n < roll.length && /\brisk \(.*\/economy\.js/.test(new Error().stack) ? roll[n++] : real());
+    for (let i = 0; i < 40 * 30 && !VB.ui.isOpen(); i++) { v.vel.set(0, 0, 0); v.pos.set(160, 900, 160); Math.random = fake; VB.step(1 / 30); Math.random = real; }
     const ask = T.text(), open = VB.ui.isOpen(), frozen = G.frozen; let q = 0; Math.random = () => (q < 1 ? (q++, .01) : real()); const took = await T.pick(new RegExp(answer)); Math.random = real; T.run(1); return { open, frozen, ask, took, cargo: { ...G.cargo }, credits: G.credits, heat: G.heat, job: VB.missions.jobTitle(), free: !G.frozen };
   }, [cargo, roll, answer]);
   const low = [.0001, .0001], none = await way({}, low, 'x'); p.ok(!none.open, 'an empty hold is left alone');

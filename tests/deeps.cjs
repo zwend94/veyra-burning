@@ -12,7 +12,15 @@ require('./lib.cjs').run(async p => {
         await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },
-      async click(re) { await wait(250); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      // options appear only after the speech is typed out, which needs animation frames: press Next to the end first
+      async click(re) {
+        for (let i = 0; i < 12; i++) {
+          await wait(250);
+          const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await wait(250); run(.2); return true; }
+          const n = document.querySelector('.talk button.next'); if (!n || !n.offsetParent) return false; n.click();
+        }
+        return false;
+      },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
       async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
