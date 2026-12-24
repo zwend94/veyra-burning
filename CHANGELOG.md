@@ -8,6 +8,11 @@ Newest first. "Live" means on `main`.
 - Documentation reconciled: one hierarchy, superseded plans moved to `docs/archive/`, commercial and visual documents split out, obsolete branch references removed. No game code changed.
 - Agent workflow for development sessions: nine agent definitions in `.claude/agents/`, delegation limits, `AGENT_WORKFLOW.md`. No game code changed.
 
+## 2026-12-24, live (15:51 UTC, pull request 15): stabilization
+
+Released without a full suite run.
+- Choosing to fight the trade raiders no longer crashes; test repairs for `trade`, `deeps`, `quest-heist`, `quest-rescue`, `fleet.mjs`. `silt` still fails on its name-tag job (see `QA_REPORT.md`).
+
 ## 2026-12-24, live (15:06 UTC, pull request 12): deep levels and interiors
 
 - Deep levels: Sumpward Reach, Culvert Cross and Stillwater along the long drain south of the Undercroft; two syndicate dens (the Brass Hand, the Gutter Choir); a Listener hall that needs the Hush; lifts to the Sump, Keelside and Halden; jobs `deepdebt` and `deepflood`.
