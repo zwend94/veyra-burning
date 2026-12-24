@@ -61,6 +61,7 @@ export const CODEX = Object.fromEntries([
   E('ships', 'kestrel', 'Kestrel', 'Twin-boom Kindling starfighter. Old, loud and yours.'),
   E('ships', 'stiletto', 'Stiletto', 'Needle-nosed ring-wing racer. Fast, sharp and thin-skinned, like its usual owner.'),
   E('ships', 'mule', 'Mule', 'Armoured hauler gunship with four swivel pods. Turns when it has finished thinking about it.'),
+  E('ships', 'heron', 'Heron', 'Long-legged courier on gull wings. It will get your cargo across the sky, provided there is not much of it.'),
   E('ships', 'lancet', 'Lancet', 'Dominion sickle interceptor. They rarely travel alone, which says something about their confidence.'),
   E('ships', 'halberd', 'Halberd', 'Dominion heavy gunship, well stocked with missiles. Do not sit in front of it to check.'),
   E('ships', 'finch', 'Finch', 'The Kindling wingman dart. Small, brave and assembled on a budget.'),

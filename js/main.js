@@ -10,6 +10,8 @@ import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active 
 import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, removeVehicle, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
 import { VEH } from './ships.js';
+import { cleanFleet, cleanMods } from './fleet.js';
+import { initHangar } from './hangar.js';
 import { missions } from './missions.js';
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
@@ -98,7 +100,7 @@ Object.assign(G.api, aloftApi);
 function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && G.zone === 'space') s.shield = s.shieldMax; save(); } }
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false;
-const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last'];
+const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
 // Bring a save of any older format up to the current one, one version at a time; null if it is not a usable save
 function upgrade(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o) || !Number.isFinite(o.story) || o.story < 0) return null;
@@ -107,13 +109,14 @@ function upgrade(o) {
   if (s.v !== 2) return null;
   const bad = (keys, ok) => keys.some(k => s[k] != null && !ok(s[k]));
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], v => typeof v === 'object' && !Array.isArray(v)) || bad(['owned'], v => Array.isArray(v) && v.every(k => VEH[k])) || bad(['ship'], v => !!VEH[v]) || bad(['last'], v => typeof v === 'string')) return null;
+  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned || ['kestrel'], s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
   return s;
 }
 const slotKey = n => SLOT + n, readSlot = n => upgrade(store.get(slotKey(n)));
 const slotList = () => [1, 2, 3].map(n => { const s = readSlot(n); return s ? { n, used: true, chapter: s.story + 1, title: missions.chapter(s.story), credits: s.credits || 0, at: s.at || 0 } : { n, used: false }; });
 const lastSlot = () => { const n = store.get(LAST); return n === 1 || n === 2 || n === 3 ? n : 1; };
 const recent = () => { const l = lastSlot(); return slotList().filter(s => s.used).sort((a, b) => b.at - a.at || (b.n === l) - (a.n === l) || a.n - b.n)[0]?.n || 0; };
-function save() { if (sealed) return; store.set(slotKey(slot), { v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, rep: G.rep, last: G.last, t: env.t, at: Date.now() }); }
+function save() { if (sealed) return; store.set(slotKey(slot), { v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, at: Date.now() }); }
 const saves = {
   slot: () => slot,
   export() { if (playing) save(); const s = readSlot(slot); return s && { name: `veyra-burning-slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
@@ -255,7 +258,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); if (!store.get(slotKey(1))) { const old = upgrade(store.get(OLD)); if (old) store.set(slotKey(1), old); } slot = recent() || lastSlot(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); parked(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); if (!store.get(slotKey(1))) { const old = upgrade(store.get(OLD)); if (old) store.set(slotKey(1), old); } slot = recent() || lastSlot(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); parked(); initHangar(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   document.getElementById('boot')?.remove(); showTitle(); ui.hud({ mode: 'title' });
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

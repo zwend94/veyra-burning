@@ -81,6 +81,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Blade, powers and role-playing.** `melee.js` (stillblade) and `powers.js` (the Hush) are locked behind `G.flags.blade` and `G.flags.hush`. `rpg.js` holds experience, skills, gear, alignment, standing and crafting as logic only; `rpgui.js` draws the character screen; `journal.js` holds the codex, statistics and achievements. Read every number a skill or item can change through `stat(key, base)`. A new district needs a codex entry and a place in `DISTRICTS` in `journal.js`, or visiting it gives no experience.
 
+**Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`.
+
 **Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
 
 **Improving the game.** Work in rounds: run the suite, fix the worst thing it or the screenshots show, rerun, `--accept`, commit. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
