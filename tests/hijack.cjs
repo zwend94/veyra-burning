@@ -56,6 +56,12 @@ lib.run(async p => {
     G.api.clearHeat(); H.ship(); const c = H.beside(true, 9); B.sim(1 / 30); pad.buttons[2].pressed = true; B.sim(1 / 30); pad.buttons[2].pressed = false; B.sim(.1); return { car: !!G.veh?.car, gone: c.dead === Infinity };
   });
   p.ok(g.car && g.gone, 'gamepad X takes the car');
+  const h = await p.go(() => {
+    const G = VB.G, P = VB.P; VB.spawnAt('halden'); G.api.clearHeat(); B.sim(.3); const c = H.city.traffic.find(c => !(c.dead > 0) && c.p.y > 90 && c.p.y < 400), v = H.city.carVel(c, P.pos.clone());
+    // in mid-air just ahead of an oncoming car, as at the top of a pack jump
+    P.body.p.copy(c.p).addScaledVector(v.normalize(), 6); P.body.p.y -= 1; P.body.v.set(0, 0, 0); B.sim(1 / 30); const prompt = B.prompt(); B.tap('KeyE'); B.sim(.1); return { prompt, car: !!G.veh?.car, gone: c.dead === Infinity, own: G.vehicles.some(v => v.owned) };
+  });
+  p.ok(/Hijack the/.test(h.prompt) && h.car && h.gone && h.own, 'on foot, a car within reach can be taken');
 }).then(() => lib.run(async p => {
   await prep(p);
   const r = await p.go(async () => {
