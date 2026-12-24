@@ -4,7 +4,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## State
 
-- `main` (pull request 21, the Footings) is live at https://veyra-burning.vercel.app and holds everything built so far. Start new work from `main`. Open work not on `main`: pull request 22 (`fix/release-readiness`, another session: test repairs and the escort and rivalry crash fix) and the side-work persistence on `claude/confident-curie-aky70o`. Older branches are obsolete (squash-merged or superseded).
+- `main` is at pull request 24 and deploys to https://veyra-burning.vercel.app (live site not checked since 21, the Footings). Start new work from `main`. Open work not on `main`, both drafts from other sessions: pull request 22 (`fix/release-readiness`: the escort and rivalry crash fix and test changes; merges cleanly with `main`) and pull request 25 (`feature/inventory-commerce`: commerce and inventory; conflicts with `main` in `css/style.css`, `js/main.js`, `js/missions.js` and `js/ui.js`). Older branches and pull requests 10 and 11 predate `main`.
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
@@ -16,10 +16,14 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 | What | State |
 |---|---|
 | Suite job `silt`, name-tag job | Passed on 2026-12-24 before the Footings release; it failed earlier. |
+| Suite jobs `deeplevels`, `interiors` | Failing, cause not settled (`QA_REPORT.md`, "Operation verification"). |
+| `quest-investigation`, `quest-escort`, `quest-rivalry`, `journey` | Not seen to pass (same section). |
+| Phone budget, `street:stillwater` | Over the draw-call limit (`QA_REPORT.md`, "The Footings"). |
+| Escort and rivalry quests: `step()` calls `marker` without the step, so the grain run and "Beaten to it" throw once their barge or chase step is up; a reload resumes the saved job into it | Reproduced on `main`. The fix in pull request 22 was checked in a browser (`QA_REPORT.md`); not merged, and neither quest was played to the end. From reading: the picture stops updating, and Pause then abandoning the job should clear it. |
 
 Fixed and merged (pull request 15): the other suite failures (`deeps`, `trade`, `quest-heist`, `quest-rescue`), `fleet.mjs`, and a crash when fighting the trade raiders.
 
-Not run since they were written or changed: `quest-investigation`, `quest-escort`, `quest-rivalry` (no result), `touch-*`, missions 2-8, `gfx`, `budget`, and every other suite job; see `QA_REPORT.md`.
+Not run since they were written or changed: `touch-*`, missions 2-8, `gfx`, `budget`, and every other suite job; see `QA_REPORT.md`.
 
 ## Problems and doubts (from reading, not from play)
 
@@ -58,12 +62,14 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Items, fleet, hangar, paint, modules | Integrated; items and hangar Node checks passed; `fleet.mjs` passes |
 | Save protection: damaged slots, backups, saving on leaving, full storage | Integrated; `saves` passed in the release run |
 | Safehouses, garage, Silencer, touch flight, the connected journey | Integrated, untested |
-| Side work kept across reload and death (on `claude/confident-curie-aky70o`, not on `main`) | Integrated; `jobsave` and `saves` passed |
+| Bounty warrants, the breakers' pit, skyline tags, more street encounters (pull request 18) | Integrated; `encounters` passed; `arena`, `bounty` and `rooftops` have no result in `QA_REPORT.md` |
+| Minimap with building footprints, new map screen (pull request 23) | Integrated; no result in `QA_REPORT.md` for this code |
+| Side work kept across reload and death | Integrated; `jobsave` passed, `saves` passed before the last change (`QA_REPORT.md`) |
 
 ## Structural gaps (2026-12-24, from reading the code, not from play)
 
-1. **Side work did not survive a reload or a death.** Fixed on `claude/confident-curie-aky70o`: board jobs, quests and calling chapters are saved, and going down rewinds a job instead of voiding it. Street one-offs, the pit and bounty warrants still end on death by design; the pit is also not saved.
-2. **The escort and rivalry quests crash on `main`** (`step()` calls `marker` without the step). Fixed in pull request 22; merge it first.
+1. **Side work did not survive a reload or a death.** Fixed in pull request 24: board jobs, quests and calling chapters are saved, and going down rewinds a job instead of voiding it. Street one-offs, the pit and bounty warrants still end on death by design; the pit is also not saved.
+2. **The escort and rivalry quests crash on `main`** (see "Known failures"). Pull request 22 holds the fix.
 3. **Faction standing barely matters.** It moves prices, some dialogue checks, one encounter weight and customs; nothing gives access, ambushes or street reactions (`ROADMAP.md` Phase 2 promises all three).
 4. **Character level barely matters.** It sets loot tier and a trade roll; no enemy, job or place reads it, so later play does not change.
 5. **Much of what is on `main` has never been seen working** (see "Known failures"): `deeplevels`, `interiors`, three quests, the journey, `touch-*`, `budget-*`.
@@ -74,7 +80,7 @@ Each item: branch from `main`, run the named jobs, record results in `QA_REPORT.
 
 | Order | Work | Files | Done when | Needs |
 |---|---|---|---|---|
-| 1 | Merge pull request 22 and this branch (ask the user), then finish the three unproven quests | `tests/quests.cjs`, `tests/pilot.js`, `js/quests.js` | `quest-investigation`, `-escort`, `-rivalry` and `jobsave` pass | user's word to merge |
+| 1 | Merge pull request 22 (ask the user), correct the `marker` sentence under "Jobs" in `CLAUDE.md`, then finish the three unproven quests | `tests/quests.cjs`, `tests/pilot.js`, `js/quests.js` | `quest-investigation`, `-escort`, `-rivalry` and `jobsave` pass | user's word to merge |
 | 2 | Settle the `deeplevels` and `interiors` failures: test or game | `tests/{deeplevels,interiors}.cjs`, `js/deeplevels.js`, `js/interiors.js` | both pass on two runs without weakened checks | 1 |
 | 3 | Full suite, at most three browsers, then `--accept` only if clean; record new failures | `tests/baseline.json` | every job passes or is listed with its cause | 1, 2 |
 | 4 | Standing has consequences: at `hostile`, that faction's sellers refuse or surcharge and its people attack or shun; at `sworn`, one perk each. Read through `standingName()` | new `js/factions.js`; hooks in `js/missions.js` `services`, `js/encounters.js` weights, `js/main.js` `ambient` | a new `tests/factions.cjs` shows each effect at both ends; `saves`, `npc`, `encounters` still pass | 3 |

@@ -2,10 +2,20 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Pull request 22 crash fix (2026-12-24, its head `579cfb2` merged with `main` at `4d58a12`)
+
+One-off browser scripts, not suite jobs and not kept in the repository, on copies of `main` and of the merge.
+
+- `main`: after taking the grain run or "Beaten to it" and boarding, `Cannot read properties of undefined (reading 'd')`. The same after saving on the grain run and reloading, and the next frame's step threw too.
+- Merge: the job markers read "Grain barge" and "Vantry"; after the reload "Grain barge", and the next step ran. `pilot.travel` took a taxi from Halden to Canopy Gardens.
+- `git merge-tree` of the merge: no conflicts; syntax check of every merged module and of `tests/pilot.js` clean.
+- Not run: `quest-escort`, `quest-rivalry`, `deeplevels`, `interiors`, or any other job with that pull request's test changes. Neither quest was played to the end.
+
 ## Side-work persistence (2026-12-24, branch `claude/confident-curie-aky70o`)
 
 - Passed on the final code: syntax check of every module; `node tests/jobsave.cjs` (a board job survives a reload and a death, dropping it sticks, a street encounter still ends on death, a calling chapter resumes at its checkpoint, a save without the new fields loads).
 - Passed before the last change to `js/missions.js` (which narrowed the death rewind): `node tests/saves.cjs`, all checks.
+- `arena`, `bounty`, `encounters` and `quests heist,rescue` were started on the final code and stopped at the user's word before finishing: no result.
 - The test calls `respawn()` directly rather than being killed in play. Not run: the full suite, a kept job replayed to completion after a reload, the pit exclusion by itself.
 
 ## The Footings (2026-12-24, branch `claude/affectionate-lovelace-8pfz1p`)
