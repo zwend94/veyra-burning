@@ -49,7 +49,7 @@ async function scene(p, s) {
       }
     }
     const key = (code, on) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code }));
-    if (s.kind === 'blade') { key('Digit4', 1); step(2); key('Digit4', 0); step(20); const c = document.getElementById('view'); c.dispatchEvent(new MouseEvent('mousedown', { button: 0 })); step(2); window.dispatchEvent(new MouseEvent('mouseup', { button: 0 })); step(7, 1 / 45); }
+    if (s.kind === 'blade') { key('Digit4', 1); step(2); key('Digit4', 0); step(20); const c = document.getElementById('view'); c.dispatchEvent(new MouseEvent('mousedown', { button: 0 })); step(2); window.dispatchEvent(new MouseEvent('mouseup', { button: 0 })); for (let i = 0; i < 9; i++) { VB.step(1 / 45); VB.draw(); } } // the swing trail is built from drawn frames
     if (s.kind === 'push') { key('KeyF', 1); step(2); key('KeyF', 0); step(4); }
     if (s.kind === 'cam' || s.kind === 'fly') {
       const pl = G.places.find(q => q.id === s.place), o = pl.cap && s.kind === 'fly' ? pl.pos : pl, eye = new V(o.x + s.off[0], o.y + s.off[1], o.z + s.off[2]), look = new V(o.x + s.at[0], o.y + s.at[1], o.z + s.at[2]);
