@@ -1,6 +1,6 @@
 // Walkable platforms hanging in Veyra: layout, props, colliders and walk points.
 import { vents } from './fx.js';
-import { THREE, Kit, mats, sign, rng } from './core.js';
+import { G, THREE, Kit, mats, sign, rng } from './core.js';
 
 export const DISTRICTS = [
   { id: 'halden', name: 'Halden Terrace', cx: 0, cz: 0, y: 0, blurb: 'Home port. Warm brick, loud cantinas, honest grease.' },
@@ -10,6 +10,8 @@ export const DISTRICTS = [
   { id: 'sump', name: 'The Sump', cx: -4, cz: 4, y: -480, blurb: 'Steam, neon and scrap beneath the city.' },
   { id: 'anchorage', name: 'The Anchorage', cx: 7, cz: 2, y: 30, blurb: 'Civil spaceport. Long queues, late departures, honest cargo, mostly.' },
   { id: 'hollow', name: 'The Hollow', cx: 0, cz: -7, y: -620, blurb: 'A hall of the Listeners. Nobody comes here. Something still does the listening.' },
+  { id: 'foundry', name: 'Ember Foundry', cx: -8, cz: 0, y: -240, blurb: 'Where the city melts itself down. Hard hats advised, not supplied.' },
+  { id: 'pier', name: 'Lantern Pier', cx: 10, cz: -4, y: 150, blurb: 'Open every evening. Winnings are not guaranteed, nor is the railing.' },
 ];
 
 const PI = Math.PI, H = PI / 2;
@@ -34,6 +36,10 @@ const STYLE = {
     walls: [0x4f6a70, 0x8a6a52, 0x6a6e78, 0x9a8a72], win: [0xffc070, 0x6ff0e0, 0xffe9c4], lamp: 0xff9a3a, folk: 60 },
   hollow: { deck: 0x94a4b2, glow: 0x4fd8d0, trim: 0x6f7e8e, rail: 0x5a6678, under: 0x2a3242,
     walls: [0x6f7e8e], win: [0x4fd8d0], lamp: 0x6fc4d8, folk: 0 },
+  foundry: { deck: 0x766c64, glow: 0xff6a1a, trim: 0xb0802a, rail: 0x6a5a4a, under: 0x2c2624,
+    walls: [0x6a3a2a, 0x54484a, 0x7a6248, 0x4a5058], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
+  pier: { deck: 0x8a6248, glow: 0xff5fa8, trim: 0xd9a441, rail: 0x8a5a68, under: 0x3a2c2a,
+    walls: [0x6b1f4a, 0x1f5a66, 0x8a4a2a, 0x4a2f68], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
 };
 
 // Rows run north (-z) to south. T tower, M market, P park, C centre, others are places (letter:door direction).
@@ -772,7 +778,7 @@ export function buildDistrict(def) {
       W.col(x, z, s * 2.2, s * 1.2, y - s * 1.3, y + s * 1.3);
     }
     function horn(x, y, z, e) {
-      W.cyl(x - e * 1.6, y, z, 1.5, 0.22, 3.2, 0x9a8a68, { rz: e * H, seg: 10 });
+      W.cyl(x - e * 1.6, y, z, 1.5, 0.22, 3.2, 0x7e8c9a, { rz: e * H, seg: 10 });
       W.add(halo, PALE, x - e * 3.2, y, z, 1.55, 1.55, 3, { ry: H });
       W.cyl(x - e * 3.14, y, z, 1.25, 1.25, 0.04, DEEP, { rz: H, seg: 10 });
       W.col(x - e * 1.7, z, 3.2, 3, y - 1.5, y + 1.5);
@@ -798,7 +804,7 @@ export function buildDistrict(def) {
     // chains from the rib ends
     for (const [x, z, y0, y1] of [[-9, 42, 8, 31], [8, 22, 12, 34], [-10, 2, 5, 33], [10, -38, 7, 33], [-8, -38, 14, 34], [13, 62, 9, 27]]) {
       for (let y = y0, i = 0; y < y1; y += 0.75, i++) W.b(x, z, i & 1 ? 0.14 : 0.5, i & 1 ? 0.5 : 0.14, y, y + 0.9, 0x3a3c42);
-      W.col(x, z, 0.4, 0.4, y0, y1); W.add(halo, 0x8a7a58, x, y0 - 0.8, z, 0.9, 0.9, 6, { ry: between(0, 1.5) });
+      W.col(x, z, 0.4, 0.4, y0, y1); W.add(halo, 0x6a7686, x, y0 - 0.8, z, 0.9, 0.9, 6, { ry: between(0, 1.5) });
     }
 
     function rubble(x, z) {
@@ -847,7 +853,7 @@ export function buildDistrict(def) {
     W.b(0, DZ, 1.8, 0.18, 2.85, 2.87, TEAL, { glow: 1.4 });
     W.spot('keystone', 0, DZ, 2.85);
     // the listening wall behind it
-    for (let x = -32; x <= 32; x += 8) { const h = 30 - x * x / 60 - R() * 3; W.solid(x, -112, 8.05, 3, 0, h, x & 8 ? MID : 0x7a7e80); W.b(x + 4, -110.2, 1.2, 0.8, 0, h - 3, DARK); }
+    for (let x = -32; x <= 32; x += 8) { const h = 30 - x * x / 60 - R() * 3; W.solid(x, -112, 8.05, 3, 0, h, x & 8 ? MID : 0x6a7888); W.b(x + 4, -110.2, 1.2, 0.8, 0, h - 3, DARK); }
     for (const [r, col, o] of [[13, PALE], [10, TEAL, { glow: 0.7 }], [7, PALE], [4.2, TEAL, { glow: 0.9 }], [1.8, PALE]]) ring(0, 15, -109.4, r, col, o);
     W.add(gem, TEAL, 0, 15, -109.6, 1.6, 2.4, 0.8, { glow: 1.3 });
     for (const e of [-1, 1]) { shell(e * 20, 9, -108.6, 3.4, e); horn(e * 31, 17, -109, e); }
@@ -862,11 +868,310 @@ export function buildDistrict(def) {
     W.node(-6, 84); W.node(6, 100);
     W.node(0, DZ + 16.5, 0.4); W.node(0, DZ + 13.5, 0.8); W.node(0, DZ + 10.5, 1.2); W.node(0, DZ + 6, 1.6);
     W.spot('spawn', 8, 94);
+    cavern();
     return finish([[0, 113]]);
+
+    // a shaft of cold rock around the hall, open above the landing ledge
+    function cavern() {
+      const ROCK = [0x1c2434, 0x232d40, 0x2b364a], V = rng(61207);
+      const vr = (a, b) => a + V() * (b - a), rock = () => ROCK[Math.floor(V() * 3)];
+      W.solid(0, 0, 288, 296, -4, -0.5, 0x222b3a);
+      for (let i = 0; i < 90; i++) { const e = i & 1 ? 1 : -1, x = e * vr(46, 120), z = vr(-125, 135), s = vr(1, 5); W.add(tapered, rock(), x, -0.5 + s * 0.3, z, s * vr(1, 2), s * 0.7, s, { ry: V() * 3 }); W.col(x, z, s, s, -0.5, -0.5 + s * 0.6); }
+      for (let f = 0; f < 4; f++) for (let u = -126; u <= 126; u += 28) {
+        const P = frame(0, 0, f), far = f ? 141 + vr(-3, 3) : 145, h = vr(62, 88);
+        P.solid(u, far, 31, 22, -30, h, rock());
+        const w = vr(9, 20), near = far - vr(10, 17), x = u + vr(-7, 7), top = vr(14, 52);
+        P.add(tapered, rock(), u + vr(-9, 9), vr(36, 60), far - 12, vr(8, 16), vr(14, 28), 8, { rz: PI + vr(-0.2, 0.2) });
+        if (!f && Math.abs(u) < 45) continue;
+        P.solid(x, near, w, 12, -6, top, rock());
+        P.add(tapered, rock(), x, top + 6, near + 1, w * 0.9, 12, 11);
+        if (V() < 0.3) { P.b(x + vr(-3, 3), near - 6.1, 0.35, 0.15, 2, top * vr(0.5, 0.9), 0x2fa8b0, { glow: 0.6 }); P.add(gem, 0x3fd0c8, x, 1.2, near - 8, 0.9, 2.6, 0.9, { glow: 0.8, rz: 0.3 }); }
+      }
+      // broken vault: the hole over the ledge is where ships come and go
+      for (let x = -135; x <= 135; x += 30) for (let z = -135; z <= 135; z += 30) {
+        const open = Math.abs(x) < 46 && z > 60, gap = V() < 0.07 && Math.abs(x) < 100 && Math.abs(z) < 100;
+        if (open || gap) continue;
+        const y = 80 - 16 * (Math.max(Math.abs(x), Math.abs(z)) / 135) ** 2 + vr(-4, 4), t = vr(6, 11), w = vr(30, 33), d = vr(30, 33);
+        W.solid(x, z, w, d, y, y + t, rock());
+        if (V() < 0.6) { const l = vr(5, 15), s = vr(4, 11); W.add(tapered, rock(), x + vr(-9, 9), y - l / 2 + 0.5, z + vr(-9, 9), s, l, s, { rz: PI }); }
+      }
+      for (let i = 0; i < 26; i++) {
+        const a = i / 25, x = i < 9 ? -46 + vr(-4, 3) : i < 18 ? 46 + vr(-3, 4) : -44 + (i - 18) * 12.5, z = i < 9 ? 62 + i * 10 : i < 18 ? 62 + (i - 9) * 10 : 60 + vr(-3, 4);
+        W.add(tapered, rock(), x, 66 + vr(-3, 6) + a, z, vr(5, 11), vr(7, 16), vr(5, 11), { rz: PI + vr(-0.5, 0.5), ry: vr(0, 3) });
+      }
+      // pale daylight falling through the hole: two soft open cones, brightest at the top
+      for (const [top, bot, k] of [[30, 17, 0.55], [17, 9, 0.8]]) {
+        const g = new THREE.CylinderGeometry(top, bot, 92, 20, 4, true), p = g.attributes.position, c = [];
+        for (let i = 0; i < p.count; i++) { const v = k * 0.11 * ((p.getY(i) + 46) / 92) ** 1.4 + 0.006; c.push(v * 0.75, v * 0.92, v * 1.15); }
+        g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        m.position.set(0, 46, 113); group.add(m);
+      }
+    }
+  }
+
+  function foundry() {
+    const EMBER = 0xff6a1a, HOT = 0xffb040, IRON = 0x34302e, RUST = 0x7a4a30, STEEL = 0x55585e, OCHRE = 0xb0802a;
+    const glowQuad = (x, z, w, d, y, col, g) => W.add(quad, col, x, y, z, w, d, 1, { rx: -H, glow: g });
+    const vent = (x, z) => { W.b(x, z, 1.6, 1.6, 0, 0.06, 0x202024); for (let i = -2; i < 3; i++) W.b(x + i * 0.3, z, 0.12, 1.4, 0.06, 0.09, STEEL); vents.push([ox + x, oy + 0.1, oz + z]); };
+    W.col(0, 0, 240, 240, -10, 0); W.b(0, 0, 240, 240, -10, -0.05, S.under); W.add(quad, S.deck, 0, 0, 0, 240, 240, 1, { rx: -H }); keel(240, 240);
+    for (let v = -100; v <= 100; v += 20) { W.add(quad, 0x342f2c, v, 0.012, 0, 0.3, 240, 1, { rx: -H }); W.add(quad, 0x342f2c, 0, 0.016, v, 240, 0.3, 1, { rx: -H }); }
+    for (let f = 0; f < 4; f++) {
+      const P = frame(0, 0, f);
+      P.b(0, 120.2, 240, 0.5, -1.4, -0.7, OCHRE);
+      for (let x = -108; x <= 108; x += 12) { P.b(x, 120.15, 1.2, 0.6, -10, -1.4, IRON); P.win(x + 6, -5, 120.08, 5, 1, pk(S.win), 0, { glow: 0.85 }); }
+      P.col(0, 119.7, 239.6, 0.3, 0, 1.1); P.b(0, 119.7, 239.6, 0.16, 1, 1.12, S.rail); P.b(0, 119.7, 239.6, 0.08, 0.55, 0.63, S.rail);
+      for (let x = -116; x <= 116; x += 8) P.b(x, 119.7, 0.16, 0.2, 0, 1.05, IRON);
+    }
+    const pads = [[0, 90], [-62, 90], [62, 90]];
+    for (const [x, z] of pads) {
+      W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x343236, { seg: 28 }); W.add(padRing, EMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.2 }); W.add(padRing, OCHRE, x, 0.07, z, 0.55, 0.55, 0.25, { rx: H });
+    }
+
+    // crucible towers
+    for (const x of [-12, 28, 68]) {
+      const z = -92;
+      W.cyl(x, 1.5, z, 10.5, 11, 3, IRON, { seg: 12 }); W.cyl(x, 14, z, 7.5, 9.5, 22, RUST, { seg: 12 }); W.cyl(x, 27.5, z, 9, 7.5, 5, IRON, { seg: 12 });
+      for (const y of [8, 16]) W.cyl(x, y, z, 9.6 - y * 0.08, 9.7 - y * 0.08, 1, IRON, { seg: 12 });
+      W.cyl(x, 30.1, z, 7.6, 7.6, 0.3, EMBER, { seg: 12, glow: 1.5 }); W.cyl(x, 23, z, 8.05, 8.15, 0.5, EMBER, { seg: 12, glow: 1 });
+      W.col(x, z, 17, 17, 0, 30);
+      W.b(x, z + 10.9, 4, 0.4, 0, 3.2, IRON); W.b(x, z + 11.15, 2.4, 0.15, 0, 2, HOT, { glow: 1.8 });
+      W.add(gem, 0x6a625c, x + 2, 34, z, 7, 5, 7); W.add(gem, 0x7a726a, x + 5, 39, z - 2, 9, 6, 9, { ry: 1 });
+    }
+    for (const x of [-98, -76]) { W.cyl(x, 24, -100, 2.6, 4, 48, 0x6a3a2a, { seg: 10 }); W.col(x, -100, 6.5, 6.5, 0, 48); for (const y of [16, 32, 47]) W.cyl(x, y, -100, 4.1 - y * 0.028, 4.1 - y * 0.028, 1.2, IRON, { seg: 10 }); W.add(gem, 0xff4a3a, x, 49.4, -100, 1.2, 1.2, 1.2, { glow: 2.2 }); W.add(gem, 0x7a726a, x + 2, 54, -100, 7, 5, 7); }
+
+    // slag channels: low curbs either side of a glowing bed
+    const curb = (x, z, w, d) => W.solid(x, z, w, d, 0, 0.4, IRON);
+    for (const x of [-12, 28, 68]) { glowQuad(x, -71, 2.4, 20, 0.07, EMBER, 2.2); for (const e of [-1, 1]) curb(x + e * 1.5, -71.9, 0.6, 18.2); }
+    glowQuad(28, -61, 82.4, 2.4, 0.08, EMBER, 2.2);
+    for (const [a, b] of [[-13.2, -13.8 + 0.6], [-10.8, 26.8], [29.2, 66.8], [69.2, 69.8]]) if (b - a > 1) curb((a + b) / 2, -62.5, b - a, 0.6);
+    for (const [a, b] of [[-13.2, 50.8], [53.2, 69.2]]) curb((a + b) / 2, -59.5, b - a, 0.6);
+    glowQuad(52, -47, 2.4, 26, 0.09, EMBER, 2.2); for (const e of [-1, 1]) curb(52 + e * 1.5, -47.4, 0.6, 23.6);
+
+    // the slag pit and the pour
+    for (const e of [-1, 1]) { W.solid(52 + e * 14.75, -20, 1.5, 31, 0, 1.2, 0x4a4240); W.solid(52, -20 + e * 14.75, 28, 1.5, 0, 1.2, 0x4a4240); W.b(52 + e * 14.75, -20, 1.6, 31.1, 0.7, 0.95, OCHRE); }
+    glowQuad(52, -20, 28, 28, 0.15, 0xe04a10, 1.5);
+    for (let i = 0; i < 16; i++) { const x = 52 + between(-11, 11), z = -20 + between(-11, 11); W.add(quad, i < 6 ? HOT : 0x3a1a10, x, 0.2 + i * 0.006, z, between(2, 6), between(1.5, 5), 1, { rx: -H, rz: R() * 3, ...(i < 6 ? { glow: 1.3 } : {}) }); }
+    for (const x of [32, 72]) { for (const z of [-24, -16]) W.solid(x, z, 1.4, 1.4, 0, 25, OCHRE); W.b(x, -20, 1, 8, 12, 13, IRON); }
+    for (const z of [-23, -17]) W.solid(52, z, 42, 1, 25, 26.6, OCHRE);
+    W.b(46, -20, 4, 8, 26.6, 28, IRON); for (const z of [-23, -17]) W.b(46, z, 0.2, 0.2, 18, 25, 0x1c1c20);
+    W.cyl(46, 16, -20, 4.6, 3.4, 6.5, 0x3a3236, { seg: 12, rz: -0.75 }); W.cyl(48.3, 18.5, -20, 4, 4, 0.3, HOT, { seg: 12, rz: -0.75, glow: 1.5 }); W.col(46, -20, 9, 9, 12, 21);
+    for (let i = 0; i < 12; i++) { const u = i / 11, x = 50.5 + u * 6, y = 17 - 16.6 * u * u; W.add(unit, i & 1 ? HOT : EMBER, x, y - 0.8, -20, 1.1 - u * 0.3, 2.9, 1.1 - u * 0.3, { glow: 1.9, rz: u * 0.6 }); }
+    for (let i = 0; i < 10; i++) W.add(gem, HOT, 56.5 + between(-2.5, 2.5), between(0.4, 2), -20 + between(-2.5, 2.5), 0.5, 0.5, 0.5, { glow: 2 });
+    W.spot('pour', 52, 0);
+
+    // rolling mill: a long shed open at both ends
+    for (const e of [-1, 1]) {
+      const x = -46 + e * 17;
+      W.solid(x, -2, 1, 100, 0, 14, 0x5a4a44); W.b(x, -2, 1.2, 100.1, 0, 1.2, IRON);
+      for (let z = -46; z <= 42; z += 11) { W.b(x + e * 0.55, z, 0.15, 6, 6, 10, EMBER, { glow: 0.7 }); W.b(x - e * 0.55, z, 0.15, 6, 8, 10, HOT, { glow: 0.8 }); W.b(x, z + 5.5, 1.6, 1, 0, 14, STEEL); }
+      for (const z of [-52, 48]) W.b(x, z, 1.8, 0.6, 0, 3, OCHRE);
+    }
+    W.solid(-46, -2, 36, 100.4, 14, 15, 0x3a3436); W.solid(-46, -2, 14, 90, 15, 18, 0x54484a); W.b(-46, -2, 15, 92, 18, 18.6, IRON);
+    for (const x of [-53.1, -38.9]) W.b(x, -2, 0.15, 86, 15.8, 17, HOT, { glow: 0.9 });
+    for (const x of [-52, -40]) W.b(x, -2, 0.5, 90, 13.8, 14, 0xffd9a0, { glow: 1.3 });
+    for (const z of [-52.3, 48.3]) W.b(-46, z, 34, 0.5, 11, 14, IRON);
+    W.sign('ROLLING MILL', 14, '#ffa53d', -46, 12.5, 48.7);
+    W.solid(-57, -4, 5, 78, 0, 0.9, IRON);
+    for (let z = -41; z <= 33; z += 3.4) W.cyl(-57, 1.05, z, 0.35, 0.35, 4.6, STEEL, { rz: H, seg: 6 });
+    for (const z of [-30, -6, 18]) W.solid(-57, z, 2, 7, 1.3, 1.8, EMBER, { glow: 1.3 });
+    for (const z of [-18, 8]) { for (const e of [-1, 1]) W.solid(-57 + e * 3.6, z, 1.4, 3, 0, 6, OCHRE); W.solid(-57, z, 8.6, 3, 6, 7.2, OCHRE); for (const y of [2.8, 4.4]) W.cyl(-57, y, z, 0.8, 0.8, 5.8, STEEL, { rz: H, seg: 8 }); }
+    console_(W, -34, -20, HOT); crates(W, -32, 30); barrel(W, -31.5, -40, RUST);
+    W.lamp(-44, 9, -26, 0xff9a4a); W.lamp(-44, 9, 22, 0xff9a4a);
+    W.spot('mill', -44, -4);
+
+    // ore hoppers, heaps and the conveyor into the mill
+    for (const z of [-44, -18, 8]) {
+      for (const a of [-1, 1]) for (const b of [-1, 1]) W.solid(-96 + a * 4, z + b * 4, 0.8, 0.8, 0, 9, STEEL);
+      W.solid(-96, z, 10, 10, 9, 13, RUST); W.b(-96, z, 10.4, 10.4, 12.4, 13.2, OCHRE); W.add(tapered, IRON, -96, 7, z, 9, 4, 9, { rz: PI });
+      W.add(tapered, 0x4a342c, -96, 1.2, z, 6, 2.4, 6); W.col(-96, z, 4.4, 4.4, 0, 2);
+      W.add(gem, 0x5a3a2a, -96, 13.6, z, 7, 3, 7);
+    }
+    for (const z of [-44, 8]) { W.solid(-78, z, 26, 1.8, 6, 6.6, IRON); W.solid(-76, z, 0.7, 0.7, 0, 6, STEEL); for (let x = -90; x <= -66; x += 3) W.add(gem, 0x5a3a2a, x, 7, z, 1.4, 0.9, 1.4, { ry: x }); }
+    for (const [x, z] of [[-106, 30], [-96, 36], [-108, 44]]) { W.add(tapered, 0x4a342c, x, 1.6, z, 9, 3.2, 8, { ry: x }); W.col(x, z, 6, 5.5, 0, 2.6); W.col(x, z, 8, 7, 0, 1.2); }
+
+    // shift office
+    W.solid(-98, 66, 20, 14, 0, 6, 0x6a5a48); W.b(-98, 66, 21, 15, 6, 6.5, IRON); W.b(-87.95, 66, 0.1, 2.4, 0, 3, 0x1c1a1c); W.b(-87.9, 66, 0.1, 2.8, 3, 3.25, EMBER, { glow: 1.4 });
+    for (const z of [61.5, 70.5]) W.win(-87.93, 2.6, z, 4, 2, 0xffc070, H, { glow: 0.9 });
+    for (let x = -105; x <= -91; x += 4.6) W.win(x, 2.6, 73.07, 2.8, 1.8, pk(S.win), 0, { glow: 0.8 });
+    W.sign('SHIFT OFFICE', 9, '#ffd860', -87.7, 4.6, 66, H);
+    W.spot('office', -83, 66);
+
+    // travelling gantry crane over the plate yard
+    for (const x of [46, 108]) for (const z of [26, 44]) { W.solid(x, z, 1.6, 1.6, 0, 20, OCHRE); W.b(x, z, 2.4, 2.4, 0, 0.8, IRON); }
+    for (const z of [26, 44]) W.solid(77, z, 66, 1.4, 20, 22, OCHRE);
+    W.solid(72, 35, 5, 20, 22, 23.6, IRON); W.b(72, 35, 3, 3, 19.5, 22, STEEL);
+    for (const e of [-1, 1]) W.b(72 + e * 3.5, 35, 0.15, 0.15, 9.5, 19.5, 0x1c1c20);
+    W.solid(72, 35, 10, 5, 8, 9.5, 0x6a6e74); W.b(72, 37.55, 9, 0.1, 8.5, 9, EMBER, { glow: 1 });
+    for (const [x, z, n] of [[62, 34, 3], [88, 36, 2], [98, 31, 4]]) for (let i = 0; i < n; i++) W.solid(x, z, 8, 4.5, i * 0.45, i * 0.45 + 0.4, i & 1 ? 0x6a6e74 : 0x7a5a48);
+    W.sign('EMBER FOUNDRY', 26, '#ff7a2a', 77, 24.5, 45, 0);
+    W.spot('crane', 72, 46);
+
+    // catwalk along the east side, nine steps up from the south
+    for (let i = 1; i <= 9; i++) { const z = 20.1 - (i - 0.5) * 0.9; W.solid(100, z, 4, 0.9, 0, i * 0.5, i & 1 ? STEEL : 0x626670); W.node(100, z, i * 0.5); }
+    W.solid(100, -22, 4, 68, 4.1, 4.5, STEEL); W.solid(86, -44, 24, 4, 4.1, 4.5, STEEL);
+    for (const [x, z, w, d] of [[102.1, -22, 0.15, 68], [97.9, -15, 0.15, 54], [97.9, -51, 0.15, 10], [86, -41.9, 24, 0.15], [86, -46.1, 24, 0.15], [73.9, -44, 0.15, 4], [100, -56.1, 4, 0.15]]) {
+      W.col(x, z, w, d, 4.5, 5.6); W.b(x, z, w, d, 5.45, 5.6, OCHRE); W.b(x, z, w, d, 4.95, 5.02, OCHRE);
+      for (let t = 0; t <= Math.max(w, d); t += 3.4) W.b(w > d ? x - w / 2 + t : x, w > d ? z : z - d / 2 + t, 0.14, 0.14, 4.5, 5.5, IRON);
+    }
+    for (const [x, z] of [[101.5, -54], [101.5, -34], [101.5, -14], [101.5, 6], [76, -44], [90, -45.5]]) W.solid(x, z, 0.6, 0.6, 0, 4.1, IRON);
+    W.node(100, 22.5); W.node(100, 6, 4.5); W.node(100, -18, 4.5); W.node(100, -44, 4.5); W.node(80, -44, 4.5);
+
+    for (const [x, z] of [[-24, -56], [10, -40], [16, 40], [-80, 28], [84, -76], [-20, 62]]) vent(x, z);
+    for (const [x, z] of [[2, -30], [14, -30], [8, 8], [-10, 34]]) crates(W, x, z);
+    for (const [x, z] of [[18, -8], [19.2, -8], [18.6, -6.8], [-20, -34], [86, -6]]) barrel(W, x, z, pk([RUST, OCHRE, 0x55585e]));
+    for (const z of [-4, 22]) { W.solid(8, z + 14, 3.2, 5, 0.5, 2.2, IRON); W.b(8, z + 14, 2.6, 4.4, 2.2, 2.35, EMBER, { glow: 1.2 }); W.b(8, z + 14, 2.8, 4, 0.1, 0.5, STEEL); }
+    for (const x of [6.6, 9.4]) W.b(x, 24, 0.2, 76, 0, 0.1, STEEL);
+    for (const [x, z] of [[-24, -40], [40, 14], [-20, 50], [30, 56], [92, 56], [-80, 56], [80, -68]]) { lampPost(W, x, z); W.lamp(x, 4.6, z); }
+    W.lamp(52, 6, -20, EMBER); W.lamp(28, 6, -68, EMBER); W.lamp(77, 8, 35); W.lamp(-84, 4, 66, 0xffc070); W.lamp(-12, 6, -76, EMBER);
+
+    for (const [type, x, z, yaw] of [['skycar', -31, 100, 0], ['skycar', 31, 100, PI], ['wasp', -82, 46, H], ['wasp', 94, 68, -H]]) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw });
+    for (const z of [-54, -28, 0, 28, 56]) { W.node(-20, z); W.node(26, z); }
+    for (const [x, z] of [[-44, -64], [-44, -30], [-44, -4], [-44, 24], [-44, 58], [-72, -30], [-72, 30], [-82, 66], [0, 68], [46, 62], [72, 52], [52, 4], [80, -20], [80, 6], [44, -72], [-76, -68]]) W.node(x, z);
+    W.spot('spawn', 18, 106);
+    return finish(pads);
+  }
+
+  function pier() {
+    const PINK = 0xff5fa8, TEAL = 0x43e0d4, AMBER = 0xffb02e, WOOD = [0x8a6248, 0x7a543c, 0x96704e], DARK = 0x3a2a26;
+    const neon = () => pk([PINK, TEAL, AMBER]);
+    // decks are [x0, z0, x1, z1, landing]; they touch and never overlap
+    const DECKS = [[-120, -18, 84, 18], [-152, -18, -120, 18, 1], [-104, -76, -52, -18], [-36, -48, 48, -18], [-28, 18, 8, 58], [84, -46, 138, 46], [36, 18, 68, 50, 1], [96, -78, 128, -46, 1]];
+    const on = (x, z) => DECKS.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+    for (const [x0, z0, x1, z1, landing] of DECKS) {
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
+      W.col(cx, cz, w, d, -2, 0); W.b(cx, cz, w, d, -1.6, -0.05, DARK);
+      for (let z = z0, i = 0; z < z1; z += 2, i++) W.add(quad, WOOD[i % 3], cx, 0, z + 1, w, 1.92, 1, { rx: -H });
+      for (const [x, z, ex, ez, len] of [[cx, z0, 0, -1, w], [cx, z1, 0, 1, w], [x0, cz, -1, 0, d], [x1, cz, 1, 0, d]]) {
+        const n = Math.round(len / 2);
+        for (let i = 0; i < n; i++) {
+          const t = (i + 0.5) * len / n - len / 2, px = x + (ez ? t : 0), pz = z + (ex ? t : 0), L = len / n;
+          if (on(px + ex * 0.6, pz + ez * 0.6)) continue;
+          W.b(px, pz, ez ? L : 0.25, ex ? L : 0.25, -1.3, -0.9, neon(), { glow: 0.9 });
+          if (landing) continue;
+          const bx = px - ex * 0.2, bz = pz - ez * 0.2, rw = ez ? L : 0.2, rd = ex ? L : 0.2;
+          W.col(bx, bz, rw, rd, 0, 1.1); W.b(bx, bz, rw, rd, 1, 1.12, S.rail); W.b(bx, bz, rw, rd, 0.55, 0.62, S.rail); W.b(bx, bz, 0.2, 0.2, 0, 1.05, DARK);
+        }
+      }
+      for (let x = x0 + 4; x < x1; x += 22) for (const z of [z0 + 3, z1 - 3]) { const l = between(14, 30); W.b(x, z, 1.1, 1.1, -l, -1.6, 0x2c2220); W.add(gem, neon(), x, -l - 0.6, z, 0.9, 1.2, 0.9, { glow: 1.5 }); }
+      if (landing) { W.add(padRing, TEAL, cx, 0.08, cz, 1, 1, 1, { rx: H, glow: 1.4 }); W.add(padRing, PINK, cx, 0.07, cz, 0.55, 0.55, 0.3, { rx: H, glow: 0.9 }); }
+    }
+    const bot = -900 - def.y;
+    for (const [x, z] of [[-78, -30], [6, -4], [106, 0]]) { W.cyl(x, (bot - 2) / 2, z, 5, 4, -2 - bot, S.under, { seg: 8 }); for (let y = -30; y > bot + 10; y -= 60) W.cyl(x, y, z, 6.4, 6.4, 2, 0x2a2024, { seg: 8 }); W.b(x, z, 22, 22, -6, -2, S.under); }
+
+    function string(x0, z0, y0, x1, z1, y1, n, sag) {
+      let ax = x0, ay = y0, az = z0;
+      for (let i = 1; i <= n; i++) {
+        const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - sag * 4 * u * (1 - u), z = z0 + (z1 - z0) * u, dx = x - ax, dy = y - ay, dz = z - az, L = Math.hypot(dx, dy, dz);
+        W.add(unit, 0x1c1c20, ax + dx / 2, ay + dy / 2, az + dz / 2, 0.05, 0.05, L, { ry: Math.atan2(dx, dz), rx: -Math.atan2(dy, Math.hypot(dx, dz)), flat: true });
+        if (i < n) W.add(gem, [PINK, TEAL, AMBER][i % 3], x, y - 0.45, z, 0.55, 0.7, 0.55, { glow: 1.6 });
+        ax = x; ay = y; az = z;
+      }
+    }
+    for (let x = -100, i = 0; x <= 80; x += 18, i++) {
+      for (const z of [-16.8, 16.8]) { W.solid(x, z, 0.35, 0.35, 0, 7.4, DARK); W.b(x, z, 0.6, 0.6, 7.4, 7.7, S.trim); }
+      string(x, -16.8, 7.3, x, 16.8, 7.3, 14, 1.6);
+      if (x < 80) { const z = i & 1 ? 16.8 : -16.8; string(x, z, 7.3, x + 18, z, 7.3, 7, 0.9); }
+    }
+
+    // entrance arch
+    for (const e of [-1, 1]) { W.solid(-116, e * 10, 1.2, 1.2, 0, 9, 0x4a2f48); W.b(-116, e * 10, 1.35, 1.35, 3, 3.3, PINK, { glow: 1.4 }); W.add(gem, AMBER, -116, 13.4, e * 10, 1.4, 2, 1.4, { glow: 1.8 }); }
+    W.b(-116, 0, 0.8, 21.6, 8, 12.4, 0x241828); W.b(-116, 0, 1, 21.8, 12.4, 12.7, TEAL, { glow: 1.3 }); W.b(-116, 0, 1, 21.8, 7.7, 8, PINK, { glow: 1.3 }); W.col(-116, 0, 1, 21.6, 7.7, 12.7);
+    for (const e of [-1, 1]) W.sign('LANTERN PIER', 18, '#ff6ab4', -116 + e * 0.55, 10.2, 0, e * H);
+
+    // arcade row
+    ['RING TOSS', 'DICE', 'WIN A FISH', 'DARTS', 'LUCKY SEVENS'].forEach((name, i) => {
+      const x = -28 + i * 16, col = [PINK, TEAL, AMBER][i % 3], wall = S.walls[i % 4], css = ['#ff6ab4', '#6ff0e0', '#ffb45e'][i % 3];
+      W.solid(x, -45.6, 11, 0.5, 0, 4.6, wall); for (const e of [-1, 1]) { W.solid(x + e * 5.25, -42, 0.5, 7, 0, 4.6, wall); W.b(x + e * 5.25, -38.45, 0.3, 0.12, 0, 4.6, col, { glow: 1.3 }); }
+      for (let k = 0; k < 7; k++) W.b(x - 4.8 + k * 1.6, -41.5, 1.6, 8.6, 4.6, 4.9, k & 1 ? 0xf0e0d0 : wall);
+      W.col(x, -41.5, 11.2, 8.6, 4.6, 4.9);
+      W.solid(x, -39, 10, 0.9, 0, 1.05, 0x6a4432); W.b(x, -39, 10.2, 1.05, 1.05, 1.15, S.trim); W.b(x, -38.5, 9.6, 0.06, 0.15, 0.25, col, { glow: 1.2 });
+      W.b(x, -37.4, 10.4, 0.3, 4.9, 6.6, 0x1c1420); W.sign(name, 9, css, x, 5.75, -37.2);
+      for (let k = -3; k <= 3; k++) W.add(gem, neon(), x + k * 1.35, 3.4 + (k & 1) * 0.3, -45, 0.6, 0.8, 0.6, { glow: 1.1 });
+      if (i === 0) for (let k = -4; k <= 4; k++) { W.cyl(x + k, 1.5, -39, 0.07, 0.1, 0.7, TEAL, { seg: 5 }); if (k % 3 === 0) W.add(halo, PINK, x + k, 1.3, -39, 0.35, 0.35, 0.35, { rx: H, glow: 1.2 }); }
+      else if (i === 1 || i === 4) for (let k = -2; k <= 2; k++) W.b(x + k * 1.7, -39, 0.35, 0.35, 1.15, 1.5, 0xf0e8d8);
+      else for (let k = -1; k <= 1; k++) for (const [r, c] of [[1, 0xf0e8d8], [0.65, 0xc43a4a], [0.3, 0xf0e8d8]]) W.cyl(x + k * 3, 2.2, -45.3 + (1 - r) * 0.12, r, r, 0.08, c, { rx: H, seg: 12 });
+    });
+    W.sign('WIN SOMETHING', 12, '#6ff0e0', 4, 8.6, -45.8);
+    for (const x of [-1, 9]) W.solid(x, -45.8, 0.3, 0.3, 4.6, 8, DARK);
+    W.spot('arcade', 4, -30);
+
+    // open-air stage
+    W.solid(110.5, 0, 3, 36, 0, 0.5, 0x5a3a48); W.solid(123, 0, 22, 40, 0, 1, 0x6a4458); W.add(quad, 0x7a5266, 123, 1.01, 0, 22, 40, 1, { rx: -H });
+    W.b(111.95, 0, 0.15, 40, 0.75, 0.9, AMBER, { glow: 1.6 });
+    for (const x of [113, 133]) for (const z of [-20.5, 20.5]) W.solid(x, z, 0.8, 0.8, 0, 11, DARK);
+    for (let k = -5; k <= 5; k++) W.b(123, k * 3.9, 23, 3.9, 11 + (k & 1) * 0.25, 11.5 + (k & 1) * 0.25, k & 1 ? 0x8a2f60 : 0x2b6e73);
+    W.col(123, 0, 23, 43, 11, 11.75); W.b(111.4, 0, 0.2, 43, 10.6, 11, PINK, { glow: 1.3 });
+    W.solid(134.5, 0, 0.6, 38, 1, 10, 0x3a1c3c); for (let z = -17; z <= 17; z += 2.6) W.b(134.15, z, 0.2, 1.3, 1, 9.6, 0x5a2450);
+    for (const [r, c] of [[4.2, AMBER], [3, PINK]]) W.add(halo, c, 133.9, 6, 0, r, r, 2, { ry: H, glow: 1.3 });
+    for (const z of [-16, 16]) { W.solid(115, z, 1.8, 2, 1, 3.4, 0x1c1a20); W.win(114.05, 2.2, z, 1.2, 1.2, 0x44404c, -H); }
+    W.sign('THE PAPER MOON', 16, '#ffb45e', 111.2, 12.8, 0, -H);
+    for (const x of [93, 100]) for (const z of [-12, -4, 4, 12]) bench(W, x, z, false);
+    for (const z of [-20, 20]) { string(86, z * 2, 6, 113, z, 10.8, 12, 1.5); W.solid(86, z * 2, 0.35, 0.35, 0, 6.2, DARK); }
+    W.spot('stage', 121, 0, 1);
+
+    // duelling ring
+    const RX = -10, RZ = 40;
+    W.cyl(RX, 0.02, RZ, 8, 8, 0.03, 0x4a2a40, { seg: 32 });
+    for (const [r, c] of [[8, PINK], [5.4, TEAL], [1.4, AMBER]]) W.add(flat, c, RX, 0.06, RZ, r, r, 1, { rx: -H, glow: 1 });
+    for (let i = 0; i < 12; i++) { const a = i * PI / 6 + PI / 12, x = RX + Math.cos(a) * 8.8, z = RZ + Math.sin(a) * 8.8; W.solid(x, z, 0.4, 0.4, 0, 0.75, DARK); W.add(gem, i & 1 ? PINK : TEAL, x, 0.95, z, 0.4, 0.45, 0.4, { glow: 1.6 }); }
+    for (const x of [-24, 4]) for (const z of [30, 52]) W.solid(x, z, 0.35, 0.35, 0, 6.4, DARK);
+    for (const z of [30, 52]) string(-24, z, 6.3, 4, z, 6.3, 12, 1.2);
+    for (const x of [-22, 2]) bench(W, x, 42, false);
+    W.spot('duelring', RX, RZ);
+
+    // food stalls
+    for (const [x, col] of [[-91, 0xc43a6a], [-55, 0x2b8a80], [-37, 0xd9861f], [17, 0x8a4ad0], [75, 0xc43a6a]]) stall(W, x, 13.2, PI, col);
+    W.sign('FRIED THINGS', 7, '#ffb45e', -46, 5.4, 15.2, PI); W.sign('SWEET ICE', 6, '#6ff0e0', 75, 4.6, 11);
+    for (const x of [-20, 36]) table(W, x, 8, 0.9);
+
+    // observation wheel: the landmark turns, its solid rim and legs stay put
+    const HX = -80, HY = 31, HZ = -54, RAD = 25;
+    for (const dz of [-4.5, 4.5]) for (const e of [-1, 1]) {
+      const run = e * 14, len = Math.hypot(run, HY);
+      W.add(unit, 0x8a5a9a, HX + run / 2, HY / 2, HZ + dz, 1.3, len, 1.3, { rz: Math.atan2(run, HY) });
+      for (let i = 0; i < 8; i++) W.col(HX + run * (1 - (i + 0.5) / 8), HZ + dz, 2.6, 1.3, HY * i / 8, HY * (i + 1) / 8);
+      W.b(HX + run, HZ + dz, 3, 3, 0, 0.8, DARK);
+    }
+    W.cyl(HX, HY, HZ, 1.2, 1.2, 11, S.trim, { rx: H, seg: 10 });
+    for (let i = 0; i < 24; i++) { const a = i * PI / 12; W.col(HX + Math.cos(a) * RAD, HZ, 4.2, 5, HY + Math.sin(a) * RAD - 2.1, HY + Math.sin(a) * RAD + 2.1); }
+    const Q = new Kit(), rim = new THREE.TorusGeometry(RAD, 0.35, 4, 48).toNonIndexed();
+    for (const z of [-2, 2]) Q.add(rim, 0xc8b8d8, 0, 0, z, 1, 1, 1);
+    for (let i = 0; i < 12; i++) {
+      const a = i * PI / 6, c = Math.cos(a), s = Math.sin(a);
+      for (const z of [-2, 2]) Q.add(unit, 0x9a86b0, c * RAD / 2, s * RAD / 2, z, RAD, 0.25, 0.25, { rz: a });
+      Q.add(unit, i & 1 ? PINK : TEAL, c * RAD * 0.55, s * RAD * 0.55, 2.3, RAD * 0.8, 0.14, 0.1, { rz: a, glow: 1.2 });
+      Q.add(blob, [0xc43a6a, 0x2b8a80, 0xd9861f][i % 3], c * RAD, s * RAD, 0, 3.8, 3.8, 3.4);
+      Q.add(halo, AMBER, c * RAD, s * RAD, 1.75, 1.3, 1.3, 2, { glow: 1.3 });
+    }
+    for (let i = 0; i < 48; i++) { const a = i * PI / 24; Q.add(gem, [PINK, AMBER, TEAL][i % 3], Math.cos(a) * RAD, Math.sin(a) * RAD, 2.5, 0.7, 0.7, 0.7, { glow: 1.7 }); }
+    Q.add(gem, AMBER, 0, 0, 6, 3, 3, 1.4, { glow: 1.6 });
+    const spin = Q.build({ mat: mats.hull }); spin.position.set(HX, HY, HZ); group.add(spin);
+    spin.traverse(m => { if (m.isMesh) m.onBeforeRender = () => { spin.rotation.z = G.time * 0.05; }; });
+    kiosk(W, -60, -34, 0); W.sign('THE SLOW WHEEL', 11, '#6ff0e0', HX, 3.4, -42);
+    for (const e of [-1, 1]) W.solid(HX + e * 6, -42.1, 0.3, 0.3, 0, 4.4, DARK);
+    W.b(HX, -42.2, 12, 0.15, 2.4, 4.4, 0x1c1420); W.col(HX, -42.2, 12, 0.2, 2.4, 4.4);
+    W.spot('wheel', HX, -36);
+
+    for (const [x, z] of [[-70, 13], [56, -13], [-97, -24]]) vending(W, x, z, z > 0 ? PI : 0);
+    for (const [x, z] of [[-100, -60], [44, -44], [134, 40], [90, -42]]) planter(W, x, z, 2.4, 2.4, false);
+    for (const x of [-82, -46, -10, 26, 62]) W.lamp(x, 6, 0, [0xff7ab8, 0xffb45e, 0x6ff0e0][Math.abs(x) % 3]);
+    W.lamp(-116, 6, 0, 0xff7ab8); W.lamp(-80, 5, -40, 0x6ff0e0); W.lamp(-12, 4, -34, 0xffb45e); W.lamp(20, 4, -34, 0xff7ab8);
+    W.lamp(122, 8, -8, 0xffb45e); W.lamp(122, 8, 8, 0xff7ab8); W.lamp(RX, 5, RZ, 0x6ff0e0); W.lamp(96, 6, -30); W.lamp(96, 6, 30);
+
+    for (const [type, x, z, yaw] of [['skycar', -97, -44, 0], ['wasp', 45, -24, 0], ['skycar', 130, -38, H], ['wasp', -109, -12, PI]]) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw });
+    for (const x of [-108, -96, -76, -46, -28, -5, 8, 26, 46, 66, 80]) W.node(x, 0);
+    for (const [x, z] of [[-64, -8], [34, 8], [-18, -28], [4, -26], [24, -28], [-10, -34], [-80, -26], [-90, -34], [-62, -44], [-96, -68], [-64, -68], [92, -30], [88, 0], [92, 30], [107, -34], [107, 34], [130, -30], [130, 30], [-24, 23], [4, 23], [106.5, -8], [106.5, 8]]) W.node(x, z);
+    for (const z of [-8, 8]) { W.node(110.5, z, 0.5); W.node(116, z, 1); }
+    const pads = DECKS.filter(d => d[4]).map(([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]);
+    W.spot('spawn', -114, 6);
+    return finish(pads);
   }
 
   if (id === 'anchorage') return anchorage();
   if (id === 'hollow') return hollow();
+  if (id === 'foundry') return foundry();
+  if (id === 'pier') return pier();
 
   // ------------------------------------------------------------ deck, pads, rails, underside
   W.col(0, 0, 240, 240, -10, 0);

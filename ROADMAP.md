@@ -10,7 +10,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 |---|---|
 | Star Wars material | Not used. The same fantasy is built as an original: own names, own blade design, own sounds. |
 | Weapon | An original energy blade that deflects bolts. `CONTRACT.md` changes from "no light swords" to "no lightsaber lookalikes". |
-| World size | Veyra only: one dense planet-city and its orbit, like a GTA map. No extra planets. |
+| World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
 | Technology | Must run on phones and deploy on Vercel. A build step or authored assets are allowed where needed. |
 
 ## What exists today (from reading the code)
@@ -171,3 +171,7 @@ Phase 0 comes first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3
 - Final names for the Hush, the Listeners, the stillblade and the Silencers.
 - Whether the hero stays Carnivorous only, or the player can change appearance.
 - Whether a build step is worth adding, decided by phone load measurements in Phase 0.
+
+### Phase 10: Two more worlds (after Veyra is finished)
+
+Three worlds in total, each completely different in terrain, light, people and play. Not started until Phases 1-9 are playable. Until then the only work allowed here is keeping `world.js`, `districts.js` and the zone code free of assumptions that there is one planet.
