@@ -225,7 +225,7 @@ function fly(dt) {
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;
-  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (!D.space && v.pos.y > (G.zone === 'kharuun' ? KTOP : TOP)) return G.zone === 'kharuun' ? G.api.toKharuunSpace() : G.api.toSpace(); }
+  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (D.space && v.pos.y > (G.zone === 'kharuun' ? KTOP : TOP)) return G.zone === 'kharuun' ? G.api.toKharuunSpace() : G.api.toSpace(); }
   else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
   else if (v.pos.distanceTo(KPOSV) < KR + 500) return G.api.toKharuun();
   // low and fast through a street knocks people over

@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-24, live: ships can leave Veyra again
+
+The Kharuun release broke the climb to orbit: no space-capable ship crossed from the city to space by climbing, which blocks the campaign. Fixed, and checked by climbing out of Veyra and out of Kharuun.
+
 ## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 
 A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
