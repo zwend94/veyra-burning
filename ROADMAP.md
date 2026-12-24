@@ -139,7 +139,7 @@ The look is defined in `docs/ART_BIBLE.md` (direction approved 24 December 2026)
 
 - [x] Art bible and pipeline; direction approved
 - [x] Prototype A, Halden Terrace: built, reviewed once and corrected once (`docs/URBAN_KIT.md`); **awaiting the owner's approval**
-- [ ] Prototype B, flight and the view from the air: skyline silhouettes, haze depth, the climb through cloud, engine and running lights. Asked for by the owner ahead of Halden's approval
+- [~] Prototype B, flight and orbit (branch `feature/art-flight`): far ground, skyline glow, haze, trails, nebula, planet done and reviewed once; open: high cloud deck, noon skyline, asteroid and station depth, phone combat readability. Asked for by the owner ahead of Halden's approval
 - [ ] Prototype C, orbit and space: planet night side, nebula, belt and wreck depth, station traffic, combat readability. Asked for with B
 - [ ] Other ground districts: not until Halden is approved
 
