@@ -1,7 +1,6 @@
 // Node check for the fleet logic (no browser): fittings and the numbers they give, save cleaning and migration, custom paint builds.
 // node tests/fleet.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
 import { register } from 'node:module';
-import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { return s === 'three' ? { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true } : next(s, c); }`));
 const F = await import(new URL('js/fleet.js', root));
@@ -39,9 +38,9 @@ ok(F.cleanShip(null).mods.weapon === 'pulse' && F.cleanShip([1, 2]).preset === 0
 ok(JSON.stringify(F.cleanMods(['lance', 'lance', 'pulse', 7, 'zzz', 'cargo'])) === '["lance","cargo"]', 'cleanMods keeps known bought modules once');
 ok(JSON.stringify(F.cleanMods('x')) === '[]', 'cleanMods survives junk');
 
-// save upgrade, run from main.js itself with its imports stubbed
-const src = readFileSync(new URL('js/main.js', root), 'utf8'), m0 = src.indexOf('function upgrade(o) {'), m1 = src.indexOf('\n}\n', m0);
-const upgrade = new Function('VEH', 'cleanFleet', 'cleanMods', src.slice(m0, m1 + 2) + '; return upgrade;')(VEH, F.cleanFleet, F.cleanMods);
+// save upgrade: the same function the game loads slots with
+const { upgrade: up2 } = await import(new URL('js/saves.js', root));
+const upgrade = o => up2(o, VEH);
 const old = { v: 2, story: 3, step: 1, credits: 5000, owned: ['kestrel', 'mule'], ship: 'mule', paint: 2, upgrades: { laser: 1 }, flags: {}, cargo: {} };
 const up = upgrade(old);
 ok(up && up.fleet.kestrel.preset === 2 && up.fleet.mule.preset === 2 && up.fleet.mule.mods.weapon === 'pulse' && Array.isArray(up.mods) && !up.mods.length, 'a pre-fleet save keeps its paint on every owned ship, stock modules');
