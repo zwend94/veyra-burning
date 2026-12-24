@@ -32,8 +32,8 @@ const CSS = `
 .shop .total { font: 700 19px var(--cond); color: var(--amber); }
 .shop .ico { width: 24px; height: 24px; margin-right: 8px; vertical-align: -5px; }
 .shop p { font-size: 14px; } .shop .up { color: var(--teal); } .shop .down { color: var(--ember); }
-@media (max-width: 760px) { .sheeted.shop .main { display: flex; flex-direction: column; overflow: hidden; } .shop .body { flex: 1; overflow-y: auto; } .shop .side { order: 2; flex: none; max-height: 55%; overflow-y: auto; } .shop .side:empty { display: none; } }
-@media (max-height: 460px) { .sheeted.shop .main { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; } .shop .side, .shop .body { order: 0; max-height: none; overflow-y: auto; } }
+@media (max-width: 760px) { .sheeted.shop .main { display: flex; flex-direction: column; overflow: hidden; } .sheeted.shop .body { flex: 1; overflow-y: auto; } .sheeted.shop .side { order: 2; flex: none; max-height: 55%; overflow-y: auto; } .sheeted.shop .side:empty { display: none; } .sheeted.shop .head { gap: 4px 12px; } .sheeted.shop .head h2 { font-size: 22px; } .sheeted.shop .head span { order: 3; flex-basis: 100%; font-size: 13px; } .sheeted.shop .head .btn { min-height: 40px; } }
+@media (max-height: 460px) { .sheeted.shop .main { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; } .sheeted.shop .side, .sheeted.shop .body { order: 0; max-height: none; overflow-y: auto; } }
 `;
 let styled = false;
 
