@@ -51,6 +51,7 @@ node tests/campaign.cjs 6       # play a whole mission (1-8) through input only;
 node tests/gfx.cjs sunset       # fixed scenes by name: screenshots plus brightness, contrast, draw calls
 node tests/enemies.cjs          # shield trooper, marksman and gun drone behaviour
 node tests/weapons.cjs          # keys 1-3 and Q, and what each gun fires
+node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two districts, by input; `touch` for a phone screen
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
@@ -59,7 +60,7 @@ node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
-# Without a browser: node tests/{fleet,hangar,items,saves,econ,contracts,cards,deeplevels,interiors}.mjs
+# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors}.mjs
 # HANDOFF.md says which jobs have never run and which fail (fleet.mjs is a stale test)
 ```
 
@@ -114,6 +115,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. `inventory.js` holds the pack (48 slots) and items, `invui.js` its screen. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`, `node tests/items.mjs` (pack and items), `node tests/saves.mjs`.
 
 **Screens.** `sheet.js` is the shell for full-screen pages (hangar, safehouse, cards): `openSheet({ title, tabs, show, onClose })`, buttons with a `data-k` key, keyboard, gamepad and touch navigation.
+
+**Commerce.** `commerce.js` is the only way credits and possessions change hands; data shapes are in `CONTRACT.md`. `merchants.js` is the registry, `shop.js` the one merchant screen (opened from dialogue through `G.api.shop(merchantId, tab)` or from a stall), `storefronts.js` the street stalls (placed with its own `rng`), `catalog.js` item data. Never add a second shop list or a direct `G.credits -=` for goods. Checks: `node tests/commerce.mjs`, `catalog.mjs`, `items.mjs`; `node tests/shop.cjs` (add `touch`) plays the whole loop.
 
 **Kept side work.** A job with `keep: true` (only `journey.js` so far) is saved in `G.flags.trip`, rewinds to its last `cp` step on death or failure instead of ending, and resumes in `missions.start`. Jobs the board must not offer are named in `offBoard` in `missions.js`.
 
