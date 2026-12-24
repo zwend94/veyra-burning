@@ -420,9 +420,16 @@ function echo() {
   applyStats(); P.focus = P.focusMax; bump('echoes'); unlock('still_echo'); note('Listener echo: Still Water'); audio.sfx('pickup');
   ui.banner('Still Water', CODEX.still_echo.text); G.api?.save?.();
 }
+const away = new Set();
 export function updateDeepLevels(camPos, dt) {
   if (!tiles.length) return;
-  for (const pl of tiles) pl.group.visible = pl.pos.distanceTo(camPos) < 900;
+  for (const pl of tiles) pl.group.visible = pl.pos.distanceTo(camPos) < 420;
+  // down the drain the other districts cannot be seen but would still be drawn: skip them, as the Footings does, keeping this level's neighbours
+  const walled = camPos.y < -820 && tiles.some(t => t.group.visible && Math.abs(camPos.x - t.x) < 200 && Math.abs(camPos.z - t.z) < 80);
+  for (const q of G.places) {
+    if (walled && q.zone === 'city' && !q.under && q.group?.visible) { q.group.visible = false; away.add(q); }
+    else if (!walled && away.delete(q)) q.group.visible = true;
+  }
   if (water) { const want = .02 + .68 * (state().flood ?? 1); water.y = damp(water.y, want, 1.2, dt); water.m.position.y = water.y; water.m.visible = water.y > .05 && tiles[1].group.visible; }
   tickDebtor(dt);
   if (!hall || !tiles[2].group.visible) return;
