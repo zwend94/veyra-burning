@@ -398,6 +398,7 @@ export const DROPS = {
   officer: [.5, 1, ['lumen', 'scrap'], .15, 1],
   bulwark: [.55, 2, ['plating'], .15, 1],
   marksman: [.5, 1, ['lumen'], .15, 1],
+  baton: [.5, 1, ['plating', 'scrap'], .15, 1],
   wisp: [.5, 1, ['coolant', 'lumen'], .1, 1],
   lancet: [.35, 1, ['coolant', 'ore', 'plating'], .05, 0],
   scrapper: [.5, 1, ['scrap', 'ore'], .06, 0],
