@@ -1,0 +1,148 @@
+// Loot, vendors, crafting, alignment and standing in the running game, then save and load (also of a save from before them).
+require('./lib.cjs').run(async p => {
+  const settle = () => p.waitForTimeout(230);
+  const open = () => p.evaluate(() => VB.ui.isOpen());
+  // press the dialogue option whose text matches, paging to the end of the speech first
+  const pick = async re => {
+    for (let i = 0; i < 12; i++) {
+      await settle();
+      const hit = await p.evaluate(s => { const b = [...document.querySelectorAll('.talk .opts button')].find(b => b.offsetParent && new RegExp(s).test(b.querySelector('.tx').textContent)); if (!b) return null; const t = b.textContent; if (b.disabled) return 'disabled:' + t; b.click(); return t; }, re);
+      if (hit) { await settle(); return hit; }
+      await p.keyboard.press('e');
+    }
+    return null;
+  };
+  const shut = async () => { for (let i = 0; i < 6 && await open(); i++) { await settle(); await p.keyboard.press('Escape'); } };
+  const talk = async (place, id) => { await shut(); await p.evaluate(([place, id]) => { if (VB.G.places.find(q => q.id === place) && VB.G.api.dockedAt() !== place) VB.spawnAt(place); const n = VB.G.npcs[id]; VB.P.body.p.set(n.pos.x + Math.sin(n.yaw) * 2, n.pos.y + .1, n.pos.z + Math.cos(n.yaw) * 2); B.sim(.2); VB.missions.talkTo(id); }, [place, id]); };
+  const state = () => p.evaluate(() => ({ align: VB.G.rpg.align, standing: { ...VB.G.rpg.standing }, inv: VB.G.rpg.inventory.map(i => i.name), cargo: { ...VB.G.cargo }, credits: VB.G.credits }));
+  await p.evaluate(async () => { window.R = await import('/js/rpg.js'); window.L = await import('/js/lines.js'); VB.G.credits = 50000; VB.G.story = 1; VB.missions.start(); });   // past the first chapter, so Odessa has no story business
+
+  // ---- every material can be had, and both ends of the scale are in reach
+  const src = await p.evaluate(() => { const got = new Set([...Object.values(R.DROPS).flatMap(d => d[2]), ...Object.values(R.JOBLOOT).flatMap(Object.keys)]); return { dead: Object.keys(R.MATERIALS).filter(k => !got.has(k)), calm: Object.values(L.CHOICES).reduce((a, c) => a + Math.max(0, ...c.map(q => q[1])), 0), fury: Object.values(L.CHOICES).reduce((a, c) => a + Math.min(0, ...c.map(q => q[1])), 0) }; });
+  p.ok(!src.dead.length, 'every material drops somewhere');
+  p.ok(src.calm >= 30 && src.fury <= -30, `the dialogue choices alone reach +${src.calm} and ${src.fury}`);
+
+  // ---- loot from real kills: thugs shot with the mouse, then more cut down to make a drop all but certain
+  await shut();
+  const fight = await p.go(async () => {
+    const G = VB.G, P = VB.P, at = G.places.find(q => q.id === 'halden').spots.spawn, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw);
+    const foes = G.api.spawnTroops('thug', 'pirate', [0, 1, 2].map(i => ({ x: at.x + fx * (7 + i), y: at.y, z: at.z + fz * (7 + i) })));
+    for (const e of foes) e.cd = 1e9;
+    let t = 0; while (t < 40 && foes.some(e => e.alive)) { const e = foes.find(e => e.alive); P.hp = 100; const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); B.mouse(2, true); B.mouse(0, er < .05); B.sim(.1); t += .1; await new Promise(r => setTimeout(r)); }
+    B.mouse(0, false); B.mouse(2, false); const shot = foes.filter(e => !e.alive).length;
+    const more = G.api.spawnTroops('thug', 'pirate', Array.from({ length: 40 }, (_, i) => ({ x: at.x + i % 8, y: at.y, z: at.z + (i / 8 | 0) })));
+    for (const e of more) { delete G.cargo.scrap; e.hit(9999, P); if (G.cargo.scrap) window.dropped = (window.dropped || 0) + 1; }
+    for (const e of foes) if (e.alive) e.hit(9999, P);
+    return { shot, dropped: window.dropped || 0, standing: G.rpg.standing.syndicate, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | ') };
+  });
+  p.ok(fight.shot > 0, `${fight.shot} of 3 thugs shot dead with the mouse`);
+  p.ok(fight.dropped > 0 && fight.dropped < 30, `${fight.dropped} of 40 thugs left scrap`);
+  p.ok(fight.standing < 0, 'killing thugs costs standing with the syndicate');
+  const gear = await p.evaluate(() => { VB.G.cargo = {}; const n = VB.G.rpg.inventory.length; for (let i = 0; i < 80 && VB.G.rpg.inventory.length === n; i++) R.lootKill({ type: 'halberd', kind: 'ship' }); const got = VB.G.rpg.inventory.length > n; for (let i = 0; i < 400; i++) R.lootKill({ type: 'bulwark', kind: 'troop' }); return { got, hold: 12 - R.cargoRoom(), inv: VB.G.rpg.inventory.length }; });
+  p.ok(gear.got, 'enemies can leave gear');
+  p.ok(gear.hold <= 12 && gear.inv <= 40, `hold ${gear.hold}/12 and stash ${gear.inv}/40 are respected`);
+  await p.evaluate(() => { VB.G.cargo = {}; VB.G.rpg.inventory = []; });
+
+  // ---- buy and sell at Quill
+  await talk('glass', 'quill'); await pick('Buy and sell gear'); await settle(); await p.keyboard.press('e'); await settle(); await p.shot('economy-vendor');
+  const c0 = (await state()).credits, bought = await pick('^Buy '), s1 = await state();
+  p.ok(bought && s1.inv.length === 1 && s1.credits < c0, `bought ${s1.inv[0]} for ${c0 - s1.credits} cr`);
+  await pick('Sell gear'); await pick('^Sell '); const s2 = await state();
+  p.ok(!s2.inv.length && s2.credits > s1.credits && s2.credits < c0, `sold it back for ${s2.credits - s1.credits} cr, less than it cost`);
+  await shut();
+
+  // ---- no vendor can be milked at either end of the standing scale
+  const loop = await p.evaluate(() => {
+    const out = [];
+    for (const v of [-100, -15, 0, 15, 100]) for (const f of R.FACTIONS) { VB.G.rpg.standing[f] = v; const m = R.priceMul(f); for (let t = 0; t < 4; t++) for (let i = 0; i < 20; i++) { const it = R.rollItem(['gun', 'coat', 'blade', 'ship'][i % 4], i * 13 + t, t); if (R.sellPrice(it, m) >= R.buyPrice(it, m)) out.push(`gear ${f} ${v}`); } }
+    return out;
+  });
+  p.ok(!loop.length, 'gear always sells for less than it costs ' + loop.slice(0, 3));
+  for (const [v, drift] of [[100, 0], [100, -0.4], [100, 0.4], [-100, 0]]) {
+    await p.evaluate(([v, drift]) => { const G = VB.G; G.rpg.standing.traders = v; G.cargo = {}; G.flags.drift = {}; for (const g of ['saltroot', 'coolant', 'lumen', 'medgel']) G.flags.drift['ngozi' + g] = drift; G.credits = 5000; }, [v, drift]);
+    await talk('canopy', 'ngozi'); await pick('Trade goods');
+    for (const g of ['Saltroot', 'Coolant', 'Lumen glass', 'Medgel']) { await pick('^Buy ' + g); await pick('^Sell ' + g); }
+    const after = await state(); await shut();
+    p.ok(after.credits < 5000 && !Object.values(after.cargo).some(n => n), `buying and selling back at standing ${v}, drift ${drift} lost ${Math.round(5000 - after.credits)} cr`);
+  }
+  await p.evaluate(() => { const G = VB.G; for (const f of R.FACTIONS) G.rpg.standing[f] = 0; G.flags.drift = {}; G.cargo = {}; G.credits = 5000; });
+
+  // ---- prices follow standing
+  const price = async v => { await shut(); await p.evaluate(v => { VB.G.rpg.standing.traders = v; }, v); await talk('glass', 'quill'); await pick('Browse arms'); let n = 0; for (let i = 0; i < 8 && !n; i++) { await p.keyboard.press('e'); await settle(); n = await p.evaluate(() => +(/\((\d+) cr/.exec(document.querySelector('.talk .opts .tx')?.textContent || '')?.[1] || 0)); } await shut(); return n; };
+  const hi = await price(100), lo = await price(-100), mid = await price(0);
+  p.ok(hi < mid && mid < lo, `upgrade price ${hi} / ${mid} / ${lo} cr when sworn / neutral / hostile`);
+
+  // ---- crafting through the dialogue
+  await talk('halden', 'odessa'); await pick('Craft something');
+  const short = await pick('Wrap a grip'); p.ok(/^disabled:.*Short of parts: 3 scrap/.test(short || ''), 'crafting says why it cannot');
+  await shut(); await p.evaluate(() => { VB.G.cargo = { scrap: 7, plating: 1 }; VB.G.credits = 1000; });
+  await talk('halden', 'odessa'); await pick('Craft something'); await p.keyboard.press('e'); await settle(); await p.shot('economy-craft');
+  await pick('Wrap a grip'); const k = await state();
+  p.ok(k.inv.includes('Cord-wrapped Grip') && k.cargo.scrap === 4 && k.credits === 960, 'wrapped a grip: 3 scrap and 40 cr spent');
+  await pick('Stitch a coat'); const k2 = await state();
+  p.ok(k2.inv.includes('Dock Coat') && !k2.cargo.scrap && !k2.cargo.plating, 'stitched a coat');
+  await shut();
+  await talk('sump', 'grist'); await p.evaluate(() => { VB.G.cargo = { scrap: 4 }; }); await shut();
+  await talk('sump', 'grist'); await pick('Craft something'); await pick('Press plating');
+  p.ok((await state()).cargo.plating === 1, 'Grist pressed scrap into plating'); await shut();
+
+  // ---- the Gear tab, filled, and fitting a piece moves a rating
+  await p.evaluate(() => { VB.G.cargo = { scrap: 3, ore: 2, lumen: 1 }; R.give(R.rollItem('ship', 5, 2)); R.give(R.rollItem('gun', 6, 1)); R.give('first_key'); });
+  const hp0 = await p.evaluate(() => VB.P.maxHp);
+  await p.keyboard.press('i'); await p.evaluate(() => B.sim(.1)); await settle(); await p.click('[data-k="tab-gear"]'); await settle();
+  await p.click('.char .acts button >> nth=1'); await settle(); await p.shot('economy-gear');
+  const gearText = await p.evaluate(() => document.querySelector('.char .body').textContent);
+  p.ok(/Materials/.test(gearText) && /Belt ore/.test(gearText) && /Dock Coat/.test(gearText), 'Gear tab lists materials and pieces');
+  await p.click('[data-k="close"]'); await p.evaluate(() => B.sim(.2));
+  p.ok(await p.evaluate(h => VB.P.maxHp > h, hp0), 'fitting the coat raised maximum health');
+
+  // ---- a dialogue choice, a finished chapter, and what they move
+  await shut(); await p.evaluate(() => { const G = VB.G; G.story = 0; G.rpg.align = 0; VB.spawnAt('canopy'); VB.missions.start(3); });
+  const a0 = await state(); await talk('canopy', 'marsh');
+  const chose = await pick('Find who burned it'); await shut(); await p.evaluate(() => B.sim(.3)); const a1 = await state();
+  p.ok(chose && a1.align === -5, `a hard answer to Marsh moved alignment to ${a1.align}`);
+  p.ok(a1.standing.traders > a0.standing.traders && a1.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
+
+  // ---- cruelty and kindness in the street
+  const person = i => p.evaluate(i => { VB.missions.crowdTalk({ name: 'Tester ' + i, species: 'human', job: 'docker', place: 'halden' }); }, i);
+  for (let i = 0; i < 7; i++) { await shut(); await person(i); await pick('Hand over your credits'); }
+  await shut(); p.ok((await state()).align <= -30, `shaking people down reaches Fury: ${(await state()).align}`);
+  await p.evaluate(() => { VB.G.rpg.align = 0; VB.G.credits = 5000; VB.G.api.clearHeat(); });
+  for (let i = 10; i < 25; i++) { await shut(); await person(i); await pick('Here, for your trouble'); }
+  await shut(); p.ok((await state()).align >= 30, `giving reaches Calm: ${(await state()).align}`);
+  const hurt = await p.evaluate(() => {
+    const G = VB.G, P = VB.P; G.api.clearHeat(); G.rpg.align = 0; const at = { x: P.pos.x + 60, y: P.pos.y + 60, z: P.pos.z };
+    for (const e of G.api.spawnShips('shuttle', 'civil', 1, at)) e.hit(9999, P); const civil = G.rpg.align;
+    G.rpg.align = 0; G.api.clearHeat(); const dom = G.rpg.standing.dominion, f = P.pos;
+    const quiet = G.api.spawnTroops('trooper', 'dominion', [{ x: f.x + 5, y: f.y - 1, z: f.z }]); for (const e of quiet) e.hit(9999, P); const unprovoked = G.rpg.align;
+    G.rpg.align = 0; const armed = G.api.spawnTroops('trooper', 'dominion', [{ x: f.x + 90, y: f.y - 1, z: f.z }]); for (const e of armed) { e.angry = true; e.hit(9999, P); }
+    return { civil, unprovoked, fair: G.rpg.align, dom: G.rpg.standing.dominion - dom };
+  });
+  p.ok(hurt.civil < -10, `killing a civilian ship is cruel (${hurt.civil})`);
+  p.ok(hurt.unprovoked < 0 && hurt.fair === 0, 'cutting down a quiet patrol is cruel, fighting back is not');
+  p.ok(hurt.dom < 0 && hurt.dom > -2, `two dead troopers move the Dominion a little (${hurt.dom.toFixed(1)})`);
+
+  // ---- a side job pays in parts and standing
+  await p.evaluate(() => { VB.G.api.clearHeat(); VB.G.story = 1; VB.missions.start(); VB.G.cargo = {}; });
+  const j0 = await state(); await talk('canopy', 'marsh'); await pick('Need a delivery'); await pick('Take the job');
+  const route = await p.evaluate(() => VB.missions.jobTitle());
+  for (let i = 0; i < 2; i++) await p.evaluate(() => { const m = VB.missions.markers().find(m => m.kind === 'job'); const pl = VB.G.places.filter(q => q.zone === 'city').sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; VB.spawnAt(pl.id); B.sim(.3); });
+  const j1 = await state();
+  p.ok(route === 'Courier run' && j1.cargo.scrap >= 1 && j1.standing.traders > j0.standing.traders && j1.align > j0.align, 'a courier run leaves scrap, goodwill and a little Calm');
+
+  // ---- save and load
+  await shut();
+  const before = await p.evaluate(() => { VB.G.rpg.align = 41; VB.G.api.save(); return { rpg: JSON.stringify(VB.G.rpg), cargo: JSON.stringify(VB.G.cargo), chose: JSON.stringify(VB.G.flags.chose), shop: JSON.stringify(VB.G.flags.shop), met: JSON.stringify(VB.G.flags.met) }; });
+  const load = async () => { await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); };
+  await load();
+  const after = await p.evaluate(() => ({ rpg: JSON.stringify(VB.G.rpg), cargo: JSON.stringify(VB.G.cargo), chose: JSON.stringify(VB.G.flags.chose), shop: JSON.stringify(VB.G.flags.shop), met: JSON.stringify(VB.G.flags.met) }));
+  const norm = s => { const o = JSON.parse(s); delete o.stats; return JSON.stringify(o); };
+  p.ok(norm(after.rpg) === norm(before.rpg), 'gear, alignment and standing survive a reload');
+  p.ok(after.cargo === before.cargo && after.chose === before.chose && after.shop === before.shop && after.met === before.met, 'materials, choices and vendor stock survive a reload');
+
+  // ---- a save from before any of this
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('veyra-burning-2-slot1')); delete s.rpgx; s.cargo = { saltroot: 2 }; s.flags = {}; VB.G.api.save = () => {}; localStorage.setItem('veyra-burning-2-slot1', JSON.stringify(s)); });
+  await load();
+  const old = await p.evaluate(() => { for (let i = 0; i < 30; i++) VB.step(1 / 30); return { r: VB.G.rpg, cargo: VB.G.cargo }; });
+  p.ok(!old.r.inventory.length && old.r.align === 0 && Object.values(old.r.standing).every(v => !v) && old.cargo.saltroot === 2, 'an old save loads with a clean sheet and keeps its hold');
+}).catch(e => { console.log(e); process.exit(1); });

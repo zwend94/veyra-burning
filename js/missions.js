@@ -2,10 +2,11 @@
 import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
-import { RUMOURS, LINES, HUSH_LINES } from './lines.js';
+import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
-import { addXp, XP } from './rpg.js';
-import { bump } from './journal.js';
+import * as R from './rpg.js';
+import { bump, note, journalState } from './journal.js';
+const { addXp, XP, cargoRoom } = R;
 
 const HERO = 'Carnivorous';
 const CITY = ['halden', 'glass', 'court', 'canopy', 'sump'];
@@ -58,11 +59,34 @@ const pay = n => { G.credits += n; audio.sfx('win'); };
 const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
 const toast = (t, k) => ui.toast(t, k);
 
-// Paged conversation; pages: [speaker, line, reply]
+// Paged conversation; pages: [speaker, line, reply, CHOICES key]
 function converse(pages, done, i = 0) {
-  const [who, text, reply] = pages[i];
-  choose(who, '', text, [{ t: reply || 'Go on', f: later(() => (i + 1 < pages.length ? converse(pages, done, i + 1) : done?.())) }]);
+  const [who, text, reply, key] = pages[i], on = () => (i + 1 < pages.length ? converse(pages, done, i + 1) : done?.());
+  const chosen = (G.flags.chose ||= {}), more = key && !chosen[key] ? CHOICES[key] : [];
+  choose(who, '', text, [{ t: reply || 'Go on', f: later(on) }, ...more.map(([t, n, cost = 0]) => ({
+    t: cost ? `${t} (${cost} cr)` : t, note: n > 0 ? 'Calm' : 'Fury', off: G.credits < cost,
+    f: later(() => { chosen[key] = 1; G.credits -= cost; sway(n); note(t); on(); }) }))]);
 }
+
+// ---------------------------------------------------------------- alignment and standing
+const say = (t, k = 'info') => { if (t) toast(t, k); };
+const sway = n => say(R.lean(n, n > 0 ? 'mercy' : 'cruelty'));
+const stands = list => { for (const [f, n] of list) say(R.stand(f, n), n > 0 ? 'good' : 'bad'); };
+// what finishing each chapter does to the factions' view of the hero
+const CHAPTER_STANDING = [[['traders', 4]], [['kindling', 10]], [['kindling', 6]], [['kindling', 8], ['traders', 4]], [['kindling', 8]], [['kindling', 8], ['syndicate', 6]], [['kindling', 10]], [['kindling', 20], ['traders', 8]]];
+// side work: [calm or fury, standing...]
+const JOB_DEEDS = {
+  courier: [1, ['traders', 2]], fare: [1, ['traders', 1]], thugs: [2, ['traders', 3]], scrappers: [0, ['traders', 3]], race: [0, ['traders', 1]],
+  smuggle: [0, ['syndicate', 8], ['traders', 3], ['dominion', -3]], relay: [0, ['kindling', 4]], mine: [0, ['traders', 2]], salvage: [0, ['syndicate', 3]],
+  convoy: [0, ['kindling', 5]], distress: [6, ['traders', 4]], mugging: [4, ['traders', 2]], skirmish: [2, ['kindling', 3]],
+};
+function deeds(kind) {
+  const [n, ...list] = JOB_DEEDS[kind] || [0];
+  if (n) sway(n); stands(list);
+}
+const spoils = kind => { const got = R.lootJob(kind); if (got) toast(`Salvage: ${got}`, 'good'); };
+// changes when a chapter ends or a few more jobs are done; charity and vendor stock renew with it
+const period = () => G.story * 100 + Math.floor((journalState().stats.jobs || 0) / 3);
 
 // Everything a step spawns, removed in one call
 function bag() {
@@ -156,7 +180,7 @@ const STORY = [
       onTalk: s => converse([
         ['Marsh', 'That crate is breathing. Good. Seedlings ought to.', 'They rode upfront. I sang.'],
         ['Marsh', 'Then they have suffered enough. Forty sprouts for the lower beds, where the Dominion lamps burned out the old ones.', 'They burned your garden?'],
-        ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.']], () => { s.done = true; }) }),
+        ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.', 'marsh']], () => { s.done = true; }) }),
   ] },
   { title: 'The Broken Compass', reward: 300, steps: () => [
     talk('brannik', 'Brannik at the Broken Compass says someone is asking for you', [
@@ -167,7 +191,7 @@ const STORY = [
       at: () => spot('cantinaOut', npcAt('brannik')),
       spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
     talk('tamsin', 'Get the route from Tamsin', [
-      ['Tamsin', 'Six of them, and you are still hungry. I can work with that.', 'I fight better fed.'],
+      ['Tamsin', 'Six of them, and you are still hungry. I can work with that.', 'I fight better fed.', 'cantina'],
       ['Tamsin', 'Then survive. Orbit, then the carrier Long Patience. Ask for Varro. Tell her the water was good.', 'Was it?'],
       ['Tamsin', 'No. That is how she knows it is from me.', 'On my way.']]),
   ], done: () => { G.joined = true; } },
@@ -207,7 +231,7 @@ const STORY = [
       },
       sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
-      ['Deke', 'Three hundred people are asleep on my hangar floor because of you.', 'Did any of them bring food?'],
+      ['Deke', 'Three hundred people are asleep on my hangar floor because of you.', 'Did any of them bring food?', 'haulers'],
       ['Deke', 'One gave me a jar of pickles. It is for you. I ate two.', 'Traitor.']]),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
@@ -220,7 +244,7 @@ const STORY = [
     talk('varro', 'Report to Varro', [
       ['Varro', 'The Meridian is half blind. She is furious. Good.', 'Ships can be furious?'],
       ['Varro', 'Hers can. Eat something. You have the look.', 'What look?'],
-      ['Varro', 'The one that precedes insubordination.', 'Fair.']]),
+      ['Varro', 'The one that precedes insubordination.', 'Fair.', 'relays']]),
   ] },
   { title: 'Black Cargo', reward: 1400, steps: () => [
     step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
@@ -238,7 +262,7 @@ const STORY = [
       ['Moth', 'Dominion access keys, still warm. You could have knocked first.', 'They were not receiving.'],
       ['Moth', 'These open the little locks. The shield generators you must break the old way, from outside.', 'And then?'],
       ['Moth', 'Then you dock in the belly of the thing and do something I will deny suggesting.', 'Does it have a canteen?'],
-      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.']], { cp: true }),
+      ['Moth', 'Carnivorous. Please.', 'Asking for the plan.', 'codes']], { cp: true }),
   ] },
   { title: 'Belly of the Beast', reward: 2500, steps: () => [
     kill('Destroy the four shield generators on the Iron Meridian', { cp: true, hot: true, zone: 'space', range: 2200, label: 'Generators',
@@ -268,7 +292,7 @@ const STORY = [
       ['Varro', 'Your charge cracked her open. The core is bare. Every ship we own is fuelling.', 'Every ship?'],
       ['Varro', 'Including the laundry shuttle.', 'Then it is serious.'],
       ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
-      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.']]),
+      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.', 'launch']]),
     kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
       at: () => off(posOf('meridian'), 0, 250, 2700),
       spawn: b => {
@@ -346,7 +370,7 @@ function finishStory() {
   const q = story; story = null;
   pay(q.reward); G.rep += 3; G.story++;
   toast(`${q.title} complete. +${q.reward} credits`, 'good');
-  addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward);
+  addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); stands(CHAPTER_STANDING[G.story - 1] || []);
   q.done?.(); G.api.save(); beginStory();
 }
 function startJob(j) {
@@ -363,15 +387,13 @@ function endJob(ok, why) {
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(race ? XP.race : XP.job, 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
-    toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); G.api.save();
+    toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); spoils(q.kind); deeds(q.kind); G.api.save();
   } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); }
 }
 
 // ---------------------------------------------------------------- side jobs
 const worth = (base, dist) => Math.round((base + Math.min(dist, 6000) * 0.08) * (1 + Math.min(G.rep, 60) / 100) / 5) * 5;
 const two = r => { const a = pick(CITY, r); return [a, pick(CITY.filter(c => c !== a), r)]; };
-const cargoRoom = () => 12 - Object.values(G.cargo).reduce((a, b) => a + b, 0);
-const loot = n => { const k = clamp(n, 0, cargoRoom()); if (k) { G.cargo.scrap = (G.cargo.scrap || 0) + k; toast(`${k} scrap stowed. Grist buys it.`); } };
 const nearby = (id, x, y, z) => () => off(posOf(id), x, y, z);
 const placeMark = (id, zone = 'city') => () => ({ zone, pos: posOf(id), label: PNAME[id] });
 const landAt = (id, text, o) => goTo(text, placeMark(id), () => G.api.dockedAt() === id, o);
@@ -455,22 +477,20 @@ const JOBS = {
   mine(r) {
     const seed = Math.floor(r() * 1e6);
     return { title: 'Belt mining', reward: worth(220, 1800), desc: 'Crack four marked rocks in the Karrow Belt.',
-      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => scatter(seed, posOf('belt'), i, 700) })],
-      win: () => loot(3) };
+      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => scatter(seed, posOf('belt'), i, 700) })] };
   },
   salvage(r) {
     const seed = Math.floor(r() * 1e6);
     return { title: 'Salvage at Old Sorrow', reward: worth(260, 2200), desc: 'Recover three black boxes from the wreck. Something else may want them.',
       steps: () => [interact('Recover the black boxes', { zone: 'space', label: 'Grab black box', r: 40, times: 3, at: i => scatter(seed, posOf('sorrow'), i, 500) }),
-        spaceKill('Scrappers want your salvage', 'sorrow', [0, 150, 500], 'scrapper', 2)],
-      win: () => loot(2) };
+        spaceKill('Scrappers want your salvage', 'sorrow', [0, 150, 500], 'scrapper', 2)] };
   },
   convoy(r) {
     const id = pick(['belt', 'sorrow'], r);
     return { title: 'Convoy raid', reward: worth(650, 3000), desc: `A Dominion supply hauler is passing ${PNAME[id]}. Relieve them of it.`,
       steps: () => [kill('Destroy the supply hauler and escorts', { zone: 'space', range: 1200, at: nearby(id, -500, 120, 0), label: 'Supply convoy',
         spawn: b => [...b.ships('freighter', 'dominion', 1, off(posOf(id), -500, 120, 0), { name: 'Supply hauler' }), ...b.ships('halberd', 'dominion', 2, off(posOf(id), -450, 140, 60), { spread: 80 })] })],
-      win: () => { loot(3); G.api.addHeat(1); } };
+      win: () => G.api.addHeat(1) };
   },
   distress(r, at) {
     const c = at || off(posOf(pick(['belt', 'sorrow', 'cinder'], r)), 400, 60, -400);
@@ -497,30 +517,31 @@ const offerJob = (who, sub, line, j) => choose(who, sub, `${line} ${j.desc} It p
 // ---------------------------------------------------------------- shops
 const TIERS = { laser: [800, 1900, 4200], shield: [700, 1700, 3800], engine: [900, 2100, 4500], missile: [600, 1500, 3400], blaster: [600, 1500, 3200], pack: [500, 1300, 2800] };
 const UPNAME = { laser: 'Ship laser', shield: 'Shield', engine: 'Engine', missile: 'Missile rack', blaster: 'Blaster', pack: 'Boost pack' };
-function upgradeOpt(key, again) {
-  const lv = G.upgrades[key], price = TIERS[key][lv];
+const cost = (who, n) => Math.ceil(n * R.vendorMul(who));
+function upgradeOpt(key, again, who) {
+  const lv = G.upgrades[key], price = TIERS[key][lv] === undefined ? undefined : cost(who, TIERS[key][lv]);
   return price === undefined ? { t: `${UPNAME[key]}: tier 3`, note: 'Nothing better exists', off: true }
     : { t: `${UPNAME[key]} tier ${lv + 1} (${price} cr)`, off: G.credits < price, f: later(() => { if (spend(price)) { G.upgrades[key]++; G.api.setShip(G.ship); G.api.save(); } again(); }) };
 }
 const shipNow = () => (G.veh?.type === G.ship ? G.veh : G.vehicles.find(v => v.type === G.ship));
 function odessaShop() {
   const v = shipNow(), max = VEH[G.ship]?.hull || 100, hurt = v && v.hull < max ? Math.ceil(max - v.hull) : 0;
-  const fix = hurt ? Math.max(20, Math.ceil(hurt * 1.2)) : 0;
+  const fix = hurt ? cost('odessa', Math.max(20, Math.ceil(hurt * 1.2))) : 0, paint = cost('odessa', 200);
   choose('Odessa', `Workshop. ${G.credits} cr`, 'Point at what you broke.', [
-    ...['laser', 'shield', 'engine', 'missile'].map(k => upgradeOpt(k, odessaShop)),
+    ...['laser', 'shield', 'engine', 'missile'].map(k => upgradeOpt(k, odessaShop, 'odessa')),
     { t: fix ? `Repair (${fix} cr)` : 'Repair', note: fix ? '' : 'Not a scratch. Suspicious.', off: !fix || G.credits < fix, f: later(() => { if (spend(fix)) { if (G.api.repair) G.api.repair(); else v.hull = max; G.api.save(); } odessaShop(); }) },
-    { t: 'Paint job (200 cr)', note: `Scheme ${G.paint + 1} of 5`, off: G.credits < 200, f: later(() => { if (spend(200)) { G.paint = (G.paint + 1) % 5; G.api.setShip(G.ship); G.api.save(); } odessaShop(); }) },
+    { t: `Paint job (${paint} cr)`, note: `Scheme ${G.paint + 1} of 5`, off: G.credits < paint, f: later(() => { if (spend(paint)) { G.paint = (G.paint + 1) % 5; G.api.setShip(G.ship); G.api.save(); } odessaShop(); }) },
     leave], true);
 }
-function quillShop() { choose('Quill', `Arms. ${G.credits} cr`, 'Everything is tested. Some of it on purpose.', [upgradeOpt('blaster', quillShop), upgradeOpt('pack', quillShop), leave]); }
+function quillShop() { choose('Quill', `Arms. ${G.credits} cr`, 'Everything is tested. Some of it on purpose.', [upgradeOpt('blaster', quillShop, 'quill'), upgradeOpt('pack', quillShop, 'quill'), leave]); }
 function cassiusShop() {
   const types = Object.keys(VEH).filter(k => VEH[k].price > 0 || G.owned.includes(k));
   choose('Cassius', `Vehicles. ${G.credits} cr`, 'Kick the tyres. There are no tyres. Kick something.', [
     ...types.map(k => {
-      const v = VEH[k], own = G.owned.includes(k);
-      return { t: own ? `${v.name}${G.ship === k ? ' (current)' : ' (switch)'}` : `${v.name} (${v.price} cr)`, note: v.desc,
-        off: own ? G.ship === k : G.credits < v.price,
-        f: later(() => { if (own || spend(v.price)) { if (!own) G.owned.push(k); G.ship = k; G.api.setShip(k); G.api.save(); } cassiusShop(); }) };
+      const v = VEH[k], own = G.owned.includes(k), price = cost('cassius', v.price);
+      return { t: own ? `${v.name}${G.ship === k ? ' (current)' : ' (switch)'}` : `${v.name} (${price} cr)`, note: v.desc,
+        off: own ? G.ship === k : G.credits < price,
+        f: later(() => { if (own || spend(price)) { if (!own) G.owned.push(k); G.ship = k; G.api.setShip(k); G.api.save(); } cassiusShop(); }) };
     }), leave], true);
 }
 
@@ -532,11 +553,60 @@ const nudge = (who, g, d) => { drift()[who + g] = clamp((drift()[who + g] || 0) 
 function marketShop(who) {
   const opts = [];
   for (const g in GOODS) {
-    const buy = Math.ceil(price(who, g)), sell = Math.floor(price(who, g) * 0.9), have = G.cargo[g] || 0;
+    // selling is priced as if the drop it causes had already happened, so buying and selling back always loses
+    const m = R.vendorMul(who), buy = Math.ceil(price(who, g) * m), have = G.cargo[g] || 0, after = 1 + Math.max(-0.4, (drift()[who + g] || 0) - 0.06), sell = Math.floor(GOODS[g][1] * MARKET[who][g] * after * 0.78 / Math.max(1, m));
     opts.push({ t: `Buy ${GOODS[g][0]} (${buy} cr)`, note: `Holding ${have}`, off: G.credits < buy || cargoRoom() <= 0, f: later(() => { if (spend(buy)) { G.cargo[g] = have + 1; nudge(who, g, 0.06); G.api.save(); } marketShop(who); }) });
     if (have) opts.push({ t: `Sell ${GOODS[g][0]} (${sell} cr)`, f: later(() => { G.cargo[g] = have - 1; G.credits += sell; nudge(who, g, -0.06); audio.sfx('buy'); G.api.save(); marketShop(who); }) });
   }
-  choose(NPC[who][0], `${G.credits} cr. Hold ${12 - cargoRoom()}/12`, NPC[who][3 + stage()], [...opts, leave], true);
+  choose(NPC[who][0], `${G.credits} cr. Hold ${R.HOLD - cargoRoom()}/${R.HOLD}`, NPC[who][3 + stage()], [...opts, leave], true);
+}
+
+// ---------------------------------------------------------------- gear and crafting
+const effects = it => Object.entries(it.fx).map(([k, v]) => G.api.effect(k, v)).join(', ');
+const changed = () => { G.api.refresh(); G.api.save(); };
+function sold(who) { const s = (G.flags.shop ||= {})[who]; return s?.p === period() ? s.got : (G.flags.shop[who] = { p: period(), got: [] }).got; }
+function gearShop(who) {
+  const m = R.vendorMul(who), got = sold(who), stash = R.rpgState().inventory;
+  const stock = R.wares(who, period()).map((it, i) => {
+    const price = R.buyPrice(it, m), gone = got.includes(i), room = stash.length < R.CAP;
+    return { t: `Buy ${it.name} (${price} cr)`, note: gone ? 'Sold' : !room ? 'Stash full' : effects(it), off: gone || !room || G.credits < price,
+      f: later(() => { if (spend(price)) { R.give(it); got.push(i); changed(); } gearShop(who); }) };
+  });
+  choose(NPC[who][0], `Gear. ${G.credits} cr. Stash ${stash.length}/${R.CAP}`, stock.length ? 'Three pieces, no refunds.' : 'Show me what you would part with.',
+    [...stock, { t: 'Sell gear from your stash', off: !stash.length, f: later(() => sellShop(who)) }, leave], true);
+}
+function sellShop(who) {
+  const s = R.rpgState(), m = R.vendorMul(who), on = Object.values(s.equipped);
+  choose(NPC[who][0], `Selling. ${G.credits} cr`, 'Fitted pieces stay with you. Take them off first.', [
+    ...s.inventory.map(it => ({ t: `Sell ${it.name} (${R.sellPrice(it, m)} cr)`, note: on.includes(it.uid) ? 'Equipped' : effects(it), off: on.includes(it.uid),
+      f: later(() => { R.sell(it.uid, m); audio.sfx('buy'); changed(); sellShop(who); }) })),
+    { t: 'Back', f: later(() => gearShop(who)) }, leave], true);
+}
+function needs(r) { return Object.entries(r.needs).map(([k, n]) => `${n} ${R.MATERIALS[k].toLowerCase()} (${G.cargo[k] || 0})`).join(', '); }
+function craftMenu(who, said) {
+  const m = R.vendorMul(who);
+  choose(NPC[who][0], `Crafting. ${G.credits} cr. Hold ${R.HOLD - cargoRoom()}/${R.HOLD}`, said || 'Bring the parts, pay for the bench. Held amounts are in brackets.', [
+    ...Object.values(R.RECIPES).filter(r => r.at === who).map(r => {
+      const c = R.canCraft(r.id, m);
+      return { t: `${r.name} (${R.craftCost(r.id, m)} cr)`, note: c.ok ? needs(r) : /^Needs/.test(c.why) ? `Short of parts: ${needs(r)}` : `${c.why}. ${needs(r)}`, off: !c.ok, f: later(() => {
+        const out = R.craft(r.id, m); if (!out.ok) return craftMenu(who, out.why);
+        audio.sfx('buy'); if (out.upgrade) G.api.setShip(G.ship); changed();
+        craftMenu(who, out.item ? `Done: ${out.item.name}.` : `Done: ${r.name.toLowerCase()}.`);
+      }) };
+    }), leave], true);
+}
+const gearOpt = who => ({ t: R.WARES[who] ? 'Buy and sell gear' : 'Sell gear', f: later(() => gearShop(who)) });
+const craftOpt = who => ({ t: 'Craft something', f: later(() => craftMenu(who)) });
+// salvage only Grist will pay for; scrap has its own line
+const SALVAGE = { ore: 30, plating: 90 };
+function salvageOpt(key) {
+  const n = G.cargo[key] || 0, pays = Math.floor(n * SALVAGE[key] / Math.max(1, R.vendorMul('grist')));
+  return { t: `Sell ${R.MATERIALS[key].toLowerCase()} (${pays} cr)`, note: `${n} units`, off: !n, f: later(() => { delete G.cargo[key]; pay(pays); G.api.save(); }) };
+}
+// once per period: money for someone else's trouble
+function goodTurn(who, t, price, about, f) {
+  const key = 'once_' + who, done = G.flags[key] === period(), c = cost(who, price);
+  return { t: `${t} (${c} cr)`, note: done ? 'Not again so soon' : about, off: done || G.credits < c, f: later(() => { if (spend(c)) { G.flags[key] = period(); f(); G.api.save(); } }) };
 }
 
 const heal = () => { if (G.api.heal) G.api.heal(999); else if (G.player) G.player.hp = G.player.maxHp || 100; };
@@ -548,7 +618,7 @@ const MENU = {
 };
 function diner(who, said) {
   choose(NPC[who][0], `${NPC[who][1]}. ${G.credits} cr`, said || NPC[who][3 + stage()], [
-    ...MENU[who].map(([name, cost, note, f]) => ({ t: `${name} (${cost} cr)`, note, off: G.credits < cost, f: later(() => { if (spend(cost)) { f(); G.api.save(); } diner(who, `${name}, coming up. Heard this? ${pick(RUMOURS)}`); }) })),
+    ...MENU[who].map(([name, base, note, f]) => { const price = cost(who, base); return { t: `${name} (${price} cr)`, note, off: G.credits < price, f: later(() => { if (spend(price)) { f(); G.api.save(); } diner(who, `${name}, coming up. Heard this? ${pick(RUMOURS)}`); }) }; }),
     leave]);
 }
 
@@ -567,19 +637,22 @@ function dice(bet, pot, rolls, text) {
 }
 
 function services(id) {
-  const fee = (t, cost, note, f, off) => ({ t: `${t} (${cost} cr)`, note, off: off || G.credits < cost, f: later(() => { if (spend(cost)) { f(); G.api.save(); } }) });
+  const fee = (t, base, note, f, off) => { const c = cost(id, base); return { t: `${t} (${c} cr)`, note, off: off || G.credits < c, f: later(() => { if (spend(c)) { f(); G.api.save(); } }) }; };
   const work = (t, kind, line) => ({ t, off: !!job, f: later(() => offerJob(NPC[id][0], NPC[id][1], line, makeJob(kind))) });
   switch (id) {
-    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }];
-    case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }];
+    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }, gearOpt(id), craftOpt(id)];
+    case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }, gearOpt(id), craftOpt(id)];
     case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }];
-    case 'ngozi': case 'trader': case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
+    case 'ngozi': case 'trader': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
+    case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }, gearOpt(id)];
     case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }];
     case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }];
-    case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => G.api.clearHeat(), G.heat <= 0)];
-    case 'hale': return [fee('Offer a consideration', 200 + Math.ceil(G.heat) * 150, 'He forgets your face', () => { G.api.clearHeat(); toast('Hale: "What bribe? I see only a generous citizen."'); }, G.heat <= 0),
+    case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => { G.api.clearHeat(); stands([['syndicate', 2]]); }, G.heat <= 0),
+      goodTurn(id, 'Pay for a stranger\'s stitches', 80, 'Calm', () => { sway(4); stands([['syndicate', 2]]); })];
+    case 'hale': return [fee('Offer a consideration', 200 + Math.ceil(G.heat) * 150, 'He forgets your face', () => { G.api.clearHeat(); toast('Hale: "What bribe? I see only a generous citizen."'); stands([['dominion', 3]]); }, G.heat <= 0),
+      goodTurn(id, 'Pay your landing dues', 150, 'The Dominion notes it', () => { toast('Hale: "Paid in full. How unusual."'); stands([['dominion', 4]]); }),
       { t: 'What do you want?', f: later(() => converse([['Inspector Hale', G.joined ? 'What I want is your carrier. What I will settle for is your lunch money. For now.' : 'Order. Quiet. A citizen who does not ask what I want.', 'Charming.']])) }];
-    case 'grist': { const n = G.cargo.scrap || 0; return [{ t: `Sell scrap (${n * 35} cr)`, note: `${n} units`, off: !n, f: later(() => { delete G.cargo.scrap; pay(n * 35); G.api.save(); }) }]; }
+    case 'grist': { const n = G.cargo.scrap || 0, pays = Math.floor(n * 35 / Math.max(1, R.vendorMul(id))); return [{ t: `Sell scrap (${pays} cr)`, note: `${n} units`, off: !n, f: later(() => { delete G.cargo.scrap; pay(pays); G.api.save(); }) }, salvageOpt('ore'), salvageOpt('plating'), craftOpt(id), gearOpt(id)]; }
     case 'hob': return [work('Any trouble out there?', 'distress', 'Picked up something on the dock band.')];
     case 'contact': return [work('Who needs removing?', 'scrappers', 'Lean close.'), work('Moving anything quiet?', 'smuggle', 'Officially, no.')];
     case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined)];
@@ -594,7 +667,7 @@ function newEvent() {
   const p = G.api.playerPos(), a = rand(0, 6.283);
   if (G.zone === 'city') {
     if (!G.api.onFoot() || !G.api.dockedAt()) return;
-    event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', reward: worth(90, 300),
+    event = { zone: 'city', pos: off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
       steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
     toast('A shout nearby: someone is being mugged.');
   } else {
@@ -603,7 +676,7 @@ function newEvent() {
       event = { zone: 'space', pos, r: 450, ttl: 90, label: 'Distress call', make: c => makeJob('distress', c) };
       G.api.radio('Shuttle', 'Anyone on this band? They are taking pieces off us.');
     } else {
-      event = { zone: 'space', pos, r: 450, ttl: 90, label: 'Skirmish', make: c => ({ title: 'Skirmish', reward: worth(340, 1500),
+      event = { zone: 'space', pos, r: 450, ttl: 90, label: 'Skirmish', make: c => ({ title: 'Skirmish', kind: 'skirmish', reward: worth(340, 1500),
         steps: () => [kill('Help the finches', { zone: 'space', range: 900, at: () => c, label: 'Skirmish', spawn: b => {
           b.ships('finch', 'kindling', 2, off(c, 0, 0, 120), { spread: 60, name: 'Finch' });
           return b.ships('lancet', 'dominion', 4, c, { spread: 120 });
@@ -741,7 +814,7 @@ function hush(dt) {
   if (r === 'fail') { toast(cur(q).failed, 'bad'); restart(q); }
   else if (r === 'done') {
     calling = null; pay(q.reward); G.flags.hushQ = n + 1; delete G.flags.hushIn;
-    addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward);
+    addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward); spoils('hush'); sway(3);
     toast(`${q.title} complete. +${q.reward} credits`, 'good'); q.done?.(); G.api.save();
   } else if (q.i !== i) {
     if (!i) { G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush'); }
@@ -806,10 +879,13 @@ export const missions = {
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
     const pool = [...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, pick(RUMOURS), 'Interesting.']])) },
       { t: 'Got any work?', off: !!job, f: later(() => (Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
         : converse([[who, pick(pool) || 'Not today.', 'Fair enough.']]))) },
+      { t: 'Here, for your trouble (25 cr)', note: 'Calm', off: !!met[key] || G.credits < 25, f: later(() => { if (spend(25)) { met[key] = 1; sway(2); stands([['traders', .5]]); G.api.save(); converse([[who, 'For me? Nobody hands anything out up here. Thank you.', 'Mind how you go.']]); } }) },
+      { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },
   abandonJob() { if (job) endJob(false, `${job.title} dropped.`); },

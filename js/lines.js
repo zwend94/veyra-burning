@@ -524,7 +524,7 @@ export const HUSH_LINES = {
   cleared: ['Tollo', 'I heard that. All of it. Come back up when you can, and wipe your boots.'],
   home: [
     ['Tollo', 'You brought it up with you. Hold it nearer the grate. Ah. It still rings flat on the left, as it always did.', 'You knew its owner?'],
-    ['Tollo', 'She left her tea everywhere. She stood on those stairs so that the rest could leave.', 'Did they?'],
+    ['Tollo', 'She left her tea everywhere. She stood on those stairs so that the rest could leave.', 'Did they?', 'keepsake'],
     ['Tollo', 'Some. Keep it wrapped above ground. Take this as well. It is the lamp money, and there are no lamps to fill.', 'I will look after it.'],
   ],
   call: ['Tollo', 'It is the grate again. I have been remembering things, at my age. Come and hear them.'],
@@ -543,4 +543,16 @@ export const HUSH_LINES = {
     ['Tollo', 'Perhaps. When the registry counts its lockers, it will not send salvage men. It will send Silencers. They are very good at doors.', 'When?'],
     ['Tollo', 'When it goes quiet, and you did not make it so.', 'That is not comforting.'],
   ],
+};
+
+// Extra answers at moments that say something about the hero: [answer, calm (+) or fury (-), credits it costs].
+// Each moment is offered once. The first answer, the one already there, commits to nothing.
+export const CHOICES = {
+  marsh: [['Keep the pay. Plant more.', 6], ['Find who burned it. I will return the favour.', -5]],
+  cantina: [['I hope some of them get up again.', 6], ['Six fewer. Good.', -6]],
+  haulers: [['Blankets for all of them. On me.', 6, 100], ['Did we get every lancet? Every one?', -5]],
+  relays: [['Did anyone aboard get out?', 6], ['Next time break more than dishes.', -6]],
+  codes: [['Nobody gets hurt who does not have to.', 5], ['Or I hurt whoever knows a shortcut.', -6]],
+  launch: [['Give their crew time to reach the pods.', 8], ['No pods. Let them burn.', -8]],
+  keepsake: [['She was kind to stay. I will remember her.', 6], ['Someone is going to pay for that stair.', -6]],
 };

@@ -323,9 +323,12 @@ export function remove(uid) {
   for (const k of SLOTS) if (s.equipped[k] === uid) s.equipped[k] = null;
   return s.inventory.splice(i, 1)[0];
 }
-export function sell(uid) {
+// mul is the vendor's priceMul. Selling stays well under buying at every standing, so no vendor can be milked.
+export const buyPrice = (item, mul = 1) => Math.ceil(sellValue(item) * 2.5 * mul);
+export const sellPrice = (item, mul = 1) => Math.floor(sellValue(item) * (2 - mul));
+export function sell(uid, mul = 1) {
   const it = remove(uid); if (!it) return 0;
-  const v = sellValue(it); G.credits += v; return v;
+  const v = sellPrice(it, mul); G.credits += v; return v;
 }
 
 // ---------------------------------------------------------------- crafting
@@ -345,25 +348,108 @@ export const RECIPES = Object.fromEntries([
   R('up_pack', 'Refill the boost pack', 'quill', { scrap: 4, coolant: 3 }, 300, { upgrade: 'pack' }, 'One boost pack tier.'),
 ].map(r => [r.id, r]));
 
-export function canCraft(id) {
+export const craftCost = (id, mul = 1) => Math.ceil(RECIPES[id].cost * mul);
+export function canCraft(id, mul = 1) {
   const r = Object.hasOwn(RECIPES, id) && RECIPES[id], no = why => ({ ok: false, why });
   if (!r) return no('Unknown recipe');
   const short = Object.entries(r.needs).find(([k, n]) => (G.cargo[k] || 0) < n);
   if (short) return no(`Needs ${short[1]} ${MATERIALS[short[0]].toLowerCase()}`);
-  if (G.credits < r.cost) return no('Not enough credits');
+  if (G.credits < craftCost(id, mul)) return no('Not enough credits');
   if (r.gives.upgrade && G.upgrades[r.gives.upgrade] >= 3) return no('Nothing better exists');
   if ((r.gives.item || r.gives.roll) && rpgState().inventory.length >= CAP) return no('Stash full');
   return { ok: true, why: '' };
 }
-export function craft(id) {
-  const c = canCraft(id); if (!c.ok) return c;
+export function craft(id, mul = 1) {
+  const c = canCraft(id, mul); if (!c.ok) return c;
   const r = RECIPES[id], s = rpgState(), made = s.stats.crafted = (s.stats.crafted || 0) + 1;
   for (const [k, n] of Object.entries(r.needs)) if (!(G.cargo[k] -= n)) delete G.cargo[k];
-  G.credits -= r.cost;
+  G.credits -= craftCost(id, mul);
   const out = { ...c };
   if (r.gives.item) out.item = give(r.gives.item);
   if (r.gives.roll) { const [slot, tier] = r.gives.roll, seed = [...id].reduce((h, ch) => Math.imul(h, 31) + ch.charCodeAt(0) | 0, made * 7919); out.item = give(rollItem(slot, seed, tier)); }
   if (r.gives.upgrade) { G.upgrades[r.gives.upgrade]++; out.upgrade = r.gives.upgrade; }
   if (r.gives.mat) { for (const [k, n] of Object.entries(r.gives.mat)) G.cargo[k] = (G.cargo[k] || 0) + n; out.mat = r.gives.mat; }
   return out;
+}
+
+// ---------------------------------------------------------------- what events move
+const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'The Sump syndicate', traders: 'The free traders' };
+// Both return a line worth showing the player, or ''
+export function lean(n, why) {
+  const r = shift(n, why);
+  if (r.crossed && r.to !== 'neutral') return `You walk in ${r.to === 'calm' ? 'Calm' : 'Fury'} now`;
+  return `${n > 0 ? 'Calm' : 'Fury'} +${Math.abs(n)}`;
+}
+export function stand(faction, n) {
+  const was = standingName(faction); addStanding(faction, n);
+  const now = standingName(faction); return now === was ? '' : `${WHO[faction]}: ${now}`;
+}
+
+// ---------------------------------------------------------------- loot
+export const HOLD = 12;
+export const cargoRoom = () => HOLD - Object.values(G.cargo).reduce((a, b) => a + b, 0);
+// by enemy: chance of materials, how many, which, chance of gear, gear tier
+export const DROPS = {
+  trooper: [.22, 1, ['scrap', 'scrap', 'plating'], .03, 0],
+  thug: [.25, 1, ['scrap'], .03, 0],
+  officer: [.5, 1, ['lumen', 'scrap'], .15, 1],
+  bulwark: [.55, 2, ['plating'], .15, 1],
+  marksman: [.5, 1, ['lumen'], .15, 1],
+  wisp: [.5, 1, ['coolant', 'lumen'], .1, 1],
+  lancet: [.35, 1, ['coolant', 'ore', 'plating'], .05, 0],
+  scrapper: [.5, 1, ['scrap', 'ore'], .06, 0],
+  halberd: [.7, 2, ['plating', 'coolant'], .15, 1],
+  freighter: [1, 2, ['plating', 'coolant'], .2, 1],
+  sub: [.7, 1, ['plating', 'coolant', 'lumen'], .1, 1],
+};
+const SHIPS = ['lancet', 'scrapper', 'halberd', 'freighter'];
+// materials a finished job leaves you with, by job kind
+export const JOBLOOT = {
+  courier: { scrap: 1 }, fare: { scrap: 1 }, thugs: { scrap: 2 }, scrappers: { scrap: 2, ore: 1 }, race: { coolant: 1 },
+  smuggle: { coolant: 2, lumen: 1 }, relay: { plating: 2, lumen: 1 }, mine: { ore: 3 }, salvage: { scrap: 2, lumen: 1 },
+  convoy: { plating: 2, coolant: 1 }, distress: { coolant: 1, ore: 1 }, mugging: { scrap: 1 }, skirmish: { plating: 1 },
+  chapter: { scrap: 2, plating: 1 }, hush: { lumen: 2 },
+};
+export const tierFor = base => clamp(base + (rpgState().level >= 10) + (rpgState().level >= 20), 0, 3);
+export const gearSlots = () => ['gun', 'coat', ...(G.flags.blade ? ['blade', 'grip'] : [])];
+let warned = -1e9;
+const full = what => { if (Math.abs((G.time || 0) - warned) < 30) return ''; warned = G.time || 0; return what; };
+// Adds what fits in the hold; returns how many did
+export function addMaterial(key, n) {
+  const k = clamp(n | 0, 0, Math.max(0, cargoRoom())); if (k) G.cargo[key] = (G.cargo[key] || 0) + k;
+  return k;
+}
+function collect(mats, slot, tier, random) {
+  const got = [];
+  for (const [key, n] of Object.entries(mats)) { const k = addMaterial(key, n); if (k) got.push(`${k} ${MATERIALS[key].toLowerCase()}`); if (k < n) { const w = full('Hold full'); if (w) got.push(w); } }
+  if (slot) { const it = give(rollItem(slot, Math.floor(random() * 1e9), tierFor(tier))); got.push(it ? it.name : full('Stash full')); }
+  return got.filter(Boolean).join(', ');
+}
+// Salvage from an enemy the hero destroyed. Returns a short list of what was picked up, or ''.
+export function lootKill(e, random = Math.random) {
+  const d = DROPS[e.kind === 'sub' ? 'sub' : e.type]; if (!d) return '';
+  const [chance, many, kinds, gear, tier] = d, mul = stat('lootMul', 1), expect = chance * mul;
+  const n = (Math.floor(expect) + (random() < expect % 1)) * many, mats = n ? { [kinds[Math.floor(random() * kinds.length)]]: n } : {};
+  let slot = null;
+  if (random() < gear * mul) { const s = gearSlots(); slot = e.kind === 'sub' || SHIPS.includes(e.type) ? 'ship' : s[Math.floor(random() * s.length)]; }
+  return collect(mats, slot, tier, random);
+}
+// Pay in kind for a finished job or chapter. Chapters always bring a piece of gear.
+export function lootJob(kind, random = Math.random) {
+  const mul = stat('lootMul', 1), mats = {};
+  for (const [k, n] of Object.entries(JOBLOOT[kind] || {})) { const x = n * mul; mats[k] = Math.floor(x) + (random() < x % 1); }
+  const sure = kind === 'chapter' || kind === 'hush', s = [...gearSlots(), 'ship'];
+  return collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random);
+}
+
+// ---------------------------------------------------------------- vendors
+// whose standing sets each seller's prices
+export const VENDOR = { odessa: 'kindling', quartermaster: 'kindling', quill: 'traders', cassius: 'traders', ngozi: 'traders', trader: 'traders', brannik: 'traders', bar: 'traders', moth: 'syndicate', grist: 'syndicate', pim: 'syndicate', sable: 'syndicate', hale: 'dominion' };
+export const vendorMul = who => (VENDOR[who] ? priceMul(VENDOR[who]) : 1);
+export const WARES = { odessa: [['ship', 'coat'], 0], quill: [['gun', 'grip', 'blade'], 1], moth: [['gun', 'coat', 'ship', 'blade'], 2] };
+// Three pieces per vendor, the same until the period changes
+export function wares(who, period) {
+  const w = WARES[who]; if (!w) return [];
+  const slots = w[0].filter(s => G.flags.blade || (s !== 'blade' && s !== 'grip'));
+  return [0, 1, 2].map(i => rollItem(slots[i % slots.length], [...who].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) | 0, period * 97 + i), tierFor(w[1])));
 }

@@ -142,6 +142,11 @@ function gear(body, redraw) {
     $('small', '', card, SLOT[k]); $('b', '', card, it ? it.name : 'Empty');
     if (it) button(card, 'Unequip', 'btn small', 'off-' + k, () => { R.unequip(k); changed(); });
   }
+  const room = R.cargoRoom();
+  $('h3', '', body, `Materials. Hold ${R.HOLD - room}/${R.HOLD}`);
+  const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
+  if (mats.length) pairs($('div', 'card', body), mats.map(([k, name]) => [name, String(G.cargo[k])]));
+  else $('p', 'note', body, 'No parts. Fights and jobs leave them behind; Odessa, Quill and Grist work them.');
   $('h3', '', body, `Stash ${s.inventory.length}/${R.CAP}`);
   if (!s.inventory.length) return $('p', 'note', body, 'Nothing here yet. Keystones, grips, gun mods, coats and ship modules you come by will be kept here.');
   const list = $('div', 'list', body);
