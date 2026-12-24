@@ -3,6 +3,8 @@ import { THREE, G, V3, Kit, rng, hash2, clamp, lerp, smooth, C, mats, textTextur
 import { roots, addProvider } from './world.js';
 import { trafficGeos } from './ships.js';
 import { DISTRICTS } from './districts.js';
+import { LOOKS } from './looks.js';
+import { urbanU } from './urban.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -241,6 +243,36 @@ export function updateTraffic(p, dt) {
     for (let j = 0; j < 16; j++) g[o + j] = e[o + j];
   }
   for (const m of carM) { m.L.instanceMatrix.needsUpdate = true; m.E.instanceMatrix.needsUpdate = true; }
+  updateTrails(p);
+}
+
+// ------------------------------------------------------------ district air and lane lights (only in districts that have a look)
+export const air = { density: 1, k: 0, reflect: 1 };
+const airAt = DISTRICTS.filter(d => LOOKS[d.id]).map(d => ({ x: (d.cx + .5) * CH, y: d.y, z: (d.cz + .5) * CH, a: LOOKS[d.id].air }));
+function localAir(p, lights) {
+  let k = 0, a = null;
+  if (G.zone === 'city') for (const d of airAt) { const v = (1 - smooth(170, 420, Math.hypot(p.x - d.x, p.z - d.z))) * (1 - smooth(120, 400, Math.abs(p.y - d.y))); if (v > k) { k = v; a = d.a; } }
+  air.k = k; air.density = 1; air.reflect = 1; if (!a) return 1;
+  const n = env.night.value;
+  air.density = lerp(1, a.density, k); air.reflect = lerp(1, a.reflect, k); // dry streets mirror less than the city default
+  env.fogCol.lerp(_a.set(a.fogDay).lerp(_b.set(a.fogNight), n), a.tint * k);
+  lights.sun.intensity *= lerp(1, a.sunDay, k * (1 - n)); lights.hemi.intensity *= lerp(1, lerp(a.hemiDay, a.hemiNight, n), k);
+  return lerp(1, a.exposure, k);
+}
+const TRAILS = 90, trail = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .07, 1).translate(0, 0, .5), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), TRAILS);
+trail.frustumCulled = false; trail.visible = false; trail.setColorAt(0, new THREE.Color(1, 1, 1)); root.add(trail);
+const _m4 = new THREE.Matrix4();
+// running lights drawn out behind the lane traffic, on the same craft that can be hit, so nothing new has to be dodged
+function updateTrails(p) {
+  let n = 0;
+  if (air.k > .01 && G.quality > 0) for (const c of cars) {
+    if (n >= TRAILS) break;
+    if (c.dead > 0 || Math.abs(c.p.x - p.x) > 420 || Math.abs(c.p.z - p.z) > 420) continue;
+    const len = c.v * .22, back = -c.dir;
+    _m4.set(c.ax ? 0 : 1, 0, c.ax ? back * len : 0, c.p.x + (c.ax ? back * 2.6 : 0), 0, 1, 0, c.p.y, c.ax ? 1 : 0, 0, c.ax ? 0 : back * len, c.p.z + (c.ax ? 0 : back * 2.6), 0, 0, 0, 1);
+    trail.setMatrixAt(n, _m4); trail.setColorAt(n, _col.set(c.dir > 0 ? 0xff7a3a : 0x59d8ff)); n++;
+  }
+  trail.count = n; trail.visible = n > 0; trail.material.opacity = (.18 + .6 * env.night.value) * air.k; trail.instanceMatrix.needsUpdate = true; if (trail.instanceColor) trail.instanceColor.needsUpdate = true;
 }
 
 // ------------------------------------------------------------ sky (shared by both zones)
@@ -341,7 +373,7 @@ const KEY = [ // e = sun elevation; top, horizon, low(depths), sun, sunI, hemiI,
   [0.35, 0x3f7f9c, 0xdcc3a0, 0x8a5a38, 0xffe2b8, 3.1, 1.15, 0.95],
   [1.0, 0x3a86a8, 0xcfd2c4, 0x8a6a4c, 0xfff2dc, 3.4, 1.25, 0.92],
 ].map(k => [k[0], ...k.slice(1, 5).map(c => new THREE.Color(c)), ...k.slice(5)]);
-const _a = new THREE.Color();
+const _a = new THREE.Color(), _b = new THREE.Color();
 export function updateSky(lights, camPos, dt, alt) {
   env.t = (env.t + dt / 1500) % 1;
   const an = env.t * Math.PI * 2, e = Math.cos(an); env.sunDir.value.set(Math.sin(an) * .9, e * .8 + .02, .42).normalize();
@@ -363,5 +395,6 @@ export function updateSky(lights, camPos, dt, alt) {
   lights.hemi.intensity = inSpace ? .75 : lerp(A[6], B[6], t) * 1.55; lights.hemi.color.copy(inSpace ? _a.set(0x93a8c4) : _a.copy(skyU.uTop.value).lerp(skyU.uHor.value, .55).offsetHSL(0, 0, .12)); lights.hemi.groundColor.copy(inSpace ? _a.set(0x5a3a2a) : skyU.uLow.value).multiplyScalar(1.1);
   const low = G.quality === 0 && !inSpace;
   if (low) { const n = env.night.value; lights.hemi.intensity *= 1.45 + 1.1 * n; lights.sun.intensity *= 1 + .7 * n; lights.hemi.color.lerp(_a.set(0x93a8c4), .45 * n); lights.hemi.groundColor.lerp(lights.hemi.color, .25 + .2 * n); }
-  return lerp(A[7], B[7], t) * (low ? 1.14 : 1);
+  urbanU.uNight.value = env.night.value; urbanU.uWet.value = env.wet || 0;
+  return lerp(A[7], B[7], t) * (low ? 1.14 : 1) * localAir(camPos, lights);
 }

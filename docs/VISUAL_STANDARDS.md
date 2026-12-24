@@ -26,6 +26,6 @@ What the game must look like, and how a visual change is judged. Gathered from `
 
 ## The look
 
-Palettes, lighting, materials, place identities, characters, effects, interface and graphics tiers are defined in `ART_BIBLE.md`. It is **proposed, not approved**; until the owner approves it, only the "In force" section above binds. The prototype plan and its acceptance criteria are in `ROADMAP.md`, Phase 6.
+Palettes, lighting, materials, place identities, characters, effects, interface and graphics tiers are defined in `ART_BIBLE.md`. Its direction was **approved on 24 December 2026**; where it is silent, only the "In force" section above binds. The prototype plan and its acceptance criteria are in `ROADMAP.md`, Phase 6.
 
 Approved visual references to compare against: none recorded. The approved before and after pairs of each prototype will be the first.
