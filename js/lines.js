@@ -548,11 +548,11 @@ export const HUSH_LINES = {
 // Extra answers at moments that say something about the hero: [answer, calm (+) or fury (-), credits it costs].
 // Each moment is offered once. The first answer, the one already there, commits to nothing.
 export const CHOICES = {
-  marsh: [['Keep the pay. Plant more.', 6], ['Find who burned it. I will return the favour.', -5]],
+  marsh: [['Keep the pay. Plant more.', 6], ['Find who burned it. I will return the favour.', -5], ['It was the third gardener. You already knew.', 4, 0, { skill: ['sense', 1] }]],
   cantina: [['I hope some of them get up again.', 6], ['Six fewer. Good.', -6]],
   haulers: [['Blankets for all of them. On me.', 6, 100], ['Did we get every lancet? Every one?', -5]],
-  relays: [['Did anyone aboard get out?', 6], ['Next time break more than dishes.', -6]],
-  codes: [['Nobody gets hurt who does not have to.', 5], ['Or I hurt whoever knows a shortcut.', -6]],
-  launch: [['Give their crew time to reach the pods.', 8], ['No pods. Let them burn.', -8]],
+  relays: [['Did anyone aboard get out?', 6], ['Next time break more than dishes.', -6], ['They will tell themselves it was a fault in the wiring.', 5, 0, { skill: ['sway', 1] }]],
+  codes: [['Nobody gets hurt who does not have to.', 5], ['Or I hurt whoever knows a shortcut.', -6], ['The syndicate vouches for me. Ask them.', 3, 0, { stand: ['syndicate', 20] }]],
+  launch: [['Give their crew time to reach the pods.', 8], ['No pods. Let them burn.', -8], ['Half of them will not fight. I can feel it from here.', 6, 0, { skill: ['sense', 2] }]],
   keepsake: [['She was kind to stay. I will remember her.', 6], ['Someone is going to pay for that stair.', -6]],
 };

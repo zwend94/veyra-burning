@@ -7,6 +7,7 @@ import { createAloft } from './aloftjobs.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
 import * as R from './rpg.js';
+import * as Checks from './checks.js';
 import { bump, note, journalState } from './journal.js';
 const { addXp, XP, cargoRoom } = R;
 
@@ -74,8 +75,8 @@ const toast = (t, k) => ui.toast(t, k);
 function converse(pages, done, i = 0) {
   const [who, text, reply, key] = pages[i], on = () => (i + 1 < pages.length ? converse(pages, done, i + 1) : done?.());
   const chosen = (G.flags.chose ||= {}), more = key && !chosen[key] ? CHOICES[key] : [];
-  choose(who, '', text, [{ t: reply || 'Go on', f: later(on) }, ...more.map(([t, n, cost = 0]) => ({
-    t: cost ? `${t} (${cost} cr)` : t, note: n > 0 ? 'Calm' : 'Fury', off: G.credits < cost,
+  choose(who, '', text, [{ t: reply || 'Go on', f: later(on) }, ...more.map(([t, n, cost = 0, need]) => ({
+    t: cost ? `${t} (${cost} cr)` : t, note: need ? `[${Checks.tag(need)}]` : n > 0 ? 'Calm' : 'Fury', off: G.credits < cost || !Checks.met(need),
     f: later(() => { chosen[key] = 1; G.credits -= cost; sway(n); note(t); on(); }) }))]);
 }
 
@@ -910,7 +911,7 @@ export const missions = {
     if (story && cur(story).talk === id) return cur(story).onTalk();
     if (id === 'ledger') return jobBoard();
     const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
-    choose(n[0], n[1], line, [...services(id), { t: 'Heard anything?', f: later(() => converse([[n[0], pick(RUMOURS), 'Noted.']])) }, leave]);
+    choose(n[0], n[1], line, [...services(id), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], pick(RUMOURS), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -921,6 +922,7 @@ export const missions = {
       { t: 'Got any work?', off: !!job, f: later(() => (Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
         : converse([[who, pick(pool) || 'Not today.', 'Fair enough.']]))) },
       { t: 'Here, for your trouble (25 cr)', note: 'Calm', off: !!met[key] || G.credits < 25, f: later(() => { if (spend(25)) { met[key] = 1; sway(2); stands([['traders', .5]]); G.api.save(); converse([[who, 'For me? Nobody hands anything out up here. Thank you.', 'Mind how you go.']]); } }) },
+      ...Checks.street(who, key, converse, say).map(o => ({ ...o, f: later(o.f) })),
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },

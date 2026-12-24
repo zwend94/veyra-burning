@@ -562,11 +562,15 @@ function dead({ text, onOk } = {}) {
 }
 
 // ------------------------------------------------------------- map
-function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint, onTravel, onClose } = {}) {
+function map({ zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onTravel, onClose } = {}) {
   if (stack.some(s => s.kind === 'map')) return;
   const s = sub('map', { label: 'Map' });
   const space = zone === 'space';
   const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : 'Veyra');
+  // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places)
+  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies']], fl = { places: true, objectives: true, enemies: true, ...filter };
+  const fbox = $('div', 'filters', head), fbtn = {};
+  for (const [k, label] of FILTERS) { const b = button(fbox, label, 'btn seg', () => { fl[k] = !fl[k]; onFilter?.({ ...fl }); apply(); }); fbtn[k] = b; }
   const done = () => { if (remove(s)) onClose?.(); };
   s.back = done;
   s.key = e => e.code === 'KeyM' && (done(), true);
@@ -575,8 +579,17 @@ function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint,
   const list = $('ul', 'places', s.el);
   const rows = new Map();
   let sel = null, pts = [];
+  const shownPlace = p => p.kind === 'enemy' ? fl.enemies : fl.places;
+  const shownMarker = m => m.active || fl.objectives;
+  function apply() {
+    for (const [p, li] of rows) li.hidden = !shownPlace(p);
+    if (sel && !shownPlace(sel)) sel = null;
+    for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
+    draw();
+  }
   for (const p of places) {
     const li = $('li', '', list); rows.set(p, li);
+    li.dataset.kind = p.kind;
     const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, fmtDist(p.dist));
     if (p.blurb) $('p', '', li, p.blurb);
     const a = $('div', 'acts', li);
@@ -589,7 +602,8 @@ function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint,
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
-    const all = [...places, ...(player ? [player] : [])];
+    const all = [...places, ...(player ? [player] : [])], vis = places.filter(shownPlace), vm = markers.filter(shownMarker);
+    cv.dataset.marks = `${vis.length} places, ${vm.length} objectives`;
     const xs = all.map(p => p.x), zs = all.map(p => p.z);
     const x0 = Math.min(...xs, 0), x1 = Math.max(...xs, 0), z0 = Math.min(...zs, 0), z1 = Math.max(...zs, 0);
     const pad = Math.min(56, w * 0.14);
@@ -616,7 +630,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint,
     pts = [];
     const used = [];
     x.font = '600 14px "Saira Condensed","Arial Narrow",sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
-    for (const p of [...places].sort((a, b) => (b === sel) - (a === sel))) {
+    for (const p of [...vis].sort((a, b) => (b === sel) - (a === sel))) {
       const px = X(p.x), py = Y(p.z), on = p === sel; pts.push([px, py, p]);
       if (space) {
         x.fillStyle = BLIP[p.kind] || '#5fd0c8'; x.beginPath();
@@ -636,7 +650,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint,
       }
     }
     if (sel) { x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); }
-    for (const m of markers) {
+    for (const m of vm) {
       if (m.x == null || m.z == null) continue;
       const px = X(m.x), py = Y(m.z); x.fillStyle = BLIP[m.kind] || '#ffd36b';
       x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.fill();
@@ -655,7 +669,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, onWaypoint,
     if (hit && hit[0] < 40) { sel = hit[1]; draw(); rows.get(sel).querySelector('button').focus(); }
   };
   addEventListener('resize', draw); s.dispose = () => removeEventListener('resize', draw);
-  draw(); document.fonts?.ready.then(() => s.el.isConnected && draw());
+  apply(); document.fonts?.ready.then(() => s.el.isConnected && draw());
   focusFirst(list);
 }
 

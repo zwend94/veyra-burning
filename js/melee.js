@@ -117,6 +117,15 @@ export const swinging = () => !!swing;
 export const meleeYaw = () => swing ? swing.yaw : G.player.blocking ? front() : null;
 export const swingPose = () => swing ? { kind: swing.kind, t: Math.min(1, swing.t) } : null;
 
+// A baton swing landing on the player; d is its unit direction. 'deflect' (timed), 'block', or null if it gets through.
+export function guardStrike(d) {
+  const P = G.player; if (!P.blocking || !P.alive || G.safe || G.mode !== 'foot') return null;
+  const y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < .5) return null;
+  const timed = G.time - blockAt <= stat('deflectWindow', DEFLECT); a.copy(P.pos).addScaledVector(d, -.8); a.y += .2;
+  if (timed) { parried = G.time; bump('deflects'); addXp(XP.deflect, 'deflect'); addFocus(18); flash(a, 1.2, BLADE_COL, .14); }
+  sparks(a, timed ? 16 : 8, BLADE_COL, timed ? 12 : 7, .2, .35); audio.sfx(timed ? 'deflect' : 'clash'); shake.v = Math.min(1, shake.v + .08);
+  return timed ? 'deflect' : 'block';
+}
 // A shot about to reach the player: true if the blade stopped it. d is its unit direction of travel.
 export function guardBolt(bt, d) {
   const P = G.player; if (!P.blocking || !P.alive || G.safe || G.mode !== 'foot') return false;
