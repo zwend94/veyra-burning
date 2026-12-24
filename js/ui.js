@@ -611,7 +611,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
   if (stack.some(s => s.kind === 'map')) return;
   const s = sub('map', { label: 'Map' });
   const space = zone === 'space';
-  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : 'Veyra');
+  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : zone === 'kharuun' ? 'Kharuun' : 'Veyra');
   // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places),
   // Shops (merchants the hero has found; a second row picks what they deal in)
   const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };
