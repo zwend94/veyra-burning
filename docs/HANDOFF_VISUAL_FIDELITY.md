@@ -33,10 +33,10 @@ Headless software rendering only. None of this is evidence of frame rate on a re
 | `quality.cjs` | pass, all three settings | `338b769` |
 | `budget.cjs phone` | one failure: Stillwater, 291 draw calls against 210 | same code, scratch copy |
 | `budget.cjs desktop` | **not finished** when this was written | |
-| `interiors.cjs` | **fails** at the back shed counter (`scrap: false`); did not finish | `338b769` |
+| `interiors.cjs` | **fails** two checks: the back shed counter (`scrap: false`) and clearing the garrison | `338b769` |
 | `interiors.mjs` | pass | `aef1588` |
 | `blade.cjs` | pass | `81a055c`, before the merge |
-| `npc.cjs` | passed with this branch's version; `main`'s version **not finished** | |
+| `npc.cjs` | pass | `338b769` |
 | `gfx.cjs` | pass, draw calls and triangles about the same | `ad1671c`, before the merge and `gpu.js` |
 
 Budget, phone: at the start commit, geometries reached 901 (limit 550) and textures 94 (limit 85). Now the highest are 202 and 36. Stillwater's draw calls were already 291 at the start commit (302 on desktop, limit 225).
@@ -45,7 +45,7 @@ Budget, phone: at the start commit, geometries reached 901 (limit 550) and textu
 
 ## Next steps, in order
 
-1. Run `node tests/budget.cjs desktop`, `node tests/npc.cjs`, `node tests/gfx.cjs` and `node tests/blade.cjs` on the branch head.
+1. Run `node tests/budget.cjs desktop`, `node tests/gfx.cjs` and `node tests/blade.cjs` on the branch head.
 2. Fix the back shed step in `tests/interiors.cjs`. Likely cause: the dialog types its text on animation frames, which the harness stops, so "Sell scrap" is not shown until Next is pressed. Pressing it made this step pass in an earlier version. After that, the garrison fight has never been seen to pass: the player died or time ran out before all five rooms were cleared.
 3. Reduce Stillwater's draw calls (`deeplevels.js`) by merging meshes. Do not raise the limit.
 4. Play on a real phone and turn round quickly high above the city. `gpu.js` uploads distant meshes again when they come back into view, which could cause a hitch. To remove it, revert `338b769`.
