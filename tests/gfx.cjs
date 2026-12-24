@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path'), only = process.argv[2];
 const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn), camera offset from the place, look-at offset, ('fly' puts the ship in frame)
   ['halden-dusk', 'halden', .235, [70, 9, 60], [0, 6, 0]], ['halden-noon', 'halden', .04, [40, 5, 45], [-20, 6, -20]], ['halden-rain', 'halden', .45, [40, 3, 45], [-20, 6, -20], '', 1], ['halden-night', 'halden', .45, [40, 5, 45], [-20, 6, -20]],
   ['court-dusk', 'court', .22, [60, 8, 40], [0, 10, 0]], ['canopy-day', 'canopy', .08, [80, 24, 80], [0, 6, 0]], ['sump', 'sump', .1, [70, 14, 70], [0, 6, 0]], ['glass-night', 'glass', .5, [90, 20, 60], [0, 10, 0]],
+  ['anchorage-dusk', 'anchorage', .22, [-55, 62, 178], [4, 6, -30]], ['hollow', 'hollow', .1, [3.5, 14, 6], [-0.5, 6, -82]],
   ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900], 'fly'], ['skyline-noon', 'halden', .0, [600, 420, 400], [-900, 0, -900], 'fly'], ['skyline-night', 'halden', .5, [420, 200, 700], [-900, 40, -900], 'fly'],
   ['sunset', 'halden', .232, [300, 330, 500], [2000, 330, 1290], 'fly'], ['rain-flight', 'glass', .3, [420, 200, 700], [-900, 40, -900], 'fly', 1],
   ['hangar', 'patience', .4, [18, 6, 20], [-10, 3, -40]], ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0], 'fly'], ['meridian', 'meridian', .4, [500, 260, 900], [0, 0, 0], 'fly']];

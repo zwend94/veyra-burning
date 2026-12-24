@@ -8,6 +8,8 @@ export const DISTRICTS = [
   { id: 'court', name: 'Sovereign Court', cx: -6, cz: -5, y: 180, blurb: 'Dominion garrison. Violet banners, quiet boots.' },
   { id: 'canopy', name: 'Canopy Gardens', cx: 3, cz: 7, y: 260, blurb: 'Terraces, clear water and glass domes for those who can pay.' },
   { id: 'sump', name: 'The Sump', cx: -4, cz: 4, y: -480, blurb: 'Steam, neon and scrap beneath the city.' },
+  { id: 'anchorage', name: 'The Anchorage', cx: 7, cz: 2, y: 30, blurb: 'Civil spaceport. Long queues, late departures, honest cargo, mostly.' },
+  { id: 'hollow', name: 'The Hollow', cx: 0, cz: -7, y: -620, blurb: 'A hall of the Listeners. Nobody comes here. Something still does the listening.' },
 ];
 
 const PI = Math.PI, H = PI / 2;
@@ -28,6 +30,10 @@ const STYLE = {
     walls: [0xe8dcc0, 0xdcd8cc, 0xf0e9da, 0xb9ccc0], win: [0xffe6b0, 0xcdf6ff, 0xffffff], litP: 0.35, h: [32, 72], lamp: 0xffe2a8, folk: 40 },
   sump: { deck: 0x6c6356, street: 0x494338, line: 0x7a8a2f, trim: 0x8a5230, glow: 0x7dff5a, rail: 0x8a5c3e, under: 0x44362c,
     walls: [0x7a5e48, 0x61695a, 0x8a6844, 0x55555e, 0x935640], win: [0x9dff62, 0xff4fa8, 0x46e8ff, 0xffa53d], litP: 0.28, h: [20, 46], lamp: 0x7dff5a, folk: 52 },
+  anchorage: { deck: 0x6e7078, glow: 0xff9a3a, trim: 0x2f8f8a, rail: 0x59636a, under: 0x34363e,
+    walls: [0x4f6a70, 0x8a6a52, 0x6a6e78, 0x9a8a72], win: [0xffc070, 0x6ff0e0, 0xffe9c4], lamp: 0xff9a3a, folk: 60 },
+  hollow: { deck: 0x94a4b2, glow: 0x4fd8d0, trim: 0x6f7e8e, rail: 0x5a6678, under: 0x2a3242,
+    walls: [0x6f7e8e], win: [0x4fd8d0], lamp: 0x6fc4d8, folk: 0 },
 };
 
 // Rows run north (-z) to south. T tower, M market, P park, C centre, others are places (letter:door direction).
@@ -586,6 +592,282 @@ export function buildDistrict(def) {
     },
   };
 
+  // ------------------------------------------------------------ places with their own ground plan
+  function finish(pads) {
+    group.add(K.build({ mat: mats.hull }));
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, folk: S.folk };
+  }
+  // stepped keel and the pillar down to the city floor
+  function keel(w, d) {
+    const bot = -900 - def.y;
+    [[0.75, -16, -10], [0.46, -26, -16], [0.29, -42, -26]].forEach(([k, y0, y1], i) => W.b(0, 0, w * k, d * k, y0, y1, i & 1 ? 0x2a2a30 : S.under));
+    W.cyl(0, (bot - 42) / 2, 0, 18, 13, -42 - bot, S.under, { seg: 10 });
+    for (let y = -70; y > bot + 10; y -= 55) W.cyl(0, y, 0, 22, 22, 4, 0x2a2a30, { seg: 10 });
+  }
+
+  function anchorage() {
+    const AMBER = S.glow, TEAL = 0x43e0d4, STEEL = 0x3a3e46;
+    const paint = (x, z, w, d, col, y = 0.04, o) => W.add(quad, col, x, y, z, w, d, 1, { rx: -H, ...o });
+    W.col(0, 0, 240, 240, -10, 0); W.b(0, 0, 240, 240, -10, -0.05, S.under); paint(0, 0, 240, 240, S.deck, 0); keel(240, 240);
+    for (let f = 0; f < 4; f++) {
+      const P = frame(0, 0, f);
+      P.b(0, 120.2, 240, 0.5, -1.4, -0.7, S.trim);
+      for (let x = -108; x <= 108; x += 12) { P.b(x, 120.15, 1.2, 0.6, -10, -1.4, 0x2a2a30); P.win(x + 6, -5, 120.08, 5, 1, pk(S.win), 0, { glow: 0.85 }); }
+      P.col(0, 119.7, 239.6, 0.3, 0, 1.1); P.b(0, 119.7, 239.6, 0.16, 1, 1.12, S.rail); P.b(0, 119.7, 239.6, 0.08, 0.55, 0.63, S.rail);
+      for (let x = -116; x <= 116; x += 8) P.b(x, 119.7, 0.16, 0.2, 0, 1.05, 0x2c2c32);
+      for (let x = -108; x <= 108; x += 24) P.b(x, 118.6, 2.4, 0.7, 0, 0.06, TEAL, { glow: 1.4 });
+    }
+    // apron: slab joints, guide lines and landing circles
+    for (let v = -96; v <= 96; v += 24) { paint(v, 0, 0.18, 240, 0x585a62, 0.015); paint(0, v, 240, 0.18, 0x585a62, 0.02); }
+    for (const z of [-25, 30, 85]) { paint(3, z, 150, 0.9, 0xd9861f, 0.04); paint(3, z + 1.4, 150, 0.25, 0xe8dcc0, 0.045); }
+    for (const x of [-30, 30]) paint(x, 30, 0.9, 160, 0xd9861f, 0.05);
+    for (const x of [-62, 56]) for (let z = -52; z <= 108; z += 6) paint(x, z, 0.35, 3, TEAL, 0.055, { glow: 0.8 });
+    const pads = [[30, 85], [-30, 85], [-30, 30], [30, 30], [-30, -25], [30, -25]];
+    pads.forEach(([x, z], i) => {
+      W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x3a3c44, { seg: 32 });
+      W.add(padRing, i & 1 ? TEAL : AMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.3 });
+      W.add(padRing, 0xe8dcc0, x, 0.07, z, 0.62, 0.62, 0.25, { rx: H });
+      for (const e of [-1, 1]) { paint(x + e * 3, z, 1.2, 9, 0xe8dcc0, 0.075); paint(x + e * 11, z, 3.4, 0.6, 0xd9861f, 0.075); paint(x, z + e * 11, 0.6, 3.4, 0xd9861f, 0.075); }
+      paint(x, z, 5, 1.2, 0xe8dcc0, 0.08);
+      for (let k = 0; k <= i % 3; k++) paint(x - 2 + k * 2, z + 6.5, 1, 2, TEAL, 0.075, { glow: 0.9 });
+    });
+
+    function mast(x, z) {
+      W.solid(x, z, 0.9, 0.9, 0, 24, STEEL); W.b(x, z, 2, 2, 0, 0.6, 0xd9861f); W.b(x, z, 5.4, 1.4, 23.6, 24.4, 0x25272e);
+      for (const e of [-1, 1]) { W.b(x + e * 1.4, z, 2, 1.6, 23.2, 23.6, 0xffc078, { glow: 2.2 }); W.b(x + e * 2, z, 0.8, 1.5, 24.4, 24.9, 0x25272e); }
+      W.lamp(x, 6, z, 0xffa448);
+    }
+    for (const [x, z] of [[-66, -70], [-66, 30], [-66, 98], [66, -54], [52, 52], [0, -55], [0, 112]]) mast(x, z);
+
+    // control tower
+    W.solid(0, -96, 22, 14, 0, 5, 0x55606a); W.b(0, -96, 22.6, 14.6, 5, 5.5, S.trim);
+    for (let x = -8; x <= 8; x += 4) if (x) W.win(x, 2.6, -88.94, 2.6, 2, pk(S.win), 0, { glow: 0.9 });
+    W.b(0, -88.9, 3, 0.1, 0, 3.4, 0x1c1e24); W.b(0, -88.85, 3.4, 0.08, 3.4, 3.65, AMBER, { glow: 1.4 });
+    W.solid(0, -96, 7, 7, 5, 34, 0x8a8c90); for (let y = 10; y < 34; y += 6) W.b(0, -96, 7.4, 7.4, y, y + 0.8, y % 12 === 10 ? 0xd9861f : S.trim);
+    for (const e of [-1, 1]) W.b(e * 3.55, -96, 0.1, 0.8, 6, 33, TEAL, { glow: 1.1 });
+    W.solid(0, -96, 15, 15, 34, 35.4, STEEL); W.col(0, -96, 14, 14, 35.4, 41.6);
+    W.b(0, -96, 13, 13, 35.4, 39.4, 0x9ff5ee, { glow: 0.95 });
+    for (let i = -6.5; i <= 6.5; i += 3.25) { for (const e of [-1, 1]) { W.b(i, -96 + e * 6.6, 0.3, 0.3, 35.4, 39.4, STEEL); W.b(e * 6.6, -96 + i, 0.3, 0.3, 35.4, 39.4, STEEL); } }
+    W.b(0, -96, 16, 16, 39.4, 40.4, 0x55606a); W.b(0, -96, 16.2, 16.2, 39.7, 40, AMBER, { glow: 1.3 }); W.b(0, -96, 10, 10, 40.4, 41.6, STEEL);
+    W.cyl(0, 47, -96, 0.12, 0.35, 11, 0x8f9298, { seg: 6 }); W.add(gem, 0xff4a3a, 0, 52.8, -96, 0.9, 0.9, 0.9, { glow: 2.4 });
+    W.add(dome, 0xc8ccd0, 4, 43.4, -94, 4.4, 1.6, 4.4, { rx: 2.3 }); W.cyl(4, 42.2, -94, 0.2, 0.2, 1.6, STEEL, { seg: 5 });
+    W.sign('THE ANCHORAGE', 17, '#ffa53d', 0, 7.6, -88.6);
+    W.spot('tower', 0, -85);
+
+    // passenger concourse along the west side
+    W.solid(-117, 0, 1.2, 160, 0, 10, 0x4a565e); W.b(-116.3, 0, 0.2, 160, 9.2, 9.6, TEAL, { glow: 1 });
+    for (const x of [-110.5, -78.5]) { W.b(x, 0, 13, 160, 8, 8.6, 0x6a7880); W.col(x, 0, 13, 160, 8, 8.6); W.b(x, 0, 0.5, 160, 8.6, 8.65, TEAL, { glow: 0.9 }); }
+    for (let z = -78; z <= 78; z += 19.5) {
+      W.solid(-72.8, z, 0.8, 0.8, 0, 8, STEEL); W.b(-72.8, z, 1.1, 1.1, 0, 1, 0xd9861f); W.solid(-104, z, 0.6, 0.6, 0, 8, STEEL);
+      W.b(-94.5, z, 45, 0.5, 8.1, 8.5, STEEL); W.b(-78.5, z + 6, 10, 0.5, 7.85, 8, 0xffd9a0, { glow: 1.4 });
+    }
+    W.b(-71.9, 0, 0.2, 160, 7.6, 8, AMBER, { glow: 1 });
+    for (let z = -84; z <= 84; z += 12) paint(-94, z, 44, 5.8, 0x7a6a5c, 0.03);
+    for (const z of [-36, 0, 36]) { // departure boards
+      W.b(-116.2, z, 0.3, 13, 3.8, 7.6, 0x14161e);
+      for (let i = 0; i < 6; i++) { const y = 4.2 + i * 0.55, l = between(4, 7.5), col = i === 5 ? AMBER : pk([TEAL, TEAL, 0xffc070, 0xff6a5a]); W.win(-116, y, z + 5.8 - l / 2, l, 0.28, col, H, { glow: 1.2 }); W.win(-116, y, z - 4.4, between(1.4, 2.8), 0.28, col, H, { glow: 1.2 }); }
+    }
+    for (const z of [-58, -18, 18, 58]) stall(W, -111, z, H, pk([0x2f8f8a, 0xd9861f, 0x8a4a32]));
+    for (const z of [-54, -46, -28, -10, 10, 28, 46, 54]) for (const x of [-94, -86]) bench(W, x, z, false);
+    for (const z of [-68, 68]) { kiosk(W, -96, z, H); vending(W, -112, z + 6, H); planter(W, -90, z, 3, 3, false); }
+    W.sign('DEPARTURES', 14, '#6ff0e0', -71.6, 10.4, 0, H);
+    W.sign('GATE A', 6, '#ffa53d', -71.6, 9.8, -52, H); W.sign('GATE B', 6, '#ffa53d', -71.6, 9.8, 52, H);
+    W.lamp(-90, 6.5, -20, 0x6ff0e0); W.lamp(-90, 6.5, 24, 0xffb45e); W.lamp(-90, 6.5, 62, 0x6ff0e0);
+    W.spot('concourse', -99, 0);
+
+    // hangars, open to the west
+    [[-30, '1'], [26, '2']].forEach(([z, num]) => {
+      const F = frame(96, z, 3);
+      F.solid(0, -17.6, 40, 0.8, 0, 13, 0x5a646c);
+      for (const e of [-1, 1]) {
+        F.solid(e * 19.6, 0, 0.8, 36, 0, 13, 0x5a646c); F.b(e * 19.6, 18.05, 1, 0.1, 0, 3, 0xd9861f); F.b(e * 19.6, 18.12, 0.3, 0.05, 3, 11, AMBER, { glow: 1.2 });
+        for (let v = -12; v <= 12; v += 8) F.b(e * 19, v, 0.5, 0.8, 0, 13, STEEL);
+        crates(F, e * 16.5, -14); barrel(F, e * 17.5, -8, e < 0 ? 0xd9861f : 0x2f8f8a); shelves(F, e * 18.6, 1, 9, false, [0x8a8f98, 0xd9861f, 0x2f8f8a], 3.2);
+      }
+      [[40, 13, 14, 0x6a727a], [30, 14, 15.4, 0x59636a], [17, 15.4, 16.4, 0x6a727a]].forEach(([w, y0, y1, col]) => F.solid(0, 0, w, 36, y0, y1, col));
+      F.b(0, 17.6, 40, 0.8, 10.6, 13, 0x25272e); F.b(0, 18.05, 38, 0.1, 10.6, 10.85, AMBER, { glow: 1.3 });
+      for (const x of [-10, 10]) F.b(x, 0, 0.5, 30, 12.8, 13, 0xffe0b0, { glow: 1.4 });
+      F.b(0, -4, 39, 0.6, 9.6, 10.2, 0xb0802a); F.b(5, -4, 0.12, 0.12, 6, 9.6, 0x222228); F.b(5, -4, 1.6, 1.6, 5.2, 6, 0x55585e);
+      console_(F, -6, -15.5); F.solid(5, -15.8, 8, 1.4, 0, 1, 0x5a4a40);
+      for (let x = -15; x <= 15; x += 3) F.b(x, 6, 1.6, 0.5, 0, 0.03, x % 2 ? 0xd9861f : 0x25272e);
+      F.sign('HANGAR ' + num, 9, '#ffa53d', 0, 11.85, 18.2);
+      F.node(0, 13); F.node(-9, -2); F.node(9, -8); F.node(0, 22);
+      F.spot('hangar' + num, 0, -8);
+    });
+    W.lamp(96, 8, -30, 0xffd9a0); W.lamp(96, 8, 26, 0xffd9a0);
+
+    // cargo lanes
+    const BOX = [0x8a4a32, 0x2f6a70, 0xb07a2a, 0x59636a, 0x6a7a52, 0xa8a090];
+    function container(x, z, alongX, levels) {
+      const w = alongX ? 12 : 2.8, d = alongX ? 2.8 : 12;
+      W.col(x, z, w, d, 0, levels * 2.6);
+      for (let k = 0; k < levels; k++) {
+        const col = pk(BOX), y = k * 2.6;
+        W.b(x, z, w, d, y + 0.06, y + 2.6, col);
+        for (let t = -4; t <= 4; t += 2.7) W.b(x + (alongX ? t : 0), z + (alongX ? 0 : t), alongX ? 0.25 : w + 0.12, alongX ? d + 0.12 : 0.25, y + 0.2, y + 2.45, 0x2c2a2e);
+      }
+    }
+    for (const x of [34, 46, 58, 82, 94, 106]) for (const z of [-106, -92, -68]) if (R() < 0.9) container(x, z, false, 1 + Math.floor(R() * 2.6));
+    for (const z of [58, 72, 90, 106]) for (const x of [66, 86, 106]) if (R() < 0.82) container(x, z, true, 1 + Math.floor(R() * 2.4));
+    for (const x of [-104, -88, -56]) container(x, 108, true, 1 + Math.floor(R() * 2));
+    for (const [x, z] of [[-42, 108], [-74, 102], [52, -80], [76, 80]]) crates(W, x, z);
+    W.spot('yard', 70, -80); W.spot('ambush', 76, 98);
+
+    // fuel farm and pipe runs
+    for (const x of [-100, -78, -56]) {
+      W.cyl(x, 6.5, -104, 7.6, 7.6, 13, 0xc8c4b8, { seg: 14 }); W.add(dome, 0x9a968c, x, 13, -104, 15.2, 5, 15.2); W.col(x, -104, 13, 13, 0, 14.5);
+      for (const y of [1, 8.5]) W.cyl(x, y, -104, 7.75, 7.75, 0.7, 0xd9861f, { seg: 14 });
+      W.b(x, -96.3, 0.5, 0.3, 1.5, 12.5, TEAL, { glow: 1.1 }); W.cyl(x + 3, 5.4, -93, 0.45, 0.45, 8, 0x8a5230, { rx: H, seg: 6 });
+    }
+    for (const y of [5.4, 6.8]) W.cyl(-77, y, -89, 0.55, 0.55, 66, y < 6 ? 0x8a5230 : 0x2f8f8a, { rz: H });
+    for (let x = -108; x <= -46; x += 12.4) W.solid(x, -89, 0.5, 0.5, 0, 5, STEEL);
+    for (const [x, len] of [[-99, 18], [-74, 20], [-50, 14]]) { W.cyl(x, 0.75, -82, 0.4, 0.4, len, 0x6a6e78, { rz: H }); W.col(x, -82, len, 0.8, 0, 1.15); for (let t = -len / 2 + 1; t < len / 2; t += 4) W.b(x + t, -82, 0.5, 1, 0, 0.6, STEEL); }
+    W.sign('NO OPEN FLAME', 8, '#ff6a5a', -67, 3.4, -96);
+    W.lamp(-77, 5, -86, 0xffa448);
+    W.spot('fuel', -66, -86);
+
+    for (const [type, x, z, yaw] of [['skycar', -54, -48, 0], ['skycar', -54, 4, PI], ['skycar', 99, -36, H], ['wasp', 94, 30, H], ['wasp', -52, 60, 0]]) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw });
+
+    for (const x of [-46, 0, 46]) for (const z of [-44, 2, 57, 104]) W.node(x, z);
+    for (const z of [-68, -36, 0, 36, 68]) { W.node(-80, z); W.node(-99, z); }
+    for (const [x, z] of [[-60, -68], [-20, -74], [20, -74], [52, -54], [40, -80], [76, -80], [62, 2], [76, 65], [76, 98], [-60, 36]]) W.node(x, z);
+    W.spot('spawn', 10, 102);
+    return finish(pads);
+  }
+
+  function hollow() {
+    const PALE = 0xa6b6c4, MID = 0x6f7e8e, DARK = 0x444f60, DEEP = 0x262e3c, TEAL = 0x3fd0c8, AMBER = 0xd08a3a;
+    const stone = () => pk([MID, 0x62707f, 0x7b8a98]);
+    const ring = (x, y, z, r, col, o) => W.add(halo, col, x, y, z, r, r, r, o);
+    const floorRing = (x, y, z, r, col, o) => W.add(flat, col, x, y, z, r, r, 1, { rx: -H, ...o });
+    keel(110, 250);
+    // floor, split by the water channel
+    for (const e of [-1, 1]) {
+      W.solid(e * 26.2, -17, 47.6, 214, -10, 0, DEEP);
+      W.add(quad, PALE, e * 26.2, 0.012, -17, 47.6, 214, 1, { rx: -H });
+      W.b(e * 2.7, 2.5, 0.6, 133, 0, 0.06, DARK);
+      for (let z = -74; z <= 66; z += 10) { paving(e * 8.5, z); paving(e * 15, z + 5); }
+    }
+    function paving(x, z) { W.add(quad, pk([0x94a4b2, 0xabbccb, 0x8999a8]), x + between(-0.4, 0.4), 0.025 + R() * 0.012, z, between(4.5, 6), between(5, 8), 1, { rx: -H }); }
+    W.solid(0, -17, 4.8, 214, -10, -0.4, DEEP);
+    W.add(quad, TEAL, 0, -0.34, 2.5, 4.8, 133, 1, { rx: -H, glow: 0.5 });
+    for (const [z, l] of [[-94, 60], [80, 20]]) W.solid(0, z, 4.8, l, -0.4, 0, PALE);
+    W.cyl(0, -0.33, 69, 4.5, 4.5, 0.05, TEAL, { seg: 18, glow: 0.6 });
+
+    // entrance ledge: cracked, with the only landing circle
+    W.solid(0, 110, 38, 40, -6, 0, DEEP); W.add(quad, MID, 0, 0.014, 110, 38, 40, 1, { rx: -H });
+    W.solid(0, 132, 24, 4, -4, 0, DARK); W.add(quad, MID, 0, 0.018, 132, 24, 4, 1, { rx: -H });
+    for (const [x, z, w, d] of [[-22, 100, 6, 14], [22, 104, 6, 10], [-21, 119, 4, 9]]) { W.solid(x, z, w, d, -4, -between(0.1, 0.45), DARK); }
+    for (let i = 0; i < 14; i++) { const x = between(-22, 22), z = between(128, 138); W.add(unit, stone(), x, -between(3, 12), z, between(1, 4), between(1, 3), between(1, 4), { rx: between(-1, 1), ry: R() * 3, rz: between(-1, 1) }); }
+    floorRing(0, 0.04, 113, 13.6, TEAL, { glow: 0.9 }); floorRing(0, 0.045, 113, 9, DARK); floorRing(0, 0.05, 113, 4.5, TEAL, { glow: 0.7 });
+    // threshold: two great shells on posts
+    for (const e of [-1, 1]) {
+      W.solid(e * 14, 87, 4, 4, 0, 9, MID); W.b(e * 14, 87, 5, 5, 0, 1.2, DARK); W.b(e * 14, 87, 4.8, 4.8, 9, 10, PALE);
+      shell(e * 14, 12.6, 87, 2.6, e);
+      W.lamp(e * 9, 5, 88);
+    }
+    function shell(x, y, z, s, e) {
+      for (let i = 0; i < 11; i++) { const a = i * 0.62, k = 1 - i / 13, r = s * k; W.add(blob, i & 1 ? PALE : 0x8a9aa8, x + e * Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, z, s * 1.25 * k, s * 1.25 * k, s * 0.9 * k); }
+      ring(x + e * s * 0.8, y, z + s * 0.65, s * 0.45, TEAL, { glow: 0.8 });
+      W.col(x, z, s * 2.2, s * 1.2, y - s * 1.3, y + s * 1.3);
+    }
+    function horn(x, y, z, e) {
+      W.cyl(x - e * 1.6, y, z, 1.5, 0.22, 3.2, 0x9a8a68, { rz: e * H, seg: 10 });
+      W.add(halo, PALE, x - e * 3.2, y, z, 1.55, 1.55, 3, { ry: H });
+      W.cyl(x - e * 3.14, y, z, 1.25, 1.25, 0.04, DEEP, { rz: H, seg: 10 });
+      W.col(x - e * 1.7, z, 3.2, 3, y - 1.5, y + 1.5);
+    }
+
+    // nave: tall ribs, several of them broken
+    const ribs = [[62, 2, 2], [42, 2, 1], [22, 0, 2], [2, 2, 2], [-18, 2, 0], [-38, 2, 2], [-58, 1, 2]];
+    for (const [z, west, east] of ribs) for (const [e, state] of [[-1, west], [1, east]]) {
+      const x = e * 19, h = state ? 20 : between(3, 8);
+      W.b(x, z, 4.6, 4.6, 0, 1, DARK); W.solid(x, z, 3.2, 3.2, 0, h, stone());
+      for (let y = 4; y < h - 1; y += 5) W.b(x, z, 3.6, 3.6, y, y + 0.5, DARK);
+      if (!state) { W.add(unit, MID, x, h + 0.2, z, 2.6, 2, 2.4, { rz: e * 0.4, rx: 0.3 }); rubble(x - e * 3.5, z + 3); continue; }
+      W.b(x - e * 1.65, z, 0.15, 0.5, 1.5, h - 2, TEAL, { glow: 0.55 });
+      let px = x, py = h;
+      for (let i = 0; i < (state === 2 ? 4 : 2); i++) {
+        const a = 0.25 + i * 0.34, len = 5.6, nx = px - e * Math.sin(a) * len, ny = py + Math.cos(a) * len, t = 2.8 - i * 0.45;
+        W.add(unit, stone(), (px + nx) / 2, (py + ny) / 2, z, t, len + 0.8, t, { rz: e * a });
+        W.col((px + nx) / 2, z, Math.abs(nx - px) + 1, t, py, ny); px = nx; py = ny;
+      }
+      if (state === 2) W.add(gem, PALE, px, py + 0.4, z, 1.6, 2.6, 1.6);
+      horn(x - e * 1.6, 9, z, e);
+    }
+    // chains from the rib ends
+    for (const [x, z, y0, y1] of [[-9, 42, 8, 31], [8, 22, 12, 34], [-10, 2, 5, 33], [10, -38, 7, 33], [-8, -38, 14, 34], [13, 62, 9, 27]]) {
+      for (let y = y0, i = 0; y < y1; y += 0.75, i++) W.b(x, z, i & 1 ? 0.14 : 0.5, i & 1 ? 0.5 : 0.14, y, y + 0.9, 0x3a3c42);
+      W.col(x, z, 0.4, 0.4, y0, y1); W.add(halo, 0x8a7a58, x, y0 - 0.8, z, 0.9, 0.9, 6, { ry: between(0, 1.5) });
+    }
+
+    function rubble(x, z) {
+      W.solid(x, z, 2.6, 2.2, 0, 1.1, stone()); W.solid(x + 1.9, z + 1.3, 1.4, 1.4, 0, 0.5, DARK);
+      for (let i = 0; i < 6; i++) W.add(unit, stone(), x + between(-3, 3), between(0.05, 0.25), z + between(-3, 3), between(0.3, 1.1), between(0.2, 0.5), between(0.3, 1.1), { ry: R() * 3, rz: between(-0.3, 0.3) });
+    }
+    for (const [x, z] of [[-11, 33], [12, -6], [-13, -30], [10, 50], [28, -58], [-29, 70]]) rubble(x, z);
+    // a fallen column drum, and a whole column across the side aisle
+    W.cyl(-26, 1.1, 14, 1.2, 1.2, 12, MID, { rz: H, ry: 0.2, seg: 10 }); W.col(-26, 14, 12, 2.4, 0, 2.2);
+    W.cyl(27, 0.9, 60, 1, 1.1, 9, MID, { rx: H, seg: 10 }); W.col(27, 60, 2, 9, 0, 1.9);
+
+    // outer walls, broken to different heights
+    for (const e of [-1, 1]) for (let z = 74; z >= -110; z -= 8) {
+      if (e < 0 && (z === 34 || z === -22) || e > 0 && z === -46) continue;
+      const gallery = e > 0 && z <= 34 && z >= -30, h = gallery ? 15 + R() * 9 : R() < 0.18 ? between(1.2, 3) : between(7, 24);
+      W.solid(e * 36, z, 3, 8.05, 0, h, stone()); W.b(e * 36, z, 3.6, 8.1, 0, 0.8, DARK);
+      if (h > 6) { W.b(e * 34.3, z, 0.7, 2, 0, h - 2, DARK); W.add(unit, DARK, e * 36, h + 0.5, z + between(-2, 2), 2.6, between(1, 2.4), between(2, 4), { rx: between(-0.3, 0.3) }); }
+    }
+
+    // alcoves with a dim amber light
+    [[-1, 34], [-1, -22], [1, -46]].forEach(([e, z], i) => {
+      W.solid(e * 40, z, 2, 10, 0, 8, DEEP); for (const s of [-1, 1]) { W.solid(e * 36.6, z + s * 4.6, 5, 1.2, 0, 8, MID); W.b(e * 34, z + s * 4.6, 0.8, 1.6, 0, 8.2, PALE); }
+      W.solid(e * 36.6, z, 6, 10.4, 7, 8.6, MID);
+      W.add(halo, AMBER, e * 38.9, 3.6, z, 2.4, 2.4, 3, { ry: H, glow: 0.9 }); W.add(halo, AMBER, e * 38.9, 3.6, z, 1.4, 1.4, 3, { ry: H, glow: 0.7 });
+      W.solid(e * 37.4, z, 1.4, 1.4, 0, 1.1, PALE); W.add(gem, 0xffb45e, e * 37.4, 1.7, z, 0.6, 0.9, 0.6, { glow: 1.3 });
+      W.spot('echo' + (i + 1), e * 35, z); W.node(e * 31, z); W.lamp(e * 36, 5, z, 0xd09040);
+    });
+
+    // collapsed side gallery: climb the fallen blocks to reach it
+    for (const [z, d] of [[21, 18], [-20, 22]]) { W.solid(30.5, z, 8, d, 3.6, 4.4, MID); W.b(26.6, z, 0.3, d, 4.4, 4.55, PALE); }
+    for (const z of [28, 14, -12, -29]) W.solid(27.5, z, 1.4, 1.4, 0, 3.6, DARK);
+    for (const [x, z, h] of [[24.4, 37.8, 1.1], [27, 34.8, 2.2], [30, 31.8, 3.3]]) W.solid(x, z, 3.4, 3.4, 0, h, stone());
+    W.add(unit, MID, 29, 1.2, 3, 7, 0.7, 9, { rz: 0.3, rx: 0.12 }); W.col(29, 3, 6, 7, 0, 1.2);
+    for (const z of [18, -20]) { W.solid(32, z, 1.4, 1.4, 4.4, 5.3, PALE); W.add(halo, TEAL, 32, 6.4, z, 0.8, 0.8, 2, { ry: H, glow: 0.7 }); }
+    W.spot('gallery', 31, -24, 4.4);
+
+    // round dais, four shallow steps
+    const DZ = -82;
+    [18, 15, 12, 9].forEach((r, i) => {
+      W.cyl(0, 0.2 + i * 0.4, DZ, r, r, 0.4, i & 1 ? PALE : 0x8e9eac, { seg: 32 });
+      for (const a of [0.26, 0.52, 0.785, 1.05, 1.31]) W.col(0, DZ, 2 * r * Math.cos(a), 2 * r * Math.sin(a), i * 0.4, (i + 1) * 0.4);
+      floorRing(0, (i + 1) * 0.4 + 0.015, DZ, r - 0.4, i === 3 ? TEAL : DARK, i === 3 ? { glow: 0.8 } : undefined);
+    });
+    floorRing(0, 1.62, DZ, 5.5, TEAL, { glow: 0.6 }); floorRing(0, 1.63, DZ, 3.4, DARK);
+    W.solid(0, DZ, 3.6, 2.4, 1.6, 2, DARK); W.solid(0, DZ, 2.4, 1.4, 2, 2.6, PALE); W.solid(0, DZ, 3, 1.8, 2.6, 2.85, PALE);
+    W.b(0, DZ, 1.8, 0.18, 2.85, 2.87, TEAL, { glow: 1.4 });
+    W.spot('keystone', 0, DZ, 2.85);
+    // the listening wall behind it
+    for (let x = -32; x <= 32; x += 8) { const h = 30 - x * x / 60 - R() * 3; W.solid(x, -112, 8.05, 3, 0, h, x & 8 ? MID : 0x7a7e80); W.b(x + 4, -110.2, 1.2, 0.8, 0, h - 3, DARK); }
+    for (const [r, col, o] of [[13, PALE], [10, TEAL, { glow: 0.7 }], [7, PALE], [4.2, TEAL, { glow: 0.9 }], [1.8, PALE]]) ring(0, 15, -109.4, r, col, o);
+    W.add(gem, TEAL, 0, 15, -109.6, 1.6, 2.4, 0.8, { glow: 1.3 });
+    for (const e of [-1, 1]) { shell(e * 20, 9, -108.6, 3.4, e); horn(e * 31, 17, -109, e); }
+    for (const [x, z] of [[-25, -78], [25, -78], [-22, -98], [22, -98]]) {
+      W.solid(x, z, 2.2, 2.2, 0, 6, MID); W.b(x, z, 3, 3, 6, 6.7, PALE); W.add(halo, PALE, x, 8.6, z, 1.9, 1.9, 3); W.add(halo, TEAL, x, 8.6, z, 1, 1, 3, { glow: 0.8 });
+    }
+    W.lamp(0, 7, DZ + 6); W.lamp(-20, 6, -92); W.lamp(20, 6, -92);
+    for (const z of [42, 2, -38]) W.lamp(0, 5, z);
+
+    for (const z of [64, 42, 12, -18, -44]) W.node(z === 64 ? 10 : -9, z);
+    for (const z of [52, 2, -44]) W.node(9, z);
+    W.node(-6, 84); W.node(6, 100);
+    W.node(0, DZ + 16.5, 0.4); W.node(0, DZ + 13.5, 0.8); W.node(0, DZ + 10.5, 1.2); W.node(0, DZ + 6, 1.6);
+    W.spot('spawn', 8, 94);
+    return finish([[0, 113]]);
+  }
+
+  if (id === 'anchorage') return anchorage();
+  if (id === 'hollow') return hollow();
+
   // ------------------------------------------------------------ deck, pads, rails, underside
   W.col(0, 0, 240, 240, -10, 0);
   W.b(0, 0, 240, 240, -10, -0.05, S.under); W.add(quad, S.deck, 0, 0, 0, 240, 240, 1, { rx: -H });
@@ -745,3 +1027,5 @@ const tapered = unit.clone();
 for (let i = 0, a = tapered.attributes.position.array; i < a.length; i += 3) if (a[i + 1] > 0) { a[i] *= 0.5; a[i + 2] *= 0.5; }
 const padRing = new THREE.TorusGeometry(13.6, 0.22, 4, 40).toNonIndexed();
 const cylCache = {};
+const halo = new THREE.TorusGeometry(1, 0.06, 4, 36).toNonIndexed();
+const flat = new THREE.RingGeometry(0.955, 1, 48).toNonIndexed();
