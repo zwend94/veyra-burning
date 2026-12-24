@@ -8,7 +8,7 @@ require('./lib.cjs').run(async p => {
   await key('KeyI'); await p.evaluate(() => VB.step(1 / 60)); p.ok(await isOpen() && await p.evaluate(() => VB.G.frozen), 'I opens the character screen and holds the game');
   const at = () => p.evaluate(() => JSON.stringify([VB.P.pos.toArray().map(v => +v.toFixed(2)), VB.P.weapon, VB.P.hp])), was = await at();
   for (const c of ['KeyW', 'Digit4', 'KeyF', 'KeyQ', 'KeyM']) await key(c); p.ok(await isOpen() && await at() === was && !(await p.evaluate(() => !!document.querySelector('.places'))), 'game keys do nothing while it is open');
-  for (const [t, re] of [['hero', /Level \d+/], ['skills', /Keen Ribbon/], ['gear', /Stash 4\/40/], ['journal', /Codex/]]) { await tab(t); const s = await p.locator('.char .body').innerText(); p.ok(re.test(s), `${t} tab shows its content`); await p.waitForTimeout(200); await p.screenshot({ path: `${__dirname}/shots/char-${t}.png` }); }
+  for (const [t, re] of [['hero', /Level \d+/], ['skills', /Keen Ribbon/], ['gear', /Stash: 4 pieces\. Pack \d+\/48/], ['journal', /Codex/]]) { await tab(t); const s = await p.locator('.char .body').innerText(); p.ok(re.test(s), `${t} tab shows its content`); await p.waitForTimeout(200); await p.screenshot({ path: `${__dirname}/shots/char-${t}.png` }); }
   for (const g of ['log', 'achievements', 'record', 'codex']) { await p.click(`.char [data-k="page-${g}"]`); p.ok((await p.locator('.char .body').innerText()).length > 40, `journal page ${g} has text`); }
 
   await tab('skills'); const before = await p.evaluate(() => ({ pts: R.rpgState().points, dmg: R.stat('bladeDmg', 32) })); await p.click('.char [data-k="learn-keen"]');

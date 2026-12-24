@@ -10,7 +10,9 @@ import * as R from './rpg.js';
 const CHANCE = .6;                 // share of city events that are encounters while any is eligible
 const rep = f => R.rpgState().standing[f] || 0;
 const off = (p, x, z) => V3(p.x + x, p.y, p.z + z);
-const around = (p, n, r) => Array.from({ length: n }, (_, i) => off(p, Math.cos(i / n * 6.283) * r, Math.sin(i / n * 6.283) * r));
+// n points round p, each drawn in toward it until somebody can stand there
+const inward = (p, x, z) => { let k = 1; while (k > .3 && !G.api.footing(off(p, x * k, z * k))) k -= .2; return off(p, x * k, z * k); };
+const around = (p, n, r) => Array.from({ length: n }, (_, i) => inward(p, Math.cos(i / n * 6.283) * r, Math.sin(i / n * 6.283) * r));
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // district weight table: a district missing from the table, or no district at all, scores 0
 const DW = w => c => w[c.district] || 0;

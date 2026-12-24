@@ -21,5 +21,9 @@ ls.full = true; ok(d.write(1, { v: 2, story: 9 }) === false && d.read(1).story =
 
 const s = upgrade({ v: 2, story: 1, flags: { posts: 'x', met: [], finds: ['a'], won: 1 }, cargo: { scrap: 2, ore: 'x' }, extra: 4 }, ships);
 ok(!('posts' in s.flags) && !('met' in s.flags) && s.flags.won === 1 && s.flags.finds.length === 1, 'flags of the wrong shape are dropped, the rest kept'); ok(s.cargo.scrap === 2 && !('ore' in s.cargo), 'so is cargo that is not a number'); ok(s.extra === 4, 'fields this version does not know are kept when read');
+// the wanted level is optional: absent in older saves, clamped, and dropped alone when it is damaged
+ok(!('heat' in upgrade({ v: 2, story: 1 }, ships)) && !('heat' in upgrade({ story: 1 }, ships)), 'a save without a wanted level stays without one');
+ok(upgrade({ v: 2, story: 1, heat: 2.5 }, ships).heat === 2.5 && upgrade({ v: 2, story: 1, heat: 99 }, ships).heat === 5 && upgrade({ v: 2, story: 1, heat: -3 }, ships).heat === 0, 'a wanted level is kept between 0 and 5');
+for (const heat of ['x', null, {}, [3], true]) { const q = upgrade({ v: 2, story: 1, credits: 9, heat }, ships); ok(q && !('heat' in q) && q.credits === 9, `a damaged wanted level is dropped, not the save: ${JSON.stringify(heat)}`); }
 for (const o of [null, [], { story: -1 }, { story: 1, ship: 'constructor' }, { story: 1, owned: ['toaster'] }, { story: 1, v: 1 }]) ok(upgrade(o, ships) === null, `refused: ${JSON.stringify(o)}`);
 if (bad) process.exitCode = 1;

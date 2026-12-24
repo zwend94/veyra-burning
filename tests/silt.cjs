@@ -9,6 +9,9 @@ require('./lib.cjs').run(async p => {
     window.H = { pl, run, prompt,
       // walk to a surface point until the prompt matches, then press E
       async use(at, re, max = 90) {
+        // somebody in plain view across a counter: step up to it. The pilot plans at shin height, where the counter is a wall, and would go looking for a way round
+        const near = () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4;
+        if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 8 && W.lineClear(P.pos, { x: at.x, y: at.y + 1.5, z: at.z })) { for (let i = 0; i < 30 && !near(); i++) { B.face(at.x, at.y + 1.4, at.z, .5); B.key('KeyW', true); run(.1); } B.key('KeyW', false); }
         await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },

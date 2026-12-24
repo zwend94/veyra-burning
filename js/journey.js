@@ -38,7 +38,7 @@ export function createJourney(H) {
     const j = { title: 'A Light for the Long Way', keep: true, reward: 1100, desc: 'A guide buoy over the city has gone dark. Odessa has the parts list, Vane has the lamp, and you have the ship.' };
     j.begin = () => { if (G.flags.tripPaid) return; G.flags.tripPaid = 1; G.credits += ADVANCE; toast(`Odessa advances you ${ADVANCE} credits`); };
     j.steps = () => {
-      const shop = step('Buy a field repair kit from Odessa', { cp: true, marker: () => npcMark('odessa'), tick: () => R.itemCount('repair_kit') > 0, sub: () => 'Buy and sell gear, then Buy supplies' });
+      const shop = step('Buy a hull patch kit from Odessa', { cp: true, marker: () => npcMark('odessa'), tick: () => R.itemCount('repair_kit') > 0, sub: () => 'Buy and sell gear, then Buy supplies' });
       const fit = step('Look over your ship at the hangar terminal', { cp: true, marker: () => { const t = G.api.terminalAt('halden'); return t ? { zone: 'city', pos: t, label: 'Hangar terminal' } : npcMark('odessa'); },
         start: s => { s.d.n = G.hangarSeen || 0; }, tick: s => (G.hangarSeen || 0) > s.d.n && !G.frozen, sub: () => 'Paint it, fit modules or switch ships, then close the hangar' });
       const lamp = talk('vane', 'Fly up to the Tether Spire, set down and find Vane', [

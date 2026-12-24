@@ -1,6 +1,6 @@
 // The connected errand, start to finish through input: talk to Odessa, buy supplies, paint the ship, fly to the Tether Spire, climb into orbit,
 // clear and light the buoy, go home, be paid, and find it all still there after a reload. One reload also happens half way.
-const path = require('path'), secs = +process.argv[2] || 130;
+const path = require('path'), secs = +process.argv[2] || 400; // each flight may take secs x 400 or 500 ms of real time; 1500 s of game time is the limit that judges
 require('./lib.cjs').run(async p => {
   const pilot = () => p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
   const helpers = () => p.evaluate(() => {
@@ -8,18 +8,18 @@ require('./lib.cjs').run(async p => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), run = s => { for (let i = 0; i < s * 30; i++) if (!VB.G.frozen) VB.step(1 / 30); }, prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '';
     window.H = { wait, run, prompt,
       async to(at, re) { const q = await PILOT; await q.walk(() => at, () => re.test(prompt()), 90); if (!re.test(prompt())) return false; for (const k of ['KeyW', 'ShiftLeft']) B.key(k, false); B.tap('KeyE'); run(.1); await wait(250); return true; },
-      async click(re) { for (let i = 0; i < 12; i++) { const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await wait(220); if (!VB.G.frozen) run(.1); return true; } await wait(80); } return false; },
+      async click(re) { for (let i = 0; i < 12; i++) { const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await wait(220); if (!VB.G.frozen) run(.1); return true; } const n = document.querySelector('.talk button.next'); if (n?.offsetParent) n.click(); await wait(80); } return false; },   // speech is typed out by animation frames, which are off here: press Next
       async out() { for (let i = 0; i < 14 && VB.ui.isOpen(); i++) { const l = [...document.querySelectorAll('button')].find(b => b.offsetParent && /^\W*\d?\W*Leave/.test(b.innerText)); l ? l.click() : B.tap('KeyE'); await wait(220); run(.1); } } };
   });
   await p.evaluate(() => { const { G } = VB; G.story = 99; G.flags.flown = 1; G.credits = 600; VB.spawnAt('halden'); VB.missions.start(); }); await pilot(); await helpers();
 
   const start = await p.evaluate(async () => { const o = { cr: VB.G.credits }; o.met = await H.to(VB.G.npcs.odessa.pos, /Odessa/); o.asked = await H.click(/gone dark/); for (let i = 0; i < 8 && !VB.missions.jobTitle(); i++) { B.tap('KeyE'); await H.wait(230); H.run(.1); } o.title = VB.missions.jobTitle(); o.advance = VB.G.credits - o.cr; return o; });
   p.ok(start.title === 'A Light for the Long Way' && start.advance === 350, `Odessa gives the errand ${JSON.stringify(start)}`);
-  const kit = await p.evaluate(async () => { const o = { was: B.obj() }; await H.out(); o.met = await H.to(VB.G.npcs.odessa.pos, /Odessa/); o.gear = await H.click(/Buy and sell gear/); o.sup = await H.click(/Buy supplies/); o.buy = await H.click(/Buy Field repair|Buy .*repair/i); await H.out(); H.run(.5); o.now = B.obj(); return o; });
-  p.ok(/hangar/i.test(kit.now), `supplies bought from her shop ${JSON.stringify(kit)}`);
+  const kit = await p.evaluate(async () => { const o = { was: B.obj() }; await H.out(); o.met = await H.to(VB.G.npcs.odessa.pos, /Odessa/); o.gear = await H.click(/Buy and sell gear/); o.sup = await H.click(/Buy supplies/); o.cr = VB.G.credits; o.buy = await H.click(/Buy Hull patch kit/); await H.out(); H.run(.5); o.paid = o.cr - VB.G.credits; o.now = B.obj(); return o; });
+  p.ok(kit.buy && kit.paid > 0 && kit.paid < 200 && /hangar/i.test(kit.now), `supplies bought from her shop ${JSON.stringify(kit)}`);
   const ship = await p.evaluate(async () => {
     const { G } = VB, o = { was: JSON.stringify(G.fleet) }; o.open = await H.to(B.mk().pos, /hangar/i); o.sheet = !!document.querySelector('.sheeted'); o.page = await H.click(/^Paint/); await H.wait(200);
-    const sw = [...document.querySelectorAll('.sheeted button')].filter(b => b.offsetParent && b.getAttribute('aria-pressed') === 'false' && !b.disabled); sw[2]?.click(); await H.wait(150); o.apply = await H.click(/^Apply/); o.painted = JSON.stringify(G.fleet) !== o.was; document.querySelector('.sheeted [data-k="close"]')?.click(); await H.wait(300); H.run(.5); o.now = B.obj(); o.frozen = G.frozen; return o;
+    const sw = [...document.querySelectorAll('.sheeted button.scheme')].filter(b => b.offsetParent && b.getAttribute('aria-pressed') === 'false' && !b.disabled); o.schemes = sw.length; sw[2]?.click(); await H.wait(150); o.apply = await H.click(/^Apply/); o.painted = JSON.stringify(G.fleet) !== o.was; document.querySelector('.sheeted [data-k="close"]')?.click(); await H.wait(300); H.run(.5); o.now = B.obj(); o.frozen = G.frozen; return o;
   });
   p.ok(ship.painted && /Tether Spire/.test(ship.now) && !ship.frozen, `the ship is painted and the hangar step ends ${JSON.stringify(ship)}`); await p.shot('journey-ready');
 

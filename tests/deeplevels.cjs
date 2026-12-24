@@ -15,7 +15,15 @@ require('./lib.cjs').run(async p => {
         if (!re.test(prompt())) return false; B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
       },
       async go(to, max = 120) { await pilot.walk(() => to, () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.2, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3); },
-      async click(re) { await wait(250); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      // options appear only after the speech is typed out, which needs animation frames: press Next to the end first
+      async click(re) {
+        for (let i = 0; i < 12; i++) {
+          await wait(250);
+          const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await wait(250); run(.2); return true; }
+          const n = document.querySelector('.talk button.next'); if (!n || !n.offsetParent) return false; n.click();
+        }
+        return false;
+      },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
       async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
@@ -66,10 +74,11 @@ require('./lib.cjs').run(async p => {
 
   // the fence buys, the card table opens
   const den = await p.evaluate(async () => {
-    const o = {}; o.fence = await H.use(H.npc('tibbet'), /Talk to/); o.sells = await H.click(/Sell from your pack/); await H.wait(400); o.pack = !!document.querySelector('.sheet, .char, [class*=inv]'); B.tap('Escape'); await H.wait(300); H.run(.2);
-    o.host = await H.use(H.npc('tarrow'), /Talk to/); o.cards = await H.click(/Play Undertow/); await H.wait(600); o.table = /Undertow/.test(document.body.innerText); B.tap('Escape'); await H.wait(300); H.run(.2); return o;
+    const o = {}; o.fence = await H.use(H.npc('tibbet'), /Talk to/); o.sells = await H.click(/Sell from your pack/); await H.wait(400); o.pack = /Selling to/.test(document.querySelector('.screen.char')?.innerText || '');
+    { const R = await import('/js/rpg.js'), n = R.itemCount('medkit'), cr = VB.G.credits, b = [...document.querySelectorAll('.screen.char [data-k^="inv-sell-"]')].find(b => /medkit/i.test(b.closest('.card')?.innerText || '')); b?.click(); await H.wait(150); o.gone = n - R.itemCount('medkit'); o.paid = VB.G.credits - cr; } B.tap('Escape'); await H.wait(300); H.run(.2);
+    o.host = await H.use(H.npc('tarrow'), /Talk to/); o.cards = await H.click(/Play Undertow/); await H.wait(600); o.table = document.querySelector('.sheeted')?.getAttribute('aria-label') === 'Undertow'; B.tap('Escape'); await H.wait(300); H.run(.2); return o;
   });
-  p.ok(den.sells && den.cards && den.table, `Tibbet buys from the pack and Tarrow deals Undertow ${JSON.stringify(den)}`);
+  p.ok(den.sells && den.pack && den.gone === 1 && den.paid > 0 && den.cards && den.table, `Tibbet buys from the pack and Tarrow deals Undertow ${JSON.stringify(den)}`);
 
   // the Hall of Still Water, with the Hush: push the door, pull the weight, push the stone home, leap the last gap, take the echo
   const hall = await p.evaluate(async () => {

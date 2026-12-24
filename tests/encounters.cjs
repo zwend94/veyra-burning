@@ -34,7 +34,10 @@ require('./lib.cjs').run(async p => {
   const clean = (s, id) => p.ok(!s.job && !s.handles && !s.foes && !s.marker, `${id}: no job, handle, troop or marker left (${s.job || 'none'}, ${s.handles}, ${s.foes}, ${s.marker})`);
 
   // walk up to the newest point and press E; returns whether a prompt was showing
-  const use = () => p.evaluate(() => { __run(); const h = __new()[0]; if (!h) return false; VB.P.body.p.set(h.pos.x + .3, h.pos.y + .1, h.pos.z); B.sim(.15); const q = B.prompt(); B.tap('KeyE'); B.sim(.1); return !!q; });
+  const use = () => p.evaluate(() => { __run(); const h = __new()[0]; if (!h) return false;
+    const own = () => B.prompt().includes(typeof h.label === 'function' ? h.label() : h.label);
+    for (let i = 0; i < 8 && !(i && own()); i++) { const a = i * .785; VB.P.body.p.set(h.pos.x + Math.cos(a), h.pos.y + .1, h.pos.z + Math.sin(a)); B.sim(.1); B.face(h.pos.x, h.pos.y + 1, h.pos.z, 1); B.sim(.1); }
+    const q = own(); B.tap('KeyE'); B.sim(.1); return q; });
   const options = () => p.evaluate(() => { const l = document.querySelector('.plate .opts'); return l && !l.hidden ? [...l.querySelectorAll('button.opt')].map(b => ({ t: b.innerText.replace(/\s+/g, ' '), off: b.disabled })) : []; });
   const press = async k => { await p.keyboard.press(k); await p.waitForTimeout(120); };
   // run an open dialogue to its end; `pick` is the option number for the first real choice
@@ -238,4 +241,14 @@ require('./lib.cjs').run(async p => {
   // Unknown id is refused without starting anything
   await reset();
   p.ok(!await p.evaluate(() => VB.missions.encounterJump('no-such-encounter')), 'unknown encounter id starts nothing');
+
+  // street events come up where somebody can stand: within reach there is level ground and no wall
+  const placed = await p.evaluate(async () => {
+    const W = await import('/js/world.js'), out = { n: 0, bad: 0, none: 0 }, P = VB.P, G = VB.G; G.api.clearHeat();
+    const stand = q => { for (let i = 0; i < 17; i++) { const a = i * .785, d = i ? (i > 8 ? 2.4 : 1.2) : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = W.groundAt(x, q.y + .4, z); if (Math.abs(g - (q.y - 1.1)) < 3 && !W.solid(x, g + 1, z, .35, .8).length) return true; } return false; };
+    for (const id of ['court', 'sump', 'halden']) { VB.spawnAt(id); B.sim(.1); const pl = G.places.find(q => q.id === id), N = pl.nodes.filter((n, i) => pl.links[i].length);
+      for (let i = 0; i < 40; i++) { const k = N[Math.floor(i / 40 * N.length)]; P.body.p.set(k[0], k[1] + .1, k[2]); P.pos.set(k[0], k[1] + 1.1, k[2]); const q = VB.missions.eventJump(); if (!q) { out.none++; continue; } out.n++; if (!stand(q)) out.bad++; } }
+    return out;
+  });
+  p.ok(placed.n > 100 && !placed.bad, `street events are placed where somebody can stand ${JSON.stringify(placed)}`);
 }).catch(e => { console.log(e); process.exit(1); });

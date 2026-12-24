@@ -2,6 +2,17 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Operation verification (2026-12-24, branch `fix/operation-verification`)
+
+Released at the user's request before a full suite run on the final code. A full run of commit `1b8c138` was stopped at 55 of 74 jobs (39 passed, 16 failed); the failures were then taken one by one.
+
+- Passed in that run: missions 1-5, 7 (2 deaths, baseline 0) and 8, `gfx`, `quality`, `opening`, `flight`, `saves`, `silt`, `deeps`, `trade`, `deadweight`, `trials`, `touchfly`, `photo`, `touch-phone`, `quest-heist`, `quest-rescue` and the other jobs not named below.
+- Passed alone after repair: mission 6, `character`, `loose`, `encounters`, `npc`, `silencer`, `safehouse`, `garage`, `duel`, `hangar`, `aloft`, `saves` (with the wanted level), `deeps`, `quest-heist` (stricter checks). On the release code: `cantina`, `opening`, syntax and all nine Node checks.
+- **Failing or unproven:** `deeplevels` and `interiors` fail, cause not settled; `quest-investigation`, `quest-escort`, `quest-rivalry` failed and have not passed; `journey` reached the lit buoy but has not been seen to finish.
+- Not run: `touch-phone-wide`, `touch-tablet`, `touch-tablet-wide`, `budget-*`, `hush-*`, `story-*`, `tests/tour.cjs`; no screenshot review.
+- Machine limits: mission 6 and `journey` ran out of real time with several browsers running; their real-time caps were raised, the game-time caps were not.
+- Independent QA found that a reload dropped the wanted level at quiet mission checkpoints; fixed and covered in `tests/saves.cjs`. Still true: a reload removes the pursuers, and from level 5 the search fades in about 22 s. Known weak tests: `duel` and several fights bypass input or refill health; `interiors` never shows that rain is visible outside.
+
 ## Stabilization (2026-12-24, branch `fix/gameplay-stabilization`)
 
 - Seen to pass: `trade`, `deeps`, `quest-heist`, `quest-rescue`, `quality`; Node checks `fleet`, `hangar`, `items`, `saves`, `econ`, `contracts`, `cards`, `deeplevels`, `interiors`.
