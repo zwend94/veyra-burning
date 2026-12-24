@@ -63,3 +63,13 @@ Parked in `wip/undercroft/` (not deployed, not imported): `deeps.js`, `deepslife
 - Travel: a stair handle at Silt local (-56,20), world (-536,-850,820), paired with `deeps.spots.lift`.
 - Doubts: lamps may look dim by day; a ship can land on the flat roof.
 
+
+## Next release (asked for on 2026-12-24, after the live release d312f8d)
+
+Fix missions 1 and 7 first (both failed in the suite after d312f8d; they passed at the last baseline). Then, on `feature/living-city`, extending existing systems:
+1. **"Dead Weight"** replaces the rings step of the opening (keep Odessa before it and the Canopy landing after): a steering-dead freighter drifts toward Halden's towers; match speed and hold alongside while its pilot talks (throttle); shoot off three jammed clamps (aiming); lose a Dominion patrol through traffic (boost, roll); guide it clear; land at the Canopy. About 3 minutes, forgiving, with checkpoints; prompts for keyboard, gamepad and touch (Speed slider). Old saves, including ones made during the rings step, must load at a sensible point. Update `opening.cjs` and the pilot. Leave Jinx's time trials alone.
+2. **The Undercroft**: from `wip/undercroft/` (also `wt/silt` 2f5f840), every hook listed above; no pad, so fix `spawnAt` and `sendHome` first; enter by a stair from the Silt, no sky-taxi; no street events, echoes or crates inside it; lamps lit by day.
+3. **Economy**: prices by district, supply, reputation and events, recovering over time; trade routes with customs, pirates, contraband; shortages, strikes, blockades announced by radio and NPCs; last seen price per district; a Node test that simulates the best route and caps its profit.
+4. **Side quests**: one polished heist, rescue, investigation, escort and rivalry, each with named characters, a real choice and a lasting effect; at least two in the Undercroft, at least two tied to the economy; no fetch quests, no rings.
+
+Rules: agents only Sonnet or Haiku, up to 2 at once and 3 in total, self-contained new modules in their own worktrees; only the lead edits shared files. Syntax check only while building; commit, push and post two lines per part. Done means: full suite passes (3 browsers at most, no weakened checks); opening and all five quests played through real input; opening also by touch at phone and tablet size; budgets and three graphics settings pass; older saves load, including one from the rings step; screenshots and honest results shown; **ask before pushing to main**.
