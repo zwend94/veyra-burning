@@ -208,6 +208,8 @@ function musicTick(dt) {
   audio.music(G.fight > 0 ? 'combat' : 'calm', { place: musPlace }); audio.tension(G.heat / 5 + foes * .15);
 }
 function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.cap ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70) { l.intensity = 0; return; } l.position.set(q[1][0], Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
+// city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
+function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
 let wasOpen = false;
 export function step(dt) {
   G.time += dt; G.dt = dt; const title = G.mode === 'title';
@@ -222,7 +224,7 @@ export function step(dt) {
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); } else updateSpace(dt);
-  updateWeather(cam, P.vel, dt); updateFx(dt); fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick();
+  updateWeather(cam, P.vel, dt); updateFx(dt); fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick(); farTick();
   const ex = updateSky(lights, cam.position, title ? 0 : dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = G.zone === 'space' ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain); scene.environmentIntensity = G.zone === 'space' ? .3 : .34 + .2 * (1 - env.night.value);
   const f = P.pos, L = lights.sun; L.target.position.set(Math.round(f.x), Math.round(f.y), Math.round(f.z)); L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld();
   for (const p of G.places) if (p.cap) { const on = G.zone === 'space' && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on; }); } }

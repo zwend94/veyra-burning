@@ -109,10 +109,22 @@ export class Kit {
   litGeo() { return Kit.merge(this.l); }
   glowGeo() { return Kit.merge(this.g); }
   // -> THREE.Group holding up to two meshes (lit + glow)
+  // split: metres. Primitives whose largest bounding-box side is below it go to grp.userData.detail (own lit + glow meshes)
   build(o = {}) {
     const grp = new THREE.Group();
-    if (this.l.length) { const m = new THREE.Mesh(this.litGeo(), o.mat || mats.lit); m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false; grp.add(m); grp.userData.lit = m; }
-    if (this.g.length) { const m = new THREE.Mesh(this.glowGeo(), mats.glow); grp.add(m); grp.userData.glow = m; }
+    let L = this.l, Gl = this.g, dL = null, dG = null;
+    if (o.split) {
+      const small = p => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, e = 1e9, f = -1e9; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 1]); d = Math.max(d, p[i + 1]); e = Math.min(e, p[i + 2]); f = Math.max(f, p[i + 2]); } return Math.max(b - a, d - c, f - e) < o.split; };
+      L = []; Gl = []; dL = []; dG = [];
+      for (const q of this.l) (small(q.p) ? dL : L).push(q);
+      for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
+    }
+    const fill = (g, lit, glow) => {
+      if (lit.length) { const m = new THREE.Mesh(Kit.merge(lit), o.mat || mats.lit); m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
+      if (glow.length) { const m = new THREE.Mesh(Kit.merge(glow), mats.glow); g.add(m); g.userData.glow = m; }
+    };
+    fill(grp, L, Gl);
+    if (dL) { const det = new THREE.Group(); fill(det, dL, dG); grp.add(det); grp.userData.detail = det; }
     return grp;
   }
 }

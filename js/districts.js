@@ -56,7 +56,7 @@ export function buildDistrict(def) {
   const ox = (def.cx + 0.5) * 320, oy = def.y, oz = (def.cz + 0.5) * 320;
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
 
@@ -90,12 +90,14 @@ export function buildDistrict(def) {
       lamp(x, y, z, col = S.lamp) { const [a, b] = tx(x, z); if (lamps.length < 14) lamps.push([ox + a, oy + y, oz + b, col]); },
       sign(text, w, color, x, y, z, ry = 0, o) {
         const m = sign(text, w, color, o), [a, b] = tx(x, z);
-        m.material.side = THREE.FrontSide; m.position.set(a, y, b); m.rotation.y = yaw + ry; group.add(m);
+        m.material.side = THREE.FrontSide; m.position.set(a, y, b); m.rotation.y = yaw + ry; group.add(m); signs.push(m);
       },
     };
     return F;
   }
   const W = frame(0, 0);
+  // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
+  function addHull() { const b = K.build({ mat: mats.hull, split: 3 }); group.add(b); group.userData.detail = b.userData.detail; group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 
   // ------------------------------------------------------------ props (all solid ones carry colliders)
   function lampPost(F, x, z) {
@@ -600,7 +602,7 @@ export function buildDistrict(def) {
 
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
-    group.add(K.build({ mat: mats.hull }));
+    addHull();
     return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
@@ -1322,7 +1324,7 @@ export function buildDistrict(def) {
     W.b(x, z, 6, 6, 21, 22, 0x25252e); W.add(gem, S.glow, x, 24, z, 2, 3.4, 2, { glow: 2 });
   }
 
-  group.add(K.build({ mat: mats.hull }));
+  addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
   return { group, boxes, pads, nodes, npcs, spots, lamps, parked, folk: S.folk };
 }
