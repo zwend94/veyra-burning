@@ -10,7 +10,7 @@ const serve = () => new Promise(done => {
 });
 exports.open = async (o = {}) => {
   fs.mkdirSync(SHOTS, { recursive: true });
-  const srv = await serve(), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const srv = await serve(), args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
   b.on('disconnected', () => srv.close());
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 } });
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); });
