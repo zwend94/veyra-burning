@@ -632,7 +632,7 @@ function sellShop(who) {
 function needs(r) { return Object.entries(r.needs).map(([k, n]) => `${n} ${R.MATERIALS[k].toLowerCase()} (${G.cargo[k] || 0})`).join(', '); }
 function craftMenu(who, said) {
   const m = R.vendorMul(who);
-  choose(NPC[who][0], `Crafting. ${G.credits} cr. Hold ${R.HOLD - cargoRoom()}/${R.HOLD}`, said || 'Bring the parts, pay for the bench. Held amounts are in brackets.', [
+  choose(NPC[who][0], `Crafting. ${G.credits} cr. Hold ${R.holdSize() - cargoRoom()}/${R.holdSize()}`, said || 'Bring the parts, pay for the bench. Held amounts are in brackets.', [
     ...Object.values(R.RECIPES).filter(r => r.at === who).map(r => {
       const c = R.canCraft(r.id, m);
       return { t: `${r.name} (${R.craftCost(r.id, m)} cr)`, note: c.ok ? needs(r) : /^Needs/.test(c.why) ? `Short of parts: ${needs(r)}` : `${c.why}. ${needs(r)}`, off: !c.ok, f: later(() => {

@@ -37,7 +37,8 @@ import { RADIO } from './lines.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { createSaves } from './saves.js';
+import { createSaves, stow, unstow } from './saves.js';
+import { tickBuffs, CAP } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -114,6 +115,8 @@ G.api = {
   playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
   heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace, toCity, arrive,
   skipped() { denT = 0; }, effect, refresh: () => applyStats(),
+  // papers and drink take wanted levels off, except while a mission is hunting you
+  lowerHeat: n => { if (missions.hot()) return false; G.heat = Math.max(0, G.heat - n); if (!G.heat) clearHeat(); return true; },
   // the pack at a seller's prices; waits for the dialogue that asked to close
   pack: who => setTimeout(() => openChar({ tab: 'inventory', vendor: who })),
 };
@@ -123,7 +126,7 @@ function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'int
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
 const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: n => missions.chapter(n) });
-const snapshot = () => ({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
+const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 let warned = -1e9;
 function save() {
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; return; }
@@ -264,7 +267,7 @@ export function step(dt) {
   else {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (hit('call')) callShip(); quickTick(hit('quick'));
-    updatePlayer(dt); callTick(dt);
+    updatePlayer(dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); musicTick(dt);
@@ -293,7 +296,7 @@ function frame(t) {
 }
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
-  audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); applyCoat();
+  audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { unstow(s, CAP); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them

@@ -26,7 +26,7 @@ export function createTrade(H) {
       if (buy != null) opts.push({ t: `Buy ${d.name} (${buy} cr)`, note: `Holding ${have}${d.illegal ? '. Contraband' : ''}`, off: G.credits < buy || R.cargoRoom() <= 0, f: () => { if (spend(buy)) { G.cargo[g] = have + 1; E.bought(f, who, g); G.api.save(); } shop(who); } });
       if (have) opts.push({ t: `Sell ${d.name} (${sell} cr)`, note: buy == null && d.illegal ? 'Quietly' : '', f: () => { if (!(G.cargo[g] = have - 1)) delete G.cargo[g]; G.credits += sell; E.sold(f, who, g); audio.sfx('buy'); G.api.save(); shop(who); } });
     }
-    choose(name(who), `${G.credits} cr. Hold ${R.HOLD - R.cargoRoom()}/${R.HOLD}`, E.news(f, at(who).place) || line(who), [...opts, { t: 'Prices elsewhere', f: () => board(who) }, leave], true);
+    choose(name(who), `${G.credits} cr. Hold ${R.holdSize() - R.cargoRoom()}/${R.holdSize()}`, E.news(f, at(who).place) || line(who), [...opts, { t: 'Prices elsewhere', f: () => board(who) }, leave], true);
   }
 
   // ---- a stop on the way. The world waits while the player answers; walking away takes the first, honest answer

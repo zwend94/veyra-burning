@@ -84,7 +84,7 @@ export function inventory(body, redraw, view, { effect }) {
     $('small', '', card, `${cap(R.RARITY[d.rarity])} ${(r.kind === 'hold' ? R.KINDS[d.kind] : R.KINDS[r.kind]).toLowerCase()}${r.stacks > 1 ? `, ${r.stacks} slots` : ''}${r.kind === 'quest' ? ', takes no slot' : ''}`);
     $('p', '', card, d.desc);
     if (r.kind === 'quest') { $('small', '', card, 'Kept until it is handed over.'); card.tabIndex = 0; continue; }
-    if (r.kind === 'hold') $('small', '', card, `In the ship's hold (${R.HOLD - R.cargoRoom()}/${R.HOLD}). Traders and benches deal in these.`);
+    if (r.kind === 'hold') $('small', '', card, `In the ship's hold (${R.holdSize() - R.cargoRoom()}/${R.holdSize()}). Traders and benches deal in these.`);
     else $('small', '', card, view.vendor ? `Sells for ${R.itemSellPrice(d.id, m)} cr each` : `Stacks to ${d.stack}. Worth about ${d.value} cr`);
     const a = acts();
     if (d.use) button(a, 'Use', 'btn small primary', 'inv-use-' + d.id, () => { const u = R.useItem(d.id); done(u.ok ? `${d.name}: ${u.msg}` : u.why, u.ok); });

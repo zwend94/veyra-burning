@@ -9,6 +9,7 @@ import { postList, TOWNS, isFree } from './liberation.js';
 import { ACHIEVEMENTS, achieved, bump, note } from './journal.js';
 import * as R from './rpg.js';
 import * as B from './inventory.js';
+import { OUTFITS } from './catalog.js';
 import { $, button, openSheet } from './sheet.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -21,17 +22,9 @@ export const HOUSES = [
   { id: 'canopy', name: 'Potting Shed', price: 2600, blurb: 'Two rooms, one roof, and a vine that has started paying rent.' },
   { id: 'glass', name: 'Mirror Garret', price: 3800, blurb: 'Every wall is a window. Every window is somebody else\'s sign.' },
 ];
-// need: what unlocks a coat, as [test, words]
-const COATS = [
-  { id: 'rust', name: 'The usual', look: {} },
-  { id: 'dock', name: 'Dock greys', look: { coat: 0x5f6468, coat2: 0x33363d, collar: 0x4a4e54, scarf: 0xc4562a, trousers: 0x2c2f36 } },
-  { id: 'garden', name: 'Bed keeper', look: { coat: 0x4f6a44, coat2: 0x33402f, collar: 0x3c5236, scarf: 0xd9c9a0, trousers: 0x4a4436 } },
-  { id: 'night', name: 'Night errand', look: { coat: 0x22242e, coat2: 0x16171d, collar: 0x1b1d26, scarf: 0x6b1f24, trousers: 0x1c1d24, boot: 0x141418 } },
-  { id: 'amber', name: 'Kindling amber', look: { coat: 0xb7a58a, coat2: 0xc4562a, collar: 0x9a8a70, scarf: 0xffa53d, trousers: 0x40424a }, need: [() => G.joined, 'Join the Kindling'] },
-  { id: 'tide', name: 'Listener teal', look: { coat: 0x2b6e73, coat2: 0x1d3a44, collar: 0x24585d, scarf: 0xe8dcc0, trousers: 0x2c3338 }, need: [() => !!G.flags.hush, 'Find what the noise hides'] },
-  { id: 'free', name: 'Open city', look: { coat: 0xe8dcc0, coat2: 0xa63f27, collar: 0xd8c9a6, scarf: 0x2b6e73, trousers: 0x4a4e58 }, need: [() => TOWNS.some(isFree), 'Free a district'] },
-  { id: 'crown', name: 'Meridian salvage', look: { coat: 0x4a2f48, coat2: 0xd9a441, collar: 0x3c2640, scarf: 0xd9a441, trousers: 0x2a2228 }, need: [() => !!G.flags.won, 'Bring down the Meridian'] },
-];
+// need: what unlocks a coat, as [test, words]; outfits with buy set are sold in boutiques and owned in G.flags.looks
+const NEED = { joined: [() => G.joined, 'Join the Kindling'], hush: [() => !!G.flags.hush, 'Find what the noise hides'], freed: [() => TOWNS.some(isFree), 'Free a district'], won: [() => !!G.flags.won, 'Bring down the Meridian'] };
+const COATS = OUTFITS.map(c => ({ ...c, need: c.buy ? [() => !!G.flags.looks?.[c.id], 'Sold in boutiques'] : NEED[c.need] }));
 
 // ---------------------------------------------------------------- state
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -40,12 +33,12 @@ let checked = null;
 export function homes() {
   const h = plain(G.flags.homes) ? G.flags.homes : (G.flags.homes = {}); if (checked === h) return h;
   h.own = (Array.isArray(h.own) ? h.own : []).filter((id, i, a) => HOUSES.some(q => q.id === id) && a.indexOf(id) === i);
-  h.gear = (Array.isArray(h.gear) ? h.gear : []).map(R.cleanGear).filter(Boolean).slice(0, STASH);
+  h.gear = (Array.isArray(h.gear) ? h.gear : []).map(R.cleanGear).filter(Boolean).slice(0, STASH); for (const g of h.gear) g.uid = R.rpgState().uid++; // saves keep no uid for stored gear
   const bag = []; for (const e of Array.isArray(h.bag) ? h.bag : []) { const d = plain(e) && B.def(e.id); if (d && stackable(d) && Number.isFinite(e.n) && e.n >= 1) put(bag, d.id, Math.min(9999, Math.floor(e.n))); }
   h.bag = bag; if (!COATS.some(c => c.id === h.coat)) h.coat = 'rust';
   return (checked = h);
 }
-const stackable = d => !B.HELD.includes(d.kind) && d.kind !== 'gear' && d.kind !== 'quest';
+const stackable = d => B.PACKED.includes(d.kind) && d.kind !== 'quest';
 // The stash does not count stacks: one line per item, however many
 const put = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n += n; else bag.push({ id, n }); };
 export const owned = id => homes().own.includes(id);

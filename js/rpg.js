@@ -1,8 +1,9 @@
 // Role-playing core: experience, skill trees, stats, alignment, standing, gear and crafting. Logic only; state lives in G.rpg.
 import { G, clamp, rng } from './core.js';
 import * as B from './inventory.js';
-import { CAP } from './inventory.js';
-export { CAP, DEFS, KINDS, HELD, def, itemBuyPrice, itemSellPrice } from './inventory.js';
+import { CAP, unmet } from './inventory.js';
+import { GEAR } from './catalog.js';
+export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
 export const MAXLEVEL = 30;
@@ -83,6 +84,7 @@ export const STATS = {
   skipCharge: S('mul', 1.4, 'Seconds the skip drive takes to spool'),
 
   lootMul: S('mul', 1, 'Multiplier on salvage and materials found'),
+  holdCap: S('add', 0, 'Extra units of hold on your ship'),
 };
 
 // ---------------------------------------------------------------- skills
@@ -141,8 +143,9 @@ const SKILLS = Object.fromEntries(Object.values(TREES).flat().map(n => [n.id, n]
 export const skill = id => SKILLS[id];
 
 // ---------------------------------------------------------------- gear
-export const SLOTS = ['blade', 'grip', 'gun', 'coat', 'ship1', 'ship2'];
-export const RARITY = ['common', 'fine', 'rare', 'relic'];
+export const SLOTS = ['blade', 'grip', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2'];
+const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
+export const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
 export const ITEMS = Object.fromEntries([
   I('plain_key', 'blade', 0, 'Quarry Keystone', { bladeDmg: .05 }, 'A dull stone that holds the ribbon taut. No complaints.'),
@@ -150,7 +153,7 @@ export const ITEMS = Object.fromEntries([
   I('swift_key', 'blade', 1, 'Sparrow Keystone', { chainDmg: .25, heavyCharge: -.2, bladeDmg: -.1 }, 'Light and eager. Many small opinions.'),
   I('mirror_key', 'blade', 2, 'Mirror Keystone', { deflectWindow: .08, riposteDmg: .3, bladeDmg: -.08 }, 'Polished by someone who expected to be shot at.'),
   I('tether_key', 'blade', 2, 'Tether Keystone', { lungeRange: 3, finisherDmg: .2, deflectWindow: -.03 }, 'The ribbon stretches further than is polite.'),
-  I('first_key', 'blade', 3, 'First Listener\'s Keystone', { bladeDmg: .15, deflectAim: 1, focusRegen: 2 }, 'It rings before you touch it.'),
+  I('first_key', 'blade', 4, 'First Listener\'s Keystone', { bladeDmg: .15, deflectAim: 1, focusRegen: 2 }, 'It rings before you touch it.'),
 
   I('cord_grip', 'grip', 0, 'Cord-wrapped Grip', { deflectWindow: .02 }, 'Kite string and patience.'),
   I('duel_grip', 'grip', 1, 'Duellist Grip', { riposteDmg: .3, deflectWindow: .04, chainDmg: -.1 }, 'For one opponent at a time, please.'),
@@ -174,7 +177,8 @@ export const ITEMS = Object.fromEntries([
   I('jet_mod', 'ship', 1, 'Stripped Intake', { shipSpeed: .1, shipHull: -.12 }, 'Faster, on account of what is missing.'),
   I('rack_mod', 'ship', 1, 'Outboard Rack', { missileCount: 4, lockTime: .1 }, 'Bolted on where it seemed sensible.'),
   I('seeker_mod', 'ship', 2, 'Silencer Seeker', { lockTime: -.3, missileDmg: .15 }, 'It was built to hunt. It is not fussy what.'),
-  I('choir_mod', 'ship', 3, 'Choir Drive', { skipCharge: -.4, boostTime: .3, shipRegen: .3 }, 'Hums in four parts while it spools.'),
+  I('choir_mod', 'ship', 4, 'Choir Drive', { skipCharge: -.4, boostTime: .3, shipRegen: .3 }, 'Hums in four parts while it spools.'),
+  ...GEAR,
 ].map(i => [i.id, i]));
 
 const PREFIX = ['Patched', 'Tuned', 'Masterwork', 'Hallowed'];
@@ -188,20 +192,21 @@ const BONUS = {
 const kind = s => (s === 'ship1' || s === 'ship2' ? 'ship' : s);
 const round = v => Math.round(v * 1000) / 1000;
 
+// Drops roll rarity 0 to 3. A legendary piece (4) comes up only as the base of a rarity 3 roll, under its own name.
 export function rollItem(slot, seed, tier = 0) {
   const k = kind(slot), pool = BONUS[k]; if (!pool) return null;
   const r = rng(seed), t = clamp(tier | 0, 0, 3), luck = r(), rarity = clamp(t + (luck > .9 ? 1 : luck < .2 ? -1 : 0), 0, 3);
-  const bases = Object.values(ITEMS).filter(i => i.slot === k && i.rarity <= rarity), base = bases[Math.floor(r() * bases.length)];
+  const bases = Object.values(ITEMS).filter(i => i.drop !== false && i.slot === k && (i.rarity <= rarity || (rarity === 3 && i.rarity === 4))), base = bases[Math.floor(r() * bases.length)];
   const fx = { ...base.fx }, left = [...pool];
   for (let n = rarity >= 2 ? 2 : 1; n > 0; n--) { const [key, v] = left.splice(Math.floor(r() * left.length), 1)[0]; fx[key] = round((fx[key] || 0) + v * (1 + rarity * .6) * (.8 + r() * .4)); }
-  return { id: base.id, slot: k, name: `${PREFIX[rarity]} ${base.name}`, rarity, fx, desc: base.desc };
+  return base.rarity === 4 ? { id: base.id, slot: k, name: base.name, rarity: 4, fx, desc: base.desc } : { id: base.id, slot: k, name: `${PREFIX[rarity]} ${base.name}`, rarity, fx, desc: base.desc };
 }
 
 // ---------------------------------------------------------------- state
 export const FACTIONS = ['kindling', 'dominion', 'syndicate', 'traders'];
 const fresh = () => ({
   xp: 0, level: 1, points: 0, skills: {}, align: 0, standing: { kindling: 0, dominion: 0, syndicate: 0, traders: 0 },
-  inventory: [], bag: [{ id: 'medkit', n: 2 }], equipped: { blade: null, grip: null, gun: null, coat: null, ship1: null, ship2: null }, stats: {}, uid: 1,
+  inventory: [], bag: [{ id: 'medkit', n: 2 }], equipped: Object.fromEntries(SLOTS.map(k => [k, null])), buffs: [], quick: ['', '', ''], stats: {}, uid: 1,
 });
 export function rpgState() { return G.rpg || (G.rpg = fresh()); }
 export const rpgSave = () => JSON.parse(JSON.stringify(rpgState()));
@@ -210,10 +215,10 @@ const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
 // One piece of gear from a save, or null if it is not one
 export function cleanGear(it) {
-  if (!it || typeof it !== 'object' || !BONUS[it.slot]) return null;
+  if (!it || typeof it !== 'object' || !KIND_OF.has(it.slot)) return null;
   const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
   for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
-  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: clamp(num(it.rarity) | 0, 0, 3), fx, desc: String(it.desc || base.desc || '') };
+  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(it.desc || base.desc || '') };
 }
 export function rpgLoad(saved) {
   const o = obj(saved), s = fresh();
@@ -238,6 +243,8 @@ export function rpgLoad(saved) {
   else s.bag = s.bag.slice(0, B.room({ inventory: s.inventory, bag: [] }));
   const used = new Set();
   for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); if (it && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
+  for (const b of Array.isArray(o.buffs) ? o.buffs : []) { const d = b && typeof b.id === 'string' && B.def(b.id); if (d?.fx?.buff && b.t > 0 && s.buffs.length < B.MAXBUFFS && !s.buffs.some(q => q.id === d.id)) s.buffs.push({ id: d.id, t: Math.min(b.t, d.fx.buff.secs) }); }
+  if (Array.isArray(o.quick)) s.quick = s.quick.map((_, i) => (B.def(o.quick[i])?.use ? o.quick[i] : ''));
   return (G.rpg = s);
 }
 
@@ -274,6 +281,14 @@ export function learn(id) {
 
 // Other sources of bonuses (finds.js adds its echoes here); each gets the stat key and returns a number
 export const extraBonus = [];
+// food, drink and remedies that last a while
+extraBonus.push(key => (G.rpg?.buffs || []).reduce((a, b) => a + (B.def(b.id)?.fx?.buff?.fx[key] || 0), 0));
+export function tickBuffs(dt) {
+  const s = G.rpg; if (!s?.buffs?.length) return '';
+  for (const b of s.buffs) b.t -= dt;
+  const over = s.buffs.filter(b => b.t <= 0); if (over.length) s.buffs = s.buffs.filter(b => b.t > 0);
+  return over.map(b => B.def(b.id)?.name).join(', ');
+}
 export function stat(key, base) {
   const d = STATS[key], b = base ?? d?.base ?? 0; if (!d) return b;
   const s = rpgState(); let sum = 0;
@@ -312,12 +327,12 @@ export function priceMul(faction) {
 const find = uid => rpgState().inventory.find(i => i.uid === uid);
 export function equippedItem(slot) { const u = rpgState().equipped[slot]; return u == null ? null : find(u) || null; }
 export function give(item) {
-  const s = rpgState(), it = typeof item === 'string' ? (Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
+  const s = rpgState(), it = typeof item === 'string' ? cleanGear(Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
   if (!it || B.used(s) >= CAP) return false;
   const e = { ...it, fx: { ...it.fx }, uid: s.uid++ }; s.inventory.push(e); return e;
 }
 export function equip(uid, where) {
-  const s = rpgState(), it = find(uid); if (!it) return false;
+  const s = rpgState(), it = find(uid); if (!it || unmet(ITEMS[it.id]?.req)) return false;
   let slot = it.slot;
   if (slot === 'ship') {
     const now = ['ship1', 'ship2'].find(k => s.equipped[k] === uid);
@@ -330,7 +345,8 @@ export function unequip(slot) {
   const s = rpgState(), u = s.equipped[slot]; if (u == null) return false;
   s.equipped[slot] = null; return true;
 }
-export const sellValue = item => (item ? [60, 180, 500, 1400][item.rarity] + 25 * Object.keys(item.fx).length : 0);
+// a named piece sold in shops carries its own worth; rolled gear is priced by rarity and how much it does
+export const sellValue = item => (item ? ITEMS[item.id]?.value ?? [60, 180, 500, 1400, 3200][item.rarity] + 25 * Object.keys(item.fx).length : 0);
 export function remove(uid) {
   const s = rpgState(), i = s.inventory.findIndex(e => e.uid === uid); if (i < 0) return false;
   for (const k of SLOTS) if (s.equipped[k] === uid) s.equipped[k] = null;
@@ -343,7 +359,8 @@ export function sell(uid, mul = 1) {
   const it = remove(uid); if (!it) return 0;
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
-for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot });
+const SUB = { blade: 'stillblade', grip: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
+for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
 
 // ---------------------------------------------------------------- the pack: stacks of consumables, valuables and quest items (js/inventory.js)
 export const packUsed = () => B.used(rpgState());
@@ -427,7 +444,8 @@ export function stand(faction, n) {
 // ---------------------------------------------------------------- loot
 export let HOLD = 12;
 export const setHoldBonus = n => { HOLD = 12 + Math.max(0, n | 0); }; // the active ship's cargo space, set by player.js when it is made
-export const cargoRoom = () => HOLD - Object.values(G.cargo).reduce((a, b) => a + b, 0);
+export const holdSize = () => HOLD + stat('holdCap');
+export const cargoRoom = () => holdSize() - Object.values(G.cargo).reduce((a, b) => a + b, 0);
 // by enemy: chance of materials, how many, which, chance of gear, gear tier
 export const DROPS = {
   trooper: [.22, 1, ['scrap', 'scrap', 'plating'], .03, 0],
