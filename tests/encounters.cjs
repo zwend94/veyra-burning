@@ -29,7 +29,7 @@ require('./lib.cjs').run(async p => {
   const start = async id => { const ok = await p.evaluate(id => VB.missions.encounterJump(id), id); await p.sim(.4); return ok; };
   const state = () => p.evaluate(() => {
     const job = VB.missions.jobObjective();
-    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1] };
+    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1], spoils: __t.reduce((n, x) => n + (+(/destroyed\s+\+(\d+) cr/.exec(x) || [])[1] || 0), 0) };
   });
   const clean = (s, id) => p.ok(!s.job && !s.handles && !s.foes && !s.marker, `${id}: no job, handle, troop or marker left (${s.job || 'none'}, ${s.handles}, ${s.foes}, ${s.marker})`);
 
@@ -109,7 +109,7 @@ require('./lib.cjs').run(async p => {
     const mid = await state();
     p.ok(dom < 0 ? mid.text === 'Clear the checkpoint' : mid.handles === 1, `checkpoint ${what}: ${mid.text}`);
     const s = await solve();
-    p.ok(!s.job && s.credits === 1000 + s.pays && (dom < 0 ? s.st.dominion < dom && s.st.kindling > 0 : s.st.dominion > 0), `checkpoint ${what}: paid, dominion ${dom} -> ${s.st.dominion}`);
+    p.ok(!s.job && s.credits === 1000 + s.pays + s.spoils && (dom < 0 ? s.st.dominion < dom && s.st.kindling > 0 : s.st.dominion > 0), `checkpoint ${what}: paid ${s.credits - 1000} (pays ${s.pays}, kills paid ${s.spoils}), dominion ${dom} -> ${s.st.dominion}, kindling ${s.st.kindling}`);
     clean(s, `checkpoint ${what}`);
   }
 
@@ -129,10 +129,12 @@ require('./lib.cjs').run(async p => {
   for (const [id, where, list] of branches) {
     seen.add(id); if (!want(id)) continue;
     for (const [pick, name, net, st, calm] of list) {
-      await reset(where); const had = await cells();
-      p.ok(await start(id), `${id}/${name}: starts`);
-      const s = await solve(pick), moved = Object.entries(st).every(([f, sign]) => Math.sign(s.st[f]) === sign), leaning = calm ? Math.sign(s.align) === calm : true;
-      p.ok(!s.job && s.credits - 1000 === net(s.pays), `${id}/${name}: credits ${s.credits - 1000} (pays ${s.pays}, expected ${net(s.pays)}) | ${s.toasts.slice(-2).join(' / ')}`);
+      // the bot's shots can hit a bystander in a crowded street, and a civilian casualty costs standing by design (combat.js harm): replay the branch
+      let s, had, tries = 0;
+      do { await reset(where); had = await cells(); p.ok(await start(id), `${id}/${name}: starts`); s = await solve(pick); } while (s.toasts.some(x => /Civilian casualty/.test(x)) && ++tries < 3);
+      if (tries) console.log(`note  ${id}/${name}: replayed ${tries} time(s) after the bot hit a bystander`);
+      const moved = Object.entries(st).every(([f, sign]) => Math.sign(s.st[f]) === sign), leaning = calm ? Math.sign(s.align) === calm : true;
+      p.ok(!s.job && s.credits - 1000 - s.spoils === net(s.pays), `${id}/${name}: credits ${s.credits - 1000} (pays ${s.pays}, kills paid ${s.spoils}, expected ${net(s.pays)}) | ${s.toasts.slice(-2).join(' / ')}`);
       p.ok(moved && leaning, `${id}/${name}: standing ${JSON.stringify(s.st)}, alignment ${s.align}`);
       if (name === 'take the cell') p.ok(await cells() !== had, `${id}/${name}: a shield cell went into the pack`);
       clean(s, `${id}/${name}`);
@@ -141,7 +143,8 @@ require('./lib.cjs').run(async p => {
 
   if (want('escape-key')) {
   // leaving a choice with Escape keeps it; unaffordable options are disabled
-  await reset('keelside', 10); await start('toll'); await use(); await press('e');
+  const page = async () => { for (let i = 0; i < 10 && (await options()).length < 2; i++) await press('e'); };
+  await reset('keelside', 10); await start('toll'); await use(); await page();
   let o = await options();
   p.ok(o.length === 4 && o[0].off && !o[1].off, `toll with 10 credits: paying is disabled (${o.map(x => x.off)})`);
   await press('1');
@@ -149,7 +152,7 @@ require('./lib.cjs').run(async p => {
   await press('Escape'); await p.sim(.3);
   let s = await state();
   p.ok(!s.open && s.job && s.handles === 1, `toll: Escape leaves the job and the point in place (${s.job}, ${s.handles} handle)`);
-  await use(); await press('e'); p.ok((await options()).length === 4, 'toll: E opens the choice again');
+  await use(); await page(); p.ok((await options()).length === 4, 'toll: E opens the choice again');
   await press('Escape');
   await reset(); await start('speaker'); await use(); await press('Escape'); await p.sim(.3);
   s = await state(); p.ok(s.job && s.handles === 1, 'speaker: Escape in a talk keeps the point');

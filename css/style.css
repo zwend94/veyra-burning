@@ -346,7 +346,7 @@ body[data-mode="fly"][data-coach~="thr"] #tl-thr, body[data-mode="fly"][data-coa
   body.touch .tb[data-act="menu"] { right: 118px; }
   body.touch .tb[data-act="map"] { right: 176px; }
   body.touch .toasts, body.touch.hero .toasts { top: 60px; right: 118px; }
-  #tl-thr { --h: 140px; }
+  #tl-thr { --h: 110px; } /* any taller and its top reaches the objective box when a three-line hint shows (tests/opentouch.cjs phone-wide) */
   /* Target takes the slot Roll has on taller screens */
   body.touch .tb[data-act="roll"] { right: 232px; bottom: calc(30px + var(--safe-b)); }
   body.touch .tb[data-act="flip"] { right: 232px; bottom: calc(96px + var(--safe-b)); }
