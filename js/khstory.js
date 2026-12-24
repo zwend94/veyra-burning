@@ -43,6 +43,7 @@ function missionText(step) {
 
 export function createStory() {
   const F = flags(), spawned = [];
+  let offered = false;   // the meter's question, asked once per visit; not saved, so closing it never loses it
   F.step ??= 0;
   const hadda = npc('hadda', V3(SITES.well.x + 4.2, 0, SITES.well.z - 1.6), Math.PI * .7);
   const juno = npc('juno', V3(19, 0, -24.4), -1.6);
@@ -63,7 +64,7 @@ export function createStory() {
     choose('Condenser Mast', '', 'The Dominion meter sits bolted to the feed pipe: cut it loose, or rig the dial to read dry so no one notices the water moving at all.', [
       { t: 'Cut it loose', note: 'The Dominion will know', f: later(() => {
         const pts = [[SITES.mast.x + 10, SITES.mast.z + 6], [SITES.mast.x + 4, SITES.mast.z + 10]].map(([x, z]) => ({ x, y: 0, z }));
-        const ents = G.api.spawnTroops('trooper', 'dominion', pts, { alert: true }); for (const e of ents) e.khTag = 'mast'; spawned.push(...ents);
+        const ents = G.api.spawnTroops('trooper', 'dominion', pts, { alert: true }); for (const e of ents) { e.khTag = 'mast'; e.angry = true; } spawned.push(...ents);
         G.api.addHeat?.(0); F.choice = 'cut'; say('The meter comes away in a shower of sparks. Something will notice.', 'bad');
       }) },
       { t: 'Rig it to read dry', note: 'Quiet, and dishonest', f: later(() => { F.choice = 'rigged'; say('A twist of the dial, and the gauge forgets how to count. Nobody will be the wiser.', 'good'); audio.sfx('pickup'); }) },
@@ -109,7 +110,7 @@ export function createStory() {
         if (!wreck.length || wreck.some(e => !e.alive && e.hull > 0)) { G.api.removeEnts(wreck.filter(e => e.alive)); for (const e of wreck) spawned.splice(spawned.indexOf(e), 1); startWreckFight(); }
         else if (wreck.every(e => !e.alive)) { F.step = 3; say('The coupling is clear. The mast is north-west of here.', 'good'); G.api.save(); }
       }
-      if (F.step === 3 && !F._offered) { const p = G.api.playerPos(); if (Math.hypot(p.x - SITES.mast.x, p.z - SITES.mast.z) < 16) { F._offered = true; meterChoice(); } }
+      if (F.step === 3 && !F.choice) { const p = G.api.playerPos(), d = Math.hypot(p.x - SITES.mast.x, p.z - SITES.mast.z); if (d > 24) offered = false; else if (d < 16 && !offered && !ui.isOpen()) { offered = true; meterChoice(); } }
       if (F.step === 3 && F.choice) F.step = 4, G.api.save();
     },
     objective() { const t = missionText(F.step); return t ? { title: 'The Dry Line', text: t } : null; },
