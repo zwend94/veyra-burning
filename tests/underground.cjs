@@ -33,7 +33,11 @@ const { open } = require('./lib.cjs'), path = require('path');
           await pilot.walk(() => to, near, max);
           if (!re.test(prompt())) return false; B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
         },
-        async go(to, max = 120) { await pilot.walk(() => to, () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.6, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3); },
+        async go(to, max = 120) {
+          const near = () => Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.6;
+          if (Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 8 && W.lineClear(P.pos, { x: to.x, y: to.y + 1.5, z: to.z })) { for (let i = 0; i < 30 && !near(); i++) { B.face(to.x, to.y + 1.4, to.z, .5); B.key('KeyW', true); run(.1); } B.key('KeyW', false); }
+          await pilot.walk(() => to, near, max); B.key('KeyW', false); B.key('ShiftLeft', false); run(.3);
+        },
         async click(re) {
           for (let i = 0; i < 12; i++) {
             await wait(250);
