@@ -2,6 +2,13 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Agent configuration check (2026-12-24, no game code changed)
+
+- `claude plugin validate .claude/agents` passed (Claude Code 2.1.358).
+- Each of the nine agents was started as a session agent (`claude -p --agent <name>`): all were listed, each ran on its assigned model, and none had the `Agent` tool. The five with `Bash` were given no separate `Grep` or `Glob` tool.
+- Syntax check of every module in `js/`: clean.
+- Not run: any agent as a spawned subagent, worktree isolation, turn limits, the concurrency and nesting settings, and the test suite or any browser job.
+
 ## Documentation reconciliation run (2026-12-24, code `486b5f8`, no browser)
 
 Run for this report, nothing else:

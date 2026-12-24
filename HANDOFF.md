@@ -1,6 +1,6 @@
 # Handoff, 2026-12-24
 
-Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
+Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
 ## State
 
@@ -8,6 +8,8 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - **Almost nothing built since the last full suite run has run in a browser.** The session that built the deep levels and interiors had no Chromium; the partial run before the release stopped by the user's choice.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
+
+- The agent framework (`.claude/`, `AGENT_WORKFLOW.md`) is configured but has not yet been used on a real task, so its turn limits and worktree integration are unproven. Its settings take effect in sessions started after they are committed.
 
 ## Known failures
 

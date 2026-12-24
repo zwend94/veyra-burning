@@ -87,6 +87,7 @@ Three.js r170 as plain ES modules, no build step and no package. Everything but 
 | `ROADMAP.md` | The plan |
 | `CONTRACT.md` | Data shapes, axes and the originality rules |
 | `QA_REPORT.md` | Verified test results |
+| `AGENT_WORKFLOW.md` | How work is delegated to subagents |
 | `CHANGELOG.md` | Releases |
 | `docs/COMMERCIAL_STRATEGY.md`, `docs/VISUAL_STANDARDS.md` | Business model (proposed) and the look |
 | `docs/archive/` | Superseded plans, kept for reference |

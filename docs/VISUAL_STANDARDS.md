@@ -22,7 +22,7 @@ What the game must look like, and how a visual change is judged. Gathered from `
 2. It stays inside the phone and desktop budgets in `tests/budget.cjs` (draw calls, triangles, geometries, textures, heap; values in `QA_REPORT.md`).
 3. Fixed scenes are captured and measured with `node tests/gfx.cjs <scene>`: screenshots plus brightness, contrast and draw calls, compared with `tests/baseline.json` (triangle growth over 25% fails).
 4. Before and after screenshots at desktop and phone size, and frames during movement, are looked at, not just taken. A visual improvement is not claimed without them.
-5. Proposed by the archived plan, not yet practised: an independent review of the five largest deficiencies after each pass, up to eight cycles. Reviewers are agents, so this follows the agent rule in `CLAUDE.md` (only when the user asks).
+5. Proposed by the archived plan, not yet practised: an independent review of the five largest deficiencies after each pass, up to eight cycles. The reviewer is the `visual-critic` agent, under the limits in `CLAUDE.md`, "Delegation".
 
 ## Not yet defined
 

@@ -5,6 +5,7 @@ Newest first. "Live" means on `main`.
 ## Unreleased
 
 - Documentation reconciled: one hierarchy, superseded plans moved to `docs/archive/`, commercial and visual documents split out, obsolete branch references removed. No game code changed.
+- Agent workflow for development sessions: nine agent definitions in `.claude/agents/`, delegation limits, `AGENT_WORKFLOW.md`. No game code changed.
 
 ## 2026-12-24, live (15:06 UTC, pull request 12): deep levels and interiors
 
