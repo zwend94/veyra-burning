@@ -6,30 +6,27 @@ The long-term direction (open-world RPG, blade and powers, phases 0-9) is in `RO
 
 ## Roadmap progress (branch `feature/rpg-roadmap`, 2026-12-24)
 
-Done and committed:
+Committed. "Smoke-tested" means a short scripted browser run with no page errors, not a playtest:
 
-- `ROADMAP.md` added.
-- Three.js r170 and the Saira fonts are served from the repository (`js/vendor/`, `css/fonts/`). The game boots to its title screen with no network.
-- `CONTRACT.md` allows the original stillblade and names the Hush, Listeners, Silencers, Calm and Fury.
-- Tests run here: `npm i --no-save playwright` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`; `tests/lib.cjs` falls back to an installed Chrome; `tests/suite.cjs` skips `js/vendor` in the syntax job and finds the local Playwright from its snapshot.
+- `ROADMAP.md`; Three.js r170 and Saira fonts served from the repository; `CONTRACT.md` allows the original stillblade.
+- Home-screen install and offline play (`manifest.webmanifest`, `sw.js`, `icon.svg`). Reviewed, not tried in a browser or on a phone.
+- Save format 2: three slots, migration of the old save, mid-chapter checkpoints, export/import. Smoke-tested (a save is written and carries the new data); slots, migration and import not exercised.
+- Stillblade (key 4), light chain and heavy attack, block and deflect, focus, push (F), pull (R), leap. Locked behind `G.flags.blade` and `G.flags.hush`. Smoke-tested: draws, swings, push spends focus.
+- HUD and touch controls for the blade and powers. Not looked at in a browser.
+- The Hush quest line beside the main story: "What the Noise Hides" (find the blade in the Hollow) and "Three Quiet Rooms". Smoke-tested: jumps to a step and shows its marker. Not played.
+- Experience, levels, four skill trees with real effects, character screen on I (Hero, Skills, Gear, Journal). Smoke-tested: opens, closes, level-up, saved.
+- Two new places: the Anchorage (spaceport) and the Hollow (Listener hall). Screenshots viewed.
+- Cloud decks between the towers and orbit. One street screenshot viewed; flying through them not watched in motion.
 
-In progress, not committed:
+In progress (agents, uncommitted): Hollow enclosure plus Ember Foundry and Lantern Pier districts; the remaining Hush powers; loot, alignment, standing, vendor gear and crafting; district music; smoother character models.
 
-- Full suite run on this machine (2 cores, software rendering, so far slower than 5 minutes). Mission 5 passed; the rest had not reported when this was written. No new baseline accepted.
-- Save format 2 (slots, migration, mid-chapter checkpoints, export/import) in `js/main.js`, `js/missions.js`, `js/ui.js`: an agent is writing it. Untested.
-- Stillblade mesh, melee poses and blade sounds in `js/people.js`, `js/audio.js`: an agent is writing them. Untested.
+Not done and important:
 
-Known problems:
-
-- `tests/weapons.cjs` gave different failures on two runs with the installed Chrome 159 (first no weapon switch and no shots, then correct switching but zero bolts counted for sidearm and longbolt). Switching works when tested alone. Not yet known whether the test or the game is at fault.
-- The Vercel deploy with vendored files has not been tried.
-
-Next:
-
-1. Read the suite result; settle `weapons.cjs`; accept a baseline only if the failures are understood.
-2. Test and commit the two agents' work.
-3. Phone and desktop budgets in the suite.
-4. Phase 1: blade combat (`js/melee.js`), focus and powers (`js/powers.js`), controls, enemies, the awakening quest, `tests/blade.cjs` and `tests/powers.cjs`.
+- **The full suite has never completed on the development machine** (2 cores, software rendering). No baseline has been accepted since these changes, so it is not known whether chapters 1-8 still play as before for the test bots. Run `VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs` from a clean copy before merging to `main`.
+- `tests/weapons.cjs` was unstable with the installed Chrome 159 before any gameplay change; cause unknown.
+- No tests exist yet for the blade, powers, quest line, save slots or character screen.
+- The Vercel deploy with vendored files and the service worker has not been tried.
+- Nothing has been heard: all new sounds and music are unlistened.
 
 ## Done
 
