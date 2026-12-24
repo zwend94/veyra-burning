@@ -2,13 +2,14 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## Kharuun (2026-12-24, live on `main`, released without a full suite run)
+## Kharuun (2026-12-24, live on `main`, released before any full suite run)
 
 - Passed: syntax check of every file in `js/`; after the merge with `main`, every `tests/*.mjs`.
-- `tests/kharuun.cjs`, partial pass: the skip drive to Kharuun, flying in, landing at Ashwater, talking to Hadda and Juno, boarding and re-boarding the Dustrunner, opening Nim's counter, buying a medkit, no page errors.
-- Not yet passed in that job: the scavenger fight, the meter choice, mission completion, save and reload, the climb back to orbit and the return to Veyra. The fight failure led to the death bug below; the climb is under investigation.
-- Fixed from this testing: a ship could not land near Ashwater's people; nothing stopped anyone leaving the map; dying mid-fight removed the scavengers and counted them as beaten (checked by a separate probe: after a death all three and the rover are back).
-- **Not run:** the full suite to the end on the merged code, gamepad, touch driving, budgets, phone screenshots, independent QA or visual review.
+- `tests/kharuun.cjs`, partial pass (run before the later fixes below): the skip drive to Kharuun, flying in, landing at Ashwater, talking to Hadda and Juno, boarding and re-boarding the Dustrunner, opening Nim's counter, buying a medkit, no page errors. Its fight, mission-completion, reload and return steps have not passed yet.
+- Separate probes, all passing: climbing to orbit from Veyra and from Kharuun; a death mid-fight keeps the scavengers and the rover; the Kharuun map; calling the ship; the meter question (closed and asked again, then "Cut it loose" and the troopers' fire); touch boarding, stick driving and getting out on an 844x390 screen.
+- Kharuun measured (five views, phone at quality 0 and desktop at quality 2): at most 112 draw calls, 288k triangles, 77 geometries, 23 textures. Heap after garbage collection is 242 MB in Halden, on Kharuun and back in Halden. All inside the `tests/budget.cjs` limits. No real phone was used.
+- Fixed from this testing: ships could not climb to orbit from Veyra; a ship could not land near Ashwater's people; nothing stopped anyone leaving the map; dying mid-fight counted the scavengers as beaten; the map showed Veyra and sold taxis to it; a called ship went to the city; closing the meter question lost it for good; the cut-meter troopers never fought; the driving HUD showed a nonsense speed percentage, "Land" and a gun bar; the cistern never filled.
+- **Not run:** gamepad, a real phone, independent QA or visual review.
 
 ## Deep-levels test fix (2026-12-24, pushed straight to `main`)
 

@@ -110,7 +110,7 @@ One region of the planned six: Ashwater spaceport and the desert around it, thre
 
 **Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is not yet listed in `tests/suite.cjs`.
 
-**Not checked:** gamepad and touch driving; the "cut the meter loose" branch and its fight; dying on Kharuun; draw calls, triangles and heap against the budgets; phone screenshots; independent QA or visual review.
+**Not checked:** gamepad; a real phone; independent QA or visual review.
 
 **Unfinished:** the other five regions and the five-act campaign are design only (`docs/KHARUUN.md`).
 

@@ -6,7 +6,7 @@ Newest first. "Live" means on `main`.
 
 The Kharuun release broke the climb to orbit: no space-capable ship crossed from the city to space by climbing, which blocks the campaign. Fixed, and checked by climbing out of Veyra and out of Kharuun.
 
-Also fixed: on Kharuun the map listed Veyra's places and sold sky-taxis to them. It now shows Ashwater, the three landmarks and the mission objective. Calling your ship on Kharuun sent it to the city; it now comes to you. The cistern fills when "The Dry Line" is done. Closing the meter's question no longer loses it for good, and the troopers who answer a cut meter now fight.
+Also fixed: on Kharuun the map listed Veyra's places and sold sky-taxis to them. It now shows Ashwater, the three landmarks and the mission objective. Calling your ship on Kharuun sent it to the city; it now comes to you. The cistern fills when "The Dry Line" is done. Closing the meter's question no longer loses it for good, and the troopers who answer a cut meter now fight. The driving screen no longer shows a wrong speed percentage, a Land button or a gun bar.
 
 ## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 

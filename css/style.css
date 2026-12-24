@@ -279,6 +279,8 @@ body[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) { display:
 body.touch.hero .toasts { top: 262px; }
 .in-air, body:not([data-mode="foot"]) .on-foot { display: none; }
 body:not([data-mode="foot"]) .in-air { display: inline; }
+body[data-mode="drive"] [data-act="act"] .on-foot { display: inline; }
+body[data-mode="drive"] [data-act="act"] .in-air { display: none; }
 body[data-mode="foot"] :is([data-act="target"], [data-act="down"]),
 body:not([data-mode="foot"]) :is([data-act="aim"], [data-act="call"]) { display: none; }
 body[data-mode="drive"] :is([data-act="fire"], [data-act="jump"], [data-act="boost"], [data-act="missile"], [data-act="down"], [data-act="target"], [data-act="push"], [data-act="pull"], [data-act="cast"], [data-act="power"]) { display: none; }
