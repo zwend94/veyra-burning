@@ -4,7 +4,7 @@ const QUESTS = {
   rescue: { at: 'deeps', giver: 'ferrin', ask: 'look worried', want: 'den', prices: [['lusk', '*', 1.2]] },
   investigation: { at: 'canopy', giver: 'marsh', ask: 'wrong with the clinic', want: 'exposed', prices: [['ngozi', 'medgel', .8]] },
   escort: { at: 'glass', giver: 'ngozi', ask: 'long face', want: 'hungry', prices: [['moth', 'saltroot', .8], ['vessa', 'saltroot', .8]] },
-  rivalry: { at: 'glass', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
+  rivalry: { at: 'canopy', giver: 'jinx', ask: 'best runs', want: 'partner', prices: [['cobb', 'lumen', .85]] },
 };
 const name = process.argv[2] || 'heist', Q = QUESTS[name];
 if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); process.exit(1); }
@@ -112,8 +112,9 @@ require('./lib.cjs').run(async p => {
   p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
   p.ok(end.saved === Q.want, 'the save remembers it');
   const moved = Object.values(JSON.parse(end.prices)).map(x => `${x.who} ${x.good} ${x.mul}`).sort().join(', '), due = Q.prices.map(x => x.join(' ')).sort().join(', '); p.ok(moved === due, `the choice moves exactly its prices for good (${moved})`);
-  // the grain run ends a district away from its giver, so fly home to ask
-  if (name === 'escort') p.ok(await p.go(async () => (await H.board()) && H.land('canopy', 300)), 'flew back to the Canopy');
+  // both flying quests end a district away from their giver, so fly back to ask
+  const home = { escort: 'glass', rivalry: 'canopy' }[name];
+  if (home) p.ok(await p.go(async id => (await H.board()) && H.land(id, 300), home), `flew back to ${home}`);
   const again = await p.go(async ({ giver, ask }) => {
     if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
     const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };

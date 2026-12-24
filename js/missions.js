@@ -127,7 +127,7 @@ function bag() {
 // step = { text, sub?(), marker?(), start(), tick(dt)=>bool, end(), talk?:npcId, onTalk?(), failed?:string, cp?, hot? }
 function step(text, o = {}) {
   const b = bag();
-  const s = { text, cp: o.cp, hot: o.hot, hint: o.hint, talk: o.talk, marker: o.marker, sub: o.sub ? () => o.sub(s) : null };
+  const s = { text, cp: o.cp, hot: o.hot, hint: o.hint, talk: o.talk, marker: o.marker && (() => o.marker(s)), sub: o.sub ? () => o.sub(s) : null };
   s.start = () => { s.done = false; s.failed = null; s.t = 0; s.hits = 0; s.d = {}; o.start?.(s, b); };
   s.tick = dt => { s.t += dt; return !!o.tick?.(s, b, dt) || s.done; };
   s.end = () => b.clear();
