@@ -578,12 +578,12 @@ function sold(who) { const s = (G.flags.shop ||= {})[who]; return s?.p === perio
 function gearShop(who) {
   const m = R.vendorMul(who), got = sold(who), stash = R.rpgState().inventory;
   const stock = R.wares(who, period()).map((it, i) => {
-    const price = R.buyPrice(it, m), gone = got.includes(i), room = stash.length < R.CAP;
+    const price = R.buyPrice(it, m), gone = got.includes(i), room = R.packRoom() > 0;
     return { t: `Buy ${it.name} (${price} cr)`, note: gone ? 'Sold' : !room ? 'Stash full' : effects(it), off: gone || !room || G.credits < price,
       f: later(() => { if (spend(price)) { R.give(it); got.push(i); changed(); } gearShop(who); }) };
   });
-  choose(NPC[who][0], `Gear. ${G.credits} cr. Stash ${stash.length}/${R.CAP}`, stock.length ? 'Three pieces, no refunds.' : 'Show me what you would part with.',
-    [...stock, { t: 'Sell gear from your stash', off: !stash.length, f: later(() => sellShop(who)) }, leave], true);
+  choose(NPC[who][0], `Gear. ${G.credits} cr. Pack ${R.packUsed()}/${R.CAP}`, stock.length ? 'Three pieces, no refunds.' : 'Show me what you would part with.',
+    [...stock, { t: 'Sell gear from your stash', off: !stash.length, f: later(() => sellShop(who)) }, ...(R.SUPPLIES[who] ? [supplyOpt(who)] : []), packOpt(who), leave], true);
 }
 function sellShop(who) {
   const s = R.rpgState(), m = R.vendorMul(who), on = Object.values(s.equipped);
@@ -605,6 +605,18 @@ function craftMenu(who, said) {
       }) };
     }), leave], true);
 }
+// consumables each seller always stocks (R.SUPPLIES), and the pack opened with this seller's prices
+function supplyShop(who) {
+  const m = R.vendorMul(who);
+  choose(NPC[who][0], `Supplies. ${G.credits} cr. Pack ${R.packUsed()}/${R.CAP}`, 'Paid up front. Use them before they use you.', [
+    ...R.SUPPLIES[who].map(id => {
+      const d = R.def(id), price = R.itemBuyPrice(id, m), fit = R.itemFits(id) > 0;
+      return { t: `Buy ${d.name} (${price} cr)`, note: fit ? `${d.desc} Holding ${R.itemCount(id)}` : 'Pack full', off: !fit || G.credits < price,
+        f: later(() => { if (spend(price)) { R.addItem(id); changed(); } supplyShop(who); }) };
+    }), packOpt(who), leave], true);
+}
+const supplyOpt = who => ({ t: 'Buy supplies', f: later(() => supplyShop(who)) });
+const packOpt = who => ({ t: 'Sell from your pack', note: 'Valuables, supplies and gear', f: later(() => G.api.pack?.(who)) });
 const gearOpt = who => ({ t: R.WARES[who] ? 'Buy and sell gear' : 'Sell gear', f: later(() => gearShop(who)) });
 const craftOpt = who => ({ t: 'Craft something', f: later(() => craftMenu(who)) });
 // salvage only Grist will pay for; scrap has its own line
@@ -658,14 +670,14 @@ function services(id) {
     case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }];
     case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }];
     case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => { G.api.clearHeat(); stands([['syndicate', 2]]); }, G.heat <= 0),
-      goodTurn(id, 'Pay for a stranger\'s stitches', 80, 'Calm', () => { sway(4); stands([['syndicate', 2]]); })];
+      goodTurn(id, 'Pay for a stranger\'s stitches', 80, 'Calm', () => { sway(4); stands([['syndicate', 2]]); }), supplyOpt(id)];
     case 'hale': return [fee('Offer a consideration', 200 + Math.ceil(G.heat) * 150, 'He forgets your face', () => { G.api.clearHeat(); toast('Hale: "What bribe? I see only a generous citizen."'); stands([['dominion', 3]]); }, G.heat <= 0),
       goodTurn(id, 'Pay your landing dues', 150, 'The Dominion notes it', () => { toast('Hale: "Paid in full. How unusual."'); stands([['dominion', 4]]); }),
       { t: 'What do you want?', f: later(() => converse([['Inspector Hale', G.joined ? 'What I want is your carrier. What I will settle for is your lunch money. For now.' : 'Order. Quiet. A citizen who does not ask what I want.', 'Charming.']])) }];
     case 'grist': { const n = G.cargo.scrap || 0, pays = Math.floor(n * 35 / Math.max(1, R.vendorMul(id))); return [{ t: `Sell scrap (${pays} cr)`, note: `${n} units`, off: !n, f: later(() => { delete G.cargo.scrap; pay(pays); G.api.save(); }) }, salvageOpt('ore'), salvageOpt('plating'), craftOpt(id), gearOpt(id)]; }
     case 'hob': return [work('Any trouble out there?', 'distress', 'Picked up something on the dock band.')];
     case 'contact': return [work('Who needs removing?', 'scrappers', 'Lean close.'), work('Moving anything quiet?', 'smuggle', 'Officially, no.')];
-    case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined)];
+    case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined), supplyOpt(id)];
     case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.')];
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
     default: return [];
@@ -782,6 +794,9 @@ function salvage() {
   return k;
 }
 
+// the keepsakes of Three Quiet Rooms are pack items until Tollo has them
+const KEEPSAKES = ['reed_whistle', 'counting_cord', 'lamp_key'];
+function carry(k, id) { const t = k.tick; k.tick = dt => { const ok = t(dt); if (ok) R.addItem(id); return ok; }; return k; }
 const HUSH = [
   { title: 'What the Noise Hides', reward: 600, ready: () => G.story >= 2 && !!G.api.place('hollow'),
     hail: () => { G.api.radio(...HUSH_LINES.hail); toast(HUSH_LINES.hailToast); },
@@ -796,16 +811,16 @@ const HUSH = [
     ] },
   { title: 'Three Quiet Rooms', reward: 1200, ready: () => G.story >= 4 && !!G.api.place('anchorage') && !!G.api.place('sorrow'),
     hail: () => { ui.banner('Three Quiet Rooms', 'The Hush'); G.api.radio(...HUSH_LINES.call); toast('Tollo is calling from the edge of the Sump.'); },
-    done: () => { G.flags.keepsakes = 3; },
+    done: () => { G.flags.keepsakes = 3; for (const k of KEEPSAKES) R.takeItem(k); },
     steps: () => [
       tollo('Hear Tollo out at the edge of the Sump', HUSH_LINES.ask),
-      reach('Take the reed whistle from the Court evidence locker', { cp: true, at: courtLocker, label: 'Open the evidence locker', mark: 'Evidence locker', use: s => { G.api.radio(...HUSH_LINES.court); G.api.addHeat(2); audio.sfx('pickup'); s.done = true; } }),
+      reach('Take the reed whistle from the Court evidence locker', { cp: true, at: courtLocker, label: 'Open the evidence locker', mark: 'Evidence locker', use: s => { G.api.radio(...HUSH_LINES.court); G.api.addHeat(2); audio.sfx('pickup'); R.addItem('reed_whistle'); s.done = true; } }),
       stay(kill('Clear the customs squad at the Anchorage', { cp: true, hot: true, zone: 'city', range: 60, at: () => spotIn('anchorage', 'ambush'), label: 'Customs squad', spawn: b => {
         G.api.radio(...HUSH_LINES.customs);
         return b.troops(['trooper', 'trooper', 'officer', 'marksman', 'trooper'], 'dominion', customsPosts());
       } }), 'city'),
-      reach('Take the counting cord from the customs crate', { cp: true, at: () => spotIn('anchorage', 'ambush'), label: 'Open the customs crate', mark: 'Customs crate', use: s => { audio.sfx('pickup'); s.done = true; } }),
-      stay(spaceKill('Drive the scrappers off Old Sorrow', 'sorrow', [400, 150, 300], 'lancet', 3, { cp: true, hot: true, label: 'Scrappers' }), 'space'),
+      reach('Take the counting cord from the customs crate', { cp: true, at: () => spotIn('anchorage', 'ambush'), label: 'Open the customs crate', mark: 'Customs crate', use: s => { audio.sfx('pickup'); R.addItem('counting_cord'); s.done = true; } }),
+      carry(stay(spaceKill('Drive the scrappers off Old Sorrow', 'sorrow', [400, 150, 300], 'lancet', 3, { cp: true, hot: true, label: 'Scrappers' }), 'space'), 'lamp_key'),
       tollo('Bring the keepsakes to Tollo', HUSH_LINES.return),
     ] },
 ];

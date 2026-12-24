@@ -5,6 +5,7 @@ import { ui } from './ui.js';
 import * as R from './rpg.js';
 import * as J from './journal.js';
 import { applyStats, resetGrowth } from './player.js';
+import { inventory } from './invui.js';
 
 export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
 export function rpgFromSave(o) { R.rpgLoad(o?.rpg); J.journalLoad(o?.journal); resetGrowth(); }
@@ -13,7 +14,7 @@ const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); i
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-const TABS = { hero: 'Hero', skills: 'Skills', gear: 'Gear', journal: 'Journal' };
+const TABS = { hero: 'Hero', skills: 'Skills', gear: 'Gear', inventory: 'Inventory', journal: 'Journal' };
 const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
@@ -147,7 +148,7 @@ function gear(body, redraw) {
   const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
   if (mats.length) pairs($('div', 'card', body), mats.map(([k, name]) => [name, String(G.cargo[k])]));
   else $('p', 'note', body, 'No parts. Fights and jobs leave them behind; Odessa, Quill and Grist work them.');
-  $('h3', '', body, `Stash ${s.inventory.length}/${R.CAP}`);
+  $('h3', '', body, `Stash: ${s.inventory.length} pieces. Pack ${R.packUsed()}/${R.CAP}`);
   if (!s.inventory.length) return $('p', 'note', body, 'Nothing here yet. Keystones, grips, gun mods, coats and ship modules you come by will be kept here.');
   const list = $('div', 'list', body);
   for (const it of s.inventory) {
@@ -188,11 +189,12 @@ function journal(body, redraw, view) {
 
 // ---------------------------------------------------------------- screen
 let screen = null, styled = false;
-export function openCharacter(onClose) {
+// opts: {tab, vendor}; with a vendor the Inventory tab sells at that seller's prices
+export function openCharacter(onClose, opts) {
   if (screen) return;
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   J.check();
-  const view = { tab: 'hero', page: 'codex' }, t0 = performance.now();
+  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all', vendor: opts?.vendor || null }, t0 = performance.now();
   const el = screen = $('div', 'screen char', document.getElementById('ui'));
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Character');
   const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
@@ -211,11 +213,11 @@ export function openCharacter(onClose) {
     pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
     body.textContent = '';
-    ({ hero, skills, gear, journal })[view.tab](body, draw, view);
+    ({ hero, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect });
     body.scrollTop = top;
     if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
   };
-  const show = tab => { view.tab = tab; body.scrollTop = 0; draw(); };
+  const show = tab => { view.tab = tab; view.msg = ''; view.armed = null; body.scrollTop = 0; draw(); };
   for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
   const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
 
@@ -254,5 +256,5 @@ export function openCharacter(onClose) {
   requestAnimationFrame(pad);
 
   document.body.classList.add('modal');
-  draw(); find('tab-hero').focus({ preventScroll: true });
+  draw(); find('tab-' + view.tab).focus({ preventScroll: true });
 }
