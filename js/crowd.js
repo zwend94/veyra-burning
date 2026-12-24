@@ -1,7 +1,7 @@
 // Townsfolk: hundreds of instanced, individually walking people per place, plus the named cast as full rigs.
 import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
 import { roots, solid, rayBoxes } from './world.js';
-import { crowdParts, makePerson, animatePerson, LOOKS } from './people.js';
+import { crowdParts, makePerson, animatePerson, LOOKS, figureMat } from './people.js';
 import { NAMES, JOBS, LINES } from './lines.js';
 import { mats } from './core.js';
 import { env } from './city.js';
@@ -13,7 +13,7 @@ const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M =
 const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
 const COAT = [0x6a4a3c, 0x3f5a60, 0x8a6a48, 0x5a3b4a, 0x9a8a70, 0x44505a, 0xa04a30, 0x6f7a58, 0xb58a50, 0x35404a, 0xc9b896], LEG = [0x2f3038, 0x45403c, 0x3a4650, 0x57493c];
 export function initCrowd(scene) {
-  const p = crowdParts(), mk = (g, n) => { const m = new THREE.InstancedMesh(g, mats.lit, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); root.add(m); return m; };
+  const p = crowdParts(), mk = (g, n) => { const m = new THREE.InstancedMesh(g, figureMat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); root.add(m); return m; };
   M.torso = mk(p.torso, MAX); M.robe = mk(p.robe, MAX); M.arm = mk(p.arm, MAX * 2); M.leg = mk(p.leg, MAX * 2); for (const s of SP) M[s] = mk(p.head[s], MAX); scene.add(root);
 }
 // Link the walk graph where straight lines are clear
