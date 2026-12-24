@@ -386,7 +386,8 @@ export function stand(faction, n) {
 }
 
 // ---------------------------------------------------------------- loot
-export const HOLD = 12;
+export let HOLD = 12;
+export const setHoldBonus = n => { HOLD = 12 + Math.max(0, n | 0); }; // the active ship's cargo space, set by player.js when it is made
 export const cargoRoom = () => HOLD - Object.values(G.cargo).reduce((a, b) => a + b, 0);
 // by enemy: chance of materials, how many, which, chance of gear, gear tier
 export const DROPS = {

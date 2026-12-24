@@ -1,5 +1,6 @@
 // Vehicles: stats, procedural hulls, traffic instances and the cockpit. All face -Z.
 import { THREE, Kit, C, mats, rng } from './core.js';
+import { PATTERNS } from './fleet.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -18,7 +19,10 @@ export const VEH = {
   mule: V('Mule', 7.2, 75, 170, 1.3, 1.0, 260, 160, 27, 2.6,
     [[-0.45, 2.75, -2.4], [0.45, 2.75, -2.4], [-1.9, -0.9, -6.6], [1.9, -0.9, -6.6]],
     [[-4.7, -0.1, -1.55, 0.62], [4.7, -0.1, -1.55, 0.62], [-4.7, -0.1, 5.75, 0.72], [4.7, -0.1, 5.75, 0.72]],
-    { price: 14000, missiles: 14, seatY: 0.6, desc: 'Armoured hauler gunship with four swivel pods.' }),
+    { price: 14000, missiles: 14, seatY: 0.6, twin: 2, hold: 6, desc: 'Armoured hauler gunship with four swivel pods.' }),
+  heron: V('Heron', 6.6, 105, 245, 2.4, 1.45, 150, 110, 22, 2.3,
+    [[-2.75, -0.05, -5.0], [2.75, -0.05, -5.0]], [[-3.4, -1.35, 5.75, 0.42], [3.4, -1.35, 5.75, 0.42], [0, 0.1, 5.95, 0.3]],
+    { price: 11500, missiles: 6, seatY: 0.4, hold: 4, desc: 'Long courier with canard guns and gull-winged engine pods. Goes far, carries a little.' }),
   skycar: V('Skycar', 2.6, 70, 120, 2.2, 1.6, 60, 20, 10, 0.85,
     [], [[-0.55, -0.05, 2.75, 0.24], [0.55, -0.05, 2.75, 0.24]],
     { space: false, seatY: -0.05, desc: 'Open-top two seater for the city lanes.' }),
@@ -45,7 +49,7 @@ export const VEH = {
     [], [[-2.2, -0.2, 9.3, 0.8], [2.2, -0.2, 9.3, 0.8]], { desc: 'Civil passenger shuttle.' }),
 };
 
-const PAINT = [
+export const PAINT = [
   [C.cream, C.teal, C.ember, C.dark],
   [0x8e2a2e, 0x2e303a, C.gold, 0x1d1e25],
   [0x46688c, 0xe6e4dc, 0xf08a2a, 0x222735],
@@ -211,6 +215,43 @@ build.stiletto = (k, [A, B, E, D]) => {
   vents(k, 0, 0.63, 2.4, 0.5, 6, 0.28); greeble(k, 23, -0.3, 0.3, -0.72, -0.5, 3, 6, [D, C.steel]);
   nozzle(k, 0, 0, 6.35, 0.5, C.engine);
   skid(k, 0, -0.4, -2.4, -2.85, 0.8);
+};
+
+build.heron = (k, [A, B, E, D]) => {
+  const body = [[-6.6, 0.05, 0.1, -0.1], [-5.2, 0.38, 0.4, -0.32], [-2.6, 0.7, 0.72, -0.6], [1.0, 0.78, 0.8, -0.7], [4.2, 0.66, 0.7, -0.6], [5.9, 0.4, 0.44, -0.38]];
+  hull(k, 0, body, A);
+  topBand(k, 0, body, -6.3, -3.8, -0.06, 0.06, E);
+  hull(k, 0, [[-3.7, 0.1, 0.5, 0.4], [-2.6, 0.42, 1.08, 0.48], [-1.3, 0.45, 1.18, 0.55], [0.1, 0.25, 0.88, 0.6]], GL);
+  k.box(0, 1.19, -1.9, 0.05, 0.05, 1.4, D);
+  // dorsal spine and tail fin
+  const spine = [[-0.4, 0.08, 0.88, 0.7], [0.8, 0.27, 1.3, 0.74], [3.9, 0.3, 1.26, 0.68], [5.3, 0.14, 0.98, 0.6]];
+  hull(k, 0, spine, B); topBand(k, 0, spine, 1.0, 3.7, -0.08, 0.08, E);
+  k.plate([[0, 3.7], [1.4, 4.9], [1.4, 5.5], [0, 5.5]], 1.2, 0.12, B, { rz: H });
+  k.plate([[1.05, 4.6], [1.4, 4.95], [1.4, 5.5], [1.05, 5.5]], 1.2, 0.15, E, { rz: H });
+  greeble(k, 23, -0.2, 0.2, 1.3, 1.2, 3.4, 6, [D, C.steel, A]);
+  antenna(k, 0, 2.6, 5.3, 0.6, RED);
+  // belly pannier
+  k.box(0, -0.86, 1.3, 1.15, 0.36, 3.8, D); k.box(0, -0.86, 1.3, 1.2, 0.1, 3.4, B);
+  for (const s of [-1, 1]) {
+    sideBand(k, 0, body, -4.9, 3.9, s, 0.3, 0.62, B); sideBand(k, 0, body, -2.2, -1.9, s, 0, 1, E);
+    k.box(s * 0.72, 0.05, -0.6, 0.12, 0.34, 1.2, BK);
+    // canards and their guns
+    k.plate([[s * 0.5, -4.5], [s * 2.6, -3.7], [s * 2.6, -3.1], [s * 0.5, -2.7]], -0.05, 0.12, B);
+    k.plate([[s * 1.9, -3.95], [s * 2.6, -3.7], [s * 2.6, -3.4], [s * 1.9, -3.55]], 0.02, 0.05, E);
+    gun(k, s * 2.75, -0.05, -5.0, 1.9, 0.07, E);
+    // gull wing: the inner panel drops to the engine pod, the outer one lifts again
+    const w = { x: s * 0.55, rz: -s * 0.42 };
+    k.plate([[0, 0.6], [s * 3.0, 2.0], [s * 3.0, 4.6], [0, 4.8]], -0.1, 0.16, A, w);
+    k.plate([[s * 0.4, 1.3], [s * 2.7, 2.35], [s * 2.7, 2.75], [s * 0.4, 1.8]], -0.02, 0.05, E, w);
+    k.plate([[0, 2.2], [s * 1.6, 2.9], [s * 1.6, 4.2], [0, 4.4]], -1.22, 0.12, B, { x: s * 3.55, rz: s * 0.3 });
+    const x = s * 3.4, pod = [[1.4, 0.08, -1.27, -1.43], [2.3, 0.38, -0.98, -1.72], [4.6, 0.44, -0.9, -1.8], [5.5, 0.38, -0.98, -1.72]];
+    hull(k, x, pod, D); sideBand(k, x, pod, 2.6, 4.4, s, 0.25, 0.75, B);
+    nozzle(k, x, -1.35, 5.75, 0.42, C.engine);
+    k.box(x, -1.35, 1.25, 0.1, 0.1, 0.14, s < 0 ? RED : 0x45ff8a, { glow: 2 });
+    skid(k, x, -1.8, 3.6, -2.3, 1.2);
+  }
+  nozzle(k, 0, 0.1, 5.95, 0.3, C.engine, 10);
+  skid(k, 0, -1.04, -2.9, -2.3, 0.9);
 };
 
 build.mule = (k, [A, B, E, D]) => {
@@ -549,15 +590,22 @@ build.shuttle = (k) => {
 // ---------------------------------------------------------------- build
 const cache = new Map();
 const BIG = { freighter: 1, barge: 1 };
-const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, skycar: 1, wasp: 1 };
+const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1 };
 
+// opt.paint picks a preset scheme; opt.colors ([primary, secondary, accent]) and opt.pattern (fleet.js PATTERNS) repaint it.
+// Custom schemes are cached too, the least recently used dropped past CUSTOM.
+const CUSTOM = 16;
 export function buildShip(type, opt = {}) {
   if (!build[type]) type = 'kestrel';
-  const paint = PLAYER[type] ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, key = type + paint;
+  const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
+  const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
+  const key = custom ? type + ':' + cols.join(',') : type + paint;
   let geo = cache.get(key);
+  if (geo && custom) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
-    const k = new Kit(); build[type](k, PAINT[paint], paint);
-    geo = { lit: k.litGeo(), glow: k.glowGeo() }; cache.set(key, geo);
+    const k = new Kit(); build[type](k, cols, custom ? 1 : paint);
+    geo = { lit: k.litGeo(), glow: k.glowGeo(), custom }; cache.set(key, geo);
+    if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
   const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
   lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow };

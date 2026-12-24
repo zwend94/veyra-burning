@@ -535,12 +535,12 @@ function upgradeOpt(key, again, who) {
 }
 const shipNow = () => (G.veh?.type === G.ship ? G.veh : G.vehicles.find(v => v.type === G.ship));
 function odessaShop() {
-  const v = shipNow(), max = VEH[G.ship]?.hull || 100, hurt = v && v.hull < max ? Math.ceil(max - v.hull) : 0;
+  const v = shipNow(), max = v?.hullMax || VEH[G.ship]?.hull || 100, hurt = v && v.hull < max ? Math.ceil(max - v.hull) : 0;
   const fix = hurt ? cost('odessa', Math.max(20, Math.ceil(hurt * 1.2))) : 0, paint = cost('odessa', 200);
   choose('Odessa', `Workshop. ${G.credits} cr`, 'Point at what you broke.', [
     ...['laser', 'shield', 'engine', 'missile'].map(k => upgradeOpt(k, odessaShop, 'odessa')),
     { t: fix ? `Repair (${fix} cr)` : 'Repair', note: fix ? '' : 'Not a scratch. Suspicious.', off: !fix || G.credits < fix, f: later(() => { if (spend(fix)) { if (G.api.repair) G.api.repair(); else v.hull = max; G.api.save(); } odessaShop(); }) },
-    { t: `Paint job (${paint} cr)`, note: `Scheme ${G.paint + 1} of 5`, off: G.credits < paint, f: later(() => { if (spend(paint)) { G.paint = (G.paint + 1) % 5; G.api.setShip(G.ship); G.api.save(); } odessaShop(); }) },
+    { t: `Paint job (${paint} cr)`, note: `Scheme ${G.paint + 1} of 5`, off: G.credits < paint, f: later(() => { if (spend(paint)) { G.paint = (G.paint + 1) % 5; G.api.presetPaint?.(G.paint); G.api.setShip(G.ship); G.api.save(); } odessaShop(); }) },
     leave], true);
 }
 function quillShop() { choose('Quill', `Arms. ${G.credits} cr`, 'Everything is tested. Some of it on purpose.', [upgradeOpt('blaster', quillShop, 'quill'), upgradeOpt('pack', quillShop, 'quill'), leave]); }
@@ -650,9 +650,9 @@ function services(id) {
   const fee = (t, base, note, f, off) => { const c = cost(id, base); return { t: `${t} (${c} cr)`, note, off: off || G.credits < c, f: later(() => { if (spend(c)) { f(); G.api.save(); } }) }; };
   const work = (t, kind, line) => ({ t, off: !!job, f: later(() => offerJob(NPC[id][0], NPC[id][1], line, makeJob(kind))) });
   switch (id) {
-    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }, gearOpt(id), craftOpt(id)];
+    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }, { t: 'Hangar: ships, paint, modules', f: later(() => G.api.hangar?.()) }, gearOpt(id), craftOpt(id)];
     case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }, gearOpt(id), craftOpt(id)];
-    case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }];
+    case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }, { t: 'Shipyard and hangar', f: later(() => G.api.hangar?.('yard')) }];
     case 'ngozi': case 'trader': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
     case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }, gearOpt(id)];
     case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }];
