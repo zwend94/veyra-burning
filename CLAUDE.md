@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, no asset files (models, textures, sound and music are all generated in code). Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
+Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, models, textures, sound and music generated in code today, with licensed asset files allowed under `assets/`. Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
 
 **Documents** (each fact lives in one place; update that one):
 - `HANDOFF.md`: current state, known failures, next steps, status of every feature. Read it first.
@@ -17,7 +17,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - **Branches.** Work on a branch cut from the latest `origin/main`, named for the work. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
 - **Testing.** While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
 - **Agents.** See "Delegation".
-- **Scope.** No unasked extras, no emoji, no console logging, no assets, no build step (`CONTRACT.md`).
+- **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
 - **Releasing.** `main` deploys within about a minute (`Publishing`). Ask first, run the suite first, and record the release in `CHANGELOG.md` and the evidence in `QA_REPORT.md`.
 
 ## Delegation
@@ -25,7 +25,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 Roles, models, the brief, file ownership, integration and escalation are in `AGENT_WORKFLOW.md`.
 
 - **Direct by default.** Before spawning, decide whether delegating offers a real advantage (independent parallel work, a broad search, an independent review). Small tasks, and anything a script can check, are done directly.
-- **Limits.** At most two agents at once and three per implementation milestone, unless the user authorizes more. No nested delegation. No two agents on the same question or files.
+- **Limits.** At most three agents at once and three per implementation milestone, unless the user authorizes more. No nested delegation. No two agents on the same question or files.
 - **Models.** Haiku for discovery, documentation, inventories, logs and simple research; Sonnet for implementation, debugging, graphics, gameplay and testing; Opus only on the escalation criteria.
 - **Ownership.** Implementing agents work in their own git worktree. Only the lead edits shared modules, reconciles interfaces, integrates, merges and deploys.
 - **Review.** Substantial gameplay changes get an independent `qa-engineer`, substantial graphical changes an independent `visual-critic`.
@@ -139,4 +139,4 @@ The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`ho
 
 **Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
-The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/` and `js/`, including any new module.
+The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.

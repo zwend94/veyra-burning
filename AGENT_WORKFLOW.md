@@ -8,7 +8,7 @@ How work is split between the lead session and subagents. When to delegate at al
 |---|---|---|---|---|
 | `repo-explorer` | Haiku | 12 | nothing | finding code, inventories, logs |
 | `documentation-auditor` | Haiku | 15 | nothing | documents against code and each other |
-| `asset-researcher` | Haiku | 15 | nothing (has web access) | references for procedural generation |
+| `asset-researcher` | Haiku | 25 | `assets/` in own worktree (has web access) | finding and downloading licensed assets; technique references |
 | `gameplay-engineer` | Sonnet | 40 | own worktree | gameplay implementation and debugging |
 | `graphics-engineer` | Sonnet | 40 | own worktree | rendering and modelling |
 | `visual-critic` | Sonnet | 20 | nothing | independent look at graphical changes |
@@ -18,7 +18,7 @@ How work is split between the lead session and subagents. When to delegate at al
 
 Do not pass a model override when spawning, and do not use the built-in `Explore`, `Plan` or `general-purpose` agents for this work: they run on the lead's model.
 
-"Nothing" is enforced by the tool list only for agents without `Bash`. `qa-engineer`, `visual-critic` and `performance-auditor` have it to run tests, and their limits on editing are instructions: check `git status` when they finish.
+"Nothing" is enforced by the tool list only for agents without `Bash`. `asset-researcher`, `qa-engineer`, `visual-critic` and `performance-auditor` have it to download or run tests, and their limits on editing are instructions: check `git status` when they finish.
 
 ## The brief
 
@@ -33,7 +33,7 @@ Every delegation states:
 7. **Required evidence**: commands, output, screenshots. Say whether it gets a browser slot.
 8. **Expected output**: what to return, and how short.
 
-Give two agents running at once separate files and separate questions.
+Give agents running at once separate files and separate questions.
 
 ## Ownership
 
@@ -50,7 +50,7 @@ Any other module, or a new one, can be assigned to one implementing agent at a t
 
 1. Commit what the agent depends on first: a worktree starts from the lead's `HEAD` and has no uncommitted changes.
 2. When an implementer finishes, read its diff, then merge or cherry-pick its commit into the work branch. Reject anything outside the allowed files.
-3. Apply proposed shared edits yourself.
+3. Apply proposed shared edits yourself. For a downloaded asset, open its source page and confirm the licence before merging: a Haiku agent read it.
 4. Run the syntax check and the jobs that cover the change.
 5. For a substantial change, brief `qa-engineer` or `visual-critic` on the integrated result, with the requirement and not the implementer's verdict. Do not edit `js/` while they run tests.
 6. Remove the worktree (`git worktree remove`). Integrate before the session ends: a cloud container does not keep worktrees.
