@@ -7,12 +7,10 @@ import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
 import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating } from './fleet.js';
 import { stat, vendorMul } from './rpg.js';
 import { unlock } from './journal.js';
-import { lock, releaseAll, clearEdges } from './input.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { $, button, openSheet } from './sheet.js';
 
-const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
@@ -101,59 +99,16 @@ export function initHangar() {
 }
 
 // ---------------------------------------------------------------- screen
-const CSS = `
-.hangar { display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(10, 8, 14, .78); }
-.hangar .sheet { width: min(1100px, 100%); height: 100%; max-height: 760px; padding: 14px 18px; gap: 10px; }
-.hangar .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: none; }
-.hangar .head h2 { font-size: 28px; color: var(--amber); }
-.hangar .head span { color: var(--dim); font: 600 16px var(--cond); }
-.hangar .head .btn { margin-left: auto; }
-.hangar .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
-.hangar .main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 14px; }
-.hangar .side, .hangar .body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 3px; }
-.hangar .view { width: 100%; aspect-ratio: 16 / 10; flex: none; background: radial-gradient(ellipse at 50% 70%, rgba(95, 208, 200, .16), rgba(0, 0, 0, .25) 70%); display: block; }
-.hangar h3 { font: 700 21px var(--cond); color: var(--ember); border-bottom: 1px solid rgba(255, 233, 207, .25); margin-bottom: 4px; }
-.hangar .bar { grid-template-columns: 92px 1fr 74px; }
-.hangar .bar .up { color: var(--teal); } .hangar .bar .down { color: var(--ember); }
-.hangar .card { padding: 9px 11px; background: rgba(74, 24, 32, .45); border-left: 3px solid rgba(255, 233, 207, .25); display: flex; flex-direction: column; gap: 4px; }
-.hangar .card.on { border-left-color: var(--amber); }
-.hangar .card b { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; }
-.hangar .card p, .hangar .card small { font-size: 13px; } .hangar .card small { color: var(--dim); } .hangar .card .delta { color: var(--teal); }
-.hangar .card .btn { align-self: flex-start; min-width: 96px; }
-.hangar .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.hangar .sw { display: flex; flex-wrap: wrap; gap: 5px; }
-.hangar .chip { width: 40px; height: 40px; min-height: 40px; padding: 0; clip-path: none; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); }
-.hangar .chip[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--cream), 0 0 0 2px var(--ember); }
-.hangar .scheme { display: flex; gap: 0; padding: 6px; min-height: 44px; } .hangar .scheme i { width: 18px; height: 28px; display: block; }
-.hangar .scheme[aria-pressed="true"] { outline: 3px solid var(--cream); outline-offset: -3px; }
-.hangar .note { color: var(--dim); font-size: 14px; }
-@media (max-width: 760px) { .hangar .main { grid-template-columns: 1fr; overflow-y: auto; } .hangar .side, .hangar .body { overflow: visible; } .hangar .view { aspect-ratio: 16 / 8; } }
-@media (max-height: 460px) { .hangar { padding: 4px; } .hangar .sheet { padding: 8px 12px; gap: 6px; } .hangar .head h2 { font-size: 22px; } .hangar .view { aspect-ratio: 16 / 7; } }
-`;
-let screen = null, styled = false;
 const SCALE = (() => { const m = {}; for (const k of ['kestrel', ...yard()]) { const r = numbers(k, null); for (const [key] of ROWS) m[key] = Math.max(m[key] || 0, r[key] * 1.6); } return m; });
 
 export function openHangar(tab = 'fleet') {
-  if (screen || ui.isOpen() || !P.alive || G.mode !== 'foot') return;
-  if (!styled) { styled = true; $('style', '', document.head, CSS); }
-  G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.();
-  fitOf(G, G.ship); const scale = SCALE(), t0 = performance.now(), pl = here();
-  const view = { tab: TABS[tab] ? tab : 'fleet', sel: tab === 'yard' ? (yard().find(k => !owns(k)) || G.ship) : G.ship, draft: null };
-  const el = screen = $('div', 'screen hangar', document.getElementById('ui'));
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Hangar');
-  const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
-  $('h2', '', head, 'Hangar'); const sub = $('span', '', head);
-  const pv = { r: null };
-  const close = () => {
-    if (screen !== el) return; screen = null; removeEventListener('keydown', onKey, true); pv.r?.dispose(); el.remove();
-    if (!ui.isOpen()) document.body.classList.remove('modal');
-    G.frozen = false; audio.pause(false); G.api.save(); lock(); clearEdges();
-  };
-  button(head, 'Close', 'btn small primary', 'close', close);
-  const tabs = $('div', 'tabs', box), main = $('div', 'main', box), side = $('div', 'side', main), body = $('div', 'body', main);
+  if (G.mode !== 'foot') return;
+  const pv = { r: null }, sh = openSheet({ title: 'Hangar', tabs: TABS, tab: TABS[tab] ? tab : 'fleet', show: t => show(t), onClose: () => { pv.r?.dispose(); G.api.save(); } }); if (!sh) return;
+  fitOf(G, G.ship); const scale = SCALE(), pl = here(), { box, sub, find } = sh;
+  const view = { get tab() { return sh.tab; }, sel: tab === 'yard' ? (yard().find(k => !owns(k)) || G.ship) : G.ship, draft: null };
+  const main = $('div', 'main', box), side = $('div', 'side', main), body = $('div', 'body', main);
   const canvas = $('canvas', 'view', side); canvas.setAttribute('aria-hidden', 'true'); const stats = $('div', '', side);
   pv.r = preview(canvas); if (!pv.r) canvas.remove();
-  const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
   const cfg = () => owns(view.sel) ? fitOf(G, view.sel) : null;
   // the paint being tried: a copy of the fitting until applied
   const draft = () => { const c = cfg(); if (!c) return null; if (!view.draft || view.draft.k !== view.sel) view.draft = { k: view.sel, preset: c.preset, pattern: c.pattern, colors: c.colors && [...c.colors] }; return view.draft; };
@@ -247,52 +202,12 @@ export function openHangar(tab = 'fleet') {
       buy.disabled = own || G.credits < price;
     }
   }
-  const draw = () => {
-    const key = document.activeElement?.dataset?.k, top = body.scrollTop;
+  const draw = () => sh.redraw(body, () => {
     sub.textContent = `${pl ? pl.name + '. ' : ''}${G.credits} cr`;
-    for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
-    body.textContent = ''; view.try = null;
+    view.try = null;
     ({ fleet, paint, mods, yard: shipyard })[view.tab]();
-    side_(); body.scrollTop = top;
-    if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
-  };
-  const show = t => { view.tab = t; if (t !== 'yard' && !owns(view.sel)) view.sel = G.ship; body.scrollTop = 0; draw(); };
-  for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
-  const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
-
-  const focusables = () => [...box.querySelectorAll('button:not([disabled])')].filter(e => e.offsetParent !== null);
-  const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };
-  const press = () => { const a = document.activeElement; if (a && box.contains(a)) a.click(); else move(1); };
-  function onKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    e.stopPropagation();
-    if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyQ$|KeyE$)/.test(e.code)) return;
-    e.preventDefault();
-    if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;
-    if (e.code === 'Escape') close();
-    else if (e.code === 'KeyQ') turn(-1); else if (e.code === 'KeyE') turn(1);
-    else if (e.code === 'Tab') move(e.shiftKey ? -1 : 1);
-    else if (e.code === 'ArrowDown' || e.code === 'ArrowRight') move(1);
-    else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') move(-1);
-    else press();
-  }
-  addEventListener('keydown', onKey, true);
-  // a touch that opened the screen must not also press something on it
-  el.addEventListener('click', e => { if (performance.now() - t0 < 180) { e.stopPropagation(); e.preventDefault(); } else if (e.target.closest('button')) audio.sfx('ui'); }, true);
-  // gamepad: buttons act on release, so none is still held when play resumes
-  let was = null; const held = new Set();
-  const pad = () => {
-    if (screen !== el) return; requestAnimationFrame(pad);
-    const p = [...(navigator.getGamepads?.() || [])].find(g => g); if (!p) return;
-    const b = i => !!p.buttons[i]?.pressed, ax = p.axes;
-    const now = { prev: b(12) || b(14) || ax[1] < -.6 || ax[0] < -.6, next: b(13) || b(15) || ax[1] > .6 || ax[0] > .6, a: b(0), b: b(1), lb: b(4), rb: b(5) };
-    const old = was || now; was = now;
-    for (const k in now) {
-      if (now[k] && !old[k]) { held.add(k); if (k === 'prev') move(-1); else if (k === 'next') move(1); }
-      else if (!now[k] && held.delete(k)) { if (k === 'a') press(); else if (k === 'b') return close(); else if (k === 'lb') turn(-1); else if (k === 'rb') turn(1); }
-    }
-  };
-  requestAnimationFrame(pad);
-  document.body.classList.add('modal');
-  draw(); find('tab-' + view.tab).focus({ preventScroll: true });
+    side_();
+  });
+  const show = t => { if (t !== 'yard' && !owns(view.sel)) view.sel = G.ship; body.scrollTop = 0; draw(); };
+  sh.start();
 }
