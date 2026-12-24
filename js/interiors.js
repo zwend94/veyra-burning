@@ -3,7 +3,7 @@
 // to orbit at 5200 m, ground cars stop at 1400 m), so no street, weather or traffic shows inside and no room is seen from outside.
 // A door on a facade below leads in. Own rng streams and flat tints, so nothing elsewhere moves. Every room is a place shaped like
 // buildDeeps() returns, with `under: true, home: <district>`. Life inside (barkeeps, regulars, clerks, the garrison) is interiorlife.js.
-import { THREE, G, V3, Kit, rng, sign } from './core.js';
+import { THREE, G, V3, Kit, mats, rng, sign } from './core.js';
 import { roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { linkNodes, populate } from './crowd.js';
 import { placePlayer } from './player.js';
@@ -22,18 +22,99 @@ const PI = Math.PI, H2 = PI / 2, f = (o = {}) => ({ ...o, flat: true });
 const SLOTS = [[0, -360], [360, 0], [-360, 0], [0, 360]];
 const AMB = 0xffa63a, WARM = 0xffc88a, VIOLET = 0xa56bff, DARK = 0x221e1c, WOOD = 0x6a4c34, PLANK = 0x8a6a48, IRON = 0x4a443c, RUST = 0x7a4228;
 
+// ---------------------------------------------------------------- painted surfaces
+// Floors, walls and ceilings carry their shade and lamp light in vertex colours. The triangles are appended to the room's own two
+// Kit meshes (floor and walls lit, ceiling unlit so it never goes black), so they cost no draw call and no texture.
+const tint = new THREE.Color(), lin = c => { tint.set(c); return [tint.r, tint.g, tint.b]; };
+const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const hash = (i, j, k = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+// one quad, corners in order round it (front face by the right-hand rule), a colour at each corner
+function face(out, pts, col) { for (const i of [0, 1, 2, 0, 2, 3]) { out.p.push(...pts[i]); out.c.push(...col(...pts[i])); } }
+function append(group, key, mat, add) {
+  if (!add.p.length) return;
+  let m = group.userData[key];
+  if (!m) { m = new THREE.Mesh(new THREE.BufferGeometry(), mat); group.add(m); group.userData[key] = m; }
+  const g = new THREE.BufferGeometry();
+  for (const [name, more] of [['position', add.p], ['color', add.c]]) {
+    const was = m.geometry.attributes[name]?.array || [], all = new Float32Array(was.length + more.length);
+    all.set(was); all.set(more, was.length); g.setAttribute(name, new THREE.BufferAttribute(all, 3));
+  }
+  g.computeVertexNormals(); m.geometry.dispose(); m.geometry = g;
+}
+// light pooled round a point, tinted by the lamp: -> the colour brightened
+function lamplit(c, sources, x, y, z, r, k) {
+  let R = 0, G_ = 0, B_ = 0;
+  for (const l of sources) { const dx = x - l.x, dy = y === null ? 0 : y - l.y, dz = z - l.z, v = Math.exp(-(dx * dx + dy * dy + dz * dz) / (r * r)); R += v * l.c[0]; G_ += v * l.c[1]; B_ += v * l.c[2]; }
+  return [c[0] * (1 + k * Math.min(1.3, R)), c[1] * (1 + k * Math.min(1.3, G_)), c[2] * (1 + k * Math.min(1.3, B_))];
+}
+function paint(B, st, rects, walls, foot, lamps, glows) {
+  const lit = { p: [], c: [] }, un = { p: [], c: [] }, H = B.H;
+  const shade = (x, z) => { let s = 1; for (const [x0, x1, z0, z1] of foot) { const d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)); s = Math.min(s, .38 + .62 * sm(0, .8, d)); } return s; };
+  const [kind, floorC, cw, cd] = st.floor, base = lin(floorC);
+  // floor: planks, tiles or plates, seams left open onto the darker slab below
+  for (const [x0, x1, z0, z1, door] of rects) {
+    const nx = Math.max(1, Math.round((x1 - x0) / cw)), nz = Math.max(1, Math.round((z1 - z0) / cd)), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const run = kind === 'plank' ? 3 : kind === 'plate' ? 2 : 1, o = kind === 'plank' ? j * 2 % 3 : 0, ui = Math.floor((i + o) / run), uj = kind === 'plate' ? Math.floor(j / 2) : j;
+      const v = .82 + hash(ui, uj, B.def.seed % 97) * .34 + (kind === 'tile' && (i + j) & 1 ? .22 : 0);
+      const gl = (i + o) % run ? 0 : .012, gn = kind === 'plate' && j % 2 ? 0 : .014;
+      const a = x0 + i * sx + gl, b = x0 + (i + 1) * sx, c = z0 + j * sz + gn, d = z0 + (j + 1) * sz;
+      face(lit, [[a, .016, c], [a, .016, d], [b, .016, d], [b, .016, c]], (x, y, z) => {
+        // walked paler down the middle and from the door, grime and shadow along the walls and under things
+        const worn = door ? Math.exp(-((x * x) / 6)) * .2 : 0, wall = .55 + .45 * sm(0, 1.3, Math.min(x - x0, x1 - x, z - z0, z1 - z));
+        const k = v * wall * shade(x, z) * (1 + worn * (.6 + hash(x * 3 | 0, z * 3 | 0) * .8));
+        return lamplit([base[0] * k, base[1] * k, base[2] * k], lamps, x, null, z, 1.9, 1.5 * (.35 + .65 * shade(x, z)));
+      });
+    }
+    // ceiling: unlit, faintly warm, brighter round each fitting and darker into the corners
+    const C = lin(st.ceil), mx = Math.ceil((x1 - x0) / 1.4), mz = Math.ceil((z1 - z0) / 1.4), ux = (x1 - x0) / mx, uz = (z1 - z0) / mz;
+    for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) {
+      const a = x0 + i * ux, b = a + ux, c = z0 + j * uz, d = c + uz, v = .85 + hash(i, j, 5) * .3;
+      face(un, [[a, H - .006, c], [b, H - .006, c], [b, H - .006, d], [a, H - .006, d]], (x, y, z) => {
+        const k = v * (.6 + .4 * sm(0, 2, Math.min(x - x0, x1 - x, z - z0, z1 - z)));
+        return lamplit([C[0] * k, C[1] * k, C[2] * k], lamps, x, null, z, 1.5, 4);
+      });
+    }
+  }
+  // walls: skirting, wainscot, rail and upper wall. (ax, az) to (bx, bz), seen from the left-hand side of that run
+  const Sk = lin(st.skirt), Wa = lin(st.wains), Ra = lin(st.rail), Up = lin(st.upper), wh = st.wh || 1.25;
+  for (const [ax, az, bx, bz] of walls) {
+    const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, n = Math.max(1, Math.round(len / (st.pw || 1.1))), w = len / n;
+    const nx = -dz, nz = dx, out = .008;
+    const band = (i, y0, y1, c, v, inset = 0) => {
+      const p = (t, y) => [ax + dx * t + nx * out, y, az + dz * t + nz * out], a = i * w + inset, b = (i + 1) * w - inset;
+      face(lit, [p(a, y0), p(b, y0), p(b, y1), p(a, y1)], (x, y, z) => {
+        const t = (x - ax) * dx + (z - az) * dz, k = v * (.45 + .55 * sm(0, .55, y)) * (1 - .45 * sm(H * .5, H, y)) * (.6 + .4 * sm(0, 1.2, Math.min(t, len - t)));
+        return lamplit(lamplit([c[0] * k, c[1] * k, c[2] * k], glows, x, y, z, .95, 2.6), lamps, x, y, z, 2.6, .8);
+      });
+    };
+    for (let i = 0; i < n; i++) {
+      const v = .86 + hash(i, ax * 3 + az, 2) * .28;
+      band(i, 0, .17, Sk, 1);
+      band(i, .17, wh, Wa, .6); band(i, .17, wh - .08, Wa, v, .05);
+      band(i, wh, wh + .1, Ra, 1);
+      const rows = Math.max(2, Math.round((H - wh - .1) / .6)), h = (H - wh - .1) / rows, u = .93 + hash(i >> 1, az + ax * 7, 3) * .14;
+      for (let r = 0; r < rows; r++) band(i, wh + .1 + r * h, wh + .1 + (r + 1) * h, Up, u);
+    }
+  }
+  return [lit, un];
+}
+
 // ---------------------------------------------------------------- builder (local metres, origin at the floor's centre, way out on +z)
 function builder(def) {
   const X = def.x, Y = ALT, Z = def.z, H = def.h, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], spots = {}, lamps = [], signs = [], uses = [], seats = [], grids = [];
+  const rects = [], walls = [], foot = [], pools = [], glows = [];
+  let style = null;
   group.position.set(X, Y, Z);
   const box = (x0, x1, y0, y1, z0, z1) => ({ x0: X + x0, x1: X + x1, y0: Y + y0, y1: Y + y1, z0: Z + z0, z1: Z + z1 });
   const B = {
     K, group, H, def, r: rng(def.seed), boxes,
+    d: rng(def.seed * 7 + 13),   // dressing only, so the layout's stream r is never moved
     b(x, z, w, d, y0, y1, c, o) { K.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, f(o)); },
     col(x, z, w, d, y0, y1) { boxes.push(box(x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2)); },
     solid(x, z, w, d, y0, y1, c, o) { B.b(x, z, w, d, y0, y1, c, o); B.col(x, z, w, d, y0, y1); },
     spot(name, x, z) { spots[name] = V3(X + x, Y, Z + z); },
-    lamp(x, z, c = WARM) { B.b(x, z, .8, .8, H - .12, H, c, { glow: 1.8 }); if (lamps.length < 8) lamps.push([X + x, Y + Math.min(H - .4, 4.4), Z + z, c]); },
+    lamp(x, z, c = WARM) { pools.push({ x, y: H - .5, z, c: lin(c) }); B.b(x, z, 1.02, 1.02, H - .06, H, 0x2a2420); B.b(x, z, .8, .8, H - .12, H - .06, c, { glow: 1.8 }); if (lamps.length < 8) lamps.push([X + x, Y + Math.min(H - .4, 4.4), Z + z, c]); },
     sign(text, w, color, x, y, z, ry = 0) { const m = sign(text, w, color); m.material.side = THREE.FrontSide; m.position.set(x, y, z); m.rotation.y = ry; group.add(m); signs.push(m); },
     // walls stand outside the floor rectangle; doors = {n,s:[x0,x1], w,e:[z0,z1]} leave gaps
     room(x0, x1, z0, z1, doors, c) {
@@ -42,7 +123,26 @@ function builder(def) {
       for (const [side, x] of [['w', x0 - .5], ['e', x1 + .5]]) run(z0, z1, doors[side], (a, b) => B.solid(x, (a + b) / 2, 1, b - a, 0, H, c));
     },
     // floor, roof and four walls round one rectangle
-    shell(w, d, wall, floor, roof) { B.solid(0, 0, w * 2 + 2, d * 2 + 2, -.6, 0, floor); B.solid(0, 0, w * 2 + 2, d * 2 + 2, H, H + .6, roof); B.room(-w, w, -d, d, {}, wall); B.grid(-w, w, -d, d); },
+    shell(w, d, wall, floor, roof) { B.solid(0, 0, w * 2 + 2, d * 2 + 2, -.6, 0, floor); B.solid(0, 0, w * 2 + 2, d * 2 + 2, H, H + .6, roof); B.room(-w, w, -d, d, {}, wall); B.grid(-w, w, -d, d); B.dress(-w, w, -d, d); },
+    // looks only, from here to `beam`: the room's colours, its painted surfaces, contact shade and fittings
+    style(s) { style = s; },
+    wall(ax, az, bx, bz) { walls.push([ax, az, bx, bz]); },
+    dress(x0, x1, z0, z1, doors = {}) {
+      rects.push([x0, x1, z0, z1, z1 > 0]);
+      const run = (a, b, gap, put) => { if (!gap) return put(a, b); if (gap[0] > a) put(a, gap[0]); if (b > gap[1]) put(gap[1], b); };
+      run(x0, x1, doors.n, (a, b) => B.wall(a, z0, b, z0)); run(x0, x1, doors.s, (a, b) => B.wall(b, z1, a, z1));
+      run(z0, z1, doors.w, (a, b) => B.wall(x0, b, x0, a)); run(z0, z1, doors.e, (a, b) => B.wall(x1, a, x1, b));
+    },
+    foot(x, z, w, d) { foot.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]); },
+    // a wall light at head height and above, with its glow painted on the wall behind; (nx, nz) points into the room
+    sconce(x, z, nx, nz, c = WARM, y = 2.35) {
+      const ax = Math.abs(nx), az = Math.abs(nz);
+      B.b(x + nx * .04, z + nz * .04, ax * .08 + az * .34, az * .08 + ax * .34, y - .22, y + .22, 0x2a2420);
+      B.b(x + nx * .13, z + nz * .13, ax * .12 + az * .2, az * .12 + ax * .2, y - .13, y + .15, c, { glow: 1.5 });
+      glows.push({ x, y: y + .1, z, c: lin(c) });
+    },
+    // a ceiling beam or duct, unlit so it reads against the dark: a darker body with a paler underside
+    beam(x, z, w, d, c = 0x3a2a20, drop = .34) { B.b(x, z, w, d, H - drop, H - .01, c, { glow: .75 }); B.b(x, z, w > d ? w : w * .6, w > d ? d * .6 : d, H - drop - .02, H - drop, c, { glow: 1.25 }); },
     // the way back to the street: a door on the inside of the +z wall at z = d
     exit(x, d, panel, glow) {
       B.b(x, d - .04, 2, .08, 0, 2.8, 0x2a2622); B.b(x, d - .1, 1.5, .06, 0, 2.6, panel); B.b(x + .5, d - .16, .08, .3, 1.1, 1.4, 0xd9a441); B.b(x, d - .12, 1.6, .08, 2.7, 2.8, glow, { glow: 1.8 });
@@ -63,6 +163,12 @@ function builder(def) {
         }
       }
       const hull = K.build(); group.add(hull);
+      if (style) {
+        for (const k of boxes) { const w = k.x1 - k.x0, d = k.z1 - k.z0; if (k.y0 - Y < 1.05 && k.y1 - Y > .2 && (k.y1 - k.y0 < H - .1 || Math.max(w, d) < 2.5)) foot.push([k.x0 - X, k.x1 - X, k.z0 - Z, k.z1 - Z]); }
+        const [lit, un] = paint(B, style, rects, walls, foot, pools, glows);
+        append(hull, 'lit', mats.lit, lit); append(hull, 'glow', mats.glow, un);
+        hull.userData.lit.receiveShadow = true;
+      }
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       let ext = 0; for (const k of boxes) ext = Math.max(ext, Math.abs(k.x0 - X), Math.abs(k.x1 - X), Math.abs(k.z0 - Z), Math.abs(k.z1 - Z));
       return {
@@ -76,12 +182,19 @@ function builder(def) {
 }
 
 // ---------------------------------------------------------------- props
-function table(B, x, z, w = 1.3, d = 1.3, c = WOOD) { B.solid(x, z, w, d, 0, .78, c); B.b(x, z, w + .12, d + .12, .78, .84, PLANK); }
-function stool(B, x, z, c = 0x5a4234) { B.b(x, z, .42, .42, 0, .48, c); }
-function bench(B, x, z, w, d, c = WOOD) { B.solid(x, z, w, d, 0, .45, c); }
+function legs(B, x, z, w, d, h, c, t = .09) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.b(x + sx * (w - t) / 2, z + sz * (d - t) / 2, t, t, 0, h, c); }
+function table(B, x, z, w = 1.3, d = 1.3, c = WOOD) { B.col(x, z, w, d, 0, .78); legs(B, x, z, w - .08, d - .08, .78, c, .12); B.b(x, z, w - .1, d - .1, .62, .78, c); B.b(x, z, w + .12, d + .12, .78, .84, PLANK); }
+function stool(B, x, z, c = 0x5a4234) { legs(B, x, z, .38, .38, .42, 0x32241c, .07); B.b(x, z, .44, .44, .42, .49, c); B.foot(x, z, .3, .3); }
+function bench(B, x, z, w, d, c = WOOD) { B.col(x, z, w, d, 0, .45); for (const s of [-1, 1]) B.b(x + s * (w / 2 - .14), z, .14, d - .06, 0, .32, 0x32241c); B.b(x, z, w, d, .3, .45, c); }
+// mugs, cups and jugs standing on a surface at height y
+function mugs(B, x, z, w, d, y, n, cols = [0x8a8f98, 0xd9a441, 0xe8dcc0]) { const r = B.d; for (let i = 0; i < n; i++) { const s = .09 + r() * .05; B.b(x + (r() - .5) * w, z + (r() - .5) * d, s, s, y, y + .1 + r() * .12, cols[Math.floor(r() * cols.length)]); } }
+// the face of a counter toward the room: stiles, a rail to rest a boot on and a shadow under the lip
+function front(B, x, z, w, h, c, step = 1.2) { for (let i = 0, n = Math.round(w / step); i <= n; i++) B.b(x - w / 2 + .06 + i * (w - .12) / n, z + .03, .12, .06, 0, h - .1, c); B.b(x, z + .02, w, .04, h - .12, h - .02, 0x1c1612); B.b(x, z + .16, w - .2, .07, .2, .27, 0xb0802a); }
+// shallow open shelving flat on a wall facing +z, crowded with goods (no collision: it is within a shoulder of the wall)
+function rack(B, x, z, w, y0, rows, goods) { const r = B.d; for (let j = 0; j < rows; j++) { const y = y0 + j * .62; B.b(x, z + .14, w, .28, y, y + .05, 0x7a5a3a); for (let t = -w / 2 + .15; t < w / 2 - .15;) { const s = .14 + r() * .34; if (r() < .85) B.b(x + t + s / 2, z + .14, s, .22, y + .05, y + .14 + r() * .34, goods[Math.floor(r() * goods.length)]); t += s + .05; } } for (let t = 0; t <= 3; t++) B.b(x - w / 2 + t * w / 3, z + .14, .07, .3, y0 - .3, y0 + rows * .62, 0x2a201a); }
 function bottles(B, x0, x1, z, y, cols) { const r = B.r; for (let x = x0; x < x1; x += .34) if (r() < .8) B.b(x, z, .14, .14, y, y + .22 + r() * .16, cols[Math.floor(r() * cols.length)], { glow: .7 }); }
 function shelf(B, x, z, w, d, h, c, items) { B.solid(x, z, w, d, 0, h, c); const r = B.r; for (let y = .55; y < h - .2; y += .7) for (let i = 0; i < w / .5; i++) if (r() < .7) B.b(x - w / 2 + .3 + i * .5, z + (d > .6 ? 0 : d * .2), .32, d * .6, y, y + .2 + r() * .3, items[Math.floor(r() * items.length)]); }
-function crate(B, x, z, s, c) { B.solid(x, z, s, s, 0, s, c); B.b(x, z, s + .04, s + .04, s * .42, s * .56, 0x3a3230); }
+function crate(B, x, z, s, c) { B.solid(x, z, s, s, 0, s, c); B.b(x, z, s + .04, s + .04, s * .42, s * .56, 0x3a3230); legs(B, x, z, s + .05, s + .05, s + .02, 0x42352a, .1); for (const k of [-1, 0, 1]) B.b(x + k * s * .3, z, s * .24, s * .92, s, s + .015, 0x8a7256); }
 function coil(B, x, z, c = 0x9a8a62) { B.K.tor(x, .16, z, .45, .14, c, f({ rx: H2, seg: 16, rs: 5 })); B.K.tor(x, .4, z, .38, .13, c, f({ rx: H2, seg: 16, rs: 5 })); B.col(x, z, 1.1, 1.1, 0, .55); }
 
 // ---------------------------------------------------------------- the rooms
@@ -90,9 +203,21 @@ const DEFS = [
   { id: 'hawser', kind: 'cantina', town: 'anchorage', name: 'The Slack Hawser', blurb: 'A dockside drinking hall. Rope on the walls, salt in the beer.', sign: 'THE SLACK HAWSER', col: '#ffb45e',
     door: [0x6a3a28, 0xd9a441, AMB], w: 14, d: 9, h: 5.2, folk: 2, seed: 4101, amb: [0xffd8b0, .8],
     build(B) {
-      B.shell(14, 9, 0x5a4e46, 0x3a3230, 0x2a2624);
-      for (let z = -8; z <= 8; z += 2) B.b(0, z, 28, .9, .002, .012, 0x463a32);
-      for (const x of [-12, -6, 0, 6, 12]) B.b(x, 0, .5, 18, B.H - .45, B.H, 0x3a2c22);
+      B.style({ floor: ['plank', 0x6a5038, 1.1, .6], skirt: 0x241a14, wains: 0x6e4a2e, rail: 0xb08a58, upper: 0x9a8a72, ceil: 0x2e2824, pw: .9 });
+      B.shell(14, 9, 0x5a4e46, 0x2a221e, 0x2a2624);
+      for (const x of [-12, -6, 0, 6, 12]) B.beam(x, 0, .5, 18, 0x4a3424, .45);
+      for (const z of [-4.5, 4.5]) B.beam(0, z, 28, .24, 0x35261c, .24);
+      for (const x of [-10, 6, 10]) B.sconce(x, -9, 0, 1);
+      for (const x of [-9.5, 9.5]) B.sconce(x, 9, 0, -1);
+      for (const z of [-6, 0]) B.sconce(14, z === 0 ? 8 : z, -1, 0); B.sconce(-14, -6.5, 1, 0); B.sconce(-14, 1.5, 1, 0);
+      front(B, -3, -5.85, 12, 1.1, 0x6e4a2e, 1.5); mugs(B, -3, -6.3, 11, .9, 1.18, 22);
+      for (let x = -8; x <= 2; x += 1.6) { stool(B, x, -5.3); }
+      for (const x of [-7.5, -3, 1.5]) { B.b(x, -6.6, .08, .08, 1.18, 1.55, 0x8a8f98); B.b(x, -6.45, .08, .3, 1.5, 1.57, 0xb0802a); }
+      for (const x of [4.6, 6.4]) { B.K.cyl(x, .6, -8.55, .55, .55, 1.2, 0x6a4a30, f({ seg: 10 })); for (const y of [.2, 1]) B.K.cyl(x, y, -8.55, .58, .58, .07, 0x2a2420, f({ seg: 10 })); }
+      // life rings and a net of floats hung for decoration
+      for (const z of [-1.5, 2.2]) { B.K.tor(-13.9, 3.1, z - 5, .55, .12, 0xc4562a, f({ ry: H2, seg: 14, rs: 5 })); B.K.tor(-13.9, 3.1, z - 5, .55, .125, 0xe8dcc0, f({ ry: H2, seg: 6, rs: 5, arc: .5 })); }
+      for (let i = 0; i <= 8; i++) B.b(-13.93, -4 + i * 1.1, .03, .05, 2.9, 3.6, 0x9a8a62);
+      for (const y of [2.9, 3.6]) B.b(-13.93, .4, .04, 9, y, y + .05, 0x9a8a62);
       // the bar along the back wall, bottles behind it
       B.solid(-3, -6.4, 12, 1.1, 0, 1.1, 0x4a3426); B.b(-3, -6.4, 12.3, 1.4, 1.1, 1.18, PLANK);
       B.solid(-3, -8.7, 12, .6, 0, 3.2, 0x2e2420); for (const y of [1.3, 2.1, 2.9]) bottles(B, -8.6, 2.6, -8.3, y, [0xffb45e, 0x7dff5a, 0xd9a441, 0x6ff0e0]);
@@ -103,7 +228,7 @@ const DEFS = [
       for (const [x, z] of [[-12.6, -7.6], [-12.6, -5.8], [12.6, 7.6], [-12.6, 7.4]]) coil(B, x, z);
       for (let i = 0; i < 9; i++) B.b(-13.95, -4 + i * 1.1, .05, .06, 1 + (i % 3) * .2, 3.6, 0x9a8a62);
       // crate tables, two regulars
-      for (const [x, z] of [[-9, 0], [-4, 4], [2, -1], [4, 5]]) { crate(B, x, z, 1.1, 0x6a5a44); for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) stool(B, x + a * 1.1, z + b * 1.1); }
+      for (const [x, z] of [[-9, 0], [-4, 4], [2, -1], [4, 5]]) { crate(B, x, z, 1.1, 0x6a5a44); mugs(B, x, z, .7, .7, 1.11, 3); for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) stool(B, x + a * 1.1, z + b * 1.1); }
       B.seat('regular', 'hawser_a', -9, 1.1, PI); B.seat('regular', 'hawser_b', 3.1, -1, -H2);
       // the music corner: a crate stage, a drum and a drummer
       B.solid(10.5, -6.5, 4.5, 3.6, 0, .25, 0x4a3a30); B.b(10.5, -6.5, 4.6, 3.7, .25, .27, PLANK);
@@ -119,8 +244,15 @@ const DEFS = [
   { id: 'kettles', kind: 'cantina', town: 'glass', name: 'Seven Kettles', blurb: 'A tea house off the market. Low tables, paper screens, a kettle for every mood.', sign: 'SEVEN KETTLES', col: '#6ff0e0',
     door: [0x2b6e73, 0xe8dcc0, 0x6ff0e0], w: 11, d: 10, h: 4.6, folk: 2, seed: 4202, amb: [0xfff0d8, .9], clear: 1,
     build(B) {
-      B.shell(11, 10, 0xc9b896, 0x6a5440, 0x3a2c26);
-      for (let x = -10; x <= 10; x += 2) for (let z = -9; z <= 9; z += 2) if (((x + z) / 2) & 1) B.b(x, z, 1.95, 1.95, .002, .012, 0x7a6248);
+      B.style({ floor: ['tile', 0x6e563c, 1.1, 1.1], skirt: 0x241612, wains: 0x6a3a2a, rail: 0x2b6e73, upper: 0xa89878, ceil: 0x3a2e28, wh: 1.05, pw: 1.3 });
+      B.shell(11, 10, 0xc9b896, 0x2a2018, 0x3a2c26);
+      for (const z of [-6.5, -1.5, 3.5, 8]) B.beam(0, z, 22, .34, 0x5a3424, .3);
+      for (const x of [-7.5, 7.5]) B.beam(x, 0, .26, 20, 0x46281c, .2);
+      for (const x of [-7.5, 7.5]) { B.sconce(x, -10, 0, 1, 0xfff0d0); B.sconce(x, 10, 0, -1, 0xfff0d0); }
+      front(B, 0, -7.5, 10, 1, 0x7a4a30, .9); mugs(B, 0, -7.75, 9, .4, 1.06, 16, [0xe8dcc0, 0x2b6e73]);
+      // tea chests on a high shelf, and hanging scrolls
+      rack(B, -8, -10, 3.6, 1.5, 3, [0x2b6e73, 0x8a3a30, 0xd9a441, 0xe8dcc0]); rack(B, 8, -10, 3.6, 1.5, 3, [0x2b6e73, 0x8a3a30, 0xd9a441, 0xe8dcc0]);
+      for (const s of [-1, 1]) for (const z of [-3.5, 1.5, 7]) { B.b(s * 10.95, z, .05, .9, 1.5, 3.5, 0xd8c9a6); for (const y of [1.45, 3.5]) B.b(s * 10.92, z, .08, 1.05, y, y + .07, 0x2a1a14); for (let i = 0; i < 5; i++) B.b(s * 10.9, z + (B.d() - .5) * .2, .02, .18 + B.d() * .2, 2 + i * .25, 2.12 + i * .25, i ? 0x3a2a22 : 0x8a3a30); }
       // paper screens lit from behind
       for (const z of [-6, -1, 4]) for (const s of [-1, 1]) { B.b(s * 10.94, z, .06, 3.4, .3, 3.8, 0xf0e0c0, { glow: .55 }); for (const y of [1.3, 2.5]) B.b(s * 10.9, z, .04, 3.4, y, y + .05, 0x5a3a2a); }
       // the kettle counter: seven kettles, tins behind
@@ -130,7 +262,7 @@ const DEFS = [
       B.sign('SEVEN KETTLES', 4.6, '#6ff0e0', 0, 3.6, -9.95);
       B.seat('keep', 'kettles_keep', 0, -9, 0, { sit: false }); B.use(0, -6.7, () => `Talk to ${life.who('kettles')}`, life.bar, { r: 2.6 });
       // low tables with benches either side
-      for (const x of [-6, 0, 6]) for (const z of [-2, 4]) { if (x === 6 && z === -2) continue; B.solid(x, z, 1.6, 1, 0, .4, 0x5a3a2a); B.b(x, z, 1.4, .8, .4, .42, 0xe8dcc0); for (const s of [-1, 1]) bench(B, x, z + s * 1.05, 1.6, .5, 0x8a3a30); }
+      for (const x of [-6, 0, 6]) for (const z of [-2, 4]) { if (x === 6 && z === -2) continue; B.col(x, z, 1.6, 1, 0, .4); legs(B, x, z, 1.5, .9, .3, 0x32201a, .12); B.b(x, z, 1.6, 1, .28, .4, 0x7a4a30); B.b(x, z, .5, 1.02, .4, .412, 0x8a3a30); B.K.cyl(x - .35, .51, z, .1, .15, .2, 0x2b6e73, f({ seg: 8 })); mugs(B, x + .3, z, .6, .6, .41, 3, [0xe8dcc0]); for (const s of [-1, 1]) bench(B, x, z + s * 1.05, 1.6, .5, 0x8a3a30); }
       B.seat('regular', 'kettles_a', -6, -3.05, 0); B.seat('regular', 'kettles_b', 0, 5.05, PI);
       // lanterns
       for (const [x, z] of [[-6, 1], [0, 1], [6, 1], [-3, 7], [3, 7]]) { B.b(x, z, .03, .03, 3.2, B.H, 0x2a2420); B.K.sph(x, 3, z, .55, .7, .55, x ? 0xff8a5a : 0xffd79a, { glow: 1.5 }); }
@@ -146,9 +278,17 @@ const DEFS = [
   { id: 'drip', kind: 'cantina', town: 'sump', name: 'The Drip', blurb: 'A Sump dive under a leaking main. Nobody minds the leak. It is the cleanest thing in here.', sign: 'THE DRIP', col: '#7dff5a',
     door: [0x3a3f35, 0x8a5230, 0x7dff5a], w: 9, d: 7, h: 4.2, folk: 2, seed: 4303, amb: [0xc8e0b0, .7], clear: .8,
     build(B) {
-      B.shell(9, 7, 0x3a3a34, 0x2a2824, 0x1e1c1a);
+      B.style({ floor: ['plate', 0x46463c, .9, .9], skirt: 0x14160f, wains: 0x4a4632, rail: 0x8a5230, upper: 0x59604e, ceil: 0x22261e, wh: 1.15, pw: 1 });
+      B.shell(9, 7, 0x3a3a34, 0x14140f, 0x1e1c1a);
+      for (const x of [-6, 0, 6]) B.beam(x, 0, .4, 14, 0x3a3328, .22);
+      for (const x of [-6, .5]) B.sconce(x, -7, 0, 1, 0x9dff5a); B.sconce(5, -7, 0, 1); B.sconce(-9, -3, 1, 0); B.sconce(-9, 4, 1, 0, 0xff7ac0); B.sconce(4, 7, 0, -1);
+      // corrugated front to the bar, taps and mugs on it
+      for (let z = -4.8; z < 3; z += .4) B.b(5.47, z, .06, .18, .05, 1, z % .8 > -.4 ? 0x6a5232 : 0x55402c); B.b(5.34, -1, .07, 7.8, .2, .27, 0xb0802a); mugs(B, 6, -1, .8, 7.4, 1.16, 16, [0x8a8f98, 0x7a4228]);
+      // a standpipe, a leak and the bucket under it
+      B.K.cyl(-8.7, B.H / 2, -1, .14, .14, B.H, RUST, f({ seg: 8 })); for (const y of [.5, 1.9, 3.3]) B.K.cyl(-8.7, y, -1, .19, .19, .12, IRON, f({ seg: 8 }));
+      B.K.cyl(-3.5, .2, -5.9, .28, .22, .4, 0x8a8f98, f({ seg: 9 })); B.b(-3.5, -5.9, .03, .03, .9, 1.3, 0x7dff5a, { glow: .8 }); B.foot(-3.5, -5.9, .5, .5);
       for (const z of [-5, -1.5, 3]) { B.K.cyl(0, B.H - .45, z, .28, .28, 18, RUST, f({ rz: H2, seg: 8 })); for (let x = -8; x <= 8; x += 4) B.K.cyl(x, B.H - .45, z, .34, .34, .2, IRON, f({ rz: H2, seg: 8 })); }
-      for (let i = 0; i < 7; i++) B.b(-7 + i * 2.3 + B.r(), -6 + B.r() * 12, .8 + B.r(), .6 + B.r(), .002, .008, 0x1c2a1e, { glow: .25 });
+      for (let i = 0; i < 7; i++) B.b(-7 + i * 2.3 + B.r(), -6 + B.r() * 12, .8 + B.r(), .6 + B.r(), .018, .022, 0x1c2a1e, { glow: .25 });
       for (let i = 0; i < 30; i++) B.b(-8.95, -6 + B.r() * 12, .05, .3 + B.r() * .8, .3 + B.r() * 3, .4 + B.r() * 3.2, [0x4a4a3a, 0x2f3a2c, 0x5a4232][i % 3]);
       // the bar down the east side
       B.solid(6, -1, 1, 8, 0, 1.1, 0x3a2f2a); B.b(6, -1, 1.3, 8.2, 1.1, 1.16, 0x55402c);
@@ -156,7 +296,7 @@ const DEFS = [
       B.sign('THE DRIP', 3.4, '#7dff5a', 8.25, 3.4, -1, -H2);
       B.seat('keep', 'drip_keep', 7.5, -1, -H2, { sit: false }); B.use(4.7, -1, () => `Talk to ${life.who('drip')}`, life.bar, { r: 2.6 });
       // barrels for tables
-      for (const [x, z] of [[-2, -3], [1, 2.5], [-5.5, 3]]) { B.K.cyl(x, .5, z, .5, .5, 1, 0x5a4232, f({ seg: 10 })); B.b(x, z, 1.05, 1.05, 1, 1.03, 0x3a2f2a); B.col(x, z, 1, 1, 0, 1); }
+      for (const [x, z] of [[-2, -3], [1, 2.5], [-5.5, 3]]) { B.K.cyl(x, .5, z, .5, .5, 1, 0x5a4232, f({ seg: 10 })); B.b(x, z, 1.05, 1.05, 1, 1.03, 0x3a2f2a); for (const y of [.18, .8]) B.K.cyl(x, y, z, .53, .53, .08, IRON, f({ seg: 10 })); mugs(B, x, z, .6, .6, 1.03, 3); B.col(x, z, 1, 1, 0, 1); }
       for (const [x, z] of [[-2, -4.1], [-6.6, 3], [2.1, 2.5]]) stool(B, x, z);
       B.seat('regular', 'drip_a', -2, -4.1, 0); B.seat('regular', 'drip_b', -6.6, 3, H2);
       // the music corner: a squeezebox and the automaton who plays it
@@ -170,23 +310,40 @@ const DEFS = [
   { id: 'gristshed', kind: 'shop', town: 'sump', vendor: 'grist', name: "Grist's Back Shed", blurb: 'Where the good scrap goes before the yard sees it.', sign: "GRIST'S BACK SHED", col: '#ffa53d',
     door: [0x55402c, 0x8a8a3a, 0xffa53d], w: 8, d: 6, h: 4.4, folk: 1, seed: 4404, amb: [0xffe0c0, .8], clear: .8,
     build(B) {
-      B.shell(8, 6, 0x5a4a3a, 0x3a342c, 0x2a2620);
-      for (let x = -7.5; x <= 7.5; x += .6) B.b(x, -6.95, .3, .1, 0, B.H, 0x6a5a48);
+      B.style({ floor: ['plate', 0x4e4234, .8, .8], skirt: 0x1c1610, wains: 0x7a4a2a, rail: 0x8a8a3a, upper: 0x6e6458, ceil: 0x2a241c, pw: .6 });
+      B.shell(8, 6, 0x5a4a3a, 0x1e1a14, 0x2a2620);
+      for (const x of [-5.3, 0, 5.3]) B.beam(x, 0, .36, 12, 0x4a3a26, .3); B.beam(0, -3.6, 16, .3, 0x5a3a22, .5);
+      for (const x of [-7.3, 7.3]) B.sconce(x, -6, 0, 1, 0xffd09a, 2.9); B.sconce(-8, -1.5, 1, 0); B.sconce(8, 2.5, -1, 0);
+      // scrap sorted on shelving behind the counter, sheets and tools on the side walls, hooks and chain overhead
+      const scrap = [0x8a8f98, 0xc4562a, 0x5a6a4a, 0x2b6e73, 0xb0802a, 0x55585e];
+      rack(B, -4.8, -6, 4.8, .5, 4, scrap); rack(B, 4.8, -6, 4.8, .5, 4, scrap); rack(B, 0, -6, 3.6, .5, 4, scrap);
+      for (let i = 0; i < 9; i++) { const z = -5 + i * 1.2, h = .5 + B.d() * 1.2; B.b(-7.94, z, .08, .7 + B.d() * .4, 1.5, 1.5 + h, scrap[i % 6]); B.b(7.92, z, .08, .1, 1.5 + B.d() * .4, 2.6 + B.d() * .5, 0x8a8f98); B.b(7.9, z, .12, .34, 2.6, 2.82, i % 2 ? 0xc4562a : 0x55585e); }
+      for (const [x, y] of [[-4.2, 2.7], [3.9, 3.1], [5.4, 2.5]]) { for (let h = y; h < B.H - .5; h += .16) B.b(x, -3.6, h % .32 < .16 ? .09 : .03, h % .32 < .16 ? .03 : .09, h, h + .13, 0x8a8f98); B.K.tor(x, y - .15, -3.6, .15, .035, 0x8a8f98, f({ seg: 8, rs: 4, arc: 4.6 })); }
+      for (const [x, z, t] of [[-7.2, -2.6, 0], [-7, -1.4, 1], [6.9, -4.6, 2]]) { for (let i = 0; i < 3; i++) B.K.tor(x, .16 + i * .24, z, .42, .13, 0x26221e, f({ rx: H2, seg: 12, rs: 5 })); B.foot(x, z, 1, 1); }
+      front(B, 0, -2.1, 7, 1.05, 0x3a2a1c, 1); mugs(B, -1, -2.5, 3, .7, 1.1, 9, scrap);
+      B.b(3.1, -2.6, .1, .1, 1.1, 1.7, 0x55585e); B.b(3.1, -2.6, .9, .06, 1.68, 1.72, 0xb0802a); for (const s of [-1, 1]) B.K.cyl(3.1 + s * .42, 1.38, -2.6, .2, .14, .06, 0xb0802a, f({ seg: 8 }));
       B.solid(0, -2.6, 7, 1, 0, 1.05, 0x55402c); B.b(0, -2.6, 7.2, 1.2, 1.05, 1.1, 0x8a6a48); B.b(-2, -2.6, .5, .4, 1.1, 1.4, 0x8a8f98); B.b(2.2, -2.6, .7, .5, 1.1, 1.3, 0xffa53d, { glow: 1 });
       shelf(B, -3.5, -6.4, 6, .7, 3.2, 0x3a2a22, [0x8a8f98, 0xc4562a, 0x5a6a4a, 0x2b6e73]); shelf(B, 3.5, -6.4, 6, .7, 3.2, 0x3a2a22, [0x8a8f98, 0x55585e, 0xb0802a]);
       for (const [x, z] of [[-6.8, 3.5], [-6.6, 1], [6.8, 4.4]]) { const s = .8 + B.r() * .6; crate(B, x, z, s, [0x6a5a44, 0x55585e, RUST][Math.floor(B.r() * 3)]); }
       B.solid(6.9, 0, 1.2, 3.4, 0, .95, 0x3a3a42); B.b(6.9, 0, 1.3, 3.5, .95, 1, 0x8a8f98); B.b(6.7, .6, .2, .2, 1, 1.3, 0x6ff0e0, { glow: 2.2 }); for (let i = 0; i < 6; i++) B.b(6.9, -1.4 + i * .5, .3, .2, 1, 1.1 + B.r() * .3, 0x8a8a3a);
       B.seat('clerk', 'grist_clerk', 0, -3.8, 0, { sit: false }); B.use(0, -1.2, `Buy and sell at Grist's counter`, life.shop, { r: 2.6 });
-      B.sign("GRIST'S BACK SHED", 4.4, '#ffa53d', 0, 3.6, -6.88);
+      B.sign("GRIST'S BACK SHED", 4.4, '#ffa53d', 0, 3.55, -5.93);
       B.exit(0, 6, 0x55402c, 0xffa53d);
       for (const [x, z] of [[0, -2], [-5, 2], [5, 2]]) B.lamp(x, z, 0xffd09a);
     } },
   { id: 'cobbspares', kind: 'shop', town: 'keelside', vendor: 'cobb', name: "Cobb's Spares", blurb: 'Parts of a liner, sold one careful piece at a time.', sign: "COBB'S SPARES", col: '#ffa04a',
     door: [0x7a4a30, 0xd9a441, 0xffa04a], w: 9, d: 6, h: 4.8, folk: 1, seed: 4505, amb: [0xffe4c8, .8], clear: .8,
     build(B) {
-      B.shell(9, 6, 0x4a3e36, 0x2e2622, 0x221c1a);
-      for (let x = -8; x <= 8; x += 2) B.b(x, -6.9, .3, .2, 0, B.H, 0x5a4a40);
-      for (let z = -5; z <= 5; z += 2.5) B.b(0, z, 18, .4, B.H - .3, B.H, 0x3a2e28);
+      B.style({ floor: ['plate', 0x4a3c34, .9, .9], skirt: 0x1a1210, wains: 0x7a4a30, rail: 0xd9a441, upper: 0x7e746a, ceil: 0x2a2220, pw: 1.2 });
+      B.shell(9, 6, 0x4a3e36, 0x1c1614, 0x221c1a);
+      for (let z = -5; z <= 5; z += 2.5) B.beam(0, z, 18, .4, 0x4a3428, .3);
+      for (const x of [-3.2, 8]) B.sconce(x, -6, 0, 1, 0xffd8a8, 2.9); B.sconce(-9, 0, 1, 0); B.sconce(9, 3.6, -1, 0);
+      // hull frames on the back wall, spares racked and numbered, a turbine ring and pipe runs
+      for (let x = -8; x <= 8; x += 2) B.b(x, -5.95, .22, .1, 0, 1.3, 0x3a2e28);
+      rack(B, 3.5, -6, 6.6, .5, 4, [0x8a8f98, 0x55585e, 0xd9a441, 0x7a4a30, 0xc4562a]);
+      B.K.tor(-2, 2.6, -5.86, .85, .14, 0x8a8f98, f({ seg: 18, rs: 5 })); for (let i = 0; i < 6; i++) B.K.box(-2, 2.6, -5.9, .12, 1.6, .06, 0x6a6f76, f({ rz: i * PI / 6 }));
+      for (const y of [1.7, 2.1]) B.K.cyl(-8.8, y, 0, .09, .09, 11, y > 2 ? RUST : 0x8a8f98, f({ rx: H2, seg: 7 }));
+      front(B, 0, -1.9, 8, 1.05, 0x55382a, 1); mugs(B, -1.5, -2.3, 4, .6, 1.1, 9, [0x8a8f98, 0x55585e, 0xd9a441]);
       B.solid(0, -2.4, 8, 1, 0, 1.05, 0x7a4a30); B.b(0, -2.4, 8.2, 1.2, 1.05, 1.1, 0x8a6a48);
       // a drive core that is still warm, behind a rail
       B.K.cyl(-6.4, 1.4, -4.4, 1.1, 1.3, 2.8, 0x55585e, f({ seg: 14 })); B.K.cyl(-6.4, 1.4, -4.4, 1.16, 1.16, .3, 0xffa04a, { glow: 1.6, seg: 14 }); B.col(-6.4, -4.4, 2.8, 2.8, 0, 2.8);
@@ -195,7 +352,7 @@ const DEFS = [
       for (let i = 0; i < 4; i++) B.b(8.92, -4 + i * 2.4, .06, 2, .6, 3.6, [0x6a6f76, 0x55585e, 0x7a848a][i % 3]);
       for (const [x, z] of [[7.6, 4], [-7.4, 3.6], [7.4, 1.6]]) crate(B, x, z, .9, [0x6a5a44, 0x55585e][Math.floor(B.r() * 2)]);
       B.seat('clerk', 'cobb_clerk', 0, -3.6, 0, { sit: false }); B.use(0, -1, `Buy and sell at Cobb's counter`, life.shop, { r: 2.6 });
-      B.sign("COBB'S SPARES", 4, '#ffa04a', 3.5, 3.9, -6.88);
+      B.sign("COBB'S SPARES", 4, '#ffa04a', 3.5, 3.65, -5.93);
       B.exit(0, 6, 0x7a4a30, 0xffa04a);
       for (const [x, z] of [[0, -2], [-5, 1], [5, 1]]) B.lamp(x, z, 0xffd8a8);
     } },
@@ -204,7 +361,7 @@ const DEFS = [
     { house: 'sump', w: 5, d: 4, wall: 0x5a4636, floor: 0x3a2e26, glow: 0xff7a3a, bed: [-3, -2.4], extra(B) { B.K.cyl(-3, .5, -2.4, .8, .8, 1, 0x5c3426, f({ rx: H2, seg: 12 })); B.b(-3, -1.3, 1.4, .1, .2, .7, 0xff6a1a, { glow: 1.6 }); for (const x of [-4.6, 4.6]) B.b(x, 0, .3, 8, B.H - .5, B.H - .2, RUST); } },
     { house: 'halden', w: 6, d: 4.5, wall: 0x8a5a42, floor: 0x5a4434, glow: 0xffd79a, bed: [-4, -2.8], extra(B) { for (let i = 0; i < 5; i++) B.solid(2 - (i % 2) * .7, -3.8 + Math.floor(i / 2) * .7, .6, .55, 0, .55 + (i % 3) * .1, 0xe8dcc0); B.b(-1.5, -4.47, 3, .06, 1.4, 3, 0x2a3a4a); B.b(-1.5, -4.43, 2.6, .04, 1.6, 2.8, 0xffd79a, { glow: .7 }); } },
     { house: 'anchorage', w: 4.5, d: 5, wall: 0x6e7078, floor: 0x3a3c42, glow: 0xff9a3a, bed: [-2.8, -3.2], extra(B) { for (let z = -4.5; z <= 4.5; z += 1.5) for (const s of [-1, 1]) B.b(s * 4.45, z, .12, .2, 0, B.H, 0x55585e); coil(B, -3.4, 3.8); coil(B, -2.1, 3.9, 0xb7a58a); } },
-    { house: 'canopy', w: 7, d: 4.5, wall: 0xb8b09c, floor: 0x6a5a44, glow: 0xffe6b0, bed: [-5, -2.8], extra(B) { B.room(-7, 1, -4.5, 4.5, { e: [-1.2, 1.2] }, 0xa8a08c); for (let i = 0; i < 6; i++) { const x = 2.2 + (i % 2) * 1.4, z = -3.7 + Math.floor(i / 2) * 1.3; B.solid(x, z, .7, .7, 0, .5, 0x7a5a44); B.K.sph(x, .9, z, .8, .8, .8, [0x4f7a3a, 0x6a8a3a, 0x3f6a4a][i % 3], f()); } for (let y = .6; y < 3.6; y += .45) B.b(-6.95, -1 + Math.sin(y * 3) * .4, .06, .5, y, y + .4, 0x4f7a3a); } },
+    { house: 'canopy', w: 7, d: 4.5, wall: 0xb8b09c, floor: 0x6a5a44, glow: 0xffe6b0, bed: [-5, -2.8], extra(B) { B.room(-7, 1, -4.5, 4.5, { e: [-1.2, 1.2] }, 0xa8a08c); for (const [a, b] of [[-4.5, -1.2], [1.2, 4.5]]) { B.wall(1, a, 1, b); B.wall(2, b, 2, a); } B.sconce(2, 2.9, 1, 0, 0xffe6b0); B.sconce(2, -2.9, 1, 0, 0xffe6b0); for (let i = 0; i < 6; i++) { const x = 2.2 + (i % 2) * 1.4, z = -3.7 + Math.floor(i / 2) * 1.3; B.solid(x, z, .7, .7, 0, .5, 0x7a5a44); B.K.sph(x, .9, z, .8, .8, .8, [0x4f7a3a, 0x6a8a3a, 0x3f6a4a][i % 3], f()); } for (let y = .6; y < 3.6; y += .45) B.b(-6.95, -1 + Math.sin(y * 3) * .4, .06, .5, y, y + .4, 0x4f7a3a); } },
     { house: 'glass', w: 6, d: 5, wall: 0x2a3440, floor: 0x3a3a44, glow: 0xff5fa8, bed: [-4, -3.2], extra(B) { const C = [0xff5fa8, 0x6ff0e0, 0xffd860, 0x9a6ad0]; for (const s of [-1, 1]) for (let z = -4; z <= 4; z += 2.6) B.b(s * 5.94, z, .06, 2.2, 1, 3.4, C[(z + 4 + s) & 3], { glow: .9 }); for (let x = -4; x <= 4; x += 2.6) B.b(x, -4.94, 2.2, .06, 1, 3.4, C[(x + 5) & 3], { glow: .9 }); } },
   ].map(o => ({ ...o, id: 'home_' + o.house, kind: 'home', town: o.house, name: HOUSES.find(h => h.id === o.house).name, blurb: HOUSES.find(h => h.id === o.house).blurb, h: 4, seed: 4600 + o.house.length * 13 + o.w * 7, amb: [0xffe8d0, .8], clear: .7, step: 1.8, build: home })),
   { id: 'garrison', kind: 'garrison', town: 'ward', name: 'Ward Garrison House', blurb: 'Barracks, armoury and the duty office for the Quiet Ward. The doors lock from the inside.', sign: 'GARRISON  -  AUTHORISED ONLY', col: '#a56bff',
@@ -222,8 +379,14 @@ const DEFS = [
 // an apartment: bed, stash, wardrobe, trophy wall, a map of the back doors, and the door out
 function home(B) {
   const o = B.def, w = o.w, d = o.d, q = () => houseOf(o.house);
-  B.shell(w, d, o.wall, o.floor, 0x2a2420);
-  for (let x = -w + .6; x < w; x += 1.2) B.b(x, 0, .04, d * 2, .002, .01, 0x2a2420);
+  const dim = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
+  B.style({ floor: ['plank', o.floor, .7, .45], skirt: dim(o.floor, .4), wains: dim(o.wall, .5), rail: dim(o.glow, .5), upper: o.wall, ceil: 0x2e2824, wh: 1.05 });
+  B.shell(w, d, o.wall, dim(o.floor, .4), 0x2a2420);
+  for (let x = -w + 1.6; x < w; x += 2.8) B.beam(x, 0, .26, d * 2, dim(o.floor, .8), .22);
+  B.sconce(-w, -.8, 1, 0, o.glow); B.sconce(w * .45, -d, 0, 1, o.glow, 2.6); B.sconce(-w * .4, d, 0, -1, o.glow);
+  // a rug, and a shelf of small belongings
+  B.b(.2, -.2, 2.8, 2, .018, .024, dim(o.glow, .3)); B.b(.2, -.2, 2.4, 1.6, .024, .028, dim(o.wall, .55)); B.b(.2, -.2, 1.2, .8, .028, .032, dim(o.glow, .4));
+  rack(B, o.house === 'halden' ? 1.7 : .4, -d, 2.2, 1.5, 2, [0x8a3a30, 0x2b6e73, 0xd9a441, 0xe8dcc0, 0x55585e]);
   const [bx, bz] = o.bed, by = o.house === 'sump' ? 1 : 0;
   B.solid(bx, bz, 2.2, 1.4, by, by + .5, 0x5a4234); B.b(bx, bz, 2.1, 1.3, by + .5, by + .62, 0xe8dcc0); B.b(bx - .75, bz, .5, 1.1, by + .62, by + .78, 0xd8c9a6); B.b(bx + .25, bz, 1.4, 1.32, by + .55, by + .66, 0x8a3a30);
   if (by) B.col(bx, bz, 2.2, 1.4, 0, by);
@@ -246,7 +409,12 @@ function home(B) {
 }
 
 function garrison(B) {
-  const H = B.H, WALL = 0x34343e, TRIM = 0x565664, FL = 0x2a2a32;
+  const H = B.H, WALL = 0x34343e, TRIM = 0x565664, FL = 0x16161c;
+  B.style({ floor: ['plate', 0x44444f, 1, 1], skirt: 0x121218, wains: 0x2c2c38, rail: 0x6a3ac0, upper: 0x64647a, ceil: 0x20202a, wh: 1.35, pw: 1.4 });
+  B.dress(-7, 7, 6, 16, { n: [-2, 2] }); B.dress(-7, 7, -10, 5, { s: [-2, 2], w: [-4, 0], e: [-4, 0], n: [-2, 2] });
+  B.dress(-21, -8, -10, 4, { e: [-4, 0] }); B.dress(8, 21, -10, 4, { w: [-4, 0] }); B.dress(-7, 7, -22, -11, { s: [-2, 2] });
+  for (const [x, z, w, d] of [[0, 14.5, 14, .4], [0, 8.5, 14, .4], [0, 2, 14, .4], [0, -7.5, 14, .4], [-14.5, .5, 13, .4], [-14.5, -6.5, 13, .4], [14.5, .5, 13, .4], [14.5, -6.5, 13, .4], [0, -14, 14, .4], [0, -19.5, 14, .4]]) B.beam(x, z, w, d, 0x3a3a48, .34);
+  for (const [x, z, nx] of [[-7, 2, 1], [7, 2, -1], [-7, -7.5, 1], [7, -7.5, -1], [-7, 13, 1], [7, 13, -1], [-7, -17, 1], [7, -17, -1], [-21, -8, 1], [21, -5, -1]]) B.sconce(x, z, nx, 0, VIOLET, 2.7);
   B.solid(0, -3, 46, 42, -.6, 0, FL); B.solid(0, -3, 46, 42, H, H + .6, 0x1d1d24);
   B.room(-7, 7, 6, 16, { n: [-2, 2] }, WALL); B.grid(-7, 7, 6, 16);
   B.room(-7, 7, -10, 5, { s: [-2, 2], w: [-4, 0], e: [-4, 0], n: [-2, 2] }, WALL); B.grid(-7, 7, -10, 5);
@@ -255,7 +423,8 @@ function garrison(B) {
   B.room(-7, 7, -22, -11, { s: [-2, 2] }, WALL); B.grid(-7, 7, -22, -11);
   // the doorways' own nodes, so the rooms join up
   for (const [x, z] of [[0, 5.5], [-7.5, -2], [7.5, -2], [0, -10.5]]) B.grid(x - .5, x + .5, z - .5, z + .5, 1, 0);
-  for (let z = -22; z <= 16; z += 2) B.b(0, z, 42, .06, .002, .01, 0x34343e);
+  for (const s of [-1, 1]) B.b(s * 1.6, -3, .08, 37, .018, .022, 0x45217a, { glow: 1.3 });
+  for (const [x, z] of [[-3.5, 6], [3.5, 6], [-3.5, -10], [3.5, -10]]) for (const y of [1.6, 2.5, 3.4]) B.b(x, z + .06, 1.6, .1, y, y + .5, 0x3a3a48);
   const stripe = (x, z, w, d) => B.b(x, z, w, d, H - .3, H - .2, VIOLET, { glow: 1.4 });
   // hall: a checkpoint desk and a scanner arch
   B.solid(3.6, 11, 4, 1, 0, 1.1, 0x2b2b35); B.b(3.6, 10.48, 3.8, .06, .7, .9, VIOLET, { glow: 1.6 }); B.b(4.6, 11, .8, .5, 1.1, 1.5, 0x1d1d24);
@@ -273,7 +442,7 @@ function garrison(B) {
   // office: a desk with a terminal, filing, banners
   B.solid(0, -18, 4, 1.6, 0, .9, 0x2b2b35); B.b(0, -18.6, 1.6, .1, .9, 1.9, 0x1d1d24); B.b(0, -18.54, 1.4, .04, 1.05, 1.8, 0x8f7bff, { glow: 1.8 });
   for (let x = -6; x <= -2; x += 1.1) B.solid(x, -21.4, .9, .7, 0, 1.6, 0x3a3947);
-  for (const x of [-4, 4]) { B.b(x, -22.45, 1.4, .06, 1.2, 4.6, 0x45217a); B.b(x, -22.42, .6, .04, 3.4, 4, VIOLET, { glow: 1.4 }); }
+  for (const x of [-4, 4]) { B.b(x, -21.95, 1.4, .06, 1.8, 4.6, 0x45217a); B.b(x, -21.91, .6, .04, 3.4, 4, VIOLET, { glow: 1.4 }); }
   B.use(0, -16.3, life.rosterLabel, life.roster, { r: 2.4 });
   B.sign('DUTY OFFICE', 3, '#a56bff', 4.5, 3.4, -9.95, 0);
   for (const z of [11, -3, -16.5]) stripe(0, z, 6, .2); stripe(-14.5, -3, .2, 8); stripe(14.5, -3, .2, 8);

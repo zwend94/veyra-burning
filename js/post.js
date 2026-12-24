@@ -27,10 +27,11 @@ void main(){
   if(!sky&&uWet>.02&&d<170.){ // wet ground mirrors what the frame already shows
     vec3 up=normalize(transpose(mat3(uCamW))*vec3(0.,1.,0.)); vec2 px=1./uRes; vec3 gx=vp(vUv+vec2(px.x*2.,0.))-P, gy=vp(vUv+vec2(0.,px.y*2.))-P; float flatUp=smoothstep(.93,.985,abs(dot(normalize(cross(gx,gy)),up)));
     if(flatUp>0.&&dot(P,up)<0.){ vec3 W=(uCamW*vec4(P,1.)).xyz; float pud=smoothstep(.35,.7,.5+.25*sin(W.x*.31+sin(W.z*.23)*1.7)+.25*sin(W.z*.37+sin(W.x*.19)*2.1)); float rip=(vn(W.xz*5.+uTime*2.)-.5)*.035*uRain;
-      vec3 I=normalize(P), R=normalize(reflect(I,normalize(up+vec3(rip,0.,rip)))); float st=.35+d*.03, t=st*(.8+.4*n), hit=0.; vec2 u=vUv; 
+      vec3 I=normalize(P), R=normalize(reflect(I,normalize(up+vec3(rip,0.,rip)))); float st=.35+d*.03, t=st*(.97+.06*n), hit=0.; vec2 u=vUv; 
       for(int i=0;i<SSR_STEPS;i++){ vec3 q=P+R*t; if(q.z>-.05) break; vec4 k=uP*vec4(q,1.); u=k.xy/k.w*.5+.5; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) break; float zz=vp(u).z, dz=zz-q.z; if(dz>0.&&dz<st*2.5+.6){ hit=1.; float lo=t-st,hi=t; for(int j=0;j<5;j++){ float m=(lo+hi)*.5; vec3 g=P+R*m; vec4 h=uP*vec4(g,1.); u=h.xy/h.w*.5+.5; if(vp(u).z>g.z) hi=m; else lo=m; } break; } t+=st; st*=1.17; }
       vec2 e=smoothstep(vec2(0.),vec2(.1),u)*smoothstep(vec2(0.),vec2(.1),1.-u); float fr=.06+.94*pow(1.-max(0.,dot(-I,up)),4.);
-      vec3 rc=mix(uFogCol*.55,min(texture2D(tDiffuse,u).rgb,vec3(3.)),hit*e.x*e.y); float k=uWet*flatUp*mix(.35,1.,pud)*clamp(fr*1.5+.08,0.,.8)*smoothstep(170.,90.,d); c*=1.-.3*uWet*flatUp; c=mix(c,rc,k); } }
+      float br=(1.5+min(length(u-vUv)*22.,7.))*(1.+1.6*(1.-pud))/uRes.y*3.; vec3 rs=vec3(0.); for(int k=0;k<6;k++){ float an=float(k)*1.0472+.4; vec2 o=vec2(cos(an)*.6,sin(an)*2.4)*br*(k<3?1.:.45); rs+=min(texture2D(tDiffuse,u+o).rgb,vec3(1.6)); } rs/=6.; rs/=1.+.55*max(0.,dot(rs,vec3(.2126,.7152,.0722))-.35);
+      vec3 rc=mix(uFogCol*.55,rs,hit*e.x*e.y); float k=uWet*flatUp*mix(.2,.85,pud)*clamp(fr*1.3+.06,0.,.65)*smoothstep(170.,90.,d); c*=1.-.3*uWet*flatUp*mix(.4,1.,pud); c=mix(c,rc,k); } }
 #endif
   vec3 V=normalize(mat3(uCamW)*(uInvP*vec4(vUv*2.-1.,1.,1.)).xyz); float s=max(0.,dot(V,uSunW));
   if(!sky&&uHaze>0.){ vec3 W=(uCamW*vec4(P,1.)).xyz; float h=exp(-max(0.,(W.y+uCamW[3].y)*.5+60.)/420.); float a=(1.-exp(-d*.00042*h))*uHaze; c=mix(c,uFogCol*(1.-.35*uNight)+uSunCol*(pow(s,5.)*.75+pow(s,40.)*.6),a*.62); }

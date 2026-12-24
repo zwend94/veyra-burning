@@ -37,9 +37,10 @@ export function debris(p, n, speed, size, life) {
   for (let i = 0; i < n; i++) { const d = deb[di = (di + 1) % DN]; d.l = life * rand(.5, 1); d.p.copy(p); d.v.set(rand(-1, 1), rand(-.6, 1.2), rand(-1, 1)).normalize().multiplyScalar(speed * rand(.35, 1)); d.ax.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(); d.w = rand(3, 14); d.s = size * rand(.4, 1.3); }
 }
 // flashes / shockwaves
-const fl = [], sg = new THREE.IcosahedronGeometry(1, 3), rg = new THREE.RingGeometry(.86, 1, 48);
+const fl = [], sg = new THREE.IcosahedronGeometry(1, 3), rg = new THREE.RingGeometry(.55, 1, 96, 6);
+{ const p = rg.attributes.position, col = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), a = Math.atan2(y, x), t = (Math.hypot(x, y) - .55) / .45, broken = .7 + .3 * Math.sin(a * 7 + t * 4) * Math.sin(a * 13 - t * 9); col.fill(Math.pow(t, 3) * (t > .99 ? .4 : 1.15) * broken, i * 3, i * 3 + 3); } rg.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
 for (let i = 0; i < 26; i++) {
-  const ring = i >= 18, m = new THREE.Mesh(ring ? rg : sg, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.visible = false; fxRoot.add(m); fl.push({ m, ring, t: 0, T: 1, r: 1, c: new THREE.Color() });
+  const ring = i >= 18, m = new THREE.Mesh(ring ? rg : sg, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, vertexColors: ring })); m.visible = false; fxRoot.add(m); fl.push({ m, ring, t: 0, T: 1, r: 1, c: new THREE.Color() });
 }
 let fi = 0, ri = 0;
 export function flash(p, r, col, T = .35, ring = false) {

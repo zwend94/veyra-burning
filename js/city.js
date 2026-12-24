@@ -27,20 +27,26 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
   vec2 g=vec2(u,vW.y)/cell, id=floor(g), f=fract(g); vec2 fw=fwidth(g); float lod=smoothstep(.16,.6,max(fw.x,fw.y));
   vec2 aa=fw*.7+.001; vec2 m0=smoothstep(vec2(.14,.26)-aa,vec2(.14,.26)+aa,f)*(1.-smoothstep(vec2(.86,.84)-aa,vec2(.86,.84)+aa,f)); float win=m0.x*m0.y;
   float block=h21(floor(vec2(u/26.,vW.y/34.))+vS*17.); float dens=mix(.07,.5,block*block)*mix(.55,1.,vS);
-  float r=h21(id+vS*91.); float on=step(1.-dens,r);
+  float fh=h21(vec2(id.y,floor(u/41.)+vS*29.)); dens=fh>.8?min(.92,dens*3.2):fh<.42?dens*.5:dens*1.3;
+  float bay=3.+floor(h21(vec2(vS*57.,3.))*5.); float pier=step(mod(id.x,bay),.5); win*=1.-pier;
+  float r=h21(id+vS*91.); float on=step(1.-dens,r)*(1.-pier);
   vec3 warm=mix(vec3(1.,.58,.25),vec3(1.,.82,.58),h21(id.yx+3.)); vec3 cool=vec3(.45,.8,1.); vec3 wc=mix(warm,cool,step(.86,h21(id+7.)));
-  float w=mix(win*on,.34*dens,lod);
+  float w=mix(win*on,.36*dens,lod);
   vec2 wq=(f-vec2(.14,.26))/vec2(.72,.58); float near=1.-smoothstep(.02,.09,max(fw.x,fw.y)), rr=h21(id*1.7+vS*13.);
   float room=mix(.38,1.25,smoothstep(0.,1.,wq.y)); room*=1.-.75*smoothstep(.035,.02,abs(wq.x-.5)); room*=wq.y>1.-rr*rr*.8?.42:1.; room*=1.-.7*step(.72,h21(id+31.))*step(wq.y,.62)*smoothstep(.13,.1,length((wq-vec2(.2+.6*rr,.3))*vec2(1.,.5))); w*=mix(1.,room,near*win);
-  float glass=mix(win,.42,lod);
+  float glass=mix(win,.42*(1.-1./bay),lod);
   diffuseColor.rgb*=mix(1.,.42,glass);
+  float fine=1.-smoothstep(.04,.2,max(fw.x,fw.y));
+  diffuseColor.rgb*=1.+pier*(1.-lod)*.22; diffuseColor.rgb*=1.+fine*(.3*step(f.y,.09)-.3*step(.9,f.y));
+  diffuseColor.rgb*=1.-fine*.45*win*step(.72,wq.y); diffuseColor.rgb*=1.-fine*.25*pier*step(.42,abs(f.x-.5));
+  diffuseColor.rgb*=mix(vec3(1.14,1.,.86),vec3(.86,.99,1.14),h21(vec2(vS*71.,7.)))*(.86+.28*h21(vec2(vS*13.,1.)));
   float pan=h21(floor(vec2(u/13.,vW.y/21.))+vS*5.); diffuseColor.rgb*=.8+.3*pan;
   float ledge=smoothstep(.93,.99,fract(vW.y/42.))*(1.-smoothstep(300.,1200.,dist)); diffuseColor.rgb*=1.-.45*ledge;
-  emi+=wc*w*mix(.12,1.55,uNight)*mix(.75,1.4,r);
+  emi+=wc*w*mix(.12,1.55,uNight)*mix(mix(.4,1.65,h21(id*2.3+vS*7.)),1.,lod);
   float sel=step(.62,fract(vS*7.31)); float su=abs(fract(u/31.+vS)-.5)*31.; float fs=fwidth(u)+.05;
   float strip=(1.-smoothstep(.35,.35+fs,su))*(.35/(.35+fs)); vec3 nc=vS<.33?vec3(1.,.36,.12):vS<.66?vec3(.1,.85,.8):vec3(1.,.72,.3);
   emi+=nc*strip*sel*mix(.35,2.6,uNight);
- } else { float p=h21(floor(vW.xz/9.)); diffuseColor.rgb*=.72+.35*p; vec2 q=abs(fract(vW.xz/9.)-.5); diffuseColor.rgb*=1.-.3*smoothstep(.46,.49,max(q.x,q.y))*(1.-smoothstep(150.,600.,dist)); }
+ } else { float p=h21(floor(vW.xz/9.)); diffuseColor.rgb*=.72+.35*p; float st=h21(floor(vW.xz/2.3)); diffuseColor.rgb*=1.-.14*st*(1.-smoothstep(60.,200.,dist)); vec2 q=abs(fract(vW.xz/9.)-.5); diffuseColor.rgb*=1.-.3*smoothstep(.46,.49,max(q.x,q.y))*(1.-smoothstep(150.,600.,dist)); }
  float deep=clamp((vW.y+900.)/950.,0.,1.); diffuseColor.rgb*=mix(.22,1.,deep);
  emi+=vec3(.95,.3,.08)*exp(-(vW.y+900.)/150.)*.55+vec3(.5,.13,.06)*exp(-(vW.y+900.)/420.)*.22;
 }`)
@@ -355,5 +361,7 @@ export function updateSky(lights, camPos, dt, alt) {
   if (inSpace) lights.dir.set(.74, .17, .65).normalize(), env.sunDir.value.copy(lights.dir);
   else { lights.dir.copy(env.sunDir.value); if (lights.dir.y < .12) { if (el < -.08) lights.dir.set(-.45, .75, -.48).normalize(); else lights.dir.y = .12, lights.dir.normalize(); } }
   lights.hemi.intensity = inSpace ? .75 : lerp(A[6], B[6], t) * 1.55; lights.hemi.color.copy(inSpace ? _a.set(0x93a8c4) : _a.copy(skyU.uTop.value).lerp(skyU.uHor.value, .55).offsetHSL(0, 0, .12)); lights.hemi.groundColor.copy(inSpace ? _a.set(0x5a3a2a) : skyU.uLow.value).multiplyScalar(1.1);
-  return lerp(A[7], B[7], t);
+  const low = G.quality === 0 && !inSpace;
+  if (low) { const n = env.night.value; lights.hemi.intensity *= 1.45 + 1.1 * n; lights.sun.intensity *= 1 + .7 * n; lights.hemi.color.lerp(_a.set(0x93a8c4), .45 * n); lights.hemi.groundColor.lerp(lights.hemi.color, .25 + .2 * n); }
+  return lerp(A[7], B[7], t) * (low ? 1.14 : 1);
 }
