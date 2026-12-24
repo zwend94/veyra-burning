@@ -1,0 +1,120 @@
+// The five side quests of quests.js, one per run, played through input: node tests/quests.cjs heist|rescue|investigation|escort|rivalry
+const QUESTS = {
+  heist: { at: 'deeps', giver: 'lusk', ask: 'assessor', got: 'sold|burned', want: 'burned', mul: .9 },
+  rescue: { at: 'deeps', giver: 'ferrin', ask: 'look worried', want: 'den', mul: 1.2 },
+  investigation: { at: 'canopy', giver: 'marsh', ask: 'wrong with the clinic', want: 'exposed', mul: .8 },
+  escort: { at: 'canopy', giver: 'ngozi', ask: 'long face', want: 'hungry', mul: .8 },
+  rivalry: { at: 'glass', giver: 'jinx', ask: 'best runs', want: 'partner', mul: .85 },
+};
+const name = process.argv[2] || 'heist', Q = QUESTS[name];
+if (!Q) { console.log('which quest? ' + Object.keys(QUESTS).join(' | ')); process.exit(1); }
+
+require('./lib.cjs').run(async p => {
+  await p.addScriptTag({ path: require('path').join(__dirname, 'pilot.js') });
+  await p.evaluate(async at => {
+    const { G, P } = VB, pilot = await PILOT, { lineClear } = await import('/js/world.js'), V = P.pos.constructor;
+    G.story = 99; VB.missions.start(); G.joined = true; G.credits = 500; for (const k of ['met_blade', 'met_hush']) G.flags[k] = 1; VB.spawnAt(at);
+    const wait = ms => new Promise(r => setTimeout(r, ms)), prompt = () => document.querySelector('.prompt')?.innerText.replace(/\s+/g, ' ') || '', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const run = s => { for (let i = 0; i < s * 30; i++) { P.hp = P.maxHp; if (!G.frozen) VB.step(1 / 30); } };
+    const mark = () => VB.missions.markers().find(m => m.kind === 'job');
+    const free = () => { for (const k of ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft']) B.key(k, false); B.mouse(0, false); };
+    window.H = { run, prompt, mark, free,
+      // walk to a surface point until the prompt matches, then press E
+      async use(at, re, max = 90) {
+        await pilot.walk(() => at, () => re.test(prompt()) && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4, max);
+        if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(250); run(.2); return true;
+      },
+      // the same, at wherever the job's marker points
+      async go(re, max) { const m = mark(); if (!m) return false; return H.use({ x: m.pos.x, y: m.pos.y, z: m.pos.z }, re, max); },
+      async click(re) { await wait(250); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
+      npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
+      async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+      async board() {
+        const v = G.vehicles.find(v => v.owned && v.zone === G.zone); if (!v) return false;
+        await pilot.walk(() => ({ x: v.pos.x, y: v.pos.y - v.D.rest, z: v.pos.z }), () => /Board/.test(prompt()), 90);
+        free(); B.tap('KeyE'); run(1); return G.mode === 'fly';
+      },
+      // fly until `over`: shoot the nearest pirate, or else stay with the marker
+      async flight(over, max = 300) {
+        for (let t = 0, i = 0; t < max && !over(); t += .1, i++) {
+          const v = G.veh; if (!v || !P.alive) break; if (VB.ui.isOpen()) await H.talkOut();
+          const fwd = new V(0, 0, -1).applyQuaternion(v.q), e = G.ents.filter(e => e.alive && e.kind === 'ship' && e.faction === 'pirate').sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos))[0];
+          const to = (e?.pos || mark()?.pos)?.clone(); if (!to) break;
+          const D = to.distanceTo(v.pos); if (e?.vel) to.addScaledVector(e.vel.clone().sub(v.vel), D / 950);
+          if (v.pos.y < 540 && flat(v.pos, to) > 60) to.y = Math.max(to.y, v.pos.y + 200); // clear the roofs first
+          B.flyTo(to, D < 140 ? .3 : D < 220 ? .5 : .9); B.key('ShiftLeft', D > 700);
+          B.mouse(0, !!e && D < 1100 && !v.over && fwd.dot(e.pos.clone().sub(v.pos).normalize()) > .975 && lineClear(v.pos, e.pos));
+          run(.1); if (!(i % 20)) await wait(0);
+        }
+        free(); return !!over();
+      },
+      async land(id, max = 240) {
+        const pl = G.places.find(q => q.id === id), c = pl.pos;
+        for (let t = 0, i = 0; t < max && G.mode === 'fly'; t += .1, i++) {
+          const v = G.veh, pads = pl.pads.map(q => new V(q.x ?? q[0], q.y ?? q[1], q.z ?? q[2])).sort((a, b) => flat(a, c) - flat(b, c)), at = pads[0], hz = flat(v.pos, at), up = v.pos.y - at.y;
+          if (/Land|Set down/.test(prompt()) && hz < 60 && v.vel.length() < 40) { free(); B.tap('KeyE'); run(4); await wait(50); continue; }
+          const to = at.clone(); if (hz > 500) to.y = up > hz * .6 ? at.y + 200 : Math.max(at.y + 160, Math.min(v.pos.y + 200, 620)); else to.y += hz < 120 ? 24 : 60;
+          if (hz < 24 && up < 260) { B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyS', true); B.key('KeyC', true); }
+          else { B.key('KeyC', false); B.key('KeyS', false); const L = v.pos.distanceTo(to); B.flyTo(to, L < 60 ? .07 : L < 350 ? .16 : L < 900 ? .5 : .9); B.key('ShiftLeft', L > 1500); }
+          run(.1); if (!(i % 20)) await wait(0);
+        }
+        free(); run(1); return G.mode === 'foot';
+      },
+    };
+  }, Q.at);
+
+  const title = await p.go(({ giver, ask }) => H.job(giver, new RegExp(ask, 'i')), Q);
+  p.ok(title && !/^no/.test(title), `${Q.giver} offers the job and it is taken (${title})`);
+
+  const PLAY = {
+    heist: async () => {
+      const a = await H.go(/Peer into/) && await H.click(/Cut the lamps/);
+      const cords = [await H.go(/lamp cord/), await H.go(/lamp cord/)]; H.run(.5);
+      const lift = await H.go(/strongroom/i), put = await H.go(/Set down the ledgers/), chose = await H.click(/Burn them/); await H.talkOut();
+      return { a, cords, lift, put, chose };
+    },
+    rescue: async () => {
+      const rap = await H.go(/Rap on/); await H.talkOut();
+      const chalk = await H.go(/chalk board/), chose = await H.click(/west cock/); await H.talkOut();
+      const hauled = [await H.go(/Haul open/), await H.go(/Haul open/)]; H.run(.5);
+      const told = await H.go(/Report to Ferrin/); await H.talkOut();
+      return { rap, chalk, chose, hauled, told };
+    },
+    investigation: async () => {
+      const asked = [];
+      for (let i = 0; i < 3; i++) { asked.push(await H.go(/Question/)); await H.talkOut(); H.run(.3); }
+      const crate = await H.go(/crate/); await H.talkOut();
+      const named = await H.go(/Name the culprit/) && await H.click(/It was Anse/); await H.talkOut();
+      const fate = await H.go(/fate/), chose = await H.click(/Tell the whole ward/); await H.talkOut();
+      return { asked, crate, named, fate, chose };
+    },
+    escort: async () => {
+      const boarded = await H.board(), arrived = await H.flight(() => /Set down at Halden/.test(VB.missions.jobObjective()?.text || '') || !VB.missions.jobTitle(), 400);
+      const landed = await H.land('halden'), told = await H.go(/unloaders/), chose = await H.click(/soup line/); await H.talkOut();
+      return { boarded, arrived, landed, told, chose };
+    },
+    rivalry: async () => {
+      const text = () => VB.missions.jobObjective()?.text || '';
+      const boarded = await H.board(), tagged = await H.flight(() => /settled/.test(text()), 240);
+      const beaten = await H.flight(() => /Set down/.test(text()) || !VB.missions.jobTitle(), 300);
+      const landed = await H.land('glass'), met = await H.go(/Face Vantry/), chose = await H.click(/split the runs/); await H.talkOut();
+      return { boarded, tagged, beaten, landed, met, chose };
+    },
+  };
+  const played = await p.go(PLAY[name]);
+  if (name === 'escort' || name === 'rivalry') await p.go(() => ({ obj: VB.missions.jobObjective(), mode: VB.G.mode, hull: VB.G.veh?.hull }));
+
+  const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
+  p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
+  p.ok(end.saved === Q.want, 'the save remembers it');
+  p.ok(end.prices.includes(String(Q.mul).replace(/^0/, '')) || end.prices.includes(String(Q.mul)), `the choice moves a price for good (${end.prices})`);
+  // the grain run ends a district away from its giver, so fly home to ask
+  if (name === 'escort') p.ok(await p.go(async () => (await H.board()) && H.land('canopy', 300)), 'flew back to the Canopy');
+  const again = await p.go(async ({ giver, ask }) => {
+    if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), /Talk to/))) return { talked: false };
+    const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };
+  }, Q);
+  p.ok(again.talked && !again.offered, 'the giver does not offer it again');
+  await p.shot('quest-' + name);
+}).catch(e => { console.log(e); process.exit(1); });
