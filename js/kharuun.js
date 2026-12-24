@@ -44,7 +44,7 @@ export function teardown() {
   boardHandle?.remove(); boardHandle = null; if (rover) { rover.group.removeFromParent(); const i = G.vehicles.indexOf(rover); if (i >= 0) G.vehicles.splice(i, 1); rover = null; }
 }
 export function update(dt, cam) {
-  if (!built) return; scene.update(dt, cam, G.time); story.update(dt);
+  if (!built) return; scene.update(dt, cam, G.time); story.update(dt); scene.water.visible = G.flags.kharuun?.step >= 5;   // the line runs again
   const F = G.flags.kharuun;
   if (F.rover && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); rover = makeRover(V3(16, 0, -27), -1.6); boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6, label: 'Board the Dustrunner', f: () => enterRover(rover) }); }
   if (rover && boardHandle) { if (rover.parked) boardHandle.pos.copy(rover.pos); else boardHandle.pos.set(1e6, 0, 1e6); }

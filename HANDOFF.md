@@ -106,13 +106,13 @@ Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose
 
 ## Kharuun (live; `js/kharuun.js`, `khland.js`, `khscene.js`, `khrover.js`, `khstory.js`)
 
-One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line". How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
+One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
 
 **Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is not yet listed in `tests/suite.cjs`.
 
 **Not checked:** gamepad and touch driving; the "cut the meter loose" branch and its fight; dying on Kharuun; draw calls, triangles and heap against the budgets; phone screenshots; independent QA or visual review.
 
-**Unfinished:** the water pool that should appear when the mission ends is built but never made visible. The other five regions and the five-act campaign are design only (`docs/KHARUUN.md`).
+**Unfinished:** the other five regions and the five-act campaign are design only (`docs/KHARUUN.md`).
 
 **Shared files it touched:** `world.js` (per-zone height floors), `player.js`, `main.js`, `missions.js` (Veyra's story waits while away), `journal.js`, `audio.js`, `hangar.js`, `css/style.css`.
 
