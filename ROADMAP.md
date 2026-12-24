@@ -21,10 +21,10 @@ The sections below this one describe the game before the work began. `HANDOFF.md
 |---|---|
 | 0 Foundations | Done: local Three.js and fonts, save format 2, offline play, budgets |
 | 1 Adept slice | Built: blade, push, pull, throw, leap, baton guard, flanking |
-| 2 Role-playing core | Built, except a stash (comes with safehouses) |
+| 2 Role-playing core | Built; the stash is in the safehouses |
 | 3 Story acts II and III | Not started |
-| 4a | Liberation built; safehouses, garages and the Silencer not started |
-| 4b, 4c | Districts, encounters, hijacking and the upper atmosphere built; the deep levels, interiors, routines, duels, races and card game not started |
+| 4a | Built; safehouses, garages and the Silencer untested |
+| 4b, 4c | Districts, encounters, hijacking and the upper atmosphere built; the Silt, time trials and card game built, untested; the deep levels, interiors, routines and duels not started |
 | 5 Orbit | Closer orbit, traffic and ship modules built; fleet battles, boarding, wingmen and a walkable Old Sorrow not started |
 | 6-9 | Not started as phases; pieces exist (cloud decks, district music, achievements) |
 | 10 Two more worlds | Waits until Veyra is finished |

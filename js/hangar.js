@@ -65,6 +65,7 @@ function preview(canvas) {
 
 // ---------------------------------------------------------------- terminals
 // A kiosk beside each place's first pad, a short way toward where people arrive. One lit and one glow mesh per place, hidden with the district's far detail.
+const where = {};
 function terminals() {
   const boxes = { city: [], space: [] };
   for (const pl of G.places) {
@@ -89,12 +90,14 @@ function terminals() {
     }
     const pos = spot ? V3(spot.x, p.y + .5, spot.z) : s ? V3(s.x, s.y + .5, s.z) : V3(p.x, p.y + .5, p.z);
     // only on foot: flying past a pad should still offer a landing
+    where[pl.id] = pos;
     G.handles.push({ get zone() { return G.mode === 'foot' ? zn : ''; }, pos, r: 2.6, label: 'Open the hangar', f: () => openHangar(), remove() { } });
   }
   for (const zn of ['city', 'space']) { const B = boxes[zn]; if (B.length) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); }); }
 }
 export function initHangar() {
   G.api.hangar = tab => setTimeout(() => openHangar(tab), 40);   // after the dialogue that asked has closed
+  G.api.terminalAt = id => where[id] || null;
   G.api.presetPaint = n => { const c = fitOf(G, G.ship); c.preset = n; c.colors = null; c.pattern = 0; };
   terminals();
 }
@@ -104,7 +107,7 @@ const SCALE = (() => { const m = {}; for (const k of ['kestrel', ...yard()]) { c
 
 export function openHangar(tab = 'fleet') {
   if (G.mode !== 'foot') return;
-  const pv = { r: null }, sh = openSheet({ title: 'Hangar', tabs: TABS, tab: TABS[tab] ? tab : 'fleet', show: t => show(t), onClose: () => { pv.r?.dispose(); G.api.save(); } }); if (!sh) return;
+  const pv = { r: null }, sh = openSheet({ title: 'Hangar', tabs: TABS, tab: TABS[tab] ? tab : 'fleet', show: t => show(t), onClose: () => { pv.r?.dispose(); G.hangarSeen = (G.hangarSeen || 0) + 1; G.api.save(); } }); if (!sh) return;
   fitOf(G, G.ship); const scale = SCALE(), pl = here(), { box, sub, find } = sh;
   const view = { get tab() { return sh.tab; }, sel: tab === 'yard' ? (yard().find(k => !owns(k)) || G.ship) : G.ship, draft: null };
   const main = $('div', 'main', box), side = $('div', 'side', main), body = $('div', 'body', main);

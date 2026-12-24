@@ -54,6 +54,7 @@ export const DEFS = Object.fromEntries([
 
   D('reed_whistle', 'quest', 2, 1, 0, 'Reed whistle', 'A keepsake from the Hollow, held as evidence at the Sovereign Court. For Tollo.'),
   D('counting_cord', 'quest', 2, 1, 0, 'Counting cord', 'A child\'s cord of knots, taken at the Anchorage. For Tollo.'),
+  D('beacon_lamp', 'quest', 2, 1, 0, 'Buoy lamp', 'A guide lamp for the dark buoy over the city. Hold it by the frame.'),
   D('lamp_key', 'quest', 2, 1, 0, 'Lamp key', 'A Listener lamp key off Old Sorrow. For Tollo.'),
 
   // the hold; names match the market and the bench

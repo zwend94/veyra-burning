@@ -458,6 +458,7 @@ export const JOBFINDS = {
   courier: [.3, ['medkit', 'chit']], fare: [.3, ['chit']], thugs: [.4, ['medkit', 'stim', 'chit']], scrappers: [.4, ['repair_kit', 'filament']], race: [.4, ['cool_gel', 'repair_kit']],
   smuggle: [.5, ['filament', 'chime', 'signet']], relay: [.4, ['shield_cell', 'repair_kit']], mine: [.3, ['repair_kit']], salvage: [.5, ['filament', 'repair_kit', 'chit']],
   convoy: [.4, ['repair_kit', 'shield_cell']], distress: [.5, ['medkit', 'stim', 'repair_kit']], mugging: [.5, ['chit', 'medkit']], skirmish: [.4, ['medkit', 'pulse_cell']],
+  journey: [1, ['signet', 'chime']], drowned: [.6, ['chime', 'signet']],
   chapter: [1, ['stim', 'shield_cell', 'repair_kit', 'signet']], hush: [1, ['focus_tonic', 'chime']],
 };
 // materials a finished job leaves you with, by job kind
@@ -465,7 +466,7 @@ export const JOBLOOT = {
   courier: { scrap: 1 }, fare: { scrap: 1 }, thugs: { scrap: 2 }, scrappers: { scrap: 2, ore: 1 }, race: { coolant: 1 },
   smuggle: { coolant: 2, lumen: 1 }, relay: { plating: 2, lumen: 1 }, mine: { ore: 3 }, salvage: { scrap: 2, lumen: 1 },
   convoy: { plating: 2, coolant: 1 }, distress: { coolant: 1, ore: 1 }, mugging: { scrap: 1 }, skirmish: { plating: 1 },
-  chapter: { scrap: 2, plating: 1 }, hush: { lumen: 2 },
+  journey: { plating: 2, lumen: 2 }, sluice: { scrap: 1 }, sift: { scrap: 2, lumen: 1 }, chapter: { scrap: 2, plating: 1 }, hush: { lumen: 2 },
 };
 export const tierFor = base => clamp(base + (rpgState().level >= 10) + (rpgState().level >= 20), 0, 3);
 export const gearSlots = () => ['gun', 'coat', ...(G.flags.blade ? ['blade', 'grip'] : [])];

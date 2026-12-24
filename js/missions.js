@@ -4,6 +4,9 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { createEncounters } from './encounters.js';
 import { createAloft } from './aloftjobs.js';
+import { createSilt } from './siltlife.js';
+import { createTrials, COURSES } from './trials.js';
+import { createJourney, open as tripOpen } from './journey.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
 import * as R from './rpg.js';
@@ -387,12 +390,13 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); event = null;
+  job = run(j); event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); G.api.save(); }
   ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text);
   return true;
 }
 function endJob(ok, why) {
   const q = job; if (!q) return;
+  if (q.keep && !ok) { toast(why || cur(q).failed || 'Back to the last safe point.', 'bad'); return restart(q); } // the errand is never lost, only set back
   halt(q); job = null;
   if (ok) {
     const extra = q.bonus?.() || 0, tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
@@ -515,8 +519,13 @@ const JOBS = {
 };
 // Upper-atmosphere jobs, sky folk and their names (js/aloftjobs.js)
 const aloft = createAloft({ step, kill, worth, flying, gone, clock, posOf, off, toast, makeJob }); Object.assign(JOBS, aloft.jobs); Object.assign(JOB_DEEDS, aloft.deeds); Object.assign(NPC, aloft.npc); Object.assign(PNAME, aloft.names);
+const silt = createSilt({ step, kill, worth, posOf, toast, converse, choose, sway, stands }); Object.assign(JOBS, silt.jobs); Object.assign(JOB_DEEDS, silt.deeds); Object.assign(NPC, silt.npc); Object.assign(PNAME, silt.names);
+Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
+const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
+// Work the board never offers: it comes from one person, or is not open yet
+const offBoard = k => k === 'journey' || k.startsWith('trial_') || silt.locked(k);
 function makeJob(kind, at) { const seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; return j; }
-function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS)); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
+function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
 function jobBoard() {
   fillBoard();
@@ -664,15 +673,18 @@ function dice(bet, pot, rolls, text) {
 
 function services(id) {
   const fee = (t, base, note, f, off) => { const c = cost(id, base); return { t: `${t} (${c} cr)`, note, off: off || G.credits < c, f: later(() => { if (spend(c)) { f(); G.api.save(); } }) }; };
+  const cards = (who, skill) => ({ t: 'Play Undertow', note: 'Cards, for credits', f: later(() => G.api.cards(who, { name: NPC[who][0], skill })) });
   const work = (t, kind, line) => ({ t, off: !!job, f: later(() => offerJob(NPC[id][0], NPC[id][1], line, makeJob(kind))) });
   switch (id) {
-    case 'odessa': return [{ t: 'Workshop', f: later(odessaShop) }, { t: 'Hangar: ships, paint, modules', f: later(() => G.api.hangar?.()) }, gearOpt(id), craftOpt(id)];
+    case 'odessa': return [...(tripOpen() ? [{ t: 'What has gone dark?', note: 'A longer errand, from here to orbit', off: !!job, f: later(() => converse([
+      ['Odessa', 'The guide buoy. Orange lamp, straight up, there since before the Dominion. Nine nights now with no light, and night barges still trying to find it.', 'Who looks after it?'],
+      ['Odessa', 'Nobody. That is how things go dark. Vane at the Tether Spire has a lamp for it. You will want a repair kit, and a ship you have actually looked at.', 'I will light it.']], () => startJob(makeJob('journey')))) }] : []), { t: 'Workshop', f: later(odessaShop) }, { t: 'Hangar: ships, paint, modules', f: later(() => G.api.hangar?.()) }, gearOpt(id), craftOpt(id)];
     case 'quill': return [{ t: 'Browse arms', f: later(quillShop) }, gearOpt(id), craftOpt(id)];
     case 'cassius': return [{ t: 'See vehicles', f: later(cassiusShop) }, { t: 'Shipyard and hangar', f: later(() => G.api.hangar?.('yard')) }];
     case 'ngozi': case 'trader': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }];
-    case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }, gearOpt(id)];
-    case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }];
-    case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }];
+    case 'moth': return [{ t: 'Trade goods', f: later(() => marketShop(id)) }, gearOpt(id), cards(id, 2)];
+    case 'brannik': case 'bar': case 'pim': return [{ t: 'Food and drink', f: later(() => diner(id)) }, ...(id === 'pim' ? [] : [cards(id, id === 'bar' ? 1 : 0)])];
+    case 'fennimore': return [{ t: 'Play dice', f: later(() => dice(0)) }, cards(id, 2)];
     case 'sable': return [fee('Patch me up', 60, 'Full health', heal), fee('Lose my record', 100 + Math.ceil(G.heat) * 80, 'Clears heat', () => { G.api.clearHeat(); stands([['syndicate', 2]]); }, G.heat <= 0),
       goodTurn(id, 'Pay for a stranger\'s stitches', 80, 'Calm', () => { sway(4); stands([['syndicate', 2]]); }), supplyOpt(id)];
     case 'hale': return [fee('Offer a consideration', 200 + Math.ceil(G.heat) * 150, 'He forgets your face', () => { G.api.clearHeat(); toast('Hale: "What bribe? I see only a generous citizen."'); stands([['dominion', 3]]); }, G.heat <= 0),
@@ -682,9 +694,9 @@ function services(id) {
     case 'hob': return [work('Any trouble out there?', 'distress', 'Picked up something on the dock band.')];
     case 'contact': return [work('Who needs removing?', 'scrappers', 'Lean close.'), work('Moving anything quiet?', 'smuggle', 'Officially, no.')];
     case 'quartermaster': return [work('Need anything fetched?', 'salvage', 'Since you ask, stores are bare.'), fee('Rearm the ship', 80, 'Full missiles', () => G.api.setShip(G.ship), !G.joined), supplyOpt(id)];
-    case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.')];
+    case 'jinx': return [work('Put me in a race', 'race', 'Warm up your thrusters.'), cards(id, 1), ...COURSES.map(c => work(`Time trial: ${c.name}`, 'trial_' + c.id, 'Clock is ready.'))];
     case 'marsh': return [work('Need a delivery?', 'courier', 'Always.')];
-    default: return aloft.services(id, fee, work) || [];
+    default: return aloft.services(id, fee, work) || silt.services(id, fee, work) || [];
   }
 }
 
@@ -728,7 +740,7 @@ function events(dt) {
 }
 
 // ---------------------------------------------------------------- the calling ("The Hush"), beside the story
-let calling = null, wait = 0;
+let calling = null, wait = 0, wait2 = 0;
 const spotIn = (id, name) => { const s = G.api.place(id)?.spots?.[name]; return s ? copy(s) : posOf(id); };
 // Walk nodes of a place, as positions
 const nodesOf = id => (G.api.place(id)?.nodes || []).map(n => V3(n[0], n[1], n[2]));
@@ -863,6 +875,7 @@ export const missions = {
     story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at);
+    const t = G.flags.trip; if (t && !t.done) job = run(makeJob('journey'), t.at);
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records
   step() { if (!story) return 0; let i = story.i; while (i > 0 && !story.list[i].cp) i--; return i; },
@@ -874,10 +887,12 @@ export const missions = {
       if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
     }
     if (job) {
-      const r = advance(job, dt);
+      const i = job.i, r = advance(job, dt);
+      if (job.keep && job.i !== i) { G.flags.trip.at = job.i; audio.sfx('ui'); toast(cur(job).text); G.api.save(); }
       if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
     }
     hush(dt);
+    if (tripOpen() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
     events(dt);
   },
   onDeath() {
@@ -926,7 +941,9 @@ export const missions = {
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },
-  abandonJob() { if (job) endJob(false, `${job.title} dropped.`); },
+  abandonJob() { if (!job) return; const q = job; if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
+  // Start one named time trial (js/trials.js)
+  startTrial: id => startJob(makeJob('trial_' + id)),
   // A step that must not be disturbed is running
   hot: () => [story, job, calling].some(q => q && cur(q).hot),
   jobTitle() { return job ? job.title : null; },

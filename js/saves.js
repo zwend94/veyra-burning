@@ -5,7 +5,7 @@ import { cleanMods, cleanFleet } from './fleet.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'trip']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Bring a save of any older format up to the current one, one version at a time; null if it is not a usable save
 export function upgrade(o, ships) {

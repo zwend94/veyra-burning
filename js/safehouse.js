@@ -122,7 +122,8 @@ function visit(q) {
 }
 
 // ---------------------------------------------------------------- the room
-function goto(q) {
+// Ride to a doorway: q = { front, ox, oz, pl }. The Silt's lift uses this too
+export function goto(q) {
   ui.fade(true, .4).then(() => { placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); streamCity(P.pos, true); G.api.arrive(q.pl); ui.fade(false, .6); });
 }
 export function openHouse(q, tab = 'room') {

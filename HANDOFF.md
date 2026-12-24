@@ -24,9 +24,13 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Orbital traffic, closer orbit, the Spindle | Integrated, untested in a browser |
 | Items, fleet, hangar, paint, modules | Integrated, logic tested in Node only |
 | Save protection: damaged slots, backups, saving on leaving, full storage | Integrated, untested |
-| Safehouses, garages, Silencer | Proposed |
-| Connected journey | Proposed |
-| Silt district | Proposed |
+| Safehouses (`js/safehouse.js`): five rooms, shared stash, wardrobe, bed, trophies, travel | Integrated, untested |
+| Garage (`js/garage.js`, page in `js/hangar.js`): keep, call, respray, sell hijacked cars | Integrated, untested |
+| Silencer (`js/silencer.js`): violet blade, wanted level 5 only | Integrated, untested |
+| Touch flight: Speed slider, Flip button, aiming with the Fire thumb | Integrated, untested |
+| Connected journey (`js/journey.js`): "A Light for the Long Way", from Odessa to orbit and back | Integrated, untested |
+| The Silt (`js/silt.js`, `js/siltlife.js`): dredging works, three folk, three linked jobs, a lift to the Sump | Integrated, untested |
+| Undertow, a card game (`js/cards.js`); six time trials with ghosts (`js/trials.js`) | Integrated, untested |
 
 ## Known problems
 - The live site still has the save bug fixed here: an unreadable slot looks empty there, and a new game can replace it.
@@ -34,18 +38,18 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 - Reloading the page clears the wanted level, because heat is not saved.
 
 ## Next, in the order agreed with the user
-**The user wants testing done last: build the roadmap first.** Write a test with each feature, do not run it, and mark the feature untested. Stop and report after each section.
+**The user wants testing done last: build the roadmap first.** Write a test with each feature, do not run it, and mark the feature untested. Do not stop between sections: commit, push, post two lines, go on.
 1. Saves: built, untested.
-2. Phase 4a: safehouses, garages, a Silencer at wanted level 5. **Next.**
-3. One connected journey from city to orbit and back, with a test that plays it.
-4. The Silt district.
-5. The rest of phases 4b and 4c, then 5, then 3, then 6-9 of `ROADMAP.md`. Phase 10 waits.
-6. All testing: tests for code that is already live first (`hush-2 talk finds enemies blade cantina`), then missions 4-8, opening, encounters, economy, gfx and budget against liberation, then new browser tests for the sky platforms, orbit, hangar and pack, then the full suite, screenshots and fixes.
-7. Release to `main` (ask first).
+2. Phase 4a, the connected journey and the Silt: built, untested.
+3. Touch flight controls, asked for by the user on 2026-12-24: "no way to control the throttle on an iPad or iPhone". Built, untested.
+4. The rest of phases 4b and 4c (**next**: deep levels, interiors, crowd routines and witnesses, duels, more encounters), then 5, then 3, then 6-9 of `ROADMAP.md`. Phase 10 waits.
+5. All testing: tests for code that is already live first (`hush-2 talk finds enemies blade cantina`), then missions 4-8, opening, encounters, economy, gfx and budget against liberation, then new browser tests for the sky platforms, orbit, hangar and pack, then the full suite, screenshots and fixes.
+6. Release to `main` (ask first).
 
 ## Design for later
-- **Silt:** district at chunk -2,2, y=-850; `js/silt.js`, `js/siltlife.js`, small hooks in `main.js` and `combat.js`, a codex entry in `journal.js`. The city's floor (`FLOOR` in `js/city.js`) is at -900, so only 50 m lie beneath the deck: check supports, flight clearance and falls first.
+- **To look at in the test pass:** safehouse doors against facades and signs; Silt nodes, pads and headroom under traffic; time trial routes against towers and platforms, and their medal times; the buoy at (1000, -600, 400) against the orbit lanes; how hard the Silencer is; the slider beside the stick on real phone sizes.
 
 ## How the user wants the work run
-- No agents unless asked. One feature at a time, committed and pushed as it lands.
+- Sub-agents only for self-contained new modules: up to two Sonnet or two Haiku at once, three at most, each with its own files and worktree. Shared files (`main`, `combat`, `missions`, `districts`, `journal`) are edited only by the lead session.
+- While building, run only the syntax check.
 - Testing comes last. Then: at most three browsers at once, on a snapshot, and never weaken a check to make it pass.

@@ -4,7 +4,14 @@ Newest first. "Live" means on `main`.
 
 ## Unreleased: The Living City (`feature/living-city`)
 
-### Added since the live version
+### Added since the live version (all untested until the final pass)
+- Touch flight: a Speed slider sets the throttle and it stays there; before, steering forced it to cruise and only Boost changed speed. Boost returns to the set speed. New Flip button, the Fire thumb also aims, a released stick centres at once, and Roll and Target no longer overlap on a sideways phone.
+- Safehouses in five districts, with a shared stash, wardrobe, bed, trophy wall and travel between rooms.
+- Garage: give a hijacked car new plates and keep it, call it, respray it or sell it.
+- Silencers: hunters with violet blades who come at wanted level 5.
+- "A Light for the Long Way": an errand from Halden to the Tether Spire, orbit and home. It is saved step by step, and its buoy stays lit.
+- The Silt: a dredging works on the city floor, with three folk, three linked jobs and a lift to the Sump.
+- Undertow, a bluffing card game with four locals. Six time trials at Jinx, against a ghost of your best run.
 - Throwing: pull lifts a crate or a lump of wreckage, push throws it.
 - Liberation: a checkpoint, comms mast and barracks in each of eleven districts. A freed district has no patrols, cheaper shops, Kindling fighters and amber flags.
 - Tests: `loose`, `liberation`, and `budget` with phone and desktop ceilings.

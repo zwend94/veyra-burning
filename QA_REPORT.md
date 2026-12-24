@@ -23,6 +23,10 @@ From reading the code, a save holds: last place, chapter and checkpoint step, pa
 
 **Exact position: not recommended.** The last place visited plus the mission checkpoint always loads somewhere safe. An exact position could load inside a moved prop, in mid-air or in the middle of a fight, and would need its own checks for little gain.
 
+## Built after the saves work (2026-12-24, untested)
+
+Safehouses, garage, Silencer, touch flight, the connected journey, the Silt, cards and time trials. Only the syntax check has been run on the finished code, plus a check that every named import exists. `tests/hangar.mjs`, `tests/items.mjs` and `tests/saves.mjs` were run once by mistake while safehouses were half built; the first two passed and the visible end of the third did, which says nothing about later code.
+
 ## Performance limits
 
 Set in `tests/budget.cjs`, about 20% above the worst scene measured before liberation was added:

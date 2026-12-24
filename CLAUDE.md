@@ -35,6 +35,7 @@ node tests/nolock.cjs           # mouse look when pointer lock is refused
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
+# Written, not yet run: safehouse, garage, silencer, journey, silt, trials, touchfly; node tests/cards.mjs
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
 ```
 
@@ -87,6 +88,14 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Upper air and orbit traffic.** `aloft.js` builds the four sky platforms (city zone, up to 4750 m), `aloftjobs.js` their people and jobs. `orbittraffic.js` draws lanes, the docking queue and the Spindle.
 
 **Fleet and hangar.** `fleet.js` (pure logic) holds `G.fleet` (per owned ship: preset, pattern, colours, a module per slot) and `G.mods` (modules bought). `spec(VEH[type], fitting)` gives an owned vehicle its `D`, so flight code reads guns (`D.gun`), boost time, regen, lock, patch and hold from it; `rpg.js setHoldBonus` follows the active ship. `hangar.js` draws the hangar (terminal beside each place's first pad, or via Odessa and Cassius): switch ships, paint, fit, buy hulls. `inventory.js` holds the pack (48 slots) and items, `invui.js` its screen. Node checks without a browser: `node tests/fleet.mjs`, `node tests/hangar.mjs`, `node tests/items.mjs` (pack and items), `node tests/saves.mjs`.
+
+**Screens.** `sheet.js` is the shell for full-screen pages (hangar, safehouse, cards): `openSheet({ title, tabs, show, onClose })`, buttons with a `data-k` key, keyboard, gamepad and touch navigation.
+
+**Kept side work.** A job with `keep: true` (only `journey.js` so far) is saved in `G.flags.trip`, rewinds to its last `cp` step on death or failure instead of ending, and resumes in `missions.start`. Jobs the board must not offer are named in `offBoard` in `missions.js`.
+
+**The Silt** (`silt.js`, `siltlife.js`) is built outside `DISTRICTS`; its city block is cleared by an extra entry in `dset` in `city.js`. Putting it in `DISTRICTS` would shift the skyline around it.
+
+**Touch flight.** `inp.thr` is the slider (0 to 1, null when untouched). `v.hand` is set once the player has chosen a throttle; until then steering eases to cruise.
 
 **Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
 
