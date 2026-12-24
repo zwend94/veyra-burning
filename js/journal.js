@@ -105,6 +105,7 @@ const STAT = [
   ['deflects', 'Bolts deflected'], ['walked', 'Distance on foot', dist], ['flown', 'Distance flown', dist], ['chapters', 'Chapters finished'],
   ['jobs', 'Jobs done'], ['races', 'Races won'], ['earned', 'Credits earned'], ['deaths', 'Deaths'], ['districts', 'Districts visited'],
   ['codex', 'Codex entries'],
+  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'],
 ];
 export function bump(key, n = 1) {
   const s = journalState().stats; if (!Number.isFinite(n)) return s[key] || 0;

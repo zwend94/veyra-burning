@@ -9,7 +9,7 @@ import { caps, killCap, reviveCap } from './space.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
-import { guardBolt } from './melee.js';
+import { guardBolt, guardStrike, BLADE_SLOT } from './melee.js';
 import { addXp, XP, lootKill, lean, stand, rpgState } from './rpg.js';
 import { bump, unlock } from './journal.js';
 import { personOnRay, eachPerson, others } from './crowd.js';
@@ -58,7 +58,7 @@ function hitShip(e, dmg, own) {
 }
 function killed(e, own) {
   if (own !== G.player) return; G.kills = (G.kills || 0) + 1;
-  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
+  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
   if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr${spoil ? `  (${spoil})` : ''}`, 'good'); } else say(spoil, 'good');
   if (e.faction === 'civil') harm(10, 6); else blood(e);
   if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city') addHeat(e.kind === 'troop' ? .4 : 1); }
@@ -78,7 +78,7 @@ function shipAI(e, dt) {
   const d = VEH[e.type], ai = e.ai; ai.t -= dt; ai.fire -= dt; ai.brk -= dt; e.sinceHit += dt; if (e.sinceHit > 6 && e.shield < e.shieldMax) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * .06 * dt);
   if (e.scared) e.scared = Math.max(0, e.scared - dt);
   if (ai.t <= 0) {
-    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 5200 : 2400;
+    ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 2600 : 2400;
     if (!e.passive && d.guns?.length) {
       if (e.target?.alive && hostile(e, e.target) && Math.random() < .75) best = e.target;
       else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
@@ -145,10 +145,17 @@ function subAI(e, dt) {
   if (bd < 900) audio.sfx('domlaser', { vol: .3 * (1 - bd / 900), pitch: .6 });
 }
 // ------------------------------------------------------------ ground troops
-// Specialists. Bulwark: a front shield, so flank it or use a charge. Marksman: a sight line, then one heavy shot. Wisp: a hovering gun drone.
-const KIT = { bulwark: { ...LOOKS.trooper, height: 1.98, build: 1.2 }, marksman: { ...LOOKS.trooper, height: 1.82, build: .9 } };
-const HINT = { bulwark: 'Shield trooper: get behind them, use a charge, or break the shield', marksman: 'Marksman: when the red line finds you, dash or break the line of sight', wisp: 'Gun drone: weak, but it flies over cover' };
+// Specialists. Bulwark: a front shield, so flank it or use a charge. Marksman: a sight line, then one heavy shot. Wisp: a hovering gun drone. Baton: no gun, runs in and strikes after a wind-up.
+const KIT = { bulwark: { ...LOOKS.trooper, height: 1.98, build: 1.2 }, marksman: { ...LOOKS.trooper, height: 1.82, build: .9 }, baton: { ...LOOKS.trooper, height: 1.92, build: 1.12, gun: false } };
+const HINT = { bulwark: 'Shield trooper: get behind them, use a charge, or break the shield', marksman: 'Marksman: when the red line finds you, dash or break the line of sight', wisp: 'Gun drone: weak, but it flies over cover', baton: 'Baton guard: when the baton goes up, dash, or block just as it falls' };
 const plateG = new THREE.BoxGeometry(1.05, 1.5, .05), beamG = new THREE.BoxGeometry(.03, .03, 1).translate(0, 0, .5), glowM = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
+// A stubby shock rod: dark grip, a short violet-white core caged by three rings, two contact prongs. Runs along +y.
+const rodM = new THREE.MeshStandardMaterial({ color: 0x2c2c35, roughness: .5, metalness: .6 }), arcM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xd9c4ff).multiplyScalar(2.2) });
+const rodG = [[new THREE.CylinderGeometry(.028, .032, .16, 8), rodM, 0, 0], [new THREE.CylinderGeometry(.022, .022, .34, 8), arcM, 0, .25], ...[.13, .25, .37].map(y => [new THREE.TorusGeometry(.04, .009, 4, 10).rotateX(Math.PI / 2), rodM, 0, y]), ...[-1, 1].map(s => [new THREE.BoxGeometry(.012, .07, .012), arcM, s * .022, .455])];
+function arm(g) {
+  const rod = new THREE.Group(); for (const [geo, m, x, y] of rodG) { const q = new THREE.Mesh(geo, m); q.position.set(x, y, 0); rod.add(q); }
+  rod.position.set(0, -.305, .012); rod.rotation.x = Math.PI / 2; g.userData.j.foreR.add(rod); if (g.userData.holstered) g.userData.holstered.visible = false;
+}
 function buildWisp(col) {
   const g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x34343e, roughness: .5, metalness: .6 }), add = (geo, m, x, y, z) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; };
   add(new THREE.IcosahedronGeometry(.36, 1), dark, 0, 0, 0); add(new THREE.TorusGeometry(.6, .06, 6, 20).rotateX(Math.PI / 2), dark, 0, 0, 0); add(new THREE.SphereGeometry(.13, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(2.4) }), 0, 0, .3);
@@ -156,10 +163,11 @@ function buildWisp(col) {
 }
 export function spawnTroops(looks, faction, at, o = {}) {
   return at.map((p, i) => {
-    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson({ ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: true }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30 }[look] || 65;
-    const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
+    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson({ ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90 }[look] || 65;
+    const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
+    if (look === 'baton') arm(g);
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
@@ -177,7 +185,7 @@ function slide(e, dt) {
   e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p);
 }
 function thrownAI(e, dt) {
-  e.thrown -= dt; e.lockT = 0; e.path = null; if (e.beam) e.beam.visible = false;
+  e.thrown -= dt; e.lockT = 0; e.wind = e.follow = 0; e.flank = null; e.path = null; if (e.beam) e.beam.visible = false;
   slide(e, dt); if (!e.b.ground) { e.thrown = Math.max(e.thrown, .2); e.stag = Math.max(e.stag, .2); }
   if (e.alive && e.b.p.y < e.home.y - 60) e.hit(e.hull, G.player);
   animatePerson(e.group, { speed: 0, stagger: 1, air: !e.b.ground, dead: 0 }, dt);
@@ -189,6 +197,61 @@ function route(from, to) {
   if (!prev.has(a)) return null; const out = []; for (let k = a; k >= 0; k = prev.get(k)) out.push(pl.nodes[k]);
   while (out.length > 1 && lineClear(_b.set(from.x, from.y + 1, from.z), _c.set(out[1][0], out[1][1] + 1, out[1][2]))) out.shift();
   return out;
+}
+// Flanking: with three or more troops on the hero, one (two from five) swings wide to shoot from the side.
+const FLANKERS = new Set(['trooper', 'officer']), BACKS = new Set(['trooper', 'officer', 'marksman']);
+// Level ground all the way: nothing to walk into and no drop
+function walkable(from, x, z) {
+  const d = Math.hypot(x - from.x, z - from.z), n = Math.ceil(d / 1.2) || 1;
+  for (let i = 1; i <= n; i++) if (Math.abs(groundAt(from.x + (x - from.x) * i / n, from.y + .6, from.z + (z - from.z) * i / n) - from.y) > .6) return false;
+  return lineClear(_b.set(from.x, from.y + .9, from.z), _c.set(x, from.y + .9, z));
+}
+// How far round from the way the hero is looking, in radians
+const offFacing = (x, z) => { const p = G.player; return Math.abs(angDelta(p.camYaw + Math.PI, Math.atan2(x - p.pos.x, z - p.pos.z))); };
+const sighted = (x, y, z) => lineClear(_b.set(x, y + 1.3, z), G.player.pos);
+function flankSpot(e) {
+  const p = G.player, y = e.b.p.y, facing = p.camYaw + Math.PI, list = []; if (Math.abs(p.pos.y - 1.1 - y) > 2.5) return null;
+  for (let i = 0; i < 10; i++) { const a = facing + (i % 2 ? 1 : -1) * rand(1.15, 1.8), d = rand(11, 17); list.push([p.pos.x + Math.sin(a) * d, y, p.pos.z + Math.cos(a) * d]); }
+  for (const n of G.api.placeAt(e.b.p)?.nodes || []) { const d = Math.hypot(n[0] - p.pos.x, n[2] - p.pos.z), a = offFacing(n[0], n[2]); if (d > 10 && d < 18 && a > 1.05 && a < 1.92 && Math.abs(n[1] - y) < .6) list.push(n); }
+  list.sort((u, v) => Math.hypot(u[0] - e.pos.x, u[2] - e.pos.z) - Math.hypot(v[0] - e.pos.x, v[2] - e.pos.z));
+  for (const q of list) {
+    if (Math.abs(groundAt(q[0], y + .6, q[2]) - y) > .6 || !sighted(q[0], y, q[2])) continue;
+    if (walkable(e.b.p, q[0], q[2])) return { x: q[0], z: q[2], path: null };
+    const path = route(e.b.p, V3(...q)); if (path && walkable(e.b.p, path[0][0], path[0][2])) return { x: q[0], z: q[2], path: [...path, q] };
+  }
+  return null;
+}
+function flankTick(e) {
+  const p = G.player, f = e.flank;
+  if (f) { // drop it when it has gone on long enough, or the hero has turned or moved so it is no flank at all
+    if (G.time > f.until) e.flank = null; else if (G.time > f.check) { f.check = G.time + .5; const a = offFacing(f.x, f.z), d = Math.hypot(f.x - p.pos.x, f.z - p.pos.z); if (a < .8 || a > 2.2 || d < 8 || d > 21) e.flank = null; }
+    if (!e.flank) e.fwait = G.time + rand(2, 4);
+    return;
+  }
+  if (!e.see || G.hidden || G.safe || G.time < (e.fwait || 0)) return;
+  let group = 0, out = 0; for (const o of G.ents) if (o.kind === 'troop' && o.alive && o.alert && !(o.calm > 0) && hostile(o, p) && o.pos.distanceTo(p.pos) < 45) { group++; if (o.flank) out++; }
+  if (group < 3 || out >= (group < 5 ? 1 : 2)) return;
+  const q = flankSpot(e); if (q) e.flank = { ...q, until: G.time + rand(7, 10), check: G.time + .5 }; else e.fwait = G.time + rand(1, 2);
+}
+// Baton guard: run in, raise the rod for half a second, strike. Distance is flat, with a height limit.
+function batonTick(e, t, dt) {
+  const p = G.player, dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, d = Math.hypot(dx, dz), level = Math.abs(t.pos.y - e.pos.y) < 1.6;
+  e.follow = Math.max(0, (e.follow || 0) - dt);
+  if (e.stag > .3 || t === p && G.safe) { e.wind = 0; return; }
+  if (e.wind > 0) {
+    if ((e.wind -= dt) > 0) return;
+    e.wind = 0; e.follow = .25; e.cd = rand(.8, 1.3); audio.sfx('swing', { pitch: .8 });
+    if (d >= 2.4 || !level || Math.abs(angDelta(e.yaw, Math.atan2(dx, dz))) > 1.2 || !lineClear(e.pos, t.pos)) return;
+    _a.set(dx / (d || 1), 0, dz / (d || 1)); const stopped = t === p && guardStrike(_a);
+    if (stopped === 'deflect') { e.stag = 1.5; e.follow = 0; e.cd = 1.8; }
+    else if (!stopped) { _b.copy(t.pos).addScaledVector(_a, -.3); sparks(_b, 10, 0xd9c4ff, 8, .14, .3); t.hit(14, e, _a); }
+  } else if (e.see && level && d < 2 && e.cd <= 0) { e.wind = .5; audio.sfx('bladeOn', { pitch: 1.6 }); }
+}
+// Laid over the walk: the rod arm goes up and back, then chops through
+function batonPose(e) {
+  const j = e.group.userData.j, up = e.wind > 0 ? Math.min(1, (.5 - e.wind) / .2) : 0, down = e.follow > 0 ? e.follow / .25 : 0;
+  if (up) { j.armR.rotation.x = -2.7 * up; j.armR.rotation.z = -.35 * up; j.foreR.rotation.x = -.9; j.torso.rotation.y -= .35 * up; }
+  else if (down) { j.armR.rotation.x = -.8; j.foreR.rotation.x = -.25; j.torso.rotation.y += .3 * down; }
 }
 const meet = e => { if (HINT[e.type] && !G.flags['met_' + e.type]) { G.flags['met_' + e.type] = 1; ui.toast(HINT[e.type], 'info'); } };
 function wispAI(e, dt) {
@@ -218,22 +281,34 @@ function troopAI(e, dt) {
     if (!e.alert) { if (e.see) { e.alert = true; audio.sfx('radio', { vol: .5 }); } }
     e.yaw += angDelta(e.yaw, yaw) * Math.min(1, dt * 7);
     if (e.alert) {
+      const hero = t === p, baton = e.type === 'baton';
+      if (hero && FLANKERS.has(e.type)) flankTick(e); else e.flank = null;
       e.st -= dt; if (e.st <= 0) { e.st = rand(.8, 2.2); e.mv = Math.random() < .3 ? 0 : 1; if (b.wall || Math.random() < .4) e.side *= -1; }
-      let py = yaw;      // out of sight: walk the street graph towards the target
-      if (!e.see) { e.pt = (e.pt || 0) - dt; if (e.pt <= 0) { e.pt = 3; e.path = route(e.b.p, t === p && G.hidden && G.heat > 0 ? G.hunt : t.pos); } const w = e.path?.[0]; if (w) { py = Math.atan2(w[0] - b.p.x, w[2] - b.p.z); if (Math.hypot(w[0] - b.p.x, w[2] - b.p.z) < 1.6) e.path.shift(); } } else e.path = null;
-      const [far, close] = e.beam ? [44, 20] : e.guard > 0 ? [8, 3] : [17, 7], want = e.see ? (bd > far ? 1 : bd < close ? -1 : 0) : 1, sx = Math.sin(py), sz = Math.cos(py), sd = (e.see ? .8 : b.wall ? 1.2 : 0) * e.side * (e.mv ? 1 : .15); speed = e.lockT > 0 ? 0 : !e.see ? 5.2 : want || e.mv ? (e.guard > 0 ? 2.5 : 3.6) : 0;
-      _b.set(sx * want + sz * sd, 0, sz * want - sx * sd); if (_b.lengthSq() > .01) _b.normalize(); b.v.x = damp(b.v.x, _b.x * speed, 7, dt); b.v.z = damp(b.v.z, _b.z * speed, 7, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
+      const f = e.flank; let py = yaw;      // out of sight: walk the street graph towards the target
+      if (!e.see && !f) { e.pt = (e.pt || 0) - dt; if (e.pt <= 0) { e.pt = 3; e.path = route(e.b.p, t === p && G.hidden && G.heat > 0 ? G.hunt : t.pos); } const w = e.path?.[0]; if (w) { py = Math.atan2(w[0] - b.p.x, w[2] - b.p.z); if (Math.hypot(w[0] - b.p.x, w[2] - b.p.z) < 1.6) e.path.shift(); } } else if (!f) e.path = null;
+      const [far, close] = e.beam ? [44, 20] : e.guard > 0 ? [8, 3] : [17, 7]; let want = e.see ? (bd > far ? 1 : bd < close ? -1 : 0) : 1, sx = Math.sin(py), sz = Math.cos(py); let sd = (e.see ? .8 : b.wall ? 1.2 : 0) * e.side * (e.mv ? 1 : .15); speed = e.lockT > 0 ? 0 : !e.see ? 5.2 : want || e.mv ? (e.guard > 0 ? 2.5 : 3.6) : 0;
+      _b.set(sx * want + sz * sd, 0, sz * want - sx * sd);
+      if (baton) { // straight in while it can see; halt to swing
+        const held = e.wind > 0 || e.follow > 0 || e.stag > .3 || e.see && bd < 1.6;
+        speed = held ? 0 : 5.2; if (e.see) _b.set(sx, 0, sz);
+      } else if (f) { // to the chosen side, then hold it
+        const w = f.path?.[0], gx = w ? w[0] : f.x, gz = w ? w[2] : f.z, far = Math.hypot(gx - b.p.x, gz - b.p.z);
+        if (w && far < 1) f.path.shift(); speed = !w && far < .8 || e.lockT > 0 ? 0 : 4.4; _b.set(gx - b.p.x, 0, gz - b.p.z); if (b.wall) f.until = 0;
+      }
+      // a drawn blade sends the gunners back, if there is floor behind them
+      if (hero && e.see && bd < 9.5 && p.weapon === BLADE_SLOT && BACKS.has(e.type)) { const k = 2 / (bd || 1); if (walkable(b.p, b.p.x - _a.x * k, b.p.z - _a.z * k)) { _b.set(-_a.x, 0, -_a.z); speed = 3.8; } }
+      if (_b.lengthSq() > .01) _b.normalize(); b.v.x = damp(b.v.x, _b.x * speed, 7, dt); b.v.z = damp(b.v.z, _b.z * speed, 7, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
       // keep off ledges
       if (b.ground && groundAt(b.p.x + b.v.x * .4, b.p.y + .3, b.p.z + b.v.z * .4) < b.p.y - 3) { b.v.x *= -.6; b.v.z *= -.6; e.side *= -1; }
-      if (e.beam) { // take aim in plain view, hold still for the last moment, then fire where the line points
+      if (baton) batonTick(e, t, dt); else if (e.beam) { // take aim in plain view, hold still for the last moment, then fire where the line points
         e.beam.visible = false; if (!e.see || e.stag || t === p && G.safe) e.lockT = 0;
         else { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0) { e.lockT = (e.lockT || 0) + dt; if (e.lockT < 1.15 || !e.shot) e.shot = (e.shot || V3()).copy(t.pos); _d.copy(e.shot).sub(_c.set(b.p.x, b.p.y + 1.45, b.p.z)); const L = _d.length(); _d.divideScalar(L); e.beam.visible = e.lockT < 1.15 || G.time * 20 % 2 < 1; e.beam.rotation.set(-Math.asin(_d.y), Math.atan2(_d.x, _d.z) - e.yaw, 0, 'YXZ'); e.beam.scale.set(1, 1, L);
           if (e.lockT > 1.5) { e.lockT = 0; e.cd = rand(2.2, 3.6); _c.addScaledVector(_d, .9); bolt(_c, _d, 190, { dmg: t === p ? 22 : 40, own: e, fac: e.faction, col: 0xff4a36, w: .1, len: 3, life: 1 }); smoke(_c.x, _c.y, _c.z, 0, .5, 0, 0x8a8480, .6, .7, .4); audio.sfx('laser', { vol: .5, pitch: .7 }); } } }
       } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
     }
-  } else { b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
+  } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
   b.v.y -= 22 * dt; moveBody(b, dt); if (b.p.y < e.home.y - 60) { e.hull = 0; e.alive = false; e.dead = 2; }
-  e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0 }, dt);
+  e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0 }, dt); if (e.type === 'baton') batonPose(e);
 }
 // ------------------------------------------------------------ heat
 // Patrols hunt by sight. Break line of sight and they search where they last saw you, then give up.
@@ -250,7 +325,7 @@ function heatTick(dt) {
   if (calm > 4) { G.heat = Math.max(0, G.heat - dt * .24); if (G.heat <= 0) { ui.toast('You lost them', 'good'); clearHeat(); return; } }
   wave -= dt; if (wave > 0 || G.hidden) return; wave = rand(10, 16); const h = Math.ceil(G.heat), n = G.ents.filter(e => dom(e) && e.pos.distanceTo(p.pos) < (air ? 1300 : 70)).length;
   if (air) { if (n < Math.min(h, 4)) { _a.copy(p.vel).setY(0); if (_a.lengthSq() < 9) _a.set(rand(-1, 1), 0, rand(-1, 1)); _a.normalize().multiplyScalar(-850).add(p.pos); _a.y = Math.max(p.pos.y + 120, 200); for (const e of spawnShips(h > 3 && Math.random() < .5 ? 'halberd' : 'lancet', 'dominion', Math.min(2, h - n), _a, { spread: 80, skill: .2 + h * .1 })) e.heatSpawn = true; ui.radio('Dominion control', pick(RADIO.dominion)); } }
-  else if (n < Math.min(h + 1, 4) && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) for (const e of spawnTroops([0, 1, 2].map(() => pick(h > 3 ? ['officer', 'bulwark', 'wisp', 'marksman'] : h > 1 ? ['trooper', 'trooper', 'wisp', 'bulwark'] : ['trooper'])), 'dominion', Array.from({ length: Math.min(3, Math.min(h + 1, 4) - n) }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; }
+  else if (n < Math.min(h + 1, 4) && G.troopNodes) { const ns = G.troopNodes(p.pos, 26, 60); if (ns.length) for (const e of spawnTroops([0, 1, 2].map(() => pick(h > 3 ? ['officer', 'bulwark', 'wisp', 'marksman', 'baton'] : h > 1 ? ['trooper', 'trooper', 'wisp', 'bulwark', 'baton'] : ['trooper'])), 'dominion', Array.from({ length: Math.min(3, Math.min(h + 1, 4) - n) }, () => { const q = pick(ns); return { x: q[0] + rand(-1.5, 1.5), y: q[1], z: q[2] + rand(-1.5, 1.5) }; }), { alert: true })) e.heatSpawn = true; }
 }
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }
