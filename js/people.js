@@ -1,5 +1,5 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
-import { THREE, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
+import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
 
 const PI = Math.PI, TAU = PI * 2;
 const THIGH = 0.43, SHIN = 0.40, ANKLE = 0.085, HIP = 0.925, UPPER = 0.29, FORE = 0.31;
@@ -478,24 +478,76 @@ function gunGeo(k, lk) {
 // ---------------------------------------------------------------- stillblade
 // Origin at the grip, blade along +Z, ribbon flat in the YZ plane (edges at +-Y), same axes as the gun pivot.
 const BLADE_Z = 0.1, bladeCache = new Map();
+const additive = { vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false };
+const haloMat = new THREE.MeshBasicMaterial(additive), bladeMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+// Flat strips along +Z. rows: [z, mid y, half width]; cols: across positions -1..1 with a colour each; plane 'x' stands them in XZ.
+function sheets(rows, cols, plane) {
+  const p = [], c = [], at_ = (r, i) => { const [z, y, h] = rows[r], v = y + cols[i][0] * h; return plane === 'x' ? [cols[i][0] * h * 0.45, y, z] : [0, v, z]; };
+  for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < cols.length - 1; i++) for (const [rr, ii] of [[r, i], [r, i + 1], [r + 1, i + 1], [r, i], [r + 1, i + 1], [r + 1, i]]) { p.push(...at_(rr, ii)); c.push(...cols[ii][1]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3)); g.computeVertexNormals(); return g;
+}
 function bladeParts(color, len) {
   const key = color + '|' + len; let c = bladeCache.get(key); if (c) return c;
-  const m = 0x8a8f99, hot = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.45).getHex();
-  const grip = new Kit(), rib = new Kit(), stone = new Kit();
+  const m = 0x8a8f99, col = new THREE.Color(color), hot = col.clone().lerp(new THREE.Color(0xffffff), 0.6);
+  const grip = new Kit(), stone = new Kit();
   CY(grip, 0, 0, -0.02, 0.017, 0.019, 0.18, 0x2a2622, 6, { rx: PI / 2 }); B(grip, 0, 0, -0.045, 0.041, 0.041, 0.014, 0x6f4a34); B(grip, 0, 0, -0.118, 0.03, 0.03, 0.022, m);
   B(grip, 0, 0, 0.075, 0.022, 0.076, 0.016, m); for (const y of [-0.031, 0.031]) B(grip, 0, y, 0.098, 0.014, 0.012, 0.04, m);
   GLOW(grip, 0, 0, 0.088, 0.008, 0.03, 0.008, color, 1.6);
-  rib.box(0, 0, len * 0.42, 0.005, 0.05, len * 0.84, color, { glow: 2.4 });
-  rib.taper(0, 0, len * 0.92, 0.005, len * 0.16, 0.05, 1, 0.35, hot, { rx: PI / 2, glow: 2.4 });
-  B(rib, 0, 0, len / 2, 0.011, 0.007, len, 0x15131a);
-  CY(stone, 0, 0, 0.03, 0, 0.028, 0.06, shade(hot, 0.8), 4, { rx: PI / 2 }); stone.cyl(0, 0, -0.02, 0.028, 0, 0.04, hot, { seg: 4, rx: PI / 2, glow: 1.5 });
-  c = { grip: grip.build(), rib: rib.build({ cast: false }), stone: stone.build() };
+  // a broad ribbon with a slight sweep: [z, mid y, half width] as fractions of its length
+  const rows = [[0, 0, 0.026], [0.14, 0.004, 0.044], [0.4, 0.012, 0.052], [0.66, 0.016, 0.05], [0.86, 0.012, 0.038], [1, -0.004, 0.002]].map(([z, y, h]) => [z * len, y, h]);
+  const k = (q, f) => [q.r * f, q.g * f, q.b * f];
+  const body = sheets(rows, [[-1, k(hot, 2)], [-0.62, k(col, 1.5)], [0, k(col, 0.7)], [0.62, k(col, 1.5)], [1, k(hot, 2)]]);
+  // soft light around it, and a narrow cross sheet so it never vanishes edge on
+  const wide = rows.map(([z, y, h]) => [z, y, h * 2.4 + 0.012]), none = [0, 0, 0], soft = k(col, 0.34);
+  const halo = [sheets(wide, [[-1, none], [-0.4, soft], [0.4, soft], [1, none]]), sheets(wide, [[-1, none], [0, soft], [1, none]], 'x')];
+  const merged = new THREE.BufferGeometry();
+  for (const n of ['position', 'color', 'normal']) { const a = halo.map(g => g.attributes[n].array), out = new Float32Array(a[0].length + a[1].length); out.set(a[0]); out.set(a[1], a[0].length); merged.setAttribute(n, new THREE.BufferAttribute(out, 3)); }
+  CY(stone, 0, 0, 0.03, 0, 0.028, 0.06, shade(hot.getHex(), 0.8), 4, { rx: PI / 2 }); stone.cyl(0, 0, -0.02, 0.028, 0, 0.04, hot.getHex(), { seg: 4, rx: PI / 2, glow: 1.5 });
+  c = { grip: grip.build(), body, halo: merged, col, stone: stone.build() };
   bladeCache.set(key, c); return c;
 }
+// The swing trail: recent positions of the ribbon's outer part in the world, drawn as a fading sheet.
+const TRAIL = 12, SUB = 4, LIFE = 0.16, tA = V3(), tB = V3(), tInv = new THREE.Matrix4();
+function swingTrail(owner, color, len) {
+  const n = (TRAIL - 1) * SUB * 6, geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3), col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+  geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setDrawRange(0, 0);
+  const mesh = new THREE.Mesh(geo, haloMat), hist = [], c = new THREE.Color(color);
+  mesh.frustumCulled = false; mesh.visible = false;
+  // world matrices are refreshed once before each frame is drawn, which is when the blade has its final pose
+  mesh.updateMatrixWorld = function (force) {
+    THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
+    const now = G.time, on = owner.userData.on || 0, last = hist[hist.length - 1];
+    if (!owner.visible || on < 0.5) { hist.length = 0; mesh.visible = false; return; }
+    if (last && now === last.t) return;
+    const m = this.matrixWorld, base = V3(0, 0, BLADE_Z + len * 0.25).applyMatrix4(m), tip = V3(0, 0, BLADE_Z + len * on).applyMatrix4(m), dir = tip.clone().sub(base).normalize();
+    if (last && (now < last.t || now - last.t > 0.2 || last.base.distanceTo(base) > 3)) hist.length = 0;
+    const prev = hist[hist.length - 1];
+    // only a turning blade leaves light behind: carrying it while running or flying does not
+    const k = prev ? smooth(3.5, 9, prev.dir.angleTo(dir) / (now - prev.t)) : 0;
+    hist.push({ t: now, base, tip, dir, k }); while (hist.length > TRAIL || now - hist[0].t > LIFE) hist.shift();
+    if (hist.length < 2) { mesh.visible = false; return; }
+    tInv.copy(m).invert();
+    let v = 0, lit = 0;
+    const point = (a, b, u, outer) => {
+      tA.lerpVectors(a.base, b.base, u); tB.lerpVectors(a.dir, b.dir, u).normalize();
+      if (outer) tA.addScaledVector(tB, lerp(a.tip.distanceTo(a.base), b.tip.distanceTo(b.base), u));
+      const fade = Math.max(0, 1 - (now - lerp(a.t, b.t, u)) / LIFE), I = fade * fade * lerp(a.k, b.k, u) * (outer ? 1.5 : 0.2);
+      tA.applyMatrix4(tInv); pos.setXYZ(v, tA.x, tA.y, tA.z); col.setXYZ(v, c.r * I, c.g * I, c.b * I); v++; lit = Math.max(lit, I);
+    };
+    for (let i = 0; i < hist.length - 1; i++) for (let q = 0; q < SUB; q++) {
+      const a = hist[i], b = hist[i + 1], u0 = q / SUB, u1 = (q + 1) / SUB;
+      point(a, b, u0, false); point(a, b, u0, true); point(a, b, u1, true); point(a, b, u0, false); point(a, b, u1, true); point(a, b, u1, false);
+    }
+    geo.setDrawRange(0, v); pos.needsUpdate = col.needsUpdate = true; mesh.visible = lit > 0.01;
+  };
+  return mesh;
+}
 export function buildBlade(opt = {}) {
-  const len = opt.len ?? 1.1, src = bladeParts(opt.color ?? 0xffb347, len), g = new THREE.Group(), ud = g.userData;
+  const len = opt.len ?? 1.1, color = opt.color ?? 0xffb347, src = bladeParts(color, len), g = new THREE.Group(), ud = g.userData;
   const part = n => { const o = new THREE.Group(); for (const m of src[n].children) { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; o.add(c); } g.add(o); return o; };
-  part('grip'); const rib = part('rib'), stone = part('stone'); rib.position.z = BLADE_Z;
+  part('grip'); const rib = new THREE.Group(); g.add(rib); const stone = part('stone'); rib.position.z = BLADE_Z;
+  rib.add(new THREE.Mesh(src.body, bladeMat), new THREE.Mesh(src.halo, haloMat));
+  g.add(swingTrail(g, color, len));
   ud.len = len;
   ud.setOn = k => { k = clamp(+k || 0, 0, 1); ud.on = k; rib.visible = k > 0.001; rib.scale.z = Math.max(k, 0.001); stone.position.z = BLADE_Z + len * k + lerp(0.02, 0.075, k); ud.tip = stone.position.z + 0.06; };
   ud.setOn(1);
