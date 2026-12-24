@@ -9,10 +9,11 @@ import { stat, vendorMul } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
 
 const hex = n => '#' + n.toString(16).padStart(6, '0');
-const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard' };
+const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
 const ROLE = ['Primary', 'Secondary', 'Accent'];
 const yard = () => Object.keys(VEH).filter(k => VEH[k].price > 0 && VEH[k].space);
@@ -202,10 +203,30 @@ export function openHangar(tab = 'fleet') {
       buy.disabled = own || G.credits < price;
     }
   }
+  function garage() {
+    const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
+    $('h3', '', body, `Garage: ${g.cars.length} of ${g.bays} bays`);
+    $('p', 'note', body, 'Hijack a car, set it down near any hangar, and give it new plates. A kept car is yours: call it from here, or with the call key when your ship is already beside you.');
+    if (v) {
+      const name = Cars.carName({ m: v.car.model }), card = $('div', 'card on', body), b = $('b', '', card); $('span', '', b, `${name} outside`); $('span', '', b, 'Stolen');
+      const why = Cars.full() ? 'No bay free.' : G.heat >= 1 ? 'Not while a patrol is looking for it.' : ''; $('small', '', card, why || 'New plates, new papers, a new and blameless past.');
+      button(card, `Keep it (${Cars.PLATES} cr)`, 'btn small', 'keep', () => done(Cars.keepCar(v), `The ${name.toLowerCase()} is yours`)).disabled = !!why || G.credits < Cars.PLATES;
+    }
+    if (!g.cars.length) $('p', 'note', body, 'Nothing kept yet.');
+    g.cars.forEach((car, i) => {
+      const o = Cars.outside(car), card = $('div', 'card', body), b = $('b', '', card), near = o && o.pos.distanceTo(P.pos) < 45; $('span', '', b, Cars.carName(car)); $('span', '', b, o ? near ? 'Outside' : 'Left in the city' : 'In its bay');
+      const acts = $('div', 'sw', card);
+      button(acts, 'Bring it here', 'btn small', 'car-' + i, () => { sh.close(); setTimeout(() => { if (!Cars.callCar(car)) audio.sfx('deny'); }, 60); }).disabled = near || G.zone !== 'city';
+      button(acts, `Sell (${Cars.salePrice(car)} cr)`, 'btn small', 'sell-' + i, () => done(Cars.sellCar(car), 'Sold. Nobody asked where it came from.'));
+      const sw = $('div', 'sw', card); $('small', '', card, `Respray ${Cars.RESPRAY} cr`);
+      for (const [name, n] of PALETTE) { const c = button(sw, null, 'btn chip', `r${i}-${n}`, () => done(Cars.respray(car, n))); c.style.background = hex(n); c.title = name; c.setAttribute('aria-label', name); c.setAttribute('aria-pressed', car.c === n); c.disabled = G.credits < Cars.RESPRAY; }
+    });
+    if (g.bays < Cars.BAYS[1]) button($('div', 'sw', body), `Rent another bay (${Cars.bayPrice()} cr)`, 'btn', 'bay', () => done(Cars.addBay())).disabled = G.credits < Cars.bayPrice();
+  }
   const draw = () => sh.redraw(body, () => {
     sub.textContent = `${pl ? pl.name + '. ' : ''}${G.credits} cr`;
     view.try = null;
-    ({ fleet, paint, mods, yard: shipyard })[view.tab]();
+    ({ fleet, paint, mods, yard: shipyard, garage })[view.tab]();
     side_();
   });
   const show = t => { if (t !== 'yard' && !owns(view.sel)) view.sel = G.ship; body.scrollTop = 0; draw(); };

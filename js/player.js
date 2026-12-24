@@ -35,6 +35,11 @@ G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
 let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
 export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
+// The hero in other colours: a new rig takes the old one's place
+export function dressHero(look = {}) {
+  const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
+  old.parent?.add(n); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
+}
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
   if (G.mode === 'foot') { dmg = soak(stat('dmgTaken', dmg)); if (dmg <= 0) return; }
@@ -124,7 +129,7 @@ export function hijack(c) {
   const got = takeCar(c), old = G.veh;
   if (old) { setCockpit(false); old.parked = true; G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); sendHome(old); }
   // forget stolen cars left far behind
-  for (const k of [...G.vehicles]) if (k.car && k.pos.distanceTo(got.pos) > 900) removeVehicle(k);
+  for (const k of [...G.vehicles]) if (k.car && !k.kept && k.pos.distanceTo(got.pos) > 900) removeVehicle(k);
   const v = makeVehicle('skycar', 'city', got.pos, Math.atan2(-got.vel.x, -got.vel.z), false, { model: got.model, color: got.color }); v.taken = true;
   P.pos.copy(got.pos); enter(v); v.vel.copy(got.vel); v.thr = clamp(got.vel.length() / v.D.max, 0, 1); camS.q.copy(v.q);
   ui.toast(`Hijacked a ${v.D.name.toLowerCase()}`, 'good');
@@ -279,7 +284,7 @@ export function interaction() {
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
-  for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned ? `Board the ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
+  for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down) consider(q, 2.1, .8, { t: `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }

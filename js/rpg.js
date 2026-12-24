@@ -208,6 +208,13 @@ export const rpgSave = () => JSON.parse(JSON.stringify(rpgState()));
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
+// One piece of gear from a save, or null if it is not one
+export function cleanGear(it) {
+  if (!it || typeof it !== 'object' || !BONUS[it.slot]) return null;
+  const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
+  for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
+  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: clamp(num(it.rarity) | 0, 0, 3), fx, desc: String(it.desc || base.desc || '') };
+}
 export function rpgLoad(saved) {
   const o = obj(saved), s = fresh();
   s.xp = clamp(num(o.xp), 0, xpFor(MAXLEVEL)); s.level = levelOf(s.xp); s.align = clamp(num(o.align), -100, 100);
@@ -222,11 +229,8 @@ export function rpgLoad(saved) {
   for (const [k, v] of Object.entries(obj(o.stats))) if (Number.isFinite(v)) s.stats[k] = v;
   const seen = new Set();
   for (const it of Array.isArray(o.inventory) ? o.inventory : []) {
-    if (s.inventory.length >= CAP || !it || !BONUS[it.slot] || !Number.isInteger(it.uid) || seen.has(it.uid)) continue;
-    const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
-    for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
-    seen.add(it.uid);
-    s.inventory.push({ id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: clamp(num(it.rarity) | 0, 0, 3), fx, desc: String(it.desc || base.desc || ''), uid: it.uid });
+    const g = cleanGear(it); if (s.inventory.length >= CAP || !g || !Number.isInteger(it.uid) || seen.has(it.uid)) continue;
+    seen.add(it.uid); s.inventory.push({ ...g, uid: it.uid });
   }
   s.uid = Math.max(num(o.uid, 1), 1, ...[...seen].map(u => u + 1));
   // saves from before the pack held anything but gear start with the same two medkits as a new game

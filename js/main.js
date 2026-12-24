@@ -15,6 +15,8 @@ import { missions } from './missions.js';
 import { initFinds, updateFinds } from './finds.js';
 import { initLoose, updateLoose } from './loose.js';
 import { initLiberation, updateLiberation, postMarkers, status as townStatus } from './liberation.js';
+import { callCar } from './garage.js';
+import { initSafehouses, updateSafehouses, applyCoat, homeStatus, homeMarkers } from './safehouse.js';
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
 import { quickTick } from './invui.js';
@@ -94,7 +96,7 @@ G.api = {
   interact(o) { const h = { ...o, pos: V3().copy(o.pos), remove() { const i = G.handles.indexOf(h); if (i >= 0) G.handles.splice(i, 1); } }; G.handles.push(h); return h; },
   capital(id) { const c = caps[id]; return c && { id, get subs() { return c.subs; }, pos: c.pos, get alive() { return c.alive && !c.dying; }, get shielded() { return !G.flags.coreOpen; }, setShield(b) { if (id === 'meridian') { b = b || G.story < 7; G.flags.coreOpen = !b; } for (const s of c.subs) if (s.type === 'core') s.inv = b && c.type === 'dreadnought'; }, destroy() { if (G.zone === 'space') killCap(c); else { c.alive = false; c.group.visible = false; } } }; },
   unlockCapital(id) { if (id !== 'meridian') return; G.flags.gensOpen = true; for (const s of caps[id].subs) if (s.type === 'gen') s.inv = false; },
-  playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
+  playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
   heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace, toCity, arrive,
   skipped() { denT = 0; }, effect, refresh: () => applyStats(),
   // the pack at a seller's prices; waits for the dialogue that asked to close
@@ -163,17 +165,21 @@ function ambient(dt) {
 function parked() { for (const pl of G.places) for (const k of pl.parked || []) makeVehicle(k.type, 'city', V3(k.x, k.y + VEH[k.type].rest, k.z), k.yaw).home = true; }
 let calling = null;
 function callShip() {
-  const v = myShip(); if (!v || G.mode !== 'foot' || calling) return; if (v.zone === G.zone && v.pos.distanceTo(P.pos) < 45) return ui.toast(`Your ${v.D.name} is right there`, 'info'); if (G.zone === 'space') { const pl = placeAt(P.pos), p = pl?.pads[0]; if (p) { v.zone = 'space'; roots.space.add(v.group); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(V3(0, 1, 0), Math.PI); sync(v); setBox(v); } return; }
-  const pl = placeAt(P.pos); let best = null, bd = 1e9; const test = (x, y, z) => { const r = v.D.r * .75, g = groundAt(x, y + 1, z); if (Math.abs(g - y) > .7) return; for (const o of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(groundAt(x + o[0], y + 1, z + o[1]) - g) > .6) return; if (raycast(V3(x, g + 1.5, z), V3(0, 1, 0), 60) < 60) return; const d = Math.hypot(x - P.pos.x, z - P.pos.z); if (d > 7 && d < bd) { bd = d; best = V3(x, g, z); } };
+  const v = myShip(); if (!v || G.mode !== 'foot' || calling) return; if (v.zone === G.zone && v.pos.distanceTo(P.pos) < 45) return callCar() || ui.toast(`Your ${v.D.name} is right there`, 'info'); if (G.zone === 'space') { const pl = placeAt(P.pos), p = pl?.pads[0]; if (p) { v.zone = 'space'; roots.space.add(v.group); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(V3(0, 1, 0), Math.PI); sync(v); setBox(v); } return; }
+  callIn(v);
+}
+// Bring craft v down on the nearest flat, open ground; false if there is none
+function callIn(v) {
+  if (calling) return false; const pl = placeAt(P.pos); let best = null, bd = 1e9; const test = (x, y, z) => { const r = v.D.r * .75, g = groundAt(x, y + 1, z); if (Math.abs(g - y) > .7) return; for (const o of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(groundAt(x + o[0], y + 1, z + o[1]) - g) > .6) return; if (raycast(V3(x, g + 1.5, z), V3(0, 1, 0), 60) < 60) return; const d = Math.hypot(x - P.pos.x, z - P.pos.z); if (d > 7 && d < bd) { bd = d; best = V3(x, g, z); } };
   if (pl) for (const p of pl.pads) test(p.x, p.y, p.z); for (let r = 9; r < 34 && bd > 34; r += 5) for (let a = 0; a < 6.28; a += .5) test(P.pos.x + Math.cos(a) * r, P.body.p.y, P.pos.z + Math.sin(a) * r);
-  if (!best) return ui.toast('No flat space for the ship. Find somewhere open.', 'bad'); v.zone = 'city'; roots.city.add(v.group); v.parked = false; v.box = null; calling = { v, t: 0, a: V3(best.x + 160, best.y + 190, best.z + 240), b: best.setY(best.y + v.D.rest) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio');
+  if (!best) { ui.toast('No flat space to land. Find somewhere open.', 'bad'); return false; } v.zone = 'city'; roots.city.add(v.group); v.parked = false; v.box = null; calling = { v, t: 0, a: V3(best.x + 160, best.y + 190, best.z + 240), b: best.setY(best.y + v.D.rest) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
 }
 function callTick(dt) { const c = calling; if (!c) return; c.t += dt / 4.5; const u = Math.min(1, c.t), e = 1 - Math.pow(1 - u, 3); c.v.pos.lerpVectors(c.a, c.b, e); c.v.pos.y = c.b.y + (c.a.y - c.b.y) * Math.pow(1 - u, 2); c.v.q.setFromAxisAngle(V3(0, 1, 0), Math.atan2(160, 240)); sync(c.v); if (u >= 1) { c.v.parked = true; setBox(c.v); calling = null; audio.sfx('dock'); } }
 
 // ------------------------------------------------------------ map
 function openMap() {
   document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const sp = G.zone === 'space', pl = placeAt(P.pos), h = heading();
-  const ps = sp ? [...Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({ id, name: c.name, x: c.pos.x, z: c.pos.z, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', p: c.pos })), { id: 'belt', name: BELT.name, x: BELT.p.x, z: BELT.p.z, blurb: BELT.blurb, kind: 'place', p: BELT.p }, { id: 'veyra', name: 'Veyra', x: 0, z: 0, blurb: 'Home. Skip to the edge of the air, then dive.', kind: 'place', p: V3(0, -2500, 0) }] : G.places.filter(p => p.zone === 'city').map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, blurb: [p.blurb, townStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
+  const ps = sp ? [...Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({ id, name: c.name, x: c.pos.x, z: c.pos.z, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', p: c.pos })), { id: 'belt', name: BELT.name, x: BELT.p.x, z: BELT.p.z, blurb: BELT.blurb, kind: 'place', p: BELT.p }, { id: 'veyra', name: 'Veyra', x: 0, z: 0, blurb: 'Home. Skip to the edge of the air, then dive.', kind: 'place', p: V3(0, -2500, 0) }] : G.places.filter(p => p.zone === 'city').map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const far = sp ? G.mode === 'fly' : G.mode === 'foot'; for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = far && q.dist > (sp ? 2600 : 200); }
   ui.map({ zone: G.zone, places: ps, player: { x: P.pos.x, z: P.pos.z, heading: h }, markers: missions.markers().filter(m => m.zone === G.zone).map((m, i, all) => ({ x: m.pos.x, z: m.pos.z, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) })),
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null, onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); }, onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, id === 'veyra' ? 0 : caps[id]?.r || 1400, q.name); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
@@ -191,7 +197,7 @@ function hud(dt) {
   Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: v?.thr, alt: v ? (G.zone === 'city' ? v.pos.y + 900 : null) : null, boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: missions.objective(), job: missions.jobObjective() || missions.callingObjective(), zoneName: pl?.name || (G.zone === 'space' ? 'Veyra orbit' : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   const mk = (p, label, kind) => ms.push(proj(p, { label, kind, dist: p.distanceTo(P.pos) }));
   beacon.visible = false; for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind)); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind)); else mk(V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), 'Descend to Veyra', shown(m.kind)); }
-  for (const m of postMarkers()) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
+  for (const m of [...postMarkers(), ...homeMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) { if (G.waypoint.pos.distanceTo(P.pos) < 150) G.waypoint = null; else mk(G.waypoint.pos, G.waypoint.label, 'way'); }
   if (G.mode === 'fly') { if (G.zone === 'city') { for (const p of G.places) if (p.zone === 'city' && p !== pl) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
@@ -229,7 +235,7 @@ export function step(dt) {
     updatePlayer(dt); callTick(dt);
     const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
-    updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); ambient(dt); musicTick(dt);
+    updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); updateSafehouses(dt); ambient(dt); musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); } else updateSpace(dt);
@@ -250,7 +256,7 @@ function frame(t) {
 }
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
-  audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined);
+  audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
@@ -258,7 +264,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initLoose(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLoose(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   document.getElementById('boot')?.remove(); showTitle(); ui.hud({ mode: 'title' });
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

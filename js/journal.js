@@ -106,7 +106,7 @@ const STAT = [
   ['deflects', 'Bolts deflected'], ['walked', 'Distance on foot', dist], ['flown', 'Distance flown', dist], ['chapters', 'Chapters finished'],
   ['jobs', 'Jobs done'], ['races', 'Races won'], ['earned', 'Credits earned'], ['deaths', 'Deaths'], ['districts', 'Districts visited'],
   ['codex', 'Codex entries'],
-  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'],
+  ['echoes', 'Listener echoes found'], ['crates', 'Lost cargo recovered'], ['posts', 'Dominion posts taken'], ['freed', 'Districts freed'], ['homes', 'Rooms bought'],
 ];
 export function bump(key, n = 1) {
   const s = journalState().stats; if (!Number.isFinite(n)) return s[key] || 0;
@@ -153,6 +153,7 @@ export const ACHIEVEMENTS = [
   A('level5', 'Getting Somewhere', 'Reach level 5.', s => s.level >= 5),
   A('level15', 'Seasoned', 'Reach level 15.', s => s.level >= 15),
   A('level30', 'Nothing Left to Prove', 'Reach level 30.', s => s.level >= 30),
+  A('home', 'A Door of One\'s Own', 'Buy a safehouse.', s => s.homes >= 1),
   A('calm', 'Still Water', 'Walk the Calm path.', s => s.align >= 30),
   A('fury', 'Short Fuse', 'Walk the Fury path.', s => s.align <= -30),
   A('sworn', 'Sworn In', 'Become sworn to any faction.', s => Math.max(...Object.values(s.standing)) >= 60),
