@@ -2,6 +2,12 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Side-work persistence (2026-12-24, branch `claude/confident-curie-aky70o`)
+
+- Passed on the final code: syntax check of every module; `node tests/jobsave.cjs` (a board job survives a reload and a death, dropping it sticks, a street encounter still ends on death, a calling chapter resumes at its checkpoint, a save without the new fields loads).
+- Passed before the last change to `js/missions.js` (which narrowed the death rewind): `node tests/saves.cjs`, all checks.
+- The test calls `respawn()` directly rather than being killed in play. Not run: the full suite, a kept job replayed to completion after a reload, the pit exclusion by itself.
+
 ## The Footings (2026-12-24, branch `claude/affectionate-lovelace-8pfz1p`)
 
 - Syntax check of every module; `node tests/footings.cjs` passed (walk graph, five lifts both ways by input, vendor, both jobs, map listing, save in format 2).
