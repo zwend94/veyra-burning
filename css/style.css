@@ -131,9 +131,9 @@ body.touch .pows { display: none; }
 .tbar.sh i { background: var(--teal); }
 .tgt.flip .tinfo { top: auto; bottom: 54px; }
 .mk { width: 0; height: 0; --c: var(--teal); }
-.mk.k-story { --c: var(--ember); } .mk.k-job { --c: #ffd36b; } .mk.k-enemy { --c: var(--violet); } .mk.k-ally { --c: var(--amber); } .mk.k-way { --c: var(--cream); }
+.mk.k-story { --c: var(--ember); } .mk.k-job { --c: #ffd36b; } .mk.k-enemy { --c: var(--violet); } .mk.k-ally { --c: var(--amber); } .mk.k-way { --c: var(--cream); } .mk.k-lift { --c: var(--cream); }
 .mk .ic { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid var(--c); transform: rotate(45deg); background: rgba(22, 10, 14, .55); }
-.mk.k-story .ic, .mk.k-job .ic { background: var(--c); }
+.mk.k-story .ic, .mk.k-job .ic, .mk.k-lift .ic { background: var(--c); }
 .mk.k-enemy .ic { transform: none; border: 0; background: var(--c); clip-path: polygon(0 10%, 100% 10%, 50% 100%); }
 .mk .ar { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; background: var(--c); clip-path: polygon(100% 50%, 10% 5%, 35% 50%, 10% 95%); display: none; }
 .mk.off .ar { display: block; }

@@ -170,7 +170,7 @@ export function initFootLifts() {
     const up = get(id), at = node(up, dx, dz), [cx, cz] = CAGES[i], low = V3(place.x + cx, place.y + .18, place.z + cz);
     const ends = [{ pl: up, front: V3(...at), ox: 0, oz: 1 }, { pl: place, front: low, ox: 0, oz: 1 }];
     const labels = [`Lift down to the Footings`, `Lift up to ${name}`];
-    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: labels[k], f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
+    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: labels[k], lift: col, f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
     // the upper gate: two solid posts behind the standing spot, a lintel and a lit board
     const [x, y, z] = at;
     for (const s of [-1, 1]) { K.box(x + s * 1.2, y + 1.6, z - 1.2, .2, 3.2, .2, 0x59605c, f); boxes.push({ x0: x + s * 1.2 - .12, x1: x + s * 1.2 + .12, y0: y, y1: y + 3.2, z0: z - 1.32, z1: z - 1.08 }); }

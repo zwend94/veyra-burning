@@ -324,6 +324,8 @@ function hud(s) {
     const m = ms[i], e = marker(i);
     show(e, true);
     if (e._k !== m.kind) { e._k = m.kind; e.className = 'mk k-' + m.kind; e._c = null; e._s && delete e._s.transform; }
+    const col = m.color != null ? '#' + m.color.toString(16).padStart(6, '0') : null;
+    if (e._col !== col) { e._col = col; if (col) e.style.setProperty('--c', col); else e.style.removeProperty('--c'); }
     const x = clamp(m.x, 28, W - 28), y = clamp(m.y, 28, Ht - 28);
     move(e, x, y); cls(e, 'off', !m.on); cls(e, 'left', x > W - 130);
     if (!m.on) sty(e.ar, 'transform', `rotate(${(m.angle || 0).toFixed(2)}rad)`);
