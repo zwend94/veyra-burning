@@ -102,6 +102,20 @@ Parallel: 2 and 6 are independent of each other. 4 and 5 both edit `js/missions.
 
 Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose steps depend on other state must rebuild it in `steps()`; a choice made before a `cp` step would be lost on reload (no quest step after a choice has `cp` today, keep it so or store the choice). `js/missions.js` is about 1000 lines and owned by the lead.
 
+## The Underground campaign, chapter 1 (`js/underground.js`)
+
+Design: `docs/UNDERGROUND_CAMPAIGN.md` (12 missions, four interests, three endings, a companion proposal; creative references only, IP original per `CONTRACT.md`). Built: chapter 1 only, job kind `ug1` ("Names on the Wall"), offered by Vessa Crome (`js/siltlife.js`), kept off the random board (`offBoard`), state in `G.flags.ug` (listed in `TABLES`), consequence flags `ug_kindling`, `ug_syndicate`, `ug_floor` (the last unlocks `choir_sheet` in Vessa's stock, `js/merchants.js`). Test: `node tests/underground.cjs` (in the suite).
+
+**Not done:** chapters 2-12, the companion, the three endings, and Phase 4 atmosphere (no new sound, light or set dressing). No screenshots; no independent `qa-engineer` or `visual-critic` review; no touch or gamepad pass. The test takes the bribe at the yard and the Floor at the decision, so the "Go in loud" fight and the Kindling and Syndicate branches are untested.
+
+## Underworld atmosphere and wildlife (`js/wildlife.js`; branch, not on `main`)
+
+- **What:** an `underworld` ambient bed and creature effects in `audio.js`; lamp-moths, gutter-skitters and drain-hounds in the five underground places named in `WILD_PLACES` (`footings`, `deeps`, `sumpward`, `cross`, `stillwater`); a Creatures Codex page; a chapter 1 closing banner. Design and limits: `docs/UNDERGROUND_CAMPAIGN.md` section 12.
+- **How it hooks in:** `updateWildlife(dt)` runs in the frame loop after `updateLoose`; it checks the place every 0.5 s through `G.api.placeAt` and builds or removes the animals on entry and exit. Hounds are `G.ents` entries (`kind: 'beast'`, `faction: 'wild'`, `angry: true`); `combat.js` calls their own `update`. Dens use the place's own `rng`, so no layout stream moves. Sealed interiors are `under` places too, so the whitelist is explicit rather than an `under` test.
+- **State:** none saved. Hounds return at full health on every visit and kills are not persisted.
+- **Not done:** no chapter uses the animals yet (the Reach that Lusk wants cleared is the obvious hook); no loot from a hound; no animals in the Silt or the Sump; no sound from the moths; gamepad and touch not tried.
+- **Tested:** `node tests/wildlife.cjs` (see QA_REPORT). The phone draw budget with the wildlife in place has not been seen to pass: run `node tests/budget.cjs phone` before relying on it.
+
 ## Kharuun (live; `js/kharuun.js`, `khland.js`, `khscene.js`, `khrover.js`, `khstory.js`)
 
 One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).

@@ -1,7 +1,7 @@
 // Journal: codex, statistics, log and achievements. Logic and text only; state lives in G.journal.
 import { G } from './core.js';
 
-export const CATEGORIES = { people: 'People', places: 'Places', factions: 'Factions', ships: 'Ships', hush: 'The Hush' };
+export const CATEGORIES = { people: 'People', places: 'Places', factions: 'Factions', ships: 'Ships', hush: 'The Hush', creatures: 'Creatures' };
 
 // ids match NPC, DISTRICTS, CAPS and VEH ids wherever one exists
 const E = (cat, id, title, text) => ({ id, cat, title, text });

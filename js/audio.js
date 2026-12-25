@@ -126,6 +126,21 @@ const SFX = {
     tone(V, { f: 1320, d: 0.5, amp: 0.1, atk: 0.02 });
     tone(V, { f: 1980, d: 0.4, amp: 0.06, atk: 0.03, det: 6 });
   },
+  drip(V) { // one drop into standing water
+    tone(V, { f: 1500, to: 620, sw: 0.05, d: 0.14, amp: 0.1, atk: 0.001, filt: { type: 'bandpass', f: 1200, q: 3 } });
+    tone(V, { f: 2300, to: 900, sw: 0.04, d: 0.09, amp: 0.04, atk: 0.001 });
+  },
+  skitter(V) { // quick claws on wet stone
+    for (let i = 0; i < 4; i++) nz(V, { d: 0.02, amp: 0.1, atk: 0.001, t: i * 0.045, filt: { type: 'bandpass', f: 3200 + i * 300, q: 2 } });
+  },
+  growl(V) { // low and rough, a dog that does not like the look of you
+    tone(V, { f: 74, to: 58, sw: 0.5, type: 'sawtooth', d: 0.7, amp: 0.2, atk: 0.06, filt: { type: 'lowpass', f: 420, q: 4 } });
+    nz(V, { d: 0.6, amp: 0.1, atk: 0.05, filt: { type: 'bandpass', f: 260, q: 2.5 } });
+  },
+  bite(V) { // a snap and a thud
+    nz(V, { d: 0.05, amp: 0.3, atk: 0.001, filt: { type: 'highpass', f: 1800 } });
+    tone(V, { f: 130, to: 70, sw: 0.08, d: 0.14, amp: 0.3, atk: 0.002 });
+  },
   hurt(V) {
     tone(V, { f: 160, to: 110, sw: 0.15, d: 0.16, amp: 0.4, atk: 0.003 });
     nz(V, { d: 0.1, amp: 0.2, filt: { type: 'lowpass', f: 600 } });
@@ -322,7 +337,7 @@ function engRig(k) {
 }
 
 // ---------------------------------------------------------------- ambience beds
-const BEDS = { city: 0.5, space: 0.55, interior: 0.45, kharuun: 0.4 };
+const BEDS = { city: 0.5, space: 0.55, interior: 0.45, kharuun: 0.4, underworld: 0.5 };
 
 function buildBeds() {
   const c = ctx;
@@ -358,6 +373,13 @@ function buildBeds() {
   lfo(0.045, 0.1, dustGain.gain);
   noise(filt('bandpass', 420, 0.6, dustGain));
   noise(filt('highpass', 2400, 0.5, gain(0.02, dust)));
+
+  // the underworld: no sky, so no wind. A low pump-hum under water seeping through stone, and slow pipe-creak
+  const under = bed('underworld'), humLp = filt('lowpass', 150, 0.9, under);
+  osc(41, humLp, 0.34); osc(61.7, humLp, 0.16); osc(82.4, humLp, 0.07);
+  lfo(0.05, 40, humLp.frequency);
+  const seep = gain(0.1, under); lfo(0.11, 0.05, seep.gain); noise(filt('bandpass', 1900, 1.6, seep));
+  const creak = gain(0.012, under); lfo(0.07, 0.01, creak.gain); noise(filt('bandpass', 310, 9, creak));
 }
 
 function horn(t) {
