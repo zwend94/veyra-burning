@@ -2,6 +2,31 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Full suite and three fixes (2026-12-25, pull request 38, live on `main`)
+
+- **Before**, full suite on `2e8170a`: 76 of 86. Failed: `m7`, `encounters`, `deeps`, `quest-rivalry`, `touch-phone-wide`, `journey`, `budget-desktop`, `story-a`, `-c`, `-d`.
+- **After**, full suite on `c962604` (merged as `c217f20`): 82 of 87, the extra job being `kharuun`, which passed. Nothing was accepted as a new baseline.
+- Game faults found and fixed: a side job's conversation steps were never delivered (the errand could not be finished); the rivalry meeting was placed at the Canopy; the lesson panel covered the Speed slider on landscape phones. The first two were reproduced without the fix. `journey` now passes every step, including both reloads.
+- Test faults fixed: `story` pressed the hangar terminal and did not match the freighter's heading; `encounters` ignored kill pay and pressed inside the dialogue's 180 ms; `deeps` predated the Footings lifts; the pilot never docked again after a death inside the Meridian; `quests` had no check on where Vantry is met.
+- Also seen to pass: `jobsave` (not in the suite); every opening lesson clear of the touch controls at 844x390 and 667x375 (a one-off probe, emulated).
+
+**The five failures in the run after:**
+
+| Job | What was seen | Cause |
+|---|---|---|
+| `budget-desktop` | Heap 256.5 to 272.8 MB, limit 245 | Live memory, not garbage: at 256.5 MB, about 150 MB was buffers, mostly geometry. Limit unchanged. |
+| `gfx-2` | `rain-flight` 101 draw calls; limit 100 (baseline 72) | 97 to 99 on three reruns: the scene sits at the limit. Passed in the run before. |
+| `encounters` | `dice/call out` loses standing and alignment | The pilot shoots bystanders (one failing run: one hit, one felled). Passes when none are hit. |
+| `interiors` | Garrison not cleared, player died, both tries | Not settled. Passed in the run before. |
+| `blade` | Focus not full after the wait, both tries | The player is dead by then. What killed them was not captured; passes most runs. |
+
+**Passed, but not cleanly:**
+
+- `m7` took 856 s of play with 11 deaths (baseline 143 s, none), 10 of them in the assault on the shield generators. Deaths in that assault varied widely between runs. Cause and human difficulty not settled.
+- `bounty` passed only on retry, in both full runs: its "no troops left" checks count every troop, and the survivors named were Dominion, which a warrant does not spawn.
+- `weapons`, `hushpowers` and `quest-escort` passed on retry in the first run only.
+- **Not run:** gamepad, a real phone, independent QA, a visual review.
+
 ## Kharuun (2026-12-24 and 25, live on `main`)
 
 - `node tests/kharuun.cjs` passes, every check, on `2e8170a`: skip drive and fly in, land at Ashwater, "The Dry Line" (rigged meter) by talk, driving and a fight, buy from Nim, reload, fly home, no page errors.

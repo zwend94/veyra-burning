@@ -2,6 +2,13 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: the dark-buoy errand can be finished (pull request 38)
+
+- "A Light for the Long Way" never delivered its conversations with Vane or Odessa, so it could not be completed. It can now.
+- The rivalry quest told you to set down at the Glass Market, then put its last meeting at the Canopy. The meeting is now at the market.
+- On landscape phones the opening's lesson panel covered the top of the Speed slider. It no longer does.
+- Several playtests that had fallen behind the game were brought up to date. The full suite passed 82 of 87 jobs on this code (`QA_REPORT.md`).
+
 ## 2026-12-25, live: flying to Kharuun works again
 
 The fix for the climb to orbit exposed a second fault: a ship arriving at Kharuun appeared above its ceiling and bounced straight back to orbit. It now arrives below it. Checked by flying in from orbit and climbing out of both planets.
