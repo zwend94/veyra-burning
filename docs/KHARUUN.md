@@ -2,7 +2,7 @@
 
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
-This document is the planetary design for all six regions and the five-act campaign. Only the first region and its introductory mission are built and live; see `HANDOFF.md`, "Kharuun", for what that covers and what has not been tested.
+This document is the planetary design for all six regions and the five-act campaign. Two regions are built: Ashwater with its introductory mission (Act 1), and Verdant Wells with Act 2; see `HANDOFF.md`, "Kharuun", for what that covers and what has not been tested.
 
 ## The six regions (provisional names)
 
@@ -13,7 +13,7 @@ This document is the planetary design for all six regions and the five-act campa
 5. **Forgotten Reach** — ruins older than any settlement here, part-buried in sand; Listener presence, echoes of the Hush, the reason the Dominion has a quiet interest in a world otherwise not worth their trouble.
 6. **Irongrave** — a spacecraft scrapyard turned boomtown; where Ashwater's water goes when there isn't enough, and where the Dominion's meters are read.
 
-Only Ashwater is built. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
+Ashwater and Verdant Wells are built. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
 
 ## The campaign: "The Thirsting World" (provisional title, five acts)
 
@@ -25,7 +25,9 @@ A planet defined by water scarcity, caught between Dominion metering, Verdant We
 4. **Irongrave's ledger.** The scrapyard town holds the real accounting of who has been shorted and by how much; a reckoning, not necessarily a fight, with whoever has been skimming.
 5. **The Thirsting World.** The planet-wide consequence of every earlier choice: whether Kharuun's water is metered, brokered, or freed, and what that does to its standing with the Dominion and the Hush both — mirroring, at planetary scale, the standing/alignment systems Veyra's campaign already uses.
 
-None of the five acts has mission code; this is the shape to build toward, written so a later session does not have to re-derive it.
+Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`); acts 3 to 5 are the shape to build toward, written so a later session does not have to re-derive it.
+
+**Act 2 as built.** Hadda sends the player east once the cistern fills. At Verdant Wells, Steward Ondrea Vael (the Reckoning) sets the player on the north canal, where Pike Hollin (sluice-keeper) names the Cinder Line, Redscar outlaws, as the ones tapping the weir. At the weir the choice is a fight or a bucket-a-day bargain; Ondrea pays differently for each (700 against 450 credits, different standing), and Hadda hears the terms and pays 350. Sera Quillon runs the Wells' market (merchant `sera`). The choice is saved in `G.flags.kharuun.act2.choice` so later acts can read it. Verdant Wells is a stadium-shaped extension of the playable ground east of Ashwater: `khland.js` `fence`/`axisDist` bound it, `greenness` and the terraced hill make it green, `khwells.js` draws the settlement into its own group that is hidden beyond 1500 m.
 
 ## Architecture notes for continuing this work
 

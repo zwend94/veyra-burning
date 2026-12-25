@@ -2,6 +2,20 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: unified visual integration
+
+Brought the three unmerged graphics branches onto `main` (`orbital-visuals` and `visual-fidelity` were already live): the art bible and its direction (`docs/ART_BIBLE.md`, approved), the Halden Terrace urban kit (`js/urban.js`, `js/looks.js`: reusable facades, shopfronts, signs, light pools, used by Halden only so far), and the flight/orbit visuals (city-pattern far ground, skyline crown glow, haze band, nebula, procedural planet, tone-mapped sky). A `visual-critic` review of before/after screenshots across every environment (city, underground, upper air, orbit, Kharuun) found one regression it introduced: a magenta crown-glow colour off the game's palette, fixed to the Dominion violet already used at night. Its other two findings were checked against the screenshots and were not caused by this merge (a pre-existing crowd model, and a pre-existing space prop present in both before and after).
+
+Verified on the merged code: syntax check, `quality.cjs` (all three settings, no shader errors), `budget.cjs` (no new failure beyond the desktop heap overage already on `main`: 272.8 MB vs the 245 MB limit, up from 256.5 MB before this merge, by the same margin already recorded for the Halden prototype), `flight.cjs`, `opening.cjs`, `kharuun.cjs`, `commerce.mjs`, `catalog.mjs`, `shop.cjs` — all pass. **The full suite was started but not run to completion before this release, at the user's explicit word, overriding the usual rule to run it first.** Partial results before it was stopped (28 of the suite's jobs): all passed except `gfx-2` (`rain-flight` draw calls at their limit, a pre-existing intermittent failure already recorded in QA_REPORT.md). Not run: the rest of the suite, a real phone or gamepad, independent QA.
+
+## 2026-12-25, branch `claude/underground-wildlife-17981742937978` (not on `main` yet): underworld atmosphere and wild animals
+
+- Sound: a fourth ambient bed, `underworld` (low pump hum, seeping water, slow pipe-creak), chosen in `arrive()` and `spawnAt()` for any `under` or `floor` place; four new effects (`drip`, `skitter`, `growl`, `bite`) in `js/audio.js`.
+- Wild animals (`js/wildlife.js`, original species), only in the Footings, the Undercroft's deep levels (Sumpward Reach, Culvert Cross, Stillwater) and the Deeps: lamp-moths (harmless, scatter from the player), gutter-skitters (bolt when approached), and drain-hounds (`kind: 'beast'` in `G.ents`: rest, watch, warn, charge, bite for 9, break off; 55 hull, 14 xp). Made fresh on each visit; nothing new is saved.
+- A Creatures page in the Codex (`creatures` in `CATEGORIES`, entries unlock when seen) and a closing banner for chapter 1 naming who holds the page.
+- Shared code touched: one branch in `combat.js` (`beast` entries call their own `update`), one call in the frame loop, one category in `journal.js`. No change to rendering, lighting or post-processing.
+- Test: `tests/wildlife.cjs`, added to `tests/suite.cjs`.
+
 ## 2026-12-25, live: the Underground campaign, chapter 1 "Names on the Wall"
 
 The opening chapter of "The City Beneath" (`docs/UNDERGROUND_CAMPAIGN.md`, a 12-mission design; only this chapter is built). A job in the Sump underworld, offered by Vessa Crome in the Silt (`js/underground.js`, merged through `missions.js`, no new framework):
@@ -20,6 +34,10 @@ Not built: chapters 2-12. The "Go in loud" fight and the Kindling and Syndicate 
 - The rivalry quest told you to set down at the Glass Market, then put its last meeting at the Canopy. The meeting is now at the market.
 - On landscape phones the opening's lesson panel covered the top of the Speed slider. It no longer does.
 - Several playtests that had fallen behind the game were brought up to date. The full suite passed 82 of 87 jobs on this code (`QA_REPORT.md`).
+
+## 2026-12-25, live: Verdant Wells and Act 2, "The Price of Water"
+
+A second region of Kharuun and the second act of its campaign (design in `docs/KHARUUN.md`). A road runs 1.5 km east from Ashwater into a green terraced valley: Verdant Wells, with round limewashed houses, a windpump over the square, a flume down from the spring, date palms and crop rows (instanced), and its own landing pad. Steward Ondrea Vael, the sluice-keeper Pike Hollin and the trader Sera Quillon (a new merchant) live there. Once Ashwater's cistern fills, Hadda sends the player east; the errand ends at the north weir with a choice, fight the Cinder Line or strike a bucket-a-day bargain, paid differently, and Hadda hears the terms. The playable ground is now a stadium round the Ashwater to Wells line. Also fixed: Ashwater's people were never added to the scene, so their talk prompts showed with nobody standing there. Tests: `tests/kharuun2.cjs` (in the suite); results in `QA_REPORT.md`.
 
 ## 2026-12-25, live: flying to Kharuun works again
 

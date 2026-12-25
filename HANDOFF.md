@@ -20,6 +20,10 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
+- Flight and orbit prototype (branch `feature/art-flight`, not merged, based on `feature/art-halden`): `js/city.js` (far ground, sky, haze, trails) and `js/space.js` (planet); measurements and open defects in `QA_REPORT.md`, "Prototype B".
+- Halden Terrace prototype (branch `feature/art-halden`, awaiting approval, not merged): urban kit in `js/urban.js` and `js/looks.js`; measurements in `QA_REPORT.md`, "Prototype A".
+- `budget.cjs` fails on `main` at `21385ed`: Stillwater draw calls, and desktop heap over 245 MB in every scene (`QA_REPORT.md`, "Art bible baseline").
+
 | What | State |
 |---|---|
 | Full suite, 2026-12-25: 82 of 87 | `budget-desktop` (heap over 245 MB), `gfx-2` (`rain-flight` at its draw limit), `encounters` dice (the pilot shoots bystanders), `interiors` and `blade` (intermittent). `QA_REPORT.md`, "Full suite and three fixes". |
@@ -104,15 +108,23 @@ Design: `docs/UNDERGROUND_CAMPAIGN.md` (12 missions, four interests, three endin
 
 **Not done:** chapters 2-12, the companion, the three endings, and Phase 4 atmosphere (no new sound, light or set dressing). No screenshots; no independent `qa-engineer` or `visual-critic` review; no touch or gamepad pass. The test takes the bribe at the yard and the Floor at the decision, so the "Go in loud" fight and the Kindling and Syndicate branches are untested.
 
-## Kharuun (live; `js/kharuun.js`, `khland.js`, `khscene.js`, `khrover.js`, `khstory.js`)
+## Underworld atmosphere and wildlife (`js/wildlife.js`; branch, not on `main`)
 
-One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
+- **What:** an `underworld` ambient bed and creature effects in `audio.js`; lamp-moths, gutter-skitters and drain-hounds in the five underground places named in `WILD_PLACES` (`footings`, `deeps`, `sumpward`, `cross`, `stillwater`); a Creatures Codex page; a chapter 1 closing banner. Design and limits: `docs/UNDERGROUND_CAMPAIGN.md` section 12.
+- **How it hooks in:** `updateWildlife(dt)` runs in the frame loop after `updateLoose`; it checks the place every 0.5 s through `G.api.placeAt` and builds or removes the animals on entry and exit. Hounds are `G.ents` entries (`kind: 'beast'`, `faction: 'wild'`, `angry: true`); `combat.js` calls their own `update`. Dens use the place's own `rng`, so no layout stream moves. Sealed interiors are `under` places too, so the whitelist is explicit rather than an `under` test.
+- **State:** none saved. Hounds return at full health on every visit and kills are not persisted.
+- **Not done:** no chapter uses the animals yet (the Reach that Lusk wants cleared is the obvious hook); no loot from a hound; no animals in the Silt or the Sump; no sound from the moths; gamepad and touch not tried.
+- **Tested:** `node tests/wildlife.cjs` (see QA_REPORT). The phone draw budget with the wildlife in place has not been seen to pass: run `node tests/budget.cjs phone` before relying on it.
 
-**Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is in `tests/suite.cjs`.
+## Kharuun (`js/kharuun.js`, `khland.js`, `khscene.js`, `khwells.js`, `khrover.js`, `khstory.js`, `khact2.js`)
+
+Two regions of the planned six. Ashwater spaceport and the desert around it is live on `main`: three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). **Verdant Wells and Act 2, "The Price of Water"** (built on `feature/kharuun-verdant-wells`, pushed to `main` at the user's word, see `CHANGELOG.md`): a green terraced valley 1.5 km east along a road, a limewashed settlement with a windpump, flume and palms, three more people (Ondrea Vael, Pike Hollin, Sera Quillon), a second merchant, a mission with a fight-or-bargain choice, a second landing pad (place `wells`) and map entries. The playable ground is now a stadium round the Ashwater to Wells line. State: `G.flags.kharuun.act2` (`step`, `choice`). Also fixed: the Ashwater people were never added to the scene (their talk prompts showed, nobody stood there); `khstory.js` now adds them. Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
+
+**Checked:** `tests/kharuun.cjs` and `tests/kharuun2.cjs` (see `QA_REPORT.md` for their last results). Both are in `tests/suite.cjs`.
 
 **Not checked:** gamepad; a real phone; independent QA or visual review.
 
-**Unfinished:** the other five regions and the five-act campaign are design only (`docs/KHARUUN.md`).
+**Unfinished:** Glass Expanse, Redscar Canyon, Forgotten Reach, Irongrave and acts 3 to 5 are design only (`docs/KHARUUN.md`); the terrace risers are too steep for the Dustrunner and the spring on the hill's crown is for looking at, not reaching.
 
 **Shared files it touched:** `world.js` (per-zone height floors), `player.js`, `main.js`, `missions.js` (Veyra's story waits while away), `journal.js`, `audio.js`, `hangar.js`, `css/style.css`.
 

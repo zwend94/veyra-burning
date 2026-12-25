@@ -27,7 +27,7 @@ const ASK = {
 };
 
 export function createUnderground(H) {
-  const { step, worth, posOf, toast, converse, choose, sway, stands, npcName } = H;
+  const { step, worth, posOf, toast, converse, choose, sway, stands, npcName, banner } = H;
   const st = () => (G.flags.ug ||= { leads: {} });
   const spotOf = (place, k) => { const s = G.api.place(place)?.spots?.[k]; return s ? V3(s.x, s.y, s.z) : posOf(place); };
   const npcOf = id => { const p = G.api.npcPos(id); return p ? V3(p.x, p.y, p.z) : posOf('silt'); };
@@ -97,7 +97,7 @@ export function createUnderground(H) {
       return { title: 'Names on the Wall', reward: worth(260, 2200),
         desc: 'Three satchels on the belt, three names that do not add up, and a wall at the tally house that keeps growing. Somebody down here is going missing, and nobody up top has noticed.',
         steps: () => [leadStep('tallant'), leadStep('dessa'), leadStep('lusk'), yardStep(), decideStep()],
-        win: () => { st().ch = 1; st().done = 1; } };
+        win: () => { st().ch = 1; st().done = 1; banner('Names on the Wall', { kindling: 'The page has gone up to the Kindling.', syndicate: 'The page is in the Syndicate\'s hands.', floor: 'The page stays on the Floor.' }[st().holder] || ''); } };
     },
   };
   return { npc: {}, names: {}, deeds: { ug1: [0] }, jobs: JOBS, services: () => null, locked: () => false, ids: [] };

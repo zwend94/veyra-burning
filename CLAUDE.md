@@ -10,7 +10,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
 - `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
 - `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
-- `docs/COMMERCIAL_STRATEGY.md` and `docs/VISUAL_STANDARDS.md`: the business model and the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
+- `docs/COMMERCIAL_STRATEGY.md`: the business model. `docs/VISUAL_STANDARDS.md`: how visual work is judged; `docs/ART_BIBLE.md`: the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
 - `docs/lore/CANON.md`: the universe bible's index (history, factions, characters, the Hush, story architecture, secrets). The canon of the fiction, labelled established, proposed, disputed or open; read it before writing any dialogue, codex entry, place or character name. The campaign designs it serves are `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md`.
 
 ## Working rules
@@ -105,6 +105,8 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 **Rewards.** Chapters (`finishStory`), jobs (`endJob`) and calling chapters (`hush`) pay credits, add XP, `bump` journal statistics and call `lootJob(kind)`; alignment and standing come from `JOB_DEEDS[kind]` or `CHAPTER_STANDING`. A kind with no `JOBLOOT` or `JOBFINDS` row in `rpg.js` leaves no materials or pack item. Contracts count the journal statistics, so new activity counts toward them only if it `bump`s them.
 
 **What a save holds.** `snapshot` in `js/main.js` writes it. `begin` copies the `FIELDS` list back into `G` and applies `step`, `job`, `hstep`, `heat` and `t`; `rpgx` (role-playing and journal) goes through `rpgui.js`. `G.flags` is saved whole, so new persistent state belongs there; a flag holding a table is listed in `TABLES` in `js/saves.js`, and `upgrade` there cleans optional fields.
+
+**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
 
 **Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`.
 
