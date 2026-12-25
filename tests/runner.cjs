@@ -12,9 +12,22 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 //   incomplete   never reached a final state (the suite was interrupted, or the runner itself failed on it)
 const KINDS = ['pass', 'fail', 'signal', 'timeout', 'spawn-error', 'incomplete'];
 
-// Every job runs in its own process group, so a browser or helper it starts is stopped with it.
+// Every job runs in its own process group. Playwright starts its browser in a process group of its own, so the runner
+// also tracks every descendant of a job (from /proc, every 2 s and before each kill, keyed by start time so a reused
+// pid is never hit) and kills those too. Without /proc (not Linux) only the group is killed.
 const live = new Set();
-function killGroup(c, sig) { try { process.kill(-c.pid, sig); } catch { try { c.kill(sig); } catch { } } }
+const stat = pid => { try { const s = fs.readFileSync(`/proc/${pid}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); return { ppid: +f[1], start: f[19], zombie: f[0] === 'Z' }; } catch { return null; } };
+function descendants(root) {
+  let all; try { all = fs.readdirSync('/proc').filter(d => /^\d+$/.test(d)).map(Number); } catch { return []; }
+  const kids = new Map(); for (const pid of all) { const s = stat(pid); if (s) (kids.get(s.ppid) || kids.set(s.ppid, []).get(s.ppid)).push([pid, s.start]); }
+  const out = [], todo = [root]; while (todo.length) for (const [pid, start] of kids.get(todo.pop()) || []) { out.push([pid, start]); todo.push(pid); } return out;
+}
+function track(c) { if (!c.pid) return; c.tree = c.tree || new Map(); for (const [pid, start] of descendants(c.pid)) c.tree.set(pid, start); }
+function killGroup(c, sig) {
+  if (!c.pid) return; if (!c.ended) track(c); // after exit the pid may be reused: use only what was tracked
+  try { process.kill(-c.pid, sig); } catch { try { c.kill(sig); } catch { } }
+  for (const [pid, start] of c.tree || []) { const s = stat(pid); if (s && s.start === start && !s.zombie) try { process.kill(pid, sig); } catch { } }
+}
 
 // Runs one command with a hard lifetime: timeoutMs, then SIGTERM, graceMs later SIGKILL, and if its pipes are still
 // held open after that (a process that left the group), the result is returned anyway as a timeout. Never hangs.
@@ -24,7 +37,7 @@ function runProc(cmd, args, o = {}) {
     let out = '', settled = false, timedOut = false, exited = null, spawnErr = null, c; const timers = [];
     const later = (ms, f) => timers.push(setTimeout(f, ms));
     const finish = note => {
-      if (settled) return; settled = true; for (const t of timers) clearTimeout(t); if (c) { live.delete(c); killGroup(c, 'SIGKILL'); c.stdout?.destroy(); c.stderr?.destroy(); }
+      if (settled) return; settled = true; for (const t of timers) { clearTimeout(t); clearInterval(t); } if (c) { live.delete(c); killGroup(c, 'SIGKILL'); c.stdout?.destroy(); c.stderr?.destroy(); }
       const [code, signal] = exited || [null, null];
       const kind = spawnErr ? 'spawn-error' : timedOut ? 'timeout' : signal ? 'signal' : code === 0 ? 'pass' : code != null ? 'fail' : 'incomplete';
       if (note) out += `\n[runner] ${note}`;
@@ -32,10 +45,10 @@ function runProc(cmd, args, o = {}) {
     };
     try { c = spawn(cmd, args, { cwd, env, detached: process.platform !== 'win32', stdio: [stdin != null ? 'pipe' : 'ignore', 'pipe', 'pipe'] }); }
     catch (e) { spawnErr = e; return finish(`spawn failed: ${e.message}`); }
-    live.add(c);
+    live.add(c); track(c); const tick = setInterval(() => track(c), 2000); timers.push(tick);
     c.on('error', e => { if (!exited) { spawnErr = e; finish(`spawn failed: ${e.message}`); } });
     c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d);
-    c.on('exit', (code, signal) => { exited = [code, signal]; killGroup(c, 'SIGKILL'); later(3000, () => finish('pipes still open 3 s after exit; closed by the runner')); });
+    c.on('exit', (code, signal) => { exited = [code, signal]; c.ended = true; killGroup(c, 'SIGKILL'); later(3000, () => finish('pipes still open 3 s after exit; closed by the runner')); });
     c.on('close', () => finish());
     if (stdin != null) { c.stdin.on('error', () => { }); c.stdin.end(stdin); }
     later(timeoutMs, () => {
@@ -121,7 +134,7 @@ async function runJob(job, ctx) {
     rec.unavailable.push(...unavailable(r.out || '')); return r;
   };
   let r = await attempt();
-  if (r.kind !== 'pass' && job.retry) {
+  if (r.kind !== 'pass' && job.retry && !ctx.stopped) {
     rec.notes.push(`first try ${r.kind}${r.code != null ? ' (exit ' + r.code + ')' : ''}${r.signal ? ' (' + r.signal + ')' : ''}: ${why(r.out)}`);
     const again = await attempt();
     if (again.kind === 'pass') { rec.status = 'flaky'; rec.problems.push(`${job.name}: flaky, failed the first try (${r.kind}) and passed on retry`); r = again; }
@@ -174,8 +187,8 @@ async function runSuite(opts) {
   const logs = path.join(shots, 'logs'); fs.mkdirSync(logs, { recursive: true });
   const loaded = loadBaseline(baseline);
   if (loaded.error) { log('BAD   ' + loaded.error); return { code: 2, recs: [], summary: { error: loaded.error } }; }
-  const ctx = { shots, logs, base: loaded.base }, recs = new Map(), q = [...jobs]; if (loaded.note) log('note  ' + loaded.note);
-  let stopped = null; const stop = sig => { if (stopped) return; stopped = sig; q.length = 0; killAll(); log(`note  interrupted by ${sig}: stopping every job`); };
+  const ctx = { shots, logs, base: loaded.base }, recs = new Map(), q = [...jobs].sort((a, b) => (b.slow ? 1 : 0) - (a.slow ? 1 : 0)); // longest jobs first, as before if (loaded.note) log('note  ' + loaded.note);
+  let stopped = null; const stop = sig => { if (stopped) { killAll(); log(`note  second ${sig}: exiting now`); process.exit(130); } stopped = ctx.stopped = sig; q.length = 0; killAll(); log(`note  interrupted by ${sig}: stopping every job, no retries (again to exit at once)`); };
   const onSig = ['SIGINT', 'SIGTERM', 'SIGHUP'].map(s => { const f = () => stop(s); process.on(s, f); return [s, f]; });
   try {
     await Promise.all(Array.from({ length: Math.max(1, parallel) }, async () => {

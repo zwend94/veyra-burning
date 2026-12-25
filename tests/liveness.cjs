@@ -11,10 +11,11 @@
 //   loop-stopped  no frame ran in the window: the production frame loop is dead (a freeze)
 //   clock-stalled frames run but the clock stands still while nothing pauses it (a freeze)
 //   slow          both advance, but slower than minFps (reported, judged by the caller)
+// A stall longer than maxStallMs anywhere inside the window counts as a freeze, even if the counters moved overall.
 const LEGIT = ['running', 'paused', 'loading', 'hidden', 'slow'], FROZEN = ['loop-stopped', 'clock-stalled'];
 
 function classify(samples, o = {}) {
-  const { minFps = 2, minWindowMs = 1500 } = o;
+  const { minFps = 2, minWindowMs = 1500, maxStallMs = 1000 } = o;
   if (!Array.isArray(samples) || samples.length < 2) return { state: 'no-data', why: 'fewer than two samples' };
   for (const s of samples) for (const k of ['at', 'frames', 'gtime']) if (typeof s[k] !== 'number' || !Number.isFinite(s[k])) return { state: 'no-data', why: `sample without a valid ${k}` };
   const a = samples[0], z = samples[samples.length - 1], ms = z.at - a.at, frames = z.frames - a.frames, clock = z.gtime - a.gtime;
@@ -28,6 +29,16 @@ function classify(samples, o = {}) {
     if (samples.every(s => s.loading)) return { state: 'loading', why: 'boot or fade the whole window', ...info };
     return { state: 'clock-stalled', why: `${frames} frames but the game clock did not move, and nothing paused it`, ...info };
   }
+  // a freeze inside the window: the longest run of samples with no new frame, or with a standing clock that nothing paused
+  let loopGap = 0, clockGap = 0;
+  for (let i = 1, f0 = a, c0 = a; i < samples.length; i++) {
+    const s = samples[i];
+    if (s.frames > f0.frames || s.loading) f0 = s; else loopGap = Math.max(loopGap, s.at - f0.at);
+    if (s.gtime > c0.gtime || s.frozen || s.loading) c0 = s; else clockGap = Math.max(clockGap, s.at - c0.at);
+  }
+  info.loopGap = loopGap; info.clockGap = clockGap;
+  if (loopGap > maxStallMs) return { state: 'loop-stopped', why: `no frame for ${loopGap} ms inside the window`, ...info };
+  if (clockGap > maxStallMs) return { state: 'clock-stalled', why: `the clock stood still for ${clockGap} ms with nothing pausing it`, ...info };
   if (fps < minFps) return { state: 'slow', why: `${info.fps} frames a second, under ${minFps}`, ...info };
   return { state: 'running', why: '', ...info };
 }
@@ -38,8 +49,9 @@ function pictures(samples, o = {}) {
   const { minLum = .02, minCon = .01, minDistinct = 2 } = o;
   const ok = (samples || []).filter(s => s && typeof s.lum === 'number' && typeof s.hash === 'number');
   if (!ok.length) return { ok: false, why: 'no picture could be read' };
-  const distinct = new Set(ok.map(s => s.hash)).size, dark = ok.filter(s => s.lum < minLum || s.con < minCon).length;
-  if (dark === ok.length) return { ok: false, why: `every picture blank or flat (${ok.length})`, distinct };
+  const blank = s => s.lum < minLum || s.con < minCon, seen = ok.filter(s => !blank(s)), distinct = new Set(seen.map(s => s.hash)).size, dark = ok.length - seen.length;
+  if (!seen.length) return { ok: false, why: `every picture blank or flat (${ok.length})`, distinct };
+  if (dark > ok.length / 2) return { ok: false, why: `${dark} of ${ok.length} pictures blank or flat`, distinct };
   if (distinct < minDistinct) return { ok: false, why: `the picture did not change (${distinct} distinct of ${ok.length})`, distinct };
   return { ok: true, why: '', distinct, blank: dark };
 }

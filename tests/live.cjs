@@ -32,6 +32,8 @@ const FAULTS = {
 
 (async () => {
   let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; }, fmt = c => `${c.state}${c.why ? ' (' + c.why + ')' : ''}, ${c.frames} frames, clock +${c.clock}s in ${c.ms} ms, ${c.fps} fps`;
+  // a page whose main thread is blocked never answers p.evaluate: end with a verdict instead of waiting for the suite's limit
+  const deadline = setTimeout(() => { console.log('FAIL  the page stopped answering for 150 s: a frozen main thread'); process.exit(1); }, 150000); deadline.unref();
   if (fault && !FAULTS[fault]) { console.log(`FAIL  unknown VB_LIVE_FAULT ${fault}`); process.exit(1); }
   const [b, p] = await require('./lib.cjs').open({ ...view, live: true, init: [instrument] });
   try {

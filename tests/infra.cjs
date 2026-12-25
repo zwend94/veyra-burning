@@ -28,6 +28,8 @@ const F = {
   mission: fixture('mission', `const fs = require('fs'), path = require('path'), [dir, n, body, code] = process.argv.slice(2); if (body !== 'MISSING') fs.writeFileSync(path.join(dir, 'campaign' + n + '.json'), body); process.exitCode = +code || 0`),
   // first try writes a valid result then fails; the retry passes and writes nothing
   stale: fixture('stale', `const fs = require('fs'), path = require('path'), [dir, n, st] = process.argv.slice(2), k = fs.existsSync(st) ? 1 : 0; fs.writeFileSync(st, '1'); if (!k) { fs.writeFileSync(path.join(dir, 'campaign' + n + '.json'), JSON.stringify({ done: true, t: 10, deaths: 0, stuck: 0 })); process.exitCode = 1; }`),
+  // like Playwright: starts a 'browser' in a process group of its own, then hangs ignoring SIGTERM
+  browser: fixture('browser', `const { spawn } = require('child_process'); const c = spawn(process.execPath, ['-e', "process.on('SIGTERM',()=>{}); setInterval(()=>{},1e6)"], { detached: true, stdio: 'ignore' }); require('fs').writeFileSync(process.argv[2], String(c.pid)); process.on('SIGTERM', () => {}); setInterval(() => {}, 1e6)`),
   unavail: fixture('unavail', `console.log('UNAVAILABLE heap: no performance.memory'); console.log('ok    rest')`),
 };
 const node = (f, ...a) => ({ timeoutMs = 60000, graceMs = 1000 } = {}) => runProc(process.execPath, [f, ...a], { timeoutMs, graceMs });
@@ -46,6 +48,9 @@ async function processes() {
   const pidf = path.join(TMP, 'orphan.pid'); t = Date.now(); r = await node(F.orphan, pidf)({ timeoutMs: 20000 }); const kid = +fs.readFileSync(pidf, 'utf8'); await sleep(300);
   ok(r.kind === 'pass' && Date.now() - t < 8000 && !alive(kid), `a stuck child left behind is killed and the job still ends (${r.kind}, ${Date.now() - t} ms, child ${alive(kid) ? 'ALIVE' : 'gone'})`);
   if (alive(kid)) try { process.kill(kid, 'SIGKILL'); } catch { }
+  const bpid = path.join(TMP, 'browser.pid'); t = Date.now(); r = await node(F.browser, bpid)({ timeoutMs: 2500, graceMs: 500 }); const bk = +fs.readFileSync(bpid, 'utf8'); await sleep(300);
+  ok(r.kind === 'timeout' && !alive(bk), `a browser started in its own process group is killed with its job (${r.kind}, ${Date.now() - t} ms, browser ${alive(bk) ? 'ALIVE' : 'gone'})`);
+  if (alive(bk)) try { process.kill(bk, 'SIGKILL'); } catch { }
 }
 
 // A disposable suite: its own shots folder and baseline file.
@@ -119,6 +124,8 @@ async function suites() {
   ok(!fs.readdirSync(s.dir).some(f => /\.tmp-/.test(f)), 'the baseline is written through a temporary file that does not remain');
 
   console.log('-- interruption');
+  { const t0 = Date.now(), p1 = suite(() => [job('hang', F.hang, [], { timeoutMs: 20000 })], BASE, { accept: true }); await sleep(700); process.emit('SIGINT'); const s1 = await p1;
+    ok(s1.code === 130 && s1.recs[0].attempts.length === 1 && Date.now() - t0 < 5000 && s1.after === s1.before, `an interrupt does not start a retry (${s1.recs[0].attempts.length} attempt, ${Date.now() - t0} ms, exit ${s1.code})`); }
   const p = suite(() => [job('hang', F.hang, [], { timeoutMs: 60000, retry: false }), job('later', F.pass)], BASE, { accept: true });
   await sleep(700); process.emit('SIGINT'); s = await p;
   ok(s.code === 130 && status(s, 'hang') === 'incomplete' && s.after === s.before, `an interrupted run stops its jobs, reports them incomplete and saves nothing (exit ${s.code}, ${s.recs.map(r => r.name + ' ' + r.status)})`);
@@ -138,11 +145,15 @@ function live() {
   ok(st(run(9, i => S(i, { frames: 0, gtime: 0, loading: true }))) === 'loading', 'the boot screen is loading, not a freeze');
   ok(st(run(9, i => S(i, { frames: 0, hidden: i === 3 }))) === 'hidden', 'a hidden page gets no verdict');
   ok(st(run(9, i => S(i, { frames: i >> 2 }))) === 'slow', 'one frame a second is reported as slow');
+  ok(st(run(13, i => S(i, { frames: i < 12 ? 0 : 60, gtime: i < 12 ? 0 : 3 }))) === 'loop-stopped', 'a 2.75 s freeze inside the window is caught though the counters moved overall');
+  ok(st(run(13, i => S(i, { gtime: i < 2 ? i * .25 : i < 9 ? .5 : i * .25 }))) === 'clock-stalled', 'a 1.75 s standing clock inside the window, with nothing paused, is a freeze');
+  ok(st(run(13, i => S(i, { gtime: i < 4 ? i * .25 : i < 9 ? 1 : (i - 5) * .25, frozen: i >= 4 && i < 9 }))) === 'running', 'a pause inside a running window is legitimate');
   ok(st(run(3, i => S(i))) === 'no-data' && st([S(0), { ...S(1), gtime: NaN }, S(8)]) === 'no-data', 'too short a window or a broken sample gives no verdict, never running');
   const P = (h, lum = .3, con = .1) => ({ lum, con, hash: h });
   ok(pictures([P(1), P(2), P(3)]).ok, 'changing readable pictures are continuous');
   ok(!pictures([P(1), P(1), P(1)]).ok, 'an unchanging picture fails while moving');
   ok(!pictures([P(1, 0), P(2, 0)]).ok, 'blank pictures fail');
+  ok(!pictures([P(1), P(2, 0, 0)]).ok, 'a blank read does not count as a changed picture');
   ok(!pictures([]).ok && !pictures([null, { err: 'x' }]).ok, 'no readable picture fails');
   const t = telemetry({ fps: 20 }); ok(t.find(m => m.name === 'heap').unavailable && !('value' in t.find(m => m.name === 'heap')), 'missing heap telemetry is unavailable, not a value');
 }

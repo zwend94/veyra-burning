@@ -23,7 +23,7 @@ const jobs = LIST.map(([name, file, ...a]) => {
   } };
   const m = /^m(\d)$/.exec(name), g = /^gfx-(\d)$/.exec(name), argv = [path.join(T, file), ...a];
   return {
-    name, baseKey: g ? 'gfx' : name, retry: !g,
+    name, baseKey: g ? 'gfx' : name, retry: !g, slow: ['m6', 'm8', 'gfx-1', 'gfx-2', 'gfx-3', 'm7', 'm5'].includes(name),
     result: m ? ['mission', +m[1]] : g ? ['gfx', +g[1]] : null,
     expects: m ? [`campaign${m[1]}.json`] : g ? [`gfx-${g[1]}.json`, `gfx-${g[1]}.expect.json`] : [],
     exec: () => runProc('node', argv, { timeoutMs: limit(argv), env }),
@@ -38,7 +38,7 @@ const jobs = LIST.map(([name, file, ...a]) => {
     ({ code } = await runSuite({ jobs, shots: SHOTS, baseline: BASE, accept, parallel: +process.env.VB_JOBS || 3 }));
   } catch (e) { console.log('BAD   suite error: ' + e.stack); code = 1; }
   finally {
-    try { if (fs.existsSync(SHOTS)) fs.cpSync(SHOTS, path.join(__dirname, 'shots'), { recursive: true }); } catch (e) { console.log('BAD   could not copy results: ' + e.message); code = code || 1; }
+    try { if (fs.existsSync(SHOTS)) { for (const f of ['logs', 'suite.json']) fs.rmSync(path.join(__dirname, 'shots', f), { recursive: true, force: true }); fs.cpSync(SHOTS, path.join(__dirname, 'shots'), { recursive: true }); } } catch (e) { console.log('BAD   could not copy results: ' + e.message); code = code || 1; }
     fs.rmSync(SNAP, { recursive: true, force: true });
   }
   process.exitCode = code;
