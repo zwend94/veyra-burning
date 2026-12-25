@@ -1,7 +1,8 @@
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
 // owned here and freed by dispose(), so leaving the planet gives the memory back.
 import { THREE, V3, Kit, mats, clamp, smooth, sign, rng } from './core.js';
-import { height, roadDist, sandiness, noise, MESAS, mesaBoxes, boulders, scrub, mulberry, SITES, EDGE } from './khland.js';
+import { height, roadDist, sandiness, noise, MESAS, mesaBoxes, boulders, scrub, mulberry, SITES, EDGE, WELLS, axisDist, greenness, farBoulders, farScrub } from './khland.js';
+import { wells, cropGeo } from './khwells.js';
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = V3(), _s = V3(), _e = new THREE.Euler(), UP = V3(0, 1, 0);
 const WORLD_V = `vec4 kw = vec4(transformed, 1.); vec3 kn = objectNormal;
@@ -57,7 +58,7 @@ function cloth() {
 }
 
 // ---------------------------------------------------------------- terrain: a quadtree of 32x32 tiles
-const ROOT = 3200, N = 32, COL = { sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
+const ROOT = 6400, RX = -1800, RZ = -3200, N = 32, COL = { green: new THREE.Color(0x7c9a40), field: new THREE.Color(0x58782e), loam: new THREE.Color(0x8a5a38), sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
 function tileGeo(x0, z0, size) {
   const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Float32Array((V + edge) * 3), col = new Float32Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = [];
   const G = new Float32Array((N + 3) * (N + 3));
@@ -70,7 +71,9 @@ function tileGeo(x0, z0, size) {
     const road = 1 - smooth(3, 8, roadDist(x, z)), loose = sandiness(x, z) * (1 - road), steep = smooth(.22, .55, Math.hypot(dx, dz));
     _c.copy(COL.pan).lerp(COL.dust, noise(x / 47, z / 47)).lerp(COL.sand, loose).lerp(COL.pale, loose * smooth(.45, .8, noise(x / 31 + 5, z / 31))).lerp(COL.rock, steep * (1 - loose * .7)).lerp(COL.road, road * (.75 + .25 * noise(x / 3, z / 3)));
     const town = 1 - smooth(52, 84, Math.hypot(x, z)); _c.lerp(COL.road, town * .45 * (1 - road));
-    col.set([_c.r, _c.g, _c.b], k * 3); aS[k] = loose * (1 - town);
+    const gr = greenness(x, z) * (1 - road) * (1 - steep * .8); if (gr > 0) _c.lerp(COL.loam, gr * .5 * smooth(.4, .8, noise(x / 9, z / 9))).lerp(_c.copy(COL.field).lerp(COL.green, noise(x / 23 + 4, z / 23)), gr * .8);
+    const sq = 1 - smooth(20, 52, Math.hypot(x - WELLS.x, z - WELLS.z)); if (sq > 0) _c.lerp(COL.pan, sq * .85).lerp(COL.road, sq * .35 * (1 - road));
+    col.set([_c.r, _c.g, _c.b], k * 3); aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
     if (i < N && j < N) idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2);
   }
   const rim = [];   // the outline, for a skirt that hides cracks between detail levels
@@ -98,7 +101,7 @@ function terrain(group, mat) {
         }
         show(tile(x0, z0, size, true));
       };
-      walk(-ROOT / 2, -ROOT / 2, ROOT);
+      walk(RX, RZ, ROOT);
       if (tiles.size > 90) for (const [k, t] of tiles) if (frame - t.used > 120 && tiles.size > 70) { t.m.removeFromParent(); t.m.geometry.dispose(); tiles.delete(k); }
     },
     count: () => tiles.size,
@@ -129,6 +132,16 @@ function horizon(K) {
   const rr = mulberry(404);
   for (let i = 0; i < 46; i++) {
     const a = i / 46 * 6.283 + rr() * .1, d = EDGE + 230 + rr() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25;
+    const KK = axisDist(x, z) < EDGE + 200 ? new Kit() : K;   /* inside the stadium now: draw to nowhere, so every later rock keeps its place */
+    prism(KK, x, y, z, r, h * .55 + 20, R.rust, rr, 11); if (rr() < .7) prism(KK, x + rr() * 20 - 10, y + h * .55 + 20, z + rr() * 20 - 10, r * (.3 + rr() * .4), h * .45, R.rose, rr, 9);
+  }
+}
+function horizonEast(K) {
+  const rr = mulberry(405);
+  for (let n = 0, tries = 0; n < 62 && tries < 4000; tries++) {
+    const x = -1700 + rr() * 5000, z = -1900 + rr() * 3400, d = axisDist(x, z);
+    if (Math.hypot(x, z) < EDGE + 200 || d < EDGE + 230 || d > EDGE + 560) continue;
+    n++; const r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25;
     prism(K, x, y, z, r, h * .55 + 20, R.rust, rr, 11); if (rr() < .7) prism(K, x + rr() * 20 - 10, y + h * .55 + 20, z + rr() * 20 - 10, r * (.3 + rr() * .4), h * .45, R.rose, rr, 9);
   }
 }
@@ -344,7 +357,7 @@ const DAY = { top: new THREE.Color(0x4f7fa4), hor: new THREE.Color(0xe8bd8c), su
 
 export function buildScene() {
   const group = new THREE.Group(), own = [], boxes = [], lamps = [], rr = rng(20261);
-  const M = { sand: sand(), rock: stone(1, 0), wall: stone(.16, .7), cloth: cloth(), night: new THREE.MeshBasicMaterial({ vertexColors: true }) };
+  const M = { sand: sand(), rock: stone(1, 0), wall: stone(.16, .7), cloth: cloth(), night: new THREE.MeshBasicMaterial({ vertexColors: true }), leaf: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }), water: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .1, metalness: .45 }), crop: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }) };
   own.push(...Object.values(M));
   const add = (m, cast = true) => { m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
   const ground = terrain(group, M.sand);
@@ -358,11 +371,21 @@ export function buildScene() {
   const nightMesh = new THREE.Mesh(sets.night.glowGeo(), M.night); group.add(nightMesh);
   for (const s of sets.signs) group.add(s);
 
+  // Verdant Wells: its own meshes in its own group, switched off when the player is far away
+  const wg = new THREE.Group(), WL = wells(boxes, lamps, mulberry(6007)), spinners = []; group.add(wg);
+  const wmesh = (k, mat, cast = true) => { const m = new THREE.Mesh(k, mat); m.castShadow = cast; m.receiveShadow = true; wg.add(m); return m; };
+  wmesh(WL.S.litGeo(), M.wall); wmesh(WL.M.litGeo(), mats.hull); wmesh(WL.T.litGeo(), mats.lit); wmesh(WL.A.litGeo(), M.leaf); wmesh(WL.Wt.litGeo(), M.water, false); wmesh(clothGeo(WL.cloths), M.cloth); wg.add(new THREE.Mesh(WL.L.glowGeo(), M.night));
+  for (const s of WL.signs) wg.add(s);
+  for (const r of WL.rotors) { const m = wmesh(WL.rotorGeo, mats.hull); m.position.set(r.x, r.y, r.z); m.userData.spin = r.spin; spinners.push(m); }
+  const cg = cropGeo(), crops = new THREE.InstancedMesh(cg, M.crop, WL.fields.length); crops.receiveShadow = true; crops.frustumCulled = false;
+  WL.fields.forEach((f, i) => { _q.setFromAxisAngle(UP, f.yaw); crops.setMatrixAt(i, _m.compose(_p.set(f.x, f.y - .05, f.z), _q, _s.set(f.s, f.s * f.sy, f.s))); crops.setColorAt(i, f.c); }); wg.add(crops);
+  wg.visible = false;
+
   const rock = new Kit(); mesas(rock); add(new THREE.Mesh(rock.litGeo(), M.rock));
-  const far = new Kit(); horizon(far); add(new THREE.Mesh(far.litGeo(), M.rock), false);
+  const far = new Kit(); horizon(far); horizonEast(far); add(new THREE.Mesh(far.litGeo(), M.rock), false);
   for (const m of MESAS) boxes.push(...mesaBoxes(m));
 
-  const stones = boulders(), tints = [new THREE.Color(R.rose), new THREE.Color(R.rust), new THREE.Color(R.ochre)];
+  const stones = [...boulders(), ...farBoulders()], tints = [new THREE.Color(R.rose), new THREE.Color(R.rust), new THREE.Color(R.ochre)];
   for (let v = 0; v < 3; v++) {
     const list = stones.filter(b => b.v === v), m = new THREE.InstancedMesh(boulderGeo(91 + v * 7), M.rock, list.length);
     list.forEach((b, i) => { const y = height(b.x, b.z); _q.setFromAxisAngle(UP, b.yaw); m.setMatrixAt(i, _m.compose(_p.set(b.x, y + b.s * .22, b.z), _q, _s.setScalar(b.s))); m.setColorAt(i, _c.copy(tints[Math.floor(b.tone * 3)]).multiplyScalar(.85 + b.tone * .3)); });
@@ -371,7 +394,7 @@ export function buildScene() {
   for (const b of stones) if (b.s > 1.1) { const y = height(b.x, b.z), w = b.s * .72; boxes.push({ x0: b.x - w, x1: b.x + w, y0: y - 1, y1: y + b.s * .8, z0: b.z - w, z1: b.z + w }); }
 
   // thorn scrub is only placed near the camera; the list is refilled as it moves
-  const bushes = scrub(), tufts = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 320); tufts.frustumCulled = false; own.push(tufts.material); group.add(tufts); const at = V3(1e9, 0, 0);
+  const bushes = [...scrub(), ...farScrub()], tufts = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 320); tufts.frustumCulled = false; own.push(tufts.material); group.add(tufts); const at = V3(1e9, 0, 0);
   function refill(cam) {
     let n = 0; for (const b of bushes) { if (n >= 320) break; if (Math.abs(b.x - cam.x) > 170 || Math.abs(b.z - cam.z) > 170) continue; _q.setFromAxisAngle(UP, b.yaw); tufts.setMatrixAt(n++, _m.compose(_p.set(b.x, height(b.x, b.z) - .05, b.z), _q, _s.setScalar(b.s))); }
     tufts.count = n; tufts.instanceMatrix.needsUpdate = true; at.copy(cam);
@@ -391,6 +414,7 @@ export function buildScene() {
     group, boxes, lamps, water, ground,
     update(dt, cam, time) {
       ground.update(cam, 2);
+      const near = Math.hypot(cam.x - WELLS.x, cam.z - WELLS.z) < 1500; wg.visible = near; if (near) for (const m of spinners) m.rotation.x += dt * m.userData.spin * (.8 + .5 * Math.sin(time * .31));
       if (Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam);
       M.cloth.userData.time.value = time; U.uTime.value = time;
       drift.x += dt * 3.2; drift.z += dt * 1.3;

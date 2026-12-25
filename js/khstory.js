@@ -8,6 +8,7 @@ import { audio } from './audio.js';
 import { bump, note } from './journal.js';
 import * as R from './rpg.js';
 import { SITES } from './khland.js';
+import { roots } from './world.js';
 
 const LOOK = {
   hadda: { skin: 0x9a6a46, hair: 0xcfc3ad, hairStyle: 2, coat: 0x8a5a36, coat2: 0xb59a78, trousers: 0x4a3d30, scarf: 0xc4562a, height: 1.7, build: .95, pouches: true },
@@ -41,7 +42,7 @@ function missionText(step) {
   ][step] || null;
 }
 
-export function createStory() {
+export function createStory(hooks = {}) {
   const F = flags(), spawned = [];
   let offered = false;   // the meter's question, asked once per visit; not saved, so closing it never loses it
   F.step ??= 0;
@@ -49,7 +50,7 @@ export function createStory() {
   const juno = npc('juno', V3(19, 0, -24.4), -1.6);
   const nim = npc('nim', V3(4, 0, 19.3), Math.PI);
   const cast = [hadda, juno, nim];
-  for (const n of cast) { n.pos.y = 0; n.group.position.y = 0; }
+  for (const n of cast) { n.pos.y = 0; n.group.position.y = 0; roots.kharuun.add(n.group); }
 
   function reward() {
     G.credits += 600; audio.sfx('win'); R.addXp(R.XP.job, 'job'); note('The feed pipe at Ashwater runs again.'); bump('time', 0);
@@ -71,7 +72,7 @@ export function createStory() {
     ]);
   }
   function talkHadda() {
-    if (F.step >= 5) return choose('Warden Hadda Roun', 'Well-keeper', 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [leave]);
+    if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', h?.text || 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [...(h?.opts || []), leave]); }
     if (F.step === 4) {
       choose('Warden Hadda Roun', 'Well-keeper', F.choice === 'cut' ? 'You cut the meter loose. Bold. The Dominion will send someone to ask why their ledger stopped counting. We will be ready, or we will be gone.' : 'You rigged the dial. Careful. The Dominion will go on believing this town is as dry as it looks, and that is exactly how I want them to keep believing it.', [
         { t: 'For the trouble', f: later(() => { F.step = 5; reward(); }) },

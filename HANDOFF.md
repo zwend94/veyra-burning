@@ -98,15 +98,15 @@ Parallel: 2 and 6 are independent of each other. 4 and 5 both edit `js/missions.
 
 Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose steps depend on other state must rebuild it in `steps()`; a choice made before a `cp` step would be lost on reload (no quest step after a choice has `cp` today, keep it so or store the choice). `js/missions.js` is about 1000 lines and owned by the lead.
 
-## Kharuun (live; `js/kharuun.js`, `khland.js`, `khscene.js`, `khrover.js`, `khstory.js`)
+## Kharuun (`js/kharuun.js`, `khland.js`, `khscene.js`, `khwells.js`, `khrover.js`, `khstory.js`, `khact2.js`)
 
-One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
+Two regions of the planned six. Ashwater spaceport and the desert around it is live on `main`: three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). **Verdant Wells and Act 2, "The Price of Water"** (built on `feature/kharuun-verdant-wells`, pushed to `main` at the user's word, see `CHANGELOG.md`): a green terraced valley 1.5 km east along a road, a limewashed settlement with a windpump, flume and palms, three more people (Ondrea Vael, Pike Hollin, Sera Quillon), a second merchant, a mission with a fight-or-bargain choice, a second landing pad (place `wells`) and map entries. The playable ground is now a stadium round the Ashwater to Wells line. State: `G.flags.kharuun.act2` (`step`, `choice`). Also fixed: the Ashwater people were never added to the scene (their talk prompts showed, nobody stood there); `khstory.js` now adds them. Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
 
-**Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is in `tests/suite.cjs`.
+**Checked:** `tests/kharuun.cjs` and `tests/kharuun2.cjs` (see `QA_REPORT.md` for their last results). Both are in `tests/suite.cjs`.
 
 **Not checked:** gamepad; a real phone; independent QA or visual review.
 
-**Unfinished:** the other five regions and the five-act campaign are design only (`docs/KHARUUN.md`).
+**Unfinished:** Glass Expanse, Redscar Canyon, Forgotten Reach, Irongrave and acts 3 to 5 are design only (`docs/KHARUUN.md`); the terrace risers are too steep for the Dustrunner and the spring on the hill's crown is for looking at, not reaching.
 
 **Shared files it touched:** `world.js` (per-zone height floors), `player.js`, `main.js`, `missions.js` (Veyra's story waits while away), `journal.js`, `audio.js`, `hangar.js`, `css/style.css`.
 

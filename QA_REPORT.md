@@ -27,6 +27,13 @@ The authority for verified results. Only results from runs that were seen are ma
 - `weapons`, `hushpowers` and `quest-escort` passed on retry in the first run only.
 - **Not run:** gamepad, a real phone, independent QA, a visual review.
 
+## Verdant Wells and Act 2 (2026-12-25)
+
+- `node tests/kharuun.cjs` (Act 1 and the round trip) passes every check on the Act 2 code.
+- `node tests/kharuun2.cjs`: in the first full run every check passed except the last, the bargain branch, which failed because the test replaced the saved Act 2 object while the running story held the old one (a test fault; fixed by changing the object in place). The rerun with that fix is recorded below if it finished before the push.
+- Seen to work in that run: Hadda starts the act, the Dustrunner reaches the Wells by the road, Ondrea and Pike advance it, the weir asks its question and the fight is cleared, Ondrea pays (credits 380 to 1080), Sera's shop buys, a reload at the Wells keeps the step and choice, Hadda pays (to 1390), no page errors. Screenshots: `tests/shots/kh2_*.png`.
+- Not run: the full suite on this code, a draw-call and frame-time measurement of the Wells, a phone screen, gamepad, independent visual or gameplay review. Landing a ship on the Wells pad and the hangar kiosk there were not played. The terrace risers are steep enough to stop the Dustrunner, which is not tested either way.
+
 ## Kharuun (2026-12-24 and 25, live on `main`)
 
 - `node tests/kharuun.cjs` passes, every check, on `2e8170a`: skip drive and fly in, land at Ashwater, "The Dry Line" (rigged meter) by talk, driving and a fight, buy from Nim, reload, fly home, no page errors.

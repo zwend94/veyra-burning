@@ -9,6 +9,10 @@ Newest first. "Live" means on `main`.
 - On landscape phones the opening's lesson panel covered the top of the Speed slider. It no longer does.
 - Several playtests that had fallen behind the game were brought up to date. The full suite passed 82 of 87 jobs on this code (`QA_REPORT.md`).
 
+## 2026-12-25, live: Verdant Wells and Act 2, "The Price of Water"
+
+A second region of Kharuun and the second act of its campaign (design in `docs/KHARUUN.md`). A road runs 1.5 km east from Ashwater into a green terraced valley: Verdant Wells, with round limewashed houses, a windpump over the square, a flume down from the spring, date palms and crop rows (instanced), and its own landing pad. Steward Ondrea Vael, the sluice-keeper Pike Hollin and the trader Sera Quillon (a new merchant) live there. Once Ashwater's cistern fills, Hadda sends the player east; the errand ends at the north weir with a choice, fight the Cinder Line or strike a bucket-a-day bargain, paid differently, and Hadda hears the terms. The playable ground is now a stadium round the Ashwater to Wells line. Also fixed: Ashwater's people were never added to the scene, so their talk prompts showed with nobody standing there. Tests: `tests/kharuun2.cjs` (in the suite); results in `QA_REPORT.md`.
+
 ## 2026-12-25, live: flying to Kharuun works again
 
 The fix for the climb to orbit exposed a second fault: a ship arriving at Kharuun appeared above its ceiling and bounced straight back to orbit. It now arrives below it. Checked by flying in from orbit and climbing out of both planets.
