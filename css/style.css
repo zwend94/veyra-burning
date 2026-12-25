@@ -343,7 +343,7 @@ body[data-mode="fly"][data-coach~="thr"] #tl-thr, body[data-mode="fly"][data-coa
   .title nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
   body.touch .tb[data-act="call"], body.touch .tb[data-act="target"] { right: 166px; bottom: calc(96px + var(--safe-b)); }
   body.touch .tl .job, body.touch .obj small { display: none; }
-  body.touch .tl { top: calc(112px + var(--safe-t)); width: 250px; }
+  body.touch .tl { top: calc(112px + var(--safe-t)); width: min(340px, 50vw); } /* wide, so a lesson stays clear of the slider under it */
   body.touch .tb[data-act="map"], body.touch .tb[data-act="menu"] { top: calc(8px + var(--safe-t)); }
   body.touch .tb[data-act="menu"] { right: 118px; }
   body.touch .tb[data-act="map"] { right: 176px; }

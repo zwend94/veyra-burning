@@ -126,7 +126,7 @@ window.PILOT = (async () => {
     if (m.zone === 'city' && G.zone === 'space') { fire(false); if (v.pos.distanceTo(new V(0, -2500, 0)) > 3500 && !T.dove) { T.dove = 1; if (await travel('Veyra')) return tick(.2); } B.flyTo(new V(v.pos.x * .3, -9000, v.pos.z * .3), 1); B.key('ShiftLeft', true); T.descend = (T.descend || 0) + .1; return tick(.1); }
     B.key('ShiftLeft', false); const D = m.pos.distanceTo(v.pos);
     if (G.zone === 'space') {
-      const pl = near(m.pos, 'space'), want = /Dock|Talk|Report|Return|orders|Stand|Join|see|Get your/i.test(txt) && !/Destroy|convoy|Break|km|between/i.test(txt), dock = want && pl;
+      const pl = near(m.pos, 'space'), want = /Dock|Talk|Report|Return|orders|Stand|Join|see|Get your|through to the reactor/i.test(txt) && !/Destroy|convoy|Break|km|between/i.test(txt), dock = want && pl;
       if (/between|away/i.test(txt)) { fire(false); B.flyTo(v.pos.clone().add(v.pos.clone().sub(G.api.place('meridian').pos).normalize().multiplyScalar(900)), 1); B.key('ShiftLeft', true); return tick(.1); }
       const caps = VB.caps, tgt = Object.entries(caps).filter(([, c]) => c.alive).sort((a, b) => a[1].pos.distanceTo(m.pos) - b[1].pos.distanceTo(m.pos))[0];
       if (D > 3200 && tgt && tgt[1].pos.distanceTo(m.pos) < 3000) { fire(false); T.skips = (T.skips || 0) + 1; if (await travel(tgt[1].name)) return tick(.2); }
