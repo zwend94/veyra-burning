@@ -2,13 +2,13 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## Kharuun (2026-12-24, live on `main`, released before any full suite run)
+## Kharuun (2026-12-24 and 25, live on `main`)
 
-- Passed: syntax check of every file in `js/`; after the merge with `main`, every `tests/*.mjs`.
-- `tests/kharuun.cjs`, partial pass (run before the later fixes below): the skip drive to Kharuun, flying in, landing at Ashwater, talking to Hadda and Juno, boarding and re-boarding the Dustrunner, opening Nim's counter, buying a medkit, no page errors. Its fight, mission-completion, reload and return steps have not passed yet.
-- Separate probes, all passing: climbing to orbit from Veyra and from Kharuun; a death mid-fight keeps the scavengers and the rover; the Kharuun map; calling the ship; the meter question (closed and asked again, then "Cut it loose" and the troopers' fire); touch boarding, stick driving and getting out on an 844x390 screen.
-- Kharuun measured (five views, phone at quality 0 and desktop at quality 2): at most 112 draw calls, 288k triangles, 77 geometries, 23 textures. Heap after garbage collection is 242 MB in Halden, on Kharuun and back in Halden. All inside the `tests/budget.cjs` limits. No real phone was used.
-- Fixed from this testing: ships could not climb to orbit from Veyra; a ship could not land near Ashwater's people; nothing stopped anyone leaving the map; dying mid-fight counted the scavengers as beaten; the map showed Veyra and sold taxis to it; a called ship went to the city; closing the meter question lost it for good; the cut-meter troopers never fought; the driving HUD showed a nonsense speed percentage, "Land" and a gun bar; the cistern never filled.
+- `node tests/kharuun.cjs` passes, every check, on `2e8170a`: skip drive and fly in, land at Ashwater, "The Dry Line" (rigged meter) by talk, driving and a fight, buy from Nim, reload, fly home, no page errors.
+- Full suite on `55e2ba0` (before the later fixes): 74 of 89 jobs passed. Three failures were jobs pointing at files that do not exist (since removed). `saves`, `encounters`, `deeps`, `interiors`, `journey`, `touch-phone-wide`, `quest-rivalry`, `budget-desktop` and `story-a`, `-c`, `-d` also fail on the pre-Kharuun code `969e9ac`, so they are old faults, not fixed here. `footings` is flaky: 14 of 14 when run directly, on both versions.
+- Later changes (arrival height, map, called ship, meter, driving HUD, cistern) were covered by the job above and separate probes, not by a second full suite run.
+- Separate probes, all passing: a death mid-fight keeps the scavengers and rover; "Cut it loose" and the troopers' fire; the map; calling the ship; touch boarding, driving and getting out at 844x390.
+- Kharuun measured (five views): at most 112 draw calls, 288k triangles, 77 geometries, 23 textures. Heap after garbage collection 242 MB, the same as without Kharuun.
 - **Not run:** gamepad, a real phone, independent QA or visual review.
 
 ## Deep-levels test fix (2026-12-24, pushed straight to `main`)

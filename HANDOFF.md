@@ -22,8 +22,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 | What | State |
 |---|---|
-| Suite jobs `node-rooftops`, `node-bounty`, `node-arena` | Always fail: `tests/suite.cjs` lists `.mjs` files that do not exist (only the `.cjs` tests do). |
-| Suite run on the Kharuun branch, 2026-12-24 (stopped before the end, partly with a fifth browser running) | Also failed: `m3`, `m7`, `opening`, `saves`, `encounters`, `deeps`, `interiors`, `journey`, `deeplevels`, `touch-phone-wide`, `quest-rivalry`, `budget-desktop`. Not yet separated into old failures and new ones. |
+| Full suite, 2026-12-24 | `saves`, `encounters`, `deeps`, `interiors`, `journey`, `touch-phone-wide`, `quest-rivalry`, `budget-desktop`, `story-a`, `story-c`, `story-d` fail, on the code before Kharuun too (`QA_REPORT.md`). `footings` is flaky. |
 | Suite job `silt`, name-tag job | Passed on 2026-12-24 before the Footings release; it failed earlier. |
 | `deeplevels`: "a leap crosses the last gap..." | Fixed: two faults in the test itself (an empty pack to sell from; a return walk that used the generic pathfinder, which does not know the hall's raised bridge deck). All 15 checks now pass. `QA_REPORT.md`, "Deep-levels test fix". |
 | `interiors`: the garrison fight and "lived through the garrison" | Still fails on `main`. Passed before pull request 28 was merged in. Cause not settled: the game or the pilot. `QA_REPORT.md`, "Release readiness". |
@@ -108,7 +107,7 @@ Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose
 
 One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).
 
-**Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is not yet listed in `tests/suite.cjs`.
+**Checked:** `tests/kharuun.cjs` (see `QA_REPORT.md` for its last result). It is in `tests/suite.cjs`.
 
 **Not checked:** gamepad; a real phone; independent QA or visual review.
 
