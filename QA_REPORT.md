@@ -2,7 +2,7 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## QA infrastructure repair (2026-12-25, branch `fix/qa-integrity` from `main` at `786dc02`, not merged)
+## QA infrastructure repair (2026-12-25, pull request 45 from `main` at `786dc02`, live on `main` at the user's word without a full suite run)
 
 The suite runner could pass jobs that never passed. This branch fixes the runner and adds real-time browser checks; no game code changed. **No browser could run in this session** (Playwright's browser download is blocked here and none is installed), so every browser check below is written but **not run**: those acceptance criteria are blocked, not passed.
 

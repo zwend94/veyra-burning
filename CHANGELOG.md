@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: trustworthy test suite (pull request 45)
+
+Tests and documents only; the game is unchanged. `tests/suite.cjs` now runs through `tests/runner.cjs`: every job has a hard lifetime (SIGTERM, then SIGKILL, including a browser in its own process group); a hung, killed, unstartable, incomplete or invalid job fails; a pass on retry is FLAKY and fails; time, death and stuck regressions fail; `--accept` saves the baseline atomically and only after a clean run. New: `tests/infra.cjs` (Node checks of the runner, in the suite as `node-infra`), `tests/live.cjs` and `tests/liveness.cjs` (real-time checks of the game's own frame loop, `live-desktop` and `live-phone`). `tests/lib.cjs` fails any process whose page raised an uncaught error; `budget.cjs` reports a missing heap as unavailable. Released at the user's word without a full suite run: no browser in that session, so the browser checks are untested (`QA_REPORT.md`, "QA infrastructure repair").
+
 ## 2026-12-25, live: unified visual integration
 
 Brought the three unmerged graphics branches onto `main` (`orbital-visuals` and `visual-fidelity` were already live): the art bible and its direction (`docs/ART_BIBLE.md`, approved), the Halden Terrace urban kit (`js/urban.js`, `js/looks.js`: reusable facades, shopfronts, signs, light pools, used by Halden only so far), and the flight/orbit visuals (city-pattern far ground, skyline crown glow, haze band, nebula, procedural planet, tone-mapped sky). A `visual-critic` review of before/after screenshots across every environment (city, underground, upper air, orbit, Kharuun) found one regression it introduced: a magenta crown-glow colour off the game's palette, fixed to the Dominion violet already used at night. Its other two findings were checked against the screenshots and were not caused by this merge (a pre-existing crowd model, and a pre-existing space prop present in both before and after).
