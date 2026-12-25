@@ -2,6 +2,18 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: the Underground campaign, chapter 1 "Names on the Wall"
+
+The opening chapter of "The City Beneath" (`docs/UNDERGROUND_CAMPAIGN.md`, a 12-mission design; only this chapter is built). A job in the Sump underworld, offered by Vessa Crome in the Silt (`js/underground.js`, merged through `missions.js`, no new framework):
+
+- Three leads from Tallant Voss (Silt), Dessa Quill (Footings) and Lusk (Undercroft), taken in any order across the lift network.
+- The Ratchet yard in the Footings, with two ways in: spend two bottles of dock stout (bought at Mabry's stall) to bribe the guards and free Dannet Rove, or go in loud.
+- A decision at Vessa: give the Registry page to the Kindling, sell it to the Syndicate, or keep it on the Floor. The choice moves standing and alignment and is kept in `G.flags.ug` plus a scalar flag; keeping it on the Floor adds the Choir sheet to Vessa's stock.
+- Resumable: leads, the freed prisoner and the holder persist, so a death or a reload mid-chapter keeps progress. Saves stay on format 2 (`'ug'` added to `TABLES`).
+- New test `tests/underground.cjs` (in the suite) plays the chapter through input events only, including a real death and respawn, a save and a reload.
+
+Not built: chapters 2-12. The "Go in loud" fight and the Kindling and Syndicate decisions are not exercised by the test (`HANDOFF.md`).
+
 ## 2026-12-25, live: the dark-buoy errand can be finished (pull request 38)
 
 - "A Light for the Long Way" never delivered its conversations with Vane or Odessa, so it could not be completed. It can now.

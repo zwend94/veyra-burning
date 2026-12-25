@@ -98,6 +98,12 @@ Parallel: 2 and 6 are independent of each other. 4 and 5 both edit `js/missions.
 
 Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose steps depend on other state must rebuild it in `steps()`; a choice made before a `cp` step would be lost on reload (no quest step after a choice has `cp` today, keep it so or store the choice). `js/missions.js` is about 1000 lines and owned by the lead.
 
+## The Underground campaign, chapter 1 (`js/underground.js`)
+
+Design: `docs/UNDERGROUND_CAMPAIGN.md` (12 missions, four interests, three endings, a companion proposal; creative references only, IP original per `CONTRACT.md`). Built: chapter 1 only, job kind `ug1` ("Names on the Wall"), offered by Vessa Crome (`js/siltlife.js`), kept off the random board (`offBoard`), state in `G.flags.ug` (listed in `TABLES`), consequence flags `ug_kindling`, `ug_syndicate`, `ug_floor` (the last unlocks `choir_sheet` in Vessa's stock, `js/merchants.js`). Test: `node tests/underground.cjs` (in the suite).
+
+**Not done:** chapters 2-12, the companion, the three endings, and Phase 4 atmosphere (no new sound, light or set dressing). No screenshots; no independent `qa-engineer` or `visual-critic` review; no touch or gamepad pass. The test takes the bribe at the yard and the Floor at the decision, so the "Go in loud" fight and the Kindling and Syndicate branches are untested.
+
 ## Kharuun (live; `js/kharuun.js`, `khland.js`, `khscene.js`, `khrover.js`, `khstory.js`)
 
 One region of the planned six: Ashwater spaceport and the desert around it, three named people, one merchant (Nim Tarry), the Dustrunner ground vehicle (`drive` mode) and one mission, "The Dry Line" (the cistern fills when it is done). Kharuun has its own map. How to get there: in Veyra's orbit open the map, skip drive to Kharuun, fly on. Leaving: climb past 900 m, then skip to Veyra. State is in `G.flags.kharuun`; the scene and story are built on arrival and disposed on leaving (`setZone`).

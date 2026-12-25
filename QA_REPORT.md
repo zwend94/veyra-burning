@@ -2,6 +2,14 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Underground campaign, chapter 1 (2026-12-25, branch `feature/underground-campaign`, merged with `main` at `e7f8976`)
+
+- Passed: `node tests/underground.cjs`, all 17 checks, no page errors: Vessa offers the chapter; three leads (Tallant, Dessa, Lusk) across the Silt, Footings and Undercroft lifts; two bottles of stout bought at Mabry's stall; a real death mid-chapter (the "Get back up" modal clicked) keeps the leads; the yard's menu closed with Leave and reopened; the bribe spends the stout and frees Dannet with no fight; the decision (Floor) ends the chapter and raises traders standing; the chapter is not offered again; save and reload keep it; Vessa's stock carries `choir_sheet`.
+- Passed, on the merged tree, through `tests/suite.cjs`: `syntax`, `underground`, `silt`, `footings`, `deeps`, `deeplevels`, `talk`, `checks`, `npc`, `shop`, `shop-touch` and every `node-*` job (24 jobs, all passing once `saves` was fixed). Nothing was accepted as a new baseline.
+- Test fault fixed: `saves.cjs` takes about 155 s alone and the suite killed it at 170 s under load ("browser closed"); it now has the longer limit and passes (140 s).
+- A first full pass before merging main ran 21 of the early jobs (all passed) and the rest of the suite; 15 jobs failed, and the same jobs failed the same way on a clean `origin/main` (`100c461`). Main has since fixed most of them (`QA_REPORT.md`, "Full suite and three fixes"), so those results are not repeated here.
+- **Not run:** the full suite on the final merged tree, `gfx`, `budget` and `m1` to `m8` (the chapter changes no rendering and no mission step). The "Go in loud" fight at the yard and the Kindling and Syndicate decisions (the test takes the bribe and the Floor). Gamepad and touch. A screenshot of the chapter. Independent `qa-engineer` or `visual-critic` review.
+
 ## Full suite and three fixes (2026-12-25, pull request 38, live on `main`)
 
 - **Before**, full suite on `2e8170a`: 76 of 86. Failed: `m7`, `encounters`, `deeps`, `quest-rivalry`, `touch-phone-wide`, `journey`, `budget-desktop`, `story-a`, `-c`, `-d`.
