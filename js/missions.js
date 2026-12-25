@@ -936,7 +936,7 @@ export const missions = {
   talkTo(id) {
     const n = NPC[id];
     if (!n) return;
-    if (story && cur(story).talk === id) return cur(story).onTalk();
+    for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
     const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
     choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);

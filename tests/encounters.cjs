@@ -29,7 +29,7 @@ require('./lib.cjs').run(async p => {
   const start = async id => { const ok = await p.evaluate(id => VB.missions.encounterJump(id), id); await p.sim(.4); return ok; };
   const state = () => p.evaluate(() => {
     const job = VB.missions.jobObjective();
-    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1] };
+    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1], bounty: __t.reduce((n, x) => n + +(/destroyed\s+\+(\d+) cr/.exec(x)?.[1] || 0), 0) }; // bounty: what the fight itself paid, on top of the job
   });
   const clean = (s, id) => p.ok(!s.job && !s.handles && !s.foes && !s.marker, `${id}: no job, handle, troop or marker left (${s.job || 'none'}, ${s.handles}, ${s.foes}, ${s.marker})`);
 
@@ -40,6 +40,8 @@ require('./lib.cjs').run(async p => {
     const q = own(); B.tap('KeyE'); B.sim(.1); return q; });
   const options = () => p.evaluate(() => { const l = document.querySelector('.plate .opts'); return l && !l.hidden ? [...l.querySelectorAll('button.opt')].map(b => ({ t: b.innerText.replace(/\s+/g, ' '), off: b.disabled })) : []; });
   const press = async k => { await p.keyboard.press(k); await p.waitForTimeout(120); };
+  // a dialogue ignores input for its first 180 ms
+  const settle = () => p.waitForTimeout(250);
   // run an open dialogue to its end; `pick` is the option number for the first real choice
   const talk = async pick => {
     for (let i = 0; i < 30 && await p.evaluate(() => VB.ui.isOpen()); i++) {
@@ -109,7 +111,7 @@ require('./lib.cjs').run(async p => {
     const mid = await state();
     p.ok(dom < 0 ? mid.text === 'Clear the checkpoint' : mid.handles === 1, `checkpoint ${what}: ${mid.text}`);
     const s = await solve();
-    p.ok(!s.job && s.credits === 1000 + s.pays && (dom < 0 ? s.st.dominion < dom && s.st.kindling > 0 : s.st.dominion > 0), `checkpoint ${what}: paid, dominion ${dom} -> ${s.st.dominion}`);
+    p.ok(!s.job && s.credits === 1000 + s.pays + s.bounty && (dom < 0 ? s.st.dominion < dom && s.st.kindling > 0 : s.st.dominion > 0), `checkpoint ${what}: paid, dominion ${dom} -> ${s.st.dominion}`);
     clean(s, `checkpoint ${what}`);
   }
 
@@ -132,7 +134,7 @@ require('./lib.cjs').run(async p => {
       await reset(where); const had = await cells();
       p.ok(await start(id), `${id}/${name}: starts`);
       const s = await solve(pick), moved = Object.entries(st).every(([f, sign]) => Math.sign(s.st[f]) === sign), leaning = calm ? Math.sign(s.align) === calm : true;
-      p.ok(!s.job && s.credits - 1000 === net(s.pays), `${id}/${name}: credits ${s.credits - 1000} (pays ${s.pays}, expected ${net(s.pays)}) | ${s.toasts.slice(-2).join(' / ')}`);
+      p.ok(!s.job && s.credits - 1000 === net(s.pays) + s.bounty, `${id}/${name}: credits ${s.credits - 1000} (pays ${s.pays}, kills ${s.bounty}, expected ${net(s.pays) + s.bounty}) | ${s.toasts.slice(-2).join(' / ')}`);
       p.ok(moved && leaning, `${id}/${name}: standing ${JSON.stringify(s.st)}, alignment ${s.align}`);
       if (name === 'take the cell') p.ok(await cells() !== had, `${id}/${name}: a shield cell went into the pack`);
       clean(s, `${id}/${name}`);
@@ -141,7 +143,7 @@ require('./lib.cjs').run(async p => {
 
   if (want('escape-key')) {
   // leaving a choice with Escape keeps it; unaffordable options are disabled
-  await reset('keelside', 10); await start('toll'); await use(); await press('e');
+  await reset('keelside', 10); await start('toll'); await use(); await settle(); await press('e');
   let o = await options();
   p.ok(o.length === 4 && o[0].off && !o[1].off, `toll with 10 credits: paying is disabled (${o.map(x => x.off)})`);
   await press('1');
@@ -149,7 +151,7 @@ require('./lib.cjs').run(async p => {
   await press('Escape'); await p.sim(.3);
   let s = await state();
   p.ok(!s.open && s.job && s.handles === 1, `toll: Escape leaves the job and the point in place (${s.job}, ${s.handles} handle)`);
-  await use(); await press('e'); p.ok((await options()).length === 4, 'toll: E opens the choice again');
+  await use(); await settle(); await press('e'); p.ok((await options()).length === 4, 'toll: E opens the choice again');
   await press('Escape');
   await reset(); await start('speaker'); await use(); await press('Escape'); await p.sim(.3);
   s = await state(); p.ok(s.job && s.handles === 1, 'speaker: Escape in a talk keeps the point');
