@@ -2,6 +2,8 @@
 
 The regions, the five-act campaign and the architecture for building them are in **`docs/KHARUUN.md`**, which is an approved design and is not restated or revised here. This file holds only what that document presupposes and does not state: who these people are, how the place came to be, and why a second planet is politically different rather than merely drier.
 
+**Current build (2026-12-25):** Ashwater (Act 1) and Verdant Wells (Act 2) are both live; `docs/KHARUUN.md` §"Act 2 as built" **[canon]**. Acts 3-5 and the remaining three regions (Glass Expanse, Redscar Canyon, Irongrave) are design only.
+
 ## 1. The difference that matters
 
 Veyra is **vertical, counted and crowded**: forty billion people, an allocation for each, and a state whose instrument is the census. Kharuun is **horizontal, uncounted and empty**: a few thousand people the Dominion settled precisely because it did not have to count them, and whose instrument is a meter on a pipe.
@@ -26,13 +28,20 @@ So on Kharuun, **water is the currency and credits are the souvenir**. A debt is
 
 Verdant Wells' leverage over everyone downstream, and Irongrave's position as where the water goes when there is not enough, are set out in `docs/KHARUUN.md` §§1-2 **[canon]**. The bible adds only the custom that makes them dramatic: **water rights are inherited, and selling them outright is taboo rather than unlawful.** Rights are lent, witnessed and receipted; a region that sells has, by local reckoning, stopped existing. The approved design is explicit that the Wells trade rights and that act 2 is about selling (`docs/KHARUUN.md` §§1-2) **[canon]** — so the taboo is precisely what act 2 breaks, and the breaking is the drama.
 
+**Act 2, as built, is exactly this breaking.** Steward Ondrea Vael sets the player on the north canal; Pike Hollin names Redscar outlaws (the Cinder Line) as the ones tapping the weir; and the choice at the weir is a fight or a bucket-a-day bargain, saved in `G.flags.kharuun.act2.choice` (`docs/KHARUUN.md` §"Act 2 as built") **[canon]**. The bargain is the lent-not-sold custom given a price: the Wells are not selling their rights outright, they are leasing a bucket a day under witness, which is why Ondrea pays more for it (700 against 450 credits) than for the fight — the Wells would rather buy the taboo's survival than win a fight that sets a precedent. Hadda, downstream, hears the terms and pays a third figure (350), because Ashwater's stake in how the Wells handle Redscar is real but smaller than the Wells' own.
+
 ## 4. The people
 
 Three named, all **[canon]** from `js/khstory.js:25-26,48-50,80-97`, with motives proposed here:
 
-- **Warden Hadda Roun**, well-keeper. "Warden" on Kharuun means keeper of a cistern. She measures the town's water twice a day and has the only record that disagrees with the Dominion's meter. **Wants:** the numbers to match, which would mean nobody is stealing. **Fears:** being the one who has to say they do not.
+- **Warden Hadda Roun**, well-keeper. "Warden" on Kharuun means keeper of a cistern. She measures the town's water twice a day and has the only record that disagrees with the Dominion's meter. **Wants:** the numbers to match, which would mean nobody is stealing. **Fears:** being the one who has to say they do not. Sends the player east to the Wells once Ashwater's cistern fills, and pays into the weir settlement from Ashwater's side (`docs/KHARUUN.md` §"Act 2 as built") **[canon]**.
 - **Juno Karsh**, skiff mechanic, who hands the player the Dustrunner. The planet's competence, cheerfully stated. **Wants:** parts. **Fears:** nothing on the ground; everything about Veyra, which she has never seen and describes confidently.
 - **Nim Tarry**, Tarry's Counter, Free Traders. Can get anything, at a price set by distance. The one person in Ashwater who could leave and has decided the margin is better here.
+
+**Verdant Wells, all [canon] from `docs/KHARUUN.md` §"Act 2 as built"**, motives proposed:
+- **Steward Ondrea Vael**, the Reckoning. Governs the Wells' water rights and sets the player on the weir problem. **Wants:** the taboo against selling rights outright to survive one more generation, which is why she will pay more for a lease than for a fight won outright. **Fears:** that Redscar's tapping becomes precedent, and precedent becomes market.
+- **Pike Hollin**, sluice-keeper, north canal. Names the Cinder Line as the ones at the weir. **Wants:** the canal quiet. Knows the weir and the people on it better than Ondrea does, and is never asked.
+- **Sera Quillon**, runs the Wells' market. The planet's second merchant, and the first sign that Ashwater is not the whole economy.
 
 **Culture** **[proposed]**. Kharuun's identity is **improvisation**, not water-worship: a settled utility with no founding myth, where "half of Ashwater's machines are held together with the other half" (`js/khstory.js:92`) **[canon]**. Veyra's deepest value is *keeping* — maintaining a thing correctly. Kharuun's is *making it do*, and the two read each other as waste and as squalor respectively.
 
