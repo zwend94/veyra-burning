@@ -2,7 +2,7 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## Lift waypoints at a new game (2026-12-25, branch `fix/lift-waypoint-new-game` from `main` at `29d734a`, not on `main`)
+## Lift waypoints at a new game (2026-12-25, pull request 46 from `main` at `29d734a`, live on `main` at the user's word without a full suite run)
 
 **Fault.** A new game showed a lift waypoint at once. Cause, from reading the code and confirmed by `tests/liftmarks.mjs`: the rule pull request 43 added to `hud()` in `js/main.js` marks every tagged lift door in the player's current district, and Halden Terrace, where `begin` puts a new game (`spawnAt('halden')`), holds the street-level top of the Stillwater freight lift (`DEEP_LIFTS` in `js/deeplevels.js`), placed 8 to 45 m from the spawn spot. Location detection is right (`placeAt` finds Halden), the markers are built fresh each frame from `G.handles` (nothing is initialized early), and mission state plays no part (no mission sets a lift marker). Only Halden had a tagged lift door at street level.
 

@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: no lift waypoint at the start of a new game (pull request 46)
+
+A new game no longer shows a lift waypoint in Halden Terrace. Lift doors are marked only in districts below street level (`js/liftmarks.js`): the Sump, Keelside, the Silt, the Undercroft, the Footings and the deep levels mark the same doors as before; Halden's freight lift top to Stillwater is no longer marked. Mission waypoints and the lifts are unchanged. New checks: `tests/liftmarks.mjs` (passed) and `tests/liftmarks.cjs` (browser, not run). Released at the user's word without a full suite run or a browser run.
+
 ## 2026-12-25, live: trustworthy test suite (pull request 45)
 
 Tests and documents only; the game is unchanged. `tests/suite.cjs` now runs through `tests/runner.cjs`: every job has a hard lifetime (SIGTERM, then SIGKILL, including a browser in its own process group); a hung, killed, unstartable, incomplete or invalid job fails; a pass on retry is FLAKY and fails; time, death and stuck regressions fail; `--accept` saves the baseline atomically and only after a clean run. New: `tests/infra.cjs` (Node checks of the runner, in the suite as `node-infra`), `tests/live.cjs` and `tests/liveness.cjs` (real-time checks of the game's own frame loop, `live-desktop` and `live-phone`). `tests/lib.cjs` fails any process whose page raised an uncaught error; `budget.cjs` reports a missing heap as unavailable. Released at the user's word without a full suite run: no browser in that session, so the browser checks are untested (`QA_REPORT.md`, "QA infrastructure repair").
