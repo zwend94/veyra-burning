@@ -5,7 +5,7 @@
 require('./lib.cjs').run(async p => {
   await p.evaluate(() => {
     VB.spawnAt('halden'); B.sim(.3);
-    window.__t = []; window.__b = [];
+    window.__t = []; window.__b = []; window.__civ = 0; { const ch = VB.G.civHurt; VB.G.civHurt = (...a) => { __civ++; return ch?.(...a); }; }
     const t = VB.ui.toast, b = VB.ui.banner;
     VB.ui.toast = (x, k) => { __t.push(x); return t(x, k); };
     VB.ui.banner = (x, y) => { __b.push(y); return b(x, y); };
@@ -24,12 +24,12 @@ require('./lib.cjs').run(async p => {
     VB.missions.abandonJob(); VB.ui.close(); VB.G.frozen = false; VB.G.api.clearHeat(); if (!VB.P.alive) VB.G.api.respawn();
     for (const f in VB.G.rpg.standing) VB.G.rpg.standing[f] = 0;
     VB.G.rpg.align = 0; VB.spawnAt(where); VB.P.hp = VB.P.maxHp; B.sim(.3); VB.G.credits = credits;
-    window.__h = new Set(VB.G.handles); window.__e = new Set(VB.G.ents); __t.length = 0; __b.length = 0;
+    window.__h = new Set(VB.G.handles); window.__e = new Set(VB.G.ents); __t.length = 0; __b.length = 0; __civ = 0;
   }, [where, credits]);
   const start = async id => { const ok = await p.evaluate(id => VB.missions.encounterJump(id), id); await p.sim(.4); return ok; };
   const state = () => p.evaluate(() => {
     const job = VB.missions.jobObjective();
-    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1], spoils: __t.reduce((n, x) => n + (+(/destroyed\s+\+(\d+) cr/.exec(x) || [])[1] || 0), 0) };
+    return { job: job && job.title, text: job && job.text, sub: job && job.sub, handles: __new().length, foes: __foes().length, marker: !!__mark(), credits: VB.G.credits, st: { ...VB.G.rpg.standing }, align: VB.G.rpg.align, open: VB.ui.isOpen(), civ: __civ, toasts: __t.slice(), pays: +(/Pays (\d+)/.exec(__b.join(' ')) || [])[1], spoils: __t.reduce((n, x) => n + (+(/destroyed\s+\+(\d+) cr/.exec(x) || [])[1] || 0), 0) };
   });
   const clean = (s, id) => p.ok(!s.job && !s.handles && !s.foes && !s.marker, `${id}: no job, handle, troop or marker left (${s.job || 'none'}, ${s.handles}, ${s.foes}, ${s.marker})`);
 
@@ -129,10 +129,10 @@ require('./lib.cjs').run(async p => {
   for (const [id, where, list] of branches) {
     seen.add(id); if (!want(id)) continue;
     for (const [pick, name, net, st, calm] of list) {
-      // the bot's shots can hit a bystander in a crowded street, and a civilian casualty costs standing by design (combat.js harm): replay the branch
+      // the bot's shots can hit a bystander in a crowded street, and hurting or killing a bystander costs alignment and standing by design (combat.js civHurt): replay the branch
       let s, had, tries = 0;
-      do { await reset(where); had = await cells(); p.ok(await start(id), `${id}/${name}: starts`); s = await solve(pick); } while (s.toasts.some(x => /Civilian casualty/.test(x)) && ++tries < 3);
-      if (tries) console.log(`note  ${id}/${name}: replayed ${tries} time(s) after the bot hit a bystander`);
+      do { await reset(where); had = await cells(); p.ok(await start(id), `${id}/${name}: starts`); s = await solve(pick); } while (s.civ > 0 && ++tries < 4);
+      if (tries) console.log(`note  ${id}/${name}: replayed ${tries} time(s) after the bot hurt a bystander`);
       const moved = Object.entries(st).every(([f, sign]) => Math.sign(s.st[f]) === sign), leaning = calm ? Math.sign(s.align) === calm : true;
       p.ok(!s.job && s.credits - 1000 - s.spoils === net(s.pays), `${id}/${name}: credits ${s.credits - 1000} (pays ${s.pays}, kills paid ${s.spoils}, expected ${net(s.pays)}) | ${s.toasts.slice(-2).join(' / ')}`);
       p.ok(moved && leaning, `${id}/${name}: standing ${JSON.stringify(s.st)}, alignment ${s.align}`);
