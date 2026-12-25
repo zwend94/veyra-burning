@@ -128,6 +128,16 @@ Two regions of the planned six. Ashwater spaceport and the desert around it is l
 
 **Shared files it touched:** `world.js` (per-zone height floors), `player.js`, `main.js`, `missions.js` (Veyra's story waits while away), `journal.js`, `audio.js`, `hangar.js`, `css/style.css`.
 
+## The universe bible (`docs/lore/`, 2026-12-25)
+
+Eleven documents on branch `feature/universe-bible`, cut from `main` at `fccc287`: `CANON.md` (index, labels, the canon ledger, the gameplay integration matrix), `HISTORY.md`, `FACTIONS.md`, `CHARACTERS.md`, `VEYRA.md`, `KHARUUN.md`, `THE_HUSH.md`, `TECHNOLOGY.md`, `ECONOMY.md`, `STORY.md`, `SECRETS.md`. Documentation only: no code, no save-format change, no gameplay.
+
+**State: proposed, awaiting creative approval.** Nothing in it is canon until the user says so. It reconciles with `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md` rather than revising them, and every claim is labelled established, implied, proposed, disputed or an intentional open mystery.
+
+**What it settles** (all previously undefined): the Burning, which no shipped line ever named; the Dominion's origin as a water-metering authority; why the deep city is off the census; what the Listeners' instrument is; the Choir; the identity of Vane as the surviving Listener teacher; and codex text for the three deep levels that `js/journal.js:81` lists without entries.
+
+**Not done:** no codex rows were added to `js/journal.js` (the proposed text sits in `docs/lore/VEYRA.md` §7 for a later session); no dialogue was written; the `CANON.md` ledger lists eleven canon gaps and contradictions found in the discovery pass, one of which (Ngozi's market named Canopy Gardens in `economy.js`) is a code bug already recorded under "Problems and doubts".
+
 ## Also open
 
 - Walk the Footings on a real phone; screenshots, budgets and independent QA for the stabilization work.
