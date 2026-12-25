@@ -2,9 +2,28 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: the dark-buoy errand can be finished (pull request 38)
+
+- "A Light for the Long Way" never delivered its conversations with Vane or Odessa, so it could not be completed. It can now.
+- The rivalry quest told you to set down at the Glass Market, then put its last meeting at the Canopy. The meeting is now at the market.
+- On landscape phones the opening's lesson panel covered the top of the Speed slider. It no longer does.
+- Several playtests that had fallen behind the game were brought up to date. The full suite passed 82 of 87 jobs on this code (`QA_REPORT.md`).
+
+## 2026-12-25, live: flying to Kharuun works again
+
+The fix for the climb to orbit exposed a second fault: a ship arriving at Kharuun appeared above its ceiling and bounced straight back to orbit. It now arrives below it. Checked by flying in from orbit and climbing out of both planets.
+
+## 2026-12-24, live: ships can leave Veyra again
+
+The Kharuun release broke the climb to orbit: no space-capable ship crossed from the city to space by climbing, which blocks the campaign. Fixed, and checked by climbing out of Veyra and out of Kharuun.
+
+Also fixed: on Kharuun the map listed Veyra's places and sold sky-taxis to them. It now shows Ashwater, the three landmarks and the mission objective. Calling your ship on Kharuun sent it to the city; it now comes to you. The cistern fills when "The Dry Line" is done. Closing the meter's question no longer loses it for good, and the troopers who answer a cut meter now fight. The driving screen no longer shows a wrong speed percentage, a Land button or a gun bar.
+
 ## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 
-A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun prototype") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+
+Fixed after release: a ship can land in Ashwater (its people's prompts no longer replace Land), the planet shows from orbit, the map has an edge, and dying in the scavenger fight no longer counts as winning it.
 
 ## 2026-12-24, live: two of the deep-levels test's own faults fixed
 

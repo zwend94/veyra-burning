@@ -22,6 +22,10 @@ Then open http://localhost:8000. On Windows, use `py -m http.server 8000`. Openi
 
 Choose **New game**, then go and talk to Odessa, in the garage near your ship.
 
+### A second planet: Kharuun
+
+Take a ship up into orbit, open the map (M), choose the skip drive to **Kharuun** and fly on into the planet. Land at Ashwater and talk to Warden Hadda Roun at the well. To go home, climb until you reach orbit and skip to Veyra. This is an early slice: one settlement, its desert, one vehicle and one mission.
+
 Progress is saved in the browser you play in. The online version and your local copy keep separate saves.
 
 ## Controls
@@ -57,6 +61,13 @@ Later in the story you get the Stillblade and learn the Hush.
 | Z (gamepad D-pad right, or the Next button on touch) | Choose the next learned power |
 
 Sense, Long Second, Mind Sway, Quiet Shell, Mend, Pacify, Crush and Chain Arc are learned on the character screen, cost focus and work on foot. Calm and Fury powers go dormant when your alignment moves away from them.
+
+| Driving (Kharuun's Dustrunner) | |
+|---|---|
+| W / S | Drive / reverse |
+| A / D | Steer |
+| Shift | Boost |
+| E | Board, get out |
 
 | Flying | |
 |---|---|

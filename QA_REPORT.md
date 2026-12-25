@@ -2,11 +2,39 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
-## Kharuun prototype (2026-12-24, branch `feature/kharuun-prototype`, not on `main`)
+## Full suite and three fixes (2026-12-25, pull request 38, live on `main`)
 
-- Passed: `node --check --input-type=module` on every file in `js/`. `node tests/saves.mjs` (unaffected; it has no Kharuun-specific case).
-- Passed: a one-off hand-written Playwright smoke test (not part of `tests/`, not kept): boot with no page errors, `VB.spawnAt('ashwater')` lands in `G.zone === 'kharuun'` with `placeAt` resolving it, giving `G.flags.kharuun.rover` and firing the Dustrunner's interact handle enters `drive` mode on a `rover`-type vehicle, holding a real `KeyW` keydown for 2s moves it at a speed consistent with `ROVER.max`, a real `KeyE` keydown exits back to `foot`. This same run caught two bugs that crashed the page on boot before any of it worked: `js/khland.js` was missing the `KPOS`/`KR`/`KTOP` exports `main.js`/`player.js` already imported, and `js/hangar.js`'s per-zone terminal box list had no `kharuun` entry. Both fixed on this branch.
-- **Not run:** `tests/suite.cjs` and every job in it, so there is no comparison against `tests/baseline.json` for this branch, and no confirmation that the shared-file edits (`world.js`, `player.js`, `main.js`, `missions.js`, `hangar.js`) left Veyra's own features working. No screenshot, desktop or mobile. No gamepad or touch input test (the touch CSS and mapping were written, never pressed). No test of mission completion, the reward, the merchant screen, a save/reload cycle while on Kharuun, or draw-call/triangle/heap measurement against the budgets in `CLAUDE.md`. No independent `qa-engineer` or `visual-critic` review.
+- **Before**, full suite on `2e8170a`: 76 of 86. Failed: `m7`, `encounters`, `deeps`, `quest-rivalry`, `touch-phone-wide`, `journey`, `budget-desktop`, `story-a`, `-c`, `-d`.
+- **After**, full suite on `c962604` (merged as `c217f20`): 82 of 87, the extra job being `kharuun`, which passed. Nothing was accepted as a new baseline.
+- Game faults found and fixed: a side job's conversation steps were never delivered (the errand could not be finished); the rivalry meeting was placed at the Canopy; the lesson panel covered the Speed slider on landscape phones. The first two were reproduced without the fix. `journey` now passes every step, including both reloads.
+- Test faults fixed: `story` pressed the hangar terminal and did not match the freighter's heading; `encounters` ignored kill pay and pressed inside the dialogue's 180 ms; `deeps` predated the Footings lifts; the pilot never docked again after a death inside the Meridian; `quests` had no check on where Vantry is met.
+- Also seen to pass: `jobsave` (not in the suite); every opening lesson clear of the touch controls at 844x390 and 667x375 (a one-off probe, emulated).
+
+**The five failures in the run after:**
+
+| Job | What was seen | Cause |
+|---|---|---|
+| `budget-desktop` | Heap 256.5 to 272.8 MB, limit 245 | Live memory, not garbage: at 256.5 MB, about 150 MB was buffers, mostly geometry. Limit unchanged. |
+| `gfx-2` | `rain-flight` 101 draw calls; limit 100 (baseline 72) | 97 to 99 on three reruns: the scene sits at the limit. Passed in the run before. |
+| `encounters` | `dice/call out` loses standing and alignment | The pilot shoots bystanders (one failing run: one hit, one felled). Passes when none are hit. |
+| `interiors` | Garrison not cleared, player died, both tries | Not settled. Passed in the run before. |
+| `blade` | Focus not full after the wait, both tries | The player is dead by then. What killed them was not captured; passes most runs. |
+
+**Passed, but not cleanly:**
+
+- `m7` took 856 s of play with 11 deaths (baseline 143 s, none), 10 of them in the assault on the shield generators. Deaths in that assault varied widely between runs. Cause and human difficulty not settled.
+- `bounty` passed only on retry, in both full runs: its "no troops left" checks count every troop, and the survivors named were Dominion, which a warrant does not spawn.
+- `weapons`, `hushpowers` and `quest-escort` passed on retry in the first run only.
+- **Not run:** gamepad, a real phone, independent QA, a visual review.
+
+## Kharuun (2026-12-24 and 25, live on `main`)
+
+- `node tests/kharuun.cjs` passes, every check, on `2e8170a`: skip drive and fly in, land at Ashwater, "The Dry Line" (rigged meter) by talk, driving and a fight, buy from Nim, reload, fly home, no page errors.
+- Full suite on `55e2ba0` (before the later fixes): 74 of 89 jobs passed. Three failures were jobs pointing at files that do not exist (since removed). `saves`, `encounters`, `deeps`, `interiors`, `journey`, `touch-phone-wide`, `quest-rivalry`, `budget-desktop` and `story-a`, `-c`, `-d` also fail on the pre-Kharuun code `969e9ac`, so they are old faults, not fixed here. `footings` is flaky: 14 of 14 when run directly, on both versions.
+- Later changes (arrival height, map, called ship, meter, driving HUD, cistern) were covered by the job above and separate probes, not by a second full suite run.
+- Separate probes, all passing: a death mid-fight keeps the scavengers and rover; "Cut it loose" and the troopers' fire; the map; calling the ship; touch boarding, driving and getting out at 844x390.
+- Kharuun measured (five views): at most 112 draw calls, 288k triangles, 77 geometries, 23 textures. Heap after garbage collection 242 MB, the same as without Kharuun.
+- **Not run:** gamepad, a real phone, independent QA or visual review.
 
 ## Deep-levels test fix (2026-12-24, pushed straight to `main`)
 

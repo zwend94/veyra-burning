@@ -281,7 +281,7 @@ export function createQuests(H) {
         },
         sub: s => (s.d.her ? `Shoot her down to half: hull ${Math.ceil(Math.max(0, s.d.her.hull) / s.d.her.hullMax * 100)}%` : 'Take off to face her'),
       });
-      const meet = around('glass', npcOf('jinx'), 1)[0];
+      const meet = around('glass', npcOf('ngozi'), 1)[0]; // not Jinx: Jinx stands a district away, at the Canopy
       return [board('Get to your ship: Vantry is already up'), chase, duel, setDown('Set down at the Glass Market', 'glass', 'Glass Market'),
         reach('Meet Vantry and settle it', () => meet, 'Face Vantry', 'Vantry', decide('Rilla Vantry', 'Smoke in her hair, chin up', 'Go on. You won. Say whatever winners say.', [
           ['humbled', 'Tell the whole market she lost', 'Fury. She quits a run', [['Rilla Vantry', 'Lovely. Everyone heard. Enjoy it, I shall be remembering it for both of us.', 'I will.']]],

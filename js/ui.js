@@ -274,7 +274,7 @@ function hud(s) {
   show(o.sh.r, ward || s.shieldMax > 0); if (ward) o.sh.set(ward.ward / ward.wardMax, Math.ceil(ward.ward)); else o.sh.set(s.shield / (s.shieldMax || 1), Math.ceil(s.shield || 0));
   show(o.veil, !fly && G.slow < 1);
 
-  show(o.big, fly); show(o.thr.r, fly); show(o.bst.r, fly); show(o.pack.r, !fly);
+  show(o.gun.r, mode !== 'drive'); show(o.big, fly); show(o.thr.r, fly); show(o.bst.r, fly); show(o.pack.r, !fly);
   if (fly) {
     txt(o.speed, Math.round(s.speed || 0)); show(o.altw, s.alt != null); txt(o.alt, Math.round(s.alt || 0));
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
@@ -611,7 +611,7 @@ function map({ zone, places = [], player, markers = [], travelLabel, filter = {}
   if (stack.some(s => s.kind === 'map')) return;
   const s = sub('map', { label: 'Map' });
   const space = zone === 'space';
-  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : 'Veyra');
+  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : zone === 'kharuun' ? 'Kharuun' : 'Veyra');
   // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places),
   // Shops (merchants the hero has found; a second row picks what they deal in)
   const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };

@@ -101,14 +101,14 @@ require('./lib.cjs').run(async p => {
       const text = () => VB.missions.jobObjective()?.text || '';
       const boarded = await H.board(), tagged = await H.flight(() => /settled/.test(text()), 240);
       const beaten = await H.flight(() => /Set down/.test(text()) || !VB.missions.jobTitle(), 300);
-      const landed = await H.land('glass'), met = await H.go(/Face Vantry/), chose = await H.click(/split the runs/); await H.talkOut();
-      return { boarded, tagged, beaten, landed, met, chose };
+      const landed = await H.land('glass'), where = VB.G.api.placeAt(H.mark()?.pos || VB.P.pos)?.id, met = await H.go(/Face Vantry/), chose = await H.click(/split the runs/); await H.talkOut();
+      return { boarded, tagged, beaten, landed, where, met, chose };
     },
   };
   const played = await p.go(PLAY[name]);
+  if (name === 'rivalry') p.ok(played.where === 'glass', `Vantry is met where the player was told to set down (${played.where})`);
   if (name === 'escort' || name === 'rivalry') await p.go(() => ({ obj: VB.missions.jobObjective(), mode: VB.G.mode, hull: VB.G.veh?.hull }));
 
-  const where = await p.go(() => ({ at: VB.G.api.placeAt(VB.P.pos)?.id, y: Math.round(VB.P.pos.y), x: Math.round(VB.P.pos.x), z: Math.round(VB.P.pos.z), vy: Math.round(VB.P.vel?.y ?? 0), mode: VB.G.mode }));
   const end = await p.go(n => { H.run(1); VB.G.api.save(); return { left: VB.missions.jobTitle(), flag: VB.G.flags.quests?.[n], prices: JSON.stringify(VB.G.flags.econ?.lasting || {}), saved: JSON.parse(localStorage.getItem('veyra-burning-2-slot1') || '{}').flags?.quests?.[n] }; }, name);
   p.ok(!end.left && end.flag === Q.want, `every step is played and the choice recorded ${JSON.stringify(played)}`);
   p.ok(end.saved === Q.want, 'the save remembers it');
@@ -116,9 +116,9 @@ require('./lib.cjs').run(async p => {
   const got = await p.go(async id => { const R = await import('/js/rpg.js'); return R.itemCount(id) + R.rpgState().inventory.filter(i => i.id === id).length; }, gift);
   p.ok(got === 1, `the job leaves its keepsake, once: ${got} ${gift}`);
   const moved = Object.values(JSON.parse(end.prices)).map(x => `${x.who} ${x.good} ${x.mul}`).sort().join(', '), due = Q.prices.map(x => x.join(' ')).sort().join(', '); p.ok(moved === due, `the choice moves exactly its prices for good (${moved})`);
-  // the escort ends a district away from its giver, so fly back to ask; the rivalry ends at its giver's own district, and a straight walk to the parked ship would step off the platform
+  // both flying quests end a district away from their giver, so go back to ask: by sky-taxi, since this helper's flying is not under test
   const home = { escort: 'glass', rivalry: 'canopy' }[name];
-  if (home && where.at !== home) { const back = await p.go(async id => { const boarded = await H.board(), landed = boarded && await H.land(id, 300), pl = VB.G.places.find(q => q.id === id); return { boarded, landed, mode: VB.G.mode, zone: VB.G.zone, away: Math.round(Math.hypot(VB.P.pos.x - pl.pos.x, VB.P.pos.z - pl.pos.z)), y: Math.round(VB.P.pos.y), ships: VB.G.vehicles.filter(v => v.owned).map(v => ({ zone: v.zone, d: Math.round(v.pos.distanceTo(VB.P.pos)), y: Math.round(v.pos.y) })), alive: VB.P.alive, ui: VB.ui.isOpen(), at: VB.G.api.placeAt(VB.P.pos)?.id, obj: VB.missions.jobTitle(), vel: Math.round(VB.P.vel?.y ?? 0) }; }, home); p.ok(back.boarded && back.landed, `flew back to ${home} ${JSON.stringify(back)}`); }
+  if (home) p.ok(await p.go(async id => { const pilot = await PILOT; await pilot.travel(VB.G.api.place(id).name); H.run(1); return VB.G.mode === 'foot' && VB.G.api.placeAt(VB.P.pos)?.id === id; }, home), `went back to ${home}`);
   const again = await p.go(async ({ giver, ask }) => {
     if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
     const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };

@@ -279,6 +279,8 @@ body[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) { display:
 body.touch.hero .toasts { top: 262px; }
 .in-air, body:not([data-mode="foot"]) .on-foot { display: none; }
 body:not([data-mode="foot"]) .in-air { display: inline; }
+body[data-mode="drive"] [data-act="act"] .on-foot { display: inline; }
+body[data-mode="drive"] [data-act="act"] .in-air { display: none; }
 body[data-mode="foot"] :is([data-act="target"], [data-act="down"]),
 body:not([data-mode="foot"]) :is([data-act="aim"], [data-act="call"]) { display: none; }
 body[data-mode="drive"] :is([data-act="fire"], [data-act="jump"], [data-act="boost"], [data-act="missile"], [data-act="down"], [data-act="target"], [data-act="push"], [data-act="pull"], [data-act="cast"], [data-act="power"]) { display: none; }
@@ -341,12 +343,12 @@ body[data-mode="fly"][data-coach~="thr"] #tl-thr, body[data-mode="fly"][data-coa
   .title nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
   body.touch .tb[data-act="call"], body.touch .tb[data-act="target"] { right: 166px; bottom: calc(96px + var(--safe-b)); }
   body.touch .tl .job, body.touch .obj small { display: none; }
-  body.touch .tl { top: calc(112px + var(--safe-t)); width: 250px; }
+  body.touch .tl { top: calc(112px + var(--safe-t)); width: min(340px, 50vw); } /* wide, so a lesson stays clear of the slider under it */
   body.touch .tb[data-act="map"], body.touch .tb[data-act="menu"] { top: calc(8px + var(--safe-t)); }
   body.touch .tb[data-act="menu"] { right: 118px; }
   body.touch .tb[data-act="map"] { right: 176px; }
   body.touch .toasts, body.touch.hero .toasts { top: 60px; right: 118px; }
-  #tl-thr { --h: 110px; } /* any taller and its top reaches the objective box when a three-line hint shows (tests/opentouch.cjs phone-wide) */
+  #tl-thr { --h: 140px; }
   /* Target takes the slot Roll has on taller screens */
   body.touch .tb[data-act="roll"] { right: 232px; bottom: calc(30px + var(--safe-b)); }
   body.touch .tb[data-act="flip"] { right: 232px; bottom: calc(96px + var(--safe-b)); }
