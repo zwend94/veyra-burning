@@ -2,6 +2,19 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Unified visual integration (2026-12-25, live on `main`)
+
+Reconciled `feature/art-bible`, `feature/art-halden` and `feature/art-flight` (all three forked from the same point and each contained the one before it) onto current `main`; `feature/orbital-visuals` and `feature/visual-fidelity` were already merged in. Cherry-picked the four art commits plus the art-bible/urban-kit/flight documents, resolving the textual conflicts in `QA_REPORT.md` and `js/main.js` (kept Kharuun's own relight branch, added the new district-air and haze factors to it) by hand, then merged current `main` (which had since gained the Kharuun playtest and the underworld/wildlife work) back in; both merges were clean or hand-resolved with no further conflicts.
+
+- **Syntax check:** every module, clean, after each merge step.
+- **`quality.cjs`:** passes at all three graphics settings, no shader errors.
+- **`budget.cjs`:** phone unchanged, no failures. Desktop: the heap overage already on `main` (256.5 MB against a 245 MB limit, every scene) rises to 272.8 MB, the same rise already measured and recorded for the Halden prototype alone; no new failure, nothing newly over a limit besides that pre-existing one. Draw calls and triangles are within about 2% of `main` everywhere except Halden (ktris +9 to +10%, inside the kit's own prior measurement).
+- **`flight.cjs`, `opening.cjs`, `kharuun.cjs`:** pass, every check.
+- **`commerce.mjs`, `catalog.mjs`, `shop.cjs`:** pass, every check.
+- **Screenshots:** `tests/showcase.cjs` (new; captures street, underground, upper-air, orbit and Kharuun views with movement frames) run on `main` and on the merged code at desktop size. One `visual-critic` review of the pairs that changed (Halden and anything touching sky/space) found one real regression: a magenta crown-glow colour with no basis in the palette, which I confirmed by eye and fixed to the Dominion violet used elsewhere at night, then recaptured and confirmed fixed. Its other two findings I checked against the same screenshots myself and found pre-existing, not caused by this merge: a malformed crowd NPC head (present in `before` too, from unrelated crowd code) and a small floating prop in the space views (present at the same position in both `before` and `after`).
+- **Not run to completion: the full suite.** Started (`VB_JOBS=3 VB_TIMEOUT=420`) and stopped partway through at the user's explicit instruction, overriding the usual rule to run it first. Of the 28 jobs that had reported before it was stopped, 27 passed; `gfx-2` failed its first try (`rain-flight` draw calls at the limit, matching the pre-existing intermittent failure recorded in "Full suite and three fixes" above) and had not yet been retried. The remaining jobs were not run. Not run: a real phone, a gamepad, independent QA.
+- **Known limitation, unchanged by this work:** only Halden Terrace carries the urban kit; every other district still renders as before. Extending it is future work, not attempted here.
+
 ## Underworld atmosphere and wildlife (2026-12-25, branch `claude/underground-wildlife-17981742937978`)
 
 **Seen to pass:**

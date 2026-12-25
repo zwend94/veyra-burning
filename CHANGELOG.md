@@ -2,6 +2,12 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: unified visual integration
+
+Brought the three unmerged graphics branches onto `main` (`orbital-visuals` and `visual-fidelity` were already live): the art bible and its direction (`docs/ART_BIBLE.md`, approved), the Halden Terrace urban kit (`js/urban.js`, `js/looks.js`: reusable facades, shopfronts, signs, light pools, used by Halden only so far), and the flight/orbit visuals (city-pattern far ground, skyline crown glow, haze band, nebula, procedural planet, tone-mapped sky). A `visual-critic` review of before/after screenshots across every environment (city, underground, upper air, orbit, Kharuun) found one regression it introduced: a magenta crown-glow colour off the game's palette, fixed to the Dominion violet already used at night. Its other two findings were checked against the screenshots and were not caused by this merge (a pre-existing crowd model, and a pre-existing space prop present in both before and after).
+
+Verified on the merged code: syntax check, `quality.cjs` (all three settings, no shader errors), `budget.cjs` (no new failure beyond the desktop heap overage already on `main`: 272.8 MB vs the 245 MB limit, up from 256.5 MB before this merge, by the same margin already recorded for the Halden prototype), `flight.cjs`, `opening.cjs`, `kharuun.cjs`, `commerce.mjs`, `catalog.mjs`, `shop.cjs` — all pass. **The full suite was started but not run to completion before this release, at the user's explicit word, overriding the usual rule to run it first.** Partial results before it was stopped (28 of the suite's jobs): all passed except `gfx-2` (`rain-flight` draw calls at their limit, a pre-existing intermittent failure already recorded in QA_REPORT.md). Not run: the rest of the suite, a real phone or gamepad, independent QA.
+
 ## 2026-12-25, branch `claude/underground-wildlife-17981742937978` (not on `main` yet): underworld atmosphere and wild animals
 
 - Sound: a fourth ambient bed, `underworld` (low pump hum, seeping water, slow pipe-creak), chosen in `arrive()` and `spawnAt()` for any `under` or `floor` place; four new effects (`drip`, `skitter`, `growl`, `bite`) in `js/audio.js`.
