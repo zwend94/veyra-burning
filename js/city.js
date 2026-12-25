@@ -146,7 +146,7 @@ export function chunk(ix, iz) {
     if (r() < .5) for (const s of [-1, 1]) add('box', x + s * (cw / 2 + 2), top - 120 - r() * 60, z + (r() - .5) * cd * .5, 5, 90 + r() * 60, 9, col);   // buttresses
     roofBits(x, top, z, cw, cd, 0x5a5f68);
     if (top > 60) {
-      const u = rng(hash2(Math.round(x * 3) + 17, Math.round(z * 3) - 5)), v = u(), hue = [0xffa040, 0x3fc8c0, 0xff5f86, 0xd8e2ff][Math.floor(u() * 4)];
+      const u = rng(hash2(Math.round(x * 3) + 17, Math.round(z * 3) - 5)), v = u(), hue = [0xffa040, 0x3fc8c0, 0xa06bff, 0xd8e2ff][Math.floor(u() * 4)];
       if (v < .3) add('glow', x, top - 3, z, cw + .9, 1.6, cd + .9, hue, 0);
       else if (v < .5) for (const s of [-1, 1]) add('glow', x + s * (cw / 2 + .4), top - 42, z + s * (cd / 2 + .4), 3.2, 40, 3.2, hue, 0);
     }
