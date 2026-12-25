@@ -15,16 +15,24 @@ const planet = new THREE.Mesh(new THREE.SphereGeometry(PR, 128, 96), new THREE.S
   uniforms: { uSun: env.sunDir, uT: { value: 0 } }, depthWrite: false,
   vertexShader: 'varying vec3 n; varying vec3 w; void main(){n=normalize(position); vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q;}',
   fragmentShader: NOISE + `varying vec3 n; varying vec3 w; uniform vec3 uSun; uniform float uT;
-float grid(vec2 u,float s,float t){vec2 g=u*s,f=abs(fract(g)-.5),a=fwidth(g);vec2 l=smoothstep(t+a,t-a*.2+vec2(-.001),.5-f);return max(l.x,l.y)*clamp(.5/max(a.x,a.y),0.,1.);}
+// thin winding lines where the noise crosses its middle value, faded out once finer than a pixel
+float artery(vec3 p,float width){float v=n3(p),a=fwidth(v)+1e-4;return (1.-smoothstep(width,width+a*1.5,abs(v-.5)))*clamp(width*3./a,0.,1.);}
+// scattered points of light: one per cell, nudged off centre, so nothing lines up
+float specks(vec3 p,float keep){vec3 i=floor(p);float r=h3(i);vec3 o=vec3(h3(i+17.),h3(i+31.),h3(i+47.))*.5+.25;float px=length(fwidth(p));
+ float dotv=smoothstep(.34+px,.0,length(fract(p)-o))*step(keep,r);return mix(dotv,(1.-keep)*.09,smoothstep(.4,1.2,px));}
 void main(){vec3 N=normalize(n);vec3 V=normalize(cameraPosition-w);float l=dot(N,uSun);float day=smoothstep(-.12,.35,l);
- vec3 a=abs(N);vec2 u=a.y>a.x&&a.y>a.z?N.xz/a.y:a.x>a.z?N.yz/a.x:N.xy/a.z; 
- float dist=fbm(N*7.),fine=fbm(N*60.);float dens=smoothstep(.36,.62,dist);
- vec3 land=mix(vec3(.16,.13,.13),vec3(.42,.34,.28),fine)*mix(.65,1.15,h3(floor(vec3(u*90.,3.))));land=mix(land,vec3(.09,.2,.2),smoothstep(.60,.72,fbm(N*3.+4.))*.7);
- vec2 uw=u+(vec2(fbm(N*22.),fbm(N*22.+9.))-.5)*.05; float bl=fbm(N*34.); float g=grid(uw,9.,.012)*.45*smoothstep(.35,.6,bl)+grid(uw+.13,56.,.03)*.5*smoothstep(.42,.66,fbm(N*18.+3.))+grid(u+.37,230.,.06)*.6*smoothstep(.4,.62,bl);float dots=step(.72,h3(floor(vec3(u*900.,1.))))*.5;
- float ringd=length(u-vec2(.14,-.1));g+=smoothstep(.004,.0,abs(fract(ringd*9.)-.5)*.11)*smoothstep(.6,.1,ringd);
- vec3 lights=mix(vec3(1.,.48,.16),vec3(1.,.8,.5),fine)*(g+dots*.6+.22*dens)*(.18+dens)*1.35;
- float cl=smoothstep(.5,.78,fbm(N*5.+vec3(uT*.002,0.,uT*.001))+.18*fbm(N*24.));
- vec3 c=land*(day*.8+.02)+lights*mix(1.15,.3,day);c=mix(c,vec3(.62,.44,.38)*(day*.75+.03),cl*.6);
+ vec3 warp=vec3(fbm(N*4.),fbm(N*4.+5.),fbm(N*4.+9.))-.5; vec3 M=N+warp*.22;
+ float region=fbm(M*4.2), fine=fbm(N*55.), sink=smoothstep(.55,.60,fbm(M*2.6+4.)); float urban=smoothstep(.36,.66,fbm(M*11.+2.))*(1.-sink);
+ vec3 land=mix(vec3(.13,.11,.12),vec3(.4,.32,.27),fine)*(.75+.55*region); land*=.85+.3*n3(M*130.)*urban+.15*(1.-urban);
+ land=mix(land,vec3(.035,.09,.12),sink);
+ float spec=pow(max(dot(reflect(-uSun,N),V),0.),60.)*sink*day;
+ float a1=artery(M*13.,.004)*smoothstep(.35,.6,n3(M*31.)), a2=artery(M*38.+3.,.01)*smoothstep(.25,.7,urban), a3=artery(M*120.+8.,.028)*urban;
+ float core=smoothstep(.62,.8,fbm(M*17.+7.))*(1.-sink);
+ float pts=specks(M*150.,.84)*urban+specks(M*380.,.8)*(.35+urban)*.45*(1.-sink);
+ float g=a1*.14*(1.-.7*sink)+a2*.2+a3*.34+core*(.5+.5*n3(M*200.))*.75+pts*1.5+urban*.13;
+ vec3 lights=mix(vec3(1.,.56,.26),vec3(1.,.86,.64),clamp(core+fine-.4,0.,1.))*g*1.25; lights=mix(lights,vec3(.3,.85,.85)*g,smoothstep(.62,.72,fbm(M*9.+12.))*.7);
+ float cl=smoothstep(.5,.8,fbm(M*5.+vec3(uT*.002,0.,uT*.001))+.2*fbm(N*24.+warp*6.));
+ vec3 c=land*(day*.85+.06)+lights*mix(1.15,.22,day)+vec3(1.,.85,.65)*spec*.5; c=mix(c,vec3(.68,.5,.44)*(day*.8+.03),cl*.62);
  float rim=pow(1.-clamp(dot(N,V),0.,1.),3.2);vec3 at=mix(vec3(1.,.36,.18),vec3(.35,.68,.8),smoothstep(-.05,.4,l));c=mix(c,at*(day*.6+.06),clamp(rim,0.,.85));
  gl_FragColor=vec4(c,1.);}` }));
 planet.position.copy(PC); planet.renderOrder = -90; planet.frustumCulled = false; root.add(planet);

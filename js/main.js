@@ -4,7 +4,7 @@ import { lineClear, roots, addProvider, raycast, groundAt, solid } from './world
 import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
-import { streamCity, updateTraffic, updateSky, sky, env, CH, TOP, chunk } from './city.js';
+import { streamCity, updateTraffic, updateSky, sky, env, air, CH, TOP, chunk } from './city.js';
 import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR } from './space.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
@@ -16,6 +16,7 @@ import { initHangar } from './hangar.js';
 import { missions } from './missions.js';
 import { initFinds, updateFinds, reachable } from './finds.js';
 import { initLoose, updateLoose } from './loose.js';
+import { updateWildlife } from './wildlife.js';
 import { initLiberation, updateLiberation, postMarkers, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
@@ -132,7 +133,7 @@ G.api = {
   shopOf: who => merchants().find(m => m.who === who)?.id || null,
 };
 Object.assign(G.api, aloftApi);
-function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && G.zone === 'space') s.shield = s.shieldMax; save(); } }
+function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && G.zone === 'space') s.shield = s.shieldMax; save(); } }
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
@@ -161,7 +162,7 @@ const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, inver
 function setZone(z) { if (G.zone !== z) clearZone(); G.zone = z; roots.city.visible = z === 'city'; roots.space.visible = z === 'space'; roots.kharuun.visible = z === 'kharuun'; sky.visible = z !== 'kharuun'; G.target = null; G.heat = z === 'space' ? 0 : G.heat; if (z === 'space') { for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]); armCaps(); } if (z === 'kharuun') kharuun.ensureBuilt(); else kharuun.teardown(); denT = 1; dens.clear(); audio.ambience(z); }
 function spawnAt(id) {
   G.resetPowers?.(); hardFoot(); const pl = place(id) || place('halden'); setZone(pl.zone); if (pl.zone === 'space' && !caps.meridian.subs.length) armCaps(); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
-  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.zone);
+  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last); if (G.zone === 'space') armCaps(); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { const pl = place(G.last) || place('halden'); if (pl.zone !== G.zone) return spawnAt(pl.id); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
@@ -306,7 +307,7 @@ export function step(dt) {
     updatePlayer(dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
-    updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); musicTick(dt);
+    updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else if (G.zone === 'kharuun') kharuun.update(title ? 0 : dt, cam.position); else { updateSpace(dt); updateOrbitMarket(dt, cam.position); } updateJourney();
@@ -320,12 +321,12 @@ function relight(dt = 0) {
   fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick();
   let ex;
   if (G.zone === 'kharuun') { ex = kharuun.relight(env, lights, scene, G.quality === 0); renderer.toneMappingExposure = ex; }
-  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = G.zone === 'space' ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain); scene.environmentIntensity = G.zone === 'space' ? .3 : .34 + .2 * (1 - env.night.value); }
+  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = G.zone === 'space' ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = G.zone === 'space' ? .3 : .34 + .2 * (1 - env.night.value); }
   const L = lights.sun; L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld(); footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
 }
 const sunC = new THREE.Color();
 function draw() { renderer.info.reset(); if (cine) { const sp = G.zone === 'space', v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
-    cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
+    cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
   requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden) return;

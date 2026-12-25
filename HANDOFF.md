@@ -20,6 +20,10 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Known failures
 
+- Flight and orbit prototype (branch `feature/art-flight`, not merged, based on `feature/art-halden`): `js/city.js` (far ground, sky, haze, trails) and `js/space.js` (planet); measurements and open defects in `QA_REPORT.md`, "Prototype B".
+- Halden Terrace prototype (branch `feature/art-halden`, awaiting approval, not merged): urban kit in `js/urban.js` and `js/looks.js`; measurements in `QA_REPORT.md`, "Prototype A".
+- `budget.cjs` fails on `main` at `21385ed`: Stillwater draw calls, and desktop heap over 245 MB in every scene (`QA_REPORT.md`, "Art bible baseline").
+
 | What | State |
 |---|---|
 | Full suite, 2026-12-25: 82 of 87 | `budget-desktop` (heap over 245 MB), `gfx-2` (`rain-flight` at its draw limit), `encounters` dice (the pilot shoots bystanders), `interiors` and `blade` (intermittent). `QA_REPORT.md`, "Full suite and three fixes". |
@@ -97,6 +101,20 @@ Each item: branch from `main`, run the named jobs, record results in `QA_REPORT.
 Parallel: 2 and 6 are independent of each other. 4 and 5 both edit `js/missions.js`, so run them one after the other.
 
 Risks: `jobState` saves only kind, seed, checkpoint and position, so a job whose steps depend on other state must rebuild it in `steps()`; a choice made before a `cp` step would be lost on reload (no quest step after a choice has `cp` today, keep it so or store the choice). `js/missions.js` is about 1000 lines and owned by the lead.
+
+## The Underground campaign, chapter 1 (`js/underground.js`)
+
+Design: `docs/UNDERGROUND_CAMPAIGN.md` (12 missions, four interests, three endings, a companion proposal; creative references only, IP original per `CONTRACT.md`). Built: chapter 1 only, job kind `ug1` ("Names on the Wall"), offered by Vessa Crome (`js/siltlife.js`), kept off the random board (`offBoard`), state in `G.flags.ug` (listed in `TABLES`), consequence flags `ug_kindling`, `ug_syndicate`, `ug_floor` (the last unlocks `choir_sheet` in Vessa's stock, `js/merchants.js`). Test: `node tests/underground.cjs` (in the suite).
+
+**Not done:** chapters 2-12, the companion, the three endings, and Phase 4 atmosphere (no new sound, light or set dressing). No screenshots; no independent `qa-engineer` or `visual-critic` review; no touch or gamepad pass. The test takes the bribe at the yard and the Floor at the decision, so the "Go in loud" fight and the Kindling and Syndicate branches are untested.
+
+## Underworld atmosphere and wildlife (`js/wildlife.js`; branch, not on `main`)
+
+- **What:** an `underworld` ambient bed and creature effects in `audio.js`; lamp-moths, gutter-skitters and drain-hounds in the five underground places named in `WILD_PLACES` (`footings`, `deeps`, `sumpward`, `cross`, `stillwater`); a Creatures Codex page; a chapter 1 closing banner. Design and limits: `docs/UNDERGROUND_CAMPAIGN.md` section 12.
+- **How it hooks in:** `updateWildlife(dt)` runs in the frame loop after `updateLoose`; it checks the place every 0.5 s through `G.api.placeAt` and builds or removes the animals on entry and exit. Hounds are `G.ents` entries (`kind: 'beast'`, `faction: 'wild'`, `angry: true`); `combat.js` calls their own `update`. Dens use the place's own `rng`, so no layout stream moves. Sealed interiors are `under` places too, so the whitelist is explicit rather than an `under` test.
+- **State:** none saved. Hounds return at full health on every visit and kills are not persisted.
+- **Not done:** no chapter uses the animals yet (the Reach that Lusk wants cleared is the obvious hook); no loot from a hound; no animals in the Silt or the Sump; no sound from the moths; gamepad and touch not tried.
+- **Tested:** `node tests/wildlife.cjs` (see QA_REPORT). The phone draw budget with the wildlife in place has not been seen to pass: run `node tests/budget.cjs phone` before relying on it.
 
 ## Kharuun (`js/kharuun.js`, `khland.js`, `khscene.js`, `khwells.js`, `khrover.js`, `khstory.js`, `khact2.js`)
 

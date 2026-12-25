@@ -1,6 +1,6 @@
 # Visual standards
 
-What the game must look like, and how a visual change is judged. Gathered from `CONTRACT.md`, `CLAUDE.md`, `ROADMAP.md` (Phase 6) and section 6 of the archived modernization plan. It records standards already in force and lists what is still undefined; it sets no new look. Rendering work itself is planned in `ROADMAP.md`, Phase 6.
+What the game must look like, and how a visual change is judged. Gathered from `CONTRACT.md`, `CLAUDE.md`, `ROADMAP.md` (Phase 6) and section 6 of the archived modernization plan. It records the standards already in force; the look itself is in `ART_BIBLE.md`. Rendering work itself is planned in `ROADMAP.md`, Phase 6.
 
 ## In force
 
@@ -24,14 +24,8 @@ What the game must look like, and how a visual change is judged. Gathered from `
 4. Before and after screenshots at desktop and phone size, and frames during movement, are looked at, not just taken. A visual improvement is not claimed without them.
 5. Proposed by the archived plan, not yet practised: an independent review of the five largest deficiencies after each pass, up to eight cycles. The reviewer is the `visual-critic` agent, under the limits in `CLAUDE.md`, "Delegation".
 
-## Not yet defined
+## The look
 
-The archived plan called for an art bible before further visual production. These parts do not exist beyond the palette above and what the code does; define them with the user before large visual work, rather than inferring them:
+Palettes, lighting, materials, place identities, characters, effects, interface and graphics tiers are defined in `ART_BIBLE.md`. Its direction was **approved on 24 December 2026**; where it is silent, only the "In force" section above binds. The prototype plan and its acceptance criteria are in `ROADMAP.md`, Phase 6.
 
-- lighting direction and colour palettes beyond the two factions;
-- material standards, architectural styles per district and the identity of each district;
-- character silhouettes and animation standards;
-- environmental storytelling, atmospheric and visual effects standards;
-- interface typography and layout rules (the font is Saira).
-
-Approved visual references to compare against: none recorded.
+Approved visual references to compare against: none recorded. The approved before and after pairs of each prototype will be the first.

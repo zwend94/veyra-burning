@@ -74,7 +74,7 @@ M('s_sump', 'Penny\'s Barrow', 'salvage', 'sump', 'syndicate', .95, 600, 'salvag
 M('brine', 'The Choir\'s Table', 'underground', 'sumpward', 'syndicate', 1.15, 2800, 'salvage collectible', [...S('focus_tonic:3 shield_cell:3 repair_kit:3 smoked_eel:4 overload_mod'), ...blade('ember_grip')], { hidden: true });
 M('pellam', 'Pellam\'s Tea and Lamps', 'food', 'cross', 'traders', .95, 200, 'food drink', S('culvert_tea:12 bitterleaf:8 steam_bun:5 quiet_salts:3'));
 M('tibbet', 'The Brass Hand Back Table', 'underground', 'stillwater', 'syndicate', 1.15, 2800, 'collectible trinket salvage', S('medkit:4 stim:2 cool_gel:4 gun_coil:3 sink_mod glass_key'), { hidden: true });
-M('vessa', 'Dredge Stores', 'general', 'silt', 'traders', 1, 1100, 'salvage material component', [...S('ore:20 scrap:12 culvert_tea:8 weave_fibre:6 repair_kit:2'), ...blade('tether_key')], { goods: true });
+M('vessa', 'Dredge Stores', 'general', 'silt', 'traders', 1, 1100, 'salvage material component', [...S('ore:20 scrap:12 culvert_tea:8 weave_fibre:6 repair_kit:2'), ...blade('tether_key'), ...when({ flag: 'ug_floor' }, 'choir_sheet')], { goods: true });
 M('sprat', 'Sprat\'s Sorting Tin', 'salvage', 'silt', 'traders', .95, 300, 'trinket salvage', S('circuit:4 smoked_eel:3 glass_candy:3 lucky_chit'));
 M('lusk', 'Lusk\'s Counter', 'underground', 'deeps', 'syndicate', 1.2, 3000, 'collectible artifact', [...S('vacuum_gin:6 clean_papers nerve_patch:3 stim:2 choir_key'), ...when({ story: 3 }, 'soft_soles')], { goods: true, hidden: true });
 M('mabry', 'Mabry\'s Stall', 'food', 'footings', 'traders', .95, 350, 'food salvage', S('noodle_bowl:8 smoked_eel:5 dock_stout:5 scrap:6 key_blank'));

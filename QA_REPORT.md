@@ -2,6 +2,42 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Unified visual integration (2026-12-25, live on `main`)
+
+Reconciled `feature/art-bible`, `feature/art-halden` and `feature/art-flight` (all three forked from the same point and each contained the one before it) onto current `main`; `feature/orbital-visuals` and `feature/visual-fidelity` were already merged in. Cherry-picked the four art commits plus the art-bible/urban-kit/flight documents, resolving the textual conflicts in `QA_REPORT.md` and `js/main.js` (kept Kharuun's own relight branch, added the new district-air and haze factors to it) by hand, then merged current `main` (which had since gained the Kharuun playtest and the underworld/wildlife work) back in; both merges were clean or hand-resolved with no further conflicts.
+
+- **Syntax check:** every module, clean, after each merge step.
+- **`quality.cjs`:** passes at all three graphics settings, no shader errors.
+- **`budget.cjs`:** phone unchanged, no failures. Desktop: the heap overage already on `main` (256.5 MB against a 245 MB limit, every scene) rises to 272.8 MB, the same rise already measured and recorded for the Halden prototype alone; no new failure, nothing newly over a limit besides that pre-existing one. Draw calls and triangles are within about 2% of `main` everywhere except Halden (ktris +9 to +10%, inside the kit's own prior measurement).
+- **`flight.cjs`, `opening.cjs`, `kharuun.cjs`:** pass, every check.
+- **`commerce.mjs`, `catalog.mjs`, `shop.cjs`:** pass, every check.
+- **Screenshots:** `tests/showcase.cjs` (new; captures street, underground, upper-air, orbit and Kharuun views with movement frames) run on `main` and on the merged code at desktop size. One `visual-critic` review of the pairs that changed (Halden and anything touching sky/space) found one real regression: a magenta crown-glow colour with no basis in the palette, which I confirmed by eye and fixed to the Dominion violet used elsewhere at night, then recaptured and confirmed fixed. Its other two findings I checked against the same screenshots myself and found pre-existing, not caused by this merge: a malformed crowd NPC head (present in `before` too, from unrelated crowd code) and a small floating prop in the space views (present at the same position in both `before` and `after`).
+- **Not run to completion: the full suite.** Started (`VB_JOBS=3 VB_TIMEOUT=420`) and stopped partway through at the user's explicit instruction, overriding the usual rule to run it first. Of the 28 jobs that had reported before it was stopped, 27 passed; `gfx-2` failed its first try (`rain-flight` draw calls at the limit, matching the pre-existing intermittent failure recorded in "Full suite and three fixes" above) and had not yet been retried. The remaining jobs were not run. Not run: a real phone, a gamepad, independent QA.
+- **Known limitation, unchanged by this work:** only Halden Terrace carries the urban kit; every other district still renders as before. Extending it is future work, not attempted here.
+
+## Underworld atmosphere and wildlife (2026-12-25, branch `claude/underground-wildlife-17981742937978`)
+
+**Seen to pass:**
+- Syntax check of every `js/*.js` module.
+- `tests/wildlife.cjs` standalone: 12 checks (counts of moths, skitters and hounds in the Footings; hounds are `beast` entries; none sleeps within 24 m of arrival; a skitter bolts; a hound rests, watches and warns at 30, 13 and 7 m; it charges and bites for 9; it is shot down by mouse and weapon in 1.5 s for 14 xp; the three Codex entries unlock; saving works; leaving removes the animals and returning makes new ones) and no page errors. After a later change to the screenshot step only the screenshot line was seen to print, so a full re-run of this job is outstanding.
+- In a suite run on the same tree, before I stopped it: `character`, `quality`, `map`, `npc` and `deeps` ok.
+
+**Not run, or not seen to finish:**
+- `wildlife`, `underground`, `footings`, `deeplevels`, `budget` and `saves` through the suite. `budget` matters most: the animals add draw calls in the Footings and the deep levels.
+- Gamepad and touch. No independent `qa-engineer` or `visual-critic` review.
+- The underworld bed and the banner were not listened to or screenshotted; the one wildlife image is `tests/shots/wildlife-hound.png`.
+- Full suite against `tests/baseline.json`.
+
+**Known limits:** the test places the player by hand (walking there is covered by `footings`); hounds respawn on each visit.
+
+## Underground campaign, chapter 1 (2026-12-25, branch `feature/underground-campaign`, merged with `main` at `e7f8976`)
+
+- Passed: `node tests/underground.cjs`, all 17 checks, no page errors: Vessa offers the chapter; three leads (Tallant, Dessa, Lusk) across the Silt, Footings and Undercroft lifts; two bottles of stout bought at Mabry's stall; a real death mid-chapter (the "Get back up" modal clicked) keeps the leads; the yard's menu closed with Leave and reopened; the bribe spends the stout and frees Dannet with no fight; the decision (Floor) ends the chapter and raises traders standing; the chapter is not offered again; save and reload keep it; Vessa's stock carries `choir_sheet`.
+- Passed, on the merged tree, through `tests/suite.cjs`: `syntax`, `underground`, `silt`, `footings`, `deeps`, `deeplevels`, `talk`, `checks`, `npc`, `shop`, `shop-touch` and every `node-*` job (24 jobs, all passing once `saves` was fixed). Nothing was accepted as a new baseline.
+- Test fault fixed: `saves.cjs` takes about 155 s alone and the suite killed it at 170 s under load ("browser closed"); it now has the longer limit and passes (140 s).
+- A first full pass before merging main ran 21 of the early jobs (all passed) and the rest of the suite; 15 jobs failed, and the same jobs failed the same way on a clean `origin/main` (`100c461`). Main has since fixed most of them (`QA_REPORT.md`, "Full suite and three fixes"), so those results are not repeated here.
+- **Not run:** the full suite on the final merged tree, `gfx`, `budget` and `m1` to `m8` (the chapter changes no rendering and no mission step). The "Go in loud" fight at the yard and the Kindling and Syndicate decisions (the test takes the bribe and the Floor). Gamepad and touch. A screenshot of the chapter. Independent `qa-engineer` or `visual-critic` review.
+
 ## Full suite and three fixes (2026-12-25, pull request 38, live on `main`)
 
 - **Before**, full suite on `2e8170a`: 76 of 86. Failed: `m7`, `encounters`, `deeps`, `quest-rivalry`, `touch-phone-wide`, `journey`, `budget-desktop`, `story-a`, `-c`, `-d`.
@@ -57,6 +93,39 @@ The authority for verified results. Only results from runs that were seen are ma
 - Not run: the full suite, desktop budget, tablet, Hush, `tests/tour.cjs`, any screenshot review, independent QA. The hiding of districts and characters in the drain has been measured, not looked at.
 - Game fault fixed earlier on this branch and already on `main` (pull request 27): quest markers crashed escort and rivalry.
 - Browser use this session: all Playwright through the test scripts; no screenshots were viewed.
+
+## Prototype B, flight and orbit (2026-12-24, branch `feature/art-flight`, from `feature/art-halden`)
+
+Changes (visual only, no colliders, nodes or layout random numbers): far ground is a city-pattern disc (blocks, streets, arteries, lit windows); skyline crown glow; horizon haze band; thinner fog with altitude; running-light trails in flight; nebula and a third star layer; procedural planet (regions, arteries, city cores, sea, clouds, rim); sky and cloud shaders now tone mapped, so the phone sky matches the scene (paler than before; desktop unchanged).
+
+Measured: `capture-air.cjs` (20 views) draws and ktris within about 2% of baseline. `budget.cjs`: same failures as before this work (Stillwater phone 295/210 draws, desktop heap over 245), nothing new; `fly:skyline-dusk` and `fly:orbit` unchanged in draws and ktris. `quality.cjs`, `flight.cjs`, `moves.cjs`, `map.cjs` pass. Layout fingerprints identical for all 36 places.
+
+Review: one visual-critic pass (mixed, leaning improvement) and one correction (sparser planet lights, smaller sun hot spot, brighter night side). Open: the high cloud deck (about 3800 m) is flat beige-white where the old render had warm gaps; fog drives it, not ground colour. Distant skyline still thin at noon. Night stills do not show the sky or trails (a tower fills the frame). Not run: `gfx.cjs`, the full suite, frame rate on a real device, a second review.
+
+## Prototype A, Halden Terrace (2026-12-24, branch `feature/art-halden`)
+
+Headless software rendering; nothing here is a frame rate and no real device was used.
+
+| Halden street scene | Before | After | Change |
+|---|---|---|---|
+| Phone draws / ktris / geometries / textures / heap MB | 176 / 862 / 163 / 20 / 242.2 | 177 / 949 / 165 / 21 / 256.5 | ktris +10.1% (my rule: 10%), heap +5.9% |
+| Desktop draws / ktris / geometries / textures / heap MB | 193 / 980 / 164 / 35 / 256.5 | 195 / 1069 / 167 / 36 / 272.8 | ktris +9.1%, heap +6.4% |
+
+- No new scene crosses a limit. Desktop heap was already over 245 MB in every scene and is now higher; Stillwater draw calls are unchanged and still over.
+- `quality.cjs`: passes at all three settings. `shop.cjs`, `npc.cjs`: pass. `opening.cjs`: fails "Dead Weight flown by input alone" and "takes about three minutes", as it did before the change. `cantina.cjs`: intermittent both before and after (mission 1 fight).
+- Collision boxes, walk nodes, NPCs, spots, pads and lamps: fingerprints identical for all 36 places (`tests/capture.cjs`).
+- Edge detail (`gfx.cjs` det), before to after: noon .036 to .039, dusk .045 to .044, rain .043 to .042, night .047 to .043. The "does not fall" criterion is missed at dusk, rain and night.
+- One `visual-critic` review: five deficiencies, verdict fail on one new defect (contour lines on the road), one correction pass. The defect is gone; no second review.
+- Still weak: leaf crowns read as large flat cards; the large red halls stay flat at distance; the night road is dark.
+- Not run: the full suite.
+
+## Art bible baseline (2026-12-24, `main` at `21385ed`, no game code changed)
+
+Headless software rendering, one run each; nothing here is a frame rate.
+
+- `node tests/gfx.cjs`: 26 scenes captured, no page errors. It does not judge draw calls against the budget.
+- `node tests/budget.cjs`: **failed**. Phone: one failure, Stillwater 295 draw calls (limit 210); heap 242.2 MB (limit 260). Desktop: heap 256.5 MB in every scene (limit 245), and Stillwater 306 draw calls (limit 225). Worst otherwise: desktop 209 draws, 1214 thousand triangles, 164 geometries, 47 textures. Not rerun; the heap cause was not investigated.
+- `quality.cjs` and the suite were not run.
 
 ## Commerce (2026-12-24, branch `feature/inventory-commerce`)
 
