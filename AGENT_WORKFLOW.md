@@ -1,6 +1,6 @@
 # Agent workflow
 
-How work is split between the lead session and subagents. When to delegate at all, and the limits, are in `CLAUDE.md`, "Delegation". Definitions are in `.claude/agents/`.
+How work is split between the lead session and subagents, and how context carries between sessions. When to delegate at all, and the limits, are in `CLAUDE.md`, "Delegation". Definitions are in `.claude/agents/`.
 
 ## Roles
 
@@ -74,3 +74,15 @@ Bring the evidence and the question. Its answer is advice; the lead decides, and
 ## Stopping an agent
 
 Stop it if it leaves its scope, edits a file it was not given, or fails twice without measurable progress. An agent that reaches its turn limit returns partial work: check it, then either finish directly or re-brief with a smaller scope. Do not resume it just to continue the same attempt. A stopped or resumed agent still counts toward the milestone total.
+
+## Session continuity
+
+A session record carries working context between agents and resumed sessions. It points to the documents; it does not replace them.
+
+- **When.** Substantial implementation (as defined under "Integration"), Duet, parallel-agent, QA, architectural and long-running sessions. Skip it for trivial fixes and simple queries.
+- **Where.** A compact living artifact when the session environment supports one. If it does not, use the repository documents below and end the session with a concise handoff in its final report. Do not add a permanent file for the record.
+- **Contents.** Current branch and starting commit; objective; file ownership (who holds which files, per "Ownership"); acceptance criteria; progress; verification evidence (commands and results, or a pointer to `QA_REPORT.md`); blockers. Facts and pointers only, not copies of other documents.
+- **Updates.** At meaningful milestones, before context compaction when practical, and at session completion. Each time, reconcile it with the actual Git state (`git status`, `git log`, branch and `HEAD` against `origin`) and the latest test results. Where they differ, Git and the test output win: correct the record.
+- **Handover.** Brief agents from it (item 2 of "The brief") and resume from it, after checking it against Git, so finished investigations are not repeated.
+- **Authority.** Source code is authoritative for implementation, `QA_REPORT.md` for test evidence, `HANDOFF.md` for development status and `ROADMAP.md` for planned work. Before a session ends, move lasting facts into the one document that owns them, and do not duplicate them elsewhere.
+- **No automatic sync.** Never assume an artifact synchronizes with GitHub or with other sessions. Another session sees only what was pushed or what it is handed. (This record is unrelated to the claude.ai game copy in `CLAUDE.md`, "Publishing".)

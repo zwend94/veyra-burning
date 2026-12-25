@@ -6,7 +6,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 
 **Documents** (each fact lives in one place; update that one):
 - `HANDOFF.md`: current state, known failures, next steps, status of every feature. Read it first.
-- `AGENT_WORKFLOW.md`: how work is delegated to subagents.
+- `AGENT_WORKFLOW.md`: how work is delegated to subagents, and how sessions hand over context.
 - `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
 - `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
 - `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
@@ -18,6 +18,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - **Branches.** Work on a branch cut from the latest `origin/main`, named for the work. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
 - **Testing.** While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
 - **Agents.** See "Delegation".
+- **Session continuity.** Substantial, Duet, parallel-agent, QA, architectural and long-running sessions keep a compact session record, reconciled with Git and test results; trivial fixes and simple queries skip it. See `AGENT_WORKFLOW.md`, "Session continuity".
 - **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
 - **Releasing.** `main` deploys within about a minute (`Publishing`). Ask first, run the suite first, and record the release in `CHANGELOG.md` and the evidence in `QA_REPORT.md`.
 
