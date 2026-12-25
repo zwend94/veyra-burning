@@ -1,6 +1,6 @@
 # Veyra
 
-A planet-city of forty billion people built upward off a single pumphead because the ground went sour nine hundred years ago (`HISTORY.md` 1-3). Its politics, its religion and its jokes are all about altitude.
+A planet-city of forty billion people built upward off a single pumphead because the ground went sour seven centuries ago (`HISTORY.md` 1-3). Its politics, its religion and its jokes are all about altitude.
 
 ## 1. Class is a measurement
 
@@ -8,7 +8,8 @@ The defining fact, and the one a writer must never soften: **in Veyra a person's
 
 | y | Place | What the altitude means |
 |---|---|---|
-| to 4750 | The sky platforms: Drift, Tether, Skein, Earshot | Work, not residence. Rig crews on rotation; the highest-paid labour on the planet and the least able to go home |
+| to 4750 | The sky platforms: Tether Spire, Driftmarket, Skein Rig | Work, not residence. Rig crews on rotation; the highest-paid labour on the planet and the least able to go home. Codex text is **[canon]** in `js/aloft.js:30-32` |
+| +4750 | **Earshot Post** | A Dominion listening post, "abandoned on paper, and visited far more often than that suggests", with no residents and which "still hums at night" (`js/aloft.js:15,33`) **[canon]**. The fourth Listening Post, in plain sight above the city. What visits it is the Quiet Office (`FACTIONS.md` §1) |
 | +260 | Canopy Gardens | Food grown under real glass. The only clean water that falls on anyone |
 | +180 | Sovereign Court | The garrison. "ORDER IS SHELTER" |
 | +150 | Lantern Pier / The Quiet Ward | Pleasure and detention at the same height, two platforms apart, which nobody planned and everybody notices |
@@ -73,17 +74,19 @@ Lifts, lanes and the Spindle, in ascending order of expense. The lifts are the c
 
 Traffic lanes carry skycars and hired craft; hijacking one and giving it "new plates, new papers, a new and blameless past" (`js/hangar.js:215`) **[canon]** is an industry. The Spindle lifts mass to orbit and charges for it (`TECHNOLOGY.md` §3).
 
-## 7. Codex entries the game still needs
+## 7. The codex is complete
 
-`js/journal.js:81` lists three deep levels with no `CODEX` row (`CANON.md`, ledger). Proposed text, written to sit beside the existing entries:
+An earlier draft of this bible claimed the three deep levels, the sky platforms, the Silt, the Undercroft and the Footings had no codex entries, and proposed replacement text. **That was wrong and the proposed text is withdrawn.** Every place in the game has an entry; modules register their own rows rather than adding them to `js/journal.js`, in two different shapes, which is why a grep of `journal.js` alone missed them:
 
-```js
-E('places', 'sumpward', 'Sumpward Reach', 'The long drain, going the wrong way. The Choir sings at a table down here and nobody asks what the words are for.'),
-E('places', 'cross', 'Culvert Cross', 'Four culverts meet and argue about which way is downhill. Somebody has painted arrows. They disagree.'),
-E('places', 'stillwater', 'Stillwater', 'The water stopped here a long time ago and has been listened to ever since. There is a door at the end, and something behind it files what it hears.'),
-```
+| Place | Entry |
+|---|---|
+| Sumpward Reach, Culvert Cross, Stillwater | `js/deeplevels.js:57-59` **[canon]** |
+| Tether Spire, Driftmarket, Skein Rig, Earshot Post | `js/aloft.js:30-33` **[canon]** |
+| The Silt | `js/silt.js:23` **[canon]** |
+| The Undercroft | `js/deeps.js:24` **[canon]** |
+| The Footings | `js/footlife.js:17` **[canon]**, registered as a bare array rather than through `E()` |
 
-Also missing and proposed: the four sky platforms (`aloft.js`) and the Silt, Undercroft and Footings, which have blurbs in their own modules but no codex rows. Wording for those is in those modules and should be lifted verbatim rather than rewritten.
+Stillwater's shipped line — "a door with no handle on this side" — is better than anything this bible would have put there, and is the canonical description of the Listener hall's door. Writers: **check the place's own module before concluding the game lacks text for it.**
 
 ## 8. What the city is for, dramatically
 

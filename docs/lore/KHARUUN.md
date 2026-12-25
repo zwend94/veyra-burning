@@ -24,7 +24,7 @@ Veyra's scarcity is an allocation problem on top of an enormous aquifer. Kharuun
 
 So on Kharuun, **water is the currency and credits are the souvenir**. A debt is measured in litres. Hospitality is a cup, offered immediately and refused only as an insult. The Last Ladle (`js/khscene.js:203-210`) **[canon]** is a hall named for the bottom of a vessel, which is a frontier joke about the end of generosity.
 
-Verdant Wells' leverage over everyone downstream, and Irongrave's position as where the water goes when there is not enough, are set out in `docs/KHARUUN.md` §§1-2 **[canon]**. The bible adds only the custom that makes them dramatic: **water rights are inherited and cannot be sold, only lent.** A region that sells its rights outright has, by local reckoning, stopped existing. This is why act 2's brokering is a moral event and not a transaction.
+Verdant Wells' leverage over everyone downstream, and Irongrave's position as where the water goes when there is not enough, are set out in `docs/KHARUUN.md` §§1-2 **[canon]**. The bible adds only the custom that makes them dramatic: **water rights are inherited, and selling them outright is taboo rather than unlawful.** Rights are lent, witnessed and receipted; a region that sells has, by local reckoning, stopped existing. The approved design is explicit that the Wells trade rights and that act 2 is about selling (`docs/KHARUUN.md` §§1-2) **[canon]** — so the taboo is precisely what act 2 breaks, and the breaking is the drama.
 
 ## 4. The people
 
@@ -34,7 +34,16 @@ Three named, all **[canon]** from `js/khstory.js:25-26,48-50,80-97`, with motive
 - **Juno Karsh**, skiff mechanic, who hands the player the Dustrunner. The planet's competence, cheerfully stated. **Wants:** parts. **Fears:** nothing on the ground; everything about Veyra, which she has never seen and describes confidently.
 - **Nim Tarry**, Tarry's Counter, Free Traders. Can get anything, at a price set by distance. The one person in Ashwater who could leave and has decided the margin is better here.
 
-**Culture** **[proposed]**: cairns and marker poles on every road out (`js/khscene.js:299`) **[canon]**, built by whoever passes, because a road unmarked after a storm kills people — the Kharuuni equivalent of Veyra's *keeping*. Names run shorter and blunter than Veyra's (Roun, Karsh, Tarry, Hadda, Juno, Nim). Striped canopies, sandstone, a broken ring and a pale moon overhead (`js/khscene.js:316-320`) **[canon]**. To say someone *reads dry* is to call them a liar, from the meter.
+**Culture** **[proposed]**. Kharuun's identity is **improvisation**, not water-worship: a settled utility with no founding myth, where "half of Ashwater's machines are held together with the other half" (`js/khstory.js:92`) **[canon]**. Veyra's deepest value is *keeping* — maintaining a thing correctly. Kharuun's is *making it do*, and the two read each other as waste and as squalor respectively.
+
+Four load-bearing customs, only one of which is about water:
+
+- **Cairns.** Marker poles and stone piles on every road out (`js/khscene.js:299`) **[canon]**, added to by whoever passes, because an unmarked road after a storm kills people. Removing a stone is the local unforgivable act.
+- **The witnessed pour.** Water lent between households is poured in front of a third party and written down. It is paperwork, not sacrament — a frontier that learned bureaucracy from a meter and now uses it on itself. Nobody offers a ceremonial cup; they offer a receipt.
+- **Naming the wreck.** Every salvaged machine keeps the name of the hull it came out of, so a skiff is "two thirds of the Broken Back" and everybody can hear its history. Veyrans find this boastful; Kharuuni find Veyran repainting dishonest.
+- **The ladle.** The Last Ladle (`js/khscene.js:203-210`) **[canon]** is named for the bottom of the vessel: to *be given the ladle* is to be the last served, said of someone who has been let down by distance rather than malice.
+
+Names run shorter and blunter than Veyra's (Roun, Karsh, Tarry, Hadda, Juno, Nim), and Kharuuni call themselves **ground-side** and Veyrans **the stacked**. To say someone *reads dry* is to call them a liar, from the meter.
 
 ## 5. The Reach, and the older thing
 
@@ -54,6 +63,6 @@ For writers continuing the five acts, these exist in shipped code and carry weig
 |---|---|---|
 | The Dominion meter on the feed pipe | `js/khscene.js:284-294` **[canon]** | The occupation, entire. Cut or rigged in act 1 |
 | The Broken Back, a wrecked hauler | `js/khscene.js:271-283` **[canon]** | How the first crews arrived, and what Irongrave is made of |
-| The listening dish on the Needle | `js/khscene.js:295-298` **[canon]** | A fourth Listening Post nobody on Veyra lists. Act 3 |
+| The listening dish on the Needle | `js/khscene.js:295-298` **[canon]** | The **fifth** Listening Post. The fourth is Earshot Post above Veyra, "abandoned on paper, and visited far more often than that suggests" (`js/aloft.js:33`) **[canon]**. Act 3 |
 | Hadda's second record | §4 above | The evidence act 4's ledger needs |
 | Cairns on the roads | `js/khscene.js:299` **[canon]** | Navigation, custom, and a way to mark where someone stopped |

@@ -29,12 +29,12 @@ All names and flavour **[canon]** (`js/economy.js:2-6`, `js/inventory.js:94-101`
 
 | Good | What it is | Made where | Wanted where |
 |---|---|---|---|
-| **Saltroot** | The staple. Cheap in Halden, dear in orbit | Canopy terraces, under glass | Everywhere below the Foundry, and every station |
+| **Saltroot** | The staple, and the answer to how forty billion people eat | **Everywhere.** A vat crop grown in the warm water inside the pillars at every altitude: salt-tolerant, grim, and the one thing the city has never had to allocate. The Canopy's terraces grow the *best* of it, which is why it is cheapest there (0.7) — quality, not monopoly | Dearest where there is no pillar water to grow it in: the Silt and orbit (1.3) |
 | **Coolant** | "Cold blue gel in a sealed can. Traders want it too." | Keelside, stripped from the liner; Cinder's own plant | The Sump, the Silt, the Canopy's glass |
 | **Lumen glass** | Keystones are cut from it | Mined, then salvaged out of Keelside and the Sump's scrap | The Canopy, the Undercroft, every blade-cutter |
-| **Medgel** | "Hospital stock, bought and sold by the crate." | Licensed above the Foundry | Everywhere below it, urgently |
+| **Medgel** | "Hospital stock, bought and sold by the crate." | Manufactured under licence above the Foundry — and sold out of the back of it. The Sump is the cheapest market in the game for medgel (0.75) because the Sump is where diverted crates land; Sable's table is downstream of that | The Undercroft (1.35), the Silt and Cinder Dock (1.3): the places a crate has to be carried to |
 | **Quiet glass / Listener shards** | "They hum when nobody speaks. Customs dislike them." Illegal | The ruined halls — the Undercroft and the Sump are the source | The Canopy and Cinder Dock, as collectors' contraband, bought and never resold |
-| **Red spice** | "Court kitchens cannot get enough of it." | Imported; Kharuun-grown in the Wells' terraces | The Court, and the Canopy's kitchens |
+| **Red spice** | "Court kitchens cannot get enough of it." Origin **[open]** — the code does not say and this bible does not either | Reaches the city through the Sump, which is why it is cheapest there (0.75). Whether it is grown, synthesised or imported is deliberately unstated | Cinder Dock (1.3), for export to people who cannot get it, then the Canopy (1.15). The Court is its most famous consumer and has no market of its own: Court kitchens buy through Ysolde Carraway |
 | **Air filters** | "The lower levels breathe through these." | Keelside, off the liner's plant | The Silt and the Undercroft |
 | **Canopy silk** | "Light, costly and easily spoiled." | The Canopy | Cinder Dock, and anyone dressing to be seen |
 
@@ -46,9 +46,9 @@ Price factors are **[canon]** (`js/economy.js:9-16`). Character **[proposed]**.
 
 | Market | Keeper | What it is |
 |---|---|---|
-| **Canopy Gardens** | Ngozi | The only producer of food and silk, and a buyer of everything else at whatever the terraces will bear. Buys quiet glass and does not sell it |
+| **Canopy Gardens** | Ngozi | The only producer of *real* food and of silk, and a buyer of everything else at whatever the terraces will bear. Saltroot grows everywhere; a sunfruit grown under real glass is the luxury (`js/catalog.js:8-31`) **[canon]**. Buys quiet glass and does not sell it |
 | **Cinder Dock** | the station trader | Free, unlicensed, and therefore the price of everything shipped. Hob's logs are a recipe |
-| **The Sump** | Moth | Where salvage becomes stock. Cheap glass, cheap medgel, cheap spice, and no questions above a certain volume |
+| **The Sump** | Moth | Where salvage and diverted cargo become stock. The cheapest medgel, lumen glass and red spice in the game, and no questions above a certain volume. Everything the licensed city loses arrives here |
 | **The Silt** | Vessa | Buys nothing, needs everything, pays in what the wheel brought up. The poorest market in the game by design |
 | **The Undercroft** | Lusk | The contraband market. Counted twice |
 | **Keelside** | Cobb | The liner, sold slowly. Coolant, glass and filters come out of a hull that must stay standing |

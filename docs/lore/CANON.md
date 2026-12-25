@@ -7,7 +7,7 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | File | Holds |
 |---|---|
 | `CANON.md` | This index: labels, the canon ledger, the integration matrix, rules for future narrative work |
-| `HISTORY.md` | Seven eras, fifteen events, the dating convention |
+| `HISTORY.md` | Seven eras, seventeen events, the dating convention |
 | `FACTIONS.md` | Six powers, their contradictions, the relationship matrix |
 | `CHARACTERS.md` | Biographies, the cast web, companions |
 | `VEYRA.md` | The vertical city: districts, institutions, daily life, culture |
@@ -40,7 +40,8 @@ Contradictions and gaps found in the 2026-12-25 discovery pass, with what this b
 | Vane, lamp keeper at Tether Spire, has no entry anywhere | `js/missions.js:686` | Promoted: Vane is the surviving Listener the roadmap's companion list asks for. `CHARACTERS.md`. This adds no new character |
 | "The Choir" appears as a keystone, a drive, a hymn sheet and a syndicate crew, undefined | `js/catalog.js:53,93`, `js/merchants.js:74` | `FACTIONS.md` §6: the Choir was the lay body of the Listeners. The Gutter Choir keeps the hymns without knowing what they tune |
 | The Quiet Ward and the Quiet Works share a word and no link | `js/districts.js:1282`, `js/underground.js:23` | `HISTORY.md` event 11: both are named from the Sovereign Act's own language. The shared word is the point |
-| Three deep levels are in `DISTRICTS` with no codex entry | `js/journal.js:81` | `VEYRA.md` supplies text for Sumpward Reach, Culvert Cross and Stillwater, ready to paste into `CODEX` |
+| ~~Three deep levels are in `DISTRICTS` with no codex entry~~ | `js/journal.js:81` | **Withdrawn — the finding was false.** Every place has an entry; modules register their own rows (`js/deeplevels.js:57-59`, `js/aloft.js:30-33`, `js/silt.js:23`, `js/deeps.js:24`, `js/footlife.js:17`). The first discovery pass grepped `js/journal.js` only. See `VEYRA.md` §7 |
+| Earshot Post is a Dominion listening post, abandoned on paper, visited often, that "still hums at night" — and nothing in the bible or the game uses it | `js/aloft.js:15,33` **[canon]** | Adopted as the fourth Listening Post, still in use by the Quiet Office. The Needle dish on Kharuun becomes the fifth (`KHARUUN.md` §6, `STORY.md` §5). The best Hush hook in the shipped game was sitting 4,750 m above the player |
 | Ngozi stands in the Glass Market; `economy.js` calls her market Canopy Gardens | `HANDOFF.md`, "Problems and doubts" | A code bug, not a canon question. Left to `HANDOFF.md` |
 | Price tables set relative price, never production or need | `js/economy.js:9-16` | `ECONOMY.md` gives each market a production and a need consistent with the existing table. No number changes |
 | No file states why anything is scarce | discovery pass | `ECONOMY.md` §2: altitude is the scarcity. Water, air and heat are allocated by height |
@@ -69,7 +70,17 @@ What each system should read from the lore, and which file holds it.
 2. **Reconcile, do not overwrite.** `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md` are approved designs. This bible supplies their background; it does not restate or revise their chapters.
 3. **One fact, one home.** A fact lives in exactly one file here and is cited from the others, as `CLAUDE.md` requires of the project's documents.
 4. **Label everything.** A new claim enters as **[proposed]** and is promoted only when it ships in code or the user approves it.
-5. **Originality is checked before commit,** against `CONTRACT.md`'s guard rails. Every name in this bible was checked against them: no franchise names, no "Force", no "Jedi", no "droid", no "hyperspace".
+5. **Originality is checked before commit,** against `CONTRACT.md`'s guard rails. Every name in this bible was checked against them: no franchise names, no "Force", no "Jedi", no "droid", no "hyperspace". The guard rails are a floor, not a clearance — see "Where we are adjacent" below.
 6. **Mystery is a resource, not a debt.** An **[open]** item stays open. Answering one in a side job spends something the main campaign needs.
 7. **Nobody is a villain in their own account.** A faction that cannot explain itself sympathetically has not been written yet.
 8. **The voice is dry, exact and understated.** The codex sets it: "Visiting hours are posted: there are none." Grim material, flat delivery, no adjectives doing work that a fact could do. Write every new entry to sit beside `js/journal.js` without a seam.
+
+## Where we are adjacent
+
+Approving this bible is not approving an originality clearance. `CONTRACT.md`'s guard rails are met on the letter — no franchise names, silhouettes, phrases or sounds — but three adjacencies remain, and whoever signs this should sign it knowing them.
+
+**The Hush's ability list is Force-adjacent, and that comes from the shipped code, not from this bible.** Push, pull, leap, sense through walls, slow time, suggestion, a protective bubble, heal, de-escalate, a remote crush and a chaining arc (`js/rpg.js:106-117`) **[canon]**, plus a bolt-deflecting energy blade and a two-path axis, is recognisably the shape of another franchise's power set with original names on it. What this bible can do, and does, is make the *fiction underneath* genuinely different: an absence rather than an energy, attention rather than will, earshot rather than everywhere, and pump crews rather than an aristocracy of the gifted (`THE_HUSH.md`). What it cannot do is make the ability list stop resembling what it resembles. Treat that as a known, accepted risk, or change abilities — which is a gameplay decision, not a lore one.
+
+**Calm and Fury are coded as morality and written as tempo.** `THE_HUSH.md` §4 argues they are tempo; `js/rpg.js:114-117` gives Calm the healing and the de-escalation and Fury the damage. The fiction is better than the mechanic and currently contradicts it. `THE_HUSH.md` §4 now states this openly and proposes the smallest fix.
+
+**Kharuun's water politics run close to one famous desert novel.** The structural defence is real and is the best idea in the bible — on Veyra the state's power is knowing who you are, on Kharuun it is owning the only thing you drink — but surface detail can undo a structural distinction. One earlier draft had a spice grown on the desert world for the capital's kitchens; it has been removed (`ECONOMY.md` §3). Keep removing that kind of thing: Kharuun's customs should be **bureaucratic and improvised**, not sacramental (`KHARUUN.md` §4).

@@ -47,10 +47,13 @@ Hard limits **[proposed]**, which no story may break:
 - **Earshot.** If you could not hear it in a quiet room, you cannot touch it.
 - **No creation.** Mend closes a wound the body could have closed; it does not regrow or revive. Arc moves anger through standing metal; it is not weather.
 - **No minds.** Sway is a suggestion a person could have talked themselves into. It cannot extract a memory, and it cannot be used on someone attending as hard as you are — which is why it is useless against a Silencer.
-- **No distance, no future, no dead.** The dead do not speak. What answers in an empty hall is not a person, and the game does not say what it is.
+- **No distance — except the instrument.** A person reaches as far as they can hear. The city's underworks are the one exception, because they are a single connected body: a hall can be heard from another hall (`SECRETS.md` §2). That exception *is* the plot. It is why the halls are worth burning, worth damping and worth sounding, and why the Dominion's only route to the same reach was three relays and a great deal of noise.
+- **No future, no dead.** The dead do not speak. What answers in an empty hall is not a person, and the game does not say what it is.
 - **It costs.** Calm "mends and quiets, and is much harder than it sounds at about the third insult"; Fury "works at once and sends the bill later" (`js/journal.js:77-78`) **[canon]**.
 
 ## 4. Calm and Fury are tempo, not morality
+
+**The code currently disagrees with this section, and a reader will notice in ten minutes.** `js/rpg.js:114-117` **[canon]** gates Mend and Pacify to Calm and Crush and Chain Arc to Fury: healing and de-escalation on one side, damage on the other, which is morality-coded however the fiction argues. The smallest fix that keeps every existing node is one addition per side — a Calm power that costs someone else time (holding a fight still while a district is evacuated, say) and a Fury power that protects (a shout that puts everyone within earshot on the floor). That is a gameplay decision, recorded here as the lore's standing request. Until it is made, write dialogue to the fiction and expect the mechanic to undercut it.
 
 The single most important thing to protect about this system. The axis runs Fury to Calm, −100 to 100 (`js/rpg.js:225`) **[canon]**, and skills on a side go dormant when it moves — "Dormant: your alignment has moved" (`js/rpg.js:263`) **[canon]**.
 

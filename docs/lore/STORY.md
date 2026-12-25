@@ -39,6 +39,8 @@ The universe's contribution is the shape of the choice **[proposed]**. The Merid
 - **The Traders and the Floor** want the count reopened and a seat written in — the Quiet Treaty's logic, already specified for the underground campaign (`docs/UNDERGROUND_CAMPAIGN.md` §6) **[canon]**.
 - **The Dominion survives its own defeat**, because the Meter is the only body that knows how to allocate water to a vertical city, and somebody has to.
 
+**The Kindling are owed an answer, not just a demolition.** A player told in Act III that the order the movement venerates killed several thousand people below the Foundry (`SECRETS.md` §1) has had a reason to care taken away. Tamsin or Deke must supply the reply — that the Listeners decided in private, and the Kindling would have to decide this in public — or the reveal spends the campaign's stakes instead of raising them.
+
 The Silencer captain is the personal reckoning: an adept from the deep city, taught to hate what they hear, sent against an adept from the deep city who was taught to attend to it by the last person who knew how. Whether a Silencer can be turned stays **[open]** (`FACTIONS.md` §5) — the captain cannot be.
 
 ## 4. The City Beneath
@@ -53,7 +55,7 @@ The bible changes nothing in it and supplies its background: why the Floor is un
 
 Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Act 1's mission ships.
 
-Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. **Where it meets the main campaign:** the Reach is Act II's third hall, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is a fourth Listening Post that appears on no Veyran list.
+Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. **Where it meets the main campaign:** the Reach is Act II's third hall, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is the fifth Listening Post — the fourth being Earshot Post, 4,750 m above Veyra, abandoned on paper and visited anyway (`js/aloft.js:33`) **[canon]**.
 
 ## 6. Faction arcs
 
@@ -92,7 +94,7 @@ What the player may learn, when, and who already knows. Nothing in the right-han
 | The taken are alive and being listened to | ch 3-4 | Venn, Hessel |
 | The listening feeds a damper on the halls' own channels | ch 5 | Venn; the Quiet Office |
 | The hall can be played the other way | ch 7, via Hessel | Vane, who will not say it |
-| What the Drowning actually was | Act III / ch 11, and never completely | Vane. Nobody else living |
+| What the Drowning actually was | Act III from Vane; **or The City Beneath ch 7 from Hessel, without Act II at all** | Vane, who worked it out. Hessel, which has the hall's own words filed and cannot tell what was wrong when it was said (`TECHNOLOGY.md` §5). The Quiet Office, in the wrong order (`SECRETS.md` §1) |
 | What the Hush is | never | nobody |
 
 ## 10. Threads left running

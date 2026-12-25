@@ -14,6 +14,8 @@ Pronouns: they/them in all documentation, since no shipped line fixes them.
 
 ## Companions
 
+**The follower subsystem does not exist.** `docs/UNDERGROUND_CAMPAIGN.md` §7 **[canon]** specifies that a follower body, pathing on the walk graph and call-outs are to be built with its chapter 3. Everything below — presence, loyalty tests, three-part arcs, romance states — assumes that work, and none of it is started. Read these as briefs, not as content.
+
 Five, per `ROADMAP.md` Phase 3 ("Tamsin, Deke, Moth and one new Listener character") and `docs/UNDERGROUND_CAMPAIGN.md` §7 (Sprat). Each has a motive that does not depend on the player and a reason to leave.
 
 ### Tamsin Ruddock — Kindling organiser, Halden
@@ -41,7 +43,7 @@ The tram came up out of the mud eight years ago (`js/silt.js:69`) **[canon]**; h
 
 **[proposed]** The surviving Listener. Vane was a Choir sluice-keeper before the Burning, young, and not an adept — then the Hush found them three years afterwards, alone, with nobody left to tell. Took a lamp-keeper's post on a tether spire because the buoy out there predates the Dominion (`js/missions.js:685`) **[canon]** and keeping a pre-Dominion light burning is the only act of the order Vane can still perform correctly.
 
-**Wants:** to hand the craft on and stop being the last of it. **Fears:** that the Refusal was right and teaching the player is how the Burning happens again. **Contradiction:** the only teacher left, doctrinally forbidden from writing anything down. **Personal quest:** the six cuts — recovering a keystone of each from the Hollow, Old Sorrow, the Court's evidence room, the Choir's table, Kharuun's Reach and one Vane cut and threw away. **Arc:** teacher, then a late reversal where Vane asks the player not to sound the Bell. **Romance:** none. **Knows:** the third verse (`SECRETS.md` §3) and will not sing it.
+**Wants:** to hand the craft on and stop being the last of it — and, unrelated to any of it, to be let back into the Orrery Collegium, which expelled them at nineteen over a debt of four books. Vane still has the books, has had them for forty years, is embarrassed about it and changes the subject. Vane also talks to the lamp, because the buoy is a long way from anyone. **Fears:** that the Refusal was right and teaching the player is how the Burning happens again. **Contradiction:** the only teacher left, doctrinally forbidden from writing anything down. **Personal quest:** three cuts, in places that exist — one from the Hollow (built), one from the Listener hall in the deep levels (built), and one Vane cut and threw into the Silt, which the dredge wheel has since brought up (`js/silt.js:69`) **[canon]**. The other three wait on the Court's evidence room and the Forgotten Reach, neither of which is built; the quest must not assume them. **Arc:** teacher, then a late reversal where Vane asks the player not to sound the Bell. **Romance:** none. **Knows:** the third verse (`SECRETS.md` §3) and will not sing it.
 
 ## The Kindling
 
@@ -57,7 +59,9 @@ The tram came up out of the mud eight years ago (`js/silt.js:69`) **[canon]**; h
 
 **Warden Ossel** — "Runs the Quiet Ward. Proud of the quiet." (`js/journal.js:30`) **[canon]** Believes detention is a service, delivered well.
 
-**Maren Venn** — archivist, director of the Quiet Works; "believes the Dominion's silence is mercy. Not a villain in her own mind." (`docs/UNDERGROUND_CAMPAIGN.md` §4) **[canon]** **[proposed]** Her reasoning: the Hush took the lower mains once and killed thousands, and a city that can be silenced cannot be drowned again. She is working from the Dominion's account of the Drowning and she is not lying. She is working from an account.
+**Maren Venn** — archivist, director of the Quiet Works; "believes the Dominion's silence is mercy. Not a villain in her own mind." (`docs/UNDERGROUND_CAMPAIGN.md` §4) **[canon]** **[proposed]** Her method's defence, owed to her under `CANON.md` rule 7: **the subjects are volunteers, or are recorded as such.** The Quiet Works finds people off the ledger and offers them a count — a name, an allocation, a room, medical attention nobody below the Foundry gets — in exchange for being listened to. Some sign. The paperwork is honest; the consent is manufactured by deprivation the Dominion itself produced; and Venn reads the file every morning and sees volunteers. It is why Hale will not sell the subject list, and why asking Dannet Rove in chapter 9 what he wants is unbearable rather than rhetorical.
+
+Her reasoning: the Hush took the lower mains once and killed thousands, and a city that can be silenced cannot be drowned again. She is working from the Dominion's account of the Drowning and she is not lying. She is working from an account.
 
 ## The deep city
 

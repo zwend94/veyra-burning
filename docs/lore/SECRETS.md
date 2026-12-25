@@ -22,7 +22,7 @@ Then they did not explain, because explaining meant publishing what the instrume
 
 **Therefore:** the Dominion's account is a half-truth it believes, the Floor's is a half-truth it needs, and the order the whole game venerates committed the largest single killing in Veyra's history for a reason that was arguably correct. Nobody is clean. The Kindling's reverence (`FACTIONS.md` §2) is misplaced and they half know it. The Quiet Works is, in its own terms, the continuation of a programme the Listeners died to stop — which makes Venn both a monster and the only person acting on an accurate memory of what a hall can do.
 
-**Who knows.** Vane, who was Choir then and worked it out afterwards, alone, over thirty years. Nobody else living. Hessel has the hall's side of it filed and will state it flatly if asked the right question, which is the most frightening scene available to the underground campaign.
+**Who knows.** Vane, who was Choir then and worked it out afterwards, alone, over thirty years. **And the Quiet Office, in part and in the wrong order:** it holds the FR 877 listening programme's plans, because it is rebuilding them, and an archive that says Listener sabotage stopped it. Both sit in the same office, and nobody there has put them side by side, because the file that would join them was purged in the year of the Burning. Finding the purge is Maren Venn's own reveal and the best scene available to her arc. Hessel has the hall's side of it filed and will state it flatly if asked the right question, which is the most frightening scene available to the underground campaign.
 
 ---
 
@@ -91,7 +91,6 @@ Any scene that explains the Hush has broken the setting. If a writer needs an an
 | The Kestrel is a pre-Burning airframe with almost nothing original left in it | **[proposed]** | `TECHNOLOGY.md` |
 | The holed chit is the cancelled balance of someone removed from the count | **[proposed]** | `ECONOMY.md` |
 | Lantern Week is a licensing amnesty the Pier has never admitted to | **[proposed]** | `VEYRA.md` |
-| "Carnivorous" is a manifest entry that became a person | **[proposed]** | `CHARACTERS.md` |
 | H's identity | **[open]** | `CHARACTERS.md` |
 | Whether Hessel was found by the Hush | **[open]** | `TECHNOLOGY.md` §5 |
 | Whether a Silencer can be turned | **[open]** | `FACTIONS.md` §5 |

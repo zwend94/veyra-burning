@@ -1,6 +1,6 @@
 # History
 
-Seven eras and fifteen events. Labels and rules: `CANON.md`. Everything here is **[proposed]** unless marked otherwise; the four anchors it is built on are **[canon]** and are listed first.
+Seven eras and seventeen events. Labels and rules: `CANON.md`. Everything here is **[proposed]** unless marked otherwise; the four anchors it is built on are **[canon]** and are listed first.
 
 ## The anchors
 
@@ -20,14 +20,16 @@ A fifth is softer: the Tether Spire guide buoy has been there "since before the 
 Three calendars are in use, and which one a character counts in tells you who they are. **[proposed]**
 
 - **Founding Reckoning (FR)** — from the sinking of the first shaft. Kept by the Orrery Collegium and nobody else. The present year is **FR 909**.
-- **The Year of Order** — from the Sovereign Act. Stamped on every meter, chit and collar badge. The present year is **Order 69**. The Dominion does not acknowledge the other two.
+- **The Year of Order** — from the Sovereign Act. Stamped on every meter, chit and collar badge. The present year is **Order 65**. The Dominion does not acknowledge the other two.
 - **Since the Burning** — kept by everyone below the Foundry, out loud, as a small daily insult. The present year is **thirty-one**.
+
+The conversion, for anyone checking: **Order n = FR 844 + n**.
 
 In dialogue, ordinary people count in neither: they count in bells, shifts, and the number of years since a thing fell on them.
 
 ## Era I — The Deep Water (before FR 1)
 
-There is a sea under the city (`js/lines.js:195`, as a Sump legend) **[canon]** and it is not a legend. Veyra's crust holds a confined aquifer of enormous volume and no outlet. The surface above it is poor, cold and lightly peopled. **[proposed]**
+There is a sea under the city (`js/lines.js:195`, as a Sump legend) **[canon]** and it is not a legend. Veyra's crust holds a confined aquifer of enormous volume, no outlet, and a recharge so slow that it is invisible over a lifetime and decisive over a century — which is why a city can draw on it for nine hundred years and still have a Dry Year (event 11). The surface above it is poor, cold and lightly peopled. **[proposed]**
 
 Nothing is known of whoever first sank a shaft to it. What they left is the construction practice the Listeners later inherited: a metal that does not corrode, and stonework cut to ring. **[open]** — the game never says who they were. See `SECRETS.md` §4.
 
@@ -43,7 +45,7 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 **2. The Sour Ground (FR 186).**
 *Cause:* drawing the aquifer down pulls mineral-laden water into the shallow ground; the surface soil turns sour across the basin, within one generation.
 *Consequence:* nothing grows at ground level and nothing clean stands in it. Veyra stops building outward and begins building upward, on pillars sunk to rock. The decision is practical and becomes a social order nobody chose.
-*Evidence:* the sour ground is still there, at y -900, where the Footings stand on fill and the Silt's slab rests on "fifty-metre piles" (`js/silt.js:71-72`) **[canon]**. Nothing is farmed below the Canopy.
+*Evidence:* the sour ground is still there, at y -900, where the Footings stand on fill and the Silt's slab rests on "fifty-metre piles" (`js/silt.js:71-72`) **[canon]**. Nothing is farmed in open ground anywhere: the city eats saltroot out of vats in the warm pillar water, and real food from the Canopy under glass (`ECONOMY.md` §3).
 
 **3. The Charter of Altitudes (FR 243).**
 *Cause:* pillar capacity is finite and demand for height is not.
@@ -72,10 +74,10 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 *Consequence:* a lay body forms — singers, sluice-keepers, lamp-trimmers — who tune the mains by ear without being adepts. The Choir is most of the order by number and none of it by status, a tension that outlives the order itself. Keystones are cut in this era from lumen glass; the practice is "cut it once, listen, cut it again" (`js/rpg.js:394`) **[canon]**.
 *Evidence:* the Choir hymn sheet, "the third verse has been crossed out, hard" (`js/catalog.js:53`) **[canon]**; the Choir Keystone, "tuned by ear" (`js/catalog.js:93`) **[canon]**. See `FACTIONS.md` §6 and `SECRETS.md` §3 for the third verse.
 
-## Era V — The Allocation (about FR 700 to 841)
+## Era V — The Allocation (about FR 700 to 845)
 
 **8. The Forty Billionth Voice (FR 744).**
-*Cause:* nine centuries of vertical growth.
+*Cause:* five centuries of vertical growth since the Charter of Altitudes.
 *Consequence:* Veyra passes forty billion people, and water, air and heat stop being matters of engineering and become matters of distribution. A **Metering Authority** is chartered to allocate them. It is competent, necessary and popular. Everything the Dominion later is, it is because this worked.
 *Evidence:* "the quiet underneath a planet of forty billion voices" (`ROADMAP.md`) **[canon]**; "BE CALM. BE COUNTED." on the Ward (`js/districts.js:1282`) **[canon]** — the Authority's original motto, before it meant what it now means.
 
@@ -84,8 +86,8 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 *Consequence:* a tether from the surface to a counterweighted hub (`js/orbittraffic.js:9`) **[canon]** — built by the Authority, which thereby owns the only cheap way off the planet. Orbit becomes an administrative district. The dark guide buoy at Tether Spire dates from the works and has outlived its purpose (`js/missions.js:685`) **[canon]**.
 
 **10. The Kharuun Survey (FR 815).**
-*Cause:* Veyra needs metals it has melted already and water it is drawing faster than the aquifer recharges.
-*Consequence:* a dry world a skip away is surveyed, found to hold both, and settled thinly by people the Authority does not have to count. Kharuun is a utility from the first day, never a colony with a founding myth. See `KHARUUN.md`.
+*Cause:* Veyra needs metals it has melted already, and the Authority would like a second source of water.
+*Consequence:* a dry world a skip away is surveyed. It holds the metals and, emphatically, not the water — Kharuun has condensers, a few spring-fed terraces and nothing a forty-billion city could drink from. The Authority settles it thinly anyway, for the ore, with people it does not have to count. "The Dominion went looking for water and found rock" is the frontier's own summary and the reason nobody there expects help. Kharuun is a utility from the first day, never a colony with a founding myth. See `KHARUUN.md`.
 *Evidence:* Ashwater, "a frontier spaceport on Kharuun, a dry world a skip drive away" (`js/journal.js:55`) **[canon]**; the Dominion's meter on the condenser mast (`js/khscene.js:284-294`) **[canon]**.
 
 **11. The Dry Year and the Tariff Riots (FR 838 to 840).**
@@ -93,26 +95,26 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 *Consequence:* the lower districts riot; the Authority is given police powers to protect the mains, and does protect them. Nobody who lived through it argues it was wrong. The powers are not returned.
 *Evidence:* the Sump's sign, "EAT - SLEEP - OWE" (`js/districts.js:1547`) **[canon]**, which is older than its neon.
 
-## Era VI — The Counting (FR 841 to 878 / Order 1 to 38)
+## Era VI — The Counting (FR 845 to 878 / Order 1 to 34)
 
-**12. The Sovereign Act (FR 841, Order 1).**
+**12. The Sovereign Act (FR 845, Order 1).**
 *Cause:* an emergency authority with police powers, a monopoly on orbit and the only ledger of who exists.
 *Consequence:* the Metering Authority becomes **the Dominion** by a vote it did not need to rig. Sovereign Court is built; the Quiet Ward is built and named, like the Quiet Works after it, out of the Act's own language — the Act promises the city *quiet*, and means it administratively. The Dominion's instrument is the count, not the gun: to be counted is to be allocated, and to be uncounted is to be free and to be nothing. The deep city falls off the ledger in this era and has stayed off it.
 *Evidence:* "ORDER IS SHELTER" at the Court (`js/districts.js:1530`) **[canon]**; the collar badge "stamped in runs of thousands" (`js/catalog.js:51`) **[canon]**; the Dominion "keeps order, chiefly by deciding what counts as disorder" (`js/journal.js:59`) **[canon]**, which is a joke about counting.
 
-**13. The Drowning of the Lower Mains (FR 877, Order 37).**
+**13. The Drowning of the Lower Mains (FR 877, Order 33).**
 *Cause:* **[disputed]**. Three accounts, in `SECRETS.md` §1. The Dominion's: Listener sabotage. The Floor's: the Dominion had already shut the pumps. What actually happened is neither, and is worse than both.
 *Consequence:* the Foundry levels flood and then burn as the flood reaches hot metal; several thousand die, most of them below y -240. The Hollow's hall goes silent and stays silent.
 *Evidence:* the Hollow, "a ruined hall of the Listeners. Nobody comes here. Something still does the listening" (`js/journal.js:43`) **[canon]**; the reed whistle from the Hollow, "held as evidence at the Sovereign Court" (`js/inventory.js:88`) **[canon]** — evidence in a proceeding whose findings were never published.
 
-**14. The Burning (FR 878, Order 38 — thirty-one years ago).**
+**14. The Burning (FR 878, Order 34 — thirty-one years ago).**
 *Cause:* the Drowning, and the Dominion's need for it to have an author.
 *Consequence:* the halls are taken in a single night across the whole vertical city, the order is ended as an institution, and the **Silencers** are created out of the people best equipped to find adepts — other adepts, taught to hate the thing they can hear (`js/journal.js:58`) **[canon]**. The Dominion assumes violet, the keeping colour of the halls' lamps, which is why the hunters' blades are violet and the Court's banners are violet. Veyra has been burning ever since in three senses: the fires of that night, the Foundry that never stopped, and what the Kindling are for.
 *Evidence:* "They took the violet down on a Tuesday" (`js/lines.js:56`) **[canon]** — the day the lamps came off one street, in the flat voice of someone who watched. Tollo, who "swept the floor for the Listeners" (`js/lines.js:514`) **[canon]** and counts the thirty-one years. The Dominion "bagged whatever was lying about ... Three of those things were people" (`js/lines.js:539`) **[canon]**.
 
 ## Era VII — The Lid (FR 878 to 909, present)
 
-**15. The Fall of the Grand Tamarind (FR 888, Order 48 — twenty-one years ago).**
+**15. The Fall of the Grand Tamarind (FR 888, Order 44 — twenty-one years ago).**
 *Cause:* a civil liner on approach, a tether lane, and an inspection regime that counts departures rather than airframes.
 *Consequence:* the liner comes down across the lower-middle districts and is never towed away, because towing it would cost more than the people living under it are allocated. Several thousand move into it. Keelside is the only district in Veyra founded by its residents rather than licensed.
 *Evidence:* "came down and was never towed away. Several thousand people consider this a stroke of luck" (`js/journal.js:48`) **[canon]**; Purser Ames still announcing the delay (`js/missions.js:63`) **[canon]**; Cobb, breaking it for twenty years "carefully, so that it stays up" (`js/journal.js:34`) **[canon]**.
@@ -122,9 +124,9 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 *Consequence:* not a party and not an army: a mutual-aid network with ships, named for what you light a fire with. "The Kindling do not have a flag. We have a rag on a hook" (`js/lines.js:320`) **[canon]**. Amber is the lamp colour kept lit; cream and rust are what paint looks like after a decade of not repainting.
 *Evidence:* the Long Patience, a converted hauler (`js/capitals.js:485`) **[canon]** — the movement's flagship is freight. "The Kindling pay in bread and bullets. Take the bread first" (`js/lines.js:417`) **[canon]**.
 
-**17. The Meridian Takes Station (FR 897, Order 57 — twelve years ago).**
+**17. The Meridian Takes Station (FR 897, Order 53 — twelve years ago).**
 *Cause:* the Kindling become capable of interfering with orbit, which is the Dominion's revenue.
 *Consequence:* a dreadnought is parked over the city as a permanent fixture rather than a deployment. It is not there to fight a fleet; there is no fleet. It is there to be seen from the ground from every district at once. "The Meridian sits over this world like a lid. I mean to lift it" (`js/missions.js:38`, Varro) **[canon]**.
 *Evidence:* the Halo and its four generators (`js/capitals.js:325,350`) **[canon]**; "The Dominion has the sky" (`js/missions.js:244`) **[canon]**.
 
-**Present day, FR 909 / Order 69 / thirty-one.** Ashwater's cistern has been dry for two years (`js/khstory.js:80`) **[canon]**. The drowned tram came up out of the Silt eight years ago (`js/silt.js:69`) **[canon]**. Rusk's cell door in the Quiet Ward has been open for a month and he has not mentioned it (`js/journal.js:31`) **[canon]**. A pilot on Halden Terrace is about to collect a rebuilt Kestrel from a shipwright who has rebuilt it before (`js/missions.js:213`) **[canon]**.
+**Present day, FR 909 / Order 65 / thirty-one.** Ashwater's cistern has been dry for two years (`js/khstory.js:80`) **[canon]**. The drowned tram came up out of the Silt eight years ago (`js/silt.js:69`) **[canon]**. Rusk's cell door in the Quiet Ward has been open for a month and he has not mentioned it (`js/journal.js:31`) **[canon]**. A pilot on Halden Terrace is about to collect a rebuilt Kestrel from a shipwright who has rebuilt it before (`js/missions.js:213`) **[canon]**.

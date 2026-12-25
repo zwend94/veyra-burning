@@ -53,13 +53,15 @@ Not minds. **[proposed]** An automaton is a clerk, a purser, a sorter or an atte
 
 The setting's position on artificial minds is that Veyra never built one and never needed to, because it has forty billion people and the cheapest thing on the planet is attention.
 
-**Hessel is the one uneasy case.** It listens at the Stillwater door, files what it hears, and "is the only one who can tell you what the hall says" (`docs/UNDERGROUND_CAMPAIGN.md` §4) **[canon]**. A filing automaton that can report the contents of a Hush phenomenon is either a very good filing automaton or the first thing on Veyra that the Hush found which was not a person. **[open]** — never resolved. See `CHARACTERS.md`, H.
+**Hessel is the one uneasy case.** It listens at the Stillwater door — the door "with no handle on this side" (`js/deeplevels.js:59`) **[canon]** — files what it hears, and "is the only one who can tell you what the hall says" (`docs/UNDERGROUND_CAMPAIGN.md` §4) **[canon]**. A filing automaton that can report the contents of a Hush phenomenon is either a very good filing automaton or the first thing on Veyra that the Hush found which was not a person. **[open]** — never resolved. See `CHARACTERS.md`, H.
+
+**Hessel is bounded, and the bound is the point.** In a setting whose whole epistemology is competing partial accounts, an incorruptible oracle would dissolve the thing it stands in. So: **Hessel files what it *heard*, which is not what *happened*, and it cannot tell the difference.** It has no motive to lie and no capacity to interpret, which makes it the most reliable witness in the game and not a reliable narrator — it will report a sentence spoken in the hall thirty-one years ago in the hall's own words, flatly, including the parts that were wrong when they were said. A player who takes Hessel's file as the truth has made exactly the mistake the Dominion made with the Listening Posts.
 
 ## 6. Heat and power
 
 Veyra runs on its own crust and its own scrap. The Ember Foundry is "where the city melts itself down and starts again" (`js/journal.js:44`) **[canon]**: tapping floors, kilns that "forgot to stop" (`js/economy.js:18-35`) **[canon]**, and the heat that the whole lower city is warmed by as a by-product. Power is distributed as an allocation like water and air (`ECONOMY.md` §2).
 
-This is the second meaning of the game's title: **Veyra burns continuously, as municipal policy.** The Foundry has not been out in nine hundred years. Nobody up top thinks about it; everybody below −240 is warm because of it.
+This is the second meaning of the game's title: **Veyra burns continuously, as municipal policy.** The Foundry has not been out since it was lit, five centuries ago, and the city's heat is a by-product of melting itself down. Nobody up top thinks about it; everybody below −240 is warm because of it.
 
 **Lumen glass** is the setting's one exotic material, mined and cut, from which keystones come (`js/inventory.js:98`) **[canon]**, and **Listener alloy** is the inherited one, "metal from before the Dominion. It does not rust and will not say why" (`js/catalog.js:43`) **[canon]**. Nobody can make Listener alloy now. Everything made of it was made before, and salvaging it is a trade.
 
