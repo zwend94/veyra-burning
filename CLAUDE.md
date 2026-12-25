@@ -43,7 +43,8 @@ for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; 
 
 # Everything, three at a time, on a snapshot, compared with tests/baseline.json
 node tests/suite.cjs            # about 5 minutes; add job-name prefixes to narrow it, e.g. gfx m6
-node tests/suite.cjs --accept   # also save passing results as the new baseline
+node tests/suite.cjs --accept   # also save the results as the new baseline, only if every selected job passed cleanly
+node tests/infra.cjs            # the suite's own machinery against hung, killed, flaky and malformed fixtures; no browser; add --e2e for the real suite on a copy
 
 # Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
 node tests/cantina.cjs          # one test: mission 1's fight
@@ -57,6 +58,7 @@ node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two 
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
+node tests/live.cjs desktop     # the game on its own frame loop in real time: loop, clock, input, pictures, pause; also phone; VB_LIVE_FAULT=noloop|noinput|norender|pageerror must fail
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
@@ -68,7 +70,7 @@ node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap ag
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
 
-There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite reruns a failed job once and counts a pass on the retry as a pass, with a note. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop (`open({ live: true })` keeps it, for `tests/live.cjs`), and fails any process whose page raised an uncaught error; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite (`tests/runner.cjs`) bounds every job, reruns a failed job once to show whether it is intermittent and reports a pass on the retry as FLAKY, which fails the suite; time, death and stuck regressions fail too. Every attempt's log is in `tests/shots/logs/`. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
 
 Traps when writing more of these, each of which has produced a wrong conclusion before:
 

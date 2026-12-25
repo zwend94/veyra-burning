@@ -7,7 +7,8 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 - **Kharuun is live on `main`** (2026-12-24, at the user's word, without a passing full suite run): a second planet, reached from Veyra's orbit by the skip drive. See "Kharuun" below and `docs/KHARUUN.md`.
 - `main` also holds the `fix/release-readiness` branch (draw budget in the drain, stricter tests; `CHANGELOG.md`), released without a full suite run. `main` holds everything through pull request 28 and the escort and rivalry fix, and deploys to https://veyra-burning.vercel.app (live site not checked since 21, the Footings). Start new work from `main`. Open work not on `main`: draft pull request 22 (`fix/release-readiness`: test changes and the same crash fix), from another session. Older branches and pull requests 10 and 11 predate `main`.
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
-- The full suite last ran on 2026-12-25, 82 of 87 (`QA_REPORT.md`, "Full suite and three fixes").
+- The full suite last ran on 2026-12-25, 82 of 87 (`QA_REPORT.md`, "Full suite and three fixes"), counted by the old runner, which passed killed jobs and retry passes.
+- **Test runner repaired, live on `main`** (pull request 45, 2026-12-25, at the user's word, without a full suite run): hung, killed, flaky, incomplete and invalid jobs now fail the suite, regressions in time, deaths and stuck stalls fail, and `--accept` saves only after a clean run (`QA_REPORT.md`, "QA infrastructure repair"). Its Node checks pass (`node tests/infra.cjs`). Its browser half (`tests/live.cjs`, the page-error hook in `tests/lib.cjs`) is **untested**: no browser in that session. First thing in a session with Chromium: run `live.cjs desktop` and `phone`, its four `VB_LIVE_FAULT` controls, then the full suite.
 - The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
 
 - The agent framework (`.claude/`, `AGENT_WORKFLOW.md`) is configured but has not yet been used on a real task, so its turn limits and worktree integration are unproven. Its settings take effect in sessions started after they are committed.
@@ -27,7 +28,10 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 | What | State |
 |---|---|
 | Full suite, 2026-12-25: 82 of 87 | `budget-desktop` (heap over 245 MB), `gfx-2` (`rain-flight` at its draw limit), `encounters` dice (the pilot shoots bystanders), `interiors` and `blade` (intermittent). `QA_REPORT.md`, "Full suite and three fixes". |
-| Mission 7 | Passes, but the last run took 11 deaths (baseline none), mostly in the shield generator assault. Not looked into. |
+| Mission 7 | The last run took 11 deaths (baseline none), mostly in the shield generator assault. The old runner passed it; under `fix/qa-integrity` that is a failure (limit: baseline + 1). Not looked into. |
+| Retry-only passes | `bounty` (both full runs), `weapons`, `hushpowers`, `quest-escort` (first run) passed only on retry; under `fix/qa-integrity` that is FLAKY and fails. |
+| Browser jobs with uncaught page errors | Under `fix/qa-integrity` every browser job fails if its page raised one; jobs that never checked may start failing. Unknown until run. |
+| `live-desktop`, `live-phone` | New, never run. |
 | `bounty`, `footings` | Flaky: `bounty` counts Dominion patrols as warrant troops. |
 | Phone budget, `street:stillwater` | Passed at 205 draws of 210 when last measured by hand; little headroom. |
 

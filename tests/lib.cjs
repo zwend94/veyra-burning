@@ -1,4 +1,6 @@
 // Serves the project on a free port and opens it with the live frame loop stopped: tests call VB.step / VB.draw.
+// open({ live: true }) keeps the game's own requestAnimationFrame loop running instead (tests/live.cjs).
+// Every page's uncaught errors are counted: a process that opened a page and saw one exits 1, whatever the test checked.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), SHOTS = path.join(__dirname, 'shots');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
@@ -8,13 +10,16 @@ const serve = () => new Promise(done => {
     fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); });
   }).listen(0, '127.0.0.1', () => done(s));
 });
+const pages = [];
+process.on('exit', () => { const n = pages.reduce((a, p) => a + p.errs.length, 0); if (n) { console.log(`FAIL  ${n} uncaught page error${n > 1 ? 's' : ''} during the run`); process.exitCode = 1; } });
 exports.open = async (o = {}) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const srv = await serve(), args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
   b.on('disconnected', () => srv.close());
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.tap }); // o.dpr: 2 for pictures people will look at; o.tap: real touch events, so p.tap works
-  p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); });
-  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); }); pages.push(p);
+  if (!o.live) await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  for (const f of o.init || []) await p.addInitScript(f); // o.init: scripts that must run before the game's own
   // o.touch: report a coarse pointer, so the game builds its touch buttons
   if (o.touch) await p.addInitScript(() => { const mm = matchMedia.bind(window); window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/`);

@@ -26,7 +26,7 @@ const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at
   env.t = t; VB.step(1 / 60);
   if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
   VB.draw();
-  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: +((performance.memory?.usedJSHeapSize || 0) / 1048576).toFixed(1) };
+  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; // null: this browser reports no heap
 }, [place, t, off, at, fly]);
 
 async function pass([name, o, q]) {
@@ -42,9 +42,10 @@ async function pass([name, o, q]) {
     for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
     const L = LIMITS[name];
     for (const [s, r] of rows) {
-      const over = KEYS.filter(k => r[k] > L[k]);
-      ok(!over.length, `${name.padEnd(8)}${s.padEnd(26)} draws ${String(r.draws).padStart(4)}  ktris ${String(r.ktris).padStart(5)}  geo ${String(r.geometries).padStart(4)}  tex ${String(r.textures).padStart(3)}  heap ${r.heapMB}MB` + (over.length ? `  over: ${over.join(', ')}` : ''));
+      const over = KEYS.filter(k => r[k] != null && r[k] > L[k]);
+      ok(!over.length, `${name.padEnd(8)}${s.padEnd(26)} draws ${String(r.draws).padStart(4)}  ktris ${String(r.ktris).padStart(5)}  geo ${String(r.geometries).padStart(4)}  tex ${String(r.textures).padStart(3)}  heap ${r.heapMB == null ? 'n/a' : r.heapMB + 'MB'}` + (over.length ? `  over: ${over.join(', ')}` : ''));
     }
+    if (rows.some(([, r]) => r.heapMB == null)) console.log(`UNAVAILABLE ${name} heap: the browser reports no performance.memory, so the ${L.heapMB} MB heap limit was not checked`);
     fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
     fs.writeFileSync(path.join(__dirname, 'shots', `budget-${name}.json`), JSON.stringify(Object.fromEntries(rows), null, 1));
     ok(!p.errs.length, `${name} no page errors`);
