@@ -40,7 +40,7 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
 import * as kharuun from './kharuun.js';
-import { SITES, KPOS, KR } from './khland.js';
+import { SITES, KPOS, KR, KTOP } from './khland.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -170,7 +170,7 @@ async function crossing(z) {
     if (from === 'kharuun') { setZone('space'); v.pos.set(KPOS.x, KPOS.y, KPOS.z + KR + 1500); e.x = Math.max(e.x, .3); e.z = 0; v.q.setFromEuler(e); v.zone = 'space'; ui.banner('Kharuun orbit', 'Dust, and a long way down'); }
     else { G.ret = [v.pos.x, v.pos.z]; setZone('space'); v.pos.set(0, -2900, 0); e.x = Math.max(e.x, .35); e.z = 0; v.q.setFromEuler(e); v.zone = 'space'; if (!G.flags.orbit) { G.flags.orbit = 1; ui.toast(inp.touch ? 'Map: skip drive to anywhere in orbit' : 'J opens the skip drive', 'info'); } ui.banner('Veyra orbit', 'Forty billion people, one sky'); }
   } else if (z === 'kharuun') {
-    setZone('kharuun'); const kp = kharuun.pad(); v.pos.set(kp.x, 1400, kp.z - 500); e.x = -.4; e.z = 0; v.q.setFromEuler(e); v.zone = 'kharuun'; G.last = 'ashwater'; ui.banner('Kharuun', 'Ashwater, and the wide dry country around it');
+    setZone('kharuun'); const kp = kharuun.pad(); v.pos.set(kp.x, KTOP - 250, kp.z - 500); e.x = -.4; e.z = 0; v.q.setFromEuler(e); v.zone = 'kharuun'; G.last = 'ashwater'; ui.banner('Kharuun', 'Ashwater, and the wide dry country around it');
   } else { const pl = place(G.last)?.zone === 'city' ? place(G.last) : place('halden'), m = missions.markers().find(m => m?.pos && m.zone === 'city' && (m.kind !== 'hush' || missions.callingObjective())), r = m ? [m.pos.x + 500, m.pos.z + 3600] : G.ret || [pl.x + 300, pl.z + 900]; setZone('city'); v.pos.set(r[0], TOP - 1700, r[1]); if (m) e.y = Math.atan2(500, 3600); e.x = -.45; e.z = 0; v.q.setFromEuler(e); v.zone = 'city'; streamCity(v.pos, true); ui.banner('Veyra', 'Welcome back to the noise'); }
   v.vel.set(0, 0, -170).applyQuaternion(v.q); roots[z].add(v.group); sync(v); G.crossing = false; ui.fade(false, .7);
 }

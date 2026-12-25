@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## 2026-12-25, live: flying to Kharuun works again
+
+The fix for the climb to orbit exposed a second fault: a ship arriving at Kharuun appeared above its ceiling and bounced straight back to orbit. It now arrives below it. Checked by flying in from orbit and climbing out of both planets.
+
 ## 2026-12-24, live: ships can leave Veyra again
 
 The Kharuun release broke the climb to orbit: no space-capable ship crossed from the city to space by climbing, which blocks the campaign. Fixed, and checked by climbing out of Veyra and out of Kharuun.
