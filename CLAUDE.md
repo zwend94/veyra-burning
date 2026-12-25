@@ -11,6 +11,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
 - `CONTRACT.md`: data shapes passed between modules, axis conventions and the originality rules. Read it before touching ships, capitals, districts, people or missions. It was written before the code: where they differ, the code wins, and `G.api` in `js/main.js` has more methods than it lists.
 - `docs/COMMERCIAL_STRATEGY.md` and `docs/VISUAL_STANDARDS.md`: the business model and the look. `docs/archive/`: superseded text, kept for its requirements; do not follow it.
+- `docs/lore/CANON.md`: the universe bible's index (history, factions, characters, the Hush, story architecture, secrets). The canon of the fiction, labelled established, proposed, disputed or open; read it before writing any dialogue, codex entry, place or character name. The campaign designs it serves are `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md`.
 
 ## Working rules
 
