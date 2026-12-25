@@ -116,7 +116,8 @@ Proposed, built after the first chapters: the tag wall (every name found adds a 
 
 | Milestone | Content | State |
 |---|---|---|
-| M1 | Chapter 1, persistence, tests | This branch |
+| M1 | Chapter 1, persistence, tests | Done, on `main` |
+| M1b | Underworld atmosphere and wildlife (section 12) | Done |
 | M2 | Chapters 2 to 3 and the companion | Not started |
 | M3 | Chapters 4 to 6 and the Annex rooms | Not started |
 | M4 | Chapters 7 to 9 | Not started |
@@ -126,3 +127,21 @@ Proposed, built after the first chapters: the tag wall (every name found adds a 
 ## 11. How it is built
 
 The campaign is one module, `js/underground.js`, in the same shape as `siltlife.js` and `deeplife.js` (`createUnderground(helpers)`, merged by `missions.js`). Chapters are jobs with a `ug_` prefix, kept off the board (`offBoard`), seeded and checkpointed so a death rewinds to the last checkpoint and a reload resumes (`jobState`). Everything a chapter needs from the engine goes through `G.api`. New data is rows in `inventory.js` (three quest items), `merchants.js` (flag-gated stock) and `footings.js` (one named person); nothing in `core.js`, `city.js`, `post.js`, `people.js`, `ships.js`, `districts.js`, `interiors.js`, `gpu.js` or `weather.js` is touched (the visual work owns them).
+
+## 12. Atmosphere and wildlife (built)
+
+**Sound.** The underworld has no sky, so it has no wind. `audio.js` has a fourth ambient bed, `underworld` (a low pump hum under water seeping through stone, and slow pipe-creak), chosen in `arrive()` and `spawnAt()` for any `under` or `floor` place, plus single drips at random on the stereo field.
+
+**Wild animals** (`js/wildlife.js`, original creatures, kept to the Footings, the Undercroft and the three deep levels; the sealed interiors have none):
+
+| Creature | What it does |
+|---|---|
+| Lamp-moth | Sixteen pale flyers orbit the lamps of a place and scatter from anyone who walks through them. Harmless; one instanced mesh. |
+| Gutter-skitter | Five low scavengers amble along the walk graph and bolt, along whichever link leads furthest from the player, when someone comes within 5.5 m. One instanced mesh. |
+| Drain-hound | One or two per place, each at a den at least 26 m from every lift, door and pad. Rests; watches within 15 m; growls within 9 m; charges within 4.8 m or when shot; bites for 9 (a dash or roll dodges it) up to three times, then breaks off and returns. A `beast` entry in `G.ents` (55 hull), so bolts and the blade hit it; 14 xp. Made fresh, at full health, on every visit. |
+
+The Codex has a Creatures page; each entry is unlocked by seeing the animal. Nothing new is saved: animals are rebuilt on entry. Own `rng` per place, so no layout stream moves. A hound is two draw calls.
+
+**Presentation.** A closing banner for chapter 1 names who now holds the page.
+
+**Not done:** the creatures are not yet part of any chapter (a hound in the Reach that Lusk wants cleared would be the first hook); no hound kill drops anything; no animal in the Silt or the Sump itself; no sound from the moths; nothing is lit differently below the Sump beyond what already existed (the sodium haze).

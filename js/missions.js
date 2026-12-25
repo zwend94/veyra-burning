@@ -564,7 +564,7 @@ const deeplife = createDeepLife({ step, kill, worth, posOf, toast, converse, cho
 const foot = createFoot({ step, kill, worth, posOf, converse }); Object.assign(JOBS, foot.jobs); Object.assign(JOB_DEEDS, foot.deeds); Object.assign(NPC, foot.npc); Object.assign(PNAME, foot.names);
 // The underground campaign, chapter 1 (js/underground.js, docs/UNDERGROUND_CAMPAIGN.md). npcName reads the table above,
 // already merged with the names the Silt and Undercroft modules add.
-const ug = createUnderground({ step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
+const ug = createUnderground({ banner: (a, b) => ui.banner(a, b), step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
