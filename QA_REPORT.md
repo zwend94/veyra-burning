@@ -2,6 +2,16 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Lift waypoints at a new game (2026-12-25, pull request 46 from `main` at `29d734a`, live on `main` at the user's word without a full suite run)
+
+**Fault.** A new game showed a lift waypoint at once. Cause, from reading the code and confirmed by `tests/liftmarks.mjs`: the rule pull request 43 added to `hud()` in `js/main.js` marks every tagged lift door in the player's current district, and Halden Terrace, where `begin` puts a new game (`spawnAt('halden')`), holds the street-level top of the Stillwater freight lift (`DEEP_LIFTS` in `js/deeplevels.js`), placed 8 to 45 m from the spawn spot. Location detection is right (`placeAt` finds Halden), the markers are built fresh each frame from `G.handles` (nothing is initialized early), and mission state plays no part (no mission sets a lift marker). Only Halden had a tagged lift door at street level.
+
+**Fix.** `js/liftmarks.js` (new): lift waypoints show only in districts below street level (`y < 0`: the Sump, Keelside, the Silt, the Undercroft, the Footings, the deep levels). `hud()` calls it in place of its own test; nothing else in the HUD, the mission markers or the lifts changed.
+
+- Passed: `node tests/liftmarks.mjs`, 20 checks, on the real Silt, Undercroft, Footings and deep levels with stand-in street districts: a new game is detected in Halden, which holds one lift door (the freight lift top) and shows no lift waypoint; none in a street district without a lift or between districts; the exact doors in each of the eight underground places; marker counts along Halden, Sump, Footings, Silt, Undercroft, Footings, Sump, Halden were 0, 3, 5, 3, 2, 5, 3, 0; ordinary prompts never marked; nothing in another zone; every lift keeps its handle. It also checks that `main.js` still finds places as the test does. With the old rule put back, the new-game check and the walk check fail (1 waypoint at both Halden ends).
+- Passed: `node tests/suite.cjs syntax node`, 15 of 15 (`node-liftmarks` added).
+- **Not run:** `tests/liftmarks.cjs` (new; the drawn markers after a real New game, the Sump, Footings, Silt and back to Halden, the first mission's waypoint, and the Sump lift by E) and every other browser job: no browser could run in this session (Playwright's download is blocked and none is installed). Not looked at on a screen or a phone.
+
 ## QA infrastructure repair (2026-12-25, pull request 45 from `main` at `786dc02`, live on `main` at the user's word without a full suite run)
 
 The suite runner could pass jobs that never passed. This branch fixes the runner and adds real-time browser checks; no game code changed. **No browser could run in this session** (Playwright's browser download is blocked here and none is installed), so every browser check below is written but **not run**: those acceptance criteria are blocked, not passed.

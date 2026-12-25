@@ -22,6 +22,7 @@ import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
 import { buildFootings, initFootLifts, updateFootings, footAir, MAP_DZ } from './footings.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
+import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
 import { updateJourney } from './journey.js';
 import { updateDeadWeight } from './deadweight.js';
@@ -263,7 +264,7 @@ function hud(dt) {
   if (G.waypoint?.zone === G.zone) { if (G.waypoint.pos.distanceTo(P.pos) < 150) G.waypoint = null; else mk(G.waypoint.pos, G.waypoint.label, 'way'); }
   if (G.mode === 'fly' && G.zone !== 'kharuun') { if (G.zone === 'city') { for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
-  if (G.mode === 'foot' && G.zone === 'city' && pl) for (const hd of G.handles) if (hd.lift != null && placeAt(hd.pos) === pl) mk(v3.copy(hd.pos).setY(hd.pos.y + 2.4).clone(), hd.label, 'lift', hd.lift);
+  if (G.mode === 'foot' && G.zone === 'city') for (const hd of liftMarks(G.handles, pl, placeAt)) mk(v3.copy(hd.pos).setY(hd.pos.y + 2.4).clone(), hd.label, 'lift', hd.lift);
   for (const e of G.ents) if (e.alive && ms.length < 26 && (e.kind === 'troop' ? e.alert && hostile(e, P) && e.pos.distanceTo(P.pos) < 80 : e.kind === 'ship' && G.mode !== 'foot' && e !== G.target && e.faction !== 'civil' && e.pos.distanceTo(P.pos) < 2600)) mk(e.pos, '', hostile(e, P) ? 'enemy' : 'ally');
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }

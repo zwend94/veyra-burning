@@ -70,6 +70,7 @@ Implemented: code exists. Integrated: wired into the game. Tested: its test pass
 | Interiors (`js/interiors.js`, `js/interiorlife.js`): three cantinas, two shops, five apartments, Ward garrison | Integrated; `interiors` passes on some runs (garrison fight) |
 | The Silt (`js/silt.js`, `js/siltlife.js`) | Integrated; `silt` passed |
 | The Footings (`js/footings.js`, `js/footlife.js`): ground level under the Sump, five lifts, three named folk, a vendor, two jobs, a gang | Integrated; `footings` passed; not played on a real phone; death and job failure there untested |
+| Lift waypoints on the HUD (`js/liftmarks.js`, pull request 43): lift doors in the current district, only below street level, so none at a new game in Halden | Integrated (pull request 46); `node-liftmarks` passed; browser job `liftmarks` never run |
 | Crowd routines, witnesses, duels (`js/crowd.js`) | Integrated; `duel` passed on 2026-12-25 |
 | Daily and weekly contracts (`js/contracts.js`), photo mode (`js/photo.js`) | Integrated; contracts Node check and `photo` passed; contracts untested in a browser |
 | Undertow card game (`js/cards.js`), time trials with ghosts (`js/trials.js`) | Integrated; cards Node check and `trials` passed; cards untested in a browser |
