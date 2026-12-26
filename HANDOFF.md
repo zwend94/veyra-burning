@@ -19,7 +19,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 **Test results** (run one at a time: `node tests/<name>`):
 - Current source: syntax check clean; `factions`, `relations`, `commerce`, `catalog`, `items`, `saves`, `econ`, `contracts`, `cards`, `fleet`, `hangar` Node tests pass.
 - `tests/factions.cjs` passes on the current source (13 checks: join, contract, promotion, amends, ambush, hazard board and one hazard job, Factions tab, reload, leave). Its shortcuts are in its header.
-- `tests/kindling.cjs` (arc, both endings tried, flight, death, reload, one-time reward, "Three Names"): the last complete run failed only the Dominion apology check, because the test clicked the dialogue's close button. That line is fixed; the rerun had 16 checks ok and none failed when this was written, and had not finished.
+- `tests/kindling.cjs` passes on the current source (25 checks: the arc with two endings, flight from a fight, a forced death, save and reload, one-time reward, "Three Names", estrangement and apology). Its shortcuts are in its header.
 - `tests/infra.cjs` passed after the `factions` job was added; not rerun since `kindling` and `relations` were added to `tests/suite.cjs`.
 - **Not run:** the full suite on this branch, budgets, any phone or touch check of the new screens, any real device.
 - Baseline, unchanged `main` (`e1f4b0d`): 86 of 95. Failing or regressed before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone`.
@@ -33,7 +33,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 **Infrastructure limits:** headless software rendering runs under 2 frames a second (both `live` jobs fail here); the pilot's fights are random and it can die, so rerun a combat failure before trusting it; browser tests take minutes and serve the working tree, so do not edit `js/` while one runs.
 
 **Exact remaining steps:**
-1. Run `node tests/kindling.cjs` to completion and record the result here.
+1. Read the owner's roadmap amendment when it arrives and reorder these steps to fit it.
 2. Play what "Not tested at all" lists, the other endings and contracts first; check the Factions tab and the choice dialogues on a touch screen.
 3. Independent `qa-engineer` review (`AGENT_WORKFLOW.md`); none has been done.
 4. Full suite against the baseline above, budgets; record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
