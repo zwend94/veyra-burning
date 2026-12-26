@@ -139,6 +139,17 @@ reset({ credits: 100000 }); stand('kindling', 30); F.join('kindling');
 check('issue stock is for rank 2', line('quartermaster', 'kin_rack')?.ok !== true && !C.buy('quartermaster', 'kin_rack').ok);
 F.serve('kindling'); F.serve('kindling'); F.promote('kindling'); R.rpgState().level = 30;
 check('and sells to a member who holds it', C.buy('quartermaster', 'kin_rack').ok);
+// owner's decision 2026-12-26: gear honestly come by is kept with its own numbers; membership perks and member stock end
+{
+  const rack = R.rpgState().inventory.find(i => i.id === 'kin_rack'), bare = R.stat('missileCount');
+  const worn = R.equip(rack.uid), withRack = R.stat('missileCount'), regenIn = R.stat('shipRegen');
+  F.leave('kindling');
+  check('leaving keeps faction gear, worn, with its own numbers', !!worn && owned('kin_rack') === 1 && R.equippedItem(worn)?.id === 'kin_rack' && R.stat('missileCount') === withRack && withRack > bare, `${bare} ${withRack} ${R.stat('missileCount')}`);
+  check('leaving ends the rank perk on top of it', R.stat('shipRegen') < regenIn, `${regenIn} ${R.stat('shipRegen')}`);
+  check('leaving shuts the member stock', line('quartermaster', 'kin_rack')?.ok !== true && !C.buy('quartermaster', 'kin_rack').ok);
+  stand('kindling', 40); F.join('kindling'); stand('kindling', -15);
+  check('expulsion leaves the gear too', F.reconcile().length === 1 && F.rankOf('kindling') === 0 && owned('kin_rack') === 1 && R.stat('missileCount') === withRack);
+}
 check('every faction has gear to issue and to sell', F.IDS.every(f => { const d = F.FACTION[f]; return R.ITEMS[d.gear.issue] && R.ITEMS[d.gear.sold] && K.merchant(d.gear.seller).stock.some(e => e[0] === d.gear.sold && e[2]?.member?.[0] === f); }));
 reset({ credits: 100000 });
 const open = line('brannik', 'compass_pie').price;
@@ -157,6 +168,15 @@ for (const junk of [5, 'x', [], { in: 7, service: 'a', out: null }, { in: { kind
 
 // ---------------------------------------------------------------- specialisation and level gates
 reset({ level: 30 }); R.rpgState().points = 29;
+// owner's decision 2026-12-26: faction text keeps the revelation order (docs/lore/STORY.md, the revelation matrix).
+// Words that point at the water authority, the drains, the halls, the taken or the deep city's Floor stay out of player text.
+{
+  const fs = await import('node:fs');
+  const files = ['factions', 'factionlife', 'kindling', 'tamsin', 'tierjobs', 'relations'].map(n => [n, fs.readFileSync(new URL(`../js/${n}.js`, import.meta.url), 'utf8')]);
+  const said = src => (src.replace(/Math\.floor/g, '').replace(/^\s*\/\/.*$|\s\/\/ [^'`\n]*$/gm, '').match(/'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g) || []).join(' ');
+  const banned = /\b(allocat\w*|meters?|metering|tithe|water authority|drains?|drown\w*|halls?|the taken|aquifer|damper|floor)\b/i;
+  for (const [n, src] of files) { const hit = said(src).match(banned); check(`${n}.js player text keeps the revelation order`, !hit, hit?.[0]); }
+}
 check('no specialisation at the start', R.specialisation().tier === 0 && R.specialisation().hybrid === null);
 const cool = R.stat('boostTime');
 for (const id of ['frame', 'frame', 'frame', 'screen', 'screen']) R.learn(id);

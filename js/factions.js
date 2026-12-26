@@ -30,8 +30,8 @@ export const FACTION = {
   },
   dominion: {
     name: 'The Dominion liaison office', short: 'Dominion', rep: 'hale', repName: 'Inspector Hale', place: 'court', seat: 'The Court',
-    idea: 'Order is what gets allocated. Someone has to do the allocating.',
-    divisions: 'The Meter, the Court and the Quiet Office, each sure the others report to it.',
+    idea: 'Order is paperwork done properly. Someone has to do it.',
+    divisions: 'The Court and the offices under it, each sure the others report to it.',
     ranks: ['Registered asset', 'Licensed contractor', 'Warranted agent', 'Liaison'],
     join: { stand: -10, advance: 15 },
     perks: { 2: { shipShield: .1 }, 3: { dmgTaken: -.08 } }, perkText: ['Stronger ship shields', 'You take less from every hit'],
@@ -69,11 +69,11 @@ export const FACTION = {
     perks: { 2: { holdCap: 4 }, 3: { holdCap: 4 } }, perkText: ['Four more units of hold, and lower prices', 'Four more again, and lower still'],
     gear: { issue: 'tra_rig', sold: 'tra_charm', seller: 'ngozi' },
     lines: {
-      hostile: 'Nobody on this floor will extend you so much as a bag.',
+      hostile: 'Nobody in this market will extend you so much as a bag.',
       wary: 'Cash only. Counted twice. Nothing personal; it is entirely personal.',
       trusted: 'Your word is good here. Do not spend it all at once.',
       sworn: 'Keep your money a moment. First tell me what you have heard.',
-      member: 'Fellow of the floor. Buy something anyway.',
+      member: 'Fellow trader. Buy something anyway.',
     },
   },
 };

@@ -4,7 +4,7 @@ Written 2026-12-26 by a session that had no browser: no Chrome or Chromium in it
 
 ## 0. Start
 
-- Branch `feature/living-rpg`, draft pull request 47. Written at `129269a` plus this file; `git log origin/feature/living-rpg` wins over anything here.
+- Branch `feature/living-rpg`, draft pull request 47. Last revised for the commit after `c6d0e7a` (the owner's review decisions); `git log origin/feature/living-rpg` wins over anything here.
 - **Never merge into `main` or deploy:** `main` is the live site and needs the owner's explicit approval. Push checkpoints to the branch only.
 - Read `AGENTS.md`, `CLAUDE.md` ("Commands" and "Testing"), `HANDOFF.md` ("Work in progress: Living RPG").
 - The repository is public: no credentials, tokens or private data in commits, logs or screenshots.
@@ -50,6 +50,10 @@ The Node logic run (`node tests/jobplay.mjs`) already finishes each of these job
 | Prices | A Kindling and a Dominion merchant before and after joining, after each ending, at hostile standing | Refusal, surcharge and restricted stock as `docs/LIVING_RPG.md` §1 says; no buy-and-sell profit loop |
 | Crowd lines, rumours, codex | "Heard anything?" at representatives; the journal's faction pages | Lines match membership and ending; codex pages open on meeting and on signing, and reveal only public knowledge (`docs/lore/STORY.md`, revelation matrix) |
 | After the Meridian has fallen | Finish the campaign (or set `G.flags.won` as a named shortcut), then play the arc | Lines that change with `G.flags.won` read correctly |
+| Defection (owner's decision) | Take a Kindling storyline job or a contract, then leave the faction at its representative | The job ends unpaid with the "no longer with" line; after rejoining (standing 30) the same storyline step is offered and plays |
+| Ambush sponsor (owner's decision) | Be hostile to the Traders or the Kindling, wait on foot in a street district | The crew's warning names the faction; killing the crew lowers that faction's standing, not the Syndicate's |
+| Gear after leaving (owner's decision) | Wear a faction-issued piece, leave | The piece stays worn with its numbers; the rank perk and member stock are gone |
+| The heist guards and the multi-spot marker (fixed 2026-12-26) | The heist's loud way, leave the city at the guards and come back; a mining or salvage job | The guards are there again; the marker moves to the next rock or box each time |
 | Leaving mid-fight (the 2026-12-26 fix) | Take a "Foot bounty" (`thugs`), start the fight, fly to orbit, come back; then a "Space bounty" (`scrappers`) with a skip-drive trip to Kharuun and back | The job does not finish or pay on leaving; the targets are there again on return; beating them finishes and pays once |
 
 ## 5. Touch

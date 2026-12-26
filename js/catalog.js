@@ -110,7 +110,7 @@ export const GEAR = [
   G_('syn_satchel', 'charm', 2, 480, 'Runner\'s satchel', { lootMul: .2, holdCap: 2 }, 'False bottom. Under it, a second false bottom.', []),
   G_('syn_grip', 'grip', 3, 1500, 'Quiet grip', { dashCooldown: -.2, sidearmDmg: .15 }, 'No maker\'s mark, on purpose.', ['issue'], { level: 6 }),
   G_('tra_rig', 'rig', 2, 500, 'Hauling harness', { holdCap: 4, packTime: .15 }, 'Ngozi says it has carried worse than you.', []),
-  G_('tra_charm', 'charm', 3, 1400, 'Floor token', { lootMul: .2, hpRegen: 4 }, 'Stamped brass. It buys nothing and opens conversations.', ['issue'], { level: 6 }),
+  G_('tra_charm', 'charm', 3, 1400, 'Market token', { lootMul: .2, hpRegen: 4 }, 'Stamped brass. It buys nothing and opens conversations.', ['issue'], { level: 6 }),
 ];
 
 // ---------------------------------------------------------------- trade goods added to economy.js

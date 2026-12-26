@@ -182,11 +182,13 @@ const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ..
   sub: s => (s.d.foes ? `${s.d.foes.filter(e => e.alive).length} left` : ''),
   ...o,
 }), { fight: true });
+// the marker moves on to the next spot still waiting
 const interact = (text, { zone, at, label, r = 3, times = 1, ...o }) => step(text, {
-  marker: () => ({ zone, pos: at(0), label }),
+  marker: s => { let i = 0; while (i < times - 1 && s.d?.got?.[i]) i++; return { zone, pos: at(i), label }; },
   start: (s, b) => {
+    s.d.got = {};
     for (let i = 0; i < times; i++) {
-      const h = b.interact({ zone, pos: at(i), label, r, f: () => { h.remove(); s.hits++; audio.sfx('pickup'); if (s.hits >= times) s.done = true; } });
+      const h = b.interact({ zone, pos: at(i), label, r, f: () => { h.remove(); s.d.got[i] = true; s.hits++; audio.sfx('pickup'); if (s.hits >= times) s.done = true; } });
     }
     o.start?.(s, b);
   },
@@ -422,7 +424,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); } G.api.save();
+  job = run(j); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -431,7 +433,8 @@ function endJob(ok, why) {
   if (q.keep && !ok) { toast(why || cur(q).failed || 'Back to the last safe point.', 'bad'); return restart(q); } // the errand is never lost, only set back
   halt(q); job = null;
   if (ok) {
-    const extra = (q.bonus?.() || 0) + factions.jobBonus(q.reward), tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
+    // the free agent's share needs no membership from taking the job to finishing it, so resigning mid-job earns nothing
+    const extra = (q.bonus?.() || 0) + (q.free ? factions.jobBonus(q.reward) : 0), tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(q.xp ?? (race ? XP.race : XP.job), 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
@@ -448,7 +451,7 @@ function jobState() {
 }
 function resumeJob(o) {
   if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
-  job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0);
+  job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = !factions.members().length;
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
 }
 
@@ -929,6 +932,8 @@ export const missions = {
       const r = advance(story, dt);
       if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
     }
+    // faction work ends with the membership: leaving or expulsion drops it unpaid, and a storyline step is offered again on rejoining
+    if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);
     if (job) {
       const i = job.i, r = advance(job, dt);
       if (job.keep && job.i !== i) { G.flags.trip.at = job.i; audio.sfx('ui'); toast(cur(job).text); G.api.save(); }

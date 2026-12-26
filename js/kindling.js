@@ -37,14 +37,14 @@ const END_REWARD = {
 const EPILOGUE = {
   council: ['The council of cells', 'The Kindling answer to a table of dock clerks, growers and pilots who argue until the soup is cold. It is slow. Tamsin says slow is the point.'],
   command: ['The command', 'Commander Varro speaks for the Kindling. Things happen the day they are decided. Who decides them is not a question anybody has time for.'],
-  accord: ['The accord', 'Cells keep the city and the carrier keeps the sky, with the stallholders of the floor as witnesses. Nobody got all they wanted. All three signed.'],
+  accord: ['The accord', 'Cells keep the city and the carrier keeps the sky, with the stallholders of the market as witnesses. Nobody got all they wanted. All three signed.'],
 };
 for (const [k, [title, text]] of Object.entries(EPILOGUE)) CODEX[`arc_${k}`] = { id: `arc_${k}`, cat: 'factions', title, text };
 
 const GREET = {
   council: { tamsin: 'Meetings. You did this to me. Sit down, there is soup.', varro: 'The council wishes to know why I need missiles. In writing. I blame you, fondly.', deke: 'I now fill in a form to leave the hangar. A form.' },
   command: { tamsin: 'Orders came down this morning. Short ones. I am getting used to them, which I dislike.', varro: 'Pilot. You gave me the whole of it. I intend to deserve that.', deke: 'Skipper runs the lot now. Never been so well supplied or so tired.' },
-  accord: { tamsin: 'Still standing, all of it. I did not think we could. Do not tell her I said so.', varro: 'I have a sky and she has a city, and we take tea. It is unnerving.', deke: 'Two bosses, one Accord, and they both like you. Watch yourself.', ngozi: 'Witness to the Accord. The floor has framed it and put a price on the frame.' },
+  accord: { tamsin: 'Still standing, all of it. I did not think we could. Do not tell her I said so.', varro: 'I have a sky and she has a city, and we take tea. It is unnerving.', deke: 'Two bosses, one Accord, and they both like you. Watch yourself.', ngozi: 'Witness to the Accord. The market has framed it and put a price on the frame.' },
 };
 const STREET = {
   council: ['The cells vote on everything now. My stair has a delegate. My stair.', 'Council says the soup stays. I voted for the soup.'],
@@ -84,7 +84,7 @@ export function createKindlingArc(H) {
   const report = (text, who, pages) => step(text, { cp: true, talk: who, marker: () => npcMark(who), onTalk: s => converse(pages(), () => { s.done = true; }) });
   const near = (id, seedR, n) => { const [a] = spots(id, seedR, 1), all = spots(id, () => 0, 80); return all.sort((p, q) => p.distanceTo(a) - q.distanceTo(a)).slice(0, n); };
 
-  const job = (n, title, base, dist, desc, steps, win) => ({ title, reward: worth(base, dist), xp: 220, desc, steps,
+  const job = (n, title, base, dist, desc, steps, win) => ({ title, reward: worth(base, dist), xp: 220, desc, steps, faction: 'kindling',
     win: () => {
       const k = write(); if (k.at >= n) return; // paid once: a mission already counted changes nothing again
       k.at = n; F.serve('kindling'); win(k); G.api.save();

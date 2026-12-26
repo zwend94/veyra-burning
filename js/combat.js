@@ -41,6 +41,7 @@ const say = (t, k = 'info') => { if (t) ui.toast(t, k); };
 function harm(n, traders) { say(lean(-n, 'harm')); if (traders) say(stand('traders', -traders), 'bad'); }
 // Killing moves standing a little; kills alone stop short of the bottom of the scale
 function blood(e) {
+  if (e.sponsor) { if (rpgState().standing[e.sponsor] > -60) say(stand(e.sponsor, -.6), 'bad'); return; }
   if (e.faction === 'dominion') { if (rpgState().standing.dominion > -60) say(stand('dominion', e.kind === 'troop' ? -.3 : e.kind === 'sub' ? -1 : -.6), 'bad'); if (e.unprovoked) say(lean(-4, 'unprovoked')); }
   else if (e.type === 'thug') say(stand('syndicate', -.6), 'bad');
   else if (e.type === 'scrapper') say(stand('traders', .5), 'good');

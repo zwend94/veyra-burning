@@ -9,18 +9,18 @@ import { CODEX, unlock } from './journal.js';
 const PITCH = {
   kindling: [['We take the lid off, and then somebody has to run what is under it. The Commander thinks that is a soldier\'s job. I have doubts.', 'And you?'],
     ['Me, I count who eats. Sign on and you answer to the cells. Small jobs first, quiet exits, nobody\'s statue.', 'What do I get?']],
-  dominion: [['Everything in this city is allocated by somebody. Better it is somebody with a form.', 'And you have one.'],
+  dominion: [['Everything in this city is signed for by somebody. Better it is somebody with a form.', 'And you have one.'],
     ['A registered asset is not an officer. You are a convenience with a licence. Understand me: carry open war against this office and the licence is withdrawn.', 'Understood.']],
   syndicate: [['The Syndicate does not recruit. It notices who keeps turning up.', 'I keep turning up.'],
     ['Run for us and the Hand will think you belong to the Choir, and the Choir the other way about. Enjoy that.', 'Sounds restful.']],
-  traders: [['One rule on this floor. Everybody\'s money, nobody\'s flag. Two rules: pay me first.', 'Simple enough.'],
+  traders: [['One rule in this market. Everybody\'s money, nobody\'s flag. Two rules: pay me first.', 'Simple enough.'],
     ['Stand with us and you get our prices. Cheat on it and you get everybody else\'s.', 'Fair.']],
 };
 // what each sends word of when their people come for you
 const WARNING = {
   kindling: ['Deke', 'Somebody in the cells has decided you are a problem. I did not send them. I did not stop them.'],
   syndicate: ['Moth', 'Looking is free. Being you, at the moment, is not. Company on the way.'],
-  traders: ['Ngozi', 'You owe the floor. The floor has hired two large gentlemen to discuss it.'],
+  traders: ['Ngozi', 'You owe the market. The market has hired two large gentlemen to discuss it.'],
 };
 
 // Places to put something for the player: on the district's main walk graph, and clear of lifts, terminals
@@ -52,9 +52,9 @@ export const visit = (step, text, label, prompt, at, o = {}) => step(text, {
 // journal pages that open on signing: what a member is told that a passer-by is not. Public knowledge only
 const INSIDE = {
   kindling: ['Inside the cells', 'Two habits of mind share one flag. Commander Varro counts ships and wants the war finished. Tamsin Ruddock counts who eats and wants a city left to run afterwards. Both are right often enough to be a problem.'],
-  dominion: ['The liaison office', 'The Meter, the Court and the Quiet Office each write as though the other two report to them. A liaison asset learns to file in triplicate and believe none of it.'],
+  dominion: ['The liaison office', 'The Court and the offices under it each write as though the others report to them. A liaison asset learns to file in triplicate and believe none of it.'],
   syndicate: ['Hand and Choir', 'The Brass Hand collects. The Gutter Choir remembers. Lusk sells each the other\'s diary and is thanked by both.'],
-  traders: ['The floor', 'No flag, everybody\'s money. The stallholders carry and the old houses own, and every count of the floor reopens the question of who speaks for whom.'],
+  traders: ['The market', 'No flag, everybody\'s money. The stallholders carry and the old houses own, and every argument in the market reopens the question of who speaks for whom.'],
 };
 for (const [f, [title, text]] of Object.entries(INSIDE)) CODEX[`inside_${f}`] = { id: `inside_${f}`, cat: 'factions', title, text };
 
@@ -63,7 +63,7 @@ const STREET = {
   kindling: { member: ['Amber on your sleeve. My sister says your lot paid for her soup. Thank them, would you.', 'You are with the cells. I did not see you, and I will not see you again tomorrow.'], senior: 'Cell lead, is it. Word gets down the stairs faster than you do.', hostile: 'The cells are asking after you. Politely. That is the worrying part.' },
   dominion: { member: ['Licence holder. I have paid this month. I have the stub. Please look at the stub.', 'You work for the office. We were not talking about anything.'], senior: 'A warrant in your pocket. People cross the walkway for that.', hostile: 'Charcoal coats have your description. They have it slightly wrong. Enjoy that.' },
   syndicate: { member: ['You run for the Sump. Tell Moth the lamp on my stair is still out.', 'Syndicate, are you. Then my account is definitely paid.'], senior: 'Keys on your belt, they say. Doors up here have started locking twice.', hostile: 'Two large men asked which lift you use. I said the other one.' },
-  traders: { member: ['Floor member! What is saltroot going for? Do not tell me. Tell me.', 'You trade under no flag. Very restful. I might try it.'], senior: 'A shipmaster, buying noodles like the rest of us.', hostile: 'Nobody on the floor will sell you a button. I am not selling you one either.' },
+  traders: { member: ['A fellow trader! What is saltroot going for? Do not tell me. Tell me.', 'You trade under no flag. Very restful. I might try it.'], senior: 'A shipmaster, buying noodles like the rest of us.', hostile: 'Nobody in the market will sell you a button. I am not selling you one either.' },
 };
 const SEATS = {
   halden: 'Half the Compass is Kindling and the other half buys them drinks.',
@@ -105,8 +105,8 @@ export function createFactionLife(H) {
         landAt(d, `Set down in ${PNAME[d]}`), kill('Put the collectors out of business', { zone: 'city', range: 120, at: () => posOf(d), label: 'Collectors', spawn: b => toughs(b, d, 4) })]);
     },
     fac_dominion2() {
-      return contract('dominion', 2, 'The tithe barge', 600, 'A Meter barge is limping past Cinder with raiders on it. See it through.', () => [
-        guard('Keep the barge alive', 'cinder', 'freighter', 'Meter barge', 4, 'The barge is gone. So is the tithe.')]);
+      return contract('dominion', 2, 'The revenue barge', 600, 'A Dominion revenue barge is limping past Cinder with raiders on it. See it through.', () => [
+        guard('Keep the barge alive', 'cinder', 'freighter', 'Revenue barge', 4, 'The barge is gone. So is the revenue.')]);
     },
     fac_syndicate1(r) {
       const d = pick(CITY, r);
@@ -126,8 +126,8 @@ export function createFactionLife(H) {
         landAt(a, `Load on foot in ${PNAME[a]}`), landAt(b, `First drop: ${PNAME[b]}`), landAt(c, `Second drop: ${PNAME[c]}`)]);
     },
     fac_traders2() {
-      return contract('traders', 2, 'See the hauler home', 620, 'A floor hauler is crawling past Old Sorrow with company.', () => [
-        guard('Keep the hauler alive', 'sorrow', 'freighter', 'Floor hauler', 4, 'The hauler broke up. Ngozi will remember.')]);
+      return contract('traders', 2, 'See the hauler home', 620, 'A market hauler is crawling past Old Sorrow with company.', () => [
+        guard('Keep the hauler alive', 'sorrow', 'freighter', 'Market hauler', 4, 'The hauler broke up. Ngozi will remember.')]);
     },
   };
   const deeds = {};
@@ -196,7 +196,7 @@ export function createFactionLife(H) {
     a += n * .3927; wait = 0;
     const f = pick(foes, Math.random);
     crew = G.api.spawnTroops(['thug', 'thug', 'marksman'], 'pirate', [at(a), at(a + .12), at(a - .12)], { alert: true });
-    for (const e of crew) e.angry = true;
+    for (const e of crew) { e.angry = true; e.sponsor = f; } // hired help: what killing them costs falls on whoever paid them
     G.api.radio(...WARNING[f]);
   }
 

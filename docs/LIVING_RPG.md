@@ -156,6 +156,13 @@ Each is reversible and built as written unless the owner says otherwise.
 5. **Calm and Fury.** The lore calls them tempo; the code scores them as morality. Nothing here changes the mechanic or keys faction content off it. Which should win is open.
 6. **Originality.** The Hush ability list sits close to Force powers, and Kharuun's water politics to desert-planet fiction. Neither is extended here.
 
+### Owner's decisions on the first review (2026-12-26)
+
+1. **Ambushes belong to their sponsor.** The hired help a hostile faction sends is marked with that faction (`e.sponsor`, `js/factionlife.js`); killing it costs standing with the sponsor (`js/combat.js` `blood`), never the Syndicate's by default. The crew still looks like hired thugs, as §1 says.
+2. **Gear is kept.** Faction gear bought or issued stays owned and keeps its own numbers after leaving or expulsion. Rank perks, rank rewards and member-only stock end with the membership.
+3. **Defection ends the faction's work in hand.** Leaving or expulsion drops a running contract or storyline job of that faction, unpaid (`js/missions.js` `update`). A storyline step stays where it was and is offered again on rejoining, so nothing is blocked for good and every ending stays open. The free agent's tenth is paid only to a player who was a free agent from taking the job to finishing it.
+4. **Wording follows the revelation matrix.** Player text no longer names the Meter, allocation or a tithe (the water-authority secret, `docs/lore/STORY.md` §9), and the Traders' "floor" is now the market, so it cannot be read as the deep city's Floor. `tests/factions.mjs` scans the faction modules' text for these words.
+
 ## Acceptance plan
 
 | What | Check |

@@ -13,6 +13,8 @@ const { ui } = await import(root + '/js/ui.js');
 const { missions } = await import(root + '/js/missions.js');
 const combat = await import(root + '/js/combat.js');
 const R = await import(root + '/js/rpg.js');
+const F = await import(root + '/js/factions.js');
+const K = await import(root + '/js/kindling.js');
 let me = V3(0, 0, 0), docked = null, pending = null, handles = [], log = [], foot = true;
 const ids = new Map(), posFor = id => { if (!ids.has(id)) { const n = ids.size + 1; ids.set(id, V3(n * 700, 100 + (n % 5) * 40, -n * 500)); } return ids.get(id).clone(); };
 const near = (a, b, d = 5) => a && b && a.distanceTo(b) < d;
@@ -20,21 +22,25 @@ const idAt = p => [...ids].find(([, q]) => near(p, q))?.[0];
 const target = (p, faction, o = {}) => ({ pos: V3(p.x, p.y, p.z), alive: true, hull: 50, shield: 0, faction, kind: 'troop', group: null, mission: true, name: o.name });
 ui.choose = o => { pending = o; }; ui.isOpen = () => !!pending; ui.toast = t => log.push(String(t)); ui.banner = noop; ui.radio = noop;
 const api = { playerPos: () => me, onFoot: () => foot, vehicle: () => (foot ? null : { type: 'kestrel' }), dockedAt: () => docked, save: noop, radio: noop, capital: () => null,
-  place: id => ({ pos: posFor(id) }), npcPos: id => posFor('npc:' + id), npcAt: id => posFor('npc:' + id),
+  place: id => ({ pos: posFor(id), spots: new Proxy({}, { get: () => posFor(id) }), nodes: [posFor(id).toArray()], links: [[]] }), npcPos: id => posFor('npc:' + id), npcAt: id => posFor('npc:' + id),
   interact: o => { const h = { o, live: true, remove() { h.live = false; } }; handles.push(h); return h; }, removeEnts: combat.removeEnts,
   spawnTroops: (looks, f, pts, o) => { const l = pts.map(p => target(p, f, o)); G.ents.push(...l); return l; },
   spawnShips: (t, f, n, at, o = {}) => { const l = Array.from({ length: n }, () => target(at, f, o)); G.ents.push(...l); return l; } };
 G.api = new Proxy(api, { get: (t, k) => (k in t ? t[k] : () => null) });
 
-export function play(kind, { prefer = [], setup = noop, max = 3000, seed = 7 } = {}) {
+export function play(kind, { prefer = [], setup = noop, during = noop, max = 3000, seed = 7 } = {}) {
   G.ents.length = 0; G.vehicles = []; handles = []; log = []; pending = null; docked = null;
   Object.assign(G, { handles: [], npcs: {}, flags: {}, story: 99, zone: 'city', mode: 'foot', credits: 1000, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel' });
-  R.rpgLoad(undefined); setup(G, R);
+  R.rpgLoad(undefined);
+  const f = /^fac_kin/.test(kind) ? 'kindling' : (kind.match(/^fac_(dominion|syndicate|traders)/) || [])[1]; // faction work needs the membership
+  if (f) G.flags.fac = { in: { [f]: 2 } };
+  setup(G, R);
   const out = { kind, steps: [], err: null, end: null };
   try {
     missions.start(0, { job: { kind, seed, i: 0 } });
     const title = missions.jobTitle(); out.title = title; const c0 = G.credits; let last = '', same = 0;
     for (let t = 0; t < max && missions.jobTitle(); t++) {
+      during(t, out);
       const ob = missions.jobObjective(), txt = ob?.text; if (txt !== last) { out.steps.push(txt); last = txt; same = 0; } else same++;
       if (pending) { const p = pending; pending = null; const opts = (p.opts || []).filter(o => !o.off); let o = null;
         for (const re of prefer) { o = opts.find(x => re.test(x.t)); if (o) break; }
@@ -49,7 +55,7 @@ export function play(kind, { prefer = [], setup = noop, max = 3000, seed = 7 } =
     }
     out.paid = G.credits - c0; out.end ||= missions.jobTitle() ? 'still running' : 'finished';
   } catch (e) { out.err = e.stack.split('\n').slice(0, 3).join(' / '); }
-  out.toasts = log.filter(t => /fail|gone|done|complete|ended|broke|lost/i.test(t)).slice(-4);
+  out.toasts = log.filter(t => /fail|gone|done|complete|ended|broke|lost|no longer/i.test(t)).slice(-4);
   return out;
 }
 let bad = 0;
@@ -69,6 +75,51 @@ for (const [end, re, setup] of [['council', /council/], ['command', /Commander V
 // damaged arc records (a number or text where a table belongs) neither crash nor stall the jobs that write them
 for (const [name, kind, arc, prefer] of [['arc.kin is a number', 'fac_kin1', { kin: 5 }, [/^Pay/]], ['arc.kin.pick is a number', 'fac_kin1', { kin: { at: 0, pick: 1 } }, [/^Pay/]], ['arc.names is text', 'fac_names', { names: 'x' }, []]]) {
   const r = play(kind, { prefer, setup: G => { G.flags.arc = arc; } }); done(`${kind} with ${name}`, r);
+}
+
+// owner's decision 2026-12-26: a faction's hired help is that faction's, and killing it costs standing with whoever paid
+{
+  const [hired] = combat.spawnTroops('thug', 'pirate', [{ x: 0, y: 0, z: 0 }]); const s = R.rpgState().standing; const k0 = s.kindling, y0 = s.syndicate;
+  hired.sponsor = 'kindling'; hired.hit(9999, G.player, V3(0, 0, 1));
+  check('killing Kindling-hired help costs Kindling standing, not Syndicate', !hired.alive && s.kindling < k0 && s.syndicate === y0, JSON.stringify(s));
+  const [thug] = combat.spawnTroops('thug', 'pirate', [{ x: 0, y: 0, z: 0 }]); const y1 = s.syndicate; thug.hit(9999, G.player, V3(0, 0, 1));
+  check('an ordinary thug still costs Syndicate standing', !thug.alive && s.syndicate < y1);
+  G.ents.length = 0; handles = []; pending = null; Object.assign(G, { flags: {}, story: 99, zone: 'city', mode: 'foot', heat: 0, handles: [], npcs: {} }); R.rpgLoad(undefined);
+  R.rpgState().standing.traders = -70; missions.start(0); me = posFor('glass'); docked = 'glass'; foot = true; api.footing = () => true;
+  for (let i = 0; i < 1700 && !G.ents.length; i++) missions.update(0.1);
+  check('an ambush is sent by the faction that wants you hurt, and marked as theirs', G.ents.length > 0 && G.ents.every(e => e.sponsor === 'traders'), JSON.stringify(G.ents.map(e => e.sponsor)));
+  delete api.footing; docked = null;
+}
+// owner's decision 2026-12-26: leaving a faction ends its work in hand, unpaid; a storyline step waits for a rejoining
+{
+  const r = play('fac_kin1', { prefer: [/^Pay/], during: t => { if (t === 2) F.leave('kindling'); } });
+  check('leaving the Kindling mid-storyline drops the job unpaid', r.end === 'finished' && r.paid <= 0 && K.progress().at === 0 && r.toasts.some(t => /no longer with/.test(t)), `${r.end} ${r.paid} ${JSON.stringify(K.progress())} ${JSON.stringify(r.toasts)}`);
+  const again = play('fac_kin1', { prefer: [/^Pay/], setup: G => { G.flags.arc = { kin: { at: 0 } }; } });
+  check('and the same step can be played again on rejoining', again.end === 'finished' && again.paid > 0 && K.progress().at === 1, `${again.end} ${again.paid} ${JSON.stringify(K.progress())}`);
+  const c = play('fac_traders1', { during: t => { if (t === 2) F.leave('traders'); } });
+  check('leaving drops a faction contract too', c.paid === 0 && c.toasts.some(t => /no longer with/.test(t)), `${c.end} ${c.paid}`);
+  const free = play('thugs'), quit = play('thugs', { setup: G => { G.flags.fac = { in: { traders: 1 } }; }, during: t => { if (t === 2) F.leave('traders'); } });
+  check('a free agent from start to finish earns the tenth more', free.paid > 0 && quit.paid > 0 && free.paid > quit.paid, `${free.paid} ${quit.paid}`);
+  const joined = play('thugs', { setup: G => { G.flags.fac = { in: { traders: 1 } }; } });
+  check('resigning mid-job earns no more than staying a member', quit.paid === joined.paid, `${quit.paid} ${joined.paid}`);
+}
+
+// found 2026-12-26: a step with several spots kept its marker on the first one after it was taken
+for (const kind of ['mine', 'salvage']) {
+  const at = new Set(); const r = play(kind, { during: () => { const m = missions.markers().find(x => x.kind === 'job'); if (m && /of \d/.test(missions.jobObjective()?.sub || '')) at.add(m.pos.toArray().map(Math.round).join()); } });
+  done(kind, r); check(`${kind}: the marker moves on to each spot still waiting`, at.size >= 3, `${at.size} places`);
+}
+// found 2026-12-26: the heist's strongroom guards counted as dealt with when the player left the city
+{
+  let left = null;
+  const r = play('quest_heist', { prefer: [/shooting/], during: () => {
+    const txt = missions.jobObjective()?.text || '';
+    if (/Undercroft/.test(txt)) G.api.dockedAt = () => 'deeps';
+    if (left === null && /strongroom guards/.test(txt) && G.ents.some(e => e.alive)) { combat.clearZone(); G.zone = 'space'; for (let i = 0; i < 5; i++) missions.update(0.1); G.zone = 'city'; for (let i = 0; i < 5; i++) missions.update(0.1); left = { text: missions.jobObjective()?.text, back: G.ents.filter(e => e.alive).length }; }
+  } });
+  delete api.dockedAt; api.dockedAt = () => docked;
+  check('heist: leaving at the strongroom guards does not deal with them', left?.text === 'Deal with the strongroom guards' && left.back === 3, JSON.stringify(left));
+  done('quest_heist (loud)', r);
 }
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exitCode = bad ? 1 : 0;
