@@ -59,5 +59,36 @@ G.ents.length = 0; Object.assign(G, { flags: {}, story: 99, zone: 'city', credit
 missions.start(0, { job: { kind: 'thugs', seed: 3, i: 0 } });
 { const m = missions.markers().find(x => x.kind === 'job'); me = m.pos.clone(); tick(); combat.clearZone(); missions.onDeath(); tick(); }
 check('thugs: a death sets the job back, unpaid', missions.jobTitle() !== null && G.credits === 0 && live().length > 0);
+// Vantry is a race target first, then a duel opponent. Follow the job from boarding.
+for (const [i, objective, faction] of [[1, /Stay within/, 'civil'], [2, /yields/, 'pirate']]) {
+  G.ents.length = 0;
+  Object.assign(G, { flags: {}, story: 99, zone: 'city', mode: 'fly', credits: 0 });
+  api.vehicle = () => ({ type: 'kestrel' });
+  api.onFoot = () => false;
+  missions.start(0, { job: { kind: 'quest_rivalry', seed: 7, i: 0 } });
+  tick(.2);
+  if (i === 2) {
+    const racing = live().find(e => e.faction === 'civil');
+    if (racing) me = racing.pos.clone();
+    tick(8.2);
+  }
+  const first = live().find(e => e.faction === faction);
+  check(`rivalry step ${i}: Vantry takes off`, !!first);
+  combat.clearZone();
+  G.zone = 'space';
+  if (first) me = first.pos.clone();
+  tick(9);
+  check(`rivalry step ${i}: leaving cannot advance the quest`, objective.test(missions.jobObjective()?.text + ' ' + missions.jobObjective()?.sub) && G.credits === 0);
+  G.zone = 'city';
+  tick(.1);
+  const again = live().find(e => e.faction === faction);
+  const ob = missions.jobObjective();
+  check(`rivalry step ${i}: a fresh Vantry returns`, again && again !== first && objective.test(ob?.text + ' ' + ob?.sub));
+  if (i === 2 && again) {
+    again.hull = again.hullMax / 2;
+    tick(.1);
+    check('rivalry duel: half hull still makes Vantry yield', /Set down/.test(missions.jobObjective()?.text));
+  }
+}
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exitCode = bad ? 1 : 0;
