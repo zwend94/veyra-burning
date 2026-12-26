@@ -2,6 +2,11 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Connected World PR #58: surface clearance network
+
+- Base `3f46549`. Selected a six-link tree connecting all seven requested surface districts through existing grid gaps. Lengths 870–1,980 m, grades 0–14.58%, 12 m width, 4 m swept headroom. Frozen proposal and ten precisely identified 14 m railing openings (no tower removal). All six 1 m envelopes clear actual seeded towers/bridges and all district boxes after cutting copies of the rails; 0.5 m deck thickness intersects only existing endpoint floors. The shared Pier branch must be mounted once. No live bridges or railing changes.
+- `node tests/surface-network.mjs` passed; [surface proposal](docs/SURFACE_NETWORK.md) records lengths, exact cut coordinates and consolidated approval request. No geometry or budget acceptance claim.
+
 ## Connected World PR #58: Anchorage apron prototype
 
 - Base `2a05b09` on `feature/connected-world`, dependency frozen PR #57. Scanned actual deck colliders, pads, NPCs and mission spots of the seven named districts. Anchorage has a 185 m × 10 m clear service lane (x 2390, z 720–905, y 30), alongside existing civilian apron facilities. No wall cuts or new suspended decks.

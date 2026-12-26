@@ -6,7 +6,7 @@ Owner priority (2026-12-26): build one playable road/ground vehicle prototype, t
 
 ## Active PR #58 checkpoint
 
-The Anchorage service apron has a marked 185 m local lane and a claimable ground-only runabout using the existing model/controller. Map endpoints, parking, recall and format-2 Veyra ownership are wired into actual gameplay; Node tests with actual deck geometry pass. No interdistrict bridge or portal geometry is mounted. Run `node tests/surface-transport.mjs`; browser acceptance: `VB_HARDWARE=1 node tests/apron.cjs`, then touch/gamepad ordinary play and both unchanged budgets. Continue on the surface network, not underground expansion. Existing PR #57 acceptance requirements below remain release gates.
+The Anchorage service apron has a marked 185 m local lane and a claimable ground-only runabout using the existing model/controller. Map endpoints, parking, recall and format-2 Veyra ownership are wired into actual gameplay; Node tests with actual deck geometry pass. Six surface links covering all seven districts have exact deterministic clearance and ten specified railing openings, with no tower removal ([surface network approval package](docs/SURFACE_NETWORK.md)). No interdistrict bridge or portal geometry is mounted. Run `node tests/surface-transport.mjs`; browser acceptance: `VB_HARDWARE=1 node tests/apron.cjs`, then touch/gamepad ordinary play and both unchanged budgets. Continue on the surface network, not underground expansion. Existing PR #57 acceptance requirements below remain release gates.
 
 ## Current status
 
