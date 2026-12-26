@@ -171,6 +171,16 @@ function e2e() {
   ok(selected.status === 0 && report.total === 2 && report.passed === 2 && report.failures?.length === 0
     && report.durationMs > 0 && report.artifacts?.report && fs.existsSync(report.artifacts.report),
     'Tier 1 runs syntax and one selected job and emits a single JSON summary');
+  ok(JSON.stringify(JSON.parse(fs.readFileSync(report.artifacts.summary, 'utf8'))) === JSON.stringify(report)
+    && report.uncompleted === 0 && report.jobs.length === 2 && report.jobs.every(j => j.durationMs > 0),
+    'persisted compact summary matches stdout and includes each selected job duration');
+  selected = sh(['--json']); report = read(selected);
+  ok(selected.status === 0 && report.total === 1 && report.jobs[0].name === 'syntax', 'default invocation runs syntax only');
+  for (const args of [['--tier=1', 'primary-fire'], ['--tier=2', 'node-fleet'], ['--tier=3', 'node-fleet'], ['--tier=1', '--accept']]) {
+    selected = sh([...args, '--json']); report = read(selected);
+    ok(selected.status === 2 && report.artifacts === null && fs.readFileSync(base, 'utf8') === before,
+      `unsafe tier selection is rejected without baseline changes: ${args.join(' ')}`);
+  }
   selected = sh(['--tier=2', '--json']); report = read(selected);
   ok(selected.status === 2 && report.artifacts === null && /requires/.test(report.error), 'Tier 2 requires a filter');
   selected = sh(['--tier=1', 'node-fleet', 'unknown-job', '--json']); report = read(selected);
@@ -186,6 +196,12 @@ function e2e() {
   fs.writeFileSync(path.join(C, 'js', 'zz-broken.js'), 'export const = 1;\n');
   r = sh(['syntax', '--accept']); if (!/FAIL\s+syntax/.test(r.stdout)) console.log(r.stdout.slice(-800)); ok(r.status === 1 && /FAIL\s+syntax/.test(r.stdout) && fs.readFileSync(base, 'utf8') === before, `a broken module fails the syntax job and the baseline stays (exit ${r.status})`);
   fs.rmSync(path.join(C, 'js', 'zz-broken.js'));
+  fs.writeFileSync(base, '{broken');
+  r = sh(['--tier=1', 'node-fleet', '--json']); report = read(r);
+  ok(r.status === 2 && report.uncompleted === 2 && report.passed === 0 && report.error
+    && JSON.parse(fs.readFileSync(report.artifacts.summary, 'utf8')).exitCode === 2,
+    'baseline setup failure persists an error and uncompleted count, never a clean verdict');
+  fs.writeFileSync(base, before);
   r = sh(['node-fleet', '--accept']); const after = JSON.parse(fs.readFileSync(base, 'utf8'));
   ok(r.status === 0 && after['node-fleet']?.ok === true && after.m7?.t === JSON.parse(before).m7.t, `a clean narrowed run with --accept saves only its own jobs (exit ${r.status})`);
 }

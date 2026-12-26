@@ -6,6 +6,7 @@
 // VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs --tier=3   on a slow machine: fewer browsers at once, more seconds per job
 // Exit code 0 only when every job passed on its first try with valid results and no regression; see tests/runner.cjs.
 // A job that fails is retried once to show whether it is intermittent; a pass on the retry is reported as FLAKY and fails the suite.
+// Compact unattended result: tests/shots/summary.json (also stdout with --json).
 // Logs of every attempt: tests/shots/logs/<job>.<try>.log; the whole result: tests/shots/suite.json.
 const fs = require('fs'), path = require('path'), os = require('os'), { runProc, runSuite } = require('./runner.cjs');
 const args = process.argv.slice(2), accept = args.includes('--accept'), json = args.includes('--json');
@@ -82,12 +83,15 @@ const jobs = selected.map(([name, file, ...a]) => {
     } catch (e) { error = 'could not copy results: ' + e.message; code = 1; }
     fs.rmSync(SNAP, { recursive: true, force: true });
   }
-  if (json) {
+  {
     const records = summary?.jobs || [];
     const byStatus = summary?.byStatus || {};
-    console.log(JSON.stringify({
+    const compact = {
       tier, exitCode: code, durationMs: Date.now() - started,
       total: summary?.total ?? jobs.length, passed: summary?.passed ?? 0,
+      uncompleted: jobs.length - records.length,
+      jobs: records.map(r => ({ name: r.name, status: r.status,
+        durationMs: r.attempts.reduce((ms, a) => ms + a.ms, 0) })),
       failed: records.filter(r => r.status !== 'pass').length, byStatus,
       timedOutAttempts: records.reduce((n, r) => n + r.attempts.filter(a => a.kind === 'timeout').length, 0),
       failures: records.filter(r => r.status !== 'pass').map(r => ({
@@ -97,7 +101,17 @@ const jobs = selected.map(([name, file, ...a]) => {
       unavailable: records.flatMap(r => r.unavailable.map(reason => ({ name: r.name, reason }))),
       interrupted: summary?.interrupted ?? null, baselineUpdate: summary?.accept ?? null,
       error: error || summary?.error || null, artifacts,
-    }));
-  } else if (error) console.error('BAD   ' + error);
+    };
+    try {
+      fs.mkdirSync(OUTPUT, { recursive: true });
+      compact.artifacts = { ...artifacts, summary: path.join(OUTPUT, 'summary.json') };
+      fs.writeFileSync(compact.artifacts.summary, JSON.stringify(compact) + '\n');
+    } catch (e) {
+      compact.error = [compact.error, 'could not save summary: ' + e.message].filter(Boolean).join('; ');
+      compact.exitCode = code = 1;
+    }
+    if (json) console.log(JSON.stringify(compact));
+    else if (compact.error) console.error('BAD   ' + compact.error);
+  }
   process.exitCode = code;
 })();
