@@ -461,7 +461,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0 }; j.begin?.(); } G.api.save();
+  job = run(j); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -484,11 +484,18 @@ const remade = j => Number.isFinite(j.seed) && Object.hasOwn(JOBS, j.kind) && !j
 function jobState() {
   if (!job || job.keep || !remade(job)) return null;
   let i = job.i; while (i > 0 && !job.list[i].cp) i--;
-  return { kind: job.kind, seed: job.seed, i, ...(job.at ? { pos: [job.at.x, job.at.y, job.at.z] } : {}) };
+  return { kind: job.kind, seed: job.seed, i, free: job.free, ...(job.at ? { pos: [job.at.x, job.at.y, job.at.z] } : {}) };
+}
+// Older slots did not record eligibility. Keep their previous resume behavior.
+const freeAtResume = saved => (typeof saved.free !== 'boolean' || saved.free) && !factions.members().length;
+function forfeitIndependentBonus() {
+  if (!job) return;
+  job.free = false;
+  if (job.keep) G.flags.trip.free = false;
 }
 function resumeJob(o) {
   if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
-  job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = !factions.members().length;
+  job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
 }
 
@@ -630,7 +637,7 @@ const activities = createActivities({ step, bag, kill, converse, choose, sway, s
 // Faction representatives, their contracts and their enemies (js/factionlife.js)
 // faction and tier fights are not won by leaving: see stay() below
 const held = (text, o) => stay(kill(text, o), o.zone);
-const facLife = createFactionLife({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, CITY, PNAME });
+const facLife = createFactionLife({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, onJoin: forfeitIndependentBonus, CITY, PNAME });
 Object.assign(JOBS, facLife.jobs); Object.assign(JOB_DEEDS, facLife.deeds);
 // The Kindling storyline (js/kindling.js)
 const arc = createKindlingArc({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), uiOpen: () => ui.isOpen() });
@@ -952,7 +959,7 @@ export const missions = {
     story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0; hushAt = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at);
-    const t = G.flags.trip; if (t && !t.done) job = run(makeJob('journey'), t.at);
+    const t = G.flags.trip; if (t && !t.done) { job = run(makeJob('journey'), t.at); job.free = freeAtResume(t); }
     if (saved) { resumeJob(saved.job); if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
   },
   // Index of the checkpoint the story would rewind to now; this is what a save records

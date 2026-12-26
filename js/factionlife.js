@@ -73,7 +73,7 @@ const SEATS = {
 };
 
 export function createFactionLife(H) {
-  const { step, kill, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, CITY, PNAME } = H;
+  const { step, kill, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, onJoin, CITY, PNAME } = H;
   const toughs = (b, id, n) => b.troops(['thug', 'thug', 'marksman'], 'pirate', around(posOf(id), n, 9));
   // a ship to be kept alive while raiders work on it
   const guard = (text, id, type, name, n, lost) => {
@@ -138,7 +138,7 @@ export function createFactionLife(H) {
   function sign(f) {
     const d = F.FACTION[f];
     const offer = () => choose(d.repName, d.short, `Ranks: ${d.ranks.join(', ')}. Perks from the second rank: ${d.perkText.join('; ').toLowerCase()}.`, [
-      { t: `Sign on as ${d.ranks[0]}`, f: later(() => { const r = F.join(f); if (!r.ok) return toast(r.why, 'bad'); for (const l of r.lines) toast(l, 'good'); unlock(`inside_${f}`); G.api.save(); }) },
+      { t: `Sign on as ${d.ranks[0]}`, f: later(() => { const r = F.join(f); if (!r.ok) return toast(r.why, 'bad'); onJoin(); for (const l of r.lines) toast(l, 'good'); unlock(`inside_${f}`); G.api.save(); }) },
       { t: 'Not today', f: later() }]);
     converse(PITCH[f].map(([line, reply]) => [d.repName, line, reply]), offer);
   }
