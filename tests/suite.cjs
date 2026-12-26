@@ -6,6 +6,7 @@
 // VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs --tier=3   on a slow machine: fewer browsers at once, more seconds per job
 // Exit code 0 only when every job passed on its first try with valid results and no regression; see tests/runner.cjs.
 // A job that fails is retried once to show whether it is intermittent; a pass on the retry is reported as FLAKY and fails the suite.
+// Compact unattended result: tests/shots/summary.json (also stdout with --json).
 // Logs of every attempt: tests/shots/logs/<job>.<try>.log; the whole result: tests/shots/suite.json.
 const fs = require('fs'), path = require('path'), os = require('os'), { runProc, runSuite } = require('./runner.cjs');
 const args = process.argv.slice(2), accept = args.includes('--accept'), json = args.includes('--json');
@@ -15,6 +16,9 @@ const tier = tiers.length ? tiers[0].slice('--tier='.length) : only.length ? 'se
 const BASE = path.join(__dirname, 'baseline.json'), ROOT = path.join(__dirname, '..');
 const OUTPUT = path.join(__dirname, 'shots');
 const started = Date.now();
+// Invalidate previous verdicts before validation or snapshot creation. SIGKILL cannot run cleanup.
+// No summary means no current verdict; verbose artifacts may still belong to an older run.
+for (const file of ['summary.json', 'suite.json']) fs.rmSync(path.join(OUTPUT, file), { force: true });
 const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campaign.cjs', String(n), '300']), ...[1, 2, 3].map(n => ['gfx-' + n, 'gfx.cjs', n + '/3']), ...['factions', 'kindling', 'cantina', 'opening', 'flight', 'nolock', 'moves', 'enemies', 'weapons', 'quality', 'blade', 'saves', 'character', 'hushpowers', 'loose', 'economy', 'hijack', 'encounters', 'npc', 'finds', 'talk', 'map', 'checks', 'liberation', 'safehouse', 'garage', 'silencer', 'journey', 'silt', 'footings', 'liftmarks', 'deeps', 'deadweight', 'trade', 'trials', 'touchfly', 'duel', 'hangar', 'aloft', 'photo', 'deeplevels', 'interiors', 'rooftops', 'bounty', 'arena', 'orbital', 'orbitrespawn', 'kharuun', 'kharuun2', 'underground', 'wildlife'].map(n => [n, n + '.cjs']), ...['heist', 'rescue', 'investigation', 'escort', 'rivalry'].map(n => ['quest-' + n, 'quests.cjs', n]), ...['phone', 'phone-wide', 'tablet', 'tablet-wide'].map(n => ['touch-' + n, 'opentouch.cjs', n]), ...['phone', 'desktop'].map(n => ['budget-' + n, 'budget.cjs', n]), ...['factions', 'relations', 'econ', 'fleet', 'hangar', 'items', 'catalog', 'commerce', 'saves', 'cards', 'contracts', 'deeplevels', 'interiors', 'orbital', 'liftmarks', 'jobflight', 'jobplay', 'mapdata', 'onboarding', 'rover'].map(n => ['node-' + n, n + '.mjs']), ['node-infra', 'infra.cjs'], ['onboarding', 'onboarding.cjs'], ...['phone', 'phone-wide'].map(n => ['onboarding-' + n, 'onboarding.cjs', n]), ...['torn', 'signed'].map(n => ['opening-choice-' + n, 'opening-choice.cjs', n]), ['live-desktop', 'live.cjs', 'desktop'], ['live-phone', 'live.cjs', 'phone'], ['shop', 'shop.cjs'], ['primary-fire', 'primary-fire.cjs'], ['shop-touch', 'shop.cjs', 'touch'], ['hush-1', 'hush.cjs', '1', '300'], ['hush-2', 'hush.cjs', '2', '300'], ['story-a', 'story.cjs', '0', '3'], ['story-b', 'story.cjs', '3', '5'], ['story-c', 'story.cjs', '5', '7'], ['story-d', 'story.cjs', '6', '9']];
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs/;
@@ -82,12 +86,15 @@ const jobs = selected.map(([name, file, ...a]) => {
     } catch (e) { error = 'could not copy results: ' + e.message; code = 1; }
     fs.rmSync(SNAP, { recursive: true, force: true });
   }
-  if (json) {
+  {
     const records = summary?.jobs || [];
     const byStatus = summary?.byStatus || {};
-    console.log(JSON.stringify({
+    const compact = {
       tier, exitCode: code, durationMs: Date.now() - started,
       total: summary?.total ?? jobs.length, passed: summary?.passed ?? 0,
+      uncompleted: jobs.length - records.length,
+      jobs: records.map(r => ({ name: r.name, status: r.status,
+        durationMs: r.attempts.reduce((ms, a) => ms + a.ms, 0) })),
       failed: records.filter(r => r.status !== 'pass').length, byStatus,
       timedOutAttempts: records.reduce((n, r) => n + r.attempts.filter(a => a.kind === 'timeout').length, 0),
       failures: records.filter(r => r.status !== 'pass').map(r => ({
@@ -97,7 +104,19 @@ const jobs = selected.map(([name, file, ...a]) => {
       unavailable: records.flatMap(r => r.unavailable.map(reason => ({ name: r.name, reason }))),
       interrupted: summary?.interrupted ?? null, baselineUpdate: summary?.accept ?? null,
       error: error || summary?.error || null, artifacts,
-    }));
-  } else if (error) console.error('BAD   ' + error);
+    };
+    try {
+      fs.mkdirSync(OUTPUT, { recursive: true });
+      compact.artifacts = { ...artifacts, summary: path.join(OUTPUT, 'summary.json') };
+      const pending = compact.artifacts.summary + '.tmp-' + process.pid;
+      fs.writeFileSync(pending, JSON.stringify(compact) + '\n');
+      fs.renameSync(pending, compact.artifacts.summary); // readers see a complete verdict or none
+    } catch (e) {
+      compact.error = [compact.error, 'could not save summary: ' + e.message].filter(Boolean).join('; ');
+      compact.exitCode = code = 1;
+    }
+    if (json) console.log(JSON.stringify(compact));
+    else if (compact.error) console.error('BAD   ' + compact.error);
+  }
   process.exitCode = code;
 })();

@@ -3,7 +3,7 @@
 // overwrite the baseline; tests/liveness.cjs against frozen, paused and healthy samples. Healthy controls must pass.
 // node tests/infra.cjs          about 30 s; exits 1 if any control misbehaves
 // node tests/infra.cjs --e2e    also runs the real tests/suite.cjs on a disposable copy of the project with faults put in
-const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), { spawn, spawnSync } = require('child_process');
 const { runProc, runSuite, validators } = require('./runner.cjs'), { classify, pictures, telemetry } = require('./liveness.cjs');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'veyra-infra-')), FIX = path.join(TMP, 'fix');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
@@ -171,6 +171,16 @@ function e2e() {
   ok(selected.status === 0 && report.total === 2 && report.passed === 2 && report.failures?.length === 0
     && report.durationMs > 0 && report.artifacts?.report && fs.existsSync(report.artifacts.report),
     'Tier 1 runs syntax and one selected job and emits a single JSON summary');
+  ok(JSON.stringify(JSON.parse(fs.readFileSync(report.artifacts.summary, 'utf8'))) === JSON.stringify(report)
+    && report.uncompleted === 0 && report.jobs.length === 2 && report.jobs.every(j => j.durationMs > 0),
+    'persisted compact summary matches stdout and includes each selected job duration');
+  selected = sh(['--json']); report = read(selected);
+  ok(selected.status === 0 && report.total === 1 && report.jobs[0].name === 'syntax', 'default invocation runs syntax only');
+  for (const args of [['--tier=1', 'primary-fire'], ['--tier=2', 'node-fleet'], ['--tier=3', 'node-fleet'], ['--tier=1', '--accept']]) {
+    selected = sh([...args, '--json']); report = read(selected);
+    ok(selected.status === 2 && report.artifacts === null && fs.readFileSync(base, 'utf8') === before,
+      `unsafe tier selection is rejected without baseline changes: ${args.join(' ')}`);
+  }
   selected = sh(['--tier=2', '--json']); report = read(selected);
   ok(selected.status === 2 && report.artifacts === null && /requires/.test(report.error), 'Tier 2 requires a filter');
   selected = sh(['--tier=1', 'node-fleet', 'unknown-job', '--json']); report = read(selected);
@@ -186,12 +196,60 @@ function e2e() {
   fs.writeFileSync(path.join(C, 'js', 'zz-broken.js'), 'export const = 1;\n');
   r = sh(['syntax', '--accept']); if (!/FAIL\s+syntax/.test(r.stdout)) console.log(r.stdout.slice(-800)); ok(r.status === 1 && /FAIL\s+syntax/.test(r.stdout) && fs.readFileSync(base, 'utf8') === before, `a broken module fails the syntax job and the baseline stays (exit ${r.status})`);
   fs.rmSync(path.join(C, 'js', 'zz-broken.js'));
+  fs.writeFileSync(base, '{broken');
+  r = sh(['--tier=1', 'node-fleet', '--json']); report = read(r);
+  ok(r.status === 2 && report.uncompleted === 2 && report.passed === 0 && report.error
+    && JSON.parse(fs.readFileSync(report.artifacts.summary, 'utf8')).exitCode === 2,
+    'baseline setup failure persists an error and uncompleted count, never a clean verdict');
+  fs.writeFileSync(base, before);
   r = sh(['node-fleet', '--accept']); const after = JSON.parse(fs.readFileSync(base, 'utf8'));
   ok(r.status === 0 && after['node-fleet']?.ok === true && after.m7?.t === JSON.parse(before).m7.t, `a clean narrowed run with --accept saves only its own jobs (exit ${r.status})`);
 }
 
+// Real suite interruption after a job starts, with a previous passing verdict seeded first.
+async function staleSummaries() {
+  const C = path.join(TMP, 'copy'), shots = path.join(C, 'tests', 'shots');
+  const summary = path.join(shots, 'summary.json'), detail = path.join(shots, 'suite.json');
+  const base = path.join(C, 'tests', 'baseline.json'), before = fs.readFileSync(base, 'utf8');
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    const ready = path.join(TMP, signal + '.ready');
+    fs.writeFileSync(path.join(C, 'tests', 'fleet.mjs'), `import fs from 'node:fs';
+fs.writeFileSync(${JSON.stringify(ready)}, JSON.stringify({ pid: process.pid, dir: import.meta.url }));
+setInterval(() => {}, 1000); await new Promise(() => {});`);
+    for (const f of [summary, detail]) fs.writeFileSync(f, JSON.stringify({ exitCode: 0, passed: 99 }));
+    const child = spawn(process.execPath, [path.join(C, 'tests', 'suite.cjs'), 'node-fleet', '--accept', '--json'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = ''; child.stdout.on('data', d => out += d); child.stderr.resume();
+    const ended = new Promise(resolve => child.on('close', (code, sig) => resolve({ code, sig })));
+    let fixture;
+    try {
+      const deadline = Date.now() + 10000;
+      while (!fs.existsSync(ready) && child.exitCode === null && Date.now() < deadline) await sleep(50);
+      if (!fs.existsSync(ready)) throw new Error('interruption fixture did not start');
+      fixture = JSON.parse(fs.readFileSync(ready, 'utf8'));
+      ok(!fs.existsSync(summary) && !fs.existsSync(detail), `${signal}: previous compact and detailed verdicts are removed before execution`);
+      child.kill(signal);
+      const result = await Promise.race([ended, sleep(10000).then(() => { throw new Error('suite did not stop'); })]);
+      if (signal === 'SIGTERM') {
+        const report = JSON.parse(fs.readFileSync(summary, 'utf8'));
+        ok(result.code === 130 && report.exitCode === 130 && report.interrupted === signal
+          && report.failed === 1 && report.jobs[0].status === 'incomplete' && JSON.parse(out).exitCode === 130,
+          'handled interruption publishes an incomplete verdict, never the old pass');
+      } else ok(result.sig === signal && !fs.existsSync(summary) && !fs.existsSync(detail),
+        'SIGKILL leaves no stale verdict');
+      ok(fs.readFileSync(base, 'utf8') === before, `${signal}: baseline stays unchanged`);
+    } finally {
+      child.kill('SIGKILL');
+      if (fixture) {
+        try { process.kill(-fixture.pid, 'SIGKILL'); } catch { }
+        const snapshot = path.dirname(path.dirname(require('url').fileURLToPath(fixture.dir)));
+        fs.rmSync(snapshot, { recursive: true, force: true });
+      }
+    }
+  }
+}
+
 (async () => {
-  try { await processes(); await suites(); live(); if (process.argv.includes('--e2e')) e2e(); }
+  try { await processes(); await suites(); live(); if (process.argv.includes('--e2e')) { e2e(); await staleSummaries(); } }
   catch (e) { ok(false, 'infra error: ' + e.stack); }
   finally { fs.rmSync(TMP, { recursive: true, force: true }); }
   console.log(bad ? `${bad} control${bad > 1 ? 's' : ''} misbehaved` : 'every control behaved'); process.exitCode = bad ? 1 : 0;

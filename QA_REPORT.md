@@ -382,3 +382,12 @@ Not started. The merged systems are played in the test pass at the end.
 - Crush and Chain Arc against civilians; stray shots in missions raising heat.
 - Flying through the cloud decks, watched in motion.
 - Trees and lantern strings close up; the big explosion fills much of the view from close range.
+
+## Testing efficiency follow-up (base `7ce8799`)
+
+- Reused the tiered snapshot runner; compact summaries now persist at `tests/shots/summary.json` for unattended execution, with per-job durations and setup-failure uncompleted counts. No CI workflows added; no recurring compute.
+- Passed: `node --check tests/suite.cjs`, `node --check tests/infra.cjs`, `git diff --check`; `node tests/suite.cjs --tier=1 node-rover --json` (2/2 jobs, about 5.2 s).
+- Passed: `node tests/infra.cjs --e2e` (every control behaved), including tier boundaries, syntax-only default, persisted summary parity, malformed baseline setup, hung/killed/flaky jobs, malformed results, regressions and baseline protection on disposable copies.
+- Not run: browser/gameplay tests or Tier 3; no gameplay changes. Release gates and existing hardware verification limitations remain open. Summaries and logs are replaced by the next run; invalid CLI arguments report to stdout with `--json` after invalidating previous verdicts.
+
+- Interruption follow-up: previous `summary.json` and `suite.json` are removed before validation/snapshot setup; compact summaries publish by atomic rename. Missing summary means no current verdict. Passed `node tests/infra.cjs --e2e`, including real-suite SIGTERM (exit 130, incomplete summary) and SIGKILL (no summary), each seeded with an old passing verdict and checking baseline preservation. Script syntax and diff checks passed; no browser tests run.
