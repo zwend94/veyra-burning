@@ -31,4 +31,14 @@ ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { won:
 const kept = { fac: { in: { kindling: 2 }, service: { kindling: 3 }, out: {} }, rel: { tamsin: { v: 12, seen: {} } }, arc: { kin: { end: 'council' } } };
 ok(JSON.stringify(upgrade(JSON.parse(JSON.stringify({ v: 2, story: 8, flags: kept })), ships).flags) === JSON.stringify(kept), 'faction, relationship and arc records are read back as written');
 ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { fac: 3, rel: 'x', arc: [] } }, ships).flags), 'damaged ones are dropped');
+const expedition = { v: 2, story: 4, last: 'ashwater', flags: { kharuun: { step: 5, rover: true, act2: { step: 3, choice: 'deal' } } } };
+ok(JSON.stringify(upgrade(expedition, ships).flags.kharuun) === JSON.stringify(expedition.flags.kharuun),
+  'a prior Kharuun save keeps its rover, campaign and regional choice');
+const brokenWells = { ...expedition, flags: { kharuun: { step: 5, rover: true, act2: 'broken' } } };
+const fixedWells = upgrade(brokenWells, ships);
+ok(fixedWells.last === 'ashwater' && fixedWells.flags.kharuun.step === 5 && fixedWells.flags.kharuun.rover &&
+  !('act2' in fixedWells.flags.kharuun) && brokenWells.flags.kharuun.act2 === 'broken',
+  'damaged Verdant Wells state is isolated from Ashwater progress and leaves the input intact');
+ok(!('kharuun' in upgrade({ v: 2, story: 4, flags: { kharuun: [] } }, ships).flags),
+  'a malformed outer planetary state is dropped so the campaign can initialize it');
 if (bad) process.exitCode = 1;
