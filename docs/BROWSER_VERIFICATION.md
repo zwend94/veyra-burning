@@ -1,10 +1,10 @@
 # Browser verification handoff (Living RPG, for Codex or any session with a browser)
 
-Written 2026-12-26 by a session that had no browser: no Chrome or Chromium in its cloud computer, Playwright not installed, and Playwright's browser downloads refused by that network. Everything here is still to do. Results go in `QA_REPORT.md` (the only authority for results), state in `HANDOFF.md`, "Work in progress: Living RPG". Delete this file once every item is done or moved there.
+Written 2026-12-26 by a session that had no browser: no Chrome or Chromium in its cloud computer, Playwright not installed, and Playwright's browser downloads refused by that network. Verify the integrated versions on a branch cut from current `main`. Current results are in `QA_REPORT.md` and status is in `HANDOFF.md`.
 
 ## 0. Start
 
-- Branch `feature/living-rpg`, draft pull request 47. Last revised for the commit after `c6d0e7a` (the owner's review decisions); `git log origin/feature/living-rpg` wins over anything here.
+- PRs 47, 48 and 50 are integrated. Run these checks on the takeover branch or an isolated snapshot of the current baseline.
 - **Never merge into `main` or deploy:** `main` is the live site and needs the owner's explicit approval. Push checkpoints to the branch only.
 - Read `AGENTS.md`, `CLAUDE.md` ("Commands" and "Testing"), `HANDOFF.md` ("Work in progress: Living RPG").
 - The repository is public: no credentials, tokens or private data in commits, logs or screenshots.
@@ -72,7 +72,7 @@ Use `open({ w, h, touch: true, tap: true })` from `tests/lib.cjs` and `tests/tou
 
 ## 7. When done
 
-Record every result in `QA_REPORT.md` with the commit tested, what passed, what failed and of which kind, and what was not run. Update `HANDOFF.md` ("Test results", "Not tested in a browser", "Exact remaining steps"), add new tests to the commands in `CLAUDE.md`, commit and push to `feature/living-rpg`, and leave the merge to the owner.
+Record every result in `QA_REPORT.md` with the commit tested, what passed, what failed and of which kind, and what was not run. Update `HANDOFF.md` ("Test results", "Not tested in a browser", "Exact remaining steps"), add new tests to the commands in `CLAUDE.md`, commit and push to the active review branch, and leave the merge to the owner.
 
 ## 8. First-time player experience (branch `feature/first-time-player-experience`)
 

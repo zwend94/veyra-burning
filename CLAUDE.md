@@ -59,6 +59,9 @@ node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two 
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
+node tests/onboarding.cjs      # walk, look, talk, board, Continue and Settings; also phone and phone-wide
+node tests/opening-choice.cjs torn    # Marsh through Continue from the landing checkpoint; also signed
+node tests/orbitrespawn.cjs    # capital subsystems through repeated orbital respawn, checkpoint fixture
 node tests/live.cjs desktop     # the game on its own frame loop in real time: loop, clock, input, pictures, pause; also phone; VB_LIVE_FAULT=noloop|noinput|norender|pageerror must fail
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
