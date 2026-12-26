@@ -69,3 +69,12 @@ One registry, one pathway: nothing else changes credits or possessions when some
 - **Saved** as optional fields of format 2: `flags.merch`, `flags.locker`, `flags.looks`, `flags.granted`, and `flags.ext` (what an older build would otherwise drop).
 - A future world adds items, merchants (`registerMerchant`), goods and markets (`economy.js registerGood`, `registerMarket`).
 
+
+## Universe modularity (owner, 2026-12-26)
+A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, section 7; the milestone that applies it is in `ROADMAP.md`, "Extensible universe architecture").
+
+- Shared gameplay systems stay separate from planet content. Three planets (Veyra, Kharuun, Elyndra) are the starting scope, not a limit: adding a planet, moon or station should mostly mean new content modules, configuration, registrations and assets, not edits across shared systems.
+- The shared code is to support, step by step: planet and destination registration, regions and settlements, orbital environments, interplanetary travel, independent campaigns and cross-campaign dependencies, local and interplanetary factions, NPCs, species and companions, vehicles and ships, commerce and regional economies, missions, encounters and activities, planet-specific assets and environment, persistent player and world state.
+- Prefer registries, factories, shared services, configurable data and explicit interfaces (as `registerMerchant`, `registerGood`, `registerMarket` and `setFloor` already are) over copied implementations or new `if (zone === 'kharuun')` style branches. Do not add a new hardcoded planet branch to a shared system where a registration would do.
+- New planet-specific saved state goes under its own key (`G.flags.kharuun` is the pattern), optional, so format 2 saves without it still load.
+- No speculative engine rewrite or general framework: each architectural change must answer a demonstrated project need, keep old saves, the campaign, phone and desktop play and the budgets.

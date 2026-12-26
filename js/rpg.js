@@ -142,6 +142,30 @@ export const TREES = {
 const SKILLS = Object.fromEntries(Object.values(TREES).flat().map(n => [n.id, n]));
 export const skill = id => SKILLS[id];
 
+// ---------------------------------------------------------------- specialisation and level gates
+export const SPECIALIST = 6, MASTER = 12, HYBRID = 4;
+const SPEC = {
+  blade: { names: ['Blade specialist', 'Blade master'], perk: { dmgTaken: -.04 } },
+  hush: { names: ['Hush adept', 'Hush master'], perk: { focusRegen: 1 } },
+  gunhand: { names: ['Gunhand', 'Master gunhand'], perk: { heatCap: .08 } },
+  pilot: { names: ['Pilot', 'Ace pilot'], perk: { boostTime: .12 } },
+};
+export const SPEC_PERK = { blade: 'You take a little less damage', hush: 'Focus returns faster', gunhand: 'Guns run cooler', pilot: 'Boost lasts longer' };
+export const treePoints = t => (TREES[t] || []).reduce((a, n) => a + rank(n.id), 0);
+// what the points spent make of the character: the deepest tree, and a hybrid when two are well started
+export function specialisation() {
+  const trees = Object.keys(TREES).map(t => [t, treePoints(t)]).sort((a, b) => b[1] - a[1]);
+  const [[tree, n], [second, m]] = trees, tier = n >= MASTER ? 2 : n >= SPECIALIST ? 1 : 0;
+  const hybrid = m >= HYBRID ? [tree, second] : null;
+  const title = [tier ? SPEC[tree].names[tier - 1] : '', hybrid ? `${cap1(tree)} and ${second} hybrid` : ''].filter(Boolean).join(', ') || 'No specialisation yet';
+  return { tree: tier ? tree : null, tier, hybrid, title };
+}
+const cap1 = s => s[0].toUpperCase() + s.slice(1);
+export const hasSpec = t => treePoints(t) >= SPECIALIST;
+// the level at which hazard (hz) and elite (el) work open on the job board
+export const TIER_LEVEL = { hz: 6, el: 12 };
+export const UNLOCKS = [[6, 'Hazard work on the job board; faction rank three'], [12, 'Elite work on the job board; faction rank four']];
+
 // ---------------------------------------------------------------- gear
 export const SLOTS = ['blade', 'grip', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2'];
 const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
@@ -283,6 +307,8 @@ export function learn(id) {
 export const extraBonus = [];
 // food, drink and remedies that last a while
 extraBonus.push(key => (G.rpg?.buffs || []).reduce((a, b) => a + (B.def(b.id)?.fx?.buff?.fx[key] || 0), 0));
+// what a specialisation gives
+extraBonus.push(key => Object.keys(SPEC).reduce((a, t) => { const p = SPEC[t].perk[key]; if (!p) return a; const n = treePoints(t); return a + (n >= MASTER ? p * 2 : n >= SPECIALIST ? p : 0); }, 0));
 export function tickBuffs(dt) {
   const s = G.rpg; if (!s?.buffs?.length) return '';
   for (const b of s.buffs) b.t -= dt;
@@ -476,6 +502,8 @@ export const JOBFINDS = {
   courier: [.3, ['medkit', 'chit']], fare: [.3, ['chit']], thugs: [.4, ['medkit', 'stim', 'chit']], scrappers: [.4, ['repair_kit', 'filament']], race: [.4, ['cool_gel', 'repair_kit']],
   smuggle: [.5, ['filament', 'chime', 'signet']], relay: [.4, ['shield_cell', 'repair_kit']], mine: [.3, ['repair_kit']], salvage: [.5, ['filament', 'repair_kit', 'chit']],
   convoy: [.4, ['repair_kit', 'shield_cell']], distress: [.5, ['medkit', 'stim', 'repair_kit']], mugging: [.5, ['chit', 'medkit']], skirmish: [.4, ['medkit', 'pulse_cell']],
+  hz_cull: [.7, ['stim', 'medkit', 'chit']], hz_strike: [.7, ['repair_kit', 'shield_cell', 'filament']],
+  el_siege: [1, ['stim', 'signet', 'chit']], el_tender: [1, ['shield_cell', 'chime', 'signet']],
   journey: [1, ['signet', 'chime']], drowned: [.6, ['chime', 'signet']],
   chapter: [1, ['stim', 'shield_cell', 'repair_kit', 'signet']], hush: [1, ['focus_tonic', 'chime']],
 };
@@ -484,6 +512,7 @@ export const JOBLOOT = {
   courier: { scrap: 1 }, fare: { scrap: 1 }, thugs: { scrap: 2 }, scrappers: { scrap: 2, ore: 1 }, race: { coolant: 1 },
   smuggle: { coolant: 2, lumen: 1 }, relay: { plating: 2, lumen: 1 }, mine: { ore: 3 }, salvage: { scrap: 2, lumen: 1 },
   convoy: { plating: 2, coolant: 1 }, distress: { coolant: 1, ore: 1 }, mugging: { scrap: 1 }, skirmish: { plating: 1 },
+  hz_cull: { plating: 2, scrap: 3 }, hz_strike: { plating: 2, coolant: 2, lumen: 1 }, el_siege: { plating: 3, lumen: 2 }, el_tender: { plating: 4, lumen: 3, coolant: 2 },
   journey: { plating: 2, lumen: 2 }, sluice: { scrap: 1 }, sift: { scrap: 2, lumen: 1 }, chapter: { scrap: 2, plating: 1 }, hush: { lumen: 2 },
 };
 export const tierFor = base => clamp(base + (rpgState().level >= 10) + (rpgState().level >= 20), 0, 3);

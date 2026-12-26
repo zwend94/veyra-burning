@@ -1,0 +1,118 @@
+// Tamsin Ruddock as a person: what moves her opinion of the player, what she says once she has one, and
+// "Three Names" (docs/LIVING_RPG.md), which opens when she is a friend and resolves without the player if
+// left. The names are proposed canon. State: G.flags.rel (relations.js) and G.flags.arc.names.
+import { G } from './core.js';
+import * as F from './factions.js';
+import * as Rel from './relations.js';
+import { CODEX, unlock } from './journal.js';
+import { spots } from './factionlife.js';
+
+const PATIENCE = 8; // jobs finished elsewhere before she goes and does it herself
+
+CODEX.rel_names = { id: 'rel_names', cat: 'people', title: 'Three names', text: 'Tamsin logged a berth once and found people hiding in it. She has carried three of their names since: Nadia Korr, who files for the Court; Dov Anse, who did not live; and Rusk Oyelaran, who eats at a Dominion table now.' };
+
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+export const names = () => { const n = plain(G.flags.arc?.names) ? G.flags.arc.names : {}; return { heard: n.heard === true, since: n.since | 0, end: ['stayed', 'stepped'].includes(n.end) ? n.end : null, told: n.told }; };
+const write = () => { if (!plain(G.flags.arc)) G.flags.arc = {}; if (!plain(G.flags.arc.names)) G.flags.arc.names = {}; return G.flags.arc.names; };
+
+export function createTamsin(H) {
+  const { step, landAt, converse, choose, toast, later, worth, posOf, off, npcMark, makeJob, offerJob, running } = H;
+  const rel = (who, n, key) => { const now = Rel.nudge(who, n, key); if (now) toast(`${who[0].toUpperCase() + who.slice(1)}: ${Rel.STAGE_NAME[now].toLowerCase()}`, now === 'estranged' ? 'bad' : 'good'); return now; };
+  const open = () => Rel.atLeast('tamsin', 'friend') && !names().end;
+  const jobsDone = () => G.journal?.stats?.jobs | 0;
+
+  // somebody to find on foot, who talks when found
+  const find = (text, at, label, prompt, pages) => step(text, {
+    cp: true, marker: () => ({ zone: 'city', pos: at, label }),
+    start: (s, b) => { const h = b.interact({ zone: 'city', pos: at, label: prompt, r: 3, f: () => converse(pages(), () => { h.remove(); s.done = true; }) }); },
+  });
+  const dead = () => !!G.flags.won;
+
+  const jobs = {
+    fac_names(r) {
+      const desk = spots('court', r, 1)[0], locker = spots('sump', r, 1)[0], files = spots('court', () => .5, 1)[0];
+      const roster = () => [['Staff roster', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting.', 'So that is where the counting went.'],
+        ['Staff roster', 'Next of kin: none declared. In the margin, a berth number, written by hand.', 'Copied.']];
+      return { title: 'Three Names', reward: worth(150, 600), xp: 200, desc: 'Three people came in on one berth. Tamsin has their names and nothing since. Find out what became of them, and then decide what she hears.', steps: () => [
+        landAt('court', 'Set down at Sovereign Court', { cp: true }),
+        find('Find Nadia Korr, the filing clerk', desk, 'Nadia Korr', 'Speak to Nadia Korr', () => [
+          ['Nadia Korr', 'Who gave you that name? No. There is only one person who still says all of it.', 'She asks after you.'],
+          ['Nadia Korr', 'Tell her I am well. I file other people and nobody files me. Tell her not to come here.', 'I will.']]),
+        landAt('sump', 'Set down in the Sump', { cp: true }),
+        find('Ask after Dov Anse at the lockers', locker, 'Locker', 'Speak to the locker keeper', () => [
+          ['Locker keeper', 'Anse. Rent ran out a long while back. I kept the slip because it was folded so neatly.', 'May I?'],
+          ['Locker keeper', 'Take it. Coughing sickness, the second winter. Somebody sat with them. I do not know who.', 'Thank you.']]),
+        dead()
+          ? find('The Meridian is down: find its staff roster in the Court files', files, 'Files', 'Open the files', roster)
+          : step('Get within 2,500 metres of the Meridian and record its staff band', {
+            cp: true, marker: () => ({ zone: 'space', pos: posOf('meridian'), label: 'Staff band' }), sub: s => (s.d.hold ? `${Math.round(s.d.hold / 4 * 100)}%` : ''),
+            tick: (s, b, dt) => {
+              if (G.zone === 'space' && G.api.playerPos().distanceTo(posOf('meridian')) < 2500) s.d.hold = (s.d.hold || 0) + dt; else s.d.hold = 0;
+              if (s.d.hold < 4) return false;
+              G.api.radio('Staff band', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting.'); return true;
+            },
+          }),
+        step('Bring Tamsin what you found', {
+          cp: true, talk: 'tamsin', marker: () => npcMark('tamsin'),
+          onTalk: s => converse([
+            ['Tamsin', 'You have the face. Out with it, or some of it. You decide how much. I will know if you are deciding.', 'Sit down first.']], () => choose('Tamsin', 'Three names', 'What does she hear?', [
+            { t: 'All of it: the desk, the winter, the roster', note: 'The truth, with nothing sanded off', f: later(() => { write().told = 'all'; s.done = true; }) },
+            { t: 'What she can carry', note: 'Leave out how Dov went, and the margin', f: later(() => { write().told = 'part'; s.done = true; }) },
+            { t: 'Say the trail went cold', note: 'She will not believe it', f: later(() => { write().told = 'none'; s.done = true; }) },
+            { t: 'Not yet', f: later() }])),
+        }),
+      ], win: () => {
+        const n = write(); if (n.end) return;
+        // all of it keeps her, unless she has already handed the Kindling to somebody else's voice
+        n.end = n.told === 'none' || (n.told === 'all' && G.flags.arc?.kin?.end === 'command') ? 'stepped' : 'stayed';
+        rel('tamsin', { all: 15, part: 6, none: -8 }[n.told] ?? 0, 'names');
+        unlock('rel_names');
+        G.api.radio('Tamsin', n.end === 'stayed' ? 'Two of them have names again, on my side of things. I am still at the booth. Do not make it a thing.' : 'I am going to stop counting for a while. Somebody else can have the booth mornings.');
+        G.api.save();
+      } };
+    },
+  };
+  const deeds = { fac_names: [2] };
+
+  function services(id, busy) {
+    if (id !== 'tamsin') return [];
+    const out = [];
+    if (Rel.stage('tamsin') === 'estranged' && !F.rankOf('dominion') && !Rel.seen('tamsin', 'sorry')) out.push({ t: 'Apologise', note: 'Once, and mean it', f: later(() => converse([['Tamsin', 'You signed for the people who keep the list. And now you want tea.', 'I was wrong.'], ['Tamsin', 'Yes. Sit down. That is not forgiveness, it is a chair.', 'I will take it.']], () => { rel('tamsin', 45, 'sorry'); G.api.save(); })) });
+    if (open() && G.flags.arc?.names?.heard) out.push({ t: 'Three Names', note: 'Something of hers', off: busy, f: later(() => offerJob('Tamsin', 'Three names', 'Not Kindling business. Mine.', makeJob('fac_names'))) });
+    return out;
+  }
+
+  let tick = 0, hush = 0;
+  function update(dt, quiet) {
+    hush -= dt;
+    if ((tick += dt) < 1) return; tick = 0;
+    const k = F.rankOf('kindling');
+    if (k) rel('tamsin', 4, 'joined');
+    if (k >= 2) rel('tamsin', 4, 'rank2');
+    if (k >= 3) rel('tamsin', 6, 'rank3');
+    if (F.serviceOf('kindling') >= 2) rel('tamsin', 4, 'service');
+    // however close she was, signing with the people who keep the list ends it
+    // signing again after an apology ends it again
+    if (F.rankOf('dominion')) rel('tamsin', -Math.max(40, Rel.value('tamsin') + 30), Rel.seen('tamsin', 'sorry') ? 'dominion2' : 'dominion');
+    if (F.rankOf('syndicate')) rel('moth', 10, 'joined');
+    if (F.rankOf('syndicate') >= 2) rel('moth', 8, 'rank2');
+    const end = ['council', 'command', 'accord'].includes(G.flags.arc?.kin?.end) && G.flags.arc.kin.end; // kindling.js ENDS
+    if (end) rel('deke', end === 'council' ? -4 : 10, 'kin4');
+    if (quiet) return;
+    const n = names();
+    if (open()) {
+      if (!n.heard) { Object.assign(write(), { heard: true, since: jobsDone() }); G.api.radio('Tamsin', 'When you are by the booth. It is not work. I have three names and no nerve.'); G.api.save(); }
+      else if (running() !== 'fac_names' && jobsDone() - n.since >= PATIENCE) { write().end = 'stepped'; G.api.radio('Tamsin', 'I went and asked after them myself. I am stepping back for a while. No, you did nothing. That was rather the point.'); G.api.save(); }
+    }
+    // while she is close, she keeps half an eye out
+    if (hush <= 0 && G.heat >= 3 && Rel.atLeast('tamsin', 'friend')) { hush = 600; G.api.radio('Tamsin', 'Half of Halden can see you from here. Be somewhere else, please.'); }
+  }
+  const greet = npc => {
+    if (npc !== 'tamsin') return null;
+    if (Rel.stage('tamsin') === 'estranged') return 'I have nothing for somebody who carries their licence.';
+    const e = names().end;
+    return e === 'stayed' ? 'Sit. Nadia sent a slip with nothing on it. It was folded properly.' : e === 'stepped' ? 'Half days now. Do not make a face.' : null;
+  };
+  const talk = place => (place === 'halden' && names().end === 'stepped' ? ['Tamsin is not taking meetings mornings. The soup still turns up.'] : []);
+  return { jobs, deeds, services, update, greet, talk };
+}

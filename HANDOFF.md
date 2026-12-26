@@ -2,6 +2,46 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
+## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
+
+Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
+
+**Roadmap amendment received (2026-12-26):** the owner's consolidated master roadmap amendment is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and reconciled into `ROADMAP.md` ("Master development sequence", "Universe scope", "Contradictions for the owner"), `CONTRACT.md` ("Universe modularity"), `CLAUDE.md`, `docs/LIVING_RPG.md` (order of work) and `docs/lore/CANON.md` ("Planets and campaigns"). It authorizes planning only. The five contradictions it raised were settled by the owner the same day (`ROADMAP.md`, "Decisions on the amendment's contradictions"). The order after this assignment: first-time player experience, then the extensible universe architecture milestone, then Milestone 8.
+
+**Session of 2026-12-26 (from `8e0da8e`):** no browser in that cloud computer (no Chrome or Chromium, Playwright not installed, its browser downloads refused by the network), so no browser job, touch check, full suite or budget could run there. Syntax check, the 15 `.mjs` Node tests and `tests/infra.cjs` passed.
+
+**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `AGENTS.md`, `docs/LIVING_RPG.md` (assignment, order of work, Milestone 8, design), then this section.
+
+**Implemented and wired in:**
+- Factions (M2): `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts each, ambushes, expulsion, crowd talk, codex; also `spots` and `visit`), merchant effects in `js/commerce.js`, eight gear pieces, `fac`/`rel`/`arc` save tables. No save format change.
+- Progression (M3): specialisation and mastery (`js/rpg.js`), hazard work at level 6 and elite at 12 (`js/tierjobs.js`), Factions tab with a people list (`js/rpgui.js`).
+- Kindling storyline "After the Lid" (M4): `js/kindling.js`, four jobs, three endings, lasting greetings, talk, prices and codex.
+- Relationships (M5): `js/relations.js` (values and stages), `js/tamsin.js` ("Three Names", apology, resolving alone, radio remarks), both wired in `js/missions.js`.
+
+**Test results** (run one at a time: `node tests/<name>`):
+- Current source: syntax check clean; `node tests/suite.cjs syntax node` passes 19 of 19 (2026-12-26), including `factions` (75 checks), `jobflight` (43) and `jobplay` (53).
+- `tests/factions.cjs` passes on the current source (13 checks: join, contract, promotion, amends, ambush, hazard board and one hazard job, Factions tab, reload, leave). Its shortcuts are in its header.
+- `tests/kindling.cjs` passes on the current source (25 checks: the arc with two endings, flight from a fight, a forced death, save and reload, one-time reward, "Three Names", estrangement and apology). Its shortcuts are in its header.
+- `tests/infra.cjs` passed after the `factions` job was added; not rerun since `kindling` and `relations` were added to `tests/suite.cjs`.
+- **Not run:** the full suite on this branch, budgets, any phone or touch check of the new screens, any real device.
+- Baseline, unchanged `main` (`e1f4b0d`): 86 of 95. Failing or regressed before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone`.
+
+**Not tested in a browser:** seven of the eight faction contracts (only the first Kindling one is played), elite jobs and the space hazard job, crowd lines, rumours, faction codex pages, the `command` ending, the "Turn them", "Pay" and "Talk" approaches, arc and faction effects on prices, the arc after the Meridian has fallen (`G.flags.won`). Of these, the contracts, the tier jobs, every approach and all three endings now pass a Node logic run (`tests/jobplay.mjs`), which finds crashes, dead ends and missing pay but is not play.
+
+**Defects found and fixed here:** (2026-12-26, second pass) the heist's strongroom guards beaten by leaving; the mining and salvage markers stuck on the first spot. (2026-12-26) fights won by leaving the zone; damaged `arc` records that crashed or repeated radio lines; the `fac_kin2` hauler burned by a Kharuun trip; rejoining the Dominion after an apology not estranging Tamsin (`QA_REPORT.md`, "Living RPG: fights won by leaving"). Earlier: drops hidden behind lift or hangar prompts and on cut-off walk nodes; faction and tier fights completing when the player left the zone; markers staying on a collected spot or a fallen guard; defenders scattered across a district; the hauler destroyed by stray fire; joining the Dominion not estranging a close Tamsin.
+
+**Preexisting, reproduced and fixed (2026-12-26):** a `kill` step finished when the player left its zone, so ordinary board jobs were finishable by flight, and held faction fights too by way of Kharuun (`QA_REPORT.md`, "Living RPG: fights won by leaving"). The same pattern outside `kill()` was then reproduced and fixed for the `fac_kin2` hauler and the heist's strongroom guards, and the shared `interact` step's marker now moves past spots already taken (`QA_REPORT.md`, "the owner's review decisions and two old markers"). Escort and ward fights still fail, rather than finish, when the player leaves.
+
+**Infrastructure limits:** headless software rendering runs under 2 frames a second (both `live` jobs fail here); the pilot's fights are random and it can die, so rerun a combat failure before trusting it; browser tests take minutes and serve the working tree, so do not edit `js/` while one runs.
+
+**Exact remaining steps:**
+1. Done: the owner's roadmap amendment is reconciled (above); these steps keep their order.
+2. In a session with a browser: follow `docs/BROWSER_VERIFICATION.md` (setup, order, how to sort failures, the new checks to write, touch). It covers what "Not tested in a browser" lists, the Factions tab and choice dialogues on touch, and the 2026-12-26 fix.
+3. Done 2026-12-26: one independent code review (no browser). Its confirmed findings are fixed, and the owner's decisions on the other four are built (`docs/LIVING_RPG.md`, "Owner's decisions on the first review"). A second review after the browser pass is still due.
+4. Full suite against the baseline above, budgets (blocked here: no browser; `docs/BROWSER_VERIFICATION.md`); record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
+5. Replace the pull request's description with the full report and ask the owner whether to watch it.
+6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
+
 ## State
 
 - **Kharuun is live on `main`** (2026-12-24, at the user's word, without a passing full suite run): a second planet, reached from Veyra's orbit by the skip drive. See "Kharuun" below and `docs/KHARUUN.md`.
@@ -9,7 +49,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 - The two latest releases: the Living City release (Dead Weight opening, the Undercroft, trade, five side quests, and everything built before them), shipped with known failures at the user's request; then pull request 12 (`a326684`, 15:06 UTC), the deep levels and interiors. Details in `CHANGELOG.md`.
 - The full suite last ran on 2026-12-25, 82 of 87 (`QA_REPORT.md`, "Full suite and three fixes"), counted by the old runner, which passed killed jobs and retry passes.
 - **Test runner repaired, live on `main`** (pull request 45, 2026-12-25, at the user's word, without a full suite run): hung, killed, flaky, incomplete and invalid jobs now fail the suite, regressions in time, deaths and stuck stalls fail, and `--accept` saves only after a clean run (`QA_REPORT.md`, "QA infrastructure repair"). Its Node checks pass (`node tests/infra.cjs`). Its browser half (`tests/live.cjs`, the page-error hook in `tests/lib.cjs`) is **untested**: no browser in that session. First thing in a session with Chromium: run `live.cjs desktop` and `phone`, its four `VB_LIVE_FAULT` controls, then the full suite.
-- The private claude.ai copy is behind `main`: still at pull request 6 (version `1798080170-fec0`), 46 served files differ, nothing needs removing. Not re-checked in this reconciliation. Update it only if wanted; a push does not (`CLAUDE.md`, "Publishing").
+- **The private claude.ai copy runs `feature/living-rpg`, not `main`** (owner's word, 2026-12-26): the 16 game files that differ from `main` were sent, at the branch's `68ad516` (version `1798251993-2b57`); every served file was checked against the branch by its hash. Keep it in step with the branch while this work continues, and put it back to `main` if the branch is dropped (`CLAUDE.md`, "Publishing").
 
 - **Not on `main`: the world map overhaul** (`fix/world-map-usability`, its pull request awaiting the user): `js/mapdata.js` and `js/mapui.js`, layers, real geography, routes, phone sheet. Passed in Node only; `tests/map.cjs` and every browser job not run, and not played (`QA_REPORT.md`, "World map and navigation").
 - The agent framework (`.claude/`, `AGENT_WORKFLOW.md`) is configured but has not yet been used on a real task, so its turn limits and worktree integration are unproven. Its settings take effect in sessions started after they are committed.

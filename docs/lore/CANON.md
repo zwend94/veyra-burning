@@ -47,6 +47,18 @@ Contradictions and gaps found in the 2026-12-25 discovery pass, with what this b
 | No file states why anything is scarce | discovery pass | `ECONOMY.md` §2: altitude is the scarcity. Water, air and heat are allocated by height |
 | Three seedings of a pre-Dominion past exist and nothing uses them | `js/catalog.js:43,52`, `js/missions.js:685` | `HISTORY.md` eras 1-4 are built on exactly these three: Listener alloy, the founding coin, the dark buoy |
 
+## Planets and campaigns (owner direction, 2026-12-26)
+
+The owner's consolidated roadmap amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) sets the shape of the universe. It is **owner direction**, not a reason to treat the rest of this bible as approved: everything labelled proposed stays proposed.
+
+- **Three planets to begin with, not a limit:** Veyra (civilization, power, inequality, industry, urban conflict), Kharuun (frontier, scarcity, survival, trade, independence), and a third world provisionally named **Elyndra** (a lush, mountainous ocean world: forests, coasts, islands, elevated settlements, wildlife, ruins, science and exploration, preservation against exploitation). Each has its own orbit and its own independent campaign. More planets, moons, stations and campaigns may follow.
+- **Elyndra is [proposed] in every detail.** Its name, and the six region names in the amendment (Crownwater, Verdant Reach, Shattered Coast, Skyroot Highlands, Silent Basin, Drowned Archive), are provisional and must be reconciled with this bible before any design. No history, faction, character or codex text for it exists yet; none is to be written ahead of its step in `ROADMAP.md`, "Master development sequence".
+- **The Hush keeps its mysteries.** Elyndra's ancient ruins and "ancient knowledge" may not explain what the Hush is (`THE_HUSH.md`; `SECRETS.md`; the revelation matrix in `STORY.md` §9). What is **[open]** stays open.
+- **The Convergence** (provisional title) is a fourth campaign across the three planetary campaigns, begun only once they are substantially complete. It reads their persistent outcomes and must allow different resolutions. A cross-campaign consequence matrix is written first. It is not one of the "four campaigns" that `STORY.md` counts.
+- **Each planet's campaign stands alone.** Veyra's Acts II and III stay on Veyra; Kharuun's campaign must be complete without Veyra's. Cross-planet links are allowed as enrichment, not as requirements.
+
+Conflicts with this bible found while reconciling, settled by the owner on 2026-12-26 (`ROADMAP.md`, "Decisions on the amendment's contradictions"): Act II's third hall moves to Veyra and the Forgotten Reach becomes an optional link (`STORY.md` §2, §5); the underground campaign's Act III is renamed "The Gathering"; Elyndra's names stay provisional and their echoes of the Drowning, the vocabulary of quiet and Kharuun's Reach are settled in its narrative design.
+
 ## The gameplay integration matrix
 
 What each system should read from the lore, and which file holds it.

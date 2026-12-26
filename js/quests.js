@@ -157,7 +157,11 @@ export function createQuests(H) {
           G.api.radio('Assessor Prale', 'Intruder. I have assessed you at very little.');
           s.d.foes = b.troops(['baton', 'trooper', 'trooper'], 'dominion', [node('deeps', -34, 6), node('deeps', -41, -4), node('deeps', -34, -11)]);
         },
-        tick: s => !!s.d.foes && gone(s.d.foes),
+        // guards taken away unbeaten (leaving the city clears it) are back on return; that is not beating them
+        tick: (s, b) => {
+          if (s.d.foes?.some(e => e.removed)) { b.clear(); s.d.foes = G.zone === 'city' ? b.troops(['baton', 'trooper', 'trooper'], 'dominion', [node('deeps', -34, 6), node('deeps', -41, -4), node('deeps', -34, -11)]) : s.d.foes; return false; }
+          return !!s.d.foes && gone(s.d.foes);
+        },
         sub: s => (s.d.foes ? `Shoot the guards: ${s.d.foes.filter(e => e.alive).length} left` : ''),
       });
       return [land(),
