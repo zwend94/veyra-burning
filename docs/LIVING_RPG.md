@@ -36,6 +36,7 @@ Given by the owner on 2026-12-26.
 6. The first-time player experience (`ROADMAP.md`, "Priority: the first-time player experience"), before any major fleet or orbital work. Do not interrupt the milestones above for it.
 7. The extensible universe architecture milestone (`ROADMAP.md`, "Extensible universe architecture"; added by the owner's amendment of 2026-12-26).
 8. Milestone 8, fleet, vehicles and orbit, across Veyra and Kharuun.
+9. Then the Connected World and ground transportation milestone (`ROADMAP.md`, step 5; owner's amendment of 2026-12-26), which takes over Milestone 8's ground vehicles.
 
 The whole project order beyond this assignment is `ROADMAP.md`, "Master development sequence". The amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) authorizes planning only: no planetary expansion, fleet expansion, metropolis overhaul or engine rewrite during this assignment.
 
@@ -44,7 +45,7 @@ The whole project order beyond this assignment is `ROADMAP.md`, "Master developm
 Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are complete and verified, the first-time player experience is done and the extensible universe architecture milestone is done (owner's amendment, 2026-12-26), and must not displace the Kindling storyline or the relationship prototype. It builds reusable systems that Elyndra and later planets inherit, and one end-to-end prototype comes before the catalogue grows.
 
 **Requirements.**
-- Civilian and faction spacecraft and ground vehicles with real gameplay purposes, different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
+- Civilian and faction spacecraft and ground vehicles with real gameplay purposes (ground vehicles: built in the Connected World milestone, `ROADMAP.md` step 5, on the ownership, access and upgrade rules made here; owner's amendment of 2026-12-26), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
 - More orbital content at both Veyra and Kharuun: faction facilities, commercial stations, mobile headquarters, salvage sites, derelicts, civilian traffic, exploration. The two planets' orbits are narratively distinct.
 - Access to facilities and vehicles tied to membership, rank, reputation, specialisation, equipment and story decisions. Independent pilots, merchants, explorers and other nonaligned players supported.
 - Extend the existing docking, hangar, fleet, commerce, inventory, mission and save systems; no parallel replacements.

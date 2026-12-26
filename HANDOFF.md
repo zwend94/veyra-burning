@@ -40,7 +40,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 3. Done 2026-12-26: one independent code review (no browser). Its confirmed findings are fixed, and the owner's decisions on the other four are built (`docs/LIVING_RPG.md`, "Owner's decisions on the first review"). A second review after the browser pass is still due.
 4. Full suite against the baseline above, budgets (blocked here: no browser; `docs/BROWSER_VERIFICATION.md`); record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
 5. Replace the pull request's description with the full report and ask the owner whether to watch it.
-6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
+6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet), then Connected World and ground transportation (`ROADMAP.md`, step 5, added by the owner on 2026-12-26; planning only, no audit or `docs/GROUND_TRANSPORT.md` yet).
 
 ## State
 
