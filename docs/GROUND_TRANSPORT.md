@@ -11,6 +11,25 @@ The first playable slice would connect the Footings to an entrance at the Underc
 
 The sample uses `city.js`'s seeded `chunk().boxes`, with a 6 m horizontal half-width and 4 m headroom checked at 1 m intervals on a line between deck centres. A second sample of built district boxes crosses 16 Footings and 12 Undercroft boxes on the first line, and 16 Footings and nine Silt boxes on the second. Both lines start inside the districts, so survey the wall openings, supports and deck clearance by the actual portals before fixing the alignment. The sample favours the Undercroft and gives a reason to try a bend around obstacles before proposing changes to tower bases. Compare the seeded layout outside any approved corridor.
 
+## Detailed alignment
+
+The owner approved Footings–Undercroft for detailed alignment. The proposed road runs east through the gap between the two tower bases, turns north west of the Culvert Cross hall, and ends beside the west wall of the culvert at world elevation −848 m. Keep both lifts and use the culvert as the pedestrian approach to the existing Undercroft entry.
+
+| Point | World x, y, z (m) |
+|---|---|
+| Footings approach | −1055, −899, 1441 |
+| East apron | −955, −899, 1441 |
+| Tower passage west | −806, −888, 1439 |
+| Tower passage east | −706, −878, 1438 |
+| Northbound bend | −654, −866, 1354 |
+| Drain crossing north | −654, −857, 1263 |
+| Turnaround approach | −564, −850, 1218 |
+| Turnaround | −520, −848, 1204 |
+
+World-box sampling at 1 m intervals gives about 686 m of road and a maximum segment grade of 12.2%. A 6 m broad-phase half-width and 4 m headroom intersect only the Footings east wall across four city cells. The turnaround sample from x −534 to −508 at z 1204 is clear at 12 m half-width and 4 m headroom. The vertical support sample intersects the existing Sumpward drain slab near z 1277–1285. Span that crossing without a support between z 1275 and 1287, which includes 2 m of clearance on either side of the sampled slab. Recheck footing locations against the tunnel roof and walls. The separate pedestrian approach at z 1204 intersects only the culvert’s west wall in the sample.
+
+The proposed openings are Footings east wall x −981.5 to −978.5 at z 1434–1448, and culvert west wall x −489 to −488 at z 1202–1206. Retain the lintels, keep the road outside the tunnel, and preserve the current seeded tower layout. Recheck swept clearance around curves, supports and pedestrian portals during the design-to-build transition. The survey confirms sampled box clearance. Prototype play, rendering budgets and input acceptance remain open.
+
 ## First playable slice
 
 - Open one approved Footings wall segment and build a continuous ramped link to a perimeter turnaround. Build road surface, guardrails and collision boxes together, using the same per-cell lookup as other city geometry. Walking at floor level needs an explicit route surface recognized by the fall rescue, which currently exempts only places marked `floor`. Confirm the route preserves fall rescue on both sides of its boundaries.
@@ -19,4 +38,4 @@ The sample uses `city.js`'s seeded `chunk().boxes`, with a 6 m horizontal half-w
 - Reuse the Dustrunner's keyboard, gamepad and touch inputs. Keep existing ownership readable from `flags.kharuun.rover`. Store any new ownership and parking data in optional planet-specific fields in format 2.
 - Load and release route chunks around the player. Batch the deck and barriers, and measure both portal sightlines because the Footings currently hides other districts behind its wall. The prior phone budget reference was 205 of 210 draws at Stillwater. Desktop heap acceptance is open. Include both budgets and the route midpoint in the prototype check.
 
-Implementation is authorized in roadmap order. The link selection, alignment and skyline changes, and the budget baseline are still open. Reuse this survey after Living RPG verification and universe architecture rather than resurveying the same candidates.
+Implementation is authorized in roadmap order. The link selection is approved. The specific portal openings and applicable budget baseline require sign-off before construction. Reuse this survey after Living RPG verification and universe architecture rather than resurveying the same candidates.

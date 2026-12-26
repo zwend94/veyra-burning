@@ -2,6 +2,11 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Quiet Exit and Connected World preparation (PR #57)
+
+- **Quiet Exit, `4d1a1a0`.** A Chromium diagnostic replay reached the Court after pursuit heat cleared and showed four required guards still alive and passive. The heat reset now preserves scripted hostility on mission troops. `node tests/jobflight.mjs` passed, including the new patrol-versus-objective regression. The corrected browser replay stayed on the Court deck and advanced from the guards to “Fly the family down to the Sump”. The 105-second drive cap stopped the replay en route. Quiet Exit completion, the remaining Kindling jobs and relationship acceptance remain open.
+- **Footings alignment.** Sampled collision boxes from the existing Footings, Undercroft, deep levels, Silt and seeded city chunks. The documented preferred route clears the tower boxes at a 6 m half-width and 4 m headroom. Its remaining intersections are documented in [Ground transportation](docs/GROUND_TRANSPORT.md#detailed-alignment). This is a static survey before construction.
+
 ## Resumed Living RPG and universe work (PR #57)
 
 - **Contract persistence, `ff57443`.** The side-job save now carries the accepted reward in an optional format 2 field. The regression compares payout with and without a reload after reputation changes. Existing saves without a stored quote still load.
