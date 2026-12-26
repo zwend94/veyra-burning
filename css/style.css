@@ -33,6 +33,7 @@ small { font-size: 13px; }
 /* ------------ HUD */
 #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
 #hud > * { position: absolute; }
+body.touch #hud:has(.tip:not([hidden])) { z-index: 9; }
 body.modal #hud, body.modal .msgs .prompt, body.modal .msgs .radio, body.modal #touch { visibility: hidden; }
 .layer { inset: 0; }
 .vig { inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(190, 20, 30, .7)); }
@@ -48,10 +49,10 @@ body.modal #hud, body.modal .msgs .prompt, body.modal .msgs .radio, body.modal #
 .obj .hint kbd { font: 700 13px var(--cond); padding: 1px 6px; border-radius: 4px; background: var(--ember); color: var(--ink); }
 .obj.job { border-left-color: #ffd36b; }
 .obj > :empty { display: none; }
-.tip { padding: 8px 10px 8px 14px; border-left: 3px solid var(--teal); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; pointer-events: auto; }
+.tip { padding: 8px 10px 8px 14px; border-left: 3px solid var(--teal); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .tip .hint { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
 .tip .hint kbd { font: 700 13px var(--cond); padding: 1px 6px; border-radius: 4px; background: var(--teal); color: var(--ink); }
-.tip .tipx { font: 600 13px var(--cond); padding: 3px 10px; min-height: 28px; border: 1px solid rgba(255, 233, 207, .35); background: transparent; color: var(--dim); cursor: pointer; }
+.tip .tipx { font: 600 13px var(--cond); padding: 3px 10px; min-height: 28px; border: 1px solid rgba(255, 233, 207, .35); background: transparent; color: var(--dim); cursor: pointer; pointer-events: auto; }
 body.touch .tip .tipx { min-height: 36px; }
 .zone { left: 50%; top: calc(12px + var(--safe-t)); transform: translateX(-50%); font: 600 20px var(--cond); white-space: nowrap; }
 .tr { right: 16px; top: calc(14px + var(--safe-t)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -394,9 +395,10 @@ body.touch[data-mode="foot"][data-tip~="act"] .tb[data-act="act"], body.touch[da
   .title nav { flex-direction: row; flex-wrap: wrap; width: 100%; }
   body.touch .tb[data-act="call"], body.touch .tb[data-act="target"] { right: 166px; bottom: calc(96px + var(--safe-b)); }
   body.touch .tl .job, body.touch .obj small { display: none; }
-  body.touch .tip { padding: 4px 8px; gap: 4px 8px; } body.touch .tip .hint { font-size: 13px; gap: 2px 10px; } body.touch .tip .tipx { min-height: 30px; padding: 2px 8px; }
+  body.touch .tip { padding: 4px 8px; gap: 4px 8px; } body.touch .tip .hint { font-size: 13px; gap: 2px 10px; } body.touch .tip .tipx { padding: 2px 8px; }
   .title .tag { font-size: 14px; margin-top: 0; max-width: 46em; }
   body.touch .tl { top: calc(112px + var(--safe-t)); width: min(340px, 50vw); } /* wide, so a lesson stays clear of the slider under it */
+  body.touch[data-mode="foot"] .tl { top: calc(72px + var(--safe-t)); }
   body.touch .tb[data-act="map"], body.touch .tb[data-act="menu"] { top: calc(8px + var(--safe-t)); }
   body.touch .tb[data-act="menu"] { right: 118px; }
   body.touch .tb[data-act="map"] { right: 176px; }

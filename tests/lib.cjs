@@ -31,7 +31,9 @@ exports.open = async (o = {}) => {
 // Start a new game with the input-only player (bot.js, window.B) loaded. fn(p) uses p.go(pageFn, arg) and p.ok(cond, text).
 exports.run = async (fn, o) => {
   const [b, p] = await exports.open(o); let bad = 0;
-  await p.click('text=New game'); await p.waitForTimeout(500); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
+  await p.click('text=New game');
+  await p.waitForFunction(() => VB.G.mode === 'foot' && !VB.ui.isOpen(), null, { polling: 50, timeout: 5000 });
+  await p.waitForTimeout(500); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
   p.go = async (f, a) => { const r = await p.evaluate(f, a); console.log(typeof r === 'string' ? r : JSON.stringify(r)); return r; };
   p.ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
   try { await fn(p); p.ok(!p.errs.length, 'no page errors'); } finally { await b.close(); }

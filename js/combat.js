@@ -121,6 +121,8 @@ function shipAI(e, dt) {
 }
 // ------------------------------------------------------------ capital subsystems
 export function armCaps() {
+  // A spawn can rebuild the orbital defences without changing zones.
+  removeEnts(G.ents.filter(e => e.kind === 'sub'));
   for (const id in caps) {
     const c = caps[id]; if (!c.alive || c.dying) continue; c.subs = [];
     for (const s of c.defs) {
