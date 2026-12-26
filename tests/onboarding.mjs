@@ -1,0 +1,124 @@
+// Node check of the first-time player experience (no browser): node tests/onboarding.mjs (ok or FAIL lines, exits 1 on failure)
+// Not a playtest. Part 1 drives js/coach.js (the tips) with made-up states: input-specific words, mastery, suppression,
+// a second showing, dismissal, the Settings switch, reload and old saves. Part 2 drives the real js/missions.js with the page
+// and engine stubbed, as tests/jobplay.mjs does: a new game's first objective, Odessa's talk, the Court form choice at Marsh
+// and what it changes, its survival through a save, a reload in the middle of it, the move into chapter 2, and a board job
+// taken in the middle of the opening. Says nothing about how any of it looks or plays: docs/BROWSER_VERIFICATION.md.
+import { register } from 'node:module';
+const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, n) { return s === 'three' ? { url: ${JSON.stringify('file://' + root + '/js/vendor/three/build/three.module.min.js')}, shortCircuit: true } : n(s, c); }`));
+const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any()), apply: () => any(), construct: () => any(), set: () => true });
+Object.assign(globalThis, { document: any(), window: globalThis, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, matchMedia: () => ({ matches: false, addEventListener: noop }), requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
+const { G, V3 } = await import(root + '/js/core.js');
+const C = await import(root + '/js/coach.js');
+const { upgrade } = await import(root + '/js/saves.js');
+const { VEH } = await import(root + '/js/ships.js');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+
+// ---------------------------------------------------------------- part 1: the tips
+const base = o => ({ foot: true, city: true, story: 0, step: 0, near: null, far: 0, flying: false, saved: false, walked: 0, turned: 0, ran: 0, dashed: false, gifts: false, standing: false, foe: false, hurt: false, medkits: false, points: false, full: false, ...o });
+const run = (c, secs, dev = 'keys') => { let t = null; for (let i = 0; i < secs * 10; i++) t = C.coachTick(.1, c, dev); return t; };
+const fresh = () => { G.flags = {}; G.story = 0; G.hints = true; C.resetCoach(); };
+
+fresh();
+let t = run(base(), 3);
+ok(t?.id === 'move' && t.keys[0][0] === 'W A S D', 'a new game first shows how to walk, in keyboard words');
+fresh(); t = run(base(), 3, 'pad'); ok(t?.keys[0][0] === 'Left stick', 'with a gamepad the same tip names the stick');
+fresh(); t = run(base(), 3, 'touch'); ok(t?.keys[0][0] === 'Left thumb', 'on a touch screen it names the thumb');
+fresh(); run(base(), 3); t = run(base({ walked: 7 }), .3);
+ok(t?.id !== 'move' && G.flags.tips.move === 'done', 'walking six metres puts the walking tip away for good');
+t = run(base({ walked: 7 }), 3); ok(t?.id === 'look', 'then the camera tip, once the player is moving');
+t = run(base({ walked: 7, turned: 2 }), 3); ok(t?.id !== 'look' && G.flags.tips.look === 'done', 'looking around puts that away too');
+run(base({ walked: 0, turned: 0 }), 20); ok(G.flags.tips.move === 'done' && G.flags.tips.look === 'done', 'a mastered tip never comes back, whatever the state');
+
+fresh(); run(base(), 3); run(base(), 16); // shown, ignored until it timed out
+ok(G.flags.tips.move === 1, 'a tip that runs out unanswered is counted, not marked learnt');
+run(base(), 4); ok(G.flags.tips.move === 2, 'it comes back once more');
+run(base(), 16); t = run(base(), 6); ok(t?.id !== 'move', 'and not a third time');
+
+fresh(); run(base(), 3); C.coachDismiss(); t = run(base(), 6);
+ok(G.flags.tips.move === 'done' && t?.id !== 'move', 'Got it puts a tip away for good');
+fresh(); G.hints = false; ok(run(base(), 5) === null, 'Settings can turn the tips off');
+
+fresh(); C.coachDid('talk'); t = run(base({ step: 1, near: 'talk', walked: 7, turned: 2 }), 4);
+ok(t?.id !== 'talk', 'a player who has already talked is not told how to');
+fresh(); Object.assign(G.flags, { tips: { move: 'done', look: 'done' } }); t = run(base({ near: 'talk', walked: 7, turned: 2 }), 3);
+ok(t?.id === 'talk' && t.keys[0][0] === 'E', 'standing by someone shows the talk key');
+C.coachDid('talk'); t = run(base({ near: 'talk', walked: 7, turned: 2 }), .5); ok(t?.id !== 'talk' && G.flags.tips.talk === 'done', 'talking puts it away');
+t = run(base({ near: 'board', walked: 7, turned: 2, step: 1 }), 3); ok(t?.id === 'board' && /Call/.test(t.keys[1][1]), 'beside the ship: board it, or call it');
+t = run(base({ near: null, flying: true, foot: false, walked: 7, turned: 2, step: 2 }), .5); ok(G.flags.tips.board === 'done', 'boarding puts the boarding tip away');
+
+// reload: what was learnt rides in the save, through the save checks
+const saved = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 0, step: 1, flags: G.flags })), VEH);
+ok(saved && saved.flags.tips.move === 'done' && saved.flags.tips.talk === 'done', 'learnt tips survive a save and its checks');
+ok(upgrade({ v: 2, story: 0, flags: { tips: 'x' } }, VEH).flags.tips === undefined, 'a damaged tips record is dropped, not trusted');
+G.flags = saved.flags; C.resetCoach(); t = run(base({ walked: 0, turned: 0, step: 1 }), 5); ok(t?.id !== 'move' && t?.id !== 'look', 'after a reload the learnt tips stay quiet');
+
+// saving, and the open city
+fresh(); Object.assign(G.flags, { tips: Object.fromEntries(C.tipIds().map(i => [i, 'done'])) }); delete G.flags.tips.saved; delete G.flags.tips.free;
+t = run(base({ step: 3, saved: true }), 3); ok(t?.id === 'saved', 'the first save on foot after the flight says that the game saves itself');
+run(base({ step: 3, saved: true }), 20); t = run(base({ step: 3, saved: true }), 5); ok(t?.id !== 'saved', 'once');
+t = run(base({ story: 1, step: 0 }), 3); ok(t?.id === 'free' && /Nothing is timed/.test(t.keys[1][1]), 'chapter 2 opens by saying the city is free and the story will wait');
+
+// old saves
+G.flags = {}; G.story = 4; C.veteran(); ok(C.tipIds().every(i => G.flags.tips[i] === 'done'), 'a save from before the tips, past the opening, gets none of them');
+G.flags = {}; G.story = 0; C.veteran(); ok(!G.flags.tips, 'a new game keeps them');
+
+// ---------------------------------------------------------------- part 2: the story
+const { ui } = await import(root + '/js/ui.js');
+const { missions } = await import(root + '/js/missions.js');
+const combat = await import(root + '/js/combat.js');
+const R = await import(root + '/js/rpg.js');
+let pending = null, toasts = [], radios = [], banners = [];
+ui.choose = o => { pending = o; }; ui.isOpen = () => !!pending; ui.toast = t => toasts.push(String(t)); ui.banner = (a, b) => banners.push(`${a} / ${b}`); ui.radio = (w, t) => radios.push(`${w}: ${t}`); ui.bundle = f => f();
+const ids = new Map(), posFor = id => { if (!ids.has(id)) { const n = ids.size + 1; ids.set(id, V3(n * 700, 100, -n * 500)); } return ids.get(id).clone(); };
+const api = { playerPos: () => V3(), onFoot: () => true, vehicle: () => null, dockedAt: () => null, save: noop, radio: (w, t) => radios.push(`${w}: ${t}`), capital: () => null, removeEnts: combat.removeEnts,
+  place: id => ({ pos: posFor(id), spots: new Proxy({}, { get: () => posFor(id) }), nodes: [posFor(id).toArray()], links: [[]] }), npcPos: id => posFor('npc:' + id), interact: () => ({ remove: noop }),
+  spawnTroops: () => [], spawnShips: () => [] };
+G.api = new Proxy(api, { get: (tg, k) => (k in tg ? tg[k] : () => null) });
+const reset = (story = 0) => { Object.assign(G, { flags: {}, story, zone: 'city', mode: 'foot', credits: 0, rep: 0, heat: 0, joined: false, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', ents: [], vehicles: [], npcs: {}, handles: [] }); R.rpgLoad(undefined); pending = null; toasts = []; radios = []; banners = []; };
+// page through whatever is open, taking the option that matches, else the first
+const talkThrough = (want, max = 20) => { const seen = []; for (let i = 0; i < max && pending; i++) { const p = pending; pending = null; seen.push(p); const o = (want && p.opts.find(x => want.test(x.t))) || p.opts[0]; o.f(); } return seen; };
+const stand = f => R.rpgState().standing[f] || 0;
+
+reset(); missions.start(0);
+ok(/Odessa/.test(missions.objective()?.text), 'a new game starts with one plain objective: collect the Kestrel from Odessa');
+missions.talkTo('odessa'); const pages = talkThrough();
+ok(pages.some(p => /Dominion fines/.test(p.text)) && pages.some(p => /Ledger/.test(p.text)), 'Odessa says what the Dominion does to pilots and where the optional work is');
+missions.update(.1); ok(/Board/.test(missions.objective()?.text), 'then the objective is to board');
+
+// optional exploration in the middle of the opening: a board job, then back to the story
+missions.talkTo('ledger'); const board = pending; pending = null;
+const take = board?.opts.find(o => !o.off && !/Leave|Not/.test(o.t)); take?.f(); talkThrough(/Accept|Take|Yes/);
+const jobOn = missions.jobTitle(); ok(!!jobOn, `a board job can be taken before the first flight (${jobOn || 'none offered'})`);
+missions.update(.1); ok(/Board/.test(missions.objective()?.text), 'the story still waits at boarding while it runs');
+missions.abandonJob(); missions.update(.1); ok(!missions.jobTitle() && /Board/.test(missions.objective()?.text), 'dropping it leaves the opening where it was');
+
+// the choice: tear up the form
+reset(); missions.start(3); missions.talkTo('marsh');
+const before = stand('kindling'); let seen = talkThrough(/Tear it up/);
+ok(seen.some(p => /Court inspector/.test(p.text) && p.opts.length === 2), 'Marsh puts the Court form to the player, with two answers');
+ok(G.flags.ibbForm === 'torn' && stand('kindling') > before && stand('dominion') < 0, 'tearing it up is remembered and moves the Kindling and the Dominion');
+ok(toasts.some(t => /Sunfruit/i.test(t)), 'and Marsh hands over a reward for it');
+missions.update(.1); ok(G.story === 1 && toasts.some(t => /Grease and Gravity complete/.test(t)), 'the chapter then ends and pays');
+ok(radios.some(r => /Ibb/.test(r)), 'Captain Ibb answers on the radio');
+await new Promise(r => setTimeout(r, 5600)); ok(banners.some(b => /city is open/.test(b)), 'a banner says the city is open and the story will wait');
+const keep = upgrade(JSON.parse(JSON.stringify({ v: 2, story: G.story, step: 0, flags: G.flags })), VEH);
+ok(keep.flags.ibbForm === 'torn', 'the choice survives a save and its checks');
+Object.assign(G, { flags: keep.flags, story: 1 }); missions.start(1); missions.talkTo('brannik'); talkThrough(); missions.update(.1); missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
+ok(/tore up a Court form/.test(seen[0]?.text || ''), "Tamsin's offer in chapter 2 starts from it");
+pending = null; missions.talkTo('odessa'); ok(/turnips/.test(pending?.text || ''), 'Odessa speaks of it too'); pending = null;
+
+// the other answer
+reset(); missions.start(3); missions.talkTo('marsh'); talkThrough(/Sign it/);
+ok(G.flags.ibbForm === 'signed' && G.credits >= 150 && stand('dominion') > 0 && stand('kindling') < 0, 'signing pays 150 and pleases the Court');
+const cr = G.credits; missions.update(.1); ok(radios.some(r => /impounded/.test(r)), 'and the patrol reports Ibb impounded');
+Object.assign(G, { story: 1 }); missions.start(1); missions.talkTo('brannik'); talkThrough(); missions.update(.1); missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
+ok(/named a turnip captain/.test(seen[0]?.text || ''), 'Tamsin knows that too'); pending = null;
+
+// reloaded at Marsh after answering: asked no more, paid no more
+const flags = JSON.parse(JSON.stringify(G.flags)); reset(); G.flags = flags; G.credits = 0; missions.start(3); missions.talkTo('marsh'); seen = talkThrough(/Sign it/); missions.update(.1);
+console.log('      credits after reload', G.credits);
+ok(!seen.some(p => /Court inspector/.test(p.text)) && G.credits === 400, 'a reload after answering does not ask again or pay the 150 twice');
+
+console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
