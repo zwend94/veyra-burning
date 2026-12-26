@@ -67,7 +67,9 @@ Each lists place, core play, the decision, and what persists. Chapter 1 is imple
 5. **The Quiet Works.** Sump lift, the Annex. Infiltrate, with a stealth, a bought way in, or a fight. Dannet's information pays off. *Decision:* what to take: the damper schedule, the subjects' list, or the staff roster.
 6. **Archivist Venn.** The Annex's reading room. Interview or capture Maren Venn. She is sincere. *Decision:* her fate; the Dominion's reaction depends on it.
 
-**Act III: The convergence**
+**Act III: The Gathering**
+
+(Renamed from "The convergence" on 2026-12-26 by the owner, subject to lore consistency: "The Convergence" is reserved for the fourth overarching campaign, `ROADMAP.md`, "Universe scope".)
 
 7. **Hear the Door.** Stillwater and the Listener hall (reuses the push, pull and leap puzzle). Hessel translates what the hall says. *Decision:* what to do with a way of hearing: keep, share, sell.
 8. **Ground Truth.** The Footings pillar. The damper's second heart is round the foot of the pillar; the Floor stands or leaves. *Decision:* hold the pillar yourself or give it to a faction.

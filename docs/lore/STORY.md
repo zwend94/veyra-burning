@@ -25,7 +25,7 @@ Alongside: **the Hush calling**, two chapters built (`js/missions.js:824-850`) *
 
 `ROADMAP.md` Phase 3 **[canon]**: the Dominion sends Silencers; find three Listener halls, a surviving teacher, and build a second keystone; each hall is a traversal-and-puzzle space.
 
-The universe supplies the teacher and the stakes **[proposed]**. The teacher is **Vane** (`CHARACTERS.md`), found by way of Odessa's dark buoy, which is already a conversation in chapter 7's dialogue (`js/missions.js:684-686`) **[canon]**. The three halls are the Hollow (y −620), the Listener hall in the deep levels (`js/deeplevels.js`, built) **[canon]**, and one in the Forgotten Reach on Kharuun — which is how the second planet enters the main campaign rather than sitting beside it.
+The universe supplies the teacher and the stakes **[proposed]**. The teacher is **Vane** (`CHARACTERS.md`), found by way of Odessa's dark buoy, which is already a conversation in chapter 7's dialogue (`js/missions.js:684-686`) **[canon]**. The three halls are the Hollow (y −620), the Listener hall in the deep levels (`js/deeplevels.js`, built) **[canon]**, and a third **on Veyra**, its place to be chosen when Act II is designed (owner's decision, 2026-12-26; `ROADMAP.md`, "Decisions on the amendment's contradictions", 1). The Forgotten Reach on Kharuun is no longer a required hall: it stays an **optional** cross-campaign connection, a place a player who has heard the halls can recognise, which neither campaign needs.
 
 Act II's reversal: the player is not recovering a lost art. They are being taught by someone who believes teaching it is how the Burning happens again, and who is doing it anyway because the alternative is that it dies with them. The second keystone is cut by the player, to the rule — cut it once, listen, cut it again.
 
@@ -55,7 +55,7 @@ The bible changes nothing in it and supplies its background: why the Floor is un
 
 Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Acts 1 and 2 ship (Ashwater, Verdant Wells); acts 3-5 and the remaining three regions are design only.
 
-Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. Act 2's weir choice is the lent-not-sold custom under pressure, not a break from it: the bargain it rewards best is a lease, not a sale (`KHARUUN.md` §3). **Where it meets the main campaign:** the Reach is Act II's third hall, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is the fifth Listening Post — the fourth being Earshot Post, 4,750 m above Veyra, abandoned on paper and visited anyway (`js/aloft.js:33`) **[canon]**.
+Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. Act 2's weir choice is the lent-not-sold custom under pressure, not a break from it: the bargain it rewards best is a lease, not a sale (`KHARUUN.md` §3). **Where it meets the main campaign:** optionally only (owner's decision, 2026-12-26): the Reach echoes Act II's halls without being one, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is the fifth Listening Post — the fourth being Earshot Post, 4,750 m above Veyra, abandoned on paper and visited anyway (`js/aloft.js:33`) **[canon]**.
 
 ## 6. Faction arcs
 

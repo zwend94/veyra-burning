@@ -101,6 +101,16 @@ export const GEAR = [
   G_('ablator_mod', 'ship', 1, 240, 'Ablator tiles', { shipHull: .12, shipShield: .05 }, 'Meant to burn off. Please let them.', ['mechanic']),
   G_('targeter_mod', 'ship', 2, 600, 'Targeting spine', { shipLaserDmg: .15 }, 'Runs the length of the hull and disapproves of near misses.', ['mechanic', 'orbital']),
   G_('cell_mod', 'ship', 3, 1500, 'Carrier shield cell', { shipRegen: .4, shipShield: .1 }, 'Long Patience stock, on the strength of your name.', ['orbital'], { level: 12, faction: ['kindling', 15] }),
+
+  // faction issue: one of each is handed out at rank 2, one is sold to members of rank 2 and up
+  G_('kin_jacket', 'coat', 2, 520, 'Cell jacket', { dmgTaken: -.1, hpMax: 15 }, 'Patched at both elbows by three previous owners, two of whom retired.', []),
+  G_('kin_rack', 'ship', 3, 1600, 'Volunteer rack', { missileCount: 2, shipRegen: .15 }, 'Deke named the missiles. You may rename them. Do not.', ['issue'], { level: 6 }),
+  G_('dom_visor', 'visor', 2, 540, 'Liaison optic', { gunSpread: -.15, lockTime: -.15 }, 'Sees what you see. Read the licence about who else does.', []),
+  G_('dom_coat', 'coat', 3, 1700, 'Warrant greatcoat', { dmgTaken: -.18, hpMax: 25 }, 'Charcoal, lined, and it gets you served first.', ['issue'], { level: 6 }),
+  G_('syn_satchel', 'charm', 2, 480, 'Runner\'s satchel', { lootMul: .2, holdCap: 2 }, 'False bottom. Under it, a second false bottom.', []),
+  G_('syn_grip', 'grip', 3, 1500, 'Quiet grip', { dashCooldown: -.2, sidearmDmg: .15 }, 'No maker\'s mark, on purpose.', ['issue'], { level: 6 }),
+  G_('tra_rig', 'rig', 2, 500, 'Hauling harness', { holdCap: 4, packTime: .15 }, 'Ngozi says it has carried worse than you.', []),
+  G_('tra_charm', 'charm', 3, 1400, 'Market token', { lootMul: .2, hpRegen: 4 }, 'Stamped brass. It buys nothing and opens conversations.', ['issue'], { level: 6 }),
 ];
 
 // ---------------------------------------------------------------- trade goods added to economy.js

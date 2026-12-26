@@ -12,10 +12,12 @@ export function met(need = {}) {
   if (need.align && R.alignName() !== need.align) return false;
   if (need.stand && !((s.standing[need.stand[0]] || 0) >= need.stand[1])) return false;
   if (need.level && s.level < need.level) return false;
+  if (need.spec && !R.hasSpec(need.spec)) return false;
   return !(need.blade && !G.flags.blade);
 }
 export function tag(need = {}) {
   const l = [];
+  if (need.spec) l.push(need.spec === 'hush' ? 'Hush adept' : need.spec === 'blade' ? 'Blade specialist' : need.spec === 'pilot' ? 'Pilot' : 'Gunhand');
   if (need.skill) l.push(R.skill(need.skill[0]).name + (need.skill[1] > 1 ? ' ' + need.skill[1] : ''));
   if (need.align) l.push(cap(need.align) + ' 30');
   if (need.stand) l.push(`${FAC[need.stand[0]]} ${need.stand[1]}`);
