@@ -36,7 +36,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 
 **Exact remaining steps:**
 1. Done: the owner's roadmap amendment is reconciled (above); these steps keep their order.
-2. Play what "Not tested at all" lists, the other endings and contracts first; check the Factions tab and the choice dialogues on a touch screen.
+2. In a session with a browser: follow `docs/BROWSER_VERIFICATION.md` (setup, order, how to sort failures, the new checks to write, touch). It covers what "Not tested in a browser" lists, the Factions tab and choice dialogues on touch, and the 2026-12-26 fix.
 3. Independent `qa-engineer` review (`AGENT_WORKFLOW.md`); none has been done.
 4. Full suite against the baseline above, budgets; record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
 5. Replace the pull request's description with the full report and ask the owner whether to watch it.
