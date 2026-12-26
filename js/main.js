@@ -17,10 +17,10 @@ import { missions } from './missions.js';
 import { initFinds, updateFinds, reachable } from './finds.js';
 import { initLoose, updateLoose } from './loose.js';
 import { updateWildlife } from './wildlife.js';
-import { initLiberation, updateLiberation, postMarkers, status as townStatus } from './liberation.js';
+import { initLiberation, updateLiberation, postMarkers, postList, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
-import { buildFootings, initFootLifts, updateFootings, footAir, MAP_DZ } from './footings.js';
+import { buildFootings, initFootLifts, updateFootings, footAir } from './footings.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
@@ -42,7 +42,9 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO } from './lines.js';
 import * as kharuun from './kharuun.js';
-import { SITES, KPOS, KR, KTOP } from './khland.js';
+import { SITES, KPOS, KR, KTOP, ROADS, MESAS, height as khHeight } from './khland.js';
+import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
+import { INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan, kharuunGround } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -202,13 +204,13 @@ function ambient(dt) {
 function initLift() {
   const silt = place('silt'), sump = place('sump'), l = silt.spots.lift, at = sump.spots.spawn, near = reachable(sump).filter(n => { const d = Math.hypot(n[0] - at.x, n[2] - at.z); return d > 7 && d < 40 && G.handles.every(h => h.pos.distanceTo(V3(...n)) > 4); }).sort((a, b) => Math.hypot(a[0] - at.x, a[2] - at.z) - Math.hypot(b[0] - at.x, b[2] - at.z))[0] || [at.x, at.y, at.z];
   const ends = [{ pl: silt, front: V3(l.x, l.y, l.z), ox: 0, oz: 1 }, { pl: sump, front: V3(...near), ox: 0, oz: 1 }], names = ['Lift up to the Sump', 'Lift down to the Silt'];
-  ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: names[i], lift: 0xffa63a, f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
+  ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: names[i], lift: 0xffa63a, peer: ends[1 - i].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
   const K = new Kit(), f = { flat: true }, frame = (x, y, z) => { for (const s of [-1, 1]) K.box(x + s * 1.5, y + 1.6, z - 1.2, .18, 3.2, .18, 0x59605c, f); K.box(x, y + 3.2, z - 1.2, 3.2, .3, .3, 0x7a4228, f); K.box(x, y + 2.8, z - 1.1, 1.8, .35, .08, 0xffa63a, { glow: 1.6 }); K.box(x, y + .03, z, 3, .06, 2.6, 0x4a443c, f); };
   frame(...near); frame(-536, -850, 820);
   roots.city.add(K.build({ cast: false }));
   // The stair between the Silt and the Undercroft, the only way in
   const deeps = place('deeps'), d = deeps.spots.lift, st = silt.spots.stair = V3(-536, -850, 820), steps = [{ pl: silt, front: st, ox: 0, oz: 1 }, { pl: deeps, front: V3(d.x, d.y, d.z), ox: 0, oz: -1 }];
-  steps.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: ['Take the stair down to the Undercroft', 'Take the stair up to the Silt'][i], f: () => { audio.sfx('dock'); goto(steps[1 - i]); }, remove() { } }));
+  steps.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: ['Take the stair down to the Undercroft', 'Take the stair up to the Silt'][i], peer: steps[1 - i].front, kind: 'stair', f: () => { audio.sfx('dock'); goto(steps[1 - i]); }, remove() { } }));
 }
 
 // ------------------------------------------------------------ parked city vehicles
@@ -227,20 +229,45 @@ function callIn(v) {
 function callTick(dt) { const c = calling; if (!c) return; c.t += dt / 4.5; const u = Math.min(1, c.t), e = 1 - Math.pow(1 - u, 3); c.v.pos.lerpVectors(c.a, c.b, e); c.v.pos.y = c.b.y + (c.a.y - c.b.y) * Math.pow(1 - u, 2); c.v.q.setFromAxisAngle(V3(0, 1, 0), Math.atan2(160, 240)); sync(c.v); if (u >= 1) { c.v.parked = true; setBox(c.v); calling = null; audio.sfx('dock'); } }
 
 // ------------------------------------------------------------ map
+// What the map screen (mapui.js) is given: the destination rows, the player as the map places them, objectives, and the
+// geography from mapdata.js (each place's decks, buildings, walk graph and pads; the towers; lifts and stairs; doors).
+let orbitLines = null;
+// A straight walk between two walk nodes: floor under every few metres at the same height, and nothing in the way
+const walkable = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 3); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t; if (Math.abs(groundAt(x, a[1] + 1, z) - a[1]) > .6) return false; } return lineClear(v3.set(a[0], a[1] + 1.2, a[2]), v4.set(b[0], b[1] + 1.2, b[2])); };
+function orbitGeo() {
+  if (orbitLines) return orbitLines; const flat = c => c.getSpacedPoints(48).map(p => [p.x, p.z]), L = orbitLayout(caps, PC, PR, BELT);
+  return (orbitLines = { lanes: L.lanes.map(l => flat(l.l.path)), patrols: L.patrols.map(l => flat(l.path)) });
+}
 function openMap() {
-  document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const sp = G.zone === 'space', pl = placeAt(P.pos), h = heading();
-  const under = p => (p.floor ? MAP_DZ : 0), me = !sp && pl?.floor ? MAP_DZ : 0, low = m => (!sp && m.pos.y < -860 && Math.abs(m.pos.x - place('footings').x) < 160 && Math.abs(m.pos.z - place('footings').z) < 160 ? MAP_DZ : 0);
-  const ku = G.zone === 'kharuun';
-  const ps = ku ? [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => ({ id, name, x: q.x, z: q.z, blurb, kind: 'place', p: V3(q.x, 0, q.z) })) : sp ? [...Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({ id, name: c.name, x: c.pos.x, z: c.pos.z, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', p: c.pos })), { id: 'belt', name: BELT.name, x: BELT.p.x, z: BELT.p.z, blurb: BELT.blurb, kind: 'place', p: BELT.p }, { id: 'veyra', name: 'Veyra', x: 0, z: 0, blurb: 'Home. Skip to the edge of the air, then dive.', kind: 'place', p: V3(0, -2500, 0) }, { id: 'kharuun', name: 'Kharuun', x: KPOS.x, z: KPOS.z, blurb: 'A dry frontier world. Skip to the edge of the air, then dive.', kind: 'place', p: V3(KPOS.x, KPOS.y, KPOS.z) }] : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z + under(p), link: p.floor ? [p.x, p.z] : null, noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
+  document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const sp = G.zone === 'space', ku = G.zone === 'kharuun', pl = placeAt(P.pos), h = heading();
+  const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
+  const ps = ku ? [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => { const y = khHeight(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; })
+    : sp ? [...Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({ id, name: c.name, x: c.pos.x, z: c.pos.z, y: c.pos.y, layer: 'orbit', ship: true, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', p: c.pos })), { id: 'belt', name: BELT.name, x: BELT.p.x, z: BELT.p.z, y: BELT.p.y, layer: 'orbit', blurb: BELT.blurb, kind: 'place', p: BELT.p }, { id: 'veyra', name: 'Veyra', x: 0, z: 0, y: -2500, layer: 'orbit', blurb: 'Home. Skip to the edge of the air, then dive.', kind: 'place', p: V3(0, -2500, 0) }, { id: 'kharuun', name: 'Kharuun', x: KPOS.x, z: KPOS.z, y: KPOS.y, layer: 'orbit', blurb: 'A dry frontier world. Skip to the edge of the air, then dive.', kind: 'place', p: V3(KPOS.x, KPOS.y, KPOS.z) }]
+    : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const far = ku ? false : sp ? G.mode === 'fly' : G.mode === 'foot' && !pl?.under && !pl?.floor; // no taxi comes down the stair
   for (const m of merchants()) {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
-    ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z + under(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
+    ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
   }
   for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = far && !q.noTaxi && q.dist > (sp ? 2600 : 200); }
-  ui.map({ zone: G.zone, places: ps, player: { x: P.pos.x, z: P.pos.z + me, heading: h }, markers: (ku ? [kharuun.marker()].filter(Boolean).map(m => ({ ...m, zone: 'kharuun', kind: 'job' })) : missions.markers().filter(m => m.zone === G.zone)).map((m, i, all) => ({ x: m.pos.x, z: m.pos.z + low(m), label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) })),
-    filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null, onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); }, onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, id === 'veyra' ? 0 : id === 'kharuun' ? KR + 900 : caps[id]?.r || 1400, q.name); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
+  const city = G.zone === 'city', conns = city ? connections(G.handles, placeAt) : [], g = graph(city ? [...conns, ...walkJoins(G.places, walkable)] : []), at = p => standing(G.zone, p, city ? placeAt(p) : null, G.places);
+  const areas = city ? G.places.filter(p => p.zone === 'city' && !(p.under && p.y > INDOORS)).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), geo: placeGeo(p), row: !p.under, blurb: p.blurb, what: p.under ? 'Underground, reached on foot' : '' })) : [];
+  const enemies = !city || !G.joined ? [] : [...postMarkers().filter(m => m.kind === 'enemy').map(m => ({ x: m.pos.x, z: m.pos.z, y: m.pos.y, layer: at(m.pos).layer, label: m.label })), ...postList().filter(q => !q.taken && q.town !== pl?.id).map(q => ({ x: q.x, z: q.z, y: q.y, layer: lay(place(q.town) || { y: q.y }), label: 'Dominion post' }))];
+  const geo = { areas, conns, enemies, towers: city ? (x0, z0, x1, z1) => towers(chunk, CH, x0, z0, x1, z1) : null,
+    doors: city ? G.places.filter(p => p.under && p.y > INDOORS && p.door).map(p => ({ x: p.door.front.x, z: p.door.front.z, y: p.door.front.y, layer: lay(p), label: p.name })) : [],
+    ground: ku ? kharuunGround() : null, roads: ku ? ROADS : null, mesas: ku ? MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) : null,
+    space: sp ? { ...orbitGeo(), bodies: [{ x: 0, z: 0, r: 3200, color: 'rgba(255,160,102,.38)' }, { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' }], belt: { x: BELT.p.x, z: BELT.p.z, r: BELT.r, w: 700 }, spindle: { x: SPINDLE.x, z: SPINDLE.z, y: SPINDLE.y } } : null,
+    way: G.waypoint?.zone === G.zone ? { ...at(G.waypoint.pos), label: G.waypoint.label } : null };
+  const vn = G.veh?.D?.name, here = { name: me.place?.name || (ku ? 'Kharuun' : sp ? 'Veyra orbit' : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), indoors: me.indoors, planet: sp ? 'Veyra orbit' : ku ? 'Kharuun' : 'Veyra',
+    alt: sp ? '' : `Alt ${Math.round(ku ? P.pos.y : me.y - CITY_FLOOR)} m`, mode: { foot: 'On foot', fly: vn ? `Flying the ${vn}` : 'Flying', drive: vn ? `Driving the ${vn}` : 'Driving', auto: 'Autopilot' }[G.mode] || 'On foot', modeId: G.mode };
+  ui.map({ zone: G.zone, places: ps, here, geo, player: { x: me.x, z: me.z, y: me.y, layer: me.layer, heading: h, place: me.place?.id },
+    markers: (ku ? [kharuun.marker()].filter(Boolean).map(m => ({ ...m, zone: 'kharuun', kind: 'job' })) : missions.markers().filter(m => m.zone === G.zone)).map((m, i, all) => { const q = at(m.pos); return { x: q.x, z: q.z, y: q.y, layer: q.layer, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) }; }),
+    route: q => plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
+    filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
+    onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
+    onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
+    onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, id === 'veyra' ? 0 : id === 'kharuun' ? KR + 900 : caps[id]?.r || 1400, q.name); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
 }
 function openChar(opts) { if (ui.isOpen() || !P.alive) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };

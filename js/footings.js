@@ -13,8 +13,6 @@ import { FOOT_NAMES } from './footlife.js';
 const PI = Math.PI;
 // y is one metre above the city floor (-900) so the two planes never fight; `floor` lifts the fall rescue for people here
 export const FOOTINGS = { id: 'footings', name: 'The Footings', cx: -4, cz: 4, y: -899, folk: 24, seed: 2203, blurb: 'Directly below the Sump, on the floor of the city. Lifts down from the Sump, the Silt and the Undercroft.' };
-// where the map draws it, since from above it lies exactly under the Sump
-export const MAP_DZ = 480;
 const SOD = 0xffa63a, SICK = 0x9dff5a, PINK = 0xff4f8a, TEAL = 0x3fd0c8, DARK = 0x1c1917, IRON = 0x3a352f, RUST = 0x66361f, CONC = 0x4a4640, WALL = 0x2c2826;
 const HULLS = [0x65544a, 0x505c60, 0x745844, 0x5c5653, 0x4c5e55, 0x7a604d, 0x5d494b];
 // lift cages: x, z, sign. Order matters to initFootLifts
@@ -170,7 +168,7 @@ export function initFootLifts() {
     const up = get(id), at = node(up, dx, dz), [cx, cz] = CAGES[i], low = V3(place.x + cx, place.y + .18, place.z + cz);
     const ends = [{ pl: up, front: V3(...at), ox: 0, oz: 1 }, { pl: place, front: low, ox: 0, oz: 1 }];
     const labels = [`Lift down to the Footings`, `Lift up to ${name}`];
-    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: labels[k], lift: col, f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
+    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: labels[k], lift: col, peer: ends[1 - k].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
     // the upper gate: two solid posts behind the standing spot, a lintel and a lit board
     const [x, y, z] = at;
     for (const s of [-1, 1]) { K.box(x + s * 1.2, y + 1.6, z - 1.2, .2, 3.2, .2, 0x59605c, f); boxes.push({ x0: x + s * 1.2 - .12, x1: x + s * 1.2 + .12, y0: y, y1: y + 3.2, z0: z - 1.32, z1: z - 1.08 }); }

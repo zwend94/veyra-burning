@@ -4,6 +4,7 @@
 //  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
 import { G, clamp } from './core.js';
 import { audio } from './audio.js';
+import { mapScreen } from './mapui.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, fn) => { const b = $('button', cls || 'btn', parent, text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
@@ -94,6 +95,7 @@ function startPad() {
     const was = padPrev || now; padPrev = now;
     const s = stack[stack.length - 1], hit = k => now[k] && !was[k];
     if (performance.now() - s.t0 < 180) return;
+    s.pad?.(p);
     const f = document.activeElement, range = f?.type === 'range' && s.el.contains(f);
     if (range && (hit('left') || hit('right'))) { hit('left') ? f.stepDown() : f.stepUp(); f.dispatchEvent(new Event('input')); }
     else if (hit('up') || hit('left')) moveFocus(s, -1);
@@ -608,147 +610,8 @@ function dead({ text, onOk } = {}) {
   b.focus({ preventScroll: true });
 }
 
-// ------------------------------------------------------------- map
-function map({ zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onTravel, onClose } = {}) {
-  if (stack.some(s => s.kind === 'map')) return;
-  const s = sub('map', { label: 'Map' });
-  const space = zone === 'space';
-  const head = $('header', '', s.el); $('h2', '', head, space ? 'Space above Veyra' : zone === 'kharuun' ? 'Kharuun' : 'Veyra');
-  // Filters: Places (city or orbit places), Objectives (mission markers; the active one always shows), Enemies (hostile orbit places),
-  // Shops (merchants the hero has found; a second row picks what they deal in)
-  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };
-  const fbox = $('div', 'filters', head), fbtn = {};
-  for (const [k, label] of FILTERS) { const b = button(fbox, label, 'btn seg', () => { fl[k] = !fl[k]; onFilter?.({ ...fl }); apply(); }); fbtn[k] = b; }
-  const groups = ['All', ...new Set(places.filter(p => p.kind === 'shop').map(p => p.group))], tbtn = {};
-  let tbox = null;
-  let type = 'All';
-  const done = () => { if (remove(s)) onClose?.(); };
-  s.back = done;
-  s.key = e => e.code === 'KeyM' && (done(), true);
-  button(head, 'Close', 'btn small', done);
-  tbox = $('div', 'filters types', head); // under the header row, scrolling sideways so it never crowds the chart
-  for (const g of groups) tbtn[g] = button(tbox, g, 'btn seg', () => { type = g; apply(); });
-  const cv = $('canvas', 'chart', s.el); cv.setAttribute('aria-label', 'Map of the area');
-  const list = $('ul', 'places', s.el);
-  const rows = new Map();
-  let sel = null, pts = [];
-  const shownPlace = p => p.kind === 'shop' ? fl.shops && (type === 'All' || p.group === type) : p.kind === 'enemy' ? fl.enemies : fl.places;
-  const shownMarker = m => m.active || fl.objectives;
-  function apply() {
-    for (const [p, li] of rows) li.hidden = !shownPlace(p);
-    if (sel && !shownPlace(sel)) sel = null;
-    for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
-    if (fl.shops) list.prepend(...[...rows].filter(([p]) => p.kind === 'shop').map(([, li]) => li)); else for (const [p, li] of rows) if (p.kind === 'shop') list.append(li);
-    tbox.hidden = !fl.shops || groups.length < 2; for (const g of groups) tbtn[g].setAttribute('aria-pressed', g === type);
-    draw();
-  }
-  for (const p of places) {
-    const li = $('li', '', list); rows.set(p, li);
-    li.dataset.kind = p.kind;
-    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, fmtDist(p.dist));
-    if (p.blurb) $('p', '', li, p.blurb);
-    const a = $('div', 'acts', li);
-    button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
-    if (travelLabel && p.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(p.id); });
-    li.addEventListener('focusin', () => { sel = p; draw(); });
-    li.addEventListener('pointerenter', () => { sel = p; draw(); });
-  }
-  function draw() {
-    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr;
-    const x = cv.getContext('2d'); x.scale(dpr, dpr);
-    const all = [...places, ...(player ? [player] : [])], vis = places.filter(shownPlace), vm = markers.filter(shownMarker);
-    const shops = vis.filter(p => p.kind === 'shop').length; cv.dataset.marks = `${vis.length - shops} places, ${vm.length} objectives${shops ? `, ${shops} shops` : ''}`;
-    const xs = all.map(p => p.x), zs = all.map(p => p.z);
-    const x0 = Math.min(...xs, 0), x1 = Math.max(...xs, 0), z0 = Math.min(...zs, 0), z1 = Math.max(...zs, 0);
-    const pad = Math.min(56, w * 0.14);
-    const k = Math.min((w - pad * 2) / Math.max(x1 - x0, 320), (h - pad * 2) / Math.max(z1 - z0, 320));
-    const X = v => w / 2 + (v - (x0 + x1) / 2) * k, Y = v => h / 2 + (v - (z0 + z1) / 2) * k;
-    x.fillStyle = space ? '#0b0912' : '#150a0f'; x.fillRect(0, 0, w, h);
-    if (space) {
-      x.fillStyle = 'rgba(255,233,207,.3)';
-      for (let i = 0; i < 160; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2);
-      x.strokeStyle = 'rgba(95,208,200,.12)'; x.lineWidth = 1;
-      for (let i = 1; i < 6; i++) { x.beginPath(); x.arc(X(0), Y(0), i * Math.max(w, h) / 9, 0, 7); x.stroke(); }
-    } else {
-      let step = 320; while (step * k < 30) step *= 2;
-      x.lineWidth = 1;
-      for (const [vert, from, span] of [[true, X(0), w], [false, Y(0), h]]) {
-        const gap = step * k;
-        for (let v = ((from % gap) + gap) % gap, i = 0; v < span; v += gap, i++) {
-          x.strokeStyle = i % 4 ? 'rgba(95,208,200,.07)' : 'rgba(95,208,200,.16)';
-          x.beginPath(); if (vert) { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } x.stroke();
-        }
-      }
-    }
-    const vig = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.hypot(w, h) * .62);
-    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(5,2,3,.55)'); x.fillStyle = vig; x.fillRect(0, 0, w, h);
-    const cut = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); };
-    for (const p of vis) if (p.link) { x.strokeStyle = '#ffd36b'; x.lineWidth = 1.5; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(X(p.x), Y(p.z)); x.lineTo(X(p.link[0]), Y(p.link[1])); x.stroke(); x.setLineDash([]); }
-    pts = [];
-    const used = [];
-    x.font = '600 14px "Saira Condensed","Arial Narrow",sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
-    for (const p of [...vis].sort((a, b) => (b === sel) - (a === sel))) {
-      const px = X(p.x), py = Y(p.z), on = p === sel; pts.push([px, py, p]);
-      if (p.kind === 'shop') continue;
-      if (space) {
-        x.fillStyle = BLIP[p.kind] || '#5fd0c8'; x.beginPath();
-        if (/station|carrier|frigate|dread|enemy|ally/.test(p.kind + ' ' + p.id) && p.id !== 'belt') { x.moveTo(px - 11, py); x.lineTo(px - 4, py - 6); x.lineTo(px + 11, py); x.lineTo(px - 4, py + 6); }
-        else { x.moveTo(px, py - 8); x.lineTo(px + 8, py); x.lineTo(px, py + 8); x.lineTo(px - 8, py); }
-        x.fill();
-      } else {
-        const nr = clamp(100 * k, 9, 34);
-        x.globalAlpha = .18; cut(px, py, nr + 5); x.fillStyle = on ? '#ff7a3c' : '#5fd0c8'; x.fill(); x.globalAlpha = 1;
-        cut(px, py, nr); x.fillStyle = on ? '#1f5a60' : '#2a141b'; x.fill();
-        x.strokeStyle = on ? '#ffe9cf' : 'rgba(95,208,200,.8)'; x.lineWidth = on ? 2 : 1.5; x.stroke();
-      }
-      const off = (space ? 12 : clamp(100 * k, 9, 34)) + 12, tw = x.measureText(p.name).width + 14;
-      const lx = clamp(px, tw / 2 + 2, w - tw / 2 - 2);
-      for (const ly of [py + off, py - off]) {
-        const b = [lx - tw / 2, ly - 9, lx + tw / 2, ly + 9];
-        if (used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
-        used.push(b); x.beginPath(); if (x.roundRect) x.roundRect(b[0], b[1], tw, 18, 9); else x.rect(b[0], b[1], tw, 18);
-        x.fillStyle = 'rgba(12,5,8,.82)'; x.fill(); x.strokeStyle = on ? 'rgba(255,122,60,.6)' : 'rgba(255,233,207,.14)'; x.lineWidth = 1; x.stroke();
-        x.fillStyle = on ? '#ff7a3c' : '#ffe9cf'; x.fillText(p.name, lx, ly + 1); break;
-      }
-    }
-    for (const p of vis) if (p.kind === 'shop') { const px = X(p.x), py = Y(p.z), on = p === sel; x.fillStyle = on ? '#ff7a3c' : '#ffb347'; x.beginPath(); x.arc(px, py, on ? 6 : 3.5, 0, 7); x.fill(); x.strokeStyle = '#160a0e'; x.lineWidth = 1.5; x.stroke(); if (on) { const tw = x.measureText(p.name).width + 8, lx = clamp(px, tw / 2 + 2, w - tw / 2 - 2); x.beginPath(); if (x.roundRect) x.roundRect(lx - tw / 2, py - 28, tw, 18, 9); else x.rect(lx - tw / 2, py - 28, tw, 18); x.fillStyle = 'rgba(12,5,8,.92)'; x.fill(); x.fillStyle = '#ffe9cf'; x.fillText(p.name, lx, py - 18); } }
-    if (sel && sel.kind !== 'shop') { x.save(); x.shadowColor = '#ff7a3c'; x.shadowBlur = 12; x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; cut(X(sel.x), Y(sel.z), space ? 18 : clamp(100 * k, 9, 34) + 6); x.stroke(); x.restore(); }
-    for (const m of vm) {
-      if (m.x == null || m.z == null) continue;
-      const px = X(m.x), py = Y(m.z), col = BLIP[m.kind] || '#ffd36b';
-      x.globalAlpha = m.active ? .3 : .16; x.fillStyle = col; x.beginPath(); x.arc(px, py, 13, 0, 7); x.fill(); x.globalAlpha = 1;
-      x.fillStyle = col; x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.closePath(); x.fill();
-      x.strokeStyle = '#160a0e'; x.lineWidth = 2; x.stroke();
-    }
-    if (player) {
-      x.save(); x.translate(X(player.x), Y(player.z));
-      x.globalAlpha = .2; x.fillStyle = '#ff7a3c'; x.beginPath(); x.arc(0, 0, 16, 0, 7); x.fill(); x.globalAlpha = 1;
-      x.rotate(-(player.heading || 0));
-      x.beginPath(); x.moveTo(0, -11); x.lineTo(8, 8); x.lineTo(0, 4); x.lineTo(-8, 8); x.closePath();
-      x.fillStyle = '#ffe9cf'; x.fill(); x.strokeStyle = '#ff7a3c'; x.lineWidth = 2; x.stroke(); x.restore();
-    }
-    x.beginPath(); x.arc(w - 26, 26, 14, 0, 7); x.fillStyle = 'rgba(12,5,8,.7)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke();
-    x.fillStyle = '#ff7a3c'; x.beginPath(); x.moveTo(w - 26, 16); x.lineTo(w - 23, 23); x.lineTo(w - 29, 23); x.closePath(); x.fill();
-    x.fillStyle = 'rgba(255,233,207,.9)'; x.font = '700 12px "Saira Condensed",sans-serif'; x.fillText('N', w - 26, 31);
-    const SC = [100, 200, 500, 1000, 2000, 5000, 10000], mx = Math.min(150, w * .25); // scale bar
-    let len = SC[0]; for (const s of SC) if (s * k <= mx) len = s;
-    const sw = len * k, sx = 18, gy = h - 20;
-    x.strokeStyle = 'rgba(255,233,207,.6)'; x.lineWidth = 1.5;
-    x.beginPath(); x.moveTo(sx, gy); x.lineTo(sx + sw, gy); x.moveTo(sx, gy - 4); x.lineTo(sx, gy + 4); x.moveTo(sx + sw, gy - 4); x.lineTo(sx + sw, gy + 4); x.stroke();
-    x.textAlign = 'left'; x.font = '600 12px "Saira Condensed",sans-serif'; x.fillStyle = 'rgba(255,233,207,.7)';
-    x.fillText(len >= 1000 ? len / 1000 + ' km' : len + ' m', sx + sw + 8, gy + 1);
-    x.textAlign = 'center';
-  }
-  cv.onclick = e => {
-    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const hit = pts.map(([x, y, p]) => [Math.hypot(x - mx, y - my), p]).sort((a, b) => a[0] - b[0])[0];
-    if (hit && hit[0] < 40) { sel = hit[1]; draw(); rows.get(sel).querySelector('button').focus(); }
-  };
-  addEventListener('resize', draw); s.dispose = () => removeEventListener('resize', draw);
-  apply(); document.fonts?.ready.then(() => s.el.isConnected && draw());
-  focusFirst(list);
-}
+// ------------------------------------------------------------- map (the screen itself is mapui.js)
+function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BLIP, stack }); }
 
 // ------------------------------------------------------------- touch
 function buildTouch() {

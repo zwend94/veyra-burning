@@ -370,7 +370,7 @@ export function initDeepLevels() {
       .sort((a, b) => Math.hypot(a[0] - at.x, a[2] - at.z) - Math.hypot(b[0] - at.x, b[2] - at.z))[0] || [at.x + 6, at.y, at.z + 6];
     const hi = V3(...near); tops.push(hi); frame(hi.x, hi.y, hi.z); tile.spots['top_' + did] = { x: hi.x, y: hi.y, z: hi.z };
     const ends = [{ pl: tile, front: V3(s.x, s.y, s.z), ox, oz }, { pl: top, front: hi, ox: 0, oz: 1 }];
-    ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: i ? down : up, lift: 0x9dff5a, f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
+    ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: i ? down : up, lift: 0x9dff5a, peer: ends[1 - i].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
   }
   roots.city.add(K.build({ cast: false }));
   const E = place('stillwater'); if (!E) return;
