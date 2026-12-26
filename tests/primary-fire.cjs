@@ -4,10 +4,14 @@ const { open } = require('./lib.cjs');
 
 (async () => {
   const [browser, page] = await open({
-    init: [() => { HTMLCanvasElement.prototype.requestPointerLock = undefined; }],
+    init: [() => {
+      // Exercise the cursor fallback and keep the test independent of graphics performance.
+      HTMLCanvasElement.prototype.requestPointerLock = undefined;
+      localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
+    }],
   });
   try {
-    await page.waitForFunction(() => document.querySelector('.screen.title nav button'), null, { polling: 100 });
+    await page.waitForFunction(() => document.querySelector('.screen.title nav button'), null, { polling: 100, timeout: 90000 });
     const checks = await page.evaluate(async () => {
       const { G, P } = VB;
       const { down, hit, pollInput, releaseAll } = await import('/js/input.js');
