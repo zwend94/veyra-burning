@@ -5,6 +5,7 @@
 import { G, clamp } from './core.js';
 import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
+import { coachDismiss } from './coach.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, fn) => { const b = $('button', cls || 'btn', parent, text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
@@ -132,6 +133,9 @@ function buildHud() {
   const tl = $('div', 'tl', h);
   o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj); o.ohint = $('span', 'hint', o.obj);
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
+  // a tip for a new player (coach.js); tapping or clicking it puts it away for good
+  o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { coachDismiss(); show(o.tip, false); });
+  o.tipx.tabIndex = -1; o.tipx.setAttribute('aria-label', 'Hide this tip');
   o.zone = $('div', 'zone', h);
   const tr = $('div', 'tr', h);
   o.radar = $('canvas', 'radar', tr); o.radar.setAttribute('aria-label', 'Radar');
@@ -262,6 +266,8 @@ function hud(s) {
   const ob = s.objective, jb = s.job;
   show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   show(o.job, jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
+  const tp = s.tip; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
+  if (tp) { const k = tp.id + tp.keys.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tip.dataset.id = tp.id; o.tipk.textContent = ''; for (const [key, what] of tp.keys) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
   txt(o.zone, s.zoneName);
   txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);
   const heat = Math.round(s.heat || 0);
@@ -342,11 +348,21 @@ function hud(s) {
 // ------------------------------------------------------------- transient messages
 let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
 
+// At most three cards are up; the rest wait their turn. A warning does not wait, and bundle() folds a burst of rewards into one card.
+let held = null; const waiting = [];
 function toast(text, kind) {
   ui.init();
-  const t = $('div', 'toast ' + (kind || ''), toastBox, text);
-  while (toastBox.children.length > 4) toastBox.firstChild.remove();
-  setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3600);
+  if (held) return void held.push(text);
+  if (toastBox.children.length >= 3) {
+    if (kind !== 'bad') { waiting.push([text, kind]); if (waiting.length > 8) waiting.shift(); return; }
+    toastBox.firstChild.remove();
+  }
+  const t = $('div', 'toast ' + (kind || ''), toastBox, text), ms = 3200 + 900 * (String(text).split('\n').length - 1);
+  setTimeout(() => t.classList.add('out'), ms); setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) toast(...n); }, ms + 400);
+}
+function bundle(fn) {
+  held = [];
+  try { fn(); } finally { const all = held.filter(Boolean); held = null; if (all.length) toast(all.join('\n'), 'good'); }
 }
 function radio(who, text) {
   ui.init();
@@ -498,6 +514,10 @@ function settings(arg) {
   const paintInv = () => { ib.textContent = G.invert ? 'On' : 'Off'; ib.setAttribute('aria-pressed', !!G.invert); };
   paintInv();
   slider('Volume', 'volume', 0, 1, 0.05, v => Math.round(v * 100) + '%');
+  const hr = $('div', 'row', body); $('span', '', hr, 'Tips for new players');
+  const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
+  const paintH = () => { const on = G.hints !== false; hb.textContent = on ? 'On' : 'Off'; hb.setAttribute('aria-pressed', on); };
+  paintH();
   const q = $('div', 'row', body); $('span', '', q, 'Quality');
   const grp = $('div', 'segs', q);
   const qs = ['Low', 'Medium', 'High'].map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
@@ -561,6 +581,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   document.body.dataset.mode = 'title'; show(hudEl, false);
   const s = open('title', { label: 'Veyra Burning' });
   const h = $('h1', '', s.el); $('span', '', h, 'Veyra'); $('span', '', h, 'Burning');
+  $('p', 'tag', s.el, 'Forty billion people built a city upward until it touched the sky. The Dominion holds that sky now. You fly in it anyway.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
   if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
@@ -648,4 +669,4 @@ function init(opts) {
   document.getElementById('boot')?.remove();
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };

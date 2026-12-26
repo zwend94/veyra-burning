@@ -62,7 +62,7 @@ function arm(c) {
   roots.city.add(e.group); G.ents.push(e);
 }
 
-export function createDeadWeight({ step, stages, off }) {
+export function createDeadWeight({ step, stages, off, banner = () => {} }) {
   const say = (t, who = WHO) => G.api.radio(who, t);
   const flying = () => !G.api.onFoot() && !!G.veh && G.zone === 'city', far = () => (W ? W.pos.distanceTo(G.player.pos) : 1e9);
   const lines = (s, n, t) => { if ((s.d.said ||= {})[n]) return; s.d.said[n] = 1; say(t); };
@@ -108,7 +108,7 @@ export function createDeadWeight({ step, stages, off }) {
           const f = V3(0, 0, -1).applyQuaternion(G.veh.q).setY(0).normalize(); for (const e of b.ships('lancet', 'dominion', 2, off(p, -f.x * 620, 90, -f.z * 620), { spread: 40, skill: .15 })) e.angry = true;
           G.api.addHeat(1.4); return false;
         }
-        if ((s.d.t += dt) > 5) lines(s, 'run', 'They will impound us both. Go! Get down in the traffic, they cannot see a thing in there.');
+        if ((s.d.t += dt) > 5) lines(s, 'run', 'They will impound us both, and half of Halden eats these turnips. Go! Get down in the traffic, they cannot see a thing in there.');
         s.d.cover = !!carNear(p, 130); if (s.d.cover) G.cover = G.time + 1.2; // among other craft a patrol has to come close to pick you out (combat.js)
         if (s.d.t > 80 && G.heat > 0) { G.api.clearHeat(); say('All craft, break off. Something larger is on fire.', 'Dominion patrol'); }
         if (G.heat > 0) return false; say('They have gone. I told them you were a weather balloon. Come back, I need your lights.'); return true;
@@ -118,10 +118,11 @@ export function createDeadWeight({ step, stages, off }) {
       marker: () => (W && (!W.led || far() > 520) ? mark() : { zone: 'city', pos: CLEAR.clone(), label: 'Open sky' }),
       start: () => { need(3); W.mode = 'follow'; },
       tick: s => {
+        if (W.led) s.d.met = 1;
         if (flying() && far() < 520) lines(s, 'go', 'My compass went with the clamps. Fly ahead of me and I will steer by your lights.');
         const d = Math.hypot(W.pos.x - CLEAR.x, W.pos.z - CLEAR.z); s.d.left = d; if (d < 420) lines(s, 'mid', 'Less tower. More sky. I like this.');
-        if (d > 170) return false; W.mode = 'leave'; G.flags.ibb = 1; say('Open sky! I owe you a sack of turnips. It is not a small sack. Give Marsh my love.'); return true;
+        if (d > 170) return false; W.mode = 'leave'; G.flags.ibb = 1; banner(`${NAME} saved`, 'Halden eats tonight'); say('Open sky! I owe you a sack of turnips. It is not a small sack. Give Marsh my love.'); return true;
       },
-      sub: s => back() || (W.led ? `${Math.round(s.d.left || 0)} m to go. Stay ahead of her` : 'She has lost your lights. Go back for her') }),
+      sub: s => back() || (W.led ? `${Math.round(s.d.left || 0)} m to go. Stay ahead of her` : s.d.met ? 'She has lost your lights. Go back for her' : 'Fly ahead of her so she can see your lights') }),
   ], 'dw', { end: over => { if (!over) remove(); } });
 }

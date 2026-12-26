@@ -1,5 +1,5 @@
 // Boot, places, engine services, HUD feed, main loop.
-import { THREE, G, V3, Kit, clamp, rand, pick, smooth, damp } from './core.js';
+import { THREE, G, V3, Kit, clamp, rand, pick, smooth, damp, angDelta } from './core.js';
 import { lineClear, roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
@@ -38,9 +38,11 @@ import { initSafehouses, updateSafehouses, goto, applyCoat, homeStatus, homeMark
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
 import { quickTick } from './invui.js';
+import { coachTick, coachDid, resetCoach, veteran } from './coach.js';
+import { device } from './hints.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
-import { RADIO } from './lines.js';
+import { RADIO, ADDRESS } from './lines.js';
 import * as kharuun from './kharuun.js';
 import { SITES, KPOS, KR, KTOP, ROADS, MESAS, height as khHeight } from './khland.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
@@ -49,7 +51,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createSaves, stow, unstow } from './saves.js';
-import { tickBuffs, CAP, rpgState, def as itemDef } from './rpg.js';
+import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -144,7 +146,7 @@ const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem:
 const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 let warned = -1e9;
 function save() {
-  if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; return; }
+  if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
   if (performance.now() - warned > 60000) { warned = performance.now(); ui.toast('Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad'); }
 }
 // Leaving the page saves too, unless another tab has played this slot since. Phones close hidden pages without a further word.
@@ -161,7 +163,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
+const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) { if (G.zone !== z) clearZone(); G.zone = z; roots.city.visible = z === 'city'; roots.space.visible = z === 'space'; roots.kharuun.visible = z === 'kharuun'; sky.visible = z !== 'kharuun'; G.target = null; G.heat = z === 'space' ? 0 : G.heat; if (z === 'space') { for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]); armCaps(); } if (z === 'kharuun') kharuun.ensureBuilt(); else kharuun.teardown(); denT = 1; dens.clear(); audio.ambience(z); }
 function spawnAt(id) {
   G.resetPowers?.(); hardFoot(); const pl = place(id) || place('halden'); setZone(pl.zone); if (pl.zone === 'space' && !caps.meridian.subs.length) armCaps(); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
@@ -184,8 +186,15 @@ function toKharuun() { crossing('kharuun'); } function toKharuunSpace() { crossi
 
 // ------------------------------------------------------------ ambient life
 let denT = 0; const dens = new Map();
+// Now and then the Court speaks to Halden Terrace from its loudspeakers, until there is no Court to do it
+let paT = 45;
+function address(dt) {
+  if ((paT -= dt) > 0) return; paT = rand(80, 140);
+  if (G.mode === 'foot' && G.zone === 'city' && !G.flags.won && placeAt(P.pos)?.id === 'halden' && !missions.hot() && !ui.isOpen()) ui.radio(ADDRESS.who, pick(ADDRESS.lines));
+}
 function ambient(dt) {
   if (G.zone === 'kharuun') return;
+  address(dt);
   if ((denT -= dt) > 0) return; denT = 3; const p = P.pos, civ = G.ents.filter(e => e.faction === 'civil' && e.kind === 'ship'); for (const e of civ) if (e.arrived && !e.mission) removeEnts([e]);
   if (G.zone === 'city') {
     if (civ.length < 6) { const an = rand(0, 6.28), s = V3(p.x + Math.cos(an) * 2300, rand(420, 900), p.z + Math.sin(an) * 2300), t = pick(['barge', 'freighter', 'shuttle', 'shuttle']); for (const e of spawnShips(t, 'civil', 1, s, { spread: 10, dest: V3(p.x - Math.cos(an) * 2300 + rand(-900, 900), s.y, p.z - Math.sin(an) * 2300 + rand(-900, 900)) })) e.passive = true; }
@@ -239,7 +248,7 @@ function orbitGeo() {
   return (orbitLines = { lanes: L.lanes.map(l => flat(l.l.path)), patrols: L.patrols.map(l => flat(l.path)) });
 }
 function openMap() {
-  document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const sp = G.zone === 'space', ku = G.zone === 'kharuun', pl = placeAt(P.pos), h = heading();
+  coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const sp = G.zone === 'space', ku = G.zone === 'kharuun', pl = placeAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
   const ps = ku ? [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => { const y = khHeight(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; })
     : sp ? [...Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({ id, name: c.name, x: c.pos.x, z: c.pos.z, y: c.pos.y, layer: 'orbit', ship: true, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', p: c.pos })), { id: 'belt', name: BELT.name, x: BELT.p.x, z: BELT.p.z, y: BELT.p.y, layer: 'orbit', blurb: BELT.blurb, kind: 'place', p: BELT.p }, { id: 'veyra', name: 'Veyra', x: 0, z: 0, y: -2500, layer: 'orbit', blurb: 'Home. Skip to the edge of the air, then dive.', kind: 'place', p: V3(0, -2500, 0) }, { id: 'kharuun', name: 'Kharuun', x: KPOS.x, z: KPOS.z, y: KPOS.y, layer: 'orbit', blurb: 'A dry frontier world. Skip to the edge of the air, then dive.', kind: 'place', p: V3(KPOS.x, KPOS.y, KPOS.z) }]
@@ -269,14 +278,27 @@ function openMap() {
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
     onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, id === 'veyra' ? 0 : id === 'kharuun' ? KR + 900 : caps[id]?.r || 1400, q.name); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
 }
-function openChar(opts) { if (ui.isOpen() || !P.alive) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
+function openChar(opts) { if (ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };
   ui.pause({ onResume: back, onChar: () => { G.frozen = false; openChar(); }, onPhoto: () => openPhoto({ camera: cam, canvas: cv, draw, relight: () => relight(0), clutter }, back), onMap: () => { G.frozen = false; openMap(); }, onAbandon: missions.jobTitle() ? () => { missions.abandonJob(); back(); } : null, onQuit: () => { save(); location.reload(); }, onChange: saveSet }); }
 
 // ------------------------------------------------------------ HUD feed
 const foot0 = () => G.mode === 'foot' && G.zone === 'city';
 const shown = k => (k === 'hush' ? 'job' : k);
-const v3 = V3(), v4 = V3(), S = { markers: [], radar: { blips: [], rects: [] }, reticle: {} }; let prompted = null, hudN = 0;
+const v3 = V3(), v4 = V3(), S = { markers: [], radar: { blips: [], rects: [] }, reticle: {} }; let prompted = null, hudN = 0, nearIt = null;
+// What a new player has done so far this session, for the tips (js/coach.js)
+const did = { walked: 0, turned: 0, ran: 0, dashed: false, at: null, yaw: 0 };
+const nearKind = it => (!it || it.no ? null : /^Talk to/.test(it.t) ? 'talk' : /^(Board|Take the)/.test(it.t) ? 'board' : /^Browse/.test(it.t) ? 'shop' : null);
+function tips(dt) {
+  const foot = G.mode === 'foot';
+  if (foot && P.alive) { if (did.at) { const d = Math.hypot(P.pos.x - did.at.x, P.pos.z - did.at.z); if (d < 3) { did.walked += d; if (down('boost') && d > dt * 6.5) did.ran += dt; } } did.at = (did.at || V3()).copy(P.pos); did.turned += Math.abs(angDelta(did.yaw, P.camYaw)); did.yaw = P.camYaw; if (P.dodge > 0) did.dashed = true; } else did.at = null;
+  if (ui.isOpen() || !P.alive || G.zone === 'kharuun') return null;
+  const r = rpgState();
+  return coachTick(dt, { foot, city: G.zone === 'city', story: G.story, step: missions.step(), near: foot ? nearKind(nearIt) : null, far: S.dist ?? 0, flying: G.mode === 'fly', saved: G.savedAt != null && G.time - G.savedAt < 6,
+    walked: did.walked, turned: did.turned, ran: did.ran, dashed: did.dashed, gifts: G.story >= 1, standing: G.story >= 1 && Object.values(r.standing || {}).some(v => v),
+    foe: foot && G.ents.some(e => e.alive && e.kind === 'troop' && hostile(e, P) && e.pos.distanceTo(P.pos) < 30), hurt: P.hp < P.maxHp * .6, medkits: itemCount('medkit') > 0, points: r.points > 0, full: G.fullAt != null && G.time - G.fullAt < 15,
+    mark: id => { const n = G.npcs[id]; if (n && !G.waypoint && n.zone === G.zone) G.waypoint = { zone: n.zone, pos: n.pos, label: n.name || id }; } }, device());
+}
 const heading = () => { cam.getWorldDirection(v3); return Math.atan2(-v3.x, -v3.z); };
 function proj(p, o) { v4.copy(p).applyMatrix4(cam.matrixWorldInverse); const behind = v4.z > 0; const vx = v4.x, vy = v4.y; v4.applyMatrix4(cam.projectionMatrix); const W = innerWidth, H = innerHeight; let x = v4.x, y = v4.y; o.on = !behind && Math.abs(x) < .94 && Math.abs(y) < .9; if (!o.on) { let a = Math.atan2(vy, vx); if (behind && Math.hypot(vx, vy) < 1e-3) a = -Math.PI / 2; const k = Math.min(.92 / Math.max(1e-3, Math.abs(Math.cos(a))), .8 / Math.max(1e-3, Math.abs(Math.sin(a)))); x = Math.cos(a) * k; y = Math.sin(a) * k; o.angle = -a; } o.x = (x * .5 + .5) * W; o.y = (-y * .5 + .5) * H; return o; }
 function hud(dt) {
@@ -289,7 +311,7 @@ function hud(dt) {
   if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy');
   for (const m of [...postMarkers(), ...homeMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) { if (G.waypoint.pos.distanceTo(P.pos) < 150) G.waypoint = null; else mk(G.waypoint.pos, G.waypoint.label, 'way'); }
-  if (G.mode === 'fly' && G.zone !== 'kharuun') { if (G.zone === 'city') { for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
+  if (G.mode === 'fly' && G.zone !== 'kharuun') { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const id in caps) { const c = caps[id]; if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
   if (G.mode === 'foot' && G.zone === 'city') for (const hd of liftMarks(G.handles, pl, placeAt)) mk(v3.copy(hd.pos).setY(hd.pos.y + 2.4).clone(), hd.label, 'lift', hd.lift);
   for (const e of G.ents) if (e.alive && ms.length < 26 && (e.kind === 'troop' ? e.alert && hostile(e, P) && e.pos.distanceTo(P.pos) < 80 : e.kind === 'ship' && G.mode !== 'foot' && e !== G.target && e.faction !== 'civil' && e.pos.distanceTo(P.pos) < 2600)) mk(e.pos, '', hostile(e, P) ? 'enemy' : 'ally');
@@ -297,6 +319,7 @@ function hud(dt) {
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }
   const T = G.target; if (T && (!T.alive || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) ms.push({ ...q, label: T.name, dist: S.target.dist, kind: 'enemy' }); } else S.target = S.lead = null;
   for (let i = 1; i < ms.length; i++) for (let j = 0; j < i; j++) { const a = ms[i], b = ms[j]; if (a.label && b.label && Math.abs(a.x - b.x) < 95 && Math.abs(a.y - b.y) < 36) a.y = b.y + (b.y > H * .7 ? -38 : 38); }
+  S.tip = tips(dt);
   if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
 }
 function radar(h, pl) {
@@ -334,7 +357,7 @@ export function step(dt) {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3'));
     updatePlayer(dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
-    const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } if (hit('act') && it?.f) { audio.sfx('ui'); it.f(); }
+    const it = P.alive && !open ? interaction() : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it; if (hit('act') && it?.f) { audio.sfx('ui'); const k = nearKind(it); if (k) coachDid(k); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); musicTick(dt);
   }
@@ -365,7 +388,7 @@ function frame(t) {
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
   audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
-  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) setTimeout(() => ui.banner('Halden Terrace', 'You are Carnivorous. It is a family name.'), 900); document.getElementById('hud').hidden = false;
+  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); veteran(); resetCoach(); Object.assign(did, { walked: 0, turned: 0, ran: 0, dashed: false, at: null, yaw: P.camYaw }); G.fullAt = G.savedAt = null; missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) { setTimeout(() => ui.banner('Halden Terrace', 'Carnivorous, pilot. The name came with the papers.'), 900); setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200); } document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
 function prunePaths() {

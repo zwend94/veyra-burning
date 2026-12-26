@@ -65,7 +65,7 @@ node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
-# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata}.mjs
+# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata,onboarding}.mjs
 # Job logic without a browser (page and engine stubbed, not playtests): node tests/jobflight.mjs (fights are not won by leaving), node tests/jobplay.mjs (faction, tier and arc jobs, every approach and ending)
 # HANDOFF.md says which jobs have never run and which fail
 ```
@@ -147,7 +147,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Offline.** `sw.js` is network first, except vendored files, which are cache first: raise `VERSION` in it when those change. It is not registered on 127.0.0.1, where the tests serve the game.
 
-**Opening, trade and side quests.** `deadweight.js` is the opening flight (with `hints.js`, control prompts in the player's input style); `economy.js` (pure logic) and `trade.js` are the six markets; `quests.js` holds the five side quests; `contracts.js` the daily and weekly contracts (drawn from the UTC date); `photo.js` photo mode. `crowd.js` also holds routines, witnesses and who is out of doors.
+**Opening, trade and side quests.** `deadweight.js` is the opening flight (with `hints.js`, control prompts in the player's input style); `coach.js` the tips for a new player on foot (pure; `G.flags.tips`; `main.js tips` feeds it, `coachDid` marks what was done); `economy.js` (pure logic) and `trade.js` are the six markets; `quests.js` holds the five side quests; `contracts.js` the daily and weekly contracts (drawn from the UTC date); `photo.js` photo mode. `crowd.js` also holds routines, witnesses and who is out of doors.
 
 **Deep levels** (`deeplevels.js`, `deeplife.js`): three `under` places along the long drain south of the Undercroft at y -848 (Sumpward Reach, Culvert Cross, Stillwater), joined to the Undercroft by a culvert through a gap in its south wall, with lifts to the Sump, Keelside and Halden. Two syndicate dens (the Brass Hand, the Gutter Choir), the Listener hall gated on `G.flags.hush` (push, pull and leap puzzle; jetpack off inside), jobs `deepdebt` and `deepflood`. State in `G.flags.deepl`.
 
