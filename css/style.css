@@ -422,3 +422,9 @@ body.touch[data-mode="foot"][data-tip~="act"] .tb[data-act="act"], body.touch[da
   .banner, .bar.focus.ready .trk, #tl-thr, .tb { animation: none !important; }
   .toast, .fade { transition-duration: .01s !important; }
 }
+
+/* Objective controls stay above the touch look layer without intercepting the world. */
+body.touch #hud:has(.objective-restore), body.touch #hud:has(.objective-hide) { z-index: 9; }
+.objective-restore, .objective-hide { pointer-events: auto; touch-action: manipulation; min-height: 44px; }
+.objective-restore { align-self: flex-start; }
+.obj .objective-hide { grid-column: 1 / -1; justify-self: end; }
