@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Dot takeover: Sump checkpoint fixture (PR #57)
+
+- Base: `b9058a9`, clean checkout on `codex/consolidated-development`. Added optional `--from-sump` and `--quiet-exit-only` modes to the existing Kindling fixture. The default path and its clerk/guard assertions are unchanged. The named shortcut retains the accepted seed and reward, restores step 3 at the Court with the loud choice recorded, and checks flight, report, progress, relationship, precise payout and service. It is a suffix check, not a replacement for the full arc.
+- `node --check tests/kindling.cjs` passed. `node tests/jobplay.mjs` passed including the new real mission-logic regression for the Sump checkpoint and preserved 355-credit quote. `node tests/suite.cjs --tier=1 node-jobplay node-jobflight node-saves --json` passed all four jobs (including syntax) on the patch. The stubbed mission regression does not prove browser play.
+- Browser setup blocked: Playwright's local Chromium executable was missing; the system Chromium wrapper could not find its binary; the Playwright Headless Shell download returned HTTP 403. The branch Vercel preview redirected to protected login. Running `node tests/kindling.cjs --from-sump --quiet-exit-only` exited 1 at browser launch (Chrome distribution missing), without reaching any game assertions. Hardware-backed Chromium and the remaining RPG/Kharuun browser gates are unverified. No gameplay code, ceilings, baseline or release changes.
+
 ## Quiet Exit and Connected World preparation (PR #57)
 
 - **Quiet Exit, `4d1a1a0`.** A Chromium diagnostic replay reached the Court after pursuit heat cleared and showed four required guards still alive and passive. The heat reset now preserves scripted hostility on mission troops. `node tests/jobflight.mjs` passed, including the new patrol-versus-objective regression. The corrected browser replay stayed on the Court deck and advanced from the guards to “Fly the family down to the Sump”. The 105-second drive cap stopped the replay en route. Quiet Exit completion, the remaining Kindling jobs and relationship acceptance remain open.
