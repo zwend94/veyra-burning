@@ -15,6 +15,10 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
     failed ||= !pass;
   };
   const button = name => page.getByRole('button', { name, exact: true });
+  const reloadTitle = async () => {
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  };
   const boot = async name => {
     if (w) await button(name).tap(); else await button(name).click();
     const empty = page.getByRole('button', { name: /2 Empty/ });
@@ -40,7 +44,7 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
       const dismiss = button('Hide this tip');
       await dismiss.tap();
       check(!await tip.isVisible(), 'tapping Got it dismisses the tip');
-      await page.reload();
+      await reloadTitle();
       await boot('Continue');
       await advance(4);
       check(!await contains('Left thumb') && await page.evaluate(() => VB.G.flags.tips?.move === 'done'), 'Continue retains the touch dismissal');
@@ -74,8 +78,12 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
       return marker && pilot.walk(() => marker.pos, () => new RegExp(re).test(B.prompt()), 40);
     }, re);
     check(await approach('Talk to Odessa'), 'walked to Odessa from the starting position');
-    await advance(2);
-    check(await contains('Talk'), 'the contextual Talk tip appears at Odessa');
+    const atOdessa = await page.evaluate(() => {
+      const talkTip = () => document.querySelector('.tip[data-id="talk"]:not([hidden])');
+      for (let i = 0; i < 40 && /Talk to Odessa/.test(B.prompt()) && !talkTip(); i++) B.sim(.1);
+      return { prompt: B.prompt(), visible: !!talkTip(), shown: VB.G.flags.tips?.talk };
+    });
+    check(/Talk to Odessa/.test(atOdessa.prompt) && atOdessa.visible && await contains('Talk'), 'the contextual Talk tip appears at Odessa ' + JSON.stringify(atOdessa));
     await page.evaluate(() => { B.tap('KeyE'); B.sim(.1); });
     check(await page.evaluate(() => VB.ui.isOpen()), 'E opens Odessa’s dialogue');
     if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot('takeover-odessa-desktop');
@@ -94,15 +102,14 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
     const boarded = await page.evaluate(() => { B.tap('KeyE'); B.sim(.2); return VB.G.mode === 'fly'; });
     check(boarded && !await contains('Board your ship'), 'E boards the Kestrel and hides the Board tip');
 
-    await page.reload();
+    await reloadTitle();
     await boot('Continue');
     await advance(4);
     const saved = await page.evaluate(() => VB.G.flags.tips);
     check(['move', 'look', 'talk', 'board'].every(id => saved?.[id] === 'done'), 'Continue retains learned tips');
     check(!await contains('W A S D') && !await contains('Look around') && !await contains('Board your ship'), 'mastered tips stay out of the HUD after Continue');
 
-    await page.reload();
-    await page.waitForTimeout(220);
+    await reloadTitle();
     await button('Settings').click();
     await page.waitForTimeout(200);
     const row = page.locator('.settings .row').filter({ hasText: 'Tips for new players' });
