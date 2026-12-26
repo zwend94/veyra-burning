@@ -2,6 +2,7 @@
 // engine keeps the existing drive input and parked collision paths.
 import { G, THREE, V3, clamp, damp } from './core.js';
 import { zoneRoot, groundAt, pushOut, solid } from './world.js';
+import { groundRecord, cleanParking, parkGround } from './vehicle-state.js';
 
 const models = new Map();
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), dir = V3(), before = V3(), sample = V3();
@@ -52,6 +53,53 @@ export function makeGround(id, zone, pos, yaw) {
     parked: true, vel: V3(), thr: 0, boost: 1, heat: 0, flames: [], bank: 0 };
   syncGround(v); setGroundBox(v); zoneRoot(zone).add(group); G.vehicles.push(v);
   return v;
+}
+
+// Validate a saved pose against the active world's actual support and clearance,
+// not the fact that its coordinates happened to parse. An unreachable or blocked
+// imported parking record is recovered at the content's established parking bay.
+export function validGroundParking(def, zone, pose, exclude = null) {
+  const p = cleanParking(pose);
+  if (!def || !p || G.zone !== zone) return false;
+  const [x, y, z] = p.pos, D = def.spec, bottom = y - D.rest;
+  const [w, l] = D.half || [D.r * .27, D.r * .7], c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+  const floor = def.support(x, z, y + 1.4);
+  if (!Number.isFinite(floor) || Math.abs(floor - bottom) >= 1.4) return false;
+  for (const [sx, sz] of corners) {
+    const h = def.support(x + sx * w * c + sz * l * s, z - sx * w * s + sz * l * c, y + 1.4);
+    if (!Number.isFinite(h) || h - floor > (def.maxRise ?? Infinity) || floor - h > (def.maxDrop ?? Infinity)) return false;
+  }
+  const dx = Math.abs(c) * w + Math.abs(s) * l, dz = Math.abs(s) * w + Math.abs(c) * l;
+  const body = D.parkHeight ?? D.bodyHeight ?? D.rest + .5;
+  return !solid(x, floor + body / 2, z, Math.max(dx, dz), body / 2)
+    .some(o => o !== exclude && !o.foot && o.y1 > floor + .08 && o.y0 < floor + body &&
+      o.x1 > x - dx && o.x0 < x + dx && o.z1 > z - dz && o.z0 < z + dz);
+}
+export function makeOwnedGround(id, zone, owner, home) {
+  if (groundRecord(G.flags, owner.planet, owner.id)?.type !== id) return null;
+  const existing = G.vehicles.find(v => v.groundOwner?.planet === owner.planet && v.groundOwner?.id === owner.id);
+  if (existing) return existing.zone === zone && existing.type === id ? existing : null;
+  const def = groundFor(zone, id), record = groundRecord(G.flags, owner.planet, owner.id), saved = record.park;
+  const valid = validGroundParking(def, zone, saved);
+  const pose = valid ? cleanParking(saved) : cleanParking(home);
+  if (saved && !valid) delete record.park;
+  if (!pose || !def) return null;
+  const v = makeGround(id, zone, V3(...pose.pos), pose.yaw);
+  v.groundOwner = { ...owner };
+  return v;
+}
+export function recordGroundParking(v) {
+  if (!v?.groundOwner || !v.parked) return false;
+  const pose = { pos: v.pos.toArray(), yaw: new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y };
+  if (!validGroundParking(v.groundDef, v.zone, pose, v.box)) return false;
+  return parkGround(G.flags, v.groundOwner.planet, v.groundOwner.id, pose);
+}
+export function recallOwnedGround(v, home) {
+  if (!v?.groundOwner || groundRecord(G.flags, v.groundOwner.planet, v.groundOwner.id)?.type !== v.type || !v.parked || G.veh === v || !validGroundParking(v.groundDef, v.zone, home, v.box)) return false;
+  const pose = cleanParking(home);
+  v.pos.set(...pose.pos); v.q.setFromAxisAngle(UP, pose.yaw); v.vel.set(0, 0, 0); v.thr = v.wy = 0;
+  syncGround(v); setGroundBox(v);
+  return recordGroundParking(v);
 }
 
 // Every registered type supplies terrain support. Check the centre and footprint;

@@ -32,7 +32,7 @@ The proposed openings are Footings east wall x −981.5 to −978.5 at z 1434–
 
 ## Shared factory checkpoint (PR #57)
 
-The existing Dustrunner is the first model registered through `js/ground.js`; model and wheel animation stay in `khrover.js`. The new registry, generic boarding, parked collision, supported footprint and bounded surface clearance have Node checks, including a disposable second-surface ramp. No new road, opening, speeder, traffic or production geometry was added. Legacy `flags.kharuun.rover` remains the ownership record and the vehicle still respawns at its existing location. The [interface](../CONTRACT.md#registered-ground-vehicle-foundation-partial) leaves parking persistence, actual road/map/transit connections and release budgets gated. See [QA_REPORT.md](../QA_REPORT.md) for the evidence and required browser checks.
+The existing Dustrunner is the first model registered through `js/ground.js`; model and wheel animation stay in `khrover.js`. The new registry, generic boarding, parked collision, supported footprint and bounded surface clearance have Node checks, including a disposable second-surface ramp. No new road, opening, speeder, traffic or production geometry was added. Legacy `flags.kharuun.rover` remains readable; optional planetary ground ownership now records voluntary parking, restores one rover and supports recall at the existing Ashwater yard. The recovery point moved one metre within the yard to clear actual collision boxes. The [interface](../CONTRACT.md#registered-ground-vehicle-foundation-partial) leaves new vehicle content, actual road/map/transit connections and release budgets gated. See [QA_REPORT.md](../QA_REPORT.md) for the evidence and required browser checks.
 
 ## First playable slice
 

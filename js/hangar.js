@@ -9,7 +9,9 @@ import { stat, vendorMul } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
-import { orbitFor, surfaceFor } from './universe.js';
+import { orbitFor, surfaceFor, allPlanets } from './universe.js';
+import { ownedShips, ownsShip, grantShip, vehicleRoster } from './vehicle-state.js';
+import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
 
@@ -20,7 +22,7 @@ const ROLE = ['Primary', 'Secondary', 'Accent'];
 const yard = () => Object.keys(VEH).filter(k => VEH[k].price > 0 && VEH[k].space);
 const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
 const numbers = (k, c) => rating(spec(VEH[k], c), G.upgrades, stat);
-const owns = k => G.owned.includes(k);
+const owns = k => ownsShip(G, k);
 const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
 const here = () => G.api.place?.(G.api.dockedAt?.());
 
@@ -145,7 +147,7 @@ export function openHangar(tab = 'fleet') {
   function fleet() {
     $('h3', '', body, 'Your ships');
     const list = $('div', 'list', body);
-    for (const k of G.owned) {
+    for (const k of ownedShips(G)) {
       if (!VEH[k]) continue; const r = numbers(k, fitOf(G, k)), card = $('div', 'card' + (k === view.sel ? ' on' : ''), list);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, k === G.ship ? 'On the pad' : 'Stored');
       $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, hold ${r.hold}`);
@@ -205,7 +207,7 @@ export function openHangar(tab = 'fleet') {
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
       const buy = button(acts, own ? 'Owned' : 'Buy', 'btn small', 'buy-' + k, () => {
-        if (buy.disabled || !spend(price)) return; G.owned.push(k); fitOf(G, k); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
+        if (buy.disabled || owns(k) || !spend(price)) return; if (!grantShip(G, k, VEH)) { G.credits += price; return; } fitOf(G, k); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
       });
       buy.disabled = own || G.credits < price;
     }
@@ -228,6 +230,19 @@ export function openHangar(tab = 'fleet') {
       const sw = $('div', 'sw', card); $('small', '', card, `Respray ${Cars.RESPRAY} cr`);
       for (const [name, n] of PALETTE) { const c = button(sw, null, 'btn chip', `r${i}-${n}`, () => done(Cars.respray(car, n))); c.style.background = hex(n); c.title = name; c.setAttribute('aria-label', name); c.setAttribute('aria-pressed', car.c === n); c.disabled = G.credits < Cars.RESPRAY; }
     });
+    // The same ownership view includes surface-bound vehicles, but they do
+    // not consume aircar bays or use the ship/aircar call and sale buttons.
+    const ground = vehicleRoster(G).filter(v => v.kind === 'ground');
+    if (ground.length) {
+      $('h3', '', body, 'Owned ground vehicles');
+      for (const v of ground) {
+        const surface = [...allPlanets()].find(p => p.id === v.planet);
+        const name = groundFor(surface?.zone || v.planet, v.type)?.spec?.name || v.type;
+        const card = $('div', 'card', body), b = $('b', '', card);
+        $('span', '', b, name); $('span', '', b, surface?.name || v.planet);
+        $('small', '', card, v.park ? 'Last parked location saved on this world.' : 'Available at its local recovery bay.');
+      }
+    }
     if (g.bays < Cars.BAYS[1]) button($('div', 'sw', body), `Rent another bay (${Cars.bayPrice()} cr)`, 'btn', 'bay', () => done(Cars.addBay())).disabled = G.credits < Cars.bayPrice();
   }
   const draw = () => sh.redraw(body, () => {

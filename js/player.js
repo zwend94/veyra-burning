@@ -2,7 +2,8 @@
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
-import { makeGround, setGroundBox, driveGround } from './ground.js';
+import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
+import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
@@ -126,7 +127,8 @@ export function exitRover() {
 
   v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
   P.body.p.copy(exit); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(exit).y += 1.1; audio.engine(false); audio.sfx('dock');
-  const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
+  const parked = recordGroundParking(v);
+  const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl); else if (parked) G.api.save?.();
 }
 function driveRover(dt) {
   const v = G.veh, D = v.D;
@@ -136,7 +138,7 @@ function driveRover(dt) {
 
 export const myShip = () => G.vehicles.find(v => v.owned && !v.ground);
 export function setShip(type) {
-  const o = myShip(); G.ship = type; if (!G.owned.includes(type)) G.owned.push(type); if (!o) return;
+  const o = myShip(); G.ship = type; grantShip(G, type, VEH); if (!o) return;
   const flying = G.veh === o, yaw = new THREE.Euler().setFromQuaternion(o.q, 'YXZ').y, p = o.pos.clone(); if (o.parked) p.y += VEH[type].rest - o.D.rest; const n = makeVehicle(type, o.zone, p, yaw, true); n.vel.copy(o.vel); n.thr = o.thr; n.parked = o.parked; removeVehicle(o); if (flying) { G.veh = n; }
 }
 export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.shield = v.shieldMax; v.missiles = rack(v); } }

@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Vehicle ownership and recovery checkpoint (PR #57)
+
+- Base `9eac867`. Two save regressions failed before the patch: a selected older hull missing from the owned list was not retained, duplicates persisted, and malformed optional parking survived parsing. The shared vehicle-state interface now preserves canonical ship and aircar records, provides one roster, and stores validated planet-local ground ownership/parking. Existing legacy Dustrunner ownership migrates to one record, keeping format 2 and its old flag. Both regressions pass.
+- Real Kharuun lifecycle Node check loads and disposes the existing scene, restores one Dustrunner and its board handle at the saved parking coordinates, exposes its map row, recalls it to the yard and removes the handles/vehicle on departure. The old yard point (16, 0, -27) failed the shipped scene's actual collision check; the corrected point (16, 0, -26) clears the boxes. No geometry was changed. Ground parking is saved on voluntary dismount, invalid/blocked imported poses recover to the existing bay, and recall does not use aircar storage. The hangar roster reads existing ship ownership and shows registered ground vehicles separately.
+- `node tests/suite.cjs --tier=1 node- --json` passed all 25 jobs including syntax, new shared ownership tests, saves, hangar, fleet, the expanded ground controller/lifecycle fixture and existing RPG/universe tests. No Chromium retry, live browser validation, new Veyra corridor construction, baseline changes or production deploy.
+
 ## Registered ground vehicle foundation (PR #57)
 
 - Base `554de04`. Reproduced a real controller defect: passing the Dustrunner to the generic boarding entry set `G.mode` to `fly`. It now uses the ground path and rejects wrong-zone boarding. Kharuun registers its existing model/terrain; wheel motion remains in that content module. The shared `js/ground.js` factory, drive step, parked box refresh and support policy are reused by a disposable second-surface model. The aircraft path and legacy Dustrunner ownership flag are preserved.

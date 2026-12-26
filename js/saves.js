@@ -1,6 +1,7 @@
 // Three save slots in localStorage, format 2: reading, checking, backups and recovery. Pure logic, no engine imports; main.js says what a save holds.
 // Keep the format number at 2 and only add optional fields: builds already in use refuse any other number, and their players would lose the slot from view.
 import { cleanMods, cleanFleet } from './fleet.js';
+import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
@@ -87,14 +88,22 @@ export function upgrade(o, ships) {
     const fixed = localStep(kharuun, 5, ['cut', 'rigged']);
     if (plain(kharuun.act2)) fixed.act2 = localStep(kharuun.act2, 6, ['deal', 'fight']);
     else delete fixed.act2;
+    if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);
     s.flags.kharuun = fixed;
+    // The existing acquisition flag stays readable by earlier format-2 builds.
+    if (fixed.rover === true) claimGround(s.flags, 'kharuun', 'dustrunner', 'rover');
+    if (groundRecord(s.flags, 'kharuun', 'dustrunner')?.type === 'rover') fixed.rover = true;
   }
   for (const f of ['upgrades', 'cargo']) if (s[f]) s[f] = Object.fromEntries(Object.entries(s[f]).filter(([, v]) => Number.isFinite(v)));
   if ('heat' in s) { if (Number.isFinite(s.heat)) s.heat = Math.max(0, Math.min(5, s.heat)); else delete s.heat; } // wanted level: optional, and not worth losing a save over
   if ('hstep' in s && !(Number.isInteger(s.hstep) && s.hstep >= 0)) delete s.hstep; // calling checkpoint: optional
   { const j = s.job; // the running side job: optional; a bad one is dropped, never fatal
     if ('job' in s && !(plain(j) && typeof j.kind === 'string' && Number.isFinite(j.seed) && Number.isInteger(j.i) && j.i >= 0 && (j.pos == null || (Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite))))) delete s.job; }
-  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned || ['kestrel'], s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
+  s.owned = ownedShips(s);
+  if (!s.owned.length && known('kestrel')) grantShip(s, 'kestrel', ships);
+  s.ship ||= (s.owned.includes('kestrel') ? 'kestrel' : s.owned[0]);
+  if (s.ship && !s.owned.includes(s.ship)) grantShip(s, s.ship, ships);
+  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned, s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
   return s;
 }
 

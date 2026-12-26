@@ -1,13 +1,14 @@
 // The Dustrunner: a six-wheeled frontier runabout. Pure content (geometry and numbers), like ships.js — no engine imports.
 import { THREE, V3, Kit, mats } from './core.js';
 import { registerGround } from './ground.js';
-import { height } from './khland.js';
+import { height, axisDist, EDGE } from './khland.js';
 
 export const ROVER = {
   name: 'Dustrunner', r: 3.1, half: [1.55, 2.75], rest: .74, cam: 7.2, seatY: 1.28,
   max: 30, boost: 46, boostTime: 4.5, accel: 6.5, turn: 2.35, regen: .22, roll: 1.2,
-  missiles: 0, guns: [], engines: [], hold: 0, space: false, patch: 0,
+  missiles: 0, guns: [], engines: [], hold: 0, space: false, patch: 0, parkHeight: 3.4,
 };
+export const ROVER_HOME = { pos: [16, 0, -26], yaw: -1.6 }; // clear of the existing yard fence/tarp boxes
 export const WHEEL_R = .56; const WHEEL_W = .34;
 
 // -> { group, wheels:[6 meshes], chassis }. Wheels are separate meshes so they can spin and steer.
@@ -46,6 +47,6 @@ export function buildRover(color = 0xb08a5a) {
 
 // Content owns its model and wheel motion; Kharuun supplies continuous terrain.
 registerGround('kharuun', 'rover', {
-  spec: ROVER, build: buildRover, continuous: true, support: (x, z) => height(x, z),
+  spec: ROVER, build: buildRover, continuous: true, support: (x, z) => axisDist(x, z) <= EDGE ? height(x, z) : null,
   animate: (v, speed, dt) => { for (const w of v.wheels) w.rotation.x -= speed * dt / WHEEL_R; },
 });
