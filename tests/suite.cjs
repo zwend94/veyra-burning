@@ -1,21 +1,50 @@
-// Runs the whole test set, three at a time, on a snapshot of the project (so files can be edited meanwhile), and compares it with tests/baseline.json.
-// node tests/suite.cjs            everything (about 5 minutes)
-// node tests/suite.cjs gfx m6     only jobs whose name starts with one of these
-// node tests/suite.cjs --accept   also save the results as the new baseline, only if every selected job passed cleanly
-// VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs   on a slow machine: fewer browsers at once, more seconds per job
+// Runs tests on a snapshot and compares their results with tests/baseline.json.
+// node tests/suite.cjs --tier=1 node-rover --json   syntax and a targeted Node job
+// node tests/suite.cjs --tier=2 primary-fire       selected browser jobs
+// node tests/suite.cjs --tier=3                   full release run
+// Add --accept to a full release run or an explicitly selected legacy prefix run to update the baseline.
+// VB_JOBS=2 VB_TIMEOUT=420 node tests/suite.cjs --tier=3   on a slow machine: fewer browsers at once, more seconds per job
 // Exit code 0 only when every job passed on its first try with valid results and no regression; see tests/runner.cjs.
 // A job that fails is retried once to show whether it is intermittent; a pass on the retry is reported as FLAKY and fails the suite.
 // Logs of every attempt: tests/shots/logs/<job>.<try>.log; the whole result: tests/shots/suite.json.
 const fs = require('fs'), path = require('path'), os = require('os'), { runProc, runSuite } = require('./runner.cjs');
-const args = process.argv.slice(2), accept = args.includes('--accept'), only = args.filter(a => a[0] !== '-');
-const BASE = path.join(__dirname, 'baseline.json'), ROOT = path.join(__dirname, '..'), SNAP = fs.mkdtempSync(path.join(os.tmpdir(), 'veyra-')), T = path.join(SNAP, 'tests'), SHOTS = path.join(T, 'shots');
-const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campaign.cjs', String(n), '300']), ...[1, 2, 3].map(n => ['gfx-' + n, 'gfx.cjs', n + '/3']), ...['factions', 'kindling', 'cantina', 'opening', 'flight', 'nolock', 'moves', 'enemies', 'weapons', 'quality', 'blade', 'saves', 'character', 'hushpowers', 'loose', 'economy', 'hijack', 'encounters', 'npc', 'finds', 'talk', 'map', 'checks', 'liberation', 'safehouse', 'garage', 'silencer', 'journey', 'silt', 'footings', 'liftmarks', 'deeps', 'deadweight', 'trade', 'trials', 'touchfly', 'duel', 'hangar', 'aloft', 'photo', 'deeplevels', 'interiors', 'rooftops', 'bounty', 'arena', 'orbital', 'orbitrespawn', 'kharuun', 'kharuun2', 'underground', 'wildlife'].map(n => [n, n + '.cjs']), ...['heist', 'rescue', 'investigation', 'escort', 'rivalry'].map(n => ['quest-' + n, 'quests.cjs', n]), ...['phone', 'phone-wide', 'tablet', 'tablet-wide'].map(n => ['touch-' + n, 'opentouch.cjs', n]), ...['phone', 'desktop'].map(n => ['budget-' + n, 'budget.cjs', n]), ...['factions', 'relations', 'econ', 'fleet', 'hangar', 'items', 'catalog', 'commerce', 'saves', 'cards', 'contracts', 'deeplevels', 'interiors', 'orbital', 'liftmarks', 'jobflight', 'jobplay', 'mapdata', 'onboarding', 'rover'].map(n => ['node-' + n, n + '.mjs']), ['node-infra', 'infra.cjs'], ['onboarding', 'onboarding.cjs'], ...['phone', 'phone-wide'].map(n => ['onboarding-' + n, 'onboarding.cjs', n]), ...['torn', 'signed'].map(n => ['opening-choice-' + n, 'opening-choice.cjs', n]), ['live-desktop', 'live.cjs', 'desktop'], ['live-phone', 'live.cjs', 'phone'], ['shop', 'shop.cjs'], ['primary-fire', 'primary-fire.cjs'], ['shop-touch', 'shop.cjs', 'touch'], ['hush-1', 'hush.cjs', '1', '300'], ['hush-2', 'hush.cjs', '2', '300'], ['story-a', 'story.cjs', '0', '3'], ['story-b', 'story.cjs', '3', '5'], ['story-c', 'story.cjs', '5', '7'], ['story-d', 'story.cjs', '6', '9']].filter(j => !only.length || only.some(o => j[0].startsWith(o)));
+const args = process.argv.slice(2), accept = args.includes('--accept'), json = args.includes('--json');
+const only = args.filter(a => !a.startsWith('-'));
+const tiers = args.filter(a => a.startsWith('--tier='));
+const tier = tiers.length ? tiers[0].slice('--tier='.length) : only.length ? 'selected' : '1';
+const BASE = path.join(__dirname, 'baseline.json'), ROOT = path.join(__dirname, '..');
+const OUTPUT = path.join(__dirname, 'shots');
+const started = Date.now();
+const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campaign.cjs', String(n), '300']), ...[1, 2, 3].map(n => ['gfx-' + n, 'gfx.cjs', n + '/3']), ...['factions', 'kindling', 'cantina', 'opening', 'flight', 'nolock', 'moves', 'enemies', 'weapons', 'quality', 'blade', 'saves', 'character', 'hushpowers', 'loose', 'economy', 'hijack', 'encounters', 'npc', 'finds', 'talk', 'map', 'checks', 'liberation', 'safehouse', 'garage', 'silencer', 'journey', 'silt', 'footings', 'liftmarks', 'deeps', 'deadweight', 'trade', 'trials', 'touchfly', 'duel', 'hangar', 'aloft', 'photo', 'deeplevels', 'interiors', 'rooftops', 'bounty', 'arena', 'orbital', 'orbitrespawn', 'kharuun', 'kharuun2', 'underground', 'wildlife'].map(n => [n, n + '.cjs']), ...['heist', 'rescue', 'investigation', 'escort', 'rivalry'].map(n => ['quest-' + n, 'quests.cjs', n]), ...['phone', 'phone-wide', 'tablet', 'tablet-wide'].map(n => ['touch-' + n, 'opentouch.cjs', n]), ...['phone', 'desktop'].map(n => ['budget-' + n, 'budget.cjs', n]), ...['factions', 'relations', 'econ', 'fleet', 'hangar', 'items', 'catalog', 'commerce', 'saves', 'cards', 'contracts', 'deeplevels', 'interiors', 'orbital', 'liftmarks', 'jobflight', 'jobplay', 'mapdata', 'onboarding', 'rover'].map(n => ['node-' + n, n + '.mjs']), ['node-infra', 'infra.cjs'], ['onboarding', 'onboarding.cjs'], ...['phone', 'phone-wide'].map(n => ['onboarding-' + n, 'onboarding.cjs', n]), ...['torn', 'signed'].map(n => ['opening-choice-' + n, 'opening-choice.cjs', n]), ['live-desktop', 'live.cjs', 'desktop'], ['live-phone', 'live.cjs', 'phone'], ['shop', 'shop.cjs'], ['primary-fire', 'primary-fire.cjs'], ['shop-touch', 'shop.cjs', 'touch'], ['hush-1', 'hush.cjs', '1', '300'], ['hush-2', 'hush.cjs', '2', '300'], ['story-a', 'story.cjs', '0', '3'], ['story-b', 'story.cjs', '3', '5'], ['story-c', 'story.cjs', '5', '7'], ['story-d', 'story.cjs', '6', '9']];
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 
-const jobs = LIST.map(([name, file, ...a]) => {
+const eligible = LIST.filter(([name, file]) => {
+  if (tier === '1') return name === 'syntax' || name.startsWith('node-');
+  if (tier === '2') return file?.endsWith('.cjs') && !name.startsWith('node-');
+  return true;
+});
+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3'].includes(a))
+  .map(a => `unknown option ${a}`);
+if (tiers.length > 1) errors.push('choose one tier');
+if (tier === '2' && !only.length) errors.push('Tier 2 requires browser job prefixes');
+if (tier === '3' && only.length) errors.push('Tier 3 runs the full suite and takes no prefixes');
+if (accept && (tier === '1' || tier === '2')) errors.push('--accept requires --tier=3 or an explicit legacy prefix selection');
+for (const prefix of only) {
+  if (!prefix || !eligible.some(([name]) => name.startsWith(prefix))) errors.push(`no eligible job matches ${prefix}`);
+}
+if (errors.length) {
+  const error = errors.join('. ');
+  if (json) console.log(JSON.stringify({ tier, error, exitCode: 2, artifacts: null }));
+  else console.error(error);
+  process.exit(2);
+}
+const selected = eligible.filter(([name]) => (tier === '1' && name === 'syntax') ||
+  (only.length ? only.some(prefix => name.startsWith(prefix)) : tier === '3'));
+const SNAP = fs.mkdtempSync(path.join(os.tmpdir(), 'veyra-')), T = path.join(SNAP, 'tests'), SHOTS = path.join(T, 'shots');
+const jobs = selected.map(([name, file, ...a]) => {
   if (name === 'syntax') return { name, baseKey: name, exec: async () => { // every module through node --check, each bounded
     const rs = [], out = []; for (const f of fs.readdirSync(path.join(SNAP, 'js')).filter(f => f.endsWith('.js'))) { const r = await runProc('node', ['--check', '--input-type=module'], { stdin: fs.readFileSync(path.join(SNAP, 'js', f)), timeoutMs: 30000, env }); rs.push(r); if (r.kind !== 'pass') out.push(`FAIL ${f} (${r.kind})\n${r.out}`); }
     if (!rs.length) return { kind: 'fail', code: 1, signal: null, out: 'FAIL no modules found', ms: 0 };
@@ -31,15 +60,44 @@ const jobs = LIST.map(([name, file, ...a]) => {
 });
 
 (async () => {
-  let code = 1;
+  let code = 1, summary, error, artifacts = null;
   try {
-    for (const d of ['index.html', 'css', 'js', 'assets', 'tests']) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
+    const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
+    const files = needsBrowser ? ['index.html', 'css', 'js', 'assets', 'tests'] : ['js', 'tests'];
+    for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
     fs.mkdirSync(SHOTS, { recursive: true });
-    ({ code } = await runSuite({ jobs, shots: SHOTS, baseline: BASE, accept, parallel: +process.env.VB_JOBS || 3 }));
-  } catch (e) { console.log('BAD   suite error: ' + e.stack); code = 1; }
+    ({ code, summary } = await runSuite({
+      jobs, shots: SHOTS, baseline: BASE, accept, parallel: +process.env.VB_JOBS || 3,
+      log: json ? () => {} : console.log,
+    }));
+  } catch (e) { error = e.message; code = 1; }
   finally {
-    try { if (fs.existsSync(SHOTS)) { for (const f of ['logs', 'suite.json']) fs.rmSync(path.join(__dirname, 'shots', f), { recursive: true, force: true }); fs.cpSync(SHOTS, path.join(__dirname, 'shots'), { recursive: true }); } } catch (e) { console.log('BAD   could not copy results: ' + e.message); code = code || 1; }
+    try {
+      if (fs.existsSync(SHOTS)) {
+        for (const f of ['logs', 'suite.json']) fs.rmSync(path.join(OUTPUT, f), { recursive: true, force: true });
+        fs.cpSync(SHOTS, OUTPUT, { recursive: true });
+        artifacts = { directory: OUTPUT, logs: path.join(OUTPUT, 'logs'),
+          report: summary?.jobs ? path.join(OUTPUT, 'suite.json') : null };
+      }
+    } catch (e) { error = 'could not copy results: ' + e.message; code = 1; }
     fs.rmSync(SNAP, { recursive: true, force: true });
   }
+  if (json) {
+    const records = summary?.jobs || [];
+    const byStatus = summary?.byStatus || {};
+    console.log(JSON.stringify({
+      tier, exitCode: code, durationMs: Date.now() - started,
+      total: summary?.total ?? jobs.length, passed: summary?.passed ?? 0,
+      failed: records.filter(r => r.status !== 'pass').length, byStatus,
+      timedOutAttempts: records.reduce((n, r) => n + r.attempts.filter(a => a.kind === 'timeout').length, 0),
+      failures: records.filter(r => r.status !== 'pass').map(r => ({
+        name: r.name, status: r.status, reasons: r.problems, notes: r.notes,
+        durationMs: r.attempts.reduce((ms, a) => ms + a.ms, 0), attempts: r.attempts,
+      })),
+      unavailable: records.flatMap(r => r.unavailable.map(reason => ({ name: r.name, reason }))),
+      interrupted: summary?.interrupted ?? null, baselineUpdate: summary?.accept ?? null,
+      error: error || summary?.error || null, artifacts,
+    }));
+  } else if (error) console.error('BAD   ' + error);
   process.exitCode = code;
 })();

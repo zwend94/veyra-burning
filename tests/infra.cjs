@@ -166,9 +166,23 @@ function e2e() {
   const base = path.join(C, 'tests', 'baseline.json'), before = fs.readFileSync(base, 'utf8');
   const sh = (args, env = {}) => spawnSync(process.execPath, [path.join(C, 'tests', 'suite.cjs'), ...args], { encoding: 'utf8', timeout: 240000, env: { ...process.env, ...env } });
   let r = sh(['node-fleet', 'node-items']); ok(r.status === 0, `healthy jobs pass through the real suite (exit ${r.status})`);
+  const read = r => { try { return JSON.parse(r.stdout); } catch { return {}; } };
+  let selected = sh(['--tier=1', 'node-fleet', '--json']), report = read(selected);
+  ok(selected.status === 0 && report.total === 2 && report.passed === 2 && report.failures?.length === 0
+    && report.durationMs > 0 && report.artifacts?.report && fs.existsSync(report.artifacts.report),
+    'Tier 1 runs syntax and one selected job and emits a single JSON summary');
+  selected = sh(['--tier=2', '--json']); report = read(selected);
+  ok(selected.status === 2 && report.artifacts === null && /requires/.test(report.error), 'Tier 2 requires a filter');
+  selected = sh(['--tier=1', 'node-fleet', 'unknown-job', '--json']); report = read(selected);
+  ok(selected.status === 2 && report.artifacts === null && /unknown-job/.test(report.error), 'a mistyped filter fails before any job runs');
+
   { const f = path.join(C, 'tests', 'items.mjs'); fs.writeFileSync(f, 'setInterval(() => {}, 1e6); await new Promise(() => {});\n' + fs.readFileSync(f, 'utf8')); } // hangs before its first check
-  r = sh(['node-fleet', 'node-items', '--accept'], { VB_TIMEOUT: '4' });
-  ok(r.status === 1 && /TIME\s+node-items/.test(r.stdout) && fs.readFileSync(base, 'utf8') === before, `a hung job times out, fails the real suite and --accept leaves the baseline (exit ${r.status})`);
+  r = sh(['node-fleet', 'node-items', '--accept', '--json'], { VB_TIMEOUT: '4' });
+  report = read(r);
+  const timeout = report.failures?.find(f => f.name === 'node-items');
+  ok(r.status === 1 && report.passed === 1 && report.failed === 1 && report.timedOutAttempts === 2 && timeout?.status === 'timeout'
+    && timeout.durationMs >= 8000 && timeout.reasons?.length > 0
+    && timeout.attempts.every(a => fs.existsSync(path.join(report.artifacts.directory, a.log))) && fs.readFileSync(base, 'utf8') === before, `a hung job times out, fails the real suite and --accept leaves the baseline (exit ${r.status})`);
   fs.writeFileSync(path.join(C, 'js', 'zz-broken.js'), 'export const = 1;\n');
   r = sh(['syntax', '--accept']); if (!/FAIL\s+syntax/.test(r.stdout)) console.log(r.stdout.slice(-800)); ok(r.status === 1 && /FAIL\s+syntax/.test(r.stdout) && fs.readFileSync(base, 'utf8') === before, `a broken module fails the syntax job and the baseline stays (exit ${r.status})`);
   fs.rmSync(path.join(C, 'js', 'zz-broken.js'));

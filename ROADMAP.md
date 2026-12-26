@@ -348,7 +348,7 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 
 - Players travel between the selected districts without aircraft: each link is driven end to end by input in `ground.cjs`, desktop and phone.
 - Ground vehicles never become aircraft: the test drives off deck edges, up ramps and into lift shafts, and the vehicle never rises above its surface by more than its hover height nor enters `fly` mode.
-- Existing flight and the campaign still work: the full suite against the baseline taken at the milestone's start, with no new failure, flaky job or regression (`node tests/suite.cjs`).
+- Existing flight and the campaign still work: the full suite against the baseline taken at the milestone's start, with no new failure, flaky job or regression (`node tests/suite.cjs --tier=3`).
 - Routes appear correctly on the map: `tests/mapdata.mjs` and `map.cjs` check each road and line, and the map draws no route through walls.
 - Desktop and phone stay within budgets: `budget.cjs phone` and `desktop` show no new failure and no scene more than 10% over the start baseline (the rule Phase 6 uses).
 - Saves: a format 2 save from before the milestone loads (`saves.mjs`, `saves.cjs`), and owned ground vehicles survive save and reload.

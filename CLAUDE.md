@@ -16,7 +16,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 ## Working rules
 
 - **Branches.** Work on a branch cut from the latest `origin/main`, named for the work. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
-- **Testing.** While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
+- **Testing.** Follow the tiers in `AGENT_WORKFLOW.md`. While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
 - **Agents.** See "Delegation".
 - **Session continuity.** Substantial, Duet, parallel-agent, QA, architectural and long-running sessions keep a compact session record, reconciled with Git and test results; trivial fixes and simple queries skip it. See `AGENT_WORKFLOW.md`, "Session continuity".
 - **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
@@ -43,8 +43,9 @@ python3 -m http.server 8000
 for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done
 
 # Everything, three at a time, on a snapshot, compared with tests/baseline.json
-node tests/suite.cjs            # about 5 minutes; add job-name prefixes to narrow it, e.g. gfx m6
-node tests/suite.cjs --accept   # also save the results as the new baseline, only if every selected job passed cleanly
+node tests/suite.cjs --tier=1 node-rover --json  # syntax and selected Node jobs
+node tests/suite.cjs --tier=2 primary-fire      # selected browser jobs
+node tests/suite.cjs --tier=3                   # full release suite, compare with baseline
 node tests/infra.cjs            # the suite's own machinery against hung, killed, flaky and malformed fixtures; no browser; add --e2e for the real suite on a copy
 
 # Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
@@ -160,7 +161,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
 
-**Improving the game.** Work in rounds: run the suite, fix the worst thing it or the screenshots show, rerun, `--accept`, commit. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
+**Improving the game.** Iterate with the jobs that cover the changed gameplay. Follow the release tier when verifying a release. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
 
 **Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
 

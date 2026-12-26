@@ -49,7 +49,7 @@ Budget, phone: at the start commit, geometries reached 901 (limit 550) and textu
 3. Reduce Stillwater's draw calls (`deeplevels.js`) by merging meshes. Do not raise the limit.
 4. Play on a real phone and turn round quickly high above the city. `gpu.js` uploads distant meshes again when they come back into view, which could cause a hitch. To remove it, revert `338b769`.
 5. Make the before and after screenshots for the pull request: `node tests/visual.cjs desktop`, then `phone`, one at a time. For "before", run the same file in a checkout of `fdc7fdb`.
-6. Run `node tests/suite.cjs`, then get the `visual-critic` and `qa-engineer` reviews.
+6. Run `node tests/suite.cjs --tier=3`, then get the `visual-critic` and `qa-engineer` reviews.
 7. Merge only on the owner's word: a push to `main` deploys the live site.
 
 ## For the integration lead
