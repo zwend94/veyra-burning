@@ -66,5 +66,9 @@ for (const [end, re, setup] of [['council', /council/], ['command', /Commander V
   check(`fac_kin4 ending ${end}: recorded`, G.flags.arc?.kin?.end === end, JSON.stringify(G.flags.arc?.kin));
 }
 { const r = play('fac_kin4', { prefer: [/accord/] }); check('fac_kin4: the accord is shut without the trust it needs', !r.err && !r.steps.some(s => /chose "An accord/.test(s)) && G.flags.arc?.kin?.end && G.flags.arc.kin.end !== 'accord', JSON.stringify(G.flags.arc?.kin)); }
+// damaged arc records (a number or text where a table belongs) neither crash nor stall the jobs that write them
+for (const [name, kind, arc, prefer] of [['arc.kin is a number', 'fac_kin1', { kin: 5 }, [/^Pay/]], ['arc.kin.pick is a number', 'fac_kin1', { kin: { at: 0, pick: 1 } }, [/^Pay/]], ['arc.names is text', 'fac_names', { names: 'x' }, []]]) {
+  const r = play(kind, { prefer, setup: G => { G.flags.arc = arc; } }); done(`${kind} with ${name}`, r);
+}
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exitCode = bad ? 1 : 0;

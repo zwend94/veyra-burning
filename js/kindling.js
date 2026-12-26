@@ -15,11 +15,17 @@ const GIVER = [['tamsin'], ['varro'], ['tamsin'], ['tamsin', 'varro']];
 export const ENDS = ['council', 'command', 'accord'];
 const BRIBE = 300;
 
+// a damaged record (a number or text where a table belongs) reads and writes as a fresh one
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export const progress = () => {
-  const k = G.flags.arc?.kin || {};
-  return { at: Number.isInteger(k.at) ? Math.max(0, Math.min(4, k.at)) : 0, end: ENDS.includes(k.end) ? k.end : null, pick: k.pick || {}, heard: !!k.heard };
+  const k = plain(G.flags.arc?.kin) ? G.flags.arc.kin : {};
+  return { at: Number.isInteger(k.at) ? Math.max(0, Math.min(4, k.at)) : 0, end: ENDS.includes(k.end) ? k.end : null, pick: plain(k.pick) ? k.pick : {}, heard: !!k.heard };
 };
-const write = () => { const k = ((G.flags.arc ||= {}).kin ||= { at: 0 }); k.pick ||= {}; return k; };
+const write = () => {
+  if (!plain(G.flags.arc)) G.flags.arc = {};
+  const a = G.flags.arc; if (!plain(a.kin)) a.kin = { at: 0 }; if (!plain(a.kin.pick)) a.kin.pick = {};
+  return a.kin;
+};
 export const isOpen = () => F.rankOf('kindling') > 0 && (G.story || 0) >= 4;
 
 // ---------------------------------------------------------------- what stays afterwards
@@ -125,6 +131,8 @@ export function createKindlingArc(H) {
               s.d.hauler = b.ships('freighter', 'civil', 1, a(), { name: 'Munitions hauler', passive: true });
               s.d.foes = b.ships('lancet', enemy(), 3, off(a(), 120, 40, 90), { spread: 110 });
             }
+            // taken away unbeaten by a trip to Kharuun (its clock stops there): start the fight again
+            if ([...s.d.foes, ...s.d.hauler].some(e => e.removed)) { b.clear(); s.d = {}; return false; }
             // shot down before anybody decided: that was the decision
             if (gone(s.d.hauler)) { write().pick.cargo = 'burn'; write().pick.gone = true; G.api.radio('Commander Varro', 'That was the hauler. So it burns. Come home when the sky is clear.'); return true; }
             if (s.d.foes.some(e => e.alive) || uiOpen() || (s.d.asked && s.t - s.d.asked < 4)) return false;
@@ -213,6 +221,7 @@ export function createKindlingArc(H) {
     const p = progress(); if (!isOpen() || p.end || (id !== 'tamsin' && id !== 'varro')) return [];
     if (id === 'tamsin' && Rel.stage('tamsin') === 'estranged') return [];
     const n = p.at, name = id === 'tamsin' ? 'Tamsin' : 'Commander Varro';
+    if (!GIVER[n]) return [];
     if (GIVER[n].includes(id)) return [{ t: TITLES[n], note: `After the Lid: ${n + 1} of 4`, off: busy, f: later(() => offerJob(name, 'After the Lid', '', makeJob(`fac_kin${n + 1}`))) }];
     return [{ t: id === 'tamsin' ? 'What does the Commander want?' : 'What is Tamsin working on?', f: later(() => say([[name, id === 'tamsin' ? 'Ask her. Long Patience. Wipe your boots.' : 'Something small and careful, on Halden. Go and ask.', 'I will.']])) }];
   }

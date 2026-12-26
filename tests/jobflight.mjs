@@ -42,6 +42,14 @@ function run(kind, away) {
 }
 for (const kind of ['thugs', 'scrappers', 'relay', 'convoy']) for (const away of ['zone', 'kharuun']) run(kind, away);
 
+// the Kindling hauler: a trip to Kharuun after its escort is up must not decide "burn"
+{
+  G.ents.length = 0; Object.assign(G, { flags: { fac: { in: ['kindling'] } }, story: 99, zone: 'space', credits: 0 });
+  missions.start(0, { job: { kind: 'fac_kin2', seed: 5, i: 0 } });
+  const m = missions.markers().find(x => x.kind === 'job'); me = m.pos.clone(); G.zone = m.zone; tick();
+  const up = live().length; combat.clearZone(); G.zone = 'kharuun'; tick(); G.zone = m.zone; tick();
+  check('fac_kin2: a Kharuun trip does not burn the hauler', up > 0 && !G.flags.arc?.kin?.pick?.cargo && live().length === up, `(${up} up, pick ${JSON.stringify(G.flags.arc?.kin?.pick)}, ${live().length} back)`);
+}
 // unchanged: a fight beaten without leaving still finishes, and a death still rewinds the job
 G.ents.length = 0; Object.assign(G, { flags: {}, story: 99, zone: 'city', credits: 0 });
 missions.start(0, { job: { kind: 'thugs', seed: 3, i: 0 } });

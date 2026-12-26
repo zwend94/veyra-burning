@@ -129,7 +129,7 @@ export function needs(f) {
   const rank = rankOf(f), step = rank && STEPS[rank]; if (!step) return [];
   const out = [{ key: 'stand', label: 'Standing', have: Math.round(standing(f)), need: step.stand }, { key: 'service', label: 'Service', have: serviceOf(f), need: step.service }];
   if (step.level) out.push({ key: 'level', label: 'Level', have: R.rpgState().level, need: step.level });
-  if (rank === 3 && f === 'kindling') out.push({ key: 'arc', label: 'After the Lid', have: G.flags.arc?.kin?.end ? 1 : 0, need: 1 });
+  if (rank === 3 && f === 'kindling') out.push({ key: 'arc', label: 'After the Lid', have: ['council', 'command', 'accord'].includes(G.flags.arc?.kin?.end) ? 1 : 0, need: 1 }); // kindling.js ENDS
   return out.map(n => ({ ...n, ok: n.have >= n.need }));
 }
 export const canPromote = f => { const n = needs(f); return n.length > 0 && n.every(q => q.ok); };

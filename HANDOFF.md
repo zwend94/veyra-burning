@@ -28,7 +28,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 
 **Not tested in a browser:** seven of the eight faction contracts (only the first Kindling one is played), elite jobs and the space hazard job, crowd lines, rumours, faction codex pages, the `command` ending, the "Turn them", "Pay" and "Talk" approaches, arc and faction effects on prices, the arc after the Meridian has fallen (`G.flags.won`). Of these, the contracts, the tier jobs, every approach and all three endings now pass a Node logic run (`tests/jobplay.mjs`), which finds crashes, dead ends and missing pay but is not play.
 
-**Defects found and fixed here:** drops hidden behind lift or hangar prompts and on cut-off walk nodes; faction and tier fights completing when the player left the zone; markers staying on a collected spot or a fallen guard; defenders scattered across a district; the hauler destroyed by stray fire; joining the Dominion not estranging a close Tamsin.
+**Defects found and fixed here:** (2026-12-26) fights won by leaving the zone; damaged `arc` records that crashed or repeated radio lines; the `fac_kin2` hauler burned by a Kharuun trip; rejoining the Dominion after an apology not estranging Tamsin (`QA_REPORT.md`, "Living RPG: fights won by leaving"). Earlier: drops hidden behind lift or hangar prompts and on cut-off walk nodes; faction and tier fights completing when the player left the zone; markers staying on a collected spot or a fallen guard; defenders scattered across a district; the hauler destroyed by stray fire; joining the Dominion not estranging a close Tamsin.
 
 **Preexisting, reproduced and fixed (2026-12-26):** a `kill` step finished when the player left its zone, so ordinary board jobs were finishable by flight, and held faction fights too by way of Kharuun (`QA_REPORT.md`, "Living RPG: fights won by leaving"). The same pattern outside `kill()` (the `fac_kin2` hauler after a Kharuun trip, the heist's strongroom guards) is read in the code, not reproduced or fixed. Still preexisting and not reproduced: the shared `interact` step's marker stays on the first of several spots.
 
@@ -37,8 +37,8 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 **Exact remaining steps:**
 1. Done: the owner's roadmap amendment is reconciled (above); these steps keep their order.
 2. In a session with a browser: follow `docs/BROWSER_VERIFICATION.md` (setup, order, how to sort failures, the new checks to write, touch). It covers what "Not tested in a browser" lists, the Factions tab and choice dialogues on touch, and the 2026-12-26 fix.
-3. Independent `qa-engineer` review (`AGENT_WORKFLOW.md`); none has been done.
-4. Full suite against the baseline above, budgets; record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
+3. Done 2026-12-26: one independent code review (no browser). Its confirmed findings are fixed; four are left for the owner (ambush crews all thugs, faction gear after leaving, leaving mid-arc, lore wording; `QA_REPORT.md`). A second review after the browser pass is still due.
+4. Full suite against the baseline above, budgets (blocked here: no browser; `docs/BROWSER_VERIFICATION.md`); record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
 5. Replace the pull request's description with the full report and ask the owner whether to watch it.
 6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
 

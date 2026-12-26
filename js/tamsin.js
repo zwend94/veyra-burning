@@ -11,8 +11,9 @@ const PATIENCE = 8; // jobs finished elsewhere before she goes and does it herse
 
 CODEX.rel_names = { id: 'rel_names', cat: 'people', title: 'Three names', text: 'Tamsin logged a berth once and found people hiding in it. She has carried three of their names since: Nadia Korr, who files for the Court; Dov Anse, who did not live; and Rusk Oyelaran, who eats at a Dominion table now.' };
 
-export const names = () => { const n = G.flags.arc?.names || {}; return { heard: n.heard === true, since: n.since | 0, end: ['stayed', 'stepped'].includes(n.end) ? n.end : null, told: n.told }; };
-const write = () => ((G.flags.arc ||= {}).names ||= {});
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+export const names = () => { const n = plain(G.flags.arc?.names) ? G.flags.arc.names : {}; return { heard: n.heard === true, since: n.since | 0, end: ['stayed', 'stepped'].includes(n.end) ? n.end : null, told: n.told }; };
+const write = () => { if (!plain(G.flags.arc)) G.flags.arc = {}; if (!plain(G.flags.arc.names)) G.flags.arc.names = {}; return G.flags.arc.names; };
 
 export function createTamsin(H) {
   const { step, landAt, converse, choose, toast, later, worth, posOf, off, npcMark, makeJob, offerJob, running } = H;
@@ -91,10 +92,12 @@ export function createTamsin(H) {
     if (k >= 3) rel('tamsin', 6, 'rank3');
     if (F.serviceOf('kindling') >= 2) rel('tamsin', 4, 'service');
     // however close she was, signing with the people who keep the list ends it
-    if (F.rankOf('dominion')) rel('tamsin', -Math.max(40, Rel.value('tamsin') + 30), 'dominion');
+    // signing again after an apology ends it again
+    if (F.rankOf('dominion')) rel('tamsin', -Math.max(40, Rel.value('tamsin') + 30), Rel.seen('tamsin', 'sorry') ? 'dominion2' : 'dominion');
     if (F.rankOf('syndicate')) rel('moth', 10, 'joined');
     if (F.rankOf('syndicate') >= 2) rel('moth', 8, 'rank2');
-    if (G.flags.arc?.kin?.end) rel('deke', G.flags.arc.kin.end === 'council' ? -4 : 10, 'kin4');
+    const end = ['council', 'command', 'accord'].includes(G.flags.arc?.kin?.end) && G.flags.arc.kin.end; // kindling.js ENDS
+    if (end) rel('deke', end === 'council' ? -4 : 10, 'kin4');
     if (quiet) return;
     const n = names();
     if (open()) {
