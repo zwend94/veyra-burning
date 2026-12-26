@@ -12,7 +12,7 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 - Milestone 1: specs in `docs/LIVING_RPG.md`.
 - Milestone 2, core: `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts per faction, ambushes, expulsion, crowd talk and rumours by membership, four codex pages), wired in `js/missions.js`; merchant refusal, surcharge, member stock and discounts in `js/commerce.js`; eight faction gear pieces; `fac`/`rel`/`arc` save tables. `AGENTS.md`.
 
-**Outstanding:** Milestones 3, 4, 5 and 7; then Milestone 8 (not started, no audit yet).
+**Outstanding:** Milestones 3 (browser check left), 4, 5 and 7; then the first-time player experience (`ROADMAP.md`); then Milestone 8 (not started, no audit yet). The order is in `docs/LIVING_RPG.md`, "Order of work".
 
 **Architecture:** a layer over existing standing; pure `js/factions.js`, later `js/relations.js`; storyline in `js/kindling.js`; optional tables in `G.flags`; no save format change.
 
@@ -22,7 +22,9 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Known defects:** preexisting, see "Known failures". None known in the new work.
 
-**Next step:** Milestone 3: `specialisation()` in `js/rpg.js`, hazard jobs (level 6) and elite jobs (level 12) on the board in `js/missions.js`, a Factions tab in `js/rpgui.js`. Crowd lines, rumours and the codex pages have no test yet.
+**Milestone 3, written, Node tests pass, not yet run in a browser:** specialisation and mastery titles with one perk per tree (`js/rpg.js`), hazard (level 6) and elite (level 12) jobs (`js/tierjobs.js`), locked and open rows on the job board, a Factions tab on the character screen (`js/rpgui.js`).
+
+**Next step:** run `node tests/factions.cjs` (its new board, hazard job and Factions tab checks have never completed), fix what it finds, then Milestone 4 (`js/kindling.js`). Crowd lines, rumours and the codex pages have no test yet.
 
 ## State
 

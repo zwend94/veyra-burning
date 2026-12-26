@@ -155,4 +155,18 @@ for (const junk of [5, 'x', [], { in: 7, service: 'a', out: null }, { in: { kind
   check(`junk ${JSON.stringify(junk)} is harmless`, ok && F.rankOf('kindling') === 0);
 }
 
+// ---------------------------------------------------------------- specialisation and level gates
+reset({ level: 30 }); R.rpgState().points = 29;
+check('no specialisation at the start', R.specialisation().tier === 0 && R.specialisation().hybrid === null);
+const cool = R.stat('boostTime');
+for (const id of ['frame', 'frame', 'frame', 'screen', 'screen']) R.learn(id);
+check('five points are not yet a specialisation', !R.hasSpec('pilot') && R.stat('boostTime') === cool);
+R.learn('screen');
+check('six points make a specialist, with its perk', R.hasSpec('pilot') && R.specialisation().title === 'Pilot' && R.stat('boostTime') > cool);
+for (const id of ['burn', 'burn', 'burn', 'rack', 'rack', 'rack']) R.learn(id);
+check('twelve make a master', R.specialisation().tier === 2 && R.specialisation().title === 'Ace pilot');
+for (const id of ['grip', 'grip', 'grip', 'sink']) R.learn(id);
+check('two started trees make a hybrid', R.specialisation().hybrid?.join() === 'pilot,gunhand' && R.specialisation().title.includes('hybrid'));
+check('hazard work opens at 6 and elite at 12', R.TIER_LEVEL.hz === 6 && R.TIER_LEVEL.el === 12);
+
 process.exit(bad ? 1 : 0);

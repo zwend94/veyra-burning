@@ -28,6 +28,8 @@ const { open } = require('./lib.cjs'), path = require('path');
             if (!re.test(prompt())) return false;
             B.key('KeyW', false); B.key('ShiftLeft', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
           },
+          // walks at the marker and lets the pilot fight what it meets, until done()
+          async fight(mark, done) { await pilot.walk(() => mark() || P.pos, done, 90); B.key('KeyW', false); B.key('ShiftLeft', false); H.run(.5); },
           npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
           talk: id => H.use(H.npc(id), new RegExp('Talk to ' + G.npcs[id].name, 'i')),
           buttons: () => [...document.querySelectorAll('.talk button.opt, button')].filter(x => x.offsetParent).map(x => (x.disabled ? '(off) ' : '') + x.innerText.replace(/\s+/g, ' ')),
@@ -111,6 +113,34 @@ const { open } = require('./lib.cjs'), path = require('path');
       G.rpg.standing.traders = 0; return { crew, here: G.api.dockedAt(), mode: G.mode, talking: !!document.querySelector('.talk'), hot: VB.missions.hot(), job: VB.missions.jobTitle() };
     });
     ok(ambush.crew >= 1, `a faction that wants you hurt sends people ${JSON.stringify(ambush)}`);
+
+    // ---- hazard work and the Factions tab
+    const board = async () => p.evaluate(async () => { VB.missions.talkTo('ledger'); await H.page(); const l = H.buttons(); await H.close(); return l; });
+    await p.evaluate(() => { VB.spawnAt('halden'); H.run(1); });
+    const locked = await board();
+    ok(locked.some(t => /^\(off\).*Hazard work: level 6/.test(t)) && locked.some(t => /^\(off\).*Elite work: level 12/.test(t)), `below the level the harder work is listed, shut ${JSON.stringify(locked)}`);
+
+    const hazard = await p.evaluate(async () => {
+      const { G, P } = VB; G.rpg.level = 6; G.rpg.xp = 1850; // shortcut
+      const draw = Math.random; Math.random = () => .1; // shortcut: the foot job of the two
+      VB.missions.talkTo('ledger'); await H.page(); const took = await H.click(/Hazard:/); Math.random = draw; H.run(.5);
+      const title = VB.missions.jobTitle(), xp = G.rpg.xp, deaths = G.journal.stats.deaths || 0, credits = G.credits, seen = [];
+      for (let i = 0; i < 40 && VB.missions.jobTitle(); i++) {
+        const o = VB.missions.jobObjective().text; if (!seen.includes(o)) seen.push(o);
+        const near = VB.missions.markers().find(m => m?.label && m.label !== 'Drop')?.pos;
+        if (/^Set down/.test(o)) { const at = G.places.filter(q => q.zone === 'city' && !q.under).sort((a, c) => a.pos.distanceTo(near) - c.pos.distanceTo(near))[0]; VB.spawnAt(at.id); H.run(1); continue; } // shortcut: travel
+        await H.fight(() => VB.missions.markers().find(m => m?.label && m.label !== 'Drop')?.pos, () => VB.missions.jobObjective()?.text !== o);
+      }
+      return { took, title, seen, done: !VB.missions.jobTitle(), xp: G.rpg.xp - xp, paid: G.credits - credits, deaths: (G.journal.stats.deaths || 0) - deaths };
+    });
+    ok(hazard.title === 'Hazard: clear the block' && hazard.done && hazard.seen.length === 3 && hazard.xp >= 180 && hazard.paid > 500, `a hazard job is fought to the end by input ${JSON.stringify(hazard)}`);
+
+    await p.evaluate(async () => { await H.close(); B.tap('KeyI'); H.run(.1); await H.wait(300); });
+    await p.click('.char [data-k="tab-factions"]'); await p.waitForTimeout(200);
+    const sheet = await p.locator('.char .body').innerText();
+    ok(['The Kindling', 'Cell hand', 'The Free Traders', 'Specialisation', 'Level unlocks', 'standing 30 of 45'].every(t => sheet.includes(t)), `the Factions tab shows rank, needs and unlocks: ${sheet.replace(/\s+/g, ' ').slice(0, 400)}`);
+    await p.shot('factions-sheet');
+    await p.click('.char [data-k="close"]'); await playing();
 
     await p.evaluate(() => { VB.G.api.save(); });
     await p.reload(); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);

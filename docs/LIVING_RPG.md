@@ -26,7 +26,17 @@ Given by the owner on 2026-12-26.
 
 **Stop and ask the owner only when** a consequential creative decision cannot be deferred, an architectural choice needs escalation, existing saves or production are at risk, resources cannot finish the current slice, or blocked verification makes further work materially riskier. If resources run short, keep in this order: stability, faction foundations, progression, one storyline, verification and documents. Persistence and testing are not sacrificed.
 
-### Milestone 8: faction fleet, vehicles and orbital expansion
+### Order of work (owner, 2026-12-26)
+
+1. Milestone 3: progression, specialisation, mastery, level-dependent contracts, faction interface.
+2. Milestone 4: the Kindling storyline, with persistent consequences.
+3. Milestone 5: relationships and the Tamsin prototype.
+4. Further RPG depth only where the player value justifies it.
+5. Integration and targeted verification (Milestone 7).
+6. The first-time player experience (`ROADMAP.md`, "Priority: the first-time player experience"), before any major fleet or orbital work. Do not interrupt the milestones above for it.
+7. Milestone 8, fleet, vehicles and orbit.
+
+## Milestone 8: faction fleet, vehicles and orbital expansion
 
 Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 5 are complete and verified, and must not displace the Kindling storyline or the relationship prototype.
 

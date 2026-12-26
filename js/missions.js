@@ -25,6 +25,7 @@ import { bump, note, journalState } from './journal.js';
 import * as commerce from './commerce.js';
 import * as factions from './factions.js';
 import { createFactionLife } from './factionlife.js';
+import { createTierJobs } from './tierjobs.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -430,7 +431,7 @@ function endJob(ok, why) {
     const extra = (q.bonus?.() || 0) + factions.jobBonus(q.reward), tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
-    { const race = q.title === 'Sky race'; addXp(race ? XP.race : XP.job, 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
+    { const race = q.title === 'Sky race'; addXp(q.xp ?? (race ? XP.race : XP.job), 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
     toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
   } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); G.api.save(); }
 }
@@ -586,8 +587,20 @@ const activities = createActivities({ step, bag, kill, converse, choose, sway, s
 // Faction representatives, their contracts and their enemies (js/factionlife.js)
 const facLife = createFactionLife({ step, kill, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, CITY, PNAME });
 Object.assign(JOBS, facLife.jobs); Object.assign(JOB_DEEDS, facLife.deeds);
+// Hazard and elite board work, opened by level (js/tierjobs.js)
+const tiers = createTierJobs({ kill, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
+Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
+let tierOffers = {};
+function tierRows() {
+  return Object.entries(R.TIER_LEVEL).map(([t, level]) => {
+    const name = t === 'hz' ? 'Hazard' : 'Elite';
+    if (R.rpgState().level < level) return { t: `${name} work: level ${level}`, note: 'Harder jobs, better pay', off: true, f: later() };
+    const j = (tierOffers[t] ||= makeJob(pick(tiers.kinds(t))));
+    return { t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) delete tierOffers[t]; }) };
+  });
+}
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('fac_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -595,7 +608,8 @@ function jobBoard() {
   fillBoard();
   choose('Ledger', 'Job board', job ? `You are on the clock: ${job.title}.` : NPC.ledger[3 + stage()], [
     ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
-    ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; jobBoard(); }) }]),
+    ...tierRows(),
+    ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; tierOffers = {}; jobBoard(); }) }]),
     { t: 'Daily and weekly contracts', f: later(() => G.api.contracts?.()) },
     { t: 'Bounty warrants and the pit', f: later(() => activities.board()) },
     leave], true);

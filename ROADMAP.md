@@ -193,6 +193,17 @@ Extra for A: no faceted-ball foliage, no featureless deck area over about 100 sq
 - **Phone play:** revised touch layout for the larger move set, auto-aim assist, text sizes, install to home screen and offline play (a web app manifest and a service worker; both work on Vercel).
 - **Photo mode,** with free camera, time of day and filters.
 
+### Priority: the first-time player experience (owner's order, 2026-12-26)
+
+Comes after the current RPG milestones (`docs/LIVING_RPG.md`, Milestones 3 to 7) and before any major fleet or orbital expansion (Milestone 8). Not started. Goal: someone given only the production URL can understand the game and enjoy it, unaided. Judged by a fresh player on a phone and on a desktop, not by bots.
+
+- **Intuitive controls:** the first actions work without reading a controls list, on touch, keyboard and gamepad.
+- **Contextual tutorials:** each mechanic is taught when it first matters, by doing it; hints stop once it is shown.
+- **Clear objectives:** there is always one visible next thing to do, and a way to it.
+- **Early narrative engagement:** a reason to care about somebody in the first minutes.
+- **Meaningful rewards:** something earned early that changes what the player can do.
+- **The strongest mechanics met naturally:** flight, the blade, factions and the city are reached through play, not left to be found.
+
 ### Phase 9: Reasons to come back
 
 - **Daily and weekly contracts,** generated from the date so everyone gets the same ones.
@@ -224,6 +235,8 @@ Cross-cutting work from the archived modernization plan (`docs/archive/OPEN_WORL
 - **Cost and hosting:** a function and a database beside the Vercel site; both are new running costs.
 
 ## Order and dependencies
+
+The owner's current order: the Living RPG milestones 3 to 7, then the first-time player experience (above Phase 9), then fleet, vehicle and orbital expansion (`docs/LIVING_RPG.md`, Milestone 8).
 
 Phase 0 came first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3, 4 and 5 depend on Phase 2 and can interleave. Phases 6, 7 and 8 run alongside from Phase 1 onward, a slice at a time. Phase 9 comes last. Testing what is built comes before new breadth (`HANDOFF.md`).
 

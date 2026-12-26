@@ -4,6 +4,7 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
 import * as J from './journal.js';
+import * as F from './factions.js';
 import { applyStats, resetGrowth } from './player.js';
 import { inventory } from './invui.js';
 
@@ -14,7 +15,7 @@ const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); i
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-const TABS = { hero: 'Hero', skills: 'Skills', gear: 'Gear', inventory: 'Inventory', journal: 'Journal' };
+const TABS = { hero: 'Hero', factions: 'Factions', skills: 'Skills', gear: 'Gear', inventory: 'Inventory', journal: 'Journal' };
 const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
@@ -92,6 +93,7 @@ function pairs(parent, rows) { const dl = $('dl', '', parent); for (const [k, v]
 function hero(body) {
   const s = R.rpgState(), u = G.upgrades, cols = $('div', 'cols', body), a = $('section', '', cols), b = $('section', '', cols);
   $('h3', '', a, `Level ${s.level}`);
+  $('p', 'note', a, R.specialisation().title);
   meter(a, 'Experience', R.xpProgress(), s.level >= R.MAXLEVEL ? 'Max' : `${s.xp - R.xpFor(s.level)} / ${R.xpFor(s.level + 1) - R.xpFor(s.level)}`);
   $('h3', '', a, `Alignment: ${cap(R.alignName())}`);
   axis(a, 'Fury', 'Calm', s.align);
@@ -108,6 +110,32 @@ function hero(body) {
     ['Ship hull', `${Math.round(R.stat('shipHull', 1 + .2 * u.shield) * 100)}%`], ['Ship shield', `${Math.round(R.stat('shipShield', 1 + .4 * u.shield) * 100)}%`],
     ['Ship speed', `${Math.round(R.stat('shipSpeed', 1 + .14 * u.engine) * 100)}%`], ['Ship laser', n('shipLaserDmg', 11 * (1 + .3 * u.laser))],
   ]);
+}
+
+// allegiances, what the next rank asks, and what levels and skill points open
+function factions(body) {
+  const s = R.rpgState(), cols = $('div', 'cols', body), a = $('section', '', cols), b = $('section', '', cols);
+  $('p', 'note', a, F.members().length ? `Sworn to ${F.members().map(f => F.FACTION[f].short).join(' and ')}. At most two allegiances.` : 'Free agent: no allegiance. Jobs pay a tenth more once the war has found you.');
+  for (const f of F.IDS) {
+    const d = F.FACTION[f], card = $('div', `card${F.rankOf(f) ? ' got' : ''}`, a), head = $('b', '', card);
+    card.tabIndex = 0; card.dataset.k = 'fac-' + f;
+    $('span', '', head, d.name); $('span', '', head, F.rankOf(f) ? F.rankName(f) : 'Not a member');
+    $('p', '', card, d.idea);
+    $('small', '', card, `${cap(R.standingName(f))} (${Math.round(s.standing[f] || 0)}). Speak to ${d.repName}; found at ${d.seat}.`);
+    if (F.rankOf(f)) {
+      const want = F.needs(f);
+      if (want.length) $('small', '', card, `For ${d.ranks[F.rankOf(f)]}: ${want.map(n => (n.key === 'arc' ? `${n.label} ${n.ok ? 'done' : 'not done'}` : `${n.label.toLowerCase()} ${n.have} of ${n.need}`)).join(', ')}.`);
+      if (F.canPromote(f)) $('small', 'why', card, `Promotion waiting: report to ${d.repName}.`);
+    } else { const why = F.joinBlock(f); $('small', why ? 'why' : '', card, why || `${d.repName} would sign you.`); }
+    $('small', '', card, `From rank two: ${d.perkText[0].toLowerCase()}. From rank three: ${d.perkText[1].toLowerCase()}.`);
+  }
+  const sp = R.specialisation();
+  $('h3', '', b, 'Specialisation');
+  $('p', '', b, sp.title);
+  pairs(b, Object.keys(R.TREES).map(t => [TREE[t], `${R.treePoints(t)} points${R.hasSpec(t) ? `. ${R.SPEC_PERK[t]}` : ''}`]));
+  $('p', 'note', b, `${R.SPECIALIST} points in a tree makes a specialist, ${R.MASTER} a master. ${R.HYBRID} in each of two makes a hybrid.`);
+  $('h3', '', b, 'Level unlocks');
+  pairs(b, R.UNLOCKS.map(([level, what]) => [`Level ${level}`, `${what}${s.level >= level ? ' (open)' : ''}`]));
 }
 
 function skills(body, redraw) {
@@ -213,7 +241,7 @@ export function openCharacter(onClose, opts) {
     pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
     body.textContent = '';
-    ({ hero, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect });
+    ({ hero, factions, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect });
     body.scrollTop = top;
     if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
   };
