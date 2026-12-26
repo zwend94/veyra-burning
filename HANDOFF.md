@@ -2,6 +2,24 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
+## Work in progress: Living RPG (branch `feature/living-rpg`)
+
+Continuity record for whoever resumes. Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
+
+**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment and design), then this section.
+
+**Completed:** none of the features yet. Assignment recorded; `AGENTS.md` added.
+
+**State:** Milestone 1 (specs) in progress. No game code changed.
+
+**Outstanding:** milestones 1 to 7 in `docs/LIVING_RPG.md`.
+
+**Test results:** on unchanged `main`, syntax check clean, every `tests/*.mjs` passes, `node tests/infra.cjs` passes. The full browser suite on `main` had not finished; so far `gfx-2` and `m7` report regressions and `weapons` fails twice.
+
+**Known defects (preexisting on `main`):** see "Known failures" below.
+
+**Next step:** write the five specs and the acceptance plan into `docs/LIVING_RPG.md`.
+
 ## State
 
 - **Kharuun is live on `main`** (2026-12-24, at the user's word, without a passing full suite run): a second planet, reached from Veyra's orbit by the skip drive. See "Kharuun" below and `docs/KHARUUN.md`.
