@@ -20,11 +20,33 @@ Given by the owner on 2026-12-26.
 
 **Also required.** Reactive NPCs, merchants, access, encounters and rumours by standing, membership, rank and district. Equipment tiers that serve playstyles, no new currencies, no duplicate rewards or money loops. Lore found through play under the revelation matrix in `docs/lore/STORY.md`. The universe bible is proposed canon and is not approved: label what is used, make reversible assumptions, flag consequential creative choices for the owner. Backward-compatible saves with explicit defaults, tested against older and new saves. No new dependencies, build step or rewrites. Deterministic tests for thresholds, ranks, competing allegiances, defection, merchant restrictions, level gates, equipment requirements, branching, relationship changes, save restoration, checkpoints and duplicate rewards; browser tests by input for the player-facing paths. Independent review after each substantial slice and before completion. A known baseline before changes; no check weakened and no baseline altered to hide a regression.
 
-**Excluded.** New planets or regions, renderer or engine changes, graphics overhaul, multiplayer, monetisation, major combat rewrites, unrelated roadmap or stabilisation work, deployment.
+**Excluded** (orbital content is added by Milestone 8 below). New planets or regions, renderer or engine changes, graphics overhaul, multiplayer, monetisation, major combat rewrites, unrelated roadmap or stabilisation work, deployment.
 
 **Delivery.** Coherent checkpoints committed and pushed to the branch throughout; a draft pull request reporting implemented work, gameplay, narrative and persistence changes, test results, limits, browser checks still needed, deferred work, review findings and the recommended next milestone. Keep Planned, Implemented, Integrated, Tested, Unverified and Deferred distinct. **Do not merge into `main` and do not deploy without the owner's approval.**
 
 **Stop and ask the owner only when** a consequential creative decision cannot be deferred, an architectural choice needs escalation, existing saves or production are at risk, resources cannot finish the current slice, or blocked verification makes further work materially riskier. If resources run short, keep in this order: stability, faction foundations, progression, one storyline, verification and documents. Persistence and testing are not sacrificed.
+
+### Milestone 8: faction fleet, vehicles and orbital expansion
+
+Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 5 are complete and verified, and must not displace the Kindling storyline or the relationship prototype.
+
+**Requirements.**
+- Civilian and faction spacecraft and ground vehicles with real gameplay purposes, different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
+- More orbital content at both Veyra and Kharuun: faction facilities, commercial stations, mobile headquarters, salvage sites, derelicts, civilian traffic, exploration. The two planets' orbits are narratively distinct.
+- Access to facilities and vehicles tied to membership, rank, reputation, specialisation, equipment and story decisions. Independent pilots, merchants, explorers and other nonaligned players supported.
+- Extend the existing docking, hangar, fleet, commerce, inventory, mission and save systems; no parallel replacements.
+- Station interiors and ship boarding where technically feasible, with things to do in them.
+- Follow `docs/lore/`, `docs/ART_BIBLE.md`, `docs/VISUAL_STANDARDS.md` and the originality rules. Keep desktop and mobile performance, the campaign and old saves. No merge or deployment without the owner's approval.
+
+**Sequence.**
+1. Finish the faction and RPG foundations.
+2. Audit what exists: `js/fleet.js`, `hangar.js`, `space.js`, `orbittraffic.js`, `capitals.js`, `garage.js`, `khrover.js`, docking in `main.js` and `player.js`, `tests/orbital.cjs`, `hangar.cjs`, `budget.cjs`.
+3. Write a compact specification (`docs/FLEET_ORBIT.md`).
+4. Build one complete faction-linked orbital prototype.
+5. Verify acquisition, travel, docking, missions, rewards, progression and save restoration.
+6. Then expand to both planets and the other factions, as resources allow.
+
+If resources run out, the specification and the exact next step are left in the repository.
 
 ## Design
 

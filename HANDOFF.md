@@ -12,7 +12,7 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **State:** Implemented and tested in Node, **not yet integrated**: nothing in the game calls `join`, `promote` or `greet`, so a player cannot join a faction yet. The merchant effects of hostility are live.
 
-**Outstanding:** milestones 2 to 7.
+**Outstanding:** milestones 2 to 5 and 7, then Milestone 8 (faction fleet, vehicles, orbital expansion; requirements in `docs/LIVING_RPG.md`, not started, no audit yet).
 
 **Architecture:** a layer over existing standing; new pure modules `js/factions.js` and `js/relations.js`; the storyline in `js/kindling.js`; new save fields are optional tables in `G.flags`. No format change.
 
