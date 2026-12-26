@@ -35,17 +35,17 @@ Given by the owner on 2026-12-26.
 5. Integration and targeted verification (Milestone 7).
 6. The first-time player experience (`ROADMAP.md`, "Priority: the first-time player experience"), before any major fleet or orbital work. Do not interrupt the milestones above for it.
 7. The extensible universe architecture milestone (`ROADMAP.md`, "Extensible universe architecture"; added by the owner's amendment of 2026-12-26).
-8. Milestone 8, fleet, vehicles and orbit, across Veyra and Kharuun.
-9. Then the Connected World and ground transportation milestone (`ROADMAP.md`, step 5; owner's amendment of 2026-12-26), which takes over Milestone 8's ground vehicles.
+8. The Connected World and ground transportation milestone (`ROADMAP.md`, step 4; placed by the owner on 2026-12-26, ahead of Milestone 8).
+9. Milestone 8, fleet, vehicles and orbit, across Veyra and Kharuun.
 
 The whole project order beyond this assignment is `ROADMAP.md`, "Master development sequence". The amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) authorizes planning only: no planetary expansion, fleet expansion, metropolis overhaul or engine rewrite during this assignment.
 
 ## Milestone 8: faction fleet, vehicles and orbital expansion
 
-Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are complete and verified, the first-time player experience is done and the extensible universe architecture milestone is done (owner's amendment, 2026-12-26), and must not displace the Kindling storyline or the relationship prototype. It builds reusable systems that Elyndra and later planets inherit, and one end-to-end prototype comes before the catalogue grows.
+Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are complete and verified, the first-time player experience is done and the extensible universe architecture milestone is done (owner's amendment, 2026-12-26), and the Connected World and ground transportation milestone is done (owner, 2026-12-26; `ROADMAP.md`, step 4), and must not displace the Kindling storyline or the relationship prototype. It builds reusable systems that Elyndra and later planets inherit, and one end-to-end prototype comes before the catalogue grows.
 
 **Requirements.**
-- Civilian and faction spacecraft and ground vehicles with real gameplay purposes (ground vehicles: built in the Connected World milestone, `ROADMAP.md` step 5, on the ownership, access and upgrade rules made here; owner's amendment of 2026-12-26), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
+- Civilian and faction spacecraft and ground vehicles with real gameplay purposes (its ground vehicles build on the Connected World milestone's registry, ownership records and dealerships, `ROADMAP.md` step 4; owner, 2026-12-26), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
 - More orbital content at both Veyra and Kharuun: faction facilities, commercial stations, mobile headquarters, salvage sites, derelicts, civilian traffic, exploration. The two planets' orbits are narratively distinct.
 - Access to facilities and vehicles tied to membership, rank, reputation, specialisation, equipment and story decisions. Independent pilots, merchants, explorers and other nonaligned players supported.
 - Extend the existing docking, hangar, fleet, commerce, inventory, mission and save systems; no parallel replacements.
@@ -54,7 +54,7 @@ Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are
 
 **Sequence.**
 1. Finish the faction and RPG foundations.
-2. Audit what exists: `js/fleet.js`, `hangar.js`, `space.js`, `orbittraffic.js`, `capitals.js`, `garage.js`, `khrover.js`, docking in `main.js` and `player.js`, `tests/orbital.cjs`, `hangar.cjs`, `budget.cjs`.
+2. Audit what exists: `js/fleet.js`, `hangar.js`, `space.js`, `orbittraffic.js`, `capitals.js`, `garage.js` and `khrover.js` (reuse the Connected World audit for these two and for the ground-vehicle registry, `docs/GROUND_TRANSPORT.md`), docking in `main.js` and `player.js`, `tests/orbital.cjs`, `hangar.cjs`, `budget.cjs`.
 3. Write a compact specification (`docs/FLEET_ORBIT.md`).
 4. Build one complete faction-linked orbital prototype.
 5. Verify acquisition, travel, docking, missions, rewards, progression and save restoration.
