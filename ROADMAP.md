@@ -334,7 +334,7 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 - Saves: a format 2 save from before the milestone loads (`saves.mjs`, `saves.cjs`), and owned ground vehicles survive save and reload.
 - Browser gameplay verification with screenshots is required before the milestone, or any item of it, is called done. A session without a browser can write and unit-check code but cannot finish an item.
 
-**Still open for the owner, at items 1 and 2:** which districts are linked, the skyline change along each corridor, and the budget baseline to judge against while the desktop heap failure stands.
+**Corridor and baseline status.** The owner approved Footings–Undercroft for detailed alignment. The [measured candidate](docs/GROUND_TRANSPORT.md#detailed-alignment) uses the existing lifts and a perimeter turnaround. Approval of the specific wall openings and the applicable budget baseline are tracked in the handoff. Full suite and browser acceptance remain required.
 
 ### Fleet, vehicle and orbital expansion
 

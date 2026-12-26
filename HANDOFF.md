@@ -1,6 +1,6 @@
 # Development handoff
 
-Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443`, campaign and orbit registration is `cdca586`, and planetary save recovery is `7129423`. Fetch the branch and check its current head before editing. Use this branch for the remaining integration work. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
+Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443`, campaign and orbit registration is `cdca586`, planetary save recovery is `7129423`, Court guard recovery is `4d1a1a0`, and registered docking is `35f692e`. Fetch the branch and check its current head before editing. Use this branch for the remaining integration work. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
 
 ## Current status
 
@@ -8,7 +8,7 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 |---|---|
 | Living RPG | Factions, progression, the Kindling arc and Tamsin relationship prototype are integrated on `main` through PR #47. PR #57 preserves the accepted reward and independent bonus eligibility in optional format 2 fields. Deterministic coverage passed. The isolated Chromium faction fixture passed through payout, promotion, reload and resignation. Broader browser acceptance remains open. |
 | Extensible universe architecture | Partially integrated in PR #57. Veyra and Kharuun register destinations, boundaries and transitions. Kharuun supplies settlements, map data and the active local campaign. The existing orbit uses the orbital registry for lifecycle and presentation. Browser fixtures covered round-trip travel, a temporary second orbit and orbital respawns. Full Kharuun Acts 1–2 gameplay regression and shared vehicle interfaces remain outstanding. |
-| Connected World | Surveyed. The Dustrunner and Footings lifts are available in the existing game. The shared ground factory, playable road network and ground ownership and save integration are outstanding. The owner approved studying Footings–Undercroft. The [preferred alignment](docs/GROUND_TRANSPORT.md#detailed-alignment) is surveyed. Portal review and the budget baseline remain open. |
+| Connected World | Surveyed. The Dustrunner and Footings lifts are available in the existing game. The shared ground factory, playable road network and ground ownership and save integration are outstanding. The owner approved studying Footings–Undercroft. The [preferred alignment](docs/GROUND_TRANSPORT.md#detailed-alignment) is surveyed. Portal review remains open. The unchanged comparison revision failed the phone heap ceiling and timed out on desktop before publishing a full sample. |
 | Reusable fleet and orbit | The existing fleet fittings, hangars, orbit, docks and traffic provide starting systems. Shared ground and spacecraft ownership, modular orbits and the end-to-end fleet prototype are outstanding. |
 | Veyra | Act I and underground chapter 1 are implemented. Veyra Acts II and III and the rest of the underground campaign remain outstanding. |
 | Kharuun | Ashwater, Verdant Wells and Acts 1–2 are implemented. Four regions, Acts 3–5 and a dedicated orbital environment remain outstanding. |
@@ -24,6 +24,6 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 
 ## Open verification and historical records
 
-The full release tier, hardware-backed live and budget verification, and real phone and gamepad testing remain open. The previous desktop heap overage and browser timeouts are in [QA_REPORT.md](QA_REPORT.md). Use the compact runner summary before opening detailed logs. Push coherent checkpoints to PR #57. A merge or deployment requires explicit owner authorization.
+The full release tier, hardware-backed live and budget verification, and real phone and gamepad testing remain open. Finish `node tests/budget.cjs desktop` on the unchanged comparison revision `806c4a0`; then apply the roadmap’s baseline gate without changing the ceilings. The previous desktop heap overage and browser timeouts are in [QA_REPORT.md](QA_REPORT.md). Use the compact runner summary before opening detailed logs. Push coherent checkpoints to PR #57. A merge or deployment requires explicit owner authorization.
 
 [Earlier handoffs](docs/archive/HANDOFF_before_consolidation.md) and the [release-era handoff](docs/archive/HANDOFF_2026-12-24_release-era.md) preserve prior branch snapshots, decisions and investigations.
