@@ -23,6 +23,8 @@ import * as R from './rpg.js';
 import * as Checks from './checks.js';
 import { bump, note, journalState } from './journal.js';
 import * as commerce from './commerce.js';
+import * as factions from './factions.js';
+import { createFactionLife } from './factionlife.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -425,7 +427,7 @@ function endJob(ok, why) {
   if (q.keep && !ok) { toast(why || cur(q).failed || 'Back to the last safe point.', 'bad'); return restart(q); } // the errand is never lost, only set back
   halt(q); job = null;
   if (ok) {
-    const extra = q.bonus?.() || 0, tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
+    const extra = (q.bonus?.() || 0) + factions.jobBonus(q.reward), tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(race ? XP.race : XP.job, 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
@@ -581,8 +583,11 @@ JOB_DEEDS.duel = [0];
 // Bounty warrants and the arena (js/activities.js). Their jobs are named act_*
 const activities = createActivities({ step, bag, kill, converse, choose, sway, stands, worth, posOf, toast, later, leave, hero: () => HERO,
   start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
+// Faction representatives, their contracts and their enemies (js/factionlife.js)
+const facLife = createFactionLife({ step, kill, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, CITY, PNAME });
+Object.assign(JOBS, facLife.jobs); Object.assign(JOB_DEEDS, facLife.deeds);
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('fac_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -894,6 +899,7 @@ export const missions = {
   update(dt) {
     if (G.zone === 'kharuun') return;   // Veyra's story, jobs and street events wait while the player is away
     trade.update(dt);
+    facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
@@ -942,8 +948,8 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : n[3 + stage()];
-    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : factions.greet(id) ?? n[3 + stage()];
+    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

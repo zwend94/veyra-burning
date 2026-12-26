@@ -2,25 +2,27 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
-## Work in progress: Living RPG (branch `feature/living-rpg`)
+## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
 Continuity record for whoever resumes. Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
 
-**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment and design), then this section.
+**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment, Milestone 8, design), then this section.
 
-**Completed:** Milestone 1 (specs, `docs/LIVING_RPG.md`). Milestone 2, logic: `js/factions.js` (membership, ranks, perks, leaving, expulsion, amends, greetings), its merchant effects in `js/commerce.js`, eight faction gear pieces and their stock, `fac`/`rel`/`arc` save tables. `AGENTS.md` added.
+**Completed:**
+- Milestone 1: specs in `docs/LIVING_RPG.md`.
+- Milestone 2, core: `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts per faction, ambushes, expulsion), wired in `js/missions.js`; merchant refusal, surcharge, member stock and discounts in `js/commerce.js`; eight faction gear pieces; `fac`/`rel`/`arc` save tables. `AGENTS.md`.
 
-**State:** Implemented and tested in Node, **not yet integrated**: nothing in the game calls `join`, `promote` or `greet`, so a player cannot join a faction yet. The merchant effects of hostility are live.
+**Outstanding:** Milestone 2 remainder (district and crowd reactions, rumours, faction codex entries); Milestones 3, 4, 5 and 7; then Milestone 8 (not started, no audit yet).
 
-**Outstanding:** milestones 2 to 5 and 7, then Milestone 8 (faction fleet, vehicles, orbital expansion; requirements in `docs/LIVING_RPG.md`, not started, no audit yet).
+**Architecture:** a layer over existing standing; pure `js/factions.js`, later `js/relations.js`; storyline in `js/kindling.js`; optional tables in `G.flags`; no save format change.
 
-**Architecture:** a layer over existing standing; new pure modules `js/factions.js` and `js/relations.js`; the storyline in `js/kindling.js`; new save fields are optional tables in `G.flags`. No format change.
+**Test results:**
+- Branch: `tests/factions.mjs`, `commerce`, `catalog`, `items`, `saves`, `econ`, `fleet`, `hangar` pass; `tests/factions.cjs` passes (join, contract, promotion, amends, ambush, reload, leave). Its shortcuts are listed in its header. Only the first contract kind has been played; the other seven are **untested in a browser**. Full suite not yet run on the branch.
+- Unchanged `main` (`e1f4b0d`) full suite, the baseline: 86 of 95. Fail or regress before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone` (software rendering runs under 2 frames a second here).
 
-**Test results:** branch: `tests/factions.mjs`, `commerce`, `catalog`, `items`, `saves`, `econ`, `fleet`, `hangar` pass. Unchanged `main` full suite still running; so far `gfx-2`, `m7` (regressions), `weapons`, `encounters`, `liftmarks` (fail twice) fail before any change.
+**Known defects:** preexisting, see "Known failures". None known in the new work.
 
-**Known defects (preexisting on `main`):** see "Known failures" below.
-
-**Next step:** integrate factions into `js/missions.js`: representative menu options (join, report in, leave, amends), greetings, `reconcile()` with a toast, `jobBonus` in `endJob`; then `js/factionjobs.js` (two contracts per faction, `serve` on win), street ambushes when hostile, and the Factions tab in `js/rpgui.js`.
+**Next step:** faction lines for crowds and rumours (`crowdTalk` and the "Heard anything?" row in `js/missions.js`) and codex entries in `js/factionlife.js`; then Milestone 3: `specialisation()` in `js/rpg.js`, hazard and elite jobs, the Factions tab in `js/rpgui.js`.
 
 ## State
 

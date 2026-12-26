@@ -33,7 +33,7 @@ export const FACTION = {
     idea: 'Order is what gets allocated. Someone has to do the allocating.',
     divisions: 'The Meter, the Court and the Quiet Office, each sure the others report to it.',
     ranks: ['Registered asset', 'Licensed contractor', 'Warranted agent', 'Liaison'],
-    join: { stand: -10 },
+    join: { stand: -10, advance: 15 },
     perks: { 2: { shipShield: .1 }, 3: { dmgTaken: -.08 } }, perkText: ['Stronger ship shields', 'You take less from every hit'],
     gear: { issue: 'dom_visor', sold: 'dom_coat', seller: 's_ward' },
     lines: {
@@ -117,7 +117,8 @@ export function joinBlock(f) {
 }
 export function join(f) {
   const why = joinBlock(f); if (why) return no(why);
-  const s = write();
+  const s = write(), d = FACTION[f];
+  if (d.join.advance && !s.out[f]) R.addStanding(f, d.join.advance); // the first signing only, so leaving and rejoining gains nothing
   s.in[f] = 1; delete s.out[f]; s.service[f] = 0;
   return yes([`You joined the ${FACTION[f].short}: ${FACTION[f].ranks[0]}.`]);
 }
