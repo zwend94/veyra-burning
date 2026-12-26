@@ -16,6 +16,9 @@ const tier = tiers.length ? tiers[0].slice('--tier='.length) : only.length ? 'se
 const BASE = path.join(__dirname, 'baseline.json'), ROOT = path.join(__dirname, '..');
 const OUTPUT = path.join(__dirname, 'shots');
 const started = Date.now();
+// Invalidate previous verdicts before validation or snapshot creation. SIGKILL cannot run cleanup.
+// No summary means no current verdict; verbose artifacts may still belong to an older run.
+for (const file of ['summary.json', 'suite.json']) fs.rmSync(path.join(OUTPUT, file), { force: true });
 const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campaign.cjs', String(n), '300']), ...[1, 2, 3].map(n => ['gfx-' + n, 'gfx.cjs', n + '/3']), ...['factions', 'kindling', 'cantina', 'opening', 'flight', 'nolock', 'moves', 'enemies', 'weapons', 'quality', 'blade', 'saves', 'character', 'hushpowers', 'loose', 'economy', 'hijack', 'encounters', 'npc', 'finds', 'talk', 'map', 'checks', 'liberation', 'safehouse', 'garage', 'silencer', 'journey', 'silt', 'footings', 'liftmarks', 'deeps', 'deadweight', 'trade', 'trials', 'touchfly', 'duel', 'hangar', 'aloft', 'photo', 'deeplevels', 'interiors', 'rooftops', 'bounty', 'arena', 'orbital', 'orbitrespawn', 'kharuun', 'kharuun2', 'underground', 'wildlife'].map(n => [n, n + '.cjs']), ...['heist', 'rescue', 'investigation', 'escort', 'rivalry'].map(n => ['quest-' + n, 'quests.cjs', n]), ...['phone', 'phone-wide', 'tablet', 'tablet-wide'].map(n => ['touch-' + n, 'opentouch.cjs', n]), ...['phone', 'desktop'].map(n => ['budget-' + n, 'budget.cjs', n]), ...['factions', 'relations', 'econ', 'fleet', 'hangar', 'items', 'catalog', 'commerce', 'saves', 'cards', 'contracts', 'deeplevels', 'interiors', 'orbital', 'liftmarks', 'jobflight', 'jobplay', 'mapdata', 'onboarding', 'rover'].map(n => ['node-' + n, n + '.mjs']), ['node-infra', 'infra.cjs'], ['onboarding', 'onboarding.cjs'], ...['phone', 'phone-wide'].map(n => ['onboarding-' + n, 'onboarding.cjs', n]), ...['torn', 'signed'].map(n => ['opening-choice-' + n, 'opening-choice.cjs', n]), ['live-desktop', 'live.cjs', 'desktop'], ['live-phone', 'live.cjs', 'phone'], ['shop', 'shop.cjs'], ['primary-fire', 'primary-fire.cjs'], ['shop-touch', 'shop.cjs', 'touch'], ['hush-1', 'hush.cjs', '1', '300'], ['hush-2', 'hush.cjs', '2', '300'], ['story-a', 'story.cjs', '0', '3'], ['story-b', 'story.cjs', '3', '5'], ['story-c', 'story.cjs', '5', '7'], ['story-d', 'story.cjs', '6', '9']];
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs/;
@@ -105,7 +108,9 @@ const jobs = selected.map(([name, file, ...a]) => {
     try {
       fs.mkdirSync(OUTPUT, { recursive: true });
       compact.artifacts = { ...artifacts, summary: path.join(OUTPUT, 'summary.json') };
-      fs.writeFileSync(compact.artifacts.summary, JSON.stringify(compact) + '\n');
+      const pending = compact.artifacts.summary + '.tmp-' + process.pid;
+      fs.writeFileSync(pending, JSON.stringify(compact) + '\n');
+      fs.renameSync(pending, compact.artifacts.summary); // readers see a complete verdict or none
     } catch (e) {
       compact.error = [compact.error, 'could not save summary: ' + e.message].filter(Boolean).join('; ');
       compact.exitCode = code = 1;
