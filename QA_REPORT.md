@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Connected World PR #58: Anchorage apron prototype
+
+- Base `2a05b09` on `feature/connected-world`, dependency frozen PR #57. Scanned actual deck colliders, pads, NPCs and mission spots of the seven named districts. Anchorage has a 185 m × 10 m clear service lane (x 2390, z 720–905, y 30), alongside existing civilian apron facilities. No wall cuts or new suspended decks.
+- `node tests/surface-transport.mjs` runs the actual registered ground controller on the shipped Anchorage deck boxes: batched marking, ordinary claim handler, generic boarding, full lane drive, unsupported edge stop, dismount, serialized parking, one restored runabout, recall, map route and zone cleanup. `node tests/suite.cjs --tier=1 node-surface-transport node-rover node-saves node-mapdata --json`: 5/5 passed (8.5 s); subsequent standalone map-direction and malformed Veyra parking assertions passed. No browser or performance pass claimed.
+- New browser fixture `VB_HARDWARE=1 node tests/apron.cjs` starts from the named bay checkpoint then uses keyboard interaction and driving, map and normal Continue. Syntax passed; not run here. Touch/gamepad, live visuals and hardware budgets remain mandatory. No threshold or baseline changes.
+
 ## Final PR #57 stabilization checkpoint
 
 - Base `c912686`. All 29 deterministic jobs passed `node tests/suite.cjs --tier=1 node- --json` (37.1 s, zero failures, timeouts or uncompleted jobs). New road fixtures test exact copied wall cuts, 685.61 m surveyed route/12.15% grade, 29 clear candidate piers, 7.99 m conservative drain clearance, clear turnaround and pedestrian connection, and four unmounted mesh batches with exact shared seams. No in-game road or portal geometry changed.

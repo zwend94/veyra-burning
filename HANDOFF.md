@@ -1,8 +1,12 @@
 # Connected World development handoff
 
-Active branch: `feature/connected-world`, based exactly on frozen draft [PR #57](https://github.com/zwend94/veyra-burning/pull/57) commit `0267ce893906c4fbf9ca3f22730d0d5e985db23c`. Initial PR target is `codex/consolidated-development`; retarget to main only after PR #57 merges. Keep this feature branch independent, no merge/deploy. PR #57 is frozen for browser/hardware acceptance and demonstrated release-critical fixes only.
+Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, based exactly on frozen draft [PR #57](https://github.com/zwend94/veyra-burning/pull/57) commit `0267ce893906c4fbf9ca3f22730d0d5e985db23c`. Initial PR target is `codex/consolidated-development`; retarget to main only after PR #57 merges. Keep this feature branch independent, no merge/deploy. PR #57 is frozen for browser/hardware acceptance and demonstrated release-critical fixes only.
 
 Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
+
+## Active PR #58 checkpoint
+
+The Anchorage service apron has a marked 185 m local lane and a claimable ground-only runabout using the existing model/controller. Map endpoints, parking, recall and format-2 Veyra ownership are wired into actual gameplay; Node tests with actual deck geometry pass. No interdistrict bridge or portal geometry is mounted. Run `node tests/surface-transport.mjs`; browser acceptance: `VB_HARDWARE=1 node tests/apron.cjs`, then touch/gamepad ordinary play and both unchanged budgets. Continue on the surface network, not underground expansion. Existing PR #57 acceptance requirements below remain release gates.
 
 ## Current status
 

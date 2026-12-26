@@ -71,4 +71,6 @@ const scoped = { v: 2, story: 3, last: 'station', lastZone: 'other-orbit' };
 ls = box(); d = make(ls); d.write(1, scoped);
 ok(d.read(1).lastZone === 'other-orbit' && d.read(1).v === 2, 'scoped recovery survives a real slot round trip');
 ok(!('lastZone' in upgrade({...scoped, lastZone: 42}, ships)) && !('lastZone' in upgrade({ v: 2, story: 3, last: 'station' }, ships)), 'malformed and legacy optional scopes do not invalidate saves');
+const veyraGround = upgrade({v:2,story:1,flags:{veyra:{ground:{runabout:{type:'apron-runabout',park:{pos:[2390,30.74,730],yaw:3.14}},bad:{type:'apron-runabout',park:{pos:[0,'bad',0],yaw:0}}}}}},ships);
+ok(veyraGround.flags.veyra.ground.runabout.park.pos[0]===2390&&!('park' in veyraGround.flags.veyra.ground.bad),'Veyra ground records keep valid parking and repair damaged optional parking');
 if (bad) process.exitCode = 1;

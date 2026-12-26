@@ -336,6 +336,8 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 - Saves: a format 2 save from before the milestone loads (`saves.mjs`, `saves.cjs`), and owned ground vehicles survive save and reload.
 - Browser gameplay verification with screenshots is required before the milestone, or any item of it, is called done. A session without a browser can write and unit-check code but cannot finish an item.
 
+**Prototype progress (PR #58).** Existing Anchorage apron now has a 185 m marked local lane, a claimable runabout, bounded ground support, map routing, parking/recall and optional format-2 ownership. Node controller/collision tests pass; browser acceptance and the first actual interdistrict bridge remain outstanding.
+
 **Surface network priority.** Connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens with a minimal connected network; choose links based on measured clearance and reasonable grades. Use lifts or pedestrian connections where roads are impractical. Present required corridor changes together; continue independently on clear existing-deck segments while blocked. Do not expand the underground environment first.
 
 **Corridor and baseline status.** The owner approved Footings–Undercroft for detailed alignment. The [measured candidate](docs/GROUND_TRANSPORT.md#detailed-alignment) uses the existing lifts and a perimeter turnaround. The exact portal cuts, turnaround, drain span, candidate supports and reusable unmounted mesh/surface components pass deterministic clearance checks; approval of the two openings and applicable budget baseline remain tracked in the handoff. Full suite and browser acceptance remain required.
