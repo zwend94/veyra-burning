@@ -10,9 +10,9 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Completed:**
 - Milestone 1: specs in `docs/LIVING_RPG.md`.
-- Milestone 2, core: `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts per faction, ambushes, expulsion), wired in `js/missions.js`; merchant refusal, surcharge, member stock and discounts in `js/commerce.js`; eight faction gear pieces; `fac`/`rel`/`arc` save tables. `AGENTS.md`.
+- Milestone 2, core: `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts per faction, ambushes, expulsion, crowd talk and rumours by membership, four codex pages), wired in `js/missions.js`; merchant refusal, surcharge, member stock and discounts in `js/commerce.js`; eight faction gear pieces; `fac`/`rel`/`arc` save tables. `AGENTS.md`.
 
-**Outstanding:** Milestone 2 remainder (district and crowd reactions, rumours, faction codex entries); Milestones 3, 4, 5 and 7; then Milestone 8 (not started, no audit yet).
+**Outstanding:** Milestones 3, 4, 5 and 7; then Milestone 8 (not started, no audit yet).
 
 **Architecture:** a layer over existing standing; pure `js/factions.js`, later `js/relations.js`; storyline in `js/kindling.js`; optional tables in `G.flags`; no save format change.
 
@@ -22,7 +22,7 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Known defects:** preexisting, see "Known failures". None known in the new work.
 
-**Next step:** faction lines for crowds and rumours (`crowdTalk` and the "Heard anything?" row in `js/missions.js`) and codex entries in `js/factionlife.js`; then Milestone 3: `specialisation()` in `js/rpg.js`, hazard and elite jobs, the Factions tab in `js/rpgui.js`.
+**Next step:** Milestone 3: `specialisation()` in `js/rpg.js`, hazard jobs (level 6) and elite jobs (level 12) on the board in `js/missions.js`, a Factions tab in `js/rpgui.js`. Crowd lines, rumours and the codex pages have no test yet.
 
 ## State
 

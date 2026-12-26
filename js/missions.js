@@ -949,7 +949,7 @@ export const missions = {
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
     const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : factions.greet(id) ?? n[3 + stage()];
-    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick(RUMOURS), 'Noted.']])) }, leave]);
+    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2])]), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -963,7 +963,7 @@ export const missions = {
         { t: 'Then you will be next', note: 'Fury', f: later(end(['I have children. I saw nothing. Please.', 'Good.'], -5)) },
         { t: 'Go on, then. Tell them', f: later() }]);
     }
-    const pool = [...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const pool = [...facLife.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },

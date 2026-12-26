@@ -2,6 +2,7 @@
 // sends round. The rules are in factions.js; missions.js hands in its step factories.
 import { G, V3, pick } from './core.js';
 import * as F from './factions.js';
+import { CODEX, unlock } from './journal.js';
 
 // what each representative says to someone thinking of signing
 const PITCH = {
@@ -19,6 +20,29 @@ const WARNING = {
   kindling: ['Deke', 'Somebody in the cells has decided you are a problem. I did not send them. I did not stop them.'],
   syndicate: ['Moth', 'Looking is free. Being you, at the moment, is not. Company on the way.'],
   traders: ['Ngozi', 'You owe the floor. The floor has hired two large gentlemen to discuss it.'],
+};
+
+// journal pages that open on signing: what a member is told that a passer-by is not. Public knowledge only
+const INSIDE = {
+  kindling: ['Inside the cells', 'Two habits of mind share one flag. Commander Varro counts ships and wants the war finished. Tamsin Ruddock counts who eats and wants a city left to run afterwards. Both are right often enough to be a problem.'],
+  dominion: ['The liaison office', 'The Meter, the Court and the Quiet Office each write as though the other two report to them. A liaison asset learns to file in triplicate and believe none of it.'],
+  syndicate: ['Hand and Choir', 'The Brass Hand collects. The Gutter Choir remembers. Lusk sells each the other\'s diary and is thanked by both.'],
+  traders: ['The floor', 'No flag, everybody\'s money. The stallholders carry and the old houses own, and every count of the floor reopens the question of who speaks for whom.'],
+};
+for (const [f, [title, text]] of Object.entries(INSIDE)) CODEX[`inside_${f}`] = { id: `inside_${f}`, cat: 'factions', title, text };
+
+// what people say in the streets about the company you keep
+const STREET = {
+  kindling: { member: ['Amber on your sleeve. My sister says your lot paid for her soup. Thank them, would you.', 'You are with the cells. I did not see you, and I will not see you again tomorrow.'], senior: 'Cell lead, is it. Word gets down the stairs faster than you do.', hostile: 'The cells are asking after you. Politely. That is the worrying part.' },
+  dominion: { member: ['Licence holder. I have paid this month. I have the stub. Please look at the stub.', 'You work for the office. We were not talking about anything.'], senior: 'A warrant in your pocket. People cross the walkway for that.', hostile: 'Charcoal coats have your description. They have it slightly wrong. Enjoy that.' },
+  syndicate: { member: ['You run for the Sump. Tell Moth the lamp on my stair is still out.', 'Syndicate, are you. Then my account is definitely paid.'], senior: 'Keys on your belt, they say. Doors up here have started locking twice.', hostile: 'Two large men asked which lift you use. I said the other one.' },
+  traders: { member: ['Floor member! What is saltroot going for? Do not tell me. Tell me.', 'You trade under no flag. Very restful. I might try it.'], senior: 'A shipmaster, buying noodles like the rest of us.', hostile: 'Nobody on the floor will sell you a button. I am not selling you one either.' },
+};
+const SEATS = {
+  halden: 'Half the Compass is Kindling and the other half buys them drinks.',
+  court: 'The liaison office is hiring. It calls it registering. Same queue.',
+  sump: 'Moth knows who is owed. Join up or settle up, those are the choices.',
+  glass: 'Ngozi takes new members when the market is short of backs, which is always.',
 };
 
 export function createFactionLife(H) {
@@ -92,7 +116,7 @@ export function createFactionLife(H) {
   function sign(f) {
     const d = F.FACTION[f];
     const offer = () => choose(d.repName, d.short, `Ranks: ${d.ranks.join(', ')}. Perks from the second rank: ${d.perkText.join('; ').toLowerCase()}.`, [
-      { t: `Sign on as ${d.ranks[0]}`, f: later(() => { const r = F.join(f); if (!r.ok) return toast(r.why, 'bad'); for (const l of r.lines) toast(l, 'good'); G.api.save(); }) },
+      { t: `Sign on as ${d.ranks[0]}`, f: later(() => { const r = F.join(f); if (!r.ok) return toast(r.why, 'bad'); for (const l of r.lines) toast(l, 'good'); unlock(`inside_${f}`); G.api.save(); }) },
       { t: 'Not today', f: later() }]);
     converse(PITCH[f].map(([line, reply]) => [d.repName, line, reply]), offer);
   }
@@ -154,5 +178,18 @@ export function createFactionLife(H) {
     G.api.radio(...WARNING[f]);
   }
 
-  return { jobs, deeds, services, update };
+  // lines to add to what a passer-by might say, and to what anyone has heard
+  function talk(place) {
+    const out = [];
+    for (const f of F.IDS) {
+      const s = STREET[f];
+      if (F.hostile(f)) out.push(s.hostile);
+      else if (F.rankOf(f) >= 3) out.push(s.senior, ...s.member);
+      else if (F.rankOf(f)) out.push(...s.member);
+    }
+    if (SEATS[place] && (G.story || 0) >= 2 && !F.members().length) out.push(SEATS[place]);
+    return out;
+  }
+
+  return { jobs, deeds, services, update, talk };
 }
