@@ -85,10 +85,14 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
       await advance(.1);
     }
     check(await approach('Board.*Kestrel'), 'walked to the Kestrel after talking to Odessa');
-    await advance(2);
-    check(await contains('Board your ship'), 'the Board tip appears at the ship');
-    await page.evaluate(() => { B.tap('KeyE'); B.sim(.2); });
-    check(!await contains('Board your ship'), 'boarding hides the Board tip');
+    for (let i = 0; i < 3 && !await contains('Board your ship'); i++) {
+      await advance(2);
+      if (!await page.evaluate(() => /Board.*Kestrel/.test(B.prompt()))) await approach('Board.*Kestrel');
+    }
+    const atShip = await page.evaluate(() => ({ prompt: B.prompt(), tip: document.querySelector('.tip:not([hidden])')?.dataset.id }));
+    check(await contains('Board your ship'), 'the Board tip appears at the ship ' + JSON.stringify(atShip));
+    const boarded = await page.evaluate(() => { B.tap('KeyE'); B.sim(.2); return VB.G.mode === 'fly'; });
+    check(boarded && !await contains('Board your ship'), 'E boards the Kestrel and hides the Board tip');
 
     await page.reload();
     await boot('Continue');

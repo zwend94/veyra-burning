@@ -10,6 +10,23 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 - Finish browser verification of the integrated Living RPG, map and opening before moving on. Use `docs/BROWSER_VERIFICATION.md` against the integrated source. Resolve the live-loop and performance failures before accepting a baseline.
 - The first architecture slice should move one existing Veyra/Kharuun destination or campaign dispatch path onto a shared registration, exercise both existing planets, and retain format 2 saves. For the ground slice, reuse the Dustrunner's movement, the Footings' collision providers and map connections. Bring the owner the existing Footings–Silt and Footings–Undercroft candidates with the corridor impact and budget evidence before selecting a link. Keep the hidden Hollow off the network.
 
+## 4B local model start
+
+Start from draft PR #52 and take **VB-01** in `LOCAL_TASK_QUEUE.md`. Read the row and its named test. No conversation history is required. Use `LOCAL_MODEL_HANDOFF.md` for the reusable prompts. Bring only one task into context at a time.
+
+```sh
+git clone https://github.com/zwend94/veyra-burning.git
+cd veyra-burning
+git fetch origin
+git switch -c local/vb-01 origin/codex/veyra-takeover
+git rev-parse HEAD
+npm i --no-save playwright
+npx playwright install chromium
+node tests/onboarding.cjs
+```
+
+The static game has no build step. To play it locally, run `python3 -m http.server 3000` from the repository and open `http://127.0.0.1:3000/`. To record a validated VB-01 edit, run `git diff --check`, `git add tests/onboarding.cjs`, then `git commit -m 'VB-01 Verify desktop onboarding settings'`. Keep the checkout isolated and commit only the assigned files.
+
 ## Work in progress: first-time player experience (branch `feature/first-time-player-experience`, from `main` at `dd56443`)
 
 Step 2 of the master sequence. This section records the state before PR 50 merged. Current evidence is under "Codex takeover" in `QA_REPORT.md`.
