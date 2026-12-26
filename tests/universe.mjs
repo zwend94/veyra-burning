@@ -1,7 +1,7 @@
 // Registry-level verification without a renderer or game scene.
 import assert from 'node:assert/strict';
 import { registerPlanet, registerOrbit, surfaceFor, orbitFor, zoneFor, allPlanets,
-  allOrbits, localCampaignFor, destinationsFrom, descentTarget, findPlace, planetTransit } from '../js/universe.js';
+  allOrbits, localCampaignFor, destinationsFrom, descentTarget, findPlace, savedPlace, planetTransit } from '../js/universe.js';
 const point = (x, y, z) => ({ x, y, z, distanceTo(o) { return Math.hypot(x - o.x, y - o.y, z - o.z); } });
 const shared = { zone: 'shared-orbit' }, other = { zone: 'other-orbit' };
 const first = { zone: 'first', orbit: shared.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {}, depart() {}, arrive() {} };
@@ -38,4 +38,9 @@ const a = { id: 'station', zone: shared.zone }, b = { id: 'station', zone: other
 assert.equal(findPlace([a,b,lone], 'station', other.zone), b);
 assert.equal(findPlace([a,b,lone], 'station', 'outside'), undefined);
 assert.equal(findPlace([a,b,lone], 'unique', 'outside'), lone);
+assert.equal(savedPlace([a,b,lone], 'station', shared.zone), a);
+assert.equal(savedPlace([a,b,lone], 'station', other.zone), b);
+assert.equal(savedPlace([a,b,lone], 'station'), undefined);
+assert.equal(savedPlace([b,lone], 'station', shared.zone), undefined, 'removed dock cannot redirect a scoped save');
+assert.equal(savedPlace([a,b,lone], 'unique'), lone, 'legacy unique destination loads');
 console.log('ok    shared and distinct orbits, campaign isolation, scoped destinations and duplicate protection');

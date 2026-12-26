@@ -14,7 +14,7 @@ registerPlanet({
   body: { x: 0, z: 0, r: 3200, color: 'rgba(255,160,102,.38)' },
   blurb: 'Home. Skip to the edge of the air, then dive.',
   arrive({ v, e, changeZone, banner }) {
-    const last = G.api.place(G.last);
+    const last = G.api.recoveryPlace();
     const pl = last?.zone === 'city' ? last : G.api.place('halden');
     const m = missions.markers().find(m => m?.pos && m.zone === 'city' && (m.kind !== 'hush' || missions.callingObjective()));
     const [x, z] = m ? [m.pos.x + 500, m.pos.z + 3600] : G.ret || [pl.x + 300, pl.z + 900];

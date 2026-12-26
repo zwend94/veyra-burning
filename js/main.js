@@ -43,7 +43,7 @@ import { device } from './hints.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
-import { allPlanets, allOrbits, destinationsFrom, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, planetTransit } from './universe.js';
+import { allPlanets, allOrbits, destinationsFrom, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit } from './universe.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
 import './veyra.js';
 import './kharuun.js';
@@ -136,13 +136,14 @@ const inside = (pl, p) => pl.zone === G.zone && (pl.cap ? Math.abs(p.x - pl.x) <
 const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
-G.handles = []; G.last = 'halden'; G.crowdPlace = () => active; let rings = [];
+G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
 G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
+const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
-  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t) => { ui.radio(w, t); audio.sfx('radio', { vol: .5 }); },
+  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t) => { ui.radio(w, t); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
   touch: () => inp.touch, padAt, contracts: openContracts, npcPos: id => G.npcs[id]?.pos || null, spot(name) { for (const id of ['halden', 'court', 'sump', 'meridian', 'patience', 'cinder', 'hollow', 'anchorage', 'foundry', 'pier', ...ALOFT.map(a => a.id), 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings']) { const s = place(id)?.spots?.[name]; if (s) return V3(s.x, s.y, s.z); } return null; },
@@ -171,12 +172,12 @@ G.api = {
   shopOf: who => merchants().find(m => m.who === who)?.id || null,
 };
 Object.assign(G.api, aloftApi);
-function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && orbitFor(G.zone)) s.shield = s.shieldMax; save(); } }
+function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; G.lastZone = pl.zone; const s = myShip(); if (s && orbitFor(G.zone)) s.shield = s.shieldMax; save(); } }
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
 const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: n => missions.chapter(n) });
-const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
+const snapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, lastZone: G.lastZone, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 let warned = -1e9;
 function save() {
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
@@ -217,12 +218,12 @@ function setZone(z) {
   dens.clear();
   audio.ambience(z);
 }
-function spawnAt(id) {
-  G.resetPowers?.(); hardFoot(); const pl = place(id) || place('halden'); setZone(pl.zone); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
-  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
+function spawnAt(id, savedZone) {
+  G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
-function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last); missions.onDeath(); lock(); releaseAll(); }
-function unstick() { const pl = place(G.last) || place('halden'); if (pl.zone !== G.zone) return spawnAt(pl.id); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
+function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
+function unstick() { const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
 async function crossing(route) {
   const v = G.veh, from = G.zone;
   if (!route || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
@@ -476,7 +477,7 @@ function frame(t) {
 function begin(fresh, n) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last(); disk.setLast(slot); disk.keep(slot);
   audio.init(); audio.setVolume(G.volume); const s = !fresh && disk.read(slot); if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19; rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
-  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; spawnAt(G.last); veteran(); resetCoach(); Object.assign(did, { walked: 0, turned: 0, ran: 0, dashed: false, at: null, yaw: P.camYaw }); G.fullAt = G.savedAt = null; missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) { setTimeout(() => ui.banner('Halden Terrace', 'Carnivorous, pilot. The name came with the papers.'), 900); setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200); } document.getElementById('hud').hidden = false;
+  if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; } G.mode = 'foot'; playing = true; G.lastZone = s?.lastZone; spawnAt(G.last, G.lastZone); veteran(); resetCoach(); Object.assign(did, { walked: 0, turned: 0, ran: 0, dashed: false, at: null, yaw: P.camYaw }); G.fullAt = G.savedAt = null; missions.start(s ? s.step : 0, s || undefined); if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat); syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6); if (!s) { setTimeout(() => ui.banner('Halden Terrace', 'Carnivorous, pilot. The name came with the papers.'), 900); setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200); } document.getElementById('hud').hidden = false;
 }
 // Drop walk links that run through props, so people and troopers do not push against them
 function prunePaths() {

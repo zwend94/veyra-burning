@@ -32,7 +32,7 @@ registerPlanet({
     const kp = pad();
     v.pos.set(kp.x, KTOP - 250, kp.z - 500);
     e.x = -.4;
-    G.last = 'ashwater';
+    G.last = 'ashwater'; G.lastZone = 'kharuun';
     banner('Kharuun', 'Ashwater, and the wide dry country around it');
   },
   depart({ v, e, changeZone, banner }) {

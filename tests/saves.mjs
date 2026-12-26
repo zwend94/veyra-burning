@@ -67,4 +67,8 @@ const grounded = upgrade({ ...expedition, flags: { kharuun: { step: 5, rover: tr
 ok(grounded.flags.kharuun.ground.dustrunner.park.pos[0] === 1 &&
   !('park' in grounded.flags.kharuun.ground.spare) && grounded.flags.kharuun.rover,
   'valid parking persists and damaged parking leaves its ownership intact');
+const scoped = { v: 2, story: 3, last: 'station', lastZone: 'other-orbit' };
+ls = box(); d = make(ls); d.write(1, scoped);
+ok(d.read(1).lastZone === 'other-orbit' && d.read(1).v === 2, 'scoped recovery survives a real slot round trip');
+ok(!('lastZone' in upgrade({...scoped, lastZone: 42}, ships)) && !('lastZone' in upgrade({ v: 2, story: 3, last: 'station' }, ships)), 'malformed and legacy optional scopes do not invalidate saves');
 if (bad) process.exitCode = 1;

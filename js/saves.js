@@ -74,6 +74,7 @@ export function upgrade(o, ships) {
   if (s.v !== 2) return null;
   const bad = (keys, ok) => keys.some(k => s[k] != null && !ok(s[k])), known = k => typeof k === 'string' && Object.hasOwn(ships, k);
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
+  if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.

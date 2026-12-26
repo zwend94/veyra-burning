@@ -15,7 +15,7 @@ Status: partial foundation on draft PR #57. This is not a playable new faction f
 
 - `registerOrbit` may provide `capitals()`, `landmarks()` and `dockPolicy(place, state)`. Asset IDs resolve within the active orbit first, or across other orbits only if unique. `makeDockPlace(zone,id,model,definition,options)` and `chartFacility` use the authored model, not duplicate geometry. Content supplies facility access and presentation choices. Existing Veyra story restrictions are its own policy.
 - A hull with `sale: {facilities: ['zone/place'], access: {faction, minRank, minStanding, minStory}}` can be listed at selected facilities. Fields are optional; public offers use existing prices. `shipOffer` and `buyHull` share the same checks, existing ownership and fitting records; a denied or repeated purchase does not charge credits.
-- `planetTransit(from, planet, direction)` resolves only a registered surface and its connected orbit; shared crossing retains vessel identity and does not permit unrelated destinations. No save-format change.
+- `planetTransit(from, planet, direction)` resolves only a registered surface and its connected orbit; shared crossing retains vessel identity and does not permit unrelated destinations. Format 2 remains unchanged in version; optional `lastZone` scopes the saved recovery destination, with legacy globally unique `last` IDs still readable. A missing scoped facility cannot redirect recovery into a different orbit.
 - Future local state belongs to its planet/orbit content, never an unscoped new global flag. Do not duplicate ship ownership when a faction or planet offers a ship.
 
 ## Next gated slice
@@ -24,4 +24,4 @@ Once Living RPG and architecture browser acceptance, the applicable full suite b
 
 Current deterministic coverage: `node tests/orbit-facilities.mjs`, `node tests/fleet.mjs`, `node tests/universe.mjs`, save and ground lifecycle tests. They exercise real station dock geometry, disposable distinct registrations, scoped IDs, access decisions and exact single-charge purchase, not browser flight or a new playable faction prototype.
 
-Browser-capable checkout: run `node tests/planet-travel.cjs`, `node tests/orbitrespawn.cjs`, `node tests/orbital.cjs`, `node tests/hangar.cjs` and `node tests/primary-fire.cjs`; also verify the remaining [handoff acceptance paths](../HANDOFF.md#open-verification-and-historical-records). Check the live hardware budgets without changing ceilings or accepting a failed baseline. No merge or production deployment.
+Browser-capable checkout: run `node tests/planet-travel.cjs`, `node tests/orbitrespawn.cjs`, `node tests/orbital.cjs`, `node tests/hangar.cjs`, `node tests/saves.cjs` and `node tests/primary-fire.cjs`; also verify the remaining [handoff acceptance paths](../HANDOFF.md#open-verification-and-historical-records). Check the live hardware budgets without changing ceilings or accepting a failed baseline. No merge or production deployment.

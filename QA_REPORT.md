@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Scoped save recovery checkpoint (PR #57)
+
+- Base `153e58d`. The scoped destination registry previously resolved by current zone, while the format-2 recovery ID was unscoped. A disposable second-orbit fixture demonstrates the ambiguity when two facilities share an ID. Optional `lastZone` now accompanies `last` at normal arrivals, Kharuun approach and spawn; continue, respawn and recovery resolve the saved scope, not the current orbit. Legacy unique IDs still load; invalid optional scopes do not reject a save; a removed or ambiguous facility falls back to Halden rather than the wrong world.
+- The real slot read/write fixture and two-orbit lookup regression pass. The existing browser save fixture now also compares the scope on reload; syntax passed, browser not run. All 26 deterministic jobs passed again in 50.0 seconds, no failures or timeouts; no baseline update, blocked browser-install retry, or geometry change.
+- Independent foundation work is checkpointed. Remaining playable expansion requires the browser-capable Living RPG and registered travel verification, applicable full-suite baseline, budget gate and portal/corridor review documented in the handoff. Do not treat the deterministic results as hardware or gameplay acceptance.
+
 ## Reusable orbital facility and ship offer checkpoint (PR #57)
 
 - Base `c3aa2f5`. Decoupled facility lookup, dock construction, chart arrivals and radar from a single orbit. The existing Veyra story gate remains its registered policy. The registry rejects foreign/stale transition descriptors and wrong source zones; shared crossing rejects non-spacecraft and interrupted fades. Actual same-orbit Veyra/Kharuun travel, docking and UI remain browser acceptance requirements.

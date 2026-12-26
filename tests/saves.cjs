@@ -9,7 +9,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
   const btn = async t => { await beat(); await p.locator('button', { hasText: t }).last().click(); };
   const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });
   // everything a save has to bring back
-  const state = () => p.evaluate(async () => { const R = await import('/js/rpg.js'), J = await import('/js/journal.js'), { G } = VB, g = { rpg: R.rpgSave(), journal: J.journalSave() }; delete g.journal.stats; for (const k of ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet']) g[k] = G[k]; g.step = VB.missions.step(); return JSON.parse(JSON.stringify(g)); });
+  const state = () => p.evaluate(async () => { const R = await import('/js/rpg.js'), J = await import('/js/journal.js'), { G } = VB, g = { rpg: R.rpgSave(), journal: J.journalSave() }; delete g.journal.stats; for (const k of ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'lastZone', 'mods', 'fleet']) g[k] = G[k]; g.step = VB.missions.step(); return JSON.parse(JSON.stringify(g)); });
   try {
     // ---- a save from before slots existed
     const old = { credits: 777, story: 3, joined: true, flags: { flown: 1 }, upgrades: { laser: 2, shield: 1, engine: 0, blaster: 1, pack: 0, missiles: 0 }, cargo: { scrap: 2 }, rep: 5, last: 'glass', t: .3 };
@@ -54,7 +54,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
 
     // ---- leaving saves, and everything the hero owns or has done comes back
     const want = await p.evaluate(async () => {
-      const R = await import('/js/rpg.js'), { G } = VB, F = await import('/js/fleet.js'); G.credits = 4321; G.joined = true; G.last = 'glass';
+      const R = await import('/js/rpg.js'), { G } = VB, F = await import('/js/fleet.js'); G.credits = 4321; G.joined = true; G.last = 'glass'; G.lastZone = 'city';
       Object.assign(G.flags, { hush: 1, finds: ['echo-test'], checks: { a_check: 1 }, posts: { halden: 7, glass: 2 }, hushQ: 1 });
       if (!G.owned.includes('heron')) G.owned.push('heron'); const mod = Object.keys(F.MODS).find(k => F.MODS[k].price > 0); G.mods = [mod]; const c = F.fitOf(G, 'heron'); c.pattern = 2; c.colors = [1, 2, 3]; c.mods[F.MODS[mod].slot] = mod;
       R.addItem('stim', 1); return null;
@@ -72,7 +72,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     ok((await wanted(() => { VB.G.api.addHeat(3); VB.P.alive = false; })).heat === 0, 'leaving while down does not keep it: getting up clears it too');
     ok((await wanted(() => { const { G } = VB; G.story = 1; for (let k = 1; k < 9; k++) { VB.missions.start(k); if (VB.missions.fighting()) break; } if (!VB.missions.fighting()) throw new Error('no fight to test with'); G.api.addHeat(3); })).heat === 0, 'a checkpoint inside a fight starts without it');
     const trip = await wanted(() => { const { G } = VB; G.story = 5; VB.missions.start(0); if (!VB.missions.hot() || VB.missions.fighting()) throw new Error('not the quiet hot checkpoint this is about'); VB.spawnAt('halden'); G.api.clearHeat(); G.api.addHeat(4); }); ok(trip.heat > 3.5 && trip.hidden, `a checkpoint on the way somewhere, with no fight, keeps it ${JSON.stringify(trip)}`);
-    const space = await wanted(() => { const { G } = VB; G.story = 99; G.joined = true; VB.missions.start(); G.api.addHeat(3); G.last = 'cinder'; }); ok(space.heat === 0 && space.zone === 'space', `nor does it follow into orbit ${JSON.stringify(space)}`);
+    const space = await wanted(() => { const { G } = VB; G.story = 99; G.joined = true; VB.missions.start(); G.api.addHeat(3); G.last = 'cinder'; G.lastZone = 'space'; }); ok(space.heat === 0 && space.zone === 'space', `nor does it follow into orbit ${JSON.stringify(space)}`);
     const raw = async heat => { await p.evaluate(() => { VB.spawnAt('halden'); VB.G.api.clearHeat(); VB.G.api.save(); }); await reload(); await p.evaluate(([k, heat]) => { const s = JSON.parse(localStorage.getItem(k)); if (heat === undefined) delete s.heat; else s.heat = heat; localStorage.setItem(k, JSON.stringify(s)); }, [K(1), heat]); await btn('Continue'); await playing(); return p.evaluate(() => ({ heat: VB.G.heat, credits: VB.G.credits })); };
     const none = await raw(undefined), junk = await raw('lots'), much = await raw(900); ok(none.heat === 0 && none.credits === 4321 && junk.heat === 0 && junk.credits === 4321 && much.heat <= 5 && much.heat > 4, `old saves, damaged and absurd levels all load ${JSON.stringify([none, junk, much])}`);
     await p.evaluate(() => { VB.G.api.clearHeat(); VB.G.api.save(); });

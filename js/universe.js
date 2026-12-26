@@ -38,6 +38,12 @@ export function findPlace(places, id, zone) {
   return ambiguous ? undefined : remote;
 }
 
+// Saves with a scope never restore to a different facility of the same ID.
+export function savedPlace(places, id, zone) {
+  if (zone != null) return places.find(p => p.id === id && p.zone === zone);
+  return findPlace(places, id); // old saves retain their globally unique IDs
+}
+
 // A surface transition is only valid between the registered surface and its
 // declared orbit; a stale or foreign descriptor cannot move the active craft.
 export function planetTransit(from, planet, direction) {
