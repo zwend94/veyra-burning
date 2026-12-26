@@ -3,7 +3,7 @@ import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { buildRover, ROVER, WHEEL_R } from './khrover.js';
-import { KPOS, KR, KTOP, fence } from './khland.js';
+import { surfaceFor, descentTarget } from './universe.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -15,11 +15,11 @@ import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } fro
 import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
 import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
-import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
-import { PC, PR, caps } from './space.js';
+import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
+import { caps } from './space.js';
 import { spec, look, fitOf } from './fleet.js';
 
-const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion(), KPOSV = V3(KPOS.x, KPOS.y, KPOS.z);
+const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
@@ -200,10 +200,10 @@ function tryLand() {
 }
 export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
-export function skipTo(pos, r, name) {
+export function skipTo(pos, r, name, heading = pos) {
   const v = G.veh; if (!v || G.zone !== 'space' || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
-  G.skip = { t: 0, dst, face: name === 'Veyra' ? V3(0, -9000, 0) : V3().copy(pos), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+  G.skip = { t: 0, dst, face: V3().copy(heading), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
@@ -238,9 +238,8 @@ function fly(dt) {
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;
-  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (D.space && v.pos.y > (G.zone === 'kharuun' ? KTOP : TOP)) return G.zone === 'kharuun' ? G.api.toKharuunSpace() : G.api.toSpace(); }
-  else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
-  else if (v.pos.distanceTo(KPOSV) < KR + 500) return G.api.toKharuun();
+  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; const planet = surfaceFor(G.zone); if (D.space && planet && v.pos.y > planet.top) return G.api.ascend(planet); }
+  else { const planet = descentTarget(G.zone, v.pos); if (planet) return G.api.descend(planet); }
   // low and fast through a street knocks people over
   if (!space && G.zone === 'city' && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
   // traffic knocks
@@ -347,7 +346,7 @@ export function updatePlayer(dt) {
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
   else if (G.mode === 'drive') { driveRover(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.group) animatePerson(rig, { sit: true, speed: 0 }, dt); } }
   else foot(dt);
-  if (G.zone === 'kharuun') fence(G.veh ? G.veh.pos : P.body.p);
+  surfaceFor(G.zone)?.fence?.(G.veh ? G.veh.pos : P.body.p);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
 export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }

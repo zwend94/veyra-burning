@@ -8,6 +8,15 @@ class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
     this.classList = { add: c => { if (!this.className.split(' ').includes(c)) this.className += ' ' + c; }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => on ? this.classList.add(c) : this.classList.remove(c), contains: c => this.className.split(' ').includes(c) }; }
   appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
   remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
   set textContent(v) { this.children.forEach(c => c.parent = null); this.children = []; this._t = String(v); }
   get textContent() { return this._t + this.children.map(c => c.textContent).join(' '); }

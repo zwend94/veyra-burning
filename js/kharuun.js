@@ -3,17 +3,40 @@
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { roots, addProvider, setFloor } from './world.js';
-import { height, noise, SITES, KPOS, KR, KTOP } from './khland.js';
+import { height, noise, SITES, KPOS, KR, KTOP, fence } from './khland.js';
 import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
 import { createAct2 } from './khact2.js';
 import { makeRover, enterRover } from './player.js';
+import { registerPlanet } from './universe.js';
 
 let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null;
 addProvider('kharuun', (x, z, r, out) => { for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); });
 setFloor('kharuun', height);
 
-export const PLANET = { pos: V3(KPOS.x, KPOS.y, KPOS.z), r: KR, top: KTOP, name: 'Kharuun' };
+const center = V3(KPOS.x, KPOS.y, KPOS.z);
+registerPlanet({
+  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, fence, localSky: true,
+  center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
+  body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
+  blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
+  load: ensureBuilt, unload: teardown, regions,
+  campaign: { update, objective, marker }, relight,
+  arrive({ v, e, changeZone, banner }) {
+    changeZone('kharuun');
+    const kp = pad();
+    v.pos.set(kp.x, KTOP - 250, kp.z - 500);
+    e.x = -.4;
+    G.last = 'ashwater';
+    banner('Kharuun', 'Ashwater, and the wide dry country around it');
+  },
+  depart({ v, e, changeZone, banner }) {
+    changeZone('space');
+    v.pos.set(KPOS.x, KPOS.y, KPOS.z + KR + 1500);
+    e.x = Math.max(e.x, .3);
+    banner('Kharuun orbit', 'Dust, and a long way down');
+  },
+});
 // the planet as seen from orbit: banded sand and dark basins, always in the space scene
 function globe() {
   const geo = new THREE.IcosahedronGeometry(KR, 24), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -25,12 +48,25 @@ function globe() {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
-  m.position.copy(PLANET.pos); return m;
+  m.position.copy(center); return m;
 }
 roots.space.add(globe());
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
+
+function regions() {
+  const place = (id, name, blurb, pos, pad, spawn, seed) => ({
+    id, name, blurb, zone: 'kharuun', x: pos.x, y: pos.y, z: pos.z, pos,
+    pads: [pad], spots: { spawn }, nodes: [], links: [], boxes: [], npcs: [], lamps: [], seed,
+  });
+  const kp = pad();
+  return [
+    place('ashwater', 'Ashwater', 'A frontier spaceport on a thirsty world.', kp.clone(), kp, spawn(), 909),
+    place('wells', 'Verdant Wells', 'Terraced farms fed by one spring, and the steward who counts the water.',
+      V3(SITES.wells.x, 0, SITES.wells.z), V3(SITES.wpad.x, 0, SITES.wpad.z), V3(SITES.wspawn.x, 0, SITES.wspawn.z), 910),
+  ];
+}
 
 export function ensureBuilt() {
   if (built) return; built = true;
