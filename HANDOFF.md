@@ -8,17 +8,19 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment and design), then this section.
 
-**Completed:** none of the features yet. Assignment recorded; `AGENTS.md` added.
+**Completed:** Milestone 1: the assignment, five specs, decisions for the owner and the acceptance plan are in `docs/LIVING_RPG.md`. `AGENTS.md` added.
 
-**State:** Milestone 1 (specs) in progress. No game code changed.
+**State:** no game code changed.
 
-**Outstanding:** milestones 1 to 7 in `docs/LIVING_RPG.md`.
+**Outstanding:** milestones 2 to 7.
+
+**Architecture:** a layer over existing standing; new pure modules `js/factions.js` and `js/relations.js`; the storyline in `js/kindling.js`; new save fields are optional tables in `G.flags`. No format change.
 
 **Test results:** on unchanged `main`, syntax check clean, every `tests/*.mjs` passes, `node tests/infra.cjs` passes. The full browser suite on `main` had not finished; so far `gfx-2` and `m7` report regressions and `weapons` fails twice.
 
 **Known defects (preexisting on `main`):** see "Known failures" below.
 
-**Next step:** write the five specs and the acceptance plan into `docs/LIVING_RPG.md`.
+**Next step:** write `tests/factions.mjs` (Node), then `js/factions.js` against it: definitions, join, rank, leave, expel, one-time rewards, hostility, perks.
 
 ## State
 

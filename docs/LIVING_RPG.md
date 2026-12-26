@@ -25,3 +25,107 @@ Given by the owner on 2026-12-26.
 **Delivery.** Coherent checkpoints committed and pushed to the branch throughout; a draft pull request reporting implemented work, gameplay, narrative and persistence changes, test results, limits, browser checks still needed, deferred work, review findings and the recommended next milestone. Keep Planned, Implemented, Integrated, Tested, Unverified and Deferred distinct. **Do not merge into `main` and do not deploy without the owner's approval.**
 
 **Stop and ask the owner only when** a consequential creative decision cannot be deferred, an architectural choice needs escalation, existing saves or production are at risk, resources cannot finish the current slice, or blocked verification makes further work materially riskier. If resources run short, keep in this order: stability, faction foundations, progression, one storyline, verification and documents. Persistence and testing are not sacrificed.
+
+## Design
+
+Status: **planned** unless `HANDOFF.md` says otherwise. Numbers are starting values. Lore labels follow `docs/lore/CANON.md`: the factions and their arcs are **proposed** there and are used here as reversible working assumptions, not approved canon.
+
+### Approaches considered
+
+1. **A layer over what exists (chosen).** Membership, ranks and relationships are new data beside the existing `rpg.js` standing; reactions read it through `merchants.js`, `commerce.js`, `missions.js` and `encounters.js`; the storyline is a normal job module like `underground.js`. Smallest change, and old saves load with everything empty.
+2. **A general quest and dialogue graph** that all content moves into. More expressive, but it rewrites shipped campaign code and its saves.
+3. **Faction state inside `rpg.js`.** Fewer files, but it grows a shared module and couples membership to character statistics.
+
+### 1. Faction rules
+
+Reputation is `rpg.standing[f]` (-100 to 100, already shipped). Membership is separate, new, and optional.
+
+| | Dominion | Kindling | Sump Syndicate | Free Traders |
+|---|---|---|---|---|
+| Idea | Order is what gets allocated | Take the lid off, then argue about who governs | Whoever supplies the city may tax it | Trade with anyone, owe no one |
+| Divisions (lore) | Meter, Court, Quiet Office | Varro's war, Tamsin Ruddock's city | Brass Hand, Gutter Choir, Lusk brokering | Carraway, Ngozi and the independents |
+| Representative | Inspector Hale, the Court | Tamsin, Halden | Moth, the Sump | Ngozi |
+| Gathering place | Court | Halden, Long Patience | Moth's Exchange, the Sump | Glass Market |
+| To join | standing >= -10 | standing >= 10, chapter 2 done | standing >= 10 | standing >= 10 |
+
+Listeners, Silencers, Brass Hand, Gutter Choir and Ratchets are not joinable.
+
+**Ranks.** Claimed by talking to the representative. Service counts that faction's contracts and arc missions.
+
+| Rank | Dominion | Kindling | Syndicate | Traders | Needs |
+|---|---|---|---|---|---|
+| 1 | Registered asset | Volunteer | Runner | Stallholder | the joining terms |
+| 2 | Licensed contractor | Cell hand | Earner | Factor | standing 25, service 2 |
+| 3 | Warranted agent | Cell lead | Keyholder | Shipmaster | standing 45, service 5, level 6 |
+| 4 | Liaison | Lamplighter | Table seat | Seat holder | standing 65, service 9, level 12; Kindling also the arc |
+
+**Allegiance.** At most two memberships, and never Dominion with Kindling. Neutral is a full choice: **Free agent** (no memberships) earns 10% more on jobs. Leaving costs 20 standing and resets service; rejoining a faction you left needs standing 30. A member whose standing falls to -15 is expelled. Each rank's reward is paid once ever, across leaving and rejoining.
+
+**Friendly to hostile.** Greetings change at trusted (15), sworn (60), wary (-15) and hostile (-50). At hostile: that faction's non-essential merchants refuse; essential ones (repair, crafting, medical) serve at +25% without restricted stock; its hired help may stop you in the street; its representative offers **amends** (credits, restoring standing to -40). Campaign and job conversations are never blocked.
+
+**Rank perks** (ranks 2 and 3, through `rpg.extraBonus`; only current members): Dominion ship shields, less damage taken. Kindling shield regeneration, one more missile. Syndicate more salvage, one more pulse charge. Traders more hold, lower prices. Rank 2 also gives one piece of faction-issued gear and opens the faction's restricted stock and harder contracts.
+
+**Relationship matrix.** Contract rewards move other standings: Kindling against Dominion (strongly, both ways); Syndicate slightly against Dominion; Traders neutral to all.
+
+**Campaign.** The eight chapters already fight the Dominion and raise Kindling standing. A Dominion asset who carries the war on will be expelled; Hale says so when you sign. After the Meridian falls, the Dominion membership is with the holdover liaison office ("Inspector is a flexible title").
+
+### 2. Narrative state and consequences
+
+State (all optional, so format 2 saves without it load unchanged): `G.flags.fac` (`in`, `service`, `paid`, `out`), `G.flags.rel` (per person: `v`, `seen`), `G.flags.arc` (per arc: choices and `end`). Each is listed in `TABLES` in `js/saves.js`. A choice made inside a running mission is keyed by the job's seed: reload keeps it, a new attempt after abandoning starts clean.
+
+**Kindling arc, "After the Lid".** Opens to Kindling members after chapter 4. Four missions, each with more than one way through.
+
+| Mission | From | Situation | Choice | Lasting effect |
+|---|---|---|---|---|
+| Quiet Exit | Tamsin | A dock family is about to be added to the subject list | talk past the clerk, pay, or fight | Tamsin's trust, Dominion standing, heat |
+| The Commander's Arithmetic | Varro | A hauler carries Keelside's pump parts and Dominion munitions | burn it, or take it | Keelside prices and talk; Varro or Tamsin |
+| The Runner | Tamsin | A cell runner has been selling names to Hale | give them to Varro, let Tamsin handle it, or turn them | who trusts you; a later line of help or its loss |
+| After the Lid | both | A raid, then: who speaks for the Kindling afterwards | **Council** (Tamsin), **Command** (Varro), or an **Accord** (needs Tamsin's trust and rank 3 or Traders standing 15) | ending reward, prices, greetings, crowd talk, codex |
+
+Lines change if the Meridian has already fallen (`G.flags.won`); the arc can be played before or after.
+
+### 3. Identity and progression
+
+- **Specialisation** from points in a tree: 6 is Specialist, 12 is Master; two trees with 4 or more is a hybrid. Shown as a title on the character screen. Each specialisation opens an approach in the arc and at some dialogue checks, and a modest perk.
+- **Level gates.** Joining and rank 2 have none; rank 3 needs level 6, rank 4 level 12. The job board adds **hazard work** at level 6 and **elite work** at 12: mixed enemy types, another objective, more pay and XP, their own material drops. Locked tiers are listed with the level they need. Ordinary jobs and the campaign do not scale.
+- **Gear.** Faction-issued pieces (one per faction granted at rank 2, one sold to rank 2 and up). No new currency or rarity.
+- **Feedback.** A Factions tab on the character screen: standing, rank, what the next rank needs, specialisation, level unlocks. Toasts on promotion and unlocks. Touch and gamepad navigate it like the other tabs.
+
+### 4. Relationships and companions
+
+`G.flags.rel[person].v` (-100 to 100) is one person's view of the player, not a morality score. Stages: stranger, ally (10), friend (30), confidant (55); estranged (-20 or lower). Every event counts once. Tracked: Tamsin, Deke, Moth; Sprat and Vane record only direct events.
+
+**Prototype: Tamsin, "Three Names".** Opens at friend. She has three people from the berth she came in on: a Court clerk, one who is dead, one on the Meridian's staff roster. Visit each, bring back what you found, decide how much to tell her. It ends with her staying in the city work or stepping back, and it resolves on its own if left too long. Joining the Dominion estranges her; leaving and apologising can repair it. While close, she comments by radio on a few events.
+
+**Deferred:** physical followers (there is no follower movement or combat support) and romance.
+
+### 5. Lore discovery and revelation order
+
+- A faction's codex entry opens on meeting its representative; arc and relationship entries on completion.
+- Public knowledge only in faction text. In particular: do not state that the Dominion was a water authority (Oriel's to tell), anything about the Listeners' halls, the drains, the Silencers' origin, the taken, or the Drowning, and never what the Hush is (`docs/lore/STORY.md`, revelation matrix).
+- Faction missions must read correctly in any campaign order and must not assume another arc was played.
+
+### Decisions for the owner
+
+Each is reversible and built as written unless the owner says otherwise.
+
+1. Proposed canon is used: the four factions, Tamsin against Varro, Hale's office, the subject list, Tamsin's three names.
+2. Rank names and the two-membership limit are new.
+3. The Dominion can be joined during a campaign that fights it, as a double life that further chapters end.
+4. The informer is an unnamed cell runner; no named character is added.
+5. **Calm and Fury.** The lore calls them tempo; the code scores them as morality. Nothing here changes the mechanic or keys faction content off it. Which should win is open.
+6. **Originality.** The Hush ability list sits close to Force powers, and Kharuun's water politics to desert-planet fiction. Neither is extended here.
+
+## Acceptance plan
+
+| What | Check |
+|---|---|
+| Thresholds, joining, ranks, two-membership limit, Dominion/Kindling exclusion, leaving, expulsion, one-time rewards | `tests/factions.mjs` |
+| Merchant refusal, surcharge, restricted stock, faction gear requirements, no duplicate or profit loop | `tests/factions.mjs`, `tests/commerce.mjs`, `tests/catalog.mjs` |
+| Specialisation, level gates, job tiers | `tests/factions.mjs`, browser |
+| Old saves (no new fields) and new saves round trip; malformed tables | `tests/saves.mjs` |
+| Relationship values, one-time events, estrangement and repair | `tests/relations.mjs` |
+| Joining, promotion, merchant change, hazard board, character screen, by input, desktop and touch | `tests/factions.cjs` |
+| The arc start to end on two different endings, a death at a checkpoint, save and reload mid-mission, no reward twice | `tests/kindling.cjs` |
+| Three Names by input | `tests/kindling.cjs` or its own job |
+| Nothing else broke | full suite compared with the `main` run; budgets |
