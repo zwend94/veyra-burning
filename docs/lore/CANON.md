@@ -57,7 +57,7 @@ The owner's consolidated roadmap amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.m
 - **The Convergence** (provisional title) is a fourth campaign across the three planetary campaigns, begun only once they are substantially complete. It reads their persistent outcomes and must allow different resolutions. A cross-campaign consequence matrix is written first. It is not one of the "four campaigns" that `STORY.md` counts.
 - **Each planet's campaign stands alone.** Veyra's Acts II and III stay on Veyra; Kharuun's campaign must be complete without Veyra's. Cross-planet links are allowed as enrichment, not as requirements.
 
-Conflicts with this bible found while reconciling, all waiting on the owner (`ROADMAP.md`, "Contradictions for the owner"): the third Listener hall on Kharuun (`STORY.md` §2), the name "The Convergence" already used for the underground campaign's Act III, and Elyndra names that echo the Drowning and the Dominion's vocabulary of quiet.
+Conflicts with this bible found while reconciling, settled by the owner on 2026-12-26 (`ROADMAP.md`, "Decisions on the amendment's contradictions"): Act II's third hall moves to Veyra and the Forgotten Reach becomes an optional link (`STORY.md` §2, §5); the underground campaign's Act III is renamed "The Gathering"; Elyndra's names stay provisional and their echoes of the Drowning, the vocabulary of quiet and Kharuun's Reach are settled in its narrative design.
 
 ## The gameplay integration matrix
 
