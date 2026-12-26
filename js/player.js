@@ -109,10 +109,24 @@ export function enterRover(v) {
   audio.sfx('dock'); audio.engine(true, 0, 'car');
 }
 export function exitRover() {
-  const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
-  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y, R2 = v.D.r * .5 + 1.5; let ok = false;
-  for (const k of [1, -1, 0, 2]) { const an = yaw + (k === 1 ? 0 : k === -1 ? Math.PI : k === 0 ? Math.PI / 2 : -Math.PI / 2), x = v.pos.x - Math.cos(an) * R2, z = v.pos.z + Math.sin(an) * R2, y = groundAt(x, v.pos.y + 1, z); if (Math.abs(y - (v.pos.y - v.D.rest)) < 1.4) { P.body.p.set(x, y + .05, z); ok = true; break; } }
-  if (!ok) P.body.p.set(v.pos.x, v.pos.y + .6, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; audio.engine(false); audio.sfx('dock');
+  const v = G.veh, { w, h } = P.body;
+  const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y;
+  const reach = v.D.r * .5 + 1.5 + w;
+  setBox(v);
+  const box = v.box;
+  let exit = null;
+  for (const offset of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) {
+    const angle = yaw + offset, x = v.pos.x - Math.cos(angle) * reach, z = v.pos.z + Math.sin(angle) * reach;
+    if (x + w > box.x0 && x - w < box.x1 && z + w > box.z0 && z - w < box.z1) continue;
+    const y = groundAt(x, v.pos.y + 1, z);
+    if (Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
+    exit = V3(x, y + .05, z);
+    break;
+  }
+  if (!exit) { ui.toast('No room to get out. Move the Dustrunner clear.', 'info'); return; }
+
+  v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
+  P.body.p.copy(exit); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(exit).y += 1.1; audio.engine(false); audio.sfx('dock');
   const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
 }
 function driveRover(dt) {

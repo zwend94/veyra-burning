@@ -166,10 +166,10 @@ const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.lis
 const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) { if (G.zone !== z) clearZone(); G.zone = z; roots.city.visible = z === 'city'; roots.space.visible = z === 'space'; roots.kharuun.visible = z === 'kharuun'; sky.visible = z !== 'kharuun'; G.target = null; G.heat = z === 'space' ? 0 : G.heat; if (z === 'space') { for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]); armCaps(); } if (z === 'kharuun') kharuun.ensureBuilt(); else kharuun.teardown(); denT = 1; dens.clear(); audio.ambience(z); }
 function spawnAt(id) {
-  G.resetPowers?.(); hardFoot(); const pl = place(id) || place('halden'); setZone(pl.zone); if (pl.zone === 'space' && !caps.meridian.subs.length) armCaps(); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  G.resetPowers?.(); hardFoot(); const pl = place(id) || place('halden'); setZone(pl.zone); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
-function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last); if (G.zone === 'space') armCaps(); missions.onDeath(); lock(); releaseAll(); }
+function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { const pl = place(G.last) || place('halden'); if (pl.zone !== G.zone) return spawnAt(pl.id); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
 async function crossing(z) {
   const v = G.veh; if (G.crossing) return; G.crossing = true; audio.sfx('skip', { vol: .5 }); await ui.fade(true, .35); const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ'), from = G.zone;
@@ -397,7 +397,8 @@ function prunePaths() {
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
-  document.getElementById('boot')?.remove(); showTitle(); ui.hud({ mode: 'title' });
+  showTitle(); ui.hud({ mode: 'title' });
+  document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
 window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, scene, size, setScale: s => { scale = s; size(); } };

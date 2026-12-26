@@ -59,13 +59,16 @@ node tests/shop.cjs             # buy, wear, sell, stow, reload and compare two 
 node tests/quality.cjs          # all three graphics settings draw without shader errors
 node tests/moves.cjs            # dash, barrel roll, close-flying boost, hiding from patrols
 node tests/nolock.cjs           # mouse look when pointer lock is refused
+node tests/onboarding.cjs      # walk, look, talk, board, Continue and Settings; also phone and phone-wide
+node tests/opening-choice.cjs torn    # Marsh through Continue from the landing checkpoint; also signed
+node tests/orbitrespawn.cjs    # capital subsystems through repeated orbital respawn, checkpoint fixture
 node tests/live.cjs desktop     # the game on its own frame loop in real time: loop, clock, input, pictures, pause; also phone; VB_LIVE_FAULT=noloop|noinput|norender|pageerror must fail
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
-# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata,onboarding}.mjs
+# Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata,onboarding,rover}.mjs
 # Job logic without a browser (page and engine stubbed, not playtests): node tests/jobflight.mjs (fights are not won by leaving), node tests/jobplay.mjs (faction, tier and arc jobs, every approach and ending)
 # HANDOFF.md says which jobs have never run and which fail
 ```

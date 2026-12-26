@@ -256,8 +256,9 @@ export function createQuests(H) {
         hot: true, marker: s => ({ zone: 'city', pos: s.d.her?.pos || centre(), label: 'Vantry' }),
         tick: (s, b, dt) => {
           const c = centre();
-          if (!s.d.her) {
-            if (!flying() || G.zone !== 'city') return false;
+          if (G.zone !== 'city') return false;
+          if (!s.d.her || s.d.her.removed) {
+            if (!flying()) return false;
             s.d.her = b.ships('stiletto', 'civil', 1, off(c, 420, 0, 0), { spread: 0, passive: true, name: 'Rilla Vantry' })[0]; s.d.near = 0;
             s.d.her.hull = s.d.her.hullMax = 5000; // this half is a race, so a stray shot must not end it
             G.api.radio('Vantry', 'You again. Catch me if your lunch allows.');
@@ -273,8 +274,9 @@ export function createQuests(H) {
       const duel = step('Vantry wants it settled. Shoot until she yields', {
         hot: true, marker: s => ({ zone: 'city', pos: s.d.her?.pos || centre(), label: 'Vantry' }),
         tick: (s, b) => {
-          if (!s.d.her) {
-            if (!flying() || G.zone !== 'city') return false;
+          if (G.zone !== 'city') return false;
+          if (!s.d.her || s.d.her.removed) {
+            if (!flying()) return false;
             const e = s.d.her = b.ships('stiletto', 'pirate', 1, off(centre(), -350, 40, 200), { spread: 40, skill: .1, name: 'Rilla Vantry' })[0];
             e.hull = e.hullMax = 260; e.shield = e.shieldMax = 40;
             G.api.radio('Vantry', 'A tag is not a win. Guns. First to cry.');

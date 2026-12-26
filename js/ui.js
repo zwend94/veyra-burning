@@ -30,7 +30,7 @@ function open(kind, o = {}) {
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.label || kind);
   const s = { kind, el, t0: performance.now(), ...o };
   el.addEventListener('click', e => {
-    if (performance.now() - s.t0 < 180) { e.stopPropagation(); e.preventDefault(); return; }
+    if (kind !== 'title' && performance.now() - s.t0 < 180) { e.stopPropagation(); e.preventDefault(); return; }
     if (e.target.closest('button')) audio.sfx('ui');
   }, true);
   stack.push(s);
@@ -67,7 +67,7 @@ addEventListener('keydown', e => {
   const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
   e.stopPropagation();
   if (e.code === 'Tab') return;
-  const early = performance.now() - s.t0 < 180;
+  const early = s.kind !== 'title' && performance.now() - s.t0 < 180;
   const range = e.target.tagName === 'INPUT' && /Arrow(Left|Right)/.test(e.code);
   if (range) return;
   if (/^(Arrow|Space|Enter|NumpadEnter|Escape)/.test(e.code)) e.preventDefault();
@@ -581,7 +581,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   document.body.dataset.mode = 'title'; show(hudEl, false);
   const s = open('title', { label: 'Veyra Burning' });
   const h = $('h1', '', s.el); $('span', '', h, 'Veyra'); $('span', '', h, 'Burning');
-  $('p', 'tag', s.el, 'Forty billion people built a city upward until it touched the sky. The Dominion holds that sky now. You fly in it anyway.');
+  $('p', 'tag', s.el, 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
   if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
@@ -666,7 +666,6 @@ function init(opts) {
   promptEl = $('div', 'plate prompt', msg); promptEl.hidden = true;
   if (coarse.matches) { buildTouch(); document.body.classList.add('touch'); }
   fadeEl = $('div', 'fade', document.body);
-  document.getElementById('boot')?.remove();
 }
 
 export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };

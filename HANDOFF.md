@@ -2,20 +2,39 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
-## Start here: where things stand on 2026-12-26 (for Codex or any new session)
+## Start here: Codex takeover
 
-Check every line against `git log origin/main` and the open pull requests; where they differ, Git wins.
+- Review branch `codex/veyra-takeover` starts at `877e819`, confirmed against `origin/main`. Draft PR [#52](https://github.com/zwend94/veyra-burning/pull/52) carries the verified checkpoints. The connector can write to GitHub when direct workspace credentials return 403. PRs 47 (Living RPG), 48 (map), 49 (Connected World roadmap), 50 (first-time player experience) and 51 (handoff update) are merged. The branch sections below preserve the earlier handoffs.
+- The takeover branch includes `main` at `b9606ea` (PR #53). The Controls menu covers Left Ctrl and mouse fire, with C still assigned to descent. The suite registers the primary-fire test alongside the takeover regressions. Targeted integration checks passed. Full Living RPG, Footings and Kharuun play, a single clean desktop onboarding run, and hardware-backed live and budget verification remain open. See `QA_REPORT.md`.
+- The owner authorized roadmap steps 1–4 in order with their verification and owner decision gates. Keep the lead's existing ownership and integration rules in `AGENT_WORKFLOW.md`. Keep `main` and production under the owner's control.
+- Published checkpoint `fc05c5d` includes the fixes from local checkpoints `450a447` and `0a14a7c`. The first fixes duplicate capital subsystems after orbital respawn and Vantry chase/duel progression after leaving Veyra. The second keeps the loader visible through title preparation, introduces the Hush on the title screen, and corrects the touch tip hit area. It adds browser checks for the opening and both Court-form choices. Evidence is in `QA_REPORT.md`, "Codex takeover".
+- Checkpoint `536b5da` fixes Dustrunner dismounts beside solid geometry. The parked-vehicle collision check, Node regression and Ashwater input fixture are in `QA_REPORT.md`.
+- Finish browser verification of the integrated Living RPG, map and opening before moving on. Use `docs/BROWSER_VERIFICATION.md` against the integrated source. Resolve the live-loop and performance failures before accepting a baseline.
+- Desktop onboarding Settings passed in an isolated input run. The revised Talk-tip assertion also passed. The combined desktop script still needs one clean end-to-end verdict.
+- **Next session first.** Run `node tests/factions.cjs` in hardware-backed Chromium, beginning with the already verified Tamsin signup and Dead Drops acceptance fixture. Get three drops by input, verify the single payout and service increment, and continue through the save/reload assertions. The software run stalled at title actionability. Keep full Kindling endings and traversal verdicts open until exercised.
+- Once the preceding gates pass, the first registration candidate is the orbit map's planetary destinations. The Veyra and Kharuun entries can supply their display point, skip radius and arrival heading to the same map and skip path. Keep Veyra's entry marker distinct from its planet centre and leave campaign dispatch and format 2 saves in place for this slice.
+- [First Footings connection proposal](docs/GROUND_TRANSPORT.md) compares the Undercroft and Silt candidates against the current collision data. The Undercroft is the recommendation for owner review. Corridor approval and the budget baseline are still open.
 
-- `main` is at `f2c9de6` or later: pull request 47 (Living RPG, merged at `54972fc`) and pull request 48 (world map overhaul) are both on it and live. The "Work in progress" section below was written before 47 merged: its "not merged, not deployed" lines are out of date, and its test results and open checks still stand.
-- Branches `feature/living-rpg` and `fix/world-map-usability` hold nothing that is not on `main`; they were not deleted.
-- Pull request 49 (documentation only) is merged as `f2c9de6`: the Connected World and ground transportation milestone is step 4 of `ROADMAP.md`'s master sequence. Pull request 50 (first-time player experience, step 2) was opened after it; see its section below once merged, or its description.
-- The latest cloud sessions had no browser. The full suite has not run on current `main`, and the map overhaul and much of the Living RPG work have not been played in one (below, and pull request 48's description). The first job for a session with Chromium is `docs/BROWSER_VERIFICATION.md`, then the full suite against `tests/baseline.json`, recorded in `QA_REPORT.md`.
-- Then, in the owner's order (`ROADMAP.md`, "Master development sequence"): step 2 the first-time player experience, step 3 the extensible universe architecture, step 4 Connected World and ground transportation, step 5 Milestone 8. Each is planning only until the owner authorizes it.
-- Never push or merge to `main` without the owner's word: it deploys the public site. The private claude.ai copy is updated separately (`CLAUDE.md`, "Publishing"). On 2026-12-26 at 02:55 UTC it matched `main` at `dd56443`, checked by file hash on every game file pull request 48 changed plus `index.html`, `sw.js` and `js/missions.js`; recheck before relying on it.
+## 4B local model start
+
+Start from draft PR #52 and take **VB-01** in `LOCAL_TASK_QUEUE.md`. Read the row and its named test. No conversation history is required. Use `LOCAL_MODEL_HANDOFF.md` for the reusable prompts. Bring only one task into context at a time.
+
+```sh
+git clone https://github.com/zwend94/veyra-burning.git
+cd veyra-burning
+git fetch origin
+git switch -c local/vb-01 origin/codex/veyra-takeover
+git rev-parse HEAD
+npm i --no-save playwright
+npx playwright install chromium
+node tests/onboarding.cjs
+```
+
+The static game has no build step. To play it locally, run `python3 -m http.server 3000` from the repository and open `http://127.0.0.1:3000/`. To record a validated VB-01 edit, run `git diff --check`, `git add tests/onboarding.cjs`, then `git commit -m 'VB-01 Verify desktop onboarding settings'`. Keep the checkout isolated and commit only the assigned files.
 
 ## Work in progress: first-time player experience (branch `feature/first-time-player-experience`, from `main` at `dd56443`)
 
-Step 2 of the master sequence. Not merged, not deployed; neither without the owner's word. Handoff for Codex or any session with a browser: start with `docs/BROWSER_VERIFICATION.md`, section 8. Check this against `git log origin/feature/first-time-player-experience`; where they differ, Git wins.
+Step 2 of the master sequence. This section records the state before PR 50 merged. Current evidence is under "Codex takeover" in `QA_REPORT.md`.
 
 - **Built:** contextual tips (`js/coach.js`), the Court form choice at Marsh and its echoes (`js/missions.js`, `G.flags.ibbForm`), the open-city banner after chapter 1, Halden's loudspeakers (`js/lines.js ADDRESS`, `main.js address`), the title premise line, Dead Weight refinements, one card for chapter rewards and a toast queue (`ui.bundle`). Evidence: `QA_REPORT.md`, "First-time player experience".
 - **Tested:** Node only (`tests/onboarding.mjs`, suite job `node-onboarding`; all Node jobs pass). **Untested in a browser:** everything visible or played. A browser test for the tips is still to write.
@@ -25,7 +44,7 @@ Step 2 of the master sequence. Not merged, not deployed; neither without the own
 
 ## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
-Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
+Historical continuity record from before PR 47 merged. Current evidence is under "Codex takeover" in `QA_REPORT.md`.
 
 **Roadmap amendment received (2026-12-26):** the owner's consolidated master roadmap amendment is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and reconciled into `ROADMAP.md` ("Master development sequence", "Universe scope", "Contradictions for the owner"), `CONTRACT.md` ("Universe modularity"), `CLAUDE.md`, `docs/LIVING_RPG.md` (order of work) and `docs/lore/CANON.md` ("Planets and campaigns"). It authorizes planning only. The five contradictions it raised were settled by the owner the same day (`ROADMAP.md`, "Decisions on the amendment's contradictions"). The order after this assignment: first-time player experience, then the extensible universe architecture milestone, then Milestone 8.
 

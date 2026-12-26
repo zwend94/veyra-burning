@@ -6,3 +6,7 @@ For coding agents that do not read `CLAUDE.md` by name. The project rules are th
 2. `CLAUDE.md`: working rules, commands, architecture. Its "Delegation" section and `AGENT_WORKFLOW.md` describe Claude Code subagents; follow their ownership, integration and session-continuity rules with whatever tools you have.
 
 Push only to the work branch. Never push or merge to `main` without the owner's word: it deploys the public site.
+
+## 4B local model entry
+
+Read the "4B local model start" section of `HANDOFF.md`, then only the assigned row in `LOCAL_TASK_QUEUE.md`. Begin with VB-01 if no task is assigned. `LOCAL_MODEL_HANDOFF.md` has the startup and completion prompts and the ownership references. `HANDOFF.md`, `QA_REPORT.md` and `ROADMAP.md` retain their existing authority.
