@@ -48,4 +48,41 @@ await p.keyboard.press('KeyM'); await p.waitForTimeout(150); await p.sim(.1); aw
 const f = await read();
 p.ok(f.open && f.pressed.Places === 'true' && f.pressed.Objectives === 'false' && f.pressed.Enemies === 'false' && f.rows === a.rowsAll && f.marks === e.marks, 'reopening the map keeps the choice');
 await p.keyboard.press('KeyM'); await p.waitForTimeout(300);
+
+// --- where you are, levels, pan and zoom, picking a destination (js/mapui.js)
+const look = () => p.go(() => { const cv = document.querySelector('.map .chart'), r = cv.getBoundingClientRect(), pr = document.querySelector('.map .panel-list').getBoundingClientRect(), [x, y] = (cv.dataset.you || 'off').split(',').map(Number);
+  const px = cv.dataset.you === 'off' ? null : cv.getContext('2d').getImageData(Math.round(x * devicePixelRatio), Math.round(y * devicePixelRatio), 1, 1).data;
+  return { here: document.querySelector('.map .here').textContent, layer: cv.dataset.layer, zoom: +cv.dataset.zoom, you: cv.dataset.you, youPx: px && [...px], chart: [r.width, r.height], panel: [pr.left - r.left, pr.top - r.top, pr.width, pr.height], me: document.querySelector('.map .layers .me')?.textContent, pressed: document.querySelector('.map .layers [aria-pressed="true"]')?.textContent }; });
+await p.keyboard.press('KeyM'); await p.waitForTimeout(150); await p.sim(.1); await p.waitForTimeout(250);
+const g = await look();
+p.ok(/You are here/.test(g.here) && /Halden Terrace/.test(g.here) && /Street level/.test(g.here) && /On foot/.test(g.here), `the strip says where you are ("${g.here}")`);
+p.ok(g.layer === 'street' && g.me === 'Street level' && g.pressed === 'Street level', 'the map opens on your own level');
+const [yx, yy] = (g.you || 'off').split(',').map(Number);
+p.ok(g.you !== 'off' && yx < g.panel[0] - 10 && yy > 0 && yy < g.chart[1], `you are drawn on the open part of the map, clear of the list (${g.you}, list from x ${Math.round(g.panel[0])})`);
+p.ok(g.youPx && g.youPx[0] > 200 && g.youPx[1] > 150, `the marker is bright where you stand (${g.youPx})`);
+await p.mouse.move(300, 300); await p.mouse.wheel(0, -400); await p.waitForTimeout(150); const z1 = await look();
+p.ok(z1.zoom > g.zoom, `the wheel zooms in (${g.zoom} to ${z1.zoom})`);
+await p.mouse.move(300, 300); await p.mouse.down(); await p.mouse.move(420, 360, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(100); const d1 = await look();
+p.ok(d1.you !== z1.you, `dragging pans the map (you moved from ${z1.you} to ${d1.you})`);
+await p.click('.map .zoom button:text-is("Center on me")'); await p.waitForTimeout(100); const c1 = await look(), [cx, cy] = (c1.you || 'off').split(',').map(Number);
+p.ok(c1.you !== 'off' && cx > c1.panel[0] * .2 && cx < c1.panel[0] * .9 && cy > c1.chart[1] * .25 && cy < c1.chart[1] * .75, `Center on me brings you back to the middle of the open part (${c1.you})`);
+await p.click('.map .layers button:text-is("Underground")'); await p.waitForTimeout(100); p.ok((await look()).layer === 'under', 'a level button shows that level');
+await p.click('.map .places li:has(b:text-is("Glass Market")) .lvl'); await p.waitForTimeout(150);
+const pick = await p.go(() => { const c = document.querySelector('.map .pick'); return { shown: !c.hidden, text: c.textContent, steps: c.querySelectorAll('.route li').length }; });
+p.ok(pick.shown && /Above you/.test(pick.text) && pick.steps > 0, `picking a row shows its level and how to get there ("${pick.text.slice(0, 90)}")`);
+await p.shot('map-picked');
+await p.keyboard.press('Escape'); await p.waitForTimeout(150); p.ok(await p.go(() => document.querySelector('.map .pick').hidden && !!document.querySelector('.map')), 'Escape puts the details away first');
+await p.keyboard.press('KeyM'); await p.waitForTimeout(300);
+
+// --- a phone: the map stays the main thing, the list is a bottom sheet, and the marker is not under it
+await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200);
+await p.keyboard.press('KeyM'); await p.waitForTimeout(150); await p.sim(.1); await p.waitForTimeout(300);
+const ph = await look(), fh = await p.go(() => Math.max(...[...document.querySelectorAll('.map .filters button')].map(b => b.getBoundingClientRect().height)));
+const [px2, py2] = (ph.you || 'off').split(',').map(Number);
+p.ok(ph.chart[1] > 844 * .6, `the map takes most of the screen (${Math.round(ph.chart[1])} px of 844)`);
+p.ok(ph.panel[2] > 370 && Math.abs(ph.panel[1] + ph.panel[3] - ph.chart[1]) < 3, `the list is a sheet along the bottom (${ph.panel.map(Math.round)})`);
+p.ok(ph.you !== 'off' && py2 < ph.panel[1] - 10, `you are drawn above the sheet (${ph.you}, sheet from y ${Math.round(ph.panel[1])})`);
+p.ok(fh <= 44, `filter buttons are compact (${fh} px)`);
+await p.shot('map-phone');
+await p.keyboard.press('KeyM'); await p.waitForTimeout(300);
 }).catch(e => { console.log(e); process.exit(1); });
