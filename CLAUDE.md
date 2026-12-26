@@ -20,7 +20,7 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 - **Agents.** See "Delegation".
 - **Session continuity.** Substantial, Duet, parallel-agent, QA, architectural and long-running sessions keep a compact session record, reconciled with Git and test results; trivial fixes and simple queries skip it. See `AGENT_WORKFLOW.md`, "Session continuity".
 - **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
-- **Direction and order.** `ROADMAP.md`, "Master development sequence", is the owner's priority order (amendment of 2026-12-26, kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md`). Keep shared systems separate from planet content and add planet content by registration, not new hardcoded branches (`CONTRACT.md`, "Universe modularity"). Elyndra and The Convergence are direction only: do not design or build them before their step.
+- **Direction and order.** `ROADMAP.md`, "Master development sequence", is the owner's priority order (amendments of 2026-12-26, kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and `docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md`). Keep shared systems separate from planet content and add planet content by registration, not new hardcoded branches (`CONTRACT.md`, "Universe modularity"). Elyndra and The Convergence are direction only: do not design or build them before their step.
 - **Releasing.** `main` deploys within about a minute (`Publishing`). Ask first, run the suite first, and record the release in `CHANGELOG.md` and the evidence in `QA_REPORT.md`.
 
 ## Delegation
