@@ -21,6 +21,12 @@ The authority for verified results. Only results from runs that were seen are ma
 - **Transitions and jobs.** The Footings run checked all five lift round trips, bought a meal, and completed the lamp job before the delivery portion timed out. The Kharuun run reached orbit's skip offer, traveled to the planet, landed at Ashwater, earned and boarded the Dustrunner, drove to the wreck, won the scavenger encounter and reboarded. Full planetary campaign and return verification require a complete verdict.
 - **Desktop tips.** The refined test moved and looked, reached Odessa, saw the talk tip, reached the Kestrel, saw the board tip and boarded by E. Continue retained the learned tips. The Settings portion still needs a final clean verdict. Desktop title and movement captures and the 844 × 390 title and movement captures were collected. The landscape dismissal run passed separately.
 
+### Integration with PR #53 (`b9606ea`)
+
+- Targeted syntax checks passed for the input and UI modules in both builds, the player module, the test runner and the focused regression scripts. The test list retains the takeover regressions and adds primary-fire.
+- Chromium Headless Shell with SwiftShader passed all 19 `primary-fire.cjs` checks, including Left Ctrl tap and hold on foot and in flight, mouse fire, independent C descent, and Dustrunner throttle. The `orbitrespawn.cjs` checkpoint passed at low quality. Two respawns preserved 34 subsystems, 24 turrets and one player ship, with zero detached parts or page errors.
+- `rover.mjs`, `orbital.mjs` and `jobflight.mjs` passed. These are focused checks. Full Living RPG and traversal playthroughs, a clean combined desktop onboarding run, live frame pacing and budget acceptance remain pending. The full suite and the economy simulation were outside this closeout.
+
 ### Focused takeover sprint from `1a08846`
 
 - **Dustrunner dismount.** `node tests/rover.mjs` reproduced the player intersecting a wall on the starting revision. On the fix it selects the open side, stays in drive mode when all four exits are blocked, and allows a subsequent clear exit. A Chromium input fixture parked the unlocked rover next to Ashwater's east gate post. Pressing E boarded it in `drive`; pressing E again left the player on foot at x = 72.61 with no overlapping collision box and the rover parked. The fixture sets up the parked rover beside the gate.
