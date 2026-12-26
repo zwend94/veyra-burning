@@ -1,4 +1,4 @@
-// The Kindling arc, "After the Lid", played through: four jobs taken at Tamsin and Varro, fought, flown,
+// The Kindling arc, "After the Lid", and Tamsin's "Three Names", played through: four jobs taken at Tamsin and Varro, fought, flown,
 // walked and talked through input (tests/pilot.js drives it at the job's marker), two different endings,
 // flight from a fight, a death at a checkpoint, a save and reload mid-mission, and no reward twice.
 // Shortcuts, named where used: the campaign is skipped and membership, standing and level are set; travel
@@ -45,6 +45,7 @@ const { open } = require('./lib.cjs'), path = require('path');
         },
         // shortcut: travel to whoever has the job, then take it through their menu
         async take(who, title) {
+          if (VB.missions.jobTitle()) VB.missions.abandonJob(); // shortcut: a street job picked up on the way
           VB.spawnAt(who === 'varro' ? 'patience' : 'halden'); H.run(1); await H.wait(400);
           const talked = await H.talk(who); const a = await H.click(title), c = await H.click(/Take the job/); H.run(.5);
           return { talked, a, c, title: VB.missions.jobTitle() };
@@ -140,6 +141,40 @@ const { open } = require('./lib.cjs'), path = require('path');
     const s5 = await state(), twice = await p.evaluate(() => ({ credits: VB.G.credits, granted: VB.G.flags.granted?.['arc:kin'] }));
     ok(m5.done && s5.end === 'accord', `the accord ending is reached ${JSON.stringify({ m5, s5 })}`);
     ok(twice.granted === 1, `the ending's reward was handed out once ${JSON.stringify({ gained: twice.credits - again.credits })}`);
+
+    // ---- Tamsin, "Three Names": she asks once she is a friend; three parts, then what she hears
+    const asked = await p.evaluate(async () => {
+      VB.spawnAt('halden'); H.run(3); await H.wait(300);
+      return { heard: VB.G.flags.arc.names?.heard, rel: A.rel('tamsin') };
+    });
+    ok(asked.heard && asked.rel >= 30, `a friend is asked to help ${JSON.stringify(asked)}`);
+    const t6 = await p.evaluate(() => A.take('tamsin', /Three Names/));
+    ok(t6.title === 'Three Names', `the job is taken from her ${JSON.stringify(t6)}`);
+    const m6 = await p.evaluate(() => A.drive([/All of it/, /She asks after you|I will\.|May I|Thank you|Sit down first/]));
+    const s6 = await p.evaluate(() => { H.run(2); return { names: VB.G.flags.arc.names, rel: A.rel('tamsin'), codex: VB.G.journal.codex }; });
+    ok(m6.done && s6.names.end === 'stayed' && s6.names.told === 'all' && JSON.stringify(s6.codex).includes('rel_names'), `the three are found by input and she stays ${JSON.stringify({ m6: { ...m6, options: m6.options.length }, names: s6.names, rel: s6.rel })}`);
+
+    const sheet = await (async () => {
+      await p.evaluate(async () => { await H.close(); B.tap('KeyI'); H.run(.1); await H.wait(300); });
+      await p.click('.char [data-k="tab-factions"]'); await p.waitForTimeout(200);
+      const t = await p.locator('.char .body').innerText(); await p.click('.char [data-k="close"]'); return t.replace(/\s+/g, ' ');
+    })();
+    ok(/People.*Tamsin (Friend|Confidant)/.test(sheet), 'the character screen says where she stands');
+
+    // left alone, she does it herself; and signing for the Dominion estranges her until an apology
+    const later_ = await p.evaluate(async () => {
+      const { G } = VB; delete G.flags.arc.names; H.run(2); // shortcut: the question not yet asked
+      G.journal.stats.jobs = (G.journal.stats.jobs || 0) + 8; H.run(2); // shortcut: eight jobs elsewhere
+      const alone = G.flags.arc.names.end;
+      G.flags.fac = { in: { dominion: 1 }, service: { dominion: 0 }, out: { kindling: 'left' } }; G.rpg.standing.dominion = 10; H.run(2); // shortcut: signed
+      const estranged = A.rel('tamsin');
+      G.flags.fac = { in: {}, service: {}, out: { dominion: 'left' } };
+      VB.spawnAt('halden'); H.run(1); await H.talk('tamsin'); const a = await H.click(/Apologise/);
+      for (let i = 0; i < 6 && document.querySelector('.talk'); i++) await H.click(/I was wrong|I will take it/);
+      H.run(1); return { alone, estranged, a, repaired: A.rel('tamsin') };
+    });
+    ok(later_.alone === 'stepped', `left alone, it resolves without the player ${JSON.stringify(later_)}`);
+    ok(later_.estranged <= -20 && later_.a && later_.repaired === later_.estranged + 45, 'the Dominion estranges her and an apology mends it');
     ok(!p.errs.length, 'no page errors');
   } catch (e) { console.log('FAIL  ' + e.stack); bad++; } finally { await b.close(); }
   if (bad) process.exitCode = 1;

@@ -90,7 +90,8 @@ export function createTamsin(H) {
     if (k >= 2) rel('tamsin', 4, 'rank2');
     if (k >= 3) rel('tamsin', 6, 'rank3');
     if (F.serviceOf('kindling') >= 2) rel('tamsin', 4, 'service');
-    if (F.rankOf('dominion')) rel('tamsin', -60, 'dominion');
+    // however close she was, signing with the people who keep the list ends it
+    if (F.rankOf('dominion')) rel('tamsin', -Math.max(40, Rel.value('tamsin') + 30), 'dominion');
     if (F.rankOf('syndicate')) rel('moth', 10, 'joined');
     if (F.rankOf('syndicate') >= 2) rel('moth', 8, 'rank2');
     if (G.flags.arc?.kin?.end) rel('deke', G.flags.arc.kin.end === 'council' ? -4 : 10, 'kin4');
