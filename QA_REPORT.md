@@ -391,3 +391,9 @@ Not started. The merged systems are played in the test pass at the end.
 - Not run: browser/gameplay tests or Tier 3; no gameplay changes. Release gates and existing hardware verification limitations remain open. Summaries and logs are replaced by the next run; invalid CLI arguments report to stdout with `--json` after invalidating previous verdicts.
 
 - Interruption follow-up: previous `summary.json` and `suite.json` are removed before validation/snapshot setup; compact summaries publish by atomic rename. Missing summary means no current verdict. Passed `node tests/infra.cjs --e2e`, including real-suite SIGTERM (exit 130, incomplete summary) and SIGKILL (no summary), each seeded with an old passing verdict and checking baseline preservation. Script syntax and diff checks passed; no browser tests run.
+
+## Adaptive mobile HUD partial checkpoint
+
+Base `9d48f07`, code `e844435`, draft PR #56. Stopped on owner's usage instruction. Passed `node tests/suite.cjs --tier=1 node-onboarding --json`: syntax and Node onboarding, 2/2 jobs, 6.6 seconds. Passed `node tests/objective-tracker.cjs`: deterministic UI-function test for dismissal, one-click restore, 6.5-second expiry, meaningful content updates, no objective mutation and touch event propagation. The test initially failed because the VM harness returned no function; fixed and rerun successfully. `git diff --check` passed.
+
+Not tested: real DOM rendering, touch gestures, desktop pointer lock, persistence, all five requested viewports, production escort/Marsh/completion scenarios, screenshots, browser regressions, independent QA or full suite. No visual evidence or gameplay acceptance claim. Known gaps and exact continuation steps are in `HANDOFF.md`, adaptive mobile HUD section.
