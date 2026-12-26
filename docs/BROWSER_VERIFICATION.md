@@ -5,7 +5,7 @@ This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names t
 ## 0. Start
 
 - Resume the consolidated branch and PR named in the handoff. Use hardware-backed Chromium for live performance and when software rendering prevents a verdict.
-- On the current Living RPG checkpoint, start at Dead Drops collection in the existing faction fixture. Reuse the verified signup and acceptance path. Check the payout, service increment and reload before moving to the remaining acceptance paths below.
+- Start at the outstanding checks named in the handoff. Dead Drops collection, the exact payout and the service increment have browser evidence. Reuse that evidence while finishing the remaining faction and Kindling acceptance paths.
 - Build checks around actual input and name fixture shortcuts. Keep the test verdict tied to the commit tested.
 
 ## 1. Setup
