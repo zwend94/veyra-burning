@@ -1,12 +1,12 @@
 # Development handoff
 
-Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443` and the campaign and orbit registration checkpoint is `cdca586`. Fetch the branch and check its current head before editing. Use this branch for the remaining integration work. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
+Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443`, campaign and orbit registration is `cdca586`, and planetary save recovery is `7129423`. Fetch the branch and check its current head before editing. Use this branch for the remaining integration work. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
 
 ## Current status
 
 | Work | State |
 |---|---|
-| Living RPG | Factions, progression, the Kindling arc and Tamsin relationship prototype are integrated on `main` through PR #47. PR #57 preserves the accepted reward and independent bonus eligibility in optional format 2 fields. Deterministic coverage passed. Chromium verified Dead Drops pickups, payout and service. Broader browser acceptance remains open. |
+| Living RPG | Factions, progression, the Kindling arc and Tamsin relationship prototype are integrated on `main` through PR #47. PR #57 preserves the accepted reward and independent bonus eligibility in optional format 2 fields. Deterministic coverage passed. The isolated Chromium faction fixture passed through payout, promotion, reload and resignation. Broader browser acceptance remains open. |
 | Extensible universe architecture | Partially integrated in PR #57. Veyra and Kharuun register destinations, boundaries and transitions. Kharuun supplies settlements, map data and the active local campaign. The existing orbit uses the orbital registry for lifecycle and presentation. Browser fixtures covered round-trip travel, a temporary second orbit and orbital respawns. Full Kharuun Acts 1–2 gameplay regression and shared vehicle interfaces remain outstanding. |
 | Connected World | Surveyed. The Dustrunner and Footings lifts are available in the existing game. The shared ground factory, playable road network and ground ownership and save integration are outstanding. Corridor alignment and the budget baseline remain open. |
 | Reusable fleet and orbit | The existing fleet fittings, hangars, orbit, docks and traffic provide starting systems. Shared ground and spacecraft ownership, modular orbits and the end-to-end fleet prototype are outstanding. |
@@ -18,7 +18,7 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 
 ## Resume here
 
-1. **Finish Living RPG browser acceptance.** Preserve the verified Dead Drops pickup, exact payout and service checks. Resume at the outstanding assertions in `tests/factions.cjs` and `tests/kindling.cjs`, using the latest [QA results](QA_REPORT.md#resumed-living-rpg-and-universe-work-pr-57). Use hardware-backed Chromium for the remaining [browser acceptance paths](docs/BROWSER_VERIFICATION.md).
+1. **Finish Living RPG browser acceptance.** Reuse the passing faction fixture. Resume the Kindling arc at Quiet Exit in `tests/kindling.cjs`, using the latest [QA results](QA_REPORT.md#resumed-living-rpg-and-universe-work-pr-57). Use hardware-backed Chromium for the remaining [browser acceptance paths](docs/BROWSER_VERIFICATION.md).
 2. **Verify architecture through normal play.** Reuse the passing registration and respawn smoke results. Run `tests/kharuun.cjs` and `tests/kharuun2.cjs` through the actual skip-drive approach, local activities, save and return. Keep format 2 readable and shared zones keyed through `js/universe.js`.
 3. **Ground and fleet follow in roadmap order.** Reuse the [Footings corridor survey](docs/GROUND_TRANSPORT.md). Extract the Dustrunner’s factory and parked collision from `js/player.js` and `js/khrover.js`. The documented full-suite baseline and corridor alignment and budget approvals remain open before the ground milestone. Fleet work extends that ownership interface through `js/fleet.js` and `js/hangar.js`.
 
