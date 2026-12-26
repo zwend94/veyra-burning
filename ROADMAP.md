@@ -1,6 +1,6 @@
 # Veyra Burning: from action game to open-world space-fantasy RPG
 
-The one development roadmap. What is built and what fails today is in `HANDOFF.md`; test evidence is in `QA_REPORT.md`; releases are in `CHANGELOG.md`. The starting-point survey and the superseded modernization plan are in `docs/archive/`.
+The one development roadmap. What is built and what fails today is in `HANDOFF.md`; test evidence is in `QA_REPORT.md`; releases are in `CHANGELOG.md`. The starting-point survey and the superseded modernization plan are in `docs/archive/`. The owner's consolidated master roadmap amendment of 2026-12-26 is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md`; this file reconciles it with everything approved before it.
 
 ## Goal
 
@@ -11,7 +11,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | Question | Answer |
 |---|---|
 | Weapon | An original energy blade that deflects bolts. Done: `CONTRACT.md` now says "no lightsaber lookalikes". |
-| World size | Veyra first: one dense planet-city and its orbit, like a GTA map. Two further worlds, each completely different from Veyra, come after Veyra is finished (Phase 10). Build world code so a second and third world can be added without rewriting it. |
+| World size | Three fully developed planets to begin with, each with its own orbit, identity and independent campaign: Veyra, Kharuun and Elyndra (provisional name), then a fourth campaign, The Convergence (provisional title), that ties them together (owner, 2026-12-26; "Universe scope" below). Three is the starting scope, not a limit: the universe must stay open to more planets, moons, stations, factions and campaigns. Shared systems stay separate from planet content (`CONTRACT.md`, "Universe modularity"). |
 | Technology | Must run on phones and deploy on Vercel. There is no build step: one may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. Licensed asset files are allowed (`assets/CREDITS.md`). |
 | Order of work | Test and repair what is already built (`HANDOFF.md`) before widening. A phase counts as done when it is played, not when it is written. |
 
@@ -29,7 +29,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | 4b, 4c | Built: twelve districts, one merchant network with inventory and ship locker, encounters (26 street kinds), bounty warrants, arena waves (the breakers' pit), street musicians, rooftop skyline tags, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, the Footings, crowd routines, witnesses, duels, time trials, the Undertow card game. Not found in `js/`: graffiti, a scan log |
 | 5 Orbit | Built: closer orbit, traffic, ship modules, fleet and hangar. Not started: fleet battles, boarding, wingmen, a walkable Old Sorrow (not re-checked) |
 | 6-9 | Not started as phases; pieces exist: cloud decks and district music (6, 7), photo mode and a new opening that teaches by doing (8), achievements and statistics, daily and weekly contracts, time trials with ghosts (9). A search of `js/` finds no difficulty setting, key rebinding or hit-stop |
-| 10 Two more worlds | Started early at the user's request: one region of the first, Kharuun, is live (`docs/KHARUUN.md`). The rest waits until Veyra is finished |
+| 10 Two more worlds | Replaced by "Universe scope" below (owner, 2026-12-26). Kharuun: two of six regions live (`docs/KHARUUN.md`). Elyndra and The Convergence: direction only, nothing designed or built |
 
 ## The original fantasy (working names, all open to change)
 
@@ -195,16 +195,16 @@ Extra for A: no faceted-ball foliage, no featureless deck area over about 100 sq
 
 ### Priority: the first-time player experience (owner's order, 2026-12-26)
 
-A consolidated master roadmap amendment is awaiting the owner's submission; it may reorder what follows.
+Step 2 of the master sequence: straight after the Living RPG milestones are integrated and verified (`docs/LIVING_RPG.md`, Milestones 3 to 7), before the universe architecture milestone and any fleet or orbital expansion. Not started. Goal: a completely unfamiliar player, given only the production URL, can launch the game and understand how to play without outside instructions.
 
-Comes after the current RPG milestones (`docs/LIVING_RPG.md`, Milestones 3 to 7) and before any major fleet or orbital expansion (Milestone 8). Not started. Goal: someone given only the production URL can understand the game and enjoy it, unaided. Judged by a fresh player on a phone and on a desktop, not by bots.
-
-- **Intuitive controls:** the first actions work without reading a controls list, on touch, keyboard and gamepad.
-- **Contextual tutorials:** each mechanic is taught when it first matters, by doing it; hints stop once it is shown.
-- **Clear objectives:** there is always one visible next thing to do, and a way to it.
-- **Early narrative engagement:** a reason to care about somebody in the first minutes.
-- **Meaningful rewards:** something earned early that changes what the player can do.
-- **The strongest mechanics met naturally:** flight, the blade, factions and the city are reached through play, not left to be found.
+- **Clear title-screen entry,** then an **immediate narrative hook:** a reason to care about somebody in the first minutes, and early NPC conversations.
+- **Intuitive controls:** the first actions work without reading a controls list, on keyboard and mouse, gamepad and touch.
+- **Contextual tutorials:** each mechanic taught when it first matters, by doing it; hints stop once it is shown. No disconnected tutorial mechanics, no walls of menus or exposition.
+- **Clear objectives and navigation:** always one visible next thing to do, and a way to it.
+- **Meaningful early rewards:** something earned early that changes what the player can do.
+- **The strongest mechanics met naturally:** combat, flight, exploration, progression and factions reached through play; early sight of the game's most distinctive places; an easy step into open-world freedom.
+- **Judged by people:** validated by real unfamiliar players on a phone and on a desktop, not by bots alone. The owner arranges those players; automated tests only guard what they found.
+- Existing material to start from: the Dead Weight opening and `js/hints.js` (on `main`), and the first-hour tips work on branch `archive/first-hour-tips` (unmerged; clashes with `main` in `main.js`, `saves.js` and the suite file).
 
 ### Phase 9: Reasons to come back
 
@@ -236,11 +236,27 @@ Cross-cutting work from the archived modernization plan (`docs/archive/OPEN_WORL
 - **Privacy:** a privacy notice, deletion on request and a data export.
 - **Cost and hosting:** a function and a database beside the Vercel site; both are new running costs.
 
-## Order and dependencies
+## Master development sequence (owner, 2026-12-26)
 
-The owner's current order: the Living RPG milestones 3 to 7, then the first-time player experience (above Phase 9), then fleet, vehicle and orbital expansion (`docs/LIVING_RPG.md`, Milestone 8).
+The owner's priority order. It replaces the earlier ordering notes; the phases above keep their content and are worked inside this order.
 
-Phase 0 came first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3, 4 and 5 depend on Phase 2 and can interleave. Phases 6, 7 and 8 run alongside from Phase 1 onward, a slice at a time. Phase 9 comes last. Testing what is built comes before new breadth (`HANDOFF.md`).
+| # | Work | Where it is specified |
+|---|---|---|
+| 1 | Complete Living RPG implementation, integration and verification | `docs/LIVING_RPG.md`, Milestones 1-7; `HANDOFF.md`, "Work in progress" |
+| 2 | Overhaul the first-time player experience | "Priority: the first-time player experience" above; Phase 8 |
+| 3 | Establish the extensible universe architecture | "Extensible universe architecture" below |
+| 4 | Expand reusable fleet, vehicle and orbital systems across Veyra and Kharuun | `docs/LIVING_RPG.md`, Milestone 8; Phase 5 |
+| 5 | Complete Veyra's campaign (Acts II and III), the underground campaign and character development | Phase 3; `docs/UNDERGROUND_CAMPAIGN.md`; `docs/lore/STORY.md` |
+| 6 | Complete Kharuun's planned regions, orbital content and independent campaign | `docs/KHARUUN.md` |
+| 7 | Develop Elyndra, its orbit and its independent campaign | "Universe scope" below |
+| 8 | Complete the remaining core roadmap gameplay systems | Phases 4, 6, 7, 8 and 9: what is still open in them |
+| 9 | Develop The Convergence | "Universe scope" below |
+| 10 | The broader Veyra vertical metropolis overhaul | "Veyra vertical metropolis (deferred)" below |
+| 11 | Commercial polish, performance, accessibility, release verification, player validation | Engineering tracks; `docs/COMMERCIAL_STRATEGY.md` |
+
+Throughout every step: defect fixes, performance protection, save compatibility and small modularity improvements. The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
+
+Earlier dependencies still hold inside it: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 8.
 
 ## Risks
 
@@ -258,6 +274,47 @@ Phase 0 came first. Phase 1 depends on it. Phase 2 depends on Phase 1. Phases 3,
 - Whether a build step is worth adding, decided by phone load measurements.
 - How the Apache 2.0 licence and any commercial plan fit together (`docs/COMMERCIAL_STRATEGY.md`).
 
-### Phase 10: Two more worlds (after Veyra is finished)
+## Universe scope (owner, 2026-12-26)
 
-Three worlds in total, each completely different in terrain, light, people and play. Not started until Phases 1-9 are playable. Until then the only work allowed here is keeping `world.js`, `districts.js` and the zone code free of assumptions that there is one planet.
+Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-driven, open-world space-fantasy RPG universe. Three planets, each with its own orbit, identity, independent campaign, regional activities and real links to the shared RPG systems, are the initial scope, not an architectural limit. Original IP, established lore and the approved art direction are kept throughout. Direction only: nothing below is authorized for implementation until its place in the master sequence comes up.
+
+**Veyra** (civilization, political power, inequality, industry, urban conflict). Keeps Act I (the eight chapters), Act II "After the Fire", Act III "The Quiet War", the underground campaign, the faction campaigns, companion and relationship stories, and every existing district, interior, settlement and orbital place. Acts II and III stay on Veyra. Its orbit is to be completed with distinct faction facilities, commercial stations, shipyards, civilian traffic, salvage, explorable interiors and space activities.
+
+**Kharuun** (desert, frontier settlements, scarcity, survival, commerce, exploration, local politics, independence). Keeps its multi-act campaign, characters, built regions and the planned six-region expansion (`docs/KHARUUN.md`). Ground play grows through distinct settlements and cultures, ground vehicles, local and interplanetary trade, independent factions, environmental hazards, ancient discoveries and optional stories, and regional progression. Its orbit gets resource transport, commercial facilities, prospecting, salvage, independent operators, faction activity and exploration. Its campaign must stand as a complete story, not an extension of Veyra's.
+
+**Elyndra** (provisional name). A lush, mountainous ocean world: forests, mountains, oceans, islands, coasts, rivers and waterfalls, floating or elevated settlements, its own wildlife, ancient ruins, science and exploration, and conflict between preservation and exploitation. Provisional regions: Crownwater (floating or coastal capital), Verdant Reach (forest and wildlife), Shattered Coast (coastal settlements, salvage), Skyroot Highlands (mountain communities, elevated traversal), Silent Basin (ruins), Drowned Archive (submerged structures). Its own multi-act campaign (themes: discovery, lost history, scientific responsibility, preservation, the cost of ancient knowledge), characters, factions, economy and progression, and an orbit of exploration vessels, research stations, expeditions, ancient structures and trade. The Hush's established mysteries are kept; Elyndra must not explain its full nature. Names and regions are reconciled with the universe bible before any design (`docs/lore/CANON.md`, "Planets and campaigns").
+
+**The Convergence** (provisional title). A fourth campaign, begun only once the three planetary campaigns are substantially complete, drawing on their persistent outcomes: governments, faction membership, rank and standing, alliances and betrayals, relationships, economic choices, discoveries, specialisation and progression, owned vehicles, ships and gear, and major decisions. Possible phases: fractured worlds, unlikely alliances, gathering forces, convergence, a new political order. It must allow genuinely different resolutions, leave a playable universe afterwards and never close the universe to later planets or campaigns. A cross-campaign consequence matrix is written before any of it is built.
+
+### Extensible universe architecture
+
+Step 3 of the master sequence: after the first-time player experience, before major fleet and orbital expansion. The standing rule it serves is `CONTRACT.md`, "Universe modularity".
+
+1. Audit the world, zone, travel, mission, faction and persistence code.
+2. List the hardcoded assumptions that block more planets (for example the `city`/`space`/`kharuun` zone set, `missions.js` returning early on Kharuun, Kharuun state in `G.flags.kharuun`).
+3. Generalize only the interfaces that need it, a step at a time.
+4. Check Veyra and Kharuun against the shared interfaces.
+5. Set reusable patterns for registering orbital environments and campaigns.
+6. Namespace planet-specific saved state, keeping save format 2 loadable.
+7. Make planet assets and environment resources load and release cleanly.
+8. Use Elyndra as the first substantial demonstration.
+
+No speculative engine rewrite and no general framework: every change answers a demonstrated project need.
+
+### Fleet, vehicle and orbital expansion
+
+Step 4: after the architecture milestone, across Veyra and Kharuun, as reusable systems Elyndra and later planets inherit. Civilian and faction ships and ground vehicles that differ in purpose and handling, acquisition and ownership, equipment and upgrades, cargo, exploration and combat ability, faction access, progression requirements and economic use; faction fleets follow the faction's identity and the Art Bible. Orbits gain suitable mixes of commercial stations, faction headquarters and facilities, mobile headquarters, shipyards and hangars, research facilities, resource operations, salvage and derelicts, traffic, docking and explorable interiors, boarding and space missions, tied to membership, reputation, specialisation, equipment, commerce, exploration and story. Independent players keep viable alternatives to faction-only progression. One representative end-to-end prototype comes before the catalogue grows. Detailed requirements: `docs/LIVING_RPG.md`, Milestone 8.
+
+### Veyra vertical metropolis (deferred)
+
+Step 10. Long term, Veyra becomes a dense, interconnected, many-layered metropolis rather than isolated towers and platforms: linked megastructures, inhabited building levels, elevated streets and walkable bridges, transit, vertical neighbourhoods, distinct residential, industrial, commercial and government areas, working interiors, environmental storytelling, coherent air traffic, landmarks, stronger district identities, and real links between the upper districts, street level, the underground and the Footings. Scale and street-level density references are design references only; every name, silhouette and sign stays original (`CONTRACT.md`). Existing campaign places, faction identities, lore and art direction are kept. Built with representative prototypes, reusable urban components, instancing, streaming, level of detail and measured budgets. Deferred until the planetary campaigns and The Convergence are substantially complete; small navigation, usability, environmental and visual improvements continue meanwhile.
+
+## Contradictions for the owner
+
+Found while reconciling the amendment, 2026-12-26. Nothing below has been changed; each needs the owner's word.
+
+1. **Act II's third Listener hall is on Kharuun.** `docs/lore/STORY.md` §2 (proposed) puts it in Kharuun's Forgotten Reach, "which is how the second planet enters the main campaign". The amendment keeps Acts II and III on Veyra and requires Kharuun's campaign to stand alone. Options: move the third hall to Veyra and keep the Reach as an optional cross-link, or confirm the Reach hall as an allowed link.
+2. **"The Convergence" is already a name.** `docs/UNDERGROUND_CAMPAIGN.md` calls the underground campaign's Act III "The convergence". One of the two needs another name.
+3. **Elyndra's provisional names touch Veyra's secrets.** "Drowned Archive" sits next to the Drowning, one of the revelation matrix's held secrets (`docs/lore/STORY.md`, revelation matrix), and "Silent Basin" uses the quiet and silence vocabulary the bible reserves for the Dominion (`docs/lore/HISTORY.md` event 11; the Silencers). Either is fine if the echo is meant; otherwise rename before design.
+4. **The unmerged graphics work.** Pull requests 30 (art bible), 31 (Halden urban kit prototype) and 33 (flight and orbit look) predate the metropolis deferral. Whether the Halden urban kit counts as a "small visual improvement" now or waits for step 10 is open.
+5. **Gate for new planets.** The old Phase 10 said no further world before Phases 1-9 were playable; the new order puts Kharuun and Elyndra (steps 6-7) before the remaining core systems (step 8). Read here as the owner's new order winning; confirm.

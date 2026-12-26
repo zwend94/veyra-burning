@@ -34,11 +34,14 @@ Given by the owner on 2026-12-26.
 4. Further RPG depth only where the player value justifies it.
 5. Integration and targeted verification (Milestone 7).
 6. The first-time player experience (`ROADMAP.md`, "Priority: the first-time player experience"), before any major fleet or orbital work. Do not interrupt the milestones above for it.
-7. Milestone 8, fleet, vehicles and orbit.
+7. The extensible universe architecture milestone (`ROADMAP.md`, "Extensible universe architecture"; added by the owner's amendment of 2026-12-26).
+8. Milestone 8, fleet, vehicles and orbit, across Veyra and Kharuun.
+
+The whole project order beyond this assignment is `ROADMAP.md`, "Master development sequence". The amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) authorizes planning only: no planetary expansion, fleet expansion, metropolis overhaul or engine rewrite during this assignment.
 
 ## Milestone 8: faction fleet, vehicles and orbital expansion
 
-Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 5 are complete and verified, and must not displace the Kindling storyline or the relationship prototype.
+Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are complete and verified, the first-time player experience is done and the extensible universe architecture milestone is done (owner's amendment, 2026-12-26), and must not displace the Kindling storyline or the relationship prototype. It builds reusable systems that Elyndra and later planets inherit, and one end-to-end prototype comes before the catalogue grows.
 
 **Requirements.**
 - Civilian and faction spacecraft and ground vehicles with real gameplay purposes, different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.

@@ -6,7 +6,9 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
 
-**Waiting on the owner:** a consolidated master roadmap amendment is to be submitted by the owner. It is not in the repository yet. Ask for it, or check `ROADMAP.md`, before choosing work beyond the list below.
+**Roadmap amendment received (2026-12-26):** the owner's consolidated master roadmap amendment is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and reconciled into `ROADMAP.md` ("Master development sequence", "Universe scope", "Contradictions for the owner"), `CONTRACT.md` ("Universe modularity"), `CLAUDE.md`, `docs/LIVING_RPG.md` (order of work) and `docs/lore/CANON.md` ("Planets and campaigns"). It authorizes planning only. Five contradictions wait on the owner (`ROADMAP.md`). The order after this assignment: first-time player experience, then the extensible universe architecture milestone, then Milestone 8.
+
+**Session of 2026-12-26 (from `8e0da8e`):** no browser in that cloud computer (no Chrome or Chromium, Playwright not installed, its browser downloads refused by the network), so no browser job, touch check, full suite or budget could run there. Syntax check, the 15 `.mjs` Node tests and `tests/infra.cjs` passed.
 
 **Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `AGENTS.md`, `docs/LIVING_RPG.md` (assignment, order of work, Milestone 8, design), then this section.
 
@@ -33,12 +35,12 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 **Infrastructure limits:** headless software rendering runs under 2 frames a second (both `live` jobs fail here); the pilot's fights are random and it can die, so rerun a combat failure before trusting it; browser tests take minutes and serve the working tree, so do not edit `js/` while one runs.
 
 **Exact remaining steps:**
-1. Read the owner's roadmap amendment when it arrives and reorder these steps to fit it.
+1. Done: the owner's roadmap amendment is reconciled (above); these steps keep their order.
 2. Play what "Not tested at all" lists, the other endings and contracts first; check the Factions tab and the choice dialogues on a touch screen.
 3. Independent `qa-engineer` review (`AGENT_WORKFLOW.md`); none has been done.
 4. Full suite against the baseline above, budgets; record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
 5. Replace the pull request's description with the full report and ask the owner whether to watch it.
-6. Then the first-time player experience (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
+6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
 
 ## State
 
