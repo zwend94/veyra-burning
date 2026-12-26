@@ -2,6 +2,10 @@
 
 Newest first. "Live" means on `main`.
 
+## Unreleased on feature/connected-world
+
+- Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. No new playable connection claimed yet.
+
 ## Unreleased in PR #57
 
 - Preserve independent contract bonus eligibility across faction changes and format 2 save reloads.

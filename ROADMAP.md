@@ -17,7 +17,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 
 ## Status
 
-The master sequence below sets priority. PR #57 is frozen at its deterministic stabilization checkpoint; new Connected World feature work starts on a dependent branch. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
+The master sequence below sets priority. PR #57 is frozen at stabilization commit `0267ce8`; Connected World feature work is isolated on `feature/connected-world`, initially targeting `codex/consolidated-development`. Retarget to main after PR #57 merges. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
 
 ## The original fantasy (working names, all open to change)
 
@@ -285,7 +285,7 @@ No speculative engine rewrite and no general framework: every change answers a d
 
 ### Connected world and ground transportation
 
-Step 3 follows extensible universe architecture and precedes fleet and orbit. The owner authorized implementation in that order. The original [Connected World amendment](docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md) is preserved. Goal: Veyra stops being a set of districts reachable only by air. Selected districts are joined by roads, bridges, walkways and later transit; the Footings grows sideways into a ground-level quarter with its own roads; and ground-only vehicles share one planet-independent architecture that Kharuun, Elyndra and later planets register into.
+The owner (2026-12-26) split stabilization from Connected World and reprioritized the latter: connect existing surface districts first, then consider expanding the Footings and underground. Independent implementation on the dependent branch is authorized while PR #57 acceptance is pending; approval, collision and performance gates remain for release. The original [Connected World amendment](docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md) is preserved. Goal: Veyra stops being a set of districts reachable only by air. Selected districts are joined by roads, bridges, walkways and later transit; only after substantial surface connectivity, the Footings may grow sideways into a ground-level quarter with its own roads; and ground-only vehicles share one planet-independent architecture that Kharuun, Elyndra and later planets register into.
 
 **What the placement means.** Ground vehicles get the first shared vehicle registry, ownership records and dealerships, and Milestone 8 (step 4) extends them to ships and faction fleets instead of building its own. Milestone 8's audit of `garage.js` and `khrover.js` is done here once and reused there. From the deferred metropolis overhaul (step 11) this step takes the ground links between districts and the Footings, and ground transit; step 11 keeps the rest. Decision 4 below still allows small navigation improvements at any time; this milestone is the large version.
 
@@ -293,9 +293,9 @@ Step 3 follows extensible universe architecture and precedes fleet and orbit. Th
 
 | Kind | On | Why |
 |---|---|---|
-| Hard | Step 1 browser pass (`docs/BROWSER_VERIFICATION.md`) and an applicable full-suite baseline | Acceptance needs browser play and a baseline to compare against; the integrated browser pass and an applicable suite baseline remain open |
+| Release gate | Step 1 browser pass (`docs/BROWSER_VERIFICATION.md`) and an applicable full-suite baseline | Acceptance needs browser play and a baseline to compare against; the integrated browser pass and an applicable suite baseline remain open |
 | Hard | Step 2, extensible universe architecture | Ground vehicles, roads and their saved state are registered per planet (`CONTRACT.md`, "Universe modularity"), not added as Veyra or Kharuun branches |
-| Hard | A budget baseline the owner accepts | The comparison failed the phone heap ceiling and desktop did not finish; a targeted city descriptor cache fix has Node evidence (QA_REPORT.md). Hardware-backed phone and desktop budget passes and applicable comparison baseline are still required |
+| Release gate | A budget baseline the owner accepts | The comparison failed the phone heap ceiling and desktop did not finish; a targeted city descriptor cache fix has Node evidence (QA_REPORT.md). Hardware-backed phone and desktop budget passes and applicable comparison baseline are still required |
 | Feeds | Step 4 (Milestone 8), step 5 (Veyra), step 6 (Kharuun) | Milestone 8 reuses the registry and ownership; Act III's district liberation can use ground routes; Kharuun's ground play reuses the Dustrunner's move onto the shared factory |
 
 **Starting facts from a first read of the code (2026-12-26, read only; the milestone's own audit, item 1 below, replaces them).**
@@ -317,10 +317,10 @@ Step 3 follows extensible universe architecture and precedes fleet and orbit. Th
 |---|---|---|
 | 1 | Audit geography, collision, navigation, streaming and every vehicle path (`city.js`, `districts.js`, `footings.js`, `silt.js`, `deeps.js`, `deeplevels.js`, `world.js`, `player.js`, `ships.js`, `garage.js`, `khrover.js`, `kharuun.js`, `khland.js`, `mapdata.js`, `saves.js`) | A short findings list in `docs/GROUND_TRANSPORT.md`; the first links chosen with `docs/lore/`; the owner approves which districts connect and the skyline change along each corridor |
 | 2 | Ground transportation contract | `docs/GROUND_TRANSPORT.md` and an interface entry in `CONTRACT.md`: vehicle spec, `makeGround` factory and per-planet registry; how a vehicle is held to the ground and refused flight (falls and edge barriers included); road, tunnel and transit data per planet; map connection kind; ownership and save records (format 2, optional fields); keyboard, gamepad and touch controls |
-| 3 | Prototype: one personal hover speeder and one Footings route (likeliest: the Footings to the Undercroft or the Silt) | The Dustrunner runs through the shared factory on Kharuun with `tests/kharuun.cjs` and `kharuun2.cjs` passing as before; the speeder exists on Veyra; Node checks of spec and registry pass |
+| 3 | Prototype: one personal ground vehicle and one representative route on an existing surface district; reuse the Footings survey later | The Dustrunner runs through the shared factory on Kharuun with `tests/kharuun.cjs` and `kharuun2.cjs` passing as before; the speeder exists on Veyra; Node checks of spec and registry pass |
 | 4 | Verify the prototype | A new browser test (`tests/ground.cjs`) plays boarding, driving the route, collision with walls and parked vehicles, an edge it must not fly off, exiting, touch controls (`touch` option) and save and reload; `footings.cjs`, `map.cjs`, `garage.cjs`, `hijack.cjs`, `flight.cjs`, `budget.cjs phone` and `desktop` pass as at the start; the owner plays it |
-| 5 | Expand the Footings: roads, tunnels, neighbourhoods, garages, shops, built and released in streamed segments | Footings segments inside the phone draw limit in `budget.cjs`; `footings.cjs` and `ground.cjs` extended to every new segment |
-| 6 | Connect the chosen surface districts by road, bridge and walkway | Each link driven and walked end to end in `ground.cjs`; `tests/mapdata.mjs` and `map.cjs` show each route; layout unchanged outside corridors (tower positions compared by script) |
+| 5 | Connect the chosen existing surface districts by road, bridge, pedestrian walkway and lift | Each link driven or walked end to end in `ground.cjs`; maps and outside-corridor geometry verified |
+| 6 | After substantial surface connectivity, revisit Footings/underground expansion only where useful | Preserve the earlier survey, existing lifts and budget/approval gates; defer new neighbourhoods and tunnels |
 | 7 | Commerce, customisation, NPC ground traffic, ground jobs | Dealership stock through `commerce.js` and `merchants.js` only (`commerce.mjs`, `shop.cjs` pass); ground traffic instanced, inside budgets; at least one ground job played through `missions.js` |
 | 8 | Public transportation, once the network is stable | Ride a line end to end by input; the sky-taxi still works (`map.cjs`) |
 
@@ -335,6 +335,8 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 - Desktop and phone stay within budgets: `budget.cjs phone` and `desktop` show no new failure and no scene more than 10% over the start baseline (the rule Phase 6 uses).
 - Saves: a format 2 save from before the milestone loads (`saves.mjs`, `saves.cjs`), and owned ground vehicles survive save and reload.
 - Browser gameplay verification with screenshots is required before the milestone, or any item of it, is called done. A session without a browser can write and unit-check code but cannot finish an item.
+
+**Surface network priority.** Connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens with a minimal connected network; choose links based on measured clearance and reasonable grades. Use lifts or pedestrian connections where roads are impractical. Present required corridor changes together; continue independently on clear existing-deck segments while blocked. Do not expand the underground environment first.
 
 **Corridor and baseline status.** The owner approved Footings–Undercroft for detailed alignment. The [measured candidate](docs/GROUND_TRANSPORT.md#detailed-alignment) uses the existing lifts and a perimeter turnaround. The exact portal cuts, turnaround, drain span, candidate supports and reusable unmounted mesh/surface components pass deterministic clearance checks; approval of the two openings and applicable budget baseline remain tracked in the handoff. Full suite and browser acceptance remain required.
 

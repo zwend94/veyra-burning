@@ -1,6 +1,8 @@
-# Development handoff
+# Connected World development handoff
 
-Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443`, campaign and orbit registration is `cdca586`, planetary save recovery is `7129423`, Court guard recovery is `4d1a1a0`, and registered docking is `35f692e`. Fetch the branch and check its current head before editing. This is the frozen stabilization milestone: use this branch only for outstanding acceptance and demonstrated release-critical fixes. New Connected World feature work starts from this checkpoint on `feature/connected-world`, targeting PR #57 until it merges, then retargeting to main. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
+Active branch: `feature/connected-world`, based exactly on frozen draft [PR #57](https://github.com/zwend94/veyra-burning/pull/57) commit `0267ce893906c4fbf9ca3f22730d0d5e985db23c`. Initial PR target is `codex/consolidated-development`; retarget to main only after PR #57 merges. Keep this feature branch independent, no merge/deploy. PR #57 is frozen for browser/hardware acceptance and demonstrated release-critical fixes only.
+
+Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
 
 ## Current status
 
@@ -16,7 +18,7 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 
 [ROADMAP.md](ROADMAP.md#master-development-sequence) owns priority and dependencies. [QA_REPORT.md](QA_REPORT.md#consolidated-development-pr-57) owns test verdicts and limits. [CHANGELOG.md](CHANGELOG.md) owns release history. [CONTRACT.md](CONTRACT.md) owns shared interfaces. Project design specs own the remaining feature requirements.
 
-## Resume here
+## Inherited PR #57 acceptance (not a prerequisite for independent feature work)
 
 1. **Finish Living RPG browser acceptance.** Reuse the passing faction fixture. On a browser-capable checkout, run `node tests/kindling.cjs --from-sump --quiet-exit-only` to exercise the explicitly named Sump checkpoint through the report. Then run `node tests/kindling.cjs --from-sump` for the remaining arc; the unmodified default path still tests the entire arc. See [Dot takeover evidence](QA_REPORT.md#dot-takeover-sump-checkpoint-fixture-pr-57); only syntax and mission logic passed because the local browser executable was missing and the protected preview required sign-in. Use hardware-backed Chromium for the remaining [browser acceptance paths](docs/BROWSER_VERIFICATION.md).
 2. **Verify architecture through normal play.** Reuse the passing registration and respawn smoke results and [deterministic campaign/registry verification](QA_REPORT.md#deterministic-kharuun-and-universe-verification-pr-57). Run `tests/kharuun.cjs` and `tests/kharuun2.cjs` through the actual skip-drive approach, local activities, save and return. Keep format 2 readable and shared zones keyed through `js/universe.js`.
