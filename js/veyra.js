@@ -1,6 +1,6 @@
 // Veyra's connection between the city and orbit.
 import { G, V3 } from './core.js';
-import { TOP, streamCity } from './city.js';
+import { TOP, streamCity, releaseCityChunks } from './city.js';
 import { PC, PR } from './space.js';
 import { missions } from './missions.js';
 import { inp } from './input.js';
@@ -8,6 +8,7 @@ import { ui } from './ui.js';
 import { registerPlanet } from './universe.js';
 
 registerPlanet({
+  unload: releaseCityChunks,
   id: 'veyra', name: 'Veyra', zone: 'city', orbit: 'space', top: TOP, launchClamp: TOP - 2,
   center: PC, entryRadius: PR + 500, point: V3(0, -2500, 0),
   skipRadius: 0, heading: V3(0, -9000, 0),

@@ -295,7 +295,7 @@ Step 3 follows extensible universe architecture and precedes fleet and orbit. Th
 |---|---|---|
 | Hard | Step 1 browser pass (`docs/BROWSER_VERIFICATION.md`) and an applicable full-suite baseline | Acceptance needs browser play and a baseline to compare against; the integrated browser pass and an applicable suite baseline remain open |
 | Hard | Step 2, extensible universe architecture | Ground vehicles, roads and their saved state are registered per planet (`CONTRACT.md`, "Universe modularity"), not added as Veyra or Kharuun branches |
-| Hard | A budget baseline the owner accepts | The desktop heap check already fails on `main` (`QA_REPORT.md`, "Art bible baseline"); "within budgets" needs it fixed or a baseline set |
+| Hard | A budget baseline the owner accepts | The comparison failed the phone heap ceiling and desktop did not finish; a targeted city descriptor cache fix has Node evidence (QA_REPORT.md). Hardware-backed phone and desktop budget passes and applicable comparison baseline are still required |
 | Feeds | Step 4 (Milestone 8), step 5 (Veyra), step 6 (Kharuun) | Milestone 8 reuses the registry and ownership; Act III's district liberation can use ground routes; Kharuun's ground play reuses the Dustrunner's move onto the shared factory |
 
 **Starting facts from a first read of the code (2026-12-26, read only; the milestone's own audit, item 1 below, replaces them).**

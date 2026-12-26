@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## City descriptor memory checkpoint (PR #57)
+
+- Base `4b51ea1`. Reproduced excess retained JS heap in the real city generator: a 48×48 cell sweep retained **828,829 facade rows** even without requesting detail (mobile quality never draws them). With `node --expose-gc tests/city-cache.mjs --profile` on the unchanged implementation, the forced-GC heap delta was 164.99 MB; the same sweep on the patch retained zero facade rows from base requests and measured 10.99 MB. Both generated 81,967 base rows. Eight fixed SHA-256 descriptor hashes (base, collision, ad, detail, hologram) match the old generator before and after eviction.
+- Base cache is bounded to 1,024 recent cells; detail is generated only for the near render cells, in a distinct 48-cell cache. Both clear on surface unload; city mesh/material reuse and existing draw/instance limits remain unchanged. This is a measured Node allocation reduction, **not a Chromium heap-budget pass**.
+- `node tests/suite.cjs --tier=1 node-city-cache node-mapdata node-deeplevels node-rover --json`: 5/5 passed including syntax (11.8 s). Use `node tests/budget.cjs phone` and `node tests/budget.cjs desktop` on hardware-backed Chromium; each must finish every scene at default quality with no page errors and every unchanged ceiling met. Phone heap ≤260 MB, desktop ≤245 MB. Complete the separate comparison desktop run at `806c4a0`; no thresholds or baseline modified.
+
 ## Scoped save recovery checkpoint (PR #57)
 
 - Base `153e58d`. The scoped destination registry previously resolved by current zone, while the format-2 recovery ID was unscoped. A disposable second-orbit fixture demonstrates the ambiguity when two facilities share an ID. Optional `lastZone` now accompanies `last` at normal arrivals, Kharuun approach and spawn; continue, respawn and recovery resolve the saved scope, not the current orbit. Legacy unique IDs still load; invalid optional scopes do not reject a save; a removed or ambiguous facility falls back to Halden rather than the wrong world.
