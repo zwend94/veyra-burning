@@ -79,7 +79,17 @@ function takeLines(bag, id, n) {
 
 // ---------------------------------------------------------------- prices
 export const freed = m => ((G.flags.posts?.[m.place] | 0) & 7) === 7;
-const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1)
+// what the Kindling storyline left behind (js/kindling.js writes it): Keelside's pumps, then who speaks for the cells
+function arcFactor(m) {
+  const k = G.flags.arc?.kin; if (!k) return 1;
+  let f = 1;
+  if (m.place === 'keelside' && k.at >= 2) f *= k.pick?.cargo === 'burn' ? 1.1 : .92;
+  if (k.end === 'council' && ['food', 'medical', 'mechanic'].includes(m.spec)) f *= .92;
+  if (k.end === 'command' && m.place === 'patience') f *= .85;
+  if (k.end === 'accord' && m.faction === 'traders') f *= .93;
+  return f;
+}
+const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1) * arcFactor(m)
   * (hostileTo(m) && essential(m) ? 1.25 : 1)
   * (rankIn('traders') >= 3 ? .92 : rankIn('traders') >= 2 ? .95 : 1);
 const gearAsk = (m, item) => R.buyPrice(item, Math.max(.72, factor(m)));

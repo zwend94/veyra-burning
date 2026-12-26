@@ -25,6 +25,7 @@ import { bump, note, journalState } from './journal.js';
 import * as commerce from './commerce.js';
 import * as factions from './factions.js';
 import { createFactionLife } from './factionlife.js';
+import { createKindlingArc } from './kindling.js';
 import { createTierJobs } from './tierjobs.js';
 const { addXp, XP } = R;
 
@@ -585,10 +586,15 @@ JOB_DEEDS.duel = [0];
 const activities = createActivities({ step, bag, kill, converse, choose, sway, stands, worth, posOf, toast, later, leave, hero: () => HERO,
   start: kind => startJob(makeJob(kind)), busy: () => !!job }); Object.assign(JOBS, activities.jobs); Object.assign(JOB_DEEDS, activities.deeds);
 // Faction representatives, their contracts and their enemies (js/factionlife.js)
-const facLife = createFactionLife({ step, kill, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, CITY, PNAME });
+// faction and tier fights are not won by leaving: see stay() below
+const held = (text, o) => stay(kill(text, o), o.zone);
+const facLife = createFactionLife({ step, kill: held, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob: (...a) => offerJob(...a), smuggle: JOBS.smuggle, CITY, PNAME });
 Object.assign(JOBS, facLife.jobs); Object.assign(JOB_DEEDS, facLife.deeds);
+// The Kindling storyline (js/kindling.js)
+const arc = createKindlingArc({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), uiOpen: () => ui.isOpen() });
+Object.assign(JOBS, arc.jobs); Object.assign(JOB_DEEDS, arc.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
-const tiers = createTierJobs({ kill, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
+const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
 let tierOffers = {};
 function tierRows() {
@@ -913,7 +919,7 @@ export const missions = {
   update(dt) {
     if (G.zone === 'kharuun') return;   // Veyra's story, jobs and street events wait while the player is away
     trade.update(dt);
-    facLife.update(dt, !!job || missions.hot() || ui.isOpen());
+    arc.update(missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
@@ -962,8 +968,8 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : factions.greet(id) ?? n[3 + stage()];
-    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2])]), 'Noted.']])) }, leave]);
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : arc.greet(id) ?? factions.greet(id) ?? n[3 + stage()];
+    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2])]), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -977,7 +983,7 @@ export const missions = {
         { t: 'Then you will be next', note: 'Fury', f: later(end(['I have children. I saw nothing. Please.', 'Good.'], -5)) },
         { t: 'Go on, then. Tell them', f: later() }]);
     }
-    const pool = [...facLife.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const pool = [...facLife.talk(person.place), ...arc.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },

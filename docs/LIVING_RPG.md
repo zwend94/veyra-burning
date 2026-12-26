@@ -137,6 +137,11 @@ Lines change if the Meridian has already fallen (`G.flags.won`); the arc can be 
 - Public knowledge only in faction text. In particular: do not state that the Dominion was a water authority (Oriel's to tell), anything about the Listeners' halls, the drains, the Silencers' origin, the taken, or the Drowning, and never what the Hush is (`docs/lore/STORY.md`, revelation matrix).
 - Faction missions must read correctly in any campaign order and must not assume another arc was played.
 
+### Built choices worth checking
+
+- "Three Names" uses proposed names: Nadia Korr (the clerk), Dov Anse (who died), Rusk Oyelaran (on the Meridian's roster). The berth's fourth person is not mentioned.
+- Specialisations open approaches in the arc: Hush (talk the clerk round), Pilot (slip the gunships), Gunhand (turn the runner), Blade (a thinner guard on the records door).
+
 ### Decisions for the owner
 
 Each is reversible and built as written unless the owner says otherwise.

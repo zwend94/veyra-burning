@@ -22,6 +22,23 @@ const WARNING = {
   traders: ['Ngozi', 'You owe the floor. The floor has hired two large gentlemen to discuss it.'],
 };
 
+// Places to put something for the player: on the district's main walk graph, and clear of lifts, terminals
+// and people, whose prompts would hide it
+export function spots(id, r, n) {
+  const pl = G.api.place(id), seen = new Set();
+  let main = [];
+  (pl?.nodes || []).forEach((_, i) => {
+    if (seen.has(i)) return;
+    const part = [i]; seen.add(i);
+    for (let k = 0; k < part.length; k++) for (const j of pl.links[part[k]]) if (!seen.has(j)) { seen.add(j); part.push(j); }
+    if (part.length > main.length) main = part;
+  });
+  const busy = [...G.handles.filter(h => h.zone === 'city').map(h => h.pos), ...Object.values(G.npcs).map(p => p.pos)];
+  const free = main.map(i => V3(...pl.nodes[i])).filter(q => busy.every(b => Math.abs(b.y - q.y) > 4 || Math.hypot(b.x - q.x, b.z - q.z) > 6));
+  const c = V3().copy(pl?.pos || { x: 0, y: 0, z: 0 });
+  return Array.from({ length: n }, (_, i) => (free.length ? free.splice(Math.floor(r() * free.length), 1)[0] : V3(c.x + i * 8 - 8, c.y, c.z + 8)));
+}
+
 // journal pages that open on signing: what a member is told that a passer-by is not. Public knowledge only
 const INSIDE = {
   kindling: ['Inside the cells', 'Two habits of mind share one flag. Commander Varro counts ships and wants the war finished. Tamsin Ruddock counts who eats and wants a city left to run afterwards. Both are right often enough to be a problem.'],
@@ -47,11 +64,6 @@ const SEATS = {
 
 export function createFactionLife(H) {
   const { step, kill, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, CITY, PNAME } = H;
-  const nodes = (id, r, n) => {
-    const all = G.api.place(id)?.nodes || [], out = [];
-    for (let i = 0; i < n; i++) { const q = all.length ? all[Math.floor(r() * all.length)] : null, c = posOf(id); out.push(q ? V3(q[0], q[1], q[2]) : off(c, i * 8 - 8, 0, 8)); }
-    return out;
-  };
   const toughs = (b, id, n) => b.troops(['thug', 'thug', 'marksman'], 'pirate', around(posOf(id), n, 9));
   // a ship to be kept alive while raiders work on it
   const guard = (text, id, type, name, n, lost) => {
@@ -67,7 +79,7 @@ export function createFactionLife(H) {
     fac_kindling1(r) {
       const d = pick(CITY, r);
       return contract('kindling', 1, 'Dead drops', 260, `Three message drops in ${PNAME[d]} need emptying before a patrol does it.`, () => {
-        const at = nodes(d, r, 3);
+        const at = spots(d, r, 3);
         return [landAt(d, `Set down in ${PNAME[d]}`), interact('Empty the three drops', { zone: 'city', label: 'Drop', times: 3, at: i => at[i] }),
           loseHeat('A patrol saw the last one. Shake them', { start: () => G.api.addHeat(1.5) })];
       });
@@ -89,7 +101,7 @@ export function createFactionLife(H) {
     fac_syndicate1(r) {
       const d = pick(CITY, r);
       return contract('syndicate', 1, 'Collections', 260, `Two accounts in ${PNAME[d]} are overdue. Someone else may also want them.`, () => {
-        const at = nodes(d, r, 2);
+        const at = spots(d, r, 2);
         return [landAt(d, `Set down in ${PNAME[d]}`), interact('Call on the two accounts', { zone: 'city', label: 'Collect', times: 2, at: i => at[i] }),
           kill('Another collector objects', { zone: 'city', range: 120, at: () => posOf(d), label: 'Rival collectors', spawn: b => toughs(b, d, 4) })];
       });

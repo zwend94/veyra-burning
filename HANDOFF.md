@@ -22,9 +22,14 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Known defects:** preexisting, see "Known failures". None known in the new work.
 
-**Milestone 3, written, Node tests pass, not yet run in a browser:** specialisation and mastery titles with one perk per tree (`js/rpg.js`), hazard (level 6) and elite (level 12) jobs (`js/tierjobs.js`), locked and open rows on the job board, a Factions tab on the character screen (`js/rpgui.js`).
+**Since then, in progress:**
+- Milestone 3: specialisation and mastery, hazard (6) and elite (12) jobs (`js/tierjobs.js`), board rows, Factions tab. Its browser checks in `tests/factions.cjs` are being run against two fixes: contract drops now avoid lifts, terminals, people and cut-off walk nodes (`spots` in `js/factionlife.js`), and faction and tier fights no longer complete when the player leaves the zone.
+- Milestone 4: `js/kindling.js` wired in; `tests/kindling.cjs` not yet seen to pass.
+- Milestone 5: `js/relations.js` (`tests/relations.mjs` passes), `js/tamsin.js` written, not wired in yet.
 
-**Next step:** run `node tests/factions.cjs` (its new board, hazard job and Factions tab checks have never completed), fix what it finds, then Milestone 4 (`js/kindling.js`). Crowd lines, rumours and the codex pages have no test yet.
+**Next step:** read the two browser tests' results, fix what they find, wire `createTamsin` in `js/missions.js` next to `createKindlingArc`, add the people list to the Factions tab, test "Three Names".
+
+**Preexisting, read in the code and not reproduced:** a `kill` step without `stay()` completes when the player leaves its zone (`clearZone` marks the targets dead), so ordinary board jobs may be finishable by flight.
 
 ## State
 
