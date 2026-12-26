@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Deterministic Kharuun and universe verification (PR #57)
+
+- On base `434f0f1`, reproduced three save-parser failures: an invalid local step and weir choice were retained, an empty Act 2 table could never offer its opening, and an invalid meter choice could advance Act 1. Format 2 now repairs only malformed local steps/choices; valid progress, ownership, unrelated fields and the input object survive. Existing migration tests and all three new regressions pass.
+- `node tests/kharuun-state.mjs` drives the real Ashwater and Verdant Wells dialogue/mission handlers for rigged/deal and cut/fight, with player positions and combat results explicitly stubbed. It recreates both campaigns from the serialized save after each checkpoint, checks removed fights restart, checks ownership and choices, exact 600/450 or 700/350-credit payouts and no repeat payout after re-talk, and verifies local character/handle cleanup. Both routes pass.
+- `node tests/universe.mjs` verifies shared and distinct orbit registrations, campaign isolation, scoped descent and duplicate zone rejection. Targeted Tier 1 (`node-kharuun-state node-universe node-saves node-jobplay node-jobflight`) passed 6/6 including syntax. No browser attempted in this continuation; normal input, travel, real hardware and performance are still pending.
+
 ## Dot takeover: Sump checkpoint fixture (PR #57)
 
 - Base: `b9058a9`, clean checkout on `codex/consolidated-development`. Added optional `--from-sump` and `--quiet-exit-only` modes to the existing Kindling fixture. The default path and its clerk/guard assertions are unchanged. The named shortcut retains the accepted seed and reward, restores step 3 at the Court with the loud choice recorded, and checks flight, report, progress, relationship, precise payout and service. It is a suffix check, not a replacement for the full arc.

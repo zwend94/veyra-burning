@@ -74,10 +74,20 @@ export function upgrade(o, ships) {
   const bad = (keys, ok) => keys.some(k => s[k] != null && !ok(s[k])), known = k => typeof k === 'string' && Object.hasOwn(ships, k);
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  // Planet-local steps are consumed with strict comparisons. Repair only damaged
+  // fields, keeping valid progress, optional ownership and unrelated keys intact.
+  const localStep = (record, max, choices) => {
+    const fixed = { ...record };
+    if (!Number.isInteger(fixed.step) || fixed.step < 0 || fixed.step > max) fixed.step = 0;
+    if (!choices.includes(fixed.choice)) delete fixed.choice;
+    return fixed;
+  };
   const kharuun = s.flags?.kharuun;
-  if (kharuun?.act2 != null && !plain(kharuun.act2)) {
-    s.flags.kharuun = { ...kharuun };
-    delete s.flags.kharuun.act2;
+  if (plain(kharuun)) {
+    const fixed = localStep(kharuun, 5, ['cut', 'rigged']);
+    if (plain(kharuun.act2)) fixed.act2 = localStep(kharuun.act2, 6, ['deal', 'fight']);
+    else delete fixed.act2;
+    s.flags.kharuun = fixed;
   }
   for (const f of ['upgrades', 'cargo']) if (s[f]) s[f] = Object.fromEntries(Object.entries(s[f]).filter(([, v]) => Number.isFinite(v)));
   if ('heat' in s) { if (Number.isFinite(s.heat)) s.heat = Math.max(0, Math.min(5, s.heat)); else delete s.heat; } // wanted level: optional, and not worth losing a save over

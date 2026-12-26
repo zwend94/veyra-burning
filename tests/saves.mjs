@@ -41,4 +41,18 @@ ok(fixedWells.last === 'ashwater' && fixedWells.flags.kharuun.step === 5 && fixe
   'damaged Verdant Wells state is isolated from Ashwater progress and leaves the input intact');
 ok(!('kharuun' in upgrade({ v: 2, story: 4, flags: { kharuun: [] } }, ships).flags),
   'a malformed outer planetary state is dropped so the campaign can initialize it');
+// The local campaign uses strict integer steps and enumerated choices. A malformed
+// optional field must not strand the objective or discard valid sibling progress.
+const badStep = { v: 2, story: 4, flags: { kharuun: { step: '5', rover: true, note: 'keep', act2: { step: 3, choice: 'unknown', extra: 4 } } } };
+const repaired = upgrade(badStep, ships).flags.kharuun;
+ok(repaired.step === 0 && repaired.rover === true && repaired.note === 'keep' &&
+  repaired.act2.step === 3 && !('choice' in repaired.act2) && repaired.act2.extra === 4 &&
+  badStep.flags.kharuun.step === '5' && badStep.flags.kharuun.act2.choice === 'unknown',
+  'damaged campaign step and weir choice recover without mutating the save or its siblings');
+const emptyAct = upgrade({ ...expedition, flags: { kharuun: { step: 5, rover: true, act2: {} } } }, ships);
+ok(emptyAct.flags.kharuun.act2.step === 0 && emptyAct.flags.kharuun.step === 5,
+  'an empty optional Verdant Wells record starts at its first objective');
+const invalidMeter = upgrade({ ...expedition, flags: { kharuun: { step: 3, rover: true, choice: 'invalid' } } }, ships);
+ok(invalidMeter.flags.kharuun.step === 3 && !('choice' in invalidMeter.flags.kharuun),
+  'an invalid meter choice cannot silently advance the objective');
 if (bad) process.exitCode = 1;

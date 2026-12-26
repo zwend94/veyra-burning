@@ -1,0 +1,31 @@
+// Registry-level verification without a renderer or game scene.
+import assert from 'node:assert/strict';
+import { registerPlanet, registerOrbit, surfaceFor, orbitFor, zoneFor, allPlanets,
+  allOrbits, localCampaignFor, destinationsFrom, descentTarget } from '../js/universe.js';
+const point = (x, y, z) => ({ x, y, z, distanceTo(o) { return Math.hypot(x - o.x, y - o.y, z - o.z); } });
+const shared = { zone: 'shared-orbit' }, other = { zone: 'other-orbit' };
+const first = { zone: 'first', orbit: shared.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {} };
+const second = { zone: 'second', orbit: shared.zone, center: point(1000, 0, 0), entryRadius: 100 };
+const third = { zone: 'third', orbit: other.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {} };
+registerOrbit(shared); registerOrbit(other);
+registerPlanet(first); registerPlanet(second); registerPlanet(third);
+assert.equal(surfaceFor(first.zone), first);
+assert.equal(orbitFor(other.zone), other);
+assert.equal(zoneFor(shared.zone), shared);
+assert.equal(localCampaignFor(first.zone), first.campaign);
+assert.equal(localCampaignFor(third.zone), third.campaign);
+assert.equal(localCampaignFor(second.zone), undefined);
+assert.deepEqual([...allPlanets()], [first, second, third]);
+assert.deepEqual([...allOrbits()], [shared, other]);
+assert.deepEqual(destinationsFrom(shared.zone), [first, second]);
+assert.deepEqual(destinationsFrom(other.zone), [third]);
+assert.equal(descentTarget(shared.zone, point(999, 0, 0)), second);
+assert.equal(descentTarget(other.zone, point(1, 0, 0)), third);
+assert.equal(descentTarget(shared.zone, point(100, 0, 0)), null);
+assert.equal(descentTarget('unknown', point(0, 0, 0)), null);
+assert.throws(() => registerPlanet({ zone: first.zone }));
+assert.throws(() => registerOrbit({ zone: first.zone }));
+assert.throws(() => registerPlanet({ zone: shared.zone }));
+assert.throws(() => registerOrbit({ zone: shared.zone }));
+assert.equal(zoneFor(first.zone), first);
+console.log('ok    shared and distinct orbits, campaign isolation, scoped destinations and duplicate protection');
