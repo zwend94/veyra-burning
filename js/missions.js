@@ -133,7 +133,7 @@ function bag() {
   let ents = [], things = [];
   return {
     ships(...a) { const l = G.api.spawnShips(...a) || []; ents.push(...l); return l; },
-    troops(look, faction, pts, o) { const l = G.api.spawnTroops(look, faction, pts, { alert: true, ...o }) || []; for (const e of l) e.angry = e.faction !== 'kindling'; ents.push(...l); return l; },
+    troops(look, faction, pts, o) { const l = G.api.spawnTroops(look, faction, pts, { alert: true, ...o }) || []; for (const e of l) e.angry = e.missionAngry = e.faction !== 'kindling'; ents.push(...l); return l; },
     rings(pts) { const r = G.api.ringSet(pts); things.push(r); return r; },
     interact(o) { const h = G.api.interact(o); things.push(h); return h; },
     clear() { if (ents.length) G.api.removeEnts(ents); for (const t of things) t.remove(); ents = []; things = []; },

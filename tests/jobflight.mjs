@@ -44,6 +44,21 @@ function run(kind, away) {
 }
 for (const kind of ['thugs', 'scrappers', 'relay', 'convoy']) for (const away of ['zone', 'kharuun']) run(kind, away);
 
+// Heat can expire while a player is approaching a required fight. Only patrol aggression clears.
+{
+  combat.clearZone();
+  Object.assign(G, { flags: {}, story: 99, zone: 'city', mode: 'foot', credits: 0, rep: 0, heat: 2 });
+  missions.start(0, { job: { kind: 'thugs', seed: 7, i: 0 } });
+  me = missions.markers().find(m => m.kind === 'job').pos.clone();
+  tick();
+  const foes = live(), witness = target(me, 'dominion');
+  witness.angry = true;
+  G.ents.push(witness);
+  combat.clearHeat();
+  check('clearing heat keeps objective troops angry and calms unrelated aggression',
+    G.heat === 0 && foes.length > 0 && foes.every(e => e.angry) && !witness.angry);
+}
+
 // A reload after leaving a faction must not turn an enlisted contract into independent work.
 function completeWithMembershipReload(memberAtAcceptance, reload, repAfterAcceptance = 0) {
   combat.clearZone();

@@ -15,6 +15,9 @@ const { open } = require('./lib.cjs'), path = require('path');
     await p.addScriptTag({ path: path.join(__dirname, 'talkkit.js') }); await p.waitForFunction(() => window.H, null, { polling: 50 });
     await p.evaluate(async () => {
       const pilot = await PILOT; pilot.T.careful = true;
+      // The clerk and guards can land on opposite sides of the same Court deck.
+      // Follow its walk graph instead of boarding just because the target is over 230 m away.
+      pilot.T.sameDistrictRange = Math.hypot(312, 312);
       // the pilot follows the story's marker and objective; here it follows the job's
       B.mk = () => VB.missions.markers().find(m => m.kind === 'job');
       B.obj = () => { const q = VB.missions.jobObjective(); return q ? q.text + (q.sub ? ' [' + q.sub + ']' : '') : ''; };
