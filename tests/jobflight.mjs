@@ -7,6 +7,8 @@ const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => (k
 Object.assign(globalThis, { document: any(), window: globalThis, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, matchMedia: () => ({ matches: false, addEventListener: noop }), requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
 const { G, V3 } = await import('../js/core.js');
 const { missions } = await import('../js/missions.js');
+const { registerPlanet } = await import('../js/universe.js');
+registerPlanet({ zone: 'kharuun', campaign: {} });
 const combat = await import('../js/combat.js');
 
 let bad = 0, me = V3(0, 0, 0);
@@ -50,9 +52,9 @@ function completeWithMembershipReload(memberAtAcceptance, reload, repAfterAccept
   missions.start(0, { job: { kind: 'thugs', seed: 7, i: 0 } });
   const saved = JSON.parse(JSON.stringify(missions.jobState()));
   G.flags.fac.in = {};
+  G.rep = repAfterAcceptance;
   if (reload) missions.start(0, { job: saved });
   me = missions.markers().find(m => m.kind === 'job').pos.clone();
-  G.rep = repAfterAcceptance;
   tick(); beat(live()); tick();
   return G.credits;
 }
@@ -63,11 +65,11 @@ const independentPay = completeWithMembershipReload(false, false);
 check('reload preserves the independent bonus for eligible contracts',
   independentPay > enlistedPay && completeWithMembershipReload(false, true) === independentPay);
 
-// the Kindling hauler: a trip to Kharuun after its escort is up must not decide "burn"
-{
 check('reload after a reputation change preserves the accepted contract reward',
   completeWithMembershipReload(false, true, 50) === completeWithMembershipReload(false, false, 50));
 
+// the Kindling hauler: a trip to Kharuun after its escort is up must not decide "burn"
+{
   G.ents.length = 0; Object.assign(G, { flags: { fac: { in: { kindling: 1 } } }, story: 99, zone: 'space', credits: 0 });
   missions.start(0, { job: { kind: 'fac_kin2', seed: 5, i: 0 } });
   const m = missions.markers().find(x => x.kind === 'job'); me = m.pos.clone(); G.zone = m.zone; tick();

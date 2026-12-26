@@ -1,9 +1,9 @@
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
-import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
+import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { buildRover, ROVER, WHEEL_R } from './khrover.js';
-import { surfaceFor, descentTarget } from './universe.js';
+import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -91,12 +91,12 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
   for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
-  sync(v); setBox(v); roots[zone].add(g); G.vehicles.push(v); return v;
+  sync(v); setBox(v); zoneRoot(zone).add(g); G.vehicles.push(v); return v;
 }
 // Kharuun's playable ground ends at the stadium round the Ashwater to Verdant Wells line (`fence` in khland.js)
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
 function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
-for (const zn of ['city', 'space', 'kharuun']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
+addWorldProvider((zn, x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
 export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
 // ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
 export function makeRover(pos, yaw) {
@@ -161,7 +161,7 @@ export function enter(v) {
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
-  if (v.zone === 'space' && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
+  if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
   else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
 // ------------------------------------------------------------ hijacking
@@ -201,7 +201,7 @@ function tryLand() {
 export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
 export function skipTo(pos, r, name, heading = pos) {
-  const v = G.veh; if (!v || G.zone !== 'space' || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
+  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
   G.skip = { t: 0, dst, face: V3().copy(heading), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
@@ -211,7 +211,7 @@ export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y
 export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
 function fly(dt) {
   // on touch the slider sets the throttle and it stays there; until the slider is used, steering eases the throttle to cruise
-  const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
+  const v = G.veh, D = v.D, space = !!orbitFor(G.zone), k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
   v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && inp.y) v.hand = 1; if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = inp.thr; } else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
@@ -326,9 +326,9 @@ export function camera(dt) {
 export function interaction() {
   if (G.mode === 'drive') return G.veh ? { t: 'Get out', f: exitRover } : null;
   if (G.mode === 'fly') {
-    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && G.zone !== 'kharuun' && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
-    if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
+    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };

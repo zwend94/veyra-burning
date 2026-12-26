@@ -5,6 +5,8 @@
 // Axes as everywhere: x east, z south (north is -z, up on the map), y up, metres.
 import { height as khHeight, greenness as khGreen, roadDist as khRoad, axisDist as khAxis, EDGE as KH_EDGE } from './khland.js';
 
+import { orbitFor } from './universe.js';
+
 // ------------------------------------------------------------ layers
 // Bands of height, top first. Interiors (y 6000, `under`) are shown at their street door, on their district's layer.
 export const LAYERS = {
@@ -19,7 +21,9 @@ export const LAYERS = {
   kharuun: [{ id: 'surface', name: 'Surface', lo: -Infinity, hi: Infinity }],
 };
 export const INDOORS = 5500, CITY_FLOOR = -900;
-const lays = zone => LAYERS[zone] || LAYERS.city;
+export const mapKind = zone => zone === 'city' ? 'city' : zone === 'space' || orbitFor(zone) ? 'space' : 'kharuun';
+export const mapLayers = zone => LAYERS[mapKind(zone)];
+const lays = mapLayers;
 export function layerOf(zone, y) { const L = lays(zone); return (L.find(l => y >= l.lo && y < l.hi) || L[L.length - 1]).id; }
 export const layerIndex = (zone, id) => lays(zone).findIndex(l => l.id === id);
 export const layerName = (zone, id) => lays(zone).find(l => l.id === id)?.name || '';
@@ -33,7 +37,7 @@ export function placeLayer(zone, pl, places = []) {
 const SAME = { city: 45, space: 400, kharuun: 25 };
 export function relation(zone, from, to) {
   if (zone === 'city' && from.layer !== to.layer) return layerIndex(zone, to.layer) < layerIndex(zone, from.layer) ? 'above' : 'below';
-  const dy = to.y - from.y; return Math.abs(dy) < (SAME[zone] || 45) ? 'same' : dy > 0 ? 'above' : 'below';
+  const dy = to.y - from.y; return Math.abs(dy) < (SAME[mapKind(zone)] || 45) ? 'same' : dy > 0 ? 'above' : 'below';
 }
 // The player as the map shows them: indoors, at the door of the room they are in
 export function standing(zone, pos, here, places = []) {

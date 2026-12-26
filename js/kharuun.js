@@ -3,24 +3,24 @@
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { roots, addProvider, setFloor } from './world.js';
-import { height, noise, SITES, KPOS, KR, KTOP, fence } from './khland.js';
+import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
 import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
 import { createAct2 } from './khact2.js';
 import { makeRover, enterRover } from './player.js';
 import { registerPlanet } from './universe.js';
+import { kharuunGround } from './mapdata.js';
 
 let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null;
-addProvider('kharuun', (x, z, r, out) => { for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); });
-setFloor('kharuun', height);
+let removeBoxes, removeFloor;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
-  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, fence, localSky: true,
+  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
-  load: ensureBuilt, unload: teardown, regions,
+  load: ensureBuilt, unload: teardown, regions, chart,
   campaign: { update, objective, marker }, relight,
   arrive({ v, e, changeZone, banner }) {
     changeZone('kharuun');
@@ -55,6 +55,11 @@ roots.space.add(globe());
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
 
+function chart() {
+  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
+  return { places, geo: { ground: kharuunGround(), roads: ROADS, mesas: MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) } };
+}
+
 function regions() {
   const place = (id, name, blurb, pos, pad, spawn, seed) => ({
     id, name, blurb, zone: 'kharuun', x: pos.x, y: pos.y, z: pos.z, pos,
@@ -71,12 +76,17 @@ function regions() {
 export function ensureBuilt() {
   if (built) return; built = true;
   scene = buildScene(); roots.kharuun.add(scene.group); boxes = scene.boxes;
+  removeBoxes = addProvider('kharuun', (x, z, r, out) => {
+    for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
+  });
+  removeFloor = setFloor('kharuun', height);
   act2 = createAct2(); story = createStory({ hadda: () => act2?.hadda() });
   const F = G.flags.kharuun ||= { step: 0 };
   if (F.rover) { rover = makeRover(V3(16, 0, -27), -1.6); boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6, label: 'Board the Dustrunner', f: () => enterRover(rover) }); }
 }
 export function teardown() {
   if (!built) return; built = false;
+  removeBoxes(); removeFloor();
   story?.dispose(); story = null; act2?.dispose(); act2 = null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; if (rover) { rover.group.removeFromParent(); const i = G.vehicles.indexOf(rover); if (i >= 0) G.vehicles.splice(i, 1); rover = null; }
 }

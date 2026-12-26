@@ -58,9 +58,27 @@ const M = await imp('mapdata.js'), KH = await imp('khland.js');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 
 // Orbital charts and atmospheric entry share a registered destination.
-const { registerPlanet, surfaceFor, destinationsFrom, descentTarget } = await imp('universe.js');
+const { registerPlanet, registerOrbit, orbitFor, localCampaignFor, surfaceFor, destinationsFrom, descentTarget } = await imp('universe.js');
 const destination = { zone: 'test-surface', orbit: 'test-orbit', center: V3(100, 0, 0), entryRadius: 30, point: V3(150, 0, 0), skipRadius: 12 };
+const orbitalCampaign = { update() {} };
+const registeredOrbit = { zone: 'test-orbit', campaign: orbitalCampaign };
+registerOrbit(registeredOrbit);
 registerPlanet(destination);
+ok(orbitFor('test-orbit') === registeredOrbit && localCampaignFor('test-orbit') === orbitalCampaign &&
+  !localCampaignFor('test-surface'), 'orbital zones dispatch their own campaigns');
+const previousZone = G.zone;
+G.zone = 'test-orbit';
+const clearOriginalFloor = Wd.setFloor(G.zone, () => 20);
+const clearFloor = Wd.setFloor(G.zone, () => 25);
+clearOriginalFloor();
+const clearBoxes = Wd.addProvider(G.zone, (x, z, r, out) => out.push({ x0: -2, x1: 2, y0: 25, y1: 27, z0: -2, z1: 2 }));
+ok(Wd.zoneRoot(G.zone) === Wd.zoneRoot(G.zone) && Wd.groundAt(20, 30, 20) === 25 &&
+  Wd.solid(0, 26, 0, .5).length === 1 && M.layerOf(G.zone, 25) === 'orbit',
+  'registered zones get independent roots, terrain, collision and orbital map layers');
+clearBoxes(); clearFloor();
+ok(Wd.groundAt(20, 30, 20) === -Infinity && !Wd.solid(0, 26, 0, .5).length,
+  'departing environments can remove their terrain and collision registrations');
+G.zone = previousZone;
 ok(surfaceFor('test-surface') === destination && destinationsFrom('test-orbit')[0] === destination,
   'orbit maps and surface lookups use the same registered planet');
 ok(descentTarget('test-orbit', V3(129, 0, 0)) === destination &&

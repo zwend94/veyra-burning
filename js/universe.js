@@ -1,10 +1,20 @@
-// Planetary flight boundaries and the destinations offered from an orbital zone.
-const planets = new Map();
+// Active surface and orbit definitions. Surface IDs and zone keys stay stable for existing saves.
+const planets = new Map(), orbits = new Map();
 
 export function registerPlanet(planet) {
-  if (planets.has(planet.zone)) throw new Error(`Planetary zone already registered: ${planet.zone}`);
+  if (zoneFor(planet.zone)) throw new Error(`Planetary zone already registered: ${planet.zone}`);
   planets.set(planet.zone, planet);
 }
+
+export function registerOrbit(orbit) {
+  if (zoneFor(orbit.zone)) throw new Error(`Zone already registered: ${orbit.zone}`);
+  orbits.set(orbit.zone, orbit);
+}
+
+export const orbitFor = zone => orbits.get(zone);
+export const zoneFor = zone => planets.get(zone) ?? orbitFor(zone);
+export const allOrbits = () => orbits.values();
+export const localCampaignFor = zone => zoneFor(zone)?.campaign;
 
 export const allPlanets = () => planets.values();
 export const surfaceFor = zone => planets.get(zone);

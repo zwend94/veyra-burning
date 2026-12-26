@@ -11,14 +11,17 @@ const { open } = require('./lib.cjs');
     await page.getByRole('button', { name: 'New game', exact: true }).click();
     const result = await page.evaluate(async () => {
       const { G, enter, step } = VB;
-      const { surfaceFor, destinationsFrom } = await import('/js/universe.js');
+      const { surfaceFor, orbitFor, localCampaignFor, destinationsFrom, registerOrbit } = await import('/js/universe.js');
       const veyra = surfaceFor('city'), kharuun = surfaceFor('kharuun');
+      const { roots, setFloor, groundAt } = await import('/js/world.js');
       const zones = [];
+      const activeRoots = [];
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       const settled = async () => {
         for (let i = 0; i < 200 && G.crossing; i++) await wait(20);
         if (G.crossing) throw new Error('Atmospheric transition did not settle');
         zones.push(G.zone);
+        activeRoots.push(Object.keys(roots).filter(zone => roots[zone].visible));
       };
       const crossBoundary = async () => {
         for (let i = 0; i < 3 && !G.crossing; i++) step(1 / 60);
@@ -39,7 +42,7 @@ const { open } = require('./lib.cjs');
       G.veh.pos.z += kharuun.entryRadius - 10;
       await crossBoundary();
       const nimPresent = () => G.handles.some(h => /talk.*nim/i.test(h.label));
-      const loaded = G.places.some(p => p.id === 'ashwater') && nimPresent();
+      const loaded = G.places.some(p => p.id === 'ashwater') && nimPresent() && localCampaignFor(G.zone) === kharuun.campaign;
       G.veh.pos.y = kharuun.top + 100;
       G.veh.vel.set(0, 0, 0);
       await crossBoundary();
@@ -47,9 +50,28 @@ const { open } = require('./lib.cjs');
       G.veh.pos.copy(veyra.center);
       G.veh.pos.y += veyra.entryRadius - 10;
       await crossBoundary();
-      return { zones, offered, loaded, unloaded, destinations: destinationsFrom('space').map(p => p.id) };
+      // A disposable fixture zone exercises mounting and teardown for a second registered orbit.
+      const calls = [];
+      let removeFloor;
+      registerOrbit({
+        zone: 'test-orbit', name: 'Test orbit',
+        load() { calls.push('load'); removeFloor = setFloor('test-orbit', () => 14); },
+        unload() { calls.push('unload'); removeFloor(); },
+      });
+      VB.setZone('test-orbit');
+      VB.setZone('test-orbit');
+      const extraRoot = roots['test-orbit']?.parent === VB.scene && roots['test-orbit'].visible;
+      const floor = groundAt(0, 20, 0);
+      VB.setZone('city');
+      const extraHidden = !roots['test-orbit'].visible;
+      return { zones, activeRoots, calls, extraRoot, extraHidden, floor, offered, loaded, unloaded, orbit: orbitFor('space')?.name, destinations: destinationsFrom('space').map(p => p.id) };
     });
     assert.deepEqual(result.zones, ['space', 'kharuun', 'space', 'city']);
+    assert.deepEqual(result.activeRoots, result.zones.map(zone => [zone]));
+    assert.equal(result.orbit, 'Veyra orbit');
+    assert.deepEqual(result.calls, ['load', 'unload']);
+    assert.ok(result.extraRoot && result.extraHidden);
+    assert.equal(result.floor, 14);
     assert.deepEqual(result.destinations, ['veyra', 'kharuun']);
     assert.ok(result.offered.includes('Veyra') && result.offered.includes('Kharuun'));
     assert.ok(result.loaded && result.unloaded);

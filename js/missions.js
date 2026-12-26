@@ -1,3 +1,4 @@
+import { localCampaignFor } from './universe.js';
 // Story, side jobs, shops, NPC talk and world events.
 import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
@@ -496,8 +497,8 @@ function forfeitIndependentBonus() {
 function resumeJob(o) {
   if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
-  toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
   if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
+  toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
 }
 
 // ---------------------------------------------------------------- side jobs
@@ -970,7 +971,7 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    if (G.zone === 'kharuun') return;   // Veyra's story, jobs and street events wait while the player is away
+    if (localCampaignFor(G.zone)) return;   // The main campaign waits while a local campaign owns the zone.
     trade.update(dt);
     arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {

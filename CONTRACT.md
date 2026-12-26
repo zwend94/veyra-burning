@@ -77,7 +77,9 @@ The consolidated branch uses `registerPlanet(planet)` in `js/universe.js`. Each 
 - `surfaceFor(zone)` resolves a surface. `destinationsFrom(orbit)` lists the destinations registered for that orbit. `descentTarget(orbit, pos)` resolves a physical boundary in that orbit.
 - `arrive` and `depart` receive `{ v, e, changeZone, banner }`. Content sets the ship position and orientation, switches zone through `changeZone`, and supplies its arrival banner. Shared code completes the transition and reparents the vehicle.
 - Optional hooks include `load`, `unload`, `regions`, `campaign`, `relight` and `fence`. Kharuun uses them for the local scene, settlements and campaign. The optional `launchClamp` preserves Veyra’s pre-ascent altitude.
-- Existing scene roots and the shared `space` zone are still managed by the engine. General orbital environment registration, shared campaign dispatch and vehicle and fleet registration remain future interfaces. Existing format 2 saves keep the same zone and planet state keys.
+- `registerOrbit({ zone, name, ...hooks })` registers an orbital environment. `init` builds persistent content at boot. `load` and `unload` acquire and release zone resources on crossings. `refresh` also runs on same-zone respawns. `update`, `ambient` and `chart` supply local updates, traffic and map data. The existing Veyra orbit keeps its `space` key and re-arms capital vessels through `refresh`.
+- `localCampaignFor(zone)` resolves the local campaign, if any. Its update and presentation hooks take over from the main campaign while the zone is active. Existing campaign state remains under its original format 2 keys.
+- `zoneRoot(zone)` provides a scene group. `addProvider` and `setFloor` return cleanup callbacks for zone-scoped collision and terrain. Kharuun tears both registrations down with its surface scene. A new dedicated Kharuun orbit and shared vehicle ownership remain separate milestones.
 
 ## Universe modularity (owner, 2026-12-26)
 A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, section 7; the milestone that applies it is in `ROADMAP.md`, "Extensible universe architecture").
