@@ -53,6 +53,7 @@ The Node logic run (`node tests/jobplay.mjs`) already finishes each of these job
 | Defection (owner's decision) | Take a Kindling storyline job or a contract, then leave the faction at its representative | The job ends unpaid with the "no longer with" line; after rejoining (standing 30) the same storyline step is offered and plays |
 | Ambush sponsor (owner's decision) | Be hostile to the Traders or the Kindling, wait on foot in a street district | The crew's warning names the faction; killing the crew lowers that faction's standing, not the Syndicate's |
 | Gear after leaving (owner's decision) | Wear a faction-issued piece, leave | The piece stays worn with its numbers; the rank perk and member stock are gone |
+| The rivalry duel (read in the code, not reproduced) | The rivalry quest's duel with Vantry: leave the city mid-duel, come back | Today's reading says she counts as having yielded; confirm, and fix like the heist guards if so |
 | The heist guards and the multi-spot marker (fixed 2026-12-26) | The heist's loud way, leave the city at the guards and come back; a mining or salvage job | The guards are there again; the marker moves to the next rock or box each time |
 | Leaving mid-fight (the 2026-12-26 fix) | Take a "Foot bounty" (`thugs`), start the fight, fly to orbit, come back; then a "Space bounty" (`scrappers`) with a skip-drive trip to Kharuun and back | The job does not finish or pay on leaving; the targets are there again on return; beating them finishes and pays once |
 
