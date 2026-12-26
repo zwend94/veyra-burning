@@ -2,6 +2,7 @@
 // sends round. The rules are in factions.js; missions.js hands in its step factories.
 import { G, V3, pick } from './core.js';
 import * as F from './factions.js';
+import { audio } from './audio.js';
 import { CODEX, unlock } from './journal.js';
 
 // what each representative says to someone thinking of signing
@@ -39,6 +40,15 @@ export function spots(id, r, n) {
   return Array.from({ length: n }, (_, i) => (free.length ? free.splice(Math.floor(r() * free.length), 1)[0] : V3(c.x + i * 8 - 8, c.y, c.z + 8)));
 }
 
+// Several things to find on foot, in any order. The marker moves on to the next one still waiting
+export const visit = (step, text, label, prompt, at, o = {}) => step(text, {
+  cp: o.cp, sub: s => `${s.hits} of ${at.length}`,
+  marker: s => ({ zone: 'city', pos: at.find((_, i) => !s.d?.[i]) || at[0], label }),
+  start: (s, b) => at.forEach((pos, i) => {
+    const h = b.interact({ zone: 'city', pos, label: prompt, r: 3, f: () => { h.remove(); s.d[i] = true; audio.sfx('pickup'); if (++s.hits >= at.length) s.done = true; } });
+  }),
+});
+
 // journal pages that open on signing: what a member is told that a passer-by is not. Public knowledge only
 const INSIDE = {
   kindling: ['Inside the cells', 'Two habits of mind share one flag. Commander Varro counts ships and wants the war finished. Tamsin Ruddock counts who eats and wants a city left to run afterwards. Both are right often enough to be a problem.'],
@@ -63,7 +73,7 @@ const SEATS = {
 };
 
 export function createFactionLife(H) {
-  const { step, kill, interact, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, CITY, PNAME } = H;
+  const { step, kill, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, around, gone, makeJob, offerJob, smuggle, CITY, PNAME } = H;
   const toughs = (b, id, n) => b.troops(['thug', 'thug', 'marksman'], 'pirate', around(posOf(id), n, 9));
   // a ship to be kept alive while raiders work on it
   const guard = (text, id, type, name, n, lost) => {
@@ -80,7 +90,7 @@ export function createFactionLife(H) {
       const d = pick(CITY, r);
       return contract('kindling', 1, 'Dead drops', 260, `Three message drops in ${PNAME[d]} need emptying before a patrol does it.`, () => {
         const at = spots(d, r, 3);
-        return [landAt(d, `Set down in ${PNAME[d]}`), interact('Empty the three drops', { zone: 'city', label: 'Drop', times: 3, at: i => at[i] }),
+        return [landAt(d, `Set down in ${PNAME[d]}`), visit(step, 'Empty the three drops', 'Drop', 'Open the drop', at),
           loseHeat('A patrol saw the last one. Shake them', { start: () => G.api.addHeat(1.5) })];
       });
     },
@@ -102,7 +112,7 @@ export function createFactionLife(H) {
       const d = pick(CITY, r);
       return contract('syndicate', 1, 'Collections', 260, `Two accounts in ${PNAME[d]} are overdue. Someone else may also want them.`, () => {
         const at = spots(d, r, 2);
-        return [landAt(d, `Set down in ${PNAME[d]}`), interact('Call on the two accounts', { zone: 'city', label: 'Collect', times: 2, at: i => at[i] }),
+        return [landAt(d, `Set down in ${PNAME[d]}`), visit(step, 'Call on the two accounts', 'Account', 'Speak to the debtor', at),
           kill('Another collector objects', { zone: 'city', range: 120, at: () => posOf(d), label: 'Rival collectors', spawn: b => toughs(b, d, 4) })];
       });
     },

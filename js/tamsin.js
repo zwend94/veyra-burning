@@ -21,9 +21,9 @@ export function createTamsin(H) {
   const jobsDone = () => G.journal?.stats?.jobs | 0;
 
   // somebody to find on foot, who talks when found
-  const find = (text, at, label, pages) => step(text, {
+  const find = (text, at, label, prompt, pages) => step(text, {
     cp: true, marker: () => ({ zone: 'city', pos: at, label }),
-    start: (s, b) => { const h = b.interact({ zone: 'city', pos: at, label, r: 3, f: () => converse(pages(), () => { h.remove(); s.done = true; }) }); },
+    start: (s, b) => { const h = b.interact({ zone: 'city', pos: at, label: prompt, r: 3, f: () => converse(pages(), () => { h.remove(); s.done = true; }) }); },
   });
   const dead = () => !!G.flags.won;
 
@@ -34,15 +34,15 @@ export function createTamsin(H) {
         ['Staff roster', 'Next of kin: none declared. In the margin, a berth number, written by hand.', 'Copied.']];
       return { title: 'Three Names', reward: worth(150, 600), xp: 200, desc: 'Three people came in on one berth. Tamsin has their names and nothing since. Find out what became of them, and then decide what she hears.', steps: () => [
         landAt('court', 'Set down at Sovereign Court', { cp: true }),
-        find('Find Nadia Korr, the filing clerk', desk, 'Nadia Korr', () => [
+        find('Find Nadia Korr, the filing clerk', desk, 'Nadia Korr', 'Speak to Nadia Korr', () => [
           ['Nadia Korr', 'Who gave you that name? No. There is only one person who still says all of it.', 'She asks after you.'],
           ['Nadia Korr', 'Tell her I am well. I file other people and nobody files me. Tell her not to come here.', 'I will.']]),
         landAt('sump', 'Set down in the Sump', { cp: true }),
-        find('Ask after Dov Anse at the lockers', locker, 'Locker', () => [
+        find('Ask after Dov Anse at the lockers', locker, 'Locker', 'Speak to the locker keeper', () => [
           ['Locker keeper', 'Anse. Rent ran out a long while back. I kept the slip because it was folded so neatly.', 'May I?'],
           ['Locker keeper', 'Take it. Coughing sickness, the second winter. Somebody sat with them. I do not know who.', 'Thank you.']]),
         dead()
-          ? find('The Meridian is down: find its staff roster in the Court files', files, 'Files', roster)
+          ? find('The Meridian is down: find its staff roster in the Court files', files, 'Files', 'Open the files', roster)
           : step('Get within 2,500 metres of the Meridian and record its staff band', {
             cp: true, marker: () => ({ zone: 'space', pos: posOf('meridian'), label: 'Staff band' }), sub: s => (s.d.hold ? `${Math.round(s.d.hold / 4 * 100)}%` : ''),
             tick: (s, b, dt) => {

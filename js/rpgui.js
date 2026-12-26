@@ -5,6 +5,7 @@ import { ui } from './ui.js';
 import * as R from './rpg.js';
 import * as J from './journal.js';
 import * as F from './factions.js';
+import * as Rel from './relations.js';
 import { applyStats, resetGrowth } from './player.js';
 import { inventory } from './invui.js';
 
@@ -134,6 +135,11 @@ function factions(body) {
   $('p', '', b, sp.title);
   pairs(b, Object.keys(R.TREES).map(t => [TREE[t], `${R.treePoints(t)} points${R.hasSpec(t) ? `. ${R.SPEC_PERK[t]}` : ''}`]));
   $('p', 'note', b, `${R.SPECIALIST} points in a tree makes a specialist, ${R.MASTER} a master. ${R.HYBRID} in each of two makes a hybrid.`);
+  const known = Rel.TRACKED.filter(id => Rel.value(id) !== 0);
+  if (known.length) {
+    $('h3', '', b, 'People');
+    pairs(b, known.map(id => [id[0].toUpperCase() + id.slice(1), Rel.STAGE_NAME[Rel.stage(id)]]));
+  }
   $('h3', '', b, 'Level unlocks');
   pairs(b, R.UNLOCKS.map(([level, what]) => [`Level ${level}`, `${what}${s.level >= level ? ' (open)' : ''}`]));
 }

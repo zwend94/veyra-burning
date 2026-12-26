@@ -8,7 +8,7 @@ import * as R from './rpg.js';
 import * as Checks from './checks.js';
 import { grant, spend } from './commerce.js';
 import { CODEX, unlock } from './journal.js';
-import { spots } from './factionlife.js';
+import { spots, visit } from './factionlife.js';
 
 export const TITLES = ['Quiet Exit', 'The Commander\'s Arithmetic', 'The Runner', 'After the Lid'];
 const GIVER = [['tamsin'], ['varro'], ['tamsin'], ['tamsin', 'varro']];
@@ -58,15 +58,19 @@ export function createKindlingArc(H) {
 
   // a fight that is only there when `when` says so
   const only = (when, k) => { const t = k.tick; k.tick = dt => !when() || t(dt); return k; };
-  const squad = (text, at, looks, n, faction, label, o) => kill(text, {
-    cp: true, zone: 'city', range: 150, at: () => at[0], label,
-    spawn: b => b.troops(looks, faction(), Array.from({ length: n }, (_, i) => at[i % at.length])), ...o });
+  const squad = (text, at, looks, n, faction, label) => {
+    const k = kill(text, { cp: true, zone: 'city', range: 150, at: () => at[0], label,
+      spawn: b => b.troops(looks, faction(), Array.from({ length: n }, (_, i) => at[i % at.length])) });
+    // the marker stays on somebody still standing, so a straggler can be found
+    k.marker = () => ({ zone: 'city', pos: k.d?.foes?.find(e => e.alive)?.pos || at[0], label });
+    return k;
+  };
   // something in the world the player walks up to and is asked about; done once an answer is given
-  const ask = (text, at, label, key, who, sub, line, options) => step(text, {
+  const ask = (text, at, label, prompt, key, who, sub, line, options) => step(text, {
     cp: true, marker: () => ({ zone: 'city', pos: at, label }),
     start: (s, b) => {
       delete write().pick[key];
-      b.interact({ zone: 'city', pos: at, label, r: 3, f: () => choose(who, sub, line(), [
+      b.interact({ zone: 'city', pos: at, label: prompt, r: 3, f: () => choose(who, sub, line(), [
         ...options().map(o => ({ t: o.t, note: o.note, off: o.off, f: later(() => { if (o.go && o.go() === false) return; write().pick[key] = o.id; s.done = true; }) })),
         { t: 'Not yet', f: later() }]) });
     },
@@ -85,7 +89,7 @@ export function createKindlingArc(H) {
       const desk = spots('court', r, 1)[0], guards = near('court', r, 4);
       return job(1, TITLES[0], 300, 1200, 'The Orrins, a dock family, go onto the Dominion\'s subject list at the next filing. Stop the filing and bring them down to the Sump.', () => [
         landAt('court', 'Set down at Sovereign Court', { cp: true }),
-        ask('Find the filing clerk', desk, 'Filing clerk', 'quiet', 'Filing clerk', 'Sovereign Court',
+        ask('Find the filing clerk', desk, 'Filing clerk', 'Speak to the clerk', 'quiet', 'Filing clerk', 'Sovereign Court',
           () => (G.flags.won ? 'The office that asked for this list is gone. The list is not. Somebody still collects it, and I still get paid.' : 'I file what I am handed. Five names, one family, end of day. What do you want.'),
           () => {
             const smooth = R.active('sway') || F.standing('traders') >= 10 || R.hasSpec('hush');
@@ -117,7 +121,8 @@ export function createKindlingArc(H) {
             if (G.zone !== 'space') { s.d = {}; return false; } // leaving is not winning
             if (!s.d.foes) {
               if (G.api.playerPos().distanceTo(a()) > 1200) return false;
-              s.d.hauler = b.ships('freighter', enemy(), 1, a(), { name: 'Munitions hauler', passive: true });
+              // a hired crew flies it: no lock and no enemy of anybody until somebody decides what it is
+              s.d.hauler = b.ships('freighter', 'civil', 1, a(), { name: 'Munitions hauler', passive: true });
               s.d.foes = b.ships('lancet', enemy(), 3, off(a(), 120, 40, 90), { spread: 110 });
             }
             // shot down before anybody decided: that was the decision
@@ -148,12 +153,9 @@ export function createKindlingArc(H) {
       const drops = spots('sump', r, 2), watch = near('sump', r, 3), lair = spots('sump', r, 1)[0];
       return job(3, TITLES[2], 450, 1200, 'A cell runner has been selling names to Inspector Hale. Find out who is collecting, and then decide what happens to the runner.', () => [
         landAt('sump', 'Set down in the Sump', { cp: true }),
-        step('Check the two dead drops', {
-          cp: true, marker: () => ({ zone: 'city', pos: drops[0], label: 'Drop' }), sub: s => `${s.hits} of 2`,
-          start: (s, b) => { for (const at of drops) { const h = b.interact({ zone: 'city', pos: at, label: 'Drop', r: 3, f: () => { h.remove(); if (++s.hits >= 2) s.done = true; } }); } },
-        }),
+        visit(step, 'Check the two dead drops', 'Drop', 'Open the drop', drops, { cp: true }),
         squad('Somebody is watching the drop', watch, ['thug', 'thug', 'marksman'], 3, () => 'pirate', 'Watchers'),
-        ask('Face the runner', lair, 'The runner', 'runner', 'The runner', 'A Kindling courier',
+        ask('Face the runner', lair, 'The runner', 'Speak to the runner', 'runner', 'The runner', 'A Kindling courier',
           () => 'Hale had my brother\'s file open on his desk. What was I going to do, say no thank you? Go on. Say what you are.',
           () => {
             const turn = R.active('sway') || R.hasSpec('gunhand') || Rel.atLeast('tamsin', 'ally');
@@ -173,12 +175,12 @@ export function createKindlingArc(H) {
     },
 
     fac_kin4(r) {
-      const desk = spots('court', r, 1)[0], first = near('court', r, 4), second = spots('court', r, 5);
+      const desk = spots('court', r, 1)[0], first = near('court', r, 4), second = near('court', r, 5);
       const turned = () => write().pick.runner === 'turn';
       return job(4, TITLES[3], 900, 1200, G.flags.won ? 'The office is gone and its holdouts still keep the list of names. Take it from them, then settle who speaks for the Kindling.' : 'Raid the liaison office, take the list of Kindling names before it is filed, then settle who speaks for the Kindling.', () => [
         landAt('court', 'Set down at Sovereign Court', { cp: true }),
         squad(turned() ? 'Hale was told the wrong door. Take the thin guard' : 'Break the guard on the records door', first, turned() || R.hasSpec('blade') ? ['trooper', 'trooper', 'bulwark'] : ['bulwark', 'trooper', 'marksman', 'bulwark', 'trooper'], turned() || R.hasSpec('blade') ? 3 : 5, enemy, 'Records guard'),
-        step('Pull the names', { cp: true, marker: () => ({ zone: 'city', pos: desk, label: 'Records' }), start: (s, b) => { const h = b.interact({ zone: 'city', pos: desk, label: 'Records', r: 3, f: () => { h.remove(); G.api.addHeat(1.5); s.done = true; } }); } }),
+        step('Pull the names', { cp: true, marker: () => ({ zone: 'city', pos: desk, label: 'Records' }), start: (s, b) => { const h = b.interact({ zone: 'city', pos: desk, label: 'Take the records', r: 3, f: () => { h.remove(); G.api.addHeat(1.5); s.done = true; } }); } }),
         squad('The response has arrived', second, ['trooper', 'marksman', 'trooper', 'wisp'], turned() ? 3 : 5, enemy, 'Response'),
         loseHeat('Get the names clear', { cp: true }),
         step('Settle who speaks for the Kindling: talk to Tamsin', {
@@ -209,6 +211,7 @@ export function createKindlingArc(H) {
   // menu rows for Tamsin and Varro
   function services(id, busy) {
     const p = progress(); if (!isOpen() || p.end || (id !== 'tamsin' && id !== 'varro')) return [];
+    if (id === 'tamsin' && Rel.stage('tamsin') === 'estranged') return [];
     const n = p.at, name = id === 'tamsin' ? 'Tamsin' : 'Commander Varro';
     if (GIVER[n].includes(id)) return [{ t: TITLES[n], note: `After the Lid: ${n + 1} of 4`, off: busy, f: later(() => offerJob(name, 'After the Lid', '', makeJob(`fac_kin${n + 1}`))) }];
     return [{ t: id === 'tamsin' ? 'What does the Commander want?' : 'What is Tamsin working on?', f: later(() => say([[name, id === 'tamsin' ? 'Ask her. Long Patience. Wipe your boots.' : 'Something small and careful, on Halden. Go and ask.', 'I will.']])) }];

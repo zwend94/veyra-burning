@@ -43,8 +43,8 @@ const { open } = require('./lib.cjs'), path = require('path');
       const mark = VB.missions.markers().find(m => m?.label?.startsWith('the '));
       if (mark) VB.spawnAt(G.places.filter(q => q.zone === 'city' && !q.under).sort((a, c) => a.pos.distanceTo(mark.pos) - c.pos.distanceTo(mark.pos))[0].id); // shortcut: travel
       H.run(1); await H.wait(300);
-      const drops = G.handles.filter(h => h.label === 'Drop').map(h => ({ x: h.pos.x, y: h.pos.y, z: h.pos.z }));
-      let got = 0; for (const d of drops) { if (await H.use(d, /Drop/)) got++; }
+      const drops = G.handles.filter(h => h.label === 'Open the drop').map(h => ({ x: h.pos.x, y: h.pos.y, z: h.pos.z }));
+      let got = 0; for (const d of drops) { if (await H.use(d, /Open the drop/)) got++; }
       H.run(1); const heat = G.heat, text = VB.missions.jobObjective()?.text;
       G.api.clearHeat(); H.run(1); // shortcut: the chase
       return { to: G.api.dockedAt(), drops: drops.length, got, heat, text, after: VB.missions.jobTitle(), service: G.flags.fac.service.kindling, standing: G.rpg.standing.kindling };
@@ -94,9 +94,9 @@ const { open } = require('./lib.cjs'), path = require('path');
       const title = VB.missions.jobTitle(), xp = G.rpg.xp, deaths = G.journal.stats.deaths || 0, credits = G.credits, seen = [];
       for (let i = 0; i < 40 && VB.missions.jobTitle(); i++) {
         const o = VB.missions.jobObjective().text; if (!seen.includes(o)) seen.push(o);
-        const near = VB.missions.markers().find(m => m?.label && m.label !== 'Drop')?.pos;
+        const near = VB.missions.markers().find(m => m?.label && m.label !== 'Open the drop')?.pos;
         if (/^Set down/.test(o)) { const at = G.places.filter(q => q.zone === 'city' && !q.under).sort((a, c) => a.pos.distanceTo(near) - c.pos.distanceTo(near))[0]; VB.spawnAt(at.id); H.run(1); continue; } // shortcut: travel
-        await H.fight(() => VB.missions.markers().find(m => m?.label && m.label !== 'Drop')?.pos, () => VB.missions.jobObjective()?.text !== o);
+        await H.fight(() => VB.missions.markers().find(m => m?.label && m.label !== 'Open the drop')?.pos, () => VB.missions.jobObjective()?.text !== o);
       }
       return { took, title, seen, done: !VB.missions.jobTitle(), xp: G.rpg.xp - xp, paid: G.credits - credits, deaths: (G.journal.stats.deaths || 0) - deaths };
     });

@@ -3,7 +3,7 @@
 // flight from a fight, a death at a checkpoint, a save and reload mid-mission, and no reward twice.
 // Shortcuts, named where used: the campaign is skipped and membership, standing and level are set; travel
 // to whoever offers a job teleports; one death is forced; the second ending replays only the finale with
-// Tamsin's trust set.
+// Tamsin's trust and the floor's standing set.
 const { open } = require('./lib.cjs'), path = require('path');
 (async () => {
   const [b, p] = await open(); let bad = 0;
@@ -24,7 +24,7 @@ const { open } = require('./lib.cjs'), path = require('path');
         rel: who => VB.G.flags.rel?.[who]?.v || 0,
         // play until the job ends or until() is true, pressing want[] whenever it is offered
         async drive(want = [], until = () => false, secs = 900) {
-          const seen = [], options = [], end = pilot.T.t + secs, real = performance.now() + 420000;
+          const seen = [], options = [], end = pilot.T.t + secs, real = performance.now() + 420000; let trust = null;
           while (VB.missions.jobTitle() && !until() && pilot.T.t < end && performance.now() < real) {
             const o = VB.missions.jobObjective()?.text; if (o && !seen.includes(o)) seen.push(o);
             if (VB.ui.isOpen()) {
@@ -32,6 +32,7 @@ const { open } = require('./lib.cjs'), path = require('path');
               const next = document.querySelector('.talk button.next');
               if (next?.offsetParent) { next.click(); continue; }
               const all = [...document.querySelectorAll('button')].filter(x => x.offsetParent);
+              if (all.some(x => /An accord between/.test(x.innerText))) trust = { tamsin: A.rel('tamsin'), traders: VB.G.rpg.standing.traders, rank: VB.G.flags.fac.in.kindling }; // what the accord was judged on
               for (const x of all) { const t = (x.disabled ? '(off) ' : '') + x.innerText.replace(/\s+/g, ' '); if (!options.includes(t)) options.push(t); }
               const hit = want.map(re => all.find(x => !x.disabled && re.test(x.innerText))).find(Boolean)
                 || all.find(x => /get back up|respawn|continue|try again|wake/i.test(x.innerText)) || (all.length === 1 ? all[0] : null);
@@ -40,7 +41,7 @@ const { open } = require('./lib.cjs'), path = require('path');
             }
             await pilot.play(0, 4000, pilot.T.t + 20, () => VB.ui.isOpen() || !VB.missions.jobTitle() || until());
           }
-          return { seen, options, done: !VB.missions.jobTitle(), t: Math.round(pilot.T.t), deaths: pilot.T.deaths, now: VB.missions.jobObjective()?.text, zone: VB.G.zone, mode: VB.G.mode };
+          return { trust, seen, options, done: !VB.missions.jobTitle(), t: Math.round(pilot.T.t), deaths: pilot.T.deaths, now: VB.missions.jobObjective()?.text, zone: VB.G.zone, mode: VB.G.mode };
         },
         // shortcut: travel to whoever has the job, then take it through their menu
         async take(who, title) {
@@ -64,8 +65,8 @@ const { open } = require('./lib.cjs'), path = require('path');
     const t1 = await p.evaluate(() => A.take('tamsin', /Quiet Exit/));
     ok(t1.title === 'Quiet Exit', `Tamsin offers the first job ${JSON.stringify(t1)}`);
     const m1 = await p.evaluate(() => A.drive([/Take the file by force/, /Are they all right|Good\./]));
-    const s1 = await state(), r1 = await p.evaluate(() => A.rel('tamsin'));
-    ok(m1.done && s1.at === 1 && s1.pick.quiet === 'fight' && r1 === -4 && m1.seen.includes('Get through the Court guards'), `the family is fought out and Tamsin remembers how ${JSON.stringify({ m1, r1 })}`);
+    const s1 = await state(), r1 = await p.evaluate(() => A.rel('tamsin')); // +4 for joining, -4 for the noise
+    ok(m1.done && s1.at === 1 && s1.pick.quiet === 'fight' && r1 === 0 && m1.seen.includes('Get through the Court guards'), `the family is fought out and Tamsin remembers how ${JSON.stringify({ m1, r1 })}`);
     ok(m1.options.some(t => /^\(off\).*Talk them out/.test(t)) && m1.options.some(t => /Pay to lose/.test(t)), 'the other ways through are offered, the unmet one shut');
 
     // ---- 2: The Commander's Arithmetic: flee, then take it, with a reload on the way
@@ -87,16 +88,17 @@ const { open } = require('./lib.cjs'), path = require('path');
     const back = await state();
     ok(back.title === 'The Commander\'s Arithmetic' && back.pick.cargo === 'take' && back.at === 1, `a reload resumes the job with the choice kept ${JSON.stringify(back)}`);
     const m2 = await p.evaluate(() => A.drive([/Keelside has water|That sounds like her/]));
-    const s2 = await state(), r2 = await p.evaluate(() => A.rel('tamsin'));
-    ok(m2.done && s2.at === 2 && r2 === 4, `the pumps reach Keelside and Varro hears of it ${JSON.stringify({ m2, r2 })}`);
+    await p.evaluate(() => H.run(2)); // her view is taken once a second
+    const s2 = await state(), r2 = await p.evaluate(() => A.rel('tamsin')); // +8 for the pumps, +4 for two services
+    ok(m2.done && s2.at === 2 && r2 === 12, `the pumps reach Keelside and Varro hears of it ${JSON.stringify({ m2, r2 })}`);
 
     // ---- 3: The Runner
     const t3 = await p.evaluate(() => A.take('tamsin', /The Runner/));
     ok(t3.title === 'The Runner', `the third opens ${JSON.stringify(t3)}`);
     const m3 = await p.evaluate(() => A.drive([/Let Tamsin handle it/, /I know|When are you ever/]));
     const s3 = await state(), r3 = await p.evaluate(() => A.rel('tamsin'));
-    ok(m3.done && s3.at === 3 && s3.pick.runner === 'tamsin' && r3 === 12, `the runner is found and left to Tamsin ${JSON.stringify({ m3, r3 })}`);
-    ok(m3.options.some(t => /^\(off\).*Turn them/.test(t)), 'turning them needs a way in that this character lacks');
+    ok(m3.done && s3.at === 3 && s3.pick.runner === 'tamsin' && r3 === 20, `the runner is found and left to Tamsin ${JSON.stringify({ m3, r3 })}`);
+    ok(m3.options.some(t => /Turn them/.test(t) && !/^\(off\)/.test(t)), `Tamsin's trust, earned over two missions, opens a way to turn the runner ${JSON.stringify(m3.options)}`);
 
     // ---- 4: After the Lid, with a death in the raid
     const before = await p.evaluate(() => ({ credits: VB.G.credits, flags: JSON.stringify(VB.G.flags) }));
@@ -127,10 +129,13 @@ const { open } = require('./lib.cjs'), path = require('path');
 
     // ---- the other ending: the finale again, with the trust an accord asks
     await p.evaluate(() => { // shortcut: rewind to before the finale, with Tamsin a friend and the floor's standing
-      const { G } = VB; const k = G.flags.arc.kin; k.at = 3; delete k.end; delete k.pick.end; G.flags.rel.tamsin = { v: 30, seen: { kin1: 1, kin2: 1, kin3: 1 } }; G.rpg.standing.traders = 15;
+      const { G } = VB; const k = G.flags.arc.kin; k.at = 3; delete k.end; delete k.pick.end; G.flags.rel.tamsin = { v: 30, seen: { kin1: 1, kin2: 1, kin3: 1 } };
     });
     const again = await p.evaluate(() => ({ credits: VB.G.credits }));
     await p.evaluate(() => A.take('tamsin', /After the Lid/));
+    const raid = await p.evaluate(() => A.drive([], () => /^Settle who speaks/.test(VB.missions.jobObjective()?.text || '')));
+    // shortcut: the floor's standing is set at the moment of the choice, since stray fire in the raid moves it
+    await p.evaluate(() => { VB.G.rpg.standing.traders = 15; });
     const m5 = await p.evaluate(() => A.drive([/An accord between them/, /And you|Tamsin\?/]));
     const s5 = await state(), twice = await p.evaluate(() => ({ credits: VB.G.credits, granted: VB.G.flags.granted?.['arc:kin'] }));
     ok(m5.done && s5.end === 'accord', `the accord ending is reached ${JSON.stringify({ m5, s5 })}`);
