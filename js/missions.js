@@ -484,7 +484,7 @@ const remade = j => Number.isFinite(j.seed) && Object.hasOwn(JOBS, j.kind) && !j
 function jobState() {
   if (!job || job.keep || !remade(job)) return null;
   let i = job.i; while (i > 0 && !job.list[i].cp) i--;
-  return { kind: job.kind, seed: job.seed, i, free: job.free, ...(job.at ? { pos: [job.at.x, job.at.y, job.at.z] } : {}) };
+  return { kind: job.kind, seed: job.seed, i, free: job.free, reward: job.reward, ...(job.at ? { pos: [job.at.x, job.at.y, job.at.z] } : {}) };
 }
 // Older slots did not record eligibility. Keep their previous resume behavior.
 const freeAtResume = saved => (typeof saved.free !== 'boolean' || saved.free) && !factions.members().length;
@@ -497,6 +497,7 @@ function resumeJob(o) {
   if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
+  if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
 }
 
 // ---------------------------------------------------------------- side jobs
