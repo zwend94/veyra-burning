@@ -212,7 +212,7 @@ function subs(id, kind) {
 function open(id) { G.api.unlockCapital(id); cap(id)?.setShield(false); }
 
 // ---------------------------------------------------------------- story
-const deadWeight = () => createDeadWeight({ step, stages, off });
+const deadWeight = () => createDeadWeight({ step, stages, off, banner: (a, b) => ui.banner(a, b) });
 const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
@@ -222,15 +222,16 @@ const STORY = [
     talk('odessa', 'Collect your Kestrel from Odessa', [
       ['Odessa', 'She flies again. I replaced the left coupling, the right coupling, and a sandwich you left in the intake.', 'Was the sandwich all right?'],
       ['Odessa', 'It was not all right. It had opinions. Your crate for Marsh is aboard: Canopy Gardens, lower beds. Straight there, and no stunts.', 'No stunts. Then lunch.'],
-      ['Odessa', 'Delivery first. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.']]),
+      ['Odessa', 'Delivery first. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.'],
+      ['Odessa', 'And fly low and polite. The Dominion fines anyone who flies as if the sky were theirs. If you want lunch money afterwards, Ledger by the pads has work.', 'Low, polite, on time.']]),
     board('Board the Kestrel', { cp: true }),
     deadWeight(), // stays step 2, and the landing step 3: saves store the number
     step('Fly to the Canopy, set down and find Marsh', { talk: 'marsh', cp: true, hint: 'land', marker: () => npcMark('marsh'),
       onTalk: s => converse([
         ['Marsh', 'That crate is breathing. Good. Seedlings ought to.', 'They rode upfront. I sang.'],
         ['Marsh', 'Then they have suffered enough. Forty sprouts for the lower beds, where the Dominion lamps burned out the old ones.', 'They burned your garden?'],
-        ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.', 'marsh']], () => { s.done = true; }) }),
-  ] },
+        ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.', 'marsh']], () => inspector(() => { s.done = true; })) }),
+  ], done: () => opened() },
   { title: 'The Broken Compass', reward: 300, steps: () => [
     talk('brannik', 'Brannik at the Broken Compass says someone is asking for you', [
       ['Brannik', 'Someone is asking for you. Back booth. Ordered water. Paid for it.', 'Paid? Suspicious.'],
@@ -370,12 +371,46 @@ const STORY = [
   } },
 ];
 
+// The first choice: what the player does with the Court's form about Captain Ibb. G.flags.ibbForm keeps it ('torn' or 'signed');
+// Marsh, Odessa and Tamsin speak of it after, and the reward differs. Asked once: a save made before it was asked asks it again.
+const IBB_TAMSIN = {
+  torn: 'Captain Ibb has told the whole Terrace that a pilot tore up a Court form for her. That is why I asked for you. ',
+  signed: 'You named a turnip captain to the Court for a hundred and fifty credits. Brannik says you looked sorry about it. I came to see if he is right. ',
+};
+const IBB_SAYS = {
+  odessa: { torn: 'Ibb left a sack of turnips on my pad with your name on it. I am charging you storage.', signed: 'I heard about the form. I will not ask. I will think it, loudly.' },
+  marsh: { torn: 'The beds are in. Not one of them has a permit. I have never been happier.', signed: 'The seedlings took. Ibb did not. Do not ask me to be cheerful about both.' },
+};
+function inspector(done) {
+  if (G.flags.ibbForm) return done();
+  const decide = (key, page, after) => () => { G.flags.ibbForm = key; note(page); after(); G.api.save(); converse([['Marsh', ...IBB_REPLY[key]]], done); };
+  choose('Marsh', 'Canopy Gardens, lower beds', 'One more thing. A Court inspector came by while you were up there. Somebody flew escort for an unlicensed freighter over Halden, and he left this form for any pilot who will name her captain. It pays a hundred and fifty.', [
+    { t: 'Tear it up. It was a weather balloon.', note: 'Calm. Ibb keeps flying', f: later(decide('torn', 'Tore up the Court form about Captain Ibb', () => {
+      sway(4); stands([['kindling', 5], ['dominion', -3]]); const r = commerce.grant({ items: [['sunfruit', 2]] }, 'ibb_torn'); if (r.ok && r.got.length) toast(`Received: ${r.got.join(', ')}`, 'good');
+    })) },
+    { t: 'Sign it. A hundred and fifty is a hundred and fifty.', note: 'Fury. +150 cr, the Court is pleased', f: later(decide('signed', 'Named Captain Ibb on the Court form', () => {
+      sway(-4); stands([['dominion', 6], ['kindling', -5]]); const r = commerce.grant({ credits: 150 }, 'ibb_signed'); if (r.ok) { audio.sfx('win'); toast('+150 credits from the Court', 'good'); }
+    })) },
+  ]);
+}
+const IBB_REPLY = {
+  torn: ['Good. I will tell Ibb the balloon sends its regards. Take these sunfruit. They grew without a permit too.', 'Delicious contraband.'],
+  signed: ['Then that is between you and the turnips. The inspector is at the Court, if you want to watch them tow her.', 'It was only a form.'],
+};
+// After the first chapter: what came of the form, and the city opening up
+function opened() {
+  const f = G.flags.ibbForm;
+  if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
+  else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.');
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'The story waits at the Broken Compass. Nothing else does'); }, 5200);
+}
+
 function pitch(s) {
   const ask = () => converse([
     ['Tamsin', 'The Kindling. Dock workers, growers, two retired customs clerks and a carrier. We want the sky back.', 'And the pay?'],
     ['Tamsin', 'Irregular. The cause is excellent. The catering is not.', 'You lead with that?'],
     ['Tamsin', 'Better you hear it from me.', 'Let me think.']], menu);
-  const menu = () => choose('Tamsin', 'Back booth', 'The Dominion taxes your landing, scans your cargo and shut down your favourite noodle stall. Fly for the Kindling.', [
+  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Dominion taxes your landing, scans your cargo and shut down your favourite noodle stall. Fly for the Kindling.`, [
     { t: 'I am in. They had me at the noodle stall.', f: later(() => { s.done = true; }) },
     { t: 'Tell me more.', f: later(ask) },
     { t: 'Not yet.', f: later(() => toast('Tamsin will wait in the booth.')) },
@@ -418,8 +453,10 @@ function beginStory(at) {
 function finishStory() {
   const q = story; story = null;
   pay(q.reward); G.rep += 3; G.story++;
-  toast(`${q.title} complete. +${q.reward} credits`, 'good');
-  addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
+  ui.bundle(() => {
+    toast(`${q.title} complete. +${q.reward} credits`, 'good');
+    addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
+  });
   q.done?.(); G.api.save(); beginStory();
 }
 function startJob(j) {
@@ -978,7 +1015,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
