@@ -554,6 +554,14 @@ export const HUSH_LINES = {
 
 // Extra answers at moments that say something about the hero: [answer, calm (+) or fury (-), credits it costs].
 // Each moment is offered once. The first answer, the one already there, commits to nothing.
+// The Sovereign Court's loudspeakers on Halden Terrace (main.js address): the first plays as a new game begins
+export const ADDRESS = { who: 'Court address', open: 'Citizens of Halden Terrace. Flight without a Court licence will be fined. Order is shelter.', lines: [
+  'Curfew lamps light at dusk. A citizen indoors is a citizen who is safe.',
+  'Unlicensed gardening may be reported at any Court office. Order is shelter.',
+  'The Court thanks Halden Terrace for its patience with this week\'s cargo scans.',
+  'Gatherings of more than six require a permit. Gatherings of six are noted.',
+  'A lancet overhead is there for your protection. You may wave.',
+] };
 export const CHOICES = {
   marsh: [['Keep the pay. Plant more.', 6], ['Find who burned it. I will return the favour.', -5], ['It was the third gardener. You already knew.', 4, 0, { skill: ['sense', 1] }]],
   cantina: [['I hope some of them get up again.', 6], ['Six fewer. Good.', -6]],
