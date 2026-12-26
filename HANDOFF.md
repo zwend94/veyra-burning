@@ -6,7 +6,7 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
 
-**Roadmap amendment received (2026-12-26):** the owner's consolidated master roadmap amendment is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and reconciled into `ROADMAP.md` ("Master development sequence", "Universe scope", "Contradictions for the owner"), `CONTRACT.md` ("Universe modularity"), `CLAUDE.md`, `docs/LIVING_RPG.md` (order of work) and `docs/lore/CANON.md` ("Planets and campaigns"). It authorizes planning only. Five contradictions wait on the owner (`ROADMAP.md`). The order after this assignment: first-time player experience, then the extensible universe architecture milestone, then Milestone 8.
+**Roadmap amendment received (2026-12-26):** the owner's consolidated master roadmap amendment is kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26.md` and reconciled into `ROADMAP.md` ("Master development sequence", "Universe scope", "Contradictions for the owner"), `CONTRACT.md` ("Universe modularity"), `CLAUDE.md`, `docs/LIVING_RPG.md` (order of work) and `docs/lore/CANON.md` ("Planets and campaigns"). It authorizes planning only. The five contradictions it raised were settled by the owner the same day (`ROADMAP.md`, "Decisions on the amendment's contradictions"). The order after this assignment: first-time player experience, then the extensible universe architecture milestone, then Milestone 8.
 
 **Session of 2026-12-26 (from `8e0da8e`):** no browser in that cloud computer (no Chrome or Chromium, Playwright not installed, its browser downloads refused by the network), so no browser job, touch check, full suite or budget could run there. Syntax check, the 15 `.mjs` Node tests and `tests/infra.cjs` passed.
 
@@ -19,18 +19,18 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 - Relationships (M5): `js/relations.js` (values and stages), `js/tamsin.js` ("Three Names", apology, resolving alone, radio remarks), both wired in `js/missions.js`.
 
 **Test results** (run one at a time: `node tests/<name>`):
-- Current source: syntax check clean; `factions`, `relations`, `commerce`, `catalog`, `items`, `saves`, `econ`, `contracts`, `cards`, `fleet`, `hangar` Node tests pass.
+- Current source: syntax check clean; `node tests/suite.cjs syntax node` passes 18 of 18 Node jobs, including the new `jobflight` and `jobplay` (2026-12-26).
 - `tests/factions.cjs` passes on the current source (13 checks: join, contract, promotion, amends, ambush, hazard board and one hazard job, Factions tab, reload, leave). Its shortcuts are in its header.
 - `tests/kindling.cjs` passes on the current source (25 checks: the arc with two endings, flight from a fight, a forced death, save and reload, one-time reward, "Three Names", estrangement and apology). Its shortcuts are in its header.
 - `tests/infra.cjs` passed after the `factions` job was added; not rerun since `kindling` and `relations` were added to `tests/suite.cjs`.
 - **Not run:** the full suite on this branch, budgets, any phone or touch check of the new screens, any real device.
 - Baseline, unchanged `main` (`e1f4b0d`): 86 of 95. Failing or regressed before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone`.
 
-**Not tested at all:** seven of the eight faction contracts (only the first Kindling one is played), elite jobs and the space hazard job, crowd lines, rumours, faction codex pages, the `command` ending, the "Turn them", "Pay" and "Talk" approaches, arc and faction effects on prices, the arc after the Meridian has fallen (`G.flags.won`).
+**Not tested in a browser:** seven of the eight faction contracts (only the first Kindling one is played), elite jobs and the space hazard job, crowd lines, rumours, faction codex pages, the `command` ending, the "Turn them", "Pay" and "Talk" approaches, arc and faction effects on prices, the arc after the Meridian has fallen (`G.flags.won`). Of these, the contracts, the tier jobs, every approach and all three endings now pass a Node logic run (`tests/jobplay.mjs`), which finds crashes, dead ends and missing pay but is not play.
 
 **Defects found and fixed here:** drops hidden behind lift or hangar prompts and on cut-off walk nodes; faction and tier fights completing when the player left the zone; markers staying on a collected spot or a fallen guard; defenders scattered across a district; the hauler destroyed by stray fire; joining the Dominion not estranging a close Tamsin.
 
-**Preexisting, read in the code and not reproduced:** a `kill` step without `stay()` completes when the player leaves its zone (`clearZone` marks the targets dead), so ordinary board jobs may be finishable by flight; the shared `interact` step's marker stays on the first of several spots.
+**Preexisting, reproduced and fixed (2026-12-26):** a `kill` step finished when the player left its zone, so ordinary board jobs were finishable by flight, and held faction fights too by way of Kharuun (`QA_REPORT.md`, "Living RPG: fights won by leaving"). The same pattern outside `kill()` (the `fac_kin2` hauler after a Kharuun trip, the heist's strongroom guards) is read in the code, not reproduced or fixed. Still preexisting and not reproduced: the shared `interact` step's marker stays on the first of several spots.
 
 **Infrastructure limits:** headless software rendering runs under 2 frames a second (both `live` jobs fail here); the pilot's fights are random and it can die, so rerun a combat failure before trusting it; browser tests take minutes and serve the working tree, so do not edit `js/` while one runs.
 

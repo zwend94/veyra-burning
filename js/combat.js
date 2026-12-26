@@ -71,7 +71,8 @@ function killed(e, own) {
   }
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
 }
-export function removeEnts(list) { for (const e of list) { e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
+// removed marks a target taken away while still standing (a zone change, a death, a despawn), so it is not read as beaten
+export function removeEnts(list) { for (const e of list) { if (e.alive) e.removed = true; e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
 export function clearZone() { report = null; removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
 
 // At most two fighters press an attack on the player at once

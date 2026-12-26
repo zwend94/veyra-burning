@@ -170,11 +170,12 @@ const stages = (list, key, o = {}) => {
   s.end = () => { c().end(); if (s.over) delete G.flags[key]; o.end?.(s.over); };
   return s;
 };
-// Spawn once the player is close, finish when every target is down
+// Spawn once the player is close, finish when every target is down. Targets taken away unbeaten (leaving the zone clears it) come back on return
 const kill = (text, { zone, at, range = 500, spawn, label = 'Hostiles', fail, ...o }) => Object.assign(step(text, {
   marker: () => ({ zone, pos: at(), label }),
   tick: (s, b) => {
     if (!s.d.foes) { if (G.zone === zone && G.api.playerPos().distanceTo(at()) < range) s.d.foes = spawn(b, s); return false; }
+    if (s.d.foes.some(e => e.removed)) { b.clear(); s.d.foes = null; return false; }
     const why = fail?.(s); if (why) s.failed = why;
     return gone(s.d.foes);
   },
