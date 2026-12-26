@@ -59,7 +59,22 @@ Any other module, or a new one, can be assigned to one implementing agent at a t
 
 Mechanical checks (syntax, Node tests, the suite) are run as scripts by whoever is working, never by spawning an agent for them.
 
-**Browsers:** three at once across the lead and all agents. `node tests/suite.cjs` uses three by itself; run it with `VB_JOBS=2` if an agent holds a slot.
+Use at most three browsers across the lead and all agents. Browser suites use up to three by default. Set `VB_JOBS=2` if an agent holds a slot.
+
+## Testing tiers
+
+- **Tier 1, routine development.** Run `node tests/suite.cjs --tier=1 node-rover --json`, replacing `node-rover` with the relevant Node and deterministic regression job prefixes. Tier 1 always includes syntax. Calling the suite without arguments runs syntax alone.
+- **Tier 2, gameplay integration.** Run explicit browser job prefixes, for example `node tests/suite.cjs --tier=2 primary-fire onboarding-phone --json`. Cover the changed systems through input and include desktop and mobile where relevant. Capture screenshots when visual evidence is needed. Leave optional capture switches off otherwise and preserve capture steps that a test uses for verification.
+- **Tier 3, release verification.** Run `node tests/suite.cjs --tier=3 --json` against the baseline before release approval. The full suite includes campaign playthroughs, browser coverage and desktop and mobile budgets. Complete any outstanding release checks that require suitable hardware. Run Tier 3 explicitly for release work. Baseline updates require an explicit `--accept` and clean results under the existing protections.
+
+The standalone runner works without an agent or CI. A JSON run prints one summary and uses the same exit code as the normal runner. The detailed report and attempt logs are in `tests/shots/suite.json` and `tests/shots/logs/`. Screenshots are separate files in `tests/shots/`. Collect evidence before starting another suite in the same checkout, since the next run replaces the detailed report and logs.
+
+## Development efficiency
+
+- Read the files needed for the current change. Start from the handoff and QA evidence and reuse completed investigations.
+- Schedule mechanical checks as bounded commands and wait for completion. Read the summary first and open only the artifacts that explain a specific failure. Separate infrastructure limits from gameplay defects. After two attempts on an unrelated failure, record it and defer it. Keep all assertions and failure classifications intact.
+- Work directly unless independent review or parallel ownership is needed. Reserve high reasoning effort for difficult architectural decisions and keep status and documentation concise.
+- Plan roughly 60% gameplay, 20% targeted verification, 10% architecture and planning, and 10% integration and documentation. These are planning targets. Prioritize player-visible work in roadmap order, including extensible planetary content, connected districts and ground transportation.
 
 ## Escalation
 

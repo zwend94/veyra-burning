@@ -2,6 +2,11 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Testing workflow efficiency
+
+- The bare suite command ran syntax only. A Tier 1 fixture ran syntax and `node-fleet` and emitted valid JSON with artifact paths. `node tests/infra.cjs --e2e` passed, including filter validation, timeout reporting with both attempt logs, flaky and interruption controls, and baseline protection on disposable copies.
+- `node tests/suite.cjs --tier=2 primary-fire --json` ran one Chromium job. All 19 assertions passed, and the JSON summary reported the saved report and log paths. The full release tier was outside this check.
+
 ## Codex takeover (base `877e819`)
 
 - **Orbital checkpoint, `450a447`.** `node tests/orbitrespawn.cjs` on the baseline measured 34 capital subsystems and 24 turrets on arrival at Long Patience, then 68 and 48 after both respawns. The fixed code kept 34 and 24 throughout, with one player ship and no page errors. The test calls the respawn handler from a named checkpoint fixture. The complete Mission 7 run is separate.

@@ -34,7 +34,7 @@ Baseline, unchanged `main` at `e1f4b0d`: 86 of 95 jobs. Failing there before any
 1. **The suite's own browser half, never run anywhere yet:** `node tests/live.cjs desktop` and `node tests/live.cjs phone`; then each of `VB_LIVE_FAULT=noloop`, `noinput`, `norender`, `pageerror` with `node tests/live.cjs desktop` must exit 1. Record which fail for software rendering only.
 2. **The branch's own browser tests** (passed at the handover, before the 2026-12-26 change to `kill()` in `js/missions.js` and `removeEnts()` in `js/combat.js`): `node tests/factions.cjs`, `node tests/kindling.cjs`. Their shortcuts are named in their headers.
 3. **What the `kill()` change can reach** (any fight step; leaving mid-fight now respawns the fight instead of counting it as won): `node tests/campaign.cjs 1` to `8` (three at a time), `cantina`, `jobsave`, `saves`, `quests heist`, `rescue`, `investigation`, `escort`, `rivalry`, `encounters`, `bounty`, `aloft`, `orbital`, `underground`, `footings`, `deeplevels`, `silt`, `journey`, `trade`, `liberation`.
-4. **Full suite:** `node tests/suite.cjs`, compared with the baseline in section 2. `--accept` only if every job passed cleanly (it will not, while the known failures stand).
+4. **Full suite:** `node tests/suite.cjs --tier=3`, compared with the baseline in section 2. `--accept` only if every job passed cleanly (it will not, while the known failures stand).
 5. **Budgets:** `node tests/budget.cjs phone` and `node tests/budget.cjs desktop`. Desktop heap over 245 MB already fails on `main`; phone `street:stillwater` has little headroom (205 of 210 draws).
 
 ## 4. New browser checks to write and run (by input; name every shortcut in the test's header, as `tests/factions.cjs` does)
