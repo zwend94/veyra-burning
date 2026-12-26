@@ -1,5 +1,7 @@
 // The Dustrunner: a six-wheeled frontier runabout. Pure content (geometry and numbers), like ships.js — no engine imports.
 import { THREE, V3, Kit, mats } from './core.js';
+import { registerGround } from './ground.js';
+import { height } from './khland.js';
 
 export const ROVER = {
   name: 'Dustrunner', r: 3.1, half: [1.55, 2.75], rest: .74, cam: 7.2, seatY: 1.28,
@@ -41,3 +43,9 @@ export function buildRover(color = 0xb08a5a) {
   });
   return { group: g, wheels, chassis };
 }
+
+// Content owns its model and wheel motion; Kharuun supplies continuous terrain.
+registerGround('kharuun', 'rover', {
+  spec: ROVER, build: buildRover, continuous: true, support: (x, z) => height(x, z),
+  animate: (v, speed, dt) => { for (const w of v.wheels) w.rotation.x -= speed * dt / WHEEL_R; },
+});

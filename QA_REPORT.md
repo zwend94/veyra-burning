@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Registered ground vehicle foundation (PR #57)
+
+- Base `554de04`. Reproduced a real controller defect: passing the Dustrunner to the generic boarding entry set `G.mode` to `fly`. It now uses the ground path and rejects wrong-zone boarding. Kharuun registers its existing model/terrain; wheel motion remains in that content module. The shared `js/ground.js` factory, drive step, parked box refresh and support policy are reused by a disposable second-surface model. The aircraft path and legacy Dustrunner ownership flag are preserved.
+- `node tests/rover.mjs` passes existing clear/blocked dismount checks, the generic boarding regression, Dustrunner drive/boost and wheel motion, scoped registration/rejection of flying or incomplete specs, a supported synthetic ramp and footprint edge stop, reverse recovery, forced parking/cross-zone collision, cleanup, and full-height wall/parked vehicle clearance. These are deterministic controller/geometry fixtures, not a Veyra road or live gameplay test.
+- All 24 deterministic jobs (including syntax, RPG, save, universe, Kharuun state, vehicle, fleet and test runner) passed `node tests/suite.cjs --tier=1 node- --json` on the ground implementation; the additional Dustrunner motion assertion passed in the subsequent standalone rover run. No production geometry, route opening, new vehicle content, saved parking format, performance ceilings or baseline file changed. The blocked Chromium installation was not retried. Browser and hardware performance gates remain open; exact commands are in [HANDOFF.md](HANDOFF.md#open-verification-and-historical-records).
+
 ## Deterministic Kharuun and universe verification (PR #57)
 
 - On base `434f0f1`, reproduced three save-parser failures: an invalid local step and weir choice were retained, an empty Act 2 table could never offer its opening, and an invalid meter choice could advance Act 1. Format 2 now repairs only malformed local steps/choices; valid progress, ownership, unrelated fields and the input object survive. Existing migration tests and all three new regressions pass.

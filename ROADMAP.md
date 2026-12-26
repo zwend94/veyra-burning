@@ -309,6 +309,8 @@ Step 3 follows extensible universe architecture and precedes fleet and orbit. Th
 - *Saves.* Format 2, optional fields only. Owned ground vehicles fit beside the garage's cars as optional entries with a kind (garage tables are listed in `TABLES` in `js/saves.js`); per-planet road and vehicle state goes under each planet's own key.
 - *Budgets.* Phone: 210 draw calls, and `street:stillwater` was last at 205. Desktop heap already fails on `main` (`QA_REPORT.md`, "Art bible baseline"). "Within established budgets" can only be shown once that failure is fixed or the owner sets the baseline to compare against.
 
+**PR #57 checkpoint:** the Dustrunner now uses the registered shared ground factory/controller and deterministic tests cover an isolated bounded ramp, edge, walls and parked vehicles. This is a partial foundation within the existing technical dependency, not corridor/prototype acceptance; existing browser, approved openings, ownership persistence and performance gates still apply.
+
 **Sequence.** Each item starts only when the one before it meets its exit. "Played" means driven by input events in a browser (`CLAUDE.md`, "Testing"), with screenshots at desktop and phone size in `tests/shots/` and results in `QA_REPORT.md`.
 
 | # | Item | Exit, with evidence |

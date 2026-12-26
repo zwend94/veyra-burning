@@ -2,7 +2,7 @@
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
-import { buildRover, ROVER, WHEEL_R } from './khrover.js';
+import { makeGround, setGroundBox, driveGround } from './ground.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
@@ -94,21 +94,21 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
 }
 // Kharuun's playable ground ends at the stadium round the Ashwater to Verdant Wells line (`fence` in khland.js)
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
-function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
+function setBox(v) { if (v.ground) return setGroundBox(v); const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
 addWorldProvider((zn, x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
 export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
 // ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
-export function makeRover(pos, yaw) {
-  const { group, wheels } = buildRover(), v = { type: 'rover', D: ROVER, zone: 'kharuun', pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group, inner: group, owned: false, kept: true, hull: 60, hullMax: 60, shield: 0, shieldMax: 0, missiles: 0, parked: true, vel: V3(), thr: 0, boost: 1, heat: 0, flames: [], bank: 0, wheels, rover: true };
-  sync(v); setBox(v); roots.kharuun.add(group); G.vehicles.push(v); return v;
-}
+// Legacy factory name for the existing tests/content; new planet types call makeGround.
+export function makeRover(pos, yaw) { const v = makeGround('rover', 'kharuun', pos, yaw); v.rover = true; return v; }
 export function enterRover(v) {
-  if (G.mode !== 'foot' || !v) return; G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
+  if (G.mode !== 'foot' || !v?.ground || !v.parked || v.zone !== G.zone) return;
+  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
   v.group.add(rig); rig.position.set(0, v.D.seatY - .55, .3); rig.rotation.set(0, Math.PI, 0); rig.visible = true;
   audio.sfx('dock'); audio.engine(true, 0, 'car');
 }
 export function exitRover() {
   const v = G.veh, { w, h } = P.body;
+  if (G.mode !== 'drive' || !v?.ground) return;
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y;
   const reach = v.D.r * .5 + 1.5 + w;
   setBox(v);
@@ -118,34 +118,23 @@ export function exitRover() {
     const angle = yaw + offset, x = v.pos.x - Math.cos(angle) * reach, z = v.pos.z + Math.sin(angle) * reach;
     if (x + w > box.x0 && x - w < box.x1 && z + w > box.z0 && z - w < box.z1) continue;
     const y = groundAt(x, v.pos.y + 1, z);
-    if (Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
+    if (!Number.isFinite(v.groundDef.support(x, z, v.pos.y + 1)) || Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
     exit = V3(x, y + .05, z);
     break;
   }
-  if (!exit) { ui.toast('No room to get out. Move the Dustrunner clear.', 'info'); return; }
+  if (!exit) { ui.toast(`No room to get out. Move the ${v.D.name} clear.`, 'info'); return; }
 
   v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
   P.body.p.copy(exit); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(exit).y += 1.1; audio.engine(false); audio.sfx('dock');
   const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
 }
 function driveRover(dt) {
-  const v = G.veh, D = v.D, steerIn = clamp(inp.x || 0, -1, 1), throttleIn = clamp(inp.touch && inp.thr != null ? inp.thr : inp.y, -1, 1);
-  const boosting = down('boost') && v.boost > 0; if (boosting) v.boost = Math.max(0, v.boost - dt / D.boostTime); else v.boost = Math.min(1, v.boost + dt / 6);
-  a.copy(F).applyQuaternion(v.q); const fwdSpeed = v.vel.dot(a);
-  const targetSpeed = throttleIn * (boosting && throttleIn > 0 ? D.boost : D.max), speedFactor = clamp(Math.abs(fwdSpeed) / 5, .2, 1);
-  v.thr = damp(v.thr, targetSpeed, 3.2, dt);
-  v.wy = damp(v.wy || 0, -steerIn * D.turn * speedFactor * (fwdSpeed < -.3 ? -1 : 1), 7, dt);
-  v.q.multiply(q1.setFromAxisAngle(UP, v.wy * dt)); v.q.normalize();
-  a.copy(F).applyQuaternion(v.q); v.vel.copy(a).multiplyScalar(v.thr);
-  v.pos.addScaledVector(v.vel, dt);
-  const bonk = pushOut(v.pos, D.r * .5); if (bonk) { const into = -v.vel.dot(bonk.n); if (into > 0) { v.vel.addScaledVector(bonk.n, into * 1.1); v.thr *= .5; } }
-  const g = groundAt(v.pos.x, v.pos.y + 1.4, v.pos.z); v.pos.y = g + D.rest;
-  v.bank = damp(v.bank, clamp(-steerIn * .3, -1, 1), 5, dt); v.inner.rotation.set(0, 0, v.bank);
-  sync(v); for (const w of v.wheels) w.rotation.x -= fwdSpeed * dt / WHEEL_R;
-  audio.engine(true, clamp(Math.abs(fwdSpeed) / D.boost, .08, 1), 'car');
+  const v = G.veh, D = v.D;
+  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: inp.touch && inp.thr != null ? inp.thr : inp.y, boost: down('boost') });
+  audio.engine(true, clamp(Math.abs(speed) / D.boost, .08, 1), 'car');
 }
 
-export const myShip = () => G.vehicles.find(v => v.owned);
+export const myShip = () => G.vehicles.find(v => v.owned && !v.ground);
 export function setShip(type) {
   const o = myShip(); G.ship = type; if (!G.owned.includes(type)) G.owned.push(type); if (!o) return;
   const flying = G.veh === o, yaw = new THREE.Euler().setFromQuaternion(o.q, 'YXZ').y, p = o.pos.clone(); if (o.parked) p.y += VEH[type].rest - o.D.rest; const n = makeVehicle(type, o.zone, p, yaw, true); n.vel.copy(o.vel); n.thr = o.thr; n.parked = o.parked; removeVehicle(o); if (flying) { G.veh = n; }
@@ -155,6 +144,7 @@ export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.sh
 let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
+  if (v?.ground) return enterRover(v);
   if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
   if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
@@ -348,5 +338,5 @@ export function updatePlayer(dt) {
   surfaceFor(G.zone)?.fence?.(G.veh ? G.veh.pos : P.body.p);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
-export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
+export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

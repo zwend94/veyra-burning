@@ -1,6 +1,6 @@
 # Ground transportation and the first Footings connection
 
-This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory and playable corridor remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
+This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory/controller now has a deterministic foundation on PR #57; the playable corridor and browser acceptance remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
 
 The first playable slice would connect the Footings to an entrance at the Undercroft perimeter. Keep the two existing lifts as pedestrian shortcuts. Put the road's turnaround and parking outside the pump tunnels so vehicles stay clear of their footpaths and the narrow culvert to Culvert Cross. A direct route to the Silt is the second candidate. Both connections fit existing travel on the Floor. The Hollow stays off the network.
 
@@ -29,6 +29,10 @@ The owner approved Footings–Undercroft for detailed alignment. The proposed ro
 World-box sampling at 1 m intervals gives about 686 m of road and a maximum segment grade of 12.2%. A 6 m broad-phase half-width and 4 m headroom intersect only the Footings east wall across four city cells. The turnaround sample from x −534 to −508 at z 1204 is clear at 12 m half-width and 4 m headroom. The vertical support sample intersects the existing Sumpward drain slab near z 1277–1285. Span that crossing without a support between z 1275 and 1287, which includes 2 m of clearance on either side of the sampled slab. Recheck footing locations against the tunnel roof and walls. The separate pedestrian approach at z 1204 intersects only the culvert’s west wall in the sample.
 
 The proposed openings are Footings east wall x −981.5 to −978.5 at z 1434–1448, and culvert west wall x −489 to −488 at z 1202–1206. Retain the lintels, keep the road outside the tunnel, and preserve the current seeded tower layout. Recheck swept clearance around curves, supports and pedestrian portals during the design-to-build transition. The survey confirms sampled box clearance. Prototype play, rendering budgets and input acceptance remain open.
+
+## Shared factory checkpoint (PR #57)
+
+The existing Dustrunner is the first model registered through `js/ground.js`; model and wheel animation stay in `khrover.js`. The new registry, generic boarding, parked collision, supported footprint and bounded surface clearance have Node checks, including a disposable second-surface ramp. No new road, opening, speeder, traffic or production geometry was added. Legacy `flags.kharuun.rover` remains the ownership record and the vehicle still respawns at its existing location. The [interface](../CONTRACT.md#registered-ground-vehicle-foundation-partial) leaves parking persistence, actual road/map/transit connections and release budgets gated. See [QA_REPORT.md](../QA_REPORT.md) for the evidence and required browser checks.
 
 ## First playable slice
 
