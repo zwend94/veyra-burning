@@ -11,7 +11,7 @@ Check every line against `git log origin/main` and the open pull requests; where
 - Open: pull request 49 (`docs/connected-world-roadmap`), documentation only, adding the Connected World and ground transportation milestone at step 4 of `ROADMAP.md`'s master sequence. It waits for the owner's own review; do not merge it.
 - The latest cloud sessions had no browser. The full suite has not run on current `main`, and the map overhaul and much of the Living RPG work have not been played in one (below, and pull request 48's description). The first job for a session with Chromium is `docs/BROWSER_VERIFICATION.md`, then the full suite against `tests/baseline.json`, recorded in `QA_REPORT.md`.
 - Then, in the owner's order (`ROADMAP.md`, "Master development sequence"): step 2 the first-time player experience, step 3 the extensible universe architecture, step 4 Connected World and ground transportation, step 5 Milestone 8. Each is planning only until the owner authorizes it.
-- Never push or merge to `main` without the owner's word: it deploys the public site. The private claude.ai copy is updated separately (`CLAUDE.md`, "Publishing"); compare it with `main` before assuming it matches.
+- Never push or merge to `main` without the owner's word: it deploys the public site. The private claude.ai copy is updated separately (`CLAUDE.md`, "Publishing"). On 2026-12-26 at 02:55 UTC it matched `main` at `dd56443`, checked by file hash on every game file pull request 48 changed plus `index.html`, `sw.js` and `js/missions.js`; recheck before relying on it.
 
 ## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
