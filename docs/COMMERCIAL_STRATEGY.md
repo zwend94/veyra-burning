@@ -4,7 +4,7 @@
 
 ## Rule of precedence
 
-Player enjoyment before monetization. Introduce monetization only after the core experience has shown enough value, and after `HANDOFF.md`'s known failures are cleared. Never reduce the existing free game to sell it back.
+Player enjoyment before monetization. Introduce monetization only after the core experience has shown enough value, and after the relevant release acceptance checks in `QA_REPORT.md` are cleared. Never reduce the existing free game to sell it back.
 
 ## Proposed model
 

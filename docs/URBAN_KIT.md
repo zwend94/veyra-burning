@@ -2,7 +2,7 @@
 
 Reusable ground-level art systems, built for the Halden Terrace prototype (`ROADMAP.md`, Phase 6, prototype A). The look they serve is in `ART_BIBLE.md`; measurements are in `QA_REPORT.md`.
 
-In use in Halden Terrace only, awaiting the owner's approval.
+The initial kit is integrated in Halden Terrace. Wider rollout follows the visual work in the master development sequence.
 
 ## Where things live
 

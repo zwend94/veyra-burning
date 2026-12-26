@@ -1,16 +1,20 @@
 # QA report
 
-The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
+This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
 ## Consolidated development (PR #57)
 
 - **Living RPG, `e4ebd8c`.** Targeted baseline Tier 1 passed 7 of 7. The expanded `node tests/jobflight.mjs` passed, including exact payout comparisons with and without reloading after a resignation, and the corresponding eligible independent case. The saved field is optional in format 2.
 - **Tier 2 on `e4ebd8c`.** `node tests/suite.cjs --tier=2 factions kindling kharuun saves --json` used Playwright Chromium Headless Shell with SwiftShader. Factions reached the standing gate, signed up at Tamsin and accepted Dead Drops on both attempts. Both attempts timed out during drop collection (170 seconds each). The first saves attempt reached reload with RPG state, import and slot checks passing, then timed out waiting for a page load. The retry also timed out on reload. Kindling and both Kharuun jobs were interrupted during closeout. No complete browser verdict from that run.
 - **Save browser retry on `70987e2`.** A standalone run with the navigation-commit helper passed 15 assertions, including old-save migration, checkpoint recovery, RPG persistence, slot isolation and the HUD check. The 120-second closeout cap interrupted the run. The full browser save fixture remains open.
-- **Planetary travel, `1c68681`.** `node tests/planet-travel.cjs` passed in Chromium at low graphics quality. The fixture checked both orbit destinations, crossed both planets' registered boundaries, and checked that Kharuun's NPC handles load and unload on the round trip. It sets the ship near each boundary. The full input-driven skip, landing, campaign and return remain open.
+- **Planetary travel, implementation `1c68681` and fixture checkpoint `70987e2`.** `node tests/planet-travel.cjs` passed in Chromium at low graphics quality. The fixture checked both orbit destinations, crossed both planets' registered boundaries, and checked that Kharuun's NPC handles load and unload on the round trip. It sets the ship near each boundary. The full input-driven skip, landing, campaign and return remain open.
 - **Tier 1 on the architecture checkpoint.** `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` passed 22 of 22, including syntax, all deterministic jobs, and runner infrastructure.
 - **Harness.** Node map and hangar checks found that the fake DOM lacked the insertion method used by the objective tracker on the baseline. The affected fixtures now implement that method. Browser reload helpers now wait for navigation commit followed by the existing game-ready assertion, matching the onboarding harness. Tests retain their gameplay assertions.
 - Hardware-backed live checks, touch faction and ending coverage, the connected world and fleet acceptance checks, and the full release tier remain open. No baseline changed.
+
+The documentation reconciliation reused this evidence. It did not rerun gameplay checks or change the baseline.
+
+Earlier entries below retain their original test and branch context.
 
 ## Testing workflow efficiency
 
@@ -50,7 +54,7 @@ The authority for verified results. Only results from runs that were seen are ma
 - **Desktop onboarding, partial run.** The first bundled Chromium run got from a fresh save through boarding and Continue, including saved tip mastery. It missed the Talk tip at the fixed sample time and timed out on the reload before Settings. With the test sampling the active Talk tip while the Odessa prompt is in range, the low-quality run observed the tip, opened the dialogue, and walked to the Kestrel before the checkpoint stopped the run. The new reload helper waits for the actual title boot condition. A separate low-quality Chromium run completed Settings by input. It toggled Tips for new players from On to Off, went back, started empty slot 2, and verified after 4 simulated seconds that the tip was hidden and `VB.G.hints` was false. Exit 0 with no page errors. A single clean end-to-end desktop run is still pending.
 - **Kharuun travel, partial run.** A low-quality input run with PNG captures disabled reached the orbit map's skip and entered Kharuun after 3.5 simulated seconds of approach. It was stopped for this checkpoint. The full campaign, reload and return verdict stays open. New Living RPG and Footings playthroughs were deferred at the usage checkpoint.
 
-## First-time player experience (2026-12-26, branch `feature/first-time-player-experience` from `main` at `dd56443`, not merged)
+## First-time player experience (2026-12-26, pre-merge evidence for PR #50)
 
 **Change.** Tips for a new player (`js/coach.js`, new; drawn by `ui.js` under the objective card): walk, look, talk, sprint, board or call the ship, the game saving itself, the open city at chapter 2, map, pack, factions, fighting with dash, medkit, shops, skill points, full hold, Ledger-9's jobs, Marsh's side job. Worded for keyboard, gamepad or touch (`hints.js device`), lit on the touch controls they name, ended by doing the thing, by "Got it", by timing out (one more showing later) or by Settings, "Tips for new players". Kept in `G.flags.tips` (a save table); saves already past chapter 1 without it get none. A one-line premise on the title screen; the arrival banner names the pilot; the Court's loudspeakers speak on Halden Terrace (`ADDRESS` in `js/lines.js`). Chapter 1 (`G.story` 0): Odessa says what the Dominion does to pilots and where optional work is; Dead Weight has its stakes line, a success banner and a fixed "lost your lights" line; place markers are hidden while it runs; at Marsh, the Court form about Captain Ibb (tear it up: Calm, Kindling +5, Dominion -3, two sunfruit; sign it: Fury, 150 cr, Dominion +6, Kindling -5), kept as `G.flags.ibbForm`, answered on the radio, in Marsh's and Odessa's greetings and in Tamsin's offer in chapter 2; then a banner that the city is open. Chapter rewards land as one card and toasts queue (ported from pull request 35, the archived first-hour tips). No save format change, no story step added or renumbered.
 
@@ -58,7 +62,7 @@ The authority for verified results. Only results from runs that were seen are ma
 - Passed: `node tests/suite.cjs syntax node`, 21 of 21 (syntax check, the 19 Node checks including `node-onboarding`, `node-infra`), on `80e7f11`.
 - **Not run:** every browser job, including `opening`, `deadweight`, `cantina` (mission 1), `campaign 1-2`, `saves`, `map`, `flight`, `talk`, `shop`, `opentouch`, `touchfly`, `live`, `budget`: no browser could run here (Playwright's browser download is refused by this network). No browser test was written for the tips; the checks to write are in `docs/BROWSER_VERIFICATION.md`, section 8. No screenshots. Not seen on any screen: the tip plate, its "Got it" button, its fit beside the objective card and the slider on a phone in landscape, the touch highlights, the title's premise line, the toast queue. Not played by anyone.
 
-## World map and navigation (2026-12-26, branch `fix/world-map-usability` from `main` at `e1f4b0d`, `main` merged in at `54972fc`, not merged)
+## World map and navigation (2026-12-26, pre-merge evidence for PR #48, base `e1f4b0d`, updated through `54972fc`)
 
 **Change.** The map screen (M) is now `js/mapui.js`, with its data from `js/mapdata.js` (new, pure). It draws the real shape of each place (decks, buildings and pads from its collision boxes), the streamed city's towers from `chunk()`, lifts and stairs (handles now carry `peer` and `kind`), interior doors, Kharuun's ground from `khland.js`, and the orbit's bodies, belt, lanes and patrols; five height layers on Veyra, opening on the player's own; pan, wheel and pinch zoom, keys and gamepad; a high-contrast player arrow with a view cone and a "You are here" label, an edge arrow when panned away; a strip naming planet, place, level, altitude and mode; on phones a bottom sheet, with details and a route (walk graph, lifts, stairs, pads) only for what is picked. The Footings' 480 m map offset (`MAP_DZ`) is gone: it has its own level.
 
@@ -68,7 +72,7 @@ The authority for verified results. Only results from runs that were seen are ma
 - Looked at: pictures of the map canvas drawn in Node with `@napi-rs/canvas` from the real geometry, before and after, desktop and phone sizes (Halden, the Sump with the Footings picked, the Footings, flying over the city, orbit, Kharuun). Only the canvas: the HTML around it (header, level buttons, zoom buttons, the list and sheet) is not in them. Draw time there 1 to 5 ms; first map's geography 10 ms for every place, walk joins 5 ms, Kharuun's ground 220 ms spread over frames. Software numbers, not frame rates.
 - **Not run:** `tests/map.cjs` (extended: the strip, opening level, the marker's position and colour, wheel, drag, Center on me, level buttons, picking, Escape, and a phone size) and every other browser job, including `shop`, `shop-touch`, `deeps`, `footings`, `kharuun` and `quest-*`, which open the map: no browser could run in this session. Not tried with a mouse, a finger, a gamepad or a screen reader, and not played: walking, flying, driving, landing, lifts, underground, the skip drive to Kharuun and loading a save with the map are all unchecked.
 
-## Living RPG: fights won by leaving, and a logic run of every new job (2026-12-26, branch `feature/living-rpg` from `f0ba4ba`, not merged)
+## Living RPG: fights won by leaving, and a logic run of every new job (2026-12-26, branch `feature/living-rpg` from `f0ba4ba`, pre-merge evidence for PR #47)
 
 **No browser could run in this session**: there is no Chrome or Chromium in the cloud computer, Playwright is not installed and its browser downloads are refused by the network. Nothing below was played, seen on a screen, or tried by touch.
 
@@ -84,7 +88,7 @@ The authority for verified results. Only results from runs that were seen are ma
 - **Read in the code, not reproduced, not fixed:** the same "removed reads as gone" pattern elsewhere: `js/quests.js:160` (the strongroom guards) completes on leaving (out of the review's scope); escort and ward fights (`js/factionlife.js` `guard`, `js/missions.js` distress, `js/aloftjobs.js`) fail rather than finish on leaving.
 - **Not run:** every browser job, the full suite, budgets, touch and phone checks, the four `VB_LIVE_FAULT` controls. The precise list for a session with a browser is in `HANDOFF.md`, "Browser verification handoff".
 
-## Living RPG: the owner's review decisions and two old markers (2026-12-26, branch `feature/living-rpg` from `c6d0e7a`, not merged)
+## Living RPG: the owner's review decisions and two old markers (2026-12-26, branch `feature/living-rpg` from `c6d0e7a`, pre-merge evidence for PR #47)
 
 No browser in this session either; nothing below was played.
 
@@ -404,6 +408,6 @@ Not started. The merged systems are played in the test pass at the end.
 
 ## Adaptive mobile HUD partial checkpoint
 
-Base `9d48f07`, code `e844435`, draft PR #56. Stopped on owner's usage instruction. Passed `node tests/suite.cjs --tier=1 node-onboarding --json`: syntax and Node onboarding, 2/2 jobs, 6.6 seconds. Passed `node tests/objective-tracker.cjs`: deterministic UI-function test for dismissal, one-click restore, 6.5-second expiry, meaningful content updates, no objective mutation and touch event propagation. The test initially failed because the VM harness returned no function; fixed and rerun successfully. `git diff --check` passed.
+Base `9d48f07`, code `e844435`, PR #56 before merge. Stopped on owner's usage instruction. Passed `node tests/suite.cjs --tier=1 node-onboarding --json`: syntax and Node onboarding, 2/2 jobs, 6.6 seconds. Passed `node tests/objective-tracker.cjs`: deterministic UI-function test for dismissal, one-click restore, 6.5-second expiry, meaningful content updates, no objective mutation and touch event propagation. The test initially failed because the VM harness returned no function; fixed and rerun successfully. `git diff --check` passed.
 
-Not tested: real DOM rendering, touch gestures, desktop pointer lock, persistence, all five requested viewports, production escort/Marsh/completion scenarios, screenshots, browser regressions, independent QA or full suite. No visual evidence or gameplay acceptance claim. Known gaps and exact continuation steps are in `HANDOFF.md`, adaptive mobile HUD section.
+Not tested: real DOM rendering, touch gestures, desktop pointer lock, persistence, all five requested viewports, production escort/Marsh/completion scenarios, screenshots, browser regressions, independent QA or full suite. No visual evidence or gameplay acceptance claim. The [archived adaptive HUD checkpoint](docs/archive/HANDOFF_before_consolidation.md#work-in-progress-adaptive-mobile-hud) preserves the original gaps and continuation notes. Current priority is in [HANDOFF.md](HANDOFF.md).

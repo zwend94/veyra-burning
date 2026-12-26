@@ -15,21 +15,9 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | Technology | Must run on phones and deploy on Vercel. There is no build step: one may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. Licensed asset files are allowed (`assets/CREDITS.md`). |
 | Order of work | Test and repair what is already built (`HANDOFF.md`) before widening. A phase counts as done when it is played, not when it is written. |
 
-## Progress, 2026-12-24
+## Status
 
-"Built" means the code is on `main`. Which parts have passed a test is in `HANDOFF.md` and `QA_REPORT.md`; most of what is built since the last full suite run has never run in a browser.
-
-| Phase | State |
-|---|---|
-| 0 Foundations | Done: local Three.js and fonts, save format 2, offline play, budgets |
-| 1 Adept slice | Built: blade, push, pull, throw, leap, baton guard, flanking |
-| 2 Role-playing core | Built; the stash is in the safehouses |
-| 3 Story acts II and III | Not started: no Act II or III code exists. Of the side stories, five are built (heist, rescue, investigation, escort, rivalry); companions are not |
-| 4a | Built: safehouses, garages, the Silencer, a connected journey |
-| 4b, 4c | Built: twelve districts, one merchant network with inventory and ship locker, encounters (26 street kinds), bounty warrants, arena waves (the breakers' pit), street musicians, rooftop skyline tags, hijacking, upper atmosphere, liberation, finds, the Silt, the Undercroft, the deep levels, interiors, the Footings, crowd routines, witnesses, duels, time trials, the Undertow card game. Not found in `js/`: graffiti, a scan log |
-| 5 Orbit | Built: closer orbit, traffic, ship modules, fleet and hangar. Not started: fleet battles, boarding, wingmen, a walkable Old Sorrow (not re-checked) |
-| 6-9 | Not started as phases; pieces exist: cloud decks and district music (6, 7), photo mode and a new opening that teaches by doing (8), achievements and statistics, daily and weekly contracts, time trials with ghosts (9). A search of `js/` finds no difficulty setting, key rebinding or hit-stop |
-| 10 Two more worlds | Replaced by "Universe scope" below (owner, 2026-12-26). Kharuun: two of six regions live (`docs/KHARUUN.md`). Elyndra and The Convergence: direction only, nothing designed or built |
+The master sequence below sets priority. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
 
 ## The original fantasy (working names, all open to change)
 
@@ -133,19 +121,11 @@ The look is defined in `docs/ART_BIBLE.md` (direction approved 24 December 2026)
 | 9 | Combat effects and cinematics | Impacts by material, Hush distortion, shields, explosions | Fights |
 | 10 | Interface and final polish | HUD quieting, in-world screens | Everywhere |
 
-HUD quieting: draft PR #56 starts collapsible objectives only; mobile notification coordination, adaptive modes and viewport/gameplay verification remain incomplete (`HANDOFF.md`, adaptive mobile HUD).
+HUD quieting starts from PR #56’s merged collapsible objectives. Mobile notification coordination, adaptive modes and viewport and gameplay verification remain open.
 
-**Gate.** The owner chose to start before release stabilization lands (24 December 2026), so the interim gate is "no scene worse than the recorded baseline". `main` is still over two budget limits (`QA_REPORT.md`, "Art bible baseline"). Limits are not raised.
+**Budget gate.** Compare changed scenes with the recorded evidence in [QA_REPORT.md](QA_REPORT.md). The established ceilings and outstanding desktop heap issue still apply.
 
-**Status, 24 December 2026.**
-
-- [x] Art bible and pipeline; direction approved
-- [x] Prototype A, Halden Terrace: built, reviewed once and corrected once (`docs/URBAN_KIT.md`); **awaiting the owner's approval**
-- [~] Prototype B, flight and orbit (branch `feature/art-flight`): far ground, skyline glow, haze, trails, nebula, planet done and reviewed once; open: high cloud deck, noon skyline, asteroid and station depth, phone combat readability. Asked for by the owner ahead of Halden's approval
-- [ ] Prototype C, orbit and space: planet night side, nebula, belt and wreck depth, station traffic, combat readability. Asked for with B
-- [ ] Other ground districts: not until Halden is approved
-
-**Prototypes.** Separate milestones, one branch each, in this order.
+**Prototype follow-up.** The art direction and Halden kit are integrated, along with pieces of the flight and orbit prototypes. Refer to [CHANGELOG.md](CHANGELOG.md) for the merge record. Remaining work includes the high cloud deck, noon skyline, asteroid and station depth, and combat readability on phones. Use the scenes below to verify changes. Reuse integrated prototype work before extending the kit to other districts.
 
 | | Where | Pipeline steps | Fixed scenes (`gfx.cjs`) | Gameplay checks |
 |---|---|---|---|---|
@@ -195,9 +175,9 @@ Extra for A: no faceted-ball foliage, no featureless deck area over about 100 sq
 - **Phone play:** revised touch layout for the larger move set, auto-aim assist, text sizes, install to home screen and offline play (a web app manifest and a service worker; both work on Vercel).
 - **Photo mode,** with free camera, time of day and filters.
 
-### Priority: the first-time player experience (owner's order, 2026-12-26)
+### Major first-time player experience overhaul
 
-Step 2 of the master sequence: straight after the Living RPG milestones are integrated and verified (`docs/LIVING_RPG.md`, Milestones 3 to 7), before the universe architecture milestone and any fleet or orbital expansion. Not started. Goal: a completely unfamiliar player, given only the production URL, can launch the game and understand how to play without outside instructions.
+Step 7 follows completion of Kharuun. The goal is for an unfamiliar player to launch the game and understand how to play without outside instructions. The existing Dead Weight opening, contextual tips, early Court-form choice and open-city transition are the starting point. See the handoff for remaining acceptance.
 
 - **Clear title-screen entry,** then an **immediate narrative hook:** a reason to care about somebody in the first minutes, and early NPC conversations.
 - **Intuitive controls:** the first actions work without reading a controls list, on keyboard and mouse, gamepad and touch.
@@ -206,7 +186,6 @@ Step 2 of the master sequence: straight after the Living RPG milestones are inte
 - **Meaningful early rewards:** something earned early that changes what the player can do.
 - **The strongest mechanics met naturally:** combat, flight, exploration, progression and factions reached through play; early sight of the game's most distinctive places; an easy step into open-world freedom.
 - **Judged by people:** validated by real unfamiliar players on a phone and on a desktop, not by bots alone. The owner arranges those players; automated tests only guard what they found.
-- Existing material to start from: the Dead Weight opening and `js/hints.js` (on `main`), and the first-hour tips work on branch `archive/first-hour-tips` (unmerged; clashes with `main` in `main.js`, `saves.js` and the suite file).
 
 ### Phase 9: Reasons to come back
 
@@ -238,28 +217,28 @@ Cross-cutting work from the archived modernization plan (`docs/archive/OPEN_WORL
 - **Privacy:** a privacy notice, deletion on request and a data export.
 - **Cost and hosting:** a function and a database beside the Vercel site; both are new running costs.
 
-## Master development sequence (owner, 2026-12-26)
+## Master development sequence
 
-The owner's priority order. It replaces the earlier ordering notes; the phases above keep their content and are worked inside this order. Step 4 was inserted by the owner's Connected World amendment and placed there by the owner (2026-12-26), ahead of fleet and orbit. The steps from fleet and orbit on moved down by one, with their content unchanged; references in this file use the new numbers.
+This table is the current owner-approved order. The original amendments are preserved as decision records. Phase numbers and the Living RPG spec’s internal milestone numbers identify requirements within their own documents.
 
-| # | Work | Where it is specified |
+| # | Work | Requirements |
 |---|---|---|
-| 1 | Complete Living RPG implementation, integration and verification | `docs/LIVING_RPG.md`, Milestones 1-7; `HANDOFF.md`, "Work in progress" |
-| 2 | Overhaul the first-time player experience | "Priority: the first-time player experience" above; Phase 8 |
-| 3 | Establish the extensible universe architecture | "Extensible universe architecture" below |
-| 4 | Connected world and ground transportation: district links, an expanded Footings, shared ground vehicles (owner, 2026-12-26) | "Connected world and ground transportation" below |
-| 5 | Expand reusable fleet, vehicle and orbital systems across Veyra and Kharuun (its ground vehicles come from step 4) | `docs/LIVING_RPG.md`, Milestone 8; Phase 5 |
-| 6 | Complete Veyra's campaign (Acts II and III), the underground campaign and character development | Phase 3; `docs/UNDERGROUND_CAMPAIGN.md`; `docs/lore/STORY.md` |
-| 7 | Complete Kharuun's planned regions, orbital content and independent campaign | `docs/KHARUUN.md` |
-| 8 | Develop Elyndra, its orbit and its independent campaign | "Universe scope" below |
-| 9 | Complete the remaining core roadmap gameplay systems | Phases 4, 6, 7, 8 and 9: what is still open in them |
-| 10 | Develop The Convergence | "Universe scope" below |
-| 11 | The broader Veyra vertical metropolis overhaul | "Veyra vertical metropolis (deferred)" below |
-| 12 | Commercial polish, performance, accessibility, release verification, player validation | Engineering tracks; `docs/COMMERCIAL_STRATEGY.md` |
+| 1 | Complete Living RPG integration and verification | [Living RPG](docs/LIVING_RPG.md) |
+| 2 | Complete extensible universe architecture | [Extensible universe architecture](#extensible-universe-architecture) |
+| 3 | Complete Connected World and ground transportation | [Connected World and ground transportation](#connected-world-and-ground-transportation) |
+| 4 | Complete reusable fleet and orbital systems | [Living RPG, Milestone 8](docs/LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion) and Phase 5 |
+| 5 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
+| 6 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
+| 7 | Complete the major first-time player experience overhaul | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
+| 8 | Develop Elyndra, its orbit and independent campaign | [Universe scope](#universe-scope-owner-2026-12-26) |
+| 9 | Complete the remaining core roadmap gameplay systems | Remaining work in Phases 4, 6, 7, 8 and 9 |
+| 10 | Develop The Convergence | [Universe scope](#universe-scope-owner-2026-12-26) |
+| 11 | Complete the broader Veyra vertical metropolis overhaul | [Veyra vertical metropolis](#veyra-vertical-metropolis-deferred) |
+| 12 | Complete commercial polish, performance, accessibility, release verification and player validation | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
 
 Throughout every step: defect fixes, performance protection, save compatibility, small modularity improvements, and incremental urban, graphical and navigation improvements (decision 4 below). The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
 
-Earlier dependencies still hold inside it: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 9.
+Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 9.
 
 ## Risks
 
@@ -289,11 +268,9 @@ Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-
 
 **The Convergence** (provisional title). A fourth campaign, begun only once the three planetary campaigns are substantially complete, drawing on their persistent outcomes: governments, faction membership, rank and standing, alliances and betrayals, relationships, economic choices, discoveries, specialisation and progression, owned vehicles, ships and gear, and major decisions. Possible phases: fractured worlds, unlikely alliances, gathering forces, convergence, a new political order. It must allow genuinely different resolutions, leave a playable universe afterwards and never close the universe to later planets or campaigns. A cross-campaign consequence matrix is written before any of it is built.
 
-**Consolidated branch status ([PR #57](https://github.com/zwend94/veyra-burning/pull/57)).** Living RPG integration has a contract reward persistence fix and targeted deterministic coverage. Browser acceptance remains open. Universe architecture has an integrated planetary destination and surface lifecycle registry. Orbital environments, complete campaign dispatch, and shared vehicle and fleet registration remain open. Connected World and fleet expansion have no implementation checkpoint on this branch. See `HANDOFF.md` and `QA_REPORT.md` for continuation and evidence.
-
 ### Extensible universe architecture
 
-Step 3 of the master sequence: after the first-time player experience, before Connected World and ground transportation (step 4) and major fleet and orbital expansion. The standing rule it serves is `CONTRACT.md`, "Universe modularity".
+Step 2 follows Living RPG verification and precedes Connected World. [CONTRACT.md](CONTRACT.md#universe-modularity-owner-2026-12-26) defines the modularity rule. Reuse the planetary registration already on the consolidated branch. The remaining interfaces and verification are tracked in [HANDOFF.md](HANDOFF.md).
 
 1. Audit the world, zone, travel, mission, faction and persistence code.
 2. List the hardcoded assumptions that block more planets (for example the `city`/`space`/`kharuun` zone set, `missions.js` returning early on Kharuun, Kharuun state in `G.flags.kharuun`).
@@ -302,36 +279,35 @@ Step 3 of the master sequence: after the first-time player experience, before Co
 5. Set reusable patterns for registering orbital environments and campaigns.
 6. Namespace planet-specific saved state, keeping save format 2 loadable.
 7. Make planet assets and environment resources load and release cleanly.
-8. Use Elyndra as the first substantial demonstration.
+8. Demonstrate the shared interfaces with Veyra and Kharuun. Elyndra is the first new planet to inherit them, at step 8.
 
 No speculative engine rewrite and no general framework: every change answers a demonstrated project need.
 
 ### Connected world and ground transportation
 
-Step 4 of the master sequence, placed by the owner on 2026-12-26 (amendment kept as submitted in `docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md`): after the extensible universe architecture, before fleet and orbit. Planning only until the owner authorizes implementation. Goal: Veyra stops being a set of districts reachable only by air. Selected districts are joined by roads, bridges, walkways and later transit; the Footings grows sideways into a ground-level quarter with its own roads; and ground-only vehicles share one planet-independent architecture that Kharuun, Elyndra and later planets register into.
+Step 3 follows extensible universe architecture and precedes fleet and orbit. The owner authorized implementation in that order. The original [Connected World amendment](docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md) is preserved. Goal: Veyra stops being a set of districts reachable only by air. Selected districts are joined by roads, bridges, walkways and later transit; the Footings grows sideways into a ground-level quarter with its own roads; and ground-only vehicles share one planet-independent architecture that Kharuun, Elyndra and later planets register into.
 
-**What the placement means.** Ground vehicles get the first shared vehicle registry, ownership records and dealerships, and Milestone 8 (step 5) extends them to ships and faction fleets instead of building its own. Milestone 8's audit of `garage.js` and `khrover.js` is done here once and reused there. From the deferred metropolis overhaul (step 11) this step takes the ground links between districts and the Footings, and ground transit; step 11 keeps the rest. Decision 4 below still allows small navigation improvements at any time; this milestone is the large version.
+**What the placement means.** Ground vehicles get the first shared vehicle registry, ownership records and dealerships, and Milestone 8 (step 4) extends them to ships and faction fleets instead of building its own. Milestone 8's audit of `garage.js` and `khrover.js` is done here once and reused there. From the deferred metropolis overhaul (step 11) this step takes the ground links between districts and the Footings, and ground transit; step 11 keeps the rest. Decision 4 below still allows small navigation improvements at any time; this milestone is the large version.
 
 **Dependencies.**
 
 | Kind | On | Why |
 |---|---|---|
-| Hard | Step 1 browser pass (`docs/BROWSER_VERIFICATION.md`) and a full suite baseline on current `main` | Acceptance needs browser play and a baseline to compare against; neither exists yet for `main` |
-| Hard | Step 3, extensible universe architecture | Ground vehicles, roads and their saved state are registered per planet (`CONTRACT.md`, "Universe modularity"), not added as Veyra or Kharuun branches |
-| Hard | A budget baseline the owner accepts | The desktop heap check already fails on `main` (`HANDOFF.md`, "Known failures"); "within budgets" needs it fixed or a baseline set |
-| Soft | Step 2, first-time player experience | Done first by the owner's order; its onboarding should not be redone when ground travel arrives, so this step adds its own contextual hints in `js/hints.js` |
-| Feeds | Step 5 (Milestone 8), step 6 (Veyra's Acts II and III), step 7 (Kharuun) | Milestone 8 reuses the registry and ownership; Act III's district liberation can use ground routes; Kharuun's ground play reuses the Dustrunner's move onto the shared factory |
+| Hard | Step 1 browser pass (`docs/BROWSER_VERIFICATION.md`) and an applicable full-suite baseline | Acceptance needs browser play and a baseline to compare against; the integrated browser pass and an applicable suite baseline remain open |
+| Hard | Step 2, extensible universe architecture | Ground vehicles, roads and their saved state are registered per planet (`CONTRACT.md`, "Universe modularity"), not added as Veyra or Kharuun branches |
+| Hard | A budget baseline the owner accepts | The desktop heap check already fails on `main` (`QA_REPORT.md`, "Art bible baseline"); "within budgets" needs it fixed or a baseline set |
+| Feeds | Step 4 (Milestone 8), step 5 (Veyra), step 6 (Kharuun) | Milestone 8 reuses the registry and ownership; Act III's district liberation can use ground routes; Kharuun's ground play reuses the Dustrunner's move onto the shared factory |
 
 **Starting facts from a first read of the code (2026-12-26, read only; the milestone's own audit, item 1 below, replaces them).**
 
 - *Geography.* Districts are separate hand-built platforms on the 320 m city grid, at deck heights from 260 m (Canopy Gardens) down to -899 m (the Footings). Every other grid cell is filled with towers whose collision boxes rise from the city floor (`FLOOR`, -900) to their tops (`chunk` in `js/city.js`). A road or bridge at deck height crosses tower bodies, so it needs a corridor kept clear of towers. To keep the layout rule (`CLAUDE.md`, "Detail that must not move things"), a corridor must skip a tower's boxes while still drawing its random numbers, so that nothing outside the corridor moves; the skyline along each corridor changes. `dset` already clears whole cells (the Silt, the Undercroft) without moving the rest.
 - *Candidate links,* straight-line distance and height difference between deck centres; real routes are longer. Surface: Halden Terrace to Glass Market (1.9 km, +60 m), Glass Market to the Anchorage (1.7 km, -30 m), Glass Market to Orrery Collegium (1.9 km, +60 m), Halden to the Collegium (1.6 km, +120 m), the Anchorage to the Collegium (1.0 km, +90 m), Lantern Pier to the Quiet Ward (1.6 km, level), Glass Market to Lantern Pier (1.6 km, +90 m). Steeper, better served by lifts or a funicular than a road: Canopy Gardens to the Collegium (+140 m over 1.3 km). Underground: the Sump to Keelside (1.2 km, +120 m), Ember Foundry to Keelside (1.9 km, -120 m). Floor level: the Footings to the Undercroft (0.7 km, +51 m) and to the Silt (0.9 km, +49 m), both already joined to it by lifts; the deep levels' long drain (y -848) runs along the cz 3/4 chunk line beside it. Kept off any road: the Hollow (a hidden Listener hall) and anything the lore needs to stay hard to reach. Which links fit the story and the factions is decided in the audit with `docs/lore/`, not by distance.
 - *The Footings today* (`js/footings.js`): one walled district in the Sump's cell at y -899. It blocks ship calls and sky-taxis (`floor`, `noTaxi`), five lifts reach it, and while the player is inside its walls no other place is drawn, to hold the phone draw budget. Growing it sideways means building and releasing it in streamed segments instead of one walled block, and carving its roads between, or in place of, the tower bases of the neighbouring cells.
-- *The Dustrunner* (`js/khrover.js`, `driveRover` in `js/player.js`): already a ground vehicle in the sense the amendment wants. It follows the ground through `groundAt` (box providers on Veyra, the `setFloor` height function on Kharuun), collides through `pushOut`, has no vertical control and so cannot fly, uses its own `drive` mode, and reads the touch throttle slider. It also snaps straight to the highest surface under it, with no falling: right on Kharuun's continuous ground, wrong at a Veyra deck edge over a drop of hundreds of metres, which needs a fall or an edge barrier. It also snaps straight to the highest surface under it, with no falling: right on Kharuun's continuous ground, wrong at a Veyra deck edge over a drop of hundreds of metres, which needs a fall or an edge barrier. Its spec and model are pure content. What ties it to Kharuun: `makeRover` fixes the zone and scene root and the one `ROVER` spec, and ownership is a single flag (`G.flags.kharuun.rover`), with no record of where it was left. Reuse looks like: one ground-vehicle spec shape and a `makeGround(spec, zone, pos, yaw)` factory, a registry of ground models per planet, the Dustrunner as the first entry, and `drive` mode kept.
+- *The Dustrunner* (`js/khrover.js`, `driveRover` in `js/player.js`): already a ground vehicle in the sense the amendment wants. It follows the ground through `groundAt` (box providers on Veyra, the `setFloor` height function on Kharuun), collides through `pushOut`, has no vertical control and so cannot fly, uses its own `drive` mode, and reads the touch throttle slider. It also snaps straight to the highest surface under it, with no falling: right on Kharuun's continuous ground, wrong at a Veyra deck edge over a drop of hundreds of metres, which needs a fall or an edge barrier. Its spec and model are pure content. What ties it to Kharuun: `makeRover` fixes the zone and scene root and the one `ROVER` spec, and ownership is a single flag (`G.flags.kharuun.rover`), with no record of where it was left. Reuse looks like: one ground-vehicle spec shape and a `makeGround(spec, zone, pos, yaw)` factory, a registry of ground models per planet, the Dustrunner as the first entry, and `drive` mode kept.
 - *Veyra's cars all fly.* Hijacked traffic cars use the skycar flight spec (`carSpec` in `js/ships.js`) in `fly` mode, and the garage (`js/garage.js`, `G.flags.garage`) keeps them as `{ m, c }`. They stay aircraft. Ground vehicles are a separate class beside them, not a change to them. The 1500 traffic cars are instanced on air lanes and are not in the collision providers; ground traffic would be a second instanced set on road paths, tested against vehicles the same way (`carAt`).
 - *Map.* `js/mapdata.js` already has layers (including the Footings), and routes that use only connections the game has (walk paths, lifts, stairs, pads), plus Kharuun's roads. Roads and transit lines would be one more connection kind there, so the map's rule of never drawing a route through walls still holds.
 - *Saves.* Format 2, optional fields only. Owned ground vehicles fit beside the garage's cars as optional entries with a kind (garage tables are listed in `TABLES` in `js/saves.js`); per-planet road and vehicle state goes under each planet's own key.
-- *Budgets.* Phone: 210 draw calls, and `street:stillwater` was last at 205. Desktop heap already fails on `main` (`HANDOFF.md`, "Known failures"). "Within established budgets" can only be shown once that failure is fixed or the owner sets the baseline to compare against.
+- *Budgets.* Phone: 210 draw calls, and `street:stillwater` was last at 205. Desktop heap already fails on `main` (`QA_REPORT.md`, "Art bible baseline"). "Within established budgets" can only be shown once that failure is fixed or the owner sets the baseline to compare against.
 
 **Sequence.** Each item starts only when the one before it meets its exit. "Played" means driven by input events in a browser (`CLAUDE.md`, "Testing"), with screenshots at desktop and phone size in `tests/shots/` and results in `QA_REPORT.md`.
 
@@ -362,18 +338,18 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 
 ### Fleet, vehicle and orbital expansion
 
-Step 5: after the architecture milestone and the Connected World milestone (step 4), across Veyra and Kharuun, as reusable systems Elyndra and later planets inherit. Civilian and faction ships and ground vehicles that differ in purpose and handling, acquisition and ownership, equipment and upgrades, cargo, exploration and combat ability, faction access, progression requirements and economic use; faction fleets follow the faction's identity and the Art Bible. Orbits gain suitable mixes of commercial stations, faction headquarters and facilities, mobile headquarters, shipyards and hangars, research facilities, resource operations, salvage and derelicts, traffic, docking and explorable interiors, boarding and space missions, tied to membership, reputation, specialisation, equipment, commerce, exploration and story. Independent players keep viable alternatives to faction-only progression. One representative end-to-end prototype comes before the catalogue grows. Detailed requirements: `docs/LIVING_RPG.md`, Milestone 8. The ground vehicles named here, civilian and faction, build on step 4's ground-vehicle registry, ownership records and dealerships, which this step extends to ships, so that no second vehicle system is made ("Connected world and ground transportation", above).
+Step 4 follows the architecture and Connected World milestones. Build across Veyra and Kharuun so Elyndra and later planets can inherit the same systems. Civilian and faction ships and ground vehicles that differ in purpose and handling, acquisition and ownership, equipment and upgrades, cargo, exploration and combat ability, faction access, progression requirements and economic use; faction fleets follow the faction's identity and the Art Bible. Orbits gain suitable mixes of commercial stations, faction headquarters and facilities, mobile headquarters, shipyards and hangars, research facilities, resource operations, salvage and derelicts, traffic, docking and explorable interiors, boarding and space missions, tied to membership, reputation, specialisation, equipment, commerce, exploration and story. Independent players keep viable alternatives to faction-only progression. One representative end-to-end prototype comes before the catalogue grows. Detailed requirements: `docs/LIVING_RPG.md`, Milestone 8. The ground vehicles named here, civilian and faction, build on step 3's ground-vehicle registry, ownership records and dealerships, which this step extends to ships, so that no second vehicle system is made ("Connected world and ground transportation", above).
 
 ### Veyra vertical metropolis (deferred)
 
-Step 11. Long term, Veyra becomes a dense, interconnected, many-layered metropolis rather than isolated towers and platforms: linked megastructures, inhabited building levels, elevated streets and walkable bridges, transit, vertical neighbourhoods, distinct residential, industrial, commercial and government areas, working interiors, environmental storytelling, coherent air traffic, landmarks, stronger district identities, and real links between the upper districts, street level, the underground and the Footings. Scale and street-level density references are design references only; every name, silhouette and sign stays original (`CONTRACT.md`). Existing campaign places, faction identities, lore and art direction are kept. Built with representative prototypes, reusable urban components, instancing, streaming, level of detail and measured budgets. Deferred until the planetary campaigns and The Convergence are substantially complete; incremental urban, graphical, navigation, usability and environmental improvements continue meanwhile (decision 4 below). The ground links between districts and the Footings, and ground transit, are brought forward to step 4 ("Connected world and ground transportation"); this step keeps the rest of the reconstruction.
+Step 11. Long term, Veyra becomes a dense, interconnected, many-layered metropolis rather than isolated towers and platforms: linked megastructures, inhabited building levels, elevated streets and walkable bridges, transit, vertical neighbourhoods, distinct residential, industrial, commercial and government areas, working interiors, environmental storytelling, coherent air traffic, landmarks, stronger district identities, and real links between the upper districts, street level, the underground and the Footings. Scale and street-level density references are design references only; every name, silhouette and sign stays original (`CONTRACT.md`). Existing campaign places, faction identities, lore and art direction are kept. Built with representative prototypes, reusable urban components, instancing, streaming, level of detail and measured budgets. Deferred until the planetary campaigns and The Convergence are substantially complete; incremental urban, graphical, navigation, usability and environmental improvements continue meanwhile (decision 4 below). The ground links between districts and the Footings, and ground transit, are brought forward to step 3 ("Connected world and ground transportation"); this step keeps the rest of the reconstruction.
 
 ## Decisions on the amendment's contradictions (owner, 2026-12-26)
 
 Found while reconciling the amendment and settled by the owner the same day.
 
-1. **Act II's third Listener hall moves to Veyra.** The three required halls of Act II are all on Veyra; where the third stands is chosen when Act II is designed (step 6). Kharuun's Forgotten Reach stays as an optional cross-campaign connection that neither campaign requires (`docs/lore/STORY.md` §2 and §5).
+1. **Act II's third Listener hall moves to Veyra.** The three required halls of Act II are all on Veyra; where the third stands is chosen when Act II is designed (step 5). Kharuun's Forgotten Reach stays as an optional cross-campaign connection that neither campaign requires (`docs/lore/STORY.md` §2 and §5).
 2. **"The Convergence" is reserved for the fourth overarching campaign.** The underground campaign's Act III is renamed **"The Gathering"**, subject to lore consistency (`docs/UNDERGROUND_CAMPAIGN.md`; no clash found in `docs/lore/` on 2026-12-26).
 3. **Elyndra's region names stay provisional.** Echoes of existing lore, whether meant or accidental, are settled during its narrative design (step 8). Noted for then: "Drowned Archive" against the Drowning, "Silent Basin" against the Dominion's vocabulary of quiet, "Verdant Reach" against Kharuun's Forgotten Reach and Verdant Wells.
 4. **Incremental urban, graphical and navigation improvements are allowed throughout development;** only the broad metropolitan reconstruction waits for step 11. Before recovering anything from the historical graphics branches (pull requests 30, 31 and 33, `feature/art-*`), verify what of it is already integrated on `main`.
-5. **The master development sequence supersedes the old planetary expansion restrictions** (the former Phase 10 gate). Critical technical dependencies still hold: the architecture milestone (step 3) comes before new planetary content builds on it, and save compatibility, budgets and the campaign are protected throughout.
+5. **The master development sequence supersedes the old planetary expansion restrictions** (the former Phase 10 gate). Critical technical dependencies still hold: the architecture milestone (step 2) comes before new planetary content builds on it, and save compatibility, budgets and the campaign are protected throughout.

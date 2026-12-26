@@ -91,7 +91,7 @@ Gamepads and touch screens are also supported.
 
 ## For developers
 
-Three.js r170 as plain ES modules, no build step and no package. Models, textures and sound are generated in code; licensed asset files may be added under `assets/` (`assets/CREDITS.md`). Tests drive the real game in Chromium with Playwright (`node tests/suite.cjs --tier=2 primary-fire`); the commands are in `CLAUDE.md`.
+Three.js r170 as plain ES modules, no build step and no package. Models, textures and sound are generated in code; licensed asset files may be added under `assets/` (`assets/CREDITS.md`). Gameplay tests drive the real game in Chromium with Playwright. See [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md#testing-tiers) for the testing tiers and [CLAUDE.md](CLAUDE.md#commands) for commands.
 
 | Read | For |
 |---|---|
@@ -100,9 +100,9 @@ Three.js r170 as plain ES modules, no build step and no package. Models, texture
 | `ROADMAP.md` | The plan |
 | `CONTRACT.md` | Data shapes, axes and the originality rules |
 | `QA_REPORT.md` | Verified test results |
-| `AGENT_WORKFLOW.md` | How work is delegated to subagents |
+| `AGENT_WORKFLOW.md` | Ownership, testing, development efficiency and session continuity |
 | `CHANGELOG.md` | Releases |
 | `docs/COMMERCIAL_STRATEGY.md`, `docs/VISUAL_STANDARDS.md` | Business model (proposed) and the look |
 | `docs/archive/` | Superseded plans, kept for reference |
 
-Pushing to `main` updates the public site, so work happens on a branch cut from `main`. The code is licensed under Apache 2.0 (`LICENSE`).
+Pushing to `main` updates the public site, so work happens on a development branch. For ongoing work, use the branch and PR named in [HANDOFF.md](HANDOFF.md). The code is licensed under Apache 2.0 (`LICENSE`).

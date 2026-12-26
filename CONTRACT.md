@@ -70,6 +70,15 @@ One registry, one pathway: nothing else changes credits or possessions when some
 - A future world adds items, merchants (`registerMerchant`), goods and markets (`economy.js registerGood`, `registerMarket`).
 
 
+## Planetary registration
+
+The consolidated branch uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique surface `zone`, an `id` and `name`, and an `orbit` zone. `center` and `entryRadius` define the physical descent boundary. `top` defines the launch altitude. `point`, `skipRadius`, optional `heading`, and `body` supply the map and skip-drive data. A map point can differ from the physical centre.
+
+- `surfaceFor(zone)` resolves a surface. `destinationsFrom(orbit)` lists the destinations registered for that orbit. `descentTarget(orbit, pos)` resolves a physical boundary in that orbit.
+- `arrive` and `depart` receive `{ v, e, changeZone, banner }`. Content sets the ship position and orientation, switches zone through `changeZone`, and supplies its arrival banner. Shared code completes the transition and reparents the vehicle.
+- Optional hooks include `load`, `unload`, `regions`, `campaign`, `relight` and `fence`. Kharuun uses them for the local scene, settlements and campaign. The optional `launchClamp` preserves Veyra’s pre-ascent altitude.
+- Existing scene roots and the shared `space` zone are still managed by the engine. General orbital environment registration, shared campaign dispatch and vehicle and fleet registration remain future interfaces. Existing format 2 saves keep the same zone and planet state keys.
+
 ## Universe modularity (owner, 2026-12-26)
 A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, section 7; the milestone that applies it is in `ROADMAP.md`, "Extensible universe architecture").
 

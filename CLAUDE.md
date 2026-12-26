@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build step, no package.json, models, textures, sound and music generated in code today, with licensed asset files allowed under `assets/`. Three.js and the Saira fonts are vendored in `js/vendor/` and `css/fonts/`; the import map in `index.html` points at them.
 
 **Documents** (each fact lives in one place; update that one):
-- `HANDOFF.md`: current state, known failures, next steps, status of every feature. Read it first.
+- `HANDOFF.md`: active branch, implementation status and next steps. Read it first.
 - `AGENT_WORKFLOW.md`: how work is delegated to subagents, and how sessions hand over context.
 - `QA_REPORT.md`: the only authority for test results and measurements. Mark nothing passed that was not seen to pass.
 - `CHANGELOG.md`: releases to `main`. `ROADMAP.md`: the one plan. `README.md`: onboarding and controls.
@@ -15,8 +15,8 @@ Veyra Burning is a browser game: Three.js r170 as plain ES modules, no build ste
 
 ## Working rules
 
-- **Branches.** Work on a branch cut from the latest `origin/main`, named for the work. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
-- **Testing.** Follow the tiers in `AGENT_WORKFLOW.md`. While building, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. A feature without a test is marked untested in `HANDOFF.md`.
+- **Branches.** Resume an active task on its existing work branch and PR, as listed in `HANDOFF.md`. For new work, branch from the latest appropriate `origin/main` revision. `main` is the live site: nothing is pushed or merged to it without the user's word. Delete a branch once it is merged; do not start new work on an old one.
+- **Testing.** Follow the tiers in `AGENT_WORKFLOW.md`. While changing code, the syntax check is the minimum. Before calling a feature done, run the jobs that cover it and play it by input events. Before a release, run the full suite and compare with the baseline. Never weaken a check to make it pass, never accept a baseline from a failing run, and say plainly what was not run. Record verification limits in `QA_REPORT.md` and link them from the handoff.
 - **Agents.** See "Delegation".
 - **Session continuity.** Substantial, Duet, parallel-agent, QA, architectural and long-running sessions keep a compact session record, reconciled with Git and test results; trivial fixes and simple queries skip it. See `AGENT_WORKFLOW.md`, "Session continuity".
 - **Scope.** No unasked extras, no emoji, no console logging, no build step (`CONTRACT.md`). Asset files only under `assets/`, by the rules in `assets/CREDITS.md`.
@@ -69,9 +69,10 @@ node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
+# Registered travel boundaries and lifecycle: node tests/planet-travel.cjs
 # Without a browser: node tests/{fleet,hangar,items,catalog,commerce,saves,econ,contracts,cards,deeplevels,interiors,liftmarks,factions,relations,orbital,mapdata,onboarding,rover}.mjs
 # Job logic without a browser (page and engine stubbed, not playtests): node tests/jobflight.mjs (fights are not won by leaving), node tests/jobplay.mjs (faction, tier and arc jobs, every approach and ending)
-# HANDOFF.md says which jobs have never run and which fail
+# QA_REPORT.md records test results and verification gaps.
 ```
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
@@ -95,7 +96,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **State.** `G.zone` is `city`, `space` or `kharuun`; `G.mode` is `title`, `foot`, `fly`, `drive` (Kharuun's ground vehicle) or `auto` (scripted docking or landing). `P` in `player.js` (also `G.player`) is the player. An open dialog keeps the world running with input zeroed and the player invulnerable (`G.safe`); pause and map stop `step` altogether (`G.frozen`).
 
-**Three zones, separate coordinates.** Each has its own scene root in `world.js` (`roots.city`, `roots.space`), and only the active one is visible. Climbing past `TOP` (5200 m) crosses to space; approaching the planet crosses back. `setZone` removes the old zone's entities. The city is streamed in `CH` (320 m) chunks, and districts are hand-built platforms placed on that grid.
+**Zones and planetary travel.** The city, shared orbit and Kharuun have separate coordinates and roots in `world.js`. The consolidated branch registers Veyra and Kharuun in `universe.js` through `veyra.js` and `kharuun.js`. The flight controller reads the registered altitude and descent bounds. The orbital chart uses the registered skip destination and optional arrival heading. `main.js` runs the transition callbacks, clears departing entities, switches root visibility and calls surface lifecycle hooks. The city still streams in 320 m chunks and its hand-built districts sit on that grid. The [interface contract](CONTRACT.md#planetary-registration) describes the registration. Remaining work is in [HANDOFF.md](HANDOFF.md).
 
 **Collision.** Everything solid is an axis-aligned box returned by a per-zone provider registered with `addProvider`; `solid`, `raycast`, `groundAt`, `moveBody` and `pushOut` all query those. `solid()` returns one of six pooled arrays that later calls reuse: read it at once, never keep it. A mesh without a box is walk-through. Traffic is instanced and is not in the providers: ships test it through `carAt` in `city.js`.
 
@@ -107,7 +108,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Detail that must not move things.** Facade detail in `city.js` and street life in `districts.js` draw from their own `rng` streams. Keep it that way: an extra call to the layout's stream moves every later building or prop.
 
-**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `board`, `kill`, `interact`, `escape`, `loseHeat`, `stages`). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`, as do board jobs on death (not street one-offs, the pit or warrants); a running job is saved as `job` (kind, seed, checkpoint) and the calling's checkpoint as `hstep`; `hot: true` suppresses random world events. Saves (format 2, three slots) hold the chapter and its last checkpoint step: `snapshot` in `js/main.js` says what goes in, `js/saves.js` reads, checks, backs up and restores. Stay on format 2 and add optional fields only, since builds in use refuse other numbers. A page reload in a test saves first. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
+**Missions.** A story chapter or job is a list of steps made by the factories in `missions.js` (`talk`, `goTo`, `board`, `kill`, `interact`, `escape`, `loseHeat`, `stages`). Each step owns a `bag()` that removes whatever it spawned when it ends. On failure or death the story rewinds to the nearest earlier step with `cp: true`, as do board jobs on death (not street one-offs, the pit or warrants); a running job is saved as `job` (kind, seed, checkpoint and optional independent bonus eligibility) and the calling's checkpoint as `hstep`; `hot: true` suppresses random world events. Saves (format 2, three slots) hold the chapter and its last checkpoint step: `snapshot` in `js/main.js` says what goes in, `js/saves.js` reads, checks, backs up and restores. Stay on format 2 and add optional fields only, since builds in use refuse other numbers. A page reload in a test saves first. `G.api.spot(name)` searches a fixed list of places in `main.js` (not glass, canopy, collegium, ward or keelside): add a new place there if a mission needs its spots.
 
 **Jobs.** One runs at a time: `{ title, reward, desc, steps(), bonus?, win?, keep?, begin?, drop? }`, to which `makeJob` adds `kind`, `seed` and `at`. Job modules are `createX(helpers)` factories returning `jobs`, `deeds` and usually `npc`, which `missions.js` merges. Restarting a step runs its `end()` and `start()` but not `steps()`: `s.d` is reset, while variables closed over in `steps()` survive a death and are lost on reload. `sub`, `onTalk` and a `marker` passed to `step()` receive the step.
 
@@ -157,7 +158,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.
 
-**Kharuun** (`kharuun.js` is the only module `main.js` uses; `khland.js` pure terrain data, `khscene.js` visuals, `khrover.js` vehicle, `khstory.js` people, merchant and mission). A planet at `KPOS` in the space zone; flying within `KR` + 500 crosses to the `kharuun` zone, climbing past `KTOP` crosses back. Its ground is a height function registered with `setFloor` in `world.js`, beside the box providers. `player.js` fences everything inside `EDGE` and offers no interaction handles in flight there. The scene and story are built in `setZone` and disposed on leaving. Its dialogue does not use `missions.js`, whose `update` returns early there. State in `G.flags.kharuun`. Test: `node tests/kharuun.cjs`.
+**Kharuun.** `khland.js` supplies terrain, collision height and the playable boundary. `khscene.js` owns scene resources, `khrover.js` describes the Dustrunner, and `khstory.js` and `khact2.js` own the local acts. On the consolidated branch, `kharuun.js` registers its settlements, environment lifecycle and local campaign update, objective and marker hooks. The Veyra mission update still pauses explicitly on Kharuun. Local progress remains under `G.flags.kharuun`. See [Kharuun’s design](docs/KHARUUN.md) for content and [browser verification](docs/BROWSER_VERIFICATION.md) for applicable checks.
 
 The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
 
@@ -169,4 +170,4 @@ The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`ho
 
 **Pushing to `main` deploys to the public site**, https://veyra-burning.vercel.app, within about a minute (static, no build). Run the suite first. `.vercelignore` keeps the tests and Markdown files off it.
 
-The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. Update that one instead of creating another, and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.
+The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. When an artifact update is explicitly authorized, use that artifact and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.

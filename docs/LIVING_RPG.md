@@ -1,6 +1,6 @@
 # The Living RPG
 
-The assignment on branch `feature/living-rpg`, and the design that carries it out. Current progress and the next step are in `HANDOFF.md`, "Work in progress: Living RPG". This file holds the requirements and the design decisions.
+The Living RPG requirements and design decisions. The initial implementation landed in PR #47. Current status and continuation are in [HANDOFF.md](../HANDOFF.md).
 
 ## The assignment
 
@@ -26,26 +26,16 @@ Given by the owner on 2026-12-26.
 
 **Stop and ask the owner only when** a consequential creative decision cannot be deferred, an architectural choice needs escalation, existing saves or production are at risk, resources cannot finish the current slice, or blocked verification makes further work materially riskier. If resources run short, keep in this order: stability, faction foundations, progression, one storyline, verification and documents. Persistence and testing are not sacrificed.
 
-### Order of work (owner, 2026-12-26)
+### Order of work
 
-1. Milestone 3: progression, specialisation, mastery, level-dependent contracts, faction interface.
-2. Milestone 4: the Kindling storyline, with persistent consequences.
-3. Milestone 5: relationships and the Tamsin prototype.
-4. Further RPG depth only where the player value justifies it.
-5. Integration and targeted verification (Milestone 7).
-6. The first-time player experience (`ROADMAP.md`, "Priority: the first-time player experience"), before any major fleet or orbital work. Do not interrupt the milestones above for it.
-7. The extensible universe architecture milestone (`ROADMAP.md`, "Extensible universe architecture"; added by the owner's amendment of 2026-12-26).
-8. The Connected World and ground transportation milestone (`ROADMAP.md`, step 4; placed by the owner on 2026-12-26, ahead of Milestone 8).
-9. Milestone 8, fleet, vehicles and orbit, across Veyra and Kharuun.
-
-The whole project order beyond this assignment is `ROADMAP.md`, "Master development sequence". The amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) authorizes planning only: no planetary expansion, fleet expansion, metropolis overhaul or engine rewrite during this assignment.
+The internal milestones above describe the Living RPG scope. Finish integration and verification at step 1 of the [master development sequence](../ROADMAP.md#master-development-sequence). Universe architecture and Connected World follow. Fleet and orbital expansion is step 4. The major first-time player overhaul is step 7.
 
 ## Milestone 8: faction fleet, vehicles and orbital expansion
 
-Added by the owner on 2026-12-26. It starts **only after** milestones 2 to 7 are complete and verified, the first-time player experience is done and the extensible universe architecture milestone is done (owner's amendment, 2026-12-26), and the Connected World and ground transportation milestone is done (owner, 2026-12-26; `ROADMAP.md`, step 4), and must not displace the Kindling storyline or the relationship prototype. It builds reusable systems that Elyndra and later planets inherit, and one end-to-end prototype comes before the catalogue grows.
+Start this expansion after Living RPG verification, extensible universe architecture and Connected World. Reuse the shared ground vehicle ownership and dealership interfaces. Deliver and verify one representative end-to-end prototype before expanding the catalogue. Elyndra and later planets inherit the resulting systems.
 
 **Requirements.**
-- Civilian and faction spacecraft and ground vehicles with real gameplay purposes (its ground vehicles build on the Connected World milestone's registry, ownership records and dealerships, `ROADMAP.md` step 4; owner, 2026-12-26), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
+- Civilian and faction spacecraft and ground vehicles with real gameplay purposes (its ground vehicles build on the Connected World milestone's registry, ownership records and dealerships, [roadmap step 3](../ROADMAP.md#connected-world-and-ground-transportation)), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.
 - More orbital content at both Veyra and Kharuun: faction facilities, commercial stations, mobile headquarters, salvage sites, derelicts, civilian traffic, exploration. The two planets' orbits are narratively distinct.
 - Access to facilities and vehicles tied to membership, rank, reputation, specialisation, equipment and story decisions. Independent pilots, merchants, explorers and other nonaligned players supported.
 - Extend the existing docking, hangar, fleet, commerce, inventory, mission and save systems; no parallel replacements.

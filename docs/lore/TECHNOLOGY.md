@@ -11,7 +11,7 @@ Originality rules are fixed by `CONTRACT.md` **[canon]**: skip drive, not hypers
 Three gameplay reasons, and they are the whole design:
 
 1. **Orbital infrastructure matters.** Anchors are property. The Dominion's three Listening Posts and the Spindle's hub are not symbolic — they are the road.
-2. **You still have to fly.** You skip to Kharuun's well and then fly down to Ashwater, which is exactly what the code does (`HANDOFF.md`, "Kharuun": skip from Veyra's orbit, then fly on; climb past 900 m to leave) **[canon]**.
+2. **You still have to fly.** You skip to Kharuun's well and then fly down to Ashwater, which is exactly what the code does ([Kharuun design](../KHARUUN.md): skip from Veyra’s orbit, then fly on. Climb past 900 m to leave) **[canon]**.
 3. **Distance is still real.** A skip is not instant travel for *information*; see §4.
 
 ## 2. Ships

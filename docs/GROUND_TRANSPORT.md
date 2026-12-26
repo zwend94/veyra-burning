@@ -1,4 +1,6 @@
-# First Footings connection proposal
+# Ground transportation and the first Footings connection
+
+This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory and playable corridor remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
 
 The first playable slice would connect the Footings to an entrance at the Undercroft perimeter. Keep the two existing lifts as pedestrian shortcuts. Put the road's turnaround and parking outside the pump tunnels so vehicles stay clear of their footpaths and the narrow culvert to Culvert Cross. A direct route to the Silt is the second candidate. Both connections fit existing travel on the Floor. The Hollow stays off the network.
 
@@ -17,4 +19,4 @@ The sample uses `city.js`'s seeded `chunk().boxes`, with a 6 m horizontal half-w
 - Reuse the Dustrunner's keyboard, gamepad and touch inputs. Keep existing ownership readable from `flags.kharuun.rover`. Store any new ownership and parking data in optional planet-specific fields in format 2.
 - Load and release route chunks around the player. Batch the deck and barriers, and measure both portal sightlines because the Footings currently hides other districts behind its wall. The prior phone budget reference was 205 of 210 draws at Stillwater. Desktop heap acceptance is open. Include both budgets and the route midpoint in the prototype check.
 
-Owner decisions are required for the link, its alignment and skyline changes, and the budget baseline. Implementation follows the integrated browser and universe architecture gates in the master sequence.
+Implementation is authorized in roadmap order. The link selection, alignment and skyline changes, and the budget baseline are still open. Reuse this survey after Living RPG verification and universe architecture rather than resurveying the same candidates.

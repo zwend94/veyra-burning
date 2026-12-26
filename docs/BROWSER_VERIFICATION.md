@@ -1,18 +1,17 @@
-# Browser verification handoff (Living RPG, for Codex or any session with a browser)
+# Browser verification
 
-Written 2026-12-26 by a session that had no browser: no Chrome or Chromium in its cloud computer, Playwright not installed, and Playwright's browser downloads refused by that network. Verify the integrated versions on a branch cut from current `main`. Current results are in `QA_REPORT.md` and status is in `HANDOFF.md`.
+This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names the active branch and next check. [QA_REPORT.md](../QA_REPORT.md#consolidated-development-pr-57) records what already passed and where runs stopped. [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers) defines the tiers and baseline rules.
 
 ## 0. Start
 
-- PRs 47, 48 and 50 are integrated. Run these checks on the takeover branch or an isolated snapshot of the current baseline.
-- **Never merge into `main` or deploy:** `main` is the live site and needs the owner's explicit approval. Push checkpoints to the branch only.
-- Read `AGENTS.md`, `CLAUDE.md` ("Commands" and "Testing"), `HANDOFF.md` ("Work in progress: Living RPG").
-- The repository is public: no credentials, tokens or private data in commits, logs or screenshots.
+- Resume the consolidated branch and PR named in the handoff. Use hardware-backed Chromium for live performance and when software rendering prevents a verdict.
+- On the current Living RPG checkpoint, start at Dead Drops collection in the existing faction fixture. Reuse the verified signup and acceptance path. Check the payout, service increment and reload before moving to the remaining acceptance paths below.
+- Build checks around actual input and name fixture shortcuts. Keep the test verdict tied to the commit tested.
 
 ## 1. Setup
 
-- Node 22. Install Playwright into the repository without adding a package file: `npm i --no-save playwright` at the repository root (`node_modules/` is ignored; `tests/suite.cjs` puts `node_modules` on `NODE_PATH`), then `npx playwright install chromium`. `tests/lib.cjs` launches Chromium with SwiftShader and falls back to an installed Chrome.
-- Check the setup with one short job: `node tests/cantina.cjs`.
+- Node 22. Install Playwright into the repository without adding a package file: `npm i --no-save playwright` at the repository root (`node_modules/` is ignored; `tests/suite.cjs` puts `node_modules` on `NODE_PATH`), then `npx playwright install chromium`. `tests/lib.cjs` defaults to SwiftShader and falls back to an installed Chrome. A hardware-backed check needs a launch configuration that uses the GPU, with the same gameplay assertions.
+- If browser setup is new or uncertain, use a short smoke job such as `node tests/cantina.cjs`.
 - Rules while testing: at most three browsers at once (four ran out of memory); a test run on its own serves the working tree, so **do not edit `js/` while any browser test is running**; never weaken a check, never `--accept` a baseline from a run that was not clean.
 
 ## 2. How to read a failure
@@ -25,21 +24,18 @@ Sort every failure into one of these before calling anything a defect:
 | Timeout | The runner reports `timeout` or the job's own limit | Rerun alone; compare its time with `tests/baseline.json` |
 | Software rendering | `live-desktop`, `live-phone`, frame-rate or picture checks; SwiftShader runs under 2 frames a second here | Record as an environment limit, not a pass |
 | Random fight | Combat job failed once (the pilot can die, dice) | Rerun once; only a repeat failure counts |
-| Known before this branch | In the baseline list below | Compare, do not attribute to the branch |
+| Known before this branch | Already recorded for the comparison revision in QA_REPORT.md | Compare, do not attribute to the branch |
 
-Baseline, unchanged `main` at `e1f4b0d`: 86 of 95 jobs. Failing there before any Living RPG change: `m7` (796 s, 11 deaths), `gfx-2` (draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone`. The branch's suite now has 97 jobs: `node-jobflight` and `node-jobplay` were added on 2026-12-26.
+## 3. Open integration and release checks
 
-## 3. In this order
+1. Run the outstanding Living RPG fixtures through input. Use `node tests/factions.cjs`, `node tests/kindling.cjs` and `node tests/saves.cjs` for isolated diagnosis. A save run that passes migration or RPG persistence and then stops is a partial result. Keep the remaining checks in sections 4 and 5 open until exercised.
+2. Verify gameplay across planetary travel with `tests/kharuun.cjs` and `tests/kharuun2.cjs`. `tests/planet-travel.cjs` is a registration and lifecycle smoke test with a boundary positioning shortcut. Use it when changing travel registration. Check mission recovery with targeted jobs that exercise the changed paths, such as `tests/jobsave.cjs`, rivalry, heist and orbit retry.
+3. For milestone acceptance, run the targeted desktop and touch fixtures and relevant regressions. Record screenshots wherever required by the milestone. Reuse existing evidence from unchanged code. At the release gate, use the full Tier 3 suite and the baseline rules in [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers).
+4. Hardware-backed checks include `tests/live.cjs` and `tests/budget.cjs` at desktop and phone sizes. For the live harness, the desktop negative controls are `VB_LIVE_FAULT=noloop`, `noinput`, `norender` and `pageerror`. Each must exit 1. Consult the prior desktop heap and Stillwater draw evidence in [QA_REPORT.md](../QA_REPORT.md).
 
-1. **The suite's own browser half, never run anywhere yet:** `node tests/live.cjs desktop` and `node tests/live.cjs phone`; then each of `VB_LIVE_FAULT=noloop`, `noinput`, `norender`, `pageerror` with `node tests/live.cjs desktop` must exit 1. Record which fail for software rendering only.
-2. **The branch's own browser tests** (passed at the handover, before the 2026-12-26 change to `kill()` in `js/missions.js` and `removeEnts()` in `js/combat.js`): `node tests/factions.cjs`, `node tests/kindling.cjs`. Their shortcuts are named in their headers.
-3. **What the `kill()` change can reach** (any fight step; leaving mid-fight now respawns the fight instead of counting it as won): `node tests/campaign.cjs 1` to `8` (three at a time), `cantina`, `jobsave`, `saves`, `quests heist`, `rescue`, `investigation`, `escort`, `rivalry`, `encounters`, `bounty`, `aloft`, `orbital`, `underground`, `footings`, `deeplevels`, `silt`, `journey`, `trade`, `liberation`.
-4. **Full suite:** `node tests/suite.cjs --tier=3`, compared with the baseline in section 2. `--accept` only if every job passed cleanly (it will not, while the known failures stand).
-5. **Budgets:** `node tests/budget.cjs phone` and `node tests/budget.cjs desktop`. Desktop heap over 245 MB already fails on `main`; phone `street:stillwater` has little headroom (205 of 210 draws).
+## 4. Outstanding Living RPG browser coverage
 
-## 4. New browser checks to write and run (by input; name every shortcut in the test's header, as `tests/factions.cjs` does)
-
-The Node logic run (`node tests/jobplay.mjs`) already finishes each of these jobs with the page stubbed. What is missing is play by input in a real page.
+Reuse the coverage in `tests/jobplay.mjs` and `tests/jobflight.mjs`. This checklist covers remaining browser play. Some logic regressions, including Vantry’s chase and duel recovery, already have deterministic coverage.
 
 | What | How to reach it | What to check |
 |---|---|---|
@@ -53,7 +49,7 @@ The Node logic run (`node tests/jobplay.mjs`) already finishes each of these job
 | Defection (owner's decision) | Take a Kindling storyline job or a contract, then leave the faction at its representative | The job ends unpaid with the "no longer with" line; after rejoining (standing 30) the same storyline step is offered and plays |
 | Ambush sponsor (owner's decision) | Be hostile to the Traders or the Kindling, wait on foot in a street district | The crew's warning names the faction; killing the crew lowers that faction's standing, not the Syndicate's |
 | Gear after leaving (owner's decision) | Wear a faction-issued piece, leave | The piece stays worn with its numbers; the rank perk and member stock are gone |
-| The rivalry duel (read in the code, not reproduced) | The rivalry quest's duel with Vantry: leave the city mid-duel, come back | Today's reading says she counts as having yielded; confirm, and fix like the heist guards if so |
+| Rivalry recovery | Leave the city during Vantry’s chase or duel and return | The objective stays active, Vantry returns, and the job pays only after completion |
 | The heist guards and the multi-spot marker (fixed 2026-12-26) | The heist's loud way, leave the city at the guards and come back; a mining or salvage job | The guards are there again; the marker moves to the next rock or box each time |
 | Leaving mid-fight (the 2026-12-26 fix) | Take a "Foot bounty" (`thugs`), start the fight, fly to orbit, come back; then a "Space bounty" (`scrappers`) with a skip-drive trip to Kharuun and back | The job does not finish or pay on leaving; the targets are there again on return; beating them finishes and pays once |
 
@@ -72,15 +68,13 @@ Use `open({ w, h, touch: true, tap: true })` from `tests/lib.cjs` and `tests/tou
 
 ## 7. When done
 
-Record every result in `QA_REPORT.md` with the commit tested, what passed, what failed and of which kind, and what was not run. Update `HANDOFF.md` ("Test results", "Not tested in a browser", "Exact remaining steps"), add new tests to the commands in `CLAUDE.md`, commit and push to the active review branch, and leave the merge to the owner.
+Record the tested revision, scope, result and unverified paths in [QA_REPORT.md](../QA_REPORT.md). Update [HANDOFF.md](../HANDOFF.md) with the next action and push the checkpoint to the active PR.
 
-## 8. First-time player experience (branch `feature/first-time-player-experience`)
+## 8. Major first-time player experience overhaul
 
-Written 2026-12-26 by a session with no browser. Check out the branch, run the setup in section 1, then in this order, recording each in `QA_REPORT.md`, "First-time player experience". Do not merge or deploy.
+The earlier opening and objective tracker are already integrated in part. Reuse `tests/onboarding.cjs`, `tests/opening-choice.cjs`, `tests/objective-tracker.cjs`, `tests/opentouch.cjs` and existing flight and opening regressions. The acceptance milestone is step 7 of the [master sequence](../ROADMAP.md#master-development-sequence).
 
-1. **What could break old behaviour first:** `node tests/opening.cjs`, `deadweight`, `cantina`, `campaign.cjs 1` and `2`, `saves`, `talk`, `map`, `flight`, `shop`, `live.cjs desktop` and `phone`. Compare with `main` at `dd56443` run the same way, so a failure already on `main` is not blamed on this branch. Watch for: the extra Odessa page, the Court form page at Marsh (first answer "Tear it up"), toasts that now queue (a test waiting for a toast may wait longer), the "Got it" button in the HUD stealing a click or focus.
-2. **Write `tests/onboarding.cjs`, by input only,** and add it to the suite: on a fresh save, the walk tip shows with "W A S D" and goes after about 6 m of walking; the look tip goes after turning the mouse; the talk tip shows beside Odessa and goes after E; the board tip shows beside the Kestrel; after a reload (save, `location.reload`, Continue) none of those come back; "Got it" removes a tip and it stays gone after reload; Settings, "Tips for new players", Off hides all tips; with `inp.dev = 'pad'` the words are gamepad buttons. Then fly the opening (as `opening.cjs`), land, answer the Court form both ways on two saves, and check `G.flags.ibbForm`, the credits, the radio line and Tamsin's first line in chapter 2.
-3. **Touch:** `node tests/opentouch.cjs phone`, `phone-wide`, `tablet`, `tablet-wide` and `node tests/touchfly.cjs`. Then by hand at 844 x 390 and 390 x 844: the tip plate beside the objective card and the speed slider, "Got it" reachable with a thumb, the teal highlight on Use, Boost, Map and Menu when their tip shows, the title's premise line not pushing the buttons off screen.
-4. **Screenshots** (`tests/shots/`, desktop and phone): the title screen, the arrival in Halden with the walk tip, Odessa's conversation, the first flight (Dead Weight with only its own markers), the Court form at Marsh, the "city is open" banner and the chapter 2 tip.
-5. **Budget and time:** `node tests/budget.cjs phone` and `desktop`; a mission 1 and 2 run's times against the baseline. Then the full suite.
-6. **Read by a person** (owner): whether the tips feel timely or nagging, whether the loudspeaker lines and the Court form read well, whether the first five minutes hook. Real unfamiliar players are the owner's to arrange (`ROADMAP.md`).
+- Play the complete opening, both Court-form choices and Continue. Verify the walk, look, talk and board tips, their saved dismissals, the Settings toggle, and keyboard, controller and touch wording.
+- Check the objective tracker and notifications with real browser input, including restore and focus, pointer lock, touch gestures, and small phone portrait and landscape layouts. Include the existing objective transitions and such scenarios as escort and Marsh.
+- Capture desktop and phone evidence where visuals are under review. Record performance and play outcomes at the relevant milestone and release gates.
+- The owner arranges unfamiliar desktop and phone players. Observe whether they can start, find objectives, learn the controls and reach open-city play.
