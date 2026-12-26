@@ -4,32 +4,41 @@ Where the project stands, what fails, what to do next. Rules for working are in 
 
 ## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
-Continuity record for whoever resumes. Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
+Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
 
-**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment, Milestone 8, design), then this section.
+**Waiting on the owner:** a consolidated master roadmap amendment is to be submitted by the owner. It is not in the repository yet. Ask for it, or check `ROADMAP.md`, before choosing work beyond the list below.
 
-**Completed:**
-- Milestone 1: specs in `docs/LIVING_RPG.md`.
-- Milestone 2, core: `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts per faction, ambushes, expulsion, crowd talk and rumours by membership, four codex pages), wired in `js/missions.js`; merchant refusal, surcharge, member stock and discounts in `js/commerce.js`; eight faction gear pieces; `fac`/`rel`/`arc` save tables. `AGENTS.md`.
+**Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `AGENTS.md`, `docs/LIVING_RPG.md` (assignment, order of work, Milestone 8, design), then this section.
 
-**Outstanding:** Milestones 3 (browser check left), 4, 5 and 7; then the first-time player experience (`ROADMAP.md`); then Milestone 8 (not started, no audit yet). The order is in `docs/LIVING_RPG.md`, "Order of work".
+**Implemented and wired in:**
+- Factions (M2): `js/factions.js` (rules), `js/factionlife.js` (join, report in, leave, amends, two contracts each, ambushes, expulsion, crowd talk, codex; also `spots` and `visit`), merchant effects in `js/commerce.js`, eight gear pieces, `fac`/`rel`/`arc` save tables. No save format change.
+- Progression (M3): specialisation and mastery (`js/rpg.js`), hazard work at level 6 and elite at 12 (`js/tierjobs.js`), Factions tab with a people list (`js/rpgui.js`).
+- Kindling storyline "After the Lid" (M4): `js/kindling.js`, four jobs, three endings, lasting greetings, talk, prices and codex.
+- Relationships (M5): `js/relations.js` (values and stages), `js/tamsin.js` ("Three Names", apology, resolving alone, radio remarks), both wired in `js/missions.js`.
 
-**Architecture:** a layer over existing standing; pure `js/factions.js`, later `js/relations.js`; storyline in `js/kindling.js`; optional tables in `G.flags`; no save format change.
+**Test results** (run one at a time: `node tests/<name>`):
+- Current source: syntax check clean; `factions`, `relations`, `commerce`, `catalog`, `items`, `saves`, `econ`, `contracts`, `cards`, `fleet`, `hangar` Node tests pass.
+- `tests/factions.cjs` passes on the current source (13 checks: join, contract, promotion, amends, ambush, hazard board and one hazard job, Factions tab, reload, leave). Its shortcuts are in its header.
+- `tests/kindling.cjs` (arc, both endings tried, flight, death, reload, one-time reward, "Three Names"): the last complete run failed only the Dominion apology check, because the test clicked the dialogue's close button. That line is fixed; the rerun had 16 checks ok and none failed when this was written, and had not finished.
+- `tests/infra.cjs` passed after the `factions` job was added; not rerun since `kindling` and `relations` were added to `tests/suite.cjs`.
+- **Not run:** the full suite on this branch, budgets, any phone or touch check of the new screens, any real device.
+- Baseline, unchanged `main` (`e1f4b0d`): 86 of 95. Failing or regressed before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone`.
 
-**Test results:**
-- Branch: `tests/factions.mjs`, `commerce`, `catalog`, `items`, `saves`, `econ`, `fleet`, `hangar` pass; `tests/factions.cjs` passes (join, contract, promotion, amends, ambush, reload, leave). Its shortcuts are listed in its header. Only the first contract kind has been played; the other seven are **untested in a browser**. Full suite not yet run on the branch.
-- Unchanged `main` (`e1f4b0d`) full suite, the baseline: 86 of 95. Fail or regress before any change: `m7` (796 s, 11 deaths), `gfx` (`gfx-2` draw limit; `halden-noon` 1074 ktris against 841), `weapons`, `encounters`, `liftmarks`, `interiors`, `budget-desktop` (heap), `live-desktop`, `live-phone` (software rendering runs under 2 frames a second here).
+**Not tested at all:** seven of the eight faction contracts (only the first Kindling one is played), elite jobs and the space hazard job, crowd lines, rumours, faction codex pages, the `command` ending, the "Turn them", "Pay" and "Talk" approaches, arc and faction effects on prices, the arc after the Meridian has fallen (`G.flags.won`).
 
-**Known defects:** preexisting, see "Known failures". None known in the new work.
+**Defects found and fixed here:** drops hidden behind lift or hangar prompts and on cut-off walk nodes; faction and tier fights completing when the player left the zone; markers staying on a collected spot or a fallen guard; defenders scattered across a district; the hauler destroyed by stray fire; joining the Dominion not estranging a close Tamsin.
 
-**Since then, in progress:**
-- Milestone 3: specialisation and mastery, hazard (6) and elite (12) jobs (`js/tierjobs.js`), board rows, Factions tab. Its browser checks in `tests/factions.cjs` are being run against two fixes: contract drops now avoid lifts, terminals, people and cut-off walk nodes (`spots` in `js/factionlife.js`), and faction and tier fights no longer complete when the player leaves the zone.
-- Milestone 4: `js/kindling.js` wired in; `tests/kindling.cjs` not yet seen to pass.
-- Milestone 5: `js/relations.js` (`tests/relations.mjs` passes), `js/tamsin.js` written, not wired in yet.
+**Preexisting, read in the code and not reproduced:** a `kill` step without `stay()` completes when the player leaves its zone (`clearZone` marks the targets dead), so ordinary board jobs may be finishable by flight; the shared `interact` step's marker stays on the first of several spots.
 
-**Next step:** read the two browser tests' results, fix what they find, wire `createTamsin` in `js/missions.js` next to `createKindlingArc`, add the people list to the Factions tab, test "Three Names".
+**Infrastructure limits:** headless software rendering runs under 2 frames a second (both `live` jobs fail here); the pilot's fights are random and it can die, so rerun a combat failure before trusting it; browser tests take minutes and serve the working tree, so do not edit `js/` while one runs.
 
-**Preexisting, read in the code and not reproduced:** a `kill` step without `stay()` completes when the player leaves its zone (`clearZone` marks the targets dead), so ordinary board jobs may be finishable by flight.
+**Exact remaining steps:**
+1. Run `node tests/kindling.cjs` to completion and record the result here.
+2. Play what "Not tested at all" lists, the other endings and contracts first; check the Factions tab and the choice dialogues on a touch screen.
+3. Independent `qa-engineer` review (`AGENT_WORKFLOW.md`); none has been done.
+4. Full suite against the baseline above, budgets; record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
+5. Replace the pull request's description with the full report and ask the owner whether to watch it.
+6. Then the first-time player experience (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
 
 ## State
 

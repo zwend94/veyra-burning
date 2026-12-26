@@ -195,6 +195,8 @@ Extra for A: no faceted-ball foliage, no featureless deck area over about 100 sq
 
 ### Priority: the first-time player experience (owner's order, 2026-12-26)
 
+A consolidated master roadmap amendment is awaiting the owner's submission; it may reorder what follows.
+
 Comes after the current RPG milestones (`docs/LIVING_RPG.md`, Milestones 3 to 7) and before any major fleet or orbital expansion (Milestone 8). Not started. Goal: someone given only the production URL can understand the game and enjoy it, unaided. Judged by a fresh player on a phone and on a desktop, not by bots.
 
 - **Intuitive controls:** the first actions work without reading a controls list, on touch, keyboard and gamepad.
