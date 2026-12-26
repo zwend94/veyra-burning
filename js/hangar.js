@@ -1,7 +1,7 @@
 // The hangar: owned ships and their numbers, which one waits on the pad, paint, modules and the shipyard.
 // Reached from a terminal beside the first pad of every district and station, or from Odessa and Cassius.
 import { THREE, G, V3, Kit, mats, clamp } from './core.js';
-import { roots, addProvider, groundAt, solid } from './world.js';
+import { zoneRoot, addProvider, groundAt, solid } from './world.js';
 import { VEH, PAINT, buildShip } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
 import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating } from './fleet.js';
@@ -9,6 +9,7 @@ import { stat, vendorMul } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { orbitFor, surfaceFor } from './universe.js';
 import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
 
@@ -67,14 +68,16 @@ function preview(canvas) {
 // A kiosk beside each place's first pad, a short way toward where people arrive. One lit and one glow mesh per place, hidden with the district's far detail.
 const where = {};
 function terminals() {
-  const boxes = { city: [], space: [], kharuun: [] };
+  const boxes = new Map();
   for (const pl of G.places) {
     const p = pl.pads?.[0], s = pl.spots?.spawn; if (!p || pl.cap?.faction === 'dominion') continue;
     const dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 1, L = Math.hypot(dx, dz) || 1, was = G.zone; G.zone = pl.zone;
+    const terrain = surfaceFor(pl.zone)?.terrain;
     let spot = null;
     for (const d of [clamp(L * .6, 9, 12), 13, 9, L - 3]) {
       if (d < 8) continue; const x = p.x + dx / L * d, z = p.z + dz / L * d;
-      if (Math.abs(groundAt(x, p.y + 2, z) - p.y) < .3 && !solid(x, p.y + 1, z, .8, .8).some(k => !k.foot)) { spot = { x, z }; break; }
+      const ground = Math.max(groundAt(x, p.y + 2, z), terrain?.(x, z) ?? -Infinity);
+      if (Math.abs(ground - p.y) < .3 && !solid(x, p.y + 1, z, .8, .8).some(k => !k.foot)) { spot = { x, z }; break; }
     }
     G.zone = was;
     const k = new Kit(), yaw = Math.atan2(dx, dz), zn = pl.zone;
@@ -84,16 +87,17 @@ function terminals() {
       k.box(x + Math.sin(yaw) * .1, y + 1.3, z + Math.cos(yaw) * .1, .92, .56, .1, 0x24262e, o);
       k.box(x + Math.sin(yaw) * .16, y + 1.3, z + Math.cos(yaw) * .16, .78, .42, .02, 0xffa53d, { ry: yaw, glow: 2 });
       k.box(x, y + 1.7, z, .5, .06, .06, 0x2f8f8a, { ry: yaw, glow: 3 });
-      boxes[zn].push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.6, z0: z - .5, z1: z + .5 });
+      if (!boxes.has(zn)) boxes.set(zn, []);
+      boxes.get(zn).push({ x0: x - .5, x1: x + .5, y0: y, y1: y + 1.6, z0: z - .5, z1: z + .5 });
       const lit = new THREE.Mesh(k.litGeo(), mats.lit), glow = new THREE.Mesh(k.glowGeo(), mats.glow); lit.receiveShadow = true; pl.group?.userData.far?.push(lit, glow);
-      if (pl.cap?.fore) for (const m of [lit, glow]) { m.position.copy(pl.cap.pos).negate(); pl.cap.fore.add(m); } else roots[zn].add(lit, glow);   // a station's kiosk goes where its hull goes
+      if (pl.cap?.fore) for (const m of [lit, glow]) { m.position.copy(pl.cap.pos).negate(); pl.cap.fore.add(m); } else zoneRoot(zn).add(lit, glow);   // a station's kiosk goes where its hull goes
     }
     const pos = spot ? V3(spot.x, p.y + .5, spot.z) : s ? V3(s.x, s.y + .5, s.z) : V3(p.x, p.y + .5, p.z);
     // only on foot: flying past a pad should still offer a landing
     where[pl.id] = pos;
     G.handles.push({ get zone() { return G.mode === 'foot' ? zn : ''; }, pos, r: 2.6, label: 'Open the hangar', f: () => openHangar(), remove() { } });
   }
-  for (const zn of ['city', 'space', 'kharuun']) { const B = boxes[zn]; if (B.length) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); }); }
+  for (const [zn, B] of boxes) addProvider(zn, (x, z, r, out) => { for (const b of B) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); });
 }
 export function initHangar() {
   G.api.hangar = tab => setTimeout(() => openHangar(tab), 40);   // after the dialogue that asked has closed
@@ -148,7 +152,7 @@ export function openHangar(tab = 'fleet') {
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
       const go = button(acts, k === G.ship ? 'Active' : 'Fly this one', 'btn small', 'fly-' + k, () => { if (go.disabled) return; activate(k); view.sel = k; draw(); });
-      go.disabled = k === G.ship || (!VEH[k].space && G.zone === 'space');
+      go.disabled = k === G.ship || (!VEH[k].space && orbitFor(G.zone));
     }
     $('p', 'note', body, pl ? `Ships you are not flying stay in storage and can be brought to ${pl.name} from any hangar.` : 'Ships you are not flying stay in storage. Switching needs a landing pad: use a hangar terminal.');
   }

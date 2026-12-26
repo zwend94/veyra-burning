@@ -33,8 +33,22 @@ const { open } = require('./lib.cjs');
       G.api.toSpace();
       await settled();
       await wait(800);
+      // Position the ship outside Cinder Dock's minimum skip distance, then plot through the chart.
+      G.veh.pos.set(-11000, 1000, 1000);
+      VB.P.pos.copy(G.veh.pos);
       G.api.openMap();
       const offered = [...document.querySelectorAll('.places li b')].map(b => b.textContent);
+      await wait(220); // the map suppresses input for the first 180 ms
+      const dockRow = [...document.querySelectorAll('.places li')].find(li => li.querySelector('b')?.textContent === 'Cinder Dock');
+      const dockButton = [...(dockRow?.querySelectorAll('button') ?? [])].find(b => /skip drive/i.test(b.textContent));
+      dockButton?.click();
+      const cinder = VB.caps.cinder;
+      const expected = cinder.pos.clone().add(cinder.pos.clone().set(cinder.dock.mouth[0], cinder.dock.mouth[1] + 40, cinder.dock.mouth[2] + 950));
+      const dockCourse = { plotted: G.skip?.dst.toArray(), expected: expected.toArray(),
+        buttons: [...(dockRow?.querySelectorAll('button') ?? [])].map(b => b.textContent),
+        distance: G.skip?.dst.distanceTo(expected), mode: G.mode };
+      // Clear the plotted course so the boundary fixtures still start just inside each atmosphere.
+      G.skip = null;
       VB.ui.close();
       G.frozen = false;
 
@@ -64,7 +78,7 @@ const { open } = require('./lib.cjs');
       const floor = groundAt(0, 20, 0);
       VB.setZone('city');
       const extraHidden = !roots['test-orbit'].visible;
-      return { zones, activeRoots, calls, extraRoot, extraHidden, floor, offered, loaded, unloaded, orbit: orbitFor('space')?.name, destinations: destinationsFrom('space').map(p => p.id) };
+      return { zones, activeRoots, calls, dockCourse, extraRoot, extraHidden, floor, offered, loaded, unloaded, orbit: orbitFor('space')?.name, destinations: destinationsFrom('space').map(p => p.id) };
     });
     assert.deepEqual(result.zones, ['space', 'kharuun', 'space', 'city']);
     assert.deepEqual(result.activeRoots, result.zones.map(zone => [zone]));
@@ -72,6 +86,7 @@ const { open } = require('./lib.cjs');
     assert.deepEqual(result.calls, ['load', 'unload']);
     assert.ok(result.extraRoot && result.extraHidden);
     assert.equal(result.floor, 14);
+    assert.ok(result.dockCourse.distance < 1e-6, `Cinder Dock skip plots the terminal approach from the chart: ${JSON.stringify(result.dockCourse)}`);
     assert.deepEqual(result.destinations, ['veyra', 'kharuun']);
     assert.ok(result.offered.includes('Veyra') && result.offered.includes('Kharuun'));
     assert.ok(result.loaded && result.unloaded);

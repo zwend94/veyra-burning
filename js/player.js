@@ -16,7 +16,6 @@ import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
 import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
-import { caps } from './space.js';
 import { spec, look, fitOf } from './fleet.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
@@ -200,9 +199,9 @@ function tryLand() {
 }
 export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
-export function skipTo(pos, r, name, heading = pos) {
+export function skipTo(pos, r, name, heading = pos, arrival) {
   const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
-  const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
+  const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
   G.skip = { t: 0, dst, face: V3().copy(heading), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }

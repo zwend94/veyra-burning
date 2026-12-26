@@ -276,7 +276,7 @@ function initLift() {
 function parked() { for (const pl of G.places) for (const k of pl.parked || []) makeVehicle(k.type, 'city', V3(k.x, k.y + VEH[k.type].rest, k.z), k.yaw).home = true; }
 let calling = null;
 function callShip() {
-  const v = myShip(); if (!v || G.mode !== 'foot' || calling) return; if (placeAt(P.pos)?.floor) return ui.toast('No craft can get down here. Take a lift up.', 'info'); if (v.zone === G.zone && v.pos.distanceTo(P.pos) < 45) return callCar() || ui.toast(`Your ${v.D.name} is right there`, 'info'); if (G.zone === 'space') { const pl = placeAt(P.pos), p = pl?.pads[0]; if (p) { v.zone = 'space'; roots.space.add(v.group); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(V3(0, 1, 0), Math.PI); sync(v); setBox(v); } return; }
+  const v = myShip(); if (!v || G.mode !== 'foot' || calling) return; if (placeAt(P.pos)?.floor) return ui.toast('No craft can get down here. Take a lift up.', 'info'); if (v.zone === G.zone && v.pos.distanceTo(P.pos) < 45) return callCar() || ui.toast(`Your ${v.D.name} is right there`, 'info'); if (orbitFor(G.zone)) { const pl = placeAt(P.pos), p = pl?.pads[0]; if (p) { v.zone = G.zone; zoneRoot(G.zone).add(v.group); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(V3(0, 1, 0), Math.PI); sync(v); setBox(v); } return; }
   callIn(v);
 }
 // Bring craft v down on the nearest flat, open ground; false if there is none
@@ -301,6 +301,8 @@ function orbitChart() {
   const places = Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({
     id, name: c.name, x: c.pos.x, y: c.pos.y, z: c.pos.z, p: c.pos, layer: 'orbit',
     ship: true, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', skipRadius: c.r || 1400,
+    arrival: c.dock && V3(c.pos.x + c.dock.mouth[0], c.pos.y + c.dock.mouth[1] + 40,
+      c.pos.z + c.dock.mouth[2] + (c.faction === 'dominion' ? 2300 : 950)),
   }));
   places.push({ id: 'belt', name: BELT.name, x: BELT.p.x, y: BELT.p.y, z: BELT.p.z, p: BELT.p, layer: 'orbit', blurb: BELT.blurb, kind: 'place' });
   return {
@@ -338,7 +340,7 @@ function openMap() {
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
     onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
-    onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
+    onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
 }
 function openChar(opts) { if (ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };

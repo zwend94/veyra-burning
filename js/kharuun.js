@@ -16,7 +16,7 @@ let removeBoxes, removeFloor;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
-  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, fence, localSky: true, flightHandles: false,
+  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
