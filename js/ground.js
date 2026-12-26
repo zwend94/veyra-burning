@@ -81,7 +81,7 @@ export function makeOwnedGround(id, zone, owner, home) {
   if (existing) return existing.zone === zone && existing.type === id ? existing : null;
   const def = groundFor(zone, id), record = groundRecord(G.flags, owner.planet, owner.id), saved = record.park;
   const valid = validGroundParking(def, zone, saved);
-  const pose = valid ? cleanParking(saved) : cleanParking(home);
+  const pose = valid ? cleanParking(saved) : validGroundParking(def,zone,home) ? cleanParking(home) : null;
   if (saved && !valid) delete record.park;
   if (!pose || !def) return null;
   const v = makeGround(id, zone, V3(...pose.pos), pose.yaw);
@@ -136,7 +136,7 @@ export function driveGround(v, dt, { steer = 0, throttle = 0, boost = false } = 
   v.q.multiply(turn.setFromAxisAngle(UP, v.wy * dt)); v.q.normalize();
   dir.copy(F).applyQuaternion(v.q); v.vel.copy(dir).multiplyScalar(v.thr);
   v.pos.addScaledVector(v.vel, dt);
-  const bonk = pushOut(v.pos, D.r * .5);
+  const bonk = pushOut(v.pos, D.r * .5, {ground:true,groundFloor:before.y-D.rest,maxRise:Math.min(v.groundDef.maxRise??.55,.85)});
   if (bonk) { const into = -v.vel.dot(bonk.n); if (into > 0) { v.vel.addScaledVector(bonk.n, into * 1.1); v.thr *= .5; } }
   const floor = before.y - D.rest, g = groundAt(v.pos.x, v.pos.y + 1.4, v.pos.z);
   const { maxRise = Infinity, maxDrop = Infinity } = v.groundDef;

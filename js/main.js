@@ -45,6 +45,7 @@ import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
 import { allPlanets, allOrbits, destinationsFrom, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit } from './universe.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
+import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections } from './surface-network.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
 import './veyra.js';
 import './kharuun.js';
@@ -107,7 +108,7 @@ const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.t
 const NAMES = { odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
 async function buildPlaces() {
   for (let i = 0; i < DISTRICTS.length; i++) {
-    const D = DISTRICTS[i], b = buildDistrict(D), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
+    const D = DISTRICTS[i], b = buildDistrict(D,{surfaceRoads:true}), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
     const pl = { id: D.id, name: D.name, blurb: D.blurb, zone: 'city', x: X, y: D.y, z: Z, pos: V3(X, D.y, Z), seed: 11 + i * 7, ...b }; pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); G.places.push(pl); addNamed(pl);
     addProvider('city', (x, z, r, out) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) out.push(k); });
     bootMsg(`Raising ${D.name}`); await rest();
@@ -202,11 +203,12 @@ const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, inver
 function setZone(z) {
   const changed = G.zone !== z;
   if (changed) {
-    if (G.zone === 'city') releaseApronTransit();
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
   G.zone = z;
+  if(z==='city')ensureSurfaceRoads();
   const activeRoot = zoneRoot(z);
   if (!activeRoot.parent) scene.add(activeRoot);
   for (const [id, root] of Object.entries(roots)) root.visible = id === z;
@@ -346,13 +348,13 @@ function openMap() {
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
     ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
   }
-  const apron = G.zone === 'city' ? apronMap(lay(place('anchorage'))) : null;
+  const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places);
   for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = far && !q.noTaxi && q.dist > (sp ? 2600 : 200); }
   const city = G.zone === 'city', conns = city ? connections(G.handles, placeAt) : [], g = graph(city ? [...conns, ...walkJoins(G.places, walkable)] : []), at = p => standing(G.zone, p, city ? placeAt(p) : null, G.places);
   const areas = city ? G.places.filter(p => p.zone === 'city' && !(p.under && p.y > INDOORS)).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), geo: placeGeo(p), row: !p.under, blurb: p.blurb, what: p.under ? 'Underground, reached on foot' : '' })) : [];
   const enemies = !city || !G.joined ? [] : [...postMarkers().filter(m => m.kind === 'enemy').map(m => ({ x: m.pos.x, z: m.pos.z, y: m.pos.y, layer: at(m.pos).layer, label: m.label })), ...postList().filter(q => !q.taken && q.town !== pl?.id).map(q => ({ x: q.x, z: q.z, y: q.y, layer: lay(place(q.town) || { y: q.y }), label: 'Dominion post' }))];
-  const geo = { areas, conns, enemies, roads: apron?.roads, towers: city ? (x0, z0, x1, z1) => towers(chunk, CH, x0, z0, x1, z1) : null,
+  const geo = { areas, conns, enemies, roads: city ? [...surfaceMap(y=>lay({y})),...(apron?.roads||[])] : [], towers: city ? (x0, z0, x1, z1) => towers(chunk, CH, x0, z0, x1, z1) : null,
     doors: city ? G.places.filter(p => p.under && p.y > INDOORS && p.door).map(p => ({ x: p.door.front.x, z: p.door.front.z, y: p.door.front.y, layer: lay(p), label: p.name })) : [],
     ...surfaceChart?.geo,
     space: sp ? { ...chart?.geo, bodies: destinations.flatMap(d => d.body ? [d.body] : []) } : null,
@@ -361,7 +363,7 @@ function openMap() {
     alt: sp ? '' : `Alt ${Math.round(surfaceChart ? P.pos.y : me.y - CITY_FLOOR)} m`, mode: { foot: 'On foot', fly: vn ? `Flying the ${vn}` : 'Flying', drive: vn ? `Driving the ${vn}` : 'Driving', auto: 'Autopilot' }[G.mode] || 'On foot', modeId: G.mode };
   ui.map({ zone: G.zone, title: orbit?.chartTitle || orbit?.name || surface?.name, places: ps, here, geo, player: { x: me.x, z: me.z, y: me.y, layer: me.layer, heading: h, place: me.place?.id },
     markers: (local ? [local.marker?.()].filter(Boolean).map(m => ({ ...m, zone: G.zone, kind: 'job' })) : missions.markers().filter(m => m.zone === G.zone)).map((m, i, all) => { const q = at(m.pos); return { x: q.x, z: q.z, y: q.y, layer: q.layer, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) }; }),
-    route: q => apronDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
+    route: q => apronDirections(me,q) || surfaceDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
     onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
@@ -452,7 +454,7 @@ export function step(dt) {
     updateDeadWeight(dt); updateCombat(dt); missions.update(dt); updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
+  if (G.zone === 'city') { updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   updateJourney();
   updateWeather(cam, P.vel, dt); updateFx(dt); farTick();
@@ -489,7 +491,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();

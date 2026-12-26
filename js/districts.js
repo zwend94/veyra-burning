@@ -17,6 +17,8 @@ export const DISTRICTS = [
   { id: 'keelside', name: 'Keelside', cx: -7, cz: 6, y: -360, blurb: 'A liner came down here and never left. Now it has tenants.' },
 ];
 
+import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
+
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
 
@@ -63,9 +65,10 @@ const LAYOUT = {
   sump: ['T F T T T', 'T x0 M K T', 'F T C M T', 'T M u2 T F', 'T T F T T'],
 };
 
-export function buildDistrict(def) {
+export function buildDistrict(def,{surfaceRoads=false}={}) {
   const id = def.id, S = STYLE[id], R = rng(9000 + DISTRICTS.findIndex(d => d.id === id) * 131);
   const ox = (def.cx + 0.5) * 320, oy = def.y, oz = (def.cz + 0.5) * 320;
+  const openings=surfaceRoads?surfaceCuts(id):[];
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
   const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [];
@@ -87,10 +90,23 @@ export function buildDistrict(def) {
         for (let i = 0; i < p.length; i += 3) { const X = p[i], Z = p[i + 2]; p[i] = fx + X * c + Z * s; p[i + 2] = fz - X * s + Z * c; }
       },
       // box by footprint centre and height range
-      b(x, z, w, d, y0, y1, col, o) { F.add(unit, col, x, (y0 + y1) / 2, z, w, y1 - y0, d, o); },
+      b(x, z, w, d, y0, y1, col, o) {
+        if(openings.length&&y0>=0&&y1<=1.25){
+          const [ax, az] = tx(x - w / 2, z - d / 2), [bx, bz] = tx(x + w / 2, z + d / 2);
+          const box={x0:ox+Math.min(ax,bx),x1:ox+Math.max(ax,bx),z0:oz+Math.min(az,bz),z1:oz+Math.max(az,bz),y0:oy+y0,y1:oy+y1};
+          const pieces=cutRailVisual(box,openings);
+          if(pieces.length!==1||pieces[0]!==box){
+            for(const b of pieces){const X=(b.x0+b.x1)/2-ox-fx,Z=(b.z0+b.z1)/2-oz-fz,wx=b.x1-b.x0,wz=b.z1-b.z0;
+              F.add(unit,col,X*c-Z*s,(y0+y1)/2,X*s+Z*c,Math.abs(c)*wx+Math.abs(s)*wz,y1-y0,Math.abs(s)*wx+Math.abs(c)*wz,o);}
+            return;
+          }
+        }
+        F.add(unit, col, x, (y0 + y1) / 2, z, w, y1 - y0, d, o);
+      },
       col(x, z, w, d, y0, y1) {
         const [ax, az] = tx(x - w / 2, z - d / 2), [bx, bz] = tx(x + w / 2, z + d / 2);
-        boxes.push({ x0: ox + Math.min(ax, bx), y0: oy + y0, z0: oz + Math.min(az, bz), x1: ox + Math.max(ax, bx), y1: oy + y1, z1: oz + Math.max(az, bz) });
+        const box={ x0: ox + Math.min(ax, bx), y0: oy + y0, z0: oz + Math.min(az, bz), x1: ox + Math.max(ax, bx), y1: oy + y1, z1: oz + Math.max(az, bz) };
+        if(openings.length)boxes.push(...cutRailCollider(box,openings));else boxes.push(box);
       },
       solid(x, z, w, d, y0, y1, col, o) { F.b(x, z, w, d, y0, y1, col, o); F.col(x, z, w, d, y0, y1); },
       cyl(x, y, z, rt, rb, h, col, o = {}) {

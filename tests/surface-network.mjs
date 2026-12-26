@@ -44,7 +44,7 @@ globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAn
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
 const imp = p => import(new URL('js/' + p, root));
 const C=await imp('city.js'),{DISTRICTS,buildDistrict}=await imp('districts.js');
-const {roadPlan,roadEnvelope,roadCells,overlapBox}=await imp('road.js');
+const {roadPlan,roadHeight,roadEnvelope,roadCells,overlapBox}=await imp('road.js');
 const ids=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 const decks=new Map(DISTRICTS.filter(d=>ids.includes(d.id)).map(d=>[d.id,{...d,...buildDistrict(d),x:(d.cx+.5)*320,z:(d.cz+.5)*320}]));
 const rail=b=>Math.min(b.x1-b.x0,b.z1-b.z0)<=.7&&Math.max(b.x1-b.x0,b.z1-b.z0)>30&&b.y1-b.y0<=1.4;
@@ -126,3 +126,8 @@ for(const r of SURFACE_ROAD_PROPOSALS){
   exact.push({link:r.from+'-'+r.to,length:+plan.length.toFixed(1),grade:+(plan.maxGrade*100).toFixed(2),cells:cells.size,cuts:r.cuts.length});
 }
 console.log(JSON.stringify({exact,railCuts:SURFACE_ROAD_PROPOSALS.reduce((n,r)=>n+r.cuts.length,0),connected:[...connected]}));
+
+// Approved Pier span is routed to an offset foot approach to protect the live pad.
+const pier=decks.get('pier'),pierPlan=roadPlan([[3206,150,-1135.5],[3255,150,-1135.5]],{halfWidth:1,maxStep:1});
+assert.deepEqual(hits(roadEnvelope(pierPlan,{above:2.4}),pier.boxes),[]);
+assert.ok(Math.min(...pierPlan.rows.map(r=>Math.hypot(r.center[0]-pier.pads[0].x,r.center[2]-pier.pads[0].z)))-1>14);

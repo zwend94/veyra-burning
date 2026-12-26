@@ -4,7 +4,7 @@ Newest first. "Live" means on `main`.
 
 ## Unreleased on feature/connected-world
 
-- Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. The existing Anchorage apron now has a marked 185 m road and a claimable runabout with map navigation, parking and recall. Node verification passed; normal browser acceptance and interdistrict connections are still open.
+- Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. The existing Anchorage apron now has a marked 185 m road and a claimable runabout with map navigation, parking and recall. Node verification passed; the six-link surface network is mounted including ten approved railing openings and a Pier pedestrian bypass, with bidirectional deterministic driving and walking. Normal browser and hardware acceptance remain open.
 
 ## Unreleased in PR #57
 

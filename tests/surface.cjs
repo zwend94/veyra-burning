@@ -1,0 +1,81 @@
+// Actual normal-input traversal of a named mounted surface link.
+// node tests/surface.cjs collegium-anchorage [touch]
+// Initial checkpoint positions the player and an owned parked vehicle; all
+// subsequent interaction, driving, parking, map and reload use game controls.
+const {run}=require('./lib.cjs');
+const routeId=process.argv[2]||'collegium-anchorage',touch=process.argv.includes('touch');
+run(async p=>{
+  const setup=await p.go(async id=>{
+    const {NETWORK_ROUTES}=await import('/js/surface-network.js');
+    const route=NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
+    if(!route)throw new Error('Unknown mounted route '+id);
+    const {placePlayer}=await import('/js/player.js');
+    const {claimGround,parkGround}=await import('/js/vehicle-state.js');
+    const {releaseApronTransit,updateApronTransit}=await import('/js/apron-transit.js');
+    const {solid}=await import('/js/world.js'),{G,P}=VB;
+    if(route.pedestrian){
+      VB.spawnAt('pier');placePlayer(3200,150,-1135.5,-Math.PI/2);B.sim(.2);
+      return {pedestrian:true,points:[[3200,150,-1135.5],...route.points]};
+    }
+    VB.spawnAt(route.from);releaseApronTransit();
+    const [a,b]=route.points,yaw=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])),pose={pos:[a[0],a[1]+.74,a[2]],yaw};
+    claimGround(G.flags,'veyra','apron-runabout','apron-runabout');parkGround(G.flags,'veyra','apron-runabout',pose);
+    const side=[Math.cos(yaw)*3.5,-Math.sin(yaw)*3.5];
+    const stand=[1,-1].map(s=>[a[0]+side[0]*s,a[1],a[2]+side[1]*s]).find(q=>!solid(q[0],q[1]+1,q[2],.35,.9).length);
+    if(!stand)throw new Error('No checkpoint space to stand');
+    placePlayer(...stand,yaw);updateApronTransit(P.pos);B.sim(.3);
+    return {points:route.points,prompt:B.prompt(),mode:G.mode};
+  },routeId);
+  const tap=async (act,key)=>p.evaluate(([touch,act,key])=>{
+    if(!touch){B.tap(key);return;}
+    const target=document.querySelector(`[data-act="${act}"]`);
+    const rect=target.getBoundingClientRect(),t=new Touch({identifier:99,target,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2});
+    target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));
+    target.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));
+  },[touch,act,key]);
+  if(setup.pedestrian){
+    const walked=await p.go(async touch=>{
+      const stick=document.querySelector('#tl-stick'),r=stick.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      const send=(type,dy)=>{const t=new Touch({identifier:10,target:stick,clientX:x,clientY:y+dy});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],changedTouches:[t]}));};
+      if(touch){send('touchstart',0);send('touchmove',-46);}else B.key('KeyW',true);
+      let n=0;while(VB.P.pos.x<3253&&n++<1500){VB.step(.05);if(n%40===0)await new Promise(r=>setTimeout(r));}
+      if(touch)send('touchend',0);else B.key('KeyW',false);
+      return {pos:VB.P.pos.toArray(),mode:VB.G.mode};
+    },touch);
+    p.ok(walked.mode==='foot'&&walked.pos[0]>3253&&Math.abs(walked.pos[1]-151.1)<.5,'walked the Pier landing-pad bypass normally');
+    await p.shot('surface-pier-pedestrian');return;
+  }
+  p.ok(/board/i.test(setup.prompt),'named checkpoint offers ordinary boarding');
+  await tap('act','KeyE');await p.evaluate(()=>B.sim(.2));
+  p.ok(await p.evaluate(()=>VB.G.mode==='drive'),'boarded through game input');
+  const answer=await p.go(async ([points,touch])=>{
+    let leg=1,n=0;
+    const stick=document.querySelector('#tl-stick'),box=stick.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+    const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:x+s*46,clientY:y-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
+    if(touch)send('touchstart',0,0);
+    while(VB.G.mode==='drive'&&leg<points.length&&n++<24000){
+      const v=VB.G.veh,target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,d=Math.hypot(dx,dz);
+      if(d<3){leg++;continue;}
+      const f=new VB.P.pos.constructor(0,0,-1).applyQuaternion(v.q),err=Math.atan2(f.x*dz/d-f.z*dx/d,(f.x*dx+f.z*dz)/d),steer=Math.max(-1,Math.min(1,err*1.5));
+      const wanted=d<14||Math.abs(err)>.1?6:15;
+      if(touch)send('touchmove',steer,wanted/18);
+      else {B.key('KeyD',err>.12);B.key('KeyA',err<-.12);B.key('KeyW',v.vel.length()<wanted+.2);}
+      VB.step(.05);
+      if(n%40===0)await new Promise(r=>setTimeout(r));
+    }
+    if(touch)send('touchend',0,0);else for(const k of ['KeyA','KeyD','KeyW'])B.key(k,false);
+    B.sim(.4);return {leg,n,mode:VB.G.mode,pos:VB.G.veh?.pos.toArray()};
+  },[setup.points,touch]);
+  p.ok(answer.leg===setup.points.length&&answer.mode==='drive','completed the full named bridge through ordinary input: '+JSON.stringify(answer));
+  await p.shot('surface-'+routeId+(touch?'-touch':''));
+  await tap('act','KeyE');await p.evaluate(()=>B.sim(.3));
+  const parking=await p.evaluate(()=>VB.G.flags.veyra?.ground?.['apron-runabout']?.park);
+  p.ok(await p.evaluate(()=>VB.G.mode==='foot')&&!!parking,'dismount records owned parking');
+  await tap('map','KeyM');await p.evaluate(()=>VB.step(.03));await p.waitForTimeout(200);
+  p.ok(await p.getByText('Your apron runabout',{exact:true}).count()>0,'map shows saved ground vehicle');await p.shot('surface-'+routeId+'-map');
+  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  await p.getByRole('button',{name:'Continue',exact:true}).click();
+  await p.waitForFunction(()=>VB.G.mode==='foot',null,{polling:100,timeout:5000});
+  const restored=await p.evaluate(()=>{for(let i=0;i<12;i++)VB.step(.03);const r=VB.G.vehicles.filter(v=>v.groundOwner?.id==='apron-runabout');return {park:VB.G.flags.veyra?.ground?.['apron-runabout']?.park,count:r.length,pos:r[0]?.pos.toArray()};});
+  p.ok(restored.count===1&&restored.pos.every((x,i)=>Math.abs(x-parking.pos[i])<.05),'Continue restores exactly one runabout at the new district');
+},touch?{w:844,h:390,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

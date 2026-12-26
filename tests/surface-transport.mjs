@@ -71,7 +71,7 @@ assert.ok(!roadEnvelope(APRON_PLAN,{above:3.4}).some(e=>anchorage.boxes.some(k=>
 const {THREE}=await imp('core.js'),{roots,addProvider}=await imp('world.js'),{P,initPlayer,enter,exitRover,hardFoot}=await imp('player.js');
 const {driveGround}=await imp('ground.js'),{groundRecord}=await imp('vehicle-state.js');
 const A=await imp('apron-transit.js'),{ui}=await imp('ui.js');
-G.zone='city';G.mode='foot';G.flags={};G.handles=[];G.vehicles=[];
+G.zone='city';G.mode='foot';G.flags={};G.handles=[];G.vehicles=[];G.places=[anchorage];
 G.sceneAdd=o=>roots.city.add(o);ui.toast=noop;initPlayer(new THREE.PerspectiveCamera(),roots.city);
 addProvider('city',(x,z,r,out)=>{for(const b of anchorage.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
 let saved=0;G.api={placeAt:()=>anchorage,arrive:()=>saved++,save:()=>saved++,interact(o){const h={...o,pos:V3().copy(o.pos),remove(){G.handles=G.handles.filter(x=>x!==h);}};G.handles.push(h);return h;}};
@@ -84,11 +84,11 @@ const vehicles=()=>G.vehicles.filter(v=>v.groundOwner?.id===APRON_OWNER.id);
 assert.equal(vehicles().length,1);let v=vehicles()[0];assert.deepEqual(v.pos.toArray(),APRON_HOME.pos);
 assert.equal(v.D.space,false); assert.ok(A.apronMap('low').places.some(p=>p.id==='apron:vehicle'));
 enter(v);assert.equal(G.mode,'drive');
-assert.ok(A.apronDirections({x:2390,z:730},{id:'apron:end',x:2390,z:895}).steps[0].includes('165'));
-assert.ok(A.apronDirections({x:2390,z:730},{id:'halden'}).steps[0].includes('Park'));
+assert.ok(A.apronDirections({x:2390,y:30,z:730},{id:'apron:end',x:2390,y:30,z:895}).steps[0].includes('165'));
+assert.equal(A.apronDirections({x:2390,y:30,z:730},{id:'halden'}),null);
 
 for(let i=0;i<300;i++)driveGround(v,.05,{throttle:1});
-assert.equal(G.mode,'drive');assert.ok(v.pos.z>895&&v.pos.z<905,'drives the lane but stops before the unsupported edge');
+assert.equal(G.mode,'drive');assert.ok(v.pos.z>895&&v.pos.z<920,'drives through the apron but stops before the district edge');
 assert.ok(Math.abs(v.pos.y-30.74)<.01);
 exitRover();assert.equal(G.mode,'foot');assert.ok(groundRecord(G.flags,'veyra',APRON_OWNER.id).park);
 const parked=v.pos.toArray();

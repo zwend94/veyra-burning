@@ -319,7 +319,7 @@ body[data-mode="drive"] [data-act="act"] .on-foot { display: inline; }
 body[data-mode="drive"] [data-act="act"] .in-air { display: none; }
 body[data-mode="foot"] :is([data-act="target"], [data-act="down"]),
 body:not([data-mode="foot"]) :is([data-act="aim"], [data-act="call"]) { display: none; }
-body[data-mode="drive"] :is([data-act="fire"], [data-act="jump"], [data-act="boost"], [data-act="missile"], [data-act="down"], [data-act="target"], [data-act="push"], [data-act="pull"], [data-act="cast"], [data-act="power"]) { display: none; }
+body[data-mode="drive"] :is([data-act="fire"], [data-act="jump"], [data-act="missile"], [data-act="down"], [data-act="target"], [data-act="push"], [data-act="pull"], [data-act="cast"], [data-act="power"]) { display: none; }
 
 body.touch .tl { top: calc(112px + var(--safe-t)); left: 10px; width: min(280px, calc(100vw - 148px)); }
 body.touch .bl, body.touch .br { bottom: auto; top: calc(8px + var(--safe-t)); width: min(170px, calc(50vw - 66px)); padding: 5px 10px 6px; gap: 2px; }

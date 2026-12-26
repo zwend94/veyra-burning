@@ -15,7 +15,7 @@ run(async p=>{
   const boarded=await p.go(()=>{B.tap('KeyE');B.sim(.4);return {mode:VB.G.mode,type:VB.G.veh?.type};});
   p.ok(boarded.mode==='drive'&&boarded.type==='apron-runabout','ordinary interaction boards the ground vehicle');
   const driven=await p.go(()=>{B.key('KeyW',true);B.sim(15);B.key('KeyW',false);B.sim(.5);const v=VB.G.veh;return {mode:VB.G.mode,pos:v?.pos.toArray(),space:v?.D.space};});
-  p.ok(driven.mode==='drive'&&!driven.space&&driven.pos[2]>895&&driven.pos[2]<905,'driven to the end without flying off the lane');
+  p.ok(driven.mode==='drive'&&!driven.space&&driven.pos[2]>895&&driven.pos[2]<920,'driven to the end without flying off the deck');
   await p.shot('apron-drive');
   const parked=await p.go(()=>{B.tap('KeyE');B.sim(.4);return {mode:VB.G.mode,park:VB.G.flags.veyra?.ground?.['apron-runabout']?.park};});
   p.ok(parked.mode==='foot'&&!!parked.park,'ordinary exit records parking');

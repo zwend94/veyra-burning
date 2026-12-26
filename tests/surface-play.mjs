@@ -1,0 +1,120 @@
+// Actual mounted network, approved rail changes and deterministic traversal.
+import assert from "node:assert/strict";
+import { register } from 'node:module';
+const noop = () => {};
+class El {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
+    this.classList = { add: c => { if (!this.className.split(' ').includes(c)) this.className += ' ' + c; }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => on ? this.classList.add(c) : this.classList.remove(c), contains: c => this.className.split(' ').includes(c) }; }
+  appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
+  remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
+  set textContent(v) { this.children.forEach(c => c.parent = null); this.children = []; this._t = String(v); }
+  get textContent() { return this._t + this.children.map(c => c.textContent).join(' '); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k]; }
+  addEventListener(k, f) { (this.ls[k] ||= []).push(f); }
+  get isConnected() { let e = this; while (e.parent) e = e.parent; return e === doc.body || e === doc.uiRoot || e === doc.head; }
+  get offsetParent() { return this.isConnected ? this.parent : null; }
+  get clientWidth() { return 320; } get clientHeight() { return 200; }
+  all() { return this.children.flatMap(c => [c, ...c.all()]); }
+  querySelectorAll(sel) { const a = this.all(); if (sel === '[data-k]') return a.filter(e => e.dataset.k); return a.filter(e => e.tagName === 'BUTTON' && !e.disabled); }
+  contains(e) { return e === this || this.all().includes(e); }
+  focus() { doc.activeElement = this; this.onfocus?.(); }
+  click() { if (this.disabled) return; let stop = false; for (let e = this; e; e = e.parent) for (const f of e.ls.click || []) f({ target: this, stopPropagation: noop, preventDefault: noop }); this.onclick?.(); }
+  closest(s) { for (let e = this; e; e = e.parent) if (e.tagName === 'BUTTON') return e; return null; }
+  get firstChild() { return this.children[0]; } animate() {} getContext() { return null; } blur() {}
+}
+const doc = { activeElement: null, createElement: t => new El(t), head: new El('head'), body: new El('body'), uiRoot: new El('div'), addEventListener: noop, exitPointerLock: noop };
+doc.getElementById = id => doc.uiRoot;
+
+const root = new URL('../', import.meta.url);
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { if (s === 'three') return { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true }; return next(s, c); }`));
+const ctx = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : noop), set: (t, k, v) => { t[k] = v; return true; } });
+const ce = doc.createElement; doc.createElement = t => { const e = ce(t); if (t === 'canvas') e.getContext = ctx; return e; };
+globalThis.matchMedia = () => ({ matches: false, addEventListener: noop });
+globalThis.document = doc; globalThis.window = globalThis; const keys = []; globalThis.addEventListener = (k, f) => { if (k === 'keydown') keys.push(f); }; globalThis.removeEventListener = (k, f) => { const i = keys.indexOf(f); if (i >= 0) keys.splice(i, 1); };
+globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
+Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
+const imp = p => import(new URL('js/' + p, root));
+const {G,V3,THREE}=await imp('core.js'),W=await imp('world.js'),C=await imp('city.js');
+const {DISTRICTS,buildDistrict}=await imp('districts.js');
+const {SURFACE_ROAD_PROPOSALS}=await imp('surface-road-plan.js'),{surfaceCuts,cutRailCollider,cutRailVisual}=await imp('surface-rails.js');
+const N=await imp('surface-network.js'),{roadPlan,roadHeight,roadEnvelope,overlapBox}=await imp('road.js');
+const {driveGround,makeGround}=await imp('ground.js');await imp('apron-transit.js');
+G.zone='city';G.quality=0;G.vehicles=[];
+G.places=DISTRICTS.map(d=>{const base=buildDistrict(d),live=buildDistrict(d,{surfaceRoads:true}),cuts=surfaceCuts(d.id);
+  assert.deepEqual(live.boxes,base.boxes.flatMap(b=>cutRailCollider(b,cuts)),'exactly the approved rail collider intervals change');
+  assert.deepEqual(live.pads,base.pads);assert.deepEqual(live.spots,base.spots);assert.deepEqual(live.nodes,base.nodes);assert.deepEqual(live.npcs,base.npcs);
+  return {...d,...live,x:(d.cx+.5)*320,z:(d.cz+.5)*320,zone:'city'};
+});
+W.addProvider('city',(x,z,r,out)=>{for(const p of G.places)if(Math.abs(p.x-x)<r+170&&Math.abs(p.z-z)<r+170)for(const b of p.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
+globalThis.gc?.();const beforeDeck=process.memoryUsage().heapUsed;N.ensureSurfaceRoads();globalThis.gc?.();const heapDeltaMB=+((process.memoryUsage().heapUsed-beforeDeck)/1048576).toFixed(2);const stats=N.surfaceRoadStats();assert.ok(stats.routes===6&&stats.colliders>6);
+for(const r of N.NETWORK_ROUTES){
+  const plan=roadPlan(r.points,{halfWidth:r.width/2,maxStep:4});
+  for(const row of plan.rows){
+    const [x,y,z]=row.center;
+    assert.ok(Math.abs(W.groundAt(x,y+.6,z)-y)<.08,`mounted surface at ${r.from} ${row.center}`);
+    if(!r.pedestrian)assert.ok(Math.abs(N.cityGroundSupport(x,z,y+.6)-y)<.08);
+  }
+}
+const pier=G.places.find(p=>p.id==='pier');
+const walk=N.NETWORK_ROUTES.find(r=>r.pedestrian);
+assert.ok(Math.min(...walk.points.map(p=>Math.abs(p[2]-pier.pads[0].z)))>14);
+assert.equal(N.cityGroundSupport(pier.pads[0].x,pier.pads[0].z,200),-Infinity,'Pier landing pad not drivable');
+const actualCutCount=G.places.reduce((n,p)=>n+surfaceCuts(p.id).length,0);assert.equal(actualCutCount,10);
+N.updateSurfaceRoads(V3(2400,30,800),0);
+const near=N.surfaceRoadStats();assert.ok(near.visible>0&&near.visible<near.batches);
+let disposals=0;for(const m of W.roots.city.children.filter(m=>m.isMesh)){m.geometry.addEventListener('dispose',()=>disposals++);}
+N.updateSurfaceRoads(V3(-20000,0,20000),0);assert.equal(N.surfaceRoadStats().visible,0);assert.equal(disposals,near.meshes);
+const peak={};for(const quality of [0,2]){let visible=0,triangles=0,meshes=0;for(const route of N.NETWORK_ROUTES)for(const row of roadPlan(route.points,{halfWidth:route.width/2,maxStep:100}).rows){N.updateSurfaceRoads(V3(...row.center),quality);const s=N.surfaceRoadStats();visible=Math.max(visible,s.visible);triangles=Math.max(triangles,s.triangles);meshes=Math.max(meshes,s.meshes);}peak[quality]={visible,triangles,meshes};}
+N.updateSurfaceRoads(V3(-20000,0,20000),0);
+assert.equal(N.surfaceRoute('halden','ward').length,5);
+const routes=N.NETWORK_ROUTES.filter(r=>!r.pedestrian);
+const results=[];
+for(const route of routes.flatMap(r=>[r,{...r,from:r.to,to:r.from,points:[...r.points].reverse()}])){
+  const p=route.points, first=p[0],second=p[1],yaw=Math.atan2(-(second[0]-first[0]),-(second[2]-first[2]));
+  const v=makeGround('apron-runabout','city',V3(first[0],first[1]+.74,first[2]),yaw);v.parked=false;
+  let leg=1,frames=0,maxFrames=Math.ceil(p.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-p[i][0],q[2]-p[i][2]),0)/.25)+4000;
+  for(;frames<maxFrames&&leg<p.length;frames++){
+    const target=p[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,dist=Math.hypot(dx,dz);
+    if(dist<(leg===p.length-1?3:3.5)){leg++;continue;}
+    const forward=V3(0,0,-1).applyQuaternion(v.q),cross=forward.x*dz/dist-forward.z*dx/dist,dot=(forward.x*dx+forward.z*dz)/dist;
+    const steer=Math.max(-1,Math.min(1,Math.atan2(cross,dot)*1.5));
+    driveGround(v,.05,{steer,throttle:dist<12||Math.abs(steer)>.3?.35:.85});
+    assert.ok(Number.isFinite(v.pos.y)&&Math.abs(v.pos.y-v.D.rest-N.cityGroundSupport(v.pos.x,v.pos.z,v.pos.y+1))<.15);
+  }
+  const end=p.at(-1),distance=Math.hypot(end[0]-v.pos.x,end[2]-v.pos.z);
+  results.push({from:route.from,to:route.to,leg,frames,distance:+distance.toFixed(2),pos:v.pos.toArray().map(n=>+n.toFixed(2))});
+  // Release fixture resources; no real save/ownership created.
+  v.group.removeFromParent();v.dispose?.();G.vehicles=G.vehicles.filter(o=>o!==v);
+  assert.ok(leg===p.length&&distance<3.1,JSON.stringify(results));
+}
+for(const route of routes){
+  const body={p:V3(...route.points[0]),v:V3(),w:.35,h:1.8,ground:true};
+  let leg=1,frames=0;
+  for(;leg<route.points.length&&frames<50000;frames++){
+    const t=route.points[leg],dx=t[0]-body.p.x,dz=t[2]-body.p.z,d=Math.hypot(dx,dz);
+    if(d<.3){leg++;continue;}
+    body.v.set(dx/d*8,-.2,dz/d*8);W.moveBody(body,.05);
+    assert.ok(body.ground&&Math.abs(W.groundAt(body.p.x,body.p.y+.3,body.p.z)-body.p.y)<.1,'walking stays on deck');
+  }
+  assert.equal(leg,route.points.length,`walked the full ${route.from}-${route.to} bridge`);
+}
+const body={p:V3(3200,150,-1135.5),v:V3(3,-.1,0),w:.35,h:1.8,ground:true};
+for(let i=0;i<365;i++){body.v.set(3,-.1,0);W.moveBody(body,.05);}
+assert.ok(body.p.x>3253&&Math.abs(body.p.y-150)<.1,'Pier pedestrian approach stays clear and supported');
+N.releaseSurfaceRoads();assert.equal(N.surfaceRoadStats().visible,0);assert.equal(N.surfaceRoadStats().colliders,0);
+console.log(JSON.stringify({stats,heapDeltaMB,peak,driven:results,pierWalk:body.p.toArray()}));
+const {districtGroundPath}=await imp('surface-path.js');
+for(const id of ['collegium','anchorage','glass']){
+  const p=G.places.find(p=>p.id===id),ends=SURFACE_ROAD_PROPOSALS.flatMap(r=>r.from===id?[r.points[0]]:r.to===id?[r.points.at(-1)]:[]);
+  if(id==='anchorage')ends.push([2390,30,730]);
+  for(let i=1;i<ends.length;i++){const path=districtGroundPath(p,ends[0],ends[i]);assert.ok(path,`district connector at ${id} is clear`);}
+}

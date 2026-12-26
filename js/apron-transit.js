@@ -6,20 +6,23 @@ import {buildRover,ROVER,WHEEL_R} from './khrover.js';
 import {groundRecord,claimGround} from './vehicle-state.js';
 import {removeVehicle} from './player.js';
 import {ui} from './ui.js';
-import {APRON_POINTS,apronSupport,APRON_HOME,APRON_OWNER,APRON_RETURN,APRON_COUNTER} from './apron-road.js';
+import {cityGroundSupport} from './surface-network.js';
+import {APRON_POINTS,APRON_HOME,APRON_OWNER,APRON_RETURN,APRON_COUNTER} from './apron-road.js';
 const type='apron-runabout',owner=APRON_OWNER;
 registerGround('city',type,{
   spec:{...ROVER,name:'Apron runabout',bodyHeight:3.4,max:18,boost:24},build:()=>buildRover(0x67948e),
-  support:apronSupport,maxRise:.55,maxDrop:.65,
+  support:cityGroundSupport,maxRise:.8,maxDrop:.85,
   animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;},
 });
 let vehicle=null,handle=null,markings=null;
 const owned=()=>groundRecord(G.flags,owner.planet,owner.id)?.type===type;
-const near=p=>Math.hypot(p.x-2390,p.y-30,p.z-812.5)<400;
+const near=(p,q=APRON_HOME.pos)=>Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2])<400;
+const parkedAt=()=>groundRecord(G.flags,owner.planet,owner.id)?.park?.pos||APRON_HOME.pos;
 const clearHandle=()=>{handle?.remove();handle=null;};
 function spawn(){if(!vehicle&&owned())vehicle=makeOwnedGround(type,'city',owner,APRON_HOME);}
-function updatePrompt(){
-  const away=vehicle?.parked&&vehicle.pos.distanceTo(V3(...APRON_HOME.pos))>5;
+function updatePrompt(pos){
+  if(!near(pos)){clearHandle();return;}
+  const away=owned()&&(vehicle?.parked?vehicle.pos.distanceTo(V3(...APRON_HOME.pos))>5:Math.hypot(...parkedAt().map((x,i)=>x-APRON_HOME.pos[i]))>5);
   const label=!owned()?'Claim apron runabout':away?'Recall apron runabout':null;
   if(handle?.label===label)return;
   clearHandle();
@@ -27,9 +30,9 @@ function updatePrompt(){
   handle=G.api.interact({zone:'city',pos:V3(...APRON_COUNTER),r:3,footOnly:true,label,f(){
     if(G.mode!=='foot'||G.zone!=='city')return;
     if(!owned()){claimGround(G.flags,owner.planet,owner.id,type);spawn();if(vehicle){G.api.save();ui.toast('Apron runabout registered. Board it nearby.','good');}}
-    else if(vehicle&&recallOwnedGround(vehicle,APRON_HOME)){G.api.save();ui.toast('Runabout returned to the apron bay.','good');}
+    else if((spawn(),vehicle)&&recallOwnedGround(vehicle,APRON_HOME)){G.api.save();ui.toast('Runabout returned to the apron bay.','good');}
     else ui.toast('The apron bay must be clear.','bad');
-    updatePrompt();
+    updatePrompt(V3(...APRON_COUNTER));
   }});
 }
 // Keep the overlay to a single batched mesh, at the existing deck surface.
@@ -46,18 +49,20 @@ export function releaseApronTransit(){
   if(vehicle){if(vehicle.parked)recordGroundParking(vehicle);removeVehicle(vehicle);vehicle=null;}
 }
 export function updateApronTransit(pos){
-  if(G.zone!=='city'||!near(pos)){if(vehicle||handle)releaseApronTransit();return;}
-  spawn();updatePrompt();
+  if(G.zone!=='city'){if(vehicle||handle)releaseApronTransit();return;}
+  if(vehicle&&vehicle!==G.veh&&!near(pos,vehicle.pos.toArray())){if(vehicle.parked)recordGroundParking(vehicle);removeVehicle(vehicle);vehicle=null;}
+  if(owned()&&near(pos,parkedAt()))spawn();
+  updatePrompt(pos);
 }
 export function apronMap(layer){
-  const item=(id,name,coords,blurb)=>{const p=V3(...coords);return {id,name,x:p.x,y:p.y,z:p.z,p,layer,kind:'place',noTaxi:true,blurb};};
+  const at=typeof layer==='function'?layer:()=>layer;
+  const item=(id,name,coords,blurb)=>{const p=V3(...coords);return {id,name,x:p.x,y:p.y,z:p.z,p,layer:at(p.y),kind:'place',noTaxi:true,blurb};};
   const places=[item('apron:bay','Anchorage runabout bay',APRON_HOME.pos,'Claim or recall your ground-only vehicle here.'),item('apron:end','Anchorage apron turnaround',APRON_RETURN,'Turn or park at the end of the marked service lane.')];
-  if(owned())places.push(item('apron:vehicle','Your apron runabout',vehicle?.pos.toArray()||groundRecord(G.flags,owner.planet,owner.id)?.park?.pos||APRON_HOME.pos,'Your saved ground vehicle.'));
-  return {places,roads:[{layer,points:APRON_POINTS.map(([x,y,z])=>[x,z]),name:'Anchorage service lane'}]};
+  if(owned())places.push(item('apron:vehicle','Your apron runabout',vehicle?.pos.toArray()||groundRecord(G.flags,owner.planet,owner.id)?.park?.pos||APRON_HOME.pos,'Your saved surface ground vehicle.'));
+  return {places,roads:[{layer:at(30),points:APRON_POINTS.map(([x,y,z])=>[x,z]),name:'Anchorage service lane'}]};
 }
 export function apronDirections(me,dest){
-  if(G.mode!=='drive'||G.veh?.type!==type)return null;
-  if(!dest.id?.startsWith('apron:'))return {steps:['Park and get out; the runabout stays on the Anchorage service lane.'],legs:[]};
+  if(G.mode!=='drive'||G.veh?.type!==type||!near(me)||!near(dest)||!dest.id?.startsWith('apron:'))return null;
   const d=Math.round(Math.hypot(me.x-dest.x,me.z-dest.z));
   return {steps:[`Drive about ${d} m along the marked lane.`],legs:[{place:'anchorage',pts:[[me.x,me.z],[dest.x,dest.z]]}]};
 }

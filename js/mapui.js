@@ -230,7 +230,7 @@ export function mapScreen(o, kit) {
     x.lineWidth = 1;
     for (const a of areas) if (!onLayer(a)) { x.setLineDash([4, 4]); rect(a.geo.bounds, 'rgba(95,208,200,.04)', 'rgba(95,208,200,.22)'); x.setLineDash([]); }
     for (const a of areas) if (onLayer(a)) placeShape(x, a, k, X, Y, rect);
-    if (city) for (const r of geo.roads || []) if (onLayer(r)) { x.save(); x.strokeStyle = '#6eaaa1'; x.lineWidth = 3; x.beginPath(); r.points.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b))); x.stroke(); x.restore(); }
+    if (city) for (const r of geo.roads || []) if (onLayer(r)||r.layers?.includes(layer)) { x.save(); x.strokeStyle = r.pedestrian?'#c8b888':'#6eaaa1'; x.lineWidth = 3; x.beginPath(); r.points.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b))); x.stroke(); x.restore(); }
     // lifts, stairs and doors between levels
     const liftLabels = []; if (city && k > .06) for (const c of geo.conns || []) if (c.kind !== 'walk') conn(x, c, k, X, Y, liftLabels);
     if (city && k > .7) for (const d of geo.doors || []) if (onLayer(d)) { const px = X(d.x), py = Y(d.z); door(x, px, py); pts.push([px, py, { ...d, name: d.label, what: 'Entrance' }, 4]); }

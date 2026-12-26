@@ -113,7 +113,7 @@ export function resetAircraftForSpawn() {
 export function makeRover(pos, yaw) { const v = makeGround('rover', 'kharuun', pos, yaw); v.rover = true; return v; }
 export function enterRover(v) {
   if (G.mode !== 'foot' || !v?.ground || !v.parked || v.zone !== G.zone) return;
-  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
+  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; inp.thr=null; G.mode = 'drive'; camS.q.copy(cam.quaternion);
   v.group.add(rig); rig.position.set(0, v.D.seatY - .55, .3); rig.rotation.set(0, Math.PI, 0); rig.visible = true;
   audio.sfx('dock'); audio.engine(true, 0, 'car');
 }
@@ -140,9 +140,12 @@ export function exitRover() {
   const parked = recordGroundParking(v);
   const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl); else if (parked) G.api.save?.();
 }
+// Touch stick overrides the forward slider while reversing or feathering
+// speed; a new boarding clears a previous aircraft/vehicle's slider.
+export const groundThrottle = i => i.touch && i.thr != null && Math.abs(i.ty || 0)<.15 ? i.thr : i.y;
 function driveRover(dt) {
   const v = G.veh, D = v.D;
-  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: inp.touch && inp.thr != null ? inp.thr : inp.y, boost: down('boost') });
+  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: groundThrottle(inp), boost: down('boost') });
   audio.engine(true, clamp(Math.abs(speed) / D.boost, .08, 1), 'car');
 }
 
