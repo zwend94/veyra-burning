@@ -2,6 +2,17 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
+## Start here: where things stand on 2026-12-26 (for Codex or any new session)
+
+Check every line against `git log origin/main` and the open pull requests; where they differ, Git wins.
+
+- `main` is at `dd56443`: pull request 47 (Living RPG, merged at `54972fc`) and pull request 48 (world map overhaul) are both on it and live. The "Work in progress" section below was written before 47 merged: its "not merged, not deployed" lines are out of date, and its test results and open checks still stand.
+- Branches `feature/living-rpg` and `fix/world-map-usability` hold nothing that is not on `main`; they were not deleted.
+- Open: pull request 49 (`docs/connected-world-roadmap`), documentation only, adding the Connected World and ground transportation milestone at step 4 of `ROADMAP.md`'s master sequence. It waits for the owner's own review; do not merge it.
+- The latest cloud sessions had no browser. The full suite has not run on current `main`, and the map overhaul and much of the Living RPG work have not been played in one (below, and pull request 48's description). The first job for a session with Chromium is `docs/BROWSER_VERIFICATION.md`, then the full suite against `tests/baseline.json`, recorded in `QA_REPORT.md`.
+- Then, in the owner's order (`ROADMAP.md`, "Master development sequence"): step 2 the first-time player experience, step 3 the extensible universe architecture, step 4 Connected World and ground transportation, step 5 Milestone 8. Each is planning only until the owner authorizes it.
+- Never push or merge to `main` without the owner's word: it deploys the public site. The private claude.ai copy is updated separately (`CLAUDE.md`, "Publishing"). On 2026-12-26 at 02:55 UTC it matched `main` at `dd56443`, checked by file hash on every game file pull request 48 changed plus `index.html`, `sw.js` and `js/missions.js`; recheck before relying on it.
+
 ## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
 Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
@@ -40,7 +51,7 @@ Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it aga
 3. Done 2026-12-26: one independent code review (no browser). Its confirmed findings are fixed, and the owner's decisions on the other four are built (`docs/LIVING_RPG.md`, "Owner's decisions on the first review"). A second review after the browser pass is still due.
 4. Full suite against the baseline above, budgets (blocked here: no browser; `docs/BROWSER_VERIFICATION.md`); record in `QA_REPORT.md`; add the new tests to the commands in `CLAUDE.md`.
 5. Replace the pull request's description with the full report and ask the owner whether to watch it.
-6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
+6. Then the first-time player experience (`ROADMAP.md`), then the extensible universe architecture milestone (`ROADMAP.md`), then Connected World and ground transportation (`ROADMAP.md`, step 4, placed by the owner on 2026-12-26; planning only, no audit or `docs/GROUND_TRANSPORT.md` yet), then Milestone 8 (`docs/LIVING_RPG.md`; no audit or spec `docs/FLEET_ORBIT.md` yet).
 
 ## State
 
