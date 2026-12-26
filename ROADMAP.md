@@ -133,6 +133,8 @@ The look is defined in `docs/ART_BIBLE.md` (direction approved 24 December 2026)
 | 9 | Combat effects and cinematics | Impacts by material, Hush distortion, shields, explosions | Fights |
 | 10 | Interface and final polish | HUD quieting, in-world screens | Everywhere |
 
+HUD quieting: draft PR #56 starts collapsible objectives only; mobile notification coordination, adaptive modes and viewport/gameplay verification remain incomplete (`HANDOFF.md`, adaptive mobile HUD).
+
 **Gate.** The owner chose to start before release stabilization lands (24 December 2026), so the interim gate is "no scene worse than the recorded baseline". `main` is still over two budget limits (`QA_REPORT.md`, "Art bible baseline"). Limits are not raised.
 
 **Status, 24 December 2026.**

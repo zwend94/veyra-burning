@@ -117,6 +117,33 @@ function bar(parent, name, kind) {
   const r = $('div', 'bar ' + kind, parent), l = $('span', 'lab', r, name), t = $('i', 'trk', r), f = $('i', 'fill', t), v = $('span', 'val', r);
   return { r, l, f, v, set(frac, val) { sty(f, 'transform', `scaleX(${clamp(frac || 0, 0, 1).toFixed(3)})`); if (val != null) txt(v, val); cls(r, 'low', frac < 0.3); } };
 }
+// Presentation only: mission state, markers and rewards never depend on this tracker.
+function objectiveTracker(parent, panel, label) {
+  const restore = button(parent, label, 'btn small objective-restore', () => paint(true));
+  parent.insertBefore(restore, panel);
+  const close = button(panel, 'Hide', 'btn small objective-hide', () => paint(false));
+  close.setAttribute('aria-label', 'Collapse ' + label.toLowerCase());
+  let key = '', present = false, timer;
+  function paint(expanded) {
+    clearTimeout(timer);
+    show(panel, present && expanded); show(restore, present && !expanded);
+    restore.setAttribute('aria-expanded', String(present && expanded));
+    if (present && expanded) timer = setTimeout(() => paint(false), 6500);
+  }
+  // Keep interactions on these controls out of the engine's window input handlers.
+  for (const el of [panel, restore]) {
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup'])
+      el.addEventListener(type, e => e.stopPropagation());
+  }
+  return value => {
+    present = !!value;
+    // Distances and progress counters update every frame; only new instructions reopen the card.
+    const next = value ? JSON.stringify([value.title, value.text]) : '';
+    if (next !== key) { key = next; paint(present); }
+    else if (!present) paint(false);
+  };
+}
+
 function buildHud() {
   const h = hudEl, o = {};
   o.vig = $('div', 'vig', h);
@@ -133,6 +160,8 @@ function buildHud() {
   const tl = $('div', 'tl', h);
   o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj); o.ohint = $('span', 'hint', o.obj);
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
+  o.trackObjective = objectiveTracker(tl, o.obj, 'Mission');
+  o.trackJob = objectiveTracker(tl, o.job, 'Side objective');
   // a tip for a new player (coach.js); tapping or clicking it puts it away for good
   o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { coachDismiss(); show(o.tip, false); });
   o.tipx.tabIndex = -1; o.tipx.setAttribute('aria-label', 'Hide this tip');
@@ -264,8 +293,8 @@ function hud(s) {
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
 
   const ob = s.objective, jb = s.job;
-  show(o.obj, ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
-  show(o.job, jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
+  o.trackObjective(ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
+  o.trackJob(jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
   const tp = s.tip; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
   if (tp) { const k = tp.id + tp.keys.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tip.dataset.id = tp.id; o.tipk.textContent = ''; for (const [key, what] of tp.keys) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
   txt(o.zone, s.zoneName);
