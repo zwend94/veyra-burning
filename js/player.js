@@ -98,7 +98,16 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
 function setBox(v) { if (v.ground) return setGroundBox(v); const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
 addWorldProvider((zn, x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
-export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
+export function removeVehicle(v) {
+  v.group.removeFromParent();
+  const i = G.vehicles.indexOf(v);
+  if (i >= 0) { G.vehicles.splice(i, 1); if (v.ground) v.dispose?.(); }
+}
+// Content owns ground vehicle parking/lifecycle. A ship recovery or same-zone
+// reload must not remove a newly restored rover and leave stale board handles.
+export function resetAircraftForSpawn() {
+  for (const v of [...G.vehicles]) if (!v.ground && (v.owned || !v.home)) removeVehicle(v);
+}
 // ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
 // Legacy factory name for the existing tests/content; new planet types call makeGround.
 export function makeRover(pos, yaw) { const v = makeGround('rover', 'kharuun', pos, yaw); v.rover = true; return v; }

@@ -2,6 +2,13 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Final PR #57 stabilization checkpoint
+
+- Base `c912686`. All 29 deterministic jobs passed `node tests/suite.cjs --tier=1 node- --json` (37.1 s, zero failures, timeouts or uncompleted jobs). New road fixtures test exact copied wall cuts, 685.61 m surveyed route/12.15% grade, 29 clear candidate piers, 7.99 m conservative drain clearance, clear turnaround and pedestrian connection, and four unmounted mesh batches with exact shared seams. No in-game road or portal geometry changed.
+- Reproduced ground recovery lifecycle flaw in code: ship spawn cleanup removed the rover just restored by the surface load, leaving its content-owned handles stale. `resetAircraftForSpawn` now leaves ground vehicle lifecycle to content; real Kharuun scene regression verifies the restored rover survives aircraft recovery. The Dustrunner's unused wheel geometry allocation is removed; private chassis/tyre geometry and tyre material dispose exactly once per removal, shared hull material stays live. Node disposal event assertions pass.
+- Hardware acceptance harness is opt-in via `VB_HARDWARE=1`, rejects software/unreported renderer and missing heap in hardware budget mode. Node classifier fixture passes; browser path not run. The default software-rendered test behavior and all numerical ceilings are unchanged.
+- This is the final feature-stabilization checkpoint of draft PR #57. Future feature work belongs on dependent `feature/connected-world`; PR #57 is frozen for outstanding browser/hardware acceptance and demonstrated release-critical fixes only. No merge, production deployment, or changed baseline. See [HANDOFF.md](HANDOFF.md#connected-world-browser-and-budget-gate) for exact commands and [GROUND_TRANSPORT.md](docs/GROUND_TRANSPORT.md) for proposed portal approvals.
+
 ## City descriptor memory checkpoint (PR #57)
 
 - Base `4b51ea1`. Reproduced excess retained JS heap in the real city generator: a 48×48 cell sweep retained **828,829 facade rows** even without requesting detail (mobile quality never draws them). With `node --expose-gc tests/city-cache.mjs --profile` on the unchanged implementation, the forced-GC heap delta was 164.99 MB; the same sweep on the patch retained zero facade rows from base requests and measured 10.99 MB. Both generated 81,967 base rows. Eight fixed SHA-256 descriptor hashes (base, collision, ad, detail, hologram) match the old generator before and after eviction.

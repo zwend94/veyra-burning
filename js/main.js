@@ -9,7 +9,7 @@ import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR }
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
-import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, removeVehicle, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
+import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, resetAircraftForSpawn, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
@@ -219,7 +219,7 @@ function setZone(z) {
   audio.ambience(z);
 }
 function spawnAt(id, savedZone) {
-  G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); for (const v of [...G.vehicles]) if (v.owned || !v.home) removeVehicle(v); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }

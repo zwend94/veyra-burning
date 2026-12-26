@@ -36,13 +36,22 @@ export function buildRover(color = 0xb08a5a) {
 
   const chassis = K.build({ mat: mats.hull }); g.add(chassis);
 
-  const wheelGeo = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_W, 12), wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+  const wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
   const tyre = new Kit(); tyre.cyl(0, 0, 0, WHEEL_R, WHEEL_R, WHEEL_W, 0x1c1a18, { seg: 12 }); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; tyre.box(Math.cos(a) * WHEEL_R, 0, Math.sin(a) * WHEEL_R, .05, WHEEL_W * 1.02, .14, 0x100f0e, { ry: -a }); } tyre.cyl(0, 0, 0, WHEEL_R * .42, WHEEL_R * .42, WHEEL_W * 1.03, 0x8a8278, { seg: 8 });
   const tg = tyre.build({ mat: wm, cast: false }); tg.rotation.z = Math.PI / 2;
   const wheels = [[-1.05, .6, 1.55], [1.05, .6, 1.55], [-1.12, .56, -.1], [1.12, .56, -.1], [-1.05, .58, -1.55], [1.05, .58, -1.55]].map(([x, y, z]) => {
     const w = tg.clone(true); w.position.set(x, y, z); g.add(w); return w;
   });
-  return { group: g, wheels, chassis };
+  // Wheels share the tyre geometry; materials from mats are shared across
+  // the whole game and must not be disposed with this model.
+  const geometry = new Set();
+  g.traverse(o => { if (o.geometry) geometry.add(o.geometry); });
+  let disposed = false;
+  return { group: g, wheels, chassis, dispose() {
+    if (disposed) return; disposed = true;
+    for (const geo of geometry) geo.dispose();
+    wm.dispose();
+  } };
 }
 
 // Content owns its model and wheel motion; Kharuun supplies continuous terrain.

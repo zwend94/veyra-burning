@@ -16,9 +16,9 @@ Object.assign(globalThis, {
   document: any(), addEventListener: noop,
   matchMedia: () => ({ matches: false, addEventListener: noop }),
 });
-const { G, THREE, V3 } = await import('../js/core.js');
+const { G, THREE, V3, mats } = await import('../js/core.js');
 await import('../js/khrover.js'); // Kharuun content registration, normally loaded by kharuun.js
-const { P, initPlayer, makeRover, enter, enterRover, exitRover, removeVehicle, hardFoot } = await import('../js/player.js');
+const { P, initPlayer, makeRover, enter, enterRover, exitRover, removeVehicle, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { driveGround, registerGround, groundFor, groundTypes, makeGround } = await import('../js/ground.js');
 const { ui } = await import('../js/ui.js');
@@ -70,7 +70,17 @@ assert.ok(rover.pos.z < startZ && rover.wheels[0].rotation.x !== startWheel && r
 assert.ok(Math.abs(rover.pos.y - rover.D.rest) < 1e-6);
 exitRover();
 assert.equal(G.mode, 'foot');
-removeVehicle(rover);
+const ownGeo=new Set(), sharedDisposed=[];
+rover.group.traverse(o=>{if(o.geometry) ownGeo.add(o.geometry);});
+const disposed=new Map([...ownGeo].map(g=>[g,0]));
+for(const g of ownGeo)g.addEventListener('dispose',()=>disposed.set(g,disposed.get(g)+1));
+const tyreMat=rover.wheels[0].children[0].material;let tyreDisposals=0;
+tyreMat.addEventListener('dispose',()=>tyreDisposals++);
+const sharedListener=()=>sharedDisposed.push(true);mats.hull.addEventListener('dispose',sharedListener);
+removeVehicle(rover);removeVehicle(rover);
+assert.ok([...disposed.values()].every(n=>n===1),'each owned geometry disposed once, including shared tyres');
+assert.equal(tyreDisposals,1);assert.deepEqual(sharedDisposed,[]);
+mats.hull.removeEventListener('dispose',sharedListener);
 console.log('ok    Dustrunner factory drives, boosts and animates its wheels on flat terrain');
 console.log('ok    Dustrunner dismount beside a wall, blocked on all sides, and after clearing the exit');
 
@@ -199,6 +209,12 @@ G.api = {
 K.ensureBuilt(); K.ensureBuilt();
 const liveRover = () => G.vehicles.filter(v => v.groundOwner?.id === 'dustrunner');
 assert.equal(liveRover().length, 1);
+const restored=liveRover()[0], transient={group:new THREE.Group(),owned:true};
+roots.kharuun.add(transient.group);G.vehicles.push(transient);
+resetAircraftForSpawn();
+assert.ok(!G.vehicles.includes(transient));
+assert.equal(liveRover()[0],restored,'ship recovery does not discard the restored ground vehicle');
+assert.equal(restored.group.parent,roots.kharuun);
 assert.equal(G.handles.filter(h => h.label === 'Board the Dustrunner').length, 1);
 assert.equal(groundRecord(G.flags, 'kharuun', 'dustrunner').type, 'rover');
 const parkedAt = [20, 0, -34], rv = liveRover()[0];

@@ -17,7 +17,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 
 ## Status
 
-The master sequence below sets priority. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
+The master sequence below sets priority. PR #57 is frozen at its deterministic stabilization checkpoint; new Connected World feature work starts on a dependent branch. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
 
 ## The original fantasy (working names, all open to change)
 
@@ -336,7 +336,7 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 - Saves: a format 2 save from before the milestone loads (`saves.mjs`, `saves.cjs`), and owned ground vehicles survive save and reload.
 - Browser gameplay verification with screenshots is required before the milestone, or any item of it, is called done. A session without a browser can write and unit-check code but cannot finish an item.
 
-**Corridor and baseline status.** The owner approved Footings–Undercroft for detailed alignment. The [measured candidate](docs/GROUND_TRANSPORT.md#detailed-alignment) uses the existing lifts and a perimeter turnaround. Approval of the specific wall openings and the applicable budget baseline are tracked in the handoff. Full suite and browser acceptance remain required.
+**Corridor and baseline status.** The owner approved Footings–Undercroft for detailed alignment. The [measured candidate](docs/GROUND_TRANSPORT.md#detailed-alignment) uses the existing lifts and a perimeter turnaround. The exact portal cuts, turnaround, drain span, candidate supports and reusable unmounted mesh/surface components pass deterministic clearance checks; approval of the two openings and applicable budget baseline remain tracked in the handoff. Full suite and browser acceptance remain required.
 
 ### Fleet, vehicle and orbital expansion
 

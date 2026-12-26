@@ -8,6 +8,12 @@ Newest first. "Live" means on `main`.
 - Register Veyra and Kharuun travel destinations, atmospheric transitions and surface lifecycle callbacks. Add travel smoke coverage and update test fixtures.
 - Reconcile the active documentation and move superseded handoffs and local-model instructions to the archive. See [QA_REPORT.md](QA_REPORT.md#consolidated-development-pr-57) for verification.
 
+- Preserve Kharuun Acts 1–2 campaign state and payouts, format-2 scoped recovery destinations, independent orbit registration and public/faction-aware fleet offer foundations.
+- Share ground vehicle factory, ownership, parking and recall; preserve restored rovers during aircraft recovery and dispose their private model resources.
+- Bound city descriptor caches, retain facade detail only when rendered nearby, and release city caches on departure; deterministic seed and collision parity preserved.
+- Add unmounted road strip, mesh batch and portal-cut tools and verify the surveyed Footings–Undercroft proposal. No new road geometry or portal openings.
+- Final stabilization: all 29 deterministic jobs passed; browser/gameplay and hardware budgets pending. Feature work moves to `feature/connected-world`; PR #57 remains draft and frozen except verified release fixes. Nothing released to main.
+
 ## Merged since PR #46
 
 - PR #47 integrated the Living RPG factions, progression, Kindling storyline and relationship prototype.

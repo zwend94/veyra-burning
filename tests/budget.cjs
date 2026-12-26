@@ -45,7 +45,7 @@ async function pass([name, o, q]) {
       const over = KEYS.filter(k => r[k] != null && r[k] > L[k]);
       ok(!over.length, `${name.padEnd(8)}${s.padEnd(26)} draws ${String(r.draws).padStart(4)}  ktris ${String(r.ktris).padStart(5)}  geo ${String(r.geometries).padStart(4)}  tex ${String(r.textures).padStart(3)}  heap ${r.heapMB == null ? 'n/a' : r.heapMB + 'MB'}` + (over.length ? `  over: ${over.join(', ')}` : ''));
     }
-    if (rows.some(([, r]) => r.heapMB == null)) console.log(`UNAVAILABLE ${name} heap: the browser reports no performance.memory, so the ${L.heapMB} MB heap limit was not checked`);
+    if (rows.some(([, r]) => r.heapMB == null)) { if (process.env.VB_HARDWARE === '1') bad++; console.log(`UNAVAILABLE ${name} heap: the browser reports no performance.memory, so the ${L.heapMB} MB heap limit was not checked`); }
     fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
     fs.writeFileSync(path.join(__dirname, 'shots', `budget-${name}.json`), JSON.stringify(Object.fromEntries(rows), null, 1));
     ok(!p.errs.length, `${name} no page errors`);

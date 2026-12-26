@@ -2,6 +2,7 @@
 // open({ live: true }) keeps the game's own requestAnimationFrame loop running instead (tests/live.cjs).
 // Every page's uncaught errors are counted: a process that opened a page and saw one exits 1, whatever the test checked.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { hardwareRenderer } = require('./gpu-check.cjs');
 const ROOT = path.join(__dirname, '..'), SHOTS = path.join(__dirname, 'shots');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise(done => {
@@ -14,7 +15,8 @@ const pages = [];
 process.on('exit', () => { const n = pages.reduce((a, p) => a + p.errs.length, 0); if (n) { console.log(`FAIL  ${n} uncaught page error${n > 1 ? 's' : ''} during the run`); process.exitCode = 1; } });
 exports.open = async (o = {}) => {
   fs.mkdirSync(SHOTS, { recursive: true });
-  const srv = await serve(), args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
+  const hardware = process.env.VB_HARDWARE === '1';
+  const srv = await serve(), args = hardware ? ['--ignore-gpu-blocklist', '--no-sandbox'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
   b.on('disconnected', () => srv.close());
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.tap }); // o.dpr: 2 for pictures people will look at; o.tap: real touch events, so p.tap works
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); }); pages.push(p);
@@ -24,6 +26,17 @@ exports.open = async (o = {}) => {
   if (o.touch) await p.addInitScript(() => { const mm = matchMedia.bind(window); window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/`);
   await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  if (hardware) {
+    const renderer = await p.evaluate(() => {
+      const gl = VB.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
+    });
+    console.log('GPU', renderer || 'unavailable');
+    if (!hardwareRenderer(renderer)) {
+      await b.close();
+      throw new Error('Hardware verification unavailable: WebGL reported a software or unknown renderer');
+    }
+  }
   p.sim = (s, dt = 1 / 60) => p.evaluate(([s, dt]) => { for (let i = 0, n = Math.round(s / dt); i < n; i++) VB.step(dt); }, [s, dt]);
   p.shot = async n => { await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); };
   return [b, p];
