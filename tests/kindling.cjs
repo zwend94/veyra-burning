@@ -83,7 +83,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     ok(fled.ships && fled.after === fled.step && fled.title === 'The Commander\'s Arithmetic' && fled.at === 1, `flying away does not count as winning ${JSON.stringify(fled)}`);
     const chose = await p.evaluate(() => A.drive([/Take it to Keelside/], () => !!A.state().pick.cargo));
     ok((await state()).pick.cargo === 'take', `the escort is beaten by input and the choice made ${JSON.stringify(chose)}`);
-    await p.evaluate(() => VB.G.api.save()); await p.reload(); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
+    await p.evaluate(() => VB.G.api.save()); await p.reload({ waitUntil: 'commit' }); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
     if (await p.locator('.slots button').count()) await p.locator('.slots button').first().click();
     await p.waitForTimeout(800); await inject();
     const back = await state();

@@ -4,7 +4,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
   const [b, p] = await open(); let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
   const K = n => 'veyra-burning-2-slot' + n, read = n => p.evaluate(k => JSON.parse(localStorage.getItem(k)), K(n));
   const boot = () => p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
-  const reload = async () => { await p.reload(); await boot(); };
+  const reload = async () => { await p.reload({ waitUntil: 'commit' }); await boot(); };
   const beat = () => p.waitForTimeout(250); // menus ignore input for their first 180 ms
   const btn = async t => { await beat(); await p.locator('button', { hasText: t }).last().click(); };
   const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });

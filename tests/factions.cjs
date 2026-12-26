@@ -110,7 +110,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     await p.click('.char [data-k="close"]'); await playing();
 
     await p.evaluate(() => { VB.G.api.save(); });
-    await p.reload(); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
+    await p.reload({ waitUntil: 'commit' }); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
     // a slot list may sit between Continue and the game
     if (await p.locator('.slots button').count()) await p.locator('.slots button').first().click();
     await playing(); await inject();

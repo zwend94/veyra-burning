@@ -153,7 +153,7 @@ require('./lib.cjs').run(async p => {
 
   // 6: save, reload, and find Kharuun progress as it was
   await p.go(() => VB.G.api.save());
-  await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   await p.click('text=Continue'); await wait(600); await addBot();
   const restored = await p.go(() => ({ zone: VB.G.zone, mode: VB.G.mode, step: VB.G.flags.kharuun?.step, place: VB.G.api.placeAt(VB.P.pos)?.id, credits: VB.G.credits }));
   p.ok(restored.zone === 'kharuun' && restored.step === 5 && restored.place === 'ashwater', 'a reload keeps Kharuun progress: ' + JSON.stringify(restored));

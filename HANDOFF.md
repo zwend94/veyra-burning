@@ -2,6 +2,14 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
+## Work in progress: consolidated development
+
+- Branch `codex/consolidated-development` starts at `origin/main` commit `1acd733`. Draft [PR #57](https://github.com/zwend94/veyra-burning/pull/57) carries both implementation checkpoints. The earlier takeover, Living RPG, map and adaptive HUD PRs are already integrated into the baseline.
+- Living RPG. Active jobs now keep independent bonus eligibility in format 2 saves. Signing with a faction during a job clears that eligibility. Existing jobs without the field retain membership-based resume behavior. Kharuun trip and fight recovery have existing deterministic coverage. See the consolidated entry in `QA_REPORT.md` for remaining browser verification.
+- Universe architecture. `js/universe.js` registers planetary flight boundaries, orbital map entries, transition and surface lifecycle callbacks. `js/veyra.js` and `js/kharuun.js` register the existing travel behavior. Kharuun supplies its settlements and local campaign update via its registration. The existing save keys and zone IDs remain in use.
+- Resume with `node tests/suite.cjs --tier=2 factions kindling saves kharuun kharuun2 --json` in hardware-backed Chromium. Use `docs/BROWSER_VERIFICATION.md` for outstanding contracts, endings, merchant consequences and touch coverage. After the Living RPG browser gate, run `node tests/planet-travel.cjs` for the registration smoke check, then finish campaign dispatch in `js/missions.js` and `js/main.js` and add the orbital environment interface around `js/space.js`, `js/orbittraffic.js` and `js/world.js`. Preserve format 2 compatibility and use `tests/mapdata.mjs`, `tests/orbital.mjs` and the Kharuun browser fixtures.
+- For connected ground transport, start with the Dustrunner factory and provider in `js/player.js` and `js/khrover.js`, then use the surveyed corridor in `docs/GROUND_TRANSPORT.md` once its alignment and budget baseline are settled. Fleet expansion follows the ground ownership contract. The existing primitives are in `js/fleet.js`, `js/hangar.js`, `js/space.js` and `js/orbittraffic.js`.
+
 ## Start here: Codex takeover
 
 - Review branch `codex/veyra-takeover` starts at `877e819`, confirmed against `origin/main`. Draft PR [#52](https://github.com/zwend94/veyra-burning/pull/52) carries the verified checkpoints. The connector can write to GitHub when direct workspace credentials return 403. PRs 47 (Living RPG), 48 (map), 49 (Connected World roadmap), 50 (first-time player experience) and 51 (handoff update) are merged. The branch sections below preserve the earlier handoffs.

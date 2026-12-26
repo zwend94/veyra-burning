@@ -289,6 +289,8 @@ Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-
 
 **The Convergence** (provisional title). A fourth campaign, begun only once the three planetary campaigns are substantially complete, drawing on their persistent outcomes: governments, faction membership, rank and standing, alliances and betrayals, relationships, economic choices, discoveries, specialisation and progression, owned vehicles, ships and gear, and major decisions. Possible phases: fractured worlds, unlikely alliances, gathering forces, convergence, a new political order. It must allow genuinely different resolutions, leave a playable universe afterwards and never close the universe to later planets or campaigns. A cross-campaign consequence matrix is written before any of it is built.
 
+**Consolidated branch status ([PR #57](https://github.com/zwend94/veyra-burning/pull/57)).** Living RPG integration has a contract reward persistence fix and targeted deterministic coverage. Browser acceptance remains open. Universe architecture has an integrated planetary destination and surface lifecycle registry. Orbital environments, complete campaign dispatch, and shared vehicle and fleet registration remain open. Connected World and fleet expansion have no implementation checkpoint on this branch. See `HANDOFF.md` and `QA_REPORT.md` for continuation and evidence.
+
 ### Extensible universe architecture
 
 Step 3 of the master sequence: after the first-time player experience, before Connected World and ground transportation (step 4) and major fleet and orbital expansion. The standing rule it serves is `CONTRACT.md`, "Universe modularity".

@@ -2,6 +2,15 @@
 
 The authority for verified results. Only results from runs that were seen are marked passed. Rendering here is in software, so nothing in this file says anything about real frame rates.
 
+## Consolidated development (PR #57)
+
+- **Living RPG, `e4ebd8c`.** Targeted baseline Tier 1 passed 7 of 7. The expanded `node tests/jobflight.mjs` passed, including exact payout comparisons with and without reloading after a resignation, and the corresponding eligible independent case. The saved field is optional in format 2.
+- **Tier 2 on `e4ebd8c`.** `node tests/suite.cjs --tier=2 factions kindling kharuun saves --json` used Playwright Chromium Headless Shell with SwiftShader. Factions reached the standing gate, signed up at Tamsin and accepted Dead Drops on both attempts. Both attempts timed out during drop collection (170 seconds each). The first saves attempt reached reload with RPG state, import and slot checks passing, then timed out waiting for a page load. The retry also timed out on reload. Kindling and both Kharuun jobs were interrupted during closeout. No complete browser verdict from that run.
+- **Planetary travel, `1c68681`.** `node tests/planet-travel.cjs` passed in Chromium at low graphics quality. The fixture checked both orbit destinations, crossed both planets' registered boundaries, and checked that Kharuun's NPC handles load and unload on the round trip. It sets the ship near each boundary. The full input-driven skip, landing, campaign and return remain open.
+- **Tier 1 on the architecture checkpoint.** `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` passed 22 of 22, including syntax, all deterministic jobs, and runner infrastructure.
+- **Harness.** Node map and hangar checks found that the fake DOM lacked the insertion method used by the objective tracker on the baseline. The affected fixtures now implement that method. Browser reload helpers now wait for navigation commit followed by the existing game-ready assertion, matching the onboarding harness. Tests retain their gameplay assertions.
+- Hardware-backed live checks, touch faction and ending coverage, the connected world and fleet acceptance checks, and the full release tier remain open. No baseline changed.
+
 ## Testing workflow efficiency
 
 - The bare suite command ran syntax only. A Tier 1 fixture ran syntax and `node-fleet` and emitted valid JSON with artifact paths. `node tests/infra.cjs --e2e` passed, including filter validation, timeout reporting with both attempt logs, flaky and interruption controls, and baseline protection on disposable copies.
