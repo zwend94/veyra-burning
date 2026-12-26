@@ -8,19 +8,19 @@ Continuity record for whoever resumes. Check it against `git log origin/feature/
 
 **Resume:** check out `feature/living-rpg` (cut from `main` at `e1f4b0d`), read `docs/LIVING_RPG.md` (assignment and design), then this section.
 
-**Completed:** Milestone 1: the assignment, five specs, decisions for the owner and the acceptance plan are in `docs/LIVING_RPG.md`. `AGENTS.md` added.
+**Completed:** Milestone 1 (specs, `docs/LIVING_RPG.md`). Milestone 2, logic: `js/factions.js` (membership, ranks, perks, leaving, expulsion, amends, greetings), its merchant effects in `js/commerce.js`, eight faction gear pieces and their stock, `fac`/`rel`/`arc` save tables. `AGENTS.md` added.
 
-**State:** no game code changed.
+**State:** Implemented and tested in Node, **not yet integrated**: nothing in the game calls `join`, `promote` or `greet`, so a player cannot join a faction yet. The merchant effects of hostility are live.
 
 **Outstanding:** milestones 2 to 7.
 
 **Architecture:** a layer over existing standing; new pure modules `js/factions.js` and `js/relations.js`; the storyline in `js/kindling.js`; new save fields are optional tables in `G.flags`. No format change.
 
-**Test results:** on unchanged `main`, syntax check clean, every `tests/*.mjs` passes, `node tests/infra.cjs` passes. The full browser suite on `main` had not finished; so far `gfx-2` and `m7` report regressions and `weapons` fails twice.
+**Test results:** branch: `tests/factions.mjs`, `commerce`, `catalog`, `items`, `saves`, `econ`, `fleet`, `hangar` pass. Unchanged `main` full suite still running; so far `gfx-2`, `m7` (regressions), `weapons`, `encounters`, `liftmarks` (fail twice) fail before any change.
 
 **Known defects (preexisting on `main`):** see "Known failures" below.
 
-**Next step:** write `tests/factions.mjs` (Node), then `js/factions.js` against it: definitions, join, rank, leave, expel, one-time rewards, hostility, perks.
+**Next step:** integrate factions into `js/missions.js`: representative menu options (join, report in, leave, amends), greetings, `reconcile()` with a toast, `jobBonus` in `endJob`; then `js/factionjobs.js` (two contracts per faction, `serve` on win), street ambushes when hostile, and the Factions tab in `js/rpgui.js`.
 
 ## State
 

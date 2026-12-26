@@ -20,6 +20,11 @@ const unique = d => d.kind === 'module' || d.kind === 'cosmetic';
 const modId = d => d.mod || d.id;
 const standing = ([f, n]) => (R.rpgState().standing[f] || 0) >= n;
 const carried = id => (Object.hasOwn(G.cargo, id) ? G.cargo[id] : 0);
+// faction membership is factions.js's record; only the rank is read here
+const rankIn = f => { const n = G.flags.fac?.in?.[f]; return Number.isInteger(n) ? n : 0; };
+const hostileTo = m => (R.rpgState().standing[m.faction] || 0) <= -50;
+// repairs, crafting and medicine are never refused outright: nobody is stranded by who they annoyed
+const essential = m => m.spec === 'medical' || m.spec === 'mechanic' || (m.services || []).some(s => s === 'craft' || s === 'repair' || s === 'upgrade');
 
 // ---------------------------------------------------------------- all or nothing
 const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ'];
@@ -74,7 +79,9 @@ function takeLines(bag, id, n) {
 
 // ---------------------------------------------------------------- prices
 export const freed = m => ((G.flags.posts?.[m.place] | 0) & 7) === 7;
-const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1);
+const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1)
+  * (hostileTo(m) && essential(m) ? 1.25 : 1)
+  * (rankIn('traders') >= 3 ? .92 : rankIn('traders') >= 2 ? .95 : 1);
 const gearAsk = (m, item) => R.buyPrice(item, Math.max(.72, factor(m)));
 // hold materials are never asked under 1.15 of value: Grist's counter pays up to the value itself
 const ask = (m, d) => Math.ceil(d.value * Math.max(held(d) ? 1.15 : .9, m.mul * factor(m)));
@@ -97,12 +104,14 @@ const record = m => ((G.flags.merch ||= {})[m.id] = peek(m));
 export function discover(mid) { const m = merchant(mid); if (!m) return false; record(m).seen = 1; return true; }
 export const discovered = mid => { const m = merchant(mid); return !!m && (!m.hidden || !!G.flags.merch?.[mid]?.seen); };
 
-const barred = m => (m.rep && !standing(m.rep) ? `Needs standing ${m.rep[1]} with the ${m.rep[0]}` : '');
+const barred = m => (hostileTo(m) && !essential(m) ? `Will not deal with someone the ${m.faction} call an enemy`
+  : m.rep && !standing(m.rep) ? `Needs standing ${m.rep[1]} with the ${m.rep[0]}` : '');
 function locked(m, c) {
   if (!c) return '';
   if (c.freed && !freed(m)) return 'Once this district is free';
   if (c.story && !(G.story >= c.story)) return 'Not yet';
   if (c.rep && !standing(c.rep)) return `Needs standing ${c.rep[1]} with the ${c.rep[0]}`;
+  if (c.member && rankIn(c.member[0]) < c.member[1]) return `For ${c.member[0]} members of rank ${c.member[1]}`;
   return '';
 }
 const shopPeriod = () => G.shopPeriod?.() ?? 0;

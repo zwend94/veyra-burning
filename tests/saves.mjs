@@ -26,4 +26,9 @@ ok(!('heat' in upgrade({ v: 2, story: 1 }, ships)) && !('heat' in upgrade({ stor
 ok(upgrade({ v: 2, story: 1, heat: 2.5 }, ships).heat === 2.5 && upgrade({ v: 2, story: 1, heat: 99 }, ships).heat === 5 && upgrade({ v: 2, story: 1, heat: -3 }, ships).heat === 0, 'a wanted level is kept between 0 and 5');
 for (const heat of ['x', null, {}, [3], true]) { const q = upgrade({ v: 2, story: 1, credits: 9, heat }, ships); ok(q && !('heat' in q) && q.credits === 9, `a damaged wanted level is dropped, not the save: ${JSON.stringify(heat)}`); }
 for (const o of [null, [], { story: -1 }, { story: 1, ship: 'constructor' }, { story: 1, owned: ['toaster'] }, { story: 1, v: 1 }]) ok(upgrade(o, ships) === null, `refused: ${JSON.stringify(o)}`);
+// faction, relationship and arc records are optional: older saves have none, and a damaged one is dropped alone
+ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { won: 1 } }, ships).flags), 'an older save gains no faction fields');
+const kept = { fac: { in: { kindling: 2 }, service: { kindling: 3 }, out: {} }, rel: { tamsin: { v: 12, seen: {} } }, arc: { kin: { end: 'council' } } };
+ok(JSON.stringify(upgrade(JSON.parse(JSON.stringify({ v: 2, story: 8, flags: kept })), ships).flags) === JSON.stringify(kept), 'faction, relationship and arc records are read back as written');
+ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { fac: 3, rel: 'x', arc: [] } }, ships).flags), 'damaged ones are dropped');
 if (bad) process.exitCode = 1;

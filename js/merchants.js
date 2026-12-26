@@ -58,7 +58,7 @@ M('sable', 'Sable Clinic', 'medical', 'halden', 'syndicate', 1.05, 600, 'medical
 M('s_halden', 'Croy\'s Corner Store', 'general', 'halden', 'traders', 1, 500, 'food drink utility', [...S('steam_bun:6 bitterleaf:6 medkit:2 cool_gel:3 boost_charge:2 work_boots dust_goggles lucky_chit look_ash'), ...when({ freed: true }, 'compass_pie:3')], { keeper: 'Hanne Croy' });
 
 // Glass Market
-M('ngozi', 'Ngozi Trading Co', 'commodity', 'glass', 'traders', 1, 900, 'food component', S('saltroot_stew:4 glass_candy:8 bitterleaf:8 weave_fibre:10 duster'), { goods: true });
+M('ngozi', 'Ngozi Trading Co', 'commodity', 'glass', 'traders', 1, 900, 'food component', [...S('saltroot_stew:4 glass_candy:8 bitterleaf:8 weave_fibre:10 duster'), ...when({ member: ['traders', 2] }, 'tra_charm')], { goods: true });
 M('pim', 'Pim\'s Noodles', 'food', 'glass', 'syndicate', .95, 200, 'food', [...S('noodle_bowl:12 steam_bun:8 black_fizz:8 glass_candy:4'), ...when({ freed: true }, 'saltroot_stew:4')], { services: ['food'] });
 M('cassius', 'Cassius Motors', 'dealer', 'glass', 'traders', 1.15, 5000, 'module ship artifact', S('sprint vanes lance scanner roll_gyro jet_mod boost_charge:4'), { services: ['vehicles', 'hangar'] });
 M('s_boutique', 'The Gilt Hanger', 'boutique', 'glass', 'traders', 1.2, 2500, 'collectible trinket apparel', S('look_orchid soft_soles reed_charm runner_coat glass_candy:6'), { keeper: 'Sefa Marrow' });
@@ -69,7 +69,7 @@ M('s_canopy', 'Terrace Provisions', 'food', 'canopy', 'traders', 1.1, 350, 'food
 
 // The Sump and under it
 M('grist', 'Grist\'s Scrap', 'salvage', 'sump', 'syndicate', 1, 1200, 'material salvage component', S('repair_kit:3 cool_gel:5 scrap:20 dock_resin:8 circuit:4 salvage_coat dredge_magnet'), { shop: 'gristshed', services: ['craft'], scrapper: true });
-M('moth', 'Moth\'s Exchange', 'underground', 'sump', 'syndicate', 1.15, 3500, 'salvage collectible trinket', S('stim:4 focus_tonic:3 medkit:4 vacuum_gin:3 nerve_patch:3 clean_papers duel_grip bore_mod'), { goods: true, hidden: true });
+M('moth', 'Moth\'s Exchange', 'underground', 'sump', 'syndicate', 1.15, 3500, 'salvage collectible trinket', [...S('stim:4 focus_tonic:3 medkit:4 vacuum_gin:3 nerve_patch:3 clean_papers duel_grip bore_mod'), ...when({ member: ['syndicate', 2] }, 'syn_grip')], { goods: true, hidden: true });
 M('s_sump', 'Penny\'s Barrow', 'salvage', 'sump', 'syndicate', .95, 600, 'salvage trinket material', [...S('smoked_eel:5 scrap:10 circuit:3 brawl_grip cord_grip'), ...blade('plain_key'), ...when({ freed: true }, 'stim:2')], { keeper: 'Rook Penny' });
 M('brine', 'The Choir\'s Table', 'underground', 'sumpward', 'syndicate', 1.15, 2800, 'salvage collectible', [...S('focus_tonic:3 shield_cell:3 repair_kit:3 smoked_eel:4 overload_mod'), ...blade('ember_grip')], { hidden: true });
 M('pellam', 'Pellam\'s Tea and Lamps', 'food', 'cross', 'traders', .95, 200, 'food drink', S('culvert_tea:12 bitterleaf:8 steam_bun:5 quiet_salts:3'));
@@ -88,7 +88,7 @@ M('s_pier', 'Lulu\'s Sweet Booth', 'food', 'pier', 'traders', 1.1, 400, 'food tr
 
 // Collegium, Ward, Court, the Hollow
 M('wenna', 'Long Library Desk', 'artifact', 'collegium', 'traders', 1.1, 4500, 'artifact collectible', [...S('sense_band quiet_grip bitterleaf:4'), ...blade('mirror_key'), ...when({ freed: true }, 'focus_tonic:2')]);
-M('s_ward', 'Visitors\' Commissary', 'general', 'ward', 'dominion', 1.15, 600, 'utility medical', [...S('steam_bun:6 black_fizz:4 coag_spray:5 medkit:3 shield_cell:2 duster'), ...when({ freed: true }, 'knit_gel:2')], { keeper: 'Clerk Mossop' });
+M('s_ward', 'Visitors\' Commissary', 'general', 'ward', 'dominion', 1.15, 600, 'utility medical', [...S('steam_bun:6 black_fizz:4 coag_spray:5 medkit:3 shield_cell:2 duster'), ...when({ freed: true }, 'knit_gel:2'), ...when({ member: ['dominion', 2] }, 'dom_coat')], { keeper: 'Clerk Mossop' });
 M('s_court', 'Carraway and Daughters', 'boutique', 'court', 'dominion', 1.35, 6000, 'collectible artifact apparel', [...S('look_vermilion court_grip leapers'), ...when({ rep: ['traders', 15] }, 'founder_seal'), ...when({ freed: true }, 'quiet_salts:2')], { keeper: 'Ysolde Carraway' });
 M('s_hollow', 'The Offering Bowl', 'artifact', 'hollow', 'traders', 1, 1500, 'artifact', S('quiet_salts:3 focus_tonic:3 culvert_tea:3 reed_charm'), { keeper: 'The Bowl Keeper', hidden: true });
 
@@ -102,4 +102,4 @@ M('s_earshot', 'Static Joss', 'underground', 'earshot', 'syndicate', 1.25, 1800,
 M('trader', 'Cinder Dock Exchange', 'commodity', 'cinder', 'traders', 1.05, 2500, 'material component salvage', S('boost_charge:4 repair_kit:3 scrap:15 deflector cargo'), { ...orbit, goods: true });
 M('bar', 'Sallow\'s Bar', 'food', 'cinder', 'traders', 1.1, 300, 'food drink', S('vacuum_gin:4 dock_stout:8 night_coffee:8 compass_pie:4'), { ...orbit, services: ['food'] });
 M('hob', 'Dockmaster\'s Locker', 'mechanic', 'cinder', 'traders', 1.05, 2000, 'module ship material', S('yard_patch:3 missile_pod:5 patcher cargo rack boost_rig shield_relay'), { ...orbit, services: ['repair'] });
-M('quartermaster', 'Long Patience Stores', 'orbital', 'patience', 'kindling', .95, 2500, 'utility ship weapon', [...S('medkit:6 repair_kit:5 pulse_cell:6 yard_patch:2 missile_pod:6 targeter_mod skip_bank'), ...when({ rep: ['kindling', 15] }, 'cell_mod')], { ...orbit, rep: ['kindling', 0] });
+M('quartermaster', 'Long Patience Stores', 'orbital', 'patience', 'kindling', .95, 2500, 'utility ship weapon', [...S('medkit:6 repair_kit:5 pulse_cell:6 yard_patch:2 missile_pod:6 targeter_mod skip_bank'), ...when({ rep: ['kindling', 15] }, 'cell_mod'), ...when({ member: ['kindling', 2] }, 'kin_rack')], { ...orbit, rep: ['kindling', 0] });
