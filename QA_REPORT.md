@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Reusable orbital facility and ship offer checkpoint (PR #57)
+
+- Base `c3aa2f5`. Decoupled facility lookup, dock construction, chart arrivals and radar from a single orbit. The existing Veyra story gate remains its registered policy. The registry rejects foreign/stale transition descriptors and wrong source zones; shared crossing rejects non-spacecraft and interrupted fades. Actual same-orbit Veyra/Kharuun travel, docking and UI remain browser acceptance requirements.
+- `node tests/orbit-facilities.mjs` checks real station model dock coordinates, two disposable orbital registrations with overlapping asset IDs, public access, rank/standing/story restrictions, unavailable facilities and radar ranges. `node tests/universe.mjs` checks scoped destinations and registered transit. `node tests/fleet.mjs` checks the shared shipyard path with a disposable venue-restricted hull, including denied access, invalid quotes, exact single charge and preserved active hull/fittings. No production faction offer or new orbit added.
+- `node tests/suite.cjs --tier=1 node- --json`: **26/26 passed**, 48.5 seconds, zero uncompleted jobs. No new install attempt, browser claim, geometry, performance threshold or accepted baseline. Browser commands and remaining architecture/content gates are recorded in [HANDOFF.md](HANDOFF.md) and [FLEET_ORBIT.md](docs/FLEET_ORBIT.md).
+
 ## Vehicle ownership and recovery checkpoint (PR #57)
 
 - Base `9eac867`. Two save regressions failed before the patch: a selected older hull missing from the owned list was not retained, duplicates persisted, and malformed optional parking survived parsing. The shared vehicle-state interface now preserves canonical ship and aircar records, provides one roster, and stores validated planet-local ground ownership/parking. Existing legacy Dustrunner ownership migrates to one record, keeping format 2 and its old flag. Both regressions pass.

@@ -1,10 +1,10 @@
 // Registry-level verification without a renderer or game scene.
 import assert from 'node:assert/strict';
 import { registerPlanet, registerOrbit, surfaceFor, orbitFor, zoneFor, allPlanets,
-  allOrbits, localCampaignFor, destinationsFrom, descentTarget } from '../js/universe.js';
+  allOrbits, localCampaignFor, destinationsFrom, descentTarget, findPlace, planetTransit } from '../js/universe.js';
 const point = (x, y, z) => ({ x, y, z, distanceTo(o) { return Math.hypot(x - o.x, y - o.y, z - o.z); } });
 const shared = { zone: 'shared-orbit' }, other = { zone: 'other-orbit' };
-const first = { zone: 'first', orbit: shared.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {} };
+const first = { zone: 'first', orbit: shared.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {}, depart() {}, arrive() {} };
 const second = { zone: 'second', orbit: shared.zone, center: point(1000, 0, 0), entryRadius: 100 };
 const third = { zone: 'third', orbit: other.zone, center: point(0, 0, 0), entryRadius: 100, campaign: {} };
 registerOrbit(shared); registerOrbit(other);
@@ -28,4 +28,14 @@ assert.throws(() => registerOrbit({ zone: first.zone }));
 assert.throws(() => registerPlanet({ zone: shared.zone }));
 assert.throws(() => registerOrbit({ zone: shared.zone }));
 assert.equal(zoneFor(first.zone), first);
+assert.equal(planetTransit(first.zone, first, 'depart').zone, shared.zone);
+assert.equal(planetTransit(shared.zone, first, 'arrive').zone, first.zone);
+assert.equal(planetTransit(other.zone, first, 'arrive'), null);
+assert.equal(planetTransit('outside', first, 'depart'), null);
+assert.equal(planetTransit(first.zone, { ...first }, 'depart'), null);
+assert.equal(planetTransit(second.zone, second, 'depart'), null);
+const a = { id: 'station', zone: shared.zone }, b = { id: 'station', zone: other.zone }, lone = { id: 'unique', zone: other.zone };
+assert.equal(findPlace([a,b,lone], 'station', other.zone), b);
+assert.equal(findPlace([a,b,lone], 'station', 'outside'), undefined);
+assert.equal(findPlace([a,b,lone], 'unique', 'outside'), lone);
 console.log('ok    shared and distinct orbits, campaign isolation, scoped destinations and duplicate protection');

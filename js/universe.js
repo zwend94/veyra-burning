@@ -25,3 +25,28 @@ export function descentTarget(orbit, pos) {
   }
   return null;
 }
+
+// Place IDs historically span the city and its orbit. An active-zone match
+// wins; a unique remote match remains usable by cross-zone missions/saves.
+export function findPlace(places, id, zone) {
+  let remote, ambiguous = false;
+  for (const place of places) if (place.id === id) {
+    if (place.zone === zone) return place;
+    if (remote) ambiguous = true;
+    remote = place;
+  }
+  return ambiguous ? undefined : remote;
+}
+
+// A surface transition is only valid between the registered surface and its
+// declared orbit; a stale or foreign descriptor cannot move the active craft.
+export function planetTransit(from, planet, direction) {
+  if (!planet || surfaceFor(planet.zone) !== planet || !orbitFor(planet.orbit)) return null;
+  if (direction === 'depart' && from === planet.zone && typeof planet.depart === 'function') {
+    return { zone: planet.orbit, run: planet.depart, launchClamp: planet.launchClamp };
+  }
+  if (direction === 'arrive' && from === planet.orbit && typeof planet.arrive === 'function') {
+    return { zone: planet.zone, run: planet.arrive };
+  }
+  return null;
+}

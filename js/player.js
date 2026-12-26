@@ -5,6 +5,7 @@ import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
 import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
+import { dockDecision } from './orbit-facilities.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -189,7 +190,7 @@ function tryLand() {
   const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
 }
-export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
+export const canDock = pl => dockDecision(pl, G).ok;
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
 export function skipTo(pos, r, name, heading = pos, arrival) {
   const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
@@ -319,7 +320,7 @@ export function interaction() {
   if (G.mode === 'fly') {
     const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
-    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
+    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) { const decision = dockDecision(pl, G); return decision.ok ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: decision.why, no: 1 } : null; } return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };

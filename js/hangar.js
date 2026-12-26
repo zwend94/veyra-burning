@@ -4,13 +4,13 @@ import { THREE, G, V3, Kit, mats, clamp } from './core.js';
 import { zoneRoot, addProvider, groundAt, solid } from './world.js';
 import { VEH, PAINT, buildShip } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
-import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating } from './fleet.js';
+import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
 import { stat, vendorMul } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { orbitFor, surfaceFor, allPlanets } from './universe.js';
-import { ownedShips, ownsShip, grantShip, vehicleRoster } from './vehicle-state.js';
+import { ownedShips, ownsShip, vehicleRoster } from './vehicle-state.js';
 import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
@@ -19,7 +19,7 @@ const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
 const ROLE = ['Primary', 'Secondary', 'Accent'];
-const yard = () => Object.keys(VEH).filter(k => VEH[k].price > 0 && VEH[k].space);
+const yard = () => yardTypes(VEH);
 const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
 const numbers = (k, c) => rating(spec(VEH[k], c), G.upgrades, stat);
 const owns = k => ownsShip(G, k);
@@ -115,7 +115,7 @@ export function openHangar(tab = 'fleet') {
   if (G.mode !== 'foot') return;
   const pv = { r: null }, sh = openSheet({ title: 'Hangar', tabs: TABS, tab: TABS[tab] ? tab : 'fleet', show: t => show(t), onClose: () => { pv.r?.dispose(); G.hangarSeen = (G.hangarSeen || 0) + 1; G.api.save(); } }); if (!sh) return;
   fitOf(G, G.ship); const scale = SCALE(), pl = here(), { box, sub, find } = sh;
-  const view = { get tab() { return sh.tab; }, sel: tab === 'yard' ? (yard().find(k => !owns(k)) || G.ship) : G.ship, draft: null };
+  const view = { get tab() { return sh.tab; }, sel: tab === 'yard' ? (yard().find(k => !owns(k) && shipOffer(G, VEH, k, pl, shipPrice).listed) || G.ship) : G.ship, draft: null };
   const main = $('div', 'main', box), side = $('div', 'side', main), body = $('div', 'body', main);
   const canvas = $('canvas', 'view', side); canvas.setAttribute('aria-hidden', 'true'); const stats = $('div', '', side);
   pv.r = preview(canvas); if (!pv.r) canvas.remove();
@@ -201,15 +201,19 @@ export function openHangar(tab = 'fleet') {
     $('h3', '', body, 'Shipyard'); $('p', 'note', body, 'New hulls come with stock fittings and a factory scheme. Ships bought here wait in storage until you fly them.');
     const list = $('div', 'list', body);
     for (const k of yard()) {
-      const own = owns(k), price = shipPrice(k), card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
-      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : `${price} cr`);
-      $('p', '', card, VEH[k].desc); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
+      const offer = shipOffer(G, VEH, k, pl, shipPrice); if (!offer.listed) continue;
+      const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
+      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
+      $('p', '', card, VEH[k].desc); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
       const buy = button(acts, own ? 'Owned' : 'Buy', 'btn small', 'buy-' + k, () => {
-        if (buy.disabled || owns(k) || !spend(price)) return; if (!grantShip(G, k, VEH)) { G.credits += price; return; } fitOf(G, k); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
+        if (buy.disabled) return;
+        const result = buyHull(G, VEH, k, pl, shipPrice);
+        if (!result.ok) { audio.sfx('deny'); draw(); return; }
+        audio.sfx('buy'); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
       });
-      buy.disabled = own || G.credits < price;
+      buy.disabled = !offer.ok;
     }
   }
   function garage() {

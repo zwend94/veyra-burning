@@ -1,5 +1,8 @@
 // The player's fleet: each owned ship's paint, pattern and fitted modules, and the flight numbers they give. Pure logic, no engine imports.
 
+import { facilityAccess } from './access.js';
+import { ownsShip, grantShip } from './vehicle-state.js';
+
 // Colours a ship can be painted, as [name, hex]
 export const PALETTE = [
   ['Cream', 0xe8dcc0], ['Bone', 0xc9c2b4], ['Sand', 0xb59a78], ['Rust', 0x8a4a32], ['Ember', 0xe0622d], ['Amber', 0xf08a2a], ['Gold', 0xd9a441], ['Oxblood', 0x8e2a2e],
@@ -77,4 +80,30 @@ export function rating(s, u = {}, st = (k, b) => b) {
     missiles: Math.round(st('missileCount', s.missiles + (u.missile || 0) * 3)), hold: 12 + s.hold, dps: s.guns.length ? Math.round(bolt * g.n / g.cd) : 0, range: Math.round(g.speed * g.life),
     boostTime: +st('boostTime', s.boostTime).toFixed(1),
   };
+}
+
+// Existing hull definitions remain the single catalogue. An optional sale rule
+// can restrict a hull to facility IDs in a particular zone and rank/standing.
+// Public sale entries behave exactly as before; no new faction hull is defined here.
+export const yardTypes = definitions => Object.keys(definitions).filter(k => definitions[k].price > 0 && definitions[k].space);
+export function shipOffer(state, definitions, type, facility, quote = k => definitions[k].price) {
+  const d = Object.hasOwn(definitions, type) ? definitions[type] : null;
+  if (!d?.space || !(d.price > 0)) return { listed: false, ok: false, why: 'Not for sale.' };
+  const venues = d.sale?.facilities;
+  if (venues != null && (!Array.isArray(venues) || !venues.includes(facility ? `${facility.zone}/${facility.id}` : ''))) {
+    return { listed: false, ok: false, why: 'Not sold at this facility.' };
+  }
+  const price = quote(type);
+  if (!Number.isSafeInteger(price) || price <= 0) return { listed: true, ok: false, why: 'Price unavailable.' };
+  const own = ownsShip(state, type), access = facilityAccess(d.sale?.access, state);
+  const why = own ? 'Already owned.' : !access.ok ? access.why :
+    !Number.isFinite(state.credits) || state.credits < price ? 'Not enough credits.' : '';
+  return { listed: true, ok: !why, own, price, why };
+}
+export function buyHull(state, definitions, type, facility, quote) {
+  const offer = shipOffer(state, definitions, type, facility, quote);
+  if (!offer.ok || !grantShip(state, type, definitions)) return { ...offer, ok: false };
+  state.credits -= offer.price;
+  fitOf(state, type);
+  return offer;
 }

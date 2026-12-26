@@ -226,7 +226,7 @@ This table is the current owner-approved order. The original amendments are pres
 | 1 | Complete Living RPG integration and verification | [Living RPG](docs/LIVING_RPG.md) |
 | 2 | Complete extensible universe architecture | [Extensible universe architecture](#extensible-universe-architecture) |
 | 3 | Complete Connected World and ground transportation | [Connected World and ground transportation](#connected-world-and-ground-transportation) |
-| 4 | Complete reusable fleet and orbital systems | [Living RPG, Milestone 8](docs/LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion) and Phase 5 |
+| 4 | Complete reusable fleet and orbital systems | [Living RPG, Milestone 8](docs/LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion) and [partial fleet/orbit foundation](docs/FLEET_ORBIT.md); Phase 5 |
 | 5 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 6 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 7 | Complete the major first-time player experience overhaul | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
@@ -270,7 +270,7 @@ Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-
 
 ### Extensible universe architecture
 
-Step 2 follows Living RPG verification and precedes Connected World. [CONTRACT.md](CONTRACT.md#universe-modularity-owner-2026-12-26) defines the modularity rule. Reuse the planetary registration already on the consolidated branch. The remaining interfaces and verification are tracked in [HANDOFF.md](HANDOFF.md). The consolidated branch now has deterministic checks of both Kharuun acts, local save recovery and orbit/campaign registry isolation; normal-input browser acceptance remains required.
+Step 2 follows Living RPG verification and precedes Connected World. [CONTRACT.md](CONTRACT.md#universe-modularity-owner-2026-12-26) defines the modularity rule. Reuse the planetary registration already on the consolidated branch. The remaining interfaces and verification are tracked in [HANDOFF.md](HANDOFF.md). The consolidated branch now has deterministic checks of both Kharuun acts, local save recovery and orbit/campaign registry isolation; shared scoped destination lookup, registered transit and orbital facility/offer interfaces are likewise implemented and deterministically checked; normal-input browser acceptance remains required.
 
 1. Audit the world, zone, travel, mission, faction and persistence code.
 2. List the hardcoded assumptions that block more planets (for example the `city`/`space`/`kharuun` zone set, `missions.js` returning early on Kharuun, Kharuun state in `G.flags.kharuun`).

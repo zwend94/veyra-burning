@@ -70,4 +70,25 @@ for (const t of ['kestrel', 'stiletto', 'mule', 'heron']) {
   ok(tris < 6000 && Math.abs(l.boundingBox.min.y + VEH[t].rest) < .05 && l.boundingBox.min.y >= -VEH[t].r * .55 - .01, `${t}: ${tris} triangles, rests on its skids`);
 }
 ok(VEH.heron.price > 0 && VEH.heron.space && VEH.heron.guns.length === 2, 'heron is for sale and armed');
+// No new actual hull is introduced: a disposable catalogue entry exercises
+// the future faction offer using the same acquisition path as the live hangar.
+const defs = { ...VEH, fixture: { ...VEH.heron, price: 500,
+  sale: { facilities: ['test-orbit/station'], access: { faction: 'traders', minRank: 2, minStanding: 15 } } } };
+const who = { credits: 1000, owned: ['kestrel'], ship: 'kestrel', paint: 2,
+  flags: { fac: { in: { traders: 1 } } }, rpg: { standing: { traders: 20 } } };
+const facility = { zone: 'test-orbit', id: 'station' };
+ok(!F.shipOffer(who, defs, 'fixture', { ...facility, zone: 'other' }).listed &&
+  !F.buyHull(who, defs, 'fixture', facility).ok && who.credits === 1000 && !who.fleet,
+  'wrong orbit and insufficient faction rank cannot charge or grant a hull');
+who.flags.fac.in.traders = 2; who.rpg.standing.traders = 14;
+ok(!F.buyHull(who, defs, 'fixture', facility).ok && who.credits === 1000, 'standing gate denies purchase without side effects');
+who.rpg.standing.traders = 15;
+ok(!F.buyHull(who, defs, 'fixture', facility, () => NaN).ok && who.credits === 1000, 'bad price cannot charge');
+const bought = F.buyHull(who, defs, 'fixture', facility, () => 550);
+ok(bought.ok && who.credits === 450 && who.fleet.fixture.preset === 2 && who.ship === 'kestrel',
+  'qualified purchase charges exact quote once, creates fitting, and leaves active ship on pad');
+ok(!F.buyHull(who, defs, 'fixture', facility, () => 1).ok && who.credits === 450 &&
+  who.owned.filter(k => k === 'fixture').length === 1, 'repeat purchase cannot debit or duplicate ownership');
+ok(F.shipOffer({ credits: 1e6, owned: [] }, defs, 'heron', null).ok,
+  'existing public hull remains available to independent pilots');
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

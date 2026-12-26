@@ -43,7 +43,8 @@ import { device } from './hints.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
-import { allPlanets, allOrbits, destinationsFrom, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor } from './universe.js';
+import { allPlanets, allOrbits, destinationsFrom, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, planetTransit } from './universe.js';
+import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
 import './veyra.js';
 import './kharuun.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
@@ -59,6 +60,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
   zone: 'space', name: 'Veyra orbit', clearHeat: true,
+  capitals: () => caps, landmarks: () => extra,
+  dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
+    ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
+  destroyCapital: killCap,
   init: buildVeyraOrbit,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
@@ -116,14 +121,15 @@ async function buildPlaces() {
 function buildVeyraOrbit() {
   buildSpace();
   for (const id in caps) {
-    const c = caps[id], d = c.dock; if (!d) continue; const w = p => V3(p[0] + c.pos.x, p[1] + c.pos.y, p[2] + c.pos.z), fy = d.floorY + c.pos.y, pads = d.pads.map(w), spots = {}, npcs = []; pads.sort((a, b) => Math.abs(a.x - c.pos.x - d.mouth[0]) - Math.abs(b.x - c.pos.x - d.mouth[0])); for (const p of pads) p.y = fy;
-    for (const k in d.spots) { const s = d.spots[k]; spots[k] = V3(s[0] + c.pos.x, fy, s[2] + c.pos.z); if (!/^(reactor|guard|brief)/.test(k)) npcs.push({ id: k, x: spots[k].x, y: fy, z: spots[k].z, yaw: s[3] || 0 }); }
-    spots.spawn = V3(pads[0].x + 9, fy, pads[0].z + 8);
-    const pl = { id, name: c.name, blurb: CAPS[id].blurb, zone: 'space', cap: c, x: c.pos.x + d.mouth[0], y: fy, z: c.pos.z + d.mouth[2] - 50, pos: c.pos, mouth: V3(c.pos.x + d.mouth[0], fy + 12, c.pos.z + d.mouth[2]), pads, spots, npcs, nodes: d.nodes.map(n => [n[0] + c.pos.x, fy, n[1] + c.pos.z]), boxes: c.boxes, lamps: [[0, 12, 0], [-28, 10, -20], [28, 10, -20], [0, 4.5, -55], [0, 9, -95]].map(l => [c.pos.x + d.mouth[0] + l[0], fy + l[1], c.pos.z + d.mouth[2] - 35 + l[2], id === 'meridian' ? 0xb08aff : 0xffc48a]), folk: id === 'meridian' ? 0 : 26, seed: 77, uniform: id === 'patience' ? [0xb7a58a, 0xc4562a, 0x8a6a48] : null };
-    pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - fy) < 40), 90); populate(pl); G.places.push(pl); addNamed(pl);
+    const c = caps[id], pl = makeDockPlace('space', id, c, CAPS[id], {
+      lampColor: id === 'meridian' ? 0xb08aff : 0xffc48a, folk: id === 'meridian' ? 0 : 26,
+      uniform: id === 'patience' ? [0xb7a58a, 0xc4562a, 0x8a6a48] : null,
+    });
+    if (!pl) continue;
+    pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl); G.places.push(pl); addNamed(pl);
   }
 }
-const place = id => G.places.find(p => p.id === id);
+const place = id => findPlace(G.places, id, G.zone);
 // Where a craft waits for someone at this place: its own pad, or its home place's when it is underground and has none
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
 const inside = (pl, p) => pl.zone === G.zone && (pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
@@ -136,18 +142,27 @@ const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
 G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
 G.api = {
-  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, place: id => place(id) || (caps[id] ? caps[id] : extra[id]), placeAt, radio: (w, t) => { ui.radio(w, t); audio.sfx('radio', { vol: .5 }); },
+  spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t) => { ui.radio(w, t); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
   touch: () => inp.touch, padAt, contracts: openContracts, npcPos: id => G.npcs[id]?.pos || null, spot(name) { for (const id of ['halden', 'court', 'sump', 'meridian', 'patience', 'cinder', 'hollow', 'anchorage', 'foundry', 'pier', ...ALOFT.map(a => a.id), 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings']) { const s = place(id)?.spots?.[name]; if (s) return V3(s.x, s.y, s.z); } return null; },
   interact(o) { const h = { ...o, pos: V3().copy(o.pos), remove() { const i = G.handles.indexOf(h); if (i >= 0) G.handles.splice(i, 1); } }; G.handles.push(h); return h; },
-  capital(id) { const c = caps[id]; return c && { id, get subs() { return c.subs; }, pos: c.pos, get alive() { return c.alive && !c.dying; }, get shielded() { return !G.flags.coreOpen; }, setShield(b) { if (id === 'meridian') { b = b || G.story < 7; G.flags.coreOpen = !b; } for (const s of c.subs) if (s.type === 'core') s.inv = b && c.type === 'dreadnought'; }, destroy() { if (G.zone === 'space') killCap(c); else { c.alive = false; c.group.visible = false; } } }; },
+  capital(id) {
+    const found = findOrbitalCapital(id, G.zone);
+    if (!found) return null;
+    const { asset: c, orbit } = found, flagship = orbit.zone === 'space' && id === 'meridian';
+    return { id, get subs() { return c.subs; }, pos: c.pos, get alive() { return c.alive && !c.dying; },
+      get shielded() { return flagship ? !G.flags.coreOpen : !!c.shielded; },
+      setShield(b) { if (flagship) { b = b || G.story < 7; G.flags.coreOpen = !b; } for (const s of c.subs) if (s.type === 'core') s.inv = b && c.type === 'dreadnought'; },
+      destroy() { if (G.zone === orbit.zone && orbit.destroyCapital) orbit.destroyCapital(c); else { c.alive = false; c.group.visible = false; } }
+    };
+  },
   unlockCapital(id) { if (id !== 'meridian') return; G.flags.gensOpen = true; for (const s of caps[id].subs) if (s.type === 'gen') s.inv = false; },
   // can somebody stand within arm's reach of a point at chest height, level with it
   footing(q) { for (let i = 0; i < 9; i++) { const a = i * .785, d = i ? 1.6 : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = groundAt(x, q.y + .4, z); if (Math.abs(g - q.y + 1.1) < 2 && !solid(x, g + 1, z, .35, .8).length) return true; } return false; },
   playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
-  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor('city')), ascend,
-  descend: planet => crossing(planet.zone, planet.arrive), arrive,
+  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
+  descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
   skipped() { denT = 0; }, effect, refresh: () => applyStats(),
   // papers and drink take wanted levels off, except while a mission is hunting you
   lowerHeat: n => { if (missions.hot()) return false; G.heat = Math.max(0, G.heat - n); if (!G.heat) clearHeat(); return true; },
@@ -156,7 +171,7 @@ G.api = {
   shopOf: who => merchants().find(m => m.who === who)?.id || null,
 };
 Object.assign(G.api, aloftApi);
-function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && G.zone === 'space') s.shield = s.shieldMax; save(); } }
+function arrive(pl) { ui.banner(pl.name, pl.blurb); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : 'city'); if (pl.id !== 'meridian') { G.last = pl.id; const s = myShip(); if (s && orbitFor(G.zone)) s.shield = s.shieldMax; save(); } }
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
@@ -208,27 +223,35 @@ function spawnAt(id) {
 }
 function respawn() { P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { const pl = place(G.last) || place('halden'); if (pl.zone !== G.zone) return spawnAt(pl.id); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
-async function crossing(zone, transit) {
-  const v = G.veh;
-  if (G.crossing) return;
+async function crossing(route) {
+  const v = G.veh, from = G.zone;
+  if (!route || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
-  audio.sfx('skip', { vol: .5 });
-  await ui.fade(true, .35);
-  const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
-  e.z = 0;
-  transit({ v, e, changeZone: setZone, banner: ui.banner });
-  v.q.setFromEuler(e);
-  v.zone = zone;
-  v.vel.set(0, 0, -170).applyQuaternion(v.q);
-  roots[zone].add(v.group);
-  sync(v);
-  G.crossing = false;
-  ui.fade(false, .7);
+  try {
+    if (route.launchClamp != null) v.pos.y = route.launchClamp;
+    audio.sfx('skip', { vol: .5 });
+    await ui.fade(true, .35);
+    // A respawn, landing or a different craft during the fade invalidates it.
+    if (G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
+    e.z = 0;
+    route.run({ v, e, changeZone: z => {
+      if (z !== route.zone) throw new Error('Surface transition requested an unregistered destination');
+      setZone(z);
+    }, banner: ui.banner });
+    if (G.zone !== route.zone) throw new Error('Surface transition did not enter its destination');
+    v.q.setFromEuler(e);
+    v.zone = route.zone;
+    v.vel.set(0, 0, -170).applyQuaternion(v.q);
+    zoneRoot(route.zone).add(v.group);
+    sync(v);
+    return true;
+  } finally {
+    G.crossing = false;
+    ui.fade(false, .7);
+  }
 }
-function ascend(planet) {
-  if (planet.launchClamp != null) G.veh.pos.y = planet.launchClamp;
-  return crossing(planet.orbit, planet.depart);
-}
+function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
 
 // ------------------------------------------------------------ ambient life
 let denT = 0; const dens = new Map();
@@ -298,12 +321,9 @@ function orbitGeo() {
   return (orbitLines = { lanes: L.lanes.map(l => flat(l.l.path)), patrols: L.patrols.map(l => flat(l.path)) });
 }
 function orbitChart() {
-  const places = Object.entries(caps).filter(([, c]) => c.alive).map(([id, c]) => ({
-    id, name: c.name, x: c.pos.x, y: c.pos.y, z: c.pos.z, p: c.pos, layer: 'orbit',
-    ship: true, blurb: CAPS[id].blurb, kind: c.faction === 'dominion' ? 'enemy' : 'place', skipRadius: c.r || 1400,
-    arrival: c.dock && V3(c.pos.x + c.dock.mouth[0], c.pos.y + c.dock.mouth[1] + 40,
-      c.pos.z + c.dock.mouth[2] + (c.faction === 'dominion' ? 2300 : 950)),
-  }));
+  const places = Object.entries(caps).map(([id, c]) => chartFacility(id, c, CAPS[id], {
+    kind: c.faction === 'dominion' ? 'enemy' : 'place', approachDistance: c.faction === 'dominion' ? 2300 : 950,
+  })).filter(Boolean);
   places.push({ id: 'belt', name: BELT.name, x: BELT.p.x, y: BELT.p.y, z: BELT.p.z, p: BELT.p, layer: 'orbit', blurb: BELT.blurb, kind: 'place' });
   return {
     places,
@@ -388,9 +408,9 @@ function hud(dt) {
   if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
 }
 function radar(h, pl) {
-  const foot = G.mode === 'foot', range = foot ? 55 : G.zone === 'space' ? 3000 : 900, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
+  const foot = G.mode === 'foot', presentation = orbitPresentation(G.zone, foot), range = presentation.radarRange, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
   // structures: collision boxes near the player become footprints, kept in world axes (the radar rotates them)
-  const sR = foot ? range : G.zone === 'space' ? range : 600, sy = foot ? 15 : G.zone === 'space' ? 600 : 80;
+  const sR = presentation.structureRange, sy = presentation.verticalRange;
   for (const b of solid(p.x, p.y, p.z, sR, sy)) {
     if (K.length >= 220) break;
     const w = b.x1 - b.x0, d = b.z1 - b.z0;
@@ -445,7 +465,7 @@ function relight(dt = 0) {
   const L = lights.sun; L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld(); footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
 }
 const sunC = new THREE.Color();
-function draw() { renderer.info.reset(); if (cine) { const sp = G.zone === 'space', v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
+function draw() { renderer.info.reset(); if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
