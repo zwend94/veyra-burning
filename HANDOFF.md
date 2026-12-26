@@ -2,6 +2,16 @@
 
 Where the project stands, what fails, what to do next. Rules for working are in `CLAUDE.md`, delegation in `AGENT_WORKFLOW.md`; test evidence is in `QA_REPORT.md`; the plan is `ROADMAP.md`. The earlier hand-off, with its release briefs, is in `docs/archive/HANDOFF_2026-12-24_release-era.md`.
 
+## Work in progress: first-time player experience (branch `feature/first-time-player-experience`, from `main` at `dd56443`)
+
+Step 2 of the master sequence. Not merged, not deployed; neither without the owner's word. Handoff for Codex or any session with a browser: start with `docs/BROWSER_VERIFICATION.md`, section 8. Check this against `git log origin/feature/first-time-player-experience`; where they differ, Git wins.
+
+- **Built:** contextual tips (`js/coach.js`), the Court form choice at Marsh and its echoes (`js/missions.js`, `G.flags.ibbForm`), the open-city banner after chapter 1, Halden's loudspeakers (`js/lines.js ADDRESS`, `main.js address`), the title premise line, Dead Weight refinements, one card for chapter rewards and a toast queue (`ui.bundle`). Evidence: `QA_REPORT.md`, "First-time player experience".
+- **Tested:** Node only (`tests/onboarding.mjs`, suite job `node-onboarding`; all Node jobs pass). **Untested in a browser:** everything visible or played. A browser test for the tips is still to write.
+- **From the archived first-hour tips (pull request 35, head `8b4eb7e`; the tag `archive/first-hour-tips` named in earlier notes does not exist on GitHub):** its tips, `ui.bundle`, toast queue, Dead Weight lines and marker declutter are ported; its audit is in that commit (`PLAYER_EXPERIENCE_AUDIT.md` at `5f08ffa`), not copied here.
+- **Left for later, not started:** more people and lighting on Halden Terrace (needs looking at in a browser), a browser test for the tips, judging by real unfamiliar players (owner).
+- **Risks:** the tip plate shares the top-left column with the objective card and may crowd a phone in landscape; tips and flight lessons both speak during chapter 1; mission tests press E through dialogue and the Court form adds one page with two answers (the first, "Tear it up", is what bots pick); the Living RPG browser pass (above) has still not happened.
+
 ## Work in progress: Living RPG (branch `feature/living-rpg`, draft pull request 47)
 
 Continuity record for whoever resumes (Claude Code, Duet or Codex). Check it against `git log origin/feature/living-rpg` first; where they differ, Git wins. Not merged, not deployed; neither happens without the owner's approval.
