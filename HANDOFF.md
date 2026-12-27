@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Chandra Republican Civilization, Visual Reconstruction & Orbital Expansion
+
+Owner-directed isolated `feature/chandra-immersion` from main `0d1215b`, reconciled with `488d555` (#93). Surface reconstruction, regional roads, academy/cultural court and bounded district landmark leases; richer political dialogue, two optional quests/ten outcome cues and expanded Parallax + Commonwater Observatory orbit. See [Chandra immersion](docs/CHANDRA.md#republican-immersion-reconstruction-featurechandra-immersion) for actual features, authored asset counts, independent critic findings and pending browser/hardware acceptance. Preserve original IP, Hush boundaries, and separate overnight #91. No merge/deploy authorization.
+
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
 Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.
