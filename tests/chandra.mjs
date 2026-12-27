@@ -53,9 +53,10 @@ for(let i=0;i<actions.length;i++){
  const [name,site,a]=actions[i];press(name,site);choose(a);
 }
 press('Read the forum minutes','forum');assert.match(dialog.text,/independent review office/);
-assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
+assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.econ.lasting['chandra-public-record'].mul,.92);assert.equal(G.flags.econ.lasting['chandra-public-reform'].mul,.97);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
 const alternate={};for(const [site,choice] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','mediate'],['embassy','listen'],['garden','compare'],['assembly','sunset'],['civic','witness'],['assembly','ratify']])assert.ok(advance(alternate,site,choice));
 assert.equal(alternate.chandra.response,'mediate');assert.equal(alternate.chandra.reform,'sunset');assert.equal(advance(alternate,'assembly','ratify'),false);
+const {applyChandraMarketTerms}=await import('../js/chandra-campaign.js');applyChandraMarketTerms(alternate,alternate.chandra);applyChandraMarketTerms(alternate,alternate.chandra);assert.equal(Object.keys(alternate.econ.lasting).length,2);assert.equal(alternate.econ.lasting['chandra-public-record'].mul,.97);assert.equal(alternate.econ.lasting['chandra-public-reform'].mul,.92);
 const primaryFlags=G.flags;G.flags=alternate;press('Read the forum minutes','forum');assert.match(dialog.text,/temporary authority expires/);G.flags={};press('Read the forum minutes','forum');assert.match(dialog.text,/first open session/);G.flags=primaryFlags;
 assert.equal(G.credits,2400);
 press('Talk to Ione Kelt','archive');choose('Witness the independent review docket');assert.equal(G.flags.chandra.accountability,'review');assert.equal(G.credits,2570);

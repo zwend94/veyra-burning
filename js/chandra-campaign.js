@@ -2,7 +2,7 @@ import {G,V3} from './core.js';
 import {zoneRoot} from './world.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {registerMerchant} from './merchants.js';
-import {registerMarket} from './economy.js';
+import {registerMarket,lasting} from './economy.js';
 import {grant,spend} from './commerce.js';
 import {addXp,stand} from './rpg.js';
 import {note} from './journal.js';
@@ -52,8 +52,15 @@ const LOCAL_CAST={
 const point=site=>{const [x,z]=SITES[site];return V3(x,height(x,z),z);};
 const owned=()=>state(G.flags).residence===true;
 
+// Existing publish/mediation and review/sunset outcomes modestly alter
+// posted local terms through the shared economy, not new campaign state.
+export function applyChandraMarketTerms(flags,f){
+ if(f.step!==9||!['publish','mediate'].includes(f.response)||!['review','sunset'].includes(f.reform))return;
+ lasting(flags,'chandra-public-record','chandra-ceramics','lumen',f.response==='publish'?.92:.97);
+ lasting(flags,'chandra-public-reform','chandra-lakecrest-market','medgel',f.reform==='review'?.97:.92);
+}
 export function createChandraCampaign(hooks={}){
-  const root=zoneRoot(ZONE), cast=[], handles=[];
+  const root=zoneRoot(ZONE), cast=[], handles=[];applyChandraMarketTerms(G.flags,state(G.flags));
   const near=(pos)=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&G.api.playerPos().distanceTo(pos)<4.2;
   const interact=(site,label,fn)=>{
     const pos=point(site);
@@ -67,7 +74,7 @@ export function createChandraCampaign(hooks={}){
     if(r.credits)grant({credits:r.credits},'chandra-act-'+r.step);
     if(r.xp)addXp(r.xp,'Chandra public commission');
     if(r.step===1)hooks.claimCarriage?.();
-    if(r.step===9){stand('traders',3);note('The Votive assembly recorded the local reform and the public objection.');}
+    if(r.step===9){stand('traders',3);note('The Votive assembly recorded the local reform and the public objection.');applyChandraMarketTerms(G.flags,state(G.flags));}
     G.api.save();ui.toast(r.step===9?'The reform is on record.':'Your evidence is entered in the docket.','good');
   }
   function residence(){
@@ -156,7 +163,7 @@ export function createChandraCampaign(hooks={}){
   }
   interact('forum','Read the forum minutes',()=>{
     const f=state(G.flags);
-    const account=f.step<9?'The first open session is being prepared. Any resident can submit an objection without forfeiting the right to inspect the record.':f.reform==='review'?'The independent review office will publish its first report. A recorded objection asks who appoints the reviewers; the answer and the dissent both remain public.':'The temporary authority expires on a published date. A recorded objection asks whether emergency services can continue after that date; the answer and dissent both remain public.';
+    const account=f.step<9?'The first open session is being prepared. Any resident can submit an objection without forfeiting the right to inspect the record.':f.reform==='review'?'The independent review office will publish its first report; local market terms are posted. A recorded objection asks who appoints the reviewers; the answer and the dissent both remain public.':'The temporary authority expires on a published date. A recorded objection asks whether emergency services can continue after that date; the answer and dissent both remain public.';
     ui.choose({name:'Public civic forum',sub:'Reserved minutes',text:account,opts:[leave]});
   });
   // The existing replayable civic service rotates three actual local duties
