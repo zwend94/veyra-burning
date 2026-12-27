@@ -1,4 +1,4 @@
-name: Act I exact Hush and stillblade desktop and touch evidence
+name: Act I revised route and exact Hush browser evidence
 on:
   push:
     branches: [audit/act1-hush-browser]
@@ -19,30 +19,32 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code c0737b5b73e6e9755e991c5505c8d485dc9b1b66 -- js assets css index.html tests
+          git diff --exit-code 0d690c5d8ba518b362d68be27f3b8f3c62e050fa -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Existing and new Hush power desktop and touch
+      - name: Hush desktop and mobile with independent fixture pages
         run: node tests/hushpowers.cjs
-      - name: Six frame models, mastery and desktop input
+      - name: Ordinary revised Awakening and original torn Ibb choice
         if: always() && steps.install.outcome == 'success'
-        run: node tests/stillblade-forms.cjs
-      - name: Six frame models, mastery and touch input
+        env:
+          VB_ONBOARDING_SHOTS: '1'
+        run: node tests/opening-choice.cjs torn
+      - name: Ordinary revised Awakening and original signed Ibb choice
         if: always() && steps.install.outcome == 'success'
-        run: node tests/stillblade-forms.cjs touch
-      - name: Legacy standard blade and initial power behavior
-        if: always() && steps.install.outcome == 'success'
-        run: node tests/blade.cjs
+        env:
+          VB_ONBOARDING_SHOTS: '1'
+        run: node tests/opening-choice.cjs signed
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-hush-forms
+          name: act1-revised-route
           path: |
             tests/shots/hush-*.png
-            tests/shots/blade-*.png
+            tests/shots/awakening-*.png
+            tests/shots/takeover-court-form-*.png
           if-no-files-found: ignore
           retention-days: 7
