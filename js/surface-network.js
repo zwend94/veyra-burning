@@ -8,7 +8,7 @@ import {districtGroundPath} from './surface-path.js';
 import {urbanRoad,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
 import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './glassway-neighborhood.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
-import {METRO_ROADS,metroGround} from './metro-plan.js';
+import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 // The surveyed Pier centreline crosses its live landing pad. Keep both
 // main road links and join them outside the pad, then walk along its clear
@@ -159,7 +159,7 @@ export function updateSurfaceRoads(pos,quality=G.quality){
 export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
 export const surfaceRoadStats=()=>({routes:plans.length,batches:data.length,visible:data.filter(b=>b.active).length,meshes:liveMesh?1:0,triangles:(liveMesh?.geometry.attributes.position.count||0)/3,colliders:cleanup.length});
 export function surfaceMap(layerOf){
-  return [...[...plans,...metroPlans].map(r=>({name:r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to,layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
+  return [...[...plans,...metroPlans].map(r=>({name:r.name||(r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to),layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
 }
 // Use graph links for directions without drawing a straight line through a
 // district building. The Pier leg ends at the road junction for vehicles.
@@ -167,10 +167,11 @@ const logical=[
   ...SURFACE_ROAD_PROPOSALS.slice(0,4),
   {from:'glass',to:'pier-road',points:[...e.points.slice(0,-1),pierJoin]},
   {from:'pier-road',to:'ward',points:[pierJoin,[3200,150,-1280],...f.points.slice(3)]},
+  ...METRO_ROADS.filter(r=>r.to==='halden'),
   {from:'pier-road',to:'pier',points:[pierJoin,...pierPath],pedestrian:true},
 ];
 export function surfaceRoute(from,to){
-  if(![...SURFACE_IDS,'pier-road'].includes(from)||![...SURFACE_IDS,'pier-road'].includes(to)||from===to)return [];
+  if(![...SURFACE_IDS,'pier-road','concord'].includes(from)||![...SURFACE_IDS,'pier-road','concord'].includes(to)||from===to)return [];
   const seen=new Set([from]),queue=[{id:from,legs:[]}];
   while(queue.length){
     const cur=queue.shift();
@@ -183,7 +184,7 @@ export function surfaceRoute(from,to){
   }
   return [];
 }
-const cityNames={halden:'Halden Terrace',glass:'Glass Market',anchorage:'Anchorage',collegium:'Orrery Collegium',pier:'Lantern Pier',ward:'Quiet Ward',canopy:'Canopy Gardens','pier-road':'Lantern Pier junction'};
+const cityNames={concord:'the Dominion Quarter',halden:'Halden Terrace',glass:'Glass Market',anchorage:'Anchorage',collegium:'Orrery Collegium',pier:'Lantern Pier',ward:'Quiet Ward',canopy:'Canopy Gardens','pier-road':'Lantern Pier junction'};
 const length=pts=>pts.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-pts[i][0],p[2]-pts[i][2]),0);
 function nearDistrict(q) {
   return G.places.find(p=>SURFACE_IDS.includes(p.id)&&Math.abs(p.x-q.x)<=150&&Math.abs(p.z-q.z)<=150&&Math.abs(p.y-(q.y??p.y))<20)?.id;
@@ -259,11 +260,13 @@ export function surfaceDirections(me,q,skipGlassway=false){
   }
   return directionsFromNetwork(me,q);
 }
+const inQuarter=(x,z)=>x>=BLOCK.x0&&x<=BLOCK.x1&&z>=BLOCK.z0&&z<=BLOCK.z1;
 function directionsFromNetwork(me,q,prefix=null){
-  const to=SURFACE_IDS.includes(q.id)?q.id:nearDistrict(q);
+  const quarter=id=>['concord','tacet','legation'].includes(id);
+  const to=SURFACE_IDS.includes(q.id)?q.id:quarter(q.id)||inQuarter(q.x,q.z)&&Math.abs((q.y??180)-180)<20?'concord':nearDistrict(q);
   if(!to)return null;
-  let from=me.place?.id,route=[];
-  if(SURFACE_IDS.includes(from)){
+  let from=quarter(me.place?.id)?'concord':me.place?.id,route=[];
+  if(SURFACE_IDS.includes(from)||from==='concord'){
     if(from===to)return null;
     route=surfaceRoute(from,to);
   }else {
@@ -278,12 +281,14 @@ function directionsFromNetwork(me,q,prefix=null){
     const pts=walkInside(id,a,b);if(pts){legs.push({place:id,pts});return true;}return false;
   }
   if(SURFACE_IDS.includes(from))addInside(from,[me.x,me.y,me.z],route[0].points[0]);
+  else if(from==='concord')legs.push({place:'concord',pts:[[me.x,me.z],[route[0].points[0][0],route[0].points[0][2]]]});
   for(let i=0;i<route.length;i++){
     const r=route[i];if(i&&SURFACE_IDS.includes(r.from))addInside(r.from,route[i-1].points.at(-1),r.points[0]);
     legs.push({place:r.from,pts:r.points.map(([x,y,z])=>[x,z])});
     steps.push(r.pedestrian?`Use the pedestrian link to ${cityNames[r.to]}.`:`Follow the surface bridge to ${cityNames[r.to]}.`);
   }
   if(to==='pier'&&G.mode==='drive')steps.push('Park clear of the road, then walk the marked Pier approach beside the landing pad.');
+  else if(to==='concord'){if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});}
   else if(q.x!=null&&q.z!=null)addInside(to,route.at(-1).points.at(-1),[q.x,q.y??route.at(-1).points.at(-1)[1],q.z]);
   return {steps,legs};
 }

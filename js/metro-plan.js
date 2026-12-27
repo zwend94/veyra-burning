@@ -57,6 +57,8 @@ export const STREETS = [
 // Openings in the Court's own perimeter rail, so its streets run on into the new districts
 const eastWall = (z0, z1) => ({ x0: -1640.35, y0: 180, z0, x1: -1640.05, y1: 181.1, z1 });
 const southWall = (x0, x1) => ({ x0, y0: 180, z0: -1320.35, x1, y1: 181.1, z1: -1320.05 });
+// and one in Halden's north rail, where the Concord Road comes in
+export const HALDEN_CUTS = [{ place: 'halden', wall: { x0: 40, y0: 0, z0: 40.05, x1: 144, y1: 1.1, z1: 40.35 }, axis: 'x', lo: 81, hi: 93 }];
 export const COURT_CUTS = [
   ...[-72, -24].map(d => ({ place: 'court', wall: eastWall(-1560, -1456), axis: 'z', lo: -1440 + d - 7, hi: -1440 + d + 7 })),
   ...[24, 72].map(d => ({ place: 'court', wall: eastWall(-1424, -1320), axis: 'z', lo: -1440 + d - 7, hi: -1440 + d + 7 })),
@@ -67,6 +69,8 @@ export const COURT_CUTS = [
 // ------------------------------------------------------------ the elevated road and the service ramp (built by surface-network.js)
 export const METRO_ROADS = [
   { from: 'Envoy Skyway', to: 'Concord', width: 10, points: [[-1320, 180, -985], [-1320, 194, -1125], [-1320, 194, -1560], [-1500, 194, -1560], [-1628, 180, -1560]] },
+  // the ground link to the older city: out of Legation, down the gap between the towers along the grid lines, into Halden
+  { from: 'concord', to: 'halden', name: 'Concord Road', width: 10, points: [[-1368, 180, -975], [-1368, 180, -940], [-1280, 180, -940], [-1280, 104, 0], [87, 0, 0], [87, 0, 55]] },
   { from: 'Tally ramp', to: 'Tally Walk', width: 9, points: [[-1326, 180, -1250], [-1336, 180, -1250], [-1450, 166, -1250], [-1450, 166, -1272]] },
 ];
 
@@ -138,6 +142,27 @@ export function tramState(t) {
   return tramState(0);
 }
 
+// ------------------------------------------------------------ ground traffic: three one-way laps, keeping right
+export const TRAFFIC_LOOPS = [
+  [[-1596.8, -1188.8], [-1515.2, -1188.8], [-1515.2, -1051.2], [-1596.8, -1051.2]],
+  [[-1508.8, -1508.8], [-1371.2, -1508.8], [-1371.2, -1371.2], [-1508.8, -1371.2]],
+  [[-1508.8, -1188.8], [-1371.2, -1188.8], [-1371.2, -1051.2], [-1508.8, -1051.2]],
+].map(pts => {
+  const legs = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, len, dx: (b[0] - a[0]) / len, dz: (b[1] - a[1]) / len }; });
+  return { legs, length: legs.reduce((n, l) => n + l.len, 0) };
+});
+export function trafficPose(loop, s, out = {}) {
+  let d = ((s % loop.length) + loop.length) % loop.length, leg = loop.legs[0];
+  for (const l of loop.legs) { leg = l; if (d <= l.len) break; d -= l.len; }
+  out.x = leg.a[0] + leg.dx * d; out.z = leg.a[1] + leg.dz * d; out.dx = leg.dx; out.dz = leg.dz;
+  return out;
+}
+// Does something at (x,z) stand in the way of a vehicle at `pose`?
+export const inWay = (pose, x, z, ahead = 9, side = 2.4) => {
+  const f = (x - pose.x) * pose.dx + (z - pose.z) * pose.dz, r = Math.abs((x - pose.x) * pose.dz - (z - pose.z) * pose.dx);
+  return f > .2 && f < ahead && r < side;
+};
+
 // ------------------------------------------------------------ city air lanes rise over the quarter
 // The streamed city's traffic runs along the grid lines at fixed heights, two of which cross this deck. Within the
 // block they climb to CLEAR, easing back down over MARGIN metres, so no car flies through a street or a walkway.
@@ -185,6 +210,23 @@ function building(d, x, z, w, dz, h, c, o = {}) {
     add(d, x - w * .18, DECK + h, z - dz * .14, w * .28, 2.6, dz * .3, C.slate, { far: true });
     add(d, x + w * .22, DECK + h, z + dz * .2, w * .18, 1.6, dz * .22, C.hull, { far: true });
   }
+}
+// ---------------- library pieces. A part with `slot` and no `at` is the placeholder shown until the model is in;
+// an anchor says where one copy stands. Collision is always the plan's own, never the model's.
+const anchor = (d, slot, x, y, z, ry = 0) => add(d, x, y, z, 0, 0, 0, 0, { shape: 'anchor', slot, at: [x, y, z], ry });
+// A podium, two glass shafts and a crown from the tower kit: 8.45 + 16 + 16 + 13.3 m
+function towerStack(d, x, z) {
+  const o = slot => ({ slot, far: true });
+  solid(d, x, DECK, z, 24, 8.45, 24, C.slate, o('tower-podium'));
+  for (const k of [0, 1]) {
+    const y = DECK + 8.45 + k * 16;
+    solid(d, x, y, z, 18, 16, 18, C.hull, o('tower-shaft-glass'));
+    for (let f = 0; f < 4; f++) glow(d, x, y + 1.6 + f * 4, z, 18.1, 1.1, 18.1, C.deep, .5, o('tower-shaft-glass'));
+    anchor(d, 'tower-shaft-glass', x, y, z);
+  }
+  solid(d, x, DECK + 40.45, z, 17, 10, 17, C.slate, o('tower-crown'));
+  add(d, x, DECK + 50.45, z, 6, 3, 6, C.brass, o('tower-crown'));
+  anchor(d, 'tower-podium', x, DECK, z); anchor(d, 'tower-crown', x, DECK + 40.45, z);
 }
 // A colonnade column; the placeholder is swapped for the library column when that model is in the manifest
 function column(d, x, z) {
@@ -433,20 +475,22 @@ export const COUNTERS = [
     for (let k = 0; k < 3; k++) glow(d, s.x, DECK + 1.4 + k * 1.2, back - out * 1.3, s.w - 5, .45, .25, [C.cyan, C.warm, C.violet][k], .6);
     glow(d, s.x, DECK + 5.9, (r.z0 + r.z1) / 2, s.w - 6, .15, .5, C.warm, 1.3);
     add(d, s.x, DECK + 4.7, front + out * .9, s.w - 2, .25, 1.6, s.food ? C.crimson : C.deep);
-    parts.push({ d, shape: 'sign', text: s.name, color: s.color, x: s.x, y: DECK + 5.5, z: front + out * .06, w: Math.min(12, s.w - 6), ry: n ? 0 : Math.PI });
+    parts.push({ d, shape: 'sign', text: s.name, color: s.color, x: s.x, y: DECK + 5.5, z: front + out * .06, w: Math.min(8, s.w - 6), ry: n ? 0 : Math.PI });
     if (s.food) for (const px of [-s.w / 4, s.w / 4]) {
       const pz = back + out * 7.5;
-      solid(d, s.x + px, DECK, pz, 1.6, .9, 1.6, 0x8a6a48); glow(d, s.x + px, DECK + .92, pz, .25, .35, .25, C.warm, 1.6);
+      hidden(d, s.x + px, DECK, pz, 2.2, .9, 1.4);
+      add(d, s.x + px, DECK, pz, 1.6, .9, 1.2, 0x8a6a48, { slot: 'table-set' }); glow(d, s.x + px, DECK + .92, pz, .25, .35, .25, C.warm, 1.6, { slot: 'table-set' });
+      anchor(d, 'table-set', s.x + px, DECK, pz, n ? 0 : Math.PI);
     }
   }
   for (let px = -1497; px <= -1383; px += 19) lamp(d, px, -1120, C.cyan);
   // residences and towers
-  building(d, -1490, -1164, 26, 38, 52, C.hull, { accent: C.cyan });
-  building(d, -1400, -1164, 34, 38, 44, C.slate);
+  building(d, -1490, -1164, 26, 38, 52, C.hull, { accent: C.cyan, flatRoof: true });
+  building(d, -1400, -1164, 34, 38, 44, C.slate, { flatRoof: true });
   building(d, -1553, -1165, 40, 36, 24, C.slate, { flatRoof: true, accent: C.green });
   building(d, -1553, -1085, 40, 40, 34, C.hull);
-  building(d, -1298, -1165, 24, 36, 30, C.slate, { accent: C.cyan });
-  building(d, -1298, -1020, 24, 32, 22, C.hull);
+  towerStack(d, -1298, -1165);
+  towerStack(d, -1298, -1020);
   building(d, -1553, -1007, 42, 56, 30, C.slate, { accent: C.crimson });
   building(d, -1481, -1007, 34, 56, 18, C.hull);
   building(d, -1553, -1232, 40, 56, 16, C.hull, { accent: C.cyan });
@@ -502,7 +546,7 @@ for (const p of METRO_PLACES) {
 }
 for (const x of [-1600, -1450, -1300]) add('deck', x, DECK - 6, -1284, 3, 4, 3, C.dark);
 // deck edge rails: every edge of the new deck that does not meet more deck, the Court or a pad
-for (const e of boundary(DECK_RECTS, [...DECK_RECTS, COURT_DECK, ...COURT_PADS.map(p => sq(p, 16))], [{ axis: 'x', at: -1330, lo: -1255, hi: -1245 }])) {
+for (const e of boundary(DECK_RECTS, [...DECK_RECTS, COURT_DECK, ...COURT_PADS.map(p => sq(p, 16))], [{ axis: 'x', at: -1330, lo: -1255, hi: -1245 }, { axis: 'z', at: -960, lo: -1374, hi: -1362 }])) {
   const along = e.axis === 'z', m = (e.lo + e.hi) / 2, x = along ? m : e.at - e.out * .15, z = along ? e.at - e.out * .15 : m, L = e.hi - e.lo;
   solid('deck', x, DECK, z, along ? L : .3, 1.1, along ? .3 : L, C.slate, { rail: true });
   glow('deck', x, DECK + 1.1, z, along ? L : .34, .08, along ? .34 : L, C.violet, 1.1);
@@ -564,6 +608,106 @@ for (let s = 0; s < TRAM_LENGTH; s += 44) {
     solid('deck', p.x, DECK, p.z, 1.1, TRANSIT - 1.3 - DECK, 1.1, C.dark, { far: true, pylon: true });
     PYLONS.push([p.x, p.z]); break;
   }
+}
+// ---------------- dressing from the asset library
+// the two tall residences are capped with the kit's crown, and private skybridges join them to their neighbours
+for (const [x, z, top] of [[-1490, -1164, 52], [-1400, -1164, 44]]) {
+  solid('legation', x, DECK + top, z, 17, 10, 17, C.slate, { slot: 'tower-crown', far: true });
+  add('legation', x, DECK + top + 10, z, 6, 3, 6, C.brass, { slot: 'tower-crown', far: true });
+  anchor('legation', 'tower-crown', x, DECK + top, z);
+}
+for (const [x0, x1, y] of [[-1477, -1417, DECK + 28], [-1533, -1503, DECK + 18]]) {
+  const n = Math.ceil((x1 - x0) / 8), z = -1165;
+  hidden('legation', (x0 + x1) / 2, y - .62, z, x1 - x0, 1.77, 2.4, { far: true });
+  for (let i = 0; i < n; i++) {
+    const x = x0 + 4 + i * 8;
+    anchor('legation', 'skywalk-span', x, y, z);
+    const w = Math.min(8, x1 - (x - 4));
+    add('legation', x - 4 + w / 2, y - .5, z, w, .5, 2.4, C.pale, { slot: 'skywalk-span', far: true });
+    for (const e of [-1.1, 1.1]) glow('legation', x - 4 + w / 2, y + .9, z + e, w, .12, .12, C.violet, 1.6, { slot: 'skywalk-span', far: true });
+  }
+}
+// facade bays each side of every shop door
+for (const s of SHOPS) {
+  const n = s.row === 'n', z = (n ? -1126 : -1114) + (n ? .5 : -.5), id = s.food ? 'facade-bay-shop' : 'facade-bay';
+  for (const e of [-5.9, 5.9]) {
+    const x = s.x + e;
+    solid('legation', x, DECK, z + (n ? .17 : -.17), 3.4, 6.68, 1.35, C.hull, { slot: id });
+    for (const y of [1.6, 4.4]) glow('legation', x, DECK + y, z + (n ? .86 : -.86), 2.2, 1.3, .04, C.warm, .7, { slot: id });
+    anchor('legation', id, x, DECK, z, n ? 0 : Math.PI);
+  }
+}
+// kiosk booths behind the two open-air counters
+for (const [d, x, z] of [['concord', -1626, -1395], ['tacet', -1776, -1025.4]]) {
+  solid(d, x, DECK, z, 5.4, 3.74, 1.27, C.hull, { slot: 'storefront-provisions' });
+  glow(d, x, DECK + 2.9, z + .66, 4.4, .3, .04, C.warm, 1.1, { slot: 'storefront-provisions' });
+  anchor(d, 'storefront-provisions', x, DECK, z);
+}
+// a keeper behind each counter
+for (const [d, x, z, ry] of [['legation', -1489, -1140.3, 0], ['legation', -1462, -1140.3, 0], ['legation', -1490, -1099.7, Math.PI],
+  ['concord', -1626, -1393.4, 0], ['tacet', -1776, -1023.3, 0]]) {
+  add(d, x, DECK, z, .45, 1.35, .28, C.deep, { slot: 'market-vendor' }); add(d, x, DECK + 1.36, z, .3, .34, .3, 0xb98562, { slot: 'market-vendor' });
+  anchor(d, 'market-vendor', x, DECK, z, ry);
+}
+// room for a piece standing on the deck: on solid ground, off the streets and pads, touching nothing
+const near2 = (x, z, list, r) => list.some(([px, pz]) => Math.hypot(px - x, pz - z) < r);
+const keepClear = () => [...LIFTS.flatMap(l => [l.foot, l.head].filter(q => q[1] === DECK).map(q => [q[0], q[2]])), ...COUNTERS.map(c => [c.at[0], c.at[2]])];
+function roomFor(x, z, w, dz, margin = .7) {
+  const rx = w / 2 + margin, rz = dz / 2 + margin;
+  return [[-rx, -rz], [rx, -rz], [-rx, rz], [rx, rz]].every(([a, b]) => deckAt(x + a, z + b)) &&
+    !STREETS.some(r => x + rx > r.x0 && x - rx < r.x1 && z + rz > r.z0 && z - rz < r.z1) &&
+    !Object.values(PADS).flat().concat(COURT_PADS).some(p => Math.hypot(p.x - x, p.z - z) < 19) &&
+    !near2(x, z, keepClear(), Math.max(rx, rz) + 2) &&
+    !parts.some(q => q.solid && !q.slab && q.y < DECK + 4 && q.y + q.h > DECK + .05 && Math.abs(q.x - x) < q.w / 2 + rx && Math.abs(q.z - z) < q.dz / 2 + rz);
+}
+function tree(x, z) {
+  if (!roomFor(x, z, 2.4, 2.3)) return;
+  const d = placeOf(x, z);
+  solid(d, x, DECK, z, 2.3, .7, 2.2, C.dark, { slot: 'street-tree' });
+  hidden(d, x, DECK + .7, z, .5, 2.6, .5);
+  add(d, x, DECK + .7, z, .3, 2.2, .3, 0x6a4a3a, { slot: 'street-tree' }); add(d, x, DECK + 2.6, z, 2.1, 1.9, 2.1, C.green, { slot: 'street-tree' });
+  anchor(d, 'street-tree', x, DECK, z);
+}
+// along the ceremonial avenue, down both sidewalks of Envoy Avenue, between the villas and by the temple road
+for (let x = -1592; x <= -1500; x += 16) for (const e of [-15.5, 15.5]) tree(x, -1440 + e);
+for (let z = -1540; z <= -980; z += 22) for (const x of [-1616, -1584]) tree(x, z);
+for (let x = -1494; x <= -1380; x += 18) { tree(x, -1070); tree(x, -1180); }
+for (let z = -1260; z <= -1180; z += 16) for (const e of [-20, 20]) tree(-1760 + e, z);
+for (let x = -1590; x <= -1340; x += 30) { tree(x, -1300); tree(x, -1262); }
+// trees in the rooftop garden's planters
+for (const [x, z] of [[-1566, -1176], [-1540, -1176], [-1566, -1156], [-1540, -1156]]) {
+  add('legation', x, ROOFS[1].y + 2, z, 2.1, 1.9, 2.1, C.green, { slot: 'street-tree' });
+  anchor('legation', 'street-tree', x, ROOFS[1].y + 1.3, z);
+}
+// a shelter on the sidewalk by each tram lift
+for (const st of STATIONS) {
+  const [lx, lz] = st.lift;
+  const spot = [[0, 9], [0, -9], [9, 0], [-9, 0], [6, 12], [-6, -12], [12, 6], [-12, -6], [0, 16], [0, -16]].map(([a, b]) => [lx + a, lz + b]).find(([x, z]) => roomFor(x, z, 6.4, 2.6));
+  if (!spot) continue;
+  const [x, z] = spot, d = placeOf(x, z);
+  solid(d, x, DECK, z - 1, 6.4, 2.6, .25, C.hull, { slot: 'transit-stop' }); add(d, x, DECK + 2.6, z, 6.4, .2, 2.6, C.violet, { slot: 'transit-stop' });
+  for (const e of [-3.1, 3.1]) solid(d, x + e, DECK, z + 1.1, .18, 2.6, .18, C.dark, { slot: 'transit-stop' });
+  solid(d, x, DECK, z - .55, 4.4, .5, .6, C.pale, { slot: 'transit-stop' });
+  anchor(d, 'transit-stop', x, DECK, z);
+}
+// lamps along the upper walks, just inside the rails
+for (const [ax, az, bx, bz] of [[-1545, -1488, -1545, -1390], [-1535, -1380, -1488, -1380], [-1475, -1370, -1475, -1236], [-1440, -1212, -1440, -1100]]) {
+  const len = Math.hypot(bx - ax, bz - az);
+  for (let t = 4; t < len; t += 22) {
+    const x = ax + (bx - ax) * t / len + (ax === bx ? 2.55 : 0), z = az + (bz - az) * t / len + (ax === bx ? 0 : 2.55);
+    solid(placeOf(x, z), x, UPPER, z, .2, 2.5, .2, C.dark, { slot: 'deck-lamp' }); glow(placeOf(x, z), x, UPPER + 2.3, z, .34, .2, .34, C.cyan, 2, { slot: 'deck-lamp' });
+    anchor(placeOf(x, z), 'deck-lamp', x, UPPER, z);
+  }
+}
+// freight along the Tally Walk, and its two end doors
+for (const x of [-1535, -1528, -1481, -1413, -1406, -1372, -1340]) {
+  solid('lower', x, LOWER, -1273.1, 1.21, .82, .82, 0x6a5a48, { slot: 'cargo-crate' });
+  anchor('lower', 'cargo-crate', x, LOWER, -1273.1);
+}
+for (const [x, ry] of [[-1559.7, Math.PI / 2], [-1320.3, -Math.PI / 2]]) {
+  add('lower', x, LOWER, -1280, .45, 3.1, 3.6, C.slate, { slot: 'bulkhead-door' });
+  glow('lower', x, LOWER + 3.2, -1280, .5, .18, 3, C.warm, 1.4, { slot: 'bulkhead-door' });
+  anchor('lower', 'bulkhead-door', x, LOWER, -1280, ry);
 }
 // skyway supports, only where the road is high enough to walk under and nothing is in the way
 {

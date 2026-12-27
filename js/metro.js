@@ -49,6 +49,7 @@ function ensureMetro() {
     if (x + r < P.BLOCK.x0 || x - r > P.BLOCK.x1 || z + r < P.BLOCK.z0 || z - r > P.BLOCK.z1) return;
     P.boxesNear(x, z, r, out);
     if (sealed()) for (const s of P.SEALS) if (s.x0 < x + r && s.x1 > x - r && s.z0 < z + r && s.z1 > z - r) out.push(s);
+    for (const c of road) if (c.on && c.box.x0 < x + r && c.box.x1 > x - r && c.box.z0 < z + r && c.box.z1 > z - r) out.push(c.box);
   });
 }
 // The Court's own solids and the sealed doors count against walking directions too
@@ -144,12 +145,15 @@ function instances(scene, anchors) {
   });
   return group;
 }
+// How close the nearest copy must be before a model is fetched; small pieces wait longer
+const RANGE = { 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
 function tickSlots(eye, quality) {
   for (const [id, s] of slots) {
     const anchors = s.anchors;
     const d = Math.min(...anchors.map(p => Math.hypot(p.at[0] - eye.x, p.at[2] - eye.z, p.at[1] - eye.y)));
-    if (quality === 0 || d > 420) { if (s.lease || s.pending) swapOut(s); continue; }
-    if (d > 300 || s.lease || s.pending || s.failed || !anchors.length || typeof location === 'undefined') continue;
+    const range = RANGE[id] || 300;
+    if (quality === 0 || d > range + 120) { if (s.lease || s.pending) swapOut(s); continue; }
+    if (d > range || s.lease || s.pending || s.failed || !anchors.length || typeof location === 'undefined') continue;
     s.pending = true; const epoch = s.epoch || 0;
     manifestIds().then(ids => ids.has(id) ? acquireAsset(id) : null).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
@@ -217,6 +221,76 @@ export function nextCarIn(stop) {
   for (let t = 0; t <= P.TRAM_PERIOD; t++) if (P.tramState(G.time + t).at?.id === stop.id) return t;
   return null;
 }
+
+// ---------------------------------------------------------------- ground traffic
+// Cars brake for the player, a parked vehicle or each other, and are solid while they are near.
+const road = P.TRAFFIC_LOOPS.flatMap((loop, l) => [0, 1, 2].map(i => ({ loop, s: (i / 3 + l * .11) * loop.length, v: 0, on: false, extra: i > 0, pose: P.trafficPose(loop, (i / 3 + l * .11) * loop.length), box: { x0: 0, x1: 0, y0: P.DECK, y1: P.DECK + 1.55, z0: 0, z1: 0 } })));
+const SPEED = 9;
+let carBody = null, carModel = null, carLease = null, carPending = false, carFailed = false, carEpoch = 0;
+function carPlaceholder() {
+  const k = new Kit(), body = 0x3a3d4c;
+  k.box(0, .62, 0, 2.1, .55, 3.9, body); k.box(0, 1.14, .35, 1.8, .5, 2, 0x2e3140);
+  for (const x of [-.95, .95]) for (const z of [-1.3, 1.3]) k.box(x, .3, z, .28, .6, .7, 0x16171e);
+  for (const x of [-.7, .7]) { k.box(x, .66, -1.97, .34, .14, .06, 0xfff0c0, { glow: 2 }); k.box(x, .66, 1.97, .34, .14, .06, 0xc4304a, { glow: 2 }); }
+  const g = k.build({ cast: false }), parts = [];
+  g.traverse(o => { if (o.isMesh) parts.push(o); });
+  return instancedSet(parts);
+}
+function instancedSet(meshes) {
+  const group = new THREE.Group();
+  for (const o of meshes) {
+    o.updateWorldMatrix(true, false);
+    const inst = new THREE.InstancedMesh(o.geometry, o.material, road.length);
+    inst.userData.base = o.matrixWorld.clone(); inst.frustumCulled = false; group.add(inst);
+  }
+  root.add(group); return group;
+}
+function loadCar(quality) {
+  if (quality === 0) { dropCar(); return; }
+  if (carLease || carPending || carFailed || typeof location === 'undefined') return;
+  carPending = true; const epoch = carEpoch;
+  manifestIds().then(ids => ids.has('terrace-runabout') ? acquireAsset('terrace-runabout') : null).then(lease => {
+    if (epoch !== carEpoch) { lease?.release(); return; }
+    carPending = false;
+    if (!lease) { carFailed = true; return; }
+    const meshes = []; lease.scene.updateMatrixWorld(true); lease.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+    carLease = lease; carModel = instancedSet(meshes);
+  }).catch(() => { if (epoch === carEpoch) { carPending = false; carFailed = true; } });
+}
+function dropCar() {
+  if (carModel) { carModel.removeFromParent(); carModel.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); carModel = null; }
+  carLease?.release(); carLease = null; carPending = false; carEpoch++;
+}
+function parkTraffic() { for (const c of road) c.on = false; }
+const carM = new THREE.Matrix4(), partM = new THREE.Matrix4(), carQ = new THREE.Quaternion(), carAt = V3(), carScale = V3(), ONE = V3(1, 1, 1), HIDE = V3();
+function tickTraffic(dt, quality) {
+  carBody ||= carPlaceholder();
+  loadCar(quality);
+  const step = Math.min(dt, .1), me = G.player?.body?.p;
+  for (const c of road) c.on = !(quality === 0 && c.extra);
+  for (let i = 0; i < road.length; i++) {
+    const c = road[i];
+    if (!c.on) continue;
+    const q = P.trafficPose(c.loop, c.s, c.pose);
+    // yield to whatever is ahead; of two cars that see each other, the lower-numbered one goes
+    const blocked = (me && Math.abs(me.y - P.DECK) < 2.5 && P.inWay(q, me.x, me.z)) ||
+      (G.vehicles || []).some(v => v.zone === 'city' && Math.abs(v.pos.y - P.DECK) < 3 && P.inWay(q, v.pos.x, v.pos.z, 10, 2.8)) ||
+      road.some((o, j) => o !== c && o.on && P.inWay(q, o.pose.x, o.pose.z) && !(j > i && P.inWay(o.pose, q.x, q.z)));
+    c.v = blocked ? 0 : Math.min(SPEED, c.v + step * 6);
+    c.s += c.v * step;
+    P.trafficPose(c.loop, c.s, c.pose);
+    const along = Math.abs(c.pose.dx) > .5, hx = along ? 1.95 : 1.08, hz = along ? 1.08 : 1.95;
+    c.box.x0 = c.pose.x - hx; c.box.x1 = c.pose.x + hx; c.box.z0 = c.pose.z - hz; c.box.z1 = c.pose.z + hz;
+  }
+  const shown = carModel || carBody;
+  carBody.visible = !carModel; if (carModel) carModel.visible = true;
+  road.forEach((c, i) => {
+    carQ.setFromAxisAngle(UP, Math.atan2(-c.pose.dx, -c.pose.dz));
+    carM.compose(carAt.set(c.pose.x, P.DECK, c.pose.z), carQ, c.on ? ONE : HIDE);
+    for (const inst of shown.children) { inst.setMatrixAt(i, partM.multiplyMatrices(carM, inst.userData.base)); inst.instanceMatrix.needsUpdate = true; }
+  });
+}
+export const trafficState = () => road.filter(c => c.on).map(c => ({ x: c.pose.x, z: c.pose.z, dx: c.pose.dx, dz: c.pose.dz, v: c.v }));
 
 // ---------------------------------------------------------------- air traffic round the quarter
 let cars = null;
@@ -293,6 +367,7 @@ function initHandles() {
 export function releaseMetro() {
   for (const d of [...near.keys()]) unloadDistrict(d);
   for (const s of slots.values()) swapOut(s);
+  dropCar(); parkTraffic();
   ride = null;
 }
 let slotTick = 0;
@@ -307,6 +382,7 @@ export function updateMetro(eye, dt, quality = G.quality) {
   else if (d > reach + 250 && near.size) for (const k of [...near.keys()]) unloadDistrict(k);
   if (stand.near) stand.near.visible = d < 1100;
   if (d < 900) { tickDoors(); if ((slotTick -= dt) <= 0) { slotTick = .5; tickSlots(eye, quality); } }
+  if (d < 900) tickTraffic(dt, quality); else parkTraffic();
   tram ||= tramCar();
   tram.visible = d < 2500;
   if (tram.visible) { const { q } = seat(); tram.position.set(q.x, P.TRANSIT, q.z); tram.rotation.y = Math.atan2(q.dx, q.dz); }
@@ -341,10 +417,12 @@ export function metroDirections(me, q) {
   const to = { x: q.x, y: q.y ?? P.DECK, z: q.z };
   // the player's marker stands on the ground; map entries give the surface itself
   const from = { x: me.x, y: me.y - (G.mode === 'foot' ? 1.1 : 0), z: me.z };
+  // at the wheel, the Concord Road and the streets are the way in (js/surface-network.js)
+  if (G.mode === 'drive') return null;
   if (!inQuarter(me.x, me.z) || G.mode !== 'foot') {
     const s = P.surfaceAt(to.x, to.y, to.z); if (!s || s.id === 'deck') return null;
     const l = P.LIFTS.find(k => P.surfaceAt(...k.head)?.id === s.id);
-    return l ? { steps: [G.mode === 'drive' ? 'Park, then go on foot.' : 'Fly to the Dominion Quarter and land at a pad, or take a sky-taxi.', `Take the ${l.name} ${l.head[1] > l.foot[1] ? 'up' : 'down'} to the ${l.level}.`], legs: [] } : null;
+    return l ? { steps: ['Get to the Dominion Quarter by the Concord Road from Halden, by air or by sky-taxi.', `Take the ${l.name} ${l.head[1] > l.foot[1] ? 'up' : 'down'} to the ${l.level}.`], legs: [] } : null;
   }
   const r = P.metroRoute(from, to);
   if (!r && sealed() && /^metro:(meditation|training)$/.test(q.id)) return { steps: ['The inner door is sealed. You have not heard enough to open it.'], legs: [] };

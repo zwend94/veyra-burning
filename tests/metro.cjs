@@ -38,6 +38,16 @@ run(async p => {
   p.ok(!rode.riding && Math.abs(rode.y - 202) < .1 && rode.ground, 'gets off onto the platform');
   await p.shot('metro-platform');
 
+  // library models stand in for placeholders when close, and the street traffic moves and gives way
+  await at(-1470, 180, -1120); await p.waitForTimeout(2500);
+  const dressed = await p.go(async () => { B.sim(1.5); const M = await import('/js/metro.js'); let copies = 0, sets = 0;
+    VB.scene.getObjectByName('dominion-quarter').traverse(o => { if (o.isInstancedMesh && o.visible) { sets++; copies += o.count; } });
+    const a = M.trafficState(); B.sim(3); const b = M.trafficState();
+    return { sets, copies, cars: b.length, moving: b.filter((c, i) => Math.hypot(c.x - a[i].x, c.z - a[i].z) > 3).length }; });
+  p.ok(dressed.sets >= 20, 'library models are standing in: ' + JSON.stringify(dressed));
+  p.ok(dressed.cars === 9 && dressed.moving >= 6, 'street traffic is moving');
+  await p.shot('metro-legation');
+
   // claim the runabout at the Legation motor court and drive it
   const bay = await at(-1376, 180, -993.8);
   p.ok(/Claim apron runabout|Recall apron runabout/i.test(bay), 'claim prompt at the Legation bay: ' + bay);

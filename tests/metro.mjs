@@ -76,9 +76,10 @@ G.player={alive:true,pos:V3(),vel:V3(),body:{p:V3(),v:V3(),w:.35,h:1.8,ground:tr
 let shop=null;
 G.api={placeAtPoint:(x,y,z)=>{G.player.body.p.set(x,y,z);G.player.pos.set(x,y+1.1,z);},shop:id=>{shop=id;},save(){}};
 const court={...DISTRICTS.find(d=>d.id==='court'),...buildDistrict(DISTRICTS.find(d=>d.id==='court'),{surfaceRoads:true}),x:-1760,z:-1440,zone:'city'};
-W.addProvider('city',(x,z,r,out)=>{if(Math.abs(court.x-x)<r+170&&Math.abs(court.z-z)<r+170)for(const b of court.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
+const halden={...DISTRICTS.find(d=>d.id==='halden'),...buildDistrict(DISTRICTS.find(d=>d.id==='halden'),{surfaceRoads:true}),x:160,z:160,zone:'city'};
+W.addProvider('city',(x,z,r,out)=>{for(const p of [court,halden])if(Math.abs(p.x-x)<r+170&&Math.abs(p.z-z)<r+170)for(const b of p.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
 const places=M.buildMetroPlaces();M.setMetroCourt(court.boxes);N.ensureSurfaceRoads();
-G.places=[court,...places];
+G.places=[court,halden,...places];
 assert.equal(surfaceCuts('court').length,8);
 for(const p of places){
   assert.ok(p.nodes.length>100&&p.links.some(l=>l.length)&&p.people.length>0,'people can walk in '+p.id);
@@ -163,6 +164,23 @@ G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSI
 G.api.placeAtPoint(-1440,P.DECK,-1440);M.metroRide();assert.ok(!M.riding());
 report.tram={period:+P.TRAM_PERIOD.toFixed(1),rideFrames:frames};
 
+// ---------------- ground traffic: stays on the streets, gives way, and is solid
+const onStreet=c=>P.STREETS.some(s=>c.x>s.x0+1&&c.x<s.x1-1&&c.z>s.z0+1&&c.z<s.z1-1);
+G.player.body.p.set(-1440,P.DECK,-1440);
+let moved=0,prev=null;for(let i=0;i<2400;i++){G.time+=.05;M.updateMetro(centre,.05,2);const now=M.trafficState();
+  assert.equal(now.length,9);for(const c of now)assert.ok(onStreet(c),'car on a street '+c.x+','+c.z);
+  if(prev)moved+=now.reduce((n,c,j)=>n+Math.hypot(c.x-prev[j].x,c.z-prev[j].z),0);prev=now;
+  for(let a=0;a<9;a++)for(let b=a+1;b<9;b++)assert.ok(Math.hypot(now[a].x-now[b].x,now[a].z-now[b].z)>1.2,'cars do not pile into one another at '+now[a].x+','+now[a].z);}
+assert.ok(moved>3000,'traffic keeps moving: '+moved);
+{const c=M.trafficState()[0];const sx=c.x+c.dx*6,sz=c.z+c.dz*6;G.player.body.p.set(sx,P.DECK,sz);
+  for(let i=0;i<60;i++)M.updateMetro(centre,.05,2);const after=M.trafficState()[0];
+  assert.ok(after.v===0&&Math.hypot(after.x-sx,after.z-sz)>2.5,'a car stops short of someone in its lane');
+  const body=walker(after.x+after.dz*3.5,P.DECK,after.z-after.dx*3.5);walkTo(body,after.x-after.dz*3.5,after.z+after.dx*3.5,4);
+  assert.ok(Math.hypot(body.p.x-after.x,body.p.z-after.z)>.9,'and cannot be walked through');}
+M.updateMetro(centre,.05,0);assert.equal(M.trafficState().length,3,'fewer cars on low quality');
+M.releaseMetro();G.player.body.p.set(-1440,P.DECK,-1440);assert.equal(M.trafficState().length,0);
+report.traffic={metres:Math.round(moved)};
+
 // ---------------- driving: every street end to end, the skyway, the ramp, both ways
 const runabout=(x,y,z,yaw)=>{const v=makeGround('apron-runabout','city',V3(x,y+.74,z),yaw);v.parked=false;return v;};
 const drive=(points,name)=>{
@@ -185,6 +203,18 @@ for(const s of P.STREETS){const along=s.x1-s.x0>s.z1-s.z0,cx=(s.x0+s.x1)/2,cz=(s
 // from inside the Court out into the quarter on its own streets
 for(const z of [-1416,-1464])driven+=drive([[-1668,P.DECK,z],[-1520,P.DECK,z]],'Court to quarter at '+z);
 for(const r of P.METRO_ROADS){const pts=r.points.map(p=>[...p]);driven+=drive(pts,r.from);driven+=drive([...pts].reverse(),r.from+' back');}
+// the Concord Road passes between the city's towers: nothing seeded stands on it, along its whole width
+const C=await imp('city.js'),road=P.METRO_ROADS.find(r=>r.to==='halden');let towers=0,length=0;const cells=new Map();
+for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],len=Math.hypot(b[0]-a[0],b[2]-a[2]);length+=len;
+  for(let d=0;d<=len;d+=2){const t=d/len,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;
+    for(const o of [-6,-3,0,3,6]){const px=x-(b[2]-a[2])/len*o,pz=z+(b[0]-a[0])/len*o,k=Math.floor(px/320)+','+Math.floor(pz/320);
+      if(!cells.has(k))cells.set(k,C.chunk(...k.split(',').map(Number)).boxes);
+      for(const q of cells.get(k))if(px>q.x0&&px<q.x1&&pz>q.z0&&pz<q.z1&&q.y1>y-.8&&q.y0<y+5)towers++;}}}
+assert.equal(towers,0,'no tower stands in the Concord Road');
+assert.equal(N.surfaceRoute('halden','concord').length,1);assert.ok(N.surfaceRoute('collegium','concord').length===2);
+G.mode='drive';const way=N.surfaceDirections({x:160,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
+assert.ok(way?.steps.some(t=>/Dominion Quarter/.test(t)),'directions from Halden take the Concord Road');G.mode='foot';
+report.road={metres:Math.round(length)};
 report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
 const def=groundFor('city','apron-runabout');
 for(const bay of BAYS)if(bay.home.pos[0]<0){assert.ok(validGroundParking(def,'city',bay.home),'the Legation bay takes the runabout');assert.ok(P.standable(bay.counter[0]-1.2,bay.counter[2],bay.counter[1]),'and there is room to use its recall post');}
