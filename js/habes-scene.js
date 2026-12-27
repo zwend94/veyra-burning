@@ -2,6 +2,7 @@
 // collision. Every habitable entrance is physically open and floor-supported.
 import {THREE,V3,Kit,rng,sign} from './core.js';
 import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './habes-data.js';
+import {dressSilverfallWater} from './habes-waterfall.js';
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
@@ -63,6 +64,7 @@ export function buildHabesScene(){
    if(d.id==='silverfall') {
      wall(x,z-37,42,6,13,C.stone);
      K.box(x,7,z-32,15,12,.25,C.water,o);box(x,.12,z-28,17,.24,8,C.water);
+     dressSilverfallWater(K,x,z,o);
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});}
    else {for(const s of [-1,1])column(x+s*8,z-18,6);box(x,6.4,z-18,20,.8,7,C.trim);}
  }
