@@ -28,11 +28,11 @@ Given by the owner on 2026-12-26.
 
 ### Order of work
 
-The internal milestones above describe the Living RPG scope. Finish integration and verification at step 1 of the [master development sequence](../ROADMAP.md#master-development-sequence). Universe architecture and Connected World follow. Fleet and orbital expansion is step 4. The major first-time player overhaul is step 7.
+The internal milestones above describe the Living RPG scope. Finish integration and verification at step 1 of the [master development sequence](../ROADMAP.md#master-development-sequence). Universe architecture and Connected World follow. Fleet and orbital expansion is step 6, after Phase I densification and the cinematic prologue. The major first-time player refinement is step 9.
 
 ## Milestone 8: faction fleet, vehicles and orbital expansion
 
-Start this expansion after Living RPG verification, extensible universe architecture and Connected World. Reuse the shared ground vehicle ownership and dealership interfaces. Deliver and verify one representative end-to-end prototype before expanding the catalogue. Elyndra and later planets inherit the resulting systems.
+Start this expansion at step 6, after Living RPG verification, extensible universe architecture, Connected World, Phase I urban densification and the cinematic prologue. Reuse the shared ground vehicle ownership and dealership interfaces. Deliver and verify one representative end-to-end prototype before expanding the catalogue. Elyndra and later planets inherit the resulting systems.
 
 **Requirements.**
 - Civilian and faction spacecraft and ground vehicles with real gameplay purposes (its ground vehicles build on the Connected World milestone's registry, ownership records and dealerships, [roadmap step 3](../ROADMAP.md#connected-world-and-ground-transportation)), different capabilities, ownership terms, upgrade paths and progression. Each faction's vehicles recognisably its own, consistent with its lore, resources, ideology and the approved art direction.

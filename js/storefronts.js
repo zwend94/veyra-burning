@@ -76,7 +76,7 @@ function site(pl, seed) {
 // open: called with a merchant id when the hero uses a counter
 export function initStorefronts(open) {
   if (built) return; built = true;
-  const list = merchants().filter(m => m.stall), sign = signs(list.map(m => m.name));
+  const list = merchants().filter(m => m.stall&&!m.spot), sign = signs(list.map(m => m.name));
   list.forEach((m, i) => {
     const pl = G.places.find(p => p.id === m.place); if (!pl) return;
     const at = site(pl, 8800 + i * 211); if (!at) return;
@@ -94,6 +94,7 @@ export function initStorefronts(open) {
 
 // where each merchant stands, for the map: a stall, the keeper of an existing counter, or their district
 export function merchantSpot(m) {
+  if(m.spot)return V3(...m.spot);
   const s = stalls.find(q => q.m.id === m.id); if (s) return s.front;
   return (m.who && G.npcs[m.who]?.pos) || G.places.find(p => p.id === m.place)?.pos || null;
 }

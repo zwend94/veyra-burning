@@ -2,7 +2,7 @@
 
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
-This document is the planetary design for all six regions and the five-act campaign. Two regions are built: Ashwater with its introductory mission (Act 1), and Verdant Wells with Act 2; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 6 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
+This document is the planetary design for all six regions and the five-act campaign. Two regions are built: Ashwater with its introductory mission (Act 1), and Verdant Wells with Act 2; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
 
 ## The six regions (provisional names)
 
@@ -31,7 +31,7 @@ Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`); acts 3 to 5 are the 
 
 ## Architecture notes for continuing this work
 
-- On the consolidated branch, `js/kharuun.js` registers its physical boundary (`KPOS` and `KR + 500`), launch altitude (`KTOP`), chart and skip data, settlements, and surface and campaign hooks. Both planets currently use the same `space` zone. The shared interface is documented in [CONTRACT.md](../CONTRACT.md#planetary-registration).
+- On main, `js/kharuun.js` registers its physical boundary (`KPOS` and `KR + 500`), launch altitude (`KTOP`), chart and skip data, settlements, and surface and campaign hooks. Both planets currently use the same `space` zone. The shared interface is documented in [CONTRACT.md](../CONTRACT.md#planetary-registration).
 - Keep terrain behind the `kharuun` zone and reuse the height-function provider in `js/world.js`. `khscene.js` owns scene resources and releases them when leaving. Use the existing settlement and content patterns unless a new region genuinely needs a different coordinate space.
 - `khstory.js` and `khact2.js` own their dialogue, with state in `G.flags.kharuun` and `G.flags.kharuun.act2`. Preserve these keys for format 2 compatibility. The local campaign registration dispatches both acts and pauses the main campaign during the visit. Verify the full trip and chapter fixtures before extending the remaining acts.
 - Reuse standing, commerce and ground vehicle systems. Kharuun’s own orbit and story are still planned. Build on the reusable fleet milestone and the Connected World Dustrunner extraction.

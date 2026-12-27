@@ -10,7 +10,7 @@ export function createBoardingSite({ zone, id, title, loot, guards, locker, xp }
   let handle, place, roster = [];
   const rewardName = def(loot)?.name || loot;
   const stage = () => operationStage(G.flags, zone, id);
-  const inside = () => G.zone === zone && G.mode === 'foot' && G.player?.alive && G.api.dockedAt() === id;
+  const inside = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && G.api.dockedAt() === id;
   const clear = () => { G.api.removeEnts(roster); roster = []; };
   const here = ([x, z]) => V3(x + place.pos.x, place.y, z + place.pos.z);
   function collect() {
@@ -30,7 +30,7 @@ export function createBoardingSite({ zone, id, title, loot, guards, locker, xp }
     handle = G.api.interact({ zone: '', footOnly: true, pos: here(locker), r: 3, label: 'Check the cargo lockbox', f: collect });
   }
   function update() {
-    if (!handle) return;
+    if (G.prologueActive || !handle) return;
     if (!inside()) { handle.zone = ''; if (roster.length) clear(); return; }
     if (!stage()) advanceOperation(G.flags, zone, id, 'accept');
     if (stage() === 1) {

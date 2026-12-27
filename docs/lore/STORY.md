@@ -1,8 +1,10 @@
 # Narrative architecture
 
-Four campaigns, one question (`VEYRA.md` §8). Act I and the underground campaign's chapter 1 are built; everything else is design. `ROADMAP.md` Phase 3 and `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md` hold the authoritative plans for Acts II-III, The City Beneath and The Thirsting World; this file reconciles them with the universe and adds only what sits between them.
+Four campaigns, one question (`VEYRA.md` §8). Veyra Act I, underground chapter 1 and Kharuun Acts 1–2 are built; remaining campaign material is design. `ROADMAP.md` Phase 3 and `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md` hold the authoritative plans for Acts II-III, The City Beneath and The Thirsting World; this file reconciles them with the universe and adds only what sits between them.
 
 ## 1. Act I, as shipped
+
+The owner-approved cinematic prologue (master step 5, design only) precedes the existing opening without altering the eight chapters, the Hush revelation order, or Kharuun’s independent campaign. Its battle over Veyra and transition to Kharuun must be original, with the temporal relationship to the existing opening reconciled before implementation.
 
 Eight chapters, **[canon]** (`js/missions.js:212-363`), unchanged and not to be changed — `ROADMAP.md` Phase 3 commits to keeping chapters 1-8 as they play, with Hush moments threaded in as optional lines only.
 

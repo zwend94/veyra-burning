@@ -146,3 +146,72 @@ G.flags=JSON.parse(JSON.stringify(G.flags));const restored=makeOwnedGround('apro
 assert.deepEqual(restored.pos.toArray(),at,'cross-district parking restores without returning to Anchorage');
 restored.group.removeFromParent();restored.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==restored);N.releaseSurfaceRoads();
 console.log(JSON.stringify({combinedDistricts:['anchorage','collegium','halden'],frames:elapsed}));
+// Phase I representative neighborhood: actual widened deck, existing seeded
+// towers, side street, shops, upper promenade, route guidance and persistence.
+const U=await imp('urban-neighborhood.js');
+N.ensureSurfaceRoads();
+for(const b of U.urbanBoxes) {
+  assert.ok(b.x0>=1880&&b.x1<=1960&&b.z0>=870&&b.z1<=1050,'building stays in surveyed footprint');
+  assert.ok(b.y1<98,'occupied masses stay below reserved air lane');
+  for(let ix=4;ix<=7;ix++)for(let iz=2;iz<=3;iz++)assert.ok(!C.chunk(ix,iz).boxes.some(q=>overlapBox(b,q)),'new structure clears actual seeded city');
+}
+for(let x=1880;x<=1960;x+=2)for(let z=960-U.urbanHalfWidth(x)+.5;z<960+U.urbanHalfWidth(x)-.5;z+=3){
+  if(x>=1898.8&&x<=1943.2&&Math.abs(z-1028)<=3.2)assert.equal(N.cityGroundSupport(x,z,U.urbanY(x)+.2),-Infinity,'pedestrian ramp footprint excluded');else assert.ok(Math.abs(N.cityGroundSupport(x,z,U.urbanY(x)+.2)-U.urbanY(x))<.03,'continuous widened drive support');
+}
+for(const p of [[1920,75,888],[1920,75,1037],[1905,U.urbanY(1905),981.5]])assert.ok(!W.solid(p[0],p[1]+1,p[2],.35,.8).length,'open plaza/stall access');
+assert.ok(W.solid(1905,85,910,.4).length,'building is physically solid');
+N.updateSurfaceRoads(V3(1920,75,960),0);const nearUrban=U.urbanStats();assert.ok(nearUrban.meshes>0&&nearUrban.meshes<=2,'compact near block');
+N.updateSurfaceRoads(V3(0,100,0),0);assert.equal(U.urbanStats().meshes,0,'far block disposed');
+const uy=U.urbanY,drivePath=[[1870,uy(1870),960],[1918,uy(1918),960],[1920,75,998],[1920,75,1004]];
+const car=makeGround('apron-runabout','city',V3(drivePath[0][0],drivePath[0][1]+.74,960),-Math.PI/2);car.parked=false;
+let k=1,n=0;for(;n<5000&&k<drivePath.length;n++){
+  const target=drivePath[k],dx=target[0]-car.pos.x,dz=target[2]-car.pos.z,d=Math.hypot(dx,dz);
+  if(d<2.4){k++;continue;}
+  const f=V3(0,0,-1).applyQuaternion(car.q),a=Math.atan2((f.x*dz-f.z*dx)/d,(f.x*dx+f.z*dz)/d);
+  driveGround(car,.05,{steer:Math.max(-1,Math.min(1,a*1.7)),throttle:d<12||Math.abs(a)>.2?.28:.72});
+}
+assert.equal(k,drivePath.length,'drove from the existing bridge into the new side street: '+JSON.stringify(car.pos.toArray()));
+car.group.removeFromParent();car.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==car);
+const ramp=U.URBAN_RAMP,walker={p:V3(1920,75,960),v:V3(),w:.35,h:1.8,ground:true};
+const walkPath=points=>{
+  let leg=0,steps=0;
+  for(;leg<points.length&&steps<5000;steps++){
+    const [x,z]=points[leg],dx=x-walker.p.x,dz=z-walker.p.z,d=Math.hypot(dx,dz);
+    if(d<.35){leg++;continue;}
+    walker.v.set(dx/d*4,-.2,dz/d*4);W.moveBody(walker,.05);
+    assert.ok(walker.ground,'walk stayed supported on the actual deck');
+  }
+  assert.equal(leg,points.length,'walk passed every route waypoint, including the guarded ramp entry: '+JSON.stringify(walker.p.toArray()));
+};
+// Validate the full face-to-face route, not an artificial start on the ramp.
+const up=U.urbanPath({id:'urban:overlook',x:ramp.end[0],y:ramp.end[1],z:ramp.end[2]}).map(p=>[p[0],p[2]]);
+up[up.length-1]=[1942,1028];
+assert.ok(up.some(p=>p[0]===1895&&p[1]===1028),'route approaches open west end before climbing');
+walkPath(up);
+assert.ok(walker.p.x>1941&&Math.abs(walker.p.y-ramp.end[1])<.15,'walked up the elevated promenade: '+JSON.stringify(walker.p.toArray()));
+const upper=walker.p.toArray();
+const down=U.urbanExit({x:walker.p.x,y:walker.p.y+1.1,z:walker.p.z});assert.ok(down?.length);
+walkPath(down);
+assert.ok(Math.hypot(walker.p.x-1920,walker.p.z-960)<.5&&Math.abs(walker.p.y-75)<.1,'returned down the protected ramp through open west end');
+assert.equal(N.cityGroundSupport(ramp.end[0]-1,ramp.end[2],ramp.end[1]+1),-Infinity,'upper pedestrian deck and low underside not offered as drive support');
+const probe=makeGround('apron-runabout','city',V3(1895,uy(1895)+.74,1028),-Math.PI/2);probe.parked=false;
+for(let i=0;i<200;i++)driveGround(probe,.05,{steer:0,throttle:1});
+assert.ok(probe.pos.x<1899,'vehicle cannot enter the low pedestrian ramp footprint');
+const {validGroundParking,groundFor}=await imp('ground.js');
+assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[1908,uy(1908)+.74,1028],yaw:-Math.PI/2}),'cannot park or restore underneath the low promenade');
+probe.group.removeFromParent();probe.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==probe);
+const around=U.urbanExit({x:1944,y:uy(1944)+1.1,z:910});
+assert.ok(around?.length>2,'detour from outside a street block avoids its collider');
+for(let i=1;i<around.length;i++){const a=around[i-1],b=around[i],L=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=0;j<=L;j++){const t=j/Math.max(L,1);assert.ok(U.urbanClear(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])),'detour stays on clear supported blocks');}}
+G.mode='foot';const marks=N.urbanSurfacePlaces(()=> 'street'),market=marks.find(m=>m.id==='urban:market'),view=marks.find(m=>m.id==='urban:overlook');
+assert.ok(N.surfaceDirections({x:1920,y:75,z:960},market)?.legs.length,'local market guidance');assert.ok(N.surfaceDirections({x:1920,y:75,z:960},view)?.legs.some(l=>l.pts.some(p=>p[0]===ramp.from[0]&&p[1]===ramp.from[2])),'map shows actual elevated ramp entry');
+const col=G.places.find(p=>p.id==='collegium');const collegeOrigin={x:col.x,y:col.y,z:col.z,place:{id:'collegium'}};
+assert.ok(N.surfaceDirections(collegeOrigin,market)?.legs?.length,'district-to-neighborhood map link');
+const carMarker={id:'apron:vehicle',x:1920,y:75.74,z:1004};
+assert.ok(N.surfaceDirections(collegeOrigin,carMarker)?.legs.length,'district can route to a parked runabout in the Exchange');
+assert.ok(N.surfaceDirections({x:1920,y:75,z:960},carMarker)?.legs.length,'local parked runabout route');
+const mapArea=N.urbanSurfaceArea(()=> 'street');assert.ok(mapArea.geo.decks.length===40&&mapArea.geo.blocks.length>=6,'map includes surveyed footprint and solid buildings');
+const merchant=(await imp('merchants.js')).merchant('s_exchange_provisions');
+assert.ok(merchant?.stall&&merchant.keeper&&merchant.stock.length===3,'authored market counter uses the real commerce registry');
+N.releaseSurfaceRoads();assert.equal(U.urbanStats().meshes,0);assert.equal(W.solid(1905,85,910,.4).length,0,'new urban provider removed during zone cleanup');
+console.log(JSON.stringify({urban:{footprint:[80,180],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:upper,returnedToCrossroads:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));

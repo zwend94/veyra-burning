@@ -1,6 +1,6 @@
 # Existing surface district network (PR #58)
 
-Status: owner-approved and mounted on draft PR #58; deterministic traversal verified; browser/hardware release acceptance remains open. Owner redirected Connected World on 2026-12-26 to connect existing districts before underground expansion. The six links form a minimal connected tree across the seven requested districts. Survey the actual seeded geometry and existing district boxes; do not remove towers. The original Footings amendment and alignment remain preserved in [GROUND_TRANSPORT.md](GROUND_TRANSPORT.md).
+Status: owner-approved and mounted and deployed via merged PR #58; deterministic traversal verified; browser/hardware release acceptance remains open. Owner redirected Connected World on 2026-12-26 to connect existing districts before underground expansion. The six links form a minimal connected tree across the seven requested districts. Survey the actual seeded geometry and existing district boxes; do not remove towers. The original Footings amendment and alignment remain preserved in [GROUND_TRANSPORT.md](GROUND_TRANSPORT.md).
 
 ## Recommended network and approval package
 
@@ -41,3 +41,5 @@ Anchorage has a marked existing 185 m service lane and claimable ground-only run
 ## Verification
 
 node tests/surface-network.mjs reconstructs the existing district geometry and seeded tower boxes, finds the six clearance candidates, compares against the frozen proposal, and tests all ten precise copied railing cuts and 1 m swept envelopes including deck thickness. Zero tower collisions, no remaining road-headroom collision, no non-endpoint deck overlap; no geometry in the game changed. Additional `node tests/surface-play.mjs` builds all ten scoped rails and actual deck colliders. All five through-road paths traversed both directions with the real ground controller (the Glass–Ward through-road serves two logical links); all five walked end-to-end; the Pier junction and 2 m pedestrian spur walked clear of the landing ring. Existing Collegium, Anchorage and Glass street portals connect via a pad-aware grid path. Exact ray, sphere, underside and slope contact tests pass in `node tests/bridge.mjs`. Browser, visual fidelity and hardware budget acceptance remain outstanding.
+
+The step 3 approved alignment is the historical road baseline. The 2026-12-27 owner amendment authorizes Phase I neighborhood development and justified relocation with survey, stable mission/navigation/save and collision verification; Footings proposals remain unapproved. See [Phase I](URBAN_DENSIFICATION.md).

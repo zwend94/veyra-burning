@@ -92,6 +92,11 @@ G.player.pos.copy(salvage.p);
 let wings = [];
 const spawn = G.api.spawnShips;
 G.api.spawnShips = (...args) => { const result = spawn(...args); if (args[1] === 'pirate') wings.push(result); return result; };
+G.prologueActive = true;
+kn.update();
+assert.equal(wings.length, 0, 'historical scene does not activate current orbital dispatch encounters');
+assert.equal(kn.operations.marker(), null);
+G.prologueActive = false;
 kn.update();
 assert.equal(wings.length, 1);
 kn.refresh(); // same-zone recovery, not a victory

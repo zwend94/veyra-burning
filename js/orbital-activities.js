@@ -20,8 +20,8 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   const prospects = sites.map(s => ({ ...s, pos: V3(...s.p) }));
   let office, handles = [], local = null, foes = [], friends = [], removeBoxes;
   const stage = id => operationStage(G.flags, zone, id ?? contract.id);
-  const activeFlight = () => G.zone === zone && G.player?.alive && G.mode === 'fly' && G.veh?.zone === zone && G.veh.D.space && !G.skip && !G.crossing;
-  const standAt = () => G.zone === zone && G.mode === 'foot' && G.player?.alive && near(G.player.pos, office, 4);
+  const activeFlight = () => !G.prologueActive && G.zone === zone && G.player?.alive && G.mode === 'fly' && G.veh?.zone === zone && G.veh.D.space && !G.skip && !G.crossing;
+  const standAt = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && near(G.player.pos, office, 4);
   const slowAt = site => activeFlight() && near(G.veh.pos, site.pos, 90) && G.veh.vel.length() <= 48;
   const message = text => ui.toast(text, 'info');
   const checkpoint = (action, id = contract.id) => advanceOperation(G.flags, zone, id, action);
@@ -123,7 +123,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     prospects.forEach((s, i) => { handles[i + 2].zone = !stage(s.id) && G.mode === 'fly' ? zone : ''; });
   }
   function update() {
-    if (!local || G.zone !== zone) return;
+    if (G.prologueActive || !local || G.zone !== zone) return;
     syncHandles();
     if (stage() !== 1 || !activeFlight()) return;
     const v = G.veh;
@@ -142,6 +142,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     }
   }
   function marker() {
+    if (G.prologueActive) return null;
     const n = stage();
     if (!office || n === 0 || n === 4) return null;
     return { pos: n === 3 ? office : salvage.pos, zone, kind: 'job', title: contract.title || contract.name,
