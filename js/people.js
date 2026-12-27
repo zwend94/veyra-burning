@@ -564,7 +564,16 @@ function geos(lk) {
   const parts = { hips: mk(hipsGeo), torso: mk(torsoGeo), head: mk(headGeo), armL: mk(upperGeo, 1), armR: mk(upperGeo, -1), foreL: mk(foreGeo, 1), foreR: mk(foreGeo, -1), legL: mk(thighGeo, 1), legR: mk(thighGeo, -1), shinL: mk(shinGeo, 1), shinR: mk(shinGeo, -1), footL: mk(footGeo), footR: mk(footGeo), gun: mk(gunGeo) };
   if (lk.hero) { const k = new Kit(); B(k, -0.172, 0.04, -0.012, 0.03, 0.075, 0.042, 0x6f4a34, { rx: -0.3 }); parts.holstered = k; }
   c = {};
-  for (const n in parts) { c[n] = parts[n].build({ mat: figureMat }); if (c[n].userData.lit) soften(c[n].userData.lit.geometry); }
+  for (const n in parts) {
+    c[n] = parts[n].build({ mat: figureMat });
+    const meta = c[n].userData;
+    if (meta.lit) soften(meta.lit.geometry);
+    // Kit exposes convenience references to its child meshes. Rig templates are
+    // cloned: Object3D.copy JSON-serializes userData, including the entire geometry
+    // of each referenced mesh. Discard these temporary references, not the children.
+    // Each rig still shares the cached geometry and material (except moving cloth).
+    delete meta.lit; delete meta.glow;
+  }
   c.cloth = cloth;
   cache.set(key, c); return c;
 }
