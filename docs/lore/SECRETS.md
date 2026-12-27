@@ -94,3 +94,7 @@ Any scene that explains the Hush has broken the setting. If a writer needs an an
 | H's identity | **[open]** | `CHARACTERS.md` |
 | Whether Hessel was found by the Hush | **[open]** | `TECHNOLOGY.md` §5 |
 | Whether a Silencer can be turned | **[open]** | `FACTIONS.md` §5 |
+
+## Scope protection across five worlds
+
+The later owner-approved scope does not answer, revise or distribute any open mystery above. Elyndran field observations, Chandran public archives and Habesian private catalogues may record ordinary findings and contested interpretations; none confirms shared ancient authorship, a universal origin of the Hush or any secret identity. The Convergence concerns consent, authority and passage; no endgame or accumulated discovery unlocks an answer that has been marked **[open]**. Respect each original reveal gate and protect an absent/private source through a public substitute.

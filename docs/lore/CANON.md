@@ -16,7 +16,9 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | `THE_HUSH.md` | What it is, what it is believed to be, its rules and limits |
 | `TECHNOLOGY.md` | Skip drive, ships, automatons, heat, communication, medicine |
 | `ECONOMY.md` | Credits, scrip, scarcity, the six markets, water as currency |
-| `STORY.md` | Three acts, the four campaigns, the revelation matrix |
+| `STORY.md` | Existing campaign arcs, chronological reveal matrix, five-world bridges |
+| [GALACTIC.md](GALACTIC.md) | Five-world political geography, proposed history, cultural/economic links and travel constraints |
+| [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) | Proposed acts and cross-campaign consequences for five independent campaigns and the sixth, Convergence |
 | `SECRETS.md` | The truths behind the propaganda, and what is never resolved |
 
 ## Labels
@@ -48,17 +50,15 @@ Contradictions and gaps found in the 2026-12-25 discovery pass, with what this b
 | No file states why anything is scarce | discovery pass | `ECONOMY.md` §2: altitude is the scarcity. Water, air and heat are allocated by height |
 | Three seedings of a pre-Dominion past exist and nothing uses them | `js/catalog.js:43,52`, `js/missions.js:685` | `HISTORY.md` eras 1-4 are built on exactly these three: Listener alloy, the founding coin, the dark buoy |
 
-## Planets and campaigns (owner direction, 2026-12-26)
+## Planets and campaigns (owner direction, 2026-12-26; superseded scope 2026-12-27)
 
-The owner's consolidated roadmap amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) sets the shape of the universe; the revised master amendment (`docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md`) supersedes order and authorizes Phase I and the later prologue, not new canon. It is **owner direction**, not a reason to treat the rest of this bible as approved: everything labelled proposed stays proposed.
+The owner’s [five-world amendment](../ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) supersedes the original three-world initial scope and authorizes parallel work now without removing canon and acceptance protections. The 2026-12-26 decisions and 2026-12-27 original master sequence remain historical sources; requirements not superseded remain valid. Owner direction is not approval of every proposed new detail.
 
-- **Three planets to begin with, not a limit:** Veyra (civilization, power, inequality, industry, urban conflict), Kharuun (frontier, scarcity, survival, trade, independence), and a third world provisionally named **Elyndra** (a lush, mountainous ocean world: forests, coasts, islands, elevated settlements, wildlife, ruins, science and exploration, preservation against exploitation). Each has its own orbit and its own independent campaign. More planets, moons, stations and campaigns may follow.
-- **Elyndra is [proposed] in every detail.** Its name, and the six region names in the amendment (Crownwater, Verdant Reach, Shattered Coast, Skyroot Highlands, Silent Basin, Drowned Archive), are provisional and must be reconciled with this bible before any design. No history, faction, character or codex text for it exists yet; none is to be written ahead of its step in `ROADMAP.md`, "Master development sequence".
-- **The Hush keeps its mysteries.** Elyndra's ancient ruins and "ancient knowledge" may not explain what the Hush is (`THE_HUSH.md`; `SECRETS.md`; the revelation matrix in `STORY.md` §9). What is **[open]** stays open.
-- **The Convergence** (provisional title) is a fourth campaign across the three planetary campaigns, begun only once they are substantially complete. It reads their persistent outcomes and must allow different resolutions. A cross-campaign consequence matrix is written first. It is not one of the "four campaigns" that `STORY.md` counts.
-- **Each planet's campaign stands alone.** Veyra's Acts II and III stay on Veyra; Kharuun's campaign must be complete without Veyra's. Cross-planet links are allowed as enrichment, not as requirements.
-
-Conflicts with this bible found while reconciling, settled by the owner on 2026-12-26 (`ROADMAP.md`, "Decisions on the amendment's contradictions"): Act II's third hall moves to Veyra and the Forgotten Reach becomes an optional link (`STORY.md` §2, §5); the underground campaign's Act III is renamed "The Gathering"; Elyndra's names stay provisional and their echoes of the Drowning, the vocabulary of quiet and Kharuun's Reach are settled in its narrative design.
+- **Five initial worlds, not a limit:** Veyra (civilization, power, inequality, industry), Kharuun (frontier, scarcity, survival, trade, independence), Elyndra (provisional lush mountainous ocean world, science and contemplative public philosophy), Chandra (provisional republican capital and civic institutions), Habes (provisional aristocratic monarchy and court). Each has local orbit, independent complete campaign and post-campaign play. New world institutions, names and histories are **[proposed]** until approved or implemented.
+- The six Elyndra region names remain provisional; their echoes are explicitly reconciled in [the new outline](../GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention). Chandra and Habes worker briefs describe distinct original polities, not borrowed franchise canon. See [GALACTIC.md](GALACTIC.md), with chronology and culture explicitly marked proposed. No official capital or throne claims jurisdiction over all worlds. See [Elyndra Open Charter checkpoint](../ELYNDRA.md) for implemented local civic order while preserving open mysteries.
+- **The Hush keeps its mysteries.** No school, polity, archive, archaeological find, map, cinematic or conference can settle what it is, who built first, H, Hessel, the third verse or any other **[open]** item. Existing revelation conditions in [STORY](STORY.md#9-the-revelation-matrix), [THE_HUSH](THE_HUSH.md) and [SECRETS](SECRETS.md) win.
+- **The Convergence** (provisional title) is a sixth, overarching campaign across all five planetary campaigns. Narrative architecture and consequence matrix authorized now; implementation only after substantial local completion and later owner approval. Independent underground and faction arcs are nested local stories, not an additional planet or prerequisite. Every main planet remains playable without another local campaign's progress.
+- Historical 2026-12-26 contradiction decisions stay intact: Veyra Act II's third hall on Veyra; Forgotten Reach optional only; underground Act III is “The Gathering”, not The Convergence; new worlds may use interpretive resemblance but no conclusive ancient explanation.
 
 ## The gameplay integration matrix
 
@@ -73,9 +73,10 @@ What each system should read from the lore, and which file holds it.
 | Safehouses and headquarters | What a room at each altitude costs socially; the Long Patience as a home that is also a chain of command | `VEYRA.md`, `TECHNOLOGY.md` |
 | Exploration, finds, echoes | What an echo is, why the Listeners left no writing, what the masks mean | `THE_HUSH.md`, `SECRETS.md` |
 | Boarding and capital ships | Why a dreadnought is a lid and not a fleet; what the Halo is for | `TECHNOLOGY.md` |
-| Missions and chapters | Act structure, the four campaigns, what the player may learn when | `STORY.md` |
+| Missions and chapters | Local acts, crossworld consequences and revelation boundaries | `STORY.md`, [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) |
 | Codex and journal | Entries for places and factions that have none | `VEYRA.md`, `FACTIONS.md` |
-| Kharuun regions | Why a second planet is politically different, not just drier | `KHARUUN.md` |
+| Kharuun regions | Why a frontier planet is politically different, not just drier | `KHARUUN.md` |
+| Further planets and diplomacy | Institutions, cultures, economy, public routes and original visual language | [GALACTIC.md](GALACTIC.md), [Art Bible](../ART_BIBLE.md) |
 
 ## Rules for future narrative work
 

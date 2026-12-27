@@ -1,0 +1,28 @@
+// Combined actual planet registrations: no WebGL or simulated user-input claim.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
+const {V3}=await import('../js/core.js');
+const {allPlanets,allOrbits,registerOrbit,orbitJump,chartedPlanetsFrom,destinationsFrom,planetTransit,descentTarget,localCampaignFor}=await import('../js/universe.js');
+const {celestialBodies,sightings,homeBody}=await import('../js/celestial.js');
+registerOrbit({zone:'space',name:'Veyra orbit'}); // main.js runtime adapter, other orbit registrations actual
+for(const name of ['veyra','kharuun','elyndra','chandra','habes'])await import(`../js/${name}.js`);
+const planets=[...allPlanets()],orbits=[...allOrbits()];
+assert.equal(planets.length,5);assert.equal(orbits.length,5);
+assert.deepEqual(planets.map(x=>x.id).sort(),['chandra','elyndra','habes','kharuun','veyra']);
+assert.equal(new Set(planets.map(x=>x.orbit)).size,5);assert.equal(new Set(planets.map(x=>x.zone)).size,5);
+assert.equal(celestialBodies().length,5);
+for(const p of planets){
+ assert.equal(homeBody(p.orbit),p);assert.equal(sightings(p.orbit).length,4);
+ assert.deepEqual(destinationsFrom(p.orbit),[p]);assert.equal(chartedPlanetsFrom(p.orbit).length,5);
+ assert.equal(descentTarget(p.orbit,p.center),p);assert.equal(planetTransit(p.zone,p,'depart').zone,p.orbit);assert.equal(planetTransit(p.orbit,p,'arrive').zone,p.zone);
+ if(p.id!=='veyra')assert.ok(localCampaignFor(p.zone),p.id);
+ for(const q of planets){if(p!==q){const jump=orbitJump(p.orbit,q);assert.ok(jump,`${p.id} to ${q.id}`);assert.equal(jump.zone,q.orbit);assert.equal(descentTarget(p.orbit,q.center),null);assert.equal(planetTransit(p.orbit,q,'arrive'),null);assert.ok(p.celestial.position.distanceTo(q.celestial.position)>p.celestial.radius+q.celestial.radius);}}
+}
+const {createSaves}=await import('../js/saves.js');const {VEH}=await import('../js/ships.js');const mem=new Map(),ls={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+const disk=createSaves({ls,ships:VEH,now:()=>42});const flags={kharuun:{step:5,choice:'cut'},elyndra:{step:7,choice:'licensed',sideRead:63,sideDone:63},chandra:{step:9,response:'publish',reform:'review'},habes:{step:7,evidence:15,choice:'audit',review:3},unrelated:{marker:true}};
+for(const p of planets){assert.ok(disk.write(1,{v:2,story:8,credits:1250,last:`test-${p.id}`,lastZone:p.zone,flags}));const out=disk.read(1);assert.equal(out.v,2);assert.equal(out.lastZone,p.zone);assert.equal(out.credits,1250);assert.equal(out.flags.kharuun.choice,'cut');assert.equal(out.flags.elyndra.choice,'licensed');assert.equal(out.flags.elyndra.sideDone,63);assert.equal(out.flags.chandra.response,'publish');assert.equal(out.flags.habes.choice,'audit');assert.equal(out.flags.unrelated.marker,true);}
+assert.ok(disk.check({v:2,story:0,flags:{},credits:250}));
+console.log('Five real planet registrations; 20 directed jump routes and four remote sky bodies per orbit; scoped format-2 simultaneous campaign flags survive each world.');

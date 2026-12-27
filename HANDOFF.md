@@ -1,5 +1,17 @@
 # Veyra release and development handoff
 
+## Five-world galactic narrative and roadmap integration
+
+Owner-approved independent `feature/galactic-campaign-integration`, based on merged `f9e8b50`. **Documentation only**, no game changes, merges or deployment authorized by this workstream. [Preserved owner amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) authorizes milestone 10A/B/C parallel local planets; [galactic lore](docs/lore/GALACTIC.md) and [six-campaign outlines/matrix](docs/GALACTIC_CAMPAIGNS.md) distinguish established Veyra/Kharuun facts, worker proposals and future cross-campaign contract. The Convergence has a proposed five-act design, five durable political resolutions and explicit neutral/withheld/old-save fallbacks, **no implementation**. Keep each local campaign independent and every open Hush mystery open. No release acceptance implied. The following release and workstream checkpoints are historical; production last verified at `939ac7d`, later rate-limited. Dedicated local workers `feature/elyndra-development`, `feature/chandra-development`, `feature/habes-development` must reconcile precise IDs, local choice/completion keys, proposed names, shared imports and save tests with this plan; they can continue independently and merge only when authorized. Prioritize local playable vertical slices, Kharuun Acts 4–5/remaining regions, shared travel and state validation, then full planetary completion and finally authorized Convergence implementation.
+
+## Chandra civic planet
+
+Owner-authorized independent fourth-planet branch `feature/chandra-development`, reconciled with main `f9e8b50`. Playable Votive Capital, independent political acts, shared transport/commerce/save interfaces, Parallax diplomatic orbit. [Chandra design, evidence and open scope](docs/CHANDRA.md). Canon reconciliation remains with parallel lead; no Hush reveal, merge, or deploy. Browser and physical budgets are pending.
+
+## Elyndra development (milestone 10, parallel owner authorization)
+
+`feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter and six distinct field studies, peaceful orbital research, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction and peaceful orbital-operation configuration, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+
 ## Approved four-PR release checkpoint (#79–#82)
 
 Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.
