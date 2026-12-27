@@ -20,10 +20,10 @@ require('./lib.cjs').run(async p=>{
   const title=()=>p.evaluate(()=>document.querySelector('.sheeted h2')?.textContent||'');
   const close=async()=>{await key('close');await run(.3);};
   for(const q of ['marketGate','marketCorner','marketTurn'])p.ok(await walk(q),'walked to '+q);
-  await p.shot(tag+'-market-concourse');
-  const shops=await p.evaluate(()=>M.MARKET_SHOPS.slice().reverse());
-  for(const shop of shops){p.ok(await walk(shop.point,'Browse '+shop.name),'walked to '+shop.name);await act();p.ok((await title()).includes(shop.name),'real shop opens '+shop.name);
-    if(shop.spec==='food'){const cr=await p.evaluate(()=>VB.G.credits);await key('row-noodle_bowl');await key('do-buy');p.ok(await p.evaluate(cr=>VB.G.credits<cr&&R.itemCount('noodle_bowl')>0,cr),'bought real provisions');}
+  await p.shot(tag+'-interior-concourse');
+  const shops=await p.evaluate(()=>Z.ZENITH_SHOPS.slice());
+  for(const shop of shops){p.ok(await walk('marketCorner'),'returned to central aisle');p.ok(await walk(shop.point,'Browse '+shop.name),'walked to '+shop.name);await act();p.ok((await title()).includes(shop.name),'real shop opens '+shop.name);
+    if(shop.id==='s_zenith_market_provisions'){const cr=await p.evaluate(()=>VB.G.credits);await key('row-noodle_bowl');await key('do-buy');p.ok(await p.evaluate(cr=>VB.G.credits<cr&&R.itemCount('noodle_bowl')>0,cr),'bought real provisions');}
     if(shop.spec==='workshop')p.ok(await p.locator('[data-k="tab-bench"]').count()===1,'actual crafting tab present');
     await p.shot(tag+'-'+shop.point);await close();
   }

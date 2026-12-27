@@ -52,6 +52,9 @@ Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s 
 ## Mobile notification priority
 
 Isolated `fix/mobile-notification-priority` from `488d555`. Semantic priority and compact feed, with mission prominence; see QA_REPORT.md for exact verification and browser limitations. Reconcile shared `js/ui.js`, `js/main.js`, tests and docs after core integration. No merge or deploy.
+## Zenith inward-facing retail correction
+
+Separate branch `fix/zenith-interior-storefronts` from main `488d555`. Eleven shops now line the lower interior concourse; existing external Spindle commodity displays are independent, unaltered navigation targets, never retail stores. Landing paths, saves and upper leisure/residence retained. See `docs/ZENITH_EXCHANGE.md` and QA for deterministic evidence and pending browser/device checks. Reconcile isolated Zenith edits in `js/main.js` after the core integration candidate; no merge/deploy authorized.
 
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
