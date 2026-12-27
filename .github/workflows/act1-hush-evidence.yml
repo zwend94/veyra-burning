@@ -1,0 +1,36 @@
+name: Act I learned Hush discipline browser evidence
+on:
+  push:
+    branches: [audit/act1-hush-browser]
+permissions:
+  contents: read
+jobs:
+  hush:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source comparison
+        run: |
+          git log -1 --format='commit %H tree %T'
+          git diff --exit-code bd130254434978e3a61e653f0868154428a19df1 -- js assets css index.html tests
+      - name: Pinned software Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Desktop and touch casting fixtures
+        run: node tests/hushpowers.cjs
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hush-disciplines
+          path: tests/shots/hush-*.png
+          if-no-files-found: ignore
+          retention-days: 7
