@@ -1,5 +1,6 @@
 // Owner-directed provisional fifth world. Local surface metres are independent
 // of its system position; the terrain and map share every public route.
+import {cleanCivic} from './habes-civic.js';
 import {cleanGroundRecords} from './vehicle-state.js';
 export const HZONE='habes', HORBIT='habes-orbit', HPOS=[-29000,3200,-25000], HR=2900, HTOP=1050, EDGE=840;
 export const DISTRICTS=[
@@ -20,7 +21,11 @@ export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],
  yard:[-38,65], pad:[0,103], spawn:[10,91],
  register:[-19,-39], witness:[28,-39], aulren:[-375,-245], tessivar:[375,260], aulrenRep:[-382,-231], tessivarRep:[388,247],
- fall:[345,-325], isle:[-350,340], lodge:[-336,340]
+ fall:[345,-325], isle:[-350,340], lodge:[-336,340],
+ council:[-35,-47], aulrenPaper:[-409,-261], tessivarPaper:[409,244], silverfallPaper:[369,-341],
+ salon:[-326,324], resortShop:[-326,333], archive:[-29,-49], dispatch:[-6,82],
+ aulrenDispatch:[-403,-245], tessivarDispatch:[405,260], quietLiaison:[-333,329],
+ silverResidence:[321,-334], quayResidence:[361,251]
 };
 const smooth=t=>{const s=Math.max(0,Math.min(1,t));return s*s*(3-2*s);};
 export function roadDistance(x,z){
@@ -54,7 +59,7 @@ export function cleanHabes(raw){
  if(fixed>=6&&!choice)fixed=5;
  if(fixed===0)mask=0;else if(fixed<=2)mask&=3;
  if(fixed===1&&mask===3)fixed=2;if(fixed===3&&mask===15)fixed=4;
- return {step:fixed,evidence:mask,choice:fixed>=6?choice:null,review:fixed===7?int(a.review,3):0,
+ return {step:fixed,evidence:mask,choice:fixed>=6?choice:null,review:fixed===7?int(a.review,3):0,civic:cleanCivic(a.civic),
    ...(plain(a.ground)?{ground:cleanGroundRecords(a.ground)}:{})};
 }
 // Pure campaign actions; a stale dialogue choice or duplicate witness is a

@@ -16,7 +16,7 @@ const at=(x,y,z)=>V3(HPOS[0]+x,HPOS[1]+y,HPOS[2]+z);
 export const PALACE='marrowlight-exchange',YACHT='habes-ceremonial-yacht';
 const P=at(-900,550,5900),Y=at(3700,1000,8100),F=at(-3500,500,8500);
 const STORE='marrowlight-passenger-stores';
-const SPOT=V3(P.x+8,P.y-49,P.z-59),DESK=V3(P.x-8,P.y-49,P.z-59);
+const SPOT=V3(P.x+8,P.y-49,P.z-59),DESK=V3(P.x-8,P.y-49,P.z-59),YACHT_LEDGER=V3(Y.x,Y.y-35,Y.z-82),TRANSFER=V3(P.x,P.y-49,P.z-74);
 const desc={blurb:'Open passenger terminal with independent commerce and a public orbital witness desk.'};
 const yachtDesc={blurb:'An independently chartered ceremonial vessel. Its public gallery opens to all travellers.',noHangar:true};
 registerMerchant({id:STORE,who:STORE,name:'Marrowlight Passenger Stores',spec:'orbital',place:PALACE,zone:HORBIT,world:'habes',spot:SPOT.toArray(),faction:'traders',mul:1.06,purse:1800,buys:['utility','material','component','food','drink'],stock:[['repair_kit',4],['boost_charge',4],['night_coffee',6],['dock_resin',7]],services:['repair','craft']});
@@ -35,7 +35,18 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     for(let i=0;i<7;i++)K.box(s*131,25+i*12,-65,2,1.8,138,0x819b84,o);
     K.cyl(s*125,126,-65,7,22,26,0x2b5c57,{seg:16,flat:true});
     boxes.push({x0:pos.x+s*125-6,x1:pos.x+s*125+6,y0:pos.y+13,y1:pos.y+140,z0:pos.z-138,z1:pos.z+8});
-  }} else {K.box(0,66,-80,64,14,118,0xd3c49e,o);K.box(0,75,-80,58,2,108,0x538875,o);}
+  }} else {
+    K.box(0,66,-80,64,14,118,0xd3c49e,o);K.box(0,75,-80,58,2,108,0x538875,o);
+    // Civilian ceremonial gallery in the public aft room. Clear center
+    // aisle remains walkable to the manifest point and the departure hatch.
+    for(const x of [-8,8]){
+      K.box(x,fy+.55,-90,3.5,1.1,3.8,0x386560,o);
+      K.box(x,fy+1.2,-90,3.6,.2,3.9,0xd7c9a8,o);
+      K.box(x,fy+1.25,-87.7,3.5,1.35,.35,0xb29a62,o);
+      boxes.push({x0:pos.x+x-1.8,x1:pos.x+x+1.8,y0:pos.y+fy,y1:pos.y+fy+1.9,z0:pos.z-92,z1:pos.z-87.4});
+    }
+    K.box(0,fy+.035,-90,4,.07,18,0xb29a62,o);
+  }
   g.add(K.build({cast:false}));g.traverse(o=>{o.castShadow=false;});root.add(g);
   const c=assets[id]={id,name,type,faction:'civil',group:g,pos,r,boxes,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
   const place=makeDockPlace(HORBIT,id,c,data,{folk:id===PALACE?8:3,lampColor:0xf2d69c,seed:id===PALACE?783:784});
@@ -48,7 +59,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
   for(const p of [a,b]){p.links=linkNodes?linkNodes(p.nodes,p.boxes,90):p.nodes.map(()=>[]);if(linkNodes)populate?.(p);}
  }
  const reading=()=>operationStage(G.flags,HORBIT,'passenger-clock');
- const isDock=at=>G.zone===HORBIT&&G.mode==='foot'&&G.api.dockedAt()===PALACE&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at)<4.3;
+ const isDock=(at,id=PALACE)=>G.zone===HORBIT&&G.mode==='foot'&&G.api.dockedAt()===id&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at)<4.3;
  const stage=()=>operationStage(G.flags,HORBIT,'marrowlight-review');
  function load(){
   if(globe)return;globe=globeFactory();root.add(globe);
@@ -60,6 +71,16 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
        if(!reading()){G.api.radio('Marrowlight','A public passenger clock floats in the marked approach. Slow beside it and copy its reading. No house credential required.');return;}
        if(stage()===4){G.api.radio('Marrowlight','Your receipt is already on file.');return;}
        if(grant({credits:350},'habes_orbital_review').ok){advanceOperation(G.flags,HORBIT,'marrowlight-review','collect');addXp(70,'Marrowlight Review');addStanding('traders',3);note('Filed an ordinary passenger clock reading at Marrowlight.');G.api.save();ui.banner('Marrowlight Review','+350 credits');}
+    }}),
+    G.api.interact({zone:HORBIT,footOnly:true,pos:YACHT_LEDGER,r:3.2,label:'Read the Amber Sill passenger manifest',f:()=>{
+      if(!isDock(YACHT_LEDGER,YACHT))return;
+      if(advanceOperation(G.flags,HORBIT,'amber-sill-manifest','collect')){note('The Amber Sill’s passenger copy lists a ceremonial passage as public, not reserved.');G.api.save();ui.banner('Passenger manifest','Return the copy to Marrowlight');}
+    }}),
+    G.api.interact({zone:HORBIT,footOnly:true,pos:TRANSFER,r:3.2,label:'Marrowlight diplomatic register',f:()=>{
+      if(!isDock(TRANSFER))return;
+      if(!operationStage(G.flags,HORBIT,'amber-sill-manifest')){G.api.radio('Marrowlight','A civilian yacht called the Amber Sill holds the matching public manifest. Its gallery is open to independent travellers.');return;}
+      if(operationStage(G.flags,HORBIT,'amber-sill-copy')){G.api.radio('Marrowlight','The diplomatic copy is already filed.');return;}
+      if(grant({credits:290},'habes-amber-sill-copy').ok){advanceOperation(G.flags,HORBIT,'amber-sill-copy','collect');addXp(65,'Amber Sill records');note('Filed the Amber Sill diplomatic copy without joining a house.');G.api.save();ui.banner('Diplomatic copy','+290 credits');}
     }}),
     G.api.interact({zone:HORBIT,pos:F,r:90,label:'Read passenger clock',f:()=>{if(G.zone!==HORBIT||G.mode!=='fly'||G.prologueActive||!G.player?.alive||G.veh?.zone!==HORBIT||!G.veh.D.space||G.veh.pos.distanceTo(F)>=90||G.veh.vel.length()>48)return;if(advanceOperation(G.flags,HORBIT,'passenger-clock','collect')){note('Marrowlight clock: an ordinary passenger transit receipt.');G.api.save();ui.banner('Clock read','Return to the witness desk');}}})
   ];

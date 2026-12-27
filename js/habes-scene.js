@@ -66,6 +66,37 @@ export function buildHabesScene(){
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});}
    else {for(const s of [-1,1])column(x+s*8,z-18,6);box(x,6.4,z-18,20,.8,7,C.trim);}
  }
+ // Bespoke room interiors: clear aisle from the doorway to each paper or
+ // public service. Every substantial fitting is in the shared collision set.
+ function table(x,z,w=4,d=2,c=C.trim){
+  box(x,.85,z,w,.18,d,c);
+  for(const a of [-1,1])for(const b of [-1,1])box(x+a*(w/2-.2),.38,z+b*(d/2-.17),.22,.76,.22,c);
+ }
+ function seat(x,z,back=-1){box(x,.4,z,1.35,.22,1.25,C.jade);box(x,.75,z+back*.57,1.35,.8,.14,C.jade);}
+ function shelf(x,z,w=5){box(x,1.1,z,w,2.2,.55,C.trim);for(let i=0;i<5;i++)box(x-w*.4+i*w*.2,1.35,z+.31,.42,1.15,.07,C.jade,false);}
+ // Council chamber: witnesses sit on both sides; no house is screened off.
+ table(-35,-55,11,2.5);
+ for(const x of [-39,-35,-31]){seat(x,-57);seat(x,-52.8,1);}
+ shelf(-44,-49,3);
+ // East archive preserves signed copies. Reading aisle opens at south door.
+ table(35,-55,10,2);
+ for(const x of [30,34,39])shelf(x,-59,3);
+ // Aulren horticultural office and visible small reservoir.
+ table(-409,-269,11,2.4);shelf(-414,-263,3);seat(-404,-267,1);
+ box(-385,.25,-285,46,.5,9,C.water);
+ for(const x of [-407,-363])box(x,.5,-285,.5,1,10,C.stone);
+ // Tessivar records and dispatch hall, passenger waiting room.
+ table(409,235,11,2);shelf(415,240,3);seat(405,237,1);
+ for(let i=0;i<4;i++)seat(355+i*3,243,1);
+ // Silverfall observatory looks toward the waterfall rather than serving as
+ // an identical office: wide viewing desk, stools and a residence opposite.
+ table(369,-350,11,2.4);box(369,2.3,-351,10,.28,.12,0xbde6dd,false);
+ for(const x of [365,369,373])seat(x,-348,1);
+ box(318,.58,-348,4,1.16,3.5,C.trim);box(318,1.2,-348,3.8,.16,3.3,0xd7d3be);
+ // Quiet Isle lounge: a playable table and resort merchant. The other
+ // pavilion remains a small public dining hall.
+ table(-326,317,7,2.8);for(const x of [-329,-323])seat(x,319,1);
+ shelf(-319,323,3);table(-374,327,3.2,1.6);
  // Furnish the physically open garden residence, with its doorway facing
  // the public avenue. The separate shared property sheet handles ownership.
 
@@ -82,7 +113,9 @@ export function buildHabesScene(){
  }
  // Street-scale orientation signs rendered by the existing sign helper.
  const labels=[['KEPT CROWN',0,8.8,-41,12],['PUBLIC REGISTRY',-31,3.5,-20,7],['GLASSMERE ATELIER',56,4.2,59,8],['GARDEN RESIDENCE',-56,4.2,59,8],
-   ...DISTRICTS.slice(1).map(d=>[d.name.toUpperCase(),d.x,5,d.z-12,11])];
+   ...DISTRICTS.slice(1).map(d=>[d.name.toUpperCase(),d.x,5,d.z-12,11]),
+   ['COUNCIL',-35,6,-36,6],['STEWARD’S REGISTRY',-409,4,-254,7],['PASSENGER OFFICE',409,4,252,7],
+   ['WATERFALL OBSERVATORY',369,4,-333,8],['RESORT SALON',-326,4,333,7]];
  for(const [name,x,y,z,w] of labels){const m=sign(name,w,'#f4e5c5',{bg:'#213f3d',ratio:5});m.position.set(x,y,z);group.add(m);ownedMaterials.push(m.material);}
  // Terrain visual is sampled from the collision floor. Roads are lifted by
  // millimetres only, so drive support is continuous.

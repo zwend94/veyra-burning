@@ -210,3 +210,5 @@ Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merg
 ## Independent Habes checkpoint
 
 Branch `feature/habes-development` from efb7078, reconciled f9e8b50 (#79–82). See [Habes handoff](docs/HABES.md) for five landing places, public bypass, three-act political campaign, civic consequences and shared residence registration API. Core dependency is the existing registry; `registerResidence` and `visitRegisteredResidence` are additive shared hooks coordinated with peer planetary workers; no save format increment. Browser/device acceptance remains outstanding. No merge or deployment authorized.
+
+Habes continuation: the original #85 checkpoint gained independent service-trust mediation, separate persistent liaison choice, daily public dispatch, additional staffed interior/property services and the Amber Sill public manifest activity. See the second checkpoint in docs/HABES.md. The original Crown ending and shared Format-2 fields remain compatible; browser/device gates still outstanding.
