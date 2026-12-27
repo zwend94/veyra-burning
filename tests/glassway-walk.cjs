@@ -57,6 +57,6 @@ run(async p=>{
   await travel(hatch);await use(/Visit the night cook/i,'market');await p.shot('glassway-thanks'+(touch?'-touch':''));
   await travel(await exit());await travel([[1920,160]]);
   await p.waitForFunction(async()=>{const u=await import('/js/glassway-neighborhood.js');return !u.glasswayStats().optionalFacade;},null,{polling:100,timeout:10000});
-  p.ok(await p.evaluate(async()=>!(await import('/js/world.js')).roots.city.getObjectByName('Glassway provisions '+(touch?'storefront-provisions':'exchange-storefront'))),'native facade detached after physical departure');
+  p.ok(await p.evaluate(async touch=>!(await import('/js/world.js')).roots.city.getObjectByName('Glassway provisions '+(touch?'storefront-provisions':'exchange-storefront')),touch),'native facade detached after physical departure');
   if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&r.used.act>=4&&!Object.values(r.blocked).some(Boolean),'real touch stick and interaction controls '+JSON.stringify(r));}
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
