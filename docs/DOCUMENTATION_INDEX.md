@@ -2,7 +2,7 @@
 
 Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](../HANDOFF.md). Select only the relevant specification; refer to [roadmap](../ROADMAP.md) for order and [QA](../QA_REPORT.md) for evidence. Source, exact Git/host evidence and owner-approved canon decide discrepancies. History/archives retain old evidence, not live instructions.
 
-**Inventory:** 84 Markdown documents including this index, from recursively enumerated tracked files on 586a4cf plus this consolidation additions.
+**Inventory:** 84 Markdown documents at the original consolidation checkpoint; subsequent scoped additions are indexed below.
 
 ## Agent role definitions (read only when delegated)
 
@@ -56,6 +56,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/LIVING_RPG.md](LIVING_RPG.md)
 - [docs/METROPOLIS.md](METROPOLIS.md)
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
+- [docs/PLUGIN_CAPABILITIES.md](PLUGIN_CAPABILITIES.md)
 - [docs/PROLOGUE_HANDOFF.md](PROLOGUE_HANDOFF.md)
 - [docs/ROADMAP_REQUIREMENTS.md](ROADMAP_REQUIREMENTS.md)
 - [docs/SENTRY_RUNTIME.md](SENTRY_RUNTIME.md)
