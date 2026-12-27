@@ -1,0 +1,18 @@
+// The optional format-2 flag is a checkpoint, not a chapter number or a world save.
+export const PROLOGUE_TITLE = 'The Uncounted Run';
+export const STAGES = Object.freeze(['flight', 'battle', 'chart', 'walk', 'defend', 'listen']);
+const NEXT = Object.freeze({ flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'walk'], walk: ['atRelay', 'defend'], defend: ['drones', 'listen'], listen: ['transmit', 'done'] });
+export const validCheckpoint = value => STAGES.includes(value);
+
+// A malformed or stale optional field must never hijack a real campaign save.
+export function prologueCheckpoint(s) {
+  return s?.v === 2 && s.story === 0 && (s.step ?? 0) === 0 &&
+    (s.last == null || s.last === 'halden') && (s.lastZone == null || s.lastZone === 'city') &&
+    !s.joined && !s.flags?.won && !s.job && validCheckpoint(s.flags?.prologue)
+    ? s.flags.prologue : null;
+}
+export function advancePrologue(stage, event) {
+  return Object.hasOwn(NEXT, stage) && NEXT[stage][0] === event ? NEXT[stage][1] : stage;
+}
+// A target disappearing during reload, travel or cleanup is not a victory.
+export const defeated = targets => targets.length > 0 && targets.every(e => !e.alive && !e.removed && e.hull <= 0);

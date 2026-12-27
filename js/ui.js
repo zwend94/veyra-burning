@@ -576,7 +576,7 @@ function settings(arg) {
   focusFirst(s.el);
 }
 const when = at => at ? new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Earlier save';
-const slotName = o => o.title ? `Chapter ${o.chapter}: ${o.title}` : 'Story complete';
+const slotName = o => o.title ? (o.prologue ? `Prologue: ${o.title}` : `Chapter ${o.chapter}: ${o.title}`) : 'Story complete';
 // Pick one of the save slots; `empty` says whether unused slots can be chosen
 function slots({ title: head, list = [], empty, onPick }) {
   const { body, back } = page('slots', head);
@@ -604,7 +604,7 @@ function credits() {
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
@@ -624,7 +624,12 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
     if (empty && o.used) confirm(`Overwrite slot ${o.n}?`, `${slotName(o)}, ${o.credits} cr, ${when(o.at)}. A new game here replaces it.`, 'Overwrite', start); else start();
   } });
   const used = () => !!list?.().some(o => o.used || o.broken);
-  button(nav, 'New game', canContinue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
+  if (onPrologue) button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, onPrologue) : go(() => onPrologue(1))());
+  const classic = button(nav, 'New game', canContinue || onPrologue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
+  if (onPrologue) {
+    classic.title = 'Start directly at Halden Terrace, without the cinematic prologue';
+    classic.setAttribute('aria-description', classic.title);
+  }
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
@@ -632,7 +637,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   focusFirst(nav);
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onChange: cb } = {}) {
+function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -647,6 +652,8 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
+  if (onRetryPrologue) button(box, 'Restart prologue checkpoint', 'btn', then(onRetryPrologue));
+  if (onSkipPrologue) button(box, 'Skip to Halden Terrace', 'btn', then(onSkipPrologue));
   if (onQuit) button(box, 'Quit to title', 'btn', then(onQuit));
   focusFirst(box);
 }

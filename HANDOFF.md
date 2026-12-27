@@ -1,4 +1,8 @@
-# Connected World development handoff
+# Development handoff
+
+**This branch:** [Cinematic prologue handoff](docs/PROLOGUE_HANDOFF.md), milestone 5; independent of the urban branch. The owner approved parallel development, not release. The Connected World text below is inherited reference material.
+
+## Prior Connected World handoff
 
 Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
 

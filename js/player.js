@@ -80,7 +80,7 @@ function growth(dt) {
 }
 function die(ship) {
   P.alive = false; P.deadT = 0; P.hp = 0; bump('deaths'); if (ship && G.veh) { explode(G.veh.pos, 2.4, true); G.veh.group.visible = false; }
-  setTimeout(() => { document.exitPointerLock?.(); const fee = Math.min(400, Math.floor(G.credits * .08)); ui.dead({ text: `${ship ? 'Your ejector seat did its one job.' : 'Someone dragged you to a cot and a drip.'} Recovery fee: ${fee} credits.`, onOk: () => { G.credits -= fee; G.api.respawn(); } }); }, 1500);
+  setTimeout(() => { document.exitPointerLock?.(); if (G.prologueActive) return ui.dead({ text: 'Back to the last prologue checkpoint. No recovery fee.', onOk: G.api.respawn }); const fee = Math.min(400, Math.floor(G.credits * .08)); ui.dead({ text: `${ship ? 'Your ejector seat did its one job.' : 'Someone dragged you to a cot and a drip.'} Recovery fee: ${fee} credits.`, onOk: () => { G.credits -= fee; G.api.respawn(); } }); }, 1500);
 }
 // ------------------------------------------------------------ vehicles
 const GUN0 = spec({ guns: [] }).gun;
