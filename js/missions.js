@@ -312,7 +312,7 @@ const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
     step('Collect your Kestrel from Odessa', { talk: 'odessa', marker: () => npcMark('odessa'),
       onTalk: s => dispatch(s, 'Odessa', 'Halden Terrace • first light', 1,
-        'Forty seedlings for Marsh at Canopy Gardens. And listen, Carnivorous. That ticking on the radio is a ship calling for help. I can give your Kestrel one spare circuit. Pick.', [
+        'Forty seedlings for Marsh at Canopy Gardens. Dominion fines are up. Ledger by the pads has work. Hear that ticking, Carnivorous? Somebody needs help. One spare circuit. Pick.', [
           ['Tune in the distress channel.', 'Easier speed match', () => { G.flags.watchKit = 'tuner'; }],
           ['Wire it to the traffic map.', 'Longer cover in traffic', () => { G.flags.watchKit = 'traffic'; }],
         ]) }),
@@ -342,7 +342,7 @@ const STORY = [
       ['Varro', 'You heard Lift Nine? The Court wrote those families out of the ledger at dawn.', 'I heard a child counting bunks.'],
       ['Varro', 'Our orders say to turn away empty ships. I signed those orders.', 'Then you can tear them up.'],
       ['Varro', 'I did. We have room for three hundred if we sleep on the deck.', 'I have slept on worse.'],
-      ['Varro', 'Help me take it back. Start by seeing Deke. Try not to like him; he finds it encouraging.', 'Aye, Commander.']]),
+      ['Varro', 'Help me take it back. Start by seeing Deke. Try not to like him; he finds it encouraging.', 'Aye, Commander.']], { cp: true }),
   ] },
   { title: 'First Blood', reward: 900, steps: () => [
     step('Join Deke on the flight deck', { talk: 'deke', marker: () => npcMark('deke'),

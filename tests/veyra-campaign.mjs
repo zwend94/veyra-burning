@@ -328,6 +328,7 @@ console.log('ok   malformed optional data is discarded without mutating other fo
   assert.match(M.objective().text, /Dock/);
   here = 'patience'; G.mode = 'foot'; M.update(.1);
   assert.equal(G.flags.watchBearing, undefined);
+  reload(); assert.match(M.objective().text, /Report to Commander Varro/);
   G.story = 3; M.start(0);
   open('deke', /reserve/); M.update(.1); reload();
   assert.equal(G.flags.watchCover, 'wing');
