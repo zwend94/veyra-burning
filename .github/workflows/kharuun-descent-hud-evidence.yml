@@ -1,0 +1,39 @@
+name: Kharuun descent and HUD focused evidence
+on:
+  push:
+    branches: [audit/kharuun-descent-hud-browser]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact source fixture
+        run: |
+          git log -1 --format='commit %H tree %T'
+          git diff --exit-code 3847f3989ff68462062e88d9af6fbae293ce9f89 -- js assets css index.html tests
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.1
+          npx playwright install --with-deps chromium
+      - name: Natural input focused browser test (software GPU)
+        run: node tests/kharuun-descent-hud.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kharuun-descent-hud-${{ matrix.device }}
+          path: tests/shots/*.png
+          if-no-files-found: ignore
