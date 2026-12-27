@@ -44,6 +44,11 @@ export function cleanElyndra(record){
  if(!Number.isInteger(r.latestDay)||r.latestDay<0)delete safe.latestDay;
  if(!Number.isInteger(r.dailyMask)||r.dailyMask<0||r.dailyMask>63)delete safe.dailyMask;
  safe.sideRead=Number.isInteger(r.sideRead)&&r.sideRead>=0&&r.sideRead<=63?r.sideRead:0;safe.sideDone=(Number.isInteger(r.sideDone)&&r.sideDone>=0&&r.sideDone<=63?r.sideDone:0)&safe.sideRead;
+ // Optional Open Measure testimony is scoped to this world, and requires both completed studies.
+ const testimony=Number.isInteger(r.testimony)&&r.testimony>=0&&r.testimony<=3?r.testimony:0;
+ if(safe.step===7&&r.consultation===true){safe.consultation=true;safe.testimony=testimony&((safe.sideDone&2?1:0)|(safe.sideDone&32?2:0));}
+ else {delete safe.consultation;delete safe.testimony;}
+ if(safe.testimony!==3||!['method','community'].includes(r.consultationChoice))delete safe.consultationChoice;
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }
@@ -62,3 +67,21 @@ export function dailySurvey(record,id,day){
  record.dailyMask|=bit;record.service=Math.min(999,record.service+1);return true;
 }
 export const rank=r=>r.step<1?'Visitor':r.step<3?'Observer':r.step<7?'Field reader':r.service<6?'Witness':'Charter keeper';
+
+// The Unpublished Interval: a finite optional cross-region deliberation, not another charter.
+export function consultationStage(f){
+ if(f.step!==7)return null;
+ if(f.consultationChoice)return null;
+ if(!f.consultation)return null;
+ return !(f.testimony&1)?'verdant-reach':!(f.testimony&2)?'drowned-archive':'crownwater';
+}
+export function startConsultation(f){if(f.step!==7||f.consultation)return false;f.consultation=true;f.testimony=0;return true;}
+export function consultationWitness(f,id){
+ const bit=id==='verdant-reach'?1:id==='drowned-archive'?2:0,study=bit===1?2:32;
+ if(!bit||!f.consultation||f.consultationChoice||!(f.sideDone&study)||(f.testimony&bit))return false;
+ f.testimony|=bit;return true;
+}
+export function concludeConsultation(f,choice){
+ if(f.step!==7||!f.consultation||f.testimony!==3||f.consultationChoice||!['method','community'].includes(choice))return false;
+ f.consultationChoice=choice;return true;
+}

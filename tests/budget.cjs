@@ -14,6 +14,9 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
   ['kharuun-orbit', 'dry-measure', .36, [480, 145, 690], [0, 0, 0]],
   ['copper-ledger-orbit', 'copper-ledger', .36, [480, 145, 690], [0, 0, 0]],
+  ['chandra-parallax-orbit', 'chandra-parallax', .36, [480,145,690], [0,0,0]],
+  ['chandra-observatory-orbit', 'chandra-commonwater-observatory', .36, [480,145,690], [0,0,0]],
+  ['chandra-surface', 'chandra-votive', .06, [210,130,175], [0,2,-35]],
   ['habes-orbit', 'marrowlight-exchange', .36, [480, 145, 690], [0,0,0]],
   ['habes-surface', 'glassmere', .06, [210, 130, 175], [0, 2, -35]],
   ['sundial-orbit', 'sundial-works', .36, [480, 145, 690], [0, 0, 0]],
@@ -43,6 +46,14 @@ const zenithView=(p,point)=>p.evaluate(async point=>{
   cam.position.set(pos.x+4,pos.y+3,pos.z+6);cam.lookAt(pos.x,pos.y+2,pos.z-8);cam.updateMatrixWorld();VB.draw();
   return {assets,draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
 },point);
+const chandraView=(p,site)=>p.evaluate(async site=>{
+  const {P,cam,renderer}=VB,{SITES,height}=await import('/js/chandra-data.js'),{placePlayer}=await import('/js/player.js');
+  const id=site==='academy'?'chandra-orchard':site==='culture'?'chandra-lakecrest':'chandra-votive';
+  VB.spawnAt(id,'chandra');const [x,z]=SITES[site],y=height(x,z);placePlayer(x,y,z,0);
+  for(let i=0;i<25;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
+  cam.position.set(x+4,y+3,z+6);cam.lookAt(x,y+2,z-8);cam.updateMatrixWorld();VB.draw();
+  return {draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
+},site);
 async function pass([name, o, q]) {
   const [b, p] = await open(o), rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
@@ -56,6 +67,9 @@ async function pass([name, o, q]) {
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);
+    for(const point of ['assembly','academy','culture','shore'])rows.push(['chandra:'+point,await chandraView(p,point)]);
+    rows.push(['hangar:parallax',await view(p,'chandra-parallax',.36,[0,5,17],[0,2,-10],false)]);
+    rows.push(['hangar:commonwater',await view(p,'chandra-commonwater-observatory',.36,[0,5,17],[0,2,-10],false)]);
     rows.push(['habes-palace', await view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false)]);
     rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
     rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);

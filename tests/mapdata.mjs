@@ -234,5 +234,20 @@ ok(+pcv.dataset.zoom > 0, `the phone map frames you (zoom ${pcv.dataset.zoom})`)
 grip.click(); ok(Q('.panel-list').dataset.sheet === 'open', 'the grip opens it further'); grip.click(); ok(Q('.panel-list').dataset.sheet === 'shut', 'and shuts it'); grip.click(); ok(Q('.panel-list').dataset.sheet === 'peek', 'and back');
 ui.close();
 
+// Remote worlds are directions to another orbit, never local waypoint targets.
+const remote={id:'chandra',name:'Chandra',kind:'place',layer:'orbit',x:900,z:1000,y:20,dist:1300,remote:true,travel:true,blurb:'Parallax Station; Assembly of Tables.'};
+const nearby={id:'local',name:'Local dock',kind:'place',layer:'orbit',x:30,z:20,y:0,dist:50,travel:false};
+open({zone:'test-orbit',places:[remote,nearby],player:{x:0,y:0,z:0,layer:'orbit'},geo:{},markers:[],here:{name:'An orbit',modeId:'fly'},route:M.chartDirections,travelLabel:'Skip drive'});
+const rr=QA('.map .places li').find(l=>l.querySelector('b').textContent==='Chandra');
+const lr=QA('.map .places li').find(l=>l.querySelector('b').textContent==='Local dock');
+ok(rr.querySelector('em').textContent==='Other orbit'&&!rr.querySelectorAll('button').some(b=>b.textContent==='Set waypoint')&&lr.querySelectorAll('button').some(b=>b.textContent==='Set waypoint'),'remote row distinguishes passage from local waypoint');
+rr.click(); const rc=Q('.pick');
+ok(/Interplanetary passage/.test(rc.textContent)&&/Parallax Station/.test(rc.textContent)&&/skip drive/.test(rc.textContent)&&!rc.querySelectorAll('button').some(b=>b.textContent==='Set waypoint'),'remote detail gives actual civic destination and safe travel guidance');
+rc.querySelectorAll('button').find(b=>b.textContent==='Skip drive').click();
+ok(travel==='chandra','remote travel action still invokes existing skip drive');
+open({zone:'test-orbit',places:[{...remote,travel:false}],player:{x:0,y:0,z:0,layer:'orbit'},geo:{},markers:[],here:{modeId:'foot'},route:M.chartDirections,travelLabel:null});
+const docked=QA('.map .places li')[0]; docked.click();
+ok(!docked.querySelectorAll('button').length&&/not available/.test(Q('.pick').textContent),'unavailable interplanetary passage remains informative but cannot travel');ui.close();
+
 console.log(bad ? `${bad} FAILED` : 'all passed');
 process.exit(bad ? 1 : 0);

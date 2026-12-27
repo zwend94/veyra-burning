@@ -7,7 +7,7 @@ export const SITES={
   arrival:[0,118], pad:[0,147], assembly:[0,-64], ministry:[-52,-19],
   archive:[52,-19], university:[-52,45], market:[52,45],
   embassy:[-110,-64], garden:[110,-64], residence:[110,45],
-  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall
+  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248]
 };
 export const VENUES=[
   ['Assembly of Tables',0,-79,65,40,19,'assembly'],
@@ -27,6 +27,19 @@ export const DISPLAYS=[
  ['holo-table',0,-93,0,4.4,.65,2.4],
  ['command-console',52,-36,1.05,1.5,.25,.7],
 ];
+// Ground-level authored asset placements. Box colliders remain active in
+// fallback; open archetypes use separate pillar footprints, not solid bounds.
+export const CIVIC_ASSETS=[
+ {id:'civic-monument',x:-15,z:30,scale:.7,box:[4.6,7,4.6],kind:'monument'},
+ {id:'civic-plaza-pool',x:22,z:55,scale:.72,box:[10,2,10],kind:'pool'},
+ {id:'residence-stack',x:133,z:45,scale:.86,box:[9.5,14.6,7.1],kind:'estate'},
+ {id:'transit-stop',x:-18,z:104,scale:1,box:[6.4,2.92,2.6],kind:'stop'},
+ {id:'listener-archive',x:-301,z:185,scale:1,box:[9,5.85,3.75],kind:'archive'},
+ {id:'listener-tower',x:-350,z:175,scale:.68,box:[7.9,24.45,7.9],kind:'tower'},
+ {id:'listener-chime',x:-337,z:164,scale:1,box:[1.65,2.86,1.65],kind:'chime'},
+ {id:'street-tree',x:339,z:-235,scale:1.35,box:[3.3,6.3,3.2],kind:'tree'},
+ {id:'metro-civic-colonnade',x:325,z:-258,scale:1,kind:'arcade'}
+];
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
 export function roadDist(x,z){
@@ -45,8 +58,13 @@ export function height(x,z) {
   for(const p of REMOTE)h*=ease((Math.hypot(x-p.x,z-p.z)-53)/55);
   // The town road cut blends gradual terrain across a 30m shoulder.
   if(roadDist(x,z)<30)h*=.58+.42*ease((roadDist(x,z)-8)/22);
+  // Raise the visible outer lake rim to the dry shore before the water
+  // polygon ends. This avoids the original dropped cylinder edge.
+  const waterRadius=Math.hypot(x-315,z-45);
+  if(waterRadius>65&&waterRadius<112&&h< -2)h+=( -2-h)*ease((waterRadius-65)/27)*(1-ease((waterRadius-103)/9));
   return h;
 }
+export const waterAt=(x,z)=>Math.hypot(x-315,z-45)<100&&height(x,z)<-3;
 export function fence(p){const d=Math.hypot(p.x,p.z);if(d>LIMIT){p.x*=LIMIT/d;p.z*=LIMIT/d;}}
 export const CHART=[
   [CAPITAL,'Votive Capital','A republic of records, not a monarchy.',SITES.arrival],
@@ -59,6 +77,10 @@ export const CHART=[
   ['chandra-museum','Glass Garden Museum','Records of the watershed and its keepers.',SITES.garden],
   ['chandra-residence','Votive Residences','A quiet address beside the common gardens.',SITES.residence],
   ['chandra-shore','Commonwater Shore','A public ecological survey station.',SITES.shore],
+ ['chandra-academy','Common Measure Academy','A Listener-linked school of civic attention.',SITES.academy],
+ ['chandra-academy-garden','Measure Garden','A quiet public garden for reflective practice.',SITES.academyGarden],
+ ['chandra-academy-archive','Academy Archive','Preserved accounts, with no revelation of the Hush.',SITES.academyArchive],
+ ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
   ...REMOTE.map(p=>[p.id,p.name,p.blurb,p.spawn]),
 ];
 // Idempotent optional local state; preserves shared ground records and unknown future keys.

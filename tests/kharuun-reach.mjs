@@ -52,8 +52,28 @@ for(const [id,choice] of [['local','Leave the records with the field keepers and
   assert.equal(G.credits,before+800);assert.equal(G.flags.veyraCampaign.started,1);
   assert.deepEqual(G.flags.arc.valech,{receipt:1});assert.equal(G.flags.kharuun.rover,true);
   assert.equal(G.flags.orbitalOps['kharuun-orbit']['water-manifest'],4);assert.ok(G.mods.includes('surveyCradle'));
-  assert.equal(world.objective(),null);assert.ok(saves>=11);unload();
-  console.log('ok   Act III '+id+', independent field survey, no Hush prerequisite, save/return, one-time payout');
+  assert.equal(world.objective(),null);
+  // Old completed surveys are not silently enrolled; voluntary follow-up is local.
+  assert.equal(state().lampPlan,undefined);
+  at('Talk to Perr Tann');assert.ok(!dialog.opts.some(o=>o.t.includes('witness strips')));pick('Leave');
+  at('Talk to Maera Kett');pick('Discuss the spare strips with Perr');reload();
+  assert.equal(state().lampPlan,'asked');assert.equal(world.objective().title,'The Spare Strips');assert.equal(world.marker().label,'Perr Tann');
+  at('Talk to Perr Tann');pick('Leave');assert.equal(state().lampPlan,'asked');
+  const choiceLabel=id==='meter'?'Keep the strips at the Reach for the next storm':'Let the road crews borrow the spare witness strips';
+  G.flags.kharuun.act2.choice=id==='shared'?'fight':'deal';
+  at('Talk to Perr Tann');assert.match(dialog.text,id==='shared'?/canal is clear/:/bucket bargain/);
+  const replay=dialog.opts.find(o=>o.t===choiceLabel).f;
+  const standing=R.rpgSave().standing.traders, balance=G.credits;
+  G.mode='fly';replay();assert.equal(state().lampPlan,'asked');G.mode='foot';
+  pick(choiceLabel);replay();assert.equal(R.rpgSave().standing.traders,standing+(id==='meter'?2:4));
+  const plan=id==='meter'?'keepers':'drivers';
+  assert.equal(state().lampPlan,plan);reload();assert.equal(state().lampPlan,plan);
+  assert.equal(world.objective(),null);assert.equal(G.credits,balance);
+  at('Talk to Maera Kett');assert.match(dialog.text,id==='meter'?/keep the spare strips/:/road|drivers/);pick('Leave');
+  at('Talk to Perr Tann');assert.ok(dialog.opts.some(o=>o.t==='Browse wares'));assert.ok(!dialog.opts.some(o=>o.t===choiceLabel));pick('Browse wares');
+  assert.match(world.hadda().text,id==='meter'?/kept the strips/:/lends his spare strips/);
+  assert.ok(saves>=11);unload();
+  console.log('ok   Act III '+id+', independent field survey and spare strips choice, no Hush prerequisite, save/return, one-time payout');
 }
 
 const built=buildReach();
@@ -90,8 +110,8 @@ for(const route of [REACH_TRAIL,[...REACH_TRAIL].reverse()]) {
 }
 rmBoxes();rmFloor();
 
-const damaged=upgrade({v:2,story:0,owned:['kestrel'],flags:{kharuun:{step:5,act2:{step:6,choice:'fight'},act3:{step:5,choice:'bad',evidence:7,field:3,samples:9}},unrelated:{safe:1}}},{kestrel:1});
-assert.equal(damaged.flags.kharuun.act3.step,4);assert.equal(damaged.flags.kharuun.act3.field,1);assert.equal(damaged.flags.kharuun.act3.samples,undefined);assert.equal(damaged.flags.unrelated.safe,1);
+const damaged=upgrade({v:2,story:0,owned:['kestrel'],flags:{kharuun:{step:5,act2:{step:6,choice:'fight'},act3:{step:5,choice:'bad',evidence:7,field:3,samples:9,lampPlan:'drivers'}},unrelated:{safe:1}}},{kestrel:1});
+assert.equal(damaged.flags.kharuun.act3.step,4);assert.equal(damaged.flags.kharuun.act3.field,1);assert.equal(damaged.flags.kharuun.act3.samples,undefined);assert.equal(damaged.flags.kharuun.act3.lampPlan,undefined);assert.equal(damaged.flags.unrelated.safe,1);
 // Planet registry owns the same physical locations as the chart.
 await import('../js/kharuun.js');
 const {surfaceFor,orbitFor}=await import('../js/universe.js');
