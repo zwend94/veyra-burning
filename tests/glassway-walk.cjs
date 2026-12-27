@@ -28,10 +28,21 @@ run(async p=>{
   await p.shot('glassway-shop');await p.evaluate(()=>{B.tap('Escape');B.sim(.2);});
   const exit=()=>p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayExit(VB.P.pos);});
   await travel(await exit());
+  const hatch=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:supper'));});
+  const use=async(pattern,expected)=>{
+    p.ok(pattern.test(await p.evaluate(()=>B.prompt())), 'on-foot prompt '+pattern);
+    await p.evaluate(()=>{B.tap('KeyE');B.sim(.25);});
+    p.ok(await p.evaluate(()=>VB.G.flags.glasswaySupper)===expected,'supper call '+expected);
+  };
+  await travel(hatch);
+  await use(/Answer the supper bell/i,'ready');await p.shot('glassway-hatch');
+  await travel(await exit());
   const route=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:terrace'));});
   await travel(route);
   const pos=await p.evaluate(()=>VB.P.pos.toArray());
   p.ok(pos[1]>52&&pos[2]< -30,'player reached second elevation');
+  await use(/Call the market porters/i,'market');
   await p.shot('glassway-terrace');await travel(await exit());
   const at=await p.evaluate(()=>VB.P.pos.toArray());p.ok(Math.hypot(at[0]-1920,at[2])<2&&Math.abs(at[1]-49.1)<.7,'returned through open ramp end to crossroads');
+  await travel(hatch);await use(/Visit the night cook/i,'market');await p.shot('glassway-thanks');
 },{}).catch(e=>{console.error(e);process.exitCode=1;});
