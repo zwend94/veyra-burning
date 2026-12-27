@@ -170,7 +170,9 @@ export const TIER_LEVEL = { hz: 6, el: 12 };
 export const UNLOCKS = [[6, 'Hazard work on the job board; faction rank three'], [12, 'Elite work on the job board; faction rank four']];
 
 // ---------------------------------------------------------------- gear
-export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2'];
+export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2', 'head', 'neck', 'hands', 'legs', 'back', 'mainhand', 'offhand', 'ring', 'relic', 'utility'];
+let equipRev=0;
+export const equipmentRevision=()=>equipRev;
 const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
 export const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
@@ -244,6 +246,7 @@ const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
 export function cleanGear(it) {
   if (!it || typeof it !== 'object' || !KIND_OF.has(it.slot)) return null;
   const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
+  if(base.slot&&base.slot!==it.slot)return null;
   for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
   return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(it.desc || base.desc || '') };
 }
@@ -272,7 +275,7 @@ export function rpgLoad(saved) {
   for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); if (it && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
   for (const b of Array.isArray(o.buffs) ? o.buffs : []) { const d = b && typeof b.id === 'string' && B.def(b.id); if (d?.fx?.buff && b.t > 0 && s.buffs.length < B.MAXBUFFS && !s.buffs.some(q => q.id === d.id)) s.buffs.push({ id: d.id, t: Math.min(b.t, d.fx.buff.secs) }); }
   if (Array.isArray(o.quick)) s.quick = s.quick.map((_, i) => (B.def(o.quick[i])?.use ? o.quick[i] : ''));
-  return (G.rpg = s);
+  equipRev++;return (G.rpg = s);
 }
 
 export function addXp(n, why) {
@@ -388,18 +391,18 @@ export function equip(uid, where) {
     slot = where === 'ship1' || where === 'ship2' ? where : now || (s.equipped.ship1 == null ? 'ship1' : s.equipped.ship2 == null ? 'ship2' : 'ship1');
   } else if (where && where !== slot) return false;
   for (const k of SLOTS) if (s.equipped[k] === uid) s.equipped[k] = null;
-  s.equipped[slot] = uid; return slot;
+  s.equipped[slot] = uid; equipRev++;return slot;
 }
 export function unequip(slot) {
   const s = rpgState(), u = s.equipped[slot]; if (u == null) return false;
-  s.equipped[slot] = null; return true;
+  s.equipped[slot] = null; equipRev++;return true;
 }
 // a named piece sold in shops carries its own worth; rolled gear is priced by rarity and how much it does
 export const sellValue = item => (item ? ITEMS[item.id]?.value ?? [60, 180, 500, 1400, 3200][item.rarity] + 25 * Object.keys(item.fx).length : 0);
 export function remove(uid) {
   const s = rpgState(), i = s.inventory.findIndex(e => e.uid === uid); if (i < 0) return false;
   for (const k of SLOTS) if (s.equipped[k] === uid) s.equipped[k] = null;
-  return s.inventory.splice(i, 1)[0];
+  equipRev++;return s.inventory.splice(i, 1)[0];
 }
 // mul is the vendor's priceMul. Selling stays well under buying at every standing, so no vendor can be milked.
 export const buyPrice = (item, mul = 1) => Math.ceil(sellValue(item) * 2.5 * mul);

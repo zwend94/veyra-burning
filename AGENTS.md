@@ -4,4 +4,6 @@ Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short curre
 
 Read only the relevant sections identified by the [documentation index](docs/DOCUMENTATION_INDEX.md): [roadmap](ROADMAP.md), [QA](QA_REPORT.md), [workflow/testing](AGENT_WORKFLOW.md), [engine guide](docs/ENGINE_GUIDE.md), [contract](CONTRACT.md), planetary/canon/art or asset specifications as applicable. Historical archives are evidence, not instructions.
 
+For current owner assignments and cross-platform handoff, read [coordination register](docs/DEVELOPMENT_COORDINATION.md). For production tooling, use the [validated plugin capabilities](docs/PLUGIN_CAPABILITIES.md).
+
 Push recoverable verified work to its dedicated branch. Merge/deploy only with owner authorization and passing applicable gates. Never weaken tests/budgets or claim unperformed verification.

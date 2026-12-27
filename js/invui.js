@@ -15,7 +15,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 const FILTERS = { all: 'All', worn: 'Equipped', gear: 'Gear', use: 'Consumables', part: 'Components', valuable: 'Valuables', quest: 'Quest', hold: 'Hold', locker: 'Ship locker' };
 const SORTS = { kind: 'Kind', name: 'Name', rarity: 'Rarity', value: 'Value' };
-export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module' };
+export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module',head:'helmet',neck:'neck',hands:'gauntlets',legs:'leggings',back:'backpack',mainhand:'main hand',offhand:'off hand',ring:'ring',relic:'relic',utility:'utility' };
 const LOW = new Set(['dmgTaken', 'heavyCharge', 'focusCost', 'gunSpread', 'pulseRecharge', 'dashCooldown', 'rollCooldown', 'skipCharge', 'lockTime', 'shipHeat']);
 // Lines for a piece of gear, against what is worn in its slot now
 export function compare(box, it, effect, own) {

@@ -8,6 +8,7 @@ import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
 import { dockDecision } from './orbit-facilities.js';
 import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
+import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
@@ -16,7 +17,7 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
 import { tickPowers, updatePowers, tryLeap, soak, hushFootPace, hushFallFloor } from './powers.js';
-import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
+import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, ITEMS } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf } from './fleet.js';
@@ -36,13 +37,13 @@ export const P = {
   focus: 0, focusMax: 100, ward: 0, sel: null, block: 0, combo: 0, pushCd: 0, pullCd: 0,
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
-let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
-export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
+let rig, cam, dash, cockpitOn = false, appearanceRev=-1; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
+export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; appearanceRev=-1; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
   const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
-  old.parent?.add(n); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
+  old.parent?.add(n); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
 }
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
@@ -53,7 +54,12 @@ P.hit = (dmg, own, dir) => {
   else { P.hp -= dmg; audio.sfx('hurt'); if (P.hp <= 0) die(false); }
 };
 // Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
+export function refreshEquipmentAppearance(){
+  if(!rig||appearanceRev===equipmentRevision())return;
+  syncEquipmentAppearance(rig,equippedItem,id=>ITEMS[id]);appearanceRev=equipmentRevision();
+}
 export function applyStats(fill) {
+  refreshEquipmentAppearance();
   const hp = stat('hpMax', 100), focus = stat('focusMax', 100), n = stat('pulseCharges', 3);
   if (hp < P.maxHp) P.hp = Math.min(P.hp, hp);
   if (focus < P.focusMax) P.focus = Math.min(P.focus, focus);

@@ -8,7 +8,9 @@ import * as J from './journal.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
 import { applyStats, resetGrowth } from './player.js';
-import { inventory } from './invui.js';
+import { inventory, compare } from './invui.js';
+import { icon } from './icons.js';
+import { createEquipmentPreview } from './equipment-preview.js';
 
 export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
 export function rpgFromSave(o) { R.rpgLoad(o?.rpg); J.journalLoad(o?.journal); resetGrowth(); }
@@ -21,7 +23,7 @@ const TABS = { hero: 'Hero', factions: 'Factions', skills: 'Skills', gear: 'Gear
 const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
-const SLOT = { blade: 'Keystone', grip: 'Grip', frame: 'Blade form', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
+const SLOT = { blade: 'Keystone', grip: 'Grip', frame: 'Blade form', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module',head:'Head / helmet',neck:'Neck',hands:'Hands',legs:'Legs',back:'Back',mainhand:'Main hand',offhand:'Off hand',ring:'Ring',relic:'Relic',utility:'Utility' };
 // powers thrown with cast, and anything a skill's line does not say
 const CASTS = { sense: 'Rank 2 also shows things to find.', slow: 'Enemies, their shots and ships slow. You do not.', sway: 'Rank 1 turns troopers and thugs, rank 2 officers, rank 3 marksmen and shield troopers.', ward: 'Lasts until spent, or a few seconds.', mend: 'Heals you and Kindling fighters nearby.', pacify: 'Hitting one wakes it.', crush: 'One enemy, through any shield.', arc: 'Jumps between enemies standing close.' };
 const WORDS = {
@@ -74,6 +76,22 @@ const CSS = `
 .char .r0 { border-left-color: var(--noir-text); } .char .r1 { border-left-color: var(--noir-navigation); } .char .r2 { border-left-color: var(--noir-highlight); } .char .r3 { border-left-color: var(--noir-rare); } .char .r4 { border-left-color: var(--noir-warning); }
 .char .r1 b { color: var(--noir-navigation); } .char .r2 b { color: var(--noir-highlight); } .char .r3 b { color: var(--noir-rare); } .char .r4 b { color: var(--noir-warning); }
 .char .acts { margin-top: 2px; }
+ .char .paper-doll { display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1.35fr) minmax(0,1fr);gap:8px;align-items:start; }
+.char .doll-slots { display:grid;gap:5px;min-width:0; }
+.char .doll-center { min-width:0;position:sticky;top:0; }
+.char .doll-slot { min-width:0;padding:6px;gap:3px; }
+.char .slot-select { display:flex;align-items:center;text-align:left;gap:5px;min-width:0!important;width:100%;min-height:44px;padding:5px; }
+.char .slot-select span { min-width:0;overflow-wrap:anywhere; }
+.char .slot-select small,.char .slot-select strong { display:block;line-height:1.12; }
+.char .slot-select strong { font-size:14px; }
+.char .slot-select .ico { width:20px;height:20px;flex:none; }
+.char .empty-slot { font-size:22px;color:var(--noir-muted); }
+.char .gear-preview { display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-width:0;background:radial-gradient(ellipse,#28354a,#111724 65%);border:1px solid var(--noir-line);border-radius:8px;padding:4px; }
+.char .gear-preview canvas { display:block;width:100%;height:clamp(170px,38vh,380px);touch-action:none; }
+.char .preview-tip { width:100%;text-align:center;color:var(--noir-muted);font-size:12px; }
+.char .gear-preview .gear-rotate { min-width:0;min-height:36px;font-size:12px;padding:3px 5px; }
+.char .gear-live-stats { padding:6px;font-size:13px; }
+@media(max-width:520px){.char .paper-doll {grid-template-columns:minmax(0,1fr) minmax(94px,1.1fr) minmax(0,1fr);gap:4px;} .char .doll-slot {padding:3px;} .char .slot-select{display:block;font-size:12px;padding:4px;} .char .slot-select strong{font-size:12px;} .char .slot-select .ico{width:17px;height:17px;} .char .gear-preview canvas{height:180px;}}
 @media (max-width: 900px) { .char .trees { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .char .trees { grid-template-columns: 1fr; } }
 @media (max-height: 460px) { .char { padding: 4px; } .char .sheet { padding: 8px 12px; gap: 6px; } .char .head h2 { font-size: 22px; } }
@@ -174,8 +192,26 @@ function skills(body, redraw) {
   }
 }
 
-function gear(body, redraw) {
-  const s = R.rpgState(), changed = () => { applyStats(); redraw(); };
+function gear(body, redraw,view) {
+  const s = R.rpgState(), changed = () => { applyStats(); G.api.save?.(); redraw(); };
+  $('h3','',body,'Equipment');
+  const doll=$('div','paper-doll',body),left=$('div','doll-slots',doll),center=$('div','doll-center',doll),right=$('div','doll-slots',doll);
+  const showSlot=(parent,k)=>{
+    const it=R.equippedItem(k),card=$('div','doll-slot card r'+(it?.rarity??0),parent),b=button(card,'','btn slot-select','slot-'+k,()=>{view.slot=view.slot===k?null:k;redraw();});
+    b.setAttribute('aria-pressed',view.slot===k);b.setAttribute('aria-label',SLOT[k]+': '+(it?.name||'Empty'));
+    if(it)b.appendChild(icon(R.def(it.id)));else $('span','empty-slot',b,'◇');
+    const a=$('span','',b);$('small','',a,SLOT[k]);$('strong','',a,it?.name||'Empty');
+    if(it){$('small','',card,cap(R.RARITY[it.rarity]));button(card,'Unequip','btn small','off-'+k,()=>{R.unequip(k);changed();});}
+  };
+  for(const k of ['head','visor','neck','coat','hands','legs','boots'])showSlot(left,k);
+  if(!view.preview)view.preview=createEquipmentPreview();center.appendChild(view.preview.element);view.preview.sync();
+  const stats=$('div','gear-live-stats',center);
+  pairs(stats,[['Health',Math.round(R.stat('hpMax',100))],['Focus',Math.round(R.stat('focusMax',100))],['Protection',Math.round(100*R.stat('dmgTaken',1))+'%'],['Blade',R.stat('bladeDmg',32).toFixed(1)]]);
+  for(const k of ['back','mainhand','offhand','ring','charm','relic','utility','blade','grip','frame','gun'])showSlot(right,k);
+  $('h3','',body,'Ship fittings');const fits=$('div','list',body);
+  for(const k of ['rig','ship1','ship2'])showSlot(fits,k);
+  if(view.slot){const row=$('div','row',body);$('b','',row,'Compatible items: '+SLOT[view.slot]);button(row,'Show all','btn small','clear-slot',()=>{view.slot=null;redraw();});}
+
   if (G.flags.blade) {
     const form = R.currentBladeForm();
     $('h3', '', body, 'Rest the ribbon');
@@ -189,13 +225,6 @@ function gear(body, redraw) {
       if (!paint.unlocked) b.title = paint.hush ? 'After Hearing the Hush' : 'Level ' + paint.level;
     }
   }
-  $('h3', '', body, 'Equipped');
-  const slots = $('div', 'list', body);
-  for (const k of R.SLOTS) {
-    const it = R.equippedItem(k), card = $('div', `card${it ? ' r' + it.rarity : ''}`, slots);
-    $('small', '', card, SLOT[k]); $('b', '', card, it ? it.name : 'Empty');
-    if (it) button(card, 'Unequip', 'btn small', 'off-' + k, () => { R.unequip(k); changed(); });
-  }
   const room = R.cargoRoom();
   $('h3', '', body, `Materials. Hold ${R.holdSize() - room}/${R.holdSize()}`);
   const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
@@ -204,11 +233,11 @@ function gear(body, redraw) {
   $('h3', '', body, `Stash: ${s.inventory.length} pieces. Pack ${R.packUsed()}/${R.CAP}`);
   if (!s.inventory.length) return $('p', 'note', body, 'Nothing here yet. Keystones, grips, gun mods, coats and ship modules you come by will be kept here.');
   const list = $('div', 'list', body);
-  for (const it of s.inventory) {
+  for (const it of s.inventory.filter(it=>!view.slot||it.slot===view.slot||it.slot==='ship'&&['ship1','ship2'].includes(view.slot))) {
     const card = $('div', `card r${it.rarity}`, list), on = R.SLOTS.find(k => s.equipped[k] === it.uid);
     $('b', '', card, it.name);
     $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
-    for (const [k, v] of Object.entries(it.fx)) $('p', '', card, effect(k, v));
+    compare(card,it,effect,!!on);
     if (it.desc) $('small', '', card, it.desc);
     const acts = $('div', 'acts', card);
     if (on) button(acts, 'Unequip', 'btn small', 'item-' + it.uid, () => { R.unequip(on); changed(); });
@@ -254,7 +283,7 @@ export function openCharacter(onClose, opts) {
   $('h2', '', head, 'Carnivorous');
   const pts = $('span', 'pts', head); pts.setAttribute('aria-live', 'polite');
   const close = () => {
-    if (screen !== el) return; screen = null; removeEventListener('keydown', onKey, true); el.remove();
+    if (screen !== el) return; view.preview?.dispose();view.preview=null;screen = null; removeEventListener('keydown', onKey, true); el.remove();
     if (!ui.isOpen()) document.body.classList.remove('modal');
     onClose?.();
   };
@@ -262,6 +291,7 @@ export function openCharacter(onClose, opts) {
   const tabs = $('div', 'tabs', box), body = $('div', 'body', box);
   const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
   const draw = () => {
+    if(view.tab!=='gear'&&view.preview){view.preview.dispose();view.preview=null;}
     const key = document.activeElement?.dataset?.k, top = body.scrollTop, n = R.rpgState().points;
     pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
