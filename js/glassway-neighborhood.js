@@ -60,14 +60,14 @@ export const GLASSWAY_MARKERS=[
  {id:'glassway:terrace',name:'Glassway terrace',point:[1954,GLASSWAY_RAMP.end[1],-31],pedestrian:true,blurb:'Take the south ramp to the two supper signals on the upper terrace.'}
 ];
 export const glasswayBoxes=pieces.filter(p=>p.solid).map(p=>({x0:p.x-p.w/2,x1:p.x+p.w/2,y0:p.y-p.h/2,y1:p.y+p.h/2,z0:p.z-(p.collisionDepth||p.d)/2,z1:p.z+(p.collisionDepth||p.d)/2}));
-let clear=null,mesh=null,shopHandle=null,facade=null,pending=false,generation=0,failed=false;
+let clear=null,mesh=null,shopHandle=null,facade=null,facadeKey=null,pending=false,generation=0,failed=false;
 export function ensureGlassway(){
  if(!clear)clear=addProvider('city',(x,z,r,out)=>{
   if(x+r<GLASSWAY.x0||x-r>GLASSWAY.x1||z+r<GLASSWAY.z0||z-r>GLASSWAY.z1)return;
   for(const b of glasswayBoxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);
  });
 }
-function unloadFacade(){generation++;pending=false;failed=false;facade?.release();facade=null;}
+function unloadFacade(){generation++;pending=false;failed=false;facade?.release();facade=null;facadeKey=null;}
 let drawnStage=null;
 function unload(){unloadFacade();disposeBatch();}
 function disposeBatch(){if(mesh){mesh.removeFromParent();mesh.traverse(o=>{if(o.isMesh)o.geometry.dispose();});mesh=null;}}
@@ -89,22 +89,29 @@ export function updateGlassway(pos,quality=G.quality){
  // The shared, optional asset is a street-facing skin within the authored
  // occupied wall. Keep collision, commerce and a complete fallback at all
  // qualities. Generation token prevents stale asynchronous scene attachment.
- const detail=Math.hypot(pos.x-sx,pos.y-sy,pos.z-sz);
- // Platform runs in browsers; no URL requests in the deterministic Node fixture.
- if((quality===0||detail>155||!mesh)&& (pending||facade))unloadFacade();
- if(quality>0&&detail<110&&mesh&&!facade&&!pending&&!failed&&typeof location!=='undefined'){
-  pending=true;const epoch=generation;
-  acquireAsset('exchange-storefront').then(a=>{
+ const detail=Math.hypot(pos.x-sx,pos.y-sy,pos.z-sz), low=quality===0;
+ const id=low?'storefront-provisions':'exchange-storefront', near=low?45:110, far=low?65:155;
+ // On mobile mount one compact native 174-triangle facade only near the
+ // counter, not the high-quality 480-triangle bay. Retain the procedural
+ // fallback at every distance and during loading or failure. Generation also
+ // invalidates the previous variant on a graphics-quality change.
+ if((facadeKey!==null&&(facadeKey!==id||detail>far||!mesh)))unloadFacade();
+ if(detail<near&&mesh&&!facade&&!pending&&!failed&&typeof location!=='undefined'){
+  pending=true;facadeKey=id;const epoch=generation;
+  acquireAsset(id).then(a=>{
     if(epoch!==generation){a.release();return;}
     pending=false;facade=a;
-    // The GLB faces +Z. Its solid-facing features are inside the backing wall;
-    // the thin storefront overlay remains within the conservative wall box.
-    a.scene.position.set(sx,sy,sz+.13);roots.city.add(a.scene);
+    // Model faces +Z. Low facade fits the 9.3×4.5 m counter backing
+    // and ≤3.5 m authored collision depth; all paths stay unchanged.
+    a.scene.position.set(sx,sy,sz+(low?1.08:.13));
+    if(low)a.scene.scale.set(1.5,1.1,1);
+    a.scene.name='Glassway provisions '+id;roots.city.add(a.scene);
   }).catch(()=>{if(epoch===generation){pending=false;failed=true;}});
  }
 }
 export function releaseGlassway(){unload();supper.release();shopHandle?.remove();shopHandle=null;clear?.();clear=null;}
-export const glasswayStats=()=>({boxes:glasswayBoxes.length,meshes:mesh?.children.length||0,triangles:mesh?.children.reduce((n,o)=>n+(o.geometry?.attributes.position.count||0)/3,0)||0,optionalFacade:!!facade});
+export const glasswayStats=()=>({boxes:glasswayBoxes.length,meshes:mesh?.children.length||0,triangles:mesh?.children.reduce((n,o)=>n+(o.geometry?.attributes.position.count||0)/3,0)||0,optionalFacade:!!facade,facadeId:facade?facadeKey:null,facadeTriangles:facade?countTriangles(facade.scene):0});
+function countTriangles(scene){let t=0;scene.traverse(o=>{if(o.isMesh)t+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;});return t;}
 const cross=[1920,0],entry=[1954,23],approach=[1954,28];
 export function glasswayRampFootprint(x,z){return Math.abs(x-1954)<3.2&&z>=-32.2&&z<=23.2;}
 export function glasswayNear(q){return Math.abs(q.z)<=100&&Math.abs(q.x-1920)<=glasswayHalfWidth(q.z)&&Math.abs((q.y??glasswayY(q.z))-glasswayY(q.z))<15;}

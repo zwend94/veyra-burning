@@ -24,6 +24,12 @@ run(async p=>{
   const plan=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:market'));});
   await travel(plan);
   p.ok(/Glassway provisions/i.test(await p.evaluate(()=>B.prompt())), 'Glassway counter is interactable');
+  await p.waitForFunction(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayStats().optionalFacade;},null,{polling:100,timeout:15000});
+  const fit=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayStats();});
+  p.ok(fit.facadeId===(touch?'storefront-provisions':'exchange-storefront'),'native '+fit.facadeId+' mounted');
+  if(touch)p.ok(fit.triangles+fit.facadeTriangles<2500,'mobile local authored + mounted triangles '+JSON.stringify(fit));
+  await p.evaluate(()=>{for(let n=0;n<8;n++){B.face(1888,VB.P.pos.y,-16,.65);VB.step(.05);}});
+  await p.shot('glassway-frontage'+(touch?'-touch':''));
   await p.evaluate(()=>{B.tap('KeyE');B.sim(.2);});
   await p.waitForTimeout(300);
   p.ok(await p.getByText('Glassway Provisions',{exact:true}).count()>0,'existing commerce opens at new stall');
@@ -49,5 +55,8 @@ run(async p=>{
   await p.shot('glassway-terrace'+(touch?'-touch':''));await travel(await exit());
   const at=await p.evaluate(()=>VB.P.pos.toArray());p.ok(Math.hypot(at[0]-1920,at[2])<2&&Math.abs(at[1]-49.1)<.7,'returned through open ramp end to crossroads');
   await travel(hatch);await use(/Visit the night cook/i,'market');await p.shot('glassway-thanks'+(touch?'-touch':''));
+  await travel(await exit());await travel([[1920,160]]);
+  await p.waitForFunction(async()=>{const u=await import('/js/glassway-neighborhood.js');return !u.glasswayStats().optionalFacade;},null,{polling:100,timeout:10000});
+  p.ok(await p.evaluate(async()=>!(await import('/js/world.js')).roots.city.getObjectByName('Glassway provisions '+(touch?'storefront-provisions':'exchange-storefront'))),'native facade detached after physical departure');
   if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&r.used.act>=4&&!Object.values(r.blocked).some(Boolean),'real touch stick and interaction controls '+JSON.stringify(r));}
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
