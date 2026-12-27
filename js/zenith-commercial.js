@@ -2,6 +2,7 @@
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
 import { HUB_DISTRICTS,HUB_DESKS } from './zenith-hub.js';
+import { EXHIBITS,nearestExhibit } from './zenith-exhibits.js';
 import { acquireAsset } from './asset-library.js';
 export const MARKET_X = Object.freeze(Array.from({length:6},(_,i)=>(i-2.5)*95-150));
 const MID=0x39354c, DARK=0x151222, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef;
@@ -107,7 +108,8 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
   function clear(){if(!slots.size)return;generation++;for(const s of slots.values())s.lease?.release();slots.clear();}
   function update(p,enabled){
     if(!enabled){if(slots.size)clear();return;}
-    const wanted=COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))}))
+    const ex=nearestExhibit(p);
+    const wanted=ex?[{m:ex.m,i:COMMERCIAL_MODELS.length+ex.i}]:COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))}))
       .filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4);
     const keep=new Set(wanted.map(q=>q.i));
     for(const [i,s] of slots)if(!keep.has(i)){s.lease?.release();slots.delete(i);}
@@ -130,7 +132,7 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0])];
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,64.4,e.z,e.title,e.side])];
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side],i)=>{

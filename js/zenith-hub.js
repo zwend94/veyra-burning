@@ -1,3 +1,4 @@
+import { exhibitGeometry } from './zenith-exhibits.js';
 // Zenith gameplay hub: point, geometry, lift and coverage data are authored once.
 // No gameplay simulation is copied; every live station invokes an existing API.
 // The five bands are local to the single registered Zenith orbital facility.
@@ -63,6 +64,7 @@ export function hubGeometry(box,glow,glass){
       box(desk.x,y+.65,desk.z-4,6,1.3,2,trim);glow(desk.x,y+1.35,desk.z-3,5,.12,.1,d.color);
     }
   }
+  exhibitGeometry(box,glow);
   // Continuous enclosed elevator spine behind the deck portals. No path,
   // ship pad or old cabin interaction is cut to mount this extension.
   box(0,18,-84,20,84,6,dark);
