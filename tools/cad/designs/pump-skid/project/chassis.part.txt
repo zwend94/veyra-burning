@@ -1,0 +1,25 @@
+partdown 3
+part "Pump skid chassis" {
+  material "ABS"
+  made by machine
+  sketch f1_plan on xy(0 mm) { outline = polygon([[-1100 mm, -450 mm], [1100 mm, -450 mm], [1100 mm, 450 mm], [-1100 mm, 450 mm]]) }
+  f1 = extrude(f1_plan, 140 mm)
+  f1_bevel = chamfer(edges(f1.top, f1.sides), 30 mm)
+  sketch f5_plan on yz(200 mm) { outline = polygon([[240 mm, 560 mm], [207.846 mm, 680 mm], [120 mm, 767.846 mm], [0 mm, 800 mm], [-120 mm, 767.846 mm], [-207.846 mm, 680 mm], [-240 mm, 560 mm], [-207.846 mm, 440 mm], [-120 mm, 352.154 mm], [-0 mm, 320 mm], [120 mm, 352.154 mm], [207.846 mm, 440 mm]]) }
+  f5 = extrude(f5_plan, 90 mm)
+  sketch f7_plan on yz(430 mm) { outline = polygon([[272 mm, 420 mm], [220.053 mm, 579.878 mm], [84.0526 mm, 678.687 mm], [-84.0526 mm, 678.687 mm], [-220.053 mm, 579.878 mm], [-272 mm, 420 mm], [-220.053 mm, 260.122 mm], [-84.0526 mm, 161.313 mm], [84.0526 mm, 161.313 mm], [220.053 mm, 260.122 mm]]) }
+  f7 = extrude(f7_plan, 30 mm)
+  sketch f8_plan on yz(520 mm) { outline = polygon([[272 mm, 420 mm], [220.053 mm, 579.878 mm], [84.0526 mm, 678.687 mm], [-84.0526 mm, 678.687 mm], [-220.053 mm, 579.878 mm], [-272 mm, 420 mm], [-220.053 mm, 260.122 mm], [-84.0526 mm, 161.313 mm], [84.0526 mm, 161.313 mm], [220.053 mm, 260.122 mm]]) }
+  f8 = extrude(f8_plan, 30 mm)
+  sketch f9_plan on yz(610 mm) { outline = polygon([[272 mm, 420 mm], [220.053 mm, 579.878 mm], [84.0526 mm, 678.687 mm], [-84.0526 mm, 678.687 mm], [-220.053 mm, 579.878 mm], [-272 mm, 420 mm], [-220.053 mm, 260.122 mm], [-84.0526 mm, 161.313 mm], [84.0526 mm, 161.313 mm], [220.053 mm, 260.122 mm]]) }
+  f9 = extrude(f9_plan, 30 mm)
+  sketch f10_plan on yz(700 mm) { outline = polygon([[272 mm, 420 mm], [220.053 mm, 579.878 mm], [84.0526 mm, 678.687 mm], [-84.0526 mm, 678.687 mm], [-220.053 mm, 579.878 mm], [-272 mm, 420 mm], [-220.053 mm, 260.122 mm], [-84.0526 mm, 161.313 mm], [84.0526 mm, 161.313 mm], [220.053 mm, 260.122 mm]]) }
+  f10 = extrude(f10_plan, 30 mm)
+  sketch f11_plan on yz(790 mm) { outline = polygon([[272 mm, 420 mm], [220.053 mm, 579.878 mm], [84.0526 mm, 678.687 mm], [-84.0526 mm, 678.687 mm], [-220.053 mm, 579.878 mm], [-272 mm, 420 mm], [-220.053 mm, 260.122 mm], [-84.0526 mm, 161.313 mm], [84.0526 mm, 161.313 mm], [220.053 mm, 260.122 mm]]) }
+  f11 = extrude(f11_plan, 30 mm)
+  sketch f13_plan on xy(140 mm) { outline = polygon([[-700 mm, -300 mm], [-600 mm, -300 mm], [-600 mm, 300 mm], [-700 mm, 300 mm]]) }
+  f13 = extrude(f13_plan, 160 mm)
+  sketch f14_plan on xy(140 mm) { outline = polygon([[-100 mm, -300 mm], [0 mm, -300 mm], [0 mm, 300 mm], [-100 mm, 300 mm]]) }
+  f14 = extrude(f14_plan, 160 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

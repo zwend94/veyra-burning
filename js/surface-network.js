@@ -6,6 +6,7 @@ import {roadPlan,roadBatches,makeRoadSupport} from './road.js';
 import {bridgeCollider} from './bridge-collision.js';
 import {districtGroundPath} from './surface-path.js';
 import {urbanRoad,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
+import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './glassway-neighborhood.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 // The surveyed Pier centreline crosses its live landing pad. Keep both
@@ -25,15 +26,19 @@ function physicalPoints(route){
   return p;
 }
 const plans=NETWORK_ROUTES.map(r=>{
-  const make=points=>{const u=urbanRoad(r,points);return roadPlan(u.points,{halfWidth:r.width/2,halfWidths:u.halfWidths,maxStep:8});};
+  const make=points=>{const u=glasswayRoad(r,points)||urbanRoad(r,points);return roadPlan(u.points,{halfWidth:r.width/2,halfWidths:u.halfWidths,maxStep:8});};
   const plan=make(r.points),physical=make(physicalPoints(r));
   return {...r,plan,physical,support:makeRoadSupport(plan)};
 });
 // The public overlook is a walk-only deck with matching end and side rails.
 const promenade=roadPlan([URBAN_RAMP.from,URBAN_RAMP.to,URBAN_RAMP.end],{halfWidth:URBAN_RAMP.width/2,maxStep:4});
-const urbanRoutes=[...plans,{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade}];
-export const urbanSurfacePlaces=urbanMap;
+const terrace=roadPlan([GLASSWAY_RAMP.from,GLASSWAY_RAMP.to,GLASSWAY_RAMP.end],{halfWidth:GLASSWAY_RAMP.width/2,maxStep:4});
+const upperRoutes=[{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade},{from:'glassway-ramp',to:'glassway-terrace',pedestrian:true,plan:terrace,physical:terrace}];
+const urbanRoutes=[...plans,...upperRoutes];
+export const urbanSurfacePlaces=layer=>[...urbanMap(layer),...glasswayMap(layer)];
+// Keep single-area export for existing consumers/tests and add aggregate.
 export const urbanSurfaceArea=urbanMapArea;
+export const urbanSurfaceAreas=layer=>[urbanMapArea(layer),glasswayMapArea(layer)];
 const railHeight=1.2,railHalf=.15,deckThickness=.5;
 function railRow(r,side){
   const edge=side==='left'?r.left:r.right,dx=r.left[0]-r.right[0],dz=r.left[2]-r.right[2],l=Math.hypot(dx,dz),x=dx/l*railHalf,z=dz/l*railHalf;
@@ -57,6 +62,7 @@ export function surfaceRoadSupport(x,z,ceiling=Infinity){
 export function cityGroundSupport(x,z,ceiling=Infinity){
   // Walk-only ramp has a low underside above the boulevard. Do not offer
   // its footprint as drive support (including parking footprint probes).
+  if(glasswayRampFootprint(x,z))return -Infinity;
   if(x>=URBAN_RAMP.from[0]-.2&&x<=URBAN_RAMP.end[0]+.2&&Math.abs(z-URBAN_RAMP.from[2])<=URBAN_RAMP.width/2+.2)return -Infinity;
   let h=surfaceRoadSupport(x,z,ceiling);
   for(const p of G.places){
@@ -82,16 +88,16 @@ export function initPierWalk(place){
 }
 export function ensureSurfaceRoads(){
   if(cleanup.length)return;
-  ensureUrbanNeighborhood();
+  ensureUrbanNeighborhood();ensureGlassway();
   for(const r of urbanRoutes){
     const deck=bridgeCollider(r.physical,{thickness:deckThickness});cleanup.push(addDeck('city',deck));
     for(const side of ['left','right'])for(const plan of railRuns(r,side)){
       const rail=bridgeCollider(plan,{thickness:railHeight});rail.walkable=false;cleanup.push(addDeck('city',rail));
     }
   }
-  const end=promenade.rows.at(-1),a=end.left,b=end.right;
+  for(const {physical} of upperRoutes){const end=physical.rows.at(-1),a=end.left,b=end.right;
   const cap=roadPlan([[a[0],a[1]+railHeight,a[2]],[b[0],b[1]+railHeight,b[2]]],{halfWidth:railHalf,maxStep:4});
-  const rail=bridgeCollider(cap,{thickness:railHeight});rail.walkable=false;cleanup.push(addDeck('city',rail));
+  const rail=bridgeCollider(cap,{thickness:railHeight});rail.walkable=false;cleanup.push(addDeck('city',rail));}
 }
 function emit(batch,pos,col){
   const quad=(a,b,c,d,color)=>{for(const p of [a,b,c,a,c,d]){pos.push(...p);col.push(color.r,color.g,color.b);}};
@@ -114,12 +120,19 @@ function emit(batch,pos,col){
         quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
       }
     }
+    if(batch.route.from==='anchorage'&&batch.route.to==='glass'&&a.center[0]===1920&&b.center[0]===1920&&Math.abs(a.center[2])<=100&&Math.abs(b.center[2])<=100){
+      // Left/right of the descending grade share the same sampled strip.
+      for(const sign of [-1,1])for(const [lo,hi,color] of [[6,10,colors.pavement],[10,48,Math.abs((a.center[2]+b.center[2])/2)<9?colors.street:colors.plaza]]){
+        const t=(r,o)=>[1920+sign*Math.min(o,Math.abs(r.left[0]-1920)),r.center[1]+.025,r.center[2]];
+        const A=t(a,lo),B=t(b,lo),C=t(b,hi),D=t(a,hi);quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
+      }
+    }
     if(!batch.route.pedestrian&&i%2){
       const stripe=r=>{const dx=r.left[0]-r.right[0],dz=r.left[2]-r.right[2],l=Math.hypot(dx,dz),x=dx/l*.075,z=dz/l*.075,p=r.center;return [[p[0]+x,p[1]+.02,p[2]+z],[p[0]-x,p[1]+.02,p[2]-z]];};
       const [l,r]=stripe(a),[L,R]=stripe(b);quad(l,L,R,r,colors.line);
     }
   }
-  if(batch.route.from==='urban-ramp'&&batch.rows.at(-1)===promenade.rows.at(-1)){
+  if(upperRoutes.includes(batch.route)&&batch.rows.at(-1)===batch.route.physical.rows.at(-1)){
     const r=batch.rows.at(-1),a=r.left,b=r.right,top=p=>[p[0],p[1]+railHeight,p[2]];
     quad(a,b,top(b),top(a),colors.rail);quad(top(a),top(b),b,a,colors.rail);
   }
@@ -133,16 +146,16 @@ function rebuildMesh(){
   liveMesh=new THREE.Mesh(g,material);liveMesh.receiveShadow=true;roots.city.add(liveMesh);
 }
 export function updateSurfaceRoads(pos,quality=G.quality){
-  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);const radius=quality===0?530:820;let changed=false;
+  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);updateGlassway(pos,quality);const radius=quality===0?530:820;let changed=false;
   for(const b of data){const q=b.box,dx=Math.max(q.x0-pos.x,0,pos.x-q.x1),dz=Math.max(q.z0-pos.z,0,pos.z-q.z1),dy=Math.max(q.y0-pos.y,0,pos.y-q.y1),dist=Math.hypot(dx,dz,dy);
     if(dist<radius&&!b.active){b.active=true;changed=true;}else if(dist>radius+120&&b.active){b.active=false;changed=true;}}
   // One batched draw for all currently relevant road/guardrail geometry.
   if(changed)rebuildMesh();
 }
-export function releaseSurfaceRoads(){releaseUrbanNeighborhood();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
+export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
 export const surfaceRoadStats=()=>({routes:plans.length,batches:data.length,visible:data.filter(b=>b.active).length,meshes:liveMesh?1:0,triangles:(liveMesh?.geometry.attributes.position.count||0)/3,colliders:cleanup.length});
 export function surfaceMap(layerOf){
-  return [...plans.map(r=>({name:r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to,layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf)];
+  return [...plans.map(r=>({name:r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to,layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
 }
 // Use graph links for directions without drawing a straight line through a
 // district building. The Pier leg ends at the road junction for vehicles.
@@ -188,8 +201,29 @@ function walkInside(id,a,b){
   if(!pathCache.has(k)){pathCache.set(k,districtGroundPath(place,a,b,{radius}));if(pathCache.size>64)pathCache.delete(pathCache.keys().next().value);}
   return pathCache.get(k);
 }
-export function surfaceDirections(me,q){
+export function surfaceDirections(me,q,skipGlassway=false){
   if((G.mode!=='drive'&&G.mode!=='foot')||me.indoors)return null;
+  const originGlassway=!skipGlassway&&glasswayNear(me),targetGlassway=q.id?.startsWith('glassway:')||q.id==='shop:s_glassway_provisions'||glasswayNear(q);
+  if(originGlassway||targetGlassway){
+    const radius=G.mode==='drive'?2.75:.45,center={...me,x:GLASSWAY.cx,y:48,z:GLASSWAY.cz,place:null};
+    const park=(q.pedestrian||q.id==='shop:s_glassway_provisions')&&G.mode==='drive',dest=park?glasswayPath({id:'glassway:parking',x:1896,z:0},radius):targetGlassway?glasswayPath(q,radius):null;
+    if(targetGlassway&&!dest)return null;
+    if(originGlassway){
+      const exit=glasswayExit(me,radius);if(!exit)return null;
+      if(targetGlassway)return {steps:[park?'Park by the west plaza, then walk to your destination.':'Follow the public Glassway crossing.'],legs:[{place:'glassway',pts:[...exit,...dest.slice(1)]}]};
+      const next=surfaceDirections(center,q,true);
+      return next&&{steps:['Return to the Glassway boulevard.',...next.steps],legs:[{place:'glassway',pts:exit},...next.legs]};
+    }
+    // Trim the existing road directions at the actual Glassway crossroads.
+    const candidates=[surfaceDirections(me,{id:'anchorage',x:2375,y:30,z:695},true),surfaceDirections(me,{id:'glass',x:1785,y:60,z:-695},true)].filter(Boolean);
+    let best=null;
+    for(const route of candidates){
+      const legs=[];let got=false;
+      for(const leg of route.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[0]===1920&&p[0]===1920&&prev[1]*p[1]<=0){pts.push([1920,0]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
+      if(got){const dist=legs.reduce((n,l)=>n+l.pts.slice(1).reduce((m,p,i)=>m+Math.hypot(p[0]-l.pts[i][0],p[1]-l.pts[i][1]),0),0);if(!best||dist<best.dist)best={dist,legs};}
+    }
+    return best&&{steps:['Follow the Anchorage–Glass Market boulevard to Glassway.',park?'Park by the west plaza and continue on foot.':'Follow the public crossing.'],legs:[...best.legs,{place:'glassway',pts:dest}]};
+  }
   if(q.id?.startsWith('urban:')||q.id==='shop:s_exchange_provisions'||urbanNear(q)||urbanNear(me)){
     const targetUrban=q.id?.startsWith('urban:')||q.id==='shop:s_exchange_provisions'||urbanNear(q),originUrban=urbanNear(me),radius=G.mode==='drive'?2.75:.45;
     if(targetUrban&&originUrban){
@@ -201,8 +235,8 @@ export function surfaceDirections(me,q){
     if(targetUrban){
       // Select either endpoint via the existing graph, then trim its road at
       // the surveyed crossroads so directions do not cross buildings.
-      const route=surfaceDirections(me,{id:'anchorage',x:2295,y:30,z:896});
-      const alt=surfaceDirections(me,{id:'collegium',x:1545,y:120,z:1016});
+      const route=surfaceDirections(me,{id:'anchorage',x:2295,y:30,z:896},skipGlassway);
+      const alt=surfaceDirections(me,{id:'collegium',x:1545,y:120,z:1016},skipGlassway);
       const candidates=[route,alt].filter(Boolean);let best=null;
       for(const r of candidates){const legs=[];let got=false;
         for(const leg of r.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[1]===960&&p[1]===960&&(prev[0]-1920)*(p[0]-1920)<=0){pts.push([1920,960]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}

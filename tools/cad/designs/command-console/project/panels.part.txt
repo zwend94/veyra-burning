@@ -1,0 +1,24 @@
+partdown 3
+part "Command console panels" {
+  material "ABS"
+  made by machine
+  sketch f9_plan on yz(-620 mm) { outline = polygon([[-200 mm, 80 mm], [230 mm, 80 mm], [230 mm, 785 mm], [-200 mm, 785 mm]]) }
+  f9 = extrude(f9_plan, 1240 mm)
+  sketch hatch_plan on f9.front { outline = rect(420 mm, 440 mm, center: [0, 420 mm]) }
+  hatch = extrude(hatch_plan, 14 mm)
+  hatch_bevel = chamfer(edges(hatch.end), 6 mm)
+  sketch vent_plan on hatch.end {
+    v0 = rect(300 mm, 16 mm, center: [0, 270 mm])
+    v1 = rect(300 mm, 16 mm, center: [0, 310 mm])
+    v2 = rect(300 mm, 16 mm, center: [0, 350 mm])
+    v3 = rect(300 mm, 16 mm, center: [0, 390 mm])
+    v4 = rect(300 mm, 16 mm, center: [0, 430 mm])
+  }
+  vents = cut(vent_plan, depth: 10 mm)
+  sketch bay_plan on f9.front {
+    left_bay = rect(240 mm, 520 mm, center: [-430 mm, 420 mm])
+    right_bay = rect(240 mm, 520 mm, center: [430 mm, 420 mm])
+  }
+  bays = cut(bay_plan, depth: 16 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

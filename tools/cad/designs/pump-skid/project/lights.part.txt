@@ -1,0 +1,8 @@
+partdown 3
+part "Pump skid lights" {
+  material "ABS"
+  made by machine
+  sketch f19_plan on xy(620 mm) { outline = polygon([[900 mm, -336 mm], [1000 mm, -336 mm], [1000 mm, -330 mm], [900 mm, -330 mm]]) }
+  f19 = extrude(f19_plan, 30 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

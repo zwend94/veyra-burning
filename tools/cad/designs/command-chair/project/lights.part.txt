@@ -1,0 +1,8 @@
+partdown 3
+part "Command chair lights" {
+  material "ABS"
+  made by machine
+  sketch f14_plan on xy(445 mm) { outline = polygon([[-220 mm, -268 mm], [220 mm, -268 mm], [220 mm, -262 mm], [-220 mm, -262 mm]]) }
+  f14 = extrude(f14_plan, 25 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
