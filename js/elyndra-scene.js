@@ -30,7 +30,13 @@ export function buildElyndraScene(){
   pp.setY(i,h);C.setHex(color(h,x,z)).toArray(pc,i*3);
  }patch.setAttribute('color',new THREE.BufferAttribute(pc,3));patch.computeVertexNormals();
  const land=new THREE.Mesh(terrain,tm),detail=new THREE.Mesh(patch,tm);land.receiveShadow=detail.receiveShadow=true;group.add(land,detail);
- const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);const ocean=new THREE.Mesh(new THREE.PlaneGeometry(EDGE*2.4,EDGE*2.4),wm);ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
+ // At atmospheric flight altitude the original 3.6km square water patch
+ // ended visibly beside the islands. A two-triangle distant shelf under a
+ // fogged ocean keeps the horizon visually coherent, no terrain or collision expansion.
+ const oceanSize=EDGE*10,seabedMat=new THREE.MeshStandardMaterial({color:0x225567,roughness:1});ownMats.add(seabedMat);
+ const seabed=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),seabedMat);seabed.name='Distant ocean shelf';seabed.rotation.x=-Math.PI/2;seabed.position.y=-30;group.add(seabed);
+ const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);
+ const ocean=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),wm);ocean.name='Extended ocean horizon';ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
  const stone=0xd6d2be, trim=0x335b62, glow=0x74e2da, roof=0x557f80, wood=0x775e48;
  for(const r of REGIONS){const k=new Kit(), bx=r.x,bz=r.z,y=r.y, rr=rng(184+r.act), local=new THREE.Group();
   const box=(x,cy,z,w,h,d,c,solid=true,renderLift=0)=>{k.box(bx+x,cy+renderLift,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
