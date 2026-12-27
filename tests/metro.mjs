@@ -42,6 +42,8 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener: noop });
 globalThis.document = doc; globalThis.window = globalThis; const keys = []; globalThis.addEventListener = (k, f) => { if (k === 'keydown') keys.push(f); }; globalThis.removeEventListener = (k, f) => { const i = keys.indexOf(f); if (i >= 0) keys.splice(i, 1); };
 globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
+const {readFile}=await import('node:fs/promises');
+globalThis.fetch=async url=>{const u=new URL(url);assert.equal(u.protocol,'file:');const b=await readFile(u);return {ok:true,text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
 const imp = p => import(new URL('js/' + p, root));
 const {G,V3,THREE}=await imp('core.js'),W=await imp('world.js');
 const P=await imp('metro-plan.js'),M=await imp('metro.js');
@@ -53,13 +55,27 @@ const {ui}=await imp('ui.js'),{liftDistrict}=await imp('liftmarks.js');
 const report={};
 const {LANDMARKS,landmarkModel,fitTransform}=await imp('metro-landmarks.js');
 const {readFileSync}=await import('node:fs');
-const {inspectLibraryGLB}=await imp('asset-library.js');
+const {inspectLibraryGLB,decodeLibraryGLB}=await imp('asset-library.js');
 const assets=JSON.parse(readFileSync(new URL('assets/manifest.json',root))).assets;
 for(const [slot,spec] of Object.entries(LANDMARKS)){
   const entry=assets.find(a=>a.id===landmarkModel(slot));assert.ok(entry,slot+' has registered source');
   const bytes=readFileSync(new URL(entry.path,root));inspectLibraryGLB(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
   const anchors=P.parts.filter(p=>p.slot===slot&&p.at);assert.ok(anchors.length,slot+' has placements');
   for(const p of anchors){const t=fitTransform(slot,p,entry.boundsM);assert.ok(t.scale.every(n=>n>0&&Number.isFinite(n)));assert.ok(t.offset.every(Number.isFinite));}
+}
+for(const [slot,w,h,d] of [['dom-assembly-entrance',8,8,6],['tacet-gate',8,9,4]]){
+ const a=assets.find(a=>a.id===landmarkModel(slot)); const bytes=readFileSync(new URL(a.path,root));const model=decodeLibraryGLB(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+ model.scene.traverse(o=>{if(o.isMesh)o.material.side=THREE.DoubleSide;});
+ for(const p of P.parts.filter(p=>p.slot===slot&&p.at)){
+   const t=fitTransform(slot,p,a.boundsM), group=new THREE.Group(), q=new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),p.ry||0);
+   model.scene.scale.set(...t.scale);model.scene.position.set(...t.offset);
+   group.add(model.scene);group.position.set(...p.at);group.quaternion.copy(q);group.updateMatrixWorld(true);
+   for(const x of [-w/2+.04,0,w/2-.04])for(const y of [.1,1.7,h-.04]){
+     const origin=V3(x,y,d+2).applyQuaternion(q).add(V3(...p.at));
+     assert.equal(new THREE.Raycaster(origin,V3(0,0,-1).applyQuaternion(q)).intersectObject(group,true).length,0,slot+' world aperture');
+   }
+ }
+ model.dispose();
 }
 report.landmarks={registered:Object.keys(LANDMARKS).length,compatible:Object.values(LANDMARKS).filter(s=>!s.keepProcedural).length};
 
@@ -108,6 +124,20 @@ M.updateMetro(V3(20000,30,20000),1,2);assert.equal(M.metroStats().near,0,'detail
 report.far=M.metroStats();assert.ok(report.far.triangles<near.triangles);
 for(let i=0;i<8;i++)M.updateMetro(centre,1,0);assert.equal(M.metroStats().near,5,'low quality builds the same collision and detail when close');
 
+// Run production lazy acquisition through the repository loader, not a mock GLB.
+globalThis.location={href:root.href};
+for(const id of ['dom-assembly-entrance','tacet-gate','dom-standard']){
+ const p=P.parts.find(p=>p.slot===id&&p.at), eye=V3(...p.at).add(V3(0,2,0));
+ const end=Date.now()+4000;
+ do{M.updateMetro(eye,.6,2);await new Promise(r=>setTimeout(r,25));}while(!M.metroStats().assetSlots.includes(id)&&Date.now()<end);
+ assert.ok(M.metroStats().assetSlots.includes(id),id+' real fitted model not mounted');
+ assert.ok(M.metroStats().assetTriangles<=90000);
+ M.updateMetro(V3(20000,30,20000),1,2);
+ assert.deepEqual(M.metroStats().assetSlots,[],'far eviction restores fallback');
+}
+delete globalThis.location;
+report.landmarks.fittedMounted=3;
+for(let i=0;i<8;i++)M.updateMetro(centre,1,0);
 // ---------------- walking
 const walkTo=(body,x,z,speed=6)=>{let n=0;for(;n<4000;n++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.4)return true;
   body.v.set(dx/d*speed,body.ground?-.2:body.v.y-18*.05,dz/d*speed);W.moveBody(body,.05);}return false;};
