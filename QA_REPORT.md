@@ -1,5 +1,12 @@
 # QA report
 
+## Mobile flight HUD positioning
+
+Flight-only touch layout: Up over Down and Boost adjacent to the steering/throttle cluster; largest Fire beside Missile/Target, Land separated by 22 CSS px, optional Roll/Flip behind More or a lesson. Safe-area edge offsets and viewport-adaptive marker lane; clamped waypoint arrows retain the direction toward their true projection, labels cannot paint outside the lane. Unsupported Missile and ground-only Hero/powers remain unavailable in flight. No input, vehicle, game state, save or desktop bindings changed.
+
+Deterministic: `node tests/flight-hud.mjs`, `node tests/input-aim.mjs`, `node tests/galactic-noir.mjs`, syntax checks and diff check passed; targeted Tier 1 suite 4/4 passed. Browser/hardware outstanding: existing Chromium wrapper points to missing binary, no installed Playwright browser; no download retries. Run `node tests/suite.cjs --tier=2 mobile-flight-layout mobile-ux-phone --json` on an available browser; new job checks 390×844, 320×568, 844×390 and 568×320, both More states, in-viewport non-overlapping visible controls and marker lane, atmospheric/orbital screenshot checkpoints and independent simultaneous Up/Fire touch holds/releases. Verify physical safe areas on notched devices, touch reach/steering, throttle, landing/docking, and long waypoint labels by ordinary gameplay on iPhone/iPad. No browser or hardware pass claimed.
+
+
 ## Asset roadmap #70 release integration and registry capacity (2026-12-27)
 
 - Reconciled the existing asset PR against owner-approved main `ec8454830d7ea2dbce6425356d46fd1832817294` (#75 Zenith, #72 Galactic Noir and #74 Kharuun orbit). Merge was clean; all prior files/tests retained. Browser/device verification waived as a gate for this release, not claimed as passed.

@@ -582,3 +582,100 @@ body.touch .banner.subtitle { top:auto; bottom:calc(186px + var(--safe-b)); widt
 /* Dark backing stays inside the existing label boxes, so critical names keep
    contrast over a bright sky without new chrome or extra HUD footprint. */
 .tinfo, .mk span, .locktxt { background: var(--noir-plate); border-radius: 2px; }
+
+/* Flight only: movement on the left, action on the right. The existing
+   pointer targets stay in place in the DOM (including simultaneous holds). */
+body.touch[data-mode="fly"] {
+  --flight-edge-l: calc(10px + env(safe-area-inset-left, 0px));
+  --flight-edge-r: calc(10px + env(safe-area-inset-right, 0px));
+  --flight-floor: calc(18px + var(--safe-b));
+  --flight-key: 46px;
+  --flight-gap: 6px;
+  --flight-step: calc(var(--flight-key) + var(--flight-gap));
+  --flight-fire: clamp(62px, 19vw, 76px);
+  --flight-stick: clamp(68px, 22vw, 84px);
+  --flight-move-x: calc(var(--flight-edge-l) + var(--flight-stick) + var(--flight-gap));
+  --flight-deck: 208px;
+}
+body.touch[data-mode="fly"] #tl-stick i {
+  left: var(--flight-edge-l); bottom: var(--flight-floor);
+  width: var(--flight-stick); height: var(--flight-stick);
+}
+body.touch[data-mode="fly"] #tl-thr {
+  left: var(--flight-edge-l); bottom: calc(var(--flight-floor) + var(--flight-stick) + 20px);
+  width: 44px; --h: 70px;
+}
+body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"], .tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="missile"], .tb[data-act="target"], .tb[data-act="act"]) {
+  width: var(--flight-key); height: var(--flight-key); top: auto;
+}
+body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"]) {
+  left: var(--flight-move-x); right: auto;
+}
+body.touch[data-mode="fly"] .tb[data-act="down"] { bottom: var(--flight-floor); }
+body.touch[data-mode="fly"] .tb[data-act="jump"] { bottom: calc(var(--flight-floor) + var(--flight-step)); }
+body.touch[data-mode="fly"] .tb[data-act="boost"] { bottom: calc(var(--flight-floor) + var(--flight-step) * 2); }
+body.touch[data-mode="fly"] .tb[data-act="fire"] {
+  right: var(--flight-edge-r); bottom: var(--flight-floor); width: var(--flight-fire); height: var(--flight-fire);
+}
+body.touch[data-mode="fly"] :is(.tb[data-act="missile"], .tb[data-act="target"]) {
+  right: calc(var(--flight-edge-r) + var(--flight-fire) + var(--flight-gap));
+}
+body.touch[data-mode="fly"] .tb[data-act="missile"] { bottom: var(--flight-floor); }
+body.touch[data-mode="fly"] .tb[data-act="target"] { bottom: calc(var(--flight-floor) + var(--flight-step)); }
+body.touch[data-mode="fly"] .tb[data-act="act"] {
+  right: var(--flight-edge-r); bottom: calc(var(--flight-floor) + var(--flight-fire) + 22px);
+}
+body.touch[data-mode="fly"] .tb[data-act="roll"] {
+  left: var(--flight-edge-l); right: auto; bottom: calc(var(--flight-floor) + 192px);
+}
+body.touch[data-mode="fly"] .tb[data-act="flip"] {
+  left: calc(var(--flight-edge-l) + var(--flight-step)); right: auto; bottom: calc(var(--flight-floor) + 192px);
+}
+body.touch[data-mode="fly"][data-secondary="open"],
+body.touch[data-mode="fly"][data-coach~="roll"] { --flight-deck: 266px; }
+body.touch[data-mode="fly"] :is(.tb[data-act="push"], .tb[data-act="pull"], .tb[data-act="cast"], .tb[data-act="power"], .tb[data-act="char"]) { display: none; }
+body.touch[data-mode="fly"] .tb[data-act="menu"] { right: var(--flight-edge-r); }
+body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 47px); }
+body.touch[data-mode="fly"] .touch-more { right: calc(var(--flight-edge-r) + 94px); }
+/* A reserved, clipped lane keeps the entire marker (arrow, name, distance)
+   out of visible touch buttons, even with long names. */
+body.touch[data-mode="fly"] #hud .flight-markers {
+  inset: calc(146px + var(--safe-t)) var(--flight-edge-r) calc(var(--flight-deck) + var(--safe-b)) var(--flight-edge-l);
+  overflow: hidden;
+}
+body.touch[data-mode="fly"] .flight-markers .mk { position: absolute; }
+body.touch[data-mode="fly"] .flight-markers .mk span { width: 90px; }
+body.touch[data-mode="fly"] .flight-markers .mk :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (orientation: portrait) {
+  body.touch[data-mode="fly"] .prompt { bottom: calc(var(--flight-deck) + var(--safe-b)); }
+  body.touch[data-mode="fly"] :is(.radio.subtitle, .banner.subtitle) { bottom: calc(var(--flight-deck) + 48px + var(--safe-b)); }
+}
+@media (orientation: landscape) {
+  body.touch[data-mode="fly"] {
+    --flight-fire: 68px;
+    --flight-move-x: calc(var(--flight-edge-l) + var(--flight-stick) + 58px);
+    --flight-left-reserve: calc(var(--flight-move-x) + var(--flight-key) + 8px);
+    --flight-right-reserve: calc(var(--flight-edge-r) + var(--flight-fire) + var(--flight-step) + 8px);
+  }
+  body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more) { top: calc(8px + var(--safe-t)); }
+  body.touch[data-mode="fly"] #tl-thr {
+    left: calc(var(--flight-edge-l) + var(--flight-stick) + 8px);
+    bottom: calc(var(--flight-floor) + 12px); --h: 104px;
+  }
+  body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) {
+    left: calc(var(--flight-move-x) + var(--flight-step));
+  }
+  body.touch[data-mode="fly"] .tb[data-act="roll"] { bottom: var(--flight-floor); }
+  body.touch[data-mode="fly"] .tb[data-act="flip"] { bottom: calc(var(--flight-floor) + var(--flight-step)); }
+  body.touch[data-mode="fly"][data-secondary="open"],
+  body.touch[data-mode="fly"][data-coach~="roll"] {
+    --flight-left-reserve: calc(var(--flight-move-x) + var(--flight-step) + var(--flight-key) + 8px);
+  }
+  body.touch[data-mode="fly"] #hud .flight-markers {
+    inset: calc(58px + var(--safe-t)) var(--flight-right-reserve) calc(10px + var(--safe-b)) var(--flight-left-reserve);
+  }
+  body.touch[data-mode="fly"] :is(.radio.subtitle, .banner.subtitle, .prompt) {
+    left: var(--flight-left-reserve); transform: none;
+    width: calc(100vw - var(--flight-left-reserve) - var(--flight-right-reserve)); max-width: none; min-width: 0;
+  }
+}
