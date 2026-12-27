@@ -73,4 +73,31 @@ ok(d.read(1).lastZone === 'other-orbit' && d.read(1).v === 2, 'scoped recovery s
 ok(!('lastZone' in upgrade({...scoped, lastZone: 42}, ships)) && !('lastZone' in upgrade({ v: 2, story: 3, last: 'station' }, ships)), 'malformed and legacy optional scopes do not invalidate saves');
 const veyraGround = upgrade({v:2,story:1,flags:{veyra:{ground:{runabout:{type:'apron-runabout',park:{pos:[2390,30.74,730],yaw:3.14}},bad:{type:'apron-runabout',park:{pos:[0,'bad',0],yaw:0}}}}}},ships);
 ok(veyraGround.flags.veyra.ground.runabout.park.pos[0]===2390&&!('park' in veyraGround.flags.veyra.ground.bad),'Veyra ground records keep valid parking and repair damaged optional parking');
+// Combined post-merge fixtures: a historical prologue slot remains separate
+// from advanced Veyra, Kharuun, orbital and parked-vehicle progress.
+const unified = { v: 2, story: 15, step: 0, credits: 1175, last: 'dry-measure', lastZone: 'kharuun-orbit',
+  ship: 'heron', owned: ['kestrel', 'heron'], mods: ['surveyCradle'], cargo: { ore: 3 }, flags: {
+    won: 1, prologue: 'debrief', veyraCampaign: { started: 1, truth: 1, ending: 'council' },
+    ug: { ch: 12, ending: 'treaty' },
+    ...kept, arc: { ...kept.arc, valech: { receipt: 1, contact: 1, custody: 'witness' } },
+    kharuun: { step: 5, rover: true, act2: { step: 3, choice: 'deal' },
+      ground: { dustrunner: { type: 'rover', park: { pos: [21, 4, 81], yaw: 0.5 } } } },
+    veyra: { ground: { runabout: { type: 'apron-runabout', park: { pos: [2390, 30.74, 730], yaw: 3.14 } } } },
+    orbitalOps: { 'kharuun-orbit': { 'water-manifest': 4, 'talc-seam': 4, broken: 42 } }
+  } };
+ls = box(); d = make(ls);
+ok(d.write(1, unified) && d.write(2, { v: 2, story: 0, step: 0, last: 'halden', lastZone: 'city', flags: { prologue: 'briefing' } }), 'independent integrated and cinematic slots are accepted');
+let restored = d.read(1);
+ok(restored.v === 2 && restored.story === 15 && restored.lastZone === 'kharuun-orbit' && restored.ship === 'heron'
+  && restored.owned.length === 2 && restored.mods.includes('surveyCradle') && restored.cargo.ore === 3, 'off-world recovery, fleet and earned orbital fitting coexist with an advanced Veyra save');
+ok(!('prologue' in restored.flags) && restored.flags.veyraCampaign.ending === 'council' && restored.flags.ug.ending === 'treaty'
+  && restored.flags.arc.valech.custody === 'witness' && restored.flags.arc.kin.end === 'council', 'stale historical checkpoint is discarded without touching current campaign or relationship decisions');
+ok(restored.flags.kharuun.act2.choice === 'deal' && restored.flags.kharuun.ground.dustrunner.park.pos[2] === 81
+  && restored.flags.veyra.ground.runabout.park.pos[0] === 2390 && restored.flags.orbitalOps['kharuun-orbit']['water-manifest'] === 4
+  && !('broken' in restored.flags.orbitalOps['kharuun-orbit']), 'both planets keep parking/local progress and only invalid orbital data is discarded');
+ok(JSON.stringify(upgrade(restored, ships).flags) === JSON.stringify(restored.flags) && unified.flags.prologue === 'debrief', 'the combined migration is idempotent and does not mutate its source');
+const cinematicBefore = d.read(2);
+d.keep(1); ls.m.set(SLOT + 1, 'broken combined slot');
+ok(d.restore(1) && JSON.stringify(d.read(1).flags) === JSON.stringify(restored.flags), 'the actual backup round trip restores all combined optional state');
+ok(JSON.stringify(d.read(2)) === JSON.stringify(cinematicBefore) && cinematicBefore.flags.prologue === 'briefing', 'restoring the integrated slot cannot alter the independent prologue checkpoint');
 if (bad) process.exitCode = 1;
