@@ -160,56 +160,6 @@
       }
     },
     {
-      "id": "horizon-bridge",
-      "path": "assets/interiors/horizon-bridge.glb",
-      "format": "glb",
-      "title": "Relay command bridge",
-      "facing": "-Z viewport",
-      "use": "Walkable visual bridge shell. Consumer owns collision; floor origin at y=0 and rear doorway at +Z.",
-      "creator": "Veyra Burning contributors",
-      "license": "Apache-2.0",
-      "attribution": "Project LICENSE applies; no separate third-party credit.",
-      "source": "tools/build-asset-library.mjs",
-      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
-      "bytes": 94836,
-      "sha256": "5e76c6725063a5da3bbb683090937e5dd87e820a580b368d01cd55bd7bf8589b",
-      "triangles": 1200,
-      "draws": 2,
-      "dimensionsM": [
-        20,
-        5.18,
-        16.01
-      ],
-      "boundsM": [
-        [
-          -10,
-          -0.3,
-          -8.01
-        ],
-        [
-          10,
-          4.88,
-          8
-        ]
-      ],
-      "animations": [],
-      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending",
-      "collision": {
-        "type": "box",
-        "min": [
-          -10,
-          -0.3,
-          -8.01
-        ],
-        "max": [
-          10,
-          4.88,
-          8
-        ]
-      }
-    },
-    {
       "id": "exchange-storefront",
       "path": "assets/buildings/exchange-storefront.glb",
       "format": "glb",
@@ -458,6 +408,90 @@
           0.282
         ]
       }
+    },
+    {
+      "id": "horizon-bridge",
+      "path": "assets/interiors/horizon-bridge.glb",
+      "format": "glb",
+      "title": "Relay command bridge shell",
+      "family": "spacecraft-interiors",
+      "facing": "-Z viewport",
+      "use": "Walkable Measured Horizon bridge shell: 20 x 16 m, floor at y=0, open viewport toward -Z, doorway at +Z. Consumer owns collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-bridge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-bridge-assets.mjs",
+      "bytes": 29980,
+      "sha256": "262e8236973a4279867b9f38d67771659425726ca1a7f61c456e7f0823ec3f24",
+      "triangles": 950,
+      "draws": 3,
+      "dimensionsM": [
+        20,
+        4.74,
+        16.058
+      ],
+      "boundsM": [
+        [
+          -10,
+          -0.02,
+          -8.03
+        ],
+        [
+          10,
+          4.72,
+          8.028
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "bridge-dressing",
+      "path": "assets/interiors/bridge-dressing.glb",
+      "format": "glb",
+      "title": "Relay bridge furnishings",
+      "family": "spacecraft-interiors",
+      "facing": "+Z",
+      "use": "Stations, chairs and command table placed for the bridge shell; same origin. Built from the console and chair designs so it costs three draws.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-bridge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-bridge-assets.mjs",
+      "bytes": 53484,
+      "sha256": "6371b00d44fc946798c8c9a3209f0049b039defc2253983dbabc418d1d7c33b6",
+      "triangles": 2322,
+      "draws": 3,
+      "dimensionsM": [
+        14.462,
+        1.89,
+        5.413
+      ],
+      "boundsM": [
+        [
+          -7.231,
+          0,
+          -6.107
+        ],
+        [
+          7.231,
+          1.89,
+          -0.694
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
       "id": "command-console",

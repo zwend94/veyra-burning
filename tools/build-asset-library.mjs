@@ -110,49 +110,6 @@ model('measured-horizon','ships/measured-horizon.glb','Measured Horizon relay fl
   b(0,-5,71,12,2,23,C.amber);
 });
 
-model('horizon-bridge','interiors/horizon-bridge.glb','Relay command bridge',({m,root,b,c})=>{
-  b(0,-.15,0,20,.3,16,C.dark);
-  for(const x of [-9.82,9.82]){
-    b(x,2.35,0,.36,4.7,16,C.slate);
-    b(x*.995,3.66,0,.16,.105,14.8,C.warm,{glow:true});
-    for(const z of [-6,-3,0,3,6]) {
-      b(x*.966,1.62,z,.343,3.25,.24,C.dark,{rx:.11});
-      b(x*.941,2.45,z,.12,.68,1.12,C.sea);
-    }
-  }
-  b(0,4.78,0,20,.2,16,C.charcoal);
-  for(const z of [-6,-3,0,3,6]){
-    b(0,4.6,z,20,.23,.35,C.dark);
-    for(const x of [-4.9,4.9])b(x,4.42,z,1.3,.095,.22,C.warm,{glow:true});
-  }
-  // Wide open forward viewing aperture, framed with a cantilevered metal sill.
-  b(0,.46,-7.88,20,.92,.24,C.slate);
-  b(0,4.38,-7.88,20,.64,.24,C.slate);
-  for(const x of [-9.5,-5.4,0,5.4,9.5]){
-    b(x,2.47,-7.89,.29,3.14,.24,C.slate,{rz:x*.009});
-    b(x*.98,2.74,-7.75,.055,2.2,.04,C.cool,{glow:true});
-  }
-  for(const x of [-5.7,5.7])b(x,2.35,7.88,8.6,4.7,.24,C.slate);
-  b(0,4,7.85,3,1.3,.25,C.dark);
-  for(const x of [-1.58,1.58])b(x,1.56,7.8,.14,3.05,.16,C.warm,{glow:true});
-  for(const x of [-6.2,6.2])for(const z of [-5.6,-2.4]){
-    b(x,.41,z,2.5,.82,.94,C.dark,{ry:x<0?.18:-.18});
-    b(x,.86,z,2.65,.17,1.19,C.silver,{ry:x<0?.18:-.18});
-    b(x,1.05,z-.29,1.88,.45,.08,C.glass,{rx:-.37,ry:x<0?.18:-.18});
-    b(x,1.15,z-.24,.95,.05,.024,C.cool,{glow:true});
-    b(x-.64,.943,z-.26,.16,.05,.031,C.warm,{glow:true});
-  }
-  b(0,.498,-1.7,3.8,.99,1.85,C.slate);
-  b(0,1.037,-1.7,4,.12,2.1,C.silver);
-  b(0,1.112,-1.7,2.9,.045,1.3,C.glass);
-  for(const x of [-1.25,-.68,0,.6,1.2])b(x,1.14,-1.72,.033,.018,.86,C.cool,{glow:true});
-  for(const x of [-2.15,2.15])b(x,.01,3,.072,.018,8.1,C.amber);
-  for(const z of [3.9,-4.2])for(const x of [-7.2,7.2]) {
-    b(x,.39,z,1.45,.78,1.03,C.beige);
-    b(x,.79,z,1.55,.035,1.14,C.slate);
-    b(x,.87,z+.2,.38,.123,.55,C.sea);
-  }
-});
 model('exchange-storefront','buildings/exchange-storefront.glb','Exchange storefront bay',({m,root,b,c})=>{
   b(0,2.1,-.48,8.8,4.2,.8,C.beige);
   b(0,.18,0,9,.36,2.6,C.dark);

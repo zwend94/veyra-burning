@@ -25,7 +25,7 @@ export function readSTL(path) {
 export const toLibrary=([x,y,z])=>[x/1000,z/1000,-y/1000];
 
 // Adds one CAD design to a pen at a position and a quarter or free turn about Y.
-export function placeDesign(pen,design,{turn=0,at=[0,0,0],tri}={}) {
+export function placeDesign(pen,design,{turn=0,at=[0,0,0],tri,tint=facing}={}) {
   const dir=new URL('./cad/stl/'+design+'/',import.meta.url);
   const c=Math.cos(turn),s=Math.sin(turn),move=p=>[p[0]*c+p[2]*s+at[0],p[1]+at[1],-p[0]*s+p[2]*c+at[2]];
   const parts=readdirSync(dir).filter(f=>f.endsWith('.stl')).sort().map(f=>[f.slice(0,-4),readSTL(new URL(f,dir)).map(t=>t.map(toLibrary))]);
@@ -36,7 +36,7 @@ export function placeDesign(pen,design,{turn=0,at=[0,0,0],tri}={}) {
       const [a,b,d]=t,u=[0,1,2].map(k=>b[k]-a[k]),w=[0,1,2].map(k=>d[k]-a[k]);
       const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
       // Height gradient stands in for ambient occlusion near the floor.
-      const cols=t.map(p=>lin(hex,bucket===GLOW?1:facing(n)*(.74+.34*Math.min(1,p[1]/(top*.75)))));
+      const cols=t.map(p=>lin(hex,bucket===GLOW?1:tint(n)*(.74+.34*Math.min(1,p[1]/(top*.75)))));
       tri(pen.node,t.map(move),cols,bucket);
     }
   }
@@ -77,10 +77,10 @@ function keyRows(pen,move,x0,x1) {
 export const STATIONS={'station-helm':{screens:[[-740,740]],keys:[-620,620]},
   'station-twin':{screens:[[-640,-20],[20,640]],keys:[-520,520]},
   'station-compact':{screens:[[-390,390]],keys:[-320,320]}};
-export function placeStation(pen,design,tri,place={},variant=0) {
+export function placeStation(pen,design,tri,place={},variant=0,{keys=true}={}) {
   const move=placeDesign(pen,design,{...place,tri}),spec=STATIONS[design];
   spec.screens.forEach(([a,b],i)=>readout(pen,move,a,b,variant+i));
-  keyRows(pen,move,...spec.keys);
+  if(keys)keyRows(pen,move,...spec.keys);
   return move;
 }
 

@@ -3,14 +3,17 @@
 export const SETS={
   bridge:{
     name:'Measured Horizon / command bridge',camera:[2.45,4.9,.43,-.045],room:[-9.56,9.56,-7.55,7.58],sky:'orbit',texture:'relay-brushed-panels',
+    // Warm light under the halo, cool light at the viewport: [x,y,z,colour,intensity,range].
+    lights:[[0,3.4,-1.7,0xffc98a,22,12],[0,2.6,-6.4,0x8edadd,16,11]],
     assets:[
       ['horizon-bridge',[0,0,0],0,1,[20,4.9,16]],
+      ['bridge-dressing',[0,0,0],0,1,[15,2,6]],
       ['valechtunic',[-2.35,0,-3.43],.12,1,[.63,1.86,.40],'Consult'],
       ['line-officer',[4.72,0,-6.45],-.4,1,[.65,1.8,.39],'Consult'],
       ['witness-terminal',[-4.91,0,.22],.35,1,[.65,.96,.56]]
     ],
-    blocks:[[-2.1,2.1,-2.8,-.6],[-7.7,-4.8,-6.3,-4.94],[4.8,7.7,-6.3,-4.94],[-7.7,-4.8,-3.1,-1.72],[4.8,7.7,-3.1,-1.72],
-      [-8,-6.4,3.5,4.43],[6.4,8,3.5,4.43],[-8,-6.4,-4.8,-3.7],[6.4,8,-4.8,-3.7],[-5.3,-4.54,-.13,.59]]
+    blocks:[[-2.1,2.1,-2.8,-.6],[-7.1,-5.4,-6.15,-4.95],[5.4,7.1,-6.15,-4.95],[-7.3,-5.9,-3,-1.6],[5.9,7.3,-3,-1.6],
+      [-5.9,-5.2,-1.8,-1.1],[5.2,5.9,-1.8,-1.1],[-5.3,-4.54,-.13,.59]]
   },
   fleet:{
     name:'Relief flagship and courier hangar',camera:[2.65,11,.25,-.07],room:[-12,12,-12,12],sky:'orbit',

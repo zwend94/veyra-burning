@@ -7,6 +7,10 @@ const row=(path,family,title,source,use,extra={})=>({path,family,title,facing:'+
 export const collection={
   overrides:{},
   added:{
+    'horizon-bridge':row('interiors/horizon-bridge','spacecraft-interiors','Relay command bridge shell','tools/build-bridge-assets.mjs',
+      'Walkable Measured Horizon bridge shell: 20 x 16 m, floor at y=0, open viewport toward -Z, doorway at +Z. Consumer owns collision.',{facing:'-Z viewport',collision:false}),
+    'bridge-dressing':row('interiors/bridge-dressing','spacecraft-interiors','Relay bridge furnishings','tools/build-bridge-assets.mjs',
+      'Stations, chairs and command table placed for the bridge shell; same origin. Built from the console and chair designs so it costs three draws.',{collision:false}),
     'command-console':row('props/command-console','consoles','Command console',cad('command-console'),
       'Close-up bridge console with three displays; command rooms and control centres.',{lod:'LOD0; station-helm, station-twin and station-compact serve distant rows'}),
     'station-helm':row('props/station-helm','consoles','Helm station',cad('station-helm'),'Wide single-display station for helm, traffic or dispatch desks.',{lod:'LOD1 of the console family'}),

@@ -12,8 +12,9 @@ export const lin=(hex,f=1)=>{const c=new T.Color(hex);return [c.r*f,c.g*f,c.b*f]
 // Faces toward the sky read lighter, undersides darker.
 export const facing=n=>{const l=Math.hypot(...n)||1;const y=n[1]/l;return y>.5?1.12:y<-.5?.62:Math.abs(n[2])>Math.abs(n[0])?.96:.86;};
 
-export function workshop(name,title=name) {
-  const m=make(title,{lean:true}),root=m.group(name);
+// `shared` leaves out the per-face tint so corners are shared: about half the bytes.
+export function workshop(name,title=name,{shared=false}={}) {
+  const m=make(title,{lean:true}),root=m.group(name),tint=n=>shared?1:facing(n);
   const tri=(node,p,cols,bucket)=>m.tri(node,p,cols,bucket);
   function pen(node=root,offset=[0,0,0]) {
     const at=p=>[p[0]+offset[0],p[1]+offset[1],p[2]+offset[2]];
@@ -33,7 +34,7 @@ export function workshop(name,title=name) {
           let p=[face[0],face[i],face[i+1]];
           let n=cross(sub(p[1],p[0]),sub(p[2],p[0]));
           if(dot(n,sub(p[0],mid))<0){p=[p[0],p[2],p[1]];n=n.map(v=>-v);}
-          const col=lin(colour,bucket===GLOW?1:facing(n));
+          const col=lin(colour,bucket===GLOW?1:tint(n));
           tri(node,p.map(at),[col,col,col],bucket);
         }
       }
@@ -68,7 +69,7 @@ export function workshop(name,title=name) {
       for(const face of faces)for(let i=1;i<face.length-1;i++){
         let p=[face[0],face[i],face[i+1]],n=cross(sub(p[1],p[0]),sub(p[2],p[0]));
         if(dot(n,sub(p[0],mid))<0){p=[p[0],p[2],p[1]];n=n.map(x=>-x);}
-        const col=lin(colour,bucket===GLOW?1:facing(n));
+        const col=lin(colour,bucket===GLOW?1:tint(n));
         tri(node,p.map(at),[col,col,col],bucket);
       }
     }
@@ -90,5 +91,5 @@ export function workshop(name,title=name) {
     }
     return {quad,box,prism,ngon,ribbon,node};
   }
-  return {m,root,pen,encode:()=>m.encode()};
+  return {m,root,pen,tint,encode:()=>m.encode()};
 }

@@ -8,7 +8,6 @@ const modelUses={
   valechtunic:{title:'Valech civilian command prototype',facing:'+Z',use:'Provisional original crested civilian commander; review against character bible.'},
   'line-officer':{title:'Relay watch officer',facing:'+Z',use:'Animated civilian crew; Walk and Consult assignments.'},
   'measured-horizon':{title:'Measured Horizon relief flagship',facing:'-Z',use:'Provisional bridge exterior shot; relay rescue flagship, cosmetic only.'},
-  'horizon-bridge':{title:'Relay command bridge',facing:'-Z viewport',use:'Walkable visual bridge shell. Consumer owns collision; floor origin at y=0 and rear doorway at +Z.'},
   'exchange-storefront':{title:'Exchange storefront bay',facing:'+Z',use:'Repeatable facade set in Exchange; not a functional shop or building collision.'},
   'relay-courier':{title:'Relay courier',facing:'-Z',use:'Civilian dispatch craft / secondary traffic model. No flight definition or collision.'},
   'terrace-runabout':{title:'Terrace utility runabout',facing:'-Z',use:'Visual civilian ground vehicle. Consumer owns controls, dimensions and collision.'},
@@ -18,7 +17,7 @@ const modelUses={
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const paths={
   valechtunic:'characters/valech-civilian', 'line-officer':'characters/line-officer',
-  'measured-horizon':'ships/measured-horizon','horizon-bridge':'interiors/horizon-bridge',
+  'measured-horizon':'ships/measured-horizon',
   'exchange-storefront':'buildings/exchange-storefront','relay-courier':'ships/relay-courier',
   'terrace-runabout':'vehicles/terrace-runabout','kharuun-wind-ledge':'environments/kharuun-wind-ledge',
   'witness-terminal':'props/witness-terminal'
