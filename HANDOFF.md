@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 9 (draft #91)
+
+Sere now offers an optional comparison with the player’s completed Forgotten Reach hearing at the existing charter decision and after completion. Three custody-specific responses, no imported jurisdiction or new reward. Four focused Node jobs passed; browser/device outstanding. Next Hour 10 cinematic/dialogue refinement; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
 ## Overnight immersion Hour 8 (draft #91)
 
 The existing Character > Factions people panel now displays earned relationships from Veyra and Habes together, including repaired neutral contacts. Four focused Node jobs passed; rendered/mobile checks pending. Next Hour 9 mission quality and interconnected narrative. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.

@@ -22,14 +22,45 @@ let f=cleanElyndra({step:-2,choice:'unknown'});assert.equal(f.step,0);assert.equ
 G.places=[];orb.init({});assert.equal(G.places.length,2);for(const pl of G.places){assert.ok(pl.cap.alive&&pl.pads.length>0);assert.equal(savedPlace(G.places,pl.id,EORBIT),pl);assert.equal(merchant(pl.id+'-supply').zone,EORBIT);}
 console.log('Elyndra registration, six physical sites, terrain budget, independent campaign and scoped orbit checks passed.');
 // Drive the actual registered interactions and unload/reload lifecycle. Not a browser input or GPU check.
-const {ui}=await import('../js/ui.js');let options=[],saved=0,shop='';ui.choose=({opts})=>{options=opts;};ui.banner=noop;ui.toast=noop;
+const {ui}=await import('../js/ui.js');let options=[],dialogueText='',saved=0,shop='';ui.choose=({opts,text})=>{options=opts;dialogueText=text;};ui.banner=noop;ui.toast=noop;
 const {rpgLoad}=await import('../js/rpg.js');const {upgrade}=await import('../js/saves.js');const {VEH}=await import('../js/ships.js');
 G.flags={hush:false,kharuun:{step:5}};G.story=0;G.credits=2000;G.zone=ELYNDRA;G.mode='foot';G.handles=[];G.vehicles=[];G.player={alive:true,pos:V3()};rpgLoad();
 G.api={interact(h){const hh={...h,remove(){G.handles.splice(G.handles.indexOf(hh),1);}};G.handles.push(hh);return hh;},save(){saved++;},radio:noop,heal:noop,shop:id=>shop=id};
 p.load();assert.equal(G.handles.length,31);const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
 for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
-apply('Talk to '+REGIONS[0].person,'Seal vulnerable locations, publish methods');assert.equal(G.flags.elyndra.step,7);for(const r of REGIONS){const st=studyFor(r);apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person,'Present field study: '+st.title);const bad=options.find(q=>q.t===st.answers[(st.right+1)%3]);assert.ok(bad);bad.f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,0);apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,1);}
+// Optional cross-world precedent never replaces the local decision, exposes
+// witness names, or grants a reward. Test incomplete, invalid and all three earned outcomes.
+const originalK=G.flags.kharuun, originalCredits=G.credits, originalSaves=saved;
+for(const [record,expected] of [
+ [{step:5},null],
+ [{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{evidence:7,step:5,choice:'local'}},null],
+ [{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{evidence:7,step:6,choice:'bogus'}},null],
+ [{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{evidence:7,step:6,choice:'local'}},'right to refuse'],
+ [{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{evidence:7,step:6,choice:'shared'}},'revocable loan'],
+ [{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{evidence:7,step:6,choice:'meter'}},'anonymous comparison'],
+]){
+ G.flags.kharuun=record;
+ apply('Talk to '+REGIONS[0].person);
+ const opt=options.find(q=>q.t==='Compare the Forgotten Reach hearing');
+ assert.equal(!!opt,!!expected);
+ if(expected){
+  const previous=JSON.stringify(G.flags); G.player.pos.x+=100;opt.f();assert.ok(!dialogueText.includes(expected));G.player.pos.x-=100;
+  opt.f();assert.ok(dialogueText.includes(expected));options.find(q=>q.t==='Return to the charter').f();
+  assert.equal(JSON.stringify(G.flags),previous);assert.ok(options.some(q=>q.t==='Seal vulnerable locations, publish methods'));
+ }
+}
+assert.equal(G.credits,originalCredits);assert.equal(saved,originalSaves);
+G.flags.kharuun=originalK;
+apply('Talk to '+REGIONS[0].person,'Seal vulnerable locations, publish methods');assert.equal(G.flags.elyndra.step,7);
+G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'shared',evidence:7}};
+const savedCrossworld=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
+G.flags=savedCrossworld.flags;
+apply('Talk to '+REGIONS[0].person,'Compare the Forgotten Reach hearing');
+assert.ok(dialogueText.includes('revocable loan'));options.find(q=>q.t==='Return to the charter').f();
+assert.equal(G.flags.elyndra.choice,'sealed');assert.equal(G.flags.kharuun.act3.choice,'shared');
+G.flags.kharuun=originalK;
+for(const r of REGIONS){const st=studyFor(r);apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person,'Present field study: '+st.title);const bad=options.find(q=>q.t===st.answers[(st.right+1)%3]);assert.ok(bad);bad.f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,0);apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,1);}
 const credits=G.credits;
 apply('Talk to '+REGIONS[0].person,'Invite Nevi as a field companion');assert.ok(G.flags.elyndra.companion);
 apply('Crownwater residence','Lease this residence — 900 cr');assert.equal(G.credits,credits-900);assert.ok(G.flags.elyndra.residence);

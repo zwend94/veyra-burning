@@ -1,5 +1,9 @@
 # QA report
 
+## Overnight Hour 9 — two-world charter continuity (draft #91)
+
+Four focused Node jobs (`elyndra`, `saves`, `five-worlds`, `mission-cues`) passed. Actual Sere interaction tests incomplete/invalid Kharuun records, three earned custody precedents, off-range stale click, unchanged local recommendation options/flags/credits/save count, then actual Format-2 reload with shared custody and a completed charter. No reward, new mission stage or new cinematic. Existing 69 cues, 20 travel directions, and static Elyndra fixture retained (89,762 triangles, not GPU acceptance). Module syntax and diff checks clean. Natural browser acceptance: finish Reach Act III, travel to Crownwater, open comparison during final charter discussion, return to choose, save/reload and revisit Sere; verify no additional reward or altered outcomes. Browser/device/full suite not run.
+
 ## Overnight Hour 8 — persistent people across worlds (draft #91)
 
 Four focused Node jobs (`relations`, `habes`, `saves`, `five-worlds`) passed. Earned contacts are read from the existing relationship records, with registered names/worlds, repaired-neutral history, no unearned names, duplicate registration or malformed/unknown record exposure. Actual Habes dialogue events and Veyra fixture relationship survive Format-2 round trip and region unload/orbit switch with unchanged roster. JS and character browser fixture syntax, diff clean. Browser fixture checks the Factions panel shows both worlds but not unearned contacts, and portrait/landscape fit. Natural acceptance: develop relationships through Veyra and Habes quests, return/travel/save/load, open Character > Factions on desktop and mobile; run `node tests/character.cjs`. Browser unavailable, no browser/device/full-suite or hardware budget pass claimed. No thresholds, rewards or save layout changed.

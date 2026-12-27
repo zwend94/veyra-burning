@@ -33,10 +33,30 @@ const leave={t:'Leave'};
 function payStep(r){if(!progress(flags(),r.id))return false;grant({credits:90},'elyndra-step-'+r.act);addXp(45,'Elyndra charter');note(`${r.name}: an observation entered on the public charter.`);save();return true;}
 function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`);}
 const dialogue=(name,text,opts)=>ui.choose({name,sub:'Open Measure',text,opts:[...opts,leave]});
+// The player may compare two public proceedings they personally completed.
+// Neither society receives the other's records or a claim on its archives.
+const reachPrecedents = Object.freeze({
+ local: 'At the Reach, the field keepers retained the record and the right to refuse another survey.',
+ shared: 'At the Reach, both settlements received the same redacted account on a revocable loan.',
+ meter: 'At the Reach, the licensed office received an anonymous comparison; the original stayed local.',
+});
+function reachPrecedent(f) {
+ const k=G.flags.kharuun;
+ return f.step>=6&&k?.step===5&&['cut','rigged'].includes(k.choice)&&k.act2?.step===6&&['deal','fight'].includes(k.act2.choice)&&k.act3?.step===6&&k.act3.evidence===7&&Object.hasOwn(reachPrecedents,k.act3.choice)?reachPrecedents[k.act3.choice]:null;
+}
+function precedentOption(r,f){
+ if(r.act!==0||!reachPrecedent(f))return [];
+ return [{t:'Compare the Forgotten Reach hearing',f:()=>{
+  const current=flags(), precedent=reachPrecedent(current);
+  if(!near(npcPoint(r))||!precedent)return;
+  dialogue(r.person,precedent+' Sere lays down her blank recommendation sheet. “A loan is not consent to every future use. Nor is a local refusal evidence against an observation. We can learn from their terms without importing their decision.”',
+   [{t:'Return to the charter',f:()=>talk(r)}]);
+ }}];
+}
 function talk(r){if(!near(npcPoint(r)))return;const f=flags();
  if(r.act===0&&f.step===0)return dialogue(r.person,'The academy gives no verdict before it can state its uncertainty. Take a charter to five communities; no exclusive oath is required.',[{t:'Accept the open charter',f:()=>{if(payStep(r)){claimGround(G.flags,ELYNDRA,OWNER.id,'tide-runner');save();ui.toast('Tiderunner available in the capital yard. Fly between islands.','good');}}}]);
- if(r.act===0&&f.step===6)return dialogue(r.person,'The observations agree that an archive exists. They do not agree on its author, or on who may remove it. The council asks for a recommendation, not a declaration of certainty.',[{t:'Preserve the sites in place',f:()=>finalChoice('preserve')},{t:'License limited public research',f:()=>finalChoice('licensed')},{t:'Seal vulnerable locations, publish methods',f:()=>finalChoice('sealed')}]);
- const opts=[];
+ if(r.act===0&&f.step===6)return dialogue(r.person,'The observations agree that an archive exists. They do not agree on its author, or on who may remove it. The council asks for a recommendation, not a declaration of certainty.',[{t:'Preserve the sites in place',f:()=>finalChoice('preserve')},{t:'License limited public research',f:()=>finalChoice('licensed')},{t:'Seal vulnerable locations, publish methods',f:()=>finalChoice('sealed')},...precedentOption(r,f)]);
+ const opts=[...precedentOption(r,f)];
  if(f.step===7){
   const choice=f.consultationChoice;
   if(r.act===0&&!f.consultation)opts.push({t:'Discuss the unpublished interval',f:()=>{if(!near(npcPoint(r)))return;dialogue(r.person,'A donor wants a single confident figure for the academy report. Nevi lost a census interval to a storm, and Sova has two readings that disagree. Will you hear them both before we publish?',[{t:'Hear their accounts',f:()=>{if(near(npcPoint(r))&&startConsultation(flags())){note('The Unpublished Interval: Sere requests two independent testimonies.');save();ui.toast('Consult Nevi and Sova in their communities.','good');}}}]);}});
