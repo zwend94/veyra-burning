@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 6 (draft #91)
+
+Habes optional Open Invitation uses existing Dara and house envoys for a persistent cultural decision after mediation and liaison. Four focused Node jobs passed; rendered and device QA outstanding. Next Hour 7 fictional arcade flight; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
 ## Overnight immersion Hour 5 (draft #91)
 
 Redirected from Chandra #94's owned campaign/geometry/orbit to public visitor notices and corrected interplanetary chart semantics across five worlds. Four focused tests passed; rendered travel/device QA outstanding. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Next Hour 6 Habes relationships. No merge or deploy.

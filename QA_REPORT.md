@@ -1,5 +1,9 @@
 # QA report
 
+## Overnight Hour 6 — Habes, The Open Invitation (draft #91)
+
+Four focused Node jobs (`habes`, `saves`, `five-worlds`, `relations`) passed, including two liaison paths/outcomes, actual envoy/Dara dialogue callbacks, objective progression, deferred/off-range/stale callback rejection, once-only relationship effects, Format-2 round trip and malformed optional state. All three Crown endings, service trust and reward paths preserved. Existing static geometry fixture 22 draws, 52,648 triangles, 348 colliders; no hardware claim. Syntax and diff checks clean. No browser, physical device or full-suite acceptance. Natural-input route in [Habes](docs/HABES.md); no performance ceiling modified.
+
 ## Overnight Hour 5 — shared civic passage (draft #91)
 
 `node tests/five-worlds.mjs`, `node tests/mapdata.mjs`, `node tests/universe.mjs` and `node tests/saves.mjs` passed individually. Five actual world registrations, all 20 directed remote routes, symbolic-distance-independent skip eligibility, preserved prologue restrictions and local distance gates, remote chart rows/cards, no local remote-waypoint action, callback and blocked-travel behavior covered. Module syntax and diff clean. Browser route to verify later: from each registered orbit open the chart, select a remote world, confirm visitor notes and no false local waypoint/distance, use Skip drive, then chart and dock at its actual public station or descend. Repeat docked, mobile portrait and landscape; no browser or physical device acceptance measured. No thresholds or save format changed.

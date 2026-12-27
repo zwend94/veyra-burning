@@ -24,8 +24,8 @@ const {dayKey}=await import('../js/contracts.js');
 registerOrbit({zone:'space'});const p=surfaceFor(HZONE),o=orbitFor(HORBIT),handles=[];
 assert.equal(orbitJump('space',p).zone,HORBIT);assert.equal(planetTransit(HZONE,p,'depart').zone,HORBIT);
 Object.assign(G,{zone:HZONE,mode:'foot',flags:{},credits:10000,player:{alive:true,pos:V3(),hp:10,maxHp:100,focus:5,focusMax:60},places:p.regions(),handles,vehicles:[],ents:[]});rpgLoad();
-let opts=[],saves=0;
-ui.choose=q=>{opts=q.opts;};ui.banner=ui.toast=()=>{};
+let opts=[],line='',saves=0;
+ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;},radio(){},shop(){},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
 const count=handles.length;
@@ -56,6 +56,27 @@ click('Read Aulren’s steward agreement',0);click('Read Tessivar’s passenger 
 assert.equal(G.flags.habes.civic.mediation.papers,7);click('Public council clerk',1);const mFunds=G.credits;click('Public council clerk',0);assert.equal(G.credits,mFunds+650);
 assert.equal(G.flags.habes.civic.mediation.stage,4);assert.equal(G.flags.habes.civic.mediation.resolution,'pool');assert.equal(G.flags.habes.choice,'audit');
 assert.equal(value('habes-vey'),25);assert.equal(value('habes-neris'),25);click('Talk to Dara Vos — Quiet Isle',1);assert.equal(G.flags.habes.civic.liaison,'independent');
+// Optional reception uses existing envoys, both liaison paths and a durable account.
+const beforeReception=JSON.parse(JSON.stringify(G.flags));
+for(const [liaison,decision,option] of [['guide','open',0],['independent','separate',1]]){
+ G.flags=JSON.parse(JSON.stringify(beforeReception));G.flags.habes.civic.liaison=liaison;
+ const balances=[G.credits,value('habes-dara'),value('habes-vey'),value('habes-neris')];
+ click('Talk to Dara Vos — Quiet Isle',0);assert.equal(p.campaign.objective().title,'The Open Invitation');
+ assert.equal(p.campaign.marker().label,'Hear Envoy Vey Arlan');
+ click('Talk to Envoy Vey Arlan',0);assert.equal(p.campaign.marker().label,'Hear Envoy Neris Venn');
+ click('Talk to Envoy Neris Venn',0);assert.equal(p.campaign.marker().label,'Return to Dara at Quiet Isle');
+ click('Talk to Dara Vos — Quiet Isle');const choose=opts[option].f;
+ G.player.pos.set(99999,0,99999);choose();assert.equal(G.flags.habes.civic.reception.choice,null);
+ click('Talk to Dara Vos — Quiet Isle',option);choose();
+ assert.equal(G.flags.habes.civic.reception.choice,decision);
+ assert.equal(G.flags.habes.choice,'audit');assert.equal(G.flags.habes.civic.mediation.resolution,'pool');
+ assert.equal(p.campaign.objective(),null);
+ assert.deepEqual([G.credits,value('habes-dara'),value('habes-vey'),value('habes-neris')],[balances[0],balances[1]+(option?5:12),balances[2]+(option?10:5),balances[3]+(option?5:10)]);
+ G.flags=JSON.parse(JSON.stringify(G.flags));click('Talk to Dara Vos — Quiet Isle');assert.match(line,option?/Separate audiences/:/public gallery/);
+ click('Talk to Envoy Vey Arlan');assert.match(line,option?/publish its register/:/unpatroned guests/);
+ click('Talk to Envoy Neris Venn');assert.match(line,option?/passenger list/:/never seen the gallery/);
+}
+assert.equal(cleanCivic({reception:{accepted:true,heard:3,choice:'open'}}).reception.choice,null);
 const courierFunds=G.credits;click('Charter courier office',0);click('Aulren service desk',0);click('Tessivar passenger docket',0);click('Charter courier office',0);
 assert.equal(G.credits,courierFunds+160);assert.equal(G.flags.habes.civic.dispatch.day,dayKey());assert.equal(G.flags.habes.civic.dispatch.stage,4);
 click('Charter courier office');assert.equal(G.credits,courierFunds+160);
@@ -74,7 +95,7 @@ assert.ok(buyResidence('habes-silverfall-suite'));assert.ok(buyResidence('habes-
 G.credits+=7000;
 click('Glassmere transport office',0);assert.ok(G.flags.habes.ground['glassmere-car']);assert.equal(G.vehicles.length,1);
 assert.ok(merchant('habes-glassmere-stores'));assert.ok(saves>=10);
-const copied=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags)),last:'glassmere',lastZone:HZONE,owned:['kestrel']},VEH);assert.equal(cleanHabes(copied.flags.habes).choice,'audit');assert.equal(cleanHabes(copied.flags.habes).civic.mediation.resolution,'pool');assert.equal(cleanHabes(copied.flags.habes).civic.dispatch.stage,4);
+const copied=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags)),last:'glassmere',lastZone:HZONE,owned:['kestrel']},VEH);assert.equal(cleanHabes(copied.flags.habes).choice,'audit');assert.equal(cleanHabes(copied.flags.habes).civic.mediation.resolution,'pool');assert.equal(cleanHabes(copied.flags.habes).civic.dispatch.stage,4);assert.equal(cleanHabes(copied.flags.habes).civic.reception.choice,'separate');
 p.unload();assert.equal(handles.length,0);assert.equal(zoneRoot(HZONE).children.length,0);p.load();assert.equal(handles.length,count+1);p.unload();
 G.zone=HORBIT;G.places=[];o.init();o.init();assert.equal(G.places.length,2);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5);
 const desk=handles.find(h=>h.label==='Passenger witness desk'),clock=handles.find(h=>h.label==='Read passenger clock');assert.ok(desk&&clock);
