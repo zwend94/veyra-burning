@@ -2,42 +2,58 @@
 import { THREE, Kit, V3, rng } from './core.js';
 import { animatePerson, makePerson } from './people.js';
 import { makeVeyraBackdrop } from './space.js';
+import { makeKharuunBackdrop } from './kharuun.js';
+import { buildShip } from './ships.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
-// Stable cross-PR asset contract. Exterior uses the merged catalog; the interior and cast use fallback while
-// the shot-specific console and actor positions await composed browser framing.
+// The approved asset catalog, with the lower-detail/original fallback retained.
 export const BRIDGE_ASSETS = Object.freeze({
-  commander: Object.freeze({ id: 'valechtunic', path: 'assets/characters/valech-civilian.glb', clip: 'Consult', forward: '+Z' }),
-  officer: Object.freeze({ id: 'line-officer', path: 'assets/characters/line-officer.glb', clip: 'Consult', forward: '+Z' }),
-  exterior: Object.freeze({ id: 'measured-horizon', path: 'assets/ships/measured-horizon.glb', forward: '-Z' }),
-  interior: Object.freeze({ id: 'horizon-bridge', path: 'assets/interiors/horizon-bridge.glb', window: '-Z' }),
+  commander: Object.freeze({ id: 'valech-command', path: 'assets/characters/valech-command.glb' }),
+  officer: Object.freeze({ id: 'officer-quill', path: 'assets/characters/officer-quill.glb' }),
+  exterior: Object.freeze({ id: 'measured-horizon-capital', path: 'assets/ships/measured-horizon-capital.glb' }),
+  interior: Object.freeze({ id: 'horizon-bridge', path: 'assets/interiors/horizon-bridge.glb' }),
+  dressing: Object.freeze({ id: 'bridge-dressing', path: 'assets/interiors/bridge-dressing.glb' }),
+  returns: Object.freeze({ id: 'receipt-returns', path: 'assets/props/receipt-returns.glb' }),
 });
 const OFFICER = 'Officer Neri Quill';
 const both = Object.freeze([
+  { shot: 'reveal', who: 'Veyra · High orbit', line: 'The Measured Horizon waits above the city while a civilian water convoy prepares to leave.', action: 'Enter the command deck' },
   { shot: 'wide', who: OFFICER, line: 'Ashwater’s relay is ready. Let me close the count while the patrol can still hold the lane. If we wait, our relief crews lose their escort.', action: 'Hear Mara’s report' },
   { shot: 'desk', who: 'Mara Tesk · Shuttle comms', line: 'I can read you the relay notice, Commander: ready to receive. The water transfer itself is still blank.', action: 'Hear Valech' },
   { shot: 'vale', who: VALECH, line: 'I can certify a launch. I cannot certify a delivery. The commission can call it a delay; log my name, not Serrat’s. Keep the count open.', action: 'Read the dispatch' },
-  { shot: 'desk', who: VALECH, line: 'The relief office wants the record sealed until inspection. Ashwater deserves a copy they can answer. Open the original for Serrat.', action: 'Unseal the civilian manifest' },
-  { shot: 'vale', who: 'Ivo Serrat', line: 'Mara has the relay shuttle ready. I can put the names on the ground at Ashwater.', action: 'Take the dispatch' },
+  { shot: 'dispatch', who: VALECH, line: 'A Keelside lift tally has two marks: the hand that sends and the hand that receives. Here the second mark is still blank. Bring Ashwater its own copy.', action: 'Unseal the civilian manifest' },
+  { shot: 'two', who: 'Ivo Serrat', line: 'Mara has the relay shuttle ready. I can put the names on the ground at Ashwater.', action: 'Take the dispatch' },
   { shot: 'launch', who: VALECH, line: 'Then bring me what they actually say, Serrat. If the receipt comes back blank, bring me the blank.', action: 'Launch the cutter' },
 ].map(Object.freeze));
 const stinger = Object.freeze([
+  { shot: 'approach', who: 'Kharuun · Relief approach', line: 'The Measured Horizon comes out of the long passage as Ashwater’s reply reaches its command deck.', action: 'Open the private channel' },
   { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They signed all the names. Do I attach their receipt to the earlier reports?', action: 'Look at the returns' },
-  { shot: 'reports', who: VALECH, line: 'File the water delivery. Keep these two copies out of the general issue until their readers can tell me what they actually saw.', action: 'Inspect the earlier records' },
-  { shot: 'last', who: 'Measured Horizon · Private log', line: 'Veyra and Kharuun. The same nine seconds are missing from two civilian returns, both received before the pilot launched. Valech had already marked them by hand.', action: 'Continue to Halden Terrace' },
+  { shot: 'reports', who: VALECH, line: 'File the water delivery. This earlier Veyran return was pressed by a lift crew. The other is from Ashwater, copied onto a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
+  { shot: 'last', who: VALECH, line: 'The same nine seconds are missing, both received before the pilot launched. It could be the recorders, the copying, or something we have not measured. Do not file an answer yet.', action: 'Watch the relief convoy arrive' },
+  { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open.', action: 'Continue to Halden Terrace' },
 ].map(Object.freeze));
 export const bridgeScript = phase => phase === 'briefing' ? both : phase === 'debrief' ? stinger : null;
 
+// Camera rails are authored local metre-space frames, not gameplay transforms.
+// Each is a start/end camera pair and a framing target, independently paced by the reader.
 const CAM = {
-  wide: [[-.18, 2.05, 4.5], [-.22, 1.72, -2.25]],
-  vale: [[.22, 1.74, -.24], [-.8, 1.7, -2.32]],
-  desk: [[-.1, 2.46, .38], [-.18, 1.16, -.76]],
-  launch: [[147, 62, -135], [-10, 0, -6]],
-  late: [[1.11, 1.94, 1.44], [-.32, 1.56, -2.15]],
-  reports: [[.21, 2.04, .14], [-.21, 1.12, -.69]],
-  last: [[.8, 1.7, -.43], [-.76, 1.71, -2.23]],
+  reveal: { space: true, travel: 5.8, fov: 43, from: [280, 98, -222], to: [132, 54, -204], at: [-5, 5, 14], endAt: [-6, 6, -5] },
+  wide: { travel: 4.5, fov: 47, from: [.75, 2.32, 5.2], to: [-.22, 2.06, 3.76], at: [-.15, 1.63, -1.8] },
+  desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
+  vale: { travel: 3.8, fov: 36, from: [-.05, 1.84, .19], to: [-.33, 1.83, -.38], at: [-.80, 1.66, -2.32] },
+  dispatch: { travel: 3.8, fov: 33, from: [-.99, 2.52, .18], to: [-.33, 2.27, -.10], at: [-.26, 1.09, -.78] },
+  two: { travel: 4.2, fov: 40, from: [2.3, 1.92, 2.52], to: [1.33, 1.83, 1.73], at: [.03, 1.56, -2.35] },
+  launch: { space: true, travel: 5.0, fov: 41, from: [-163, 59, -195], to: [-132, 37, -220], at: [-4, 2, -10] },
+  approach: { space: true, kharuun: true, travel: 5.0, fov: 44, from: [240,70,-210], to: [165,48,-230], at: [0,4,8] },
+  late: { travel: 4.0, fov: 39, from: [1.21, 2.02, 2.08], to: [.56, 1.94, 1.35], at: [-.52, 1.56, -2.15] },
+  reports: { travel: 4.8, fov: 35, from: [.08, 2.74, .36], to: [.05, 2.13, -.06], at: [-.25, 1.10, -.85] },
+  last: { travel: 4.5, fov: 35, from: [.75, 1.78, -.11], to: [.28, 1.81, -.55], at: [-.82, 1.70, -2.23] },
+  arrival: { space: true, kharuun: true, travel: 6.3, fov: 45, from: [-260, 86, -240], to: [-117, 53, -205], at: [0, 2, 2], endAt: [-12, 5, -8] },
 };
+const smoothCue = n => n*n*(3-2*n);
+const exteriorShot = name => !!CAM[name]?.space;
+
 
 function makeBridge() {
   const k = new Kit(), coal = 0x202d33, steel = 0x405963, ceramic = 0x8e8a70, brass = 0x9a7750, teal = 0x78e3cd, low = 0x417971;
@@ -46,6 +62,17 @@ function makeBridge() {
   k.box(0, 2.12, 7.94, 20, 4.23, .16, coal);
   k.box(0, .38, -7.91, 20, .76, .18, steel);
   k.box(0, 3.82, -7.91, 20, 1.36, .18, coal);
+  // The open viewport gets a segmented copper sill and a distinct overhead
+  // relief-control spine. Practical emissive strips remain a single Kit batch.
+  k.box(0, .77, -7.73, 14.6, .09, .20, brass);
+  k.box(0, 3.05, -7.7, 14.2, .075, .14, low, { glow: .7 });
+  for (const z of [-5.8, -2.8, .2, 3.2, 6.2]) {
+    k.box(0, 4.32, z, 8.5, .16, .22, steel);
+    for (const s of [-1, 1]) {
+      k.box(s*3.32, 4.20, z, 1.56, .08, .36, brass, { rz: s*.16 });
+      k.box(s*1.48, 4.16, z, 1.04, .066, .12, ceramic, { glow: .82 });
+    }
+  }
   for (const s of [-1, 1]) {
     k.box(s*9.93, 2.3, 0, .18, 4.6, 16, coal);
     k.box(s*8.25, 1.96, -7.88, 3.5, 4, .24, steel);
@@ -68,13 +95,6 @@ function makeBridge() {
   k.wedge(-.25, .49, -.97, 1.58, .92, .7, .9, .82, coal);
   k.box(-.25, .974, -.97, 1.81, .12, 1.02, brass);
   k.box(-.25, 1.047, -.97, 1.66, .03, .87, 0x121f28);
-  for (let i = 0; i < 2; i++) {
-    const x = -.65 + i*.73;
-    k.box(x, 1.073, -.82, .62, .027, .42, i ? 0x6c9eae : 0xd1924f, { glow: .78 });
-    // Different return colours, same dark interval and Valech's old copper clips.
-    for (let j = 0; j < 6; j++) k.box(x, 1.092, -.955+j*.05, .45 - (j%3)*.053, .008, .015, j === 3 ? coal : teal, { glow: j === 3 ? 0 : .85 });
-    k.box(x+.235, 1.1, -.806, .036, .029, .116, 0x946743, { ry: .08*(i ? -1 : 1) });
-  }
   return k.build({ cast: false });
 }
 
@@ -95,6 +115,52 @@ function makeHorizon() {
     for (let i = 0; i < 8; i++) k.box(s*14, 3.9, -35+i*9, .4, .56, 3.5, 0xf5b26b, { glow: 1.15 });
   }
   return k.build({ cast: false });
+}
+
+// The double-return desk has physical copies rather than a generic hologram.
+// Marks are abstract local civic forms, not a claim about the Hush itself.
+function receipt(kind) {
+  const k = new Kit(), paper = kind === 'well' ? 0xa79570 : 0xc8bd9b, ink = 0x354046;
+  k.box(0, .011, 0, .63, .022, .47, paper);
+  if (kind === 'well') {
+    k.box(-.295, .018, 0, .026, .023, .455, 0x6c5947);
+    k.box(.295, .018, 0, .026, .023, .455, 0x6c5947);
+  } else k.box(0, .024, -.198, .59, .02, .055, 0x936d49);
+  // A press impression vs engraved slate. Same gap is marked on both,
+  // but the independently made evidence uses differing side markers.
+  const signal = kind === 'dispatch' ? [.065, .13, .10, .09, .12, .05, .14] : [.15, .055, .115, 0, .08, .16, .10];
+  for (let n = 0; n < signal.length; n++) {
+    const x = -.25 + n*.082;
+    k.box(x, .025, -.09, .067, .007, .018, ink);
+    if (signal[n]) k.box(x, .035, .035, .027, .013, signal[n], kind === 'well' ? 0x5d8d83 : 0xa06946);
+  }
+  for (const x of [-.158, .15]) {
+    k.box(x, .026, .15, .19, .012, .007, ink);
+    k.box(x-.09, .026, .15, .007, .012, .08, ink);
+    k.box(x+.09, .026, .15, .007, .012, .08, ink);
+  }
+  k.box(-.16, .035, .148, .115, .012, .039, ink, { ry: kind === 'well' ? -.26 : .28 });
+  if (kind !== 'dispatch') {
+    k.box(.0, .043, -.1, .027, .036, .10, 0xbb8b57);
+    k.box(.15, .034, .14, .071, .009, .04, ink);
+  }
+  return k.build({ cast: false });
+}
+
+function convoy() {
+  // Existing civil classes, short visual-only formation: no AI, targeting,
+  // collision or registration. Geometry/material references are shared.
+  return [
+    { type: 'shuttle', p: [-64, -9, -98], scale: 1.22 },
+    { type: 'shuttle', p: [70, 5, -46], scale: 1 },
+    { type: 'freighter', p: [91, -17, 74], scale: .88 },
+    { type: 'shuttle', p: [-74, 16, 59], scale: 1.03 },
+  ].map((q, i) => {
+    const craft = buildShip(q.type), anchor = V3(...q.p);
+    craft.position.copy(anchor); craft.scale.setScalar(q.scale); craft.rotation.y = .035*(i-1);
+    craft.traverse(o => { o.castShadow = false; });
+    return { craft, anchor, phase: i*1.7 };
+  });
 }
 
 function light(world, color, power, pos) {
@@ -118,68 +184,166 @@ export function makeBridgeFilm({ loadExterior } = {}) {
     light(world, 0xe1f2ff, 2.3, [3, 6, -8]);
     light(world, 0xffc899, 2.2, [-3, 2, 4]);
   }
-  const room = makeBridge(), hull = makeHorizon();
-  bridge.add(room); outside.add(hull);
+  const room = makeBridge(), hull = makeHorizon(), fleet = new THREE.Group(), formation = convoy();
+  bridge.add(room); outside.add(fleet); fleet.name = 'relief-convoy';
+  hull.name = 'measured-horizon-fallback'; fleet.add(hull);
+  for (const q of formation) fleet.add(q.craft);
+  const dispatch = receipt('dispatch'), veyraReturn = receipt('lift'), wellReturn = receipt('well');
+  dispatch.position.set(-.25, 1.071, -.82);
+  veyraReturn.position.set(-.58, 1.071, -.83); veyraReturn.rotation.y = -.045;
+  wellReturn.position.set(.13, 1.071, -.83); wellReturn.rotation.y = .06;
+  dispatch.name = 'dispatch-evidence'; veyraReturn.name = 'veyra-return'; wellReturn.name = 'kharuun-return';
+  bridge.add(dispatch, veyraReturn, wellReturn);
   const sky = [stars(), stars()];
   bridge.add(sky[0]); outside.add(sky[1]);
   const wallVeyra = makeVeyraBackdrop(), orbitVeyra = makeVeyraBackdrop();
   wallVeyra.scale.setScalar(.004); wallVeyra.position.set(-18, 100, -265);
-  orbitVeyra.scale.setScalar(.032); orbitVeyra.position.set(-240, -242, 980);
-  bridge.add(wallVeyra); outside.add(orbitVeyra);
+  orbitVeyra.scale.setScalar(.027); orbitVeyra.position.set(-286, -535, 1100);
+  const orbitKharuun = makeKharuunBackdrop(), wallKharuun = makeKharuunBackdrop();
+  orbitKharuun.scale.setScalar(.25); orbitKharuun.position.set(272, -295, 1050);
+  wallKharuun.scale.setScalar(.049); wallKharuun.position.set(-19, 54, -267);
+  wallVeyra.name = 'bridge-veyra'; wallKharuun.name = 'bridge-kharuun'; orbitVeyra.name = 'exterior-veyra'; orbitKharuun.name = 'exterior-kharuun';
+  bridge.add(wallVeyra, wallKharuun); outside.add(orbitVeyra, orbitKharuun);
+  // Warm service lights and restrained cooler viewport fill. No shadow target
+  // or postprocessing allocation is added to gameplay's renderer.
+  const practical = new THREE.PointLight(0xffc68a, 18, 8, 2);
+  practical.position.set(-.25, 2.9, -.65); bridge.add(practical);
+  const rim = new THREE.PointLight(0x98d6e1, 9, 7, 2);
+  rim.position.set(-1.9, 2.02, -3.7); bridge.add(rim);
   const vale = makePerson({ species: 'crested', skin: 0x9b6b46, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
     coat: 0x20373b, coat2: 0x7d8b79, trousers: 0x263238, height: 1.83, build: .94, scarf: 0x857c62, sash: amber });
-  vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
+  vale.name = 'valech'; vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
   // Disposable costume accents on the shared joints, not an extra actor rig.
   const cuff = new Kit().box(0, -.17, 0, .111, .085, .115, 0x465d63).box(.055, -.16, .0, .011, .049, .08, 0x8f8e73).build({ cast: false });
   const badge = new Kit().box(-.095, .462, .107, .061, .025, .019, 0xa26e46).build({ cast: false });
   const pouch = new Kit().box(.161, -.013, .062, .112, .127, .111, 0x856845).box(.161, .055, .068, .121, .025, .121, 0xb09362).build({ cast: false });
   vale.userData.j.foreL.add(cuff); vale.userData.j.torso.add(badge); vale.userData.j.hips.add(pouch);
   const quill = makePerson({ skin: 0x613d34, hair: 0x163537, hairStyle: 2, coat: 0x62665b, coat2: 0xc1a775, height: 1.77, trousers: 0x443734, build: .96 });
-  quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
+  quill.name = 'quill'; quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
   bridge.add(vale, quill);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600), from = V3(), to = V3(), aim = V3(), aimTo = V3();
-  let shot, speaker, t = 0, start = false, disposed = false, exteriorLease = null, exteriorMounted = false;
+  let shot, speaker, t = 0, disposed = false, exteriorLease = null, exteriorMounted = false, privateScene = false;
+  let interiorLeases = null, interiorMounted = false, actors = [], catalogReturns = null;
   // The approved exterior shares the ship's origin and camera scale. Only
   // mount it at the launch cut, never switch assets halfway through a shot.
   // Late/failed loads leave the existing frame intact; ending the film
   // releases the lease even if it arrives after the scene was disposed.
-  const ready = loadExterior ? Promise.resolve().then(() => loadExterior(BRIDGE_ASSETS.exterior.id)).then(lease => {
-    if (disposed || shot === 'launch') { lease.release(); return false; }
+  const ready = loadExterior ? Promise.resolve().then(() => loadExterior(BRIDGE_ASSETS.exterior.id)).catch(() => loadExterior('measured-horizon')).then(lease => {
+    if (disposed) { lease.release(); return false; }
     exteriorLease = lease;
     return true;
   }).catch(() => false) : Promise.resolve(false);
-  const scene = () => shot === 'launch' ? outside : bridge;
+  // Atomic room/cast swap at a cut only. A missing model never leaves a
+  // character standing through a table or the player staring at a blank set.
+  const interiorKeys = ['interior', 'dressing', 'commander', 'officer', 'returns'];
+  const interiorReady = loadExterior ? Promise.allSettled(interiorKeys.map(k => Promise.resolve().then(() => loadExterior(BRIDGE_ASSETS[k].id)))).then(results => {
+    const leases = results.flatMap(r => r.status === 'fulfilled' ? [r.value] : []);
+    if (disposed || leases.length !== interiorKeys.length) { for (const l of leases) l.release(); return false; }
+    interiorLeases = Object.fromEntries(interiorKeys.map((k,i) => [k,leases[i]])); return true;
+  }) : Promise.resolve(false);
+  function mountInterior() {
+    if (interiorMounted || !interiorLeases) return;
+    for (const k of interiorKeys) {
+      const model = interiorLeases[k].scene;
+      model.name = 'catalog-'+k; bridge.add(model);
+    }
+    const cast = [{ key:'commander', p:[-.82,0,-2.27], yaw:.29 }, { key:'officer', p:[1.23,0,-2.57], yaw:-.36 }];
+    actors = cast.map(q => {
+      const lease = interiorLeases[q.key], model = lease.scene;
+      model.position.fromArray(q.p); model.rotation.y = q.yaw;
+      const mixer = new THREE.AnimationMixer(model);
+      const clips = Object.fromEntries(lease.animations.map(c=>[c.name,c]));
+      return { mixer, model, clips, action:null, duration:0 };
+    });
+    catalogReturns = interiorLeases.returns.scene; catalogReturns.position.set(-.285,.921,-.80);
+    dispatch.position.y = .921;
+    room.visible = vale.visible = quill.visible = false;
+    interiorMounted = true;
+  }
+  function poseActor(actor, clip) {
+    actor.mixer.stopAllAction();
+    const c = actor.clips[clip] || actor.clips.Idle || Object.values(actor.clips)[0];
+    if (!c) return;
+    actor.action = actor.mixer.clipAction(c).reset();
+    actor.action.play(); actor.duration = c.duration;
+  }
+  const scene = () => exteriorShot(shot) ? outside : bridge;
   return {
-    ready, get exteriorMounted() { return exteriorMounted; },
+    ready, interiorReady, get interiorMounted() { return interiorMounted; }, get exteriorMounted() { return exteriorMounted; },
     get shot() { return shot; },
     get camera() { return camera; },
     get scene() { return scene(); },
     cue(page) {
       if (disposed || !CAM[page.shot]) return;
-      if (shot !== page.shot) start = false;
-      if (page.shot === 'launch' && exteriorLease && !exteriorMounted) {
-        hull.visible = false; outside.add(exteriorLease.scene); exteriorMounted = true;
+      privateScene = ['approach', 'late', 'reports', 'last', 'arrival'].includes(page.shot);
+      if (exteriorShot(page.shot) && exteriorLease && !exteriorMounted) {
+        hull.visible = false; exteriorLease.scene.name = 'measured-horizon-catalog'; fleet.add(exteriorLease.scene); exteriorMounted = true;
       }
+      if (!exteriorShot(page.shot)) mountInterior();
       shot = page.shot; speaker = page.who; t = 0;
+      if (interiorMounted && !exteriorShot(shot)) {
+        const offer = shot === 'dispatch' || shot === 'reports';
+        poseActor(actors[0], speaker === VALECH ? (offer?'Offer':'Consult') : 'Idle');
+        poseActor(actors[1], speaker === OFFICER ? 'Consult' : 'Idle');
+      }
+      orbitVeyra.visible = !privateScene; orbitKharuun.visible = privateScene;
+      wallVeyra.visible = !privateScene; wallKharuun.visible = privateScene;
+      dispatch.visible = !privateScene;
+      veyraReturn.visible = wellReturn.visible = privateScene && !interiorMounted;
+      if (catalogReturns) catalogReturns.visible = privateScene;
     },
     update(dt, aspect, reduceMotion = false) {
       if (!shot || disposed || !(aspect > 0)) return false;
-      t += dt;
-      const [a, b] = CAM[shot];
-      const narrow = Math.min(1, aspect) < .75 ? (shot === 'wide' ? 1.9 : 1.18) : 1;
-      aimTo.set(...b); from.set(...a).sub(aimTo).multiplyScalar(narrow).add(aimTo);
-      const drift = reduceMotion ? 0 : Math.sin(Math.min(t, 12)*.15);
-      from.x += drift*(shot === 'launch' ? 10 : .16);
-      from.y -= drift*(shot === 'launch' ? 2 : .12);
-      const snap = reduceMotion || !start;
-      if (snap) { camera.position.copy(from); aim.copy(aimTo); }
-      else { const w = 1 - Math.exp(-dt*3); camera.position.lerp(from, w); aim.lerp(aimTo, w); }
-      start = true;
+      t += Math.max(0, dt);
+      const spec = CAM[shot], progress = reduceMotion ? 1 : smoothCue(Math.min(1, t / spec.travel));
+      from.fromArray(spec.from); to.fromArray(spec.to); from.lerp(to, progress);
+      aim.fromArray(spec.at); aimTo.fromArray(spec.endAt ?? spec.at); aim.lerp(aimTo, progress);
+      // A vertical phone uses more camera distance, not a cropped subject.
+      const narrow = Math.max(1, Math.min(shot === 'reports' ? 2.5 : spec.space ? 2 : shot === 'wide' || shot === 'two' ? 1.7 : 1.28, (shot === 'reports' ? 1.14 : .88) / aspect));
+      camera.position.copy(from).sub(aim).multiplyScalar(narrow).add(aim);
+      // Never move a vertical-phone composition through the ship's shell.
+      if (!spec.space) {
+        camera.position.x = Math.max(-9.5,Math.min(9.5,camera.position.x));
+        camera.position.y = Math.max(.3,Math.min(4.34,camera.position.y));
+        camera.position.z = Math.max(-7.45,Math.min(7.45,camera.position.z));
+      }
+      const fov = spec.fov + (aspect < .75 && shot === 'reports' ? 14 : aspect < .75 && shot === 'dispatch' ? 8 : 0);
       camera.lookAt(aim);
-      if (camera.aspect !== aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
-      if (shot !== 'launch') {
-        animatePerson(vale, { talk: speaker === VALECH && t < 3, pitch: shot === 'reports' || shot === 'last' ? -.18 : 0 }, reduceMotion ? 0 : dt);
-        animatePerson(quill, { talk: speaker === OFFICER && t < 3 }, reduceMotion ? 0 : dt);
+      if (camera.aspect !== aspect || camera.fov !== fov) { camera.aspect = aspect; camera.fov = fov; camera.updateProjectionMatrix(); }
+      camera.updateMatrixWorld();
+      if (spec.space) {
+        // Drift in the authored convoy, never game vehicles or combat entities.
+        // On reduce-motion, all craft freeze at their final authored position.
+        fleet.position.set(0, 0, 20*(1-progress));
+        for (const q of formation) {
+          q.craft.position.copy(q.anchor);
+          q.craft.position.y += reduceMotion ? 0 : Math.sin(t*.7+q.phase)*1.8;
+          q.craft.position.z += 12*(1-progress);
+        }
+      } else if (interiorMounted) {
+        for (const actor of actors) if (actor.action) {
+          const elapsed = reduceMotion ? Math.min(.8, actor.duration*.45) : Math.min(t, Math.max(0,actor.duration-.001));
+          actor.mixer.setTime(elapsed);
+        }
+      } else {
+        const reveal = privateScene && (shot === 'reports' || shot === 'last'), gesture = shot === 'dispatch' || reveal;
+        const blend = reduceMotion ? 1 : smoothCue(Math.min(1, t / 1.8));
+        const talking = speaker === VALECH && t < 4.2, officerTalking = speaker === OFFICER && t < 3.7;
+        animatePerson(vale, { talk: talking, pitch: gesture ? -.18 : 0 }, reduceMotion ? 0 : dt);
+        animatePerson(quill, { talk: officerTalking }, reduceMotion ? 0 : dt);
+        const j = vale.userData.j, q = quill.userData.j;
+        // Deliberate human-scale performance: look down at the same desk, open
+        // hand, track the officer, then return to the listener. No action gate.
+        j.head.rotation.x = gesture ? .29*blend : .045;
+        j.head.rotation.y = reveal ? -.12*blend : shot === 'two' ? .24*blend : -.10;
+        j.armL.rotation.x = gesture ? -.64*blend : j.armL.rotation.x;
+        j.foreL.rotation.x = gesture ? -.58*blend : j.foreL.rotation.x;
+        q.head.rotation.y = -.29*blend;
+        q.head.rotation.x = privateScene ? .09 : -.025;
+        if (reveal) {
+          veyraReturn.position.x = -.58 - .054*blend;
+          wellReturn.position.x = .13 + .045*blend;
+        }
       }
       return true;
     },
@@ -187,10 +351,13 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       if (disposed) return;
       disposed = true;
       exteriorLease?.release(); exteriorLease = null; exteriorMounted = false;
-      for (const m of [room, hull, cuff, badge, pouch]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+      for (const actor of actors) { actor.mixer.stopAllAction(); actor.mixer.uncacheRoot(actor.model); }
+      for (const l of Object.values(interiorLeases ?? {})) l.release();
+      interiorLeases = null; actors = []; catalogReturns = null; interiorMounted = false;
+      for (const m of [room, hull, cuff, badge, pouch, dispatch, veyraReturn, wellReturn]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
       for (const p of sky) { p.geometry.dispose(); p.material.dispose(); }
       for (const p of [vale, quill]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
-      bridge.clear(); outside.clear();
+      fleet.clear(); bridge.clear(); outside.clear();
     },
   };
 }

@@ -1,6 +1,6 @@
 # Asset integration for gameplay work
 
-For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). Everything in the other tables, and the restaged `bridge-dressing`, is still on branch `feature/asset-fidelity-phase-2`: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
+For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). The other registered pieces and restaged `bridge-dressing` are in main after #70. Build against IDs, keep procedural fallbacks, and do not duplicate asset files into a consumer branch.
 
 ## Using a model
 
@@ -25,17 +25,12 @@ lease.release();
 | `bridge-dressing` | bridge scene origin | Table at (-0.25, 0, -0.97), where the current desk is; stations and chairs. |
 | `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Clips `Idle`, `Walk`, `Consult`, `Offer`. |
 | `officer-quill` | (1.23, 0, -2.57), yaw -0.36 | Same clip names. |
-| `receipt-returns` | (-0.285, 0.921, -0.8) | For the `desk` and `reports` shots. |
+| `receipt-returns` | (-0.285, 0.921, -0.8) | For the private returns (not the public briefing's separate dispatch). |
 | `measured-horizon-capital` | where `measured-horizon` is now | Same origin, scale and envelope. |
 
-The seven camera shots in `js/prologue-bridge.js` work unchanged. The floor is at y=0, so actors lose the current 0.104 platform lift. The integration still has to:
+Cinematic Phase II consumes these six models in the actual prologue. The five interior leases mount together only at a camera cut; an incomplete set retains the matching procedural room/cast. One mixer per actor plays `Idle`, `Consult` or `Offer`, frozen at a deliberate pose under reduced motion. The high-detail flagship uses the shared catalog lease and falls back to the low-detail hull or procedural hull. Both planetary backdrops remain borrowed visuals, and all late or unused leases release. New camera rails keep the room's original actor marks and the camera inside its shell; tests raycast the assembled room and check the real cast and prop geometry on four viewport ratios. See [cinematic handoff](PROLOGUE_HANDOFF.md). No asset models changed.
 
-1. Replace `makeBridge()` and the two `makePerson` actors only after all their models resolve.
-2. Run one mixer per actor; play `Idle`, and `Consult` or `Offer` while that actor speaks.
-3. Keep the backdrop, stars and lights the film already owns.
-4. Acquire the flagship the same way as today, before the launch cut.
-
-Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
+Historical workbench screenshots: `docs/asset-fidelity/prologue-shots.jpg`. They are not actual Phase II browser screenshots.
 
 ## City, settlement and interior pieces
 
@@ -110,3 +105,7 @@ Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` con
 ## What to watch
 
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.
+
+## Zenith and metropolitan modular visual kit
+
+See [modular Zenith and metro kit](MODULAR_ZENITH_METROPOLIS_ASSETS.md) for the 11 additional original identifiers, measured envelopes, placement, collision contracts, working demonstration scenes and acceptance commands. Keep existing fallback assets and lazy loading. The isolated asset branch is based on merged #77 and the subsequent changelog update at main `efb7078`; no campaign/shop/minigame behavior or city geometry is implied by the asset supply.

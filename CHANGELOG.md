@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-27: interface, orbit, Zenith and asset merges (#70, #72-#77)
+
+- Shared sky: Veyra and Kharuun visible from each other's orbit (#73).
+- Galactic Noir interface identity (#72).
+- Copper Ledger Station and new Kharuun orbit routes (#74).
+- Zenith Exchange orbital station and isolated RPG sandbox foundation (#75).
+- Asset roadmap: flagship, cast, city, Kharuun, orbital and tavern model kits (#70).
+- Mobile flight control layout and waypoint clearance (#76).
+- Asset loader: phone memory budget and four loads at a time (#77).
+- Recorded after the merges, with no new test run. Checks for each change are on its pull request.
+
 ## 2026-12-27: easier Uncounted Run tutorial
 
 - One introductory fighter and two ground-stage opponents (one ground raider, one airborne drone), with slower movements, gentler encounters and a learning window.

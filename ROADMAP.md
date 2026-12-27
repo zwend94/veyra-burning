@@ -258,6 +258,8 @@ The design is in [the shared sky](docs/FLEET_ORBIT.md#shared-sky); what has and 
 
 **Integrated verification checkpoint:** main `fd85fee` and its READY production deployment include the merged milestone 1–7 implementation slices. The latest complete combined deterministic run passes; actual browser, hardware and some full campaign acceptance remain open. No milestone is marked fully accepted by this evidence. See [remaining acceptance and unresolved visual report](docs/INTEGRATED_RELEASE_VERIFICATION.md), with earlier branch results retained in QA_REPORT.md.
 
+**Cinematic Phase II checkpoint (step 5):** upgraded render-only Veyra reveal and Kharuun arrival, actual registered flagship/bridge/cast/evidence assets and their original fallback, preserving the original eased playable prologue. See [prologue staging and acceptance](docs/PROLOGUE_HANDOFF.md). Deterministic verification does not establish browser/hardware visual acceptance.
+
 Throughout every step: defect fixes, performance protection, save compatibility, small modularity improvements, and incremental urban, graphical and navigation improvements (decision 4 below). The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
 
 Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 11, except Phase I urban densification at step 4 and the prologue/tutorial at step 5.
@@ -367,6 +369,8 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 ### Fleet, vehicle and orbital expansion
 
 **Independent Zenith Exchange checkpoint:** owner-approved permanent orbital destination and safe RPG development bench at the existing Spindle. Two levels, registered dock, paired city/orbit cabin, five real merchant counters, existing hangar and Undertow, new original board/dice games, disposable arcade lane simulator and isolated explicit-state inventory/fleet/access/XP/race fixtures implemented in [Zenith Exchange](docs/ZENITH_EXCHANGE.md). This is a bounded foundation; the comprehensive facility, additional mini-games, full RPG adapters, physical browser verification and launch remain unfinished.
+
+**Independent visual supply checkpoint (based on merged #77):** the [Zenith and metropolitan modular kit](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md) adds eleven original compact GLBs and three walkable asset showroom demonstrations. These are reusable visual modules; city and station gameplay adoption, full milestone acceptance and physical-device budgets remain open. Existing station and city workers retain collision, navigation, commerce and progression ownership.
 
 **Independent master step 8 checkpoint:** From main `fd85fee`, Forgotten Reach and Act 3 are implemented on `feature/kharuun-regional-expansion`: the Wind Ledger settlement, road and landing site, three ruin observations, a licensed survey and three local custody choices, optional three-lamp field survey, map, merchant and optional Format-2 continuity. Acts 1–2 and the separate orbit remain intact. Ordinary-control desktop/mobile acceptance and hardware budgets remain outstanding; see [Kharuun](docs/KHARUUN.md). Do not mark the other regions or Acts 4–5 complete.
 

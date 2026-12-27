@@ -3010,6 +3010,468 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "zenith-retail-counter",
+      "path": "assets/interiors/zenith-retail-counter.glb",
+      "format": "glb",
+      "title": "Zenith luxury shop module",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Open-front retail bay, display vitrines and split customer counters; separate collision, merchant and central access.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 16536,
+      "sha256": "afb70532d63bce7cb753ec4a9439e5c8bfaf0dda92434fcb64727ad463f1d2f2",
+      "triangles": 810,
+      "draws": 3,
+      "dimensionsM": [
+        9,
+        4,
+        3.01
+      ],
+      "boundsM": [
+        [
+          -4.5,
+          0,
+          -1.95
+        ],
+        [
+          4.5,
+          4,
+          1.06
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-restaurant-bar",
+      "path": "assets/interiors/zenith-restaurant-bar.glb",
+      "format": "glb",
+      "title": "Zenith curved bar",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Segmented crescent counter, service shelf, cups and two seats; collide curved segments, not entire bounds.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 21704,
+      "sha256": "7234802900be015889b8c822b0c9ea20c600e9b1ce1c304b5a002047cca618a3",
+      "triangles": 1148,
+      "draws": 3,
+      "dimensionsM": [
+        5.635,
+        2.82,
+        2.62
+      ],
+      "boundsM": [
+        [
+          -2.817,
+          0,
+          -1.33
+        ],
+        [
+          2.817,
+          2.82,
+          1.29
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-dining-booth",
+      "path": "assets/interiors/zenith-dining-booth.glb",
+      "format": "glb",
+      "title": "Zenith dining booth",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Two padded benches, table, lamps, service ware and open +Z access.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 13896,
+      "sha256": "71129d2ee9aa7da312b3f347b66d1575593f9586644242add572d474f33e702a",
+      "triangles": 654,
+      "draws": 3,
+      "dimensionsM": [
+        4,
+        2.5,
+        2.22
+      ],
+      "boundsM": [
+        [
+          -2,
+          0,
+          -1.61
+        ],
+        [
+          2,
+          2.5,
+          0.61
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-berth-suite",
+      "path": "assets/interiors/zenith-berth-suite.glb",
+      "format": "glb",
+      "title": "Zenith premium suite furnishings",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Bed, vanity, wardrobe and sofa with a clear central aisle; not a room shell or property.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 16368,
+      "sha256": "2c9ad30e57a5a39a9f41b81cc0edd3c39b05388da88888bfcc4c59c1c96c7907",
+      "triangles": 804,
+      "draws": 3,
+      "dimensionsM": [
+        7.025,
+        2.5,
+        5
+      ],
+      "boundsM": [
+        [
+          -3.5,
+          0,
+          -2.5
+        ],
+        [
+          3.525,
+          2.5,
+          2.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-game-console",
+      "path": "assets/props/zenith-game-console.glb",
+      "format": "glb",
+      "title": "Zenith holographic game table",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Visual holographic tiles, two control stations; existing minigames own rules, input and UI.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 11476,
+      "sha256": "bc771dc19acc784454f2283a69c74a8b8a7ddc3d37fe4fc15b8cc1d3be2e4071",
+      "triangles": 488,
+      "draws": 3,
+      "dimensionsM": [
+        2.5,
+        2,
+        1.6
+      ],
+      "boundsM": [
+        [
+          -1.25,
+          0,
+          -0.8
+        ],
+        [
+          1.25,
+          2,
+          0.8
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-gallery-gate",
+      "path": "assets/buildings/zenith-gallery-gate.glb",
+      "format": "glb",
+      "title": "Zenith gallery entrance",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Open portal, two piers, overhead header, signage; collide piers only.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 9604,
+      "sha256": "dc75475011a2a67384564c0b23c43c9658267cb6efecf0484bc312ce005e528f",
+      "triangles": 412,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        5,
+        1.609
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -0.75
+        ],
+        [
+          4,
+          5,
+          0.859
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "zenith-concourse-barrier",
+      "path": "assets/props/zenith-concourse-barrier.glb",
+      "format": "glb",
+      "title": "Zenith concourse light barrier",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Eight metre repeat along X; visual opaque lower panels, lit posts; not physical edge protection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 18924,
+      "sha256": "675c0ff3da84c49508f70f510fd74de6824dac0eec0cc9716f31b160513aa700",
+      "triangles": 948,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        3,
+        0.5
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -0.25
+        ],
+        [
+          4,
+          3,
+          0.25
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "metro-sidewalk-service",
+      "path": "assets/props/metro-sidewalk-service.glb",
+      "format": "glb",
+      "title": "Sidewalk amenity island",
+      "family": "metropolis-modular",
+      "facing": "+Z",
+      "use": "Bench, refuse bin, accessible-height terminal and tactile strip; place outside the travel lane.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 13656,
+      "sha256": "b96ae9360f2ffe9c5f83a9b16cb0ee84eb7a603d18bd989c11a4a629a95f7a53",
+      "triangles": 632,
+      "draws": 3,
+      "dimensionsM": [
+        4.37,
+        1.75,
+        1.515
+      ],
+      "boundsM": [
+        [
+          -2.39,
+          0,
+          -0.68
+        ],
+        [
+          1.98,
+          1.75,
+          0.835
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "metro-transit-platform",
+      "path": "assets/environments/metro-transit-platform.glb",
+      "format": "glb",
+      "title": "Transit platform pavilion",
+      "family": "metropolis-modular",
+      "facing": "+Z",
+      "use": "Repeat 12m along X; shallow raised visual deck, canopy, route board and seats; keep surveyed support/elevation.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 14276,
+      "sha256": "1f72acf9e2c28e5978cd38da0fbc2f82c683e4ac64b14df0597af6bb330027eb",
+      "triangles": 678,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        4.19,
+        5.02
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -2.52
+        ],
+        [
+          6,
+          4.19,
+          2.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "metro-corner-storefront",
+      "path": "assets/buildings/metro-corner-storefront.glb",
+      "format": "glb",
+      "title": "Corner store shell",
+      "family": "metropolis-modular",
+      "facing": "+Z",
+      "use": "L-shaped open entrances, shop windows and fascia; separate wall collision preserves access from +Z and +X.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 7852,
+      "sha256": "f297f4196ef5e96da889f651496bd361c9f15bf6186e8d3fa9a26601505594c2",
+      "triangles": 284,
+      "draws": 3,
+      "dimensionsM": [
+        8.028,
+        5,
+        8.032
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -4
+        ],
+        [
+          4.028,
+          5,
+          4.032
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "metro-civic-colonnade",
+      "path": "assets/buildings/metro-civic-colonnade.glb",
+      "format": "glb",
+      "title": "Civic colonnade",
+      "family": "metropolis-modular",
+      "facing": "+Z",
+      "use": "Repeat at 12m along X; open arcade, columns and fascia. No whole-bounds collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-zenith-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/modular-zenith-metropolis-assets/tools/build-zenith-metropolis-assets.mjs",
+      "bytes": 13624,
+      "sha256": "9da24800ebab54524b92f5f091336a08b138dadc31851b706349c146da2b6427",
+      "triangles": 644,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        5.76,
+        3.739
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -1.84
+        ],
+        [
+          6,
+          5.76,
+          1.899
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
       "id": "relay-brushed-panels",
       "path": "assets/textures/relay-brushed-panels.webp",
       "format": "webp",
