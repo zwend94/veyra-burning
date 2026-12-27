@@ -388,3 +388,6 @@ Final budget worker handoff: strict hosted phone Stillwater draw reduction 227â†
 
 ### Coordinator checkpoint: capital buffer retention
 The sole release coordinator added exact CPU position/normal array sharing in capital builders. All 19 fixture models preserve bytes, dock/collision metadata and independent tint/geometry disposal; 23.59 MiB less unique backing storage in the Node fixture. The source PR remains draft pending the unchanged full browser budget and release verification. Do not merge review-only combined evidence branches; use the source branch after verification.
+
+### Coordinator checkpoint: static city buffer compaction
+#121 strict phone passed all 69 scenes at 227.9 MB; desktop fully completed all 69 with heap-only failure at 272.8 MB. Exact capital candidate also passed 59/59 Tier 1. Additional static city/underground batches now use exact full-attribute indexed geometry and omit unused unlit normals, retaining 23.68 MiB less CPU array storage across 18 actual areas without triangle/mesh or rendered attribute differences. Test triangle counts use the index when present. Source remains draft pending real browser retest; no changes to baseline or thresholds.

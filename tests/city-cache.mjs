@@ -137,3 +137,37 @@ if (process.argv.includes('--profile')) {
   console.log(JSON.stringify({rigs:rigs.length,rigHeapDeltaMB:+((after.heapUsed-before.heapUsed)/1048576).toFixed(2),rigBufferDeltaMB:+((after.arrayBuffers-before.arrayBuffers)/1048576).toFixed(2)}));
 }
 console.log('ok    seeded geometry/collision parity, bounded caches, mobile rebuild/unload, traffic slots and shared rig geometry');
+
+// Immutable batches use full-attribute exact indexing, preserving triangle
+// order and every rendered position/color/normal/surface tag. Non-static Kit
+// callers keep the original non-indexed format.
+const {Kit,mats}=await import('../js/core.js');
+const stat=new Kit();
+for(let i=0;i<90;i++){
+  stat.box(i*2,2,0,1,3,1,0x775588,{flat:true,surf:2});
+  stat.box(i*2,4,0,.5,.5,.5,0x44bbcc,{glow:2});
+}
+const original=stat.build({compact:true}),packed=stat.build({compact:true,staticBuffers:true});
+const expanded=(g,n)=>{
+  const a=g.getAttribute(n),idx=g.index?.array,count=idx?.length??a.count;
+  const out=new a.array.constructor(count*a.itemSize);
+  for(let i=0;i<count;i++)for(let j=0;j<a.itemSize;j++)out[i*a.itemSize+j]=a.array[(idx?idx[i]:i)*a.itemSize+j];
+  return out;
+};
+for(const key of ['lit','glow']){
+  const a=original.userData[key].geometry,b=packed.userData[key].geometry;
+  assert.equal(a.index,null);
+  assert.ok(b.index,'large static '+key+' must use exact indices');
+  assert.equal(b.index.count,a.attributes.position.count,'triangle count unchanged');
+  for(const n of Object.keys(a.attributes)){
+    if(key==='glow'&&n==='normal'){assert.equal(b.getAttribute(n),undefined);continue;}
+    assert.equal(b.getAttribute(n).normalized,a.getAttribute(n).normalized);
+    assert.deepEqual(expanded(b,n),expanded(a,n),'expanded '+key+' '+n+' exactly unchanged');
+  }
+  a.computeBoundingBox();b.computeBoundingBox();assert.deepEqual(b.boundingBox,a.boundingBox);
+  const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);
+  assert.ok(bytes(b)<bytes(a),'retained bytes actually reduced');
+}
+const custom=stat.build({staticBuffers:true,glow:mats.lit});
+assert.ok(custom.userData.glow.geometry.getAttribute('normal'),'lit or custom glow retains normals');
+console.log('ok    static indexed geometry exact expanded bytes and triangle counts; unlit normal omission only');
