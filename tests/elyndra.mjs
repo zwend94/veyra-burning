@@ -4,7 +4,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const noop=()=>{};
 const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
-const {G,V3}=await import('../js/core.js');const {REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
+const {G,V3}=await import('../js/core.js');const {REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
 const {sidePoint,studyFor}=await import('../js/elyndra-studies.js');
 const {buildElyndraScene}=await import('../js/elyndra-scene.js');const {surfaceFor,orbitFor,registerOrbit,orbitJump,planetTransit,findPlace,savedPlace}=await import('../js/universe.js');
 const {groundAt,solid,lineClear,addProvider,setFloor,moveBody}=await import('../js/world.js');const {merchant}=await import('../js/merchants.js');
@@ -73,7 +73,7 @@ assert.ok(dialogueText.includes('revocable loan'));options.find(q=>q.t==='Return
 assert.equal(G.flags.elyndra.choice,'sealed');assert.equal(G.flags.kharuun.act3.choice,'shared');
 G.flags.kharuun=originalK;
 for(const r of REGIONS){const st=studyFor(r);apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person,'Present field study: '+st.title);const bad=options.find(q=>q.t===st.answers[(st.right+1)%3]);assert.ok(bad);bad.f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,0);apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,1);}
-const credits=G.credits;
+const creditBeforeSurvey=G.credits;apply(REGIONS[1].task);const daily=options.find(q=>q.t==='Distinguish adults and young');assert.ok(daily);G.player.pos.x+=100;daily.f();assert.equal(G.credits,creditBeforeSurvey);G.player.pos.x-=100;daily.f();daily.f();assert.equal(G.credits,creditBeforeSurvey+65);assert.equal(dailySurveyDue(G.flags.elyndra,REGIONS[1].id,Math.floor(Date.now()/86400000)),false);const credits=G.credits;
 apply('Talk to '+REGIONS[0].person,'Invite Nevi as a field companion');assert.ok(G.flags.elyndra.companion);
 apply('Crownwater residence','Lease this residence — 900 cr');assert.equal(G.credits,credits-900);assert.ok(G.flags.elyndra.residence);
 apply('Crownwater residence','Rest and save');assert.equal(G.credits,credits-900);

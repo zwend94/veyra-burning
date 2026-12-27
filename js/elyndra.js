@@ -6,7 +6,7 @@ import {zoneRoot,addProvider,setFloor,lineClear,solid,groundAt} from './world.js
 import {registerPlanet} from './universe.js';
 import {buildElyndraScene} from './elyndra-scene.js';
 import {registerElyndraOrbit} from './elyndra-orbit.js';
-import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,region,cleanElyndra,progress,dailySurvey,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
+import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,region,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
 import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {registerMerchant} from './merchants.js';
@@ -89,8 +89,22 @@ function finishConsultation(r,choice){
  note(choice==='method'?'The Unpublished Interval: the Open Measure published the method and its uncertainty.':'The Unpublished Interval: the communities will review their evidence first.');
  save();ui.banner('Testimonies filed','The charter recommendation stands.');
 }
+// Daily surveys revisit the actual community instrument and distinguish
+// observational practices without adding an artificial quiz or another reward system.
+const DAILY=[
+ ['An academy witness has checked the anonymised tide account. Which part of the method will you enter?',['Record how the tide reading was collected','The public method describes the observation without naming a witness.'],['Record which observations require consent','The ledger leaves unconsented identities out of the public account.']],
+ ['The census has another observation interval. Which part of the tidewing record should remain explicit?',['Distinguish adults and young','The observation preserves adult and juvenile categories.'],['Record the unobserved interval','A blank census interval is recorded as unknown, not zero.']],
+ ['The salvage court records the condition of a returned fragment separately from its licence.',['Record the fragment inventory','The inventory identifies an object without asserting rights to the hull.'],['Record the permit limit','The account retains the limited scope of the permit.']],
+ ['The upper and lower water readings belong to different stewards. Which comparison will you retain?',['Compare the two commitments','The observation preserves both downstream commitments.'],['Record the measurement conditions','The instrument record keeps the comparison reproducible.']],
+ ['The modern survey shelter serves the public archive, not a claim on the old stones.',['Record the surface pattern','The public drawing describes an observable mark, not its maker.'],['Retain the location without removal','The site remains intact and the record notes its surveyed position.']],
+ ['The two pressure gauges are independent instruments. Which part of the record should the engineer retain?',['Keep both witness readings','The two readings remain separate in the ledger.'],['Record the calibration uncertainty','The discrepancy is left under review without assigning a cause.']]
+];
 function research(r){if(!near(researchPoint(r)))return;const f=flags();if(f.step===r.act&&r.act>0){dialogue(r.person,'The reading belongs to the community that maintains it. The witness recorded a number and an uncertainty; the author of the old work is not established.',[{t:'Enter the observation',f:()=>payStep(r)}]);return;}
- if(dailySurvey(f,r.id,today())){const credits=(f.choice==='preserve'&&r.kind==='forest'||f.choice==='licensed'&&r.kind==='salvage'||f.choice==='sealed'&&r.kind==='archive')?100:65;grant({credits});addXp(20,'Daily field survey');save();ui.banner('Survey recorded',`+${credits} credits · +20 XP`);}else ui.toast('This observation is not due.','info');
+ const day=today();if(!dailySurveyDue(f,r.id,day))return ui.toast('This observation is not due.','info');
+ const [prompt,...choices]=DAILY[r.act];dialogue(r.person,prompt,choices.map(([t,line])=>({t,f:()=>{
+  const current=flags();if(!near(researchPoint(r))||today()!==day||!dailySurvey(current,r.id,day))return;
+  const credits=(current.choice==='preserve'&&r.kind==='forest'||current.choice==='licensed'&&r.kind==='salvage'||current.choice==='sealed'&&r.kind==='archive')?100:65;grant({credits});addXp(20,'Daily field survey');note(r.name+': '+line);save();ui.banner('Survey recorded','+'+credits+' credits · +20 XP');
+ }})));
 }
 function inspectStudy(r){if(!near(sidePoint(r)))return;const f=flags(),study=studyFor(r);readStudy(f,r.id);save();dialogue(study.title,study.evidence,[{t:'Record this reading',f:()=>{ui.toast('Return to '+r.person+' with your conclusion.','good');}}]);}
 function reportStudy(r){const f=flags(),study=studyFor(r);dialogue(r.person,study.question,study.answers.map((t,i)=>({t,f:()=>{if(submitStudy(f,r.id,i)){grant({credits:160},'elyndra-study-'+r.id);addXp(55,'Open Measure study');note(study.report);save();ui.banner('Study accepted','+160 credits · +55 XP');}else ui.toast('The evidence does not support that conclusion. Read it again.','info');}})));}
