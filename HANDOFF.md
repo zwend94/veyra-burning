@@ -13,7 +13,7 @@ Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prio
 Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
 ## Asset fidelity phase 2
 
-Pull request #68 is merged: the 3D Builds to GLB pipeline, the first library families and the rebuilt workbench bridge are in `main`. The follow-up on `feature/asset-fidelity-phase-2` adds Valech's close-range flagship, the cinematic cast and a bridge staging that matches the prologue's camera shots; it awaits owner review, with no merge or deploy authorized. Ids and integration steps: [asset integration](docs/ASSET_INTEGRATION.md).
+Pull request #68 is merged: the 3D Builds to GLB pipeline, the first library families and the rebuilt workbench bridge are in `main`. The follow-up on `feature/asset-fidelity-phase-2` adds Valech's close-range flagship, the cinematic cast, a bridge staging that matches the prologue's camera shots, and city, Kharuun, orbital and tavern kits (63 of the loader's 64 manifest entries); it awaits owner review, with no merge or deploy authorized. Ids and integration steps: [asset integration](docs/ASSET_INTEGRATION.md).
 
 ## Independent Phase I continuation: Glassway Terrace
 

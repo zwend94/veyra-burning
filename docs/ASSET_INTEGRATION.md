@@ -1,6 +1,6 @@
 # Asset integration for gameplay work
 
-For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). `valech-command`, `officer-quill`, `receipt-returns`, `measured-horizon-capital` and the restaged `bridge-dressing` are still on branch `feature/asset-fidelity-phase-2`: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
+For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). Everything in the other tables, and the restaged `bridge-dressing`, is still on branch `feature/asset-fidelity-phase-2`: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
 
 ## Using a model
 

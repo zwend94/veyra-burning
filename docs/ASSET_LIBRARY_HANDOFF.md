@@ -101,6 +101,10 @@ Every set stays inside the existing workbench ceilings (10,000 model triangles, 
 
 Ids, clips, placements and what gameplay has to do to use them: [asset integration](ASSET_INTEGRATION.md). `valech-command` and `officer-quill` are rigid jointed figures (`tools/build-cast-assets.mjs`), about 4,200 triangles each; they do not use skinning. `measured-horizon-capital` is the close-range flagship and carries no weapon geometry. `tests/asset-library.mjs` casts rays along the prologue's own camera shots, read from `js/prologue-bridge.js`, and fails if the bridge models block Valech, the officer or the two returns.
 
+### City, Kharuun, orbital and interior kits
+
+Written directly with the shape kit: `tools/build-city-assets.mjs`, `build-kharuun-assets.mjs`, `build-orbital-assets.mjs` and `build-interior-assets.mjs`. Rebuild everything with each `tools/build-*.mjs` and then `tools/update-asset-manifest.mjs`. Ids and placement are in [asset integration](ASSET_INTEGRATION.md). The workbench sets show one or a few of each module; frame cost of a whole district is unmeasured.
+
 ### Characters from outside (investigated, nothing downloaded)
 
 The profile rejects skinned meshes, and CAD solids have no skeleton, so no character changed. Candidates read on 2026-12-27: Quaternius [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) (CC0, humanoid rig, glTF, the page says about 13,000 triangles on average) and [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) (CC0, part of it free). Using them needs skin support in the loader, a triangle reduction, and a check against the Valech bible; verify the free archive and its licence file before adding anything.
