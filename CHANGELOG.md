@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27: Habes and reusable campaign cinematics (#85, #87)
+
+- Added five Habes regions, royal court and three-act charter campaign, regional interiors, mediation, independent liaison, dated courier, luxury properties and ceremonial yacht/diplomatic station.
+- Five registered worlds, 20 directed chart routes and independent Format-2 local campaign state regression. Reusable optional campaign cinematics provide local camera, accessible subtitles, skip/reduced-motion and checkpoint-safe restoration without changing prologue or rewards.
+- Combined deterministic 50/50, unchanged baseline; actual browser/device acceptance pending. Production build remains rate-limited.
+
 ## 2026-12-27: Elyndra planetary checkpoint (#84)
 
 - Six physically built archipelago regions, four-act charter, three outcomes, six distinct field studies, peaceful orbital recovery, two research docks, transport, commerce, residence, optional field companion and original regional wildlife/architecture. Combined deterministic 47/47; browser/device verification and wider polish pending. Vercel production rate-limited.

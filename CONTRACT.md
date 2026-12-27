@@ -127,3 +127,7 @@ A registered dock place may supply a facility-specific `flightPath(vehicle, plac
 A registered surface may define `landable(x,z,height)`; returning false denies voluntary aircraft landing through the shared controller. Other worlds retain prior behavior. This permits ocean worlds to distinguish an actual dry landing surface from underlying seabed collision.
 
 A shared orbital operation can opt into `peaceful: true`: arrival near the authored recovery site advances its secure stage without creating interceptors. Its slow-flight recovery and docked, reward-once turn-in still use the normal scoped ledger. Omitted or false preserves the existing encounter behavior.
+
+## Optional mission cinematic presentation
+
+G.api.cinematic.register/play/seen/cancel accepts bounded, declarative namespaced local-zone cues. See [cinematic contract](docs/CAMPAIGN_CINEMATICS.md). Presentation can never be a chapter/quest/ending gate or reward path; commit gameplay checkpoints before the optional offer. Freeze current simulation and use a separate bounded live camera or unchanged viewpoint; no alternate worlds, assets or render target. The optional flags.cinematicSeen Format-2 array is bounded and sanitized independently, never mission state. Historical playable prologue remains distinct.

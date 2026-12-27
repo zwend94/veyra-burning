@@ -10,7 +10,7 @@ import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
 import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
-import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
+import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
 import { missions } from './missions.js';
@@ -70,6 +70,7 @@ import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
+import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
@@ -242,6 +243,7 @@ const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.lis
 const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
+  if (changed) campaignFilm.cancel();
   if (changed) {
     if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); }
     clearZone();
@@ -263,11 +265,41 @@ function setZone(z) {
   audio.ambience(z);
 }
 function spawnAt(id, savedZone) {
+  campaignFilm.cancel();
   G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
 const reduceSceneMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const campaignFilm = createCampaignCinematics({
+  flags: () => G.flags, zone: () => G.zone, camera: () => cam, save,
+  canPlay: () => playing && P.alive && !G.frozen && !ui.isOpen() && !G.skip && !G.crossing && !prologue.active && ['foot','fly','drive'].includes(G.mode),
+  suspend() {
+    const state = { zone:G.zone, mode:G.mode, flags:G.flags, anchor:P.pos.clone(), frozen:G.frozen, safe:G.safe, locked:document.pointerLockElement === cv };
+    G.frozen = true; G.safe = true; releaseAll(); audio.pause(true); releaseCinematicPointer();
+    return state;
+  },
+  valid: s => playing && P.alive && G.zone === s.zone && G.mode === s.mode && G.flags === s.flags && !G.skip && !G.crossing && !prologue.active,
+  restore(s, reason) {
+    G.frozen = s.frozen; G.safe = s.safe;
+    releaseAll(); clearEdges(); audio.pause(false); wasOpen = false;
+    returnCinematicPointer((reason==='completed'||reason==='skipped') && s.locked && !ui.isOpen() && P.alive && G.zone===s.zone && G.mode===s.mode);
+  },
+  acceptRail(spec,s) {
+    // A first-person cockpit carries meshes on the gameplay camera. Keep
+    // the actual camera for that view as well as any unverified local rail.
+    if (!spec || (s.mode==='fly' && cam.near < .1)) return false;
+    const radius=s.mode==='foot'?180:s.mode==='drive'?260:orbitFor(s.zone)?850:450;
+    const from=V3(...spec.from),to=V3(...spec.to);
+    if (!allowedCinematicRail(spec,s.anchor,radius,(p,q)=>!solid(p.x,p.y,p.z,.35).length&&lineClear(p,q))) return false;
+    return lineClear(from,to);
+  },
+  show: config => ui.cinematic(config),
+});
+G.api.cinematic = {
+  register:campaignFilm.register, play:campaignFilm.play, seen:campaignFilm.seen, cancel:campaignFilm.cancel,
+  get activeId(){return campaignFilm.activeId;},
+};
 const updatePreludeFilm = dt => preludeFilm?.update(dt, cam.aspect, reduceSceneMotion.matches);
 const prologue = createPrologue({
   film(config) {
@@ -619,6 +651,7 @@ function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.l
 function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
 let wasOpen = false;
 export function step(dt) {
+  if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
   G.time += dt; G.dt = dt;
   if (preludeFilm) { updatePreludeFilm(dt); return; }
   const title = G.mode === 'title';
@@ -629,17 +662,19 @@ export function step(dt) {
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     updatePlayer(dt); updateApronTransit(P.pos); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it; if (hit('act') && it?.f) { audio.sfx('ui'); const k = nearKind(it); if (k && !prologue.active) coachDid(k); it.f(); }
+    if (campaignFilm.active) return;
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     if (!prologue.active) updateDeadWeight(dt);
     updateCombat(dt);
     if (prologue.active) prologue.update(dt);
-    else { missions.update(dt); updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
+    else { missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
+  if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
   updateWeather(cam, P.vel, dt); updateFx(dt); farTick();
   const f = P.pos; lights.sun.target.position.set(Math.round(f.x), Math.round(f.y), Math.round(f.z)); relight(title ? 0 : dt);
@@ -658,6 +693,10 @@ function relight(dt = 0) {
 }
 const sunC = new THREE.Color();
 function draw() { renderer.info.reset();
+  if (campaignFilm.active) {
+    const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);
+    if (shot) { renderer.render(scene,shot); return; }
+  }
   if (preludeFilm) {
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
     const exposure = renderer.toneMappingExposure;
@@ -671,10 +710,11 @@ function draw() { renderer.info.reset();
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
   requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden) return;
-  if (!G.frozen) step(dt); draw();
-  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
+  if (!G.frozen || campaignFilm.active) step(dt); draw();
+  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6 && !campaignFilm.active) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
 }
 function begin(fresh, n, withPrologue = false) {
+  campaignFilm.cancel();
   releaseApronTransit();
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
   disk.setLast(slot); disk.keep(slot);

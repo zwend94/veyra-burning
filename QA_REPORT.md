@@ -1,8 +1,19 @@
 # QA report
 
+## Five-world and campaign cinematic integration (2026-12-27)
+
+- Owner-approved #85 reconciled with #83/#84/#86; #87 reconciled to all actual five planet registrations. Combined implementation tree `58e14707c0110e1d18f8938cfec7f05f69231ce8`, `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` **50/50 passed** (86.369s), zero failures/incomplete/timeouts/baseline changes. New `tests/five-worlds.mjs` checks all five real planet registrations, twenty directed chart jump routes, four remote worlds per orbit, local-only arrival and simultaneous Format-2 local flags across scopes. Individual worlds' actual callback/collision/asset tests and cinematic input/skip/seen history checks also pass.
+- Habes worker independently observed inherited `tests/zenith.mjs` fixed 40ms async decode timing failure. Integrated fixture now awaits actual computed model attachment to a bounded deadline and requires every expected lease, preserving all model IDs, draw/child caps and release assertions; focused test passed 18/18 acquired/released. No runtime Zenith changes, no baseline edits.
+- Browser and device acceptance including all five worlds' ordinary control routes, visual quality and physical GPU/heap remain outstanding. Vercel build quota prevents live deployment.
+
 ## Elyndra and Chandra integration (2026-12-27)
 
 - Owner-approved #84 exact `d73f9e1` combined with main `07cf3e0` (Chandra and galactic canon), preserved both planetary imports, test lists and five-world roadmap. `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` **47/47 passed** in 123.809s, no failures/incomplete/timeouts or baseline updates. Focused actual Elyndra and Chandra tests passed. Browser and hardware remain unverified.
+
+## Campaign cinematic infrastructure (Phase B)
+
+- Frozen branch reconciled to main `07cf3e0` (five-world canon #83, Chandra #86). Final `node tests/suite.cjs --tier=1 node- --json` **47/47 passed** (78.886s) on code checkpoint `98128a0`, zero failed, incomplete or timed-out jobs, no baseline changes. Prior Chandra-integrated run also passed 47/47 (74.820s). Direct controller/input checks passed after reproducing and fixing delayed pointer capture arriving while a cinematic already owns input: capture immediately releases without synthetic Pause or improper reacquisition. Targeted tests verify copied/namespaced bounded cues, actual Three camera, static fallback, busy/wrong-zone rejection, cancellation/dismissal/skip/duplicate completion, bounded Format 2 history, independent slots, stale modal and async pointer recovery. The actual main/UI path is covered by a written browser fixture, not simulated as a browser pass.
+- Existing prologue remains independent; new controller has no content/mission advancement or rewards. No geometry, actors, audio or GPU target. Existing local Chromium executable unavailable; no install retry. Actual desktop/mobile/browser input, screenshots, hardware budgets and authored cue acceptance remain open. See [API and browser commands](docs/CAMPAIGN_CINEMATICS.md). No merge/deploy.
 
 ## Chandra and five-world canon integration (2026-12-27)
 
