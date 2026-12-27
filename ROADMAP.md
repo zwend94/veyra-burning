@@ -239,7 +239,7 @@ This table is the current owner-approved dependency sequence, with a parallel-de
 | 7 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 8 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 9 | Complete first-time player experience refinement | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
-| 10A | Develop Elyndra, all six regions, orbit and independent campaign | [Elyndra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention); owner-authorized parallel work |
+| 10A | Develop Elyndra, all six regions, orbit and independent campaign | [Elyndra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention); owner-authorized parallel work; [playable checkpoint](docs/ELYNDRA.md) |
 | 10B | Develop Chandra, civic capital/regions, orbit and independent campaign | [Chandra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-4-chandra--a-signature-is-not-a-vote); owner-authorized parallel work |
 | 10C | Develop Habes, royal capital/regions, orbit and independent campaign | [Habes brief](docs/GALACTIC_CAMPAIGNS.md#campaign-5-habes--a-crown-is-held-in-trust); owner-authorized parallel work |
 | 11 | Complete remaining core gameplay systems, including advanced metropolitan features | Remaining work in Phases 4, 6, 7, 8 and 9; [metropolis](#veyra-vertical-metropolis-deferred) |
