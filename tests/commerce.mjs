@@ -96,6 +96,19 @@ refused('an ordinary merchant takes no commodities', () => C.sell('grist', { car
 check('and does not offer to', !offer('grist', 'coolant') && !line('grist', 'coolant'));
 r = C.sell('cobb', { cargo: 'coolant' }, 2); check('selling more than is held is refused', !r.ok && G.cargo.coolant === 1);
 
+// Shop quantity limits reflect available cargo, pack and local buyer purse.
+reset(); G.cargo = { scrap: R.holdSize() - 2 };
+check('material quantity max fits remaining hold', line('grist', 'scrap').max === 2 && C.buy('grist', 'scrap', 2).ok && line('grist', 'scrap').max === 0);
+reset(); fill(); check('full pack quantity max is zero', line('sable', 'medkit').max === 0);
+reset(); const crate = E.buyPrice(G.flags, 'cobb', 'coolant', R.priceMul('traders'));
+G.credits = crate * 2;
+const beforeQuote = state(), quote = line('cobb', 'coolant');
+check('commodity max accounts for rising price without changing state', quote.max === 1 && isDeepStrictEqual(state(), beforeQuote));
+check('quoted commodity max can be purchased', C.buy('cobb', 'coolant', quote.max).ok);
+reset(); R.addItem('steam_bun', 300);
+const offerMax = offer('pim', 'steam_bun');
+check('selling max respects merchant purse', offerMax.max === Math.min(offerMax.have, Math.floor(K.merchant('pim').purse / offerMax.price)) && C.sell('pim', offerMax.ref, offerMax.max).ok);
+
 // ---------------------------------------------------------------- all or nothing when something throws
 reset();
 const s = R.rpgState(), bag = s.bag, inv = s.inventory;

@@ -9,7 +9,8 @@ run(async p=>{
  const act=async(label,choice)=>p.evaluate(async ([label,choice])=>{
    const h=VB.G.handles.find(h=>h.label===label);if(!h)throw Error('Missing handle: '+label);
    VB.P.body.p.copy(h.pos).add(new VB.P.pos.constructor(0,.1,1.4));B.sim(.25);B.face(h.pos.x,h.pos.y+1,h.pos.z,1);B.sim(.1);
-   if(B.prompt()!==label)throw Error('Wrong prompt: '+B.prompt()+' vs '+label);
+   const prompt=document.querySelector('.prompt span')?.textContent ?? B.prompt();
+   if(prompt!==label)throw Error('Wrong prompt: '+prompt+' vs '+label);
    B.tap('KeyE');VB.step(.1);await new Promise(r=>setTimeout(r,260));VB.step(.1);
    for(let i=0;i<30&&VB.ui.isOpen();i++){
      const next=[...document.querySelectorAll('.talk button.next')].find(b=>b.offsetParent);if(next)next.click();else {const opts=[...document.querySelectorAll('.talk .opts button')],want=opts.find(b=>b.offsetParent&&b.textContent.includes(choice));if(!want)throw Error('Missing dialogue choice '+choice);want.click();break;}

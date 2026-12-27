@@ -7,6 +7,7 @@ import {addXp,stand} from './rpg.js';
 import {note} from './journal.js';
 import {storeItem,takeStored} from './safehouse.js';
 import {ui} from './ui.js';
+import {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues,narrativeAftermath} from './chandra-narrative.js';
 import {state,advance,STEPS,SITES,ZONE,CAPITAL,height} from './chandra-data.js';
 
 const stock=(id,name,spec,stock,site,services=[])=>registerMerchant({id,who:id,name,spec,stock,place:CAPITAL,zone:ZONE,world:ZONE,spot:[...SITES[site].slice(0,1),0,SITES[site][1]],faction:'traders',mul:1,purse:900,buys:['utility','material','medical','food'],services});
@@ -26,17 +27,23 @@ const CAST={
   orchard:['Researcher Yven Mell','Orchard Rise college annex',0xa58d60],
 };
 const DIALOG=[
- ['A flood-control contract paid twice for one delivery. The money is public. The signature is private. Will you follow the receipt?',[['Take the public commission','accept']]],
- ['Here are both disbursements. Identical lot, different intermediaries. No charge is proved yet.',[['Record the two receipts','inspect']]],
- ['The signatures are ordinary, not forged. The conflict is an undisclosed family interest. The record belongs to the public.',[['Certify the copy','verify']]],
- ['Publication protects the record but may harden the parties. A mediated hearing gets an answer first, at the risk of delay.',[['Publish the record','publish'],['Offer a mediated hearing','mediate']]],
- ['Our water allocation depends on this contract. Do not punish the households for a vendor’s decision.',[['Record the delegation’s terms','listen']]],
- ['The watershed log separates the emergency allocation from the disputed purchase. The reserve is real, not infinite.',[['Compare the watershed account','compare']]],
- ['An independent review gives an outside body continuing authority. A sunset clause returns emergency authority on a fixed date. Both cost somebody something.',[['Recommend independent review','review'],['Recommend a sunset clause','sunset']]],
- ['The public witness register is open. Your recommendation and objection will appear on the same page.',[['Witness the proposed reform','witness']]],
- ['The assembly can adopt a public review or a limited term. The delegation will judge us by deliveries, not applause.',[['Ratify the recommendation','ratify']]],
+ ['Mara folds one emergency delivery slip into two identical receipts. “I grew up in the old low-water wards. When a pump failed, we knew who got the invoice and who got wet. Now this flood-control lot has been paid twice. The Assembly cannot afford to mistake its own signature for proof. Will you follow the receipt?”',[['Take the public commission','accept']]],
+ ['“My office approved the second payment,” Senn admits. “If I conceal that, I keep my desk and lose my purpose. Identical lot, different intermediaries. Neither receipt proves a crime by itself.”',[['Record the two receipts','inspect']]],
+ ['Ione lays the signed account beside an ordinary register of declared interests. “The signatures are genuine. The intermediary has a family interest that was not declared. Keep the finding narrow. A family tie is not itself a conviction.”',[['Certify the copy','verify']]],
+ ['“I had students who could prove a claim and no room in which to be heard,” Neris says. “Publish now and the evidence stays visible, though the parties may harden. Offer mediation and we may recover funds sooner, but the delay must be accountable.”',[['Publish the record','publish'],['Offer a mediated hearing','mediate']]],
+ ['Pel opens a letter from the lake households. “I represent the people who receive the water, not the company that sold the pump. Do not let their children pay the price for a vendor’s decision. We want a remedy the other worlds could apply on their own terms.”',[['Record the delegation’s terms','listen']]],
+ ['Essa points to the reservoir’s low-water mark. “These are seasonal readings, not campaign slogans. If the disputed purchase is suspended, the emergency allocation is still due. Our reserve is real and limited. Keep the two accounts separate.”',[['Compare the watershed account','compare']]],
+ ['“We cannot vote water into a reservoir,” Mara says. “An independent review establishes oversight but transfers authority to a new office. A sunset clause preserves emergency powers only until a named date. We need your recommendation, and a record of its cost.”',[['Recommend independent review','review'],['Recommend a sunset clause','sunset']]],
+ ['Ren taps the vacant chair beside the witness register. “I opposed part of your recommendation. I will sign that you made it honestly. If a clerk can erase my objection today, someone else can erase your vote tomorrow.”',[['Witness the proposed reform','witness']]],
+ ['Mara leaves the competing proposal on the table. “The Assembly can adopt your recommendation without pretending the opposition never spoke. The households will judge us by the next delivery, not the applause. Shall we ratify the recorded terms?”',[['Ratify the recommendation','ratify']]],
 ];
 const leave={t:'Leave'};
+const LOCAL_CAST={
+  academy:['School of the Listening Margin','Public teaching hall'],
+  academyArchive:['Listening Margin archive','Public transcriptions'],
+  academyGarden:['Listening Margin garden','Witness notices'],
+  culture:['Lakecrest cultural hall','Loan exhibition'],
+};
 const point=site=>{const [x,z]=SITES[site];return V3(x,height(x,z),z);};
 const owned=()=>state(G.flags).residence===true;
 
@@ -102,7 +109,39 @@ export function createChandraCampaign(hooks={}){
       }});
       if(f.adviser){text+=' Your adviser’s assessment: '+(f.response==='publish'?'Publication protects the original evidence. Keep the disputed account separate from the allocation.':'Mediation needs a public deadline so the record cannot disappear.');}
     }
+    augment(site,opts);text+=narrativeAftermath(f,site);
     ui.choose({name:speaker[0],sub:speaker[1],text,opts});
+  }
+  function augment(site,opts){
+    const f=state(G.flags);
+    const offers=narrativeOffers(f,site,SITES);
+    for(const o of offers)opts.unshift({t:o.title,note:o.line,f:()=>{
+      if(!near(point(site)))return;
+      const r=narrativeAdvance(state(G.flags),site,SITES,o.id,o.at,o.action);
+      if(!r)return;
+      if(r.done){
+        grant({credits:r.reward},'chandra-immersion-'+o.id);
+        addXp(r.xp,r.title);note(r.line);
+      }
+      G.api.save();ui.toast(r.done?r.title+' — complete':r.title+' — objective updated','good');
+    }});
+    const cinema=G.api.cinematic;
+    if(!cinema?.register||!cinema?.play||!cinema?.seen||G.prologueActive||G.heat>0)return;
+    const cue=narrativeCues(f,site).find(q=>!cinema.seen(q.id));
+    if(cue)opts.unshift({t:'View story scene: '+cue.title,note:'Optional cinematic',f:()=>queueMicrotask(()=>{
+      if(!near(point(site))||G.prologueActive||G.heat>0||cinema.seen(cue.id)||!narrativeCues(state(G.flags),site).some(q=>q.id===cue.id))return;
+      const me=G.api.playerPos(),p=point(site);
+      cue.beats[0].camera={from:[me.x+5,me.y+3,me.z+5],to:[me.x+3,me.y+3.5,me.z+7],look:[p.x,p.y+1.2,p.z],seconds:3.5,fov:50};
+      cinema.register(cue);cinema.play(cue.id);
+    })});
+  }
+  for(const [site,[name,sub]] of Object.entries(LOCAL_CAST)){
+    if(!SITES[site])continue;
+    interact(site,'Visit '+name,()=>{
+      const f=state(G.flags),opts=[leave],offers=narrativeOffers(f,site,SITES);
+      augment(site,opts);
+      ui.choose({name,sub,text:(offers[0]?.line||'The public record remains open to visitors.')+narrativeAftermath(f,site),opts});
+    });
   }
   for(const [site,[name,role,coat]] of Object.entries(CAST)){
     const pos=point(site),group=makePerson({...LOOKS.rebel,coat,coat2:0xd2c7ac,trousers:0x444746,height:1.72});
@@ -125,10 +164,11 @@ export function createChandraCampaign(hooks={}){
     const serial=(Number.isSafeInteger(f.services)&&f.services>=0?f.services:0)+1;f.services=serial;f.civic=Math.min(100,f.civic+2);
     grant({credits:90},'chandra-service-'+serial);addXp(10,'Civic service');G.api.save();ui.toast('Public service commission paid.','good');
   });
+  function optionalMarker(f){const q=narrativeObjective(f,SITES);return q?{pos:point(q.site),label:q.title}:null;}
   return {
     update(dt){for(const g of cast)animatePerson(g,{talk:0},dt);},
-    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?'Survey Commonwater Shore.':'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:null;},
-    marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?'shore':'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:null;},
+    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?'Survey Commonwater Shore.':'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:narrativeObjective(f,SITES);},
+    marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?'shore':'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:optionalMarker(f);},
     dispose(){for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
   };
 }

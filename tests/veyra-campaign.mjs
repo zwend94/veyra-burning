@@ -9,6 +9,7 @@ Object.assign(globalThis, { document: any(), window: globalThis, localStorage: {
 const { G, V3 } = await import('../js/core.js'), { missions: M } = await import('../js/missions.js'), { ui } = await import('../js/ui.js');
 const R = await import('../js/rpg.js'), { upgrade, stow, unstow } = await import('../js/saves.js');
 const rel = await import('../js/relations.js');
+const { log, journalSave, journalLoad } = await import('../js/journal.js');
 const { campaignEndingOptions } = await import('../js/veyra-campaign-state.js');
 
 let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom, valechIntro, keystoneGrants;
@@ -57,7 +58,7 @@ function reset(flags = {}) {
   dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
   Object.assign(G, { ents: [], vehicles: [], handles: [], npcs: {}, player, story: 8, flags: { won: true, hush: true, blade: true, hushQ: 2, ...flags }, zone: 'city', mode: 'foot', time: 8,
     credits: 1800, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', owned: ['kestrel'] });
-  R.rpgLoad(undefined);
+  R.rpgLoad(undefined); journalLoad(undefined);
   me.set(0, 0, 0);
   Object.assign(player, { camYaw: 0, focus: 100, pushCd: 0, pullCd: 0 });
   M.start(0);
@@ -81,12 +82,12 @@ function open(id, option) {
   assert.match(chooseTop([option]), option);
 }
 function snapshot() {
-  return upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState(), rpgx: { rpg: R.rpgSave() }, mods: G.mods, fleet: G.fleet, owned: G.owned, ship: G.ship }))), { kestrel: {} });
+  return upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState(), rpgx: { rpg: R.rpgSave(), journal: journalSave() }, mods: G.mods, fleet: G.fleet, owned: G.owned, ship: G.ship }))), { kestrel: {} });
 }
 function reload() {
   const save = unstow(snapshot(), R.CAP, e => R.def(e?.id)?.kind !== 'quest');
   G.flags = save.flags; G.credits = save.credits; G.mods = save.mods; G.fleet = save.fleet;
-  R.rpgLoad(save.rpgx.rpg);
+  R.rpgLoad(save.rpgx.rpg); journalLoad(save.rpgx.journal);
   M.start(save.step, save); dialog = null;
 }
 function tick(kind, opts) {
@@ -178,6 +179,7 @@ open('odessa', /After the Fire/);
 assert.match(dialog.text, /Sump grate/);
 assert.equal(M.objective(), null);
 assert.equal(G.flags.veyraCampaign, undefined);
+dialog = null; M.talkTo('tamsin'); assert.ok(!dialog.opts.some(o => /lift noticeboard/.test(o.t)));
 dialog = null;
 
 reset({ won: false, arc: { prologue: { beacon: 1 } } });
@@ -237,6 +239,25 @@ for (const [ending, reply] of [
   M.talkTo('hale'); const mandate=dialog.opts.find(o=>o.note==='Optional cinematic');assert(mandate);dialog=null;mandate.f();await Promise.resolve();
   assert.equal(filmed[1].id,'veyra.act3.mandate.'+ending);assert.equal(JSON.stringify(G.flags),sceneFlags);assert.equal(G.credits,sceneCredits);
   delete api.cinematic;
+  // Real post-mandate NPC callback: defer, choose, duplicate click, Continue,
+  // repeat conversation; no replayed chapter currency/XP or overwritten ending.
+  open('tamsin', /Help Tamsin with the lift noticeboard/);
+  assert.match(dialog.text, { charter: /carrier has promised/, council: /Floor delegate/, continuity: /Meter has kept/ }[ending]);
+  chooseTop([/Let me think/]); assert.equal(G.flags.veyraCampaign.liftRecord, undefined);
+  open('tamsin', /Help Tamsin with the lift noticeboard/);
+  const totals = custody === 'meter' || custody === 'public', lift = totals ? 'totals' : 'witnesses';
+  const button = dialog.opts.find(o => (totals ? /Post the totals/ : /willing households/).test(o.t));
+  assert(button); const beforeTrust = rel.value('tamsin'), beforeStanding = { ...R.rpgState().standing }, beforeSave = autosaves;
+  dialog = null; button.f(); assert.equal(G.flags.veyraCampaign.liftRecord, lift);
+  assert.equal(rel.value('tamsin'), Math.min(100, beforeTrust + (totals ? 4 : 6)));
+  assert.equal(R.rpgState().standing[totals ? 'traders' : 'kindling'], Math.min(100, beforeStanding[totals ? 'traders' : 'kindling'] + 3));
+  assert.equal(autosaves, beforeSave + 1); assert.match(log().at(-1).text, /Halden lift noticeboard/);
+  const settled = JSON.stringify(snapshot()); button.f(); assert.equal(JSON.stringify(snapshot()), settled); assert.equal(autosaves, beforeSave + 1);
+  assert.equal(G.credits, sceneCredits); assert.equal(R.rpgState().xp, xp);
+  reload(); assert.equal(G.flags.veyraCampaign.liftRecord, lift); assert.equal(G.flags.veyraCampaign.ending, ending);
+  open('tamsin', /Ask about the lift noticeboard/); assert.match(dialog.text, /board is posted/);
+  assert.equal(log().filter(l => /Halden lift noticeboard/.test(l.text)).length, 1);
+  assert.equal(G.credits, sceneCredits); assert.equal(JSON.stringify(snapshot()), settled);
   console.log(`ok   After the Fire / The Quiet War ending ${ending}, custody ${custody}, receipt ${receipt}; ${seen.size} distinct objectives, save/reload and one keystone`);
 }
 const contacts = { 2: 'vessa', 3: 'tallant', 4: 'lusk', 5: 'dessa', 6: 'lusk', 7: 'hessel', 8: 'dessa', 9: 'vessa', 10: 'mabry', 11: 'hessel', 12: 'vessa' };
@@ -287,7 +308,7 @@ drive('job', [/Keep the page private/]);
 assert.equal(snapshot().flags.ug.spratWitness, 'kept');
 assert.ok(rel.value('sprat') >= 22);
 console.log('ok   Sprat keeps the witness page and volunteers lookout help');
-const malformed = upgrade({ v: 2, story: 9, flags: { won: true, hullFlag: 1, arc: { prologue: { beacon: 1 }, valech: { contact: 1, receipt: 'no', custody: 'bad' } }, veyraCampaign: { started: 1, ending: 'nope', counterPush: 1, counterPull: 'yes', companions: { tamsin: 'kept', deke: ['bad'] } }, ug: { ch: 5, ingress: 'nope', holder: 'floor' } } }, { kestrel: {} });
+const malformed = upgrade({ v: 2, story: 9, flags: { won: true, hullFlag: 1, arc: { prologue: { beacon: 1 }, valech: { contact: 1, receipt: 'no', custody: 'bad' } }, veyraCampaign: { started: 1, ending: 'nope', liftRecord: 'totals', counterPush: 1, counterPull: 'yes', companions: { tamsin: 'kept', deke: ['bad'] } }, ug: { ch: 5, ingress: 'nope', holder: 'floor' } } }, { kestrel: {} });
 assert.deepEqual(malformed.flags.veyraCampaign, { started: 1, counterPush: 1, companions: { tamsin: 'kept' } });
 assert.deepEqual(malformed.flags.ug, { ch: 5, holder: 'floor' });
 assert.equal(malformed.flags.hullFlag, 1);

@@ -438,3 +438,7 @@ Owner-authorized step 8 follow-up: Copper Ledger Station adds a second public do
 See [Habes](docs/HABES.md): independent charter monarchy slice registered with five regional landing places, connected public roads, open royal palace avenue, actual commerce, residence/ground ownership, Marrowlight civilian orbital station and ceremonial yacht, and a three-act independent political campaign with three persisted outcomes. Owner authorized parallel development, not completion of a full planet or the subsequent Convergence. Expanded royal ship/interior/lifestyle content and browser/device gates remain open.
 
 **Habes second independent checkpoint:** completed a furnished council and four distinctive regional rooms, optional three-evidence public mediation and independent liaison appointment, repeatable dated two-house courier with rollback protection, two additional shared residences, resort commerce/free-play garden table, and a furnished ceremonial yacht's public manifest task. The original campaign and endings remain separate; live companion followers, extensive royal interiors/city expansion and full browser/hardware acceptance remain future work.
+
+## Audit and release gates
+
+[Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)

@@ -544,12 +544,12 @@ function knock(rm) {
 }
 export function enter(rm) {
   audio.sfx('dock', { vol: .5 });
-  ui.fade(true, .35).then(() => { const s = rm.spots.spawn; placePlayer(s.x, s.y, s.z, PI); cur = null; updateInteriors(0); ui.fade(false, .5); ui.toast(rm.name, 'info'); });
+  ui.fade(true, .35).then(faded => { if (!faded) return; const s = rm.spots.spawn; placePlayer(s.x, s.y, s.z, PI); cur = null; updateInteriors(0); ui.fade(false, .5); ui.toast(rm.name, 'info'); });
 }
 export function leave(rm) {
   const q = rm.door; if (!q) return;
   audio.sfx('dock', { vol: .5 });
-  ui.fade(true, .35).then(() => { placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); updateInteriors(0); ui.fade(false, .5); });
+  ui.fade(true, .35).then(faded => { if (!faded) return; placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); updateInteriors(0); ui.fade(false, .5); });
 }
 // Indoors nothing outside can be seen, so the city's own meshes (towers, traffic, districts) are not drawn: what was on the
 // city root and visible on the way in is hidden, and shown again on the way out. Whatever is added while inside is left alone.

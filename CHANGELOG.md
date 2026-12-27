@@ -285,3 +285,7 @@ Released with known test failures; see `HANDOFF.md`. This release also carried t
 ## 2026-12-23, live
 - Shield trooper, marksman and gun drone; scattergun and longbolt.
 - City detail, bigger explosions; barrel roll, dash and close-flying boost; touch steering fixes.
+
+## Pending corrective integration
+
+[Audit findings and verification](docs/INDEPENDENT_AUDIT_FINDINGS.md)

@@ -189,7 +189,7 @@ function buildHud() {
   const br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
-  o.altw = $('div', 'alt', big); $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
+  o.altw = $('div', 'alt', big); o.altw.title = 'Height above the world datum, in metres; not ground clearance'; $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
   o.misw = $('div', 'mis', big); $('span', '', o.misw, 'Missiles'); o.mis = $('strong', '', o.misw);
   o.big = big;
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
@@ -394,7 +394,7 @@ function hud(s) {
 }
 
 // ------------------------------------------------------------- transient messages
-let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
+let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, cancelFade;
 
 // At most three cards are up; the rest wait their turn. A warning does not wait, and bundle() folds a burst of rewards into one card.
 let held = null; const waiting = [];
@@ -451,11 +451,14 @@ function damage(dir) {
 }
 function fade(on, seconds = 0.5) {
   ui.init();
-  clearTimeout(fadeT);
+  cancelFade?.();
   fadeEl.style.transitionDuration = seconds + 's';
   void fadeEl.offsetWidth;
   fadeEl.classList.toggle('on', !!on);
-  return new Promise(res => { fadeT = setTimeout(res, seconds * 1000); });
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { cancelFade = null; resolve(true); }, seconds * 1000);
+    cancelFade = () => { clearTimeout(timer); resolve(false); };
+  });
 }
 
 // ------------------------------------------------------------- conversation / shop
