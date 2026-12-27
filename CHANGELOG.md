@@ -6,7 +6,9 @@ Newest first. "Live" means on `main`.
 
 - Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. The existing Anchorage apron now has a marked 185 m road and a claimable runabout with map navigation, parking and recall. Node verification passed; the six-link surface network is mounted including ten approved railing openings and a Pier pedestrian bypass, with bidirectional deterministic driving and walking. Normal browser and hardware acceptance remain open.
 
-## Unreleased in PR #57
+- Reconciled with main at `c95b92d`; all 33 integrated Tier 1 jobs passed and save parser compatibility was rehearsed. Browser/hardware release gates remain outstanding.
+
+## 2026-12-26, live: consolidated development milestones (PR #57)
 
 - Preserve independent contract bonus eligibility across faction changes and format 2 save reloads.
 - Register Veyra and Kharuun travel destinations, atmospheric transitions and surface lifecycle callbacks. Add travel smoke coverage and update test fixtures.
@@ -16,7 +18,7 @@ Newest first. "Live" means on `main`.
 - Share ground vehicle factory, ownership, parking and recall; preserve restored rovers during aircraft recovery and dispose their private model resources.
 - Bound city descriptor caches, retain facade detail only when rendered nearby, and release city caches on departure; deterministic seed and collision parity preserved.
 - Add unmounted road strip, mesh batch and portal-cut tools and verify the surveyed Footings–Undercroft proposal. No new road geometry or portal openings.
-- Final stabilization: all 29 deterministic jobs passed; browser/gameplay and hardware budgets pending. Feature work moves to `feature/connected-world`; PR #57 remains draft and frozen except verified release fixes. Nothing released to main.
+- Final stabilization: all 29 deterministic jobs passed; browser/gameplay and hardware budgets pending. Feature work moves to `feature/connected-world`; Owner merged PR #57 at `c95b92d`; Vercel deployment `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` is READY. Outstanding browser and hardware verification is recorded, not represented as passed.
 
 ## Merged since PR #46
 

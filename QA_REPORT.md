@@ -2,6 +2,14 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## PR #58 integration and production rollback checkpoint (2026-12-27 UTC)
+
+- Owner merged #57 at `c95b92d985f67827438650146d46c32591b91945`. Vercel production `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` is READY with production alias; live domain returned HTTP 200 and title Veyra Burning. This confirms deployment identity and availability, not the earlier outstanding RPG/hardware gameplay requirements.
+- Exact Git tree comparison: main equals #57 final head `7ae494a`; compared to the original #58 dependency `0267ce8`, main adds only `docs/RELEASE_CHECKPOINTS.md`. Reconciliation retains the exact original #58 gameplay/test tree (previous head `553b860`), plus main's documented rollback checkpoint and release-status updates. The post-reconciliation game diff contains the same 29 intended surface-network/transport files, no unrelated feature.
+- Ran `node tests/suite.cjs --tier=1 node- --json` after integration: **33/33 passed**, 40.222 s, zero failures, timeouts or incomplete jobs; no baseline update. Includes real Node controller driving/walking, bridge collisions, save/ownership, map, RPG, Kharuun and orbit.
+- Isolated Format-2 parser/write downgrade rehearsal against exact main modules: old Kharuun Act 2 choice and rover migrate, #58's parked runabout survives reading/writing the copied slot by #57's parser, #58 reopens it, and an independent slot retains its credits. This is not proof of full gameplay downgrade after main.js reconstructs state: retain pre- and post-release export copies and complete browser Continue/import and downgrade verification.
+- **Release blocker remains:** Playwright Chromium executable absent, no hardware GPU device, previous cloud preview input too slow for complete traversal. No installation retry. Browser surface/apron touch and keyboard, mobile/desktop hardware budgets, pending inherited gameplay and full Tier 3 acceptance not run; the unchanged thresholds in HANDOFF apply. #58 remains unmerged, and only the owner-authorized #57 is live. See [rollback checkpoint](docs/RELEASE_CHECKPOINTS.md).
+
 ## Authenticated preview browser smoke (2026-12-26, supersedes access blocker only)
 
 - Verified Vercel deployment metadata resolves PR #57 to `0267ce8` and PR #58 to `515612f`, both READY previews. Connector returned HTTP 200 and actual Veyra Burning HTML for both. Owner explicitly authorized temporary preview links solely for testing; no production deployment/promotion, protection setting change or access-link value recorded.

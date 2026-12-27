@@ -1,18 +1,18 @@
 # Connected World development handoff
 
-Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, based exactly on frozen draft [PR #57](https://github.com/zwend94/veyra-burning/pull/57) commit `0267ce893906c4fbf9ca3f22730d0d5e985db23c`. Initial PR target is `codex/consolidated-development`; retarget to main only after PR #57 merges. Keep this feature branch independent, no merge/deploy. PR #57 is frozen for browser/hardware acceptance and demonstrated release-critical fixes only. After explicit approval, merge #57 into main first, retarget #58 to main, verify its rebased/retargeted diff and rerun acceptance before any #58 merge; no automatic merge/deploy.
+Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
 
 Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
 
 ## Release readiness and required environment
 
-PR #57 frozen head `0267ce8` targets main; PR #58 includes that exact code and its own mounted surface checkpoint `3ffce93`. GitHub reports previews built successfully but no gameplay workflow result. Dot cloud Playwright executable absent; system wrapper has no binary and cloud browser loopback denied. Vercel connector and owner-approved authenticated temporary links now open both previews; #57 title and Settings smoke passed, #58 new game, real map route and taxi to Anchorage passed. The remote browser was too slow for full traversal (5 s movement input advanced around 1 m; repeated protocol timeouts). Do not attempt the failed Chromium installation again. A browser-capable hardware environment (Codex or the owner's connected computer) is a genuine dependency for the remaining gates; Authenticated preview access does not substitute for automated hardware/heap runs.
+**Production #57:** verified main `c95b92d`, Vercel production deployment `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` READY with production alias and real HTTP 200 game HTML. This is the #58 rollback target, not a claim that the owner-merged #57 passed its previously outstanding browser/hardware gates. After reconciling main, 33/33 Tier 1 deterministic jobs passed in 40.2 s; a copied-format-2 parser/write rehearsal with exact main and #58 modules preserved Kharuun campaign/rover, runabout parking and an independent slot. Full game downgrade and ordinary input remain unverified. Dot cloud Chromium executable remains absent and there is no GPU device; previous live preview interaction was too slow. Do not repeat failed installs. A browser-capable hardware environment is still required.
 
-On #57 first (exact branch), reuse the existing Quiet Exit checkpoint, verify the complete Kindling path and then run remaining integrated acceptance:
+On the now-live #57 revision (isolated checkout, not a feature branch), reuse the existing Quiet Exit checkpoint, verify the complete Kindling path and then run remaining integrated acceptance:
 
 ```sh
-git switch codex/consolidated-development
-git pull --ff-only
+git worktree add --detach ../veyra-release57 c95b92d985f67827438650146d46c32591b91945
+cd ../veyra-release57
 VB_HARDWARE=1 node tests/kindling.cjs --from-sump --quiet-exit-only
 VB_HARDWARE=1 node tests/kindling.cjs --from-sump
 VB_HARDWARE=1 node tests/kindling.cjs
@@ -21,7 +21,7 @@ VB_HARDWARE=1 node tests/budget.cjs phone
 VB_HARDWARE=1 node tests/budget.cjs desktop
 ```
 
-Then on #58 (combined integration):
+Then return to the primary checkout and run #58 (combined integration):
 
 ```sh
 git switch feature/connected-world
@@ -35,7 +35,7 @@ VB_HARDWARE=1 node tests/suite.cjs --tier=3 --json
 
 The surface jobs capture route screenshots and verify keyboard/touch arrival, map and parking; manually confirm all portal rail joins, drive both ways, steer/boost/reverse/dismount via desktop and mobile, use the Pier pedestrian spur without blocking the landing pad, verify safe edges and lifts, and inspect screenshot/heap reports. The Node combined continuous drive and parking restoration passed, but none of these browser paths can be declared passed here. Follow the unchanged budgets and baseline rules below; a successful Vercel build or Node suite is insufficient.
 
-**Merge sequence (only when separately authorized):** finish and verify #57, merge #57 to main, retarget #58 from `codex/consolidated-development` to main, confirm its diff excludes #57, reconcile any new base fixes without force or silent loss, rerun affected tests and comprehensive final regression if integration changed, then request separate #58 merge authorization. No cinematic prologue until both are accepted. Neither PR is currently production-ready.
+**Merge sequence:** #57 was merged by the owner and its production deployment is verified READY. #58 is now based on main, with the intended Connected World-only diff; the owner has supplied conditional merge/production authorization. Finish the hardware-backed browser acceptance and final comprehensive regression suite, verify rollback rehearsal with actual game save imports/Continue, and fix only demonstrated blockers. Only after every mandatory gate passes, merge #58 alone, verify the resulting production domain and core gameplay; roll back to the recorded #57 deployment if serious regression occurs. No cinematic prologue. #58 is not yet release-ready.
 
 ## Active PR #58 checkpoint
 
