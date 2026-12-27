@@ -2,7 +2,7 @@
 // A before view uses coarse stand-ins, identical camera/light/controls.
 export const SETS={
   'external-samples':{
-    name:'External asset intake / licensed cargo and solar equipment',camera:[1.7,7,.32,-.06],room:[-9,9,-7,7],sky:'orbit',
+    name:'External asset intake / licensed cargo and solar equipment',camera:[1.7,6.5,.32,-.06],room:[-9,9,-7,7],sky:'orbit',
     assets:[['external-kaykit-cargo-a',[-2.3,0,0],.25,1,[1.5,1.56,1.561]],['external-kaykit-solarpanel',[2.2,0,0],-.35,1,[3,1.236,1.5]]],
     blocks:[[-3.35,-1.25,-1,1],[.45,3.95,-1.25,1.25]]
   },
