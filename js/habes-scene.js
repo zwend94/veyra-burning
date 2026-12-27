@@ -133,7 +133,7 @@ export function buildHabesScene(){
      const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.06);
      for(const side of [-1,1])for(const dz of [-9,9])column(hx+side*5,hz+dz,4.8);
      box(hx,5.05,hz,12,.5,22,C.trim);K.taper(hx,6,hz,11.5,1.5,21,.7,.8,C.roof,o);
-     box(hx,.66,hz-7,7,1.32,1.4,C.jade);
+     box(hx-3.5,.66,hz-7,3,1.32,1.4,C.jade);
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
      // Covered resort terrace flanks the public avenue, retaining the
      // complete drive lane, landing pad and lodge entrances.
