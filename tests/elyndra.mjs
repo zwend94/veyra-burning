@@ -129,4 +129,8 @@ realDressing.update(V3(-6,8,-48));for(let i=0;i<100&&!realRoot.children.length;i
 let actualMeshes=0;realRoot.traverse(o=>{if(o.isMesh)actualMeshes++;});assert.ok(actualMeshes>0&&lib.usage().bytes>0,'real approved GLB mounted in native room');
 assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,false);realDressing.dispose();assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,true);realScene.dispose();
 
+const {ELYNDRA_ORBIT_MODELS}=await import('../js/elyndra-orbit.js'),{orbitDressing}=await import('../js/orbit-dressing.js');
+const nativeOrbit=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire:lib.get,manifest:lib.listing,provide:()=>()=>{}});
+const craft=ELYNDRA_ORBIT_MODELS[0],at=V3(craft.at[0],craft.y,craft.at[1]);assert.ok(craft.id==='elyndra-monitoring-skiff'&&craft.solid===false);assert.ok(G.places.filter(p=>p.zone===EORBIT).every(p=>p.pos.distanceTo(at)>450),'native scenic craft placed clear of active docking hull');
+nativeOrbit.load();nativeOrbit.update(.1,at);assert.equal(await nativeOrbit.placed.ready,1);assert.ok(lib.usage().bytes>0);assert.equal(nativeOrbit.placed.group.children.length,1);nativeOrbit.unload();assert.equal(lib.usage().bytes,0);assert.equal(nativeOrbit.placed,null);assert.ok(!orb.chart().places.some(p=>p.id===craft.id),'scenery must not imply dockable destination');
 console.log('Peaceful orbital dispatch, docking floor, reward-once, six side studies and local shared GLB decode/release verified.');
