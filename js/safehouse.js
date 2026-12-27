@@ -24,6 +24,21 @@ export const HOUSES = [
  ];
 const ORBITAL_HOMES=[{ id:'zenith',zone:'space',name:'Zenith Crown Suite',price:6200,blurb:'A quiet private residence overlooking Veyra, with the shared wardrobe and secure stash.' }];
 const ALL_HOMES=[...HOUSES,...ORBITAL_HOMES];
+// A registered destination can author its own room and interaction handle.
+// The shared ownership/stash/wardrobe UI is the same as existing residences;
+// non-city rooms do not offer back-door transport.
+export function registerResidence(def) {
+  if (!def || !/^[a-z][a-z0-9_-]{0,63}$/.test(def.id) || typeof def.zone !== 'string' || !def.zone ||
+      typeof def.name !== 'string' || !def.name || typeof def.blurb !== 'string' ||
+      !Number.isSafeInteger(def.price) || def.price <= 0 || ALL_HOMES.some(h=>h.id===def.id)) return false;
+  ALL_HOMES.push(Object.freeze({...def}));return true;
+}
+export function visitRegisteredResidence(id,pl,front) {
+  const h=ALL_HOMES.find(h=>h.id===id&&h.zone===pl?.zone);
+  if(!h||G.zone!==pl.zone||G.mode!=='foot'||!G.player?.alive||!front||G.player.pos.distanceTo(front)>4.2)return false;
+  visit({...h,pl,front,ox:0,oz:1,sale:{visible:true}});return true;
+}
+
 // need: what unlocks a coat, as [test, words]; outfits with buy set are sold in boutiques and owned in G.flags.looks
 const NEED = { joined: [() => G.joined, 'Join the Kindling'], hush: [() => !!G.flags.hush, 'Find what the noise hides'], freed: [() => TOWNS.some(isFree), 'Free a district'], won: [() => !!G.flags.won, 'Bring down the Meridian'] };
 const COATS = OUTFITS.map(c => ({ ...c, need: c.buy ? [() => !!G.flags.looks?.[c.id], 'Sold in boutiques'] : NEED[c.need] }));

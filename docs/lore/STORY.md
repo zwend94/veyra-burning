@@ -1,10 +1,10 @@
 # Narrative architecture
 
-Four campaigns, one question (`VEYRA.md` §8). Veyra Act I, underground chapter 1 and Kharuun Acts 1–2 are built; remaining campaign material is design. `ROADMAP.md` Phase 3 and `docs/UNDERGROUND_CAMPAIGN.md` and `docs/KHARUUN.md` hold the authoritative plans for Acts II-III, The City Beneath and The Thirsting World; this file reconciles them with the universe and adds only what sits between them.
+Five independent planetary campaigns and a sixth overarching campaign ask related questions of authority and consent. Veyra Acts I–III and the City Beneath continuation, Kharuun Acts 1–3 and their registered orbits are implemented on main; #80's premium prologue, #81's orbit and #82's Zenith expansion are merged on `f9e8b50`, not a claim of production readiness. [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) reconciles the existing playable story and proposed new planets, Convergence and consequence design under the owner-approved [scope amendment](../ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md). This file is authoritative for *when* a fact may be revealed, not a duplicate mission specification.
 
 ## 1. Act I, as shipped
 
-The owner-approved cinematic prologue (master step 5, design only) precedes the existing opening without altering the eight chapters, the Hush revelation order, or Kharuun’s independent campaign. Its battle over Veyra and transition to Kharuun must be original, with the temporal relationship to the existing opening reconciled before implementation.
+The merged historical cinematic prologue, The Uncounted Run, precedes the existing opening without altering the eight chapters, the Hush revelation order, or Kharuun’s independent campaign. The years-later introduction and role of the historical relay crew are defined in [Prologue handoff](../PROLOGUE_HANDOFF.md); no personal knowledge is carried into Carnivorous’s later choices.
 
 Eight chapters, **[canon]** (`js/missions.js:212-363`), unchanged and not to be changed — `ROADMAP.md` Phase 3 commits to keeping chapters 1-8 as they play, with Hush moments threaded in as optional lines only.
 
@@ -47,7 +47,7 @@ The Silencer captain is the personal reckoning: an adept from the deep city, tau
 
 ## 4. The City Beneath
 
-Twelve chapters, four interests, three endings, fully designed in `docs/UNDERGROUND_CAMPAIGN.md` **[canon]**. Chapter 1 ships.
+Twelve chapters, four interests, three endings; the merged continuation preserves the approved design in `docs/UNDERGROUND_CAMPAIGN.md` **[canon]**. Actual route/flags and pending verification are in [Veyra campaign](../VEYRA_CAMPAIGN.md) and QA.
 
 The bible changes nothing in it and supplies its background: why the Floor is uncounted (`VEYRA.md` §2), why the drains are an instrument (`HISTORY.md` 4), what the damper is trying to finish (`HISTORY.md` 14), who the Choir were (`FACTIONS.md` §6), what Venn is working from (`SECRETS.md` §1) and what the hymn's third verse says (`SECRETS.md` §3).
 
@@ -55,7 +55,7 @@ The bible changes nothing in it and supplies its background: why the Floor is un
 
 ## 5. The Thirsting World
 
-Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Acts 1 and 2 ship (Ashwater, Verdant Wells); Act 3 and the Forgotten Reach are implemented in the independent regional branch and pending browser/hardware acceptance. Acts 4–5 and Glass Expanse, Redscar Canyon and Irongrave remain designs.
+Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Acts 1–3 are merged (Ashwater, Verdant Wells, Forgotten Reach) with ordinary browser/hardware acceptance pending. Acts 4–5 and Glass Expanse, Redscar Canyon and Irongrave remain designs.
 
 Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. Act 2's weir choice is the lent-not-sold custom under pressure, not a break from it: the bargain it rewards best is a lease, not a sale (`KHARUUN.md` §3). **Where it meets the main campaign:** optionally only (owner's decision, 2026-12-26): the Reach echoes Act II's halls without being one, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is the fifth Listening Post — the fourth being Earshot Post, 4,750 m above Veyra, abandoned on paper and visited anyway (`js/aloft.js:33`) **[canon]**.
 
@@ -97,8 +97,15 @@ What the player may learn, when, and who already knows. Nothing in the right-han
 | The listening feeds a damper on the halls' own channels | ch 5 | Venn; the Quiet Office |
 | The hall can be played the other way | ch 7, via Hessel | Vane, who will not say it |
 | What the Drowning actually was | Act III from Vane; **or The City Beneath ch 7 from Hessel, without Act II at all** | Vane, who worked it out. Hessel, which has the hall's own words filed and cannot tell what was wrong when it was said (`TECHNOLOGY.md` §5). The Quiet Office, in the wrong order (`SECRETS.md` §1) |
-| What the Hush is | never | nobody |
+| What the Hush is | never on any of five worlds or The Convergence | nobody |
+| Who built first, whether earlier practice is shared by ancestry or discovery, H’s identity, whether Hessel was found, whether a Silencer can be turned | never; **[open]** | nobody with authorized definitive knowledge |
+| New planets’ archaeological observations and political choices | their local mission and actual discovery/consent | local witnesses; conclusions must not be encoded as Hush knowledge |
+| Convergence diplomatic evidence | local permission and committed discovery or a present public substitute, in that order | signatories within their own jurisdiction; no new revelation authority |
 
 ## 10. Threads left running
 
-For expansions, deliberately unfinished: the Reach's builders and Veyra's (`SECRETS.md` §4); whether a damper works without an aquifer (`KHARUUN.md` §5); what answers in an empty hall; H; Hessel; the three remaining Kharuuni regions; and the plainest one — if the Meridian falls and the Meter survives, somebody still owns the Spindle.
+For expansions, deliberately unfinished: the Reach's builders and Veyra's (`SECRETS.md` §4); whether a damper works without an aquifer (`KHARUUN.md` §5); what answers in an empty hall; H; Hessel; the three remaining Kharuuni regions; and the plainest one — if the Meridian falls and the Meter survives, somebody still owns the Spindle. The three new worlds address consent through civic practice, research and aristocratic duties, without explaining those old open threads. See [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) for all five independent acts and the gated overarching design.
+
+## Cinematic scene placement
+
+[Galactic narrative and cinematic master](../GALACTIC_NARRATIVE_CINEMATICS.md) now maps actual local mission decisions to earned opt-in scenes. Every cue preserves this revelation timeline and should be reviewed against the actual registered story state. Existing accepted narrative gates are unchanged; no cinematic is a new source of secret or gameplay state.

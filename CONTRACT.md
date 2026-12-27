@@ -80,16 +80,23 @@ Main uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique 
 - Optional hooks include `load`, `unload`, `regions`, `campaign`, `relight` and `fence`. A surface can expose `terrain(x, z)` for static hangar placement before active collision is mounted. Kharuun uses them for the local scene, settlements and campaign. The optional `launchClamp` preserves Veyra’s pre-ascent altitude.
 - `registerOrbit({ zone, name, ...hooks })` registers an orbital environment. `init` builds persistent content at boot. `load` and `unload` acquire and release zone resources on crossings. `refresh` also runs on same-zone respawns. `update`, `ambient` and `chart` supply local updates, traffic and map data. Chart destinations may supply an `arrival` position for the skip drive, such as a terminal approach. The existing Veyra orbit keeps its `space` key and re-arms capital vessels through `refresh`.
 - `localCampaignFor(zone)` resolves the local campaign, if any. Its update and presentation hooks take over from the main campaign while the zone is active. Existing campaign state remains under its original format 2 keys.
-- `zoneRoot(zone)` provides a scene group. `addProvider` and `setFloor` return cleanup callbacks for zone-scoped collision and terrain. Kharuun tears both registrations down with its surface scene. A dedicated Kharuun orbit remains a separate milestone; the shared vehicle ownership foundation is described below.
+- `zoneRoot(zone)` provides a scene group. `addProvider` and `setFloor` return cleanup callbacks for zone-scoped collision and terrain. Kharuun tears both registrations down with its surface scene. Kharuun now has a registered orbit; further local worlds register independent callbacks. The shared vehicle ownership foundation is described below.
 
 ## Universe modularity (owner, 2026-12-26)
 A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, section 7; the milestone that applies it is in `ROADMAP.md`, "Extensible universe architecture").
 
-- Shared gameplay systems stay separate from planet content. Three planets (Veyra, Kharuun, Elyndra) are the starting scope, not a limit: adding a planet, moon or station should mostly mean new content modules, configuration, registrations and assets, not edits across shared systems.
+- Shared gameplay systems stay separate from planet content. Five planets (Veyra, Kharuun, Elyndra, Chandra and Habes) are the starting scope, not a limit, under the [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md): adding a planet, moon or station should mostly mean new content modules, configuration, registrations and assets, not edits across shared systems.
 - The shared code is to support, step by step: planet and destination registration, regions and settlements, orbital environments, interplanetary travel, independent campaigns and cross-campaign dependencies, local and interplanetary factions, NPCs, species and companions, vehicles and ships, commerce and regional economies, missions, encounters and activities, planet-specific assets and environment, persistent player and world state.
 - Prefer registries, factories, shared services, configurable data and explicit interfaces (as `registerMerchant`, `registerGood`, `registerMarket` and `setFloor` already are) over copied implementations or new `if (zone === 'kharuun')` style branches. Do not add a new hardcoded planet branch to a shared system where a registration would do.
 - New planet-specific saved state goes under its own key (`G.flags.kharuun` is the pattern), optional, so format 2 saves without it still load.
 - No speculative engine rewrite or general framework: each architectural change must answer a demonstrated project need, keep old saves, the campaign, phone and desktop play and the budgets.
+
+### Five-world integration rules (owner-approved scope, consequence schema proposed)
+
+- Preserve format-2 old saves, existing Veyra `veyraCampaign`, `ug`, `arc.valech`, Kharuun flags and shared roster/commerce/relationship keys. New records are optional, planet-scoped, independently validated and bounded. Never infer a completed campaign from an absent or invalid saved record, and never use the Zenith sandbox as campaign state. No new save version or duplicate RPG/vehicle engine is approved.
+- Independent campaigns cannot require another planet’s main story, Hush progression, affiliation or owned property. Each registered destination offers a normal public route, safe local recovery, neutral basic services, and proper scope of map/collision/asset lifecycle. Check unique stable identifiers, entry radii/anchor approaches and cross-zone save/return.
+- Local factions should keep local scopes until actual membership registration needs justify shared extension; four global factions, rank contracts and mutual exclusions are preserved. Local government approval is not personal membership. Do not silently apply Veyra political effects to offworld civilians.
+- [Convergence consequence matrix](docs/GALACTIC_CAMPAIGNS.md#cross-campaign-consequence-matrix) is a design-only contract. Future pure read-only local adapters validate committed facts and permission; crossworld summaries do not mutate the source flags, expose protected knowledge, duplicate inventory/ownership, or revoke normal travel. Proposed optional `flags.convergence` is not a currently implemented schema. Implementation and release still gated by roadmap and owner scope.
 
 ### Registered ground vehicle foundation (partial)
 
@@ -114,3 +121,13 @@ Phase I additions are planet-specific Veyra data using existing city/transport/w
 ### Zenith station extension
 
 A registered dock place may supply a facility-specific `flightPath(vehicle, place, departing)` returning world-space vector waypoints. Absent the hook, the shared dock/launch controller is unchanged. Zenith uses it to clear the existing Spindle canopies without moving its registered mouth or pads. Station shops use the shared merchant registry; optional `recipes` entries name existing crafting IDs and require the craft service. Sandbox fixture flags are passed explicitly to data/rule adapters; never swap the live campaign state, save slot, economy or progression to run a test. See [Zenith activity and acceptance](docs/ZENITH_EXCHANGE.md).
+
+### Optional landing restrictions
+
+A registered surface may define `landable(x,z,height)`; returning false denies voluntary aircraft landing through the shared controller. Other worlds retain prior behavior. This permits ocean worlds to distinguish an actual dry landing surface from underlying seabed collision.
+
+A shared orbital operation can opt into `peaceful: true`: arrival near the authored recovery site advances its secure stage without creating interceptors. Its slow-flight recovery and docked, reward-once turn-in still use the normal scoped ledger. Omitted or false preserves the existing encounter behavior.
+
+## Optional mission cinematic presentation
+
+G.api.cinematic.register/play/seen/cancel accepts bounded, declarative namespaced local-zone cues. See [cinematic contract](docs/CAMPAIGN_CINEMATICS.md). Presentation can never be a chapter/quest/ending gate or reward path; commit gameplay checkpoints before the optional offer. Freeze current simulation and use a separate bounded live camera or unchanged viewpoint; no alternate worlds, assets or render target. The optional flags.cinematicSeen Format-2 array is bounded and sanitized independently, never mission state. Historical playable prologue remains distinct.
