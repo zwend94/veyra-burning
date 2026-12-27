@@ -4,7 +4,8 @@ Newest first. "Live" means on `main`.
 
 ## Unreleased on feature/urban-densification
 
-- Owner-approved 13-step sequence prioritizes Phase I densification, then the cinematic prologue; no prologue implementation.
+- Owner-approved 13-step sequence prioritizes Phase I densification, then the cinematic prologue; no prologue implementation on this branch.
+- Mounted Exchange neighborhood prototype: widened boulevard and crossing, six solid street blocks, an actual provisions merchant, guarded elevated promenade, map footprint and local navigation. Deterministic checks passed; hardware/browser acceptance and comparative screenshots still pending.
 
 ## 2026-12-26, live: Connected World (PR #58)
 
