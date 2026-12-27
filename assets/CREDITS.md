@@ -86,3 +86,18 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.
+
+<!-- Zenith and metropolitan modular kit; source and exact metadata in manifest. -->
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `interiors/zenith-retail-counter.glb` | Zenith luxury shop module | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `interiors/zenith-restaurant-bar.glb` | Zenith curved bar | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `interiors/zenith-dining-booth.glb` | Zenith dining booth | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `interiors/zenith-berth-suite.glb` | Zenith premium suite furnishings | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `props/zenith-game-console.glb` | Zenith holographic game table | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `buildings/zenith-gallery-gate.glb` | Zenith gallery entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `props/zenith-concourse-barrier.glb` | Zenith concourse light barrier | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `props/metro-sidewalk-service.glb` | Sidewalk amenity island | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `environments/metro-transit-platform.glb` | Transit platform pavilion | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `buildings/metro-corner-storefront.glb` | Corner store shell | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+| `buildings/metro-civic-colonnade.glb` | Civic colonnade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |

@@ -96,6 +96,26 @@ export const SETS={
       ['table-set',[2.1,0,.2],.3,1,[2.2,3,2]],['dockhand',[.55,0,-.35],-.5,1,[.65,1.75,.5],'Work']],
     blocks:[[-3.2,1.2,-3.3,-1.05],[1,3.2,-.8,1.3],[.2,.9,-.7,0]]
   },
+  zenithRetail:{
+    name:'Zenith / luxury retail and restaurant',camera:[0,7,0,-.04],room:[-12,12,-10,10],sky:'studio',
+    assets:[['zenith-retail-counter',[-5,0,-5],0,1,[9,4,3.01]],['zenith-restaurant-bar',[5,0,-5],0,1,[5.64,2.82,2.62]],
+      ['zenith-dining-booth',[7,0,1],-.2,1,[4,2.5,2.22]],['zenith-gallery-gate',[0,0,-.8],0,1,[8,5,1.61]]],
+    blocks:[[-9.5,-.5,-6.95,-6.25],[-8.2,-5.6,-4.8,-4],[-4.4,-1.8,-4.8,-4],
+       [2.15,7.85,-6.4,-3.63],[5,9,-.7,1.65],[-4,-2.92,-1.55,-.05],[2.92,4,-1.55,-.05]]
+  },
+  zenithLeisure:{
+    name:'Zenith / suite, games and concourse',camera:[0,6.3,0,-.08],room:[-11,11,-10,10],sky:'studio',
+    assets:[['zenith-berth-suite',[-5.5,0,-4.5],0,1,[7.03,2.5,5]],['zenith-game-console',[3.5,0,-2],0,1,[2.5,2,1.6]],
+      ['zenith-concourse-barrier',[3.5,0,-6],0,1,[8,3,.5]]],
+    blocks:[[-8.75,-5.1,-7,-4.08],[-4,-2,-6.95,-5.9],[-4.2,-2,-4.45,-3.7],[-9,-6.3,-3.4,-2], [2.25,4.75,-2.8,-1.2],[-.5,7.5,-6.25,-5.75]]
+  },
+  metroAmenities:{
+    name:'Veyra / civic arcade and transit amenities',camera:[0,10,0,-.04],room:[-13,13,-10,13],sky:'veyra',
+    assets:[['metro-corner-storefront',[-7,0,-4],0,1,[8.03,5,8.03]],['metro-civic-colonnade',[3.5,0,-7.8],0,1,[12,5.76,3.74]],
+      ['metro-transit-platform',[4,0,-1],0,1,[12,4.19,5.02]],['metro-sidewalk-service',[-4,0,4],0,1,[4.37,1.75,1.52]]],
+    blocks:[[-11,-10.7,-8,0],[-11,-3,-8,-7.7],[-10.85,-7.8,-.55,.05],[-2.95,-2.65,-7.8,-4.7],
+      [-2.5,-1.7,-9.7,-8.9],[3.17,3.83,-9.7,-8.9],[8.63,9.37,-9.7,-8.9],[-2,10,-3.5,-2.95],[-6.4,-4.35,3.3,4.05],[-3.8,-2,3.25,4.05]]
+  },
   station:{
     name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
     // Four of the ring's eight segments, to show the join and the open side.
