@@ -33,17 +33,39 @@ require('./lib.cjs').run(async p=>{
     },{re:re?re.source:null,dist,max});
   };
   const requireWalk=async(re,dist,max)=>{if(!await walk(re,dist,max))throw Error('ordinary walking did not reach '+re+': '+JSON.stringify(await state()));};
-  async function action(key,act){
+  async function action(key,act,hold=.08){
     if(!touch){await p.evaluate(k=>{B.tap(k);B.sim(.12);},key);return;}
     const e=p.locator('[data-act="'+act+'"]:visible');if(!await e.count())await p.locator('.touch-more').click();
-    await p.evaluate(act=>{
+    await p.evaluate(({act,hold})=>{
       const el=document.querySelector('[data-act="'+act+'"]'),r=el.getBoundingClientRect(),t=new Touch({identifier:8,target:el,clientX:r.x+r.width/2,clientY:r.y+r.height/2});
-      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));B.sim(.08);
+      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));B.sim(hold);
       el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));B.sim(.1);
-    },act);
+    },{act,hold});
   }
   const face=()=>p.evaluate(()=>{const {G,P}=VB,m=B.mk();for(let i=0;i<12;i++){const x=m.pos.x-P.pos.x,z=m.pos.z-P.pos.z,a=Math.atan2(-x,-z),d=Math.atan2(Math.sin(a-P.camYaw),Math.cos(a-P.camYaw));B.look(-d/(.0022*G.sens),0);B.sim(.08);if(Math.abs(d)<.09)break;}});
-  if(mode==='sanctuary'){
+  if(mode==='blade'){
+    await stage(1,3,{bladeStep:1},'hollow');
+    await p.evaluate(()=>{VB.G.flags.blade=0;VB.missions.callingJump(0,4);});
+    await p.sim(.2);await requireWalk(/Take the stillblade/,3.4,100);await action('KeyE','act');await p.sim(.2);
+    const frame=await p.evaluate(async()=>{const R=await import('/js/rpg.js');return {blade:VB.G.flags.blade,frame:R.equippedItem('frame')?.id,uid:R.equippedItem('frame')?.uid,obj:B.obj()};});
+    console.log('FIRST BLADE',JSON.stringify(frame));p.ok(frame.blade&&frame.frame==='blade_frame_standard'&&/light cut/i.test(frame.obj),'taking the real blade awards and equips the original starter frame once');
+    if(touch){for(let i=0;i<5&&await p.evaluate(()=>VB.P.weapon!==3);i++)await action('Digit4','missile');}
+    else await action('Digit4','missile');
+    await p.sim(.45);
+    if(touch)await action(null,'fire',.06);else await p.evaluate(()=>{B.mouse(0,true);B.sim(.05);B.mouse(0,false);B.sim(.4);});
+    await p.sim(.35);p.ok((await state()).act1.bladeCut===1,'drawn ribbon performs real ordinary-input light cut');
+    if(touch)await action(null,'aim',.5);else await p.evaluate(()=>{B.mouse(2,true);B.sim(.5);B.mouse(2,false);B.sim(.1);});
+    await p.sim(.15);p.ok((await state()).act1.bladeGuard===1,'ordinary guard practice advances to the original salvage encounter');
+    await p.shot('act1-first-blade-'+(touch?'touch':'desktop'));
+    // This local checkpoint stages the already-existing salvage victory.
+    // Full original quest traversal is independently tested by hush.cjs.
+    await p.evaluate(()=>{VB.spawnAt('sump');VB.missions.callingJump(0,6);});await p.sim(.25);
+    await requireWalk(/Speak to the grate/,3.4,100);await action('KeyE','act');await say();
+    await requireWalk(/Ask about the ribbon/,3.4,60);await action('KeyE','act');await say(/Try Listener teal/);
+    await p.sim(.2);
+    const done=await p.evaluate(async()=>{const R=await import('/js/rpg.js');return {story:VB.G.story,flags:VB.G.flags.act1,color:R.currentBladeColor().id,uid:R.equippedItem('frame')?.uid,hushQ:VB.G.flags.hushQ};});console.log('FIRST BLADE DONE',JSON.stringify(done));
+    p.ok(done.story===2&&done.flags.bladeTone==='teal'&&done.color==='teal'&&done.uid===frame.uid&&done.hushQ===1,'tone selection preserves frame and finishes the actual main story gate');
+  } else if(mode==='sanctuary'){
     await stage(4,4,{sanctuaryStep:1},'tacet');await requireWalk(/Talk to Keeper Ilse/,3.3);await action('KeyE','act');await say();
     p.ok((await state()).act1.sanctuaryStep===2,'Ilse’s original interaction advances the actual revised sanctuary');
     await requireWalk(null,7,100);await face();await action('KeyF','push');await p.sim(.25);
