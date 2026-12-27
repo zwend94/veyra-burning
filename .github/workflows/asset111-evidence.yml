@@ -1,0 +1,44 @@
+name: Exact asset placement acceptance evidence
+on:
+  push:
+    branches: [audit/asset-111-current-main]
+permissions:
+  contents: read
+jobs:
+  scoped:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [budget-phone, budget-desktop, zenith-desktop, zenith-touch, metro]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H, tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          CHECK: ${{ matrix.check }}
+          VB_JOBS: '1'
+        run: |
+          case "$CHECK" in
+            budget-phone) node tests/budget.cjs phone ;;
+            budget-desktop) node tests/budget.cjs desktop ;;
+            zenith-desktop) node tests/zenith-commercial.cjs ;;
+            zenith-touch) node tests/zenith-commercial.cjs touch ;;
+            metro) node tests/metro.cjs ;;
+          esac
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: acceptance-${{ matrix.check }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
