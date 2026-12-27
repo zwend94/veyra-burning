@@ -71,6 +71,8 @@ addEventListener('keydown', e => {
   const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
   e.stopPropagation();
   if (e.code === 'Tab') return;
+  // Text entry in the map is not a flight/map hotkey. Keep Escape as the usual back action.
+  if (e.target.tagName === 'INPUT' && ['text','search'].includes(e.target.type) && e.code !== 'Escape') return;
   if (e.target.tagName === 'SELECT' && e.code !== 'Escape') return;
   const early = s.kind !== 'title' && performance.now() - s.t0 < 180;
   const range = e.target.tagName === 'INPUT' && /Arrow(Left|Right)/.test(e.code);

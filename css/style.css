@@ -764,3 +764,12 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
   body.touch[data-mode="fly"] .msgs { --msg-top: 102px; }
   body.touch[data-mode="fly"] .msgs .banner.subtitle[hidden] + .toasts { margin-top: 0; }
 }
+
+/* Optional destination search lives inside the existing list sheet. Do not cover the chart or active objective lane. */
+.map .destination-find { display:flex; gap:6px; flex:0 0 auto; align-items:center; }
+.map .destination-search { min-width:0; width:100%; min-height:40px; box-sizing:border-box; padding:7px 10px; font:inherit; color:var(--noir-text); background:var(--noir-background); border:1px solid var(--noir-line); border-radius:5px; }
+.map .destination-search::placeholder { color:var(--noir-muted); opacity:1; }
+.map .destination-search:focus-visible { outline:2px solid var(--noir-navigation); outline-offset:1px; }
+.map .destination-find .btn { flex:none; min-height:40px; }
+.map .destination-empty { margin:2px 6px; color:var(--noir-text); font-size:14px; }
+.map .panel-list[data-sheet="shut"] :is(.destination-find,.destination-empty) { display:none; }
