@@ -29,6 +29,30 @@ The arcade courses are playable rendered perspective simulations in the existing
 
 The corrected isolated static shell contains 6 mesh draws, 4,716 triangles and 248 authored collision boxes, including the concourse, canopy, rooms and crown but excluding the original orbital field, market frames/cargo/price boards, player, crowd and leased dressing. This is a local deterministic geometry measurement, not renderer or phone acceptance.
 
+## Permanent gameplay integration hub
+
+Independent `feature/zenith-gameplay-hub`, initially stacked on #100's interior storefront correction. This expands the existing civil station, not the orbital registry or save format. The owner's master development order is unchanged. All eleven vendors stay on the continuous arrival floor.
+
+| District | Real connected floor | Shared live access |
+|---|---:|---|
+| The Undercurrent | −24 m | Independent development fixture, character status, skills, gear and inventory |
+| The Meridian | −12 m | Global contracts and earned claim UI, factions/relationships, journal/codex, galactic map |
+| The Exchange | 0 m | Both landing pads, Spindle sky elevator, eleven original interior merchants, tools, crafting, repair, fleet and garage showroom |
+| The Crown | +12 m | Existing original games/arcades, Undertow, berth, Crown Suite and safehouse systems |
+| The Grand Concourse | +60 m | Panoramic glass, reusable desk fixtures, navigation, integration index and visitor directory |
+
+The rear physical elevator spine pairs adjacent deck doors (eight directed transitions). Ordinary walk paths, guarded local lifts, floor-labelled HUD, and waypoint lift routing use the same coordinate data. The original Gallery lift remains available between Exchange and Crown. All floors preserve the station's original registration, spawn and recovery. The lower expansion is enclosed below the station; the top gallery sits over the former shipyard crown, never crossing the +Z docking mouth. Existing near-only asset leasing dresses new council/maintenance desks with reusable consoles and keeps the four-model/12-draw cap.
+
+### Coverage and future PR contract
+
+`HUB_COVERAGE` in `js/zenith-hub.js` is the machine-readable source-backed registry, displayed from the Grand Concourse. Each mechanic has source, district, status, prerequisite and verification reference. “Live” means an existing production entry point; it does not mean every prerequisite is waived or every screen newly created. “Fixture” means explicitly disposable practice, not real campaign advancement. “External” records location-/canon-sensitive systems and their native acceptance tests. The registry includes shared flight/ground travel, commerce/crafting/gear/progression, factions/relationships, missions and narrative, property, games, asset lifecycle, environmental simulation and local encounters. Do not substitute a duplicate simulation for an external system.
+
+All future gameplay PRs must assess this registry: either connect an existing API into an appropriate district, add a safe explicit-state fixture, or document a reason the feature must remain where it is implemented. The Grand Concourse is the expansion point for compatible future systems. Never generate artificial rewards, copy the player's live saved state into the fixture, or expose locked Hush/campaign decisions. Production quest, source-world diplomacy, faction joining, regional jobs, physical ground driving, mining, orbital encounters, native discovery/cinematics and local terrain traversal remain with their original registered places. The public contracts screen collects only genuinely completed shared contract progress, never a station-specific bypass.
+
+### Acceptance at this checkpoint
+
+Deterministic tests construct the actual station meshes and collision, drive ordinary `moveBody` walks between both lift doors and every one of 13 new desks; all 20 ordered distinct floor pairs route via adjacent doors, stale/off-level/flight/frozen callbacks refused, five district visitor supports and top glazing collision checked. Every registry source file exists; original commerce, saved property, fixtures and docking path tests remain. Hardware browser fixture extended to actual lift input, contract/skills/index screens and all eleven stores; `tests/budget.cjs` now samples the three added decks with real GLB checks and unchanged budget ceilings. No browser or hardware acceptance is implied.
+
 ## Sandbox boundary
 
 The sandbox allocates fresh in-memory data on each opening and disposes it on close/reset. It has no campaign snapshot reference, disk handle, import/export or canonical payout authority. Normal production APIs that close over globals cannot be invoked by temporarily replacing the live game; use explicit state adapters instead. `relations.nudge` can take fixture flags, `joinBlockFor` takes an explicit player state, and companion choices use the real campaign state validator without running live jobs/entities. The development bench's membership and companion data exercises are not actual campaign actions. Practice races, simulator bests and reward callbacks never reach campaign save state. The normal game can still autosave its own unmodified campaign while a fixture is open.
