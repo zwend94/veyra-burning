@@ -2,6 +2,7 @@
 // Keep the format number at 2 and only add optional fields: builds already in use refuse any other number, and their players would lose the slot from view.
 import { cleanMods, cleanFleet } from './fleet.js';
 import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
+import { cleanOrbitalOps } from './orbital-ledger.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
@@ -76,6 +77,7 @@ export function upgrade(o, ships) {
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.
   const localStep = (record, max, choices) => {

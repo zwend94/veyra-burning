@@ -29,6 +29,23 @@ const { open } = require('./lib.cjs');
         await settled();
       };
 
+      const travel = async (name, expectedZone) => {
+        const ship = G.veh;
+        G.api.openMap();
+        await wait(220);
+        const row = [...document.querySelectorAll('.places li')].find(li => li.querySelector('b')?.textContent === name);
+        const button = [...(row?.querySelectorAll('button') ?? [])].find(b => /skip drive/i.test(b.textContent));
+        if (!button) throw new Error(`Missing skip offer for ${name}`);
+        button.click();
+        await wait(300);
+        for (let i = 0; i < 900 && G.skip; i++) {
+          step(1 / 60);
+          if (i % 30 === 0) await wait(0);
+        }
+        if (G.skip || G.zone !== expectedZone || G.veh !== ship || ship.zone !== G.zone) throw new Error(`Skip to ${name} did not carry the same craft into ${expectedZone}`);
+        zones.push(G.zone);
+        activeRoots.push(Object.keys(roots).filter(zone => roots[zone].visible));
+      };
       enter(G.vehicles.find(v => v.owned));
       G.api.toSpace();
       await settled();
@@ -52,6 +69,8 @@ const { open } = require('./lib.cjs');
       VB.ui.close();
       G.frozen = false;
 
+      await travel('Kharuun', kharuun.orbit);
+      const tender = G.places.some(p => p.zone === kharuun.orbit && p.id === 'dry-measure' && p.pads.length > 0);
       G.veh.pos.copy(kharuun.center);
       G.veh.pos.z += kharuun.entryRadius - 10;
       await crossBoundary();
@@ -61,6 +80,7 @@ const { open } = require('./lib.cjs');
       G.veh.vel.set(0, 0, 0);
       await crossBoundary();
       const unloaded = !nimPresent();
+      await travel('Veyra', veyra.orbit);
       G.veh.pos.copy(veyra.center);
       G.veh.pos.y += veyra.entryRadius - 10;
       await crossBoundary();
@@ -78,18 +98,18 @@ const { open } = require('./lib.cjs');
       const floor = groundAt(0, 20, 0);
       VB.setZone('city');
       const extraHidden = !roots['test-orbit'].visible;
-      return { zones, activeRoots, calls, dockCourse, extraRoot, extraHidden, floor, offered, loaded, unloaded, orbit: orbitFor('space')?.name, destinations: destinationsFrom('space').map(p => p.id) };
+      return { zones, activeRoots, calls, dockCourse, extraRoot, extraHidden, floor, offered, loaded, unloaded, tender, orbit: orbitFor('space')?.name, destinations: destinationsFrom('space').map(p => p.id) };
     });
-    assert.deepEqual(result.zones, ['space', 'kharuun', 'space', 'city']);
+    assert.deepEqual(result.zones, ['space', 'kharuun-orbit', 'kharuun', 'kharuun-orbit', 'space', 'city']);
     assert.deepEqual(result.activeRoots, result.zones.map(zone => [zone]));
     assert.equal(result.orbit, 'Veyra orbit');
     assert.deepEqual(result.calls, ['load', 'unload']);
     assert.ok(result.extraRoot && result.extraHidden);
     assert.equal(result.floor, 14);
     assert.ok(result.dockCourse.distance < 1e-6, `Cinder Dock skip plots the terminal approach from the chart: ${JSON.stringify(result.dockCourse)}`);
-    assert.deepEqual(result.destinations, ['veyra', 'kharuun']);
+    assert.deepEqual(result.destinations, ['veyra'], 'only local planets allow positional descent');
     assert.ok(result.offered.includes('Veyra') && result.offered.includes('Kharuun'));
-    assert.ok(result.loaded && result.unloaded);
+    assert.ok(result.loaded && result.unloaded && result.tender);
     console.log('ok    both registered destinations appear and Kharuun loads and unloads on the round trip');
   } finally {
     await browser.close();

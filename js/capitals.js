@@ -739,7 +739,34 @@ function wreck() {
   return S.out(440);
 }
 
-const BUILD = { dreadnought, frigate, carrier, station, relay, wreck };
+// Kharuun's water tender is a broad work frame, not a painted Veyran carrier.
+function tender() {
+  const S = new Ship(716, 20);
+  const P = { a: 0x9b876a, b: 0x6a817d, c: 0x4b4a42, t: 0xab5742, g: 0x9fe2d2, win: [0xffd299, 0x96e4d7] };
+  // The docking corridor occupies z=-88..65 at y=-48; tanks are above it.
+  S.solid(0, 5, 0, 122, 18, 284, P.c);
+  S.solid(0, 41, -130, 66, 24, 48, P.a);
+  S.windows('-z', -154.1, -28, 28, 38, 46, 5, 3, .85, P.win);
+  for (const x of [-56, 56]) {
+    for (const z of [-76, 9, 94]) {
+      S.zcyl(x, 30, z, 25, 25, 58, P.a, { seg: 14 });
+      S.col(x, 30, z, 45, 45, 59);
+      for (const k of [-28, 28]) S.tor(x, 30, z + k, 25, 2.2, P.b, { seg: 20, rs: 5 });
+      S.bar([x, 55, z - 24], [x, 55, z + 24], 1.1, P.g, { glow: 1.5 });
+    }
+    S.solid(x, 5, 134, 42, 36, 46, P.b);
+    S.nozzle(x, 5, 157, 17, 29, P, 0x86dacc);
+    S.bar([0, 17, -125], [x * 1.8, 17, -125], 4, P.b);
+    S.box(x * 1.8, 17, -125, 3, 3, 3, P.g, { glow: 2 });
+  }
+  const dock = buildDock(S, -49, 30, P, 'tender');
+  // The existing dock template's public-room NPC names belong to Cinder.
+  // Keep its walk plan and use only our local dispatch and hangar handles.
+  dock.spots = {};
+  return S.out(360, dock);
+}
+
+const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender };
 export function buildCapital(type) { return BUILD[type](); }
 
 // ---------------------------------------------------------------- asteroids

@@ -186,13 +186,14 @@ export function openHangar(tab = 'fleet') {
       $('h3', '', body, title); const list = $('div', 'list', body);
       for (const id of Object.keys(MODS).filter(id => MODS[id].slot === slot)) {
         const m = MODS[id], on = c.mods[slot] === id, have = !m.price || G.mods.includes(id), price = modPrice(id), card = $('div', 'card' + (on ? ' on' : ''), list);
-        const b = $('b', '', card); $('span', '', b, m.name); $('span', '', b, on ? 'Fitted' : have ? 'Owned' : `${price} cr`);
+        const b = $('b', '', card); $('span', '', b, m.name); $('span', '', b, on ? 'Fitted' : have ? 'Owned' : m.earned ? 'Dispatch reward' : `${price} cr`);
         $('p', '', card, m.desc); const dl = !on && delta(view.sel, id); if (dl) $('small', 'delta', card, dl);
         const act = button(card, on ? 'Fitted' : have ? 'Fit' : 'Buy and fit', 'btn small', 'mod-' + id, () => {
           if (act.disabled) return; if (!have) { if (!spend(price)) return; G.mods.push(id); } else audio.sfx('ui');
           c.mods[slot] = id; if (view.sel === G.ship) refit(); G.api.save(); draw();
         });
-        act.disabled = on || (!have && G.credits < price);
+        act.disabled = on || (!have && (!!m.earned || G.credits < price));
+        if (!have && m.earned) $('small', '', card, m.earned);
         act.onfocus = act.onpointerenter = () => { view.try = { ...c, mods: { ...c.mods, [slot]: id } }; side_(); }; act.onblur = act.onpointerleave = () => { view.try = null; side_(); };
       }
     }

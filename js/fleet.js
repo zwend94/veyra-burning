@@ -1,6 +1,7 @@
 // The player's fleet: each owned ship's paint, pattern and fitted modules, and the flight numbers they give. Pure logic, no engine imports.
 
 import { facilityAccess } from './access.js';
+import { operationStage } from './orbital-ledger.js';
 import { ownsShip, grantShip } from './vehicle-state.js';
 
 // Colours a ship can be painted, as [name, hex]
@@ -29,6 +30,7 @@ export const MODS = {
   ablative: M('armour', 'Ablative skin', 2000, 'A fifth more hull and a little more shield, for a touch of top speed.', { mul: { hull: 1.2, shield: 1.15, max: .97 } }),
   bay: M('utility', 'Empty bay', 0, 'Room for a sandwich.'),
   cargo: M('utility', 'Cargo pod', 1800, 'Eight more units of trade goods in the hold.', { add: { hold: 8 } }),
+  surveyCradle: M('utility', 'Survey cradle', 1900, 'Dry Measure licence. Four more hold units and a longer sensor lock.', { earned: 'Return Dry Measure’s missing manifest.', add: { hold: 4 }, mul: { lockRange: 1.18 } }),
   scanner: M('utility', 'Long scanner', 2100, 'Missile lock comes faster and from further away.', { mul: { lock: .55, lockRange: 1.45 } }),
   rack: M('utility', 'Extra missile rack', 2400, 'Four more missiles.', { add: { missiles: 4 } }),
   patcher: M('utility', 'Field patcher', 1900, 'Out of a fight the hull mends itself to four fifths, not half.', { add: { patch: .3 } }),
@@ -93,7 +95,13 @@ export function shipOffer(state, definitions, type, facility, quote = k => defin
   if (venues != null && (!Array.isArray(venues) || !venues.includes(facility ? `${facility.zone}/${facility.id}` : ''))) {
     return { listed: false, ok: false, why: 'Not sold at this facility.' };
   }
-  const price = quote(type);
+  const listPrice = quote(type), local = facility?.shipyard?.[type];
+  // A negotiated region/faction rebate never withholds the normal public offer.
+  if (!Number.isSafeInteger(listPrice) || listPrice <= 0) return { listed: true, ok: false, why: 'Price unavailable.' };
+  const factor = local?.factor, operation = local?.operation;
+  const discounted = Number.isFinite(factor) && factor >= .5 && factor < 1 && facilityAccess(local.access, state).ok &&
+    (!operation || Array.isArray(operation) && operation.length === 2 && operationStage(state.flags, ...operation) === 4);
+  const price = discounted ? Math.floor(listPrice * factor) : listPrice;
   if (!Number.isSafeInteger(price) || price <= 0) return { listed: true, ok: false, why: 'Price unavailable.' };
   const own = ownsShip(state, type), access = facilityAccess(d.sale?.access, state);
   const why = own ? 'Already owned.' : !access.ok ? access.why :

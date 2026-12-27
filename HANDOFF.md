@@ -1,5 +1,11 @@
 # Connected World development handoff
 
+## Fleet and orbital expansion checkpoint
+
+This branch, `feature/fleet-orbital-expansion`, is based on deployed main `df426cf`; it is not deployed. Parallel master step 6 ships a distinct registered Kharuun orbit, the original Dry Measure tender with a public hangar, two intercept/recover/return dispatches, independent mining/survey, hull rebates and an earned utility fitting. [Play instructions, integration notes and hardware acceptance](docs/FLEET_ORBIT.md); [observed tests](QA_REPORT.md#fleet-and-orbital-expansion-checkpoint). Do not merge or deploy; earlier campaign and browser gates remain in force.
+
+
+
 Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
 
 Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
