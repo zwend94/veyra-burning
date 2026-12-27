@@ -88,3 +88,5 @@ Prologue (step 5, not started): when separately in scope, test the complete open
 ## Latest independent browser evidence
 
 [Audit coverage and outstanding checks](INDEPENDENT_AUDIT_FINDINGS.md)
+
+For hosted testing, follow the [tool-specific environment and main synchronization protocol](../QA_REPORT.md#hosted-development-test-protocol).
