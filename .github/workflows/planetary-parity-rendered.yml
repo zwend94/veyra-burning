@@ -1,0 +1,107 @@
+name: Planetary parity rendered evidence (review only)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened]
+permissions:
+  contents: read
+concurrency:
+  group: planetary-parity-rendered-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  evidence:
+    name: Rendered ${{ matrix.world }}
+    if: github.head_ref == 'audit/planetary-parity-rendered-acceptance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - world: kharuun
+            selectors: kharuun
+          - world: elyndra
+            selectors: elyndra-desktop elyndra-phone
+          - world: chandra
+            selectors: chandra-travel chandra-touch
+          - world: habes
+            selectors: habes-browser
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the game under test to exact PR 114 checkpoint
+        run: |
+          set -eu
+          git log -1 --format='Review synthetic commit %H, tree %T'
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
+          git checkout --detach 68a2a3ffc5b656aaab8efb8567a5383cb388979a
+          test "$(git rev-parse HEAD)" = '68a2a3ffc5b656aaab8efb8567a5383cb388979a'
+          test "$(git rev-parse HEAD^{tree})" = '9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff'
+          mkdir -p ci-results
+          git log -1 --format='Exact game commit %H, tree %T' | tee ci-results/source.txt
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned software Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Execute existing targeted planetary browser fixtures
+        env:
+          SELECT: ${{ matrix.selectors }}
+        run: |
+          set +e
+          node tests/suite.cjs --tier=2 $SELECT --json > ci-results/tier2.json
+          rc=$?
+          cat ci-results/tier2.json
+          git diff --exit-code -- tests/baseline.json || exit 1
+          exit "$rc"
+      - name: Capture missing regional rendered views
+        if: always()
+        env:
+          WORLD: ${{ matrix.world }}
+        run: |
+          node <<'JS'
+          const {open}=require('./tests/lib.cjs');
+          const locations={
+            kharuun:['glass','redscar','irongrave'],
+            elyndra:['crownwater','verdant-reach','shattered-coast','skyroot-highlands','silent-basin','drowned-archive'],
+            chandra:['chandra-lakecrest','chandra-orchard'],
+            habes:['aulren-terrace','tessivar-quay','silverfall','quiet-isle']
+          };
+          (async()=>{
+            const world=process.env.WORLD, [browser,page]=await open({w:960,h:540,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+            try{
+              await page.startHalden();
+              const renderer=await page.evaluate(()=>{const gl=VB.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null});
+              console.log('Software renderer:',renderer);
+              for(const id of locations[world]){
+                const result=await page.evaluate(([world,id])=>{VB.spawnAt(id,world);VB.step(1/60);VB.draw();return {zone:VB.G.zone,last:VB.G.last,mode:VB.G.mode,resources:VB.renderer.info.render};},[world,id]);
+                if(result.zone!==world||result.last!==id||result.mode!=='foot')throw Error('Wrong capture context: '+JSON.stringify(result));
+                await page.shot('audit-regional-'+world+'-'+id);
+                console.log(JSON.stringify(result));
+              }
+              if(page.errs.length)throw Error('Uncaught page errors in regional capture');
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Upload source stamp, rendered screenshots and exact verdicts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: planetary-parity-${{ matrix.world }}-${{ github.run_id }}
+          path: |
+            ci-results/
+            tests/shots/summary.json
+            tests/shots/suite.json
+            tests/shots/logs/
+            tests/shots/*.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Evidence limits
+        if: always()
+        run: echo 'Software Chromium only. Regional captures use explicit spawn/recovery fixtures, not proof of full ordinary travel or hardware budgets. Never merge this review-only branch.' >> "$GITHUB_STEP_SUMMARY"
