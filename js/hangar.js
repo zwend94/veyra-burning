@@ -2,7 +2,7 @@
 // Reached from a terminal beside the first pad of every district and station, or from Odessa and Cassius.
 import { THREE, G, V3, Kit, mats, clamp } from './core.js';
 import { zoneRoot, addProvider, groundAt, solid } from './world.js';
-import { VEH, PAINT, buildShip } from './ships.js';
+import { VEH, PAINT, buildShip, carSpec } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
 import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
 import { stat, vendorMul } from './rpg.js';
@@ -205,6 +205,7 @@ export function openHangar(tab = 'fleet') {
       const offer = shipOffer(G, VEH, k, pl, shipPrice); if (!offer.listed) continue;
       const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
+      if(VEH[k].tier)$('small','',card,'Tier '+(VEH[k].tier===2?'II · Professional':'III · Elite')+' · '+VEH[k].kind);
       $('p', '', card, VEH[k].desc); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
@@ -230,7 +231,7 @@ export function openHangar(tab = 'fleet') {
       $('h3','','body','Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
       for(let model=0;model<Cars.MODELS;model++){
         const price=Cars.carBuyPrice(model),card=$('div','card',body);
-        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');
+        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+(d.tier===2?'II · Professional':'III · Elite')+' · '+d.kind+' · '+d.desc);
         button(card,'Purchase for city garage','btn small','buy-car-'+model,()=>done(Cars.buyCar(model,0x792ce8),'Vehicle delivered to city garage')).disabled=Cars.full()||G.credits<price||G.heat>=1;
       }
     }

@@ -17,6 +17,8 @@ import { enterRover, removeVehicle } from './player.js';
 import { makeOwnedGround, recallOwnedGround } from './ground.js';
 import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
+import {createTierGroundDealer,tierGroundMap} from './vehicle-tier-ground.js';
+let tierGroundDealer=null;
 import { registerPlanet } from './universe.js';
 import { placeAssets } from './asset-places.js';
 import { KHARUUN_PLACES } from './khdressing.js';
@@ -75,6 +77,7 @@ function chart() {
   const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap], ['reach','Forgotten Reach','The Wind Ledger and its ancient stone courts.', REACH.square], ...FRONTIER.map(r=>[r.id,r.name,r.blurb,r.square])].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
+  places.push(...tierGroundMap());
   return { places, geo: { ground: kharuunGround(), roads: ROADS, mesas: MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) } };
 }
 
@@ -125,10 +128,12 @@ export function ensureBuilt() {
   models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
   act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
   const F = G.flags.kharuun ||= { step: 0 };
+  tierGroundDealer=createTierGroundDealer();tierGroundDealer.update();
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
+  tierGroundDealer?.dispose();tierGroundDealer=null;
   removeBoxes(); removeFloor(); models?.dispose(); models = null;
   story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
@@ -136,6 +141,7 @@ export function teardown() {
 export function update(dt, cam) {
   if (!built) return;
   models.update(dt, cam); scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+  tierGroundDealer?.update();
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
   story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);
   const F = G.flags.kharuun;
