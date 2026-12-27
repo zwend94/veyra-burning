@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+let denyPool=false;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
-Object.assign(globalThis,{fetch:async url=>new Response(await readFile(url)),document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+Object.assign(globalThis,{fetch:async url=>denyPool&&String(url).includes("civic-plaza-pool.glb")?new Response(null,{status:404}):new Response(await readFile(url)),document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3}=await import('../js/core.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
 const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
@@ -16,7 +17,7 @@ const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave}=await import('../js/rpg.js');
 await import('../js/chandra.js');
 const p=surfaceFor(ZONE),o=orbitFor(ORBIT);
-assert.ok(p&&o);assert.equal(p.orbit,ORBIT);
+assert.ok(p&&o);assert.equal(p.orbit,ORBIT);assert.equal(p.landable(315,45),false);assert.equal(p.landable(...SITES.pad),true);for(let a=0;a<Math.PI*2;a+=.1)assert.ok(height(315+100*Math.cos(a),45+100*Math.sin(a))>=-2.00001,'dry lake rim');
 registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-other',p).zone,ORBIT);
 assert.equal(descentTarget(ORBIT,p.center),p);
 assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
@@ -71,18 +72,27 @@ G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(
 // save-compatible carriage. Walk to the assembly and market through entrances.
 G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
-for(let i=0;i<200&&roots[ZONE].children.length<before+4;i++)await new Promise(r=>setTimeout(r,15));
-assert.equal(roots[ZONE].children.length,before+4,'all four actual shared GLB leases mounted');
+async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
+await waitModels(8,'capital leases and original fixtures mounted');
+p.campaign.update(0,V3(-330,0,185));await waitModels(7,'orchard loaded and capital released');
+p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');
+p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');
 const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
+body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
 walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
 walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
 for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
 }
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
+body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
+body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
 p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
+denyPool=true;p.load();await waitModels(4,'failed capital kit retains original fixtures and fallback');
+p.campaign.update(0,V3(-330,0,185));await waitModels(7,'capital refusal does not suppress Orchard');
+p.unload();denyPool=false;
 o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);
 G.zone=ORBIT;G.mode='foot';G.player={alive:true};G.credits=1000;o.load();
 const desk=[...handles].find(h=>h.label==='Parallax public manifest desk');

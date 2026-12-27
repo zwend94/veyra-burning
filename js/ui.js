@@ -394,7 +394,7 @@ function hud(s) {
 }
 
 // ------------------------------------------------------------- transient messages
-let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
+let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, cancelFade;
 
 // At most three cards are up; the rest wait their turn. A warning does not wait, and bundle() folds a burst of rewards into one card.
 let held = null; const waiting = [];
@@ -451,11 +451,14 @@ function damage(dir) {
 }
 function fade(on, seconds = 0.5) {
   ui.init();
-  clearTimeout(fadeT);
+  cancelFade?.();
   fadeEl.style.transitionDuration = seconds + 's';
   void fadeEl.offsetWidth;
   fadeEl.classList.toggle('on', !!on);
-  return new Promise(res => { fadeT = setTimeout(res, seconds * 1000); });
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { cancelFade = null; resolve(true); }, seconds * 1000);
+    cancelFade = () => { clearTimeout(timer); resolve(false); };
+  });
 }
 
 // ------------------------------------------------------------- conversation / shop

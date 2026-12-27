@@ -1,5 +1,12 @@
 # Veyra release and development handoff
 
+## Owner-approved core release sequence (2026-12-27, 09:45 CST)
+
+Owner explicitly approved #95 → #96 → #94 → #91 with browser and hardware gates deferred (not passed). #95 squash `c55c71d8d6db32246543a47709d24f7653e5ef71`, verified exact source; #96 incremental documentation-only squash `97d6d060fdfcacf9e1ea7a9c037368732065fd9b`; #94 Chandra squash `947326d7d978a543c1c1a886cacfc7fd191ac0df`, verified exact rehearsed tree. #91 is the final sequential release PR carrying this record. Review-only #97 `9f447c5ab6e449462461867fa3eb63e1db2762e1` tree `59b0589609ceb41ab065f9976fc66040e8024dbc` passed 55/55 deterministic jobs, ten targeted checks; final release runtime, tests, CSS, index and assets compared byte-identical to that accepted candidate. Only documentation and review-branch Vercel configuration differ. Earlier draft-only / no release authorization notes below are historical and superseded only for this four-PR release. Never merge #97 as duplicate. #78, Sentry #98, HUD #99 and other independent work remain excluded pending separate review/authorization. Hosted sign-in handoff was followed by two browser runtime resets; no served commit, WebGL, natural gameplay, physical device or GPU/heap acceptance claimed. Production last verified READY `939ac7d48ddb0b27a71af0090379130b437684a1`; rollout and quota-safe retry owned by release coordinator, no manual deployments from this branch.
+
+## Chandra Republican Civilization, Visual Reconstruction & Orbital Expansion
+
+Owner-directed isolated `feature/chandra-immersion` from main `0d1215b`, reconciled with `488d555` (#93). Surface reconstruction, regional roads, academy/cultural court and bounded district landmark leases; richer political dialogue, two optional quests/ten outcome cues and expanded Parallax + Commonwater Observatory orbit. See [Chandra immersion](docs/CHANDRA.md#republican-immersion-reconstruction-featurechandra-immersion) for actual features, authored asset counts, independent critic findings and pending browser/hardware acceptance. Preserve original IP, Hush boundaries, and separate overnight #91. No merge/deploy authorization.
 ## Overnight immersion Hour 12 — final checkpoint (draft #91)
 
 Program finished. Combined temporary #91/#95/#96/#94 candidate 943e34a passed 55/55 deterministic checks; five #91-specific tests also passed. No runtime changes in Hour 12. #78 still owns Dominion Quarter and its unresolved combined conflicts/landmark/canon acceptance. Recommend owner-approved #95 first, reconcile stacked #96, then #94 and #91, #78 last. Hosted GPT site authentication required; exact SHA, WebGL, real gameplay/physical acceptance outstanding; no false visual pass. No merged/deployed changes. See [ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md) and [QA](QA_REPORT.md#overnight-hour-12--combined-stabilization-2026-12-27). Do not start further scheduled expansions without new direction.
@@ -82,6 +89,10 @@ Owner-authorized independent fourth-planet branch `feature/chandra-development`,
 ## Library models in Kharuun and both orbits
 
 Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
+
+## Independent corrective integration audit
+
+Draft [#95](https://github.com/zwend94/veyra-burning/pull/95) on `audit/independent-integration-repairs`, based on main `488d555`. Save conflict protection, atmospheric and taxi recovery, graphics pass disposal and proximity-based asset leasing are verified in the [independent QA record](QA_REPORT.md#independent-corrective-integration-audit-2026-12-27). The branch disables its automatic Vercel preview. #78, #91 and #94 retain separate ownership and acceptance. Production was verified at `939ac7d` during the audit.
 
 ## Approved four-PR release checkpoint (#79–#82)
 
@@ -299,3 +310,7 @@ Habes continuation: the original #85 checkpoint gained independent service-trust
 ## Metropolitan landmark kit
 
 Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
+
+## Audit review packet
+
+[Detailed audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)

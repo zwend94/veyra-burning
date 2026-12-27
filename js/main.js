@@ -112,9 +112,26 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
   for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
 }
-let composer, bloom, cine, scale = 1;
+let composer, cine, scale = 1;
 function makeComposer() {
-  composer?.dispose?.(); cine?.dispose(); composer = cine = null; if (G.quality > 0) { const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality > 1 ? 4 : 0, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); composer = new EffectComposer(renderer, rt); composer.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); /* a cloned one shares its GPU texture, which breaks without MSAA */ composer.addPass(new RenderPass(scene, cam)); composer.addPass(cine = new CinePass(G.quality)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+  if (composer) {
+    for (const pass of composer.passes) pass.dispose();
+    composer.dispose();
+  }
+  composer = cine = null;
+  if (G.quality > 0) {
+    const rt = new THREE.WebGLRenderTarget(4, 4, {
+      type: THREE.HalfFloatType, samples: G.quality > 1 ? 4 : 0,
+      depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType),
+    });
+    composer = new EffectComposer(renderer, rt);
+    // A cloned depth texture shares its GPU texture, which breaks without MSAA.
+    composer.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    composer.addPass(new RenderPass(scene, cam));
+    composer.addPass(cine = new CinePass(G.quality));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1));
+    composer.addPass(new OutputPass());
+  }
   lights.sun.shadow.mapSize.setScalar(G.quality > 1 ? 2048 : 1024); lights.sun.shadow.map?.dispose(); lights.sun.shadow.map = null; size();
 }
 function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][G.quality]) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
@@ -225,7 +242,12 @@ const snapshot = () => prologue.active && preludeBase
 let warned = -1e9;
 function save() {
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
-  if (performance.now() - warned > 60000) { warned = performance.now(); ui.toast('Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad'); }
+  if (performance.now() - warned > 60000) {
+    warned = performance.now();
+    ui.toast(disk.stale(slot)
+      ? 'This slot changed in another tab. Export this session from Settings to keep its progress.'
+      : 'Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad');
+  }
 }
 // Leaving the page saves too, unless another tab has played this slot since. Phones close hidden pages without a further word.
 const leaving = () => { if (playing && !sealed && !disk.stale(slot)) save(); };
@@ -373,12 +395,13 @@ async function crossing(route) {
   const v = G.veh, from = G.zone;
   if (!route || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
+  let faded = false;
   try {
-    if (route.launchClamp != null) v.pos.y = route.launchClamp;
     audio.sfx('skip', { vol: .5 });
-    await ui.fade(true, .35);
+    faded = await ui.fade(true, .35);
     // A respawn, landing or a different craft during the fade invalidates it.
-    if (G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    if (!faded || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
     e.z = 0;
     route.run({ v, e, changeZone: z => {
@@ -391,11 +414,13 @@ async function crossing(route) {
     v.vel.set(0, 0, -170).applyQuaternion(v.q);
     zoneRoot(route.zone).add(v.group);
     sync(v);
+    P.pos.copy(v.pos);
+    P.vel.copy(v.vel);
     prologue.arrived();
     return true;
   } finally {
     G.crossing = false;
-    ui.fade(false, .7);
+    if (faded) ui.fade(false, .7);
   }
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
@@ -476,7 +501,15 @@ function ambient(dt) {
   orbitAmbient(p, civ);
 }
 function veyraOrbitAmbient(p, civ) {
-  const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 7000) dens.delete(id); };
+  const den = (id, pos, r, spawn) => {
+    const d = p.distanceTo(pos), patrol = dens.get(id);
+    if (d < r && !patrol) dens.set(id, spawn());
+    else if (patrol && d > 7000) {
+      // Persistent ambient escorts do not use the ordinary combat cull.
+      removeEnts(patrol.filter(ship => ship.keep));
+      dens.delete(id);
+    }
+  };
   if (civ.length < 5) { const a = caps.cinder.pos, out = Math.random() < .5, s = out ? V3(a.x + rand(-500, 500), a.y + 200, a.z + 700) : V3(rand(-2500, 2500), -2600, rand(-3000, 1500)); for (const e of spawnShips(pick(['freighter', 'barge', 'shuttle']), 'civil', 1, s, { spread: 40, dest: out ? V3(rand(-3000, 3000), -3000, rand(-3500, 1500)) : V3(a.x + rand(-300, 300), a.y + 120, a.z + 800) })) e.passive = true; }
   den('pat', caps.patience.pos, 2400, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
   if (caps.meridian.alive) den('mer', caps.meridian.pos, 2800, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));
@@ -570,7 +603,22 @@ function openMap() {
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
     onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
-    onTravel: id => { const q = ps.find(k => k.id === id); if (sp) skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet); else if (G.heat >= 1) ui.toast('No taxi will stop for a wanted pilot', 'bad'); else if (G.credits < 40) ui.toast('Not enough credits', 'bad'); else { G.credits -= 40; ui.fade(true, .4).then(() => { const s = place(id).spots.spawn; placePlayer(s.x, s.y, s.z, 0); streamCity(P.pos, true); arrive(place(id)); ui.fade(false, .6); }); } }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
+    onTravel: async id => {
+      const q = ps.find(k => k.id === id);
+      if (sp) return skipTo(q.p, q.skipRadius ?? 1400, q.name, q.heading, q.arrival, q.transferPlanet);
+      if (G.heat >= 1) return ui.toast('No taxi will stop for a wanted pilot', 'bad');
+      if (G.credits < 40) return ui.toast('Not enough credits', 'bad');
+      const destination = place(id);
+      if (!destination?.spots.spawn || !await ui.fade(true, .4)) return;
+      if (G.zone === 'city' && G.mode === 'foot' && P.alive && G.heat < 1 && G.credits >= 40) {
+        G.credits -= 40;
+        const s = destination.spots.spawn;
+        placePlayer(s.x, s.y, s.z, 0);
+        streamCity(P.pos, true);
+        arrive(destination);
+      }
+      ui.fade(false, .6);
+    }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
 }
 function openChar(opts) { if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };
