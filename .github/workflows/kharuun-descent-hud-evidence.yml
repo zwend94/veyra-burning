@@ -24,7 +24,7 @@ jobs:
       - name: Verify exact source fixture
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 3847f3989ff68462062e88d9af6fbae293ce9f89 -- js assets css index.html tests
+          git diff --exit-code 11295af6ebaf03909c988be88988b8b295dee1e7 -- js assets css index.html tests
       - name: Install pinned Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
