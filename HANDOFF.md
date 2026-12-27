@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Library models in Kharuun and both orbits
+
+Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
+
 ## Approved four-PR release checkpoint (#79–#82)
 
 Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.

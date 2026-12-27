@@ -83,6 +83,14 @@ A district needs many copies. `acquireAsset` clones share geometry but each stil
 
 These are free-station pieces in the art bible's warm style. They are not the Cinder Dock or any named station; gameplay decides where they go.
 
+## Placed in the game: Kharuun and both orbits
+
+`js/asset-places.js` puts library models into a zone: `placeAssets({parent, zone, rows, ground})`. It loads a row only within range (240 m by default), releases it on leaving, takes collision from the manifest box unless the row gives `boxes`, and leaves the procedural scene untouched when a load fails. `js/khdressing.js` holds the Ashwater, Forgotten Reach, wild and Kharuun orbit rows.
+
+`js/orbit-dressing.js` builds a free waystation (`waystation([x,y,z])`: hub, four ring quarters, two docking arms, hangar bay, a tug and a shuttle) and gives an orbit `load`, `update` and `unload`.
+
+For another orbit or planet (Act 3 and the third planet): write rows, call `orbitDressing(zone, rows)` or `placeAssets`, and call its `load`/`update`/`unload` from that zone. `tests/asset-places.mjs` checks that nothing placed touches a hull or crowds a read point; add the new zone's hulls and points there.
+
 ## Townspeople and tavern
 
 | Id | Use |
