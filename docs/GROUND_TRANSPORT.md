@@ -1,5 +1,8 @@
 # Ground transportation and the first Footings connection
 
+For the current connected surface release, #58 and #78 are merged; #78 adds the 2,485 m Concord Road and four-district Dominion Quarter transit. The Footings survey below remains a separate deferred route design, not an implemented corridor. See [Metropolis](METROPOLIS.md) and [QA](../QA_REPORT.md).
+
+
 This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory/controller now has a deterministic foundation merged via PR #57; the surveyed Footings corridor and browser acceptance remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
 
 The first playable slice would connect the Footings to an entrance at the Undercroft perimeter. Keep the two existing lifts as pedestrian shortcuts. Put the road's turnaround and parking outside the pump tunnels so vehicles stay clear of their footpaths and the narrow culvert to Culvert Cross. A direct route to the Silt is the second candidate. Both connections fit existing travel on the Floor. The Hollow stays off the network.

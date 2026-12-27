@@ -1,5 +1,8 @@
 # Independent integration audit findings
 
+**Disposition:** #95 and its incremental audit documentation #96 have merged; #94 and #91 subsequently merged against the tested #97 reference. #78's former suite/transport/landmark integration conflicts were resolved and its corrected combined candidate passed. Historical observations below are retained. Current deployment, pending #98 Sentry and acceptance: [handoff](../HANDOFF.md), [QA](../QA_REPORT.md), [release checkpoints](RELEASE_CHECKPOINTS.md).
+
+
 The audit started from main `488d555`. Of PRs #57–94, 35 had merged and #78, #91 and #94 remained drafts. The corrective implementation is in [PR #95](https://github.com/zwend94/veyra-burning/pull/95). This documentation follows that branch so the findings can be reviewed alongside the corresponding repairs.
 
 ## Defect register

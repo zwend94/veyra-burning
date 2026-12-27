@@ -1,6 +1,6 @@
 # Veyra Burning
 
-Veyra Burning is an original 3D sci-fi action game that runs in your browser. You play Carnivorous, a pilot on a planet that is one endless city: walk its districts, fly through its traffic, go up into orbit and join the Kindling against the Dominion.
+Veyra Burning is an original browser-based 3D sci-fi RPG. Fly, walk, drive, trade and explore Veyra, Kharuun, Elyndra, Chandra and Habes. Each registered world has its own local campaign slice, government and orbital destinations; full campaign breadth and device acceptance remain in progress.
 
 ## How to play in your browser
 
@@ -22,11 +22,11 @@ Then open http://localhost:8000. On Windows, use `py -m http.server 8000`. Openi
 
 Choose **Begin story** to play The Uncounted Run. After the prologue, talk to Odessa in the garage near your ship.
 
-### A second planet: Kharuun
+### Explore the five worlds
 
-Take a ship up into orbit, open the map (M), choose the skip drive to **Kharuun** and fly on into the planet. Land at Ashwater and talk to Warden Hadda Roun at the well. To go home, climb until you reach orbit and skip to Veyra. This is an early slice: two settlements, its desert, one vehicle and two acts.
+After the introductory story, board your ship, ascend to orbit and open the chart (M) to select a registered world by skip drive. Land on Kharuun at Ashwater to meet Warden Hadda Roun; Elyndra's Crownwater, Chandra's Votive Capital and Habes's Glassmere likewise have public surface and orbital access. Veyra includes the Dominion Quarter, its ground/transit links and the orbital Zenith Exchange. Travel, local campaign choices, shops and ownership use shared systems. Kharuun currently has Acts I–III and three regions, with Acts IV–V and further regions assigned for development.
 
-Progress is saved in the browser you play in. The online version and your local copy keep separate saves.
+Progress is saved in browser-local Format-2 slots. The live, private development and local origins keep separate saves. Preserve exports before testing recovery or rollback.
 
 ## Controls
 

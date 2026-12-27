@@ -1,8 +1,29 @@
 # Veyra release and development handoff
 
+## Current verified release and remaining gates (2026-12-27)
+
+Latest verified production before this documentation-only PR: main `57ea0f49fce08025960f2270c478bc1410d9b3cf`, Vercel READY `dpl_3JYVGJDGzZtK3k5JrxzbjUvd5HAW`. Owner-authorized source sequence #98 `4a6d5a1`, #99 `5935603`, #100 `453de38`, #101 `5f74ea3`, then #102 `8a2d1ec`, #106 `ba1ca7c`, #105 `4f68383`, #109 `1184c25`, #103 `75972a9`, #104 `57ea0f4`; every fetched staged tree matched. #107 reconciles documentation only, no duplicate #97 merge. Latest combined exact tested tree `91667f55e3546d9491ea47fac5fa2d570d89d344` passed 59/59 deterministic and ten focused checks. Kharuun Acts IV–V and six regions, contextual early-player guidance, five Zenith decks and 18 gallery exhibits now implemented on main. Asset batches A+B add 14 original registered GLBs (107 manifest entries); native fitting of new batch models is still pending, not claimed by gallery mounts. Sentry remains production-disabled. CI #108 separate, hosted browser outcome pending. Owner explicitly deferred unavailable environment-only browser/physical hardware gates; actual rendered verification and unfamiliar-player study remain outstanding, not waived as evidence. Preserve Hush/Convergence restrictions and existing budgets. Earlier sections are historical snapshots, not instructions to restart or claims of current branch status.
+
 ## Downstream authorized stabilization (2026-12-27)
 
 Following core `8fb89f6` and Dominion #78 `8529389`, owner authorized the sequential release of Sentry #98, HUD #99, Zenith storefronts #100 and five-world orbital visual #101. #98 squash `4a6d5a11cb171ad683c1d5bb4b1c2136f80115a0`, #99 `59356039597e109ea284e3e9444cf3f95d8c328e`, #100 `453de381d46d7c4f5cc66dd1db33d9b5900a0f93`; each fetched main exactly matched validated staged tree. #101 carries final batch verification and a fixture-only race correction. Exact combined executable tree `225746745fd8281c4c7f4414cfcca83b5980a692` passed 58/58 Tier1 and nine focused jobs plus three direct Chandra runs. Initial 56/58 failed due unchanged economy resource timeout and Chandra's mock-refusal cache race, no retry-as-pass. Production telemetry remains disabled; Sentry development receipt is not production activation. Last production verified READY at #100 `453de38` deployment `dpl_6RmZmWcyauJvsTHbd6KtJiP6eDNA`; subsequent auto release verify separately. No manual deployment, no #97 duplicate merge. Physical hardware / hosted natural gameplay deferred by owner, not passed. New Zenith hub, Kharuun, onboarding, CI and other PRs remain separate.
+## Current release and active work (2026-12-27)
+
+At the documentation audit start, main and Vercel production both resolve to `85293893d037008bab2ed2e92a9cf0f1f872c544` (#78), deployment `dpl_G5abYaCBBTfnz8fCfukaCuCgsXym` READY. This confirms the deployed revision, not rendered gameplay. #95 → #96 → #94 → #91 merged sequentially; their runtime matches review-only #97's tested runtime. #78 subsequently added the four-district Dominion Quarter and ground connection to Halden; its corrected combined candidate passed 56/56. [QA_REPORT.md](QA_REPORT.md) records the exact evidence, [CHANGELOG.md](CHANGELOG.md) the actual merges. #97 must never be merged: it duplicates the four core source PRs.
+
+| Workstream | Current scope at audit start |
+|---|---|
+| #98 Sentry | SDK implemented, development event receipt independently verified; production monitoring disabled until configured. Await sequential release reconciliation. |
+| #99 mobile notification priorities | Implemented bounded compact routine feed; viewport fixtures present, rendered acceptance pending. |
+| #100 Zenith storefronts | Implemented inward-facing 11 shops and walkable routes from both pads; awaiting release reconciliation. |
+| #101 planetary/orbital visuals | Distinct local/distant visual identities and bounded civilian scenery implemented; awaiting sequential integration. |
+| Zenith five-level hub | #105 open separate expansion after #100; five districts and reusable mechanic coverage registry, not yet integrated or accepted. |
+| Kharuun milestone 8 | #103 open for Acts IV–V and six regional settlements; main currently has Acts I–III. |
+| First-time experience milestone 9 | #104 open for independent first-hour onboarding; Kharuun-dependent acceptance follows milestone 8. |
+| Asset pipeline | #102 open for batch A surveyed Dominion portals and Zenith fittings; subsequent civilization, Kharuun, character and vehicle batches assigned. No new main asset count or acceptance claimed. |
+
+Owner's 09:45 CST release directive allows otherwise verified releases when browser infrastructure is unavailable after one recovery attempt. Critical or high-severity defects, failed mandatory automated tests, save corruption and security defects remain blockers. Record browser/device evidence as outstanding, not passed. All entries below are historical checkpoints unless explicitly dated later; do not resume obsolete branches, treat older rate-limit notes as current, or construe older no-merge instructions as current release authorization.
+
 
 ## Owner-approved core release sequence (2026-12-27, 09:45 CST)
 
@@ -356,3 +377,7 @@ Follow-up checkpoint adds three local favors and relationship/reward consequence
 
 ### Milestone 9 · first-time player checkpoint
 Independent `feature/first-time-player-overhaul`, from main 8529389 (Dominion Quarter). Audit and implemented onboarding cues are described in QA_REPORT.md. This does not change prologue difficulty, saved checkpoints, Court choice economics, or campaign progression. Reconcile main/mission HUD seams with #99 and later release changes before approval. The independent Kharuun milestone-8 work is a dependency only of end-to-end first-hour acceptance/extended Kharuun onboarding; no speculative later-region hooks here. Natural-input browser and unfamiliar-player acceptance remain open.
+
+
+## Sentry production activation staged
+Real browser gate passed on exact merged `fc91fbf`; controlled development event confirmed, disposable key deactivated. Owner-authorized Production-only settings verified names-only; live static artifact unchanged until one ordinary next deployment becomes possible after Vercel quota. Do not force production test exceptions, and ensure actual public READY SHA, generated configuration and organic telemetry are checked. [Evidence and next checks](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).

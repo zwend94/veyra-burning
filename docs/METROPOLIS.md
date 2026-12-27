@@ -1,6 +1,6 @@
 # The Dominion Quarter — metropolitan Phase II
 
-Owner direction (2026-12-27): a dense, continuous, layered Veyra, with the Dominion Quarter as its political and cultural capital. This is the first complete area. It is on `feature/metropolis-phase-2`, not merged or deployed.
+Owner direction (2026-12-27): a dense, continuous, layered Veyra, with the Dominion Quarter as its political and cultural capital. This is the first complete area. The #78 workstream was squash-merged at `8529389` and confirmed READY in production at audit start. Three procedural visual fallbacks and actual rendered/device acceptance remain outstanding; [QA](../QA_REPORT.md) is authoritative.
 
 ## Where it is, and why
 
@@ -55,9 +55,9 @@ Three deliberately retain surveyed procedural visuals: assembly entrance and Lis
 
 Software-rendered Chromium at 1280 × 720, same camera, HUD hidden, rain off. Left is main, right is this branch.
 
-![Overview](metropolis/overview.jpg)
-![From the direction of Halden](metropolis/from-halden.jpg)
-![Plaza](metropolis/plaza.jpg)
-![Temple](metropolis/temple.jpg)
+[Historical capture: Overview; image file not tracked]
+[Historical capture: From the direction of Halden; image file not tracked]
+[Historical capture: Plaza; image file not tracked]
+[Historical capture: Temple; image file not tracked]
 
 Verification and limits: [QA report](../QA_REPORT.md).
