@@ -63,6 +63,19 @@ Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
 
 A district needs many copies. `acquireAsset` clones share geometry but each still costs one draw per material, so use the mesh geometry in a `THREE.InstancedMesh` (or merge it) and count draws against the game's budgets. The workbench set shows one of each for that reason. None of these carry collision for roads; the road network stays the authority on where a vehicle can drive.
 
+## Kharuun regions
+
+| Id | Size (m) | Use and collision |
+|---|---|---|
+| `ruin-arch` | 15.2 wide, 8.6 high | Entry frame with a 6 m clear opening; collide the piers and side walls separately. |
+| `ruin-wall` | 8 m run | Chain and rotate to make courts. |
+| `ruin-column`, `ruin-stela` | about 2 to 4 | Court landmarks. The stela gets no explanatory dialogue. |
+| `kharuun-windpump` | 9.6 high | Play the `Turn` clip on a loop. |
+| `kharuun-cistern` | 6 across | Town square. |
+| `redscar-spire`, `glass-outcrop` | 11 high, 3.6 high | Landforms; instance and rotate. |
+
+`js/khreach-geometry.js` builds the Forgotten Reach's walls and collision today. These models can dress or replace its meshes; keep its boxes and prompt positions.
+
 ## What to watch
 
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

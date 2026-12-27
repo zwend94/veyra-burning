@@ -1088,6 +1088,414 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "ruin-arch",
+      "path": "assets/environments/ruin-arch.glb",
+      "format": "glb",
+      "title": "Reach entry frame",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Ancient ruin landmark with a 6 m clear opening. Build collision from the two piers and side walls.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 39540,
+      "sha256": "03749dded8893dee1f2f33f14491c2639eb377c27ea30e3350933a13d72811d1",
+      "triangles": 1312,
+      "draws": 3,
+      "dimensionsM": [
+        15.17,
+        8.55,
+        2
+      ],
+      "boundsM": [
+        [
+          -7.585,
+          0.05,
+          -1
+        ],
+        [
+          7.585,
+          8.6,
+          1
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-wall",
+      "path": "assets/environments/ruin-wall.glb",
+      "format": "glb",
+      "title": "Reach broken wall",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "8 m run of pre-settlement wall; chain and rotate to make courts.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 32188,
+      "sha256": "9b4d79f6da6eebe8775ac14c9618314fb1286b6621996b317a813534748849c8",
+      "triangles": 1012,
+      "draws": 2,
+      "dimensionsM": [
+        8.778,
+        3.73,
+        3.458
+      ],
+      "boundsM": [
+        [
+          -4.3,
+          0.02,
+          -1.874
+        ],
+        [
+          4.478,
+          3.75,
+          1.584
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -4.3,
+          0.02,
+          -1.874
+        ],
+        "max": [
+          4.478,
+          3.75,
+          1.584
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-column",
+      "path": "assets/environments/ruin-column.glb",
+      "format": "glb",
+      "title": "Reach ringing column",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Court column with a fallen drum.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 10772,
+      "sha256": "b72ac4facb67fbd545b9ab0fddf0cb1ee727fd881ef92cc26bcb6fbad69b970f",
+      "triangles": 252,
+      "draws": 3,
+      "dimensionsM": [
+        2.2,
+        3.835,
+        3.07
+      ],
+      "boundsM": [
+        [
+          -1.2,
+          -0.035,
+          -1
+        ],
+        [
+          1,
+          3.8,
+          2.07
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          -0.035,
+          -1
+        ],
+        "max": [
+          1,
+          3.8,
+          2.07
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-stela",
+      "path": "assets/environments/ruin-stela.glb",
+      "format": "glb",
+      "title": "Reach listening stone",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Optional story landmark. Do not add dialogue that explains it.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 9396,
+      "sha256": "d500fa1caab8f1fb351db0783adfdd2f0e52e1fcb504206acec1e46b0ff28010",
+      "triangles": 204,
+      "draws": 2,
+      "dimensionsM": [
+        2.6,
+        3.63,
+        1.1
+      ],
+      "boundsM": [
+        [
+          -1.3,
+          0.12,
+          -0.55
+        ],
+        [
+          1.3,
+          3.75,
+          0.55
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.3,
+          0.12,
+          -0.55
+        ],
+        "max": [
+          1.3,
+          3.75,
+          0.55
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-windpump",
+      "path": "assets/props/kharuun-windpump.glb",
+      "format": "glb",
+      "title": "Kharuun windpump",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Settlement water works; the wheel has a Turn clip.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 17368,
+      "sha256": "585cd9e7c56e71b7e0619bed2ffb73adec4eed691991eb5f5c2e771497ac82d3",
+      "triangles": 408,
+      "draws": 3,
+      "dimensionsM": [
+        4.15,
+        9.6,
+        5.05
+      ],
+      "boundsM": [
+        [
+          -1.75,
+          0,
+          -3.3
+        ],
+        [
+          2.4,
+          9.6,
+          1.75
+        ]
+      ],
+      "animations": [
+        "Turn"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.75,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.4,
+          9.6,
+          1.75
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-cistern",
+      "path": "assets/props/kharuun-cistern.glb",
+      "format": "glb",
+      "title": "Kharuun metered cistern",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Town square water store with its meter.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 17524,
+      "sha256": "8cafcc9515c01dc07a63d1efd01f4a4b8b08d0c9cc7663500650ad544c2b8b27",
+      "triangles": 470,
+      "draws": 3,
+      "dimensionsM": [
+        5.602,
+        3.2,
+        6.281
+      ],
+      "boundsM": [
+        [
+          -2.801,
+          0,
+          -2.801
+        ],
+        [
+          2.801,
+          3.2,
+          3.479
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.801,
+          0,
+          -2.801
+        ],
+        "max": [
+          2.801,
+          3.2,
+          3.479
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "redscar-spire",
+      "path": "assets/environments/redscar-spire.glb",
+      "format": "glb",
+      "title": "Redscar canyon spire",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Rock landform for canyon country.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 11304,
+      "sha256": "78b33ea9b18b90ba0f5503e9b972f56beba469778ce01307d707862638457ae9",
+      "triangles": 232,
+      "draws": 1,
+      "dimensionsM": [
+        8.571,
+        11.4,
+        7.124
+      ],
+      "boundsM": [
+        [
+          -3.944,
+          0,
+          -3.535
+        ],
+        [
+          4.626,
+          11.4,
+          3.589
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.944,
+          0,
+          -3.535
+        ],
+        "max": [
+          4.626,
+          11.4,
+          3.589
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "glass-outcrop",
+      "path": "assets/environments/glass-outcrop.glb",
+      "format": "glb",
+      "title": "Glass Expanse outcrop",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Crystal and salt landform for flats.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 8036,
+      "sha256": "e3c10a9909aa9b0b78dd01fb41a57b31885724598bc08994965211e72f8f3fdb",
+      "triangles": 150,
+      "draws": 2,
+      "dimensionsM": [
+        5.222,
+        3.6,
+        5.474
+      ],
+      "boundsM": [
+        [
+          -3.088,
+          0,
+          -2.965
+        ],
+        [
+          2.134,
+          3.6,
+          2.509
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.088,
+          0,
+          -2.965
+        ],
+        "max": [
+          2.134,
+          3.6,
+          2.509
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",

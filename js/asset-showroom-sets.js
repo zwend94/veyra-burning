@@ -89,6 +89,18 @@ export const SETS={
       ['deck-lamp',[4.2,0,1.2],0,1,[.48,2.5,.48]],['road-deck',[0,.72,-12],Math.PI/2,1,[12,2.8,16]]],
     blocks:[[-5.6,.8,-2.6,.2],[1.2,3.4,-1.9,.3],[4.2,6.2,-4.4,-2.4],[-8.2,-5.8,-4.2,-1.8],[3.95,4.45,.95,1.45]]
   },
+  ruins:{
+    name:'Forgotten Reach / ruin court',camera:[.6,12,.04,.05],room:[-14,14,-12,15],sky:'kharuun',texture:'kharuun-packed-sand',
+    assets:[['ruin-arch',[0,0,-5],0,1,[15.2,8.6,2]],['ruin-wall',[-9.5,0,-1],1.25,1,[8.5,3.8,3.4]],['ruin-wall',[10,0,0],-1.35,1,[8.5,3.8,3.4]],
+      ['ruin-column',[-4,0,.6],0,1,[2.2,3.9,2]],['ruin-column',[4.3,0,.2],2.4,1,[2.2,3.9,2]],['ruin-stela',[2.4,0,3.6],-.35,1,[2.6,3.75,1.1]]],
+    blocks:[[-7.6,-3,-6,-4],[3,7.6,-6,-4],[-11,-8,-5,3],[8.5,11.5,-4,4],[-5.2,-2.8,-.4,1.6],[3.1,5.5,-.8,1.2],[1,3.8,3,4.2]]
+  },
+  regions:{
+    name:'Kharuun / water works and landforms',camera:[.8,13,.04,.04],room:[-14,14,-12,16],sky:'kharuun',texture:'kharuun-packed-sand',
+    assets:[['kharuun-windpump',[-3.6,0,-1],.35,1,[4,9.6,4.5],'Turn'],['kharuun-cistern',[2.6,0,1],-.25,1,[5.8,3.2,6.4]],
+      ['redscar-spire',[10,0,-10],.4,1,[9,11,7]],['glass-outcrop',[-9,0,-4],0,1,[5,3.6,4.5]]],
+    blocks:[[-5.4,-1.8,-2.8,.8],[-.4,5.6,-2,4.2],[5,14.5,-13,-6],[-11.8,-6.2,-6.6,-1.4]]
+  },
   settlement:{
     name:'Kharuun / settlement kit',camera:[.8,8.4,.08,-.07],room:[-13,13,-11,12],sky:'kharuun',texture:'kharuun-packed-sand',
     assets:[['kharuun-hab',[-4,0,-3.4],.35,1,[6.3,4.05,6.3]],['kharuun-condenser',[2.7,0,-3],-.3,1,[3.5,4.55,3.5]],

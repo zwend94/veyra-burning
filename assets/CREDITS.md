@@ -65,6 +65,14 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `environments/road-pylon.glb` | Road support pylon | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
 | `props/transit-stop.glb` | Transit shelter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
 | `environments/street-tree.glb` | Street tree in a planter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/ruin-arch.glb` | Reach entry frame | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-wall.glb` | Reach broken wall | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-column.glb` | Reach ringing column | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-stela.glb` | Reach listening stone | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `props/kharuun-windpump.glb` | Kharuun windpump | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `props/kharuun-cistern.glb` | Kharuun metered cistern | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/redscar-spire.glb` | Redscar canyon spire | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/glass-outcrop.glb` | Glass Expanse outcrop | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.
