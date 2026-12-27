@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — public service and persistent frontier market outcomes
+
+Chandra `b7cc0d27bda760f0318cdb79e1eae55bf5a0c440` tree `255a1b63c21366a148461fa6b679cda66e19068b`: syntax and `node tests/chandra.mjs` passed rotation through all three local duties, wrong-record no advancement, original rewards, marker, older unscoped save fallback and existing campaign/property/asset/geometry; 9 static draws/54,444 tris. `node tests/chandra-narrative.mjs` reported pass for original branches and stale/wrong-zone/reward/Format-2/earned cinematic checks. Kharuun `0c5ca2a8e146eb84b30729569203fb22f2ed0d9f` tree `61bdd87b2f420306b2205a35c027f4d855add0ae`: syntax and `node tests/kharuun-frontier.mjs` passed all three existing final settlement choices and distinct local price modifiers after reload, unchanged reward totals, all six directed roads, new sheltered region interactions and actual shared civilian graph lifecycle. No full latest-tree/renderer/physical verification. [Parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — post-economy tests and distributed living activities
 
 Exact `30ec4bfd4c9368ae1f15cbe033f194ed7bc7e3dd` tree `4da7e2f9fc5a2dd7f9998b3542208f55ff0224b3` selected post-economy direct commerce, Elyndra, Chandra, Habes, Kharuun frontier and five-worlds all exited 0; no new full-suite pass. Habes `7cea181cdf316b4c791702909fa556e3ac75a872` tree `86668d61423c40c820b65bf80d7470e15abb9b65` target pass actual new Aulren garden table handle, same shared free-play rules and cross-venue first-win cannot double-pay; 25 static draws / 58,896 tris / 462 colliders. Elyndra `f9089e8fc4a03daeb354797cd14771f38822dd51` tree `dfcab28c75094fc468990c7fa427365a195ea3a9`: target pass six new native daily survey options, away callback and duplicate reward refusal, same existing day/mask/save, static caps unchanged. No browser/device visual acceptance. [Parity ledger](docs/PLANETARY_PARITY.md).
