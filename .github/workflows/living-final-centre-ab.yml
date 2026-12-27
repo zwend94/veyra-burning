@@ -1,0 +1,80 @@
+name: Living native centre and exact desktop memory A/B (review only)
+on:
+  push:
+    branches: [audit/living-final-centre-ab]
+permissions:
+  contents: read
+jobs:
+  centre:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node tests/local-crowd-routines.cjs "$VIEW"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: living-central-routines-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  exact-desktop-ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          git worktree add --detach "$RUNNER_TEMP/living-base" c548b4742893411fdc921b4fd7be8d0507365826
+          git worktree add --detach "$RUNNER_TEMP/living-candidate" e531edfb6f22315cfb1678499562c94ac95e04df
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/living-base/node_modules"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/living-candidate/node_modules"
+          cp tests/living-current-heap-diagnostic.cjs "$RUNNER_TEMP/living-base/tests/"
+          cp tests/living-current-heap-diagnostic.cjs "$RUNNER_TEMP/living-candidate/tests/"
+      - run: |
+          mkdir -p evidence
+          set +e
+          (cd "$RUNNER_TEMP/living-base" && git log -1 --format='commit %H, tree %T' && node tests/budget.cjs desktop) | tee evidence/baseline-budget.log
+          B=${PIPESTATUS[0]}
+          (cd "$RUNNER_TEMP/living-candidate" && git log -1 --format='commit %H, tree %T' && node tests/budget.cjs desktop) | tee evidence/candidate-budget.log
+          C=${PIPESTATUS[0]}
+          (cd "$RUNNER_TEMP/living-base" && node tests/living-current-heap-diagnostic.cjs) | tee evidence/baseline-heap.log
+          H1=${PIPESTATUS[0]}
+          (cd "$RUNNER_TEMP/living-candidate" && node tests/living-current-heap-diagnostic.cjs) | tee evidence/candidate-heap.log
+          H2=${PIPESTATUS[0]}
+          echo "BASELINE_STRICT=$B CANDIDATE_STRICT=$C BASE_HEAP_DIAG=$H1 CANDIDATE_HEAP_DIAG=$H2" | tee evidence/status.txt
+          cp "$RUNNER_TEMP/living-base/tests/shots/budget-desktop.json" evidence/baseline-budget.json
+          cp "$RUNNER_TEMP/living-candidate/tests/shots/budget-desktop.json" evidence/candidate-budget.json
+          git -C "$RUNNER_TEMP/living-base" diff --exit-code -- tests/baseline.json
+          G1=$?
+          git -C "$RUNNER_TEMP/living-candidate" diff --exit-code -- tests/baseline.json
+          G2=$?
+          test "$B" -eq 0 && test "$C" -eq 0 && test "$H1" -eq 0 && test "$H2" -eq 0 && test "$G1" -eq 0 && test "$G2" -eq 0
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: living-exact-current-ab
+          path: evidence/
+          if-no-files-found: ignore
+          retention-days: 7

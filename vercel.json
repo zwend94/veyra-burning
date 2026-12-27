@@ -11,7 +11,8 @@
       "feature/zenith-gameplay-hub": false,
       "feature/first-time-player-overhaul": false,
       "feature/sentry-release-stamping": false,
-      "docs/sentry-browser-evidence": false
+      "docs/sentry-browser-evidence": false,
+      "audit/living-final-centre-ab": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",
