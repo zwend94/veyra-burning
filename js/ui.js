@@ -189,7 +189,7 @@ function buildHud() {
   const br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
-  o.altw = $('div', 'alt', big); $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
+  o.altw = $('div', 'alt', big); o.altw.title = 'Height above the world datum, in metres; not ground clearance'; $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
   o.misw = $('div', 'mis', big); $('span', '', o.misw, 'Missiles'); o.mis = $('strong', '', o.misw);
   o.big = big;
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');

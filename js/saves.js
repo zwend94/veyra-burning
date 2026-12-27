@@ -120,6 +120,7 @@ export function upgrade(o, ships) {
       if (a.step>=5 && !a.choice) a.step=4;
       if (a.field===3 && a.samples!==7) a.field=1;
       if (a.field === 1 && a.samples === 7) a.field = 3;
+      if (a.step!==6 || a.field!==4 || !['asked','drivers','keepers'].includes(a.lampPlan)) delete a.lampPlan;
       fixed.act3 = a;
     } else delete fixed.act3;
     if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);
