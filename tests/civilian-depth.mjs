@@ -69,10 +69,11 @@ const scene=new THREE.Scene();initCrowd(scene);
 const cam=new THREE.PerspectiveCamera(60,1,.1,1000); cam.position.set(X,1.7,Z+20);cam.lookAt(X,1.5,Z);
 Object.assign(G,{cam,places:[pl],zone:'city',mode:'foot',flags:{},time:2,player:null});env.t=.05;env.rain=0;
 const player=V3(X,0,Z+20), observed=new Set(), arrived=new Set();let maxMovement=0;
-for(let i=0;i<600;i++){
+const randomBefore=Math.random;Math.random=rng(777);
+try {for(let i=0;i<600;i++){
   const prev=scheduled.map(a=>[a.x,a.z]);G.time+=.1;updateCrowd(player,.1);
   scheduled.forEach((a,j)=>{assert.ok(Number.isFinite(a.x+a.y+a.z));if(a.routine.label)observed.add(a.routine.label);if(a.routine.at&&a.wait>0)arrived.add(a.routine.at);maxMovement=Math.max(maxMovement,Math.hypot(a.x-prev[j][0],a.z-prev[j][1]));});
-}
+}}finally{Math.random=randomBefore}
 assert.ok(observed.size>=3&&arrived.size>=2,'real update drives several work routes and actual dwell stops');
 assert.ok(scheduled.some(a=>a.routine.label&&civilGreeting(a,G.flags).includes(a.routine.label) && !a.routine.at));
 console.log('ok actual Halden graph and crowd updates:',folk.length,'existing civilians,',scheduled.length,'scheduled,',observed.size,'destinations,',arrived.size,'actual arrival locations');
