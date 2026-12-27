@@ -6,6 +6,7 @@ import { DISTRICTS } from './districts.js';
 import { LOOKS } from './looks.js';
 import { urbanU } from './urban.js';
 import { orbitFor } from './universe.js';
+import { STAR } from './celestial.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -448,7 +449,7 @@ export function updateSky(lights, camPos, dt, alt) {
   floorMesh.material.color.copy(skyU.uLow.value).lerp(_a.set(0x5a2a16), .6 * high);
   lights.sun.color.copy(inSpace ? _a.set(0xfff0dc) : skyU.uSunCol.value); lights.sun.intensity = inSpace ? 3.2 : lerp(A[5], B[5], t) * (1 - deep * .8);
   lights.dir = inSpace ? lights.dir || V3() : lights.dir || V3();
-  if (inSpace) lights.dir.set(.74, .17, .65).normalize(), env.sunDir.value.copy(lights.dir);
+  if (inSpace) lights.dir.copy(STAR.dir), env.sunDir.value.copy(lights.dir), skyU.uSunCol.value.set(STAR.color);   // one star in every orbit, whatever the hour below
   else { lights.dir.copy(env.sunDir.value); if (lights.dir.y < .12) { if (el < -.08) lights.dir.set(-.45, .75, -.48).normalize(); else lights.dir.y = .12, lights.dir.normalize(); } }
   lights.hemi.intensity = inSpace ? .75 : lerp(A[6], B[6], t) * 1.55; lights.hemi.color.copy(inSpace ? _a.set(0x93a8c4) : _a.copy(skyU.uTop.value).lerp(skyU.uHor.value, .55).offsetHSL(0, 0, .12)); lights.hemi.groundColor.copy(inSpace ? _a.set(0x5a3a2a) : skyU.uLow.value).multiplyScalar(1.1);
   const low = G.quality === 0 && !inSpace;

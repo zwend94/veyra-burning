@@ -190,7 +190,7 @@ assert.equal(operationStage(postBoard.flags,KHARUUN_ORBIT,'red-lintel'),4);
 kn.unload();
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
-assert.equal(globe.parent, zoneRoot('space'));
+assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other worlds see the shared sky instead');
 kn.load(); kn.unload(); // repeat lifecycle without leaving leaked handles or extra orbit meshes
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);

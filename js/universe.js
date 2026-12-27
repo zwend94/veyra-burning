@@ -1,6 +1,7 @@
 // Active surface and orbit definitions. Surface IDs and zone keys stay stable for existing saves.
 const planets = new Map(), orbits = new Map();
 
+// A `celestial` entry also puts the planet in every other orbit's sky (celestial.js).
 export function registerPlanet(planet) {
   if (zoneFor(planet.zone)) throw new Error(`Planetary zone already registered: ${planet.zone}`);
   planets.set(planet.zone, planet);

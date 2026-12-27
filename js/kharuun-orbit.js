@@ -71,7 +71,7 @@ export function registerKharuunOrbit(globe) {
   }
   function unload() {
     boarding.unload(); ops.unload();
-    zoneRoot('space').add(globe);
+    globe.removeFromParent();
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {
