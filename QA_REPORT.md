@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Planetary parity: Chandra and Kharuun (draft #114, 2026-12-27)
+
+Chandra `05dffcaaf0d38086b129f577b29a0abe37a31309`, tree `7842a5661f9718c48ec6b71de82ea0df84f1b42c`: syntax and `node tests/chandra.mjs` passed, 53,928 static tris/9 draws and orbit 35,756/12. Current tests exercised walking through new Orchard Commons, existing roads, academic/civic access, campaign, save, GLB refusal and late loads. Kharuun `3fcd81f33e95ab5e77e012c6ad1f2ca26fd514fe`, tree `7a3794174a0e3d27f1a0f689e0605b57a1ddeb7c` plus test-only `17784107f0072cec283fe78bf28fd15c75a439a1`: syntax and `node tests/kharuun-frontier.mjs` passed three Acts IV–V remedies, rewards/receipts, six directed route traversals, new Irongrave hall walk, skyline tier visibility and actual mounted crowd/cleanup. No physical GPU, browser gameplay, screenshot, final parity or production acceptance. [Source/integration gaps](docs/PLANETARY_PARITY.md).
+
 ## Planetary parity: Habes capital checkpoint (2026-12-27)
 
 Runtime `8df2b7212fa836f937b88a1f75906e897647fc5c` tree `f4c046d298338808fe8cd6bc60876c12f0570f5c`: Habes scene and registration syntax checks plus `node tests/habes.mjs` passed. Two physical walks into public Glassmere gallery interiors, expanded shared civilian graph, chart, world/terrain collision, all three campaign outcomes, commerce, residence, runabout, save, orbital docking and disposal. Sky bounds, non-depth-writing material and night tint verified by assertions. 25 static shell draws / 55,724 static tris / 412 colliders within unchanged 25/100,000 shell ceilings. No GPU/device, full cross-planet input or rendered acceptance. See [parity checkpoint](docs/PLANETARY_PARITY.md).
@@ -982,3 +986,7 @@ Follow-up: expanded `node tests/kharuun-frontier.mjs` passed the three local fav
 - Outstanding: rendered gameplay from a fresh save, natural desktop/gamepad/touch inputs and first-hour unfamiliar-player acceptance (owner-arranged participants), visual clipping at smallest mobile sizes, later milestone-8-specific Kharuun campaign handoff and device/GPU budget. Local Chromium wrapper has no executable target; no repeated install. Hosted site serves main, not this branch.
 
 - Follow-up: docking and landing prompts now teach only when the actual interaction is available; the scripted flight objective retains priority over general tips. Added touch docking/keyboard landing fixture; reran `node tests/onboarding.mjs` with all checks passing.
+
+
+## Sentry release-stamping preparation
+Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config.cjs` and `node tests/telemetry.cjs` both passed; exact configuration build fixture only, no new telemetry sent, no hosting mutation or actual deploy. Build-generated static config validates the existing project public DSN and exact SHA, defaults disabled and requires a separate explicit production opt-in. Host build/actual browser volume and physical hardware acceptance remain open. See [configuration and activation gates](docs/SENTRY_RUNTIME.md).
