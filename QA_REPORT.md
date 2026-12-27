@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Planetary parity: Habes capital checkpoint (2026-12-27)
+
+Runtime `8df2b7212fa836f937b88a1f75906e897647fc5c` tree `f4c046d298338808fe8cd6bc60876c12f0570f5c`: Habes scene and registration syntax checks plus `node tests/habes.mjs` passed. Two physical walks into public Glassmere gallery interiors, expanded shared civilian graph, chart, world/terrain collision, all three campaign outcomes, commerce, residence, runabout, save, orbital docking and disposal. Sky bounds, non-depth-writing material and night tint verified by assertions. 25 static shell draws / 55,724 static tris / 412 colliders within unchanged 25/100,000 shell ceilings. No GPU/device, full cross-planet input or rendered acceptance. See [parity checkpoint](docs/PLANETARY_PARITY.md).
+
 ## Planetary parity draft #114 — bounded deterministic checkpoint (2026-12-27)
 
 Exact runtime `27f56a632b8afff7a8908ab79b808ec5357cbe3b` tree `178b0189fd61b6530d34e1a70b7cb81fc8195f28`: syntax checks of Elyndra scene/registration and `node tests/elyndra.mjs` passed. Static per-region counts: 11 minimum draws / 90,386 peak triangles; 383 colliders; unchanged 35/145,000 static ceiling. Every distant settlement retains bounded low-detail skyline; collision walking to both public halls, map markers, reused civilian graph activation/disposal, salvage inventory, region/campaign/Format-2, pressure passage and orbital checks passed. Earlier Habes depth correction `96d0bf570a4f1ffb6fdb82f74f89a195964e7cc0`: `node tests/habes.mjs` passed (22 shell draws, 52,648 shell tris, 348 colliders). One test-fixture failure at `f02c6dc` accidentally replaced orbital locations when testing population; fixed in `6dc5631` without relaxed assertions, later full selected Elyndra test passed. No GPU, rendered desktop/mobile, through-input, production or four-planet parity claims. See [comparison and continuation](docs/PLANETARY_PARITY.md).
