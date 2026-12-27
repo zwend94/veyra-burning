@@ -295,7 +295,7 @@ function coach(o, h) {
 function hud(s) {
   ui.init();
   const mode = s.mode || 'foot';
-  if (document.body.dataset.mode !== mode) document.body.dataset.mode = mode;
+  if (document.body.dataset.mode !== mode) { document.body.dataset.mode = mode; fitToastLane(); }
   cls(document.body, 'touch', s.touch || coarse.matches);
   show(hudEl, mode !== 'title'); if (mode === 'title') return;
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
@@ -402,14 +402,27 @@ let held = null; const waiting = [], urgent = [];
 function drainToast() {
   while (waiting.length && toastBox.children.length < 3) {
     const [text, kind] = waiting.shift();
-    const t = $('div', 'toast ' + (kind || ''), toastBox, text);
-    if (toastBox.children.length > 1 && toastBox.scrollHeight > toastBox.clientHeight + 1) {
+    const t = $('div', 'toast ' + (kind || ''), toastBox, text); t.dataset.kind = kind || '';
+    if (toastBox.clientHeight < 20 || (toastBox.children.length > 1 && toastBox.scrollHeight > toastBox.clientHeight + 1)) {
       t.remove(); waiting.unshift([text, kind]); break;
     }
     const ms = notificationDuration(text, coarse.matches);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => { if (t.parentNode === toastBox) { t.remove(); drainToast(); } }, ms + 400);
   }
+}
+// A newly opened banner or expanded controls can shrink the existing lane.
+// Return clipped cards to the same bounded queue; removed cards' timeout
+// callbacks already ignore detached elements. Do not expire unseen cards.
+function fitToastLane() {
+  if (!toastBox || !coarse.matches) return;
+  while (toastBox.children.length && (toastBox.clientHeight < 20 ||
+      (toastBox.children.length > 1 && toastBox.scrollHeight > toastBox.clientHeight + 1))) {
+    const t = toastBox.lastElementChild;
+    waiting.unshift([t.textContent, t.dataset.kind]); t.remove();
+  }
+  if (waiting.length > 8) waiting.length = 8;
+  drainToast();
 }
 function toast(text, kind) {
   ui.init();
@@ -436,7 +449,7 @@ function resumeBanner() {
   if (coarse.matches && !bannerEl.hidden) return;
   const next = coarse.matches ? urgent.shift() : pendingBanner;
   pendingBanner = null;
-  if (next) banner(...next);
+  if (next) banner(...next); else fitToastLane();
 }
 function radio(who, text, priority = 'routine') {
   ui.init();
@@ -446,14 +459,14 @@ function radio(who, text, priority = 'routine') {
   if (!bannerEl.hidden) {
     const next = [bTitle.textContent, bSub.textContent, bannerEl.dataset.priority];
     if (coarse.matches) urgent.unshift(next); else pendingBanner = next;
-    clearTimeout(bannerT); bannerEl.hidden = true;
+    clearTimeout(bannerT); bannerEl.hidden = true; fitToastLane();
   }
   rWho.textContent = who || ''; rText.textContent = text; radioEl.hidden = false;
   radioT = setTimeout(() => { radioEl.hidden = true; resumeBanner(); }, coarse.matches ? 3600 : 2500 + text.length * 45);
 }
 function banner(title, subtitle, priority = 'routine') {
   ui.init();
-  if (!title) { clearTimeout(bannerT); pendingBanner = null; urgent.length = 0; bannerEl.hidden = true; return; }
+  if (!title) { clearTimeout(bannerT); pendingBanner = null; urgent.length = 0; bannerEl.hidden = true; fitToastLane(); return; }
   if (notificationLane(priority, coarse.matches) === 'feed') return toast([title, subtitle].filter(Boolean).join(' — '), 'info');
   if (!radioEl.hidden || (coarse.matches && !bannerEl.hidden)) {
     if (coarse.matches) { if (urgent.length < 8) urgent.push([title, subtitle, priority]); }
@@ -463,7 +476,7 @@ function banner(title, subtitle, priority = 'routine') {
   clearTimeout(bannerT);
   bannerEl.dataset.priority = priority;
   bTitle.textContent = title || ''; bSub.textContent = subtitle || ''; bannerEl.hidden = true;
-  void bannerEl.offsetWidth; bannerEl.hidden = false;
+  void bannerEl.offsetWidth; bannerEl.hidden = false; fitToastLane();
   bannerT = setTimeout(() => { bannerEl.hidden = true; if (coarse.matches) resumeBanner(); }, 3600);
 }
 // Keep desktop's original reward/failure toast; mobile elevates only explicit mission events.
@@ -793,7 +806,7 @@ function buildTouch() {
   // Secondary controls stay discoverable without covering the viewport.
   const more = button(t, 'More', 'tb touch-more', () => {
     const open = document.body.dataset.secondary !== 'open';
-    document.body.dataset.secondary = open ? 'open' : 'closed';
+    document.body.dataset.secondary = open ? 'open' : 'closed'; fitToastLane();
     more.textContent = open ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(open));
   });
   more.setAttribute('aria-label','More touch controls'); more.setAttribute('aria-expanded','false');
@@ -815,7 +828,7 @@ function init(opts) {
   bannerEl = $('div', 'banner subtitle', msg); bannerEl.setAttribute('aria-live','polite'); bTitle = $('strong', '', bannerEl); bSub = $('span', '', bannerEl); bannerEl.hidden = true;
   toastBox = $('div', 'toasts', msg); toastBox.setAttribute('aria-live', 'polite');
   promptEl = $('div', 'plate prompt', msg); promptEl.hidden = true;
-  if (coarse.matches) { buildTouch(); document.body.classList.add('touch'); }
+  if (coarse.matches) { buildTouch(); document.body.classList.add('touch'); addEventListener('resize', fitToastLane); }
   fadeEl = $('div', 'fade', document.body);
 }
 
