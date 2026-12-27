@@ -68,9 +68,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'briefing');
     assert.equal((await local()).flags.prologue, 'briefing');
     assert.equal(await p.evaluate(() => VB.G.mode), 'cine');
+    await filmReady();
+    assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'new briefing keeps the pointer free');
     await reload(); await click(btn('Continue')); await filmReady();
     const screen = p.getByRole('dialog', { name: 'Measured Horizon' });
     assert.ok(await screen.isVisible(), 'Continue resumes the ship briefing');
+    assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'resumed briefing keeps the pointer free');
     await shot('flagship-bridge');
     if (touch) await click(btn('Hear Mara’s report')); else await p.keyboard.press('Enter');
     assert.match(await screen.innerText(), /ready to receive/);
@@ -139,6 +142,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal((await local()).flags.prologue, 'debrief');
     await reload(); await click(btn('Continue')); await filmReady();
     assert.equal(await stage(), 'debrief');
+    assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'resumed stinger keeps the pointer free');
     await click(btn('Look at the returns'));
     await click(btn('Inspect the earlier records'));
     assert.match(await screen.innerText(), /before the pilot launched/);

@@ -102,7 +102,7 @@ export const DEFS = Object.fromEntries([
   ...[...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => (d.kind === 'use' ? { ...d, use: apply(d) } : d)),
   ...GOODS_ADDED.map(g => ({ id: g.id, kind: 'trade', sub: 'commodity', rarity: g.rarity, stack: 99, value: g.value, name: g.name, desc: g.desc, tags: ['commodity'] })),
   // a fitting takes its fleet.js id, except slab plating: 'plating' is the material (mod names the fleet id)
-  ...Object.entries(MODS).filter(([, m]) => m.price > 0).map(([mod, m]) => ({ id: mod === 'plating' ? 'mod_plating' : mod, mod, kind: 'module', sub: FIT[m.slot], rarity: m.price >= 3000 ? 3 : m.price >= 2000 ? 2 : 1, stack: 1, value: m.price, name: m.name, desc: m.desc, tags: ['mechanic'] })),
+  ...Object.entries(MODS).filter(([, m]) => m.price > 0).map(([mod, m]) => ({ id: mod === 'plating' ? 'mod_plating' : mod, mod, kind: 'module', sub: FIT[m.slot], rarity: m.price >= 3000 ? 3 : m.price >= 2000 ? 2 : 1, stack: 1, value: m.price, name: m.name, desc: m.desc, ...(m.earned ? { earned: m.earned, tags: [] } : { tags: ['mechanic'] }) })),
   ...OUTFITS.filter(o => o.id !== 'rust').map(o => ({ id: 'look_' + o.id, look: o.id, kind: 'cosmetic', sub: 'outfit', rarity: o.rarity, stack: 1, value: o.value, name: o.name, desc: o.desc, tags: o.buy ? ['boutique'] : [] })),
 ].map(d => [d.id, d]));
 export const def = id => (Object.hasOwn(DEFS, id) ? DEFS[id] : null);

@@ -1,6 +1,7 @@
 // Actual terrain, flight/ground controls, bolts and prologue orchestration,
 // with a renderless scene, ring/UI/disk harness, and registered-arrival fixture.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const noop = () => {};
@@ -15,11 +16,11 @@ Object.assign(globalThis, { document: any(), window: globalThis, innerWidth: 960
 
 const { G, V3, THREE, rng } = await import('../js/core.js');
 Math.random = rng(512);
-const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
+const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
 const { initInput, pollInput, inp, releaseAll } = await import('../js/input.js');
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
-const { registerOrbit } = await import('../js/universe.js');
+const { registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump, descentTarget } = await import('../js/universe.js');
 const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
@@ -32,7 +33,7 @@ const { bolt } = await import('../js/fx.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
 for (const k of ['sfx', 'engine']) audio[k] = noop;
-for (const k of ['banner', 'toast', 'damage']) ui[k] = noop;
+for (const k of ['banner', 'toast', 'damage', 'radio', 'fade']) ui[k] = noop;
 ui.isOpen = () => false;
 let dialog, death;
 ui.dead = o => { death = o; };
@@ -53,6 +54,10 @@ for (const fields of [{ story: 1 }, { step: 3 }, { last: 'ashwater' }, { lastZon
   assert.equal(prologueCheckpoint(upgrade(make({ prologue: 'flight' }, fields), VEH)), null);
 }
 assert.equal(prologueCheckpoint(upgrade(make({}, { v: undefined }), VEH)), null, 'old saves never enter the prelude');
+const combined = upgrade(make({ prologue: 'chart', orbitalOps: { 'kharuun-orbit': { 'water-manifest': 2, broken: 42 } } }), VEH);
+assert.equal(prologueCheckpoint(combined), 'chart');
+assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest': 2 } });
+
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 assert.equal(defeated([{ alive: false, removed: true, hull: 0 }]), false);
@@ -64,7 +69,11 @@ const camera = new THREE.PerspectiveCamera();
 G.cam = camera;
 initPlayer(camera, G.sceneRoot);
 initInput({ addEventListener: noop }, () => true);
-registerOrbit({ zone: 'space', name: 'Veyra orbit' });
+registerOrbit({ zone: 'space', name: 'Veyra orbit', capitals: () => caps });
+await import('../js/kharuun.js'); // actual registered planet + distinct orbit
+const planet = surfaceFor('kharuun'), destination = planet.center, destinationOrbit = planet.orbit;
+assert.notEqual(destinationOrbit, 'space');
+assert.ok(chartedPlanetsFrom('space').includes(planet));
 setFloor('kharuun', height);
 const kharuun = buildScene();
 const removeBoxes = addProvider('kharuun', (x, z, r, out) => {
@@ -73,12 +82,14 @@ const removeBoxes = addProvider('kharuun', (x, z, r, out) => {
 const oldZone = G.zone; G.zone = 'kharuun';
 for (let z = 86; z <= 112; z += .5) assert.equal(solid(22, height(22, z) + .9, z, .46, .91).length, 0, 'clear walk outside established settlement collision');
 G.zone = oldZone;
-let ring, film, filmCloses = 0, finish = 0;
+let ring, film, arrivedPlanet, filmCloses = 0, finish = 0;
 const clean = () => { hardFoot(); clearZone(); resetAircraftForSpawn(); releaseAll(); Object.assign(P, { alive: true, energy: 0, cd: 0, hp: 100, weapon: 0, dodge: 0 }); };
 G.api = {
   placeAt: () => null, recoveryPlace: () => null, radio: noop,
   ringSet(pts) { ring = { pts, next: 0, done: false, remove() { ring = null; } }; return ring; },
   spawnShips, spawnTroops, removeEnts,
+  arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active) return false; v.zone = G.zone = route.zone; return true; },
+  descend(p) { arrivedPlanet = p; },
   save() { disk.write(1, make({ prologue: G.flags.prologue })); },
 };
 const prelude = createPrologue({
@@ -89,7 +100,7 @@ const prelude = createPrologue({
     v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
   },
   ground(at) { clean(); G.zone = 'kharuun'; placePlayer(at.x, at.y, at.z, Math.PI); },
-  destination: () => V3(26000, 1800, -9000), destinationOrbit: () => 'space', arrivalRadius: () => 3100,
+  destination: () => destination, destinationOrbit: () => destinationOrbit, arrivalRadius: () => planet.entryRadius,
   finish() { clean(); G.zone = 'city'; G.flags = {}; finish++; G.api.save(); },
 });
 let seconds = 0;
@@ -143,6 +154,23 @@ for (const s of scenes) {
 render.dispose(); render.dispose();
 assert.ok([...scenes].every(s => s.children.length === 0), 'film disposal releases scene ownership');
 assert.equal(render.update(.1, 1), false);
+// Exercise the merged loader's real exterior, and the late-load disposal path.
+const { createAssetLibrary } = await import('../js/asset-library.js');
+const root = new URL('../', import.meta.url);
+const library = createAssetLibrary({ root: new URL('https://fixture.invalid/'), fetcher: async url => {
+  const f = await readFile(new URL(url.pathname.slice(1), root));
+  return { ok: true, json: async () => JSON.parse(f.toString()), arrayBuffer: async () => f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength) };
+} });
+const loaded = makeBridgeFilm({ loadExterior: library.get });
+assert.equal(await loaded.ready, true);
+loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true);
+loaded.dispose(); assert.equal(loaded.exteriorMounted, false);
+const late = makeBridgeFilm({ loadExterior: library.get }); late.dispose();
+assert.equal(await late.ready, false, 'late model acquisition releases its ownership');
+const missing = makeBridgeFilm({ loadExterior: () => Promise.reject(Error('fixture offline')) });
+assert.equal(await missing.ready, false);
+missing.cue(bridge.at(-1)); assert.equal(missing.exteriorMounted, false); missing.dispose();
+
 
 assert.ok(prelude.start('briefing'));
 assert.equal(prologueCheckpoint(disk.read(1)), 'briefing');
@@ -192,7 +220,8 @@ until(() => prelude.stage === 'chart', () => {
 set('ControlLeft', false);
 assert.equal(prologueCheckpoint(disk.read(1)), 'chart');
 assert.equal(prelude.permits('space', 'city'), false);
-assert.equal(prelude.permits('space', 'kharuun'), true);
+assert.equal(prelude.permits('space', 'kharuun'), false);
+assert.equal(prelude.permits(destinationOrbit, 'kharuun'), true);
 assert.equal(prelude.arrived(), false, 'arrival can only complete in the registered surface zone');
 // Simulate a future orbital registry that already mounted a subsystem before
 // this prologue entered. Neither direct damage nor normal projectiles may touch it.
@@ -215,11 +244,14 @@ delete caps.isolationFixture;
 const resetAt = G.veh.pos.clone();
 P.pos.add(V3(4300, 0, 0)); prelude.update(.03);
 assert.ok(P.pos.distanceTo(resetAt) < 2000, 'chart cannot wander away along Veyra orbit');
-G.skip = { name: 'Kharuun', done: true };
-P.pos.set(26000, 1800, -4650); prelude.update(.03);
-G.skip = null; prelude.update(.03);
-assert.ok(P.pos.distanceTo(V3(26000, 1800, -4650)) < 1, 'registered Kharuun skip gets its descent envelope');
-// The real asynchronous skip + crossing is browser acceptance, not this fixture.
+const jump = orbitJump('space', planet);
+skipTo(planet.point, planet.skipRadius, planet.name, jump.heading, jump.arrival, planet);
+until(() => G.zone === destinationOrbit && !G.skip, noop, 7);
+assert.ok(P.pos.distanceTo(destination) < planet.entryRadius + 3500, 'registered Kharuun skip moves the leash to the descent envelope');
+assert.equal(descentTarget('space', destination), null);
+until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
+// Actual skipTick, registry identity, and descent trigger proven. The main.js
+// asynchronous zone-crossing/fade and real surface landing remain browser gates.
 G.zone = 'kharuun';
 assert.equal(prelude.arrived(), true);
 assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
@@ -286,4 +318,4 @@ try {
 assert.equal(finish, 3);
 assert.equal(disk.read(2).story, 5);
 removeBoxes(); kharuun.dispose();
-console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; travel/UI fixtures only');
+console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only');

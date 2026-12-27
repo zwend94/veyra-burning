@@ -3,6 +3,7 @@
 import { cleanMods, cleanFleet } from './fleet.js';
 import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
 import { prologueCheckpoint } from './prologue-state.js';
+import { cleanOrbitalOps } from './orbital-ledger.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
@@ -78,6 +79,7 @@ export function upgrade(o, ships) {
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
+  if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.
   const localStep = (record, max, choices) => {
@@ -107,7 +109,7 @@ export function upgrade(o, ships) {
   if (!s.owned.length && known('kestrel')) grantShip(s, 'kestrel', ships);
   s.ship ||= (s.owned.includes('kestrel') ? 'kestrel' : s.owned[0]);
   if (s.ship && !s.owned.includes(s.ship)) grantShip(s, s.ship, ships);
-  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned, s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
+  s.mods = cleanMods(s.mods, s.flags); s.fleet = cleanFleet(s.fleet, s.owned, s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
   return s;
 }
 

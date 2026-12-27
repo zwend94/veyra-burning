@@ -14,6 +14,7 @@ import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
+import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
@@ -21,8 +22,9 @@ let removeBoxes, removeFloor;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
-  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
+  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
+  orbitArrival: V3(KPOS.x, KPOS.y, KPOS.z + KR + 1550),
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
   load: ensureBuilt, unload: teardown, regions, chart,
@@ -36,7 +38,7 @@ registerPlanet({
     banner('Kharuun', 'Ashwater, and the wide dry country around it');
   },
   depart({ v, e, changeZone, banner }) {
-    changeZone('space');
+    changeZone(KHARUUN_ORBIT);
     v.pos.set(KPOS.x, KPOS.y, KPOS.z + KR + 1500);
     e.x = Math.max(e.x, .3);
     banner('Kharuun orbit', 'Dust, and a long way down');
@@ -55,7 +57,9 @@ function globe() {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
   m.position.copy(center); return m;
 }
-roots.space.add(globe());
+const orbitalGlobe = globe();
+roots.space.add(orbitalGlobe);
+registerKharuunOrbit(orbitalGlobe);
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);

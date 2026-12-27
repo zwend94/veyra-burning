@@ -600,7 +600,7 @@ function credits() {
   const { body, back } = page('credits', 'Credits');
   $('p', '', body, 'Veyra Burning is set in an original universe.');
   $('p', '', body, 'Made with Three.js, used under the MIT licence.');
-  $('p', '', body, 'All models, sound and music are generated in code.');
+  $('p', '', body, 'Original models, sound and music by Veyra Burning contributors; model assets are available under the project licence.');
   back.focus({ preventScroll: true });
 }
 

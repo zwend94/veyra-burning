@@ -5,8 +5,8 @@ import { makeVeyraBackdrop } from './space.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
-// Stable cross-PR asset contract. Local fallback is intentional until the separate
-// asset PR and its catalog/loader are integrated together; no missing-file requests.
+// Stable cross-PR asset contract. Exterior uses the merged catalog; the interior and cast use fallback while
+// the shot-specific console and actor positions await composed browser framing.
 export const BRIDGE_ASSETS = Object.freeze({
   commander: Object.freeze({ id: 'valechtunic', path: 'assets/characters/valech-civilian.glb', clip: 'Consult', forward: '+Z' }),
   officer: Object.freeze({ id: 'line-officer', path: 'assets/characters/line-officer.glb', clip: 'Consult', forward: '+Z' }),
@@ -110,7 +110,7 @@ function stars() {
   return new THREE.Points(g, new THREE.PointsMaterial({ color: 0x7c9ba7, size: 2, sizeAttenuation: false }));
 }
 const amber = 0xf0b87e;
-export function makeBridgeFilm() {
+export function makeBridgeFilm({ loadExterior } = {}) {
   const bridge = new THREE.Scene(), outside = new THREE.Scene();
   for (const world of [bridge, outside]) {
     world.background = new THREE.Color(0x070d16);
@@ -138,15 +138,28 @@ export function makeBridgeFilm() {
   quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
   bridge.add(vale, quill);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600), from = V3(), to = V3(), aim = V3(), aimTo = V3();
-  let shot, speaker, t = 0, start = false, disposed = false;
+  let shot, speaker, t = 0, start = false, disposed = false, exteriorLease = null, exteriorMounted = false;
+  // The approved exterior shares the ship's origin and camera scale. Only
+  // mount it at the launch cut, never switch assets halfway through a shot.
+  // Late/failed loads leave the existing frame intact; ending the film
+  // releases the lease even if it arrives after the scene was disposed.
+  const ready = loadExterior ? Promise.resolve().then(() => loadExterior(BRIDGE_ASSETS.exterior.id)).then(lease => {
+    if (disposed || shot === 'launch') { lease.release(); return false; }
+    exteriorLease = lease;
+    return true;
+  }).catch(() => false) : Promise.resolve(false);
   const scene = () => shot === 'launch' ? outside : bridge;
   return {
+    ready, get exteriorMounted() { return exteriorMounted; },
     get shot() { return shot; },
     get camera() { return camera; },
     get scene() { return scene(); },
     cue(page) {
       if (disposed || !CAM[page.shot]) return;
       if (shot !== page.shot) start = false;
+      if (page.shot === 'launch' && exteriorLease && !exteriorMounted) {
+        hull.visible = false; outside.add(exteriorLease.scene); exteriorMounted = true;
+      }
       shot = page.shot; speaker = page.who; t = 0;
     },
     update(dt, aspect, reduceMotion = false) {
@@ -173,6 +186,7 @@ export function makeBridgeFilm() {
     dispose() {
       if (disposed) return;
       disposed = true;
+      exteriorLease?.release(); exteriorLease = null; exteriorMounted = false;
       for (const m of [room, hull, cuff, badge, pouch]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
       for (const p of sky) { p.geometry.dispose(); p.material.dispose(); }
       for (const p of [vale, quill]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
