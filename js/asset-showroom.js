@@ -47,8 +47,8 @@ function planet(scene,owns) {
 function baseSet(scene,spec,self) {
   const owns=o=>{self.push(()=>o.dispose());return o;};
   const material=(color)=>owns(new T.MeshStandardMaterial({color,roughness:.84}));
-  const floor=material(spec.sky==='kharuun'?0xb7784d:spec.sky==='veyra'?0x303e42:0x314852);
-  if(spec!==SETS.bridge)panel(scene,owns(new T.BoxGeometry(40,.17,38)),floor,[0,-.09,0]);
+  const floor=material(spec.sky==='kharuun'?0xb7784d:spec.sky==='veyra'||spec.sky==='skyline'?0x303e42:0x314852);
+  if(spec!==SETS.bridge)panel(scene,owns(spec.sky==='skyline'?new T.BoxGeometry(260,.17,260):new T.BoxGeometry(40,.17,38)),floor,[0,-.09,0]);
   scene.add(new T.HemisphereLight(spec.sky==='kharuun'?0xffd0a2:0xa2cbd5,0x4c3632,2.1));
   const sun=new T.DirectionalLight(spec.sky==='kharuun'?0xffd3ad:0xc8e4ec,2.1);sun.position.set(-7,8,-6);scene.add(sun);
   const fill=new T.DirectionalLight(0xffb680,1.25);fill.position.set(5,3,9);scene.add(fill);
@@ -68,6 +68,9 @@ function baseSet(scene,spec,self) {
   } else if(spec.sky==='studio') {
     scene.background=new T.Color(0x151f27);
     const key=new T.DirectionalLight(0xffe8cf,1.9);key.position.set(-3,6,9);scene.add(key);
+  } else if(spec.sky==='skyline') {
+    // Longer haze than the street sets, so whole towers read.
+    scene.background=new T.Color(0x5f8494);scene.fog=new T.Fog(0x5f8494,60,210);
   } else {
     const sky=spec.sky==='veyra'?0x799eab:0xcfa07e;
     scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,21,90);

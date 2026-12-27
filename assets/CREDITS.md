@@ -55,6 +55,16 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `characters/officer-quill.glb` | Officer Neri Quill | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
 | `props/receipt-returns.glb` | Two returns with copper clips | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
 | `ships/measured-horizon-capital.glb` | Measured Horizon, close range | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
+| `buildings/tower-podium.glb` | Tower podium | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-shaft-warm.glb` | Residential tower shaft | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-shaft-glass.glb` | Glass office tower shaft | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-crown.glb` | Tower crown with roof garden | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-far.glb` | Distant tower | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-deck.glb` | Elevated road span | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-junction.glb` | Elevated road junction | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-pylon.glb` | Road support pylon | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `props/transit-stop.glb` | Transit shelter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/street-tree.glb` | Street tree in a planter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.

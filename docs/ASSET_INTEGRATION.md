@@ -47,6 +47,22 @@ Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
 | Desks and plant | `command-console`, `station-helm`, `station-twin`, `station-compact`, `holo-table`, `command-chair`, `cargo-crate`, `pump-skid` | Screens face +Z. |
 | Kharuun | `kharuun-hab`, `kharuun-condenser`, `kharuun-stall`, `kharuun-scrub`, `kharuun-wind-ledge` | Massing and dressing; build collision to suit the site. |
 
+## Metropolis kit
+
+| Id | Size (m) | How to place it |
+|---|---|---|
+| `tower-podium` | 24 square, 8.45 high | On the ground, entrance toward +Z. |
+| `tower-shaft-warm` | 20 square, 16 high | Stack from y=8.45 in steps of 16. |
+| `tower-shaft-glass` | 18 square, 16 high | Same stacking; do not mix widths in one stack without a ledge. |
+| `tower-crown` | 20 square | On the top shaft. |
+| `tower-far` | 24 square, 80 high | Skyline stand-in for a whole stack. |
+| `road-deck` | 12 wide, 16 long | Along Z, running surface at y=0. |
+| `road-junction` | 16 square | A span meets each side. |
+| `road-pylon` | 24 high | Origin at the top; 1.6 below a deck. |
+| `transit-stop`, `street-tree` | | On a sidewalk, front toward +Z. |
+
+A district needs many copies. `acquireAsset` clones share geometry but each still costs one draw per material, so use the mesh geometry in a `THREE.InstancedMesh` (or merge it) and count draws against the game's budgets. The workbench set shows one of each for that reason. None of these carry collision for roads; the road network stays the authority on where a vehicle can drive.
+
 ## What to watch
 
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

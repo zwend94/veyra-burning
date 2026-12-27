@@ -71,6 +71,24 @@ export const SETS={
       ['skywalk-span',[-7.6,.62,1.2],1.25,1,[8,1.77,2.4]],['deck-lamp',[3.7,0,-.6],0,1,[.48,2.5,.48]]],
     blocks:[[-6.6,3.4,-4.4,-3.6],[3.3,8.7,-4.4,-3.2],[-9.4,-5.8,-2.9,5.3],[3.45,3.95,-.85,-.35]]
   },
+  metropolis:{
+    name:'Veyra / stacked towers and an elevated road',camera:[3,27,.1,.26],room:[-10,10,-2,30],sky:'skyline',
+    // One of each module: a skyline of many towers needs instancing by its consumer.
+    assets:[['tower-podium',[-17,0,-24],.42,1,[25.2,8.45,27]],['tower-shaft-warm',[-17,8.45,-24],.42,1,[20.6,16,21.5]],
+      ['tower-crown',[-17,24.45,-24],.42,1,[20.8,13.3,20.8]],
+      ['tower-shaft-glass',[24,0,-40],-.5,1,[19.1,16,19.1]],['tower-shaft-glass',[24,16,-40],-.5,1,[19.1,16,19.1]],
+      ['tower-far',[5,-4,-88],-.3,1,[24.4,80,24.4]],
+      ['road-deck',[13,8,6],0,1,[12,2.8,16]],['road-junction',[13,8,-6],0,1,[16,6.4,16]],
+      ['road-pylon',[13,6.4,6],0,1,[8.4,24,4.4]]],
+    blocks:[[-31,-3,-40,-8],[10,38,-54,-26],[11.5,14.5,4.5,7.5]]
+  },
+  sidewalk:{
+    name:'Veyra / transit stop and street planting',camera:[.4,6.4,.03,-.06],room:[-12,12,-9,10],sky:'veyra',
+    assets:[['transit-stop',[-2.4,0,-1.2],.18,1,[6.4,2.9,2.6]],['street-tree',[2.3,0,-.8],0,1,[2.4,4.5,2.3]],
+      ['street-tree',[5.2,0,-3.4],1.7,.88,[2.4,4.5,2.3]],['street-tree',[-7,0,-3],3.1,1.1,[2.4,4.5,2.3]],
+      ['deck-lamp',[4.2,0,1.2],0,1,[.48,2.5,.48]],['road-deck',[0,.72,-12],Math.PI/2,1,[12,2.8,16]]],
+    blocks:[[-5.6,.8,-2.6,.2],[1.2,3.4,-1.9,.3],[4.2,6.2,-4.4,-2.4],[-8.2,-5.8,-4.2,-1.8],[3.95,4.45,.95,1.45]]
+  },
   settlement:{
     name:'Kharuun / settlement kit',camera:[.8,8.4,.08,-.07],room:[-13,13,-11,12],sky:'kharuun',texture:'kharuun-packed-sand',
     assets:[['kharuun-hab',[-4,0,-3.4],.35,1,[6.3,4.05,6.3]],['kharuun-condenser',[2.7,0,-3],-.3,1,[3.5,4.55,3.5]],

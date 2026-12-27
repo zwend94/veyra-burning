@@ -608,6 +608,486 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "tower-podium",
+      "path": "assets/buildings/tower-podium.glb",
+      "format": "glb",
+      "title": "Tower podium",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Ground module, 24 m square with its entrance toward +Z; shafts stack from y=8.45.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 12304,
+      "sha256": "a8a949369383dc3a57f999f3c8580a17fd35822ab03c3b3cf09ce8173bec61e6",
+      "triangles": 268,
+      "draws": 3,
+      "dimensionsM": [
+        25.2,
+        8.45,
+        27
+      ],
+      "boundsM": [
+        [
+          -12.6,
+          0,
+          -12.6
+        ],
+        [
+          12.6,
+          8.45,
+          14.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -12.6,
+          0,
+          -12.6
+        ],
+        "max": [
+          12.6,
+          8.45,
+          14.4
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-shaft-warm",
+      "path": "assets/buildings/tower-shaft-warm.glb",
+      "format": "glb",
+      "title": "Residential tower shaft",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Four 4 m floors, 20 m square; stack at 16 m. Warm lower-city districts.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 32188,
+      "sha256": "fbeb27853445df01d31a958d1cca954169d8501580a536ec7d9684e366b82cb4",
+      "triangles": 746,
+      "draws": 3,
+      "dimensionsM": [
+        20.6,
+        16,
+        21.5
+      ],
+      "boundsM": [
+        [
+          -10.3,
+          0,
+          -10.3
+        ],
+        [
+          10.3,
+          16,
+          11.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -10.3,
+          0,
+          -10.3
+        ],
+        "max": [
+          10.3,
+          16,
+          11.2
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-shaft-glass",
+      "path": "assets/buildings/tower-shaft-glass.glb",
+      "format": "glb",
+      "title": "Glass office tower shaft",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Four 4 m floors, 18 m square; stack at 16 m. Anchorage, Glass Market and Collegium.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 16876,
+      "sha256": "eefd029daf181f758671cbdc17b462bc51c491f31447bd29b56d5ea8bc727436",
+      "triangles": 354,
+      "draws": 2,
+      "dimensionsM": [
+        19.1,
+        16,
+        19.1
+      ],
+      "boundsM": [
+        [
+          -9.55,
+          0,
+          -9.55
+        ],
+        [
+          9.55,
+          16,
+          9.55
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -9.55,
+          0,
+          -9.55
+        ],
+        "max": [
+          9.55,
+          16,
+          9.55
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-crown",
+      "path": "assets/buildings/tower-crown.glb",
+      "format": "glb",
+      "title": "Tower crown with roof garden",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Cap for either shaft.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 14212,
+      "sha256": "d68d32cf27dd51d1a7ab269183eee905c220021f04506a58641e02c2e6bc7a8e",
+      "triangles": 540,
+      "draws": 3,
+      "dimensionsM": [
+        20.8,
+        13.3,
+        20.8
+      ],
+      "boundsM": [
+        [
+          -10.4,
+          0.2,
+          -10.4
+        ],
+        [
+          10.4,
+          13.5,
+          10.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -10.4,
+          0.2,
+          -10.4
+        ],
+        "max": [
+          10.4,
+          13.5,
+          10.4
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-far",
+      "path": "assets/buildings/tower-far.glb",
+      "format": "glb",
+      "title": "Distant tower",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Whole 80 m tower for skylines; instance freely.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 7064,
+      "sha256": "60a4cafddeb19a64cad837cff29419aeadd5ee728bfd12b384103df3f35a69d7",
+      "triangles": 146,
+      "draws": 2,
+      "dimensionsM": [
+        24.4,
+        80,
+        24.4
+      ],
+      "boundsM": [
+        [
+          -12.2,
+          0,
+          -12.2
+        ],
+        [
+          12.2,
+          80,
+          12.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Far level for a podium, shafts and crown stack",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-deck",
+      "path": "assets/environments/road-deck.glb",
+      "format": "glb",
+      "title": "Elevated road span",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "16 m along Z, 12 m wide, running surface at y=0. Consumer owns gradients and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 9448,
+      "sha256": "b9f1922cf30dc0763f34c0288369954507f3f10ed8d9a3d2cdccfac67c0bc5ac",
+      "triangles": 262,
+      "draws": 3,
+      "dimensionsM": [
+        12.04,
+        2.78,
+        16.14
+      ],
+      "boundsM": [
+        [
+          -6.02,
+          -1.6,
+          -8.07
+        ],
+        [
+          6.02,
+          1.18,
+          8.07
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-junction",
+      "path": "assets/environments/road-junction.glb",
+      "format": "glb",
+      "title": "Elevated road junction",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "16 m square crossing that takes a road span on each side.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 14604,
+      "sha256": "5f12a7d3eac02471a5898d83214c67557cc1da14b467db05dd957803d4c9cfd0",
+      "triangles": 546,
+      "draws": 3,
+      "dimensionsM": [
+        16,
+        6.35,
+        16
+      ],
+      "boundsM": [
+        [
+          -8,
+          -1.8,
+          -8
+        ],
+        [
+          8,
+          4.55,
+          8
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-pylon",
+      "path": "assets/environments/road-pylon.glb",
+      "format": "glb",
+      "title": "Road support pylon",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Origin at the top; place 1.6 m under a deck. 24 m long.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 4620,
+      "sha256": "5bc24023c20d3e4ba226f0b8318fa84999ebaf25c8cc27a1545ed263784c7fa1",
+      "triangles": 138,
+      "draws": 2,
+      "dimensionsM": [
+        8.4,
+        24,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -4.2,
+          -24,
+          -2.2
+        ],
+        [
+          4.2,
+          0,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "transit-stop",
+      "path": "assets/props/transit-stop.glb",
+      "format": "glb",
+      "title": "Transit shelter",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Sidewalk shelter with a bench and a route board.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 6612,
+      "sha256": "600b68c99d03399a6e989dbdb90f78348c866751590ee9e3f2f12068843f17e3",
+      "triangles": 198,
+      "draws": 3,
+      "dimensionsM": [
+        6.4,
+        2.92,
+        2.6
+      ],
+      "boundsM": [
+        [
+          -3.2,
+          0,
+          -1.3
+        ],
+        [
+          3.2,
+          2.92,
+          1.3
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.2,
+          0,
+          -1.3
+        ],
+        "max": [
+          3.2,
+          2.92,
+          1.3
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "street-tree",
+      "path": "assets/environments/street-tree.glb",
+      "format": "glb",
+      "title": "Street tree in a planter",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Terraces, plazas and sidewalks.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 5124,
+      "sha256": "778dae42472b37ef6e87207279a91ff7288c7867507b1f1b64a9a64a3239c3f8",
+      "triangles": 156,
+      "draws": 1,
+      "dimensionsM": [
+        2.383,
+        4.51,
+        2.229
+      ],
+      "boundsM": [
+        [
+          -1.149,
+          0.14,
+          -1.063
+        ],
+        [
+          1.234,
+          4.65,
+          1.166
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.149,
+          0.14,
+          -1.063
+        ],
+        "max": [
+          1.234,
+          4.65,
+          1.166
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",
