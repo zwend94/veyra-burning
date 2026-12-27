@@ -1,10 +1,17 @@
-// Commerce and visitor amenities at the Spindle's six existing canopy decks.
+// Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
 import { acquireAsset } from './asset-library.js';
 export const MARKET_X = Object.freeze(Array.from({length:6},(_,i)=>(i-2.5)*95-150));
 const MID=0x39354c, DARK=0x151222, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef;
-export const MARKET_POINTS=Object.fromEntries(MARKET_X.map((x,i)=>['market'+i,[x,0,212]]));
+// All eleven merchants occupy the ground-floor interior sidewalls. Model +Z
+// faces the aisle after rotation; the customer and keeper share a clear apron.
+export const RETAIL_BAYS=Object.freeze([
+  ...['provisions','market0','market1','market2','market3','dining'].map((point,i)=>({point,side:-1,z:8-i*14})),
+  ...['salvage','outfitter','market4','market5','atelier'].map((point,i)=>({point,side:1,z:[8,-5,-33,-46,-59][i]})),
+]);
+export const RETAIL_POINTS=Object.freeze(Object.fromEntries(RETAIL_BAYS.map(({point,side,z})=>[point,[side*31,0,z]])));
+export const MARKET_POINTS=Object.freeze(Object.fromEntries(RETAIL_BAYS.filter(b=>b.point.startsWith('market')).map(b=>[b.point,RETAIL_POINTS[b.point]])));
 export const MARKET_SHOPS=[
   ['provisions','Spindle Pantry','food',['noodle_bowl','dock_stout','sunfruit'],['food','drink'],['food']],
   ['clinic','Skyline Clinic','medical',['coag_spray','knit_gel','nerve_patch'],['medical'],[]],
@@ -13,13 +20,13 @@ export const MARKET_SHOPS=[
   ['vehicle','Horizon Motor Gallery','dealer',['sprint','vanes','scanner'],['module','ship'],['hangar','vehicles']],
   ['collectibles','Nocturne Collectibles','boutique',['look_vermilion','pilot_visor','lucky_chit'],['collectible','apparel','trinket'],[]],
 ].map(([suffix,name,spec,stock,buys,services],i)=>({id:'s_zenith_market_'+suffix,name,spec,faction:'traders',stock:stock.map(id=>[id,4]),buys,services,keeper:name+' attendant',point:'market'+i,...(suffix==='workshop'?{recipes:['press_plate','patch_kits','medkits']}:{} )}));
-export const COMMERCIAL_POINTS=Object.freeze({...MARKET_POINTS,marketGate:[39,0,-17],marketCorner:[125,0,-17],marketTurn:[125,0,215],marketDirectory:[111,0,215],galleryDirectory:[10,12,-65],fitting:[31,0,-54]});
+export const COMMERCIAL_POINTS=Object.freeze({...RETAIL_POINTS,marketGate:[0,0,12],marketCorner:[0,0,-17],marketTurn:[0,0,-48],marketDirectory:[12,0,-17],galleryDirectory:[10,12,-65],fitting:[31,0,-54],undertow:[-30,12,-40]});
 export const marketContains=(x,y,z)=>y>=-2&&y<27&&(
   (x>=44&&x<=134&&z>=-26&&z<=-8) ||
   (x>=116&&x<=134&&z>=-26&&z<=224) ||
   (x>=-420&&x<=134&&z>=205&&z<=224) ||
   MARKET_X.some(cx=>Math.abs(x-cx)<32&&z>=175&&z<=205));
-export const MARKET_PATH=[[39,-17],[125,-17],[125,215],...MARKET_X.slice().reverse().map(x=>[x,215])];
+export const MARKET_PATH=[[0,54],[0,30],[0,12],[0,-17],[0,-48],[0,-65]];
 // One bounded static kit for the real walking route, furnishings and authored
 // collision. The bay mouth is never crossed by this route.
 export function commercialGeometry(box,glow){
@@ -29,12 +36,11 @@ export function commercialGeometry(box,glow){
   rail(90,-26,90,.5);rail(81,-8,72,.5);
   rail(134,99, .5,250);rail(116,98.5,.5,213);
   rail(-143,224,554,.55);rail(-420,214.5,.55,19);
-  // Fill only the spaces between the original canopy fronts. Each stall still
-  // opens onto the passage from its original platform.
+  // The historic external commodity information platforms remain intact;
+  // no shops, keepers or retail interaction targets live there.
   for(let i=0;i<MARKET_X.length;i++){
     const x=MARKET_X[i];
     rail(x-32,190,.5,30);rail(x+32,190,.5,30);
-    box(x,.6,204.6,9,1.2,4,TRIM);glow(x,1.25,206.55,9,.15,.25,VIOLET);
     if(i<5)rail(x+47.5,205,31,.6);
   }
   for(let x=-405;x<130;x+=24){
@@ -46,10 +52,19 @@ export function commercialGeometry(box,glow){
   for(let z=8;z<205;z+=22)glow(125,.06,z,.3,.1,8,CYAN);
   // Gate piers match the optional modular visual's open central aperture.
   for(const z of [-20.46,-13.54]){box(46,2.5,z,1.61,5,1.08,DARK);glow(45.2,4.8,z,.1,.35,.9,VIOLET);}
-  // Additional interior facilities. Models sit on these durable plinths and
-  // never determine the collision; the procedural counter remains on failure.
+  // Recessed retail bays. The shell and counter always exist; leased models
+  // are ornamentation only. Counters face the central aisle and permit
+  // unobstructed customer/keeper positions on the continuous existing floor.
+  for(const {side,z} of RETAIL_BAYS){
+    box(side*43,2.3,z,.8,4.6,10.5,DARK);
+    for(const dz of [-5.1,5.1])box(side*40,2.3,z+dz,6,4.6,.35,TRIM);
+    box(side*40,4.6,z,6,.3,10.5,TRIM);
+    box(side*40,.65,z,3.8,1.3,8.5,TRIM);
+    glow(side*37.95,1.35,z,.12,.14,8.5,VIOLET);
+    glow(side*37,4.35,z,.15,.2,9,CYAN);
+  }
+  // Upper gallery furniture is preserved for leisure; no retail detours.
   for(const x of [-31,31]){
-    box(x,.6,-48,12,1.2,5,DARK);glow(x,1.25,-48,12,.12,.3,VIOLET);
     box(x,12.55,-17,10,1.1,6,TRIM);
     box(x,12.6,-5,10,1.2,5,DARK);glow(x,13.25,-5,9,.1,.3,VIOLET);
   }
@@ -71,9 +86,7 @@ export function commercialGeometry(box,glow){
 // Visual dressing uses the existing asset registry. At most four model leases,
 // only the nearest gallery/row on foot; late promises release on zone exit.
 export const COMMERCIAL_MODELS=Object.freeze([
-  ...MARKET_X.map((x,i)=>({id:i===3?'station-helm':i===4?'station-twin':i===5?'storefront-provisions':'exchange-storefront',at:[x,1.2,204.6],scale:.8,rot:0,preferred:'zenith-retail-counter',preferredAt:[x,.05,204.6],preferredScale:.92})),
-  {id:'cargo-crate',at:[-31,1.2,-48],scale:2,rot:0},
-  {id:'pump-skid',at:[31,1.2,-48],scale:1.5,rot:0},
+  ...RETAIL_BAYS.map(({side,z})=>({id:null,at:[side*40,0,z],scale:.92,rot:-side*Math.PI/2,preferred:'zenith-retail-counter'})),
   {id:'tavern-bar',at:[-31,13.1,-17],scale:1.4,rot:0,preferred:'zenith-restaurant-bar',preferredAt:[-31,12.05,-17],preferredScale:1.3},
   {id:'holo-table',at:[31,13.1,-17],scale:1.7,rot:0},
   {id:'table-set',at:[-31,13.2,-5],scale:1.25,rot:0,preferred:'zenith-dining-booth',preferredAt:[-31,12.05,-5],preferredScale:1.5},
@@ -114,14 +127,15 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 }
 
 export function commercialSigns(){
-  const labels=[...MARKET_SHOPS.map((m,i)=>[MARKET_X[i],4.5,208,m.name]),[39,4,-17,'SPINDLE MARKET →'],[125,4,215,'← MARKET • ZENITH →'],[0,5,-65,'ZENITH • GALLERY LIFT →'],[0,17,-65,'GALLERY • GAMES • DINING']];
+  const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0]];
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
-  labels.forEach(([x,y,z,name],i)=>{
+  labels.forEach(([x,y,z,name,side],i)=>{
     ctx.fillStyle='#080810';ctx.fillRect(0,i*64,512,64);ctx.strokeStyle='#792ce8';ctx.strokeRect(1,i*64+1,510,62);
     ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,i*64+32,484);
-    const w=i===6?7:12,h=1.6,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
-    if(i===6)positions.push(x,y-h/2,z-w/2,x,y-h/2,z+w/2,x,y+h/2,z+w/2,x,y+h/2,z-w/2);
+    const w=side?9:12,h=1.4,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
+    if(side)positions.push(x,y-h/2,z-side*w/2,x,y-h/2,z+side*w/2,x,y+h/2,z+side*w/2,x,y+h/2,z-side*w/2);
     else positions.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
     uv.push(0,bot,1,bot,1,t,0,t);idx.push(b,b+1,b+2,b,b+2,b+3);
   });

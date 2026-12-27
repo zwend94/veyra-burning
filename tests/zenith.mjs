@@ -9,7 +9,7 @@ const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3}=await import('../js/core.js');
-const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed,zenithFlightPath,zenithKeeperPoint}=await import('../js/zenith.js');
+const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed,zenithFlightPath,zenithKeeperPoint,zenithKeeperYaw}=await import('../js/zenith.js');
 const {caps,CAPS,buildSpace}=await import('../js/space.js');
 const {groundAt,solid,lineClear,addProvider,moveBody}=await import('../js/world.js');
 const {registerOrbit,savedPlace}=await import('../js/universe.js');
@@ -34,7 +34,7 @@ assert.ok(draws<=8&&tris<=12000,JSON.stringify({draws,tris}));
 console.log(JSON.stringify({zenithLocalDraws:draws,zenithLocalTriangles:tris,colliders:authored.boxes.length}));
 buildSpace();
 const {initOrbitMarket,layout}=await import('../js/orbitmarket.js');G.handles=[];initOrbitMarket();
-const {MARKET_PATH,MARKET_X,MARKET_SHOPS,COMMERCIAL_MODELS,createCommercialDressing}=await import('../js/zenith-commercial.js');
+const {MARKET_PATH,MARKET_X,RETAIL_BAYS,MARKET_SHOPS,COMMERCIAL_MODELS,createCommercialDressing}=await import('../js/zenith-commercial.js');
 const z=caps.zenith,pl=makeDockPlace('space','zenith',z,CAPS.zenith);
 assert.ok(z.alive&&pl.pads.length>=2&&dockDecision(pl,{zone:'space'}).ok);
 // Actual stock player autopilot uses a centripetal Catmull-Rom curve.
@@ -60,7 +60,17 @@ route(MARKET_PATH,0);
 // Drive the actual collision controller over the entire concourse in both directions.
 function walk(path){const w=(n)=>V3(ZENITH_POS[0]+n[0],ZENITH_POS[1],ZENITH_POS[2]+n[1]);const body={p:w(path[0]),v:V3(),w:.35,h:1.8,ground:true}; for(const n of path.slice(1)){const target=w(n);for(let step=0;body.p.distanceTo(target)>.15&&step<1800;step++){const d=target.clone().sub(body.p);body.v.copy(d).normalize().multiplyScalar(Math.min(5,d.length()/.05));body.v.y=-.2;moveBody(body,.05);assert.ok(Math.abs(body.p.y-target.y)<.02,'walk fell or climbed');}assert.ok(body.p.distanceTo(target)<.16,JSON.stringify({n,at:body.p}));}}
 walk(MARKET_PATH);walk([...MARKET_PATH].reverse());
+// The original commodity boards remain untouched; merchant approaches are
+// now entirely interior, with no jumps, elevation change or exterior detour.
 for(const [i,x] of MARKET_X.entries()){const s=layout().stalls[i];assert.equal(s.x,ZENITH_POS[0]+x);assert.equal(s.y,ZENITH_POS[1]);assert.equal(s.z,ZENITH_POS[2]+190);route([[x,215],[x,212],[x+12,212],[x+12,190]],0);}
+for(const {point,side,z} of RETAIL_BAYS){
+  const shop=ZENITH_SHOPS.find(m=>m.point===point),q=zenithPoint(point);
+  assert.equal(q.y,ZENITH_POS[1]);assert.equal(q.x,ZENITH_POS[0]+side*31);
+  assert.equal(zenithKeeperYaw(shop),-side*Math.PI/2);
+  for(const pad of authored.dock.pads){const [x,,mz]=pad,path=[[x,mz],[0,mz],[0,12],[0,z],[side*31,z]];
+    route(path,0);walk(path);walk([...path].reverse());}
+  assert.equal(solid(q.x+side*9,q.y+.8,q.z,.4,.7).length>0,true,'physical retail counter '+point);
+}
 // Edge barriers prevent falls at the exposed concourse.
 for(const [x,z] of [[134,55],[-420,215],[0,224],[40,205],[-355.5,190]])assert.ok(solid(ZENITH_POS[0]+x,ZENITH_POS[1]+1.4,ZENITH_POS[2]+z,.4,.7).length,JSON.stringify({x,z}));
 route([[0,54],[0,30],[0,10],[0,-10],[0,-65],[0,-70]],0);
@@ -68,7 +78,8 @@ route([[0,-65],[35,-65]],0);
 route([[35,-65],[12,-65],[0,-65],[0,-55],[-12,-55],[-12,-40],[-30,-40]],12);
 route([[0,-55],[-34,-55],[-34,-71]],12);
 route([[12,-65],[12,-40],[31,-40]],12);
-for(const shop of ZENITH_SHOPS){const m=merchant(shop.id),p=zenithPoint(shop.point);assert.equal(m.zone,'space');assert.equal(m.place,'zenith');assert.ok(m.stock.length);assert.equal(groundAt(p.x,p.y+.5,p.z,.1),p.y);assert.equal(solid(p.x,p.y+1,p.z,.4,.8).length,0);}
+for(const shop of ZENITH_SHOPS){const m=merchant(shop.id),p=zenithPoint(shop.point);assert.ok(C.listing(shop.id).every(q=>q.key));assert.equal(m.zone,'space');assert.equal(m.place,'zenith');assert.ok(m.stock.length);assert.equal(groundAt(p.x,p.y+.5,p.z,.1),p.y);assert.equal(solid(p.x,p.y+1,p.z,.4,.8).length,0);}
+route([[0,-65],[12,-65],[12,-40],[-12,-40],[-30,-40]],12);
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true},'zenith'));
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'space',orbitUnlocked:true},'anchorage'));
 for(const extra of [{busy:true},{heat:2},{prologue:true},{orbitUnlocked:false},{mode:'fly'}])assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true,...extra},'zenith'),false);
@@ -97,19 +108,19 @@ console.log('Zenith geometry, scoped docking and saves, walking route supports, 
 const {createAssetLibrary}=await import('../js/asset-library.js');
 const {THREE}=await import('../js/core.js');
 const lib=createAssetLibrary({...(process.env.VB_ZENITH_ASSET_ROOT?{root:new URL(process.env.VB_ZENITH_ASSET_ROOT)}:{}),fetcher:async url=>{const b=await readFile(url);return {ok:true,text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};}});
-const manifest=await lib.listing();assert.ok(COMMERCIAL_MODELS.every(m=>!m.id||manifest.some(a=>a.id===m.id)));
+const manifest=await lib.listing();assert.ok(COMMERCIAL_MODELS.every(m=>!m.id||manifest.some(a=>a.id===m.id)));assert.ok(RETAIL_BAYS.every(b=>COMMERCIAL_MODELS.some(m=>m.preferred==='zenith-retail-counter'&&m.at[0]===b.side*40&&m.at[2]===b.z&&m.rot===-b.side*Math.PI/2)));
 let acquired=0,released=0,drawBudget=0;const used=new Set();const visualRoot=new THREE.Group();
 const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.get(id);acquired++;used.add(id);drawBudget+=l.draws;return {...l,release(){released++;drawBudget-=l.draws;l.release();}};});
 // Await actual model attachment instead of assuming 40ms of CPU/IO time.
 const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
 const ids=new Set(manifest.map(a=>a.id));
-for(const pt of [V3(31,13,-17),V3(-31,13,-17),V3(MARKET_X[0],0,212),V3(MARKET_X[5],0,212),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
+for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
   dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
 }
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 if(manifest.some(a=>a.id==='zenith-retail-counter'))for(const id of ['zenith-retail-counter','zenith-restaurant-bar','zenith-dining-booth','zenith-berth-suite','zenith-game-console','zenith-gallery-gate','zenith-concourse-barrier'])assert.ok(used.has(id),'preferred GLB not loaded '+id);
 let resolve;const lateRoot=new THREE.Group();const late=createCommercialDressing(lateRoot,()=>new Promise(r=>resolve=r));
-late.update(V3(MARKET_X[0],0,212),true);await Promise.resolve();late.clear();
+late.update(V3(-40,0,8),true);await Promise.resolve();late.clear();
 let dropped=0;resolve({scene:new THREE.Group(),release:()=>dropped++});await settle(()=>dropped===1);assert.equal(dropped,1);assert.equal(lateRoot.children.length,0);
 for(const m of MARKET_SHOPS){const d=merchant(m.id);assert.equal(d.place,'zenith');assert.ok(C.listing(m.id).every(q=>q.key));}
 console.log(JSON.stringify({connectedShops:MARKET_SHOPS.length,realAssetLeases:acquired,released}));

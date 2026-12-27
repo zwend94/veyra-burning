@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Zenith inward-facing retail correction
+
+Separate branch `fix/zenith-interior-storefronts` from main `488d555`. Eleven shops now line the lower interior concourse; existing external Spindle commodity displays are independent, unaltered navigation targets, never retail stores. Landing paths, saves and upper leisure/residence retained. See `docs/ZENITH_EXCHANGE.md` and QA for deterministic evidence and pending browser/device checks. Reconcile isolated Zenith edits in `js/main.js` after the core integration candidate; no merge/deploy authorized.
+
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
 Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.
