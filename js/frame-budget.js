@@ -15,10 +15,12 @@ export function observeFrameBudget(state, elapsed, { eligible, playing, quality,
   state.slow = 0;
   // Keep the established preset and scale bounds. A slow title may reduce
   // resolution, but only interactive play can change the quality preset.
-  if (scale > .720001) return { scale: Math.max(.72, scale - .14) };
+  // A sustained severe stall moves straight to the existing scale floor
+  // instead of waiting twice, and avoids a resolution spike on downgrade.
+  if (scale > .720001) return { scale: state.fps < 15 ? .72 : Math.max(.72, scale - .14) };
   if (playing && quality > 0 && state.downgrades < 2) {
     state.downgrades++;
-    return { quality: quality - 1, scale: 1 };
+    return { quality: quality - 1, scale: state.fps < 15 ? .72 : 1 };
   }
   return null;
 }
