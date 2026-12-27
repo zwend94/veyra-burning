@@ -6,8 +6,8 @@ export const ACT1_TITLES = Object.freeze([
   'The Lost Sanctuary', 'Forbidden Knowledge', 'The Apprentice', 'Lord Malek',
 ]);
 export const freshAct1 = () => ({ route: 1 });
-const CHECKPOINTS = { awakeningStep: 2, bladeStep: 1, mentorStep: 1, hunterStep: 1, sanctuaryStep: 4, forbiddenStep: 1, apprenticeStep: 1, malekStep: 1 };
-const FLAGS = ['awake', 'firstPush', 'hunter', 'sanctuaryPush', 'sanctuaryPull', 'apprentice', 'malekEncounter'];
+const CHECKPOINTS = { awakeningStep: 2, bladeStep: 1, mentorStep: 1, hunterStep: 1, sanctuaryStep: 4, forbiddenStep: 1, apprenticeStep: 1, malekStep: 1, aftermathStep: 1 };
+const FLAGS = ['awake', 'firstPush', 'hunter', 'sanctuaryPush', 'sanctuaryPull', 'apprentice', 'malekEncounter', 'aftermath'];
 const CHOICES = {
   mentor: ['listen','act'], evidence: ['sealed','witnesses','erased'],
   sanctuary: ['custody','shared'], malek: ['refuse','question','delay'],
