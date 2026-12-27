@@ -149,10 +149,14 @@ const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
 const NAMES = { marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
 let publicExhibition=null;
+function openPublicCatalogue(category){
+  if(G.mode!=='foot'||ui.isOpen()||!P.alive)return;G.frozen=true;releaseAll();audio.pause(true);document.exitPointerLock?.();
+  ui.models(category,()=>{G.frozen=false;audio.pause(false);lock();clearEdges();});
+}
 async function buildPlaces() {
   for (let i = 0; i < DISTRICTS.length; i++) {
     const D = DISTRICTS[i], b = buildDistrict(D,{surfaceRoads:true}), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
-    const pl = { id: D.id, name: D.name, blurb: D.blurb, zone: 'city', x: X, y: D.y, z: Z, pos: V3(X, D.y, Z), seed: 11 + i * 7, ...b }; if(D.id==='halden')publicExhibition=createPublicExhibition(pl,roots.city,category=>{releaseAll();ui.models(category);}); pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); G.places.push(pl); addNamed(pl);
+    const pl = { id: D.id, name: D.name, blurb: D.blurb, zone: 'city', x: X, y: D.y, z: Z, pos: V3(X, D.y, Z), seed: 11 + i * 7, ...b }; if(D.id==='halden')publicExhibition=createPublicExhibition(pl,roots.city,openPublicCatalogue); pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); G.places.push(pl); addNamed(pl);
     addProvider('city', (x, z, r, out) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) out.push(k); });
     bootMsg(`Raising ${D.name}`); await rest();
   }

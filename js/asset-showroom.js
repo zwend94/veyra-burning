@@ -240,7 +240,7 @@ function start(){
   });
   listen(window,'keyup',e=>keys.delete(motion[e.key]??e.key.toLowerCase()));
   listen(window,'blur',()=>keys.clear());
-  listen(canvas,'pointerdown',e=>{canvas.focus();heldPointer=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
+  listen(canvas,'pointerdown',e=>{e.preventDefault();canvas.focus({preventScroll:true});heldPointer=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture?.(e.pointerId);});
   listen(canvas,'pointermove',e=>{
     if(heldPointer?.[0]!==e.pointerId)return;
     if(inspection){inspection.yaw-=(e.clientX-heldPointer[1])*.008;inspection.pitch=clamp(inspection.pitch+(e.clientY-heldPointer[2])*.008,-1.2,1.2);heldPointer=[e.pointerId,e.clientX,e.clientY];return;}
