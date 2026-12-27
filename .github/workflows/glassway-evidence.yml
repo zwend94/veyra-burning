@@ -1,0 +1,40 @@
+name: Flagship exact Glassway desktop and phone evidence
+on:
+  push:
+    branches: [audit/flagship-glassway-browser]
+permissions:
+  contents: read
+jobs:
+  glassway:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source comparison
+        run: |
+          git log -1 --format='commit %H tree %T'
+          git diff --exit-code f836b94610b5040823d2d630fd90710bb2b63162 -- js assets css index.html tests/glassway-walk.cjs
+      - name: Pinned software Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.1
+          npx playwright install --with-deps chromium
+      - name: Actual Glassway inputs and rendered scenes
+        run: node tests/glassway-walk.cjs ${{ matrix.device }}
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: glassway-${{ matrix.device }}
+          path: tests/shots/glassway-*.png
+          if-no-files-found: ignore
+          retention-days: 7
