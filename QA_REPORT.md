@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — Redscar and Elyndra highland / archaeological rooms
+
+Kharuun `affa1d87dd6912ba4680778b133a18caa50a7fcc` tree `bc73bb6023a9552998a7175f6fea0facc8884c35`: `node tests/kharuun-frontier.mjs` passes local notice, all three frontier populations' actual load/unload, six directed road paths, earlier quests/choices and actual body movement into shelter. Elyndra `5461c9a96e88a28fc71a2fc508b18531e15f191b` tree `e8e83da51131ac4ac98554b26cd9599f03c8789d`: syntax and `node tests/elyndra.mjs` passed two open interiors, actual context notices, existing gallery, campaign/persistence, static ceilings and lifecycle; 11 minimum static draws/90,566 peak tris/407 colliders. No browser or device acceptance. [Continuity and next implementation task](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — Glass Expanse and exact five-world combined targeted regression
 
 Runtime `301862dcf6c079221fa9f5fa5ea6fa3a47ab42b6` tree `ebeb9d8cb315f670cae485a8f270a1d6604badd0`: Kharuun modules syntax and `node tests/kharuun-frontier.mjs` passed ordinary body entry into Glass sorting shelter, original receipt/ending branches, actual new register callback, six directional road traversals, both shared crowd lifecycle checks. `node tests/five-worlds.mjs` passed five registrations, 20 directed travel rules, four remote sky bodies per orbit, unique map palettes, scoped Format-2 flags, cache/disposal. Exact unmerged selected deterministic evidence, not natural play, GPU or physical acceptance. See [parity ledger](docs/PLANETARY_PARITY.md).
