@@ -123,9 +123,9 @@ export function buildHabesScene(){
        for(let j=0;j<3;j++)K.sph(hx+side*6-1+j,2.5,hz-4,.85,.8,.85,0x6d9c66,o);
      }
      box(hx,5.3,hz,23,.6,21,C.trim);K.taper(hx,6.4,hz,22,1.6,20,.72,.8,C.roof,o);
-     for(const zz of [hz+16,hz+25]){
-       box(hx,.35,zz,18,.7,6,C.stone);box(hx,.76,zz,16,.12,5,C.grass,false);
-       for(let j=0;j<6;j++)K.sph(hx-6+j*2.4,1.4,zz,1.2,1.3,1.2,0x62945f,o);
+     for(const zz of [hz+16,hz+25])for(const s of [-1,1]){
+       const xx=hx+s*6;box(xx,.35,zz,8,.7,6,C.stone);box(xx,.76,zz,6,.12,5,C.grass,false);
+       for(let j=0;j<3;j++)K.sph(xx-2+j*2,1.4,zz,1.2,1.3,1.2,0x62945f,o);
      }
    } else if(d.id==='tessivar-quay'){
      // Passenger shop is now visibly sheltered at its established physical
