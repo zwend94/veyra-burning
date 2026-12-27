@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 12 — final checkpoint (draft #91)
+
+Program finished. Combined temporary #91/#95/#96/#94 candidate 943e34a passed 55/55 deterministic checks; five #91-specific tests also passed. No runtime changes in Hour 12. #78 still owns Dominion Quarter and its unresolved combined conflicts/landmark/canon acceptance. Recommend owner-approved #95 first, reconcile stacked #96, then #94 and #91, #78 last. Hosted GPT site authentication required; exact SHA, WebGL, real gameplay/physical acceptance outstanding; no false visual pass. No merged/deployed changes. See [ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md) and [QA](QA_REPORT.md#overnight-hour-12--combined-stabilization-2026-12-27). Do not start further scheduled expansions without new direction.
+
 ## Overnight immersion Hour 11 (draft #91)
 
 Shared shop Max now respects actual stock, carrying room, funds, local merchant purse and rising commodity prices. Five targeted Node jobs passed. Browser/device checks outstanding. Next Hour 12 final regression and consolidated report; no merge/deploy. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md).
