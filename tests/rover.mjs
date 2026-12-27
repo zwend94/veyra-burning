@@ -78,6 +78,13 @@ rover.group.traverse(o=>{if(o.geometry) ownGeo.add(o.geometry);});
 const disposed=new Map([...ownGeo].map(g=>[g,0]));
 for(const g of ownGeo)g.addEventListener('dispose',()=>disposed.set(g,disposed.get(g)+1));
 const tyreMat=rover.wheels[0].children[0].material;let tyreDisposals=0;
+assert.equal(rover.wheels.length,6);
+for(const wheel of rover.wheels){
+  assert.equal(wheel.userData.lit,undefined,'wheel clone must not serialize full tyre geometry');
+  assert.equal(wheel.userData.glow,undefined);
+  assert.equal(wheel.children[0].geometry,rover.wheels[0].children[0].geometry);
+  assert.equal(wheel.children[0].material,tyreMat);
+}
 tyreMat.addEventListener('dispose',()=>tyreDisposals++);
 const sharedListener=()=>sharedDisposed.push(true);mats.hull.addEventListener('dispose',sharedListener);
 removeVehicle(rover);removeVehicle(rover);

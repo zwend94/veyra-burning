@@ -55,6 +55,7 @@ const fake = (id, cx, cz, y) => { const x = (cx + .5) * 320, z = (cz + .5) * 320
 G.places.push(fake('halden', 0, 0, 0), fake('sump', -4, 4, -480), fake('keelside', -7, 6, -360));
 const silt = buildSilt(), deeps = buildDeeps(); G.places.push(silt, deeps); silt.spots.stair = V3(-536, -850, 820);
 const tiles = D.buildDeepLevels(); G.places.push(...tiles); D.initDeepLevels();
+if (tiles.some(tile => Object.hasOwn(tile, 'B'))) throw new Error('Built deep tile retains temporary geometry builder');
 const T = Object.fromEntries(tiles.map(t => [t.id, t])), w = (id, x, z) => [T[id].x + x, T[id].z + z];
 
 // ---- placement
@@ -101,7 +102,7 @@ for (const t of tiles) {
   const seen = new Set([0]); for (const i of seen) for (const j of t.links[i]) seen.add(j);
   const inside = t.nodes.filter(n => t.boxes.some(b => n[0] > b.x0 - .4 && n[0] < b.x1 + .4 && n[2] > b.z0 - .4 && n[2] < b.z1 + .4 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8)).length;
   const npcIn = t.npcs.filter(n => t.boxes.some(b => n.x > b.x0 - .3 && n.x < b.x1 + .3 && n.z > b.z0 - .3 && n.z < b.z1 + .3 && b.y1 > n.y + .3 && b.y0 < n.y + 1.8)).map(n => n.id);
-  let tris = 0, signs = 0; t.group.traverse(m => { if (!m.isMesh) return; tris += m.geometry.attributes.position.count / 3; if (m.material.map) signs++; });
+  let tris = 0, signs = 0; t.group.traverse(m => { if (!m.isMesh) return; tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; if (m.material.map) signs++; });
   const floor = Object.entries(t.spots).filter(([k, q]) => !k.startsWith('top_') && Math.abs(W.groundAt(q.x, q.y + .5, q.z) - Math.min(q.y, Y)) > .3 && k !== 'echo').map(([k]) => k);
   ok(seen.size === t.nodes.length && !inside && !npcIn.length, `${t.id}: walk graph in one piece (${seen.size}/${t.nodes.length}), no node or named person inside a wall ${npcIn}`);
   ok(tris < 40000 && signs <= 8 && t.lamps.length <= 14 && !t.pads.length && t.under && CODEX[t.id], `${t.id}: ${Math.round(tris)} triangles, ${signs} signs, ${t.lamps.length} lamps, no pad, a codex entry`);

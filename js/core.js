@@ -1,3 +1,4 @@
+import { indexStaticBatch } from './static-buffers.js';
 // Shared kernel: global state, maths, procedural mesh kit, materials.
 import * as THREE from 'three';
 export { THREE };
@@ -99,13 +100,13 @@ export class Kit {
     return this.add(g, c, o.x || 0, y, o.z || 0, 1, th, 1, o);
   }
   // compact: colour in 16 bits and normals in 8, to save memory where a district carries a lot of detail
-  static merge(list, compact) {
+  static merge(list, compact, normals = true) {
     let n = 0; for (const e of list) n += e.p.length;
     const pos = new Float32Array(n), col = new Float32Array(n); let k = 0;
     for (const e of list) { pos.set(e.p, k); for (let i = 0; i < e.p.length; i += 3) { col[k + i] = e.r; col[k + i + 1] = e.g; col[k + i + 2] = e.b; } k += e.p.length; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.computeVertexNormals();
+    if (normals) g.computeVertexNormals();
     if (compact) {
       const nr = g.attributes.normal.array, ni = new Int8Array(nr.length), ci = new Uint16Array(col.length);
       for (let i = 0; i < nr.length; i++) { ni[i] = Math.round(nr[i] * 127); ci[i] = Math.round(Math.min(1, col[i]) * 65535); }
@@ -128,8 +129,15 @@ export class Kit {
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
     const fill = (g, lit, glow) => {
-      if (lit.length) { const m = new THREE.Mesh(Kit.merge(lit, o.compact), o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
-      if (glow.length) { const m = new THREE.Mesh(Kit.merge(glow), o.glow || mats.glow); g.add(m); g.userData.glow = m; }
+      if (lit.length) { const geo = Kit.merge(lit, o.compact); if (o.staticBuffers) indexStaticBatch(geo); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
+      if (glow.length) {
+        const mat = o.glow || mats.glow;
+        // Static unlit meshes never use vertex normals (no environment map,
+        // animation or collision raycast). Keep normals for every other caller.
+        const normals = !(o.staticBuffers && mat.isMeshBasicMaterial && !mat.envMap);
+        const geo = Kit.merge(glow, false, normals); if (o.staticBuffers) indexStaticBatch(geo);
+        const m = new THREE.Mesh(geo, mat); g.add(m); g.userData.glow = m;
+      }
     };
     fill(grp, L, Gl);
     if (dL) { const det = new THREE.Group(); fill(det, dL, dG); grp.add(det); grp.userData.detail = det; }
