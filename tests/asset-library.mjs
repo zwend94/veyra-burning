@@ -223,3 +223,11 @@ for(const id of ['dominion-standard-fit','zenith-hub-observatory-console','zenit
  assert.deepEqual(a.dimensionsM,id==='dominion-standard-fit'?[2.4,13,.7]:[5.8,1.3,1.8]);
 }
 console.log('ok   production batch A: surveyed open apertures and six compact visual fittings');
+for(const [id,maxW] of [['glass-expanse-salvage',5],['redscar-wash-gauge',2],['irongrave-verifier-desk',1.5],['elyndra-field-canopy',9],['chandra-garden-arcade',9],['habes-reception-terrace',9],['elyndra-monitoring-skiff',9]]){
+ const a=list.find(x=>x.id===id);assert.ok(a.dimensionsM[0]<=maxW&&a.draws<=3&&a.bytes<=16*1024);
+ assert.equal(a.collision.type,'none');
+}
+const regionalCast=list.find(x=>x.id==='kharuun-field-surveyor');
+assert.deepEqual(regionalCast.animations,['Idle','Walk','Consult','Work']);
+assert.ok(regionalCast.bytes<=256*1024&&regionalCast.triangles<=5000&&regionalCast.draws<=10);
+console.log('ok   production batch B: regional prop fits, distinct research craft, animated civilian');

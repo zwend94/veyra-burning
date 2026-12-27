@@ -325,3 +325,6 @@ Core main `8fb89f6` was reconciled into the existing #78 without changing candid
 
 ### Dedicated asset pipeline — Batch A
 Six original fitted GLBs available in isolated asset branch, see docs/ASSET_PRODUCTION_BACKLOG.md for placement IDs, exact survey aperture, collision ownership and queued Kharuun/civilization variants. No gameplay files touched. Workbench updated. Consumer workers may adopt after registry merges; retain fallback.
+
+### Asset pipeline — batch B
+Eight additional original GLBs on branch feature/asset-production-batch-b stacked on batch A #102; docs/ASSET_PRODUCTION_BACKLOG.md lists source-backed IDs and exact footprints. Three requested Kharuun props, civilian surveyor compatible clips, three distinct architectural pieces and peaceful monitoring skiff. No gameplay dependencies. Retarget incremental-only diff to main after #102 merges.

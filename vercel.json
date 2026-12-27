@@ -4,7 +4,8 @@
       "audit/independent-integration-repairs": false,
       "audit/documentation-findings": false,
       "feature/metropolis-phase-2": false,
-      "feature/asset-production-batches": false
+      "feature/asset-production-batches": false,
+      "feature/asset-production-batch-b": false
     }
   }
 }
