@@ -100,8 +100,8 @@ check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts 
 check('Forbidden Knowledge records once-only witness choice and at most one legitimate lesson point',()=>{
   reset(5,{act1:{route:1},hush:1,blade:1},2,true);M.talkTo('moth');talk();M.update(.1);assert.match(M.objective().text,/supplemental/);
   M.talkTo('moth');const d=pending.opts.find(o=>/Give the witnesses/.test(o.t));pending=null;
-  const before=R.rpgState().points;d.f();assert.equal(G.flags.act1.evidence,'witnesses');assert.equal(Rel.value('moth'),12);assert.equal(R.rpgState().points,before+1);
-  d.f();assert.equal(R.rpgState().points,before+1);reload();M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,1400);
+  const before=R.rpgState().points;d.f();assert.equal(G.flags.act1.evidence,'witnesses');assert.equal(Rel.value('moth'),12);assert.equal(R.rpgState().standing.kindling,2);assert.equal(R.rpgState().points,before+1);
+  d.f();assert.equal(R.rpgState().points,before+1);assert.equal(R.rpgState().standing.kindling,2);reload();M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,1400);
 });
 check('Apprentice remains local and enters an actual second stance before reactor planting',()=>{
   reset(6,{act1:{route:1},hush:1,blade:1},2,true);G.zone='space';here='meridian';me.copy(marker().pos);
@@ -115,7 +115,7 @@ check('Malek cinematic cancel cannot advance; skip still requires a consequentia
   M.talkTo('varro');talk();M.update(.1);assert.match(M.objective().text,/Dominion transmission/);
   me.copy(marker().pos);M.update(.1);act('Answer private transmission');assert.ok(filmFinish);filmFinish({reason:'cancelled'});assert.equal(pending,null);assert.equal(G.flags.act1.malek,undefined);
   act('Answer private transmission');filmSeen=true;filmFinish({reason:'skipped'});assert.equal(pending,null);act('Answer private transmission');assert.ok(pending);talk(/Who gets to audit/);
-  assert.equal(G.flags.act1.malek,'question');assert.equal(G.flags.act1.malekEncounter,1);reload();M.update(.1);assert.match(M.objective().text,/Dominion screen/);assert.equal(G.story,7);
+  assert.equal(G.flags.act1.malek,'question');assert.equal(G.flags.act1.malekEncounter,1);assert.equal(R.rpgState().standing.kindling,2);reload();assert.equal(R.rpgState().standing.kindling,2);M.update(.1);assert.match(M.objective().text,/Dominion screen/);assert.equal(G.story,7);
   // Stage only the original final debrief in this fixture; ship victory is
   // tested by the unchanged legacy campaign browser jobs.
   reset(7,{act1:{route:1,malek:'question',malekEncounter:1,evidence:'sealed'},hush:1,blade:1},3,true);G.zone='space';here='patience';

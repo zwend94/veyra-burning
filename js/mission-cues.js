@@ -128,6 +128,29 @@ CUES.push(row('habes.reception.separate','habes','habes-dara','Two invitations',
   c('Carnivorous’s reflection','A boundary can make responsibility visible. It can also make an empty chair easier to overlook.')
 ],true));
 
+// The revised Act I route carries bounded earned memories into the sandbox
+// and later hearings. A legacy save cannot infer any of these decisions.
+const first=s=>s.flags?.act1?.route===1?s.flags.act1:null;
+const recalled=s=>done(s,8)&&first(s)?.aftermath===1&&first(s)?.malekEncounter===1;
+for(const [id,line] of Object.entries({
+  custody:'The two original fragments are still here. We can lend a copy only with the keepers’ permission. You did not ask me to discard the second account.',
+  shared:'The copied readings have reached independent scholars. They still disagree. Thank you for not asking us to make them agree before lending them.',
+}))CUES.push(row('veyra.revised.sanctuary.'+id,'city','ilse','Two honest readings',s=>recalled(s)&&first(s)?.sanctuary===id&&first(s)?.sanctuaryPush===1&&first(s)?.sanctuaryPull===1,[c('Keeper Ilse',line),c('Keeper Ilse','An observation can travel without becoming a verdict.')],true));
+for(const [id,line] of Object.entries({
+  sealed:'The sealed pages remain with the keepers. The decision did not make the witness names public.',
+  witnesses:'Those named received a redacted account. One has already asked not to be quoted. They have that right.',
+  erased:'The entry is gone. I know what had to be removed, but I cannot promise the next witness will trust us with another name.',
+}))CUES.push(row('veyra.revised.witness.'+id,'city','moth','The witness copy',s=>recalled(s)&&first(s)?.evidence===id,[c('Moth',line),c('Moth','The archive belongs to the people who spoke. No new order changes that.')]));
+for(const [id,line] of Object.entries({
+  refuse:'You refused the lord’s private invitation. That does not decide who gets to write the next public rule.',
+  question:'You asked who could audit the Measure. That is not an answer, but it is a question a public desk ought to be willing to hear.',
+  delay:'You left his offer unanswered. You owe this hearing no private oath either.',
+}))CUES.push(row('veyra.revised.measure.'+id,'city','hale','An answer at a public desk',s=>recalled(s)&&act(s,10)&&va(s)?.contact===1&&first(s)?.malek===id,[c('Inspector Hale',line),c('Inspector Hale','Valech’s comparison established only that two entries were not two deliveries. Nothing here settles the old Hush questions.')],true));
+CUES.push(row('galactic.compare.kharuun.tacet','kharuun','hadda','Different observations',s=>recalled(s)&&kh(s)?.step===5&&oneOf(first(s)?.sanctuary,['custody','shared'])&&first(s)?.sanctuaryPull===1&&first(s)?.sanctuaryPush===1,[
+  c('Carnivorous’s comparison','At Tacet House, two honest observers heard different things in one ordinary rainstorm. The records survived without becoming a single official memory.'),
+  c('Hadda Roun','A bucket has to reach a real person. Two readings can disagree while we keep the water flowing. I will keep both columns open.')
+]));
+
 // An optional scene is visible only at a suitable local conversational entry.
 // Sort detailed/late beats before older ones; caller displays one at a time
 // so an existing merchant or story menu never turns into a new campaign UI.

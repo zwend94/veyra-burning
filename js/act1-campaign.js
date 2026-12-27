@@ -151,6 +151,7 @@ export function createAct1(H) {
         const decide=(choice,delta,trust,skillId,description)=>{
           if(state().evidence)return;
           state().evidence=choice; Rel.nudge('moth',trust,'act1:forbidden'); R.lean(delta,'Custody of forbidden pages');
+          if(choice==='sealed')R.stand('syndicate',3);else if(choice==='witnesses')R.stand('kindling',2);else R.stand('syndicate',-2);
           R.rpgState().points++;const learned=R.learn(skillId).ok;
           note(description);toast(learned?'Study unlocked '+R.skill(skillId).name:'One skill point earned. Study the lesson when its prerequisites are met.','good');
           s.done=true;G.api.save();
@@ -177,6 +178,7 @@ export function createAct1(H) {
       const reply=(choice,delta,trust,text)=>{
         if(state().malek)return;
         state().malek=choice;state().malekEncounter=1;R.lean(delta,'Malek’s offer');Rel.nudge('tollo',trust,'act1:malek');
+        if(choice!=='delay')R.stand('kindling',choice==='refuse'?4:2);
         note(text);G.api.radio('Varro',choice==='refuse'?'Good. We still have our own work.':choice==='question'?'A good question. An answer will have to wait until we get back.':'An open door can be a dangerous promise. Keep your own counsel.');
         s.done=true;G.api.save();
       };
