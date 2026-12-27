@@ -51,6 +51,38 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `props/command-chair.glb` | Command chair | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/command-chair/project/main.asm.txt) | 2026-12-27 |
 | `props/cargo-crate.glb` | Cargo crate | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/cargo-crate/project/main.asm.txt) | 2026-12-27 |
 | `props/pump-skid.glb` | Pump skid | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/pump-skid/project/main.asm.txt) | 2026-12-27 |
+| `characters/valech-command.glb` | Commander Edrin Valech, shipboard | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `characters/officer-quill.glb` | Officer Neri Quill | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `props/receipt-returns.glb` | Two returns with copper clips | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
+| `ships/measured-horizon-capital.glb` | Measured Horizon, close range | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
+| `buildings/tower-podium.glb` | Tower podium | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-shaft-warm.glb` | Residential tower shaft | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-shaft-glass.glb` | Glass office tower shaft | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-crown.glb` | Tower crown with roof garden | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `buildings/tower-far.glb` | Distant tower | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-deck.glb` | Elevated road span | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-junction.glb` | Elevated road junction | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/road-pylon.glb` | Road support pylon | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `props/transit-stop.glb` | Transit shelter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/street-tree.glb` | Street tree in a planter | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-city-assets.mjs) | 2026-12-27 |
+| `environments/ruin-arch.glb` | Reach entry frame | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-wall.glb` | Reach broken wall | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-column.glb` | Reach ringing column | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/ruin-stela.glb` | Reach listening stone | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `props/kharuun-windpump.glb` | Kharuun windpump | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `props/kharuun-cistern.glb` | Kharuun metered cistern | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/redscar-spire.glb` | Redscar canyon spire | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `environments/glass-outcrop.glb` | Glass Expanse outcrop | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `buildings/station-hub.glb` | Free station hub | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `buildings/station-ring.glb` | Habitat ring segment | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `buildings/docking-arm.glb` | Docking arm | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `interiors/hangar-bay.glb` | Hangar bay module | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `ships/cargo-tug.glb` | Cargo tug | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `ships/relief-shuttle.glb` | Relief shuttle | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `characters/dockhand.glb` | Dockhand | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `characters/market-vendor.glb` | Market vendor | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `interiors/tavern-bar.glb` | Tavern bar and shelves | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-interior-assets.mjs) | 2026-12-27 |
+| `interiors/table-set.glb` | Table, stools and hanging lamp | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-interior-assets.mjs) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.

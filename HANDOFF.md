@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Asset roadmap release integration (#70, pending owner approval)
+
+Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit); prior live checkpoint `939ac7d` is Vercel READY. Corrected the 64-entry registry bottleneck using a finite 256-entry cap, bounded manifest bytes, resident models and clone leases, and reference-counted disposal. [Asset integration](docs/ASSET_INTEGRATION.md) describes capacity and lifecycle. The asset PR is pending owner release approval; cinematic Phase II and mobile flight-layout workstreams excluded.
+
 ## Zenith Exchange independent foundation
 
 Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
@@ -29,9 +33,10 @@ Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prio
 ## Current integrated verification
 
 Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
-## Asset fidelity phase 2 (separate branch)
+## Asset fidelity phase 2
 
-`feature/asset-fidelity-phase-2`, from main `fd85fee`: a 3D Builds to GLB pipeline, 20 new library models and a rebuilt command bridge, all in the isolated workbench. Owner review of its pull request is next; no merge or deploy is authorized. Details, commands and limits: [asset library](docs/ASSET_LIBRARY_HANDOFF.md#phase-2-reusable-asset-families-branch-featureasset-fidelity-phase-2). Screenshots: `docs/asset-fidelity/`.
+Pull request #68 is merged: the 3D Builds to GLB pipeline, the first library families and the rebuilt workbench bridge are in `main`. The follow-up on `feature/asset-fidelity-phase-2` adds Valech's close-range flagship, the cinematic cast, a bridge staging that matches the prologue's camera shots, and city, Kharuun, orbital and tavern kits (63 registered assets; expanded finite capacity is 256 entries); it awaits owner review, with no merge or deploy authorized. Ids and integration steps: [asset integration](docs/ASSET_INTEGRATION.md).
+
 ## Independent Phase I continuation: Glassway Terrace
 
 Branch `feature/urban-neighborhood-phase1-next` from `fd85fee`, owner authorized another scoped neighborhood after Exchange's merge. Glassway Terrace mounts the actual approved Anchorage–Glass link, using widened 96×200m surveyed support, six collidable mixed-height blocks and lower cores, sidewalk/crossing/plaza, working provisions merchant, explicit parking and guarded walk-only upper terrace. It shares the existing road renderer, ground vehicle controller, map, commerce, shared asset loader and format-2 save; no other branch, topology or asset files changed. Existing road and Exchange controller paths and focused deterministic suite pass. See [Glassway scope and exact commands](docs/URBAN_DENSIFICATION.md#second-playable-checkpoint-glassway-terrace-anchorageglass-market), [QA_REPORT.md](QA_REPORT.md). Software-browser, comparative captures, hardware budgets and complete integrated acceptance remain outstanding on this head. Separate draft PR, no merge/deploy.

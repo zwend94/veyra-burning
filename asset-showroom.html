@@ -16,7 +16,8 @@ button[aria-pressed=true]{background:#70543d;border-color:#e8b777}
 button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ffd289;outline-offset:2px}
 footer{position:absolute;inset:auto 0 0;z-index:2;padding:.8rem max(1rem,env(safe-area-inset-left)) max(.8rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d171ce9 38%);display:flex;align-items:end;justify-content:space-between;gap:.5rem;pointer-events:none}
 #status{font-size:.83rem;max-width:32ch}#status a{color:#acd8d4;pointer-events:auto} .pad{display:none;gap:.34rem;pointer-events:auto}
-.pad button{min-width:44px;color:#fff}#error{position:absolute;inset:35% 10% auto;padding:1rem;background:#472d26;z-index:4}
+.pad button{min-width:44px;color:#fff}
+@media (max-width:760px){header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}nav button{flex:0 0 auto}}#error{position:absolute;inset:35% 10% auto;padding:1rem;background:#472d26;z-index:4}
 @media (pointer:coarse),(max-width:760px){.pad{display:grid;grid-template-columns:repeat(3,1fr)}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-row:2}.pad button:nth-child(3){grid-row:2}.pad button:nth-child(4){grid-row:2}nav{gap:.2rem}button{min-height:44px;padding:.3rem .55rem;font-size:.86rem}.sub{max-width:33ch}.title{font-size:1rem}}
 </style>
 </head>
@@ -24,7 +25,7 @@ footer{position:absolute;inset:auto 0 0;z-index:2;padding:.8rem max(1rem,env(saf
 <main>
   <canvas id="view" tabindex="0" aria-label="3D asset room. W A S D or arrows to move; drag to look."></canvas>
   <header><h1 class="title">Veyra Burning / Asset workbench</h1><p class="sub">Development scene · does not write or load campaign saves</p>
-    <nav aria-label="Sets and comparison"><button type="button" data-set="bridge">Command bridge</button><button type="button" data-set="fleet">Flight hangar</button><button type="button" data-set="exchange">Exchange</button><button type="button" data-set="kharuun">Kharuun</button><button type="button" data-set="consoles">Consoles</button><button type="button" data-set="industry">Industry</button><button type="button" data-set="interiors">Interiors</button><button type="button" data-set="streets">Streets</button><button type="button" data-set="settlement">Settlement</button><button type="button" id="compare">Before / after</button></nav>
+    <nav aria-label="Sets and comparison"><button type="button" data-set="bridge">Command bridge</button><button type="button" data-set="cast">Cast</button><button type="button" data-set="flagship">Flagship</button><button type="button" data-set="fleet">Flight hangar</button><button type="button" data-set="exchange">Exchange</button><button type="button" data-set="kharuun">Kharuun</button><button type="button" data-set="consoles">Consoles</button><button type="button" data-set="industry">Industry</button><button type="button" data-set="interiors">Interiors</button><button type="button" data-set="streets">Streets</button><button type="button" data-set="metropolis">Towers</button><button type="button" data-set="sidewalk">Sidewalk</button><button type="button" data-set="tavern">Tavern</button><button type="button" data-set="station">Station</button><button type="button" data-set="hangar">Hangar bay</button><button type="button" data-set="ruins">Ruins</button><button type="button" data-set="regions">Regions</button><button type="button" data-set="settlement">Settlement</button><button type="button" id="compare">Before / after</button></nav>
   </header>
   <p id="error" hidden role="alert"></p>
   <footer><div id="status" role="status"><span id="detail">Preparing set…</span><br><a href="assets/CREDITS.md">Asset credits</a> · <a href="assets/manifest.json">Manifest</a></div>

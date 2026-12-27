@@ -3,6 +3,29 @@
 import * as T from './vendor/three/build/three.module.min.js';
 
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
+// A larger manifest is metadata only. Models remain lazy and ref-counted;
+// cap both resident distinct models and clone leases (including in-flight loads).
+export const ASSET_LIMITS=Object.freeze({registry:256,manifestBytes:1024*1024,resident:64,leases:256});
+async function readManifest(r){
+  const advertised=Number(r.headers?.get('content-length')||0);
+  ok(!advertised||advertised<=ASSET_LIMITS.manifestBytes,'manifest byte limit');
+  if(!r.body?.getReader){
+    // Non-streaming test adapters and older clients.
+    if(!r.text)return r.json();
+    const text=await r.text();ok(new TextEncoder().encode(text).byteLength<=ASSET_LIMITS.manifestBytes,'manifest byte limit');
+    return JSON.parse(text);
+  }
+  const reader=r.body.getReader(),decoder=new TextDecoder(),parts=[];let bytes=0;
+  try{
+    for(;;){
+      const {done,value}=await reader.read();if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>ASSET_LIMITS.manifestBytes){await reader.cancel();err('manifest byte limit');}
+      parts.push(decoder.decode(value,{stream:true}));
+    }
+    parts.push(decoder.decode());return JSON.parse(parts.join(''));
+  }finally{reader.releaseLock();}
+}
 const ROOT=new URL('../',import.meta.url);
 const err=m=>{throw new Error('Asset profile: '+m);};
 const ok=(cond,m)=>{if(!cond)err(m);};
@@ -121,19 +144,23 @@ export function decodeLibraryGLB(buffer) {
 
 export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
   const entries=new Map();
-  let manifest;
+  let manifest,leases=0;
   async function listing() {
     manifest??=(async()=>{
       const r=await fetcher(new URL('assets/manifest.json',root));ok(r.ok,'manifest unavailable');
-      const v=await r.json();
-      ok(v.version===1&&Array.isArray(v.assets)&&v.assets.length<=64,'manifest version or count');
+      const v=await readManifest(r);
+      ok(v?.version===1&&Array.isArray(v.assets)&&v.assets.length<=ASSET_LIMITS.registry,'manifest version or count');
+      const ids=new Set();
+      for(const a of v.assets){ok(a&&typeof a.id==='string'&&a.id.length>0&&a.id.length<=80&&!ids.has(a.id),'manifest asset id');ids.add(a.id);}
       return v.assets;
     })().catch(e=>{manifest=null;throw e;});
     return manifest;
   }
   async function get(id) {
+    ok(leases<ASSET_LIMITS.leases,'asset lease limit');
     let entry=entries.get(id);
     if(!entry){
+      ok(entries.size<ASSET_LIMITS.resident,'resident asset limit');
       entry={refs:0,promise:(async()=>{
         const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
         ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&int(info.bytes,32,CAP),'unknown model or path');
@@ -145,12 +172,13 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
       })()};
       entries.set(id,entry);
     }
-    entry.refs++;
+    entry.refs++;leases++;
     function remove(decoded){
+      leases--;
       if(--entry.refs===0){entries.delete(id);decoded?.dispose();}
     }
     let decoded;try{decoded=await entry.promise;}catch(e){remove();throw e;}
-    const scene=decoded.scene.clone(true);
+    let scene;try{scene=decoded.scene.clone(true);}catch(e){remove(decoded);throw e;}
     let released=false;
     return {scene,animations:decoded.animations,triangles:decoded.triangles,draws:decoded.draws,
       release(){if(released)return;released=true;scene.removeFromParent();remove(decoded);}};

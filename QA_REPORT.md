@@ -1,5 +1,12 @@
 # QA report
 
+## Asset roadmap #70 release integration and registry capacity (2026-12-27)
+
+- Reconciled the existing asset PR against owner-approved main `ec8454830d7ea2dbce6425356d46fd1832817294` (#75 Zenith, #72 Galactic Noir and #74 Kharuun orbit). Merge was clean; all prior files/tests retained. Browser/device verification waived as a gate for this release, not claimed as passed.
+- Complete deterministic `node tests/suite.cjs --tier=1 node- --json`: **44/44 passed** (47.103s), zero failures, retries or incomplete jobs. Baseline unchanged, `git diff --check` passes. 980 static local imports checked, none missing.
+- `node tests/asset-library.mjs`: all 63 real shipped entries (1,800,088 bytes total), hashes/geometry/credits and each existing workbench budget passed. New fixture exercised 80 unique synthetic registrations using the actual loader and a valid in-repo GLB payload, including index 79: no eager model fetch, 80 model requests and 80 disposals. Tested resident ceiling 64, lease ceiling 256, registry ceiling 256, 1 MiB manifest stream cap, rejection of duplicate IDs/oversized manifests, and successful reacquisition after releases. No per-GLB/scene budget changed. These are deterministic bounds, not mobile/GPU performance measurements.
+- Vercel accepted #72/#74 combined production `939ac7d` (deployment `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh`, READY and HTTP 200), but automatic deployment of #75's merged revision was build-rate-limited. Target only the latest separately owner-approved main after #70; no redundant intermediate deployment. #70 has not been merged at the time of this checkpoint; separate owner authorization required.
+
 ## Zenith Exchange release integration (2026-12-27)
 
 Reconciled #75 against owner-approved/production READY main `939ac7d48ddb0b27a71af0090379130b437684a1` (#72 Galactic Noir and #74 Kharuun orbit; deployment `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh`). Resolved handoff and suite registration conflicts, retaining celestial, theme, Kharuun orbital, and Zenith tests. Fresh complete deterministic `node tests/suite.cjs --tier=1 node- --json` **44/44 passed** (45.841s), no failures/retries/incomplete jobs, unchanged baseline. No browser or hardware acceptance claimed; owner waived these as release gates for the requested sequence. #75 remains pending owner squash approval.
@@ -671,6 +678,8 @@ Cloud container, headless Chromium 158 from the npm package `@sparticuz/chromium
 - `node tests/asset-showroom.cjs`: passed; desktop and phone-sized captures of all nine sets, keyboard and touch movement, bridge draw and triangle caps.
 - Workbench at 390 x 844, default camera (draws / triangles): bridge 17/10,182, consoles 9/1,392, industry 9/856, interiors 15/926, streets 11/1,554, settlement 9/1,121. Blocking `command-console.glb` showed one blockout fallback and no page error.
 - Not run: the other browser jobs, the full tier 3 suite, `tests/budget.cjs`, hardware frame time. No baseline or limit changed.
+- Priority 1 addition (flagship and cast): `node tests/suite.cjs --tier=1 node- --json` 38/38 passed; `node tests/asset-showroom.cjs` passed with the `cast` and `flagship` sets; `tests/asset-library.mjs` now also checks that the prologue's camera shots see past the bridge models. The prologue itself is unchanged and still draws its procedural bridge.
+- Priorities 2 to 5 added (city, Kharuun, orbital, townspeople and tavern), after merging main at `fc660f0`: 63 manifest entries; `node tests/suite.cjs --tier=1 node- --json` 41/41; `--tier=2 prologue-desktop` 1/1; `node tests/asset-showroom.cjs` passed across all sets. Software WebGL only; no physical device.
 
 ## Mobile UX refinement (2026-12-27; separate draft)
 

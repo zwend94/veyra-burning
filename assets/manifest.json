@@ -410,6 +410,1572 @@
       }
     },
     {
+      "id": "valech-command",
+      "path": "assets/characters/valech-command.glb",
+      "format": "glb",
+      "title": "Commander Edrin Valech, shipboard",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Close and mid shots of Valech aboard the Measured Horizon. Clips: Idle, Walk, Consult, Offer (open hand held out). valechtunic remains the distant and crowd level.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 135220,
+      "sha256": "85aebe7f4d123e44fca2956b4e937c8d7d6255202afdc6d6fa9aa6b74b9bcdea",
+      "triangles": 4212,
+      "draws": 9,
+      "dimensionsM": [
+        0.577,
+        1.757,
+        0.317
+      ],
+      "boundsM": [
+        [
+          -0.291,
+          -0.003,
+          -0.144
+        ],
+        [
+          0.286,
+          1.755,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.291,
+          -0.003,
+          -0.144
+        ],
+        "max": [
+          0.286,
+          1.755,
+          0.173
+        ]
+      },
+      "lod": "LOD0; valechtunic is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "officer-quill",
+      "path": "assets/characters/officer-quill.glb",
+      "format": "glb",
+      "title": "Officer Neri Quill",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The bridge officer in the prologue briefing, in the colours of the current rig. Clips: Idle, Walk, Consult, Offer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 130728,
+      "sha256": "74343825c2dc33607202bfa3f37ddcd0d49ded66ca88c13279e1c245aad0d688",
+      "triangles": 4216,
+      "draws": 10,
+      "dimensionsM": [
+        0.572,
+        1.711,
+        0.326
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.153
+        ],
+        [
+          0.286,
+          1.708,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.153
+        ],
+        "max": [
+          0.286,
+          1.708,
+          0.173
+        ]
+      },
+      "lod": "LOD0; line-officer is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "receipt-returns",
+      "path": "assets/props/receipt-returns.glb",
+      "format": "glb",
+      "title": "Two returns with copper clips",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Desk prop for the manifest and closing shots: the same missing interval on both, sender box signed, receiver box blank.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-flagship-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-flagship-assets.mjs",
+      "bytes": 9772,
+      "sha256": "ff6ae10864eec58a6a2b99caa1188931cec86b1872bb44d4032e91ab8861eb42",
+      "triangles": 204,
+      "draws": 3,
+      "dimensionsM": [
+        1.26,
+        0.034,
+        0.42
+      ],
+      "boundsM": [
+        [
+          -0.63,
+          0.008,
+          -0.21
+        ],
+        [
+          0.63,
+          0.042,
+          0.21
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "measured-horizon-capital",
+      "path": "assets/ships/measured-horizon-capital.glb",
+      "format": "glb",
+      "title": "Measured Horizon, close range",
+      "family": "flagship",
+      "facing": "-Z",
+      "use": "Flagship for the launch shot and fly-bys, same origin, scale and envelope as measured-horizon. Cosmetic only.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-flagship-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-flagship-assets.mjs",
+      "bytes": 93528,
+      "sha256": "0140d41233bdf7cb19a32005928b9d8d8aaf0666a84a8f49f359af084eda8a80",
+      "triangles": 4218,
+      "draws": 3,
+      "dimensionsM": [
+        61.12,
+        40.425,
+        173.06
+      ],
+      "boundsM": [
+        [
+          -30.56,
+          -17.2,
+          -89.56
+        ],
+        [
+          30.56,
+          23.225,
+          83.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "LOD0; measured-horizon is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-podium",
+      "path": "assets/buildings/tower-podium.glb",
+      "format": "glb",
+      "title": "Tower podium",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Ground module, 24 m square with its entrance toward +Z; shafts stack from y=8.45.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 12304,
+      "sha256": "a8a949369383dc3a57f999f3c8580a17fd35822ab03c3b3cf09ce8173bec61e6",
+      "triangles": 268,
+      "draws": 3,
+      "dimensionsM": [
+        25.2,
+        8.45,
+        27
+      ],
+      "boundsM": [
+        [
+          -12.6,
+          0,
+          -12.6
+        ],
+        [
+          12.6,
+          8.45,
+          14.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -12.6,
+          0,
+          -12.6
+        ],
+        "max": [
+          12.6,
+          8.45,
+          14.4
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-shaft-warm",
+      "path": "assets/buildings/tower-shaft-warm.glb",
+      "format": "glb",
+      "title": "Residential tower shaft",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Four 4 m floors, 20 m square; stack at 16 m. Warm lower-city districts.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 32188,
+      "sha256": "fbeb27853445df01d31a958d1cca954169d8501580a536ec7d9684e366b82cb4",
+      "triangles": 746,
+      "draws": 3,
+      "dimensionsM": [
+        20.6,
+        16,
+        21.5
+      ],
+      "boundsM": [
+        [
+          -10.3,
+          0,
+          -10.3
+        ],
+        [
+          10.3,
+          16,
+          11.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -10.3,
+          0,
+          -10.3
+        ],
+        "max": [
+          10.3,
+          16,
+          11.2
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-shaft-glass",
+      "path": "assets/buildings/tower-shaft-glass.glb",
+      "format": "glb",
+      "title": "Glass office tower shaft",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Four 4 m floors, 18 m square; stack at 16 m. Anchorage, Glass Market and Collegium.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 16876,
+      "sha256": "eefd029daf181f758671cbdc17b462bc51c491f31447bd29b56d5ea8bc727436",
+      "triangles": 354,
+      "draws": 2,
+      "dimensionsM": [
+        19.1,
+        16,
+        19.1
+      ],
+      "boundsM": [
+        [
+          -9.55,
+          0,
+          -9.55
+        ],
+        [
+          9.55,
+          16,
+          9.55
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -9.55,
+          0,
+          -9.55
+        ],
+        "max": [
+          9.55,
+          16,
+          9.55
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-crown",
+      "path": "assets/buildings/tower-crown.glb",
+      "format": "glb",
+      "title": "Tower crown with roof garden",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Cap for either shaft.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 14212,
+      "sha256": "d68d32cf27dd51d1a7ab269183eee905c220021f04506a58641e02c2e6bc7a8e",
+      "triangles": 540,
+      "draws": 3,
+      "dimensionsM": [
+        20.8,
+        13.3,
+        20.8
+      ],
+      "boundsM": [
+        [
+          -10.4,
+          0.2,
+          -10.4
+        ],
+        [
+          10.4,
+          13.5,
+          10.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -10.4,
+          0.2,
+          -10.4
+        ],
+        "max": [
+          10.4,
+          13.5,
+          10.4
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tower-far",
+      "path": "assets/buildings/tower-far.glb",
+      "format": "glb",
+      "title": "Distant tower",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Whole 80 m tower for skylines; instance freely.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 7064,
+      "sha256": "60a4cafddeb19a64cad837cff29419aeadd5ee728bfd12b384103df3f35a69d7",
+      "triangles": 146,
+      "draws": 2,
+      "dimensionsM": [
+        24.4,
+        80,
+        24.4
+      ],
+      "boundsM": [
+        [
+          -12.2,
+          0,
+          -12.2
+        ],
+        [
+          12.2,
+          80,
+          12.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Far level for a podium, shafts and crown stack",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-deck",
+      "path": "assets/environments/road-deck.glb",
+      "format": "glb",
+      "title": "Elevated road span",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "16 m along Z, 12 m wide, running surface at y=0. Consumer owns gradients and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 9448,
+      "sha256": "b9f1922cf30dc0763f34c0288369954507f3f10ed8d9a3d2cdccfac67c0bc5ac",
+      "triangles": 262,
+      "draws": 3,
+      "dimensionsM": [
+        12.04,
+        2.78,
+        16.14
+      ],
+      "boundsM": [
+        [
+          -6.02,
+          -1.6,
+          -8.07
+        ],
+        [
+          6.02,
+          1.18,
+          8.07
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-junction",
+      "path": "assets/environments/road-junction.glb",
+      "format": "glb",
+      "title": "Elevated road junction",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "16 m square crossing that takes a road span on each side.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 14604,
+      "sha256": "5f12a7d3eac02471a5898d83214c67557cc1da14b467db05dd957803d4c9cfd0",
+      "triangles": 546,
+      "draws": 3,
+      "dimensionsM": [
+        16,
+        6.35,
+        16
+      ],
+      "boundsM": [
+        [
+          -8,
+          -1.8,
+          -8
+        ],
+        [
+          8,
+          4.55,
+          8
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "road-pylon",
+      "path": "assets/environments/road-pylon.glb",
+      "format": "glb",
+      "title": "Road support pylon",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Origin at the top; place 1.6 m under a deck. 24 m long.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 4620,
+      "sha256": "5bc24023c20d3e4ba226f0b8318fa84999ebaf25c8cc27a1545ed263784c7fa1",
+      "triangles": 138,
+      "draws": 2,
+      "dimensionsM": [
+        8.4,
+        24,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -4.2,
+          -24,
+          -2.2
+        ],
+        [
+          4.2,
+          0,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "transit-stop",
+      "path": "assets/props/transit-stop.glb",
+      "format": "glb",
+      "title": "Transit shelter",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Sidewalk shelter with a bench and a route board.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 6612,
+      "sha256": "600b68c99d03399a6e989dbdb90f78348c866751590ee9e3f2f12068843f17e3",
+      "triangles": 198,
+      "draws": 3,
+      "dimensionsM": [
+        6.4,
+        2.92,
+        2.6
+      ],
+      "boundsM": [
+        [
+          -3.2,
+          0,
+          -1.3
+        ],
+        [
+          3.2,
+          2.92,
+          1.3
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.2,
+          0,
+          -1.3
+        ],
+        "max": [
+          3.2,
+          2.92,
+          1.3
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "street-tree",
+      "path": "assets/environments/street-tree.glb",
+      "format": "glb",
+      "title": "Street tree in a planter",
+      "family": "metropolis",
+      "facing": "+Z",
+      "use": "Terraces, plazas and sidewalks.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-city-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
+      "bytes": 5124,
+      "sha256": "778dae42472b37ef6e87207279a91ff7288c7867507b1f1b64a9a64a3239c3f8",
+      "triangles": 156,
+      "draws": 1,
+      "dimensionsM": [
+        2.383,
+        4.51,
+        2.229
+      ],
+      "boundsM": [
+        [
+          -1.149,
+          0.14,
+          -1.063
+        ],
+        [
+          1.234,
+          4.65,
+          1.166
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.149,
+          0.14,
+          -1.063
+        ],
+        "max": [
+          1.234,
+          4.65,
+          1.166
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-arch",
+      "path": "assets/environments/ruin-arch.glb",
+      "format": "glb",
+      "title": "Reach entry frame",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Ancient ruin landmark with a 6 m clear opening. Build collision from the two piers and side walls.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 39540,
+      "sha256": "03749dded8893dee1f2f33f14491c2639eb377c27ea30e3350933a13d72811d1",
+      "triangles": 1312,
+      "draws": 3,
+      "dimensionsM": [
+        15.17,
+        8.55,
+        2
+      ],
+      "boundsM": [
+        [
+          -7.585,
+          0.05,
+          -1
+        ],
+        [
+          7.585,
+          8.6,
+          1
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-wall",
+      "path": "assets/environments/ruin-wall.glb",
+      "format": "glb",
+      "title": "Reach broken wall",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "8 m run of pre-settlement wall; chain and rotate to make courts.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 32188,
+      "sha256": "9b4d79f6da6eebe8775ac14c9618314fb1286b6621996b317a813534748849c8",
+      "triangles": 1012,
+      "draws": 2,
+      "dimensionsM": [
+        8.778,
+        3.73,
+        3.458
+      ],
+      "boundsM": [
+        [
+          -4.3,
+          0.02,
+          -1.874
+        ],
+        [
+          4.478,
+          3.75,
+          1.584
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -4.3,
+          0.02,
+          -1.874
+        ],
+        "max": [
+          4.478,
+          3.75,
+          1.584
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-column",
+      "path": "assets/environments/ruin-column.glb",
+      "format": "glb",
+      "title": "Reach ringing column",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Court column with a fallen drum.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 10772,
+      "sha256": "b72ac4facb67fbd545b9ab0fddf0cb1ee727fd881ef92cc26bcb6fbad69b970f",
+      "triangles": 252,
+      "draws": 3,
+      "dimensionsM": [
+        2.2,
+        3.835,
+        3.07
+      ],
+      "boundsM": [
+        [
+          -1.2,
+          -0.035,
+          -1
+        ],
+        [
+          1,
+          3.8,
+          2.07
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.2,
+          -0.035,
+          -1
+        ],
+        "max": [
+          1,
+          3.8,
+          2.07
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "ruin-stela",
+      "path": "assets/environments/ruin-stela.glb",
+      "format": "glb",
+      "title": "Reach listening stone",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Optional story landmark. Do not add dialogue that explains it.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 9396,
+      "sha256": "d500fa1caab8f1fb351db0783adfdd2f0e52e1fcb504206acec1e46b0ff28010",
+      "triangles": 204,
+      "draws": 2,
+      "dimensionsM": [
+        2.6,
+        3.63,
+        1.1
+      ],
+      "boundsM": [
+        [
+          -1.3,
+          0.12,
+          -0.55
+        ],
+        [
+          1.3,
+          3.75,
+          0.55
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.3,
+          0.12,
+          -0.55
+        ],
+        "max": [
+          1.3,
+          3.75,
+          0.55
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-windpump",
+      "path": "assets/props/kharuun-windpump.glb",
+      "format": "glb",
+      "title": "Kharuun windpump",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Settlement water works; the wheel has a Turn clip.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 17368,
+      "sha256": "585cd9e7c56e71b7e0619bed2ffb73adec4eed691991eb5f5c2e771497ac82d3",
+      "triangles": 408,
+      "draws": 3,
+      "dimensionsM": [
+        4.15,
+        9.6,
+        5.05
+      ],
+      "boundsM": [
+        [
+          -1.75,
+          0,
+          -3.3
+        ],
+        [
+          2.4,
+          9.6,
+          1.75
+        ]
+      ],
+      "animations": [
+        "Turn"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.75,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.4,
+          9.6,
+          1.75
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-cistern",
+      "path": "assets/props/kharuun-cistern.glb",
+      "format": "glb",
+      "title": "Kharuun metered cistern",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Town square water store with its meter.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 17524,
+      "sha256": "8cafcc9515c01dc07a63d1efd01f4a4b8b08d0c9cc7663500650ad544c2b8b27",
+      "triangles": 470,
+      "draws": 3,
+      "dimensionsM": [
+        5.602,
+        3.2,
+        6.281
+      ],
+      "boundsM": [
+        [
+          -2.801,
+          0,
+          -2.801
+        ],
+        [
+          2.801,
+          3.2,
+          3.479
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.801,
+          0,
+          -2.801
+        ],
+        "max": [
+          2.801,
+          3.2,
+          3.479
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "redscar-spire",
+      "path": "assets/environments/redscar-spire.glb",
+      "format": "glb",
+      "title": "Redscar canyon spire",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Rock landform for canyon country.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 11304,
+      "sha256": "78b33ea9b18b90ba0f5503e9b972f56beba469778ce01307d707862638457ae9",
+      "triangles": 232,
+      "draws": 1,
+      "dimensionsM": [
+        8.571,
+        11.4,
+        7.124
+      ],
+      "boundsM": [
+        [
+          -3.944,
+          0,
+          -3.535
+        ],
+        [
+          4.626,
+          11.4,
+          3.589
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.944,
+          0,
+          -3.535
+        ],
+        "max": [
+          4.626,
+          11.4,
+          3.589
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "glass-outcrop",
+      "path": "assets/environments/glass-outcrop.glb",
+      "format": "glb",
+      "title": "Glass Expanse outcrop",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Crystal and salt landform for flats.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
+      "bytes": 8036,
+      "sha256": "e3c10a9909aa9b0b78dd01fb41a57b31885724598bc08994965211e72f8f3fdb",
+      "triangles": 150,
+      "draws": 2,
+      "dimensionsM": [
+        5.222,
+        3.6,
+        5.474
+      ],
+      "boundsM": [
+        [
+          -3.088,
+          0,
+          -2.965
+        ],
+        [
+          2.134,
+          3.6,
+          2.509
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.088,
+          0,
+          -2.965
+        ],
+        "max": [
+          2.134,
+          3.6,
+          2.509
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-hub",
+      "path": "assets/buildings/station-hub.glb",
+      "format": "glb",
+      "title": "Free station hub",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Core of a civil station; ports at the four compass points, origin at its centre.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 16652,
+      "sha256": "54c373af752273cc50d0d7d3804eebb9c56099c03299e3b2e9306ddb0fcf601a",
+      "triangles": 686,
+      "draws": 3,
+      "dimensionsM": [
+        22.8,
+        37.5,
+        22.8
+      ],
+      "boundsM": [
+        [
+          -11.4,
+          -16,
+          -11.4
+        ],
+        [
+          11.4,
+          21.5,
+          11.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-ring",
+      "path": "assets/buildings/station-ring.glb",
+      "format": "glb",
+      "title": "Habitat ring segment",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "45 degree arc at radius 40 about the hub axis with its spoke; eight rotations of 45 degrees close the ring.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 12688,
+      "sha256": "3a31bb26edcc1b6da98da48d073e85bd590e8c139c4be28c8997c3a3391261bb",
+      "triangles": 472,
+      "draws": 3,
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "docking-arm",
+      "path": "assets/buildings/docking-arm.glb",
+      "format": "glb",
+      "title": "Docking arm",
+      "family": "orbital",
+      "facing": "+Z",
+      "use": "Runs 30 m from its root at the origin toward +Z; attach at a hub port.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 13796,
+      "sha256": "d5aa238680971360a5f6a2c3b029932d949c588e2dc8091b5d8d96d6c036bad6",
+      "triangles": 564,
+      "draws": 3,
+      "dimensionsM": [
+        6.4,
+        8.498,
+        29.5
+      ],
+      "boundsM": [
+        [
+          -3.2,
+          -5.6,
+          0
+        ],
+        [
+          3.2,
+          2.898,
+          29.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay",
+      "path": "assets/interiors/hangar-bay.glb",
+      "format": "glb",
+      "title": "Hangar bay module",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Walkable 24 x 20 m bay with a rear gallery, mouth toward -Z, floor at y=0.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 16660,
+      "sha256": "fd2e38f7f079d757839d6fb368e46b4d3aa283c7f1a2fe049005f64add33a342",
+      "triangles": 502,
+      "draws": 3,
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "cargo-tug",
+      "path": "assets/ships/cargo-tug.glb",
+      "format": "glb",
+      "title": "Cargo tug",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Civil traffic craft. No flight definition.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 11100,
+      "sha256": "eff25284adba606dfbc618cd58c11953f28583ec83602ca1555e68d1896479ab",
+      "triangles": 470,
+      "draws": 3,
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "relief-shuttle",
+      "path": "assets/ships/relief-shuttle.glb",
+      "format": "glb",
+      "title": "Relief shuttle",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Civil passenger and relief craft for pads and hangars. No flight definition.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 9324,
+      "sha256": "2cb2d5a7034fd91e3733747b503f3d0bcebb0201602aaa00c6bf129deb19f847",
+      "triangles": 352,
+      "draws": 3,
+      "dimensionsM": [
+        10,
+        3.25,
+        12.22
+      ],
+      "boundsM": [
+        [
+          -5,
+          -1.75,
+          -6
+        ],
+        [
+          5,
+          1.5,
+          6.22
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5,
+          -1.75,
+          -6
+        ],
+        "max": [
+          5,
+          1.5,
+          6.22
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "dockhand",
+      "path": "assets/characters/dockhand.glb",
+      "format": "glb",
+      "title": "Dockhand",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Townsperson for docks, hangars and yards. Clips: Idle, Walk, Consult, Work.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 131984,
+      "sha256": "ebcf553c124e41deb60d1882087f05a3722309d1811a13fef41160b505a9f469",
+      "triangles": 4284,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.723,
+        0.441
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        [
+          0.286,
+          1.72,
+          0.176
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        "max": [
+          0.286,
+          1.72,
+          0.176
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "market-vendor",
+      "path": "assets/characters/market-vendor.glb",
+      "format": "glb",
+      "title": "Market vendor",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Townsperson for markets, counters and taverns. Clips: Idle, Walk, Consult, Offer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 128720,
+      "sha256": "20daf556676e8fd421a9f3ed5165c424eacc96a43c03ebbed7c033b0de8e7f1a",
+      "triangles": 4200,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tavern-bar",
+      "path": "assets/interiors/tavern-bar.glb",
+      "format": "glb",
+      "title": "Tavern bar and shelves",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Counter faces +Z; leave 0.7 m behind it for a keeper.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-interior-assets.mjs",
+      "bytes": 24376,
+      "sha256": "6fdafb1fbb8cb348282090251e69f67620bbc459fa0c3934405d2856d931a42a",
+      "triangles": 1053,
+      "draws": 3,
+      "dimensionsM": [
+        4.4,
+        2.7,
+        2.18
+      ],
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -1.45
+        ],
+        [
+          2.2,
+          2.7,
+          0.73
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -1.45
+        ],
+        "max": [
+          2.2,
+          2.7,
+          0.73
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "table-set",
+      "path": "assets/interiors/table-set.glb",
+      "format": "glb",
+      "title": "Table, stools and hanging lamp",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Common rooms and tea houses. The lamp hangs from y=3.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-interior-assets.mjs",
+      "bytes": 10432,
+      "sha256": "08c813434954a8d1c423b54293ef2cc8f3fa0d993ec571233513a7c01eb5d481",
+      "triangles": 383,
+      "draws": 3,
+      "dimensionsM": [
+        2.305,
+        3,
+        1.835
+      ],
+      "boundsM": [
+        [
+          -1.192,
+          0,
+          -0.662
+        ],
+        [
+          1.112,
+          3,
+          1.172
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",
@@ -998,14 +2564,14 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-bridge-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-bridge-assets.mjs",
-      "bytes": 53484,
-      "sha256": "6371b00d44fc946798c8c9a3209f0049b039defc2253983dbabc418d1d7c33b6",
+      "bytes": 53500,
+      "sha256": "06bf45281700bc92115f48d6193f633a644519b8bd6fa84620ea0c208857cd51",
       "triangles": 2322,
       "draws": 3,
       "dimensionsM": [
         14.462,
-        1.89,
-        5.413
+        1.56,
+        6.143
       ],
       "boundsM": [
         [
@@ -1015,8 +2581,8 @@
         ],
         [
           7.231,
-          1.89,
-          -0.694
+          1.56,
+          0.036
         ]
       ],
       "animations": [],

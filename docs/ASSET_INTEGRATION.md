@@ -1,0 +1,104 @@
+# Asset integration for gameplay work
+
+For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). Everything in the other tables, and the restaged `bridge-dressing`, is still on branch `feature/asset-fidelity-phase-2`: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
+
+## Using a model
+
+```js
+import {acquireAsset} from './asset-library.js';
+const lease = await acquireAsset('command-console'); // rejects if missing or invalid
+scene.add(lease.scene);                              // origin on the floor, metres, +Y up
+// on leaving the zone:
+lease.release();
+```
+
+- Keep the procedural version until the promise resolves, and if it rejects.
+- The consumer owns collision, triggers, level-of-detail distances and `AnimationMixer`s. A manifest `collision` of type `box` is only the model's bounds.
+- Call `release()` for every lease, including one that arrives after its scene was disposed.
+- The live game loads the manifest over the network. **The registry supports up to 256 entries and a 1 MiB manifest.** It currently has 63 real entries; metadata is loaded without GLBs. Model decoding stays lazy and reference-counted with at most 64 distinct resident/in-flight models and 256 active leases (including clones). Release every acquired handle on teardown; an unused decoded model is immediately disposed. On limit or load failure retain the existing procedural fallback. The per-GLB 256 KiB and existing geometry/material/scene budgets are unchanged. Do not increase limits without measuring use and hardware budgets.
+
+## Prologue bridge and flagship
+
+| Id | Where it goes | Notes |
+|---|---|---|
+| `horizon-bridge` | bridge scene origin | Shell; viewport toward -Z. |
+| `bridge-dressing` | bridge scene origin | Table at (-0.25, 0, -0.97), where the current desk is; stations and chairs. |
+| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `officer-quill` | (1.23, 0, -2.57), yaw -0.36 | Same clip names. |
+| `receipt-returns` | (-0.285, 0.921, -0.8) | For the `desk` and `reports` shots. |
+| `measured-horizon-capital` | where `measured-horizon` is now | Same origin, scale and envelope. |
+
+The seven camera shots in `js/prologue-bridge.js` work unchanged. The floor is at y=0, so actors lose the current 0.104 platform lift. The integration still has to:
+
+1. Replace `makeBridge()` and the two `makePerson` actors only after all their models resolve.
+2. Run one mixer per actor; play `Idle`, and `Consult` or `Offer` while that actor speaks.
+3. Keep the backdrop, stars and lights the film already owns.
+4. Acquire the flagship the same way as today, before the launch cut.
+
+Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
+
+## City, settlement and interior pieces
+
+| Need | Ids | Placement |
+|---|---|---|
+| Street fronts | `facade-bay`, `facade-bay-shop`, `storefront-provisions`, `exchange-storefront` | Front faces +Z; facade bays tile every 3.2 m along X. |
+| Elevated walkways | `skywalk-span`, `deck-lamp` | Span is 8 m along X with its deck top at y=0. |
+| Ship and station interiors | `corridor-section`, `bulkhead-door` | Corridor repeats every 4 m along Z; the door has a `Cycle` clip and no collision. |
+| Desks and plant | `command-console`, `station-helm`, `station-twin`, `station-compact`, `holo-table`, `command-chair`, `cargo-crate`, `pump-skid` | Screens face +Z. |
+| Kharuun | `kharuun-hab`, `kharuun-condenser`, `kharuun-stall`, `kharuun-scrub`, `kharuun-wind-ledge` | Massing and dressing; build collision to suit the site. |
+
+## Metropolis kit
+
+| Id | Size (m) | How to place it |
+|---|---|---|
+| `tower-podium` | 24 square, 8.45 high | On the ground, entrance toward +Z. |
+| `tower-shaft-warm` | 20 square, 16 high | Stack from y=8.45 in steps of 16. |
+| `tower-shaft-glass` | 18 square, 16 high | Same stacking; do not mix widths in one stack without a ledge. |
+| `tower-crown` | 20 square | On the top shaft. |
+| `tower-far` | 24 square, 80 high | Skyline stand-in for a whole stack. |
+| `road-deck` | 12 wide, 16 long | Along Z, running surface at y=0. |
+| `road-junction` | 16 square | A span meets each side. |
+| `road-pylon` | 24 high | Origin at the top; 1.6 below a deck. |
+| `transit-stop`, `street-tree` | | On a sidewalk, front toward +Z. |
+
+A district needs many copies. `acquireAsset` clones share geometry but each still costs one draw per material, so use the mesh geometry in a `THREE.InstancedMesh` (or merge it) and count draws against the game's budgets. The workbench set shows one of each for that reason. None of these carry collision for roads; the road network stays the authority on where a vehicle can drive.
+
+## Kharuun regions
+
+| Id | Size (m) | Use and collision |
+|---|---|---|
+| `ruin-arch` | 15.2 wide, 8.6 high | Entry frame with a 6 m clear opening; collide the piers and side walls separately. |
+| `ruin-wall` | 8 m run | Chain and rotate to make courts. |
+| `ruin-column`, `ruin-stela` | about 2 to 4 | Court landmarks. The stela gets no explanatory dialogue. |
+| `kharuun-windpump` | 9.6 high | Play the `Turn` clip on a loop. |
+| `kharuun-cistern` | 6 across | Town square. |
+| `redscar-spire`, `glass-outcrop` | 11 high, 3.6 high | Landforms; instance and rotate. |
+
+`js/khreach-geometry.js` builds the Forgotten Reach's walls and collision today. These models can dress or replace its meshes; keep its boxes and prompt positions.
+
+## Orbital stations, hangars and craft
+
+| Id | Size (m) | How to place it |
+|---|---|---|
+| `station-hub` | 23 across, 37 high | Origin at its centre; ports toward the four compass points. |
+| `station-ring` | 45 degree arc, radius 40 | Same origin as the hub; rotate about Y in steps of 45 degrees. |
+| `docking-arm` | 30 long | Root at the origin, runs toward +Z. |
+| `hangar-bay` | 24 wide, 20 deep, 10 high | Floor at y=0, mouth toward -Z. Build wall and gallery collision. |
+| `cargo-tug`, `relief-shuttle` | 16, 12 long | Bow toward -Z. No flight definitions or collision. |
+
+These are free-station pieces in the art bible's warm style. They are not the Cinder Dock or any named station; gameplay decides where they go.
+
+## Townspeople and tavern
+
+| Id | Use |
+|---|---|
+| `dockhand` | Docks, hangars, yards. Clips `Idle`, `Walk`, `Consult`, `Work`. |
+| `market-vendor` | Markets, counters, taverns. Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `tavern-bar` | Front faces +Z; a keeper stands behind it at local z about -0.5. |
+| `table-set` | Table, three stools and a lamp hanging from y=3. |
+
+Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby people and keep the procedural rigs for crowds.
+
+## What to watch
+
+- Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

@@ -8,12 +8,24 @@ export const SETS={
     assets:[
       ['horizon-bridge',[0,0,0],0,1,[20,4.9,16]],
       ['bridge-dressing',[0,0,0],0,1,[15,2,6]],
-      ['valechtunic',[-2.35,0,-3.43],.12,1,[.63,1.86,.40],'Consult'],
-      ['line-officer',[4.72,0,-6.45],-.4,1,[.65,1.8,.39],'Consult'],
+      // The prologue's actor marks (js/prologue-bridge.js).
+      ['valechtunic',[-.82,0,-2.27],.29,1,[.63,1.86,.40],'Consult'],
+      ['line-officer',[1.23,0,-2.57],-.36,1,[.65,1.8,.39],'Consult'],
       ['witness-terminal',[-4.91,0,.22],.35,1,[.65,.96,.56]]
     ],
-    blocks:[[-2.1,2.1,-2.8,-.6],[-7.1,-5.4,-6.15,-4.95],[5.4,7.1,-6.15,-4.95],[-7.3,-5.9,-3,-1.6],[5.9,7.3,-3,-1.6],
+    blocks:[[-2.25,1.75,-1.97,.03],[-7.1,-5.4,-6.15,-4.95],[5.4,7.1,-6.15,-4.95],[-7.3,-5.9,-3,-1.6],[5.9,7.3,-3,-1.6],
       [-5.9,-5.2,-1.8,-1.1],[5.2,5.9,-1.8,-1.1],[-5.3,-4.54,-.13,.59]]
+  },
+  cast:{
+    name:'Cinematic cast / Valech, officer and the two returns',camera:[.25,2.75,.03,-.2],room:[-6,6,-5,6],sky:'studio',
+    assets:[['valech-command',[-.65,0,0],.3,1,[.6,1.76,.4],'Offer'],['officer-quill',[.75,0,-.15],-.38,1,[.6,1.72,.4],'Consult'],
+      ['receipt-returns',[.05,.92,.75],0,.8,[1.26,.04,.42]]],
+    blocks:[[-1,-.3,-.35,.35],[.4,1.1,-.5,.2],[-.45,.55,.55,.95]]
+  },
+  flagship:{
+    name:'Measured Horizon / close-range hull',camera:[3.3,8.6,.36,-.04],room:[-12,12,-12,12],sky:'orbit',
+    assets:[['measured-horizon-capital',[0,1.5,-7],-.62,.085,[61.1,40.4,173.1]]],
+    blocks:[[-7,7,-12,0]]
   },
   fleet:{
     name:'Relief flagship and courier hangar',camera:[2.65,11,.25,-.07],room:[-12,12,-12,12],sky:'orbit',
@@ -58,6 +70,59 @@ export const SETS={
       ['facade-bay',[1.7,0,-4.4],0,1,[3.4,6.7,.9]],['storefront-provisions',[6,0,-4],-.08,1,[5.4,3.74,.9]],
       ['skywalk-span',[-7.6,.62,1.2],1.25,1,[8,1.77,2.4]],['deck-lamp',[3.7,0,-.6],0,1,[.48,2.5,.48]]],
     blocks:[[-6.6,3.4,-4.4,-3.6],[3.3,8.7,-4.4,-3.2],[-9.4,-5.8,-2.9,5.3],[3.45,3.95,-.85,-.35]]
+  },
+  metropolis:{
+    name:'Veyra / stacked towers and an elevated road',camera:[3,27,.1,.26],room:[-10,10,-2,30],sky:'skyline',
+    // One of each module: a skyline of many towers needs instancing by its consumer.
+    assets:[['tower-podium',[-17,0,-24],.42,1,[25.2,8.45,27]],['tower-shaft-warm',[-17,8.45,-24],.42,1,[20.6,16,21.5]],
+      ['tower-crown',[-17,24.45,-24],.42,1,[20.8,13.3,20.8]],
+      ['tower-shaft-glass',[24,0,-40],-.5,1,[19.1,16,19.1]],['tower-shaft-glass',[24,16,-40],-.5,1,[19.1,16,19.1]],
+      ['tower-far',[5,-4,-88],-.3,1,[24.4,80,24.4]],
+      ['road-deck',[13,8,6],0,1,[12,2.8,16]],['road-junction',[13,8,-6],0,1,[16,6.4,16]],
+      ['road-pylon',[13,6.4,6],0,1,[8.4,24,4.4]]],
+    blocks:[[-31,-3,-40,-8],[10,38,-54,-26],[11.5,14.5,4.5,7.5]]
+  },
+  sidewalk:{
+    name:'Veyra / transit stop and street planting',camera:[.4,6.4,.03,-.06],room:[-12,12,-9,10],sky:'veyra',
+    assets:[['transit-stop',[-2.4,0,-1.2],.18,1,[6.4,2.9,2.6]],['street-tree',[2.3,0,-.8],0,1,[2.4,4.5,2.3]],
+      ['street-tree',[5.2,0,-3.4],1.7,.88,[2.4,4.5,2.3]],['street-tree',[-7,0,-3],3.1,1.1,[2.4,4.5,2.3]],
+      ['deck-lamp',[4.2,0,1.2],0,1,[.48,2.5,.48]],['road-deck',[0,.72,-12],Math.PI/2,1,[12,2.8,16]]],
+    blocks:[[-5.6,.8,-2.6,.2],[1.2,3.4,-1.9,.3],[4.2,6.2,-4.4,-2.4],[-8.2,-5.8,-4.2,-1.8],[3.95,4.45,.95,1.45]]
+  },
+  tavern:{
+    name:'RPG interior / tavern with townspeople',camera:[.5,3.6,.05,-.1],room:[-6,6,-5,7],sky:'studio',
+    lights:[[-1.6,2.2,.4,0xffb45e,9,8],[2.3,2,.8,0xffb45e,7,7]],
+    assets:[['tavern-bar',[-1,0,-1.8],0,1,[4.4,2.7,2.2]],['market-vendor',[-1.5,0,-2.3],.15,1,[.6,1.75,.4],'Offer'],
+      ['table-set',[2.1,0,.2],.3,1,[2.2,3,2]],['dockhand',[.55,0,-.35],-.5,1,[.65,1.75,.5],'Work']],
+    blocks:[[-3.2,1.2,-3.3,-1.05],[1,3.2,-.8,1.3],[.2,.9,-.7,0]]
+  },
+  station:{
+    name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
+    // Four of the ring's eight segments, to show the join and the open side.
+    assets:[['station-hub',[0,2.2,-6],0,.13,[22.8,37.5,22.8]],
+      ...[0,1,2,3].map(i=>['station-ring',[0,2.2,-6],Math.PI/4*i+Math.PI*.62,.13,[33.7,8,32.8]]),
+      ['docking-arm',[0,2.2,-6],Math.PI*.25,.13,[6.4,8.5,29.5]],['cargo-tug',[4.4,3,-1.5],.9,.16,[7.2,5,16]],
+      ['relief-shuttle',[-4.6,1.4,-1],-.7,.16,[10,3.3,12.2]]],
+    blocks:[]
+  },
+  hangar:{
+    name:'Hangar bay / shuttle on the pad',camera:[3.4,13,.2,-.04],room:[-11,11,-9,17],sky:'studio',
+    assets:[['hangar-bay',[0,0,-2],Math.PI,1,[25.2,10.6,20.6]],['relief-shuttle',[-.6,1.77,-1.6],2.4,1,[10,3.3,12.2]],
+      ['cargo-crate',[7,0,-6],.3,1,[1.21,.82,.81]],['cargo-crate',[8.3,0,-5],-.5,1,[1.21,.82,.81]],
+      ['deck-lamp',[-9,0,4],0,1,[.48,2.5,.48]]],
+    blocks:[[-12,-11,-12,8],[11,12,-12,8],[-5.5,4.5,-6,3],[6.3,9,-6.6,-4.4],[-9.25,-8.75,3.75,4.25]]
+  },
+  ruins:{
+    name:'Forgotten Reach / ruin court',camera:[.6,12,.04,.05],room:[-14,14,-12,15],sky:'kharuun',texture:'kharuun-packed-sand',
+    assets:[['ruin-arch',[0,0,-5],0,1,[15.2,8.6,2]],['ruin-wall',[-9.5,0,-1],1.25,1,[8.5,3.8,3.4]],['ruin-wall',[10,0,0],-1.35,1,[8.5,3.8,3.4]],
+      ['ruin-column',[-4,0,.6],0,1,[2.2,3.9,2]],['ruin-column',[4.3,0,.2],2.4,1,[2.2,3.9,2]],['ruin-stela',[2.4,0,3.6],-.35,1,[2.6,3.75,1.1]]],
+    blocks:[[-7.6,-3,-6,-4],[3,7.6,-6,-4],[-11,-8,-5,3],[8.5,11.5,-4,4],[-5.2,-2.8,-.4,1.6],[3.1,5.5,-.8,1.2],[1,3.8,3,4.2]]
+  },
+  regions:{
+    name:'Kharuun / water works and landforms',camera:[.8,13,.04,.04],room:[-14,14,-12,16],sky:'kharuun',texture:'kharuun-packed-sand',
+    assets:[['kharuun-windpump',[-3.6,0,-1],.35,1,[4,9.6,4.5],'Turn'],['kharuun-cistern',[2.6,0,1],-.25,1,[5.8,3.2,6.4]],
+      ['redscar-spire',[10,0,-10],.4,1,[9,11,7]],['glass-outcrop',[-9,0,-4],0,1,[5,3.6,4.5]]],
+    blocks:[[-5.4,-1.8,-2.8,.8],[-.4,5.6,-2,4.2],[5,14.5,-13,-6],[-11.8,-6.2,-6.6,-1.4]]
   },
   settlement:{
     name:'Kharuun / settlement kit',camera:[.8,8.4,.08,-.07],room:[-13,13,-11,12],sky:'kharuun',texture:'kharuun-packed-sand',

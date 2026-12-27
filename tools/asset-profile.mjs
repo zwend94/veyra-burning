@@ -9,7 +9,8 @@ export const C={slate:0x536272, dark:0x28363f, charcoal:0x1b272b, silver:0x8da3a
   amber:0xb27f4e, copper:0x855f44, sea:0x527c78, glass:0x255869, visor:0x213438, sand:0xae784a, pale:0xcaa777,
   skin:0x926348, bone:0xb69867, ink:0x211b1b, lip:0x6c453d, warm:0xffba64, cool:0x8edadd, red:0xc3664f};
 const pos=new T.Vector3(),nor=new T.Vector3(),rot=new T.Quaternion(),euler=new T.Euler(),matrix=new T.Matrix4(),nmat=new T.Matrix3();
-export function make(name,{lean=false}={}) {
+// `shortColour` keeps normals (smooth shading) but stores colour the lean way.
+export function make(name,{lean=false,shortColour=false}={}) {
   const nodes=[],geom=[],clips=[];
   function group(label,origin=[0,0,0],parent=null) {
     const i=nodes.length;nodes.push({name:label,translation:origin,children:[]});geom.push([[],[],[]]);if(parent!=null)nodes[parent].children.push(i);return i;
@@ -17,9 +18,11 @@ export function make(name,{lean=false}={}) {
   function add(i,g,x,y,z,w,h,d,color,{rx=0,ry=0,rz=0,glow=false,metal=false}={}){
     rot.setFromEuler(euler.set(rx,ry,rz));matrix.compose(new T.Vector3(x,y,z),rot,new T.Vector3(w,h,d));nmat.getNormalMatrix(matrix);
     const P=g.getAttribute('position'),N=g.getAttribute('normal'),I=g.getIndex(),dest=geom[i][glow?GLOW:metal?METAL:MATTE];
-    const col=new T.Color(color);
+    // `color` is a hex, or (x,y,z) => hex for colour painted across the shape.
+    const paint=typeof color==='function',flat=paint?null:new T.Color(color);
     for(let k=0;k<(I?I.count:P.count);k++){
       const j=I?I.getX(k):k;pos.fromBufferAttribute(P,j).applyMatrix4(matrix);nor.fromBufferAttribute(N,j).applyMatrix3(nmat).normalize();
+      const col=flat??new T.Color(color(pos.x,pos.y,pos.z));
       dest.push([pos.x,pos.y,pos.z,nor.x,nor.y,nor.z,col.r,col.g,col.b]);
     }
   }
@@ -53,10 +56,11 @@ export function make(name,{lean=false}={}) {
         if(unique.length>65535)throw Error('split asset primitive');
         const P=unique.flatMap(v=>v.slice(0,3)),N=unique.flatMap(v=>v.slice(3,6)),RGB=unique.flatMap(v=>v.slice(6,9));
         const attributes={POSITION:accessor(P,3,'VEC3',5126,34962,true)};
-        if(lean){
+        if(!lean)attributes.NORMAL=accessor(N,3,'VEC3',5126,34962);
+        if(lean||shortColour){
           const c=unique.flatMap(v=>[...v.slice(6,9).map(x=>Math.round(Math.max(0,Math.min(1,x))*65535)),65535]);
           attributes.COLOR_0=accessor(c,4,'VEC4',5123,34962);accessors.at(-1).normalized=true;
-        }else{attributes.NORMAL=accessor(N,3,'VEC3',5126,34962);attributes.COLOR_0=accessor(RGB,3,'VEC3',5126,34962);}
+        }else attributes.COLOR_0=accessor(RGB,3,'VEC3',5126,34962);
         primitives.push({attributes,indices:accessor(indices,1,'SCALAR',5123,34963),material});
       });
       if(primitives.length){n.mesh=meshes.length;meshes.push({name:n.name,primitives});}

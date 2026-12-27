@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {Box3,Vector3,AnimationMixer} from '../js/vendor/three/build/three.module.min.js';
-import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary} from '../js/asset-library.js';
+import {Box3,Vector3,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
+import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
@@ -81,6 +81,44 @@ a.release();a.release();assert.equal(disposed,0);b.release();assert.equal(dispos
 fail=true;await assert.rejects(lib.get('witness-terminal'),/unavailable/);fail=false;
 const c=await lib.get('witness-terminal');assert.equal(requests,4,'failed entry can be retried');c.release();
 await assert.rejects(lib.get('https://example.invalid/'),/unknown/);
+// Registry growth does not preload or retain GLBs. Use 80 unique synthetic
+// registrations backed by one real validated GLB payload; every acquisition
+// uses the actual loader/decode/release path, including entries past index 64.
+const template=list.find(x=>x.id==='witness-terminal'),payload=bytes.get(template.path);
+const extended=Array.from({length:80},(_,i)=>({...template,id:'capacity-'+i,path:'assets/props/capacity-'+i+'.glb'}));
+let syntheticFetches=0;
+const fixture=(records)=>createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async url=>{
+  if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:records}),{headers:{'Content-Type':'application/json'}});
+  syntheticFetches++;return new Response(payload);
+}});
+const large=fixture(extended);
+assert.equal((await large.listing()).length,80);
+assert.equal(syntheticFetches,0,'manifest listing is metadata only');
+let releases=0;
+for(const a of extended){
+  const model=await large.get(a.id);let mesh;
+  model.scene.traverse(o=>{if(!mesh&&o.isMesh)mesh=o;});assert.ok(mesh);
+  mesh.geometry.addEventListener('dispose',()=>releases++);
+  model.release();model.release();
+}
+assert.equal(syntheticFetches,80,'all 80 distinct registry entries decode, including beyond 64');
+assert.equal(releases,80,'last lease releases each decoded model; repeated release is harmless');
+const retained=await Promise.all(extended.slice(0,ASSET_LIMITS.resident).map(a=>large.get(a.id)));
+await assert.rejects(large.get(extended[ASSET_LIMITS.resident].id),/resident asset limit/);
+retained[0].release();
+const after=await large.get(extended[ASSET_LIMITS.resident].id);after.release();
+retained.slice(1).forEach(a=>a.release());
+const clones=await Promise.all(Array.from({length:ASSET_LIMITS.leases},()=>large.get(extended[0].id)));
+await assert.rejects(large.get(extended[0].id),/asset lease limit/);
+clones.forEach(a=>a.release());
+const recycled=await large.get(extended[79].id);recycled.release();
+const oversized=Array.from({length:ASSET_LIMITS.registry+1},(_,i)=>({...template,id:'too-many-'+i}));
+await assert.rejects(fixture(oversized).listing(),/manifest version or count/);
+await assert.rejects(fixture([extended[0],extended[0]]).listing(),/manifest asset id/);
+const overBytes=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async()=>new Response(' '.repeat(ASSET_LIMITS.manifestBytes+1))});
+await assert.rejects(overBytes.listing(),/manifest byte limit/);
+console.log('ok   expanded asset registry: 80 actual loads, finite resident/lease/manifest bounds and disposal');
+
 const budgets={};
 for(const [id,s] of Object.entries(SETS)){
   const rows=s.assets.map(([name])=>{const a=list.find(x=>x.id===name);assert.ok(a);return a;});
@@ -90,7 +128,24 @@ for(const [id,s] of Object.entries(SETS)){
   const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
 }
 const pos=walkAssetRoom(SETS.bridge,0,2,0,-11);
-assert.ok(pos[1]>-.33&&pos[1]<.1,'bridge collision stops at center console');
+assert.ok(pos[1]>.29&&pos[1]<.46,'bridge collision stops at center console');
 const wall=walkAssetRoom(SETS.bridge,0,6,30,0);
 assert.ok(wall[0]>9&&wall[0]<9.29,'outside wall cannot be tunneled through');
+// The bridge models must leave the prologue's own camera shots clear, so
+// gameplay can swap them in without moving a camera or an actor mark.
+const film=await readFile(new URL('js/prologue-bridge.js',root),'utf8');
+const CAM=Function('return '+film.match(/const CAM = (\{[\s\S]*?\n\});/)[1])();
+const room=new Group();
+for(const name of ['horizon-bridge','bridge-dressing']){
+  const f=bytes.get(list.find(x=>x.id===name).path),m=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+  m.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});room.add(m.scene);
+}
+room.updateMatrixWorld(true);
+const valech=[-.82,1.62,-2.27],officer=[1.23,1.58,-2.57],returns=[[-.615,.945,-.8],[.045,.945,-.8]];
+const sight={wide:[valech,officer],vale:[valech],late:[valech,officer],last:[valech],desk:returns,reports:returns};
+for(const [shot,targets] of Object.entries(sight))for(const target of targets){
+  const from=new Vector3(...CAM[shot][0]),to=new Vector3(...target),reach=from.distanceTo(to);
+  const hit=new Raycaster(from,to.sub(from).normalize(),.05,reach-.03).intersectObject(room,true)[0];
+  assert.ok(!hit,`${shot} shot blocked at ${hit?.point.toArray().map(v=>v.toFixed(2))}`);
+}
 process.stdout.write(JSON.stringify({assets:list.length,bytes:list.reduce((n,a)=>n+a.bytes,0),budgets,checks:'all passed'})+'\n');
