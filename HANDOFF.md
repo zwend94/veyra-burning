@@ -1,5 +1,10 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 4 (draft #91)
+
+Elyndra's optional post-charter Unpublished Interval links two existing regional studies with a philosophical choice and lasting Sere/Nevi/Sova callbacks. Four focused Node jobs passed, no browser/device acceptance. Next Hour 5 Chandra; inspect #94 and avoid overlapping its changes. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy.
+
+
 ## Overnight immersion Hour 3 (draft #91)
 
 Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s existing interactions and a Hadda consequence; no new systems, economic payouts or changes to campaign closure. Five targeted Node tests passed; browser/physical acceptance outstanding. Continue Hour 4 Elyndra, inspect latest main and active work, preserve the [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy this branch.

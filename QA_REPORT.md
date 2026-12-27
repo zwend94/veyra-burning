@@ -1,5 +1,10 @@
 # QA report
 
+## Overnight Hour 4 — Elyndra, The Unpublished Interval (draft #91)
+
+Four focused Node jobs (`elyndra`, `saves`, `five-worlds`, `mission-cues`) passed, including actual dialogue handles, both outcomes, required field study/marker progression, stale/out-of-range callback, malformed state and Format-2 reload; no extra choice payout or altered charter. Existing static scene peak 89,762 triangles; no rendered, browser, device or full-suite claim. Remaining: natural desktop/mobile play through accept, both studies, two witness conversations, ferry/ship round trip, conclusion and save/reload, with existing hardware thresholds. Browser runtime unavailable; no retry.
+
+
 ## Overnight Hour 3 — Kharuun, The Spare Strips (draft #91)
 
 - Focused Node runs passed: `tests/kharuun-reach.mjs`, `kharuun-state.mjs`, `saves.mjs`, `five-worlds.mjs`, `mission-cues.mjs`; module syntax and diff whitespace clean. All three Reach custody variants, both weir histories, both proposed strip allocations, defer, objective/marker, stale/off-foot callbacks, save/reload, trader standing and ordinary shop availability checked; no incremental credits. Existing one-time survey payout, three clues, Dustrunner bidirectional road fixture (391 clearance samples; 7.51% measured max grade), 20 chart directions and 69 optional cues preserved. Invalid optional state removed without changing unrelated flags.

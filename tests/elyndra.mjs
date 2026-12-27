@@ -35,6 +35,30 @@ apply('Talk to '+REGIONS[0].person,'Invite Nevi as a field companion');assert.ok
 apply('Crownwater residence','Lease this residence — 900 cr');assert.equal(G.credits,credits-900);assert.ok(G.flags.elyndra.residence);
 apply('Crownwater residence','Rest and save');assert.equal(G.credits,credits-900);
 apply('Browse Crownwater Stores');assert.equal(shop,'crownwater-stores');assert.equal(G.flags.hush,false);assert.deepEqual(G.flags.kharuun,{step:5});assert.ok(saved>=9);
+// Two real study-dependent witnesses and two durable philosophical resolutions.
+const baseline=JSON.parse(JSON.stringify(G.flags)),funds=G.credits;
+for(const choice of ['Publish the method and the uncertainty','Give the communities the first review']){
+ G.flags=JSON.parse(JSON.stringify(baseline));G.flags.elyndra.sideRead&=~34;G.flags.elyndra.sideDone&=~34;
+ apply('Talk to '+REGIONS[0].person,'Discuss the unpublished interval');assert.ok(options.find(q=>q.t==='Leave'));options.find(q=>q.t==='Hear their accounts').f();
+ assert.equal(p.campaign.objective().title,'The Unpublished Interval');assert.deepEqual(p.campaign.marker().pos.toArray(),sidePoint(REGIONS[1]));
+ apply('Talk to '+REGIONS[1].person);assert.ok(!options.some(q=>q.t==='Ask about the missing interval'));
+ for(const r of [REGIONS[1],REGIONS[5]]){
+  const st=studyFor(r);apply('Study: '+st.title,'Record this reading');
+  assert.ok(p.campaign.marker().pos.equals(V3(...npcPoint(r))));
+  apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();
+  apply('Talk to '+r.person,'Ask about the missing interval');assert.equal(G.flags.elyndra.testimony,r.act===1?1:3);
+ }
+ apply('Talk to '+REGIONS[0].person,'Present the two accounts');const resolve=options.find(q=>q.t===choice);
+ const before=G.credits;G.player.pos.x+=100;resolve.f();assert.equal(G.flags.elyndra.consultationChoice,undefined);
+ G.player.pos.set(...npcPoint(REGIONS[0]));G.player.pos.y+=1.1;resolve.f();resolve.f();assert.equal(G.credits,before);
+ assert.equal(G.flags.elyndra.choice,'sealed');assert.equal(p.campaign.objective(),null);
+ const expected=choice.startsWith('Publish')?'method':'community';assert.equal(G.flags.elyndra.consultationChoice,expected);
+ const reloaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
+ assert.equal(reloaded.flags.elyndra.consultationChoice,expected);G.flags=reloaded.flags;apply('Talk to '+REGIONS[0].person);assert.ok(!options.some(q=>q.t==='Present the two accounts'));
+ // Restore the actual completed-study baseline so this independent fixture cannot double-pay existing surveys.
+ G.credits=funds;
+}
+assert.equal(cleanElyndra({step:7,choice:'sealed',consultation:true,testimony:3,consultationChoice:'method'}).consultationChoice,undefined);
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
 p.load();assert.equal(G.handles.length,31);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
