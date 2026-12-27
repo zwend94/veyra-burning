@@ -82,28 +82,40 @@ const chandraView=(p,site)=>p.evaluate(async site=>{
 async function pass([name, o, q]) {
   const [b, p] = await open(o), rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
+  // Diagnostic only. Keep the normal acceptance measurement and ceilings.
+  // Runtime.getHeapUsage is a passive sample; do not request garbage collection.
+  const cdp = process.env.VB_HEAP_PROFILE === '1' ? await p.context().newCDPSession(p) : null;
+  const sample = async (label, promise) => {
+    const result = await promise;
+    if (cdp) {
+      try { result.cdpHeap = await cdp.send('Runtime.getHeapUsage'); }
+      catch(e) { result.cdpHeapUnavailable = String(e.message); }
+    }
+    rows.push([label,result]);
+    return result;
+  };
   try {
     await p.startHalden(); await p.waitForTimeout(400);
     const def = await p.evaluate(() => VB.G.quality);
     ok(def === q, `${name} default quality ${def}, expected ${q}`);
     if (def !== q) await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
     const ids = await p.evaluate(() => VB.G.places.filter(pl => pl.zone === 'city').map(pl => pl.id));
-    for (const id of ids) rows.push([`street:${id}`, await view(p, id, STREET.t, STREET.off, STREET.at, false)]);
-    rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
-    rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
-    rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);
-    for(const point of ['assembly','academy','culture','shore'])rows.push(['chandra:'+point,await chandraView(p,point)]);
-    rows.push(['hangar:parallax',await view(p,'chandra-parallax',.36,[0,5,17],[0,2,-10],false)]);
-    rows.push(['hangar:commonwater',await view(p,'chandra-commonwater-observatory',.36,[0,5,17],[0,2,-10],false)]);
-    rows.push(['habes-palace', await view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false)]);
-    rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
-    rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);
-    rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
+    for (const id of ids) await sample(`street:${id}`, view(p, id, STREET.t, STREET.off, STREET.at, false));
+    await sample('hangar:dry-measure', view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false));
+    await sample('hangar:copper-ledger', view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false));
+    await sample('hangar:sundial-works', view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false));
+    for(const point of ['assembly','academy','culture','shore'])await sample('chandra:'+point, chandraView(p,point));
+    await sample('hangar:parallax', view(p,'chandra-parallax',.36,[0,5,17],[0,2,-10],false));
+    await sample('hangar:commonwater', view(p,'chandra-commonwater-observatory',.36,[0,5,17],[0,2,-10],false));
+    await sample('habes-palace', view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false));
+    await sample('habes-retreat', view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false));
+    await sample('hangar:marrowlight', view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false));
+    await sample('hold:red-lintel', view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false));
     for(const point of ['hangar','dining','market0','market5','hub-bench','hub-contracts','hub-coverage']){
-      const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);
+      const r=await sample('zenith:'+point,zenithView(p,point));
       ok(r.assets>0&&r.assets<=4,'Zenith '+point+' loaded bounded actual GLB dressing');
     }
-    for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
+    for (const [n, place, t, off, at] of FLY) await sample(`fly:${n}`, view(p, place, t, off, at, true));
     const L = LIMITS[name];
     for (const [s, r] of rows) {
       const over = KEYS.filter(k => r[k] != null && r[k] > L[k]);
@@ -113,7 +125,7 @@ async function pass([name, o, q]) {
     fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
     fs.writeFileSync(path.join(__dirname, 'shots', `budget-${name}.json`), JSON.stringify(Object.fromEntries(rows), null, 1));
     ok(!p.errs.length, `${name} no page errors`);
-  } finally { await b.close(); }
+  } finally { if(cdp) await cdp.detach().catch(()=>{}); await b.close(); }
   return bad;
 }
 

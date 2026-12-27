@@ -1,5 +1,5 @@
 # REVIEW-ONLY diagnostic. Never merge this temporary workflow.
-name: Veyra strict budget follow-up
+name: Veyra phone budget and passive heap diagnostic
 on:
   pull_request:
     branches: [main]
@@ -18,9 +18,10 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        device: [phone, desktop]
+        device: [phone]
     env:
       VB_BUDGET_PROFILE: '1'
+      VB_HEAP_PROFILE: '1'
       VB_JOBS: '1'
       BUDGET_DEVICE: ${{ matrix.device }}
     steps:
@@ -40,7 +41,7 @@ jobs:
       - name: Exact rig shadow geometry and lifecycle deterministic regressions
         if: matrix.device == 'phone'
         run: |
-          node tests/city-cache.mjs
+          node tests/rover.mjs
           node tests/deeplevels.mjs
       - name: Install pinned browser
         run: |
