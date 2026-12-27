@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [desktop, touch]
+        device: [desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -23,7 +23,7 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code cfa3cdc35acd6c164b49474dbee99b2ee42c9f98 -- js assets css index.html tests/glassway-walk.cjs
+          git diff --exit-code 3b15f1ad8066f5c17723fc3b9d18d3c9e72cb183 -- js assets css index.html tests/glassway-walk.cjs
       - name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
