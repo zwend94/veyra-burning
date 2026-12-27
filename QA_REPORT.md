@@ -2,6 +2,11 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Parallel milestone 7: Veyra campaign (2026-12-27 UTC)
+
+- `node tests/veyra-campaign.mjs`: existing Act I opt-in boundary, 25 distinct continuation objectives and all three Veyra mandates; three complete independent City Beneath runs with three routes and outcomes; five personal quests; actual mission-runner state, save checkpoints, grant and payout; malformed optional state isolated. Inputs, world positions and encounter kills are fixtures, not browser gameplay.
+- `node tests/interiors.mjs`: original room regression, Annex gate and Counterweight geometry, door opening and collision transitions. For the exact implementation checklist and remaining keyboard/touch, save and hardware runs see [Veyra campaign](docs/VEYRA_CAMPAIGN.md). No threshold changes; no browser acceptance asserted.
+
 ## PR #58 integration and production rollback checkpoint (2026-12-27 UTC)
 
 - Owner merged #57 at `c95b92d985f67827438650146d46c32591b91945`. Vercel production `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` is READY with production alias; live domain returned HTTP 200 and title Veyra Burning. This confirms deployment identity and availability, not the earlier outstanding RPG/hardware gameplay requirements.

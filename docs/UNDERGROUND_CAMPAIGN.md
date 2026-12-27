@@ -1,6 +1,6 @@
 # The City Beneath: underground campaign
 
-Design for a twelve-mission campaign across the Silt, the Undercroft, the Footings, the deep levels and the Listener hall. Chapter 1 is integrated. Chapters 2 to 12 are design only and belong to [roadmap step 5](../ROADMAP.md#master-development-sequence). Where something exists today it says so; everything else is **proposed**.
+The City Beneath is part of owner-approved milestone 7. Chapter 1 is on main and unchanged. Chapters 2–12 are implemented on the [parallel campaign branch](VEYRA_CAMPAIGN.md), pending browser acceptance. The earlier proposal below is retained as design history where it differs from the acceptance checklist; notably, ambient follower callouts and repeatables are not implemented.
 
 Written 2026-12-24 on `feature/underground-campaign`, from `main` at `f8e15fc`. Original setting and names only (`CONTRACT.md`, originality rules).
 
@@ -53,7 +53,7 @@ Proposed:
 
 ## 5. The twelve chapters
 
-Each lists place, core play, the decision, and what persists. Chapter 1 is implemented.
+This historical sequence lists each chapter’s core play, decision and persistence. The campaign branch implements all twelve chapters; see the handoff for the exact playable route.
 
 **Act I: The taking**
 
@@ -91,7 +91,7 @@ Chosen in chapter 11, shaped by who holds the lead since chapter 1 and by standi
 | **The Quiet Treaty** | The damper stays but is licensed and limited; a Floor seat is written into Dominion law | Floor, Dominion | The hall is sealed forever; Hessel with it; Dannet is recorded |
 | **The Floor Stands** | The lifts are cut, the underground declares itself, the Syndicate runs the border | Syndicate, Floor | The sky is closed to the player; Kindling and Dominion both lose the city's bottom |
 
-## 7. Companion (proposed)
+## 7. Companion (personal quest implemented; ambient activity proposed)
 
 **Sprat** (existing NPC, Silt sorter). Chapter 3 recruits; chapters 4 to 11 he is present in underground places with a short reaction line per location. Mechanics, to be built with chapter 3: a follower body with pathing on the existing walk graph, a once-per-minute call-out of what he notices (hidden finds, ambushes), and a personal arc (his mother's strongbox from the tag job, which `G.flags.silt.drowned` already records). Chapter 1 stores `ug.sprat` only as a trust level, set by how the player handled the tag job and the chapter's leads.
 
@@ -120,15 +120,15 @@ Proposed, built after the first chapters: the tag wall (every name found adds a 
 |---|---|---|
 | M1 | Chapter 1, persistence, tests | Done, on `main` |
 | M1b | Underworld atmosphere and wildlife (section 12) | Done |
-| M2 | Chapters 2 to 3 and the companion | Not started |
-| M3 | Chapters 4 to 6 and the Annex rooms | Not started |
-| M4 | Chapters 7 to 9 | Not started |
-| M5 | Chapters 10 to 12 and the three endings | Not started |
+| M2 | Chapters 2 to 3 and the companion | Branch implementation; hardware playtest pending |
+| M3 | Chapters 4 to 6 and the Annex rooms | Branch implementation; hardware playtest pending |
+| M4 | Chapters 7 to 9 | Branch implementation; hardware playtest pending |
+| M5 | Chapters 10 to 12 and the three endings | Branch implementation; hardware playtest pending |
 | M6 | Side activities, balance, phone playtest | Not started |
 
 ## 11. How it is built
 
-The campaign is one module, `js/underground.js`, in the same shape as `siltlife.js` and `deeplife.js` (`createUnderground(helpers)`, merged by `missions.js`). Chapters are jobs with a `ug_` prefix, kept off the board (`offBoard`), seeded and checkpointed so a death rewinds to the last checkpoint and a reload resumes (`jobState`). Everything a chapter needs from the engine goes through `G.api`. New data is rows in `inventory.js` (three quest items), `merchants.js` (flag-gated stock) and `footings.js` (one named person); nothing in `core.js`, `city.js`, `post.js`, `people.js`, `ships.js`, `districts.js`, `interiors.js`, `gpu.js` or `weather.js` is touched (the visual work owns them).
+Existing Chapter 1 stays in `js/underground.js`. `js/veyra-underground.js` registers subsequent off-board chapters with the same seeded job/checkpoint system and `G.api`. `js/veyra-campaign-rooms.js` and the existing interior builder provide the Quiet Works Annex; the city renderer and surface roads are unchanged. Existing Format-2 slots preserve `ug`, the current job and its checkpoint. Each closing settlement changes Vessa’s stock, and the final epilogue can change the supply route or Footings waterline.
 
 ## 12. Atmosphere and wildlife (built)
 

@@ -78,6 +78,8 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **Companions:** Tamsin, Deke, Moth and one new Listener character, each with a three-part personal quest and a follow-and-fight mode.
 - **Side stories:** ten multi-step stranger stories in the Red Dead manner, found in the street, not on a board.
 
+**Milestone 7 implementation checkpoint (2026-12-27):** [Veyra campaign handoff](docs/VEYRA_CAMPAIGN.md). Acts II–III, their three collectives/mandates, four personal quests and City Beneath chapters 2–12 are implemented on `feature/veyra-campaign-completion`, pending browser/hardware acceptance and review. Act I and its existing saved checkpoint remain unchanged. This authorized parallel implementation does not reprioritize the revised master sequence or accept milestones 4–6. Remaining ambient companion behavior and underground repeatables are tracked in the campaign documents.
+
 ### Phase 4: A denser Veyra
 
 - **Districts:** grow from 5 to about 12, including a spaceport, a foundry, a university quarter, a pleasure pier, a Dominion prison and a slum built on a crashed liner.

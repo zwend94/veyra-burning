@@ -1,5 +1,11 @@
 # Connected World development handoff
 
+## Parallel milestone 7: Veyra campaign
+
+Branch `feature/veyra-campaign-completion` was cut from current main `df426cf` (merged #58). It implements seven playable post-Act-I chapters, three mandates, four personal quests, and the City Beneath through chapter 12 with three settlements. The original Act I and the older evidence below remain unchanged, and the separately developed prologue can precede Act I independently. [Campaign routes, exact local setup and remaining hardware acceptance](docs/VEYRA_CAMPAIGN.md). This branch is not merged or deployed.
+
+## Retained Connected World handoff
+
 Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
 
 Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.

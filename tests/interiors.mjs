@@ -57,9 +57,16 @@ for (const D of DISTRICTS) {
   const pl = { id: D.id, name: D.name, zone: 'city', x: X, y, z: Z, pos: V3(X, y, Z), spots: { spawn: V3(X, y, Z) }, npcs: [], parked: [], pads: [], nodes, links, group: { userData: { far: [] } }, boxes: [{ x0: X - 60, x1: X + 60, y0: y - 1, y1: y, z0: Z - 60, z1: Z + 60 }, { x0: X - 60, x1: X + 60, y0: y, y1: y + 12, z0: Z + 8, z1: Z + 12 }] };
   fakes.push(pl);
 }
+const reachBase = fakes.find(p => p.id === 'sump'), ax = -798 - reachBase.x, az = 1300 - reachBase.z, ay = -848 - reachBase.y;
+const low = { ...reachBase, id: 'sumpward', name: 'Sumpward Reach', x: -798, y: -848, z: 1300,
+  pos: V3(-798, -848, 1300), spots: { spawn: V3(-798, -848, 1300) },
+  nodes: reachBase.nodes.map(([x, y, z]) => [x + ax, y + ay, z + az]), group: { userData: { far: [] } },
+  boxes: reachBase.boxes.map(k => ({ x0: k.x0 + ax, x1: k.x1 + ax, y0: k.y0 + ay, y1: k.y1 + ay, z0: k.z0 + az, z1: k.z1 + az })),
+};
+fakes.push(low);
 W.addProvider('city', (x, z, r, out) => { for (const pl of fakes) if (Math.abs(x - pl.x) < 80 + r && Math.abs(z - pl.z) < 80 + r) for (const k of pl.boxes) out.push(k); });
 const rooms = I.buildInteriors(centres), byId = Object.fromEntries(rooms.map(r => [r.id, r]));
-ok(rooms.length === 11 && ['hawser', 'kettles', 'drip', 'gristshed', 'cobbspares', 'garrison', ...S.HOUSES.map(h => 'home_' + h.id)].every(id => byId[id]), `eleven rooms: ${rooms.map(r => r.id).join(' ')}`);
+ok(rooms.length === 13 && ['hawser', 'kettles', 'drip', 'gristshed', 'cobbspares', 'garrison', 'counterhall', 'quietannex', ...S.HOUSES.map(h => 'home_' + h.id)].every(id => byId[id]), `existing eleven rooms and two campaign rooms: ${rooms.map(r => r.id).join(' ')}`);
 let near = 1e9; for (const a of rooms) for (const b of rooms) if (a !== b) near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z));
 ok(near > 330 && rooms.every(r => r.y === I.ALT && r.y > 5200 + 500), `rooms far apart (closest ${Math.round(near)} m) and above anything that flies`);
 ok(rooms.every(r => r.under && r.home && !r.pads.length && r.zone === 'city'), 'every room is an under place with a home district and no pad');
@@ -69,6 +76,15 @@ ok(!W.solid(sp.x, sp.y + 1, sp.z, 30).length, 'from the street, no room box is r
 me.pos.set(sp.x, sp.y + 1.1, sp.z);
 for (const r of rooms) {
   me.pos.set(r.spots.spawn.x, r.y + 1.1, r.spots.spawn.z);
+  if (r.id === 'counterhall') {
+    const { gatePush, gatePull } = r.group.userData, z = r.z, q = h => W.solid(r.x, r.y + 1, z + h, .35, .7);
+    G.flags.veyraCampaign = { started: 1 }; I.updateInteriors(.1);
+    ok(q(7).includes(gatePush.box) && q(-6).includes(gatePull.box) && gatePush.mesh.visible && gatePull.mesh.visible, 'both playable Counterweight grilles begin visible and solid');
+    G.flags.veyraCampaign.counterPush = 1; I.updateInteriors(.1);
+    ok(!q(7).includes(gatePush.box) && q(-6).includes(gatePull.box) && !gatePush.mesh.visible, 'Push opens only the first grille, both mesh and collider');
+    G.flags.veyraCampaign.counterPull = 1; I.updateInteriors(.1);
+    ok(!q(-6).includes(gatePull.box) && !gatePull.mesh.visible, 'Pull opens the second grille');
+  }
   const s = r.spots.spawn, floor = Object.entries(r.spots).filter(([, q]) => Math.abs(W.groundAt(q.x, q.y + .5, q.z) - q.y) > .05 || W.solid(q.x, q.y + 1, q.z, .3, .7).length).map(([k]) => k);
   const roof = W.raycast(V3(s.x, s.y + 1, s.z), V3(0, 1, 0), 40), walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([x, z]) => W.raycast(V3(s.x, s.y + 1.4, s.z), V3(x, 0, z), 80) < 60);
   const seen = new Set(); let st = 0, bd = 1e9; r.nodes.forEach((n, i) => { const d = Math.hypot(n[0] - s.x, n[2] - s.z); if (r.links[i].length && d < bd) { bd = d; st = i; } }); seen.add(st); for (const i of seen) for (const j of r.links[i]) seen.add(j);
@@ -90,7 +106,12 @@ me.pos.set(0, 0, 0); G.places = [...fakes];
 S.initSafehouses(); const homes = S.doorList().length; I.initInteriors();
 const list = I.roomList(), street = list.filter(r => r.kind !== 'home');
 ok(homes === 5 && list.every(r => r.door), `every room has a door (${list.filter(r => !r.door).map(r => r.id).join(',') || 'all'})`);
-ok(street.every(r => { const f = V3(...r.door.front), pl = fakes.find(p => p.id === r.home); return Math.abs(W.groundAt(f.x, f.y + .5, f.z) - pl.y) < .05 && Math.abs(r.door.out[1] + 1) < 1e-6; }), 'street doors stand on the deck, facing out from the wall');
+ok(street.every(r => { const f = V3(...r.door.front), pl = fakes.find(p => p.id === (r.id === 'quietannex' ? 'sumpward' : r.home)); return Math.abs(W.groundAt(f.x, f.y + .5, f.z) - pl.y) < .05 && Math.abs(r.door.out[1] + 1) < 1e-6; }), 'street doors stand on the deck, facing out from the wall');
+ok(byId.quietannex.door?.pl.id === 'sumpward' && byId.counterhall.door?.pl.id === 'foundry', 'Annex access stays in Sumpward; third hall lives in the Foundry');
+const ann = G.handles.find(h => h.pos === byId.quietannex.door.front);
+ok(ann?.zone === '', 'Annex remains locked before the dossier is active');
+G.flags.ug = { ch: 4, ingress: 'service' };
+ok(ann?.zone === 'city', 'choosing an Annex approach unlocks its physical entry');
 const fronts = [...street.map(r => V3(...r.door.front)), ...S.doorList().map(q => V3(...q.front))]; let gap = 1e9; for (const a of fronts) for (const b of fronts) if (a !== b && Math.abs(a.y - b.y) < 5) gap = Math.min(gap, a.distanceTo(b));
 ok(gap >= 9, `doors keep 9 m apart, safehouse doors included (closest ${gap.toFixed(1)} m)`);
 ok(list.filter(r => r.kind === 'home').every(r => S.doorList().some(q => V3(...q.front).distanceTo(V3(...r.door.front)) < .01)), 'each apartment opens from its safehouse door');

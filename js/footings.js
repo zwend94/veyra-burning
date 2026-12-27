@@ -140,10 +140,15 @@ function build(B) {
   for (const [cx, cz] of [[100, -96], [100, 96], [-100, 90]]) for (let x = -28; x <= 28; x += 9) for (let z = -24; z <= 24; z += 8) B.node(cx + x, cz + z);
 }
 
-let place = null;
+let place = null, highWater = null;
+const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
 export function buildFootings() {
   const B = builder(FOOTINGS); build(B); const pl = B.done(), X = pl.x, Z = pl.z; pl.floor = true; pl.noTaxi = true; pl.home = 'sump'; roots.city.add(pl.group);
   addProvider('city', (x, z, r, o) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); });
+  // A single bounded flooded strip marks the Bell's aftermath; it does
+  // not close or move a route, pad, character or recovery marker.
+  highWater = new THREE.Mesh(new THREE.PlaneGeometry(52, 36), new THREE.MeshBasicMaterial({ color: 0x587b78, transparent: true, opacity: .54, depthWrite: false }));
+  highWater.position.set(0, .045, 102); highWater.rotation.x = -Math.PI / 2; highWater.visible = false; pl.group.add(highWater);
   pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl); for (const n of pl.npcs) if (G.npcs[n.id]) G.npcs[n.id].name = FOOT_NAMES[n.id];
   return (place = pl);
 }
@@ -168,7 +173,11 @@ export function initFootLifts() {
     const up = get(id), at = node(up, dx, dz), [cx, cz] = CAGES[i], low = V3(place.x + cx, place.y + .18, place.z + cz);
     const ends = [{ pl: up, front: V3(...at), ox: 0, oz: 1 }, { pl: place, front: low, ox: 0, oz: 1 }];
     const labels = [`Lift down to the Footings`, `Lift up to ${name}`];
-    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: labels[k], lift: col, peer: ends[1 - k].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
+    ends.forEach((e, k) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6,
+      get label() { return i === 0 && cutSupply() ? 'Supply lift sealed by the Floor' : labels[k]; },
+      lift: col, get peer() { return i === 0 && cutSupply() ? null : ends[1 - k].front; }, kind: 'lift',
+      f: () => { if (i === 0 && cutSupply()) return ui.toast('The supply cage is sealed. The Silt and Undercroft lifts still run.', 'info');
+        if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - k]); }, remove() { } }));
     // the upper gate: two solid posts behind the standing spot, a lintel and a lit board
     const [x, y, z] = at;
     for (const s of [-1, 1]) { K.box(x + s * 1.2, y + 1.6, z - 1.2, .2, 3.2, .2, 0x59605c, f); boxes.push({ x0: x + s * 1.2 - .12, x1: x + s * 1.2 + .12, y0: y, y1: y + 3.2, z0: z - 1.32, z1: z - 1.08 }); }
@@ -197,6 +206,7 @@ let gang = [], rest = 0;
 const hidden = new Set(), boards = [];
 export function updateFootings(cam, dt) {
   if (!place) return;
+  highWater.visible = G.flags.ug?.ch === 12 && G.flags.ug.ending === 'bell';
   for (const b of boards) b.visible = b.position.distanceTo(cam) < 300;
   place.group.visible = cam.y < -640 && Math.hypot(cam.x - place.x, cam.z - place.z) < 600;
   // behind the outer wall the other places are all but hidden and cost a phone its draw budget: skip them, except the Sump overhead
