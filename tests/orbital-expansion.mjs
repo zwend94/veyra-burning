@@ -15,6 +15,8 @@ const { dockDecision, makeDockPlace } = await import('../js/orbit-facilities.js'
 const { buildCapital } = await import('../js/capitals.js');
 const { veyraOperations, patienceYard } = await import('../js/veyra-orbit-ops.js');
 const { ui } = await import('../js/ui.js');
+const { merchant } = await import('../js/merchants.js');
+const { listing, buy } = await import('../js/commerce.js');
 const { VEH } = await import('../js/ships.js');
 const { shipOffer, buyHull, spec, fitOf } = await import('../js/fleet.js');
 const { upgrade, stow, unstow } = await import('../js/saves.js');
@@ -54,7 +56,7 @@ rpgLoad();
 const kn = orbitFor(KHARUUN_ORBIT);
 kn.init(); kn.init();
 const place = G.places[0];
-assert.equal(G.places.length, 2);
+assert.equal(G.places.length, 3);
 const wreck = G.places[1];
 assert.equal(wreck.id, 'red-lintel');
 assert.ok(wreck.noHangar && wreck.pads.length > 0);
@@ -76,6 +78,18 @@ for (let z = 18; z >= -59; z -= 1) {
   assert.equal(solid(x, place.y + 1, place.cap.pos.z + z, .32, .8).length, 0, 'clear walk line through doors');
 }
 assert.ok(kn.chart().places.some(q => q.name === 'Dry Measure'));
+const copper = G.places[2]; assert.equal(copper.id,'copper-ledger');
+assert.ok(dockDecision(copper,G).ok && copper.pads.length===3 && !copper.noHangar);
+assert.equal(savedPlace(G.places,copper.id,KHARUUN_ORBIT),copper);
+assert.equal(savedPlace(G.places,copper.id,'space'),undefined);
+assert.equal(copper.folk,10);
+assert.ok(kn.chart().places.some(q=>q.id===copper.id && q.arrival));
+assert.equal(new Set(kn.chart().places.map(q=>q.id)).size,kn.chart().places.length);
+assert.ok(kn.chart().geo.lanes.length>=3);
+for(let z=18;z>=-68;z--){
+  assert.equal(groundAt(copper.x,copper.y+2,copper.pos.z+z),copper.y,'Copper Ledger corridor has continuous floor');
+  assert.equal(solid(copper.x,copper.y+1,copper.pos.z+z,.32,.8).length,0,'Copper Ledger corridor is clear');
+}
 const baselineChildren = zoneRoot(KHARUUN_ORBIT).children.length;
 kn.load(); kn.refresh();
 const office = G.handles[0];
@@ -187,7 +201,65 @@ assert.deepEqual(postBoard.cargo,{ore:3},'mined materials survive a format-2 rou
 assert.equal(postBoard.fleet.heron.mods.utility,'surveyCradle');
 assert.equal(postBoard.fleet.heron.pattern,3,'the purchased ship keeps its paint');
 assert.equal(operationStage(postBoard.flags,KHARUUN_ORBIT,'red-lintel'),4);
+
+// Copper Ledger uses the original shop logic, a second independent registered
+// dispatch and prospect state; no duplicate reward on a reload.
+const shop = G.handles.find(h=>h.label==='Browse Copper Ledger Stores');
+const witness = G.handles.find(h=>h.label==='Check the water-witness ledger');
+const dispatch = G.handles.find(h=>h.label==='Read Copper Ledger dispatch');
+assert.ok(shop && witness && dispatch);
+for(const h of [shop,witness,dispatch]) {
+  assert.equal(groundAt(h.pos.x,h.pos.y+2,h.pos.z),copper.y,'new counter is grounded');
+  assert.equal(solid(h.pos.x,h.pos.y+1,h.pos.z,.32,.8).length,0,h.label+' is walkable');
+}
+G.mode='foot';G.docked='copper-ledger';
+let shopId;G.api.shop=id=>{shopId=id;};
+G.player.pos.copy(shop.pos);shop.f();
+assert.equal(shopId,'copper_ledger_stores');assert.equal(merchant(shopId).zone,KHARUUN_ORBIT);
+const wares=listing(shopId), repair=wares.find(q=>q.id==='repair_kit'), oldCash=G.credits;
+assert.ok(repair?.ok && buy(shopId,repair.key,1).ok);
+assert.equal(G.credits,oldCash-repair.price);
+assert.equal(listing(shopId).find(q=>q.id==='repair_kit').left,repair.left-1);
+G.player.pos.copy(witness.pos); witness.f();
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'water-witness'),0,'campaign witness awaits actual closed surface account');
+G.flags.kharuun={step:5};const beforeWitness=paid;
+witness.f();witness.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'water-witness'),4);
+assert.equal(paid,beforeWitness+1);
+G.player.pos.copy(dispatch.pos);dispatch.f();
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),1);
+const receipt=kn.chart().places.find(q=>q.id==='counterweight-manifest');
+assert.ok(receipt?.arrival && receipt?.heading);
+G.mode='fly';G.docked=null;G.veh.pos.copy(receipt.p);G.player.pos.copy(receipt.p);kn.update();
+const crew=wings.at(-1);kn.refresh();kn.update();assert.notEqual(wings.at(-1),crew);
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),1);
+wings.at(-1).forEach(e=>e.alive=false);kn.update();
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),2);
+const retrieve=G.handles.find(h=>h.pos.distanceToSquared(receipt.p)<1);
+G.veh.vel.x=70;retrieve.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),2);
+G.veh.vel.x=0;retrieve.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),3);
+const copperPay=G.credits;G.mode='foot';G.player.pos.copy(dispatch.pos);dispatch.f();dispatch.f();
+assert.equal(G.credits,copperPay+620);
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'counterweight-manifest'),4);
+G.mode='fly';
+const rockField=zoneRoot(KHARUUN_ORBIT).children.find(g=>g.name==='Kharuun industrial field');
+assert.ok(rockField?.children[0]?.isInstancedMesh && rockField.children[0].count<=36 && rockField.children[0].count>=20);
+for(const id of ['copper-drift','silent-hauler','relay-clock']) {
+ const q=kn.chart().places.find(x=>x.id===id);const h=G.handles.find(x=>x.pos.distanceToSquared(q.p)<1);
+ G.veh.pos.copy(q.p);
+ assert.equal(solid(q.arrival.x,q.arrival.y,q.arrival.z,12,12).length,0,'clear chart approach');
+ for(let t=0;t<=1;t+=.1){const pos=q.arrival.clone().lerp(q.p,t);assert.equal(solid(pos.x,pos.y,pos.z,10,10).length,0,'clear prospect recovery lane');}
+ const before=paid;h.f();h.f();assert.equal(paid,before+1);
+ assert.equal(operationStage(G.flags,KHARUUN_ORBIT,id),4);
+}
+const copperSave=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:copper.id,lastZone:copper.zone})),VEH);
+for(const id of ['water-witness','counterweight-manifest','copper-drift','silent-hauler','relay-clock','water-manifest','red-lintel'])assert.equal(operationStage(copperSave.flags,KHARUUN_ORBIT,id),4);
+const civ=[];G.ents=civ;
+G.api.spawnShips=(type,faction,n,pos,config)=> {assert.equal(faction,'civil');assert.ok(config.passive&&config.dest);const ships=Array.from({length:n},()=>({type,faction,alive:true,pos,mission:true}));civ.push(...ships);return ships;};
+for(let i=0;i<12;i++)kn.ambient(copper.pos,civ);
+assert.equal(civ.length,5);assert.deepEqual(new Set(civ.map(e=>e.type)),new Set(['freighter','barge','shuttle','finch']));
+assert.ok(civ.every(e=>!e.mission));
 kn.unload();
+assert.ok(civ.every(e=>!e.alive));G.ents=[];
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
 assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other worlds see the shared sky instead');

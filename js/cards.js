@@ -150,16 +150,16 @@ const CSS = `
 .ut { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; padding: 3px; }
 .ut > * { flex: none; max-width: 640px; }
 .ut .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-.ut .pc { width: 58px; height: 84px; min-width: 44px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--cream); color: var(--ink); border: 0; border-radius: 6px; font: 800 30px/1 var(--cond); clip-path: none; }
+.ut .pc { width: 58px; height: 84px; min-width: 44px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--noir-text); color: var(--noir-background); border: 0; border-radius: 6px; font: 800 30px/1 var(--cond); clip-path: none; }
 .ut .pc i { font: 600 11px/1 var(--cond); font-style: normal; }
-.ut .pc u { display: block; width: 70%; height: 4px; border-radius: 2px; background: var(--teal-d); text-decoration: none; }
-.ut button.pc { cursor: pointer; } .ut button.pc:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
-.ut button.pc[aria-pressed="true"] { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--ember); }
-.ut .pc.back { background: repeating-linear-gradient(135deg, var(--teal-d) 0 6px, var(--ox) 6px 12px); box-shadow: inset 0 0 0 3px var(--cream); }
+.ut .pc u { display: block; width: 70%; height: 4px; border-radius: 2px; background: var(--noir-friendly-dark); text-decoration: none; }
+.ut button.pc { cursor: pointer; } .ut button.pc:focus-visible { outline: 3px solid var(--noir-highlight); outline-offset: 2px; }
+.ut button.pc[aria-pressed="true"] { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--noir-highlight); }
+.ut .pc.back { background: repeating-linear-gradient(135deg, var(--noir-friendly-dark) 0 6px, var(--noir-surface) 6px 12px); box-shadow: inset 0 0 0 3px var(--noir-text); }
 .ut .mini { width: 16px; height: 24px; border-radius: 3px; padding: 0; }
-.ut .said { font: 700 20px var(--cond); color: var(--amber); }
-.ut .quip { color: var(--dim); font-style: italic; }
-.ut .rules { text-align: left; padding: 9px 12px; background: rgba(74, 24, 32, .45); border-left: 3px solid var(--amber); font-size: 14px; }
+.ut .said { font: 700 20px var(--cond); color: var(--noir-job); }
+.ut .quip { color: var(--noir-muted); font-style: italic; }
+.ut .rules { text-align: left; padding: 9px 12px; background: color-mix(in srgb, var(--noir-raised) 45%, transparent); border-left: 3px solid var(--noir-job); font-size: 14px; }
 .ut .rules p { margin: 0 0 4px; }
 @media (max-height: 460px) { .ut { gap: 6px; } .ut .pc { width: 48px; height: 64px; font-size: 24px; } }
 `;

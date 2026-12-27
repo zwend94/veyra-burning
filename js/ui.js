@@ -3,6 +3,7 @@
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
 //  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
 import { G, clamp } from './core.js';
+import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
@@ -202,15 +203,14 @@ function marker(i) {
   return m;
 }
 
-const BLIP = { story: '#ff7a3c', job: '#ffd36b', place: '#5fd0c8', enemy: '#b78aff', hostile: '#b78aff', ally: '#ffb347', way: '#ffe9cf', civil: '#a8988a' };
-const RECT = ['rgba(104,196,189,.12)', 'rgba(104,196,189,.22)', 'rgba(122,214,206,.34)']; // structure footprints by height tier
+const RECT = [alpha(T.navigation, .12), alpha(T.navigation, .22), alpha(T.navigation, .34)]; // structure footprints by height tier
 let radarCtx = null, radarSize = 0, radarBg = null;
 function drawRadar(r, heading) {
   const cv = H.radar, css = cv.clientWidth; if (!css) return;
   const dpr = Math.min(devicePixelRatio || 1, 2), px = Math.round(css * dpr);
   if (px !== radarSize || !radarCtx) { cv.width = cv.height = radarSize = px; radarCtx = cv.getContext('2d'); radarBg = null; }
   const x = radarCtx, c = css / 2, R = c - 8, h = heading || 0;
-  if (!radarBg) { radarBg = x.createRadialGradient(c, c, R * .25, c, c, c); radarBg.addColorStop(0, 'rgba(24,11,16,.56)'); radarBg.addColorStop(.75, 'rgba(18,8,12,.74)'); radarBg.addColorStop(1, 'rgba(10,4,7,.92)'); }
+  if (!radarBg) { radarBg = x.createRadialGradient(c, c, R * .25, c, c, c); radarBg.addColorStop(0, alpha(T.surface, .86)); radarBg.addColorStop(.75, alpha(T.background, .9)); radarBg.addColorStop(1, alpha(T.background, .92)); }
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, css, css);
   const ring = k => { x.beginPath(); x.arc(c, c, k, 0, 7); };
   ring(c - 1); x.fillStyle = radarBg; x.fill();
@@ -221,17 +221,17 @@ function drawRadar(r, heading) {
     for (const q of r.rects) { x.fillStyle = RECT[q[4]] || RECT[0]; x.fillRect(q[0] * R, q[1] * R, q[2] * R, q[3] * R); }
     x.restore();
   }
-  x.lineWidth = 1; x.strokeStyle = 'rgba(255,233,207,.1)'; ring(R * .38); x.stroke(); ring(R * .72); x.stroke();
-  x.strokeStyle = 'rgba(255,233,207,.06)'; x.beginPath(); x.moveTo(c - R, c); x.lineTo(c + R, c); x.moveTo(c, c - R); x.lineTo(c, c + R); x.stroke();
+  x.lineWidth = 1; x.strokeStyle = alpha(T.text, .1); ring(R * .38); x.stroke(); ring(R * .72); x.stroke();
+  x.strokeStyle = alpha(T.text, .06); x.beginPath(); x.moveTo(c - R, c); x.lineTo(c + R, c); x.moveTo(c, c - R); x.lineTo(c, c + R); x.stroke();
   const a = (performance.now() % 2800) / 2800 * Math.PI * 2; // the sweep
   if (x.createConicGradient) {
-    const g = x.createConicGradient(a, c, c); g.addColorStop(0, 'rgba(95,208,200,0)'); g.addColorStop(.82, 'rgba(95,208,200,0)'); g.addColorStop(1, 'rgba(95,208,200,.18)');
+    const g = x.createConicGradient(a, c, c); g.addColorStop(0, alpha(T.navigation, 0)); g.addColorStop(.82, alpha(T.navigation, 0)); g.addColorStop(1, alpha(T.navigation, .18));
     x.fillStyle = g; ring(R); x.fill();
-    x.strokeStyle = 'rgba(133,226,218,.35)'; x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); x.stroke();
+    x.strokeStyle = alpha(T.navigation, .35); x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); x.stroke();
   }
   for (const b of r.blips || []) {
     let bx = b.x, by = b.y; const d = Math.hypot(bx, by), out = d > .96; if (out) { bx = bx / d * .96; by = by / d * .96; }
-    const X = c + bx * R, Y = c - by * R, col = BLIP[b.kind] || '#ffe9cf';
+    const X = c + bx * R, Y = c - by * R, col = BLIP[b.kind] || T.text;
     x.fillStyle = col;
     if (b.kind === 'civil') { x.globalAlpha = .55; x.beginPath(); x.arc(X, Y, 1.6, 0, 7); x.fill(); x.globalAlpha = 1; continue; }
     if (out) { // off the dial: a chevron on the rim pointing the way
@@ -246,18 +246,18 @@ function drawRadar(r, heading) {
     x.fill();
   }
   x.restore();
-  ring(c - 1); x.strokeStyle = 'rgba(255,233,207,.16)'; x.lineWidth = 1; x.stroke();
-  ring(c - 3); x.strokeStyle = 'rgba(95,208,200,.5)'; x.lineWidth = 1.5; x.stroke();
-  x.strokeStyle = 'rgba(255,233,207,.4)'; // rim ticks every 45 degrees, turning with the world
+  ring(c - 1); x.strokeStyle = alpha(T.text, .16); x.lineWidth = 1; x.stroke();
+  ring(c - 3); x.strokeStyle = alpha(T.navigation, .5); x.lineWidth = 1.5; x.stroke();
+  x.strokeStyle = alpha(T.text, .4); // rim ticks every 45 degrees, turning with the world
   for (let i = 0; i < 8; i++) { const t = h - Math.PI / 2 + i * Math.PI / 4, M = i % 2 ? 3 : 5, cs = Math.cos(t), sn = Math.sin(t); x.beginPath(); x.moveTo(c + cs * (c - 2), c + sn * (c - 2)); x.lineTo(c + cs * (c - 2 - M), c + sn * (c - 2 - M)); x.stroke(); }
   x.beginPath(); x.moveTo(c, c - 7.5); x.lineTo(c + 5.5, c + 6); x.lineTo(c, c + 2.5); x.lineTo(c - 5.5, c + 6); x.closePath(); // the player
-  x.fillStyle = '#ffe9cf'; x.fill(); x.strokeStyle = 'rgba(22,10,14,.7)'; x.lineWidth = 1; x.stroke();
+  x.fillStyle = T.text; x.fill(); x.strokeStyle = alpha(T.background, .7); x.lineWidth = 1; x.stroke();
   if (heading != null) { // north, on the rim
     const nx = c + Math.sin(h) * (c - 10), ny = c - Math.cos(h) * (c - 10);
-    x.beginPath(); x.arc(nx, ny, 7.5, 0, 7); x.fillStyle = 'rgba(16,7,10,.85)'; x.fill(); x.strokeStyle = 'rgba(255,122,60,.8)'; x.stroke();
-    x.font = '700 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9cf'; x.fillText('N', nx, ny + .5);
+    x.beginPath(); x.arc(nx, ny, 7.5, 0, 7); x.fillStyle = alpha(T.background, .85); x.fill(); x.strokeStyle = alpha(T.navigation, .8); x.stroke();
+    x.font = '700 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = T.text; x.fillText('N', nx, ny + .5);
   }
-  if (r.range) { x.font = '600 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,233,207,.55)'; x.fillText(r.range >= 1000 ? r.range / 1000 + ' km' : r.range + ' m', c, css - 14); }
+  if (r.range) { x.font = '600 10px "Saira Condensed","Arial Narrow",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = T.muted; x.fillText(r.range >= 1000 ? r.range / 1000 + ' km' : r.range + ' m', c, css - 14); }
 }
 
 function powers(on, P) {
@@ -267,7 +267,7 @@ function powers(on, P) {
   o.foc.set(f / (P.focusMax || 100), Math.floor(f));
   if (o.had < POWERS[0].cost && f >= POWERS[0].cost) o.readyT = now + 900;
   o.had = f; cls(o.foc.r, 'ready', now < o.readyT);
-  const sweep = (k, left, cost) => { const deg = Math.ceil(clamp(left, 0, 1) * 60) * 6; sty(k.sweep, 'background', deg ? `conic-gradient(transparent ${360 - deg}deg, rgba(10, 4, 6, .78) 0)` : 'none'); cls(k.e, 'dim', f < cost); };
+  const sweep = (k, left, cost) => { const deg = Math.ceil(clamp(left, 0, 1) * 60) * 6; sty(k.sweep, 'background', deg ? `conic-gradient(transparent ${360 - deg}deg, ${alpha(T.background, .78)} 0)` : 'none'); cls(k.e, 'dim', f < cost); };
   POWERS.forEach((p, i) => { for (const k of [o.keys[i], o.tpow?.[i]]) if (k) sweep(k, (P[p.act + 'Cd'] || 0) / p.cd, p.cost); });
   // the chosen learned power: name, focus cost and cooldown
   const c = P.sel; show(o.sel.e, c); if (!c) return;
