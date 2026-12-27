@@ -1,3 +1,4 @@
+import { orbitDressing } from './orbit-dressing.js';
 // Civilian orbital palace: shared capital docking, collision, shopping and
 // chart navigation. No combat encounter or allegiance gate.
 import {G,THREE,V3,Kit,rng} from './core.js';
@@ -23,6 +24,7 @@ registerMerchant({id:STORE,who:STORE,name:'Marrowlight Passenger Stores',spec:'o
 const dispose=g=>{g?.removeFromParent();g?.traverse(o=>o.geometry?.dispose());};
 export function registerHabesOrbit(globeFactory,{populate}={}){
  const root=zoneRoot(HORBIT),assets={};let globe=null,handles=[],beacon=null,traffic=[],serial=0;
+ const dressing=orbitDressing(HORBIT,[{id:'relief-shuttle',at:[P.x-650,P.z-250],y:P.y+180,turn:1,range:2100},{id:'relief-shuttle',at:[Y.x+650,Y.z-250],y:Y.y+180,turn:3,range:2100}]);
  function facility(id,name,type,pos,data,r){
   const b=buildCapital(type),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);
   const boxes=b.boxes.map(q=>({...q,x0:q.x0+pos.x,x1:q.x1+pos.x,y0:q.y0+pos.y,y1:q.y1+pos.y,z0:q.z0+pos.z,z1:q.z1+pos.z}));
@@ -62,7 +64,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
  const isDock=(at,id=PALACE)=>G.zone===HORBIT&&G.mode==='foot'&&G.api.dockedAt()===id&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at)<4.3;
  const stage=()=>operationStage(G.flags,HORBIT,'marrowlight-review');
  function load(){
-  if(globe)return;globe=globeFactory();root.add(globe);
+  if(globe)return;globe=globeFactory();root.add(globe);dressing.load();
   const K=new Kit();K.tor(F.x,F.y,F.z,22,.9,0xd3bf76,{seg:24,rs:5,glow:1.3,flat:true});K.tor(F.x,F.y,F.z,22,.9,0x76bcb5,{ry:Math.PI/2,seg:20,rs:5,glow:1.5,flat:true});
   beacon=K.build({cast:false});root.add(beacon);
   handles=[
@@ -85,8 +87,8 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     G.api.interact({zone:HORBIT,pos:F,r:90,label:'Read passenger clock',f:()=>{if(G.zone!==HORBIT||G.mode!=='fly'||G.prologueActive||!G.player?.alive||G.veh?.zone!==HORBIT||!G.veh.D.space||G.veh.pos.distanceTo(F)>=90||G.veh.vel.length()>48)return;if(advanceOperation(G.flags,HORBIT,'passenger-clock','collect')){note('Marrowlight clock: an ordinary passenger transit receipt.');G.api.save();ui.banner('Clock read','Return to the witness desk');}}})
   ];
  }
- function unload(){handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}if(traffic.length)G.api.removeEnts(traffic);traffic=[];}
+ function unload(){dressing.unload();handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}if(traffic.length)G.api.removeEnts(traffic);traffic=[];}
  const chart=()=>({places:[chartFacility(PALACE,assets[PALACE],desc),chartFacility(YACHT,assets[YACHT],yachtDesc),{id:'habes-passenger-clock',name:'Passenger Clock',x:F.x,y:F.y,z:F.z,p:F,layer:'orbit',kind:'place',ship:true,blurb:'Public approach timing beacon.',arrival:F.clone().add(V3(0,0,260)),skipRadius:260}].filter(Boolean),geo:{lanes:[[P,F,Y].map(p=>[p.x,p.z])]}});
  function ambient(p,civ){if(G.prologueActive)return;traffic=traffic.filter(e=>e.alive&&!e.arrived&&G.ents.includes(e));if(civ.length>=4||traffic.length>=4||p.distanceTo(P)>3200)return;const i=serial++%3,s=i%2?1:-1,src=P.clone().add(V3(s*1450,620+i*125,900)),dst=P.clone().add(V3(-s*1800,620+i*125,900));traffic.push(...G.api.spawnShips(['shuttle','freighter','finch'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Garden shuttle','House freighter','Charter courier'][i],face:dst}));}
- registerOrbit({zone:HORBIT,name:'Habes orbit',clearHeat:true,chartTitle:'Space above Habes',init,load,unload,chart,ambient,capitals:()=>assets,update(_dt,cam){if(cam)for(const c of Object.values(assets))c.group.visible=cam.distanceToSquared(c.pos)<4600**2;},refresh(){if(traffic.length)G.api.removeEnts(traffic);traffic=[];},operations:{marker:()=>null}});
+ registerOrbit({zone:HORBIT,name:'Habes orbit',clearHeat:true,chartTitle:'Space above Habes',init,load,unload,chart,ambient,capitals:()=>assets,update(_dt,cam){dressing.update(_dt,cam);if(cam)for(const c of Object.values(assets))c.group.visible=cam.distanceToSquared(c.pos)<4600**2;},refresh(){if(traffic.length)G.api.removeEnts(traffic);traffic=[];},operations:{marker:()=>null}});
 }
