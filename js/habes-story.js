@@ -105,7 +105,7 @@ export function createHabesStory(){
   if(state().step!==6)return;
   const choice=state().choice,desc=CHOICES[choice];
   if(!grant({credits:1800,items:[['repair_kit',2],['sunfruit',2]]},'habes_crown_complete').ok)return;
-  addXp(300,'A Crown Held in Trust');addStanding('traders',desc.standing);nudge('habes-dara',choice==='audit'?34:choice==='joint'?16:5,'habes-final');nudge('habes-sena',choice==='joint'?30:18,'habes-final');nudge('habes-mirren',choice==='crown'?35:choice==='joint'?20:8,'habes-final');note(desc.desc);write('close');ui.banner('A Crown Held in Trust','+1800 credits · Independent charter witness');
+  addXp(300,'A Crown Held in Trust');addStanding('traders',desc.standing);nudge('habes-dara',choice==='audit'?34:choice==='joint'?16:5,'habes-final');nudge('habes-sena',choice==='joint'?30:18,'habes-final');nudge('habes-mirren',choice==='crown'?35:choice==='joint'?20:8,'habes-final');note(desc.desc);write('close');ui.banner('A Crown Held in Trust','+1800 credits · Independent charter witness','mission-completed');
  }
  function regent(){
   const s=state(),n=s.step;

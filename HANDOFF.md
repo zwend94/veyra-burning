@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Mobile notification priority
+
+Isolated `fix/mobile-notification-priority` from `488d555`. Semantic priority and compact feed, with mission prominence; see QA_REPORT.md for exact verification and browser limitations. Reconcile shared `js/ui.js`, `js/main.js`, tests and docs after core integration. No merge or deploy.
+
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
 Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.

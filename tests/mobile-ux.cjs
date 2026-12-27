@@ -1,7 +1,7 @@
 // Actual menu, settings and touch controls; named flight rendering checkpoints are not travel acceptance.
 const assert = require('node:assert/strict');
 const { open } = require('./lib.cjs');
-const sizes = { desktop:[1280,800], phone:[390,844], 'phone-wide':[844,390] };
+const sizes = { desktop:[1280,800], phone:[390,844], 'phone-wide':[844,390], small:[320,568], 'small-wide':[568,320], large:[430,932], 'large-wide':[932,430] };
 const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[device];
 (async()=>{
   const [b,p]=await open({w,h,touch,tap:touch});
@@ -43,11 +43,25 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
     await show('ground');
     // Explicit presentation fixture with canonical announcement copy.
     await p.evaluate(async()=>{const {ADDRESS}=await import('/js/lines.js');VB.ui.radio(ADDRESS.who,ADDRESS.open);VB.ui.banner('Halden Terrace','District arrival');});
-    assert.ok(await p.locator('.radio.subtitle').isVisible());
-    assert.equal(await p.locator('.banner.subtitle').isVisible(),false,'subtitle lane exclusive');
-    await show('court-subtitle');
-    await p.evaluate(()=>{VB.ui.radio('','');});
-    assert.ok(await p.locator('.banner.subtitle').isVisible(),'queued district announcement restored');
+    if(touch){
+      await p.evaluate(()=>{VB.ui.radio('Dominion patrol','Freighter Second Helping impounded at Halden. The informant has been paid.');});
+      assert.equal(await p.locator('.radio.subtitle').isVisible(),false,'routine radio must not center');
+      assert.equal(await p.locator('.banner.subtitle').isVisible(),false,'routine arrival must not center');
+      const feed=p.locator('.toasts');
+      assert.ok((await feed.boundingBox()).width<=w*.4,'compact right feed');
+      assert.ok(await feed.locator('.toast').count()<=3,'bounded routine feed');
+      await p.evaluate(()=>VB.ui.banner('Mission assigned','A new chapter','mission-assigned'));
+      assert.ok(await p.locator('.banner.subtitle').isVisible(),'important mission announcement');
+      await show('mission-priority');
+      await p.waitForTimeout(4100);
+      assert.equal(await p.locator('.banner.subtitle').isVisible(),false,'temporary mission announcement');
+    }else{
+      assert.ok(await p.locator('.radio.subtitle').isVisible());
+      assert.equal(await p.locator('.banner.subtitle').isVisible(),false,'subtitle lane exclusive');
+      await show('court-subtitle');
+      await p.evaluate(()=>{VB.ui.radio('','');});
+      assert.ok(await p.locator('.banner.subtitle').isVisible(),'queued district announcement restored');
+    }
     await p.evaluate(()=>{VB.ui.banner('');const v=VB.G.vehicles.find(v=>v.owned);VB.enter(v);});
     await p.sim(.2); assert.equal(await p.evaluate(()=>VB.G.mode),'fly');
     if(touch){

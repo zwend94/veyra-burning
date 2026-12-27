@@ -1,3 +1,9 @@
+# Mobile notification priority checkpoint
+
+Isolated branch `fix/mobile-notification-priority` from `488d555`. The ambient Second Helping impound is explicitly routine at its radio call; routine radio, location arrivals, rewards and generic toasts share the compact mobile feed. Major mission events use explicit priorities; desktop routing remains unchanged. Mobile cards ≤3 visible, bounded queue and 3.2–4.6s fade start/≤5s expiry; no gameplay/save changes. Layout CSS reserves a right lane and major announcements are pointer-transparent.
+
+**Executed**: `node tests/notification-priority.mjs`, `node tests/jobplay.mjs`, `node tests/veyra-campaign.mjs`, `node tests/prologue.mjs` passed, plus syntax and diff checks. The browser fixture now exercises 320×568, 390×844, 430×932 and rotated forms; **not executed** because Chromium wrapper target is missing; hosted main cannot test an unmerged PR. Actual overlap, all orientations, long-text readability and hardware acceptance remain pending. Do not treat CSS inspection as rendered evidence.
+
 # QA report
 
 ## Taller mobile flight throttle, Roll and Flip on the right (branch fix/mobile-flight-throttle-right-maneuvers, 2026-12-27)
