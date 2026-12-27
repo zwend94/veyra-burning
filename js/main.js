@@ -51,7 +51,9 @@ import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWa
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
 import './veyra.js';
 import './kharuun.js';
+import './elyndra.js';
 import './chandra.js';
+import './habes.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint } from './zenith.js';

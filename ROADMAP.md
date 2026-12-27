@@ -239,7 +239,7 @@ This table is the current owner-approved dependency sequence, with a parallel-de
 | 7 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 8 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 9 | Complete first-time player experience refinement | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
-| 10A | Develop Elyndra, all six regions, orbit and independent campaign | [Elyndra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention); owner-authorized parallel work |
+| 10A | Develop Elyndra, all six regions, orbit and independent campaign | [Elyndra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention); owner-authorized parallel work; [playable checkpoint](docs/ELYNDRA.md) |
 | 10B | Develop Chandra, civic capital/regions, orbit and independent campaign | [Chandra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-4-chandra--a-signature-is-not-a-vote); owner-authorized parallel work |
 | 10C | Develop Habes, royal capital/regions, orbit and independent campaign | [Habes brief](docs/GALACTIC_CAMPAIGNS.md#campaign-5-habes--a-crown-is-held-in-trust); owner-authorized parallel work |
 | 11 | Complete remaining core gameplay systems, including advanced metropolitan features | Remaining work in Phases 4, 6, 7, 8 and 9; [metropolis](#veyra-vertical-metropolis-deferred) |
@@ -247,6 +247,8 @@ This table is the current owner-approved dependency sequence, with a parallel-de
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
 
 ### Five-world parallel implementation and release track
+
+**Current approved integrated checkpoint:** the five-world canon, Chandra, Elyndra and Habes local slices have been integrated; reusable mission cinematic core is in this approved release. All five registered worlds and twenty chart routes pass deterministic integration (50/50); substantial regional/campaign depth, authored narrative cue content, full browser/device and commercial acceptance remain. Convergence remains design only.
 
 - **Integrated snapshot:** owner-approved #79–82 have merged into main `f9e8b50` after combined 45/45 deterministic checks; production last verified at `939ac7d`, later production pending Vercel availability. This is not a full browser or hardware pass. See current [handoff](HANDOFF.md) and [QA](QA_REPORT.md), not branch historical headings.
 - **Priority now:** complete the playable Crownwater, Votive Capital/Parallax Station and Glassmere/Marrowlight Exchange local vertical slices independently, while finishing Kharuun Acts 4–5 and the remaining regions and outstanding Veyra/browser acceptance. Local campaign must be independently playable, with neutral ordinary landing, travel, vendors, local decisions, saved progress and an orbital destination. Reuse shared vehicle/commerce/travel/ownership and model services. Implement local region expansion, meaningful optional faction/relationship progression, residences and repeatable work, then verify all acts and regions on each world.
@@ -428,3 +430,9 @@ Found while reconciling the amendment and settled by the owner the same day.
 ### Kharuun orbital content checkpoint (development branch)
 
 Owner-authorized step 8 follow-up: Copper Ledger Station adds a second public dock, commercial access and independent contract, three discovery sites, campaign-linked water witness, bounded civilian traffic; uses merged #73 for the distant Veyra visual. Existing Dry Measure/Red Lintel and shared orbital/vehicle/save format remain unchanged. Merged as #74; browser/hardware acceptance remained outstanding. Subsequent isolated development adds Sundial Works, a fourth dock with working supply services, two mapped independent survey sites with a persistent civilian contract, optional Act III transit record and reused library assets. See [orbit content](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works). This is an implemented follow-up, not a new release or proof of complete orbital parity. Independent browser and hardware acceptance remain open.
+
+### Independent Habes regional checkpoint (owner-authorized fourth/fifth-planet expansion)
+
+See [Habes](docs/HABES.md): independent charter monarchy slice registered with five regional landing places, connected public roads, open royal palace avenue, actual commerce, residence/ground ownership, Marrowlight civilian orbital station and ceremonial yacht, and a three-act independent political campaign with three persisted outcomes. Owner authorized parallel development, not completion of a full planet or the subsequent Convergence. Expanded royal ship/interior/lifestyle content and browser/device gates remain open.
+
+**Habes second independent checkpoint:** completed a furnished council and four distinctive regional rooms, optional three-evidence public mediation and independent liaison appointment, repeatable dated two-house courier with rollback protection, two additional shared residences, resort commerce/free-play garden table, and a furnished ceremonial yacht's public manifest task. The original campaign and endings remain separate; live companion followers, extensive royal interiors/city expansion and full browser/hardware acceptance remain future work.
