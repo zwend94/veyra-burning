@@ -23,7 +23,7 @@ Object.assign(globalThis, { document: doc, window: globalThis, innerWidth: 960, 
 
 const { G, V3, THREE, rng } = await import('../js/core.js');
 Math.random = rng(512);
-const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
+const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn, interaction } = await import('../js/player.js');
 const { initInput, pollInput, inp, releaseAll, hit } = await import('../js/input.js');
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
@@ -32,6 +32,7 @@ const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
+const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
 const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
@@ -106,6 +107,12 @@ const prelude = createPrologue({
     const v = makeVehicle('finch', 'space', at, 0); v.taken = true; P.pos.copy(at); enter(v);
     v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
   },
+  surfaceFlight(at, facing) {
+    clean(); G.zone = 'kharuun'; G.flags.flown = 1;
+    const v = makeVehicle('finch', 'kharuun', at, 0); v.taken = true; P.pos.copy(at); enter(v);
+    v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
+  },
+  landingInteraction: interaction,
   ground(at) { clean(); G.zone = 'kharuun'; placePlayer(at.x, at.y, at.z, Math.PI); },
   destination: () => destination, destinationOrbit: () => destinationOrbit, arrivalRadius: () => planet.entryRadius,
   finish() { clean(); G.zone = 'city'; G.flags = {}; finish++; G.api.save(); },
@@ -306,7 +313,7 @@ assert.equal(disk.list()[0].prologue, true);
 assert.equal(disk.list()[0].title, PROLOGUE_TITLE);
 assert.match(prelude.objective().hint.keys[0][0], /W \/ S/);
 inp.touch = true; assert.match(prelude.objective().hint.keys[0][0], /Speed slider/); inp.touch = false;
-assert.match(prelude.objective().sub, /Scene 2 of 8/);
+assert.match(prelude.objective().sub, /Scene 2 of 9/);
 G.hints = false; assert.equal(prelude.objective().hint, null); G.hints = true;
 until(() => prelude.stage === 'battle', () => follow(prelude.markers()[0].pos, .48), 24);
 assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
@@ -398,10 +405,50 @@ assert.equal(descentTarget('space', destination), null);
 until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
 // Actual skipTick, registry identity, and descent trigger proven. The main.js
 // asynchronous zone-crossing/fade and real surface landing remain browser gates.
-G.zone = 'kharuun';
+const inbound = G.veh, inboundHealth = [inbound.hull, inbound.shield];
+const rotation = new THREE.Euler().setFromQuaternion(inbound.q, 'YXZ');
+planet.arrive({ v: inbound, e: rotation, changeZone: z => { G.zone = z; }, banner: noop });
+inbound.zone = G.zone; roots[G.zone].add(inbound.group); inbound.q.setFromEuler(rotation);
+P.pos.copy(inbound.pos);
 assert.equal(prelude.arrived(), true);
-assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
-assert.equal(roots.kharuun.children.length, 2, 'relay plus operator');
+assert.equal(prologueCheckpoint(disk.read(1)), 'landing');
+assert.equal(G.mode, 'fly');
+assert.equal(G.veh, inbound, 'registered arrival keeps the same craft');
+assert.deepEqual([G.veh.hull,G.veh.shield], inboundHealth);
+assert.ok(inbound.pos.y-height(inbound.pos.x,inbound.pos.z)>500);
+assert.equal(prelude.interaction(), null, 'far above the flats cannot land or get out');
+assert.equal(prelude.markers()[0].label, 'Landing flats');
+// Fly the actual registered high approach, through standard player controls.
+function flyAndLand() {
+  const craft=G.veh, landing=prelude.markers()[0].pos;
+  until(()=>prelude.interaction()?.t==='Land', () => {
+    const d=craft.pos.distanceTo(landing);
+    follow(landing, Math.min(.5,Math.max(.045,d/230)));
+  }, 75);
+  set('KeyW',false); set('KeyS',false);
+  assert.equal(prelude.stage,'landing');
+  assert.equal(G.mode,'fly');
+  const y=craft.pos.y;
+  prelude.interaction().f();
+  assert.equal(G.mode,'auto','player-requested physical landing path is used');
+  assert.equal(craft.parked,false);
+  assert.equal(prelude.stage,'landing','landing cannot advance before touchdown');
+  until(()=>prelude.stage==='walk', noop, 5);
+  assert.equal(G.mode,'foot'); assert.equal(craft.parked,true); assert.equal(G.veh,null);
+  assert.ok(y > craft.pos.y);
+  assert.ok(Math.abs(craft.pos.y-height(craft.pos.x,craft.pos.z)-craft.D.rest)<.1);
+  assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
+  assert.equal(roots.kharuun.children.filter(o=>o!==craft.group).length, 2, 'relay plus operator');
+  return craft;
+}
+const descentSave=prologueCheckpoint(disk.read(1));
+assert.equal(flyAndLand(),inbound);
+prelude.start(descentSave); // test the new checkpoint independently
+assert.equal(G.mode,'fly');
+assert.equal(prelude.stage,'landing');
+assert.ok(G.veh === G.vehicles.find(v=>v.zone==='kharuun'&&!v.parked));
+flyAndLand();
+prelude.start('walk'); // older saves still restore their grounded checkpoint
 set('KeyW', true);
 until(() => prelude.stage === 'defend', noop, 12);
 set('KeyW', false);
@@ -422,6 +469,13 @@ assert.equal(prelude.stage, 'defend');
 assert.equal(liveTutorial().length, 2);
 assert.ok(P.alive && P.hp >= 95, 'standing still through the initial lesson does not cause repeated deaths');
 assert.equal(roots.kharuun.children.filter(c => c === G.ents.find(e => e.group === c)?.group).length, 2);
+// Both sources can point to the very same actors; each identity is marked once.
+// Check objective data uses the real entity, not a coordinate/name heuristic.
+const seen = new Set();
+const authored = prelude.markers();
+assert.deepEqual(authored.map(m=>m.entity),liveTutorial());
+assert.equal([...authored.map(m=>m.entity),...liveTutorial()].filter(e=>claimEntityMarker(seen,e,G.zone)).length,2);
+
 const aimFoot = p => {
   const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
   const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -491,5 +545,37 @@ const normalGround = spawnTroops(['thug','wisp'], 'pirate', [{x:22,y:height(22,1
 assert.deepEqual(normalGround.map(e=>e.hull), [45,30]);
 assert.ok(normalGround.every(e=>e.alert && !e.tutorialEase));
 removeEnts(normalGround);
+// Ordinary open-world flight uses the same registry and landing path without
+// a prologue controller, and the return trip stays aboard the same craft.
+clean();
+G.zone=destinationOrbit;
+const traveller=makeVehicle('kestrel',destinationOrbit,destination.clone().add(V3(0,0,planet.entryRadius+180)),0,true);
+G.flags.flown=1; P.pos.copy(traveller.pos); enter(traveller);
+arrivedPlanet=null;
+until(()=>arrivedPlanet===planet,()=>follow(destination,.65),10);
+const arrivalRotation=new THREE.Euler().setFromQuaternion(traveller.q,'YXZ');
+planet.arrive({v:traveller,e:arrivalRotation,changeZone:z=>{G.zone=z;},banner:noop});
+traveller.zone=G.zone; traveller.q.setFromEuler(arrivalRotation); roots[G.zone].add(traveller.group); P.pos.copy(traveller.pos);
+assert.equal(prelude.arrived(),false);
+assert.equal(G.mode,'fly'); assert.equal(G.veh,traveller);
+const flats=V3(22,height(22,112)+20,112);
+until(()=>Math.hypot(traveller.pos.x-flats.x,traveller.pos.z-flats.z)<16&&interaction()?.t==='Land',()=>{
+  follow(flats,Math.min(.5,Math.max(.045,traveller.pos.distanceTo(flats)/230)));
+},75);
+set('KeyW',false);set('KeyS',false);interaction().f();
+until(()=>G.mode==='foot',noop,5);
+assert.ok(traveller.parked);
+assert.ok(Math.abs(traveller.pos.y-height(traveller.pos.x,traveller.pos.z)-traveller.D.rest)<.1);
+const board=interaction(); assert.match(board?.t||'',/Board the Kestrel/); board.f();
+assert.equal(G.veh,traveller); assert.equal(G.mode,'fly');
+let departing=null; G.api.ascend=p=>{departing=p;};
+const above=traveller.pos.clone().setY(planet.top+200);
+until(()=>departing===planet,()=>follow(above,.85),35);
+const departureRotation=new THREE.Euler().setFromQuaternion(traveller.q,'YXZ');
+planet.depart({v:traveller,e:departureRotation,changeZone:z=>{G.zone=z;},banner:noop});
+traveller.zone=G.zone; traveller.q.setFromEuler(departureRotation); roots[G.zone].add(traveller.group);
+assert.equal(G.zone,destinationOrbit); assert.equal(G.veh,traveller); assert.equal(G.mode,'fly');
+console.log('ok    ordinary Kharuun arrival, physical landing, reboarding and return-ascent trigger via shared flight controller (zone/fade fixture)');
+clean();
 removeBoxes(); kharuun.dispose();
 console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only');

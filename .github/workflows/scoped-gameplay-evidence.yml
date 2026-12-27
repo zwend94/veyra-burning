@@ -1,0 +1,40 @@
+name: Scoped gameplay release candidate — prologue and landing
+on:
+  push:
+    branches: [audit/scoped-gameplay-release]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: prologue-desktop, script: prologue.cjs, device: desktop}
+          - {label: prologue-phone, script: prologue.cjs, device: phone}
+          - {label: prologue-wide, script: prologue.cjs, device: phone-wide}
+          - {label: descent-phone, script: kharuun-descent-hud.cjs, device: phone}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: exact review tree
+        run: git log -1 --format='commit %H tree %T'
+      - name: Pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.1
+          npx playwright install --with-deps chromium
+      - name: Original real-input fixture
+        run: node tests/${{ matrix.script }} ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: scoped-${{ matrix.label }}
+          path: tests/shots/*.png
+          if-no-files-found: ignore
+          retention-days: 7

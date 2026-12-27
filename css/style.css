@@ -702,3 +702,65 @@ body.touch .banner.subtitle, body.touch[data-mode="fly"] .banner.subtitle, body.
 }
 
 body.touch .toasts:has(.toast:only-child) .toast { flex-shrink: 1; min-height: 0; overflow-y: auto; pointer-events: auto; }
+
+/* Keep the mobile HUD credit chip out of the utility row: the title-screen
+   Credits dialog shares this class and carries desktop-scale padding. */
+body.touch #hud .radar { width: 60px; height: 60px; }
+body.touch #hud .credits {
+  display: block; padding: 1px 5px; line-height: 15px;
+  border-radius: 3px; white-space: nowrap; background: var(--noir-plate);
+}
+body.touch #hud .tr { right: calc(5px + env(safe-area-inset-right, 0px)); }
+
+/* The important center announcement and routine feed share a vertical
+   peripheral lane. Flow, rather than equal absolute top offsets, reserves
+   the banner's real wrapped height without covering the feed or controls. */
+body.touch .msgs {
+  --msg-top: 145px;
+  --msg-bottom: 198px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  box-sizing: border-box;
+  padding: calc(var(--msg-top) + var(--safe-t)) calc(5px + env(safe-area-inset-right, 0px)) calc(var(--msg-bottom) + var(--safe-b)) calc(5px + env(safe-area-inset-left, 0px));
+}
+body.touch[data-mode="fly"] .msgs { --msg-bottom: 204px; }
+body.touch[data-mode="foot"][data-secondary="open"] .msgs { --msg-bottom: 249px; }
+body.touch .msgs .banner.subtitle,
+body.touch[data-mode="fly"] .msgs .banner.subtitle,
+body.touch[data-secondary="open"] .msgs .banner.subtitle {
+  position: relative; inset: auto; transform: none; flex: none;
+  box-sizing: border-box; align-self: center; width: min(520px, 100%); max-width: 100%;
+  margin: 0; pointer-events: none;
+}
+body.touch .msgs .toasts,
+body.touch.hero .msgs .toasts,
+body.touch[data-mode="fly"] .msgs .toasts,
+body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
+  position: relative; inset: auto; flex: 0 1 auto;
+  min-height: 0; max-height: 100%; margin: 0;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .msgs, body.touch[data-mode="fly"] .msgs { --msg-top: 88px; --msg-bottom: 190px; }
+  body.touch[data-mode="foot"][data-secondary="open"] .msgs { --msg-bottom: 249px; }
+  body.touch .msgs .banner.subtitle, body.touch[data-mode="fly"] .msgs .banner.subtitle,
+  body.touch[data-secondary="open"] .msgs .banner.subtitle { width: min(520px, calc(100% - 2 * min(240px, 31vw) - 20px)); }
+  body.touch .msgs .banner.subtitle[hidden] + .toasts { margin-top: 7px; }
+  /* Flight utility buttons must also sit beside, never on top of, the radar. */
+  body.touch[data-mode="fly"] .tb[data-act="menu"] { right: calc(var(--flight-edge-r) + 70px); }
+  body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 117px); }
+  body.touch[data-mode="fly"] .touch-more { right: calc(var(--flight-edge-r) + 164px); }
+}
+
+@media (orientation: portrait) {
+  /* Keep an expanded or multi-objective tracker readable below the temporary
+     full-width important announcement; a single concise tracker stays put. */
+  body.touch:has(.msgs .banner.subtitle:not([hidden])) #hud .tl:has(.obj:not([hidden]), .tip:not([hidden]), .objective-restore:not([hidden]) ~ .objective-restore:not([hidden])) {
+    top: var(--urgent-banner-bottom, calc(200px + var(--safe-t)));
+    max-height: max(44px, min(39vh, calc(100dvh - var(--urgent-banner-bottom, 200px) - 198px - var(--safe-b))));
+  }
+}
+@media (orientation: landscape) and (max-width: 650px) and (max-height: 560px) {
+  /* At 568×320 the five flight telemetry rows wrap to 94px. Keep the
+     important announcement below their actual envelope and above the reticle. */
+  body.touch[data-mode="fly"] .msgs { --msg-top: 102px; }
+  body.touch[data-mode="fly"] .msgs .banner.subtitle[hidden] + .toasts { margin-top: 0; }
+}
