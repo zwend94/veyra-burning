@@ -1,5 +1,23 @@
 # Veyra release and development handoff
 
+## Owner-authorized five-PR release integration (2026-12-27 UTC)
+
+Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prior stable main `fd85fee2dec93e8414877a4c386df13686932418`, production `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` (READY), is the rollback checkpoint. Combined integration was validated before main mutation; see [QA_REPORT.md](QA_REPORT.md#five-pr-release-integration-2026-12-27). Browser and physical hardware gates are explicitly waived for this release only, not reported as passed. Earlier branch-specific status and authorization statements below are historical. Cinematic Phase II is excluded; continue it independently. The unresolved underground visual requires a reproducible screenshot, location and action.
+
+## Current integrated verification
+
+Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
+## Asset fidelity phase 2 (separate branch)
+
+`feature/asset-fidelity-phase-2`, from main `fd85fee`: a 3D Builds to GLB pipeline, 20 new library models and a rebuilt command bridge, all in the isolated workbench. Owner review of its pull request is next; no merge or deploy is authorized. Details, commands and limits: [asset library](docs/ASSET_LIBRARY_HANDOFF.md#phase-2-reusable-asset-families-branch-featureasset-fidelity-phase-2). Screenshots: `docs/asset-fidelity/`.
+## Independent Phase I continuation: Glassway Terrace
+
+Branch `feature/urban-neighborhood-phase1-next` from `fd85fee`, owner authorized another scoped neighborhood after Exchange's merge. Glassway Terrace mounts the actual approved Anchorage–Glass link, using widened 96×200m surveyed support, six collidable mixed-height blocks and lower cores, sidewalk/crossing/plaza, working provisions merchant, explicit parking and guarded walk-only upper terrace. It shares the existing road renderer, ground vehicle controller, map, commerce, shared asset loader and format-2 save; no other branch, topology or asset files changed. Existing road and Exchange controller paths and focused deterministic suite pass. See [Glassway scope and exact commands](docs/URBAN_DENSIFICATION.md#second-playable-checkpoint-glassway-terrace-anchorageglass-market), [QA_REPORT.md](QA_REPORT.md). Software-browser, comparative captures, hardware budgets and complete integrated acceptance remain outstanding on this head. Separate draft PR, no merge/deploy.
+
+## Parallel master step 8: Forgotten Reach
+
+Independent `feature/kharuun-regional-expansion` from latest main `fd85fee` (#63 merged). New playable third region and Act 3; no new global architecture or separate planetary zone. [Exact route, behavior and remaining browser/hardware gates](docs/KHARUUN.md#acceptance-regional-branch). The earlier merged assets, Veyra campaign and fleet/orbit evidence below remains intact. This branch is not merged or deployed.
+
 ## Release sequence
 
 The owner approved squash integration of [Exchange Phase I (#59)](https://github.com/zwend94/veyra-burning/pull/59), [The Uncounted Run (#60)](https://github.com/zwend94/veyra-burning/pull/60), and [Acts II–III and The City Beneath (#63)](https://github.com/zwend94/veyra-burning/pull/63), in that order. #59 merged at `708e71c` and #60 at `e4d32fb`. Hardware acceptance was removed as a merge requirement for these PRs. Hardware measurements remain outstanding.

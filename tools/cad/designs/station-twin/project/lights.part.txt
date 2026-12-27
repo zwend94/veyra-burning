@@ -1,0 +1,8 @@
+partdown 3
+part "Twin-screen station lights" {
+  material "ABS"
+  made by machine
+  sketch f11_plan on yz(-610 mm) { outline = polygon([[-206 mm, 20 mm], [-200 mm, 20 mm], [-200 mm, 40 mm], [-206 mm, 40 mm]]) }
+  f11 = extrude(f11_plan, 1220 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

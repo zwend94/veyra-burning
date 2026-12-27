@@ -1,0 +1,8 @@
+partdown 3
+part "Pump skid keys" {
+  material "ABS"
+  made by machine
+  sketch f12_plan on yz(290 mm) { outline = polygon([[90 mm, 420 mm], [63.6396 mm, 483.64 mm], [0 mm, 510 mm], [-63.6396 mm, 483.64 mm], [-90 mm, 420 mm], [-63.6396 mm, 356.36 mm], [-0 mm, 330 mm], [63.6396 mm, 356.36 mm]]) }
+  f12 = extrude(f12_plan, 90 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
