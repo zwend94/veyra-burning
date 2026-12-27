@@ -1,0 +1,96 @@
+name: Veyra validation
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Run the existing complete Tier 3 suite
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: veyra-validation-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Integration validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VB_JOBS: '1'
+    steps:
+      # Pull requests run on GitHub's synthetic merge commit, never pull_request_target.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Identify exact tree and validation scope
+        id: plan
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -eu
+          git log -1 --format='commit %H, tree %T'
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
+            base=$(git rev-parse HEAD^1)
+          else
+            base=$(git rev-parse HEAD^)
+          fi
+          git diff --check "$base" HEAD
+          if [ "$RELEASE" = true ]; then
+            node tools/ci-plan.cjs "$base" HEAD --release
+          else
+            node tools/ci-plan.cjs "$base" HEAD
+          fi
+          node tests/ci-plan.cjs
+          node tests/production-smoke.cjs
+          node --experimental-vm-modules tools/check-modules.cjs
+      - name: Deterministic syntax, save, gameplay and asset checks
+        if: steps.plan.outputs.mode == 'runtime'
+        run: |
+          node tests/suite.cjs --tier=1 node- --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier1.json
+          git diff --exit-code -- tests/baseline.json
+      - name: Install pinned browser test dependency
+        if: steps.plan.outputs.mode != 'documentation'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Selected software browser checks
+        if: steps.plan.outputs.mode == 'runtime'
+        env:
+          BROWSER_JOBS: ${{ steps.plan.outputs.browser }}
+        run: |
+          # Names originate in the checked-in selector, not an event payload.
+          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier2.json
+          git diff --exit-code -- tests/baseline.json
+      - name: Consolidated release checks
+        if: steps.plan.outputs.mode == 'release'
+        run: |
+          node tests/suite.cjs --tier=3 --json
+          git diff --exit-code -- tests/baseline.json
+      - name: Upload actual verdicts and failed-attempt diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/summary.json
+            tests/shots/suite.json
+            tests/shots/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verification limits
+        if: always()
+        run: echo 'Hosted Chromium uses software WebGL. Real-device, physical GPU and human acceptance are separate.' >> "$GITHUB_STEP_SUMMARY"
