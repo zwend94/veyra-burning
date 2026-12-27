@@ -8,7 +8,10 @@ const color=(h,x,z)=>h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),C=new THREE.Color();
  // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
- const skyMat=new THREE.MeshBasicMaterial({color:0xa2d5dc,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(new THREE.SphereGeometry(4200,24,12),skyMat);sky.renderOrder=-100;group.add(sky);
+ const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColor=new Float32Array(skyPos.count*3),horizon=new THREE.Color(0xc5e1db),zenith=new THREE.Color(0x5c9db2);
+ for(let i=0;i<skyPos.count;i++)C.copy(horizon).lerp(zenith,Math.max(0,skyPos.getY(i)/4200)).toArray(skyColor,i*3);
+ skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColor,3));
+ const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Float32Array(a.count*3);
  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z)).toArray(colors,i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3));terrain.computeVertexNormals();
  const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});ownMats.add(tm);
@@ -21,10 +24,10 @@ export function buildElyndraScene(){
  const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);const ocean=new THREE.Mesh(new THREE.PlaneGeometry(EDGE*2.4,EDGE*2.4),wm);ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
  const stone=0xd6d2be, trim=0x335b62, glow=0x74e2da, roof=0x557f80, wood=0x775e48;
  for(const r of REGIONS){const k=new Kit(), bx=r.x,bz=r.z,y=r.y, rr=rng(184+r.act), local=new THREE.Group();
-  const box=(x,cy,z,w,h,d,c,solid=true)=>{k.box(bx+x,cy,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
+  const box=(x,cy,z,w,h,d,c,solid=true,renderLift=0)=>{k.box(bx+x,cy+renderLift,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
   // Pad and promenade have no vertical lip, and all approach / mission points stay unobstructed.
-  box(-49,y-.18,0,34,.36,34,trim);box(-49,y+.012,0,28,.018,1,glow,false);box(-49,y+.012,0,1,.018,28,glow,false);
-  box(-10,y-.12,0,46,.24,30,stone);box(0,y-1.0,0,60,1.5,47,roof,false);
+  box(-49,y-.18,0,34,.36,34,trim,true,.04);box(-49,y+.058,0,28,.018,1,glow,false);box(-49,y+.078,0,1,.018,28,glow,false);
+  box(-10,y-.12,0,46,.24,30,stone,true,.04);box(0,y-1.0,0,60,1.5,47,roof,false);
   for(const side of [-1,1])for(let i=0;i<4;i++){box(-18+i*12,y+3.2,side*20,1.5,6.4,1.5,stone);box(-18+i*12,y+6.5,side*20,7,.7,4,roof);}
   // Open three-walled market: front at +Z; access at +/-X.
   for(const offset of [-1,1]){const x=offset*17;box(x,y+1.7,-17,6,3.4,1,trim);box(x,y+2.2,-14,6,.35,6,roof);box(x,y+.55,-14,3,1.1,1,wood);}
@@ -32,7 +35,7 @@ export function buildElyndraScene(){
   const [rx,ry,rz]=researchPoint(r); k.cyl(rx,ry+.55,rz,.75,1,1,trim,{seg:8});k.box(rx,ry+1.1,rz,.65,.16,.65,glow,{glow:1.5});
   if(r.kind==='academy'){
    // Crownwater's floating halls: open monumental arches and radial court.
-   for(let i=0;i<12;i++){const t=i*Math.PI/6;box(Math.cos(t)*17,y+7,Math.sin(t)*17,1.3,14,1.3,stone,false);}
+   for(let i=0;i<12;i++){const t=i*Math.PI/6;box(Math.cos(t)*17,y+7,Math.sin(t)*17,1.3,14,1.3,stone);}
    k.tor(bx,y+14,bz,17,.8,roof,{seg:32,rs:8});k.tor(bx,y+15,bz,11,.4,glow,{seg:24,rs:6});
    // Public reading hall: roof and shaded perimeter frame an eight-metre
    // central aisle from the existing academy. Furnishing and low garden walls
@@ -66,7 +69,7 @@ export function buildElyndraScene(){
    for(const s of [-1,1]){box(145,y+.65,s*6,100,1.3,.3,trim);box(219,y+.65,s*20,48,1.3,.3,trim);for(const x of [202,230]){k.cyl(x,2,s*12,4,5,12,trim,{seg:10});box(x,y+4,s*12,1.5,8,1.5,stone);}}
    box(243,y+.65,0,.3,1.3,40,trim);box(216,y+8,0,24,.65,28,roof);k.tor(219,y+9,0,11,.5,glow,{seg:24,rs:6});
 
-   for(let i=0;i<4;i++) {const x=55+i%2*14,z=-19+Math.floor(i/2)*16;if(i===0){for(const dx of [-4.7,4.7])box(x+dx,y+2.5,z,.6,5,9,stone);box(x,y+2.5,z-4.2,10,5,.6,stone);box(x-2.4,y+.6,z-1.8,2,1.2,3,wood);box(x+2.3,y+.5,z-2,2,1,1.6,trim);box(x,y-.12,z,10,.24,9,stone);}else box(x,y+2.5,z,10,5,9,stone);box(x,y+5.1,z,11,.7,10,roof);}
+   for(let i=0;i<4;i++) {const x=55+i%2*14,z=-19+Math.floor(i/2)*16;if(i===0){for(const dx of [-4.7,4.7])box(x+dx,y+2.5,z,.6,5,9,stone);box(x,y+2.5,z-4.2,10,5,.6,stone);box(x-2.4,y+.6,z-1.8,2,1.2,3,wood);box(x+2.3,y+.5,z-2,2,1,1.6,trim);box(x,y-.12,z,10,.24,9,stone,true,.04);}else box(x,y+2.5,z,10,5,9,stone);box(x,y+5.1,z,11,.7,10,roof);}
   }else if(r.kind==='forest'){
    // Fixed foliage away from walks and pad; reused low-poly model instances.
    const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.65,5,6),new THREE.MeshStandardMaterial({color:0x634939}),54),leaves=new THREE.InstancedMesh(leafCanopy(),new THREE.MeshStandardMaterial({color:0x367b51,side:THREE.DoubleSide}),54),dummy=new THREE.Object3D();ownMats.add(trunks.material);ownMats.add(leaves.material);
