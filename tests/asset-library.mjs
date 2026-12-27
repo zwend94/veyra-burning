@@ -196,9 +196,9 @@ for(const name of ['horizon-bridge','bridge-dressing']){
 }
 room.updateMatrixWorld(true);
 const valech=[-.82,1.62,-2.27],officer=[1.23,1.58,-2.57],returns=[[-.615,.945,-.8],[.045,.945,-.8]];
-const sight={wide:[valech,officer],vale:[valech],late:[valech,officer],last:[valech],desk:returns,reports:returns};
-for(const [shot,targets] of Object.entries(sight))for(const target of targets){
-  const from=new Vector3(...CAM[shot][0]),to=new Vector3(...target),reach=from.distanceTo(to);
+const sight={wide:[valech,officer],vale:[valech],two:[valech,officer],late:[valech,officer],last:[valech],desk:returns,dispatch:returns,reports:returns};
+for(const [shot,targets] of Object.entries(sight))for(const target of targets)for(const t of [0,.25,.5,.75,1]){
+  const from=new Vector3(...CAM[shot].from).lerp(new Vector3(...CAM[shot].to),t),to=new Vector3(...target),reach=from.distanceTo(to);
   const hit=new Raycaster(from,to.sub(from).normalize(),.05,reach-.03).intersectObject(room,true)[0];
   assert.ok(!hit,`${shot} shot blocked at ${hit?.point.toArray().map(v=>v.toFixed(2))}`);
 }

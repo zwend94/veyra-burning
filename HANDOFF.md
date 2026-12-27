@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Cinematic Phase II
+
+Separate branch `feature/cinematic-prologue-phase-2`, reconciled to main `efb7078` (changelog-only after verified code `329573b5`). Actual Measured Horizon capital, bridge shell/dressing, both animated cast and private return assets are wired into the opening/closing render-only scenes, with atomic fallback and lease teardown. New orbital reveal, camera rails, evidence close-ups and Kharuun flagship arrival preserve the eased gameplay tutorial, single Begin story entry, mobile controls and save checkpoints. [Cinematic handoff](docs/PROLOGUE_HANDOFF.md) and QA_REPORT.md contain observed evidence and browser/device gaps. No merge or deploy.
+
 ## Asset load budget verification (#77)
 
 Separate draft reconciled with main `d2f7a7c`. Loader budgets and fallback behavior unchanged from the PR, final reconciled deterministic suite 45/45; renderless reproduction isolates the prologue escort retry/pointer-lock timing path without hiding the original assertion. Browser repeats and hardware remain outstanding. See [QA_REPORT.md](QA_REPORT.md#asset-load-budget-77-integration-2026-12-27). Station and metropolis model supply must use separate registry modules and branches; no merge/deploy without owner approval.
