@@ -45,6 +45,7 @@ const throws = def => { try { K.registerMerchant(def); return false; } catch { r
 check('a duplicate id is rejected', (() => { const was = K.merchant('odessa'); try { K.registerMerchant({ ...base, id: 'odessa' }); return false; } catch { return K.merchant('odessa') === was; } })());
 check('an unknown item is rejected', throws({ ...base, stock: [['nope', 1]] }));
 check('commodities, trade goods and quest items are rejected as stock', ['coolant', 'saltroot', 'spice', 'reed_whistle'].every(id => throws({ ...base, stock: [[id, 1]] })));
+check('earned fittings cannot be listed as shop stock', R.def('surveyCradle')?.earned && throws({ ...base, stock: [['surveyCradle', 1]] }));
 check('bad quantity, price factor, purse, spec and faction are rejected', [{ stock: [['medkit', 0]] }, { stock: [['medkit', 1.5]] }, { stock: [['medkit', 1], ['medkit', 1]] }, { mul: 2 }, { purse: -1 }, { spec: 'x' }, { faction: 'x' }].every(o => throws({ ...base, ...o })));
 // what was sold before this registry (deeplife.js adds its two fences at run time)
 const SOLD = { ...R.SUPPLIES, tibbet: ['medkit', 'stim', 'cool_gel'], brine: ['focus_tonic', 'shield_cell', 'repair_kit'] };

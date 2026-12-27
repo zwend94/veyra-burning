@@ -2,7 +2,7 @@
 
 ## Fleet and orbital expansion checkpoint
 
-This branch, `feature/fleet-orbital-expansion`, is based on deployed main `df426cf`; it is not deployed. Parallel master step 6 ships a distinct registered Kharuun orbit, the original Dry Measure tender with a public hangar, Red Lintel’s boardable hostile cargo hold, two intercept/recover/return dispatches, independent mining/survey, hull rebates and an earned utility fitting. [Play instructions, integration notes and hardware acceptance](docs/FLEET_ORBIT.md); [observed tests](QA_REPORT.md#fleet-and-orbital-expansion-checkpoint). Do not merge or deploy; earlier campaign and browser gates remain in force.
+This branch, `feature/fleet-orbital-expansion`, was branched from `df426cf` and reconciled with main `f148f45` (#62, Valech design only). PR #61 is draft and not deployed. Parallel master step 6 ships a distinct registered Kharuun orbit, the original Dry Measure tender with a public hangar, Red Lintel’s boardable hostile cargo hold, two intercept/recover/return dispatches, independent mining/survey, hull rebates and an earned utility fitting. [Play instructions, integration notes and hardware acceptance](docs/FLEET_ORBIT.md); [observed tests](QA_REPORT.md#fleet-and-orbital-expansion-checkpoint). Do not merge or deploy; desktop/mobile hardware and earlier campaign gates remain in force. External asset-library candidates were coordinated but are not a runtime dependency.
 
 
 

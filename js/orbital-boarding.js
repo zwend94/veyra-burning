@@ -2,12 +2,13 @@
 // anchors; departing or respawning removes only this encounter's actors.
 import { G, V3 } from './core.js';
 import { ui } from './ui.js';
-import { addItem, itemFits, addXp } from './rpg.js';
+import { addItem, itemFits, addXp, def } from './rpg.js';
 import { note } from './journal.js';
 import { advanceOperation, operationStage, encounterCleared } from './orbital-ledger.js';
 
 export function createBoardingSite({ zone, id, title, loot, guards, locker, xp }) {
   let handle, place, roster = [];
+  const rewardName = def(loot)?.name || loot;
   const stage = () => operationStage(G.flags, zone, id);
   const inside = () => G.zone === zone && G.mode === 'foot' && G.player?.alive && G.api.dockedAt() === id;
   const clear = () => { G.api.removeEnts(roster); roster = []; };
@@ -18,9 +19,9 @@ export function createBoardingSite({ zone, id, title, loot, guards, locker, xp }
     if (!addItem(loot)) return;
     if (!advanceOperation(G.flags, zone, id, 'recover') || !advanceOperation(G.flags, zone, id, 'turnIn')) return;
     addXp(xp, title);
-    note(`Recovered the old pump core from ${title}.`);
+    note(`Recovered ${rewardName} from ${title}.`);
     G.api.save();
-    ui.banner('Lockbox recovered', `Spent drive core · +${xp} XP`);
+    ui.banner('Lockbox recovered', `${rewardName} · +${xp} XP`);
   }
   function load() {
     if (handle) return;

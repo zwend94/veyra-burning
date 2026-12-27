@@ -16,9 +16,9 @@ const { buildCapital } = await import('../js/capitals.js');
 const { veyraOperations, patienceYard } = await import('../js/veyra-orbit-ops.js');
 const { ui } = await import('../js/ui.js');
 const { VEH } = await import('../js/ships.js');
-const { shipOffer, buyHull, spec } = await import('../js/fleet.js');
-const { upgrade } = await import('../js/saves.js');
-const { rpgLoad, itemCount } = await import('../js/rpg.js');
+const { shipOffer, buyHull, spec, fitOf } = await import('../js/fleet.js');
+const { upgrade, stow, unstow } = await import('../js/saves.js');
+const { rpgLoad, rpgSave, itemCount, CAP } = await import('../js/rpg.js');
 const { cleanOrbitalOps, advanceOperation, operationStage, encounterCleared } = await import('../js/orbital-ledger.js');
 
 const globe = new THREE.Group(), center = V3(26000, 1800, -9000);
@@ -58,6 +58,10 @@ assert.equal(G.places.length, 2);
 const wreck = G.places[1];
 assert.equal(wreck.id, 'red-lintel');
 assert.ok(wreck.noHangar && wreck.pads.length > 0);
+for (let z = 17; z >= -91; z--) {
+  assert.equal(groundAt(wreck.x,wreck.y+2,wreck.pos.z+z),wreck.y,'continuous derelict floors');
+  assert.equal(solid(wreck.x,wreck.y+1,wreck.pos.z+z,.32,.8).length,0,'deck route with clear collision');
+}
 assert.equal(place.id, 'dry-measure');
 assert.equal(place.zone, KHARUUN_ORBIT);
 assert.equal(savedPlace(G.places, place.id, KHARUUN_ORBIT), place);
@@ -135,6 +139,10 @@ const save = upgrade(JSON.parse(JSON.stringify({ v:2, story:0, ship:'heron', own
 assert.equal(save.lastZone, KHARUUN_ORBIT);
 assert.equal(operationStage(save.flags, KHARUUN_ORBIT, 'water-manifest'), 4);
 assert.deepEqual(save.mods, ['surveyCradle']);
+const rollback = upgrade({...save,mods:[],fleet:{}},VEH);
+assert.deepEqual(rollback.mods,['surveyCradle'],'restore earned licence after a prior build strips the unknown fitting');
+assert.equal(rollback.fleet.heron.mods.utility,'bay','do not change the currently fitted bay during recovery');
+assert.equal(rollback.credits,save.credits,'licence recovery never repays credits');
 assert.deepEqual(cleanOrbitalOps(JSON.parse('{"__proto__":{"pollute":4},"space":{"malformed":[1],"too-far":5,"good":4},"kharuun-orbit":13}')), {space:{good:4}});
 assert.equal(advanceOperation(save.flags, KHARUUN_ORBIT, 'water-manifest', 'turnIn'), false);
 
@@ -153,7 +161,7 @@ kn.refresh(); kn.update();
 for (const foe of boardingFoes) foe.alive = false;
 kn.update();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'red-lintel'),2);
-const secured = JSON.parse(JSON.stringify(G.flags));
+const secured = upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:wreck.id,lastZone:wreck.zone})),VEH).flags;
 kn.unload(); kn.load(); kn.load();
 G.flags = secured;
 kn.update();
@@ -162,6 +170,18 @@ assert.equal(restoredLock.zone, KHARUUN_ORBIT, 'cleared deck stays cleared throu
 restoredLock.f(); restoredLock.f();
 assert.equal(itemCount('spent_core'),1,'lockbox pays once, through ordinary pack');
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'red-lintel'),4);
+Object.assign(fitOf(G,'heron'), {pattern:3,colors:[0x927c65,0x43232a,0x88dcda],mods:{utility:'surveyCradle'}});
+const postBoard = unstow(upgrade(JSON.parse(JSON.stringify(stow({
+  v:2, story:0, flags:G.flags, cargo:G.cargo, owned:G.owned, ship:'heron', last:wreck.id,
+  lastZone:wreck.zone, mods:G.mods, fleet:G.fleet, rpgx:{rpg:rpgSave()},
+}))),VEH),CAP);
+rpgLoad(postBoard.rpgx.rpg);
+assert.equal(itemCount('spent_core'),1,'locker salvage survives the real stow and load path');
+assert.equal(savedPlace(G.places,postBoard.last,postBoard.lastZone),wreck);
+assert.deepEqual(postBoard.cargo,{ore:3},'mined materials survive a format-2 round trip');
+assert.equal(postBoard.fleet.heron.mods.utility,'surveyCradle');
+assert.equal(postBoard.fleet.heron.pattern,3,'the purchased ship keeps its paint');
+assert.equal(operationStage(postBoard.flags,KHARUUN_ORBIT,'red-lintel'),4);
 kn.unload();
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);

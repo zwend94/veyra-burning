@@ -30,7 +30,7 @@ export const MODS = {
   ablative: M('armour', 'Ablative skin', 2000, 'A fifth more hull and a little more shield, for a touch of top speed.', { mul: { hull: 1.2, shield: 1.15, max: .97 } }),
   bay: M('utility', 'Empty bay', 0, 'Room for a sandwich.'),
   cargo: M('utility', 'Cargo pod', 1800, 'Eight more units of trade goods in the hold.', { add: { hold: 8 } }),
-  surveyCradle: M('utility', 'Survey cradle', 1900, 'Dry Measure licence. Four more hold units and a longer sensor lock.', { earned: 'Return Dry Measure’s missing manifest.', add: { hold: 4 }, mul: { lockRange: 1.18 } }),
+  surveyCradle: M('utility', 'Survey cradle', 1900, 'Dry Measure licence. Four more hold units and a longer sensor lock.', { earned: 'Return Dry Measure’s missing manifest.', rewardFor: ['kharuun-orbit','water-manifest'], add: { hold: 4 }, mul: { lockRange: 1.18 } }),
   scanner: M('utility', 'Long scanner', 2100, 'Missile lock comes faster and from further away.', { mul: { lock: .55, lockRange: 1.45 } }),
   rack: M('utility', 'Extra missile rack', 2400, 'Four more missiles.', { add: { missiles: 4 } }),
   patcher: M('utility', 'Field patcher', 1900, 'Out of a fight the hull mends itself to four fifths, not half.', { add: { patch: .3 } }),
@@ -51,7 +51,13 @@ export function cleanShip(c, unlocked = [], preset = 0) {
   for (const s in SLOTS) { const d = MODS[m[s]]; if (d && d.slot === s && (!d.price || unlocked.includes(m[s]))) o.mods[s] = m[s]; }
   return o;
 }
-export const cleanMods = l => (Array.isArray(l) ? [...new Set(l.filter(k => typeof k === 'string' && MODS[k]?.price > 0))] : []);
+export function cleanMods(list, flags) {
+  const mods = new Set(Array.isArray(list) ? list.filter(k => typeof k === 'string' && MODS[k]?.price > 0) : []);
+  // A rollback build may discard unknown module IDs but keep optional mission
+  // records. Restore earned ownership, not credits or an old active fitting.
+  for (const [id, m] of Object.entries(MODS)) if (m.rewardFor && operationStage(flags, ...m.rewardFor) === 4) mods.add(id);
+  return [...mods];
+}
 // Saves made before fleets existed have one paint scheme for every ship: each owned ship keeps it
 export function cleanFleet(f, owned = [], preset = 0, unlocked = []) {
   const o = {}, src = f && typeof f === 'object' && !Array.isArray(f) ? f : {};

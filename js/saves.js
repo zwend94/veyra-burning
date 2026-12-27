@@ -107,7 +107,7 @@ export function upgrade(o, ships) {
   if (!s.owned.length && known('kestrel')) grantShip(s, 'kestrel', ships);
   s.ship ||= (s.owned.includes('kestrel') ? 'kestrel' : s.owned[0]);
   if (s.ship && !s.owned.includes(s.ship)) grantShip(s, s.ship, ships);
-  s.mods = cleanMods(s.mods); s.fleet = cleanFleet(s.fleet, s.owned, s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
+  s.mods = cleanMods(s.mods, s.flags); s.fleet = cleanFleet(s.fleet, s.owned, s.paint, s.mods); // fleets came later: older saves get one fitting per owned ship
   return s;
 }
 
