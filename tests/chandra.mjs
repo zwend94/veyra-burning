@@ -111,3 +111,6 @@ player=desk.pos.clone();desk.f();G.mode='fly';const witness=[...handles].find(h=
 G.veh={zone:ORBIT,D:{space:true},pos:witness.pos.clone(),vel:V3()};witness.f();
 G.mode='foot';player=desk.pos.clone();desk.f();assert.equal(G.credits,1410);desk.f();assert.equal(G.credits,1410);o.unload();assert.equal(handles.size,0);
 console.log('ok    Chandra registration, civic geometry, campaign, property, commerce, repeatable survey, scoped save, and orbital dock',JSON.stringify({triangles,draws,orbitTriangles,orbitDraws}));
+
+// New local merchant uses the ordinary atomic shared purchase path and stock record.
+const commerce=await import('../js/commerce.js');G.zone=ZONE;G.mode='foot';G.credits=1000;player=V3(372,0,-199);rpgLoad();const price=commerce.listing('chandra-lakecrest-market').find(row=>row.key==='medkit');assert.ok(price&&price.max>=1);assert.ok(commerce.buy('chandra-lakecrest-market','medkit',1).ok);assert.ok(G.credits<1000);assert.equal(commerce.listing('chandra-lakecrest-market').find(row=>row.key==='medkit').qty,price.qty-1);
