@@ -576,11 +576,7 @@ function openMap() {
   }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})));
-  for (const q of ps) {
-    q.dist = P.pos.distanceTo(q.p);
-    q.travel = far && (!prologue.active || q.id === 'kharuun') && !q.noTaxi &&
-      (sp ? q.transferPlanet ? !!G.veh?.D.space : q.dist >= (q.skipRadius ?? 1400) + 1500 : q.dist > 200);
-  }
+  for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = far && (!prologue.active || q.id === 'kharuun') && !q.noTaxi && q.dist > (sp ? 2600 : 200); }
   const city = G.zone === 'city', conns = city ? connections(G.handles, placeAt) : [], g = graph(city ? [...conns, ...walkJoins(G.places, walkable)] : []), at = p => standing(G.zone, p, city ? placeAt(p) : null, G.places);
   const areas = city ? G.places.filter(p => p.zone === 'city' && !(p.under && p.y > INDOORS)).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), geo: placeGeo(p), row: !p.under, blurb: p.blurb, what: p.under ? 'Underground, reached on foot' : '' })) : [];
   if(city)areas.push(...urbanSurfaceAreas(y=>lay({y})));
