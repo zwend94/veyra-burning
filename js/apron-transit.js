@@ -22,7 +22,7 @@ const near=(p,q=APRON_HOME.pos)=>Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2])<400;
 const parkedAt=()=>groundRecord(G.flags,owner.planet,owner.id)?.park?.pos||APRON_HOME.pos;
 const clearHandle=()=>{handle?.remove();handle=null;};
 const from=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
-function spawn(){if(!vehicle&&owned())vehicle=makeOwnedGround(type,'city',owner,APRON_HOME);}
+function spawn(home=APRON_HOME){if(!vehicle&&owned())vehicle=makeOwnedGround(type,'city',owner,home);}
 function updatePrompt(pos){
   const bay=BAYS.find(b=>near(pos,b.home.pos));
   if(!bay){clearHandle();return;}
@@ -34,8 +34,8 @@ function updatePrompt(pos){
   if(!label)return;
   handle=G.api.interact({zone:'city',pos:V3(...counter),r:3,footOnly:true,label,f(){
     if(G.mode!=='foot'||G.zone!=='city')return;
-    if(!owned()){claimGround(G.flags,owner.planet,owner.id,type);spawn();if(vehicle){G.api.save();ui.toast('Apron runabout registered. Board it nearby.','good');}}
-    else if((spawn(),vehicle)&&recallOwnedGround(vehicle,home)){G.api.save();ui.toast('Runabout returned to the bay.','good');}
+    if(!owned()){claimGround(G.flags,owner.planet,owner.id,type);spawn(home);if(vehicle){recordGroundParking(vehicle);G.api.save();ui.toast('Apron runabout registered. Board it nearby.','good');}}
+    else if((spawn(home),vehicle)&&recallOwnedGround(vehicle,home)){G.api.save();ui.toast('Runabout returned to the bay.','good');}
     else ui.toast('The bay must be clear.','bad');
     updatePrompt(V3(...counter));
   }});
