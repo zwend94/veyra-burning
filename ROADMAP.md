@@ -75,7 +75,7 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **Act I (existing, kept):** chapters 1-8, with short Hush moments threaded in as optional lines, not new steps.
 - **Act II, "After the Fire":** the Dominion sends Silencers. Find three Listener halls, a surviving teacher, and build a second keystone. Each hall is a traversal-and-puzzle space built on powers.
 - **Act III, "The Quiet War":** free the districts one by one, choose who governs Veyra afterwards, confront the Silencer captain. Three endings from alignment and faction standing.
-- **Recurring political character (proposal; design checkpoint only):** [Edrin Valech](docs/lore/VALECH.md), introduced in Act II and a central witness in Act III. Preserve the three governance endings; keep later campaign appearances optional, gated by their own milestones.
+- **Recurring political character (proposal; design checkpoint only):** [Edrin Valech](docs/lore/VALECH.md), a nonhuman commander of the prologue flagship, present indirectly in Act I, in direct contact with Carnivorous in Act II and central to the public count in Act III. Preserve the three governance endings; keep later campaign appearances optional, gated by their own milestones.
 - **Companions:** Tamsin, Deke, Moth and one new Listener character, each with a three-part personal quest and a follow-and-fight mode.
 - **Side stories:** ten multi-step stranger stories in the Red Dead manner, found in the street, not on a board.
 
