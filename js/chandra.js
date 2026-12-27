@@ -13,11 +13,11 @@ import {acquireAsset} from './asset-library.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 import {buildChandraScene} from './chandra-scene.js';
 import {createChandraCampaign} from './chandra-campaign.js';
-import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,LIMIT,height,fence} from './chandra-data.js';
+import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,LIMIT,height,fence,waterAt} from './chandra-data.js';
 const center=V3(...CENTER),root=zoneRoot(ZONE);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
-registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>Math.hypot(x,z)<=LIMIT?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
+registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>Math.hypot(x,z)<=LIMIT&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,token=0,leases=[];
 function claim(){claimGround(G.flags,owner.planet,owner.id,'civic-carriage');}
 function mountCarriage(){
@@ -25,6 +25,29 @@ function mountCarriage(){
   carriage=makeOwnedGround('civic-carriage',ZONE,owner,home);if(!carriage)return;
   board=G.api.interact({zone:ZONE,footOnly:true,pos:carriage.pos,r:4,label:'Board your Civic Carriage',f:()=>enterRover(carriage)});
   recall=G.api.interact({zone:ZONE,footOnly:true,pos:V3(-33,0,112),r:3.5,label:'Recall Civic Carriage',f:()=>{if(recallOwnedGround(carriage,home))G.api.save();}});
+}
+const civicCentres={votive:V3(0,0,40),orchard:V3(-330,0,185),lakecrest:V3(325,0,-248)};
+const civicSets=new Map();
+function releaseCivic(region){
+  const ticket=civicSets.get(region);if(!ticket)return;
+  civicSets.delete(region);for(const l of ticket.leases)l.release();
+  if(scene?.civicFallbacks[region])scene.civicFallbacks[region].visible=true;
+}
+function syncCivicAssets(cam){
+  if(!scene||!cam)return;
+  for(const [region,centre] of Object.entries(civicCentres)){
+    const d=cam.distanceTo(centre);
+    if(d>240){releaseCivic(region);continue;}
+    if(d>190||civicSets.has(region))continue;
+    const slots=scene.visualSlots.filter(q=>q.region===region),ticket={leases:[]};
+    civicSets.set(region,ticket);
+    Promise.allSettled(slots.map(async slot=>({slot,lease:await acquireAsset(slot.id)}))).then(results=>{
+      const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+      if(!scene||civicSets.get(region)!==ticket||good.length!==slots.length){for(const {lease} of good)lease.release();return;}
+      for(const {slot,lease} of good){ticket.leases.push(lease);lease.scene.position.set(slot.x,slot.y,slot.z);lease.scene.scale.setScalar(slot.scale);root.add(lease.scene);}
+      scene.civicFallbacks[region].visible=false;
+    });
+  }
 }
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
@@ -37,19 +60,20 @@ function load(){
   for(const [id,x,z,y,_w,h] of DISPLAYS){
     acquireAsset(id).then(l=>{if(t!==token||!scene){l.release();return;}leases.push(l);l.scene.position.set(x,y+h,z);root.add(l.scene);}).catch(()=>{});
   }
+  syncCivicAssets(point(SITES.arrival));
   acquireAsset('metro-civic-colonnade').then(l=>{
     if(t!==token||!scene){l.release();return;}
     leases.push(l);l.scene.position.set(COLONNADE.x,0,COLONNADE.z);root.add(l.scene);scene.colonnadeFallback.visible=false;
   }).catch(()=>{});
 }
 function unload(){
-  token++;for(const l of leases)l.release();leases=[];
+  token++;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
   board?.remove();recall?.remove();board=recall=null;
   if(carriage)removeVehicle(carriage);carriage=null;
   campaign?.dispose();campaign=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
 }
 function update(dt,cam){
-  if(!scene)return;scene.update(cam);campaign?.update(dt);
+  if(!scene)return;scene.update(cam);syncCivicAssets(cam);campaign?.update(dt);
   if(carriage&&!G.vehicles.includes(carriage)){board?.remove();recall?.remove();carriage=board=recall=null;}
   mountCarriage();
   if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
@@ -74,7 +98,7 @@ function makeGlobe(){
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.copy(center);return m;
 }
 registerPlanet({
-  id:ZONE,name:'Chandra',zone:ZONE,orbit:ORBIT,top:TOP,terrain:height,fence,localSky:true,flightHandles:false,
+  id:ZONE,name:'Chandra',zone:ZONE,orbit:ORBIT,top:TOP,terrain:height,landable:(x,z)=>!waterAt(x,z),fence(p){fence(p);if(G.mode==='foot'&&waterAt(p.x,p.z)){const q=point(SITES.shore);p.copy(q);}},localSky:true,flightHandles:false,
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),
   body:{x:center.x,z:center.z,r:RADIUS,color:'rgba(105,170,158,.42)'},celestial:{position:center,radius:RADIUS,air:[.45,.79,.76],dusk:[.94,.54,.31],glow:[.76,1.05,.9],paint},
   blurb:'A republic of records, public gardens and negotiated obligations.',
