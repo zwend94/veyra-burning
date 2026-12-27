@@ -56,7 +56,7 @@ rpgLoad();
 const kn = orbitFor(KHARUUN_ORBIT);
 kn.init(); kn.init();
 const place = G.places[0];
-assert.equal(G.places.length, 3);
+assert.equal(G.places.length, 4);
 const wreck = G.places[1];
 assert.equal(wreck.id, 'red-lintel');
 assert.ok(wreck.noHangar && wreck.pads.length > 0);
@@ -253,6 +253,50 @@ for(const id of ['copper-drift','silent-hauler','relay-clock']) {
 }
 const copperSave=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:copper.id,lastZone:copper.zone})),VEH);
 for(const id of ['water-witness','counterweight-manifest','copper-drift','silent-hauler','relay-clock','water-manifest','red-lintel'])assert.equal(operationStage(copperSave.flags,KHARUUN_ORBIT,id),4);
+// Sundial Works has a distinct spindle hull, a third independent route with
+// no combat requirement, and an optional closed-Act-III transit receipt.
+const sundial=G.places.find(q=>q.id==='sundial-works');
+assert.ok(sundial && sundial.folk===12 && sundial.pads.length===3 && dockDecision(sundial,G).ok);
+assert.equal(savedPlace(G.places,sundial.id,KHARUUN_ORBIT),sundial);
+assert.ok(kn.chart().places.some(q=>q.id===sundial.id&&q.arrival));
+const routeDesk=G.handles.find(h=>h.label.includes('Three Witnesses'));
+const routeClerk=G.handles.find(h=>h.label==='File the Reach transit copy');
+const routeShop=G.handles.find(h=>h.label==='Browse Sundial Supply');
+for(const h of [routeDesk,routeClerk,routeShop]){
+  assert.equal(groundAt(h.pos.x,h.pos.y+2,h.pos.z),sundial.y,h.label+' grounded');
+  assert.equal(solid(h.pos.x,h.pos.y+1,h.pos.z,.32,.8).length,0,h.label+' clear');
+}
+assert.ok(solid(sundial.pos.x+215,sundial.pos.y+40,sundial.pos.z,2,2).length,'station ring physically blocked');
+const mouth=sundial.mouth;
+for(let z=mouth.z-15;z>=mouth.z-115;z--){
+  assert.equal(groundAt(sundial.x,sundial.y+2,z),sundial.y,'continuous spindle interior');
+  assert.equal(solid(sundial.x,sundial.y+1,z,.32,.8).length,0,'clear spindle route');
+}
+G.mode='foot';G.docked='sundial-works';
+G.player.pos.copy(routeShop.pos);routeShop.f();assert.equal(shopId,'sundial_supply');
+const purchase=listing(shopId).find(q=>q.id==='repair_kit');assert.ok(purchase.ok&&buy(shopId,purchase.key,1).ok);
+G.player.pos.copy(routeClerk.pos);routeClerk.f();
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),0);
+G.flags.kharuun.act3={step:6,choice:'shared',evidence:7};const originalGround=JSON.stringify(G.flags.kharuun);
+routeClerk.f();routeClerk.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
+G.player.pos.copy(routeDesk.pos);routeDesk.f();routeDesk.f();
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),1);
+G.mode='fly';G.docked=null;
+for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
+ const site=kn.chart().places.find(q=>q.id===id);assert.ok(site.arrival&&site.heading);
+ for(let t=0;t<=1;t+=.1){const p=site.arrival.clone().lerp(site.p,t);assert.equal(solid(p.x,p.y,p.z,10,10).length,0,'clear new witness approach');}
+ G.veh.pos.copy(site.p);kn.update();
+ const h=G.handles.find(h=>h.pos.distanceToSquared(site.p)<1);
+ G.veh.vel.x=60;h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+1);
+ G.veh.vel.x=0;h.f();h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+2);
+ G.flags=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:sundial.id,lastZone:sundial.zone})),VEH).flags;
+}
+G.mode='foot';G.docked=sundial.id;G.player.pos.copy(routeDesk.pos);
+const routeCredits=G.credits;routeDesk.f();routeDesk.f();
+assert.equal(G.credits,routeCredits+480);
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
+assert.equal(JSON.stringify(G.flags.kharuun),originalGround,'surface state untouched');
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
 const civ=[];G.ents=civ;
 G.api.spawnShips=(type,faction,n,pos,config)=> {assert.equal(faction,'civil');assert.ok(config.passive&&config.dest);const ships=Array.from({length:n},()=>({type,faction,alive:true,pos,mission:true}));civ.push(...ships);return ships;};
 for(let i=0;i<12;i++)kn.ambient(copper.pos,civ);
