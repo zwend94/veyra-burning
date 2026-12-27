@@ -280,13 +280,42 @@ function relayWatch(n, objective) {
   return objective;
 }
 
+function holdBooth() {
+  const booth = () => npcAt('tamsin');
+  const q = kill('Troopers at the door: hold your ground', {
+    cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
+    at: () => spot('cantinaOut', npcAt('brannik')),
+    spawn: b => {
+      G.api.radio('Brannik', 'Back booth! Stay with her while she sends. I’ll take the drivers out through the pantry.');
+      return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5));
+    },
+  });
+  const tick = q.tick;
+  q.tick = dt => {
+    if (tick(dt)) return true;
+    if (!q.d.foes || G.zone !== 'city' || !G.api.onFoot() || ui.isOpen()) return false;
+    if (G.api.playerPos().distanceTo(booth()) <= 7) {
+      q.d.sent = (q.d.sent || 0) + dt;
+      if (q.d.sent >= 18) {
+        G.flags.watchBooth = true;
+        audio.sfx('receiver'); G.api.radio('Brannik', 'They’ve gone after the empty cab. Come out.');
+        return true;
+      }
+    }
+    return false;
+  };
+  q.sub = () => `Stay within 7 m of Tamsin • ${Math.ceil(18 - (q.d.sent || 0))}s or clear the door`;
+  return q;
+}
+
 const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
-    talk('odessa', 'Collect your Kestrel from Odessa', [
-      ['Odessa', 'She flies again, Carnivorous. Your papers say pilot, and today you’ve got a delivery. I replaced both couplings and the sandwich you left in the intake.', 'Was the sandwich all right?'],
-      ['Odessa', 'It was not all right. It had opinions. Your crate for Marsh is aboard: Canopy Gardens, lower beds. He’s growing food where the lamps burned the old beds. Get those seedlings there in one piece. No stunts.', 'No stunts. Then lunch.'],
-      ['Odessa', 'Delivery first. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.'],
-      ['Odessa', 'And fly low and polite. The Dominion fines anyone who flies as if the sky were theirs. If you want lunch money afterwards, Ledger by the pads has work.', 'Low, polite, on time.']]),
+    step('Collect your Kestrel from Odessa', { talk: 'odessa', marker: () => npcMark('odessa'),
+      onTalk: s => dispatch(s, 'Odessa', 'Halden Terrace • first light', 1,
+        'Forty seedlings for Marsh at Canopy Gardens. And listen, Carnivorous. That ticking on the radio is a ship calling for help. I can give your Kestrel one spare circuit. Pick.', [
+          ['Tune in the distress channel.', 'Easier speed match', () => { G.flags.watchKit = 'tuner'; }],
+          ['Wire it to the traffic map.', 'Longer cover in traffic', () => { G.flags.watchKit = 'traffic'; }],
+        ]) }),
     board('Board the Kestrel', { cp: true }),
     deadWeight(), // stays step 2, and the landing step 3: saves store the number
     step('Fly to the Canopy, set down and find Marsh', { talk: 'marsh', cp: true, hint: 'land', marker: () => npcMark('marsh'),
@@ -298,14 +327,12 @@ const STORY = [
   { title: 'The Broken Compass', reward: 300, steps: () => [
     talk('brannik', 'Brannik at the Broken Compass says someone is asking for you', [
       ['Brannik', 'Someone is asking for you. Back booth. Ordered water. Paid for it.', 'Paid? Suspicious.'],
-      ['Brannik', 'My thought exactly. Do not break anything I like.', 'Name three things you like.']]),
+      ['Brannik', 'She bought six more glasses. One for every driver missing from Lift Nine. There are six uniforms outside.', 'Bar the kitchen door.']]),
     step('Hear Tamsin out in the back booth', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
-    kill('Troopers at the door: hold your ground', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
-      at: () => spot('cantinaOut', npcAt('brannik')),
-      spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
+    holdBooth(),
     talk('tamsin', 'Get the route from Tamsin', [
-      ['Tamsin', 'Six of them, and you are still hungry. I can work with that.', 'I fight better fed.', 'cantina'],
-      ['Tamsin', 'Then survive. Orbit, then the carrier Long Patience. Ask for Varro. Tell her the water was good.', 'Was it?'],
+      ['Tamsin', 'The list got through. Three ships, all marked empty. There are families on those ships.', 'Where are they?', 'cantina'],
+      ['Tamsin', 'Climb to orbit. Follow two distress echoes to the Long Patience. Ask for Varro. Tell her the water was good.', 'Was it?'],
       ['Tamsin', 'No. That is how she knows it is from me.', 'On my way.']]),
   ], done: () => { G.joined = true; } },
   { title: 'Break Atmosphere', reward: 500, steps: () => [
@@ -500,8 +527,8 @@ function pitch(s) {
     ['Tamsin', 'The Kindling. Dock workers, growers, two retired customs clerks and a carrier. We want the sky back.', 'And the pay?'],
     ['Tamsin', 'Irregular. The cause is excellent. The catering is not.', 'You lead with that?'],
     ['Tamsin', 'Better you hear it from me.', 'Let me think.']], menu);
-  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Dominion taxes your landing, scans your cargo and shut down your favourite noodle stall. Fly for the Kindling.`, [
-    { t: 'I am in. They had me at the noodle stall.', f: later(() => { s.done = true; }) },
+  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The patrol wants my passenger list. Give me eighteen seconds at this table to send it. Or clear the door. Will you fly for the Kindling?`, [
+    { t: 'I’m in. Start sending.', f: later(() => { s.done = true; }) },
     { t: 'Tell me more.', f: later(ask) },
     { t: 'Not yet.', f: later(() => toast('Tamsin will wait in the booth.')) },
   ]);

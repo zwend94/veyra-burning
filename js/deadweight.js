@@ -77,10 +77,11 @@ export function createDeadWeight({ step, stages, off, banner = () => {} }) {
       tick: (s, b, dt) => {
         if (s.t > 2) lines(s, 'may', 'Mayday. Freighter Second Helping. Six hundred tonnes of turnips and no steering. I am drifting at Halden and I cannot stop.');
         if (!flying()) return false; const d = far(); if (d < 700) lines(s, 'near', 'Amber paint! Bless you. Come close and match my speed, so we can talk.');
-        s.d.gap = d; s.d.you = G.veh.vel.length(); s.d.rel = G.veh.vel.distanceTo(W.vel); s.d.ok = d < 160 && s.d.rel < 15;
+        s.d.gap = d; s.d.you = G.veh.vel.length(); s.d.rel = G.veh.vel.distanceTo(W.vel); s.d.ok = d < 160 && s.d.rel < (G.flags.watchKit === 'tuner' ? 20 : 15);
+        if (s.d.ok && !s.d.linked) { audio.sfx('receiver'); s.d.linked = true; }
         s.d.hold = Math.max(0, s.d.hold + (s.d.ok ? dt : -.25 * dt));
         if (s.d.hold > .5) lines(s, 'a', 'There you are. My docking clamps left the pier and took the steering with them. Three, jammed on the vanes.');
-        if (s.d.hold > 5.5) lines(s, 'b', 'I would shoot them off myself, but I am a turnip merchant. I own one spoon.');
+        if (s.d.hold > 5.5) lines(s, 'b', 'I was listening to Lift Nine. Someone was counting children. Then the line went dead.');
         if (s.d.hold > 9.5) lines(s, 'c', 'You have guns. The clamps glow orange. Please miss the turnips.');
         if (wrecked(s)) return false; return s.d.hold >= HOLD;
       },
@@ -109,7 +110,7 @@ export function createDeadWeight({ step, stages, off, banner = () => {} }) {
           G.api.addHeat(1.4); return false;
         }
         if ((s.d.t += dt) > 5) lines(s, 'run', 'They will impound us both, and half of Halden eats these turnips. Go! Get down in the traffic, they cannot see a thing in there.');
-        s.d.cover = !!carNear(p, 130); if (s.d.cover) G.cover = G.time + 1.2; // among other craft a patrol has to come close to pick you out (combat.js)
+        s.d.cover = !!carNear(p, 130); if (s.d.cover) G.cover = G.time + (G.flags.watchKit === 'traffic' ? 3 : 1.2); // among other craft a patrol has to come close to pick you out (combat.js)
         if (s.d.t > 80 && G.heat > 0) { G.api.clearHeat(); say('All craft, break off. Something larger is on fire.', 'Dominion patrol'); }
         if (G.heat > 0) return false; say('They have gone. I told them you were a weather balloon. Come back, I need your lights.'); return true;
       },

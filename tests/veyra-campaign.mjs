@@ -348,3 +348,18 @@ console.log('ok   malformed optional data is discarded without mutating other fo
   }
   console.log('ok   First Watch echoes, escort choice, terminal cover, stale action and saves');
 }
+
+for (const kit of ['traffic', 'tuner']) {
+  reset(); G.story = 0; G.flags = {}; M.start(0);
+  open('odessa', kit === 'traffic' ? /traffic/ : /distress/);
+  M.update(.1); reload(); assert.equal(G.flags.watchKit, kit);
+  assert.match(M.objective().text, /Board/);
+  G.story = 1; api.spot = id => id === 'cantinaOut' ? npcPos('tamsin') : null; M.start(2); me.copy(npcPos('tamsin'));
+  M.update(.1); assert.equal(G.ents.length, 6);
+  me.x += 10; M.update(.5); assert.equal(G.flags.watchBooth, undefined);
+  me.copy(npcPos('tamsin'));
+  for(let n=0;n<180;n++) M.update(.1);
+  assert.equal(G.flags.watchBooth, true); assert.equal(G.ents.length, 0);
+  assert.match(M.objective().text, /route from Tamsin/);
+  console.log('ok   Odessa '+kit+' kit survives reload and booth hold clears patrol');
+}
