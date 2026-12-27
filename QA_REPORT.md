@@ -1,5 +1,112 @@
 # Mobile notification priority checkpoint
 
+## Visual timing diagnosis and localized opening notices — #114 draft (2026-12-27 19:10 UTC)
+
+Independent visual review of #119 rejected the initial black/nebula views and highlighted sparse environments. Review-only #120 [run 52157218549](https://github.com/zwend94/veyra-burning/actions/runs/52157218549) compared the same diagnostic on exact baseline `68a2a3ffc5b656aaab8efb8567a5383cb388979a` tree `9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff` vs exact fixed runtime `3ab57576e1f87483d2136b22e67667e165212f20` tree `ee845b7448064c6088746743905473eb8b3fe831`. Both software Chromium diagnostic jobs succeeded with no uncaught page errors. This proves the stale-frame cause for the cited test screenshots, not a universal explanation for reported real-player corruption.
+
+- Baseline Crownwater raw camera distance 5,497.9 m due paused RAF and draw without step, central screenshot dark fraction 74.18%, 542 triangles. Actual transparent fade and stepped scene: 3.59 m, 1.28% dark, 128,856 triangles. Fixed stable 3.59 m, 1.33% dark, same triangles.
+- Baseline Elyndra orbital raw camera 50,760.3 m away from the foot actor (previous surface camera); stable camera 3.81 m, physical floor/body both -3249, 103,110 tris, 3.76% dark. Fixed stable same camera/floor/triangles, 3.75% dark.
+- Baseline Habes raw landing camera 882.1 m from the foot actor; stable 3.81 m, floor/body both 0, 125,014 triangles and 1.36% dark. Fixed stable same distances/floor/triangles, 1.38% dark. Actual controlled Elyndra ascent, Habes chart skip and boundary descent settled and rendered in both variants. Controlled fixture positioning remains explicit.
+- Genuine runtime defect independently reproduced: two old delayed Halden opening title/Court address calls fired on Crownwater. Fix scopes timers to same campaign, active actual Halden foot location and existing opening context. Fixed observed **zero** offworld startup calls; both old and fixed preserve two correct on-Halden calls. No new narrative, save changes or production camera/render behavior; screenshot settle helper only in browser tests.
+- Exact fixed revised existing tier-2 fixture commands `VB_JOBS=1 node tests/suite.cjs --tier=2 elyndra-desktop elyndra-phone habes-browser --json` **4/4 pass**, exit0, 89607ms, zero failed/uncompleted/timeouts/unavailable, unchanged baseline. Earlier #119 8/8 exact result still recorded separately, but its initial black/nebula images are invalid evidence of stable gameplay. Exact #120 artifacts [baseline](https://github.com/zwend94/veyra-burning/actions/runs/52157218549/artifacts/17995092803) and [corrected](https://github.com/zwend94/veyra-burning/actions/runs/52157218549/artifacts/17995051544). Both audit PRs must never merge; no preview/deployment.
+
+[Remaining] Independently inspect corrected images, actual real-device performance and natural flight/landing, diagnose any actual player-observed corruption not reproduced by the settled fixture, dramatically improve environmental and civilization breadth of sparse worlds. The camera/notice diagnosis and better test timing do not imply acceptable visual quality or complete planetary parity. #114 remains draft.
+
+## Exact software-rendered four-world browser checkpoint — draft #114 (2026-12-27 18:39 UTC)
+
+Review-only #119, hosted [run 52153177779](https://github.com/zwend94/veyra-burning/actions/runs/52153177779), explicitly checked out **`68a2a3ffc5b656aaab8efb8567a5383cb388979a` tree `9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff`** in every job. Renderer ANGLE/Vulkan SwiftShader, not a physical GPU. All matrix jobs succeeded, `VB_JOBS=1 node tests/suite.cjs --tier=2 <prefixes> --json` **8/8**, no failed/uncompleted/timed-out/unavailable jobs, exit 0 and unchanged baseline in each. Source stamp and real screenshot/log artifacts retained by GitHub (7 days).
+
+| World | Exact software fixture verdict | Supplemental rendered capture contexts | Artifact |
+| --- | --- | --- | --- |
+| Kharuun | `kharuun`, `kharuun2` 2/2, 269027ms; actual input flight/arrival and Acts I–II | Glass Expanse, Redscar, Irongrave; 146–155 draw calls, 411213–425816 triangles | [17993102884](https://github.com/zwend94/veyra-burning/actions/runs/52153177779/artifacts/17993102884) |
+| Elyndra | `elyndra-desktop`, `elyndra-phone` 2/2, 55696ms; charter callback progression and ferry UI, recovery/orbit | all six region recovery spawns; 75–87 calls, 117928–128856 triangles | [17993665682](https://github.com/zwend94/veyra-burning/actions/runs/52153177779/artifacts/17993665682) |
+| Chandra | `chandra-travel`, `chandra-touch` 2/2, 25899ms; chart skip, boundary descent and recovery docking, touch-emulated layout | Lakecrest and Orchard; 71–104 calls, 88593–93279 triangles | [17993646233](https://github.com/zwend94/veyra-burning/actions/runs/52153177779/artifacts/17993646233) |
+| Habes | `habes-browser`, `habes-browser-touch` 2/2, 57215ms; chart skip, boundary descent, input walking and audience dialogue including real touch event fixture | Aulren, Tessivar, Silverfall, Quiet Isle; 63–87 calls, 100696–103822 triangles | [17993662017](https://github.com/zwend94/veyra-burning/actions/runs/52153177779/artifacts/17993662017) |
+
+All supplemental captures verified actual expected surface zone/recovery place/foot mode with no uncaught page errors. Quality0 frame snapshots are **not** whole-game budget or physical-device data. Existing fixtures explicitly use position/recovery shortcuts for some transitions and interactions; Kharuun fixture acts I–II not proof of newly added frontier Acts IV–V ordinary play. The added Habes road routes have prior deterministic actual drive evidence, not hosted manual driving. Artifact files were produced and uploaded; this worker could not open their pixels because attachment download failed with read-only filesystem even after one environment reattach. Independent screenshot inspection, comparative actual visual parity, real-device performance, longer ordinary planetary routes, pressure-gallery flight/descent and remaining full civilization-depth work are still outstanding. Do not merge #119 (verification-only, preview suppressed); #114 stays draft, no deployment/merge. Existing earlier exact 59/59 Tier1 and subsequent focused road tests remain separate evidence.
+
+## Four-world parity final bounded route checkpoint — draft #114 (2026-12-27 18:34 UTC)
+
+- Exact runtime `c090731006a9aa1c5b9c9f840ffa95f47b849f7e`, tree `f13ecabfa7c2be27f4249c44f8301debd40752f9`: Southern Public Promenade Tessivar–Quiet Isle is 634 m vs 799 m via Glassmere (21% shorter). North Aulren–Silverfall remains 740 m, 38% shorter. Both are continuous mitered paved links on the shared terrain, named map waypoints (no taxi), same road draw group. Actual shared runabout drive in **both directions on both paths**, specific route deviation <6.5m, sampled paved walking lanes, all prior road/pad/mission/commerce/save/asset/orbital checks: `node tests/habes.mjs` pass, 25 shell draws/68,248 triangles/450 colliders under unchanged budget. `node tests/asset-places.mjs` passed existing registered model placements, collision, lazy mount/release/refusal and orbit scenery.
+- Reconcile now-current main `586a4cfa3680c26de3afdaebe13371c846f849da` (#113 canonical Marsh name/test; root's exact hosted opening 4/4, distinct scope), only js/main.js and tests/opening-choice.cjs changed upstream; no overlap with parity source. Preserve both prior exact 59/59 deterministic results, latest at fc802c2, and latest focused road tests; no third full suite. Reconciled checkpoint `c05416446bad4af69d1c49508a7b956cb78c0689`, tree `1ef7f90b68c7a102dea6dc64637147d8055f807b`: verified latest-main ancestry (0 behind), exact unchanged upstream main.js/opening-choice.cjs, syntax of main and Habes runtime/test, whitespace-clean branch diff and clean local tree; no redundant full suite. #114 stays draft; not a claim of release readiness, complete planetary parity, actual visuals or hardware acceptance.
+
+## Four-world parity route checkpoint — draft #114 (2026-12-27 18:29 UTC)
+
+- Exact all-suite checkpoint `fc802c2f071e878c40347d1bbfbe3a58533850e4`, tree `94712d28f1e85333179a554a667f68188ea56626`: `VB_JOBS=1 node tests/suite.cjs --tier=1 node- --json` **59/59 pass**, exit 0, 390955 ms, zero failed, uncompleted, timed-out or unavailable jobs, no baseline changes. Standalone `node tests/sentry-config.cjs` passed. Supersedes previous all-suite in tested scope; includes all four local civilian profiles and six Elyndra region populations.
+- Independently focused-tested new runtime `19f7bfd7b0b5d75bfa65df8e7a59b0b584790bf9`, tree `ed98f5f26867b4af1e6236f4ed10cd6b8703670d`: Habes northern public through-road connects existing Aulren and Silverfall junctions, 740 m against 1194 m through Glassmere (38% shorter), continuous mitered shared road ribbon merged into current draw group, duplicate legacy segments eliminated, map route and named waypoint, no new fast travel/save keys. `node tests/habes.mjs` passed actual shared runabout throttle/steering both directions, sampled walk/drive clearance and level shared floor, existing pads, missions, local outcomes, save/commerce/orbit assets. 25 shell draws/68,640 triangles/453 colliders, unchanged ceilings. `node tests/asset-places.mjs` passed existing placements, near-only load, geometry envelopes, release and orbital scenery.
+- No actual rendered screenshot, browser or hardware acceptance; every remaining world-depth and independent QA gate remains open. Branch stays draft, root owns integration; next executable work is a geographically measured inter-district road link on Habes or native regional transportation/density, coord. pending #111 and refresh main. Full suite applies to the exact older tree, not post-road runtime. See [planetary parity ledger](docs/PLANETARY_PARITY.md).
+
+## Four-world planetary parity checkpoint — draft #114 (2026-12-27 18:15 UTC)
+
+- Exact consolidated checkpoint `722b2a608efaf09b342cdf2743db79cdcfc14019`, tree `d0e1b86d8bef7c57c4d6c01f085d045511c2ab2d`, on main `742894818f87bdb4978cd5361f2d61f67038a15d`: `VB_JOBS=1 node tests/suite.cjs --tier=1 node- --json` **59/59 passed**, exit 0, 448085 ms, zero uncompleted/timed-out/failed jobs and no baseline update. Standalone `node tests/sentry-config.cjs` passed. Earlier failed crate overlap repaired and now full suite passed. This evidence is not the same as the later tested runtime tree.
+- Cultural identity correction `fdaf30cf848cd44562ea7ca05a1da5c1722e154f`, tree `5b1a6878321f64bbbe6ecb2ad8cd40787cc1be92`: local jobs and ambient talk/rumour/work UI for all four offworld surface civilizations, local completed political choices surface in ambient conversation; existing Veyra jobs and old identity keys unchanged. `node tests/five-worlds.mjs` passed with actual NPC population, 50 dialogue samples per world under Veyra flags, real callback checks, Format-2 and other legacy coverage.
+- Current runtime checkpoint `6d69ddcca0b0dd5536db7cd18ed76e614ea4f62e`, tree `74ab3f3b497bc160ab14d285cb5375276a9df6e7`: `node tests/elyndra.mjs` passed all six civilian graphs, sampled clearance and unload, 12 static minimum draws, 90,580 peak triangles, 416 colliders, plus all prior campaign/market/asset/docking/Format-2 checks. No budget changed.
+- [Remaining] Actual four-world Veyra-level breadth, connected transport and neighborhoods/interiors, native asset distribution after #111, varied local activities, browser screenshots/desktop/mobile rendered acceptance and physical-device budgets; no claim of final parity. Keep draft. Root release coordinator owns merge/deploy; refresh latest main before further integration. Detailed source coverage and next tasks: [docs/PLANETARY_PARITY.md](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — Habes and Chandra persistent market terms
+
+Habes `f3dd9f597b8cf4c36c95ce4df8457fe25432cba8` tree `b4ab05cb55af02f02947b93af8e5c3cccde78857`: syntax and `node tests/habes.mjs` pass all three charter outcomes' distinct bounded native price effects, real closing dialogue, Format-2 restoration, original reward/relationships/geometry (25 shell draws/68,432 tris). Chandra `e83abb69dbac5b3d68749176cf79a1a68e2596a5` tree `f8dcc59ee5cb7813db483c0f1ba241f405485170`: syntax and `node tests/chandra.mjs` pass actual and alternate persistent public market terms, original campaign/service/asset/orbit checks (9 static draws/54,468 tris). No final full newer-suite or actual browser/device acceptance. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — native orbit skiffs and natural coastal profiles
+
+Elyndra `a98d07410549b94961be6da7c4d6969ee2c5e123` tree `b174200f558ce5a8876a1337565b0cfea7e109db`: `node tests/elyndra.mjs` passed actual original native monitoring skiff orbital lease/release, clear >450m active hull, no false dock destination. Habes `4a15b57b887d10e539ebd124fb8f1faf73feb861` tree `b6f5a691910c320eaba3504bb0965bfa1f6941da`: round render-only coastal island skirt (inside vertex retains original playable height, outside >=1000m beneath ocean) targeted pass. Exact later `6d81ac97325bdb7c679885f17ea6eccb1d49b993` tree `62ce87a01527dbff16cf82df68403053cad62e3f`: Habes + Elyndra syntax and selected suites pass, Elyndra 15km water and seabed two quads, old fence/collision unchanged. Habes 25 static shell draws/68,432 tris/453 colliders; Elyndra 12 min static draws/90,580 peak tris/416 colliders, original static caps preserved. No rendered/physical GPU data; actual ocean appearance remains to verify. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — native Chandra and Habes model placement
+
+Chandra `5bafe2e29dead9d5da8c3341b0b5fc734618bc26` tree `3d8db4cfc88e98a50f0c913d0cf2929ef966da10`: `node tests/chandra.mjs` passes actual Orchard witness-terminal scene lease, increased regional count, fallback/refusal/late disposal and existing navigation/campaign/commerce; 9 static draws/54,468 tris. Habes `6b2fe9406226ed5842430fc49b83f7296ad90863` tree `0fa9e4dc8c433054bf576e72d4ccb9c276b94a68`: syntax and `node tests/habes.mjs` passed open arrival canopy straight walk, actual solid pillar and clear aisle, all native model decode/lease/refusal/release and original road/story/save gates; 25 static shell draws/58,664 tris/453 colliders. Existing licensed 96-tri witness-terminal and 192-tri habes-reception-terrace, no new binaries; procedural fallbacks still authoritative for collision. No raster/browser/device verification. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — existing native Crownwater furniture lease
+
+`26111f710d52042bfadda169da39919a46704d29` tree `9c0ea94fd545e5da970a682a740bcc8063053f8c`: `node tests/elyndra.mjs` passed real registered table-set GLB mount, native placement collider, one-lease nearest selection/hysteresis, fallback hide/restore, refusal, late release and actual bytes returned to zero. Manifest 383 tris/3 draws/10,432 bytes, no new source asset, Apache-2.0. Prior injected fixture `32f0940` lacked Three namespace (test import repaired in `3926b03`), current selected pass. Static shell 11 min draws/90,578 peak tris/416 colliders; previous local campaign/Format-2/orbit tests pass. Actual shader/raster, browser/device performance and newer consolidated acceptance remain outstanding. Reconciled main `742894818f87bdb4978cd5361f2d61f67038a15d` separately without runtime conflicts. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — public service and persistent frontier market outcomes
+
+Chandra `b7cc0d27bda760f0318cdb79e1eae55bf5a0c440` tree `255a1b63c21366a148461fa6b679cda66e19068b`: syntax and `node tests/chandra.mjs` passed rotation through all three local duties, wrong-record no advancement, original rewards, marker, older unscoped save fallback and existing campaign/property/asset/geometry; 9 static draws/54,444 tris. `node tests/chandra-narrative.mjs` reported pass for original branches and stale/wrong-zone/reward/Format-2/earned cinematic checks. Kharuun `0c5ca2a8e146eb84b30729569203fb22f2ed0d9f` tree `61bdd87b2f420306b2205a35c027f4d855add0ae`: syntax and `node tests/kharuun-frontier.mjs` passed all three existing final settlement choices and distinct local price modifiers after reload, unchanged reward totals, all six directed roads, new sheltered region interactions and actual shared civilian graph lifecycle. No full latest-tree/renderer/physical verification. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — post-economy tests and distributed living activities
+
+Exact `30ec4bfd4c9368ae1f15cbe033f194ed7bc7e3dd` tree `4da7e2f9fc5a2dd7f9998b3542208f55ff0224b3` selected post-economy direct commerce, Elyndra, Chandra, Habes, Kharuun frontier and five-worlds all exited 0; no new full-suite pass. Habes `7cea181cdf316b4c791702909fa556e3ac75a872` tree `86668d61423c40c820b65bf80d7470e15abb9b65` target pass actual new Aulren garden table handle, same shared free-play rules and cross-venue first-win cannot double-pay; 25 static draws / 58,896 tris / 462 colliders. Elyndra `f9089e8fc4a03daeb354797cd14771f38822dd51` tree `dfcab28c75094fc468990c7fa427365a195ea3a9`: target pass six new native daily survey options, away callback and duplicate reward refusal, same existing day/mask/save, static caps unchanged. No browser/device visual acceptance. [Parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — exact combined Tier 1 and scoped native economy
+
+Combined `ed259d66453dc4a30e0043d8e7c6b1e2301402bd` tree `5559f5d05ed5a868c7d3cdda45f01df1bf9d5e77`: syntax-only selector 1/1; actual `VB_JOBS=1 node tests/suite.cjs --tier=1 node- --json` took 261.644s, **58/59 passed**, exit 1, `node-asset-places` failed both attempts: existing (507,410) cargo crate overlaps new Irongrave wall. No timeout/uncompleted/baseline update. Real geometry correction `27261a1370bf5eb250e3ecfb1b80ec918a451891` tree `9bec83c830bab1146488c1c0c37f0179c6d4a10a` preserved the asset row with a solid wall alcove; `node tests/asset-places.mjs` and `node tests/kharuun-frontier.mjs` reruns passed. Economy lookup/legacy display `18a134f` direct orbital and economy checks succeeded. Native economy `b6e56ae0bfa7ebb2b7eff9462ca81ce05ce275d7` tree `6b55f71cf1b58d620bde6870775bb3e405e34050`: seven module syntax checks and `node tests/five-worlds.mjs` pass eleven scoped native legal markets, unchanged six physical Veyra Spindle stalls, actual cargo buy/save/sell, price history, all twenty travel rules and five scoped campaign flags. New exact consolidated runtime gate not re-run; no all-pass/visual/device claim. [Parity checkpoint](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — Votive public political forum
+
+`2fcc83a300304628e5eff14a661d41172b338b21` tree `414b78433f141bbce5199e47d765b52b3461aba7`: `node tests/chandra.mjs` pass (9 static draws / 54,444 tris; orbit 12 / 35,756). Ordinary collision walk to civic forum, local map and actual dialogue based on pre-hearing, independent-review and sunset outcomes, all previous purchase/route/cinematic-state/campaign/save and asset refusal/unload checks pass. No actual rendered/hardware verification. Current coherent checkpoint ready for one consolidated deterministic suite, not for release; wider implementation incompleteness remains in [parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — proven terrain seam and Habes house-level markets
+
+Elyndra `2cdd9972e0853be8235cd35404d5b57eda57cb56` tree `233be8a85ebea08528d5d4cafb83ef88335292ef`: original sampled fine/coarse patch boundaries had maximum 0.1090474239 m gap over 190 points; new mesh border check <0.001 m, preserved actual submerged corridor, new dry shelter walk/notice. Syntax and `node tests/elyndra.mjs` pass, 11 minimum static draws/90,578 peak tris/415 colliders. Habes `7bff27687c8b0b69b35462039236a2572455286e` tree `a5f0f1b8b1424f7ee9ae2ddef770825ad63bb6d4`: `node tests/habes.mjs` pass 25 static draws/58,668 tris/459 colliders, new greenhouse walk and merchant callback, all original routes and witness sites. Initial `ae1492b` covered Tessivar receipt; corrected counter geometry and unchanged acceptance retry passed. Source/numeric evidence only; no renderer or physical console claims. [Parity continuation](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — Redscar and Elyndra highland / archaeological rooms
+
+Kharuun `affa1d87dd6912ba4680778b133a18caa50a7fcc` tree `bc73bb6023a9552998a7175f6fea0facc8884c35`: `node tests/kharuun-frontier.mjs` passes local notice, all three frontier populations' actual load/unload, six directed road paths, earlier quests/choices and actual body movement into shelter. Elyndra `5461c9a96e88a28fc71a2fc508b18531e15f191b` tree `e8e83da51131ac4ac98554b26cd9599f03c8789d`: syntax and `node tests/elyndra.mjs` passed two open interiors, actual context notices, existing gallery, campaign/persistence, static ceilings and lifecycle; 11 minimum static draws/90,566 peak tris/407 colliders. No browser or device acceptance. [Continuity and next implementation task](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — Glass Expanse and exact five-world combined targeted regression
+
+Runtime `301862dcf6c079221fa9f5fa5ea6fa3a47ab42b6` tree `ebeb9d8cb315f670cae485a8f270a1d6604badd0`: Kharuun modules syntax and `node tests/kharuun-frontier.mjs` passed ordinary body entry into Glass sorting shelter, original receipt/ending branches, actual new register callback, six directional road traversals, both shared crowd lifecycle checks. `node tests/five-worlds.mjs` passed five registrations, 20 directed travel rules, four remote sky bodies per orbit, unique map palettes, scoped Format-2 flags, cache/disposal. Exact unmerged selected deterministic evidence, not natural play, GPU or physical acceptance. See [parity ledger](docs/PLANETARY_PARITY.md).
+
+## Parity draft #114 — Lakecrest market
+
+Final selected runtime/test `551d0dc60fd9db9bd394293c1320219d2adb5147` tree `a9b6df644ea891ad03cc4904832d7cc656fb6096`: `node tests/chandra.mjs` pass, 54,120 static tris/9 draws, orbit 35,756/12. Initial intermediate `2addf01` failed at registered merchant validation (`unknown spec`), fixed in `f47377e` using established food specialization rather than weakening validation. Actual map, collision walking, merchant prompt, ordinary purchase/stock decrement and prior scoped campaign/property/route/asset/disposal checks passed. Existing ceilings unchanged. No rendered or physical device acceptance.
+
+## Parity draft #114 — conservation and public waterfront terraces
+
+Elyndra `c63b330ecf2a2d3be5a0022119167f5d2f966a80` tree `74c1c56a4d23f5d317e23a0f65fb6681ad044a9a` syntax and `node tests/elyndra.mjs` passed: 11 minimum static draws, 90,554 peak static tris, 389 colliders. Ordinary simulated walk through cleared blind and read actual register through existing dialogue; chart, existing missions, economy, persistence/orbit regression pass. Habes `8f97faa1e74955407392b9f2073b77fdffbeecdd` tree `852e9e0bc476457884bb512c5bfe906410375587`: syntax and `node tests/habes.mjs` passed 25 static shell draws, 56,964 static tris, 447 colliders, dry waterfall approach, no remaining tested route collision, shared station/property/campaign and unload checks. Results on targeted unmerged commits, no physical or rendered verification. [Parity implementation ledger](docs/PLANETARY_PARITY.md).
+
+## Planetary parity: Chandra and Kharuun (draft #114, 2026-12-27)
+
+Chandra `05dffcaaf0d38086b129f577b29a0abe37a31309`, tree `7842a5661f9718c48ec6b71de82ea0df84f1b42c`: syntax and `node tests/chandra.mjs` passed, 53,928 static tris/9 draws and orbit 35,756/12. Current tests exercised walking through new Orchard Commons, existing roads, academic/civic access, campaign, save, GLB refusal and late loads. Kharuun `3fcd81f33e95ab5e77e012c6ad1f2ca26fd514fe`, tree `7a3794174a0e3d27f1a0f689e0605b57a1ddeb7c` plus test-only `17784107f0072cec283fe78bf28fd15c75a439a1`: syntax and `node tests/kharuun-frontier.mjs` passed three Acts IV–V remedies, rewards/receipts, six directed route traversals, new Irongrave hall walk, skyline tier visibility and actual mounted crowd/cleanup. No physical GPU, browser gameplay, screenshot, final parity or production acceptance. [Source/integration gaps](docs/PLANETARY_PARITY.md).
+
+## Planetary parity: Habes capital checkpoint (2026-12-27)
+
+Runtime `8df2b7212fa836f937b88a1f75906e897647fc5c` tree `f4c046d298338808fe8cd6bc60876c12f0570f5c`: Habes scene and registration syntax checks plus `node tests/habes.mjs` passed. Two physical walks into public Glassmere gallery interiors, expanded shared civilian graph, chart, world/terrain collision, all three campaign outcomes, commerce, residence, runabout, save, orbital docking and disposal. Sky bounds, non-depth-writing material and night tint verified by assertions. 25 static shell draws / 55,724 static tris / 412 colliders within unchanged 25/100,000 shell ceilings. No GPU/device, full cross-planet input or rendered acceptance. See [parity checkpoint](docs/PLANETARY_PARITY.md).
+
+## Planetary parity draft #114 — bounded deterministic checkpoint (2026-12-27)
+
+Exact runtime `27f56a632b8afff7a8908ab79b808ec5357cbe3b` tree `178b0189fd61b6530d34e1a70b7cb81fc8195f28`: syntax checks of Elyndra scene/registration and `node tests/elyndra.mjs` passed. Static per-region counts: 11 minimum draws / 90,386 peak triangles; 383 colliders; unchanged 35/145,000 static ceiling. Every distant settlement retains bounded low-detail skyline; collision walking to both public halls, map markers, reused civilian graph activation/disposal, salvage inventory, region/campaign/Format-2, pressure passage and orbital checks passed. Earlier Habes depth correction `96d0bf570a4f1ffb6fdb82f74f89a195964e7cc0`: `node tests/habes.mjs` passed (22 shell draws, 52,648 shell tris, 348 colliders). One test-fixture failure at `f02c6dc` accidentally replaced orbital locations when testing population; fixed in `6dc5631` without relaxed assertions, later full selected Elyndra test passed. No GPU, rendered desktop/mobile, through-input, production or four-planet parity claims. See [comparison and continuation](docs/PLANETARY_PARITY.md).
+
 Isolated branch `fix/mobile-notification-priority` from `488d555`. The ambient Second Helping impound is explicitly routine at its radio call; routine radio, location arrivals, rewards and generic toasts share the compact mobile feed. Major mission events use explicit priorities; desktop routing remains unchanged. Mobile cards ≤3 visible, bounded queue and 3.2–4.6s fade start/≤5s expiry; no gameplay/save changes. Layout CSS reserves a right lane and major announcements are pointer-transparent.
 
 **Executed**: `node tests/notification-priority.mjs`, `node tests/jobplay.mjs`, `node tests/veyra-campaign.mjs`, `node tests/prologue.mjs` passed, plus syntax and diff checks. The browser fixture now exercises 320×568, 390×844, 430×932 and rotated forms; **not executed** because Chromium wrapper target is missing; hosted main cannot test an unmerged PR. Actual overlap, all orientations, long-text readability and hardware acceptance remain pending. Do not treat CSS inspection as rendered evidence.
@@ -982,3 +1089,150 @@ Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config
 
 ## Sentry actual browser and production activation gate
 Exact merged main `fc91fbf` (tree `104d37c`) served from Git archive in [isolated GitHub Actions run 52146789638](https://github.com/zwend94/veyra-burning/actions/runs/52146789638), job 161248195821: software Chromium actual WebGL/title/Begin story/Skip briefing and 5 seconds live opening, no page errors, one controlled envelope and privacy allowlist passed, actual event `6963f0a6d021420f8fb2ca434a74fc5a` confirmed with matching development release. Temporary limited key deactivated. Vercel quota 402 prevented preview; owner-authorized production variables staged, no deployment. See [activation status](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
+### Browser-budget remediation: rig clone retention and ambient traffic
+
+Based on `c0f8e825c81b59a38740a8f251100480ac460494`. GitHub Actions #108 baseline `8529389`, run 52136087426, artifact 17988607014 reported failed phone/desktop browser budgets on SwiftShader (software), including fixed cached heap measurements and Stillwater draw counts above unchanged limits. Software frame times are not physical-device evidence; current browser budget failures are unresolved until a candidate is rendered.
+
+- Reproduced a concrete CPU heap bug using the exact vendored Three.js in Node: each `makePerson` clone JSON-serialized Kit's `userData.lit/glow` mesh pointers, embedding geometry attributes as plain JS arrays in live joint metadata. 100 retained identical rigs after forced GC consumed **52.10 MiB** incremental heap before and **6.30 MiB** after removing only those builder pointers (0 MiB backing ArrayBuffers delta in both runs). The actual child geometries, materials, per-figure joint transforms and animation remain shared/unchanged where intended.
+- `node --expose-gc tests/city-cache.mjs --profile` passed: same 8 seeded city/collision/facade hashes; 81,844 base rows, 0 mobile detail rows, 11.03 MiB retained city-cache growth; separate 100-rig inline fixture 6.58 MiB retained heap in this combined test. Verified shared child geometry/material, independent joints and animation, and exact 600/1500/600 round-robin traffic submissions (phone/desktop/phone) instead of sending full 1,600-instance capacity with zero-scale unused slots.
+- `node tests/deeplevels.mjs` passed, including no retained tile builder, all existing geometry, puzzle, collision and service checks. Changed module syntax and `git diff --check` passed.
+- No limits, fixture sampling, gameplay, collision, save or baseline changes. Ambient instance count fix removes needless vertex work but does not certify draw-count or CPU frame-rate ceilings. An offline exact frustum probe of city batches at the budget Stillwater eye found only 5 completely out-of-frustum batches per quality (of 26 phone/28 desktop), not enough to account for the previously observed 17/20 excess draws. Do not hide scenery or remove required draws just to pass the fixture. Browser work remains: measure both budget jobs on the exact candidate, repeat with precise heap sampling on a hardware-backed Chromium when available, inspect actual draw breakdown in Stillwater, and fix any remaining real failures. No Chromium installation retry; no browser or hardware pass claimed.
+
+#### Stillwater exact dispatch follow-up
+#118 run 52151430619, artifact 17993076778: phone 227 draws / 304k triangles / 164 geometries / 24 textures / 289.9 MB reported cached heap. The actual instrumented dispatch attributed 41 shadow submissions to the three nearby named NPCs Knuckle, Sorrel and Hessel (14/14/13), plus 14 to the player. The three named NPCs also emitted 41 matching color draws. This identifies a measured batching opportunity rather than a reason to hide scenery.
+
+For underground named actors only, a reusable shadow-only mesh now submits the exact currently posed original shadow triangles once; original color geometry, materials, rig animation and physics remain unchanged. It is mounted lazily while the NPC is visible, reused across frames, and disposed on leaving range (restoring original mesh casts). A no-color/no-depth-writing carrier adds one color submission per NPC; predicted net reduction for the three measured NPCs is approximately 35 draws (actual renderer result pending). The player and other actors remain untouched. `node tests/city-cache.mjs` passed exact Float32 vertex-array equality against the original articulated geometry across five talk/stagger poses, unchanged geometry refs/mesh casts, reuse and release; `node tests/deeplevels.mjs` passed with collision/puzzle/mission checks. Node-only 3-rig, 500-frame animation+batch update measured 0.57 ms/frame on this cloud CPU (not a physical mobile or renderer timing). Changed module syntax and diff checks passed. A focused phone budget rerun must confirm the actual shadow dispatch and heap; desktop/timeouts and hardware/mobile performance stay outstanding.
+
+Exact hosted follow-up: review-only #118 head `0cb7c4fc5ec6ada024bc4ea8c844e7c15ea585a2`, tree `94c79338f88ddfd3fb7b9e1fb5b52aa873d84fa9`, run 52153478229, phone job 161269607667/artifact 17993128634. The measured Stillwater view **227 → 192 draws**, below unchanged 210 ceiling; 310k triangles, 167 geometries, 24 textures, all within unchanged ceilings. No other phone draw/triangle/geometry/texture failures and no page errors. Phone overall **failed** because each reported heap value was the identical cached 272.8 MB (>260); desktop job 161269607962 timed out at 170 s. No overall budget or hardware pass claimed. A passive CDP per-scene heap diagnostic has been requested without forced garbage collection or replacing the actual acceptance metric.
+
+Further exact retention fixes: the shared rover wheel template also serialized its Kit mesh pointers into every cloned wheel. Using vendored Three.js and 100 retained actual `buildRover()` models, forced-GC JS heap growth measured 33.05 → 4.24 MiB after deleting only those temporary pointers; array buffer delta ~7.91 → 7.79 MiB (no geometric changes). `node tests/rover.mjs` passed all prior collision, steering, parking, save, docking/recall and disposal assertions plus six wheel metadata/shared mesh checks. Also stopped the Stillwater moving-part closures from retaining the full tile builder after construction by capturing only fixed X/Z origin numbers; `node tests/deeplevels.mjs` passed. These exact Node memory/functional results are not a pass of the browser heap ceiling.
+
+#### Passive browser heap diagnostic and final handoff
+Review-only #118 head `d54a7d25af9a9ab8442ad2461d7470e1293bfc18`, tree `a9afdb3c17099e343f04d0e54bb43f556f221aaf` (includes b3b3058 source), Actions 52156856322 / artifact 17994318443. One complete, strict 69-scene phone run retained **192 Stillwater draws** and no non-heap ceiling or page-error failures, but ordinary `performance.memory.usedJSHeapSize` reported 272.8 MiB identically across all scenes and failed the unchanged 260 MiB gate. Passive `Runtime.getHeapUsage` immediately after each existing view reported JS object used 49.44–128.18 MiB, allocated total 113.77–173.96 MiB, embedder heap 9.05–30.84 MiB and backing storage 204.85–244.08 MiB. Halden used/backing 58.57/206.02 MiB, Stillwater 72.19/212.13, Zenith coverage 109.56/237.33, Habes orbit 128.18/244.06, Habes surface after natural GC 49.82/220.91, final Spindle 71.90/222.35. No forced GC or metric substitution. [Chromium MemoryInfo implementation](https://chromium.googlesource.com/chromium/src/+/abe0507666c40/third_party/blink/renderer/core/timing/memory_info.cc) combines V8 internal usage and external memory and caches bucketized readings for up to 20 minutes. The constant reading is therefore not reliable for per-scene comparison; CDP's usedSize alone omits significant backing storage and would be an invalid substitute. The real external-memory pressure remains actionable and a strict overall pass is not established. Desktop timeout and hardware evidence remain open.
+
+Recommended next investigation (not implemented in this scoped checkpoint): profile retained unique typed-array / ArrayBuffer bytes by owning geometry and texture across boot, city scenes and orbital planet transitions, distinguishing active vs inactive scene objects and shared buffer aliases. Prioritize the large static city/capital geometry and decoded resources where evidence supports releasing or exactly coalescing bytes. Validate indexed geometry/normal/vertex-color equivalence and collision identity before rendering changes. Re-run the same unmodified strict metric with opt-in precise-memory-info as a separate diagnostic only if authorized, comparing the original internal+external definition without force GC; do not adopt a smaller metric, weaken limits or overwrite baselines.
+
+### Permanent CI/CD checkpoint (pre-integration)
+
+Local Node 24: CI path-selection fixture, static production-smoke positive /
+negative / HTTP-error fixtures, and static ES module graph (183 parsed reachable
+modules) passed. Both workflow YAML files parsed. With checkout main
+`85293893d037008bab2ed2e92a9cf0f1f872c544`, live Vercel alias returned matching
+SHA-256 bytes for index.html, js/main.js, assets/manifest.json and sw.js.
+Hosted Actions run 52136087426 passed static setup, deterministic Tier 1
+**56/56** in 89.311s, and Chromium installation on original CI candidate tree `02c2fd5c86d97874bbde6d17990411413da654cc`.
+Browser Tier 2 completed **21/29**, eight repeated failures (no runner timeouts,
+no baseline update; 32m38s; artifact 17988607014). Phone heap 326.2 MB
+(limit 260), desktop 347.1–368.1 MB (limit 245); Stillwater exceeded draw ceilings
+(227/210 phone, 245/225 desktop). The Chromium memory reading was constant across
+scenes; diagnose precise memory accounting separately, without relaxing ceilings.
+Live desktop/phone SwiftShader loops failed throughput and frame/real-input checks.
+Opening-choice-torn failed to reach/interact with Marsh, then timed out on the
+dialogue; metro received a correct lift prompt but did not move after E. These
+remain unclassified, not waived. Prologue-phone and prologue-phone-wide completed
+the main tutorial but failed final skip: touchbot drops Escape/KeyP rather than
+dispatching the existing touch Menu; both keys now map to that button with a
+passing DOM-fixture regression. Full browser retest not executed for this fix.
+Main advanced to c0f8e825c81b59a38740a8f251100480ac460494; this exact candidate
+must be validated separately. See [CI/CD](docs/CI_CD.md) for activation follow-up.
+
+#### Follow-up hosted evidence
+
+Review-only #112, run 52140790174: 60/60 Tier 1 (including Sentry configuration),
+18/33 Tier 2, no baseline update. Repeated budget phone heap failure, desktop
+budget and Zenith commerce timeouts, live software frame-loop failures,
+opening-choice-torn failure, two touch-prologue skip failures, six mobile HUD
+notification fixture failures and one flaky desktop onboarding Talk hint.
+Metro passed (previous lift failure did not reproduce). The new mobile fixture
+had mistaken the preceding legitimate mission-assigned banner for the routine
+arrival; it now isolates the routine event and checks that routine radio/arrival
+cannot replace an active important announcement, without weakening visibility
+assertions.
+
+Review-only #118, run 52147704430, exact candidate tree
+`4d5b2b549930d61d927711284a33c7e9e2784d6f`, based on #117 main
+`742894818f87bdb4978cd5361f2d61f67038a15d`: 59/59 hosted Tier 1 + local
+standalone `node tests/sentry-config.cjs` passed on that exact tree, and all six
+mobile notification browser viewport tests passed with unchanged baseline.
+The missing Tier 1 Sentry registration is explicitly covered by a mandatory
+standalone invocation in permanent validation; its host fixture requires
+repository-root Vercel/tools files and never sends live telemetry. Other focused
+browser group verdicts pending; neither diagnostic tree is a merge candidate.
+
+#118 completion: focused software-browser results mobile notifications 6/6,
+onboarding 3/3, showroom, metro and Zenith touch passed. Opening torn/signed
+both walked to within 2 m of visible Marsh but fixture compared canonical
+`Talk to Marsh` against rendered lowercase `E Talk to marsh`, and never pressed
+E. #113 follow-up corrects the comparison and preserves mission/reward checks.
+The two touch prologue tests again reached the final optional skip but did not
+open Pause. Source fixture stops RAF; the next test now steps the early flight
+HUD and uses a real Playwright touch on Menu, checking that Pause actually opens
+before clicking Skip. These two corrections require focused browser retest.
+Budget phone improved to observed 256.5–272.8 MB but still failed (260 limit;
+Stillwater 227/210 draw count); desktop timeout and both live loop failures
+remain unresolved. Zenith desktop reached several functioning merchants but
+timed out at 170 s both times, not an assertion failure; touch completed its
+full five-deck route and all merchant/return checks. Separate diagnostic tests
+must distinguish software runner timing from runtime defects, without changing
+limits. No release acceptance inferred from partial passes.
+
+#118 narrow follow-up (run 52151430619, exact tree
+`b8570942831641476a541ea9eda7e5530de3efcf`): four targeted browser jobs **4/4**
+passed in 242.291s, torn/signed Marsh choice and phone/phone-wide complete
+prologue. No baseline update, zero failures. #113 label/fixture correction was
+merged separately as main `586a4cfa3680c26de3afdaebe13371c846f849da`; permanent
+CI retains only verified prologue/mobile harness changes, not the source change.
+Sentry fixture and static integrity also passed on every follow-up runner.
+Budget diagnostic artifact 17993076778: phone 289.9 MB/260, Stillwater 227/210
+draws, 304k triangles; dispatch breakdown identifies four rig shadow passes
+(player, knuckle, sorrel, hessel) totaling 55 calls and matching color calls.
+Budget remediation remains separate; no change to budget limit.
+Zenith independent bounded timing diagnostic exited 124 at 300s after reaching
+the Grand Concourse lift; previous checks showed real shop interactions,
+five-deck lifts, skills, the isolated bench, flight simulator, and canonical
+state unchanged. No assertion failure logged prior to timeout; timeout is still
+a non-pass. This diagnosis does not replace the original 170s strict gate or
+apply a timeout relaxation. Live throughput remains red. Diagnostics do not
+authorize merging the review-only tree or enabling the mandatory branch gate.
+
+#### Final release-coordinator handoff — 2026-12-27
+
+#118 exact rig-shadow tree `94c79338f88ddfd3fb7b9e1fb5b52aa873d84fa9`,
+run 52153478229 measured Stillwater **227 → 192 draws** (210 unchanged
+ceiling), 310k triangles, 167 geometries, 24 textures, other phone renderer
+metrics within ceiling. Phone failed strict heap 272.8 MB/260; desktop 170s timeout.
+Exact rover/deep-retention and passive-sampling follow-up
+`a9afdb3c17099e343f04d0e54bb43f556f221aaf`, head d54a7d2, run 52156856322,
+artifact 17994318443: strict phone budget remains **FAIL** because
+`performance.memory.usedJSHeapSize` returned the same 272.8 MB across all
+69 scenes. Stillwater 192 draws. Separate CDP `Runtime.getHeapUsage` sampled
+passively after each original metric (no forced GC) reported JS used
+49.44–128.18 MiB, total 113.77–173.96 MiB, embedder 9.05–30.84 MiB and
+backing storage 204.85–244.08 MiB. Habes orbit 128.18 MiB used fell naturally
+to 49.82 MiB on Habes surface; final Spindle 71.90 MiB. These distinct API
+measurements are diagnostic, not an acceptance substitute. Do not manufacture
+a passing result by switching metrics or thresholds. #115 owns retention and
+render optimization; desktop/physical hardware and live-loop gates remain red.
+
+Review-only #120, hosted run 52157218549: baseline SHA
+`68a2a3ffc5b656aaab8efb8567a5383cb388979a` tree
+`9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff`, fixed SHA
+`3ab57576e1f87483d2136b22e67667e165212f20` tree
+`ee845b7448064c6088746743905473eb8b3fe831`. Both SHA-pinned software-render
+diagnostic jobs succeeded. Crownwater raw stale-camera distance 5,497.93 m,
+stable 3.59 m; both stable captures show intended floor/camera rendering.
+Baseline reproduced two Halden notices offworld; corrected sample showed zero
+offworld notices and preserved both Halden notices in their intended location.
+Elyndra orbital approach, Habes skip/descent/landing controlled fixtures passed.
+Fixed candidate also passed Habes desktop/touch and Elyndra desktop/phone
+**4/4** in 89.607s, no baseline update. Artifacts 17995092803/17995051544.
+This supports #114 scoped rendering/notice work, not artistic parity, actual
+live player corruption or physical performance acceptance. Never merge either
+diagnostic PR #118 or #120. Preserve independently owned #114/#115 source.
+
+Freeze parallel development here; one release coordinator owns further
+reconciliation. Main observed 586a4cfa3680c26de3afdaebe13371c846f849da.
+Permanent #108 fixture/workflow changes exclude #113's already merged source
+paths. Local four CI fixtures, static 191-module checker, changed test syntax
+and unchanged baseline checks passed. No mandatory branch checks activated,
+no CI gate green claim, no production deploy.

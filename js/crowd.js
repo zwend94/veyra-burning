@@ -3,11 +3,13 @@ import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
 import { roots, solid, rayBoxes } from './world.js';
 import { crowdParts, makePerson, animatePerson, LOOKS, figureMat } from './people.js';
 import { NAMES, JOBS, LINES } from './lines.js';
+import { localCrowdProfile } from './planetary-crowd.js';
 import { mats } from './core.js';
 import { env } from './city.js';
 import { rpgState } from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 
 const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
 const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
@@ -25,10 +27,10 @@ export function linkNodes(nodes, boxes, maxD = 62) {
 }
 export function populate(pl) {
   const r = rng(pl.seed || 5), ok = pl.links.map((l, i) => l.length ? i : -1).filter(i => i >= 0); pl.people = []; if (!ok.length) return;
-  const count = Math.min(MAX, pl.cap ? pl.folk : Math.round(pl.folk * 3.6));
+  const count = Math.min(MAX, pl.cap ? pl.folk : Math.round(pl.folk * 3.6)), local = localCrowdProfile(pl.zone, pl.id);
   for (let i = 0; i < count; i++) {
     const s = pl.uniform ? 'human' : r() < .42 ? 'human' : SP[1 + Math.floor(r() * 4)], n = ok[Math.floor(r() * ok.length)], to = pl.links[n][Math.floor(r() * pl.links[n].length)], t = r(), a = pl.nodes[n], b = pl.nodes[to], ox = (r() - .5) * 2.6, oz = (r() - .5) * 2.6;
-    pl.people.push({ sp: s, name: pick(NAMES[s] || NAMES.human, r), species: s, job: s === 'automaton' ? pick(['cargo automaton', 'street sweeper', 'courier unit', 'translator unit'], r) : pick(JOBS, r), place: pl.id, n, to, x: a[0] + (b[0] - a[0]) * t, y: a[1], z: a[2] + (b[2] - a[2]) * t, ox, oz, sx: 0, sz: 0, yaw: r() * 6, v: .9 + r() * .9, ph: r() * 6, wait: r() < .3 ? r() * 20 : 0, sk: pick(SKIN[s], r), co: pl.uniform ? pick(pl.uniform, r) : pick(COAT, r), lg: pick(LEG, r), robe: s !== 'automaton' && r() < .26, h: .92 + r() * .16, k: 0, scare: 0 });
+    pl.people.push({ sp: s, name: pick(NAMES[s] || NAMES.human, r), species: s, job: s === 'automaton' ? pick(local?.units || ['cargo automaton', 'street sweeper', 'courier unit', 'translator unit'], r) : pick(local?.jobs || JOBS, r), place: pl.id, n, to, x: a[0] + (b[0] - a[0]) * t, y: a[1], z: a[2] + (b[2] - a[2]) * t, ox, oz, sx: 0, sz: 0, yaw: r() * 6, v: .9 + r() * .9, ph: r() * 6, wait: r() < .3 ? r() * 20 : 0, sk: pick(SKIN[s], r), co: pl.uniform ? pick(pl.uniform, r) : pick(COAT, r), lg: pick(LEG, r), robe: s !== 'automaton' && r() < .26, h: .92 + r() * .16, k: 0, scare: 0 });
     arm(pl.people[pl.people.length - 1]);
   }
 }
@@ -125,7 +127,11 @@ export function updateCrowd(p, dt) {
   }
   tip = 0;
   for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
-  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) continue; q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt); }
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { clearRigShadow(q.group); continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
+    // Deep named actors are frequently close together in the sun's shadow map;
+    // batch their exact posed shadow triangles without changing color geometry.
+    if (q.zone==='city' && q.pos.y < -250) syncRigShadow(q.group);
+  }
 }
 // someone else walks in from out of sight
 function newcomer(pl, a, p) {
@@ -135,6 +141,8 @@ function newcomer(pl, a, p) {
   a.n = k; a.to = pick(pl.links[k]); a.x = q[0] + a.ox; a.y = q[1]; a.z = q[2] + a.oz; a.hp = HP; a.down = a.hurt = a.wait = a.talk = 0; a.name = pick(NAMES[a.sp] || NAMES.human);
 }
 export function lineFor(a) {
+  const local = localCrowdProfile(G.zone,a.place,G.flags,!!scareT);
+  if(local)return pick(local.lines);
   const pool = [...LINES.any, ...LINES.any.slice(0, 20), ...(LINES[a.species] || []), ...(LINES[a.species] || []), ...(LINES[a.place] || LINES.dock), ...(LINES[a.place] || LINES.dock)];
   if (scareT) return pick(LINES.scared); if (G.heat > 1 && Math.random() < .5) return pick(LINES.heat); if (G.flags.won && Math.random() < .5) return pick(LINES.won); if (G.joined && Math.random() < .2) return pick(LINES.joined); return pick(pool);
 }

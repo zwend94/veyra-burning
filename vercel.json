@@ -11,7 +11,10 @@
       "feature/zenith-gameplay-hub": false,
       "feature/first-time-player-overhaul": false,
       "feature/sentry-release-stamping": false,
-      "docs/sentry-browser-evidence": false
+      "docs/sentry-browser-evidence": false,
+      "feature/permanent-ci-cd": false,
+      "audit/permanent-ci-source-checkpoint": false,
+      "integration/sole-release-candidate": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",

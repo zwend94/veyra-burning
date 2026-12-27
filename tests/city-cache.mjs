@@ -64,4 +64,76 @@ assert.ok(C.cityCacheStats().base>0);
 C.releaseCityChunks(); G.quality=2; C.streamCity(V3(1000,100,1200),true);
 assert.ok(C.cityCacheStats().detail>0 && C.cityCacheStats().detail<=C.cityCacheStats().detailLimit);
 C.releaseCityChunks(); assert.equal(C.cityCacheStats().base,0);
-console.log('ok    seeded geometry/collision parity, bounded caches, mobile rebuild and unload');
+// A mobile or restored desktop traffic batch must submit only occupied model
+// slots. Leave collision, simulation and vehicle conversion slot IDs unchanged.
+const models = [...new Set(C.traffic.map(c => c.m))];
+for (const [quality,limit] of [[0,600],[2,1500],[0,600]]) {
+  G.quality=quality; C.updateTraffic(V3(-243,-848,1302),1/30);
+  assert.equal(models.reduce((n,m)=>n+m.L.count,0),limit);
+  for(const m of models) {
+    assert.equal(m.L.count,m.E.count);
+    assert.ok(m.L.count<=m.n);
+  }
+  assert.ok(C.traffic.slice(0,limit).every(c=>c.k<c.m.L.count));
+  assert.ok(C.traffic.slice(limit).every(c=>c.k>=c.m.L.count));
+}
+
+// Three.js serializes Object3D.userData when cloning. A template's Kit metadata
+// must never duplicate complete geometry into every live joint; actual shared
+// geometry, independent transforms and local animation still work.
+const { makePerson, LOOKS, animatePerson } = await import('../js/people.js');
+const rig = makePerson(LOOKS.rebel), other = makePerson(LOOKS.rebel);
+for (const [name,j] of Object.entries(rig.userData.j)) {
+  assert.equal(j.userData.lit,undefined,name+' must not contain serialized lit mesh');
+  assert.equal(j.userData.glow,undefined,name+' must not contain serialized glow mesh');
+  assert.notEqual(j,other.userData.j[name]);
+  for (const [i,mesh] of j.children.entries()) {
+    if(mesh.isMesh) {
+      assert.equal(mesh.geometry,other.userData.j[name].children[i].geometry);
+      assert.equal(mesh.material,other.userData.j[name].children[i].material);
+    }
+  }
+}
+assert.doesNotThrow(()=>animatePerson(rig,{speed:1,talk:true},1/30));
+// Underground named-actor shadow proxy preserves the exact currently posed
+// triangle positions, and the existing color draw geometry remains untouched.
+const { syncRigShadow, clearRigShadow } = await import('../js/rig-shadow.js');
+const named=makePerson(LOOKS.rebel), originals=[];
+named.traverse(m=>{if(m.isMesh&&m.castShadow)originals.push(m);});
+assert.ok(originals.length>=13);
+const colors=originals.map(m=>m.geometry);
+named.position.set(-243,-848,1302);named.rotation.y=1.3;
+const expectedShadow=()=>{
+  named.updateWorldMatrix(true,true);
+  const inv=new THREE.Matrix4().copy(named.matrixWorld).invert(),out=[];
+  for(const m of originals) {
+    let show=true;for(let a=m;a!==named;a=a.parent)if(!a.visible){show=false;break;}
+    if(!show)continue;
+    const tr=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld),v=V3(),a=m.geometry.attributes.position;
+    for(let i=0;i<a.count;i++)out.push(...v.fromBufferAttribute(a,i).applyMatrix4(tr).toArray());
+  }
+  return Float32Array.from(out);
+};
+let proxy;
+for(let i=0;i<5;i++){
+  animatePerson(named,{talk:i%2===0,stagger:i>2},1/30);
+  const expected=expectedShadow();syncRigShadow(named);
+  const found=named.children.find(o=>o.name==='namedRigShadow');
+  assert.ok(found?.castShadow && !found.material.colorWrite && !found.material.depthWrite);
+  if(proxy)assert.equal(found,proxy,'same bounded proxy across animation frames');proxy=found;
+  assert.equal(proxy.geometry.drawRange.count,expected.length/3);
+  assert.deepEqual(proxy.geometry.attributes.position.array.slice(0,expected.length),expected);
+  assert.ok(originals.every((m,k)=>m.geometry===colors[k]&&!m.castShadow));
+}
+let disposed=0;proxy.geometry.addEventListener('dispose',()=>disposed++);
+clearRigShadow(named);assert.equal(disposed,1);assert.equal(proxy.parent,null);
+assert.ok(originals.every(m=>m.castShadow),'original casts restored upon release');
+syncRigShadow(named);clearRigShadow(named);
+
+if (process.argv.includes('--profile')) {
+  globalThis.gc?.();const before=process.memoryUsage();
+  const rigs=Array.from({length:100},()=>makePerson(LOOKS.rebel));
+  globalThis.gc?.();const after=process.memoryUsage();
+  console.log(JSON.stringify({rigs:rigs.length,rigHeapDeltaMB:+((after.heapUsed-before.heapUsed)/1048576).toFixed(2),rigBufferDeltaMB:+((after.arrayBuffers-before.arrayBuffers)/1048576).toFixed(2)}));
+}
+console.log('ok    seeded geometry/collision parity, bounded caches, mobile rebuild/unload, traffic slots and shared rig geometry');
