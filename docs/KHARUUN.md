@@ -2,7 +2,7 @@
 
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
-This document is the planetary design for all six regions and the five-act campaign. Two regions are built: Ashwater with its introductory mission (Act 1), and Verdant Wells with Act 2; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
+This document is the planetary design for all six regions and the five-act campaign. Ashwater with Act 1 and Verdant Wells with Act 2 are on main. The independent Forgotten Reach checkpoint adds the third playable region and Act 3, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
 
 ## The six regions (provisional names)
 
@@ -13,7 +13,7 @@ This document is the planetary design for all six regions and the five-act campa
 5. **Forgotten Reach** — ruins older than any settlement here, part-buried in sand; Listener presence, echoes of the Hush, the reason the Dominion has a quiet interest in a world otherwise not worth their trouble.
 6. **Irongrave** — a spacecraft scrapyard turned boomtown; where Ashwater's water goes when there isn't enough, and where the Dominion's meters are read.
 
-Ashwater and Verdant Wells are built. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
+Ashwater and Verdant Wells are built; Forgotten Reach is implemented on the regional branch. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
 
 ## The campaign: "The Thirsting World" (provisional title, five acts)
 
@@ -25,13 +25,31 @@ A planet defined by water scarcity, caught between Dominion metering, Verdant We
 4. **Irongrave's ledger.** The scrapyard town holds the real accounting of who has been shorted and by how much; a reckoning, not necessarily a fight, with whoever has been skimming.
 5. **The Thirsting World.** The planet-wide consequence of every earlier choice: whether Kharuun's water is metered, brokered, or freed, and what that does to its standing with the Dominion and the Hush both — mirroring, at planetary scale, the standing/alignment systems Veyra's campaign already uses.
 
-Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`); acts 3 to 5 are the shape to build toward, written so a later session does not have to re-derive it.
+Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`), and Act 3 is implemented in `khact3.js` on `feature/kharuun-regional-expansion`. Acts 4 and 5 are future work; do not claim that the desert sketch is a completed Glass Expanse or that a region outside the current terrain is built.
+
+### Act 3 — What the Reach Remembers
+
+After the existing Hadda closing payment for Act 2, speak to Hadda again to accept the Reach inquiry. Follow the now-mapped ground road north from the east road, or use the Reach landing site. At the Wind Ledger visit keeper Maera Kett, inspect the ringing arch, uncorroded metal plate and listening relief (in any order), compare actual observations with licensed surveyor Tev Dain, and settle who can retain/copy the record. The wrong inference may be reconsidered; neither Hush powers, Veyra progression nor a faction membership is needed. Hush-aware dialogue recognizes a resemblance without resolving the origin. The three alternatives independently affect standing and alignment and change the keepers’ dialogue. Return to Hadda for 620 credits once. Explore the local market with Perr Tann, then take Maera’s optional three-lamp field survey for 180 credits and a repair kit, paid once. All interactions and regional activity persist in optional Format-2 `kharuun.act3`; completed Acts 1–2, planetary travel, orbital earnings and Veyra state are untouched.
+
+The Reach is a small settlement and stone sanctuary inside the existing stadium-shaped landscape, not a new planetary zone. Its roughly 760 m connecting road ends in the settlement square, with a separate landing pad, sheltered traders, field lamps, and a walkable, collision-authored court. Its antique structure echoes Veyra’s halls, but no one identifies its builders, its purpose, or what it listens to. The next regional milestone is Act 4 with Irongrave’s ledger; Glass Expanse, Redscar Canyon, Irongrave and Act 5 remain outstanding. The voluntary connection to Veyra stays optional.
 
 **Act 2 as built.** Hadda sends the player east once the cistern fills. At Verdant Wells, Steward Ondrea Vael (the Reckoning) sets the player on the north canal, where Pike Hollin (sluice-keeper) names the Cinder Line, Redscar outlaws, as the ones tapping the weir. At the weir the choice is a fight or a bucket-a-day bargain; Ondrea pays differently for each (700 against 450 credits, different standing), and Hadda hears the terms and pays 350. Sera Quillon runs the Wells' market (merchant `sera`). The choice is saved in `G.flags.kharuun.act2.choice` so later acts can read it. Verdant Wells is a stadium-shaped extension of the playable ground east of Ashwater: `khland.js` `fence`/`axisDist` bound it, `greenness` and the terraced hill make it green, `khwells.js` draws the settlement into its own group that is hidden beyond 1500 m.
 
 ## Architecture notes for continuing this work
 
-- On main, `js/kharuun.js` registers its physical boundary (`KPOS` and `KR + 500`), launch altitude (`KTOP`), chart and skip data, settlements, and surface and campaign hooks. Both planets currently use the same `space` zone. The shared interface is documented in [CONTRACT.md](../CONTRACT.md#planetary-registration).
+- On main, `js/kharuun.js` registers its physical boundary (`KPOS` and `KR + 500`), launch altitude (`KTOP`), chart and skip data, settlements, and surface and campaign hooks. The main baseline has separately registered Veyra and Kharuun orbits; the Reach reuses the existing Kharuun surface registration. The shared interface is documented in [CONTRACT.md](../CONTRACT.md#planetary-registration).
 - Keep terrain behind the `kharuun` zone and reuse the height-function provider in `js/world.js`. `khscene.js` owns scene resources and releases them when leaving. Use the existing settlement and content patterns unless a new region genuinely needs a different coordinate space.
-- `khstory.js` and `khact2.js` own their dialogue, with state in `G.flags.kharuun` and `G.flags.kharuun.act2`. Preserve these keys for format 2 compatibility. The local campaign registration dispatches both acts and pauses the main campaign during the visit. Verify the full trip and chapter fixtures before extending the remaining acts.
-- Reuse standing, commerce and ground vehicle systems. Kharuun’s own orbit and story are still planned. Build on the reusable fleet milestone and the Connected World Dustrunner extraction.
+- `khstory.js`, `khact2.js` and `khact3.js` own their dialogue and optional local state in `G.flags.kharuun` and its `act2`/`act3` namespaces. Preserve these keys for format 2 compatibility. The local campaign registration dispatches both acts and pauses the main campaign during the visit. Verify the full trip and chapter fixtures before extending the remaining acts.
+- Reuse standing, commerce and ground vehicle systems. Kharuun’s distinct orbit, facilities and dispatches are already on main (#61); do not duplicate them. Build on the reusable fleet milestone and the Connected World Dustrunner extraction.
+
+### Acceptance (regional branch)
+
+```sh
+node tests/suite.cjs --tier=1 node-kharuun-reach node-kharuun-state node-orbital-expansion node-universe node-vehicle-state node-rover node-saves node-commerce node-mapdata --json
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 kharuun kharuun2 planet-travel saves --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+python3 -m http.server 4173 --bind 127.0.0.1
+```
+
+In the playable local URL, use ordinary controls with a copied save after Act 2. Start Act 3 from Hadda, drive the Dustrunner along the actual north spur from the east road and back (desktop and physical mobile touch), stop/park/dismount at the Reach, walk the whole site and inspect the three ruin points. Check a wrong inference leaves the step playable; choose each settlement on independent slots, close the account, and complete the field survey. Verify collision barriers, aircraft land/launch at the pad, marker/map navigation, reward and standings, shop stock/trade, death/Continue before and after custody, vehicle position, and departure to Kharuun orbit and return. Capture at least approach, ruin, market and map from ground and air, and the before/after save state. Ensure an old Act 1/2 slot (without `act3`) remains unchanged until the player accepts the work. Preserve all existing mobile/desktop ceilings; no browser or hardware claim is made from the deterministic fixture.

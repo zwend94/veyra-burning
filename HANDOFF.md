@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Parallel master step 8: Forgotten Reach
+
+Independent `feature/kharuun-regional-expansion` from latest main `fd85fee` (#63 merged). New playable third region and Act 3; no new global architecture or separate planetary zone. [Exact route, behavior and remaining browser/hardware gates](docs/KHARUUN.md#acceptance-regional-branch). The earlier merged assets, Veyra campaign and fleet/orbit evidence below remains intact. This branch is not merged or deployed.
+
 ## Release sequence
 
 The owner approved squash integration of [Exchange Phase I (#59)](https://github.com/zwend94/veyra-burning/pull/59), [The Uncounted Run (#60)](https://github.com/zwend94/veyra-burning/pull/60), and [Acts II–III and The City Beneath (#63)](https://github.com/zwend94/veyra-burning/pull/63), in that order. #59 merged at `708e71c` and #60 at `e4d32fb`. Hardware acceptance was removed as a merge requirement for these PRs. Hardware measurements remain outstanding.

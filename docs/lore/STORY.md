@@ -55,7 +55,7 @@ The bible changes nothing in it and supplies its background: why the Floor is un
 
 ## 5. The Thirsting World
 
-Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Acts 1 and 2 ship (Ashwater, Verdant Wells); acts 3-5 and the remaining three regions are design only.
+Five acts, six regions, designed in `docs/KHARUUN.md` **[canon]**. Acts 1 and 2 ship (Ashwater, Verdant Wells); Act 3 and the Forgotten Reach are implemented in the independent regional branch and pending browser/hardware acceptance. Acts 4–5 and Glass Expanse, Redscar Canyon and Irongrave remain designs.
 
 Background in `KHARUUN.md`: the Survey, water as currency, rights that may be lent and not sold, and the Reach's older construction. Act 2's weir choice is the lent-not-sold custom under pressure, not a break from it: the bargain it rewards best is a lease, not a sale (`KHARUUN.md` §3). **Where it meets the main campaign:** optionally only (owner's decision, 2026-12-26): the Reach echoes Act II's halls without being one, and the listening dish on the Needle (`js/khscene.js:295`) **[canon]** is the fifth Listening Post — the fourth being Earshot Post, 4,750 m above Veyra, abandoned on paper and visited anyway (`js/aloft.js:33`) **[canon]**.
 
