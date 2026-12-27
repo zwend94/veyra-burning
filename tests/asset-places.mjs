@@ -94,9 +94,11 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
   const k = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
   const veyra = [['station', [400, 300, -1400]], ['carrier', [-3000, 500, -2400]], ['dreadnought', [3200, 800, -4000]], ['frigate', [5200, 500, -2800]], ['frigate', [-800, 700, -6200]], ['wreck', [1800, 700, 5600]]].map(a => hull(...a));
   const { ZENITH_POS } = await import('../js/zenith.js');
-  veyra.push({ x0: ZENITH_POS[0] - 260, x1: ZENITH_POS[0] + 260, y0: ZENITH_POS[1] - 200, y1: ZENITH_POS[1] + 220, z0: ZENITH_POS[2] - 290, z1: ZENITH_POS[2] + 260 });
-  const kharuun = [['tender', k(-1550, 420, 5600)], ['lighter', k(4250, 740, 9500)], ['tender', k(-5300, 1000, 4300)]].map(a => hull(...a));
-  const points = { space: [[-3750, 1100, -3400], [-7000, 740, 3550], [1000, -600, 400]], 'kharuun-orbit': [k(-3600, 650, 8850), k(3200, 240, 7450), k(4950, -250, 5120), k(-7300, 900, 6200), k(-6000, 500, 8300), k(-4100, 850, 2150), k(-1700, 1300, 10600)] };
+  veyra.push({ x0: ZENITH_POS[0] - 440, x1: ZENITH_POS[0] + 260, y0: ZENITH_POS[1] - 200, y1: ZENITH_POS[1] + 220, z0: ZENITH_POS[2] - 290, z1: ZENITH_POS[2] + 260 });
+  const kharuun = [['tender', k(-1550, 420, 5600)], ['lighter', k(4250, 740, 9500)], ['tender', k(-5300, 1000, 4300)], ['station', k(7550, 1150, 12500)]].map(a => hull(...a));
+  // Sundial's ring collision reaches past its hull boxes; the two witnesses are read points.
+  kharuun.push({ x0: KPOS.x + 7550 - 240, x1: KPOS.x + 7550 + 240, y0: KPOS.y + 1150, y1: KPOS.y + 1220, z0: KPOS.z + 12500 - 240, z1: KPOS.z + 12500 + 240 });
+  const points = { space: [[-3750, 1100, -3400], [-7000, 740, 3550], [1000, -600, 400]], 'kharuun-orbit': [k(-3600, 650, 8850), k(3200, 240, 7450), k(4950, -250, 5120), k(-7300, 900, 6200), k(-6000, 500, 8300), k(-4100, 850, 2150), k(-1700, 1300, 10600), k(7100, 1050, 3500), k(7800, 650, 6900)] };
   const near = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m && a.z0 < b.z1 + m && a.z1 > b.z0 - m;
   for (const [zone, rows, hulls] of [['space', VEYRA_ORBIT_PLACES, veyra], ['kharuun-orbit', KHARUUN_ORBIT_PLACES, kharuun]]) {
     for (const row of rows) {
