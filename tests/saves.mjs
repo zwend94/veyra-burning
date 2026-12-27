@@ -31,4 +31,44 @@ ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { won:
 const kept = { fac: { in: { kindling: 2 }, service: { kindling: 3 }, out: {} }, rel: { tamsin: { v: 12, seen: {} } }, arc: { kin: { end: 'council' } } };
 ok(JSON.stringify(upgrade(JSON.parse(JSON.stringify({ v: 2, story: 8, flags: kept })), ships).flags) === JSON.stringify(kept), 'faction, relationship and arc records are read back as written');
 ok(!['fac', 'rel', 'arc'].some(k => k in upgrade({ v: 2, story: 4, flags: { fac: 3, rel: 'x', arc: [] } }, ships).flags), 'damaged ones are dropped');
+const expedition = { v: 2, story: 4, last: 'ashwater', flags: { kharuun: { step: 5, rover: true, act2: { step: 3, choice: 'deal' } } } };
+const upgradedExpedition = upgrade(expedition, ships).flags.kharuun;
+ok(upgradedExpedition.step === 5 && upgradedExpedition.rover === true &&
+  JSON.stringify(upgradedExpedition.act2) === JSON.stringify(expedition.flags.kharuun.act2) &&
+  upgradedExpedition.ground.dustrunner.type === 'rover' && !expedition.flags.kharuun.ground,
+  'a prior Kharuun save keeps campaign choices and gains one compatible ground ownership record');
+const brokenWells = { ...expedition, flags: { kharuun: { step: 5, rover: true, act2: 'broken' } } };
+const fixedWells = upgrade(brokenWells, ships);
+ok(fixedWells.last === 'ashwater' && fixedWells.flags.kharuun.step === 5 && fixedWells.flags.kharuun.rover &&
+  !('act2' in fixedWells.flags.kharuun) && brokenWells.flags.kharuun.act2 === 'broken',
+  'damaged Verdant Wells state is isolated from Ashwater progress and leaves the input intact');
+ok(!('kharuun' in upgrade({ v: 2, story: 4, flags: { kharuun: [] } }, ships).flags),
+  'a malformed outer planetary state is dropped so the campaign can initialize it');
+// The local campaign uses strict integer steps and enumerated choices. A malformed
+// optional field must not strand the objective or discard valid sibling progress.
+const badStep = { v: 2, story: 4, flags: { kharuun: { step: '5', rover: true, note: 'keep', act2: { step: 3, choice: 'unknown', extra: 4 } } } };
+const repaired = upgrade(badStep, ships).flags.kharuun;
+ok(repaired.step === 0 && repaired.rover === true && repaired.note === 'keep' &&
+  repaired.act2.step === 3 && !('choice' in repaired.act2) && repaired.act2.extra === 4 &&
+  badStep.flags.kharuun.step === '5' && badStep.flags.kharuun.act2.choice === 'unknown',
+  'damaged campaign step and weir choice recover without mutating the save or its siblings');
+const emptyAct = upgrade({ ...expedition, flags: { kharuun: { step: 5, rover: true, act2: {} } } }, ships);
+ok(emptyAct.flags.kharuun.act2.step === 0 && emptyAct.flags.kharuun.step === 5,
+  'an empty optional Verdant Wells record starts at its first objective');
+const invalidMeter = upgrade({ ...expedition, flags: { kharuun: { step: 3, rover: true, choice: 'invalid' } } }, ships);
+ok(invalidMeter.flags.kharuun.step === 3 && !('choice' in invalidMeter.flags.kharuun),
+  'an invalid meter choice cannot silently advance the objective');
+const selected = upgrade({ v: 2, story: 3, ship: 'heron', owned: ['kestrel', 'kestrel'] }, ships);
+ok(JSON.stringify(selected.owned) === JSON.stringify(['kestrel', 'heron']) && !!selected.fleet.heron,
+  'an older selected hull is retained in the owned fleet, and duplicate rows are removed');
+const grounded = upgrade({ ...expedition, flags: { kharuun: { step: 5, rover: true,
+  ground: { dustrunner: { type: 'rover', park: { pos: [1, 2, 3], yaw: 0 } },
+    spare: { type: 'rover', park: { pos: ['bad', 0, 0], yaw: 0 } } } } } }, ships);
+ok(grounded.flags.kharuun.ground.dustrunner.park.pos[0] === 1 &&
+  !('park' in grounded.flags.kharuun.ground.spare) && grounded.flags.kharuun.rover,
+  'valid parking persists and damaged parking leaves its ownership intact');
+const scoped = { v: 2, story: 3, last: 'station', lastZone: 'other-orbit' };
+ls = box(); d = make(ls); d.write(1, scoped);
+ok(d.read(1).lastZone === 'other-orbit' && d.read(1).v === 2, 'scoped recovery survives a real slot round trip');
+ok(!('lastZone' in upgrade({...scoped, lastZone: 42}, ships)) && !('lastZone' in upgrade({ v: 2, story: 3, last: 'station' }, ships)), 'malformed and legacy optional scopes do not invalidate saves');
 if (bad) process.exitCode = 1;

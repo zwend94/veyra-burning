@@ -18,13 +18,13 @@ export function mapScreen(o, kit) {
   const { $, button, sub, remove, fmtDist, BLIP, stack } = kit;
   if (stack.some(s => s.kind === 'map')) return;
   const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route } = o;
-  const s = sub('map', { label: 'Map' }), space = zone === 'space', city = zone === 'city';
-  const LAY = M.LAYERS[zone] || M.LAYERS.city, multi = LAY.length > 1;
+  const s = sub('map', { label: 'Map' }), kind = M.mapKind(zone), space = kind === 'space', city = kind === 'city';
+  const LAY = M.mapLayers(zone), multi = LAY.length > 1;
   const me = player ? { x: player.x, y: player.y ?? 0, z: player.z, layer: player.layer || M.layerOf(zone, player.y ?? 0) } : null;
 
   // ---------------------------------------------------------- header: title, where you are, filters, close
   const head = $('header', '', s.el), top = $('div', 'top', head);
-  $('h2', '', top, space ? 'Space above Veyra' : zone === 'kharuun' ? 'Kharuun' : 'Veyra');
+  $('h2', '', top, o.title || (space ? 'Space above Veyra' : city ? 'Veyra' : 'Kharuun'));
   const done = () => { if (remove(s)) onClose?.(); };
   s.back = () => { if (sel) { pick(null); return; } done(); };
   button(top, 'Close', 'btn small', done);
@@ -125,20 +125,20 @@ export function mapScreen(o, kit) {
     return i;
   }
   const all = [...places.filter(p => p.x != null), ...markers.filter(m => m.x != null), ...(geo.areas || []), ...(me ? [me] : [])];
-  let content = geo.bounds || M.grow(M.boundsOf(all), space ? 2500 : zone === 'kharuun' ? 150 : 260);
-  if (zone === 'kharuun' && geo.ground) content = geo.ground.bounds;
+  let content = geo.bounds || M.grow(M.boundsOf(all), space ? 2500 : !space && !city ? 150 : 260);
+  if (!space && !city && geo.ground) content = geo.ground.bounds;
   let view = { cx: me?.x ?? 0, cz: me?.z ?? 0, k: 1 };
-  const kLim = () => { const w = cv.clientWidth || 1, h = cv.clientHeight || 1; return [M.fit(content, w, h, inset(), 10).k * .85, KMAX[zone] || 6]; };
+  const kLim = () => { const w = cv.clientWidth || 1, h = cv.clientHeight || 1; return [M.fit(content, w, h, inset(), 10).k * .85, KMAX[kind] || 6]; };
   const settle = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const [a, b] = kLim(); view = M.clampView(view, content, w, h, inset(), a, b); };
   function frame() { // on opening: the player in the middle of the open part, close enough to read the place around them
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !me) return fitAll(true);
-    const foot = (here.modeId || 'foot') === 'foot', near = foot ? NEAR[zone] : NEAR[zone] * (city ? 5 : 2.5), area = (geo.areas || []).find(a => a.id === player.place);
+    const foot = (here.modeId || 'foot') === 'foot', near = foot ? NEAR[kind] : NEAR[kind] * (city ? 5 : 2.5), area = (geo.areas || []).find(a => a.id === player.place);
     const i = inset(); view = area && city && foot ? M.fit(M.grow(area.geo.bounds, 30), w, h, i, 16) : M.fit([me.x - near, me.z - near, me.x + near, me.z + near], w, h, i, 16);
     if (!(area && city && foot)) { view.cx = me.x; view.cz = me.z; }
     const [px, py] = M.toScreen(view, w, h, i, me.x, me.z), m = 60, dx = Math.min(0, px - i.l - m) + Math.max(0, px - (w - i.r - m)), dy = Math.min(0, py - i.t - m) + Math.max(0, py - (h - i.b - m));
     view.cx += dx / view.k; view.cz += dy / view.k; settle();
   }
-  function recenter() { const w = cv.clientWidth, h = cv.clientHeight; if (!me) return; const [, kb] = kLim(); const near = M.fit([me.x - NEAR[zone], me.z - NEAR[zone], me.x + NEAR[zone], me.z + NEAR[zone]], w, h, inset(), 20).k; view = { cx: me.x, cz: me.z, k: Math.min(kb, Math.max(view.k, near * .5)) }; settle(); draw(); }
+  function recenter() { const w = cv.clientWidth, h = cv.clientHeight; if (!me) return; const [, kb] = kLim(); const near = M.fit([me.x - NEAR[kind], me.z - NEAR[kind], me.x + NEAR[kind], me.z + NEAR[kind]], w, h, inset(), 20).k; view = { cx: me.x, cz: me.z, k: Math.min(kb, Math.max(view.k, near * .5)) }; settle(); draw(); }
   function fitAll(quiet) { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const vis = [...places.filter(p => shownPlace(p) && onLayer(p)), ...markers.filter(m => shownMarker(m) && m.x != null), ...(me ? [me] : [])]; view = M.fit(vis.length > 1 ? M.boundsOf(vis) : content, w, h, inset(), 36); settle(); if (!quiet) draw(); }
   function zoomBy(f, px, py) { const w = cv.clientWidth, h = cv.clientHeight; if (px == null) [px, py] = M.mid(w, h, inset()); view = M.zoomAt(view, w, h, inset(), px, py, f); settle(); draw(); }
   function panBy(dx, dy) { view = { ...view, cx: view.cx - dx / view.k, cz: view.cz - dy / view.k }; settle(); draw(); }
@@ -213,8 +213,8 @@ export function mapScreen(o, kit) {
     const rect = (b, f, st) => { const a = X(b[0]), c = Y(b[1]), ww = (b[2] - b[0]) * k, hh = (b[3] - b[1]) * k; if (a > w || c > h || a + ww < 0 || c + hh < 0) return; if (f) { x.fillStyle = f; x.fillRect(a, c, Math.max(1, ww), Math.max(1, hh)); } if (st) { x.strokeStyle = st; x.strokeRect(a, c, ww, hh); } };
     pts = [];
     // ground
-    x.fillStyle = COL.bg[zone] || COL.bg.city; x.fillRect(0, 0, w, h);
-    if (zone === 'kharuun' && groundCanvas()) { const g = geo.ground; x.imageSmoothingEnabled = true; x.globalAlpha = .9; x.drawImage(ground, X(g.x0), Y(g.z0), g.nx * g.step * k, g.nz * g.step * k); x.globalAlpha = 1; }
+    x.fillStyle = COL.bg[kind] || COL.bg.city; x.fillRect(0, 0, w, h);
+    if (!space && !city && groundCanvas()) { const g = geo.ground; x.imageSmoothingEnabled = true; x.globalAlpha = .9; x.drawImage(ground, X(g.x0), Y(g.z0), g.nx * g.step * k, g.nz * g.step * k); x.globalAlpha = 1; }
     if (space) { x.fillStyle = 'rgba(255,233,207,.28)'; for (let i = 0; i < 180; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
     if (city) grid(x, w, h, k, X, Y);
     if (city && geo.towers && k > .035) { // the streamed city: footprints only, darker where a tower stands above the level shown
@@ -223,8 +223,8 @@ export function mapScreen(o, kit) {
       if (t.pending && again < 40) { again++; setTimeout(() => s.el.isConnected && draw(), 30); } else if (!t.pending) again = 0;
     }
     if (space) spaceScene(x, k, X, Y);
-    if (zone === 'kharuun' && geo.roads) { x.strokeStyle = 'rgba(232,196,140,.7)'; x.lineWidth = Math.max(1.2, 5 * k); x.setLineDash([]); for (const r of geo.roads) { x.beginPath(); r.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); } }
-    if (zone === 'kharuun' && geo.mesas) for (const m of geo.mesas) { x.beginPath(); x.arc(X(m.x), Y(m.z), Math.max(2, m.r * k), 0, 7); x.fillStyle = 'rgba(110,62,40,.75)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke(); }
+    if (!space && !city && geo.roads) { x.strokeStyle = 'rgba(232,196,140,.7)'; x.lineWidth = Math.max(1.2, 5 * k); x.setLineDash([]); for (const r of geo.roads) { x.beginPath(); r.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); } }
+    if (!space && !city && geo.mesas) for (const m of geo.mesas) { x.beginPath(); x.arc(X(m.x), Y(m.z), Math.max(2, m.r * k), 0, 7); x.fillStyle = 'rgba(110,62,40,.75)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke(); }
     // places: ghosts of other levels, then the level shown in full
     const areas = geo.areas || [];
     x.lineWidth = 1;

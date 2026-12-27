@@ -28,7 +28,7 @@ const api = { playerPos: () => me, onFoot: () => foot, vehicle: () => (foot ? nu
   spawnShips: (t, f, n, at, o = {}) => { const l = Array.from({ length: n }, () => target(at, f, o)); G.ents.push(...l); return l; } };
 G.api = new Proxy(api, { get: (t, k) => (k in t ? t[k] : () => null) });
 
-export function play(kind, { prefer = [], setup = noop, during = noop, max = 3000, seed = 7 } = {}) {
+export function play(kind, { prefer = [], setup = noop, during = noop, max = 3000, seed = 7, checkpoint = 0, reward } = {}) {
   G.ents.length = 0; G.vehicles = []; handles = []; log = []; pending = null; docked = null;
   Object.assign(G, { handles: [], npcs: {}, flags: {}, story: 99, zone: 'city', mode: 'foot', credits: 1000, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel' });
   R.rpgLoad(undefined);
@@ -37,7 +37,7 @@ export function play(kind, { prefer = [], setup = noop, during = noop, max = 300
   setup(G, R);
   const out = { kind, steps: [], err: null, end: null };
   try {
-    missions.start(0, { job: { kind, seed, i: 0 } });
+    missions.start(0, { job: { kind, seed, i: checkpoint, ...(reward === undefined ? {} : { reward }) } });
     const title = missions.jobTitle(); out.title = title; const c0 = G.credits; let last = '', same = 0;
     for (let t = 0; t < max && missions.jobTitle(); t++) {
       during(t, out);
@@ -66,6 +66,18 @@ for (const k of ['fac_kindling1', 'fac_kindling2', 'fac_dominion1', 'fac_dominio
 for (const [k, re, setup] of [['fac_kin1', /^Talk/, trusted], ['fac_kin1', /^Pay/], ['fac_kin1', /force/], ['fac_kin2', /^Burn/], ['fac_kin2', /^Take/], ['fac_kin3', /^They go to Varro/], ['fac_kin3', /Tamsin handle/], ['fac_kin3', /^Turn/, trusted]]) {
   const r = play(k, { prefer: [re], setup }); done(`${k} "${re.source}"`, r);
   check(`${k} "${re.source}": the choice was offered and taken`, r.steps.some(s => s.includes('chose "') && re.test(s.split('chose "')[1])), r.steps.filter(s => s.startsWith('  ')).join(' / '));
+}
+// Restoring the Quiet Exit Sump checkpoint is the explicit starting fixture for the
+// targeted browser continuation; verify real mission logic and the preserved quote here.
+{
+  const resumed = play('fac_kin1', { checkpoint: 3, reward: 355, setup: G => {
+    G.flags.arc = { kin: { at: 0, pick: { quiet: 'fight' } } };
+  } });
+  check('Quiet Exit Sump checkpoint restores suffix and pays its quote once',
+    !resumed.err && resumed.end === 'finished' && resumed.steps[0] === 'Fly the family down to the Sump' &&
+    resumed.steps.includes('Tell Tamsin they are out') && resumed.paid === 355 &&
+    K.progress().at === 1 && K.progress().pick.quiet === 'fight' && F.serviceOf('kindling') === 1,
+    JSON.stringify(resumed));
 }
 for (const [end, re, setup] of [['council', /council/], ['command', /Commander Varro/], ['accord', /accord/, trusted]]) {
   const r = play('fac_kin4', { prefer: [re], setup }); done(`fac_kin4 ending ${end}`, r);

@@ -3,17 +3,45 @@
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { roots, addProvider, setFloor } from './world.js';
-import { height, noise, SITES, KPOS, KR, KTOP } from './khland.js';
+import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
 import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
 import { createAct2 } from './khact2.js';
-import { makeRover, enterRover } from './player.js';
+import { enterRover, removeVehicle } from './player.js';
+import { makeOwnedGround, recallOwnedGround } from './ground.js';
+import { claimGround, groundRecord } from './vehicle-state.js';
+import { ROVER_HOME } from './khrover.js';
+import { registerPlanet } from './universe.js';
+import { kharuunGround } from './mapdata.js';
+import { ui } from './ui.js';
 
-let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null;
-addProvider('kharuun', (x, z, r, out) => { for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b); });
-setFloor('kharuun', height);
+let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
+const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
+let removeBoxes, removeFloor;
 
-export const PLANET = { pos: V3(KPOS.x, KPOS.y, KPOS.z), r: KR, top: KTOP, name: 'Kharuun' };
+const center = V3(KPOS.x, KPOS.y, KPOS.z);
+registerPlanet({
+  id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: 'space', top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
+  center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
+  body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
+  blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
+  load: ensureBuilt, unload: teardown, regions, chart,
+  campaign: { update, objective, marker }, relight,
+  arrive({ v, e, changeZone, banner }) {
+    changeZone('kharuun');
+    const kp = pad();
+    v.pos.set(kp.x, KTOP - 250, kp.z - 500);
+    e.x = -.4;
+    G.last = 'ashwater'; G.lastZone = 'kharuun';
+    banner('Kharuun', 'Ashwater, and the wide dry country around it');
+  },
+  depart({ v, e, changeZone, banner }) {
+    changeZone('space');
+    v.pos.set(KPOS.x, KPOS.y, KPOS.z + KR + 1500);
+    e.x = Math.max(e.x, .3);
+    banner('Kharuun orbit', 'Dust, and a long way down');
+  },
+});
 // the planet as seen from orbit: banded sand and dark basins, always in the space scene
 function globe() {
   const geo = new THREE.IcosahedronGeometry(KR, 24), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -25,30 +53,76 @@ function globe() {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
-  m.position.copy(PLANET.pos); return m;
+  m.position.copy(center); return m;
 }
 roots.space.add(globe());
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
 
+function chart() {
+  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
+  if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
+    z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
+  return { places, geo: { ground: kharuunGround(), roads: ROADS, mesas: MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) } };
+}
+
+function regions() {
+  const place = (id, name, blurb, pos, pad, spawn, seed) => ({
+    id, name, blurb, zone: 'kharuun', x: pos.x, y: pos.y, z: pos.z, pos,
+    pads: [pad], spots: { spawn }, nodes: [], links: [], boxes: [], npcs: [], lamps: [], seed,
+  });
+  const kp = pad();
+  return [
+    place('ashwater', 'Ashwater', 'A frontier spaceport on a thirsty world.', kp.clone(), kp, spawn(), 909),
+    place('wells', 'Verdant Wells', 'Terraced farms fed by one spring, and the steward who counts the water.',
+      V3(SITES.wells.x, 0, SITES.wells.z), V3(SITES.wpad.x, 0, SITES.wpad.z), V3(SITES.wspawn.x, 0, SITES.wspawn.z), 910),
+  ];
+}
+
+function spawnRover() {
+  claimGround(G.flags, ROVER_OWNER.planet, ROVER_OWNER.id, 'rover');
+  rover = makeOwnedGround('rover', 'kharuun', ROVER_OWNER, ROVER_HOME);
+  if (!rover) return;
+  G.flags.kharuun.rover = true; // earlier format-2 saves still understand the key
+  rover.rover = true;
+  boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6,
+    label: 'Board the Dustrunner', f: () => enterRover(rover) });
+  recallHandle = G.api.interact({ zone: 'kharuun', pos: V3(22, 0, -24), r: 3.3,
+    label: 'Recall your ground vehicle', f: () => {
+      if (recallOwnedGround(rover, ROVER_HOME)) { G.api.save(); ui.toast('Dustrunner returned to the yard.', 'good'); }
+      else ui.toast('The yard is not clear yet.', 'info');
+    } });
+}
+const hasRover = F => F.rover === true || groundRecord(G.flags, ROVER_OWNER.planet, ROVER_OWNER.id)?.type === 'rover';
+function syncRoverPrompts() {
+  if (!rover || !boardHandle || !recallHandle) return;
+  if (rover.parked) boardHandle.pos.copy(rover.pos); else boardHandle.pos.set(1e6, 0, 1e6);
+  if (rover.parked && Math.hypot(rover.pos.x - ROVER_HOME.pos[0], rover.pos.z - ROVER_HOME.pos[2]) > 8) recallHandle.pos.set(22, 0, -24);
+  else recallHandle.pos.set(1e6, 0, 1e6);
+}
 export function ensureBuilt() {
   if (built) return; built = true;
   scene = buildScene(); roots.kharuun.add(scene.group); boxes = scene.boxes;
+  removeBoxes = addProvider('kharuun', (x, z, r, out) => {
+    for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
+  });
+  removeFloor = setFloor('kharuun', height);
   act2 = createAct2(); story = createStory({ hadda: () => act2?.hadda() });
   const F = G.flags.kharuun ||= { step: 0 };
-  if (F.rover) { rover = makeRover(V3(16, 0, -27), -1.6); boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6, label: 'Board the Dustrunner', f: () => enterRover(rover) }); }
+  if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
+  removeBoxes(); removeFloor();
   story?.dispose(); story = null; act2?.dispose(); act2 = null; scene?.dispose(); scene = null; boxes = [];
-  boardHandle?.remove(); boardHandle = null; if (rover) { rover.group.removeFromParent(); const i = G.vehicles.indexOf(rover); if (i >= 0) G.vehicles.splice(i, 1); rover = null; }
+  boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
   if (!built) return; scene.update(dt, cam, G.time); story.update(dt); act2.update(dt); scene.water.visible = G.flags.kharuun?.step >= 5;   // the line runs again
   const F = G.flags.kharuun;
-  if (F.rover && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); rover = makeRover(V3(16, 0, -27), -1.6); boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6, label: 'Board the Dustrunner', f: () => enterRover(rover) }); }
-  if (rover && boardHandle) { if (rover.parked) boardHandle.pos.copy(rover.pos); else boardHandle.pos.set(1e6, 0, 1e6); }
+  if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
+  syncRoverPrompts();
 }
 // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
 export function relight(env, lights, scene3, low) { return built ? scene.light(env, lights, scene3, low) : 1; }

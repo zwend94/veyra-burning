@@ -2,6 +2,27 @@
 
 Newest first. "Live" means on `main`.
 
+## Unreleased in PR #57
+
+- Preserve independent contract bonus eligibility across faction changes and format 2 save reloads.
+- Register Veyra and Kharuun travel destinations, atmospheric transitions and surface lifecycle callbacks. Add travel smoke coverage and update test fixtures.
+- Reconcile the active documentation and move superseded handoffs and local-model instructions to the archive. See [QA_REPORT.md](QA_REPORT.md#consolidated-development-pr-57) for verification.
+
+- Preserve Kharuun Acts 1–2 campaign state and payouts, format-2 scoped recovery destinations, independent orbit registration and public/faction-aware fleet offer foundations.
+- Share ground vehicle factory, ownership, parking and recall; preserve restored rovers during aircraft recovery and dispose their private model resources.
+- Bound city descriptor caches, retain facade detail only when rendered nearby, and release city caches on departure; deterministic seed and collision parity preserved.
+- Add unmounted road strip, mesh batch and portal-cut tools and verify the surveyed Footings–Undercroft proposal. No new road geometry or portal openings.
+- Final stabilization: all 29 deterministic jobs passed; browser/gameplay and hardware budgets pending. Feature work moves to `feature/connected-world`; PR #57 remains draft and frozen except verified release fixes. Nothing released to main.
+
+## Merged since PR #46
+
+- PR #47 integrated the Living RPG factions, progression, Kindling storyline and relationship prototype.
+- PR #48 integrated geographic map layers, route guidance and touch map controls.
+- PRs #50 and #52 added contextual opening tips, the early Court-form choice and open-city transition, and fixed orbital retry and onboarding defects.
+- PR #53 added Left Ctrl as an alternative primary-fire input.
+- PRs #54 and #55 added explicit testing tiers and persisted compact suite summaries.
+- PR #56 merged the initial collapsible objective tracker. The adaptive HUD and major first-time player acceptance remain open.
+
 ## 2026-12-25, live: no lift waypoint at the start of a new game (pull request 46)
 
 A new game no longer shows a lift waypoint in Halden Terrace. Lift doors are marked only in districts below street level (`js/liftmarks.js`): the Sump, Keelside, the Silt, the Undercroft, the Footings and the deep levels mark the same doors as before; Halden's freight lift top to Stillwater is no longer marked. Mission waypoints and the lifts are unchanged. New checks: `tests/liftmarks.mjs` (passed) and `tests/liftmarks.cjs` (browser, not run). Released at the user's word without a full suite run or a browser run.
@@ -16,7 +37,7 @@ Brought the three unmerged graphics branches onto `main` (`orbital-visuals` and 
 
 Verified on the merged code: syntax check, `quality.cjs` (all three settings, no shader errors), `budget.cjs` (no new failure beyond the desktop heap overage already on `main`: 272.8 MB vs the 245 MB limit, up from 256.5 MB before this merge, by the same margin already recorded for the Halden prototype), `flight.cjs`, `opening.cjs`, `kharuun.cjs`, `commerce.mjs`, `catalog.mjs`, `shop.cjs` — all pass. **The full suite was started but not run to completion before this release, at the user's explicit word, overriding the usual rule to run it first.** Partial results before it was stopped (28 of the suite's jobs): all passed except `gfx-2` (`rain-flight` draw calls at their limit, a pre-existing intermittent failure already recorded in QA_REPORT.md). Not run: the rest of the suite, a real phone or gamepad, independent QA.
 
-## 2026-12-25, branch `claude/underground-wildlife-17981742937978` (not on `main` yet): underworld atmosphere and wild animals
+## 2026-12-25, branch `claude/underground-wildlife-17981742937978` (subsequently integrated): underworld atmosphere and wild animals
 
 - Sound: a fourth ambient bed, `underworld` (low pump hum, seeping water, slow pipe-creak), chosen in `arrive()` and `spawnAt()` for any `under` or `floor` place; four new effects (`drip`, `skitter`, `growl`, `bite`) in `js/audio.js`.
 - Wild animals (`js/wildlife.js`, original species), only in the Footings, the Undercroft's deep levels (Sumpward Reach, Culvert Cross, Stillwater) and the Deeps: lamp-moths (harmless, scatter from the player), gutter-skitters (bolt when approached), and drain-hounds (`kind: 'beast'` in `G.ents`: rest, watch, warn, charge, bite for 9, break off; 55 hull, 14 xp). Made fresh on each visit; nothing new is saved.
@@ -59,7 +80,7 @@ Also fixed: on Kharuun the map listed Veyra's places and sold sky-taxis to them.
 
 ## 2026-12-24, live: Kharuun, a second planet (prototype, pull request 37)
 
-A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. Full account, including what was and was not tested, in `HANDOFF.md` ("Kharuun") and `docs/KHARUUN.md`. Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
+A second planet prototype: Ashwater, a frontier spaceport, and the desert around it, reached from Veyra through the existing skip-drive/orbit mechanic. One settlement, one procedural desert region, three named NPCs, one merchant, one ground vehicle (the Dustrunner, a new `drive` player mode), one introductory mission. See [Kharuun’s design](docs/KHARUUN.md) and [QA evidence](QA_REPORT.md). Released at the user's word without a passing full suite run; what was run is in `QA_REPORT.md`.
 
 Fixed after release: a ship can land in Ashwater (its people's prompts no longer replace Land), the planet shows from orbit, the map has an edge, and dying in the scavenger fight no longer counts as winning it.
 
@@ -126,7 +147,7 @@ Released at the user's request before a full suite run on this code; what was ru
 - Tests: `silt`, `trade`, `character`, `loose`, `encounters`, `npc`, `silencer`, `safehouse`, `garage`, `duel`, `hangar`, `aloft` repaired; weak checks in `deeps`, `quests`, `deeplevels` and `interiors` made stricter; new `tests/tour.cjs` for screenshots.
 - Four agents may run at once.
 
-## Unreleased
+## Earlier documentation and tooling checkpoint
 
 - Licensed asset files allowed under `assets/` (none added yet); the asset researcher can download them; three agents may run at once. No game code changed.
 - Documentation reconciled: one hierarchy, superseded plans moved to `docs/archive/`, commercial and visual documents split out, obsolete branch references removed. No game code changed.

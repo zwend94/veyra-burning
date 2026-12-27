@@ -33,7 +33,7 @@ const { open } = require('./lib.cjs'), path = require('path');
 
     const take = await p.evaluate(async () => {
       await H.talk('tamsin'); const w = await H.click(/Faction work/), t = await H.click(/Take the job/); H.run(.5);
-      return { w, t, title: VB.missions.jobTitle(), objective: VB.missions.jobObjective()?.text };
+      return { w, t, title: VB.missions.jobTitle(), objective: VB.missions.jobObjective()?.text, reward: VB.missions.jobState()?.reward };
     });
     ok(take.title === 'Dead drops', `a contract is offered and taken ${JSON.stringify(take)}`);
 
@@ -44,12 +44,17 @@ const { open } = require('./lib.cjs'), path = require('path');
       if (mark) VB.spawnAt(G.places.filter(q => q.zone === 'city' && !q.under).sort((a, c) => a.pos.distanceTo(mark.pos) - c.pos.distanceTo(mark.pos))[0].id); // shortcut: travel
       H.run(1); await H.wait(300);
       const drops = G.handles.filter(h => h.label === 'Open the drop').map(h => ({ x: h.pos.x, y: h.pos.y, z: h.pos.z }));
+      const balance = G.credits;
       let got = 0; for (const d of drops) { if (await H.use(d, /Open the drop/)) got++; }
       H.run(1); const heat = G.heat, text = VB.missions.jobObjective()?.text;
       G.api.clearHeat(); H.run(1); // shortcut: the chase
-      return { to: G.api.dockedAt(), drops: drops.length, got, heat, text, after: VB.missions.jobTitle(), service: G.flags.fac.service.kindling, standing: G.rpg.standing.kindling };
+      const paid = G.credits - balance; H.run(2);
+      return { to: G.api.dockedAt(), drops: drops.length, got, heat, text, after: VB.missions.jobTitle(), service: G.flags.fac.service.kindling, standing: G.rpg.standing.kindling, paid, paidAfter: G.credits - balance };
     });
     ok(work.drops === 3 && work.got === 3 && work.heat > 0 && !work.after && work.service === 1, `the drops are emptied by hand and the contract counts ${JSON.stringify(work)}`);
+
+    ok(take.reward > 0 && work.paid === take.reward && work.paidAfter === take.reward,
+      `the exact quoted contract reward is paid once (${work.paid} of ${take.reward})`);
 
     const promo = await p.evaluate(async () => {
       const { G } = VB; VB.spawnAt('halden'); H.run(1);
@@ -110,7 +115,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     await p.click('.char [data-k="close"]'); await playing();
 
     await p.evaluate(() => { VB.G.api.save(); });
-    await p.reload(); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
+    await p.reload({ waitUntil: 'commit' }); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
     // a slot list may sit between Continue and the game
     if (await p.locator('.slots button').count()) await p.locator('.slots button').first().click();
     await playing(); await inject();

@@ -7,6 +7,8 @@ const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => (k
 Object.assign(globalThis, { document: any(), window: globalThis, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, matchMedia: () => ({ matches: false, addEventListener: noop }), requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
 const { G, V3 } = await import('../js/core.js');
 const { missions } = await import('../js/missions.js');
+const { registerPlanet } = await import('../js/universe.js');
+registerPlanet({ zone: 'kharuun', campaign: {} });
 const combat = await import('../js/combat.js');
 
 let bad = 0, me = V3(0, 0, 0);
@@ -41,6 +43,45 @@ function run(kind, away) {
   check(`${kind}: paid once`, G.credits === paid);
 }
 for (const kind of ['thugs', 'scrappers', 'relay', 'convoy']) for (const away of ['zone', 'kharuun']) run(kind, away);
+
+// Heat can expire while a player is approaching a required fight. Only patrol aggression clears.
+{
+  combat.clearZone();
+  Object.assign(G, { flags: {}, story: 99, zone: 'city', mode: 'foot', credits: 0, rep: 0, heat: 2 });
+  missions.start(0, { job: { kind: 'thugs', seed: 7, i: 0 } });
+  me = missions.markers().find(m => m.kind === 'job').pos.clone();
+  tick();
+  const foes = live(), witness = target(me, 'dominion');
+  witness.angry = true;
+  G.ents.push(witness);
+  combat.clearHeat();
+  check('clearing heat keeps objective troops angry and calms unrelated aggression',
+    G.heat === 0 && foes.length > 0 && foes.every(e => e.angry) && !witness.angry);
+}
+
+// A reload after leaving a faction must not turn an enlisted contract into independent work.
+function completeWithMembershipReload(memberAtAcceptance, reload, repAfterAcceptance = 0) {
+  combat.clearZone();
+  const fac = memberAtAcceptance ? { in: { kindling: 1 } } : {};
+  Object.assign(G, { flags: { fac }, story: 99, zone: 'city', mode: 'foot', credits: 0, rep: 0 });
+  missions.start(0, { job: { kind: 'thugs', seed: 7, i: 0 } });
+  const saved = JSON.parse(JSON.stringify(missions.jobState()));
+  G.flags.fac.in = {};
+  G.rep = repAfterAcceptance;
+  if (reload) missions.start(0, { job: saved });
+  me = missions.markers().find(m => m.kind === 'job').pos.clone();
+  tick(); beat(live()); tick();
+  return G.credits;
+}
+const enlistedPay = completeWithMembershipReload(true, false);
+check('reload after resigning preserves enlisted contract pay',
+  enlistedPay > 0 && completeWithMembershipReload(true, true) === enlistedPay);
+const independentPay = completeWithMembershipReload(false, false);
+check('reload preserves the independent bonus for eligible contracts',
+  independentPay > enlistedPay && completeWithMembershipReload(false, true) === independentPay);
+
+check('reload after a reputation change preserves the accepted contract reward',
+  completeWithMembershipReload(false, true, 50) === completeWithMembershipReload(false, false, 50));
 
 // the Kindling hauler: a trip to Kharuun after its escort is up must not decide "burn"
 {

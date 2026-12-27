@@ -1,17 +1,35 @@
 // Collision world: every solid thing is an axis-aligned box, streamed from providers per zone.
 import { THREE, G, V3 } from './core.js';
 
-export const roots = { city: new THREE.Group(), space: new THREE.Group(), kharuun: new THREE.Group() };
-const providers = { city: [], space: [], kharuun: [] };   // fn(x,z,r,out)
-export const addProvider = (zone, fn) => providers[zone].push(fn);
-const floors = {};   // zone -> height(x,z): open ground that everything collides with, besides the boxes (a planet's terrain)
-export const setFloor = (zone, fn) => { floors[zone] = fn; };
+export const roots = Object.create(null);
+export const zoneRoot = zone => roots[zone] ??= new THREE.Group();
+for (const zone of ['city', 'space', 'kharuun']) zoneRoot(zone);
+
+const providers = new Map(), floors = new Map(), globalProviders = [];
+export function addProvider(zone, fn) {
+  let list = providers.get(zone);
+  if (!list) providers.set(zone, list = []);
+  const provider = (...args) => fn(...args);
+  list.push(provider);
+  return () => {
+    const index = list.indexOf(provider);
+    if (index >= 0) list.splice(index, 1);
+  };
+}
+export const addWorldProvider = fn => globalProviders.push(fn);
+export function setFloor(zone, fn) {
+  const entry = { height: fn };
+  floors.set(zone, entry);
+  return () => { if (floors.get(zone) === entry) floors.delete(zone); };
+}
+const zoneFloor = () => floors.get(G.zone)?.height;
 
 const pool = [[], [], [], [], [], []]; let pi = 0;
 // All boxes overlapping the cube (x,y,z)±r (vertical half-extent ry). Returned array is recycled after a few calls.
 export function solid(x, y, z, r, ry = r) {
   const cand = pool[pi = (pi + 1) % pool.length]; cand.length = 0;
-  for (const f of providers[G.zone]) f(x, z, r, cand);
+  for (const f of globalProviders) f(G.zone, x, z, r, cand);
+  for (const f of providers.get(G.zone) || []) f(x, z, r, cand);
   let n = 0;
   for (let i = 0; i < cand.length; i++) {
     const b = cand[i];
@@ -40,7 +58,8 @@ const _d = V3();
 export function raycast(o, d, max) {
   const h = max / 2 + 1;
   const hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
-  return floors[G.zone] ? Math.min(hit, rayFloor(floors[G.zone], o, d, Math.min(max, hit), hit)) : hit;
+  const floor = zoneFloor();
+  return floor ? Math.min(hit, rayFloor(floor, o, d, Math.min(max, hit), hit)) : hit;
 }
 function rayFloor(f, o, d, max, miss) {
   const under = t => o.y + d.y * t < f(o.x + d.x * t, o.z + d.z * t), step = Math.max(2, max / 100);
@@ -58,7 +77,7 @@ export function lineClear(a, b) {
 }
 // Highest surface at or below y
 export function groundAt(x, y, z, r = 0.3) {
-  const s = solid(x, y - 1000, z, r, 1000.6), f = floors[G.zone]; let g = f ? f(x, z) : G.zone === 'city' ? -900 : -Infinity;
+  const s = solid(x, y - 1000, z, r, 1000.6), f = zoneFloor(); let g = f ? f(x, z) : G.zone === 'city' ? -900 : -Infinity;
   for (const b of s) if (b.y1 <= y + 0.6 && b.y1 > g && !b.foot && !b.noland) g = b.y1;
   return g;
 }
@@ -86,11 +105,11 @@ export function moveBody(b, dt) {
       if (b.v.y <= 0) { b.p.y = k.y1; b.land = Math.max(b.land || 0, -b.v.y); b.v.y = 0; b.ground = true; }
       else { b.p.y = k.y0 - b.h - 1e-3; b.v.y = 0; }
     }
-    const floor = floors[G.zone];
+    const floor = zoneFloor();
     if (floor) { const y = floor(b.p.x, b.p.z); if (b.p.y <= y) { b.p.y = y; if (b.v.y <= 0) { b.land = Math.max(b.land || 0, -b.v.y); b.v.y = 0; b.ground = true; } } }
   }
   if (!b.ground && wasGround && b.v.y <= 0) {   // stick to small steps going down
-    const floor = floors[G.zone];
+    const floor = zoneFloor();
     if (floor) { const y = floor(b.p.x, b.p.z); if (b.p.y - y >= 0 && b.p.y - y < 0.55) { b.p.y = y; b.v.y = 0; b.ground = true; } }
     for (const k of boxes) if (b.p.x + b.w > k.x0 && b.p.x - b.w < k.x1 && b.p.z + b.w > k.z0 && b.p.z - b.w < k.z1 && b.p.y - k.y1 >= 0 && b.p.y - k.y1 < 0.55) { b.p.y = k.y1; b.v.y = 0; b.ground = true; }
   }
@@ -113,7 +132,7 @@ export function pushOut(p, r) {
     if (dep <= 0) continue;
     p.addScaledVector(_n, dep); if (dep > _hit.depth) { _hit.depth = dep; _hit.n.copy(_n); }
   }
-  const floor = floors[G.zone];
+  const floor = zoneFloor();
   if (floor) { const dep = floor(p.x, p.z) - (p.y - r); if (dep > 0) { p.y += dep; if (dep > _hit.depth) { _hit.depth = dep; _hit.n.set(0, 1, 0); } } }
   return _hit.depth > 0 ? _hit : null;
 }

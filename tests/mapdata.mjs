@@ -9,6 +9,15 @@ class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = { setProperty: (k, v) => { this.style[k] = v; } }; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = ''; this.hidden = false;
     this.classList = { add: c => { if (!this.classList.contains(c)) this.className = (this.className + ' ' + c).trim(); }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => { on ??= !this.classList.contains(c); on ? this.classList.add(c) : this.classList.remove(c); return on; }, contains: c => this.className.split(' ').includes(c) }; }
   appendChild(c) { c.remove?.(); c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
   append(...cs) { for (const c of cs) this.appendChild(c); }
   prepend(...cs) { for (const c of [...cs].reverse()) { c.remove(); c.parent = this; this.children.unshift(c); } }
   remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
@@ -47,6 +56,35 @@ const imp = p => import(new URL('js/' + p, root));
 const { G, V3 } = await imp('core.js'), Wd = await imp('world.js'), C = await imp('city.js'), { DISTRICTS, buildDistrict } = await imp('districts.js'), { linkNodes } = await imp('crowd.js');
 const M = await imp('mapdata.js'), KH = await imp('khland.js');
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+
+// Orbital charts and atmospheric entry share a registered destination.
+const { registerPlanet, registerOrbit, orbitFor, localCampaignFor, surfaceFor, destinationsFrom, descentTarget } = await imp('universe.js');
+const destination = { zone: 'test-surface', orbit: 'test-orbit', center: V3(100, 0, 0), entryRadius: 30, point: V3(150, 0, 0), skipRadius: 12 };
+const orbitalCampaign = { update() {} };
+const registeredOrbit = { zone: 'test-orbit', campaign: orbitalCampaign };
+registerOrbit(registeredOrbit);
+registerPlanet(destination);
+ok(orbitFor('test-orbit') === registeredOrbit && localCampaignFor('test-orbit') === orbitalCampaign &&
+  !localCampaignFor('test-surface'), 'orbital zones dispatch their own campaigns');
+const previousZone = G.zone;
+G.zone = 'test-orbit';
+const clearOriginalFloor = Wd.setFloor(G.zone, () => 20);
+const clearFloor = Wd.setFloor(G.zone, () => 25);
+clearOriginalFloor();
+const clearBoxes = Wd.addProvider(G.zone, (x, z, r, out) => out.push({ x0: -2, x1: 2, y0: 25, y1: 27, z0: -2, z1: 2 }));
+ok(Wd.zoneRoot(G.zone) === Wd.zoneRoot(G.zone) && Wd.groundAt(20, 30, 20) === 25 &&
+  Wd.solid(0, 26, 0, .5).length === 1 && M.layerOf(G.zone, 25) === 'orbit',
+  'registered zones get independent roots, terrain, collision and orbital map layers');
+clearBoxes(); clearFloor();
+ok(Wd.groundAt(20, 30, 20) === -Infinity && !Wd.solid(0, 26, 0, .5).length,
+  'departing environments can remove their terrain and collision registrations');
+G.zone = previousZone;
+ok(surfaceFor('test-surface') === destination && destinationsFrom('test-orbit')[0] === destination,
+  'orbit maps and surface lookups use the same registered planet');
+ok(descentTarget('test-orbit', V3(129, 0, 0)) === destination &&
+  descentTarget('test-orbit', V3(130, 0, 0)) === null &&
+  descentTarget('other-orbit', destination.center) === null,
+  'descent uses the registered physical boundary in the correct orbit');
 
 // ---- layers
 ok(M.layerOf('city', 4750) === 'high' && M.layerOf('city', 150) === 'elevated' && M.layerOf('city', 0) === 'street' && M.layerOf('city', -480) === 'under' && M.layerOf('city', -848) === 'under' && M.layerOf('city', -899) === 'footings', 'height bands: platforms aloft, raised districts, Halden, the Sump and deep levels, the Footings');

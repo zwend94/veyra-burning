@@ -321,7 +321,7 @@ function troopAI(e, dt) {
 // Patrols hunt by sight. Break line of sight and they search where they last saw you, then give up.
 let calm = 0, wave = 0, look = 0; const HIDE = 2.5; G.hunt = V3(); G.hidden = false;
 export function addHeat(n) { if (G.zone !== 'city') return; const o = Math.ceil(G.heat); G.heat = clamp(G.heat + n, 0, 5); if (n > 0) { calm = 0; G.hidden = false; G.hunt.copy(G.player.pos); } if (Math.ceil(G.heat) > o) { audio.sfx('heat'); if (o === 0) ui.toast('The Dominion is looking for you', 'bad'); } }
-export function clearHeat() { G.heat = 0; G.hidden = false; calm = 0; removeEnts(G.ents.filter(e => e.heatSpawn)); for (const e of G.ents) e.angry = false; }
+export function clearHeat() { G.heat = 0; G.hidden = false; calm = 0; removeEnts(G.ents.filter(e => e.heatSpawn)); for (const e of G.ents) e.angry = !!e.missionAngry; }
 // Pick up a saved wanted level: patrols are already searching around the hero, who has a head start before the first new one
 export function resumeHeat(n) { G.heat = n; G.hidden = true; calm = HIDE; wave = 10; G.hunt.copy(G.player.pos); }
 const sees = (e, p, air) => { const d = e.pos.distanceTo(p.pos); return d < (air ? 110 : 8) || d < (air ? (G.cover > G.time ? 330 : 950) : 48) * (1 - .35 * (env.rain || 0)) && lineClear(e.pos, p.pos); };

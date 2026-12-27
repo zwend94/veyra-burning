@@ -115,7 +115,7 @@ require('./lib.cjs').run(async p => {
   await p.go(() => VB.G.api.save());
 
   // 6: a reload keeps the act, then the terms go to Hadda
-  await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   await p.click('text=Continue'); await wait(600); await addBot();
   const rs = await p.go(() => ({ zone: VB.G.zone, step: VB.G.flags.kharuun?.act2?.step, choice: VB.G.flags.kharuun?.act2?.choice, place: VB.G.api.placeAt(VB.P.pos)?.id }));
   p.ok(rs.zone === 'kharuun' && rs.step === 5 && rs.place === 'wells', 'a reload keeps Act 2 at Verdant Wells: ' + JSON.stringify(rs));

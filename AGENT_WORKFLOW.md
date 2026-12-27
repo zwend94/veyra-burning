@@ -63,6 +63,8 @@ Use at most three browsers across the lead and all agents. Browser suites use up
 
 ## Testing tiers
 
+For documentation-only changes, review the diff, links, referenced paths and milestone dependencies. Reuse existing gameplay evidence. Run the tiers below when verifying code or gameplay changes or a release.
+
 - **Tier 1, routine development.** Run `node tests/suite.cjs --tier=1 node-rover --json`, replacing `node-rover` with the relevant Node and deterministic regression job prefixes. Tier 1 always includes syntax. Calling the suite without arguments runs syntax alone.
 - **Tier 2, gameplay integration.** Run explicit browser job prefixes, for example `node tests/suite.cjs --tier=2 primary-fire onboarding-phone --json`. Cover the changed systems through input and include desktop and mobile where relevant. Capture screenshots when visual evidence is needed. Leave optional capture switches off otherwise and preserve capture steps that a test uses for verification.
 - **Tier 3, release verification.** Run `node tests/suite.cjs --tier=3 --json` against the baseline before release approval. The full suite includes campaign playthroughs, browser coverage and desktop and mobile budgets. Complete any outstanding release checks that require suitable hardware. Run Tier 3 explicitly for release work. Baseline updates require an explicit `--accept` and clean results under the existing protections.

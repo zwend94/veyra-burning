@@ -96,13 +96,25 @@ const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
 
 // ------------------------------------------------------------ chunk generation
 // The extra entries clear the blocks over the Silt and the Undercroft (js/silt.js, js/deeps.js), which are not in DISTRICTS: adding them there would shift the skyline around them
-const cache = new Map(), dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }].map(d => [d.cx + ',' + d.cz, d]));
+const cache = new Map(), detailCache = new Map(), BASE_CACHE_LIMIT = 1024, DETAIL_CACHE_LIMIT = 48, dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }].map(d => [d.cx + ',' + d.cz, d]));
 const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
-export function chunk(ix, iz) {
-  const key = ix * 100003 + iz; let c = cache.get(key); if (c) return c;
-  c = { i: [], boxes: [], ads: [], d: [], h: [] }; cache.set(key, c);
-  if (cache.size > 4200) cache.delete(cache.keys().next().value);
+// Render detail is only used in the closest 21 cells at quality 2, and never
+// at quality 0. Keep its descriptors out of the collision/map and skyline cache.
+const getRecent = (m, k) => { const v = m.get(k); if (v) { m.delete(k); m.set(k, v); } return v; };
+const retain = (m, k, v, limit) => { m.set(k, v); if (m.size > limit) m.delete(m.keys().next().value); };
+export function cityCacheStats() { return { base: cache.size, detail: detailCache.size, baseLimit: BASE_CACHE_LIMIT, detailLimit: DETAIL_CACHE_LIMIT }; }
+export function chunk(ix, iz, detail = false) {
+  const key = ix + ',' + iz;
+  let c = getRecent(cache, key), d = detail ? getRecent(detailCache, key) : null;
+  if (c && (!detail || d)) return detail ? { ...c, d } : c;
+  const generated = generateChunk(ix, iz, detail);
+  if (detail) { d = generated.d; retain(detailCache, key, d, DETAIL_CACHE_LIMIT); }
+  if (!c) { c = { ...generated, d: [] }; retain(cache, key, c, BASE_CACHE_LIMIT); }
+  return detail ? { ...c, d } : c;
+}
+function generateChunk(ix, iz, detail) {
+  const c = { i: [], boxes: [], ads: [], d: [], h: [] };
   const r = rng(hash2(ix, iz)), X = (ix + 0.5) * CH, Z = (iz + 0.5) * CH;
   if (dset.has(ix + ',' + iz)) return c;
   const add = (s, x, y, z, w, h, d, col, solidf = 1) => {
@@ -118,7 +130,7 @@ export function chunk(ix, iz) {
     if (r() < .3) { const e = .5, W = Math.min(w, d) * .5; for (const s of [-1, 1]) { add('glow', x + s * W / 2, y + .05, z, e, .3, W, 0x47e6d8, 0); add('glow', x, y + .05, z + s * W / 2, W, .3, e, 0x47e6d8, 0); } }
   };
   // facade detail uses its own random stream so the towers themselves never move
-  const q = rng(hash2(ix + 911, iz - 377)), D = (...a) => c.d.push(a), TR = [0x4a5058, 0x6a5a4c, 0x7a848a, 0x54484a, 0x8a7a66], NE = [0xff7a3a, 0x43e0d4, 0xff4f86, 0xffc65a, 0x8f7bff];
+  const q = rng(hash2(ix + 911, iz - 377)), D = detail ? (...a) => c.d.push(a) : () => {}, TR = [0x4a5058, 0x6a5a4c, 0x7a848a, 0x54484a, 0x8a7a66], NE = [0xff7a3a, 0x43e0d4, 0xff4f86, 0xffc65a, 0x8f7bff];
   const dress = (x, z, w, d, y0, y1) => {
     const lo = Math.max(y0, -240), H = y1 - lo; if (H < 16 || w < 18) return; const tc = TR[Math.floor(q() * 5)], gap = Math.max(24 + q() * 30, H / 9);
     for (let y = lo + gap * q(), n = 0; y < y1 - 6 && n < 9; y += gap * (.8 + q() * .6), n++) D(0, x, y, z, w + 1.8, 1.1, d + 1.8, tc);
@@ -196,14 +208,19 @@ root.add(floorMesh);
 
 const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternion(), _up = V3(0, 1, 0), _p = V3(), _s = V3();
 let last = '', job = null;
+export function releaseCityChunks() {
+  cache.clear(); detailCache.clear(); last = ''; job = null;
+  // Meshes are shared across zones and rebuilt in-place on return; no disposal
+  // of shared geometry/materials or renderer state is necessary here.
+}
 function* rebuild(cx, cz, R) {
   const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = G.quality === 0 ? -1 : G.quality === 1 ? 2 : 5;
   for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R + 2) order.push([i * i + j * j, i, j]);
   order.sort((a, b) => a[0] - b[0]);
-  for (const [, i, j] of order) chunk(cx + i, cz + j), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
+  for (const [d2, i, j] of order) chunk(cx + i, cz + j, d2 <= DR), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
   // commit in one go so nothing flickers
   for (const [d2, i, j] of order) {
-    const c = chunk(cx + i, cz + j);
+    const c = chunk(cx + i, cz + j, d2 <= DR);
     for (const [s, x, y, z, w, h, d, col] of c.i) {
       if (d2 > 60 && (w < 3 || h < 12)) continue;
       const k = n[s]; if (k >= CAP[s]) continue; n[s]++;

@@ -5,8 +5,14 @@
 // to whoever offers a job teleports; one death is forced; the second ending replays only the finale with
 // Tamsin's trust and the floor's standing set.
 const { open } = require('./lib.cjs'), path = require('path');
+// Optional named checkpoint: prior browser evidence reached the Sump objective.
+// The default still exercises the entire arc, including the clerk and guards.
+const fromSump = process.argv.includes('--from-sump');
+const quietOnly = process.argv.includes('--quiet-exit-only');
 (async () => {
-  const [b, p] = await open(); let bad = 0;
+  const [b, p] = await open(fromSump ? { init: [() => {
+    localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
+  }] } : {}); let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
   const boot = () => p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   const inject = async () => {
@@ -15,6 +21,9 @@ const { open } = require('./lib.cjs'), path = require('path');
     await p.addScriptTag({ path: path.join(__dirname, 'talkkit.js') }); await p.waitForFunction(() => window.H, null, { polling: 50 });
     await p.evaluate(async () => {
       const pilot = await PILOT; pilot.T.careful = true;
+      // The clerk and guards can land on opposite sides of the same Court deck.
+      // Follow its walk graph instead of boarding just because the target is over 230 m away.
+      pilot.T.sameDistrictRange = Math.hypot(312, 312);
       // the pilot follows the story's marker and objective; here it follows the job's
       B.mk = () => VB.missions.markers().find(m => m.kind === 'job');
       B.obj = () => { const q = VB.missions.jobObjective(); return q ? q.text + (q.sub ? ' [' + q.sub + ']' : '') : ''; };
@@ -65,10 +74,39 @@ const { open } = require('./lib.cjs'), path = require('path');
     // ---- 1: Quiet Exit, the loud way
     const t1 = await p.evaluate(() => A.take('tamsin', /Quiet Exit/));
     ok(t1.title === 'Quiet Exit', `Tamsin offers the first job ${JSON.stringify(t1)}`);
-    const m1 = await p.evaluate(() => A.drive([/Take the file by force/, /Are they all right|Good\./]));
-    const s1 = await state(), r1 = await p.evaluate(() => A.rel('tamsin')); // +4 for joining, -4 for the noise
-    ok(m1.done && s1.at === 1 && s1.pick.quiet === 'fight' && r1 === 0 && m1.seen.includes('Get through the Court guards'), `the family is fought out and Tamsin remembers how ${JSON.stringify({ m1, r1 })}`);
-    ok(m1.options.some(t => /^\(off\).*Talk them out/.test(t)) && m1.options.some(t => /Pay to lose/.test(t)), 'the other ways through are offered, the unmet one shut');
+    if (fromSump) {
+      // Named fixture shortcut: restore the job's real fourth checkpoint, preserving its seed
+      // and quoted reward. The clerk/guard choices are NOT retested in this mode.
+      const restored = await p.evaluate(() => {
+        const { G, missions } = VB;
+        const accepted = missions.jobState();
+        if (accepted?.kind !== 'fac_kin1') throw new Error('Quiet Exit was not accepted');
+        G.flags.arc ||= {};
+        G.flags.arc.kin = { ...G.flags.arc.kin, at: 0, pick: { quiet: 'fight' } };
+        VB.spawnAt('court');
+        missions.start(0, { job: { ...accepted, i: 3 } });
+        return { job: missions.jobState(), objective: missions.jobObjective()?.text,
+          balance: G.credits, service: G.flags.fac.service.kindling || 0 };
+      });
+      ok(restored.job.i === 3 && restored.objective === 'Fly the family down to the Sump',
+        `resumed the named Sump checkpoint ${JSON.stringify(restored)}`);
+      if (bad) throw new Error('Sump fixture did not restore the expected checkpoint');
+      const m1 = await p.evaluate(() => A.drive([/Are they all right|Good\./]));
+      const final = await p.evaluate(() => ({ ...A.state(), rel: A.rel('tamsin'),
+        balance: VB.G.credits, service: VB.G.flags.fac.service.kindling }));
+      ok(m1.done && final.at === 1 && final.pick.quiet === 'fight' &&
+        m1.seen.includes('Fly the family down to the Sump') &&
+        m1.seen.includes('Tell Tamsin they are out') && final.rel === 0,
+        `Sump flight and report completed by input ${JSON.stringify({ m1, final })}`);
+      ok(final.balance - restored.balance === restored.job.reward && final.service === restored.service + 1,
+        'the restored job pays its quoted reward and counts service once');
+    } else {
+      const m1 = await p.evaluate(() => A.drive([/Take the file by force/, /Are they all right|Good\./]));
+      const s1 = await state(), r1 = await p.evaluate(() => A.rel('tamsin')); // +4 for joining, -4 for the noise
+      ok(m1.done && s1.at === 1 && s1.pick.quiet === 'fight' && r1 === 0 && m1.seen.includes('Get through the Court guards'), `the family is fought out and Tamsin remembers how ${JSON.stringify({ m1, r1 })}`);
+      ok(m1.options.some(t => /^\(off\).*Talk them out/.test(t)) && m1.options.some(t => /Pay to lose/.test(t)), 'the other ways through are offered, the unmet one shut');
+    }
+    if (quietOnly) { ok(!p.errs.length, 'no page errors'); if (bad) process.exitCode = 1; return; }
 
     // ---- 2: The Commander's Arithmetic: flee, then take it, with a reload on the way
     const t2 = await p.evaluate(() => A.take('varro', /Arithmetic/));
@@ -83,7 +121,7 @@ const { open } = require('./lib.cjs'), path = require('path');
     ok(fled.ships && fled.after === fled.step && fled.title === 'The Commander\'s Arithmetic' && fled.at === 1, `flying away does not count as winning ${JSON.stringify(fled)}`);
     const chose = await p.evaluate(() => A.drive([/Take it to Keelside/], () => !!A.state().pick.cargo));
     ok((await state()).pick.cargo === 'take', `the escort is beaten by input and the choice made ${JSON.stringify(chose)}`);
-    await p.evaluate(() => VB.G.api.save()); await p.reload(); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
+    await p.evaluate(() => VB.G.api.save()); await p.reload({ waitUntil: 'commit' }); await boot(); await p.click('text=Continue'); await p.waitForTimeout(800);
     if (await p.locator('.slots button').count()) await p.locator('.slots button').first().click();
     await p.waitForTimeout(800); await inject();
     const back = await state();

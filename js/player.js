@@ -1,9 +1,11 @@
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
-import { roots, solid, raycast, moveBody, pushOut, groundAt, addProvider } from './world.js';
+import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
 import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
-import { buildRover, ROVER, WHEEL_R } from './khrover.js';
-import { KPOS, KR, KTOP, fence } from './khland.js';
+import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
+import { grantShip } from './vehicle-state.js';
+import { surfaceFor, orbitFor, descentTarget } from './universe.js';
+import { dockDecision } from './orbit-facilities.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -15,11 +17,10 @@ import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } fro
 import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
 import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
-import { TOP, carAt, carNear, carVel, carModel, takeCar } from './city.js';
-import { PC, PR, caps } from './space.js';
+import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf } from './fleet.js';
 
-const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion(), KPOSV = V3(KPOS.x, KPOS.y, KPOS.z);
+const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Carnivorous carries all three guns. They share one heat bar. spread is radians per pellet. The stillblade uses none.
 export const WEAPONS = [
@@ -91,25 +92,34 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
   for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
-  sync(v); setBox(v); roots[zone].add(g); G.vehicles.push(v); return v;
+  sync(v); setBox(v); zoneRoot(zone).add(g); G.vehicles.push(v); return v;
 }
 // Kharuun's playable ground ends at the stadium round the Ashwater to Verdant Wells line (`fence` in khland.js)
 const sync = v => { v.group.position.copy(v.pos); v.group.quaternion.copy(v.q); };
-function setBox(v) { const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
-for (const zn of ['city', 'space', 'kharuun']) addProvider(zn, (x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
-export function removeVehicle(v) { v.group.removeFromParent(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); }
-// ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
-export function makeRover(pos, yaw) {
-  const { group, wheels } = buildRover(), v = { type: 'rover', D: ROVER, zone: 'kharuun', pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group, inner: group, owned: false, kept: true, hull: 60, hullMax: 60, shield: 0, shieldMax: 0, missiles: 0, parked: true, vel: V3(), thr: 0, boost: 1, heat: 0, flames: [], bank: 0, wheels, rover: true };
-  sync(v); setBox(v); roots.kharuun.add(group); G.vehicles.push(v); return v;
+function setBox(v) { if (v.ground) return setGroundBox(v); const r = v.D.r, s = v.D.half || (v.type === 'wasp' ? [.45, 1.3] : v.type === 'skycar' ? [1.1, 2.4] : [r * .27, r * .7]); a.copy(F).applyQuaternion(v.q); const cx = Math.abs(a.x), cz = Math.abs(a.z), w = s[0] * cz + s[1] * cx, l = s[0] * cx + s[1] * cz; v.box = { x0: v.pos.x - w, x1: v.pos.x + w, y0: v.pos.y - (v.D.rest || 1), y1: v.pos.y + .5, z0: v.pos.z - l, z1: v.pos.z + l }; }
+addWorldProvider((zn, x, z, r, out) => { for (const v of G.vehicles) if (v.parked && v.zone === zn && v.box) out.push(v.box); });
+export function removeVehicle(v) {
+  v.group.removeFromParent();
+  const i = G.vehicles.indexOf(v);
+  if (i >= 0) { G.vehicles.splice(i, 1); if (v.ground) v.dispose?.(); }
 }
+// Content owns ground vehicle parking/lifecycle. A ship recovery or same-zone
+// reload must not remove a newly restored rover and leave stale board handles.
+export function resetAircraftForSpawn() {
+  for (const v of [...G.vehicles]) if (!v.ground && (v.owned || !v.home)) removeVehicle(v);
+}
+// ------------------------------------------------------------ the Dustrunner (Kharuun's ground vehicle)
+// Legacy factory name for the existing tests/content; new planet types call makeGround.
+export function makeRover(pos, yaw) { const v = makeGround('rover', 'kharuun', pos, yaw); v.rover = true; return v; }
 export function enterRover(v) {
-  if (G.mode !== 'foot' || !v) return; G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
+  if (G.mode !== 'foot' || !v?.ground || !v.parked || v.zone !== G.zone) return;
+  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
   v.group.add(rig); rig.position.set(0, v.D.seatY - .55, .3); rig.rotation.set(0, Math.PI, 0); rig.visible = true;
   audio.sfx('dock'); audio.engine(true, 0, 'car');
 }
 export function exitRover() {
   const v = G.veh, { w, h } = P.body;
+  if (G.mode !== 'drive' || !v?.ground) return;
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y;
   const reach = v.D.r * .5 + 1.5 + w;
   setBox(v);
@@ -119,36 +129,26 @@ export function exitRover() {
     const angle = yaw + offset, x = v.pos.x - Math.cos(angle) * reach, z = v.pos.z + Math.sin(angle) * reach;
     if (x + w > box.x0 && x - w < box.x1 && z + w > box.z0 && z - w < box.z1) continue;
     const y = groundAt(x, v.pos.y + 1, z);
-    if (Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
+    if (!Number.isFinite(v.groundDef.support(x, z, v.pos.y + 1)) || Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
     exit = V3(x, y + .05, z);
     break;
   }
-  if (!exit) { ui.toast('No room to get out. Move the Dustrunner clear.', 'info'); return; }
+  if (!exit) { ui.toast(`No room to get out. Move the ${v.D.name} clear.`, 'info'); return; }
 
   v.parked = true; v.vel.set(0, 0, 0); v.thr = 0; sync(v); G.veh = null; G.mode = 'foot'; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0);
   P.body.p.copy(exit); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(exit).y += 1.1; audio.engine(false); audio.sfx('dock');
-  const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
+  const parked = recordGroundParking(v);
+  const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl); else if (parked) G.api.save?.();
 }
 function driveRover(dt) {
-  const v = G.veh, D = v.D, steerIn = clamp(inp.x || 0, -1, 1), throttleIn = clamp(inp.touch && inp.thr != null ? inp.thr : inp.y, -1, 1);
-  const boosting = down('boost') && v.boost > 0; if (boosting) v.boost = Math.max(0, v.boost - dt / D.boostTime); else v.boost = Math.min(1, v.boost + dt / 6);
-  a.copy(F).applyQuaternion(v.q); const fwdSpeed = v.vel.dot(a);
-  const targetSpeed = throttleIn * (boosting && throttleIn > 0 ? D.boost : D.max), speedFactor = clamp(Math.abs(fwdSpeed) / 5, .2, 1);
-  v.thr = damp(v.thr, targetSpeed, 3.2, dt);
-  v.wy = damp(v.wy || 0, -steerIn * D.turn * speedFactor * (fwdSpeed < -.3 ? -1 : 1), 7, dt);
-  v.q.multiply(q1.setFromAxisAngle(UP, v.wy * dt)); v.q.normalize();
-  a.copy(F).applyQuaternion(v.q); v.vel.copy(a).multiplyScalar(v.thr);
-  v.pos.addScaledVector(v.vel, dt);
-  const bonk = pushOut(v.pos, D.r * .5); if (bonk) { const into = -v.vel.dot(bonk.n); if (into > 0) { v.vel.addScaledVector(bonk.n, into * 1.1); v.thr *= .5; } }
-  const g = groundAt(v.pos.x, v.pos.y + 1.4, v.pos.z); v.pos.y = g + D.rest;
-  v.bank = damp(v.bank, clamp(-steerIn * .3, -1, 1), 5, dt); v.inner.rotation.set(0, 0, v.bank);
-  sync(v); for (const w of v.wheels) w.rotation.x -= fwdSpeed * dt / WHEEL_R;
-  audio.engine(true, clamp(Math.abs(fwdSpeed) / D.boost, .08, 1), 'car');
+  const v = G.veh, D = v.D;
+  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: inp.touch && inp.thr != null ? inp.thr : inp.y, boost: down('boost') });
+  audio.engine(true, clamp(Math.abs(speed) / D.boost, .08, 1), 'car');
 }
 
-export const myShip = () => G.vehicles.find(v => v.owned);
+export const myShip = () => G.vehicles.find(v => v.owned && !v.ground);
 export function setShip(type) {
-  const o = myShip(); G.ship = type; if (!G.owned.includes(type)) G.owned.push(type); if (!o) return;
+  const o = myShip(); G.ship = type; grantShip(G, type, VEH); if (!o) return;
   const flying = G.veh === o, yaw = new THREE.Euler().setFromQuaternion(o.q, 'YXZ').y, p = o.pos.clone(); if (o.parked) p.y += VEH[type].rest - o.D.rest; const n = makeVehicle(type, o.zone, p, yaw, true); n.vel.copy(o.vel); n.thr = o.thr; n.parked = o.parked; removeVehicle(o); if (flying) { G.veh = n; }
 }
 export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.shield = v.shieldMax; v.missiles = rack(v); } }
@@ -156,12 +156,13 @@ export function repair() { const v = myShip(); if (v) { v.hull = v.hullMax; v.sh
 let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
+  if (v?.ground) return enterRover(v);
   if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
   if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
-  if (v.zone === 'space' && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
+  if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; path([v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], 3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
   else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
 // ------------------------------------------------------------ hijacking
@@ -170,7 +171,7 @@ let report = null;
 const bystander = p => !!carNear(p, 70) || !!G.crowdPlace?.()?.people?.some(q => !q.down && !q.in && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 30);
 // The hero's ship is never left hanging in the sky: it flies itself back to the last district's pad
 function sendHome(v) {
-  const last = G.api.place(G.last), pl = last?.zone === 'city' ? last : G.api.place('halden');
+  const last = G.api.recoveryPlace(), pl = last?.zone === 'city' ? last : G.api.place('halden');
   if (v.owned) { const p = G.api.padAt(pl); v.pos.set(p.x, p.y + v.D.rest, p.z); v.q.setFromAxisAngle(UP, -Math.PI / 2); ui.toast(`Your ${v.D.name} is flying itself back to ${pl.name}`, 'info'); }
   else if (v.homeAt) { v.pos.copy(v.homeAt.pos); v.q.copy(v.homeAt.q); }
   v.vel.set(0, 0, 0); v.thr = 0; v.inner.rotation.set(0, 0, 0); v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); sync(v); setBox(v);
@@ -198,12 +199,12 @@ function tryLand() {
   const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
 }
-export const canDock = pl => pl.cap.alive && !pl.cap.dying && (pl.cap.faction !== 'dominion' || G.flags.gensDead);
+export const canDock = pl => dockDecision(pl, G).ok;
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
-export function skipTo(pos, r, name) {
-  const v = G.veh; if (!v || G.zone !== 'space' || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
-  const cap = Object.values(caps).find(k => k.name === name && k.dock), dst = cap ? V3(cap.pos.x + cap.dock.mouth[0], cap.pos.y + cap.dock.mouth[1] + 40, cap.pos.z + cap.dock.mouth[2] + (cap.faction === 'dominion' ? 2300 : 950)) : V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
-  G.skip = { t: 0, dst, face: name === 'Veyra' ? V3(0, -9000, 0) : V3().copy(pos), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+export function skipTo(pos, r, name, heading = pos, arrival) {
+  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
+  const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
+  G.skip = { t: 0, dst, face: V3().copy(heading), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
@@ -211,7 +212,7 @@ export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y
 export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }
 function fly(dt) {
   // on touch the slider sets the throttle and it stays there; until the slider is used, steering eases the throttle to cruise
-  const v = G.veh, D = v.D, space = G.zone === 'space', k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
+  const v = G.veh, D = v.D, space = !!orbitFor(G.zone), k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
   v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && inp.y) v.hand = 1; if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = inp.thr; } else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / 9); } if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
   const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
@@ -238,9 +239,8 @@ function fly(dt) {
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
   if (!P.alive) return;
-  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; if (D.space && v.pos.y > (G.zone === 'kharuun' ? KTOP : TOP)) return G.zone === 'kharuun' ? G.api.toKharuunSpace() : G.api.toSpace(); }
-  else if (v.pos.distanceTo(PC) < PR + 500) return G.api.toCity();
-  else if (v.pos.distanceTo(KPOSV) < KR + 500) return G.api.toKharuun();
+  if (!space) { if (!D.space && v.pos.y > 1400) { v.pos.y = 1400; if (!v.warn) { v.warn = 1; ui.toast('This thing does not go any higher', 'info'); } } if (v.pos.y < -885) v.pos.y = -885, v.vel.y = Math.abs(v.vel.y) * .4; const planet = surfaceFor(G.zone); if (D.space && planet && v.pos.y > planet.top) return G.api.ascend(planet); }
+  else { const planet = descentTarget(G.zone, v.pos); if (planet) return G.api.descend(planet); }
   // low and fast through a street knocks people over
   if (!space && G.zone === 'city' && v.vel.length() > 7) eachPerson(q => { if (Math.hypot(q.x - v.pos.x, q.z - v.pos.z) < D.r * .4 + .5 && v.pos.y > q.y - .5 && v.pos.y - (D.rest || 1) < q.y + 1.8) q.hit(v.vel.length() * 3, P); });
   // traffic knocks
@@ -305,7 +305,7 @@ function foot(dt) {
     }
   }
   if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }
-  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (G.api.place(G.last)?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
+  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (G.api.recoveryPlace()?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
 }
 // ------------------------------------------------------------ camera
 export function camera(dt) {
@@ -327,9 +327,9 @@ export function camera(dt) {
 export function interaction() {
   if (G.mode === 'drive') return G.veh ? { t: 'Get out', f: exitRover } : null;
   if (G.mode === 'fly') {
-    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && G.zone !== 'kharuun' && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
-    if (G.zone === 'space') { for (const pl of G.places) if (pl.cap && pl.zone === 'space' && v.pos.distanceTo(pl.mouth) < 1000) return canDock(pl) ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: 'Dock shielded. Break the ring generators first.', no: 1 } : null; return null; }
+    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) { const decision = dockDecision(pl, G); return decision.ok ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: decision.why, no: 1 } : null; } return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };
@@ -347,8 +347,8 @@ export function updatePlayer(dt) {
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
   else if (G.mode === 'drive') { driveRover(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.group) animatePerson(rig, { sit: true, speed: 0 }, dt); } }
   else foot(dt);
-  if (G.zone === 'kharuun') fence(G.veh ? G.veh.pos : P.body.p);
+  surfaceFor(G.zone)?.fence?.(G.veh ? G.veh.pos : P.body.p);
 }
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
-export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
+export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

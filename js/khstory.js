@@ -9,6 +9,7 @@ import { bump, note } from './journal.js';
 import * as R from './rpg.js';
 import { SITES } from './khland.js';
 import { roots } from './world.js';
+import { claimGround } from './vehicle-state.js';
 
 const LOOK = {
   hadda: { skin: 0x9a6a46, hair: 0xcfc3ad, hairStyle: 2, coat: 0x8a5a36, coat2: 0xb59a78, trousers: 0x4a3d30, scarf: 0xc4562a, height: 1.7, build: .95, pouches: true },
@@ -85,7 +86,7 @@ export function createStory(hooks = {}) {
   }
   function talkJuno() {
     if (F.step === 1) { choose('Juno Karsh', 'Skiff mechanic', 'Hadda sent you. Good, because walking the Reach gets people killed in ways that are embarrassing to write up.', [
-      { t: 'She said you had something faster than legs', f: later(() => { F.step = 2; F.rover = true; say('Juno waves a wrench at the dusty shape under a tarp.', 'good'); say('A Dustrunner is yours. Mind the ridgeline past the wreck, it eats axles.', 'good'); G.api.save(); }) },
+      { t: 'She said you had something faster than legs', f: later(() => { F.step = 2; F.rover = true; claimGround(G.flags, 'kharuun', 'dustrunner', 'rover'); say('Juno waves a wrench at the dusty shape under a tarp.', 'good'); say('A Dustrunner is yours. Mind the ridgeline past the wreck, it eats axles.', 'good'); G.api.save(); }) },
       leave]); return; }
     if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'That coupling at the Broken Back is older than the wreck itself. If anyone else has their hands on it, get them off.', [leave]);
     if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Condenser Mast meters the whole district off one feed pipe. Whatever you decide up there, decide it quickly.', [leave]);
