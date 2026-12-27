@@ -18,10 +18,10 @@ require('./lib.cjs').run(async p=>{
  await key('clear-slot');await p.locator('input[aria-label="Loadout name"]').fill('Field');await key('save-loadout');await key('off-coat');p.ok(!(await state()).model,'unequip removes actual character attachment');
  await key('apply-loadout-Field');p.ok((await state()).uid===uid&&!!(await state()).model,'apply loadout restores actual gameplay attachment');
  await p.shot('rpg-'+tag+'-equipped');
- const bounds=await p.evaluate(()=>{const b=document.querySelector('.char .body');return {over:b.scrollWidth-b.clientWidth};});p.ok(bounds.over<=1,'gear fits device '+JSON.stringify(bounds));
+ const bounds=await p.evaluate(()=>{const b=document.querySelector('.char .body');const r=b.getBoundingClientRect();return {over:b.scrollWidth-b.clientWidth,offenders:[...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).slice(0,8).map(e=>[e.tagName,e.className,e.textContent?.slice(0,50),Math.round(e.getBoundingClientRect().right-r.right)])};});p.ok(bounds.over<=1,'gear fits device '+JSON.stringify(bounds));
  await key('close');
  // Open real workshop interface via registered shop entry; location is a fixture only.
- await p.evaluate(()=>VB.G.api.shop('quill','equipment'));await p.waitForSelector('.shop');await key('row-equipment-'+uid);
+ await p.evaluate(()=>VB.G.api.shop('quill','equipment'));await p.waitForSelector('.shop');await p.waitForTimeout(260);await key('row-equipment-'+uid);p.ok(await p.locator('[data-k="row-equipment-'+uid+'"]').getAttribute('aria-pressed')==='true','workshop row selected after click-through guard');
  const credits=await p.evaluate(()=>VB.G.credits);await key('upgrade-equipment');p.ok(await p.evaluate(([uid,credits])=>R.itemQuality(R.rpgState().inventory.find(i=>i.uid===uid))==='professional'&&VB.G.credits<credits,[uid,credits]),'workshop uses actual credits and improves the selected piece');
  await p.shot('rpg-'+tag+'-workshop');await key('close');
  p.ok(await p.evaluate(()=>!document.querySelector('.gear-preview')&&!VB.G.frozen),'preview disposed and ordinary controls restored');
