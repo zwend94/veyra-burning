@@ -57,8 +57,8 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     if(!current)return false;
     caps[CAPITAL_BERTH]=current.cap; definitions[CAPITAL_BERTH]=current.def;
     root.add(current.cap.group);state.places.push(current.pl);
-    const p=current.cap.pos;
-    handle={get zone(){return state.mode==='foot'?CAPITAL_HOME_ZONE:'';},pos:V3(p.x-6,p.y+1,p.z-65),r:3,label:'Open your corvette hangar',f:onHangar,remove(){}};
+    const interaction=current.pl.spots.briefCapitalHangar.clone();interaction.y+=1;
+    handle={get zone(){return state.mode==='foot'?CAPITAL_HOME_ZONE:'';},pos:interaction,r:3,label:'Open your corvette hangar',f:onHangar,remove(){}};
     state.handles.push(handle);return true;
   }
   function purchase(id,facility) {

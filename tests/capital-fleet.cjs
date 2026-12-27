@@ -1,0 +1,68 @@
+// Manual acceptance fixture (not registered in Tier 2 until run on a supported browser).
+// Browser fixture: start at an existing public shipyard with enough credits.
+// Purchase, board/depart, chart and approach, dock, walk, Continue and reboard
+// through actual controls. Touch variant taps real device-sized access controls;
+// its pilot uses key events for walking, so physical thumb walking is deferred.
+const path=require('path');
+const touch=process.argv[2]==='phone',tag=touch?'capital-phone':'capital-desktop';
+require('./lib.cjs').run(async p=>{
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  const run=s=>p.sim(s,1/30), pause=ms=>p.waitForTimeout(ms);
+  const press=async selector=>{await(touch?p.tap(selector):p.click(selector));await pause(230);};
+  const act=async()=>{if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.18);await pause(450);};
+  const map=async()=>{if(touch)await p.tap('[data-act="map"]');else await p.keyboard.press('KeyM');await run(.15);await pause(250);};
+  const walk=async (goal,re='')=>p.evaluate(async([goal,re])=>{
+    const {G,P}=VB, q=await PILOT, at=new P.pos.constructor(...goal);
+    const stop=()=>Math.hypot(P.pos.x-at.x,P.pos.z-at.z)<(re?3:1.8)&&(!re||new RegExp(re).test(B.prompt()));
+    const ok=await q.walk(()=>at,stop,100);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;
+  },[goal,re]);
+  await p.evaluate(()=>{
+    const {G}=VB;G.story=99;G.flags.orbit=1;G.flags.flown=1;G.credits=200000;VB.missions.start();
+    G.quality=0;VB.remake();VB.spawnAt('cinder','space');
+  });
+  await run(.5);
+  const terminal=await p.evaluate(()=>VB.G.api.terminalAt('cinder').toArray());
+  p.ok(await walk(terminal,'Open the hangar'),'walked to Cinder hangar');
+  await act();p.ok(await p.locator('.sheeted h2').textContent()==='Hangar','hangar opened from Act');
+  await press('[data-k="tab-yard"]');await press('[data-k="buy-capital-sentinel"]');
+  const owned=await p.evaluate(()=>({credits:VB.G.credits,capital:VB.G.flags.capitalFleet?.active,count:VB.G.vehicles.filter(v=>v.owned).length,owned:[...VB.G.owned],disabled:document.querySelector('[data-k="buy-capital-sentinel"]')?.disabled}));
+  p.ok(owned.credits===50000&&owned.capital==='sentinel'&&owned.count===1&&owned.disabled,'purchase charged once and preserved the current small craft '+JSON.stringify(owned));
+  await press('[data-k="close"]');await run(.5);
+  const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
+  p.ok(await walk(pad,'Board'),'ordinary small craft boarding prompt');
+  await act();await run(4.3);
+  p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'departure from public shipyard');
+  await map();
+  const dockRow=p.locator('.places li').filter({hasText:'Sentinel • your ship'});
+  p.ok(await dockRow.count()===1,'owned capital appears once on ordinary orbital chart');
+  const skip=dockRow.getByRole('button',{name:/skip drive/i});
+  await(touch?skip.tap():skip.click());await pause(300);
+  await p.evaluate(async()=>{
+    const {G}=VB;for(let i=0;i<900&&G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}
+  });
+  await run(.18);
+  p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&!VB.G.skip&&/Dock at Sentinel/.test(B.prompt())),'chart skip arrived at actual owned dock approach');
+  await p.shot(tag+'-exterior');
+  await act();await run(7);
+  p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'Act docking computer landed and disembarked on own corvette');
+  await p.shot(tag+'-hangar');
+  const points=await p.evaluate(()=>{const p=VB.caps['owned-capital-berth'].pos;return [[0,0,15],[0,0,-5],[0,0,-30],[0,0,-48],[-9.2,0,-65]].map(a=>[p.x+a[0],p.y+a[1],p.z+a[2]]);});
+  for(const point of points)p.ok(await walk(point),'walked connected deck point '+point.join(','));
+  p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'),'bridge remains in owned facility');
+  await p.shot(tag+'-bridge');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();
+  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
+  const continueButton=p.getByRole('button',{name:/continue/i}).first();await continueButton.click();await pause(350);await run(.5);
+  const loaded=await p.evaluate(()=>({mode:VB.G.mode,dock:VB.G.api.dockedAt(),credit:VB.G.credits,capital:VB.G.flags.capitalFleet?.active,count:VB.G.vehicles.filter(v=>v.owned).length}));
+  p.ok(loaded.mode==='foot'&&loaded.dock==='owned-capital-berth'&&loaded.credit===50000&&loaded.capital==='sentinel'&&loaded.count===1,'Continue restores the private berth and one small craft '+JSON.stringify(loaded));
+  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
+  const nextPad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
+  p.ok(await walk(nextPad,'Board'),'board from owned corvette');
+  await act();await run(4.3);
+  p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&VB.G.veh?.owned),'normal departure from corvette');
+  const cleanup=await p.evaluate(()=>{
+    // Explicit zone fixture for lifecycle only, not a natural transition.
+    VB.setZone('city');return !VB.caps['owned-capital-berth']&&!VB.G.places.some(p=>p.id==='owned-capital-berth');
+  });
+  p.ok(cleanup,'zone unload cleared berth geometry and place');
+},{w:touch?390:800,h:touch?844:450,touch,tap:touch}).catch(e=>{console.log(e);process.exit(1);});

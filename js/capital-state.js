@@ -18,7 +18,9 @@ export function cleanCapitalFleet(value) {
     owned[id] = { owned: true };
   }
   const active = own(value,'active');
-  return { owned, active: CAPITAL_AVAILABLE.includes(active) && Object.hasOwn(owned,active) ? active : null };
+  // Bad/missing active IDs must not strand known paid ownership at a berth.
+  const fallback = CAPITAL_AVAILABLE.find(id => Object.hasOwn(owned,id)) || null;
+  return { owned, active: CAPITAL_AVAILABLE.includes(active) && Object.hasOwn(owned,active) ? active : fallback };
 }
 export const capitalFleet = state => cleanCapitalFleet(own(state?.flags,'capitalFleet'));
 export function activeCapital(state) {
