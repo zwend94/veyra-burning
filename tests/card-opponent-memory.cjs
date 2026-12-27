@@ -21,7 +21,10 @@ require('./lib.cjs').run(async p=>{
      const q=p.locator('.talk button.opt:has-text("Play Undertow")');if(await q.isVisible()){await press('.talk button.opt:has-text("Play Undertow")');break}
      const n=p.locator('.talk button.next');if(await n.isVisible())await press('.talk button.next');else await wait(200);
    }
-   await p.waitForSelector('.ut',{timeout:5000});return await available('stake-25');
+   await p.waitForSelector('.ut',{timeout:5000});
+   // openSheet deliberately ignores clicks during its 180ms click-through
+   // guard. A real player waits for the opened table before staking.
+   await wait(250);return await available('stake-25');
  };
  await p.evaluate(()=>{const {G}=VB;G.story=99;VB.missions.start();G.flags.flown=1;G.credits=500;VB.spawnAt('halden')});
  await boot();await run(1);
@@ -30,6 +33,7 @@ require('./lib.cjs').run(async p=>{
  p.ok(/One match/.test(first)&&!start.m,'initial named table presents original greeting');
  if(touch)p.ok(await p.evaluate(()=>B.used.stick&&B.used.act),'native touch stick/action used');
  await key('stake-25');
+ p.ok((await snap()).cr===start.cr-25,'named table accepted the initial ante');
  for(let i=0;i<45&&!await available('again');i++){
    if(await available('next'))await key('next');
    else if(await available('doubt'))await key('doubt');

@@ -96,7 +96,7 @@ assert.equal(C.discover(m.id),true);let bought=C.buy(m.id,'bitterleaf',1);assert
 save=upgrade({v:2,credits:G.credits,story:0,ship:'kestrel',owned:['kestrel'],flags:JSON.parse(JSON.stringify(G.flags))},{kestrel:{}});
 assert.equal(save.flags.merch[m.id].seen,1);
 assert.notEqual(counterGreeting(m,save.flags,true),first,'return greeting persists with existing merchant discovery');
-assert.equal(counterGreeting(merchant('pim'),{},true),null);
+assert.match(counterGreeting(merchant('pim'),{},true),/bowl/);
 assert.match(counterGreeting(m,{},true,-60),/another matter/);
 assert.match(counterGreeting(merchant('sable'),{},true,-60),/available/);
 G.flags.posts={halden:7}; assert.match(counterGreeting(m,G.flags,true),/price reflects/);

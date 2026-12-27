@@ -184,14 +184,72 @@ const HALDEN_COUNTERS = {
   sable: ['Dressings and supplies are here. No questions about who sent you.', 'Back at the clinic. Take what you need for the next journey.'],
   s_halden: ['Tea on the left, supplies on the right. Mind the crate.', 'You found the corner again. See what is still on the shelves.'],
 };
+// Existing named markets and service counters, keyed by BOTH world and
+// local place so Veyra's Glass Market cannot claim Kharuun's Glass Expanse.
+const LOCAL_COUNTERS = {
+  ngozi: ['veyra','glass','Freight and fair-weather prices do not last forever. The Prices board remembers the other markets you visited.','Back at the exchange. Compare today’s asking price with your old market notes before filling the hold.'],
+  pim: ['veyra','glass','A bowl before you cross the market is a better bargain than buying on an empty stomach.','Your bowl is on the menu again. Look for what the pot has today.'],
+  marsh: ['veyra','canopy','The Glasshouse grows more than ornamentals. Medical stock is on the same counter as the harvest.','Back to the Glasshouse. If the lower streets used your supplies, you can replenish them here.'],
+  s_canopy: ['veyra','canopy','The terraces send fruit and preserves down to the markets. Take some for the road.','Back among the gardens. See what today’s harvest has left on the counter.'],
+  nim: ['kharuun','ashwater','Out here a spare fitting is worth more than an impressive coat. Check your repairs before the next crossing.','Back at Tarry’s. Did the dust get into any of your fittings?'],
+  sera: ['kharuun','wells','The kettle at the wells is for people coming off the road, not just those who pass a title around.','A familiar traveller. There is food and tea for the next stretch.'],
+  'shattered-coast-stores': ['elyndra','shattered-coast','The salvage port needs supplies for observation too. Repairs and craft work are available here.','Back at the coast. A repaired instrument is useful to an archive in a way a lost instrument is not.'],
+  'crownwater-stores': ['elyndra','crownwater','The Open Measure sends observers to the coast. Check field repairs and supplies before you set out.','Back at Crownwater. The instruments belong to the work, not to a verdict.'],
+  'chandra-ceramics': ['chandra','chandra-votive','Rill Venn’s counter serves the public square. Repairs, materials and field supplies are on the same account.','Welcome back to the Ceramic Exchange. Tell me if a fitting failed in the field.'],
+  'chandra-garden-store': ['chandra','chandra-votive','The museum keeps refreshments near the public garden. The watershed readings are not a commodity.','Back beside the garden. Browse the seasonal provisions before returning to the city.'],
+  'habes-glassmere-stores': ['habes','glassmere','The Atelier serves the court and its visitors. The goods are for sale; an audience with the Crown is not.','Back at the Atelier. Take something for the road, regardless of which house receives you.'],
+  'habes-quay-stores': ['habes','tessivar-quay','Passengers buy provisions and captains need fittings. Both are welcome at the quay’s repair bench.','Welcome back to the quay. Repair supplies are here before another departure.'],
+};
+function localAftermath(world, flags) {
+  if(world==='kharuun' && flags.kharuun?.act5?.step===4) {
+    return {metered:'The settlement retained metering under public review. Neutral access still stands.',
+      brokered:'Deliveries now have a witnessed term. The local clerk keeps the renewals and objections.',
+      freed:'The community keeps free local access and the maintenance obligation together.'}[flags.kharuun.act5.choice] || '';
+  }
+  if(world==='elyndra' && flags.elyndra?.step===7) {
+    return {preserve:'Your filed recommendation favours preservation. The record still does not identify the stone’s makers.',
+      licensed:'Your filed recommendation favours licensed study. Permission is not proof of the stone’s origins.',
+      sealed:'Your filed recommendation favours sealing the site. The origins remain an open question.'}[flags.elyndra.choice] || '';
+  }
+  if(world==='chandra' && flags.chandra?.step===9) {
+    return {review:'The ratified settlement calls for independent review. The record is open.',
+      sunset:'The ratified settlement puts a date on emergency authority. The record is open.'}[flags.chandra.reform] || '';
+  }
+  if(world==='habes' && flags.habes?.step===7) {
+    return {audit:'The public register now lets residents challenge an account.',
+      joint:'The houses signed a stewardship compact with published limits.',
+      crown:'The Crown continued under a recorded review hearing.'}[flags.habes.choice] || '';
+  }
+  return '';
+}
 export function counterGreeting(m, flags = {}, visited = false, standing = 0) {
-  if (m.place !== 'halden' || !Object.hasOwn(HALDEN_COUNTERS,m.id)) return null;
-  const lines = HALDEN_COUNTERS[m.id];
+  const local = Object.hasOwn(LOCAL_COUNTERS,m.id) ? LOCAL_COUNTERS[m.id] : null;
+  // Native merchant registrations supply a world; keep legacy Halden unit
+  // adapters compatible with the registry's original default Veyra.
+  const world = m.world || 'veyra';
+  const halden = world==='veyra' && m.place==='halden' && Object.hasOwn(HALDEN_COUNTERS,m.id);
+  if(!halden && (!local || local[0]!==world || local[1]!==m.place)) return null;
+  const lines = halden ? HALDEN_COUNTERS[m.id] : local.slice(2);
   if (standing <= -50) {
     const essential = m.spec === 'medical' || m.spec === 'mechanic' || m.services?.some(s => ['craft','repair','upgrade'].includes(s));
     return essential ? 'I heard what they say about you. Basic supplies and repairs are still available.' : 'Word has reached the counter. You can look, but trading with you is another matter.';
   }
-  if (((flags.posts?.[m.place] | 0) & 7) === 7)
-    return `${visited ? lines[1] : lines[0]} No checkpoint levy on this terrace now; the price reflects it.`;
-  return visited ? lines[1] : lines[0];
+  const line = visited ? lines[1] : lines[0];
+  if (world==='veyra' && ((flags.posts?.[m.place] | 0) & 7) === 7) {
+    const newStock = m.id==='pim' ? ' Stew is back on the regular stock list.' : m.id==='marsh' ? ' Nerve patches joined the clinic’s regular stock list.' : '';
+    return `${line} No checkpoint levy in this district now; the price reflects it.${newStock}`;
+  }
+  const aftermath = localAftermath(world,flags);
+  return aftermath ? line+' '+aftermath : line;
+}
+
+// Read-only merchant-local information from the existing economy registry.
+// Do not imply a remote/expired event applies to this counter, or quote a
+// replacement price: the transaction's current listing remains authoritative.
+export function counterMarketNews(m, active, goods) {
+  if(!m.goods) return [];
+  return active.filter(e=>[].concat(e.who).includes(m.who)).flatMap(e=>{
+    const names=e.goods.map(g=>goods[g]?.name).filter(Boolean).join(', ');
+    return names ? [`${e.title} — ${e.talk} Affects ${names}. ${Math.ceil(e.left/60)} min or less remaining in play.`] : [];
+  });
 }
