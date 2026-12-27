@@ -62,11 +62,11 @@ F.initFootLifts(); D.initDeepLevels();
 G.handles.push({ zone: 'city', pos: V3(sp.x - 5, sp.y, sp.z), r: 2, label: 'Talk', f() { } });   // an ordinary prompt, never a lift marker
 
 // placeAt as main.js has it; the check below fails if main.js changes it, so this copy cannot drift unseen
-const INSIDE = "const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));";
+const INSIDE = "const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));";
 const main = fs.readFileSync(new URL('js/main.js', root), 'utf8');
 ok(main.includes(INSIDE) && main.includes('const placeAt = p => G.places.find(k => inside(k, p));'), 'main.js still finds the place the same way as this test');
 ok(/for \(const hd of liftMarks\(G\.handles, pl, placeAt\)\) mk\(/.test(main), 'main.js marks exactly the lift doors liftMarks returns');
-const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
+const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
 const placeAt = p => G.places.find(k => inside(k, p));
 const lifts = G.handles.filter(h => h.lift != null), marks = id => liftMarks(G.handles, id ? at(id) : undefined, placeAt).map(h => h.label).sort();
 ok(lifts.length === 18, `18 tagged lift doors: two for the Sump and Silt lift, ten for the Footings, six for the deep levels (${lifts.length})`);

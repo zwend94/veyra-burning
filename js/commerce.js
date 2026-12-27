@@ -163,12 +163,27 @@ function blocked(e, n) {
   if (room(e.d) < n) return held(e.d) ? 'Hold full' : 'Pack full';
   return '';
 }
+// Bound the quantity selector by the same room, stock and funds as the transaction.
+function buyLimit(m, e) {
+  const limit = Math.max(0, Math.min(MAXN, e.left, room(e.d), e.d.kind === 'gear' || unique(e.d) ? 1 : Infinity));
+  if (!e.good) return Math.min(limit, Math.floor(G.credits / e.price));
+  // Market purchases raise the next crate's price; quote on isolated economy tables.
+  const preview = { drift: structuredClone(G.flags.drift), econ: structuredClone(G.flags.econ) };
+  let n = 0, total = 0;
+  for (; n < limit; n++) {
+    const cost = E.buyPrice(preview, m.who, e.key, factor(m));
+    if (!Number.isFinite(cost) || total + cost > G.credits) break;
+    total += cost;
+    E.bought(preview, m.who, e.key);
+  }
+  return n;
+}
 export function listing(mid) {
   const m = merchant(mid); if (!m) return [];
   const bar = barred(m);
   return shelves(m).map(e => {
     const why = bar || blocked(e, 1) || (G.credits >= e.price ? '' : 'Not enough credits');
-    return { key: e.key, id: e.d.id, name: e.item.name, kind: e.d.kind, rarity: e.item.rarity, price: e.price, left: e.left, have: owns(e.d), ok: !why, why, item: e.item };
+    return { key: e.key, id: e.d.id, name: e.item.name, kind: e.d.kind, rarity: e.item.rarity, price: e.price, left: e.left, have: owns(e.d), ok: !why, why, max: why ? 0 : buyLimit(m, e), item: e.item };
   });
 }
 // puts n of something into the player's hands; false if it does not all fit
@@ -208,7 +223,7 @@ export function offers(mid) {
   const bar = barred(m), s = R.rpgState(), purse = m.purse - peek(m).paid, out = [];
   const add = (ref, id, name, price, have, why = '', limit = purse) => {
     why = bar || why || (!(price > 0) ? 'Worth nothing here' : price > limit ? 'The merchant cannot afford it' : '');
-    out.push({ ref, id, name, price, have, ok: !why, why });
+    out.push({ ref, id, name, price, have, ok: !why, why, max: why ? 0 : Math.min(MAXN, have, Math.floor(limit / price)) });
   };
   const worn = Object.values(s.equipped);
   for (const it of s.inventory) add({ gear: it.uid }, it.id, it.name, R.sellPrice(it, factor(m)), 1, worn.includes(it.uid) ? 'Equipped' : '');

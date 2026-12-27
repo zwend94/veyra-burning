@@ -135,10 +135,13 @@ function factions(body) {
   $('p', '', b, sp.title);
   pairs(b, Object.keys(R.TREES).map(t => [TREE[t], `${R.treePoints(t)} points${R.hasSpec(t) ? `. ${R.SPEC_PERK[t]}` : ''}`]));
   $('p', 'note', b, `${R.SPECIALIST} points in a tree makes a specialist, ${R.MASTER} a master. ${R.HYBRID} in each of two makes a hybrid.`);
-  const known = Rel.TRACKED.filter(id => Rel.value(id) !== 0);
+  const known = Rel.knownContacts();
   if (known.length) {
-    $('h3', '', b, 'People');
-    pairs(b, known.map(id => [id[0].toUpperCase() + id.slice(1), Rel.STAGE_NAME[Rel.stage(id)]]));
+    $('h3', '', b, 'People across worlds');
+    for (const world of new Set(known.map(c => c.world))) {
+      $('p', 'note', b, world);
+      pairs(b, known.filter(c => c.world === world).map(c => [c.name, Rel.STAGE_NAME[c.stage] + ' (' + (c.value > 0 ? '+' : '') + c.value + ')']));
+    }
   }
   $('h3', '', b, 'Level unlocks');
   pairs(b, R.UNLOCKS.map(([level, what]) => [`Level ${level}`, `${what}${s.level >= level ? ' (open)' : ''}`]));

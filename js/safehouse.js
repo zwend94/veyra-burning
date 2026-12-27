@@ -148,7 +148,7 @@ function visit(q) {
 // ---------------------------------------------------------------- the room
 // Ride to a doorway: q = { front, ox, oz, pl }. The Silt's lift uses this too
 export function goto(q) {
-  ui.fade(true, .4).then(() => { placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); streamCity(P.pos, true); G.api.arrive(q.pl); ui.fade(false, .6); });
+  ui.fade(true, .4).then(faded => { if (!faded) return; placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); streamCity(P.pos, true); G.api.arrive(q.pl); ui.fade(false, .6); });
 }
 export function openHouse(q, tab = 'room') {
   if (G.mode !== 'foot') return;
@@ -162,7 +162,7 @@ export function openHouse(q, tab = 'room') {
       $('h3', '', side, 'The room'); $('p', 'note', side, q.blurb);
       $('p', 'note', side, `Health ${Math.ceil(P.hp)} of ${P.maxHp}. Stash ${stashUsed()} of ${STASH}.`);
       $('h3', '', body, 'Bed');
-      const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(() => { env.t = t; P.hp = P.maxHp; P.focus = P.focusMax; P.charges = P.chargeMax ?? 3; G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };
+      const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(faded => { if (!faded) return; env.t = t; P.hp = P.maxHp; P.focus = P.focusMax; P.charges = P.chargeMax ?? 3; G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };
       const acts = $('div', 'sw', body);
       button(acts, 'Sleep until morning', 'btn', 'morning', () => sleep(.8, 'Morning. The city did not wait for you, but it saved you some noise.'));
       button(acts, 'Sleep until evening', 'btn', 'evening', () => sleep(.27, 'Evening. All the signs are awake.'));

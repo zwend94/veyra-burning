@@ -82,14 +82,14 @@ export function openShop(mid, tab) {
     }
     const shown = list.filter(r => v.filter === 'all' || r.kind === v.filter);
     if (!shown.length) $('p', 'note', body, 'Nothing on the shelves. New stock comes in as time passes.');
-    for (const r of shown) row(body, r.key, r.name, `${r.left > 0 ? (r.left > 1 ? `${r.left} in stock` : 'One in stock') : 'Sold out'}${r.have ? `, you have ${r.have}` : ''}${r.ok ? '' : `. ${r.why}`}`, `${r.price} cr`, r.rarity, r.ok, 'do-buy');
+    for (const r of shown) row(body, r.key, r.name, `${r.left === Infinity ? 'Market supply' : r.left > 0 ? (r.left > 1 ? `${r.left} in stock` : 'One in stock') : 'Sold out'}${r.have ? `, you have ${r.have}` : ''}${r.ok ? '' : `. ${r.why}`}`, `${r.price} cr`, r.rarity, r.ok, 'do-buy');
     const r = shown.find(q => q.key === v.sel) || shown[0]; if (!r) return;
     v.sel = r.key;
     head(side, r.id, r.name, r.rarity);
     const d = R.def(r.id), it = r.item?.fx && r.item.slot ? r.item : d?.kind === 'gear' ? R.ITEMS[r.id] : null;
     if (it) { compare(side, it, effect); const no = R.unmet(R.ITEMS[r.id]?.req); if (no) $('p', 'why', side, `To equip it: ${no.toLowerCase()}`); }
-    $('small', '', side, `You have ${r.have}. ${r.left} left here. Stock is renewed every quarter hour of play.`);
-    const max = it || d?.kind === 'module' || d?.kind === 'cosmetic' ? 1 : Math.max(1, Math.min(r.left, Math.floor(G.credits / r.price), good(r.id) ? R.cargoRoom() : Infinity));
+    $('small', '', side, `You have ${r.have}. ${r.left === Infinity ? 'Market supply; price changes with trade.' : `${r.left} left here. Stock renews every quarter hour of play.`}`);
+    const max = r.max;
     stepper(side, max);
     $('div', 'total', side, good(r.id) && v.n > 1 ? `About ${r.price * v.n} cr. Each crate costs a little more than the last` : `Total ${r.price * v.n} cr`);
     if (!r.ok) $('p', 'why', side, r.why);
@@ -106,7 +106,7 @@ export function openShop(mid, tab) {
     head(side, o.id, o.name, own ? own.rarity : R.def(o.id)?.rarity || 0);
     if (own) compare(side, own, effect, true);
     $('small', '', side, `You have ${o.have}.`);
-    stepper(side, o.ok ? o.have : 1);
+    stepper(side, o.max);
     if (o.ok) $('div', 'total', side, `About ${o.price * v.n} cr`);
     if (!o.ok) $('p', 'why', side, o.why);
     const a = $('div', 'acts', side);
