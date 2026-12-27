@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: taller flight Speed slider, Roll and Flip on the right (#93)
+
+- On phones in flight, the Speed slider is taller (128px upright, 150px sideways) and Roll and Flip sit on the right in a row above Land.
+- 53/53 deterministic Tier 1 jobs passed; layout computed from CSS values. Browser layout test and a physical phone not run.
+
 ## 2026-12-27: "Cast and models" on the title screen (#92)
 
 - A title-screen button opens the asset workbench on the cast, with "Back to the game" or Escape to return. The game's frame loop pauses while it is open, and the longer menu does not clip the game name on short phones.

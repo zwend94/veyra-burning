@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Mobile flight controls: taller throttle, Roll and Flip on the right
+
+Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.
+
 ## Conditional external asset integration
 
 Owner approved external PRs only when ready. #89 original landmark library and #88 Kharuun/orbit dressing independently verified in combined five-world runtime 53/53; final integration recorded in QA, no hardware pass. #78 Dominion Quarter explicitly remains WIP with asset slots not matching #89's IDs and outstanding test/reconciliation; no merge. Hourly branch #91 must reconcile latest main before Hour 2. Vercel rate-limited; do not deploy intermediate revisions.

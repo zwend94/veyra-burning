@@ -599,7 +599,7 @@ body.touch[data-mode="fly"] {
   --flight-fire: clamp(62px, 19vw, 76px);
   --flight-stick: clamp(68px, 22vw, 84px);
   --flight-move-x: calc(var(--flight-edge-l) + var(--flight-stick) + var(--flight-gap));
-  --flight-deck: 208px;
+  --flight-deck: 272px;
 }
 body.touch[data-mode="fly"] #tl-stick i {
   left: var(--flight-edge-l); bottom: var(--flight-floor);
@@ -607,7 +607,7 @@ body.touch[data-mode="fly"] #tl-stick i {
 }
 body.touch[data-mode="fly"] #tl-thr {
   left: var(--flight-edge-l); bottom: calc(var(--flight-floor) + var(--flight-stick) + 20px);
-  width: 44px; --h: 70px;
+  width: 44px; --h: 128px;
 }
 body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"], .tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="missile"], .tb[data-act="target"], .tb[data-act="act"]) {
   width: var(--flight-key); height: var(--flight-key); top: auto;
@@ -629,14 +629,13 @@ body.touch[data-mode="fly"] .tb[data-act="target"] { bottom: calc(var(--flight-f
 body.touch[data-mode="fly"] .tb[data-act="act"] {
   right: var(--flight-edge-r); bottom: calc(var(--flight-floor) + var(--flight-fire) + 22px);
 }
-body.touch[data-mode="fly"] .tb[data-act="roll"] {
-  left: var(--flight-edge-l); right: auto; bottom: calc(var(--flight-floor) + 192px);
+/* Roll and Flip sit on the right, in a row above Land, so the left side
+   above the stick is free for a taller Speed slider. */
+body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) {
+  left: auto; bottom: calc(var(--flight-floor) + var(--flight-fire) + 22px + var(--flight-step));
 }
-body.touch[data-mode="fly"] .tb[data-act="flip"] {
-  left: calc(var(--flight-edge-l) + var(--flight-step)); right: auto; bottom: calc(var(--flight-floor) + 192px);
-}
-body.touch[data-mode="fly"][data-secondary="open"],
-body.touch[data-mode="fly"][data-coach~="roll"] { --flight-deck: 266px; }
+body.touch[data-mode="fly"] .tb[data-act="roll"] { right: var(--flight-edge-r); }
+body.touch[data-mode="fly"] .tb[data-act="flip"] { right: calc(var(--flight-edge-r) + var(--flight-step)); }
 body.touch[data-mode="fly"] :is(.tb[data-act="push"], .tb[data-act="pull"], .tb[data-act="cast"], .tb[data-act="power"], .tb[data-act="char"]) { display: none; }
 body.touch[data-mode="fly"] .tb[data-act="menu"] { right: var(--flight-edge-r); }
 body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 47px); }
@@ -664,16 +663,7 @@ body.touch[data-mode="fly"] .flight-markers .mk :is(b, small) { max-width: 100%;
   body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more) { top: calc(8px + var(--safe-t)); }
   body.touch[data-mode="fly"] #tl-thr {
     left: calc(var(--flight-edge-l) + var(--flight-stick) + 8px);
-    bottom: calc(var(--flight-floor) + 12px); --h: 104px;
-  }
-  body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) {
-    left: calc(var(--flight-move-x) + var(--flight-step));
-  }
-  body.touch[data-mode="fly"] .tb[data-act="roll"] { bottom: var(--flight-floor); }
-  body.touch[data-mode="fly"] .tb[data-act="flip"] { bottom: calc(var(--flight-floor) + var(--flight-step)); }
-  body.touch[data-mode="fly"][data-secondary="open"],
-  body.touch[data-mode="fly"][data-coach~="roll"] {
-    --flight-left-reserve: calc(var(--flight-move-x) + var(--flight-step) + var(--flight-key) + 8px);
+    bottom: calc(var(--flight-floor) + 12px); --h: 150px;
   }
   body.touch[data-mode="fly"] #hud .flight-markers {
     inset: calc(58px + var(--safe-t)) var(--flight-right-reserve) calc(10px + var(--safe-b)) var(--flight-left-reserve);
