@@ -7,7 +7,8 @@ function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(
 const color=(h,x,z)=>h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),C=new THREE.Color();
- const skyMat=new THREE.MeshBasicMaterial({color:0xa2d5dc,side:THREE.BackSide});ownMats.add(skyMat);group.add(new THREE.Mesh(new THREE.SphereGeometry(12000,24,12),skyMat));
+ // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
+ const skyMat=new THREE.MeshBasicMaterial({color:0xa2d5dc,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(new THREE.SphereGeometry(4200,24,12),skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Float32Array(a.count*3);
  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z)).toArray(colors,i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3));terrain.computeVertexNormals();
  const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});ownMats.add(tm);
