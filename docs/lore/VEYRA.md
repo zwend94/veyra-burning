@@ -4,6 +4,8 @@ A planet-city of forty billion people built upward off a single pumphead because
 
 ## 1. Class is a measurement
 
+The authorized metropolis Phase I may join districts through inhabited neighborhoods but preserves the meaning of altitude, institutions and district identities. Relocation has no canon effect until reconciled with those facts and verified in gameplay.
+
 The defining fact, and the one a writer must never soften: **in Veyra a person's standing is a number in metres, and everybody knows their own.** The districts have literal altitudes in the code (`js/districts.js:6-17`) **[canon]** and the bible treats them as the social scale they plainly are.
 
 | y | Place | What the altitude means |

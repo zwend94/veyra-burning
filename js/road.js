@@ -12,9 +12,10 @@ const bounds = (ps, bottom=0, top=0) => ({
   y0:Math.min(...ps.map(p=>p[1]))-bottom,y1:Math.max(...ps.map(p=>p[1]))+top,
   z0:Math.min(...ps.map(p=>p[2])),z1:Math.max(...ps.map(p=>p[2])),
 });
-export function roadPlan(points, {halfWidth, maxStep=2, maxGrade=.15, miterLimit=2}={}) {
+export function roadPlan(points, {halfWidth, halfWidths, maxStep=2, maxGrade=.15, miterLimit=2}={}) {
   if (!Array.isArray(points) || points.length<2 || points.some(p=>!Array.isArray(p)||p.length!==3||!p.every(finite)) ||
     ![halfWidth,maxStep,maxGrade,miterLimit].every(finite) || halfWidth<=0 || maxStep<=0 || maxGrade<0 || miterLimit<1) throw new Error('Invalid road dimensions');
+  if(halfWidths!=null&&(!Array.isArray(halfWidths)||halfWidths.length!==points.length||halfWidths.some(w=>!finite(w)||w<=0)))throw new Error('Invalid road widths');
   const legs=points.slice(1).map((b,i)=>{
     const a=points[i],dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz);
     if (length<EPS || Math.abs(b[1]-a[1])/length>maxGrade+EPS) throw new Error('Invalid road grade or zero-length leg');
@@ -24,8 +25,8 @@ export function roadPlan(points, {halfWidth, maxStep=2, maxGrade=.15, miterLimit
     const p=legs[Math.max(0,i-1)].n,q=legs[Math.min(i,legs.length-1)].n;
     const denom=1+p[0]*q[0]+p[1]*q[1];
     if (denom<EPS) throw new Error('Road reverses direction');
-    const o=[halfWidth*(p[0]+q[0])/denom,halfWidth*(p[1]+q[1])/denom];
-    if (Math.hypot(...o)>halfWidth*miterLimit+EPS) throw new Error('Road corner exceeds miter limit');
+    const w=halfWidths?.[i]??halfWidth,o=[w*(p[0]+q[0])/denom,w*(p[1]+q[1])/denom];
+    if (Math.hypot(...o)>w*miterLimit+EPS) throw new Error('Road corner exceeds miter limit');
     return o;
   });
   const edges=points.map((p,i)=>{

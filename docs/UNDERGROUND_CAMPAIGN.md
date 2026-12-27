@@ -1,6 +1,6 @@
 # The City Beneath: underground campaign
 
-Design for a twelve-mission campaign across the Silt, the Undercroft, the Footings, the deep levels and the Listener hall. Chapter 1 is integrated. Chapters 2 to 12 are design only and belong to [roadmap step 5](../ROADMAP.md#master-development-sequence). Where something exists today it says so; everything else is **proposed**.
+Design for a twelve-mission campaign across the Silt, the Undercroft, the Footings, the deep levels and the Listener hall. Chapter 1 is integrated. Chapters 2 to 12 are design only and belong to [roadmap step 7](../ROADMAP.md#master-development-sequence). Where something exists today it says so; everything else is **proposed**.
 
 Written 2026-12-24 on `feature/underground-campaign`, from `main` at `f8e15fc`. Original setting and names only (`CONTRACT.md`, originality rules).
 

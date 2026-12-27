@@ -24,7 +24,7 @@ Choose **New game**, then go and talk to Odessa, in the garage near your ship.
 
 ### A second planet: Kharuun
 
-Take a ship up into orbit, open the map (M), choose the skip drive to **Kharuun** and fly on into the planet. Land at Ashwater and talk to Warden Hadda Roun at the well. To go home, climb until you reach orbit and skip to Veyra. This is an early slice: one settlement, its desert, one vehicle and one mission.
+Take a ship up into orbit, open the map (M), choose the skip drive to **Kharuun** and fly on into the planet. Land at Ashwater and talk to Warden Hadda Roun at the well. To go home, climb until you reach orbit and skip to Veyra. This is an early slice: two settlements, its desert, one vehicle and two acts.
 
 Progress is saved in the browser you play in. The online version and your local copy keep separate saves.
 
@@ -63,7 +63,7 @@ Later in the story you get the Stillblade and learn the Hush.
 
 Sense, Long Second, Mind Sway, Quiet Shell, Mend, Pacify, Crush and Chain Arc are learned on the character screen, cost focus and work on foot. Calm and Fury powers go dormant when your alignment moves away from them.
 
-| Driving (Kharuun's Dustrunner) | |
+| Driving (Kharuun's Dustrunner or Anchorage runabout) | |
 |---|---|
 | W / S | Drive / reverse |
 | A / D | Steer |
@@ -106,3 +106,5 @@ Three.js r170 as plain ES modules, no build step and no package. Models, texture
 | `docs/archive/` | Superseded plans, kept for reference |
 
 Pushing to `main` updates the public site, so work happens on a development branch. For ongoing work, use the branch and PR named in [HANDOFF.md](HANDOFF.md). The code is licensed under Apache 2.0 (`LICENSE`).
+
+Surface districts are connected by the six-link road network (five driveable through routes, Lantern Pier pedestrian spur). Claim/recall the ground-only runabout at the Anchorage service apron; use map routes. Browser/hardware release acceptance remains outstanding (QA_REPORT.md). Phase I neighborhood work is not yet live.

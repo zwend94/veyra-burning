@@ -20,7 +20,7 @@ Five rules, in order of precedence when they conflict:
 
 ### References and what to take from them
 
-These are references for principles. Nothing recognisable is copied: no characters, vehicles, weapons, buildings, costumes, logos or interface layouts.
+Phase I (step 4) adds continuous vertical neighborhoods: dense usable boulevards, crossings, stepped terraces, retail street edges, and distinct civic/industrial materials. The continuous layered city-scale reference is Coruscant; only principles of density, transit and vertical layering are used. These are references for principles. Nothing recognisable is copied: no characters, vehicles, weapons, buildings, costumes, logos or interface layouts.
 
 | Reference | Governs | Take | Do not take |
 |---|---|---|---|

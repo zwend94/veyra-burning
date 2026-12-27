@@ -1,6 +1,6 @@
 # Ground transportation and the first Footings connection
 
-This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory/controller now has a deterministic foundation on PR #57; the playable corridor and browser acceptance remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
+This survey supports step 3 of the [master development sequence](../ROADMAP.md#master-development-sequence). The shared factory/controller now has a deterministic foundation merged via PR #57; the surveyed Footings corridor and browser acceptance remain outstanding. The existing Dustrunner and Footings lifts are the starting systems.
 
 The first playable slice would connect the Footings to an entrance at the Undercroft perimeter. Keep the two existing lifts as pedestrian shortcuts. Put the road's turnaround and parking outside the pump tunnels so vehicles stay clear of their footpaths and the narrow culvert to Culvert Cross. A direct route to the Silt is the second candidate. Both connections fit existing travel on the Floor. The Hollow stays off the network.
 
@@ -51,7 +51,7 @@ The future mounting step must use shared surface math and the existing world col
 
 The existing Dustrunner is the first model registered through `js/ground.js`; model and wheel animation stay in `khrover.js`. The new registry, generic boarding, parked collision, supported footprint and bounded surface clearance have Node checks, including a disposable second-surface ramp. No new road, opening, speeder, traffic or production geometry was added. Legacy `flags.kharuun.rover` remains readable; optional planetary ground ownership now records voluntary parking, restores one rover and supports recall at the existing Ashwater yard. The recovery point moved one metre within the yard to clear actual collision boxes. The [interface](../CONTRACT.md#registered-ground-vehicle-foundation-partial) leaves new vehicle content, actual road/map/transit connections and release budgets gated. See [QA_REPORT.md](../QA_REPORT.md) for the evidence and required browser checks.
 
-## First playable slice
+## Deferred Footings playable slice (surface prototype shipped first)
 
 - Open one approved Footings wall segment and build a continuous ramped link to a perimeter turnaround. Build road surface, guardrails and collision boxes together, using the same per-cell lookup as other city geometry. Walking at floor level needs an explicit route surface recognized by the fall rescue, which currently exempts only places marked `floor`. Confirm the route preserves fall rescue on both sides of its boundaries.
 - Derive map waypoints from the same road geometry and connect them to existing walk nodes at both ends. Route guidance should follow bends and identify the change between the Footings and underground map levels. Keep the existing lift and stair handles.
@@ -60,3 +60,5 @@ The existing Dustrunner is the first model registered through `js/ground.js`; mo
 - Load and release route chunks around the player. Batch the deck and barriers, and measure both portal sightlines because the Footings currently hides other districts behind its wall. The prior phone budget reference was 205 of 210 draws at Stillwater. Desktop heap acceptance is open. Include both budgets and the route midpoint in the prototype check.
 
 Implementation is authorized in roadmap order. The link selection is approved. The specific portal openings and applicable budget baseline require sign-off before construction. Reuse this survey after Living RPG verification and universe architecture rather than resurveying the same candidates.
+
+The surface prototype and six-link network shipped via #58. The approval restrictions above concern the unbuilt Footings–Undercroft alignment, not the owner-authorized surface Phase I.
