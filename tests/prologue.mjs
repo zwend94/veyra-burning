@@ -23,7 +23,7 @@ Object.assign(globalThis, { document: doc, window: globalThis, innerWidth: 960, 
 
 const { G, V3, THREE, rng } = await import('../js/core.js');
 Math.random = rng(512);
-const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
+const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn, interaction } = await import('../js/player.js');
 const { initInput, pollInput, inp, releaseAll, hit } = await import('../js/input.js');
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
@@ -107,6 +107,12 @@ const prelude = createPrologue({
     const v = makeVehicle('finch', 'space', at, 0); v.taken = true; P.pos.copy(at); enter(v);
     v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
   },
+  surfaceFlight(at, facing) {
+    clean(); G.zone = 'kharuun'; G.flags.flown = 1;
+    const v = makeVehicle('finch', 'kharuun', at, 0); v.taken = true; P.pos.copy(at); enter(v);
+    v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
+  },
+  landingInteraction: interaction,
   ground(at) { clean(); G.zone = 'kharuun'; placePlayer(at.x, at.y, at.z, Math.PI); },
   destination: () => destination, destinationOrbit: () => destinationOrbit, arrivalRadius: () => planet.entryRadius,
   finish() { clean(); G.zone = 'city'; G.flags = {}; finish++; G.api.save(); },
@@ -307,7 +313,7 @@ assert.equal(disk.list()[0].prologue, true);
 assert.equal(disk.list()[0].title, PROLOGUE_TITLE);
 assert.match(prelude.objective().hint.keys[0][0], /W \/ S/);
 inp.touch = true; assert.match(prelude.objective().hint.keys[0][0], /Speed slider/); inp.touch = false;
-assert.match(prelude.objective().sub, /Scene 2 of 8/);
+assert.match(prelude.objective().sub, /Scene 2 of 9/);
 G.hints = false; assert.equal(prelude.objective().hint, null); G.hints = true;
 until(() => prelude.stage === 'battle', () => follow(prelude.markers()[0].pos, .48), 24);
 assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
@@ -399,10 +405,50 @@ assert.equal(descentTarget('space', destination), null);
 until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
 // Actual skipTick, registry identity, and descent trigger proven. The main.js
 // asynchronous zone-crossing/fade and real surface landing remain browser gates.
-G.zone = 'kharuun';
+const inbound = G.veh, inboundHealth = [inbound.hull, inbound.shield];
+const rotation = new THREE.Euler().setFromQuaternion(inbound.q, 'YXZ');
+planet.arrive({ v: inbound, e: rotation, changeZone: z => { G.zone = z; }, banner: noop });
+inbound.zone = G.zone; roots[G.zone].add(inbound.group); inbound.q.setFromEuler(rotation);
+P.pos.copy(inbound.pos);
 assert.equal(prelude.arrived(), true);
-assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
-assert.equal(roots.kharuun.children.length, 2, 'relay plus operator');
+assert.equal(prologueCheckpoint(disk.read(1)), 'landing');
+assert.equal(G.mode, 'fly');
+assert.equal(G.veh, inbound, 'registered arrival keeps the same craft');
+assert.deepEqual([G.veh.hull,G.veh.shield], inboundHealth);
+assert.ok(inbound.pos.y-height(inbound.pos.x,inbound.pos.z)>500);
+assert.equal(prelude.interaction(), null, 'far above the flats cannot land or get out');
+assert.equal(prelude.markers()[0].label, 'Landing flats');
+// Fly the actual registered high approach, through standard player controls.
+function flyAndLand() {
+  const craft=G.veh, landing=prelude.markers()[0].pos;
+  until(()=>prelude.interaction()?.t==='Land', () => {
+    const d=craft.pos.distanceTo(landing);
+    follow(landing, Math.min(.5,Math.max(.045,d/230)));
+  }, 75);
+  set('KeyW',false); set('KeyS',false);
+  assert.equal(prelude.stage,'landing');
+  assert.equal(G.mode,'fly');
+  const y=craft.pos.y;
+  prelude.interaction().f();
+  assert.equal(G.mode,'auto','player-requested physical landing path is used');
+  assert.equal(craft.parked,false);
+  assert.equal(prelude.stage,'landing','landing cannot advance before touchdown');
+  until(()=>prelude.stage==='walk', noop, 5);
+  assert.equal(G.mode,'foot'); assert.equal(craft.parked,true); assert.equal(G.veh,null);
+  assert.ok(y > craft.pos.y);
+  assert.ok(Math.abs(craft.pos.y-height(craft.pos.x,craft.pos.z)-craft.D.rest)<.1);
+  assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
+  assert.equal(roots.kharuun.children.filter(o=>o!==craft.group).length, 2, 'relay plus operator');
+  return craft;
+}
+const descentSave=prologueCheckpoint(disk.read(1));
+assert.equal(flyAndLand(),inbound);
+prelude.start(descentSave); // test the new checkpoint independently
+assert.equal(G.mode,'fly');
+assert.equal(prelude.stage,'landing');
+assert.ok(G.veh === G.vehicles.find(v=>v.zone==='kharuun'&&!v.parked));
+flyAndLand();
+prelude.start('walk'); // older saves still restore their grounded checkpoint
 set('KeyW', true);
 until(() => prelude.stage === 'defend', noop, 12);
 set('KeyW', false);

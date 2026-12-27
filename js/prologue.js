@@ -15,6 +15,8 @@ const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
 // All points are south of Ashwater’s radius-68 perimeter wall.
 const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86];
 const ground = ([x, z]) => V3(x, height(x, z), z);
+const landingMark = () => ground(GROUND_START).add(V3(0, 20, 0));
+const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]) < 16;
 const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
 export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
   coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
@@ -22,17 +24,18 @@ const TEXT = {
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
+  landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
   walk: ['Cross the sand to the relay.', 'You are on foot now. Mara is already below; follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Aim, Fire, Down to dash', 'Right click / keyboard aim, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null;
   const dispose = () => {
     closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
-    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false;
+    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null;
     removeCollision?.(); removeCollision = null;
     if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
     if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
@@ -81,9 +84,12 @@ export function createPrologue(engine) {
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
       radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
+    } else if (stage === 'landing') {
+      ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
+      radio(GUIDE, 'Take us down over the flats. Slow down for the marked landing spot and use Land when ready. The relay is just ahead.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
-      radio(GUIDE, 'I put us down in the flats. Relay’s just ahead. Leave the cutter; these people need to hear back.');
+      radio(GUIDE, 'We’re down in the flats. Relay’s just ahead. These people need to hear back.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
@@ -116,8 +122,9 @@ export function createPrologue(engine) {
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
     const orbit = ['flight', 'battle', 'chart'].includes(stage);
-    origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(stage === 'walk' ? GROUND_START : RENDEZVOUS);
+    origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
+    else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
     else { engine.ground(origin); setupRelay(); }
     beat(); checkpoint();
     return true;
@@ -135,14 +142,20 @@ export function createPrologue(engine) {
     permits(from, to) { return !stage || (stage === 'chart' && from === engine.destinationOrbit() && to === 'kharuun'); },
     // Called only after the registered Kharuun arrival succeeded. Fade is owned by crossing().
     arrived() {
-      if (stage !== 'chart' || G.zone !== 'kharuun') return false;
+      if (stage !== 'chart' || G.zone !== 'kharuun' || G.mode !== 'fly' || G.veh?.zone !== G.zone || !P.alive) return false;
+      // Keep the registered crossing's actual aircraft and controls. Never
+      // replace the pilot/vehicle or complete the touchdown under the fade.
       dispose();
       origin = ground(GROUND_START);
-      engine.ground(origin);
+      landingCraft = G.veh;
       setupRelay();
       return check('arrival');
     },
     interaction() {
+      if (stage === 'landing' && !G.crossing && G.mode === 'fly' && landingCraft && G.veh === landingCraft && landingNear(landingCraft.pos)) {
+        const it = engine.landingInteraction();
+        if (it?.t === 'Land') return it; // shared player-controlled physical landing path
+      }
       const p = ground(SIGNAL);
       if (stage !== 'listen' || G.mode !== 'foot' || P.pos.distanceTo(p) > 3.6) return null;
       return { t: 'Send the manifest', f() {
@@ -166,7 +179,11 @@ export function createPrologue(engine) {
         return;
       }
       if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
-      if (stage === 'walk' && P.pos.distanceTo(ground(RENDEZVOUS)) < 4) return check('atRelay');
+      if (stage === 'landing' && G.mode === 'foot' && landingCraft?.parked && G.veh == null && landingCraft.zone === G.zone && landingNear(landingCraft.pos)) {
+        landingCraft = null;
+        return check('landed');
+      }
+      if (stage === 'walk' && G.mode === 'foot' && P.pos.distanceTo(ground(RENDEZVOUS)) < 4) return check('atRelay');
       if (stage === 'defend' && defeated(targets)) {
         // Keep the defeated actor handles until cinematic cleanup; the ground
         // raider has a death animation that may still be present at receipt.
@@ -177,7 +194,7 @@ export function createPrologue(engine) {
       const jump = stage === 'chart' && G.skip?.name === 'Kharuun';
       if (jump && G.skip.done) outbound = true;
       const anchor = outbound ? engine.destination() : origin;
-      const range = outbound ? engine.arrivalRadius() + 3500 : G.zone === 'space' ? 3800 : 140;
+      const range = outbound ? engine.arrivalRadius() + 3500 : G.zone === 'space' ? 3800 : stage === 'landing' ? 1500 : 140;
       if (!jump && anchor && P.pos.distanceTo(anchor) > range) {
         ui.toast('Back to the prologue checkpoint', 'info');
         start(stage);
@@ -187,6 +204,7 @@ export function createPrologue(engine) {
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
       if (stage === 'battle' || stage === 'defend') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
+      if (stage === 'landing') return [{ pos: landingMark(), label: 'Landing flats' }];
       if (stage === 'walk' || stage === 'listen') return [{ pos: ground(stage === 'walk' ? RENDEZVOUS : SIGNAL), label: 'Ashwater relay' }];
       return [];
     },

@@ -367,6 +367,16 @@ const prologue = createPrologue({
     if (fromFilm) { ui.fade(true, 0); ui.fade(false, .48); }
     lock();
   },
+  surfaceFlight(at, facing) {
+    resetPreludePilot();
+    setZone('kharuun');
+    const craft = makeVehicle('finch', 'kharuun', at, 0);
+    craft.taken = true; G.flags.flown = 1;
+    P.pos.copy(at); enter(craft);
+    craft.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
+    sync(craft); lock();
+  },
+  landingInteraction: interaction,
   ground(at) {
     resetPreludePilot();
     setZone('kharuun');

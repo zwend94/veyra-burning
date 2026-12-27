@@ -1,7 +1,7 @@
 // The optional format-2 flag is a checkpoint, not a chapter number or a world save.
 export const PROLOGUE_TITLE = 'The Uncounted Run';
-export const STAGES = Object.freeze(['briefing', 'flight', 'battle', 'chart', 'walk', 'defend', 'listen', 'debrief']);
-const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'walk'], walk: ['atRelay', 'defend'], defend: ['drones', 'listen'], listen: ['transmit', 'debrief'], debrief: ['close', 'done'] });
+export const STAGES = Object.freeze(['briefing', 'flight', 'battle', 'chart', 'landing', 'walk', 'defend', 'listen', 'debrief']);
+const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'landing'], landing: ['landed', 'walk'], walk: ['atRelay', 'defend'], defend: ['drones', 'listen'], listen: ['transmit', 'debrief'], debrief: ['close', 'done'] });
 export const validCheckpoint = value => STAGES.includes(value);
 
 // A malformed or stale optional field must never hijack a real campaign save.
