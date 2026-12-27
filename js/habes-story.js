@@ -1,8 +1,9 @@
 // Local succession and compact story. No requirement to pledge allegiance,
 // change the Veyra chapter, join a house, or reveal any Hush mystery.
 import {G,V3} from './core.js';
+import {missionCueOption} from './mission-cues.js';
 import {dayKey} from './contracts.js';
-import {cleanCivic,civicAction,dispatchView,SETTLEMENTS} from './habes-civic.js';
+import {cleanCivic,civicAction,dispatchView,SETTLEMENTS,RECEPTION} from './habes-civic.js';
 import {bump} from './journal.js';
 import {openHabesGarden} from './habes-leisure.js';
 import {ui} from './ui.js';
@@ -17,11 +18,11 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {makeOwnedGround,recallOwnedGround} from './ground.js';
 import {enterRover,removeVehicle} from './player.js';
 import {registerResidence,visitRegisteredResidence} from './safehouse.js';
-import {PEOPLE,nudge,value,stage} from './relations.js';
+import {registerContact,nudge,value,stage} from './relations.js';
 
 const point=k=>{const [x,z]=POINTS[k];return V3(x,height(x,z),z);};
 const SHOP='habes-glassmere-stores';
-for(const id of ['habes-dara','habes-sena','habes-mirren','habes-vey','habes-neris'])if(!PEOPLE.includes(id))PEOPLE.push(id);
+for(const [id,name] of [['habes-dara','Dara Vos'],['habes-sena','Archivist Sena Rell'],['habes-mirren','Regent Mirren Ashvale'],['habes-vey','Envoy Vey Arlan'],['habes-neris','Envoy Neris Venn']])registerContact(id,name,'Habes');
 export const RESIDENCE='habes-glassmere-residence';
 registerResidence({id:RESIDENCE,zone:HZONE,name:'Glassmere Garden Residence',price:1400,blurb:'A private furnished room overlooking the public gardens. It shares the offworld inventory stash.'});
 registerResidence({id:'habes-silverfall-suite',zone:HZONE,name:'Silverfall Overlook Suite',price:2600,blurb:'An independent hill retreat beside the waterfall. Its sealed lockers use the shared stash.'});
@@ -63,6 +64,7 @@ export function createHabesStory(){
  const talk=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
  const civic=()=>state().civic;
  function commitCivic(n){state().civic=n;G.api.save();}
+ const at=k=>G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(point(k))<4.2;
  function civ(action,arg,today=dayKey()){const n=civicAction(civic(),action,arg,today);if(!n)return false;commitCivic(n);return true;}
  const isClosed=()=>state().step===7;
  function residence(id,place,key){const pl=G.places.find(p=>p.zone===HZONE&&p.id===place);if(pl)visitRegisteredResidence(id,pl,point(key));}
@@ -94,8 +96,20 @@ export function createHabesStory(){
  function liaison(){
   if(civic().mediation.stage!==4)return talk('Dara Vos','Independent liaison','I came here to listen. We can review the service trust after the council certifies it.');
   const l=civic().liaison;
-  if(l==='guide')return talk('Dara Vos','Charter liaison · '+stage('habes-dara'),'I will keep a separate register of our proceedings. The next time you come to the lodge, I will be here to review them.');
-  if(l==='independent')return talk('Dara Vos','Independent liaison','Your own route stays yours. The lodge will retain a public copy on request.');
+  if(l){
+   const r=civic().reception;
+   const lead=l==='guide'?'I will keep our village register.':'Your independent route gives the lodge a neutral witness.';
+   if(r.choice)return talk('Dara Vos','Quiet Isle reception',lead+' '+RECEPTION[r.choice].text,missionCueOption('habes-dara',G).map(o=>({...o,f:()=>{if(at('quietLiaison'))o.f();}})));
+   if(!r.accepted)return talk('Dara Vos','The Open Invitation',lead+' A court reception is planned. The houses disagree about whether ordinary residents belong in the gallery. Hear both envoys before suggesting a custom.',[{t:'Hear the two houses',f:()=>{if(at('quietLiaison'))civ('reception-accept');}}]);
+   if(r.heard!==3)return talk('Dara Vos','The Open Invitation','Two invitations, two different promises. Hear both envoys before we answer.');
+   return talk('Dara Vos','The Open Invitation','One gallery gives residents a shared voice, but neither house wants the other to claim its guests. Separate audiences make each house accountable for its own promises. Which invitation should the lodge endorse?',Object.entries(RECEPTION).map(([id,q])=>({t:q.label,f:()=>{
+    if(!at('quietLiaison'))return;const n=civicAction(civic(),'reception-choose',id);if(!n)return;
+    nudge('habes-dara',id==='open'?12:5,'open-invitation');
+    nudge('habes-vey',id==='open'?5:10,'open-invitation');
+    nudge('habes-neris',id==='open'?10:5,'open-invitation');
+    note(q.text);commitCivic(n);
+   }})));
+  }
   return talk('Dara Vos','Independent liaison','You need not enter a house service. I can keep the village copy and plan future reviews with you, or we can stay independent and share records when needed.',[
    {t:'Ask Dara to remain your local charter liaison',f:()=>{const n=civicAction(civic(),'liaison','guide');if(n){nudge('habes-dara',15,'liaison');commitCivic(n);}}},
    {t:'Keep separate independent routes',f:()=>{const n=civicAction(civic(),'liaison','independent');if(n){nudge('habes-dara',5,'liaison-independent');commitCivic(n);}}}
@@ -143,8 +157,16 @@ export function createHabesStory(){
    const desc=s.step===7?(s.choice==='audit'?'You made the register a public instrument.':s.choice==='joint'?'A compact is only useful if both houses sign it every year.':'The Crown remains. I will be there when the review expires.'):'A Crown may inherit a seat. The right to challenge an account belongs to us all.';
    talk('Dara Vos','Independent petitioner · '+stage('habes-dara'),desc+' No house badge is required.',s.step===7&&value('habes-dara')>=10?[{t:'Ask Dara to share independent dispatches',f:()=>{if(grant({items:[['bitterleaf',2]]},'habes_dara_dispatch').ok){nudge('habes-dara',8,'dispatch');note('Dara agreed to share the public petition dispatches.');G.api.save();}}}]:[]);
  },()=>civic().mediation.stage!==4);
- person('aulrenRep','Envoy Vey Arlan','oriel',0x61806b,()=>talk('Envoy Vey Arlan','House Aulren · '+stage('habes-vey'),civic().mediation.stage===4?SETTLEMENTS[civic().mediation.resolution].text:'Our roads and reservoirs serve the estates, and the estates maintain them. We must account for the repeated fee.'));
- person('tessivarRep','Envoy Neris Venn','ngozi',0x5a627b,()=>talk('Envoy Neris Venn','House Tessivar · '+stage('habes-neris'),civic().mediation.stage===4?SETTLEMENTS[civic().mediation.resolution].text:'Passage should be reliable. The service charge kept the ferries running, but nobody asked the travellers.'));
+ function envoy(i){
+  const id=i?'habes-neris':'habes-vey', name=i?'Envoy Neris Venn':'Envoy Vey Arlan', house=i?'House Tessivar':'House Aulren';
+  const m=civic().mediation,r=civic().reception;
+  const prior=m.stage===4?SETTLEMENTS[m.resolution].text:i?'Passage should be reliable. The service charge kept the ferries running, but nobody asked the travellers.':'Our roads and reservoirs serve the estates, and the estates maintain them. We must account for the repeated fee.';
+  if(r.choice)return talk(name,house+' · '+stage(id),prior+' '+(i?(r.choice==='open'?'Our ferries will bring residents who have never seen the gallery.':'Our own audience must answer directly for its passenger list.'):(r.choice==='open'?'The garden stewards will reserve space for unpatroned guests.':'Our own audience will publish its register before the date.')));
+  if(r.accepted&&!(r.heard&1<<i))return talk(name,'The Open Invitation',prior+' '+(i?'Our passengers arrive without patrons. Keep their names from becoming a house trophy.':'The gardens are maintained by families, not only their patrons. I would rather account to those families than speak on another house’s behalf.'),[{t:'Record the envoy’s view',f:()=>{if(at(i?'tessivarRep':'aulrenRep'))civ('reception-hear',i);}}]);
+  return talk(name,house+' · '+stage(id),prior);
+ }
+ person('aulrenRep','Envoy Vey Arlan','oriel',0x61806b,()=>envoy(0));
+ person('tessivarRep','Envoy Neris Venn','ngozi',0x5a627b,()=>envoy(1));
 
  person('market','Ivo Dask','cobb',0x505d67,()=>G.api.shop(SHOP));
  handle(point('tessivar').add(V3(0,0,8)),'Browse Tessivar Passenger Stores',()=>G.api.shop(QUAY));
@@ -176,6 +198,7 @@ export function createHabesStory(){
   const m=s.civic.mediation;
   if(m.stage===1){const next=CIVIC_PAPERS.find((_,i)=>!(m.papers&1<<i));if(next)return {title:'The Two Keys',text:next[1],key:next[0]};}
   if(m.stage===2||m.stage===3)return {title:'The Two Keys',text:m.stage===2?'Choose the lawful remedy at the public council':'Certify the service settlement',key:'council'};
+  const r=s.civic.reception;if(r.accepted&&!r.choice)return {title:'The Open Invitation',text:r.heard===3?'Return to Dara at Quiet Isle':!(r.heard&1)?'Hear Envoy Vey Arlan':'Hear Envoy Neris Venn',key:r.heard===3?'quietLiaison':!(r.heard&1)?'aulrenRep':'tessivarRep'};
   const d=dispatchView(s.civic.dispatch,dayKey());if(d.stage===1||d.stage===2||d.stage===3)return {title:'Daily public dispatch',text:['','Collect the Aulren signature','Collect the Tessivar signature','Return the signed public docket'][d.stage],key:['','aulrenDispatch','tessivarDispatch','dispatch'][d.stage]};
   return null;
  }

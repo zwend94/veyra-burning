@@ -19,7 +19,17 @@ require('./lib.cjs').run(async p=>{
   });p.ok(travel.zone==='habes'&&travel.last==='glassmere','registered Habes chart travel and descent');await p.shot('habes-'+(touch?'touch':'desktop')+'-landing');
   const result=await p.evaluate(async()=>{const q=await PILOT,{POINTS,height}=await import('/js/habes-data.js'),at=k=>{const [x,z]=POINTS[k];return VB.P.pos.clone().set(x,height(x,z),z);};const target=at('regent');const done=()=>Math.hypot(VB.P.pos.x-target.x,VB.P.pos.z-target.z)<3;return q.walk(()=>target,done,180);});
   p.ok(result,'walked through the real royal avenue to the Regent');await p.shot('habes-'+(touch?'touch':'desktop')+'-palace');
-  if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(250);
-  p.ok(await p.evaluate(()=>document.body.innerText.includes('Serve as an independent witness')),'actual audience dialogue opens');
-  await p.getByText('Serve as an independent witness',{exact:true}).click();p.ok(await p.evaluate(()=>VB.G.flags.habes?.step===1),'independent local campaign accepted');
+  if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);
+  const audience=p.locator('.talk');
+  await audience.getByRole('heading',{name:'Regent Mirren Ashvale',exact:true}).waitFor({timeout:5000});
+  p.ok(await audience.isVisible(),'actual audience dialogue opens');
+  const witness=audience.locator('.opts button').filter({has:p.getByText('Serve as an independent witness',{exact:true})});
+  const next=audience.getByRole('button',{name:'Next',exact:true});
+  for(let i=0;i<4&&!await witness.isVisible();i++){
+    await p.waitForTimeout(220);
+    if(touch)await next.tap({timeout:5000});else await next.click({timeout:5000});
+  }
+  await p.waitForTimeout(220);
+  if(touch)await witness.tap({timeout:5000});else await witness.click({timeout:5000});
+  p.ok(await p.evaluate(()=>VB.G.flags.habes?.step===1),'independent local campaign accepted');
 },{w:touch?844:960,h:touch?390:540,touch,tap:touch});

@@ -413,6 +413,8 @@ The heading is retained as a stable link; the revised owner decision supersedes 
 
 **Step 11:** advanced metropolitan interiors, sophisticated NPC routines, deep economics, expanded activities, later transit and wider enhancements remain here. All previously approved district identities, links between upper districts, underground and Footings, and original art direction remain requirements. Incremental improvements are permitted throughout.
 
+**Metropolis Phase II (owner direction, 2026-12-27):** the Dominion Quarter, Sovereign Court grown into four touching districts with layered transport, is implemented on `feature/metropolis-phase-2`, not merged. Next after it: a ground link to the older surface network, then neighbouring cells. [Scope and limits](docs/METROPOLIS.md).
+
 ### Cinematic prologue and integrated tutorial
 
 Step 5 follows an accepted Phase I checkpoint in release order; the owner subsequently authorized independent parallel development. Owner direction: begin aboard Commander Edrin Valech’s original flagship, the Measured Horizon, using the [authoritative character bible](docs/lore/VALECH.md) merged in PR #62; transition seamlessly into the playable orbital sequence above Veyra and ground adventure on Kharuun, concluding with a restrained suggestion of the commander’s knowledge. Integrate contextual flight, movement and combat tutorials into ordinary gameplay, not a detached menu tutorial. Keep original IP, existing campaign continuity, save-format compatibility, and the established Hush revelation boundaries. Preserve the existing eight chapters and Kharuun's independent campaign; reconcile the opening's time/context with the canon before implementation. Broader onboarding refinement and unfamiliar-player study stay at step 9. Parallel development is authorized only on its separate PR; preserve release and acceptance gates.
@@ -436,3 +438,7 @@ Owner-authorized step 8 follow-up: Copper Ledger Station adds a second public do
 See [Habes](docs/HABES.md): independent charter monarchy slice registered with five regional landing places, connected public roads, open royal palace avenue, actual commerce, residence/ground ownership, Marrowlight civilian orbital station and ceremonial yacht, and a three-act independent political campaign with three persisted outcomes. Owner authorized parallel development, not completion of a full planet or the subsequent Convergence. Expanded royal ship/interior/lifestyle content and browser/device gates remain open.
 
 **Habes second independent checkpoint:** completed a furnished council and four distinctive regional rooms, optional three-evidence public mediation and independent liaison appointment, repeatable dated two-house courier with rollback protection, two additional shared residences, resort commerce/free-play garden table, and a furnished ceremonial yacht's public manifest task. The original campaign and endings remain separate; live companion followers, extensive royal interiors/city expansion and full browser/hardware acceptance remain future work.
+
+## Audit and release gates
+
+[Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)

@@ -167,10 +167,42 @@ export function createVeyraCampaign(H) {
       return { title, reward: 375, desc: 'Follow two playable leads, return the evidence and decide what to keep in confidence.', steps: () => steps };
     };
   }
+  // A small post-campaign callback: the mandate has practical consequences in
+  // Halden, and the player may decline to decide without losing any progress.
+  const liftRecord = {
+    totals: { label: 'Post the totals without household names', line: 'The queue can check the numbers without handing anyone a list of addresses. We will have to find other ways to challenge a missing entry.', standing: [['traders', 3]], trust: 4 },
+    witnesses: { label: 'Let willing households sign their own testimony', line: 'Nobody signs for a neighbour. We may get fewer names, but the ones on the board can stand up in their own words.', standing: [['kindling', 3]], trust: 6 },
+  };
+  const liftContext = {
+    charter: 'The carrier has promised new lift allocations, and the dock wants proof that its charter reaches Halden.',
+    council: 'The new Floor delegate wants to take Halden’s late deliveries to the council, but has only a stack of anonymous complaints.',
+    continuity: 'The Meter has kept the lifts running. Its new auditor wants a public record of the deliveries that still arrive late.',
+  };
+  const liftReady = () => G.story >= ACT_I_END + DEF.length && Object.hasOwn(liftContext, state()?.ending);
+  function liftMeeting() {
+    if (!liftReady()) return;
+    const s = state(), previous = liftRecord[s.liftRecord];
+    if (previous) {
+      return converse([['Tamsin', previous.line + ' The board is posted. If the lifts miss another delivery, we have somewhere to start.', 'I’ll look in on the neighbourhood.']]);
+    }
+    choose('Tamsin', 'The lift noticeboard', liftContext[s.ending] + ' I have the delivery figures and a packet of testimony. Some families still fear their names on a list. What should we put on the public board?', [
+      ...Object.entries(liftRecord).map(([id, option]) => ({ t: option.label, f: () => {
+        // Guard stale/duplicate callbacks and do not pay campaign rewards again.
+        if (!liftReady() || state() !== s || s.liftRecord) return;
+        s.liftRecord = id;
+        stands(option.standing); record('tamsin', option.trust, 'lift-record');
+        note('Halden lift noticeboard: ' + option.label + '. ' + option.line);
+        G.api.save();
+        converse([['Tamsin', option.line, 'Let’s see if the next delivery is on time.']]);
+      } })),
+      { t: 'Let me think about it' },
+    ]);
+  }
   return {
     chapters: DEF, jobs,
     options(id) {
       const v = valech.options(id);
+      if (id === 'tamsin' && liftReady()) v.push({ t: state()?.liftRecord ? 'Ask about the lift noticeboard' : 'Help Tamsin with the lift noticeboard', note: 'After the Quiet War', f: liftMeeting });
       if (id === 'hale' && state()?.ending && valech.epilogue()) v.push({ t: 'How is the receipt settlement working?', note: 'Public-count consequence', f: valech.recap });
       return v;
     },
