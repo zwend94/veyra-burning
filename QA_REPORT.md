@@ -974,3 +974,7 @@ Follow-up: expanded `node tests/kharuun-frontier.mjs` passed the three local fav
 - Outstanding: rendered gameplay from a fresh save, natural desktop/gamepad/touch inputs and first-hour unfamiliar-player acceptance (owner-arranged participants), visual clipping at smallest mobile sizes, later milestone-8-specific Kharuun campaign handoff and device/GPU budget. Local Chromium wrapper has no executable target; no repeated install. Hosted site serves main, not this branch.
 
 - Follow-up: docking and landing prompts now teach only when the actual interaction is available; the scripted flight objective retains priority over general tips. Added touch docking/keyboard landing fixture; reran `node tests/onboarding.mjs` with all checks passing.
+
+
+## Sentry release-stamping preparation
+Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config.cjs` and `node tests/telemetry.cjs` both passed; exact configuration build fixture only, no new telemetry sent, no hosting mutation or actual deploy. Build-generated static config validates the existing project public DSN and exact SHA, defaults disabled and requires a separate explicit production opt-in. Host build/actual browser volume and physical hardware acceptance remain open. See [configuration and activation gates](docs/SENTRY_RUNTIME.md).
