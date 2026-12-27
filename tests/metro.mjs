@@ -149,6 +149,9 @@ for(const h of lifts){G.mode='foot';h.f();await Promise.resolve();await Promise.
 // Interrupted asynchronous lift must not move a player after leaving the scene.
 {let finish;ui.fade=on=>on?new Promise(r=>finish=r):Promise.resolve();G.mode='foot';G.zone='city';const h=lifts[0];h.f();const before=G.player.body.p.clone();G.zone='space';finish();await Promise.resolve();await Promise.resolve();assert.ok(G.player.body.p.distanceTo(before)<.01);G.zone='city';ui.fade=()=>Promise.resolve();}
 
+// A superseded fade resolves false in #95; the lift must not move or clear the newer fade.
+{let complete, cleared=0;ui.fade=on=>on?new Promise(r=>complete=r):(cleared++,Promise.resolve(true));const before=G.player.body.p.clone();lifts[0].f();complete(false);await Promise.resolve();await Promise.resolve();assert.ok(G.player.body.p.distanceTo(before)<.01);assert.equal(cleared,0);ui.fade=()=>Promise.resolve(true);}
+
 // ---------------- sealed doors, before and after the Hush
 for(const s of P.SEALS){
   const wide=s.x1-s.x0>s.z1-s.z0,x=(s.x0+s.x1)/2,z=(s.z0+s.z1)/2,

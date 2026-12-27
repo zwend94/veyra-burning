@@ -344,8 +344,8 @@ function lift(to) {
   if (G.mode !== 'foot' || G.zone !== 'city') return;
   const epoch=++liftEpoch, body=G.player.body, from=body.p.clone();
   audio.sfx('dock');
-  ui.fade(true, .25).then(() => {
-    if(epoch!==liftEpoch)return;
+  ui.fade(true, .25).then(faded => {
+    if(faded===false || epoch!==liftEpoch)return;
     if(G.mode==='foot' && G.zone==='city' && G.player.body===body && body.p.distanceTo(from)<3) G.api.placeAtPoint(...to);
     ui.fade(false,.4);
   });
