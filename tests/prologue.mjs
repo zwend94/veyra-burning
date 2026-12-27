@@ -545,5 +545,37 @@ const normalGround = spawnTroops(['thug','wisp'], 'pirate', [{x:22,y:height(22,1
 assert.deepEqual(normalGround.map(e=>e.hull), [45,30]);
 assert.ok(normalGround.every(e=>e.alert && !e.tutorialEase));
 removeEnts(normalGround);
+// Ordinary open-world flight uses the same registry and landing path without
+// a prologue controller, and the return trip stays aboard the same craft.
+clean();
+G.zone=destinationOrbit;
+const traveller=makeVehicle('kestrel',destinationOrbit,destination.clone().add(V3(0,0,planet.entryRadius+180)),0,true);
+G.flags.flown=1; P.pos.copy(traveller.pos); enter(traveller);
+arrivedPlanet=null;
+until(()=>arrivedPlanet===planet,()=>follow(destination,.65),10);
+const arrivalRotation=new THREE.Euler().setFromQuaternion(traveller.q,'YXZ');
+planet.arrive({v:traveller,e:arrivalRotation,changeZone:z=>{G.zone=z;},banner:noop});
+traveller.zone=G.zone; traveller.q.setFromEuler(arrivalRotation); roots[G.zone].add(traveller.group); P.pos.copy(traveller.pos);
+assert.equal(prelude.arrived(),false);
+assert.equal(G.mode,'fly'); assert.equal(G.veh,traveller);
+const flats=V3(22,height(22,112)+20,112);
+until(()=>Math.hypot(traveller.pos.x-flats.x,traveller.pos.z-flats.z)<16&&interaction()?.t==='Land',()=>{
+  follow(flats,Math.min(.5,Math.max(.045,traveller.pos.distanceTo(flats)/230)));
+},75);
+set('KeyW',false);set('KeyS',false);interaction().f();
+until(()=>G.mode==='foot',noop,5);
+assert.ok(traveller.parked);
+assert.ok(Math.abs(traveller.pos.y-height(traveller.pos.x,traveller.pos.z)-traveller.D.rest)<.1);
+const board=interaction(); assert.match(board?.t||'',/Board the Kestrel/); board.f();
+assert.equal(G.veh,traveller); assert.equal(G.mode,'fly');
+let departing=null; G.api.ascend=p=>{departing=p;};
+const above=traveller.pos.clone().setY(planet.top+200);
+until(()=>departing===planet,()=>follow(above,.85),35);
+const departureRotation=new THREE.Euler().setFromQuaternion(traveller.q,'YXZ');
+planet.depart({v:traveller,e:departureRotation,changeZone:z=>{G.zone=z;},banner:noop});
+traveller.zone=G.zone; traveller.q.setFromEuler(departureRotation); roots[G.zone].add(traveller.group);
+assert.equal(G.zone,destinationOrbit); assert.equal(G.veh,traveller); assert.equal(G.mode,'fly');
+console.log('ok    ordinary Kharuun arrival, physical landing, reboarding and return-ascent trigger via shared flight controller (zone/fade fixture)');
+clean();
 removeBoxes(); kharuun.dispose();
 console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only');
