@@ -420,7 +420,7 @@ function hud(dt) {
   for (const e of G.ents) if (e.alive && ms.length < 26 && (e.kind === 'troop' ? e.alert && hostile(e, P) && e.pos.distanceTo(P.pos) < 80 : e.kind === 'ship' && G.mode !== 'foot' && e !== G.target && e.faction !== 'civil' && e.pos.distanceTo(P.pos) < 2600)) mk(e.pos, '', hostile(e, P) ? 'enemy' : 'ally');
   const op = orbitFor(G.zone)?.operations?.marker();
   if (op) {
-    if (!S.job) S.job = op.label;
+    if (!S.job) S.job = { title: op.title, text: op.label };
     mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job');
   }
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;

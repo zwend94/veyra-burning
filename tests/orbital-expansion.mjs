@@ -18,7 +18,7 @@ const { ui } = await import('../js/ui.js');
 const { VEH } = await import('../js/ships.js');
 const { shipOffer, buyHull, spec } = await import('../js/fleet.js');
 const { upgrade } = await import('../js/saves.js');
-const { rpgLoad } = await import('../js/rpg.js');
+const { rpgLoad, itemCount } = await import('../js/rpg.js');
 const { cleanOrbitalOps, advanceOperation, operationStage, encounterCleared } = await import('../js/orbital-ledger.js');
 
 const globe = new THREE.Group(), center = V3(26000, 1800, -9000);
@@ -45,7 +45,7 @@ let paid = 0;
 Object.assign(G, { zone: KHARUUN_ORBIT, mode: 'foot', flags: {}, ships: [], owned: ['kestrel'], credits: 30000, mods: [], cargo: {}, handles: [], places: [], player: { alive: true, pos: V3() } });
 ui.toast = ui.banner = () => {};
 G.api = {
-  save: () => paid++, radio: () => {},
+  save: () => paid++, radio: () => {}, dockedAt: () => G.docked,
   interact(o) { const h = { ...o, remove() { G.handles.splice(G.handles.indexOf(h), 1); } }; G.handles.push(h); return h; },
   spawnShips(type, faction, n) { return Array.from({length:n}, () => ({alive:true, type, faction})); },
   removeEnts(list) { for (const e of list) { if (e.alive) e.removed = true; e.alive = false; } },
@@ -54,7 +54,10 @@ rpgLoad();
 const kn = orbitFor(KHARUUN_ORBIT);
 kn.init(); kn.init();
 const place = G.places[0];
-assert.equal(G.places.length, 1);
+assert.equal(G.places.length, 2);
+const wreck = G.places[1];
+assert.equal(wreck.id, 'red-lintel');
+assert.ok(wreck.noHangar && wreck.pads.length > 0);
 assert.equal(place.id, 'dry-measure');
 assert.equal(place.zone, KHARUUN_ORBIT);
 assert.equal(savedPlace(G.places, place.id, KHARUUN_ORBIT), place);
@@ -78,6 +81,7 @@ const launchCredits = G.credits;
 assert.equal(shipOffer(G, VEH, 'heron', place).price, VEH.heron.price, 'public yard before any job');
 office.f(); office.f();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'water-manifest'), 1);
+assert.equal(kn.operations.marker().title, 'Water Manifest');
 const salvage = kn.chart().places.find(p => p.id === 'water-manifest');
 G.mode = 'fly'; G.veh = { D: { space: true }, zone: KHARUUN_ORBIT, pos: salvage.p.clone(), vel: V3() };
 G.player.pos.copy(salvage.p);
@@ -134,6 +138,30 @@ assert.deepEqual(save.mods, ['surveyCradle']);
 assert.deepEqual(cleanOrbitalOps(JSON.parse('{"__proto__":{"pollute":4},"space":{"malformed":[1],"too-far":5,"good":4},"kharuun-orbit":13}')), {space:{good:4}});
 assert.equal(advanceOperation(save.flags, KHARUUN_ORBIT, 'water-manifest', 'turnIn'), false);
 
+const lock = G.handles.at(-1);
+G.mode = 'foot'; G.docked = 'red-lintel'; G.player.pos.copy(lock.pos);
+let boardingFoes = [];
+G.api.spawnTroops = (type, faction, points) => (boardingFoes = points.map(pos => ({type, faction, alive:true, pos})));
+kn.update();
+assert.equal(boardingFoes.length, 2);
+assert.equal(kn.operations.marker().title,'Red Lintel');
+assert.equal(groundAt(lock.pos.x,wreck.y+1,lock.pos.z), wreck.y, 'reachable derelict lockbox');
+for (const foe of boardingFoes) assert.equal(solid(foe.pos.x,foe.pos.y+1,foe.pos.z,.35,.8).length,0,'guard positions clear');
+lock.f();
+assert.equal(itemCount('spent_core'),0,'guards must be clear');
+kn.refresh(); kn.update();
+for (const foe of boardingFoes) foe.alive = false;
+kn.update();
+assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'red-lintel'),2);
+const secured = JSON.parse(JSON.stringify(G.flags));
+kn.unload(); kn.load(); kn.load();
+G.flags = secured;
+kn.update();
+const restoredLock = G.handles.at(-1);
+assert.equal(restoredLock.zone, KHARUUN_ORBIT, 'cleared deck stays cleared through reload');
+restoredLock.f(); restoredLock.f();
+assert.equal(itemCount('spent_core'),1,'lockbox pays once, through ordinary pack');
+assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'red-lintel'),4);
 kn.unload();
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
@@ -156,4 +184,4 @@ assert.equal(operationStage(G.flags, 'space', 'loose-ledger'), 1);
 assert.equal(shipOffer(G, VEH, 'mule', G.places.at(-1)).price, Math.floor(VEH.mule.price * .85));
 veyraOperations.unload();
 assert.equal(G.handles.length, 0);
-console.log('ok    distinct orbits, real tender hangar continuity, encounter recovery, once-only salvage/mining, format-2 persistence and faction rebates');
+console.log('ok    distinct orbits, real tender hangar continuity, encounter recovery, once-only salvage/mining, boarding recovery, format-2 persistence and faction rebates');

@@ -72,7 +72,7 @@ const where = {};
 function terminals() {
   const boxes = new Map();
   for (const pl of G.places) {
-    const p = pl.pads?.[0], s = pl.spots?.spawn; if (!p || pl.cap?.faction === 'dominion') continue;
+    const p = pl.pads?.[0], s = pl.spots?.spawn; if (!p || pl.noHangar || pl.cap?.faction === 'dominion') continue;
     const dx = s ? s.x - p.x : 0, dz = s ? s.z - p.z : 1, L = Math.hypot(dx, dz) || 1, was = G.zone; G.zone = pl.zone;
     const terrain = surfaceFor(pl.zone)?.terrain;
     let spot = null;

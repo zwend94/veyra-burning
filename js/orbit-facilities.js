@@ -42,6 +42,7 @@ export function makeDockPlace(zone, id, c, def, options = {}) {
       .map(l => [c.pos.x + d.mouth[0] + l[0], fy + l[1], c.pos.z + d.mouth[2] - 35 + l[2], lamp]),
     folk: options.folk ?? 26, seed: options.seed ?? 77, uniform: options.uniform ?? null,
     ...(def?.access ? { access: def.access } : {}),
+    ...(def?.noHangar ? { noHangar: true } : {}),
     ...(def?.shipyard ? { shipyard: def.shipyard } : {}),
   };
 }

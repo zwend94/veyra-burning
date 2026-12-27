@@ -236,6 +236,18 @@ function buildDock(S, fy, oz, P, kind) {
     for (const z of [-106, -98, -90]) for (const y of [0, 2]) { solid(-22, -18, y + 0.5, y + 0.9, z - 1.6, z + 1.6, dk); vis(-20, y + 1.02, z, 3.6, 0.24, 2.8, pick([C.teal, C.oxblood, C.sand], r)); vis(-21.3, y + 1.3, z, 0.8, 0.3, 2.2, C.cream); }
     for (const s of [-1, 1]) for (const x of [-3, 0, 3]) figures(x, -96 + s * 6.2, C.kinTrim);
     spot('varro', 0, -104, 0); spot('deke', -12, -84, HALF); spot('quartermaster', 16, -87, -HALF); spot('brief', 0, -86, Math.PI);
+  } else if (kind === 'tender' || kind === 'lighter') {
+    // Plain working cargo room: tanks, bench and stripped-out control panels,
+    // with the central lane clear from the hangar to the blast doors.
+    const salvage = kind === 'lighter';
+    for (const x of [-16, 16]) for (const z of [-103, -85]) {
+      solid(x - 3, x + 3, 0, 2.4, z - 4, z + 4, salvage ? C.steel : P.b);
+      vis(x, 2.85, z, 5, .9, 7, salvage ? 0x5b4638 : P.a);
+      glow(x + (x < 0 ? 3.03 : -3.03), 1.8, z, .16, .6, 4, salvage ? 0xc77d43 : accent);
+    }
+    if (salvage) solid(-4, -1, 0, 1.1, -106, -104.5, P.t);
+    else solid(-10, -5, 0, 1.1, -94, -92.4, P.b);
+    vis(0, 0.04, -93, 3, .025, 27, 0x8e9d89);
   } else {
     // station: bar, trader stall, workshop bench, a corner booth
     solid(-17, -15, 0, 1.15, -108, -88, C.plum); vis(-16, 1.22, -98, 2.6, 0.14, 20.4, C.gold); glow(-14.95, 0.3, -98, 0.08, 0.14, 19, 0xff7ab0, 2);
@@ -760,13 +772,29 @@ function tender() {
     S.box(x * 1.8, 17, -125, 3, 3, 3, P.g, { glow: 2 });
   }
   const dock = buildDock(S, -49, 30, P, 'tender');
-  // The existing dock template's public-room NPC names belong to Cinder.
-  // Keep its walk plan and use only our local dispatch and hangar handles.
-  dock.spots = {};
   return S.out(360, dock);
 }
 
-const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender };
+// Rock hopper with one torn-off filtration pod. Its remaining docking
+// tunnel and inboard lockbox are stable enough for a boarding run.
+function lighter() {
+  const S = new Ship(721, 0);
+  const P = { a: 0x776758, b: 0x686967, c: 0x413b38, t: 0xa96a3a, g: 0xc18b48, win: [0xb6a189] };
+  S.solid(0, 12, -21, 74, 21, 194, P.c);
+  S.box(0, 25, -80, 54, 8, 52, P.a);
+  S.solid(-48, 14, -32, 20, 20, 68, P.b);
+  S.solid(49, 14, -50, 13, 14, 29, P.a);
+  S.box(56, 17, -32, 3, 11, 14, P.t, { rz: .22, ry: -.35 });
+  for (let z = -104; z < 54; z += 24) {
+    S.box(-38, 26, z, 4, 12, 9, P.a);
+    S.box(37, 26, z + 4, 4, 12, 9, P.b);
+  }
+  S.nozzle(0, 13, 77, 18, 29, P, 0x745137);
+  const dock = buildDock(S, -35, 10, P, 'lighter');
+  return S.out(220, dock);
+}
+
+const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter };
 export function buildCapital(type) { return BUILD[type](); }
 
 // ---------------------------------------------------------------- asteroids

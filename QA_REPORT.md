@@ -2,7 +2,7 @@
 
 ## Fleet and orbital expansion checkpoint
 
-- Base `df426cf` on `feature/fleet-orbital-expansion`. Targeted Tier 1 (syntax plus fleet, hangar, saves, orbital, Kharuun state, universe, orbit facilities, orbital expansion and map data): **10/10 passed**, no failure, timeout, incomplete job or baseline change. `node tests/orbital-expansion.mjs` independently passed actual tender pad, spawn and corridor geometry; scoped chart/skip/descent, reward and cargo constraints, repeat cleanup, offer/ownership/fittings and format 2 tests.
+- Base `df426cf` on `feature/fleet-orbital-expansion`. Targeted Tier 1 (syntax plus fleet, hangar, saves, orbital, Kharuun state, universe, orbit facilities, orbital expansion, city lighting/cache and map data): **11/11 passed** in 9.8 s, no failure, timeout, incomplete job or baseline change. `node tests/orbital-expansion.mjs` independently passed actual tender pad, spawn and corridor geometry; derelict floor and clear locker anchors; guard reset and no duplicate reward after clearing and unloading; scoped chart/skip/descent, reward and cargo constraints, offer/ownership/fittings and format 2 tests. Orbital sky now uses the registered orbit rather than assuming Veyra, and orbital job markers now populate the typed objective tracker.
 - Added distinction between local atmospheric routes and existing chart destination labels, and extended the normal travel fixture and hardware budget scenes. Not run here: Playwright Chromium/real GPU unavailable. Browser flight combat, boarding, touch/mobile, screenshots, all hardware ceilings and full release-suite gates are **outstanding**; no install retry or ceiling changes. See [acceptance](docs/FLEET_ORBIT.md#acceptance-and-remaining-scope).
 
 

@@ -32,7 +32,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
       G.credits += reward.credits;
-      addXp(reward.xp, contract.name);
+      addXp(reward.xp, contract.title || contract.name);
       bump('jobs'); bump('earned', reward.credits);
       stand(reward.faction, reward.standing);
       if (reward.module && !G.mods.includes(reward.module)) G.mods.push(reward.module);
@@ -144,7 +144,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   function marker() {
     const n = stage();
     if (!office || n === 0 || n === 4) return null;
-    return { pos: n === 3 ? office : salvage.pos, zone, kind: 'job',
+    return { pos: n === 3 ? office : salvage.pos, zone, kind: 'job', title: contract.title || contract.name,
       label: ['','Clear interception lane','Recover manifest','Return manifest'][n] };
   }
   function chart() {
