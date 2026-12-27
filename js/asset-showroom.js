@@ -1,0 +1,181 @@
+import * as T from './vendor/three/build/three.module.min.js';
+import {acquireAsset,assetManifest} from './asset-library.js';
+import {SETS,walkAssetRoom} from './asset-showroom-sets.js';
+
+const canvas=document.querySelector('#view'),detail=document.querySelector('#detail'),notice=document.querySelector('#error');
+const settings=new URLSearchParams(location.search);
+const assetRoot=new URL('../',import.meta.url);
+const keys=new Set();
+let renderer,camera,world,active,frame=0,generation=0,pose,heldPointer=null,before=settings.get('mode')==='before',dead=false;
+let name=Object.hasOwn(SETS,settings.get('scene'))?settings.get('scene'):'bridge';
+const metrics={frames:0,draws:0,triangles:0,geometry:0,textures:0,fallbacks:0,x:0,z:0};
+const disposers=[];
+const motion={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+const modeButton=document.querySelector('#compare');
+const controller=new AbortController();
+const listen=(t,e,f,opts)=>t.addEventListener(e,f,{...opts,signal:controller.signal});
+const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+function panel(parent,geo,material,position=[0,0,0],ry=0){
+  const m=new T.Mesh(geo,material);m.position.fromArray(position);m.rotation.y=ry;parent.add(m);return m;
+}
+function baseSet(scene,spec,self) {
+  const owns=o=>{self.push(()=>o.dispose());return o;};
+  const material=(color)=>owns(new T.MeshStandardMaterial({color,roughness:.84}));
+  const floor=material(spec.sky==='kharuun'?0xb7784d:spec.sky==='veyra'?0x303e42:0x314852);
+  if(spec!==SETS.bridge)panel(scene,owns(new T.BoxGeometry(40,.17,38)),floor,[0,-.09,0]);
+  scene.add(new T.HemisphereLight(spec.sky==='kharuun'?0xffd0a2:0xa2cbd5,0x4c3632,2.1));
+  const sun=new T.DirectionalLight(spec.sky==='kharuun'?0xffd3ad:0xc8e4ec,2.1);sun.position.set(-7,8,-6);scene.add(sun);
+  const fill=new T.DirectionalLight(0xffb680,1.25);fill.position.set(5,3,9);scene.add(fill);
+  if(spec.sky==='orbit') {
+    scene.background=new T.Color(0x080e19);
+    const starGeo=owns(new T.BufferGeometry()),pts=[];
+    for(let i=0;i<420;i++){
+      const phase=i*2.399963,y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y);
+      pts.push(Math.cos(phase)*r*1080,y*1080,Math.sin(phase)*r*1080);
+    }
+    starGeo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+    scene.add(new T.Points(starGeo,owns(new T.PointsMaterial({color:0xe6eeff,size:1.4,sizeAttenuation:false}))));
+    panel(scene,owns(new T.SphereGeometry(36,18,12)),material(0x428e9b),[8,-27,-106]);
+  } else {
+    const sky=spec.sky==='veyra'?0x799eab:0xcfa07e;
+    scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,21,90);
+    if(spec.sky==='veyra'){
+      const towers=owns(new T.BoxGeometry(2,1,2)),stone=material(0x526972);
+      const batch=new T.InstancedMesh(towers,stone,26),o=new T.Object3D();
+      for(let i=0;i<26;i++){
+        const h=5+(i*13)%17;o.position.set(i%13*4.3-26,h*.5,-14-(i>=13?10:0));o.scale.set(1+(i%3)*.3,h,1);o.updateMatrix();batch.setMatrixAt(i,o.matrix);
+      }
+      scene.add(batch);
+    }
+  }
+  if(spec===SETS.fleet){
+    const strips=owns(new T.MeshBasicMaterial({color:0x81caaf})),geo=owns(new T.BoxGeometry(.095,.016,17));
+    for(const x of [-9,-6,6,9])panel(scene,geo,strips,[x,.008,-1]);
+  }
+  return material;
+}
+function proxy(scene,spec,entry,owner) {
+  const [id,p,rotation,scale,d]=entry;
+  const basic=(geo,color,pos,ry=0)=>{
+    const m=new T.MeshStandardMaterial({color,roughness:.82});
+    owner.push(()=>{geo.dispose();m.dispose();});panel(scene,geo,m,pos,ry);
+  };
+  if(id==='horizon-bridge'){
+    basic(new T.BoxGeometry(20,.3,16),0x304048,[0,-.15,0]);
+    for(const x of [-9.82,9.82])basic(new T.BoxGeometry(.36,4.7,16),0x44535c,[x,2.35,0]);
+    basic(new T.BoxGeometry(20,.2,16),0x303f46,[0,4.8,0]);
+    basic(new T.BoxGeometry(20,.92,.24),0x34424a,[0,.46,-7.9]);
+    for(const [l,r,t,b] of spec.blocks)basic(new T.BoxGeometry(r-l,.85,b-t),0x54636a,[(l+r)/2,.425,(b+t)/2]);
+    return;
+  }
+  const center=id==='measured-horizon'||id==='relay-courier'?p:[p[0],p[1]+d[1]*scale/2,p[2]];
+  basic(new T.BoxGeometry(...d.map(n=>n*scale)),0x697d81,center,rotation);
+}
+async function show(next=name,compare=before) {
+  const spec=SETS[next],ticket=++generation;
+  name=next;before=compare;
+  document.body.dataset.ready='false';
+  detail.textContent='Loading '+spec.name+'…';
+  for(const b of document.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String(b.dataset.set===name));
+  modeButton.textContent=before?'Before: show assets':'After: show blockout';modeButton.setAttribute('aria-pressed',String(before));
+  const scene=new T.Scene(),releases=[],mixers=[];
+  let fallbacks=0;
+  baseSet(scene,spec,releases);
+  const slots=spec.assets.map(async entry=>{
+    const [id,position,rotation,scale,_,clip]=entry;
+    if(before){proxy(scene,spec,entry,releases);return;}
+    try{
+      const loaded=await acquireAsset(id);
+      loaded.scene.position.fromArray(position);loaded.scene.rotation.y=rotation;loaded.scene.scale.setScalar(scale);
+      scene.add(loaded.scene);
+      const action=loaded.animations.find(a=>a.name===clip);
+      if(action){const mixer=new T.AnimationMixer(loaded.scene);mixer.clipAction(action).play();mixers.push(mixer);
+        releases.push(()=>{mixer.stopAllAction();mixer.uncacheRoot(loaded.scene);});}
+      releases.push(loaded.release);
+    }catch{
+      fallbacks++;proxy(scene,spec,entry,releases);
+    }
+  });
+  if(spec.texture&&!before)slots.push((async()=>{
+    let map;
+    try{
+      const row=(await assetManifest()).find(a=>a.id===spec.texture&&a.format==='webp');
+      if(!row||!/^assets\/textures\/[a-z0-9-]+\.webp$/.test(row.path))throw Error('texture not in manifest');
+      map=await new T.TextureLoader().loadAsync(new URL(row.path,assetRoot).href);
+      map.colorSpace=T.SRGBColorSpace;
+      const desert=spec.sky==='kharuun',tiles=desert?16:2;
+      map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(tiles,tiles);
+      const g=new T.PlaneGeometry(desert?24:3.82,desert?24:3.54),m=new T.MeshStandardMaterial({map,color:desert?0xb88761:0x86989c,roughness:.81});
+      const insert=panel(scene,g,m,[0,.013,desert?0:2.7]);insert.rotation.x=-Math.PI/2;
+      releases.push(()=>{g.dispose();m.dispose();map.dispose();});
+    }catch{map?.dispose();fallbacks++;}
+  })());
+  await Promise.all(slots);
+  if(ticket!==generation||dead){releases.forEach(f=>f());return;}
+  disposers.splice(0).forEach(f=>f());disposers.push(...releases);
+  world=scene;active=mixers;pose=[...spec.camera];keys.clear();metrics.fallbacks=fallbacks;
+  detail.textContent=(before?'Blockout':'Asset set')+' · '+spec.name+(fallbacks?' · '+fallbacks+' unavailable; safe blockout shown':'');
+  document.body.dataset.scene=name;document.body.dataset.mode=before?'before':'after';document.body.dataset.ready='true';
+}
+function measure(){
+  const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
+}
+function start(){
+  renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  camera=new T.PerspectiveCamera(61,1,.07,1300);camera.rotation.order='YXZ';
+  measure();listen(window,'resize',measure);
+  let prev=performance.now();
+  const tick=t=>{
+    if(dead)return;
+    const dt=Math.min(.048,(t-prev)/1000);prev=t;
+    if(world&&pose){
+      const s=(keys.has('w')?1:0)-(keys.has('s')?1:0),d=(keys.has('d')?1:0)-(keys.has('a')?1:0);
+      if(s||d){
+        const m=3.5*dt/Math.max(1,Math.hypot(s,d)),[sin,cos]=[Math.sin(pose[2]),Math.cos(pose[2])];
+        [pose[0],pose[1]]=walkAssetRoom(SETS[document.body.dataset.scene],pose[0],pose[1],(-s*sin+d*cos)*m,(-s*cos-d*sin)*m);
+      }
+      camera.position.set(pose[0],1.67,pose[1]);camera.rotation.set(pose[3],pose[2],0);
+      for(const mixer of active)mixer.update(dt);
+      renderer.render(world,camera);
+      Object.assign(metrics,{frames:metrics.frames+1,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+        geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,x:pose[0],z:pose[1]});
+    }
+    frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  for(const b of document.querySelectorAll('[data-set]'))listen(b,'click',()=>{show(b.dataset.set);canvas.focus();});
+  listen(modeButton,'click',()=>{show(name,!before);canvas.focus();});
+  listen(window,'keydown',e=>{
+    const key=motion[e.key]??e.key.toLowerCase();if(!['w','a','s','d'].includes(key)||e.altKey||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();keys.add(key);
+  });
+  listen(window,'keyup',e=>keys.delete(motion[e.key]??e.key.toLowerCase()));
+  listen(window,'blur',()=>keys.clear());
+  listen(canvas,'pointerdown',e=>{canvas.focus();heldPointer=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
+  listen(canvas,'pointermove',e=>{
+    if(!pose||heldPointer?.[0]!==e.pointerId)return;
+    pose[2]-=(e.clientX-heldPointer[1])*.005;
+    pose[3]=clamp(pose[3]-(e.clientY-heldPointer[2])*.005,-1.05,1.05);
+    heldPointer=[e.pointerId,e.clientX,e.clientY];
+  });
+  const stop=()=>{heldPointer=null;};
+  listen(canvas,'pointerup',stop);listen(canvas,'pointercancel',stop);listen(canvas,'lostpointercapture',stop);
+  for(const b of document.querySelectorAll('[data-key]')){
+    listen(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);e.preventDefault();});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(b,event,()=>keys.delete(b.dataset.key));
+  }
+  listen(window,'pagehide',e=>{if(e.persisted){keys.clear();return;}dead=true;generation++;cancelAnimationFrame(frame);
+    controller.abort();disposers.splice(0).forEach(f=>f());renderer.dispose();});
+  // Test harness reads metrics from the actual rendered scene, not estimates.
+  window.assetShowroom={metrics:()=>({...metrics}),hardware:()=>{
+    const gl=renderer.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info');return ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):null;
+  }};
+  show();
+}
+try{start();}catch{
+  notice.hidden=false;notice.textContent='The asset workbench requires WebGL 2. The manifest and credits remain available.';
+  detail.textContent='3D display unavailable';
+}
