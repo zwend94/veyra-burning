@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — existing native Crownwater furniture lease
+
+`26111f710d52042bfadda169da39919a46704d29` tree `9c0ea94fd545e5da970a682a740bcc8063053f8c`: `node tests/elyndra.mjs` passed real registered table-set GLB mount, native placement collider, one-lease nearest selection/hysteresis, fallback hide/restore, refusal, late release and actual bytes returned to zero. Manifest 383 tris/3 draws/10,432 bytes, no new source asset, Apache-2.0. Prior injected fixture `32f0940` lacked Three namespace (test import repaired in `3926b03`), current selected pass. Static shell 11 min draws/90,578 peak tris/416 colliders; previous local campaign/Format-2/orbit tests pass. Actual shader/raster, browser/device performance and newer consolidated acceptance remain outstanding. Reconciled main `742894818f87bdb4978cd5361f2d61f67038a15d` separately without runtime conflicts. [Parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — public service and persistent frontier market outcomes
 
 Chandra `b7cc0d27bda760f0318cdb79e1eae55bf5a0c440` tree `255a1b63c21366a148461fa6b679cda66e19068b`: syntax and `node tests/chandra.mjs` passed rotation through all three local duties, wrong-record no advancement, original rewards, marker, older unscoped save fallback and existing campaign/property/asset/geometry; 9 static draws/54,444 tris. `node tests/chandra-narrative.mjs` reported pass for original branches and stale/wrong-zone/reward/Format-2/earned cinematic checks. Kharuun `0c5ca2a8e146eb84b30729569203fb22f2ed0d9f` tree `61bdd87b2f420306b2205a35c027f4d855add0ae`: syntax and `node tests/kharuun-frontier.mjs` passed all three existing final settlement choices and distinct local price modifiers after reload, unchanged reward totals, all six directed roads, new sheltered region interactions and actual shared civilian graph lifecycle. No full latest-tree/renderer/physical verification. [Parity ledger](docs/PLANETARY_PARITY.md).
@@ -1026,3 +1030,7 @@ Follow-up: expanded `node tests/kharuun-frontier.mjs` passed the three local fav
 
 ## Sentry release-stamping preparation
 Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config.cjs` and `node tests/telemetry.cjs` both passed; exact configuration build fixture only, no new telemetry sent, no hosting mutation or actual deploy. Build-generated static config validates the existing project public DSN and exact SHA, defaults disabled and requires a separate explicit production opt-in. Host build/actual browser volume and physical hardware acceptance remain open. See [configuration and activation gates](docs/SENTRY_RUNTIME.md).
+
+
+## Sentry actual browser and production activation gate
+Exact merged main `fc91fbf` (tree `104d37c`) served from Git archive in [isolated GitHub Actions run 52146789638](https://github.com/zwend94/veyra-burning/actions/runs/52146789638), job 161248195821: software Chromium actual WebGL/title/Begin story/Skip briefing and 5 seconds live opening, no page errors, one controlled envelope and privacy allowlist passed, actual event `6963f0a6d021420f8fb2ca434a74fc5a` confirmed with matching development release. Temporary limited key deactivated. Vercel quota 402 prevented preview; owner-authorized production variables staged, no deployment. See [activation status](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
