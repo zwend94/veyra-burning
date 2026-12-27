@@ -347,3 +347,9 @@ Six original fitted GLBs available in isolated asset branch, see docs/ASSET_PROD
 
 ### Asset pipeline — batch B
 Eight additional original GLBs on branch feature/asset-production-batch-b stacked on batch A #102; docs/ASSET_PRODUCTION_BACKLOG.md lists source-backed IDs and exact footprints. Three requested Kharuun props, civilian surveyor compatible clips, three distinct architectural pieces and peaceful monitoring skiff. No gameplay dependencies. Retarget incremental-only diff to main after #102 merges.
+
+### Kharuun milestone 8 completion branch – checkpoint
+
+`feature/kharuun-milestone8-completion` based on 8529389: three remaining settlements, road/terrain/pad data and bounded geometry; local Acts IV–V receipt inquiry, three remedies, three endings, save repair, local relationship/commerce and optional Sundial final receipt. Existing campaign and authored mystery intact. See QA for six targeted deterministic tests. Next: complete additional independent regional side activities, verify actual road driving and browser/hardware, independent review and orbital integration against latest main. Do not merge or deploy independently.
+
+Follow-up checkpoint adds three local favors and relationship/reward consequences, six near-range original GLB dressing placements and the distinct final orbit acknowledgement after the Reach record. Actual Dustrunner controller passed all six directed new-road traversals; orbital/save and real asset lifecycle fixtures passed. No full-suite rerun while release coordinator is testing; rebase and run final deterministic suite after release main stabilizes. No merge/deploy.

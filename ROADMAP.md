@@ -444,3 +444,5 @@ See [Habes](docs/HABES.md): independent charter monarchy slice registered with f
 ## Audit and release gates
 
 [Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)
+
+**Step 8 checkpoint — remaining Kharuun campaign:** three remaining local regions now have road/landing registrations, authored settlement geometry, independent vendors and new receipt/witness interactions; Acts IV–V have persistent remedy and stewardship conclusions and a Sundial acknowledgement. Six region registrations and all three paired paths tested deterministically. Existing Acts I–III, custody, independent travel and Hush boundaries preserved. Physical/browser acceptance and richer regional side activity/orbital parity remain outstanding; the master milestone order is unchanged.

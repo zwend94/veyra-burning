@@ -123,6 +123,27 @@ export function upgrade(o, ships) {
       if (a.step!==6 || a.field!==4 || !['asked','drivers','keepers'].includes(a.lampPlan)) delete a.lampPlan;
       fixed.act3 = a;
     } else delete fixed.act3;
+    if (fixed.act3?.step===6 && plain(kharuun.act4)) {
+      const a=localStep(kharuun.act4,5,['audit','restitution','withdraw']);
+      if (!Number.isInteger(a.receipts)||a.receipts<0||a.receipts>7)a.receipts=0;
+      if(a.step>=2&&a.receipts!==7)a.step=1;
+      if(a.step>=4&&!a.choice)a.step=3;
+      fixed.act4=a;
+    } else delete fixed.act4;
+    if(fixed.act4?.step===5&&plain(kharuun.act5)){
+      const a=localStep(kharuun.act5,4,['metered','brokered','freed']);
+      if(!Number.isInteger(a.witnesses)||a.witnesses<0||a.witnesses>7)a.witnesses=0;
+      if(a.step>=2&&a.witnesses!==7)a.step=1;
+      if(a.step>=3&&!a.choice)a.step=2;
+      if(a.step!==4||a.orbitReceipt!==true)delete a.orbitReceipt;
+      if(a.step===4&&plain(a.side)){
+        const side={};for(const id of ['glass','redscar','irongrave'])if(plain(a.side[id])){
+          const r=a.side[id],step=[1,2,3].includes(r.step)?r.step:1,choice=[0,1].includes(r.choice)?r.choice:null;
+          side[id]=step>1&&choice!==null?{step,choice}:{step:1};
+        }a.side=side;
+      }else delete a.side;
+      fixed.act5=a;
+    }else delete fixed.act5;
     if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);
     s.flags.kharuun = fixed;
     // The existing acquisition flag stays readable by earlier format-2 builds.
