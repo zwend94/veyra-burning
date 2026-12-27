@@ -13,6 +13,7 @@ const name=process.argv[2]||'phone',[w,h]=sizes[name];
    // Clear the previous important banner and let routine cards finish before
    // introducing a controlled simultaneous set on the actual game HUD.
    await p.waitForTimeout(5000);
+   if(orient==='portrait'&&mode==='foot')await p.getByRole('button',{name:'Mission',exact:true}).tap();
    const labels={routine:'Routine ledger receipt '+name+' '+orient+' '+mode};
    await p.evaluate(({routine})=>{
      VB.ui.toast(routine,'info');
@@ -21,13 +22,13 @@ const name=process.argv[2]||'phone',[w,h]=sizes[name];
    const r=await p.evaluate(()=>{
      const rect=e=>{if(!e||e.hidden||!e.getClientRects().length)return null;const a=e.getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height};};
      const get=s=>rect(document.querySelector(s));
-     return {screen:[innerWidth,innerHeight],mode:VB.G.mode,radar:get('#hud .radar'),credits:get('#hud .credits'),heat:get('#hud .heat'),menu:get('.tb[data-act="menu"]'),map:get('.tb[data-act="map"]'),more:get('.touch-more'),banner:get('.banner.subtitle'),feed:get('.toasts'),cards:[...document.querySelectorAll('.toasts .toast')].map(rect)};
+     return {screen:[innerWidth,innerHeight],mode:VB.G.mode,radar:get('#hud .radar'),credits:get('#hud .credits'),heat:get('#hud .heat'),objectives:get('#hud .tl'),health:get('#hud .bl'),telemetry:get('#hud .br'),menu:get('.tb[data-act="menu"]'),map:get('.tb[data-act="map"]'),more:get('.touch-more'),banner:get('.banner.subtitle'),feed:get('.toasts'),cards:[...document.querySelectorAll('.toasts .toast')].map(rect)};
    });
    assert.equal(r.mode,mode);
    const overlap=(a,b)=>a&&b&&a.w>0&&b.w>0&&a.h>0&&b.h>0&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1;
    for(const a of ['radar','credits','heat'])for(const m of ['menu','map','more'])assert.ok(!overlap(r[a],r[m]),a+' overlaps '+m+' '+JSON.stringify(r));
    for(const a of ['radar','credits','heat','menu','map','more','banner'])assert.ok(!overlap(r[a],r.feed),a+' overlaps routine feed '+JSON.stringify(r));
-   for(const m of ['radar','credits','heat','menu','map','more'])assert.ok(!overlap(r.banner,r[m]),'banner overlaps '+m+' '+JSON.stringify(r));
+   for(const m of ['radar','credits','heat','menu','map','more','objectives','health','telemetry'])assert.ok(!overlap(r.banner,r[m]),'banner overlaps '+m+' '+JSON.stringify(r));
    assert.ok(r.banner&&r.banner.w>120&&r.banner.h>0);
    assert.ok(r.feed.w<=r.screen[0]*.4+1&&r.cards.length<=3);
    const seenBefore=await p.locator('.toasts').getByText(labels.routine,{exact:true}).count()>0;
@@ -38,6 +39,7 @@ const name=process.argv[2]||'phone',[w,h]=sizes[name];
    // A queue can contain earlier cards. Demand actual visibility during or
    // after the banner, not an immediate jump ahead of older messages.
    if(!seenBefore) await p.locator('.toasts').getByText(labels.routine,{exact:true}).waitFor({state:'visible',timeout:12000});
+   if(orient==='portrait'&&mode==='foot'){const collapse=p.getByRole('button',{name:'Collapse mission'});if(await collapse.isVisible())await collapse.tap();}
    console.log('PASS',name,orient,mode,JSON.stringify(r));
   }
   await geometry('portrait','foot');await geometry('landscape','foot');

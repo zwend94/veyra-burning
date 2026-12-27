@@ -416,6 +416,8 @@ function drainToast() {
 // callbacks already ignore detached elements. Do not expire unseen cards.
 function fitToastLane() {
   if (!toastBox || !coarse.matches) return;
+  if (!bannerEl.hidden) document.body.style.setProperty('--urgent-banner-bottom', (bannerEl.getBoundingClientRect().bottom + 4) + 'px');
+  else document.body.style.removeProperty('--urgent-banner-bottom');
   while (toastBox.children.length && (toastBox.clientHeight < 20 ||
       (toastBox.children.length > 1 && toastBox.scrollHeight > toastBox.clientHeight + 1))) {
     const t = toastBox.lastElementChild;
