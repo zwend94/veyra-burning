@@ -381,3 +381,23 @@ for (const alert of [false, true]) {
   assert.match(M.objective().text, /Dominion screen/);
   console.log('ok   last lift, alert '+alert+', and reserve flight order');
 }
+
+const {fountainSlip,census,manifestOptions} = await import('../js/first-watch.js');
+for (const publicCopy of [true,false]) {
+  reset(); G.story = 2; G.flags = {}; M.start(0); here = 'halden';
+  fountainSlip(); chooseTop([/rubbing/]); reload();
+  assert.equal(G.flags.watchSlip,true);
+  census(300); assert.equal(G.flags.watchChart,undefined);
+  G.zone = 'space'; here = 'zenith';
+  assert.match(census(100),/Rejected/); assert.equal(G.flags.watchChart,undefined);
+  census(300); reload(); assert.equal(G.flags.watchChart,true);
+  M.update(.1); M.update(.1); assert.match(M.objective().text,/second distress/);
+  here = 'cinder'; const money = G.credits;
+  manifestOptions('bar')[0].f();
+  const stale = dialog.opts[0];
+  chooseTop([publicCopy ? /Post/ : /families/]); stale.f(); reload();
+  assert.equal(G.credits, money + (publicCopy ? 120 : 260));
+  assert.equal(G.flags.watchPublic,publicCopy);
+  assert.deepEqual(manifestOptions('bar'),[]);
+  console.log('ok   fountain, Zenith rejection and correction, Cinder settlement once, public '+publicCopy);
+}

@@ -1,3 +1,4 @@
+import { manifestOptions } from './first-watch.js';
 import { localCampaignFor } from './universe.js';
 import { missionCueOption } from './mission-cues.js';
 // Story, side jobs, shops, NPC talk and world events.
@@ -361,10 +362,10 @@ const STORY = [
           if (G.flags.watchCover === 'shield') for (const ship of d.convoy) {
             ship.shieldMax += 80; ship.shield = ship.shieldMax;
           }
-          const wing = G.flags.watchCover === 'wing' ? 4 : 3;
+          const wing = (G.flags.watchCover === 'wing' ? 4 : 3) + (G.flags.watchPublic === true ? 1 : 0);
           b.ships('finch', 'kindling', wing, off(at, 40, 20, 60), { spread: 40, name: 'Finch' });
           d.wave = 0; d.foes = []; d.gap = 6;
-          G.api.radio('Deke', 'Haulers in sight. Stay close and stay rude.');
+          G.api.radio('Deke', G.flags.watchPublic === true ? 'Sallow’s relief pilot just checked in. There’s a bar tab I’ll happily pay.' : 'Haulers in sight. Stay close and stay rude.');
           return false;
         }
         if (d.convoy.some(e => e.removed)) { s.failed = 'Convoy contact lost. Regroup at the carrier.'; return false; }
@@ -535,7 +536,7 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s marker. Optional • inspect Halden’s central fountain for a freight slip'); }, 5200);
 }
 
 function pitch(s) {
@@ -1177,7 +1178,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

@@ -61,6 +61,7 @@ import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
 import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint } from './zenith-hub.js';
+import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -153,6 +154,8 @@ async function buildPlaces() {
     addProvider('city', (x, z, r, out) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) out.push(k); });
     bootMsg(`Raising ${D.name}`); await rest();
   }
+  const slip = place('halden').spots.watchSlip;
+  G.api.interact({ zone: 'city', pos: slip, r: 3, footOnly: true, label: 'Read the copper freight slip', f: fountainSlip });
   bootMsg('Floating the sky platforms'); await rest(); G.places.push(...buildAloft()); G.places.push(buildSilt()); G.places.push(buildDeeps()); G.places.push(...buildDeepLevels()); G.places.push(...buildInteriors()); G.places.push(buildFootings()); // after the Silt: finds and loose things are seeded by place index
   bootMsg('Fuelling the fleet in orbit'); await rest();
   for (const orbit of allOrbits()) orbit.init?.({ linkNodes });
