@@ -6,6 +6,8 @@ What the game must look like, and how a visual change is judged. Gathered from `
 
 **Universe and palette** (`CONTRACT.md`): the Dominion is charcoal with violet light; the Kindling are worn cream and rust with amber light. Stillblades are amber or pale teal on the Kindling side and violet for Silencers, drawn as a bright arc or ribbon, never a glowing rod. No franchise silhouettes, props or costume copies.
 
+**Galactic Noir interface:** the updated role palette and contrast rules are in [ART_BIBLE.md §13](ART_BIBLE.md#13-interface-and-hud--galactic-noir). It applies to player-facing display surfaces and indicators; the world and faction liveries above remain separate. New neutral technology displays should use the same semantic vocabulary where appropriate. Do not trade readability, compact mobile layout or motion accessibility for glow.
+
 **Code first, assets allowed.** Everything so far is generated in code. Licensed model, texture and image files may be used (`assets/CREDITS.md`) and must match the palette and scale here. Three.js r170 and the Saira fonts are vendored. No emoji.
 
 **Scale and orientation:** metres, Y up. Ships face -Z; people face +Z, 1.8 m tall. Ships under 6k triangles for fighters.

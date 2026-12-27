@@ -15,7 +15,7 @@ lease.release();
 - Keep the procedural version until the promise resolves, and if it rejects.
 - The consumer owns collision, triggers, level-of-detail distances and `AnimationMixer`s. A manifest `collision` of type `box` is only the model's bounds.
 - Call `release()` for every lease, including one that arrives after its scene was disposed.
-- The live game loads the manifest over the network. **The loader allows at most 64 entries and 63 are used.** A second new entry makes every load fail, so raise the limit in `js/asset-library.js` deliberately before adding more.
+- The live game loads the manifest over the network. **The registry supports up to 256 entries and a 1 MiB manifest.** It currently has 63 real entries; metadata is loaded without GLBs. Model decoding stays lazy and reference-counted with at most 64 distinct resident/in-flight models and 256 active leases (including clones). Release every acquired handle on teardown; an unused decoded model is immediately disposed. On limit or load failure retain the existing procedural fallback. The per-GLB 256 KiB and existing geometry/material/scene budgets are unchanged. Do not increase limits without measuring use and hardware budgets.
 
 ## Prologue bridge and flagship
 

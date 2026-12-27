@@ -5,6 +5,7 @@ import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
 import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
 import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
+import { apparentPoint } from './celestial.js';
 import { dockDecision } from './orbit-facilities.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { inp, down, hit } from './input.js';
@@ -277,8 +278,11 @@ function fly(dt) {
 }
 export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e === G.target || e.inv || e.kind === 'troop') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000)) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
-  const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', 1.4)) : dt; a.copy(s.t < 3.6 ? s.dst : s.face).sub(v.pos).normalize(); q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a, UP)); v.q.slerp(q1, 1 - Math.exp(-3.5 * dt));
-  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; if (s.transferPlanet && (s.from !== G.zone || s.craft !== v || !G.api.arriveOrbit?.(v, s.transferPlanet))) { G.skip = null; ui.fade(false, .4); return; } v.pos.copy(s.dst); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(80); v.thr = .5; ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
+  const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', 1.4)) : dt;
+  // the drive noses at where it is going: for another world, the planet as it hangs in this sky
+  if (s.t >= 3.6) a.copy(s.face); else if (s.transferPlanet?.celestial && s.from === G.zone) apparentPoint(G.zone, s.transferPlanet.celestial.position, v.pos, a); else a.copy(s.dst);
+  a.sub(v.pos).normalize(); q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a, UP)); v.q.slerp(q1, 1 - Math.exp(-3.5 * dt));
+  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; if (s.transferPlanet && (s.from !== G.zone || s.craft !== v || !G.api.arriveOrbit?.(v, s.transferPlanet))) { G.skip = null; ui.fade(false, .4); return; } v.pos.copy(s.dst); if (s.transferPlanet) v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a.copy(s.face).sub(v.pos).normalize(), UP)); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(80); v.thr = .5; ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
 }
 // ------------------------------------------------------------ on foot
 function foot(dt) {

@@ -1,0 +1,100 @@
+// Zenith Exchange, the inhabited terminal beside the Spindle's original tether hub.
+// Unit metres, local to a registered civil facility. Its tether and price board remain intact.
+import { THREE, V3, Kit, mats } from './core.js';
+import { SPINDLE } from './orbittraffic.js';
+export const ZENITH_ID = 'zenith';
+export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
+export const ZENITH = {
+  type: 'station', name: 'The Zenith Exchange', p: ZENITH_POS, fac: 'civil',
+  blurb: 'The Spindle’s premium terminal. Hangars, merchants and a gallery above Veyra.',
+};
+const METAL=0x242135, FLOOR=0x39354c, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef, CREAM=0xedeaf7;
+export const ZENITH_POINTS=Object.freeze({
+  arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
+  provisions:[-31,0,2], outfitter:[-31,0,-25], salvage:[31,0,2],
+  atelier:[31,12,-40], dining:[-30,12,-40], games:[0,12,-45],
+  sandbox:[0,12,-70], suite:[-34,12,-71], hangar:[-20,0,30],
+});
+export const zenithPoint = name => V3(...ZENITH_POINTS[name]).add(V3(...ZENITH_POS));
+export const zenithContains = p => Math.abs(p.x-ZENITH_POS[0])<46 && p.z>ZENITH_POS[2]-88 && p.z<ZENITH_POS[2]+88 && p.y>=ZENITH_POS[1]-2 && p.y<ZENITH_POS[1]+26;
+export const ZENITH_SHOPS=Object.freeze([
+  {id:'s_zenith_provisions', name:'Arrival Provisions', spec:'general', faction:'traders', stock:[['steam_bun',8],['medkit',4],['night_coffee',4]], buys:['food','drink','medical'], keeper:'Arrival steward', point:'provisions'},
+  {id:'s_zenith_outfitter', name:'Gallery Outfitters', spec:'outfitter', faction:'traders', stock:[['cool_gel',6],['pulse_cell',6],['gun_coil',3]], buys:['weapon','component'], services:['craft','upgrade'], keeper:'Outfitter', point:'outfitter'},
+  {id:'s_zenith_salvage', name:'Tether Salvage Exchange', spec:'salvage', faction:'traders', stock:[['scrap',12],['circuit',4],['repair_kit',3]], buys:['salvage','material','component'], services:['craft'], keeper:'Salvage clerk', point:'salvage'},
+  {id:'s_zenith_atelier', name:'Violet Atelier', spec:'boutique', faction:'traders', stock:[['look_orchid',1],['soft_soles',1],['reed_charm',1]], buys:['collectible','apparel','trinket'], keeper:'Atelier attendant', point:'atelier'},
+  {id:'s_zenith_dining', name:'Horizon Table', spec:'food', faction:'traders', stock:[['saltroot_stew',6],['glass_candy',8],['bitterleaf',6]], buys:['food','drink'], services:['food'], keeper:'Dining host', point:'dining'},
+]);
+export const zenithMerchant = d => ({...d, who:d.id, zone:'space',place:ZENITH_ID,world:'veyra',mul:1.15,purse:900,spot:zenithPoint(d.point).toArray(),stall:true});
+// No duplicate world meshes: one shared lit mesh and one shared glow mesh, plus a few fixed panes.
+export function buildZenith() {
+  const k=new Kit(), boxes=[];
+  const box=(x,y,z,w,h,d,c,solid=true) => {
+    k.box(x,y,z,w,h,d,c,{flat:true});
+    if(solid) boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});
+  };
+  const glow=(x,y,z,w,h,d,c=CYAN)=>k.box(x,y,z,w,h,d,c,{glow:1.4});
+  // Dock bay opens toward +z. Existing docking computer targets a 90m mouth.
+  box(0,-1,0,92,2,176,FLOOR); box(0,27,0,92,2,176,METAL);
+  box(-46,13,53,2,26,70,METAL); box(46,13,53,2,26,70,METAL);
+  box(0,25,88,92,4,2,METAL); // lintel, not a blocking wall
+  for (const x of [-22,22]) {
+    box(x,.025,54,36,.05,32,TRIM,false);
+    for(const side of [-1,1]) glow(x+side*17,.06,54,.45,.06,32);
+  }
+  // Doorway between hangar and promenade.
+  for(const x of [-32,32]) box(x,6,18,28,12,2,METAL);
+  box(0,10,18,36,4,2,METAL);
+  // Ground floor open passage, retail counters on the outer walls.
+  box(0,-1,-88,92,2,2,METAL); box(0,13,-88,92,26,2,METAL);
+  for(const x of [-46,46]) {
+    box(x,6,-35,2,12,106,METAL);
+    // Gallery panes have collision but the planet shows through them.
+    box(x,12.5,-44,2,1,88,METAL);
+    box(x,24,-44,2,4,88,METAL);
+    for(const z of [-86,-65,-44,-23,-2]) box(x,18,z,2,12,1.2,TRIM);
+    boxes.push({x0:x-.4,x1:x+.4,y0:13,y1:22,z0:-87,z1:-1});
+  }
+  // Upper gallery floor + parapet + lift access. Upper and lower share x/z.
+  box(0,11,-35,92,2,106,FLOOR);
+  box(0,12.5,18,92,1,2,METAL);
+  for(const x of [-31,31]) for(const z of [-2,-30]) {
+    box(x,1,z,18,2,4,TRIM); glow(x,2.05,z,.3,.1,3,VIOLET);
+  }
+  for(const x of [-30,30]) {
+    box(x,13,-44,18,2,4,TRIM); glow(x,14.05,-44,16,.1,.4,VIOLET);
+  }
+  // Lounge seating and entertainment tables outside main walking corridor.
+  for(const x of [-17,22]) {box(x,12.6,-74,10,1.2,3,METAL);box(x,13.3,-75.8,10,1.4,.8,VIOLET);}
+  // A private berth off the upper promenade; doorway is a true walkable opening.
+  box(-22,18,-74,1,12,28,METAL);
+  box(-41,18,-60,10,12,1,METAL);box(-26,18,-60,8,12,1,METAL);
+  box(-34,21,-60,8,6,1,METAL);
+  box(-34,12.65,-82,7,1.3,7,TRIM);box(-34,13.35,-83,6,.3,4,CREAM);
+  for(const z of [-31,-48]) {box(0,12.6,z,6,1.2,3,TRIM);glow(0,13.25,z,5,.1,2);}
+  for(const y of [0,12]) {
+    box(35,y+1.6,-73,9,3.2,1,METAL); glow(35,y+3.3,-72.4,8,.25,.1);
+    for(const x of [-42,42]) glow(x,y+3,-55,.25,.25,36,VIOLET);
+  }
+  // Enclosed arrival portal and short physical bridge to the original Spindle hub.
+  // The hub remains a structural/traffic model, not a path into its solid collision box.
+  box(-76,4,-28,60,8,16,METAL,false); glow(-76,8.2,-28,59,.3,1,VIOLET);
+  const fore=k.build({mat:mats.hull,cast:false,receive:false}), aft=new THREE.Group();
+  const paneMat=new THREE.MeshBasicMaterial({color:CYAN,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
+  for(const x of [-46,46]) {const pane=new THREE.Mesh(new THREE.PlaneGeometry(86,9),paneMat);pane.rotation.y=Math.PI/2;pane.position.set(x,17.5,-44);fore.add(pane);}
+  // Foot-only bay field prevents an accidental walk into vacuum without blocking ships.
+  boxes.push({x0:-46,x1:46,y0:0,y1:25,z0:88,z1:89,foot:true});
+  const nodes=[[-32,45],[-15,38],[0,35],[18,35],[32,46],[0,12],[0,-5],[0,-25],[0,-48],[0,-65],[20,-60],[-20,-60],[-20,0],[20,0]];
+  return {fore,aft,boxes,r:150,length:176,subs:[],dock:{mouth:[0,12,88],floorY:0,pads:[[0,0,54],[-23,0,54]],spots:{},nodes}};
+}
+// A station-owned transit link moves the player's active hull with them as freight;
+// choose the actual anchored pad on arrival, never an unregistered zone or arbitrary coordinates.
+export function chooseZenithSurfaceNode(base,nodes,occupied,blocked){
+  const a=base.spots.spawn;
+  return nodes.filter(n=>{
+    const p=V3(...n),d=p.distanceTo(a);
+    return d>=10&&d<=75&&!blocked(p)&&occupied.every(q=>p.distanceTo(q)>5)&&base.pads.every(q=>p.distanceTo(q)>16);
+  }).sort((n,m)=>V3(...n).distanceTo(a)-V3(...m).distanceTo(a))[0]||null;
+}
+export function zenithTransitAllowed({zone,mode,heat,busy,prologue,orbitUnlocked},dest) {
+  return mode==='foot' && !prologue && !busy && !(heat>=1) && orbitUnlocked && ((zone==='city'&&dest==='zenith')||(zone==='space'&&dest==='anchorage'));
+}

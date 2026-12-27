@@ -233,7 +233,7 @@ This table is the current owner-approved order. The original amendments are pres
 | 3 | Complete Connected World and ground transportation | [Connected World and ground transportation](#connected-world-and-ground-transportation) |
 | 4 | Veyra Urban Densification and Vertical Metropolis — Phase I | [Phase I](#veyra-vertical-metropolis-deferred) and [Urban Densification](docs/URBAN_DENSIFICATION.md) |
 | 5 | Cinematic prologue and integrated gameplay tutorial | [Cinematic prologue](#cinematic-prologue-and-integrated-tutorial) |
-| 6 | Complete reusable fleet, vehicle and orbital systems | [Living RPG, Milestone 8](docs/LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion), [fleet/orbit foundation](docs/FLEET_ORBIT.md); Phase 5 |
+| 6 | Complete reusable fleet, vehicle and orbital systems | [Living RPG, Milestone 8](docs/LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion), [fleet/orbit foundation](docs/FLEET_ORBIT.md), [shared celestial rendering](#step-6-acceptance-shared-celestial-rendering); Phase 5 |
 | 7 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 8 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 9 | Complete first-time player experience refinement | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
@@ -241,6 +241,18 @@ This table is the current owner-approved order. The original amendments are pres
 | 11 | Complete remaining core gameplay systems, including advanced metropolitan features | Remaining work in Phases 4, 6, 7, 8 and 9; [metropolis](#veyra-vertical-metropolis-deferred) |
 | 12 | Develop The Convergence | [Universe scope](#universe-scope-owner-2026-12-26) |
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
+
+### Step 6 acceptance: shared celestial rendering
+
+Owner requirement (2026-12-27). Step 6 is not complete until the universe looks continuous across planetary orbits:
+
+- Every registered planet is visually identifiable from every other planet's orbit, by atmosphere colour, surface features and night-side lights where the world has them. Today that is Veyra from Kharuun orbit and Kharuun from Veyra orbit.
+- Positions, relative sizes, lighting and navigation markers come from one shared registry and agree with each other; one star and one starfield serve every orbit.
+- A skip between worlds reads as continuous travel.
+- A new planet joins by registration, with no new rendering code.
+- Flight, docking, atmospheric transitions, missions and saves keep working; repeated travel creates no duplicate objects or leaks; performance budgets are unchanged; desktop and phone pictures from the running game are recorded.
+
+The design is in [the shared sky](docs/FLEET_ORBIT.md#shared-sky); what has and has not been verified is in [QA_REPORT.md](QA_REPORT.md).
 
 **Five-PR release checkpoint (2026-12-27):** combined #65, #68, #67, #66 and #69 passed 41/41 deterministic jobs. Asset fidelity phase 2 (31 registered models), Glassway Terrace (second Phase I neighborhood), Forgotten Reach (step 8 Act III slice), and mobile UX refinement are implemented in the authorized release sequence. Browser and physical-hardware acceptance are outstanding, waived solely as release gates for these PRs. This does not mark Phase I, all of Kharuun, or other roadmap milestones complete. Cinematic Phase II is separate and excluded. See [QA](QA_REPORT.md#five-pr-release-integration-2026-12-27).
 
@@ -354,6 +366,8 @@ Vehicle kinds named by the owner: personal hover speeders, civilian cruisers, ca
 
 ### Fleet, vehicle and orbital expansion
 
+**Independent Zenith Exchange checkpoint:** owner-approved permanent orbital destination and safe RPG development bench at the existing Spindle. Two levels, registered dock, paired city/orbit cabin, five real merchant counters, existing hangar and Undertow, new original board/dice games, disposable arcade lane simulator and isolated explicit-state inventory/fleet/access/XP/race fixtures implemented in [Zenith Exchange](docs/ZENITH_EXCHANGE.md). This is a bounded foundation; the comprehensive facility, additional mini-games, full RPG adapters, physical browser verification and launch remain unfinished.
+
 **Independent master step 8 checkpoint:** From main `fd85fee`, Forgotten Reach and Act 3 are implemented on `feature/kharuun-regional-expansion`: the Wind Ledger settlement, road and landing site, three ruin observations, a licensed survey and three local custody choices, optional three-lamp field survey, map, merchant and optional Format-2 continuity. Acts 1–2 and the separate orbit remain intact. Ordinary-control desktop/mobile acceptance and hardware budgets remain outstanding; see [Kharuun](docs/KHARUUN.md). Do not mark the other regions or Acts 4–5 complete.
 
 **Independent master step 6 checkpoint:** owner merged #61 at `47215c4`: distinct Kharuun orbit, Dry Measure tender, Red Lintel boarding, public and faction dispatches, local mining/survey, hangar progression and scoped format-2 saves are implemented and deployed. Browser, hardware, broader capital/fleet content and release gates remain; see [Fleet and orbit](docs/FLEET_ORBIT.md). Owner also merged the centralized [asset library](docs/ASSET_LIBRARY_HANDOFF.md) (#64) as a shared visual foundation.
@@ -384,3 +398,7 @@ Found while reconciling the amendment and settled by the owner the same day.
 3. **Elyndra's region names stay provisional.** Echoes of existing lore, whether meant or accidental, are settled during its narrative design (step 10). Noted for then: "Drowned Archive" against the Drowning, "Silent Basin" against the Dominion's vocabulary of quiet, "Verdant Reach" against Kharuun's Forgotten Reach and Verdant Wells.
 4. **Incremental urban, graphical and navigation improvements are allowed throughout development;** the later owner amendment brings core metropolitan reconstruction Phase I forward to step 4; advanced metropolitan features stay at step 11. Before recovering anything from the historical graphics branches (pull requests 30, 31 and 33, `feature/art-*`), verify what of it is already integrated on `main`.
 5. **The master development sequence supersedes the old planetary expansion restrictions** (the former Phase 10 gate). Critical technical dependencies still hold: the architecture milestone (step 2) comes before new planetary content builds on it, and save compatibility, budgets and the campaign are protected throughout.
+
+### Kharuun orbital content checkpoint (development branch)
+
+Owner-authorized step 8 follow-up: Copper Ledger Station adds a second public dock, commercial access and independent contract, three discovery sites, campaign-linked water witness, bounded civilian traffic; uses merged #73 for the distant Veyra visual. Existing Dry Measure/Red Lintel and shared orbital/vehicle/save format remain unchanged. Not full orbital parity, not merged or deployed. Browser/hardware acceptance remains outstanding.

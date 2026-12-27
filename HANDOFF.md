@@ -1,8 +1,30 @@
 # Veyra release and development handoff
 
+## Asset roadmap release integration (#70, pending owner approval)
+
+Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit); prior live checkpoint `939ac7d` is Vercel READY. Corrected the 64-entry registry bottleneck using a finite 256-entry cap, bounded manifest bytes, resident models and clone leases, and reference-counted disposal. [Asset integration](docs/ASSET_INTEGRATION.md) describes capacity and lifecycle. The asset PR is pending owner release approval; cinematic Phase II and mobile flight-layout workstreams excluded.
+
+## Zenith Exchange independent foundation
+
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+## Kharuun orbital expansion release (#74)
+
+Owner approved #74 and #72; combined main `939ac7d`, Vercel production `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh` READY with HTTP 200. Earlier branch statuses are historical. Browser and hardware acceptance remain outstanding.
+
+Based on main `fc660f0`, reconciled with the shared-sky release `8db5359`: new Copper Ledger Station, third explorable dock, independent ore receipt dispatch, optional discoveries and campaign witness, capped passive civilian traffic, instanced fragments and retained shared-sky distant Veyra visual. Only Kharuun content modules, docs and targeted test fixtures changed. No merge or deploy authorized. Preserve all previous orbit and campaign routing. Read [FLEET_ORBIT.md](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station) and QA_REPORT.md; hardware/browser acceptance pending and further orbital parity remains open.
+## Galactic Noir interface release (#72)
+
+Owner approved and squash-merged #72 at `fd55089`; browser/hardware acceptance remains outstanding. The branch evidence below is historical.
+
+Theme-only branch originally from main `fc660f0` (#71 tutorial ease integrated), reconciled with `8db5359` (#73 shared celestial rendering). The combined deterministic suite passed; no celestial changes are part of the PR diff. The owner-approved [Galactic Noir direction](docs/ART_BIBLE.md#13-interface-and-hud--galactic-noir) centralizes CSS and Canvas palettes, restyles the HUD, title, menus, dialogue, commerce, maps, mobile controls, cinematic overlays and application chrome without changing campaign, models, saves, or input behaviour. Existing cinematic and asset branches remain independent; preserve the theme CSS and presentation imports on reconciliation. Actual regression evidence and remaining visual acceptance: [QA_REPORT.md](QA_REPORT.md#galactic-noir-ui-theme).
+
 ## Introductory tutorial difficulty (owner-approved scoped release)
 
 Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
+
+## Shared celestial rendering (branch `feature/celestial-rendering`)
+
+Owner request, part of master step 6: Veyra and Kharuun visible from each other's orbit, from one registry that takes further planets by registration. Implemented from main `fc660f0` (after #71); deterministic tests pass. **Next:** actual desktop and phone play and pictures in a browser (see [QA_REPORT.md](QA_REPORT.md#shared-celestial-rendering-featurecelestial-rendering)), then owner review. No merge or deploy is authorized. Design: [the shared sky](docs/FLEET_ORBIT.md#shared-sky). The asset branch (PR #70), the theme branch (PR #72) and the prologue files are untouched.
 
 ## Owner-authorized five-PR release integration (2026-12-27 UTC)
 
@@ -13,7 +35,7 @@ Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prio
 Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
 ## Asset fidelity phase 2
 
-Pull request #68 is merged: the 3D Builds to GLB pipeline, the first library families and the rebuilt workbench bridge are in `main`. The follow-up on `feature/asset-fidelity-phase-2` adds Valech's close-range flagship, the cinematic cast, a bridge staging that matches the prologue's camera shots, and city, Kharuun, orbital and tavern kits (63 of the loader's 64 manifest entries); it awaits owner review, with no merge or deploy authorized. Ids and integration steps: [asset integration](docs/ASSET_INTEGRATION.md).
+Pull request #68 is merged: the 3D Builds to GLB pipeline, the first library families and the rebuilt workbench bridge are in `main`. The follow-up on `feature/asset-fidelity-phase-2` adds Valech's close-range flagship, the cinematic cast, a bridge staging that matches the prologue's camera shots, and city, Kharuun, orbital and tavern kits (63 registered assets; expanded finite capacity is 256 entries); it awaits owner review, with no merge or deploy authorized. Ids and integration steps: [asset integration](docs/ASSET_INTEGRATION.md).
 
 ## Independent Phase I continuation: Glassway Terrace
 
