@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Current integrated verification
+
+Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
+
 ## Release sequence
 
 The owner approved squash integration of [Exchange Phase I (#59)](https://github.com/zwend94/veyra-burning/pull/59), [The Uncounted Run (#60)](https://github.com/zwend94/veyra-burning/pull/60), and [Acts II–III and The City Beneath (#63)](https://github.com/zwend94/veyra-burning/pull/63), in that order. #59 merged at `708e71c` and #60 at `e4d32fb`. Hardware acceptance was removed as a merge requirement for these PRs. Hardware measurements remain outstanding.
