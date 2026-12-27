@@ -1,4 +1,4 @@
-name: Review-only exact live and Zenith acceptance
+name: Review-only Footings pump fault isolation
 on:
   pull_request:
     branches: [main]
@@ -6,17 +6,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: remaining-live-evidence-${{ github.event.pull_request.number }}
+  group: footings-pump-probe-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  check:
-    name: Unchanged browser check (${{ matrix.check }})
+  probe:
+    name: Original Footings acceptance with diagnostic trace (${{ matrix.version }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        check: [live-desktop, live-phone, zenith-desktop, underground]
+        version: [candidate, main]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,54 +25,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact candidate runtime and original acceptance scripts
-        run: |
-          git log -1 --format='commit %H, tree %T'
-          git diff --exit-code HEAD^1 HEAD -- tests/live.cjs tests/liveness.cjs tests/zenith-commercial.cjs tests/baseline.json
-          node tests/ci-plan.cjs
       - name: Install pinned software browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Execute unchanged acceptance and compare main only on liveness failure
+      - name: Trace the existing pump objective without changing acceptance
         env:
-          CHECK: ${{ matrix.check }}
+          VERSION: ${{ matrix.version }}
         run: |
-          set +e
+          set -eu
           set -o pipefail
-          case "$CHECK" in
-            live-desktop|live-phone)
-              device="${CHECK#live-}"
-              node tests/live.cjs "$device" | tee candidate.log
-              rc=${PIPESTATUS[0]}
-              if [ "$rc" -ne 0 ]; then
-                git worktree add --detach "$RUNNER_TEMP/vb-main" 586a4cfa3680c26de3afdaebe13371c846f849da || exit "$rc"
-                ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-main/node_modules" || exit "$rc"
-                (cd "$RUNNER_TEMP/vb-main" && node tests/live.cjs "$device") | tee baseline.log
-                echo "Baseline exit: ${PIPESTATUS[0]}; candidate exit: $rc"
-              fi
-              ;;
-            zenith-desktop)
-              node tests/zenith-commercial.cjs | tee candidate.log
-              rc=${PIPESTATUS[0]}
-              ;;
-            underground)
-              node tests/footings.cjs | tee candidate.log
-              a=${PIPESTATUS[0]}
-              node tests/deeplevels.cjs | tee -a candidate.log
-              b=${PIPESTATUS[0]}
-              rc=$((a || b))
-              ;;
-          esac
-          exit "$rc"
-      - name: Preserve actual verdict
+          if [ "$VERSION" = main ]; then
+            git worktree add --detach "$RUNNER_TEMP/vb-main" 586a4cfa3680c26de3afdaebe13371c846f849da
+            cp tests/footings-diagnostic.cjs tests/lib.cjs "$RUNNER_TEMP/vb-main/tests/"
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-main/node_modules"
+            (cd "$RUNNER_TEMP/vb-main" && git log -1 --format='commit %H, tree %T' && node tests/footings-diagnostic.cjs) | tee diagnostic.log
+          else
+            git log -1 --format='commit %H, tree %T'
+            node tests/footings-diagnostic.cjs | tee diagnostic.log
+          fi
+      - name: Preserve diagnostic output
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: remaining-${{ matrix.check }}-${{ github.run_id }}
-          path: |
-            candidate.log
-            baseline.log
-            tests/shots/*.png
+          name: footings-pump-${{ matrix.version }}-${{ github.run_id }}
+          path: diagnostic.log
           if-no-files-found: ignore
           retention-days: 7
