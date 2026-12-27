@@ -154,7 +154,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.G.veh === inboundCraft && !inboundCraft.parked && inboundCraft.pos.y > 500), true, 'same aircraft, fly mode, high approach after crossing');
     assert.equal((await local()).flags.prologue, 'landing');
     assert.equal((await local()).last, 'halden', 'portable save anchor is still Halden');
-    await p.waitForTimeout(800); await shot('kharuun-descent');
+    await p.waitForTimeout(800); await p.sim(.18); await shot('kharuun-descent');
     const landed = await runUntil('land', ['landing'], 75);
     assert.equal(landed.stage, 'walk', JSON.stringify(landed));
     assert.equal(await p.evaluate(async () => { const {height}=await import('/js/khland.js'); return VB.G.mode==='foot' && VB.G.veh===null && inboundCraft.parked && Math.abs(inboundCraft.pos.y-height(inboundCraft.pos.x,inboundCraft.pos.z)-inboundCraft.D.rest)<.1; }), true, 'landed by input before on-foot handoff');

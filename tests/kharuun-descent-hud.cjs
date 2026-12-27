@@ -18,7 +18,7 @@ const touch = process.argv[2] === 'phone';
   }
   const state=()=>p.evaluate(()=>({stage:VB.prologue.stage,mode:VB.G.mode,zone:VB.G.zone,alive:VB.P.alive,pos:VB.P.pos.toArray()}));
   const visibleEnemies=()=>p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length);
-  const resume=async()=>{await click(p.getByRole('button',{name:'Continue',exact:true}));await bot();await p.waitForTimeout(350);};
+  const resume=async()=>{await click(p.getByRole('button',{name:'Continue',exact:true}));await bot();await p.waitForTimeout(1700);await p.sim(.12);};
   const input=async(which,limit,stopStage)=>p.evaluate(async({which,limit,stopStage})=>{
     const stop=()=>{for(const k of ['KeyW','KeyS','KeyA','KeyD','ShiftLeft'])B.key(k,false);B.mouse(0,false);};
     let touchdown=false;
@@ -41,7 +41,9 @@ const touch = process.argv[2] === 'phone';
     await resume();
     assert.equal((await state()).stage,'chart');
     // Chart action is player input; not direct placement or a forced transition.
-    await p.evaluate(()=>{B.tap('KeyM');B.sim(.06);});
+    if(touch){await p.locator('.tb[data-act="map"]').tap();await p.sim(.12);}
+    else await p.evaluate(()=>{B.tap('KeyM');B.sim(.06);});
+    assert.equal(await p.evaluate(()=>VB.ui.isOpen()),true,'actual input opens chart');
     await p.waitForTimeout(300);
     const kh=p.locator('.map .places li').filter({has:p.locator('b',{hasText:/^Kharuun$/})});
     await click(kh.getByRole('button',{name:/skip drive/i}));
@@ -52,7 +54,9 @@ const touch = process.argv[2] === 'phone';
     assert.equal(result.stage,'landing',JSON.stringify(result));
     assert.deepEqual([result.zone,result.mode],['kharuun','fly']);
     assert.ok(await p.evaluate(()=>VB.G.veh===arrivalShip&&!arrivalShip.parked&&arrivalShip.pos.y>500),'actual crossing retains craft and altitude');
-    await p.waitForTimeout(800);await p.shot('arrival-'+(touch?'phone':'desktop'));
+    await p.waitForTimeout(800);await p.sim(.18);
+    assert.ok(await p.evaluate(()=>VB.cam.position.distanceTo(VB.G.veh.pos)<200),'camera settled at current surface craft before capture');
+    await p.shot('arrival-'+(touch?'phone':'desktop'));
     // The ordinary Land control performs physical touchdown and disembarkation.
     result=await input('landing',75,'walk');
     assert.equal(result.stage,'walk',JSON.stringify(result));
