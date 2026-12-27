@@ -2,11 +2,15 @@
 
 Newest first. "Live" means on `main`.
 
-## Unreleased on feature/connected-world
+## Unreleased on feature/urban-densification
+
+- Owner-approved 13-step sequence prioritizes Phase I densification, then the cinematic prologue; no prologue implementation.
+
+## 2026-12-26, live: Connected World (PR #58)
 
 - Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. The existing Anchorage apron now has a marked 185 m road and a claimable runabout with map navigation, parking and recall. Node verification passed; the six-link surface network is mounted including ten approved railing openings and a Pier pedestrian bypass, with bidirectional deterministic driving and walking. Normal browser and hardware acceptance remain open.
 
-- Reconciled with main at `c95b92d`; all 33 integrated Tier 1 jobs passed and save parser compatibility was rehearsed. Browser/hardware release gates remain outstanding.
+- Reconciled with main at `c95b92d`; all 33 integrated Tier 1 jobs passed and save parser compatibility was rehearsed. Browser/hardware release gates remain outstanding. Owner merged PR #58 at `df426cf`; production deployment `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` READY.
 
 ## 2026-12-26, live: consolidated development milestones (PR #57)
 

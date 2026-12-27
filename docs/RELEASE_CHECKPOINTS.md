@@ -30,3 +30,7 @@ Current blocker: Dot environment lacks an operational local hardware-backed Chro
 - **Rollback target for PR #58:** `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` in the same Vercel project/team. Verified READY, target production, production aliases assigned, HTTP 200 game HTML. This does not establish a full gameplay/hardware pass for #57.
 - Reconciled #58 onto main, preserving the original 29 intended changed paths and all original game/test contents; 33/33 deterministic checks passed (40.222 s). Copied save parser/write round-trip across main and #58 passed, but full gameplay save downgrade is outstanding.
 - #58 remains unmerged. Complete all browser/hardware acceptance in HANDOFF and then record the exact new production SHA/deployment. On a serious #58 regression, revert production traffic to the verified #57 deployment above; do not alter save data automatically. Preserve backups, investigate, and reconcile main through a normal reviewed change.
+
+## Phase I base (2026-12-27 UTC)
+
+Owner merged #58. Main `df426cfebf7a052853bc0861356a6e475211ffd6` and current production `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` verified READY/production aliases. This is the pre-Phase-I rollback reference; not proof of full acceptance. Existing #57 rollback retained. Phase I is separately branched; no merge/deploy authorized.

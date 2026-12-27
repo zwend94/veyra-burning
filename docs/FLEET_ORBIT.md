@@ -1,6 +1,6 @@
 # Fleet and orbital foundations (Milestone 8)
 
-Status: partial foundation on draft PR #57. This is not a playable new faction fleet, a new orbital environment, or browser acceptance. Follow the [master sequence](../ROADMAP.md#master-development-sequence), [ground survey](GROUND_TRANSPORT.md) and [Milestone 8](LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion). Keep the existing worlds, art and format 2 saves.
+Status: partial foundation merged via PR #57, deployed but not fully browser-accepted. This is not a playable new faction fleet, a new orbital environment, or browser acceptance. Follow the [master sequence](../ROADMAP.md#master-development-sequence), [ground survey](GROUND_TRANSPORT.md) and [Milestone 8](LIVING_RPG.md#milestone-8-faction-fleet-vehicles-and-orbital-expansion). Keep the existing worlds, art and format 2 saves.
 
 ## Reuse audit
 
@@ -20,7 +20,7 @@ Status: partial foundation on draft PR #57. This is not a playable new faction f
 
 ## Next gated slice
 
-Once Living RPG and architecture browser acceptance, the applicable full suite baseline, budget gate and Connected World requirements are met, choose one existing public/Kindling facility for a representative faction-linked offer using existing assets first. Verify eligibility/denial and independent access, ownership, fittings, travel, docking, existing local activities and rewards, progression, reload/return and repeated purchase denial. The new facility/hull catalogue and additional orbital scenes follow only after that slice passes. Do not open a new corridor or add production geometry from this document.
+At step 6, after accepted Phase I and cinematic prologue, once Living RPG and architecture browser acceptance, the applicable full suite baseline, budget gate and Connected World requirements are met, choose one existing public/Kindling facility for a representative faction-linked offer using existing assets first. Verify eligibility/denial and independent access, ownership, fittings, travel, docking, existing local activities and rewards, progression, reload/return and repeated purchase denial. The new facility/hull catalogue and additional orbital scenes follow only after that slice passes. Do not open a new corridor or add production geometry from this document.
 
 Current deterministic coverage: `node tests/orbit-facilities.mjs`, `node tests/fleet.mjs`, `node tests/universe.mjs`, save and ground lifecycle tests. They exercise real station dock geometry, disposable distinct registrations, scoped IDs, access decisions and exact single-charge purchase, not browser flight or a new playable faction prototype.
 

@@ -72,7 +72,7 @@ One registry, one pathway: nothing else changes credits or possessions when some
 
 ## Planetary registration
 
-The consolidated branch uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique surface `zone`, an `id` and `name`, and an `orbit` zone. `center` and `entryRadius` define the physical descent boundary. `top` defines the launch altitude. `point`, `skipRadius`, optional `heading`, and `body` supply the map and skip-drive data. A map point can differ from the physical centre.
+Main uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique surface `zone`, an `id` and `name`, and an `orbit` zone. `center` and `entryRadius` define the physical descent boundary. `top` defines the launch altitude. `point`, `skipRadius`, optional `heading`, and `body` supply the map and skip-drive data. A map point can differ from the physical centre.
 
 - `surfaceFor(zone)` resolves a surface. `destinationsFrom(orbit)` lists the destinations registered for that orbit. `descentTarget(orbit, pos)` resolves a physical boundary in that orbit.
 - `arrive` and `depart` receive `{ v, e, changeZone, banner }`. Content sets the ship position and orientation, switches zone through `changeZone`, and supplies its arrival banner. Shared code completes the transition and reparents the vehicle.
@@ -105,3 +105,7 @@ Format 2 adds optional `lastZone` beside the existing `last` place ID for recove
 ### Unmounted road construction foundation
 
 `js/road.js` supplies `roadPlan(points,{halfWidth,maxStep,maxGrade,miterLimit})`, indexed deck mesh buffers and single-owner render batches, `roadCells` broadphase, exact `makeRoadSupport(plan)` height queries capped by an optional ceiling, and nonmutating `portalPieces` jamb/lintel boxes. `js/footings-road-plan.js` is the surveyed proposal only; it mounts no geometry and must not be treated as owner approval. Registered vehicle model builders may return an idempotent `dispose()` owning only their private model resources; removal invokes it once and never disposes shared mesh/material caches. Aircraft recovery leaves content-managed ground vehicles intact.
+
+## Urban densification (owner, 2026-12-27)
+
+Phase I additions are planet-specific Veyra data using existing city/transport/world interfaces. Shared geometry is the authority for rendered decks, walk/drive support, collision, map paths and access. Separate seeded detail streams; reuse streamed render batches, compact materials and bounded disposable resources; no change to unrelated collision or seeded layout. District relocation is allowed only with explicit dependency audit (mission spots, pads, NPCs, route graph, spawn/recovery and old-format save coordinates); stable identifiers and format 2 are retained. Existing facilities and sight lines are protected. Preserve altitude/class identities and original IP. Active requirements: [Urban Densification](docs/URBAN_DENSIFICATION.md).

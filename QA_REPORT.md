@@ -2,6 +2,11 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Phase I base and owner release status (2026-12-27 UTC)
+
+- GitHub reports both #57 and #58 merged. Main `df426cfebf7a052853bc0861356a6e475211ffd6` and Vercel production `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` agree; READY production alias. This supersedes prior unmerged status, not earlier test limitations. No new browser or hardware acceptance evidenced.
+- Phase I branches from this main. Inherited release-critical browser, save migration, hardware and comprehensive suite gates remain before dependent release.
+
 ## PR #58 integration and production rollback checkpoint (2026-12-27 UTC)
 
 - Owner merged #57 at `c95b92d985f67827438650146d46c32591b91945`. Vercel production `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` is READY with production alias; live domain returned HTTP 200 and title Veyra Burning. This confirms deployment identity and availability, not the earlier outstanding RPG/hardware gameplay requirements.

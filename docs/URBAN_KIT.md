@@ -2,7 +2,7 @@
 
 Reusable ground-level art systems, built for the Halden Terrace prototype (`ROADMAP.md`, Phase 6, prototype A). The look they serve is in `ART_BIBLE.md`; measurements are in `QA_REPORT.md`.
 
-The initial kit is integrated in Halden Terrace. Wider rollout follows the visual work in the master development sequence.
+The initial kit is integrated in Halden Terrace. Wider rollout begins with the representative Phase I neighborhood (step 4); see [Urban Densification](URBAN_DENSIFICATION.md). This kit is visual-only; new walkable blocks have explicit collision/support geometry and are not a visual retrofit.
 
 ## Where things live
 

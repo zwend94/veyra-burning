@@ -49,7 +49,7 @@ Contradictions and gaps found in the 2026-12-25 discovery pass, with what this b
 
 ## Planets and campaigns (owner direction, 2026-12-26)
 
-The owner's consolidated roadmap amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) sets the shape of the universe. It is **owner direction**, not a reason to treat the rest of this bible as approved: everything labelled proposed stays proposed.
+The owner's consolidated roadmap amendment (`docs/ROADMAP_AMENDMENT_2026-12-26.md`) sets the shape of the universe; the revised master amendment (`docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md`) supersedes order and authorizes Phase I and the later prologue, not new canon. It is **owner direction**, not a reason to treat the rest of this bible as approved: everything labelled proposed stays proposed.
 
 - **Three planets to begin with, not a limit:** Veyra (civilization, power, inequality, industry, urban conflict), Kharuun (frontier, scarcity, survival, trade, independence), and a third world provisionally named **Elyndra** (a lush, mountainous ocean world: forests, coasts, islands, elevated settlements, wildlife, ruins, science and exploration, preservation against exploitation). Each has its own orbit and its own independent campaign. More planets, moons, stations and campaigns may follow.
 - **Elyndra is [proposed] in every detail.** Its name, and the six region names in the amendment (Crownwater, Verdant Reach, Shattered Coast, Skyroot Highlands, Silent Basin, Drowned Archive), are provisional and must be reconciled with this bible before any design. No history, faction, character or codex text for it exists yet; none is to be written ahead of its step in `ROADMAP.md`, "Master development sequence".
