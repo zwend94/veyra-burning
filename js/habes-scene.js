@@ -212,11 +212,15 @@ export function buildHabesScene(){
  for(const [name,x,y,z,w] of labels){const m=sign(name,w,'#f4e5c5',{bg:'#213f3d',ratio:5});m.position.set(x,y,z);group.add(m);ownedMaterials.push(m.material);}
  // Terrain visual is sampled from the collision floor. Roads are lifted by
  // millimetres only, so drive support is continuous.
- const ground=new THREE.PlaneGeometry(EDGE*2+80,EDGE*2+80,100,100);ground.rotateX(-Math.PI/2);
+ // The former square terrain ended at a 35m-high playable fence,
+ // exposing a rectangular floating edge above the scenic ocean. The rendered
+ // island now skirts naturally into the sea outside the existing legal boundary.
+ const ground=new THREE.PlaneGeometry(EDGE*2+480,EDGE*2+480,122,122);ground.rotateX(-Math.PI/2);
+ function coastalHeight(x,z){const r=Math.hypot(x,z);if(r<=EDGE)return height(x,z);const k=Math.max(0,Math.min(1,(r-EDGE)/160)),f=k*k*(3-2*k),rim=height(x*EDGE/r,z*EDGE/r);return rim+( -24-rim)*f;}
  const a=ground.attributes.position,colors=new Float32Array(a.count*3),c=new THREE.Color();
  for(let i=0;i<a.count;i++){
-  const x=a.getX(i),z=a.getZ(i),y=height(x,z);a.setY(i,y);
-  c.set(roadDistance(x,z)<12?C.pave:C.grass).multiplyScalar(.86+.14*Math.cos(x*.031+z*.022));c.toArray(colors,i*3);
+  const x=a.getX(i),z=a.getZ(i),y=coastalHeight(x,z);a.setY(i,y);
+  c.set(Math.hypot(x,z)>EDGE?(y>-16?0xb6b38e:0x396c75):roadDistance(x,z)<12?C.pave:C.grass).multiplyScalar(.86+.14*Math.cos(x*.031+z*.022));c.toArray(colors,i*3);
  }
  ground.setAttribute('color',new THREE.BufferAttribute(colors,3));ground.computeVertexNormals();
  const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
