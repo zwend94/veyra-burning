@@ -1,0 +1,39 @@
+name: Mobile notification lanes — exact viewport evidence
+on:
+  push:
+    branches: [audit/mobile-notification-lane-browser]
+permissions:
+  contents: read
+jobs:
+  layout:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [small, phone, large]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify source
+        run: |
+          git log -1 --format='commit %H tree %T'
+          git diff --exit-code 426831cd82cd6a365903d904973a1cd8831e98c5 -- js assets css index.html tests/mobile-notification-layout.cjs
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.1
+          npx playwright install --with-deps chromium
+      - name: Actual DOM and rendered layout
+        run: node tests/mobile-notification-layout.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: notification-layout-${{ matrix.device }}
+          path: tests/shots/notification-lanes-*.png
+          if-no-files-found: ignore
+          retention-days: 7
