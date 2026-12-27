@@ -7,7 +7,7 @@ const routeId=process.argv[2]||'collegium-anchorage',touch=process.argv.includes
 run(async p=>{
   const setup=await p.go(async id=>{
     const {NETWORK_ROUTES}=await import('/js/surface-network.js');
-    const route=id==='urban-exchange'?{from:'collegium',to:'urban-market',points:[[1870,82.03125,960],[1918,75.28125,960],[1920,75,998],[1920,75,1004]]}:NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
+    const route=id==='urban-exchange'?{from:'collegium',to:'urban-market',points:[[1870,82.03125,960],[1918,75.28125,960],[1920,75,998],[1920,75,1004]]}:id==='urban-glassway'?{from:'anchorage',to:'glassway-market',points:[[1920,45.6375,126],[1920,48,0],[1900,48,0],[1896,48,0]]}:NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
     if(!route)throw new Error('Unknown mounted route '+id);
     const {placePlayer}=await import('/js/player.js');
     const {claimGround,parkGround}=await import('/js/vehicle-state.js');
@@ -73,6 +73,7 @@ run(async p=>{
   p.ok(await p.evaluate(()=>VB.G.mode==='foot')&&!!parking,'dismount records owned parking');
   await tap('map','KeyM');await p.evaluate(()=>VB.step(.03));await p.waitForTimeout(200);
   p.ok(await p.getByText('Your apron runabout',{exact:true}).count()>0,'map shows saved ground vehicle');
+  if(routeId==='urban-glassway')p.ok(await p.getByText('Glassway terrace',{exact:true}).count()>0,'map exposes Glassway pedestrian terrace');
   if(routeId==='urban-exchange')p.ok(await p.getByText('Exchange overlook',{exact:true}).count()>0,'map exposes Phase I pedestrian overlook');await p.shot('surface-'+routeId+'-map');
   await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.getByRole('button',{name:'Continue',exact:true}).click();
@@ -82,6 +83,7 @@ run(async p=>{
   // Exchange is outside the 400m vehicle streaming radius of the previous
   // named district. This explicitly named checkpoint only inspects remount;
   // normal travel to the neighborhood is covered by the earlier input drive.
+  if(routeId==='urban-glassway')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');placePlayer(1920,48,0,0);for(let i=0;i<15;i++)VB.step(.03);});
   if(routeId==='urban-exchange')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');placePlayer(1920,75,960,0);for(let i=0;i<15;i++)VB.step(.03);});
   const restored=await p.evaluate(()=>{for(let i=0;i<12;i++)VB.step(.03);const r=VB.G.vehicles.filter(v=>v.groundOwner?.id==='apron-runabout');return {park:VB.G.flags.veyra?.ground?.['apron-runabout']?.park,count:r.length,pos:r[0]?.pos.toArray()};});
   p.ok(restored.count===1&&restored.pos.every((x,i)=>Math.abs(x-parking.pos[i])<.05),'Continue restores exactly one runabout at the new district');

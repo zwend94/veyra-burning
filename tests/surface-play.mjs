@@ -215,3 +215,59 @@ const merchant=(await imp('merchants.js')).merchant('s_exchange_provisions');
 assert.ok(merchant?.stall&&merchant.keeper&&merchant.stock.length===3,'authored market counter uses the real commerce registry');
 N.releaseSurfaceRoads();assert.equal(U.urbanStats().meshes,0);assert.equal(W.solid(1905,85,910,.4).length,0,'new urban provider removed during zone cleanup');
 console.log(JSON.stringify({urban:{footprint:[80,180],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:upper,returnedToCrossroads:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));
+
+// Glassway Terrace: exact seeded survey, paved side-street support, actual
+// ground controller and moveBody, map routing and resource lifecycle.
+const J=await imp('glassway-neighborhood.js'),jY=J.glasswayY;
+const survey={x0:1871.5,x1:1968.5,z0:-100,z1:100,y0:15,y1:96};
+let surveyed=0;
+for(let x=5;x<7;x++)for(let z=-2;z<2;z++)for(const b of C.chunk(x,z).boxes){surveyed++;assert.ok(!overlapBox(b,survey),'clear full corridor footprint');}
+for(const b of J.glasswayBoxes)assert.ok(b.x0>=1872&&b.x1<=1968&&b.z0>=-100&&b.z1<=100&&b.y0>15&&b.y1<96,'structures preserve surveyed enclosure and aircraft lanes');
+N.ensureSurfaceRoads();
+for(let z=-100;z<=100;z+=2)for(let x=1920-J.glasswayHalfWidth(z)+.5;x<1920+J.glasswayHalfWidth(z)-.5;x+=3){
+  if(J.glasswayRampFootprint(x,z))assert.equal(N.cityGroundSupport(x,z,jY(z)+.2),-Infinity);
+  else assert.ok(Math.abs(N.cityGroundSupport(x,z,jY(z)+.2)-jY(z))<.03,'continuous widened drive support');
+}
+assert.ok(W.solid(1888,jY(-58)+8,-58,.35,.8).length,'street mass is physically solid');
+for(const p of [[1920,0],[1900,0],J.GLASSWAY_SHOP.point.filter((_,i)=>i!==1)])assert.ok(J.glasswayClear(...p,.45),'walkable public destinations');
+const jk=J.GLASSWAY_RAMP,jwalker={p:V3(1920,48,0),v:V3(),w:.35,h:1.8,ground:true};
+function jwalk(points){
+ let leg=0,steps=0;
+ for(;leg<points.length&&steps<7000;steps++){
+  const [x,z]=points[leg],dx=x-jwalker.p.x,dz=z-jwalker.p.z,d=Math.hypot(dx,dz);
+  if(d<.35){leg++;continue;}
+  jwalker.v.set(dx/d*4,-.2,dz/d*4);W.moveBody(jwalker,.05);assert.ok(jwalker.ground,'stayed on actual deck');
+ }
+ assert.equal(leg,points.length,'entire walk had a clear route: '+JSON.stringify(jwalker.p.toArray()));
+}
+const jmark=J.glasswayMap(()=> 'street'),jmarket=jmark.find(m=>m.id==='glassway:market'),jview=jmark.find(m=>m.id==='glassway:terrace');
+jwalk(J.glasswayPath(jmarket));jwalk(J.glasswayExit({x:jwalker.p.x,y:jwalker.p.y+1.1,z:jwalker.p.z}));
+jwalk(J.glasswayPath(jview));assert.ok(jwalker.p.z< -30&&Math.abs(jwalker.p.y-jk.end[1])<.15,'reached upper terrace');
+const terracePose=jwalker.p.toArray();
+jwalk(J.glasswayExit({x:jwalker.p.x,y:jwalker.p.y+1.1,z:jwalker.p.z}));assert.ok(Math.hypot(jwalker.p.x-1920,jwalker.p.z)<.6&&Math.abs(jwalker.p.y-48)<.15,'returned from terrace on marked open approach');
+const jcar=makeGround('apron-runabout','city',V3(1920,jY(126)+.74,126),0);jcar.parked=false;
+const jdrive=[[1920,0],[1900,0], [1896,0]];
+let ji=0,jframes=0;
+for(;ji<jdrive.length&&jframes<5000;jframes++){
+ const [x,z]=jdrive[ji],dx=x-jcar.pos.x,dz=z-jcar.pos.z,d=Math.hypot(dx,dz);
+ if(d<2.35){ji++;continue;}
+ const f=V3(0,0,-1).applyQuaternion(jcar.q),e=Math.atan2((f.x*dz-f.z*dx)/d,(f.x*dx+f.z*dz)/d);
+ driveGround(jcar,.05,{steer:Math.max(-1,Math.min(1,e*1.7)),throttle:d<12||Math.abs(e)>.2?.28:.75});
+}
+assert.equal(ji,jdrive.length,'new street driven with actual controller');jcar.parked=true;
+assert.ok(validGroundParking(groundFor('city','apron-runabout'),'city',{pos:jcar.pos.toArray(),yaw:new THREE.Euler().setFromQuaternion(jcar.q,'YXZ').y},jcar.box),'parking accepted on new plaza');
+assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[1954,jk.end[1]+.74,-31],yaw:0}),'no drive/parking on upper terrace');
+jcar.group.removeFromParent();jcar.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==jcar);
+const glass=G.places.find(p=>p.id==='glass'),anchorage=G.places.find(p=>p.id==='anchorage');
+const start={x:1785,z:-695,y:60,place:glass},fromJ={x:1896,z:0,y:49.1};
+G.mode='foot';
+assert.ok(N.surfaceDirections(start,jview)?.legs.at(-1).pts.some(p=>p[0]===1954&&p[1]===23),'district to new overlook includes open entrance');
+assert.ok(N.surfaceDirections(fromJ,{id:'anchorage',x:2375,z:695,y:30})?.legs[0].pts.at(-1)[0]===1920,'neighborhood to district exits to boulevard');
+assert.ok(N.surfaceDirections(fromJ,market)?.legs.some(l=>l.place==='urban'),'cross-neighborhood routing');
+assert.ok(N.surfaceDirections({x:1920,z:985,y:76.1},jmarket)?.legs.some(l=>l.place==='glassway'),'Exchange to Glassway route');
+G.mode='drive';
+assert.ok(N.surfaceDirections(start,jview)?.steps.some(s=>/Park/.test(s)),'driving directions require dismount before terrace');
+const area=N.urbanSurfaceAreas(()=> 'street').find(a=>a.id==='glassway:cross');assert.equal(area.geo.decks.length,100);
+N.updateSurfaceRoads(V3(1920,48,0),0);const jstats=J.glasswayStats();assert.ok(jstats.meshes<=2&&jstats.triangles<2500);
+N.updateSurfaceRoads(V3(0,120,0),0);assert.equal(J.glasswayStats().meshes,0);N.releaseSurfaceRoads();assert.equal(W.solid(1888,jY(-58)+8,-58,.35,.8).length,0,'zone clears new provider');
+console.log(JSON.stringify({glassway:{surveyed,footprint:[96,200],terracePose,returned:jwalker.p.toArray(),driveFrames:jframes,geometry:jstats,cleanup:true}}));
