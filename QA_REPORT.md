@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — Glass Expanse and exact five-world combined targeted regression
+
+Runtime `301862dcf6c079221fa9f5fa5ea6fa3a47ab42b6` tree `ebeb9d8cb315f670cae485a8f270a1d6604badd0`: Kharuun modules syntax and `node tests/kharuun-frontier.mjs` passed ordinary body entry into Glass sorting shelter, original receipt/ending branches, actual new register callback, six directional road traversals, both shared crowd lifecycle checks. `node tests/five-worlds.mjs` passed five registrations, 20 directed travel rules, four remote sky bodies per orbit, unique map palettes, scoped Format-2 flags, cache/disposal. Exact unmerged selected deterministic evidence, not natural play, GPU or physical acceptance. See [parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — Lakecrest market
 
 Final selected runtime/test `551d0dc60fd9db9bd394293c1320219d2adb5147` tree `a9b6df644ea891ad03cc4904832d7cc656fb6096`: `node tests/chandra.mjs` pass, 54,120 static tris/9 draws, orbit 35,756/12. Initial intermediate `2addf01` failed at registered merchant validation (`unknown spec`), fixed in `f47377e` using established food specialization rather than weakening validation. Actual map, collision walking, merchant prompt, ordinary purchase/stock decrement and prior scoped campaign/property/route/asset/disposal checks passed. Existing ceilings unchanged. No rendered or physical device acceptance.
