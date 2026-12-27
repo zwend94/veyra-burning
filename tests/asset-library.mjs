@@ -37,6 +37,13 @@ for(const a of list){
     mixer.update(.61);assert.ok(head.quaternion.angleTo(head.quaternion.clone().identity())>.02);
     mixer.stopAllAction();mixer.uncacheRoot(model.scene);
   }
+  if(a.animations.includes('Cycle')){
+    // The door leaves part by the middle of the clip and meet again at its end.
+    const mixer=new AnimationMixer(model.scene),leaf=model.scene.getObjectByName('assetNode_1'),shut=leaf.position.x;
+    mixer.clipAction(model.animations.find(c=>c.name==='Cycle')).play();
+    mixer.update(2.5);assert.ok(Math.abs(leaf.position.x-shut)>1);
+    mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+  }
   model.dispose();model.dispose();
 }
 // Compact profile: no stored normals shades flat, and colour is normalised 16-bit.

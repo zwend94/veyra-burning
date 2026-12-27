@@ -14,7 +14,7 @@ Every file under `assets/` has a row below. A file without one is not used or re
 
 - CC BY, MIT, Apache and OFL require credit or the licence text where players get it: put it on an in-game screen. This file is not deployed.
 - The first asset in the main game also makes the line "All models, sound and music are generated in code" in `js/ui.js` untrue: change it then.
-- The isolated workbench uses a strict project-profile GLB loader without touching vendor code. A general third-party model loader, if required, is vendored by the lead only.
+- The models built from 3D Builds sources were designed for this project; their sources and STL exports are under `tools/cad/`. The isolated workbench uses a strict project-profile GLB loader without touching vendor code. A general third-party model loader, if required, is vendored by the lead only.
 
 ## Assets
 
@@ -31,6 +31,26 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `props/witness-terminal.glb` | Quiet Works witness terminal | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-asset-library.mjs) | 2026-12-27 |
 | `textures/relay-brushed-panels.webp` | Metal Plates 016B, downsampled diffuse | Lennart Demes / ambientCG | [CC0-1.0](https://docs.ambientcg.com/license/) | [Metal Plates 016 B](https://ambientcg.com/view?id=MetalPlates016B) | 2026-12-27 |
 | `textures/kharuun-packed-sand.webp` | Sand 01, downsampled diffuse | Rob Tuytel / Poly Haven | [CC0-1.0](https://polyhaven.com/license) | [Sand 01](https://polyhaven.com/a/sand_01) | 2026-12-27 |
+| `interiors/corridor-section.glb` | Ship corridor section | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `interiors/bulkhead-door.glb` | Bulkhead door | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `props/deck-lamp.glb` | Deck lamp post | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `buildings/facade-bay.glb` | Veyra residential facade bay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `buildings/facade-bay-shop.glb` | Veyra shopfront facade bay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `buildings/storefront-provisions.glb` | Provisions storefront | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `buildings/skywalk-span.glb` | Skywalk span | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `buildings/kharuun-hab.glb` | Kharuun settlement dwelling | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `props/kharuun-condenser.glb` | Kharuun water condenser | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `props/kharuun-stall.glb` | Kharuun market stall | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `environments/kharuun-scrub.glb` | Kharuun scrub cluster | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kit-assets.mjs) | 2026-12-27 |
+| `interiors/bridge-dressing.glb` | Relay bridge furnishings | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-bridge-assets.mjs) | 2026-12-27 |
+| `props/command-console.glb` | Command console | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/command-console/project/main.asm.txt) | 2026-12-27 |
+| `props/station-helm.glb` | Helm station | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/station-helm/project/main.asm.txt) | 2026-12-27 |
+| `props/station-twin.glb` | Twin-screen station | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/station-twin/project/main.asm.txt) | 2026-12-27 |
+| `props/station-compact.glb` | Compact station | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/station-compact/project/main.asm.txt) | 2026-12-27 |
+| `props/holo-table.glb` | Holographic command table | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/holo-table/project/main.asm.txt) | 2026-12-27 |
+| `props/command-chair.glb` | Command chair | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/command-chair/project/main.asm.txt) | 2026-12-27 |
+| `props/cargo-crate.glb` | Cargo crate | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/cargo-crate/project/main.asm.txt) | 2026-12-27 |
+| `props/pump-skid.glb` | Pump skid | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/pump-skid/project/main.asm.txt) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.
