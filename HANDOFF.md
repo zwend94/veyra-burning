@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 3 (draft #91)
+
+Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s existing interactions and a Hadda consequence; no new systems, economic payouts or changes to campaign closure. Five targeted Node tests passed; browser/physical acceptance outstanding. Continue Hour 4 Elyndra, inspect latest main and active work, preserve the [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy this branch.
+
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
 Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.

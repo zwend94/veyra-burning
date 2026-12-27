@@ -1,5 +1,10 @@
 # QA report
 
+## Overnight Hour 3 — Kharuun, The Spare Strips (draft #91)
+
+- Focused Node runs passed: `tests/kharuun-reach.mjs`, `kharuun-state.mjs`, `saves.mjs`, `five-worlds.mjs`, `mission-cues.mjs`; module syntax and diff whitespace clean. All three Reach custody variants, both weir histories, both proposed strip allocations, defer, objective/marker, stale/off-foot callbacks, save/reload, trader standing and ordinary shop availability checked; no incremental credits. Existing one-time survey payout, three clues, Dustrunner bidirectional road fixture (391 clearance samples; 7.51% measured max grade), 20 chart directions and 69 optional cues preserved. Invalid optional state removed without changing unrelated flags.
+- Actual browser route still required: after Act III field survey, return to Maera, accept optional work, follow market marker to Perr, defer/reopen, make each decision on copied slots; continue, leave/return and check Hadda and market. Existing hardware budgets unchanged; no new geometry, assets or flight code. No rendered/browser/physical acceptance or full-suite claim this cycle.
+
 ## Taller mobile flight throttle, Roll and Flip on the right (branch fix/mobile-flight-throttle-right-maneuvers, 2026-12-27)
 
 - Owner request: taller flying throttle on phones, and the two buttons above the left side (Roll and Flip, shown under More or when a lesson names Roll) moved back to the right. CSS only (`css/style.css`, flight rules). Portrait: Speed slider 70px to 128px; Roll and Flip in a row above Land; the marker lane's bottom reserve is 272px in all portrait states (was 208px closed, 266px expanded). Landscape: Speed slider 104px to 150px; Roll and Flip above Land, inside the existing right reserve, so the left reserve no longer widens when More opens.
