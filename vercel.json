@@ -14,7 +14,8 @@
       "docs/sentry-browser-evidence": false,
       "feature/permanent-ci-cd": false,
       "audit/permanent-ci-source-checkpoint": false,
-      "integration/sole-release-candidate": false
+      "integration/sole-release-candidate": false,
+      "audit/capital-heap-acceptance": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",
