@@ -134,13 +134,17 @@ const until = (predicate, input, max) => {
 // Geometry and animation are real; the modal and WebGL draw are acceptance boundaries.
 const render = makeBridgeFilm();
 const bridge = bridgeScript('briefing'), stinger = bridgeScript('debrief');
-assert.equal(Object.keys(BRIDGE_ASSETS).length, 4);
+assert.equal(Object.keys(BRIDGE_ASSETS).length, 6);
 assert.ok(bridge.every(p => p.line && p.action));
 assert.equal(bridge.at(-1).action, 'Launch the cutter');
-assert.match(stinger.at(-1).line, /both received before the pilot launched/);
+assert.equal(bridge[0].shot, 'reveal');
+assert.equal(stinger.at(-1).shot, 'arrival');
+assert.match(stinger.find(p => p.shot === 'last').line, /both received before the pilot launched/);
+assert.match(stinger.find(p => p.shot === 'last').line, /could be the recorders/);
 assert.match(bridge.filter(p => p.who === VALECH).map(p => p.line).join(' '), /certify a delivery/);
 const lens = [[1280, 800], [390, 844], [844, 390], [820, 1180]];
 const scenes = new Set();
+let maxDraws = 0, maxTriangles = 0;
 for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
   render.cue(page);
   assert.ok(render.update(.02, w / h, true));
@@ -150,14 +154,49 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
   assert.deepEqual(render.camera.position.toArray(), fixed.toArray(), 'reduced motion locks framing');
   assert.ok(render.camera.matrixWorld.elements.every(Number.isFinite));
   scenes.add(render.scene);
+  // Verify the named principal in frame with real model bounding boxes, at
+  // desktop and phone dimensions. No screenshot/visual pass is implied.
+  render.scene.updateMatrixWorld(true);
+  const inFrame = (name, maxX=.87, maxY=.78) => {
+    const object = render.scene.getObjectByName(name);
+    const p = new THREE.Box3().setFromObject(object).getCenter(V3()).project(render.camera);
+    assert.ok(Math.abs(p.x) < maxX && Math.abs(p.y) < maxY && Math.abs(p.z) <= 1,
+      JSON.stringify({ shot: page.shot, aspect: w/h, name, projected:p.toArray() }));
+  };
+  if (['reveal','launch','approach','arrival'].includes(page.shot)) inFrame('measured-horizon-fallback', .55, .55);
+  if (page.shot === 'dispatch') inFrame('dispatch-evidence');
+  if (page.shot === 'reports') { inFrame('veyra-return'); inFrame('kharuun-return'); }
+  if (['vale','last'].includes(page.shot)) {
+    const p = render.scene.getObjectByName('valech').userData.j.head.getWorldPosition(V3()).project(render.camera);
+    assert.ok(Math.abs(p.x)<.65 && Math.abs(p.y)<.65 && Math.abs(p.z)<=1, 'commander face stays in frame');
+  }
+
+  let draw = 0, triangles = 0;
+  render.scene.traverseVisible(o => { if (o.isMesh) { draw++; triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; } });
+  maxDraws = Math.max(maxDraws, draw); maxTriangles = Math.max(maxTriangles, triangles);
+  assert.ok(draw >= 4 && draw < 49, 'each shot retains the compact draw limit: ' + page.shot + ' ' + draw);
+  assert.ok(triangles < 58_000, 'each shot retains the cinematic geometry budget: ' + page.shot + ' ' + triangles);
 }
 assert.equal(scenes.size, 2, 'bridge and exterior use separate bounded sets');
-for (const s of scenes) {
-  let draw = 0, triangles = 0;
-  s.traverseVisible(o => { if (o.isMesh) { draw++; triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; } });
-  assert.ok(draw >= 4 && draw < 49, 'bridge and launch geometry have a compact draw limit: ' + draw);
-  assert.ok(triangles < 58_000, 'bridge film budget includes Veyra planet and shell: ' + triangles);
-}
+render.cue(bridge[0]); render.update(0, 1.6);
+const first = render.camera.position.clone();
+render.update(3, 1.6);
+assert.ok(render.camera.position.distanceTo(first) > 20, 'the opening uses a real orbital tracking rail');
+assert.equal(render.scene.getObjectByName('relief-convoy').children.length, 5, 'only flagship and four civil ships in the film');
+assert.ok(render.scene.getObjectByName('exterior-veyra').visible);
+assert.equal(render.scene.getObjectByName('exterior-kharuun').visible, false);
+render.cue(bridge.find(p => p.shot === 'dispatch')); render.update(2, .48);
+assert.ok(render.scene.getObjectByName('dispatch-evidence').visible);
+assert.equal(render.scene.getObjectByName('kharuun-return').visible, false, 'private reports are not disclosed to Ivo');
+render.cue(stinger.find(p => p.shot === 'reports')); render.update(2, .48);
+assert.ok(render.scene.getObjectByName('veyra-return').visible && render.scene.getObjectByName('kharuun-return').visible);
+assert.equal(render.scene.getObjectByName('dispatch-evidence').visible, false);
+render.cue(stinger.at(-1)); render.update(0, 1.6);
+assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
+assert.equal(render.scene.getObjectByName('exterior-veyra').visible, false);
+const endStart = render.camera.position.clone(); render.update(4, 1.6);
+assert.ok(render.camera.position.distanceTo(endStart) > 20, 'the finale tracks the arriving relief flagship');
+console.log(JSON.stringify({cinematicMaxDraws:maxDraws, cinematicMaxTriangles:maxTriangles}));
 render.dispose(); render.dispose();
 assert.ok([...scenes].every(s => s.children.length === 0), 'film disposal releases scene ownership');
 assert.equal(render.update(.1, 1), false);
@@ -169,14 +208,86 @@ const library = createAssetLibrary({ root: new URL('https://fixture.invalid/'), 
   return { ok: true, json: async () => JSON.parse(f.toString()), arrayBuffer: async () => f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength) };
 } });
 const loaded = makeBridgeFilm({ loadExterior: library.get });
+loaded.cue(bridge[0]); // start the shot before the shared catalog has answered
 assert.equal(await loaded.ready, true);
+assert.equal(loaded.exteriorMounted, false, 'never swap the asset mid-shot');
+assert.equal(await loaded.interiorReady,true);
+assert.equal(loaded.interiorMounted,false);
+loaded.cue(bridge.find(p=>p.shot==='wide')); loaded.update(2,1.6);
+assert.ok(loaded.interiorMounted);
+for(const k of ['interior','dressing','commander','officer','returns']) assert.ok(loaded.scene.getObjectByName('catalog-'+k));
+assert.equal(loaded.scene.getObjectByName('catalog-returns').visible,false,'private returns never appear in briefing');
+loaded.cue(stinger.find(p=>p.shot==='reports')); loaded.update(2,.46);
+assert.ok(loaded.scene.getObjectByName('catalog-returns').visible);
+assert.equal(loaded.scene.getObjectByName('dispatch-evidence').visible,false);
+const cbox = new THREE.Box3().setFromObject(loaded.scene.getObjectByName('catalog-returns'));
+assert.ok(cbox.getCenter(V3()).project(loaded.camera).x < .9);
+
 loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true);
-loaded.dispose(); assert.equal(loaded.exteriorMounted, false);
+loaded.update(4, .48, true);
+assert.equal(loaded.scene.getObjectByName('measured-horizon-fallback').visible, false);
+assert.ok(loaded.scene.getObjectByName('measured-horizon-catalog'));
+let count = 0;
+loaded.scene.traverseVisible(o => { if (o.isMesh) count += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; });
+assert.ok(count < 58_000, 'the real catalog exterior also respects the existing scene geometry bound');
+// Full assembled catalog set: every named cut at the four target aspects,
+// with the same caps as the procedural film and a real animated GLB pose.
+let catalogDraws=0,catalogTriangles=0;
+const pose = root => { const state=[]; root.traverse(o=>state.push(...o.position.toArray(),...o.quaternion.toArray())); return state; };
+loaded.cue(bridge.find(p=>p.shot==='dispatch')); loaded.update(0,1.6);
+const performer=loaded.scene.getObjectByName('catalog-commander'), firstPose=pose(performer);
+loaded.update(.65,1.6); assert.notDeepEqual(pose(performer),firstPose,'real Offer animation advances');
+loaded.update(.1,1.6,true); const stillPose=pose(performer);
+loaded.update(8,1.6,true); assert.deepEqual(pose(performer),stillPose,'reduced motion freezes loaded cast');
+for(const [w,h] of lens) for(const page of [...bridge,...stinger]) {
+  loaded.cue(page); loaded.update(.1,w/h,true);
+  let draws=0, tris=0;
+  loaded.scene.traverseVisible(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+  catalogDraws=Math.max(catalogDraws,draws);catalogTriangles=Math.max(catalogTriangles,tris);
+  assert.ok(draws<49 && tris<58_000,JSON.stringify({shot:page.shot,draws,tris}));
+  const sight = {wide:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],vale:[[-.82,1.62,-2.27]],two:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],late:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],last:[[-.82,1.62,-2.27]],desk:[[-.26,.95,-.8]],dispatch:[[-.26,.95,-.8]],reports:[[-.615,.945,-.8],[.045,.945,-.8]]};
+  if(sight[page.shot]) {
+    const sets=['catalog-interior','catalog-dressing'].map(n=>loaded.scene.getObjectByName(n));
+    loaded.scene.updateMatrixWorld(true);
+    const sides=new Map();
+    for(const set of sets) set.traverse(o=>{if(o.isMesh&&!sides.has(o.material)){sides.set(o.material,o.material.side);o.material.side=THREE.DoubleSide;}});
+    for(const dest of sight[page.shot]) {
+      const origin=loaded.camera.position.clone(), direction=V3(...dest).sub(origin), dist=direction.length();
+      const hit=new THREE.Raycaster(origin,direction.normalize(),.05,dist-.035).intersectObjects(sets,true)[0];
+      assert.ok(!hit,JSON.stringify({shot:page.shot,aspect:w/h,blocked:hit?.point.toArray()}));
+    }
+    for(const [m,side] of sides)m.side=side;
+  }
+  if(page.shot==='reports') {
+    const b=new THREE.Box3().setFromObject(loaded.scene.getObjectByName('catalog-returns'));
+    for(const x of [b.min.x,b.max.x]) {
+      const p=V3(x,b.max.y,(b.min.z+b.max.z)/2).project(loaded.camera);
+      assert.ok(Math.abs(p.x)<.98,JSON.stringify({shot:page.shot,aspect:w/h,projected:p.toArray()}));
+    }
+  }
+}
+console.log(JSON.stringify({catalogMaxDraws:catalogDraws,catalogMaxTriangles:catalogTriangles}));
+
+loaded.dispose(); assert.equal(loaded.exteriorMounted, false); assert.equal(loaded.interiorMounted,false);
 const late = makeBridgeFilm({ loadExterior: library.get }); late.dispose();
 assert.equal(await late.ready, false, 'late model acquisition releases its ownership');
+assert.equal(await late.interiorReady,false);
 const missing = makeBridgeFilm({ loadExterior: () => Promise.reject(Error('fixture offline')) });
 assert.equal(await missing.ready, false);
+assert.equal(await missing.interiorReady,false);
 missing.cue(bridge.at(-1)); assert.equal(missing.exteriorMounted, false); missing.dispose();
+let leases=0;
+const partial=makeBridgeFilm({loadExterior:async id=>{
+  if(id==='officer-quill') throw Error('fixture missing actor');
+  const l=await library.get(id); leases++; let released=false;
+  return {...l,release(){if(!released){released=true;leases--;l.release();}}};
+}});
+assert.equal(await partial.ready,true); assert.equal(await partial.interiorReady,false);
+assert.equal(leases,1,'failed atomic interior releases every successfully acquired sibling');
+partial.cue(bridge.find(p=>p.shot==='wide'));
+assert.equal(partial.interiorMounted,false);
+partial.dispose(); assert.equal(leases,0,'exterior also released on skip');
+
 
 
 assert.ok(prelude.start('briefing'));
@@ -344,7 +455,7 @@ assert.equal(prologueCheckpoint(disk.read(1)), 'debrief');
 assert.equal(film.skipLabel, 'Skip closing scene');
 assert.equal(roots.kharuun.children.length, 0, 'film begins after unloading its last tutorial actor');
 prelude.start(prologueCheckpoint(disk.read(1)));
-assert.equal(film.script[0].shot, 'late', 'Continue resumes the closing beat, not the fight');
+assert.equal(film.script[0].shot, 'approach', 'Continue resumes the closing beat, not the fight');
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);

@@ -57,3 +57,5 @@ In the playable local URL, use ordinary controls with a copied save after Act 2.
 ### Orbital follow-up: Copper Ledger
 
 The distinct orbital station and optional water-witness record connect Ashwater's closed account to an ordinary commercial ledger without modifying Act I–III progression. Two independent dispatches, public commerce, a sparse ore field and the merged #73 shared sky use the shared architecture. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station). Future Acts IV–V lore remains unchanged.
+
+Sundial Works extends the independent orbital economy with an ordered two-site civilian witness contract and a separate optional transit copy after Act III. It never changes the Reach's custody choice or evidence. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works).

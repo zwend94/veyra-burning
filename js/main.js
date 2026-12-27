@@ -272,8 +272,13 @@ const prologue = createPrologue({
     G.mode = 'cine';
     G.frozen = false; // the film renders while ordinary scene simulation is paused
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
-    const cut = preludeFilm = makeBridgeFilm({ loadExterior: config.skipLabel === 'Skip briefing' ? acquireAsset : null });
-    const close = ui.cinematic({ ...config, onCue(page) { cut.cue(page); updatePreludeFilm(0); } });
+    const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
+    audio.music('off');
+    const close = ui.cinematic({ ...config, onCue(page) {
+      cut.cue(page); updatePreludeFilm(0);
+      // Original existing non-musical ambience, no score or added audio asset.
+      audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
+    } });
     return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {

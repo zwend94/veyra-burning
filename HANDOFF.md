@@ -1,5 +1,17 @@
 # Veyra release and development handoff
 
+## Approved four-PR release checkpoint (#79–#82)
+
+Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.
+
+## Cinematic Phase II
+
+Separate branch `feature/cinematic-prologue-phase-2`, reconciled to main `efb7078` (changelog-only after verified code `329573b5`). Actual Measured Horizon capital, bridge shell/dressing, both animated cast and private return assets are wired into the opening/closing render-only scenes, with atomic fallback and lease teardown. New orbital reveal, camera rails, evidence close-ups and Kharuun flagship arrival preserve the eased gameplay tutorial, single Begin story entry, mobile controls and save checkpoints. [Cinematic handoff](docs/PROLOGUE_HANDOFF.md) and QA_REPORT.md contain observed evidence and browser/device gaps. No merge or deploy.
+
+## Kharuun orbit completion follow-up
+
+Independent owner-directed branch `feature/kharuun-orbital-completion` from `d2f7a7c`, reconciled with `329573b` (#77 asset loader; also includes #70/#74/#75/#76). New public Sundial Works facility, real merchant, two mapped civilian survey beacons, ordered persistent Three Witnesses contract, optional closed Act III transit copy, and three existing shared asset IDs with native fallbacks. No shared engine or ground campaign changes and no merge/deploy authorization. See [orbit content](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works) and QA_REPORT.md; hardware/browser acceptance and additional bespoke environments remain open.
+
 ## Zenith Crown of Commerce continuation
 
 Owner-authorized `feature/zenith-exchange-commercial-interiors` from main d2f7a7c, reconciled with efb7078 (#77 asset budget and changelog), preserving merged #75 and asset library #70. The existing six canopy decks at the Spindle are physically connected to Zenith, with real merchant counters, commodity information boards, covered retail route, original atrium/crown, distinct interior furnishings and shared asset-loader reuse. Added real property and city-aircar dealership ownership, arcade simulators and reflex drill, eleven actual merchant keepers, explicit-state sandbox adapters and station-specific flight clearance. Optional #79 modular visuals validated against its exact asset tree with #70 fallback. Final combined deterministic suite 45/45 passed. See [activity matrix and exact acceptance](docs/ZENITH_EXCHANGE.md). This branch is not authorized to merge/deploy.
@@ -190,3 +202,7 @@ After the gate, create `tests/ground.cjs` using ordinary driving/walking input: 
 ### Mobile UX refinement checkpoint (separate branch)
 
 `fix/mobile-ux-refinement` from `fd85fee` contains UI/input/settings and test-harness changes only. No campaign-system, rendering asset or graphics-pipeline changes. See the mobile UX entry in [QA_REPORT.md](QA_REPORT.md) for the 40/40 deterministic result and exact remaining browser/hardware checks. The old direct New game button is intentionally removed; tests that need Halden use the real Begin story then explicit skip path. The cinematic Phase II worker is independent; preserve the sole entry and pause/skip/checkpoint contracts when integrating. No merge or deployment authorized.
+
+## Independent modular asset supply (Zenith and metro)
+
+Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merged #77 plus the owner’s changelog-only update). Eleven actual original GLBs with compact profile, sources, measured bounds and credits; three isolated walkable showroom demonstrations and deterministic tests. [Exact IDs, dimensions, collision and integration examples](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md). Zenith/urban gameplay remains under its respective workers; adopt these IDs after merging or stacking the asset dependency, retain fallbacks, keep scene collision and release logic unchanged. No merge/deploy authorized. Browser/hardware acceptance outstanding.

@@ -70,6 +70,11 @@ function globe() {
   m.position.copy(center); return m;
 }
 const orbitalGlobe = globe();
+// Borrow the local planet appearance for a render-only film; the shared
+// celestial system and registered orbit retain ownership of the original.
+export function makeKharuunBackdrop() {
+  const copy = orbitalGlobe.clone(); copy.position.set(0, 0, 0); return copy;
+}
 registerKharuunOrbit(orbitalGlobe, { populate });   // own orbit globe; shared sky draws remote planets
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
