@@ -48,7 +48,7 @@ export function createWitnessRoute(zone, at, acquire = acquireAsset) {
     if(!atDesk(clerk))return;
     if(G.flags.kharuun?.act3?.step!==6)return say('The Reach keeper has not closed that account. We will not second-guess the ground.');
     const final=G.flags.kharuun?.act5;
-    if(final?.step===4&&!final.orbitReceipt&&['metered','brokered','freed'].includes(final.choice)){
+    if(operationStage(G.flags,zone,'reach-transit-copy')===4&&final?.step===4&&!final.orbitReceipt&&['metered','brokered','freed'].includes(final.choice)){
       final.orbitReceipt=true;note('Sundial Works acknowledged the final local water settlement without changing its jurisdiction.');
       say({metered:'The meter is subject to local review. Our freight ledger will honor corrections from the public sitting.',brokered:'The witnessed term governs the ground. The exchange records only delivery receipts.',freed:'Community maintenance belongs to the ground. Our freighters will record deliveries without levying a water claim.'}[final.choice]);G.api.save();return;
     }
@@ -63,6 +63,7 @@ export function createWitnessRoute(zone, at, acquire = acquireAsset) {
     if(!group)return;
     points.forEach((_,i)=>{handles[3+i].zone=stage()===i+1&&G.mode==='fly'&&!G.prologueActive?zone:'';});
     handles[0].label=stage()===3?'Turn in both witnesses':'Speak to Nessa · Three Witnesses';
+    handles[1].label=operationStage(G.flags,zone,'reach-transit-copy')===4&&G.flags.kharuun?.act5?.step===4&&!G.flags.kharuun.act5.orbitReceipt?'File the final water settlement receipt':'File the Reach transit copy';
   }
   function load(){
     if(group)return;

@@ -10,6 +10,11 @@ import { registerContact,nudge } from './relations.js';
 import { grant } from './commerce.js';
 import * as R from './rpg.js';
 import { note } from './journal.js';
+const work=[
+ {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.']},
+ {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.']},
+ {title:'The reclaimed shelves',brief:'One lot of spare fittings was returned. Check its receipt and decide how to identify the stock.',finding:'The fittings were returned in usable condition. Their past allocation is not a present ownership claim.',choices:['List the parts available for local repair','Reserve them for the next public maintenance inventory'],lines:['The local repair inventory lists the returned parts.','The public maintenance inventory retains the returned fittings.']}
+];
 const names=['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr'];
 const ids=['glass_clerk','redscar_witness','irongrave_verifier'];
 const lines=[
@@ -42,6 +47,9 @@ export function createAct45(){
  function advance(rec,step,message){rec.step=step;if(message)note(message);G.api.save();}
  function read(i){
    const r=F[i], bit=1<<i;
+   if(B()===4&&b().side?.[r.id]?.step===1){
+     const w=work[i];return choose(w.title,w.finding,w.choices.map((t,j)=>({t,f:()=>{const st=b().side?.[r.id];if(B()!==4||!near(r.receipt)||st?.step!==1)return;st.choice=j;advance(st,2,w.lines[j]);}})));
+   }
    if(A()!==1||a().receipts&bit)return;
    choose('Delivery receipt',lines[i],[{t:'Record the receipt',f:()=>{if(A()!==1||!near(r.receipt)||a().receipts&bit)return;a().receipts=(a().receipts||0)|bit;advance(a(),a().receipts===7?2:1,lines[i]);}}]);
  }
@@ -53,7 +61,12 @@ export function createAct45(){
       {t:'Record the local maintenance request',f:()=>{if(B()!==1||!near(r.contact)||b().witnesses&bit)return;b().witnesses=(b().witnesses||0)|bit;advance(b(),b().witnesses===7?2:1);}}
      ]);
    }
-   if(B()===4)text=endings[b().choice][1];
+   if(B()===4){
+      const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1];
+      const start={t:'Offer help: '+w.title,f:()=>{if(B()!==4||!near(r.contact)||b().side?.[r.id])return;(b().side||={})[r.id]={step:1};G.api.save();}};
+      if(st?.step===2)return choose(names[i],w.lines[st.choice],[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}}]);
+      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]:st?.step===1?w.brief:w.brief),st?[]:[start]);
+   }
    if(i===2&&A()===2){
      return choose(names[i],'The receipts disagree with the invoice. What can you establish without guessing a culprit?',[
       {t:'Two undelivered containers were billed twice',f:()=>{if(A()===2&&near(r.contact))advance(a(),3,'The fee conflicts with the independently witnessed delivery and storage records.');}},
@@ -69,7 +82,7 @@ export function createAct45(){
    for(const [q,look,coat] of [[r.contact,'deke',r.color],[r.market,'cobb',0x826c57]]){
      const g=makePerson({...LOOKS[look],coat});g.position.copy(pos(q));roots.kharuun.add(g);g.visible=false;cast.push({g,q});
    }
-   handle(r.receipt,'Read '+r.name+' receipt',()=>read(i),()=>A()===1&&!((a().receipts||0)&1<<i));
+   handle(r.receipt,'Read '+r.name+' receipt',()=>read(i),()=>A()===1&&!((a().receipts||0)&1<<i)||B()===4&&b().side?.[r.id]?.step===1);
    handle(r.contact,'Talk to '+names[i],()=>witness(i));
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }
@@ -83,7 +96,7 @@ export function createAct45(){
    if(B()===3)return {text:endings[b().choice][1],opts:[{t:'Enter the final local settlement',f:()=>{if(B()===3&&grant({credits:840},'kharuun_thirsting_act5').ok){R.addXp(R.XP.job,'job');advance(b(),4,'The Thirsting World is settled under the local community’s chosen terms.');}}}]};
    return {text:B()===4?endings[b().choice][1]:'Visit the remaining representatives before a final sitting.',opts:[]};
  }
- const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.well;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.well;};
- const objective=()=>{const p=point();if(!p)return null;return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
+ const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.well;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.well;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));return r?(b().side[r.id].step===1?r.receipt:r.contact):null;}};
+ const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
  return {hadda,objective,marker(){const p=point();return p?{pos:pos(p),label:objective().text}:null;},update(dt){for(const {h,show} of handles)h.zone=show()?'kharuun':'';const p=G.api.playerPos();for(const {g,q} of cast){g.visible=Math.hypot(p.x-q.x,p.z-q.z)<180;if(g.visible)animatePerson(g,{},dt);}},dispose(){for(const {h} of handles)h.remove();for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
 }

@@ -24,7 +24,9 @@ for(const [remedy,ending] of [['Publish an audited, redacted account','Retain me
  at('Talk to Yard verifier Cato Merr');choose('The receipts prove which person took the fee');assert.equal(G.flags.kharuun.act4.step,2);
  at('Talk to Yard verifier Cato Merr');choose('Two undelivered containers were billed twice');at('Talk to Yard verifier Cato Merr');choose(remedy);reload();hadda('Close Irongrave’s account');assert.equal(G.credits,1680);
  hadda('Convene the water sitting');for(const name of ['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr']){at('Talk to '+name);choose('Record the local maintenance request');reload();}
- hadda(ending);reload();hadda('Enter the final local settlement');reload();assert.equal(G.credits,2520);assert.equal(G.flags.kharuun.act5.step,4);assert.equal(G.flags.kharuun.act3.choice,'local');assert.equal(world.hadda().opts.length,0);unload();
+ hadda(ending);reload();hadda('Enter the final local settlement');reload();assert.equal(G.credits,2520);assert.equal(G.flags.kharuun.act5.step,4);assert.equal(G.flags.kharuun.act3.choice,'local');assert.equal(world.hadda().opts.length,0);
+ for(const [i,t,name,choice] of [[0,'A name on the salvage','Salvage clerk Lio Venn','File the inventory number alone'],[1,'Before the next wash','Route witness Ressa Darr','Post the observed reading at the supply stall'],[2,'The reclaimed shelves','Yard verifier Cato Merr','Reserve them for the next public maintenance inventory']]){at('Talk to '+name);choose('Offer help: '+t);reload();at('Read '+FRONTIER[i].name+' receipt');choose(choice);reload();at('Talk to '+name);choose('Close '+t);reload();assert.equal(G.flags.kharuun.act5.side[FRONTIER[i].id].step,3);}
+ assert.equal(G.credits,2880);unload();
 }
 const built=buildFrontier(),boxes=[...built.boxes,...MESAS.flatMap(m=>mesaBoxes(m)),...[...boulders(),...farBoulders()].filter(b=>b.s>1.1).map(b=>({x0:b.x-b.s*.72,x1:b.x+b.s*.72,z0:b.z-b.s*.72,z1:b.z+b.s*.72,y0:height(b.x,b.z)-1,y1:height(b.x,b.z)+b.s*.8}))];
 const clear=(x,z,r=.5)=>!boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<height(x,z)+1.8&&b.y1>height(x,z)+.15);
@@ -32,3 +34,15 @@ for(const region of FRONTIER){for(const q of [region.pad,region.spawn,region.con
 for(const route of FRONTIER_ROADS){for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i];const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;assert.ok(clear(x,z,2.2),'road '+x+','+z);}}}
 await import('../js/kharuun.js');const {surfaceFor}=await import('../js/universe.js');assert.equal(surfaceFor('kharuun').regions().length,6);
 console.log('ok three remedies and endings, persisted receipts and witnesses, payout once and six surface regions');
+// Actual shared ground controller on the three surveyed connecting spurs.
+const W=await import('../js/world.js');await import('../js/khrover.js');
+const {makeGround,driveGround}=await import('../js/ground.js');const {removeVehicle}=await import('../js/player.js');
+G.vehicles=[];const rmFloor=W.setFloor('kharuun',height),rmBoxes=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
+for(const road of FRONTIER_ROADS)for(const route of [road,[...road].reverse()]){
+ const [a,b]=route,yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]));const v=makeGround('rover','kharuun',V3(a[0],height(a[0],a[1])+.74,a[1]),yaw);v.parked=false;
+ let i=1,frames=0;
+ while(i<route.length&&frames<4000){const [x,z]=route[i],dx=x-v.pos.x,dz=z-v.pos.z,d=Math.hypot(dx,dz);if(d<3.2){i++;continue;}const f=V3(0,0,-1).applyQuaternion(v.q),cross=(f.x*dz-f.z*dx)/d,dot=(f.x*dx+f.z*dz)/d,steer=Math.max(-1,Math.min(1,Math.atan2(cross,dot)*1.5));
+ driveGround(v,.05,{steer,throttle:d<15||Math.abs(steer)>.25?.35:.85});assert.ok(Math.abs(v.pos.y-v.D.rest-height(v.pos.x,v.pos.z))<.6);frames++;}
+ assert.equal(i,route.length,'actual controller traverses '+route[0]+' to '+route.at(-1));console.log('ok road',route[0],route.at(-1),frames);removeVehicle(v);
+}
+rmBoxes();rmFloor();

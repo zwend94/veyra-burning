@@ -136,6 +136,12 @@ export function upgrade(o, ships) {
       if(a.step>=2&&a.witnesses!==7)a.step=1;
       if(a.step>=3&&!a.choice)a.step=2;
       if(a.step!==4||a.orbitReceipt!==true)delete a.orbitReceipt;
+      if(a.step===4&&plain(a.side)){
+        const side={};for(const id of ['glass','redscar','irongrave'])if(plain(a.side[id])){
+          const r=a.side[id],step=[1,2,3].includes(r.step)?r.step:1,choice=[0,1].includes(r.choice)?r.choice:null;
+          side[id]=step>1&&choice!==null?{step,choice}:{step:1};
+        }a.side=side;
+      }else delete a.side;
       fixed.act5=a;
     }else delete fixed.act5;
     if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);

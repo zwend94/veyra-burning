@@ -50,7 +50,17 @@ export const WILD_PLACES = Object.freeze([
   p('kharuun-scrub', 65, -25.5, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 120, -70, 0, { solid: false, range: 130 }),
 ]);
-export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES]);
+// Near-range decorative working equipment at the new settlements, away from
+// pads, circulation and the authored shelter collision. Existing leases own lifetime.
+export const FRONTIER_PLACES = Object.freeze([
+  p('cargo-crate', 412, -375, 1, {range:140}),
+  p('glass-outcrop', 490, -390, 0, {range:180}),
+  p('pump-skid', 1158, -142, 0, {range:150}),
+  p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
+  p('cargo-crate', 507,410, 2, {range:140}),
+  p('pump-skid', 582,405, 1, {range:150})
+]);
+export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES]);
 
 // In orbit: a waystation off the lanes, and craft waiting beside the two docks.
 const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
