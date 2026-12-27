@@ -89,6 +89,22 @@ export const SETS={
       ['deck-lamp',[4.2,0,1.2],0,1,[.48,2.5,.48]],['road-deck',[0,.72,-12],Math.PI/2,1,[12,2.8,16]]],
     blocks:[[-5.6,.8,-2.6,.2],[1.2,3.4,-1.9,.3],[4.2,6.2,-4.4,-2.4],[-8.2,-5.8,-4.2,-1.8],[3.95,4.45,.95,1.45]]
   },
+  station:{
+    name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
+    // Four of the ring's eight segments, to show the join and the open side.
+    assets:[['station-hub',[0,2.2,-6],0,.13,[22.8,37.5,22.8]],
+      ...[0,1,2,3].map(i=>['station-ring',[0,2.2,-6],Math.PI/4*i+Math.PI*.62,.13,[33.7,8,32.8]]),
+      ['docking-arm',[0,2.2,-6],Math.PI*.25,.13,[6.4,8.5,29.5]],['cargo-tug',[4.4,3,-1.5],.9,.16,[7.2,5,16]],
+      ['relief-shuttle',[-4.6,1.4,-1],-.7,.16,[10,3.3,12.2]]],
+    blocks:[]
+  },
+  hangar:{
+    name:'Hangar bay / shuttle on the pad',camera:[3.4,13,.2,-.04],room:[-11,11,-9,17],sky:'studio',
+    assets:[['hangar-bay',[0,0,-2],Math.PI,1,[25.2,10.6,20.6]],['relief-shuttle',[-.6,1.77,-1.6],2.4,1,[10,3.3,12.2]],
+      ['cargo-crate',[7,0,-6],.3,1,[1.21,.82,.81]],['cargo-crate',[8.3,0,-5],-.5,1,[1.21,.82,.81]],
+      ['deck-lamp',[-9,0,4],0,1,[.48,2.5,.48]]],
+    blocks:[[-12,-11,-12,8],[11,12,-12,8],[-5.5,4.5,-6,3],[6.3,9,-6.6,-4.4],[-9.25,-8.75,3.75,4.25]]
+  },
   ruins:{
     name:'Forgotten Reach / ruin court',camera:[.6,12,.04,.05],room:[-14,14,-12,15],sky:'kharuun',texture:'kharuun-packed-sand',
     assets:[['ruin-arch',[0,0,-5],0,1,[15.2,8.6,2]],['ruin-wall',[-9.5,0,-1],1.25,1,[8.5,3.8,3.4]],['ruin-wall',[10,0,0],-1.35,1,[8.5,3.8,3.4]],

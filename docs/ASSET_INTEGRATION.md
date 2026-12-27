@@ -76,6 +76,18 @@ A district needs many copies. `acquireAsset` clones share geometry but each stil
 
 `js/khreach-geometry.js` builds the Forgotten Reach's walls and collision today. These models can dress or replace its meshes; keep its boxes and prompt positions.
 
+## Orbital stations, hangars and craft
+
+| Id | Size (m) | How to place it |
+|---|---|---|
+| `station-hub` | 23 across, 37 high | Origin at its centre; ports toward the four compass points. |
+| `station-ring` | 45 degree arc, radius 40 | Same origin as the hub; rotate about Y in steps of 45 degrees. |
+| `docking-arm` | 30 long | Root at the origin, runs toward +Z. |
+| `hangar-bay` | 24 wide, 20 deep, 10 high | Floor at y=0, mouth toward -Z. Build wall and gallery collision. |
+| `cargo-tug`, `relief-shuttle` | 16, 12 long | Bow toward -Z. No flight definitions or collision. |
+
+These are free-station pieces in the art bible's warm style. They are not the Cinder Dock or any named station; gameplay decides where they go.
+
 ## What to watch
 
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

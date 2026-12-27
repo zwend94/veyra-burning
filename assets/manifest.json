@@ -1496,6 +1496,278 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "station-hub",
+      "path": "assets/buildings/station-hub.glb",
+      "format": "glb",
+      "title": "Free station hub",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Core of a civil station; ports at the four compass points, origin at its centre.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 16652,
+      "sha256": "54c373af752273cc50d0d7d3804eebb9c56099c03299e3b2e9306ddb0fcf601a",
+      "triangles": 686,
+      "draws": 3,
+      "dimensionsM": [
+        22.8,
+        37.5,
+        22.8
+      ],
+      "boundsM": [
+        [
+          -11.4,
+          -16,
+          -11.4
+        ],
+        [
+          11.4,
+          21.5,
+          11.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-ring",
+      "path": "assets/buildings/station-ring.glb",
+      "format": "glb",
+      "title": "Habitat ring segment",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "45 degree arc at radius 40 about the hub axis with its spoke; eight rotations of 45 degrees close the ring.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 12688,
+      "sha256": "3a31bb26edcc1b6da98da48d073e85bd590e8c139c4be28c8997c3a3391261bb",
+      "triangles": 472,
+      "draws": 3,
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "docking-arm",
+      "path": "assets/buildings/docking-arm.glb",
+      "format": "glb",
+      "title": "Docking arm",
+      "family": "orbital",
+      "facing": "+Z",
+      "use": "Runs 30 m from its root at the origin toward +Z; attach at a hub port.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 13796,
+      "sha256": "d5aa238680971360a5f6a2c3b029932d949c588e2dc8091b5d8d96d6c036bad6",
+      "triangles": 564,
+      "draws": 3,
+      "dimensionsM": [
+        6.4,
+        8.498,
+        29.5
+      ],
+      "boundsM": [
+        [
+          -3.2,
+          -5.6,
+          0
+        ],
+        [
+          3.2,
+          2.898,
+          29.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay",
+      "path": "assets/interiors/hangar-bay.glb",
+      "format": "glb",
+      "title": "Hangar bay module",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Walkable 24 x 20 m bay with a rear gallery, mouth toward -Z, floor at y=0.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 16660,
+      "sha256": "fd2e38f7f079d757839d6fb368e46b4d3aa283c7f1a2fe049005f64add33a342",
+      "triangles": 502,
+      "draws": 3,
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "cargo-tug",
+      "path": "assets/ships/cargo-tug.glb",
+      "format": "glb",
+      "title": "Cargo tug",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Civil traffic craft. No flight definition.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 11100,
+      "sha256": "eff25284adba606dfbc618cd58c11953f28583ec83602ca1555e68d1896479ab",
+      "triangles": 470,
+      "draws": 3,
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "relief-shuttle",
+      "path": "assets/ships/relief-shuttle.glb",
+      "format": "glb",
+      "title": "Relief shuttle",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Civil passenger and relief craft for pads and hangars. No flight definition.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-orbital-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-orbital-assets.mjs",
+      "bytes": 9324,
+      "sha256": "2cb2d5a7034fd91e3733747b503f3d0bcebb0201602aaa00c6bf129deb19f847",
+      "triangles": 352,
+      "draws": 3,
+      "dimensionsM": [
+        10,
+        3.25,
+        12.22
+      ],
+      "boundsM": [
+        [
+          -5,
+          -1.75,
+          -6
+        ],
+        [
+          5,
+          1.5,
+          6.22
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5,
+          -1.75,
+          -6
+        ],
+        "max": [
+          5,
+          1.5,
+          6.22
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",

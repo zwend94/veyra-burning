@@ -73,6 +73,12 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `props/kharuun-cistern.glb` | Kharuun metered cistern | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
 | `environments/redscar-spire.glb` | Redscar canyon spire | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
 | `environments/glass-outcrop.glb` | Glass Expanse outcrop | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-kharuun-assets.mjs) | 2026-12-27 |
+| `buildings/station-hub.glb` | Free station hub | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `buildings/station-ring.glb` | Habitat ring segment | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `buildings/docking-arm.glb` | Docking arm | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `interiors/hangar-bay.glb` | Hangar bay module | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `ships/cargo-tug.glb` | Cargo tug | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
+| `ships/relief-shuttle.glb` | Relief shuttle | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-orbital-assets.mjs) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.
