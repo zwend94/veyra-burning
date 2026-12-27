@@ -1,5 +1,12 @@
 # QA report
 
+## Easier Uncounted Run onboarding (2026-12-27)
+
+- Base main `be7a144d3bebba7900b672357b82e81e6304cc4a`, preceding production `dpl_G8LRfqVhrztnqoivPKud8qUaP9pe` READY. Owner authorized scoped release after deterministic validation.
+- `node tests/prologue.mjs`: passed. One fighter, no duplicate/reinforced actor during retry or learning window, initial six-second grace; ground encounter exactly one raider and one drone with an initial grace and slow airborne movement. Idle checks at 9 seconds in flight and 12 seconds on ground leave the pilot alive. Both ground targets must be cleared; actual input completes flight and ground lessons, shuttle-loss and defeat recover, chart/arrival/checkpoints, receipt, close/skip and independent Format 2 slots preserved. Normal fighter and ground archetype stats and flags checked unchanged. The new grounded actor initially left its death animation in the cinematic root; cleanup now retains its handle until scene disposal, verified by the original zero-actor assertion.
+- `node tests/suite.cjs --tier=1 node- --json`: **41/41 passed**, 43.247 s, zero failures, retries or incomplete jobs. Browser fixture roster/target selection updated; no baseline changed. Real browser/mobile and physical hardware acceptance not run (existing local Chromium binary unavailable); no installation retried. No broad campaign balancing or cinematic Phase II changes.
+- Phase II integration must retain the scoped actor flags, updated roster, cleanup and regression assertions described in [prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment).
+
 ## Five-PR release integration (2026-12-27)
 
 - Owner explicitly authorized deterministic-only release of #65, #68, #67, #66, #69, in that order. Baseline main `fd85fee2dec93e8414877a4c386df13686932418`; prior READY Vercel production `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` retained for rollback.
