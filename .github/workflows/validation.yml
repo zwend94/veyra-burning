@@ -30,6 +30,7 @@ jobs:
           git log -1 --format='commit %H, tree %T'
           git diff --exit-code HEAD^1 HEAD -- tests/budget.cjs tests/baseline.json
           node tests/orbit-facilities.mjs
+          node tests/city-cache.mjs
       - name: Install pinned software browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
@@ -40,6 +41,17 @@ jobs:
         run: |
           set -o pipefail
           node tests/budget.cjs "$DEVICE" | tee budget.log
+      - name: Compare one actual desktop render against the earlier candidate
+        if: always() && matrix.device == 'desktop'
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/vb-before" 342963e19f092622d946d63756149c434cf5f467
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-before/node_modules"
+          mkdir -p visual-comparison/before visual-comparison/after
+          (cd "$RUNNER_TEMP/vb-before" && node tests/gfx.cjs halden-dusk)
+          cp "$RUNNER_TEMP/vb-before/tests/shots/gfx-halden-dusk.png" "$RUNNER_TEMP/vb-before/tests/shots/gfx.json" visual-comparison/before/
+          node tests/gfx.cjs halden-dusk
+          cp tests/shots/gfx-halden-dusk.png tests/shots/gfx.json visual-comparison/after/
       - name: Preserve actual verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -48,5 +60,6 @@ jobs:
           path: |
             budget.log
             tests/shots/budget-*.json
+            visual-comparison/
           if-no-files-found: ignore
           retention-days: 7
