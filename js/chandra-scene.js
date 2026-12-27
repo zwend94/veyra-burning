@@ -99,7 +99,7 @@ export function buildChandraScene(){
   // Open air paved axis and shaded side benches reconnect the west street.
   const fx=-142,fz=-24;
   block(fx,0,fz,32,.08,36,C.ivory,false);
-  block(fx,0,-5,9,.08,35,C.stone,false);
+  block(fx,0,3,9,.08,18,C.stone,false);
   for(const s of [-1,1]){
     for(const z of [-34,-24,-14]){
       block(fx+s*11,0,z,6,.5,1.8,C.bronze);
