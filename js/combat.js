@@ -18,7 +18,11 @@ import { personOnRay, eachPerson, others } from './crowd.js';
 const F = V3(0, 0, -1), _a = V3(), _b = V3(), _c = V3(), _d = V3(), _e = V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = V3(0, 1, 0);
 export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8 };
 
+// The historical opening shares scenery with the present-day campaign,
+// not targets, damage or factions. In normal play this admits every entity.
+const inEncounter = e => !G.prologueActive || e === G.player || e?.prologue === true;
 export function hostile(a, b) {
+  if (!inEncounter(a) || !inEncounter(b)) return false;
   const x = a.faction, y = b.faction; if (x === y || x === 'civil' || y === 'civil') return false;
   if (x === 'player' || y === 'player') { const o = x === 'player' ? b : a, f = o.faction; if (f === 'kindling') return false; if (f === 'pirate') return true; return !!o.angry || G.heat > 0 || (G.zone === 'space' && G.joined); }
   return true;
@@ -55,12 +59,12 @@ G.civHurt = (q, down) => {
 // The clock stops while the hero is talking to the witness (missions.crowdTalk); a witness who falls cannot report
 function reportTick(dt) { const w = G.witness; if (w && (w.q.down || w.q.in || G.zone !== 'city')) { if (w.q.down) report = null; G.witness = null; } if (w && w.q.talk > 0 && G.safe) return; if (report && (report.t -= dt) <= 0) { const n = report.n; report = G.witness = null; if (G.zone === 'city' && G.player.alive) { ui.toast('A witness reported you', 'bad'); addHeat(n); } } }
 function hitShip(e, dmg, own) {
-  if (!e.alive) return; e.sinceHit = 0; if (own === G.player) { provoke(e); if (e.faction === 'civil' && !e.struck) { e.struck = true; harm(4, 2); } } if (e.shield > 0) { e.shield -= dmg; if (e.shield < 0) { e.hull += e.shield; e.shield = 0; } sparks(e.pos, 4, 0x7fd8ff, 12, .8, .3); } else { e.hull -= dmg; sparks(e.pos, 7, 0xffb060, 18, .7, .5); }
+  if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.sinceHit = 0; if (own === G.player) { provoke(e); if (e.faction === 'civil' && !e.struck) { e.struck = true; harm(4, 2); } } if (e.shield > 0) { e.shield -= dmg; if (e.shield < 0) { e.hull += e.shield; e.shield = 0; } sparks(e.pos, 4, 0x7fd8ff, 12, .8, .3); } else { e.hull -= dmg; sparks(e.pos, 7, 0xffb060, 18, .7, .5); }
   if (own === G.player) { if (e.faction === 'dominion') { e.angry = true; if (G.zone === 'city') addHeat(.35); } else if (e.faction === 'civil') { addHeat(.5); e.scared = 6; } if (hostile(e, G.player)) e.ai.tgt = G.player; }
   if (e.hull <= 0) { e.alive = false; explode(e.pos, clamp(e.r / 6, 1, 5)); killed(e, own); }
 }
 function killed(e, own) {
-  if (own !== G.player) return; G.kills = (G.kills || 0) + 1;
+  if (own !== G.player || G.prologueActive) return; G.kills = (G.kills || 0) + 1;
   const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
   if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr${spoil ? `  (${spoil})` : ''}`, 'good'); } else say(spoil, 'good');
   if (e.faction === 'civil') harm(10, 6); else blood(e);
@@ -123,6 +127,7 @@ function shipAI(e, dt) {
 export function armCaps() {
   // A spawn can rebuild the orbital defences without changing zones.
   removeEnts(G.ents.filter(e => e.kind === 'sub'));
+  if (G.prologueActive) return;
   for (const id in caps) {
     const c = caps[id]; if (!c.alive || c.dying) continue; c.subs = [];
     for (const s of c.defs) {
@@ -131,7 +136,7 @@ export function armCaps() {
       e.inv = s.kind === 'core' && c.type === 'dreadnought' ? !G.flags.coreOpen : s.kind === 'gen' ? !G.flags.gensOpen : false;
       const mk = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: s.kind === 'core' ? 0xd49bff : s.kind === 'gen' ? 0x9b6bff : COL[c.faction] })); mk.material.color.multiplyScalar(2); mk.scale.setScalar(s.r * (s.kind === 'turret' ? .22 : .5)); mk.position.copy(e.pos); roots.space.add(mk); e.group = mk;
       e.hit = (dmg, own) => {
-        if (!e.alive) return; if (e.inv) { flash(e.pos, e.r * 1.5, 0x8a5cff, .25); if (own === G.player && Math.random() < .1) ui.toast(s.kind === 'core' ? 'The reactor is still shielded' : 'Shield harmonics unknown. No effect.', 'info'); return; }
+        if (!e.alive || G.prologueActive) return; if (e.inv) { flash(e.pos, e.r * 1.5, 0x8a5cff, .25); if (own === G.player && Math.random() < .1) ui.toast(s.kind === 'core' ? 'The reactor is still shielded' : 'Shield harmonics unknown. No effect.', 'info'); return; }
         if (own !== G.player && s.kind !== 'turret') dmg *= .25;
         e.hull -= dmg; sparks(own === G.player ? e.pos : e.pos, 5, 0xffc080, 26, 1.6, .5); if (own === G.player) e.angry = c.angry = true;
         if (e.hull <= 0) { e.alive = false; explode(e.pos, s.kind === 'core' ? 9 : 3.5, true); killed(e, own); if (s.kind === 'dish') G.flags[id + 'dead'] = true; if (id === 'meridian' && s.kind === 'gen' && !c.subs.some(q => q.type === 'gen' && q.alive)) G.flags.gensDead = true; if (s.kind === 'core' && c.type !== 'dreadnought') { killCap(c); if (own === G.player && c.faction === 'dominion') { G.credits += 900; ui.banner(`${c.name} destroyed`, '+900 credits'); } } }
@@ -175,7 +180,7 @@ export function spawnTroops(looks, faction, at, o = {}) {
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
-    e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
+    e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
       if (e.duel) dmg = Hunter.parry(e, dmg, own, dir);
       e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } if (e.swayed) e.faction = e.swayed.faction; killed(e, own); } };
@@ -340,22 +345,22 @@ function heatTick(dt) {
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }
 function boom(b) {
-  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own);
-  if (b.own === G.player) eachPerson(q => { const d = Math.hypot(q.x - b.p.x, q.y + 1 - b.p.y, q.z - b.p.z); if (d < b.boom) q.hit(b.dmg * (1 - .6 * d / b.boom), b.own); }); b.on = false;
+  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && inEncounter(e) && inEncounter(b.own) && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own);
+  if (b.own === G.player && !G.prologueActive) eachPerson(q => { const d = Math.hypot(q.x - b.p.x, q.y + 1 - b.p.y, q.z - b.p.z); if (d < b.boom) q.hit(b.dmg * (1 - .6 * d / b.boom), b.own); }); b.on = false;
 }
 export function updateBolts(real) {
   const p = G.player;
   for (const b of bolts) {
-    if (!b.on) continue; const dt = b.own === p ? real : real * G.slow; b.l -= dt; b.t += dt; if (b.l <= 0) { if (b.boom) boom(b); else b.on = false; continue; }
-    if (b.home) { if (!b.home.alive) b.home = null; else { const s = b.v.length(); _a.copy(b.home.pos).addScaledVector(b.home.vel, .15).sub(b.p).normalize(); _b.copy(b.v).normalize().lerp(_a, Math.min(1, b.turn * dt)).normalize(); b.v.copy(_b).multiplyScalar(s + 160 * dt); } }
+    if (!b.on) continue; if (!inEncounter(b.own)) { b.on = false; continue; } const dt = b.own === p ? real : real * G.slow; b.l -= dt; b.t += dt; if (b.l <= 0) { if (b.boom) boom(b); else b.on = false; continue; }
+    if (b.home) { if (!b.home.alive || !inEncounter(b.home)) b.home = null; else { const s = b.v.length(); _a.copy(b.home.pos).addScaledVector(b.home.vel, .15).sub(b.p).normalize(); _b.copy(b.v).normalize().lerp(_a, Math.min(1, b.turn * dt)).normalize(); b.v.copy(_b).multiplyScalar(s + 160 * dt); } }
     if (b.grav) b.v.y -= b.grav * dt;
     if (b.trail) particle(b.p.x, b.p.y, b.p.z, rand(-2, 2), rand(-2, 2), rand(-2, 2), b.trail, b.w * 7, .7);
     const L = b.v.length() * dt; _d.copy(b.v).normalize(); let hitE = null, ht = L + 1;
-    for (const e of G.ents) { if (!e.alive || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && e.faction === 'kindling')) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
+    for (const e of G.ents) { if (!e.alive || !inEncounter(e) || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && e.faction === 'kindling')) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
     if (b.own !== p && p.alive && b.fac !== 'kindling') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
     const w = raycast(b.p, _d, L);
     // only the hero's shots (and what the blade sends back) find people who are no part of the fight
-    if (b.own === p) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }
+    if (b.own === p && !G.prologueActive) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }
     if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }
     if (hitE) { b.p.addScaledVector(_d, ht); if (b.boom) boom(b); else if (!(hitE === p && guardBolt(b, _d))) { hitE.hit(b.dmg, b.own, _d); b.on = false; if (b.own === p) { G.hitT = .12; audio.sfx('hit', { vol: .5 }); } sparks(b.p, 4, b.col, b.w * 40 + 3, b.w * 2 + .05, .3); } continue; }
     if (b.own === p && G.zone === 'city' && G.mode === 'fly') for (const c of traffic) if (c.dead <= 0 && Math.abs(c.p.x - b.p.x) < 30 && segHit(b.p, _d, L, c.p, 4.5) >= 0) { c.dead = 14; explode(c.p, .9); b.on = false; addHeat(.8); say(lean(-3, 'harm')); break; }
@@ -367,6 +372,7 @@ export function updateCombat(real) {
   const dt = real * G.slow;
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
+    if (!inEncounter(e)) continue;
     if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 7000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.kind === 'beast') e.update(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }

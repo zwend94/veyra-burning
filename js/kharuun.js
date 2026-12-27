@@ -123,7 +123,10 @@ export function teardown() {
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
-  if (!built) return; scene.update(dt, cam, G.time); story.update(dt); act2.update(dt); scene.water.visible = G.flags.kharuun?.step >= 5;   // the line runs again
+  if (!built) return;
+  scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+  if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
+  story.update(dt); act2.update(dt);
   const F = G.flags.kharuun;
   if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
   syncRoverPrompts();

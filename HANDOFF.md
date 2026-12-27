@@ -68,6 +68,10 @@ Updated #58 browser acceptance jobs: `VB_HARDWARE=1 node tests/apron.cjs` and `V
 2. **Verify architecture through normal play.** Reuse the passing registration and respawn smoke results and [deterministic campaign/registry verification](QA_REPORT.md#deterministic-kharuun-and-universe-verification-pr-57). Run `tests/kharuun.cjs` and `tests/kharuun2.cjs` through the actual skip-drive approach, local activities, save and return. Keep format 2 readable and shared zones keyed through `js/universe.js`.
 3. **Ground and fleet follow in roadmap order.** Reuse the [Footings corridor survey](docs/GROUND_TRANSPORT.md#construction-ready-survey-and-reusable-components-proposal-pr-57) and the unmounted road components. The owner has paused additional universe/fleet expansion. Reuse the extracted `js/ground.js` factory/controller and registered Dustrunner. Do not start the corridor or new speeder until existing gates are met. The documented full-suite baseline and corridor alignment and budget approvals remain open before the ground milestone. The fleet foundation extends that ownership interface through `js/fleet.js` and `js/hangar.js`; reuse [FLEET_ORBIT.md](docs/FLEET_ORBIT.md). No new playable faction catalogue or orbit construction until the gates pass.
 
+## Cinematic prologue
+
+See the [prologue handoff](docs/PROLOGUE_HANDOFF.md) for Measured Horizon, Valech’s stinger, and remaining acceptance. The owner authorized parallel development. The prologue follows Phase I in the release sequence.
+
 ## Open verification and historical records
 
 The full release tier, hardware-backed live and budget verification, and real phone and gamepad testing remain open. On a browser-capable checkout run these in order, using the existing compact summaries and no baseline changes:

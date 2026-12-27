@@ -576,7 +576,7 @@ function settings(arg) {
   focusFirst(s.el);
 }
 const when = at => at ? new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Earlier save';
-const slotName = o => o.title ? `Chapter ${o.chapter}: ${o.title}` : 'Story complete';
+const slotName = o => o.title ? (o.prologue ? `Prologue: ${o.title}` : `Chapter ${o.chapter}: ${o.title}`) : 'Story complete';
 // Pick one of the save slots; `empty` says whether unused slots can be chosen
 function slots({ title: head, list = [], empty, onPick }) {
   const { body, back } = page('slots', head);
@@ -600,11 +600,11 @@ function credits() {
   const { body, back } = page('credits', 'Credits');
   $('p', '', body, 'Veyra Burning is set in an original universe.');
   $('p', '', body, 'Made with Three.js, used under the MIT licence.');
-  $('p', '', body, 'All models, sound and music are generated in code.');
+  $('p', '', body, 'Original models, sound and music by Veyra Burning contributors; model assets are available under the project licence.');
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
@@ -624,7 +624,12 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
     if (empty && o.used) confirm(`Overwrite slot ${o.n}?`, `${slotName(o)}, ${o.credits} cr, ${when(o.at)}. A new game here replaces it.`, 'Overwrite', start); else start();
   } });
   const used = () => !!list?.().some(o => o.used || o.broken);
-  button(nav, 'New game', canContinue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
+  if (onPrologue) button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, onPrologue) : go(() => onPrologue(1))());
+  const classic = button(nav, 'New game', canContinue || onPrologue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
+  if (onPrologue) {
+    classic.title = 'Start directly at Halden Terrace, without the cinematic prologue';
+    classic.setAttribute('aria-description', classic.title);
+  }
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
@@ -632,7 +637,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onContinue, onLoad,
   focusFirst(nav);
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onChange: cb } = {}) {
+function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -647,8 +652,34 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
+  if (onRetryPrologue) button(box, 'Restart prologue checkpoint', 'btn', then(onRetryPrologue));
+  if (onSkipPrologue) button(box, 'Skip to Halden Terrace', 'btn', then(onSkipPrologue));
   if (onQuit) button(box, 'Quit to title', 'btn', then(onQuit));
   focusFirst(box);
+}
+
+// User-paced subtitles and dispatch actions: one control path for touch, keys
+// and gamepad, no waits or mandatory cinematic time.
+function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
+  const s = open('cinematic', { label: title });
+  const top = $('div', 'film-head', s.el);
+  $('strong', '', top, title); $('span', '', top, intro);
+  const box = $('div', 'film-card', s.el), speech = $('div', 'film-speech', box);
+  speech.setAttribute('aria-live', 'polite');
+  const who = $('b', '', speech), line = $('p', '', speech);
+  const controls = $('div', 'film-controls', box);
+  let index = 0;
+  const done = () => { if (remove(s)) onEnd(); };
+  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done(); else paint(); });
+  const skip = button(controls, skipLabel, 'btn small', done);
+  s.advance = () => { if (document.activeElement !== skip) { next.click(); return true; } return false; };
+  function paint() {
+    const page = script[index];
+    who.textContent = page.who; line.textContent = page.line; next.textContent = page.action;
+    onCue(page); next.focus({ preventScroll: true });
+  }
+  paint();
+  return () => remove(s);
 }
 
 function dead({ text, onOk } = {}) {
@@ -697,4 +728,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };

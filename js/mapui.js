@@ -71,7 +71,11 @@ export function mapScreen(o, kit) {
     const a = $('div', 'acts', li);
     button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
     if (travelLabel && p.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(p.id); });
-    li.addEventListener('focusin', () => { if (sel !== p) pick(p, true); });
+    li.addEventListener('focusin', e => {
+      // Showing the card resizes the list. Keep pointer targets in place
+      // between press and release, while still previewing keyboard focus.
+      if (sel !== p && e.target.matches(':focus-visible')) pick(p, true);
+    });
     li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && sel !== p) { hover = p; draw(); } });
     li.addEventListener('click', e => { if (!e.target.closest('button')) pick(p, true); });
   }

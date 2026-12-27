@@ -1,0 +1,199 @@
+// One short, authored memory before Halden: no new planet, factions, controls or campaign state.
+import { G, V3, Kit } from './core.js';
+import { roots, addProvider } from './world.js';
+import { height } from './khland.js';
+import { P } from './player.js';
+import { ui } from './ui.js';
+import { makePerson, animatePerson } from './people.js';
+import { device } from './hints.js';
+import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
+import { PROLOGUE_TITLE, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
+
+const SPACE_START = [4210, -2940, 1890];
+const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
+// All points are south of Ashwater’s radius-68 perimeter wall.
+const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86];
+const ground = ([x, z]) => V3(x, height(x, z), z);
+const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
+export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
+  coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
+const TEXT = {
+  flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
+  battle: ['Defend the relay shuttle.', 'Break the raiders’ pass before they reach the shuttle.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
+  chart: ['Open the chart and skip to Kharuun.', 'Then fly toward the planet marker until the descent begins.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
+  walk: ['Cross the sand to the relay.', 'Mara is already below. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  defend: ['Clear the raiders’ two gun drones.', 'The relay cannot answer while their carrier is jamming it.', 'Aim, Fire, Down to dash', 'Right click, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
+  listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
+};
+
+export function createPrologue(engine) {
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null;
+  const dispose = () => {
+    closeFilm?.(); closeFilm = null;
+    if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
+    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false;
+    removeCollision?.(); removeCollision = null;
+    if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
+    if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
+  };
+  function setupRelay() {
+    if (relay) return;
+    const K = new Kit(), p = ground(SIGNAL), y = p.y;
+    K.box(p.x, y + .48, p.z - .72, 1.55, .96, .8, 0x6b6c60);
+    K.box(p.x, y + 1.03, p.z - .65, 1.22, .16, .48, 0xb5a088);
+    K.box(p.x, y + 1.12, p.z - .58, .57, .055, .22, 0x8de6ce, { glow: 1.4 });
+    K.cyl(p.x + .5, y + 1.74, p.z - .88, .038, .064, 1.74, 0x69685b, { seg: 8 });
+    K.box(p.x + .5, y + 2.63, p.z - .88, .11, .18, .11, 0xffbd66, { glow: 1.7 });
+    const box = { x0: p.x - .775, x1: p.x + .775, y0: y - .04, y1: y + 1.1, z0: p.z - 1.12, z1: p.z - .32 };
+    relay = K.build({ cast: false }); roots.kharuun.add(relay);
+    const at = ground([25, 85]);
+    operator = makePerson({ skin: 0x875a3c, hair: 0x302b25, hairStyle: 2, coat: 0x4a6e68, coat2: 0x83908a,
+      trousers: 0x453c34, scarf: 0xd0a05b, height: 1.72, build: .94, pouches: true });
+    operator.position.copy(at); operator.rotation.y = -.32; roots.kharuun.add(operator);
+    removeCollision = addProvider('kharuun', (x, z, r, out) => {
+      if (x + r > box.x0 && x - r < box.x1 && z + r > box.z0 && z - r < box.z1) out.push(box);
+    });
+  }
+  const radio = (speaker, line) => G.api.radio(speaker, line);
+  const checkpoint = () => { G.flags.prologue = stage; G.api.save(); };
+  function shuttleAt(at, length) {
+    const dest = at.clone().add(V3(0, -25, -length));
+    const [shuttle] = G.api.spawnShips('shuttle', 'player', 1, at, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
+    // Same hostility team as the pilot; it is civilian cargo in the story.
+    // It can genuinely go down, but the beginner has time to intercept.
+    shuttle.prologue = true; shuttle.hull = shuttle.hullMax = 320;
+    ships = [shuttle];
+  }
+  function beat() {
+    if (stage === 'flight') {
+      rings = G.api.ringSet(GATES.map(q => V3(...q)));
+      shuttleAt(V3(...GATES[0]).add(V3(-75, 6, -115)), 2050);
+      ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run');
+      radio(GUIDE, 'Ivo, you’re on the uncounted run. Ashwater needs the receipt before dawn. Take the short line through the amber rings.');
+    } else if (stage === 'battle') {
+      if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
+      const v = G.veh;
+      targets = [-1, 1].flatMap((side, i) => {
+        const at = V3(side * (14 + i * 5), i * 7, -205 - i * 72).applyQuaternion(v.q).add(v.pos);
+        return G.api.spawnShips('scrapper', 'pirate', 1, at, { name: i ? 'Rake Two' : 'Rake One', spread: 0, skill: .15, target: i ? P : ships[0], face: P.pos });
+      });
+      for (const e of targets) { e.prologue = true; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 38; }
+      radio(GUIDE, 'Two contacts, no call signs. They’re between us and the drop. Get them off our shuttle.');
+    } else if (stage === 'chart') {
+      G.api.removeEnts(ships); ships = []; G.target = null;
+      radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
+    } else if (stage === 'walk') {
+      ui.banner('Kharuun', 'South of Ashwater · Before dawn');
+      radio(GUIDE, 'I put us down in the flats. Relay’s just ahead. Leave the cutter; these people need to hear back.');
+    } else if (stage === 'defend') {
+      const points = [[10, 90], [36, 94]].map(ground);
+      targets = G.api.spawnTroops('wisp', 'pirate', points, { alert: true });
+      for (const e of targets) { e.prologue = true; e.hull = e.hullMax = 28; e.cd = 1.7; }
+      radio(GUIDE, 'Gun drones. Get clear of the relay and put them out of the air. I can’t send a thing through that noise.');
+    } else if (stage === 'listen') {
+      radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
+    }
+  }
+  function showFilm(script) {
+    const opening = stage === 'briefing', onEnd = () => check(opening ? 'launch' : 'close');
+    closeFilm = engine.film({
+      title: FLAGSHIP, intro: opening ? 'Veyra high orbit · An earlier run' : 'Private log · After receipt',
+      script, onEnd, skipLabel: opening ? 'Skip briefing' : 'Skip closing scene',
+    });
+  }
+  function enterStage(next) {
+    // Hand the existing orbit entry its normal starting state only after the
+    // interactive launch cue. The relay completion similarly owns a closed cut.
+    if (next === 'flight' || next === 'debrief') return start(next);
+    stage = next;
+    beat();
+    checkpoint();
+  }
+  function start(next) {
+    if (!validCheckpoint(next)) return false;
+    dispose();
+    stage = next; G.prologueActive = true;
+    const film = bridgeScript(next);
+    if (film) { checkpoint(); showFilm(film); return true; }
+    const orbit = ['flight', 'battle', 'chart'].includes(stage);
+    origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(stage === 'walk' ? GROUND_START : RENDEZVOUS);
+    if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
+    else { engine.ground(origin); setupRelay(); }
+    beat(); checkpoint();
+    return true;
+  }
+  function finish() { if (!stage) return; dispose(); stage = null; G.prologueActive = false; engine.finish(); }
+  function check(event) {
+    const next = advancePrologue(stage, event);
+    if (next === stage) return false;
+    if (next === 'done') finish(); else enterStage(next);
+    return true;
+  }
+  return {
+    get active() { return !!stage; }, get stage() { return stage; },
+    start, finish, retry() { if (stage) start(stage); },
+    permits(from, to) { return !stage || (stage === 'chart' && from === engine.destinationOrbit() && to === 'kharuun'); },
+    // Called only after the registered Kharuun arrival succeeded. Fade is owned by crossing().
+    arrived() {
+      if (stage !== 'chart' || G.zone !== 'kharuun') return false;
+      dispose();
+      origin = ground(GROUND_START);
+      engine.ground(origin);
+      setupRelay();
+      return check('arrival');
+    },
+    interaction() {
+      const p = ground(SIGNAL);
+      if (stage !== 'listen' || G.mode !== 'foot' || P.pos.distanceTo(p) > 3.6) return null;
+      return { t: 'Send the manifest', f() {
+        if (promptOpen || stage !== 'listen') return;
+        promptOpen = true;
+        ui.choose({ name: GUIDE, sub: 'Ashwater relay', text: [
+          'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
+          '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
+          'You send the names on the sheet. One by one, the return lamp blinks for each person. For tonight, every one of them is counted.',
+        ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
+        document.exitPointerLock?.();
+      } };
+    },
+    update(dt) {
+      if (operator) animatePerson(operator, { talk: promptOpen ? 1 : 0 }, dt);
+      if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
+      if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
+      if (stage === 'battle' && ships.some(s => !s.alive)) {
+        ui.toast('The relay shuttle was lost. Back to the interception.', 'bad');
+        start('battle');
+        return;
+      }
+      if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
+      if (stage === 'walk' && P.pos.distanceTo(ground(RENDEZVOUS)) < 4) return check('atRelay');
+      if (stage === 'defend' && defeated(targets)) {
+        targets = []; return check('drones');
+      }
+      // Bound the chart too: only the ordinary Kharuun skip may move the
+      // leash, from the interception to the destination's descent envelope.
+      const jump = stage === 'chart' && G.skip?.name === 'Kharuun';
+      if (jump && G.skip.done) outbound = true;
+      const anchor = outbound ? engine.destination() : origin;
+      const range = outbound ? engine.arrivalRadius() + 3500 : G.zone === 'space' ? 3800 : 140;
+      if (!jump && anchor && P.pos.distanceTo(anchor) > range) {
+        ui.toast('Back to the prologue checkpoint', 'info');
+        start(stage);
+      }
+    },
+    markers() {
+      if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
+      if (stage === 'battle' || stage === 'defend') return targets.filter(e => e.alive).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy' }));
+      if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
+      if (stage === 'walk' || stage === 'listen') return [{ pos: ground(stage === 'walk' ? RENDEZVOUS : SIGNAL), label: 'Ashwater relay' }];
+      return [];
+    },
+    objective() {
+      if (!stage || !TEXT[stage]) return null;
+      const [text, sub, touch, keys, pad, coach] = TEXT[stage];
+      return { title: PROLOGUE_TITLE, text, sub, hint: G.hints === false ? null : {
+        keys: [[({ touch, keys, pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,
+      } };
+    },
+  };
+}
