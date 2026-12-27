@@ -4,6 +4,8 @@ The one development roadmap. What is built and what fails today is in `HANDOFF.m
 
 ## Goal
 
+The owner’s later direction favors original sweeping galactic space opera, layered ancient mysteries and character-led institutional conflict across five civilizations. Location-specific earlier game references inform presentation/mechanics only; preserve original IP and all established canon and release constraints.
+
 Keep everything the game has today and grow it into a full open-world RPG in the spirit of Grand Theft Auto, Red Dead Redemption 2 and No Man's Sky, with a space-fantasy flavour: Carnivorous becomes a blade-and-powers adept of a lost mystic order. The aim is not a larger game but one worth returning to: preserve what works and do not rebuild a working system without a demonstrated gameplay or technical benefit.
 
 ## Decisions already made
@@ -11,9 +13,9 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 | Question | Answer |
 |---|---|
 | Weapon | An original energy blade that deflects bolts. Done: `CONTRACT.md` now says "no lightsaber lookalikes". |
-| World size | Three fully developed planets to begin with, each with its own orbit, identity and independent campaign: Veyra, Kharuun and Elyndra (provisional name), then a fourth campaign, The Convergence (provisional title), that ties them together (owner, 2026-12-26; "Universe scope" below). Three is the starting scope, not a limit: the universe must stay open to more planets, moons, stations, factions and campaigns. Shared systems stay separate from planet content (`CONTRACT.md`, "Universe modularity"). |
+| World size | Five initial developed planets: Veyra, Kharuun, Elyndra, Chandra and Habes (new names provisional), each independent with its own orbit and campaign; the sixth overarching campaign is The Convergence. Owner-approved [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) supersedes the earlier three-world scope. Five is not a limit: shared registries support future worlds, stations and campaigns ([CONTRACT.md](CONTRACT.md#universe-modularity-owner-2026-12-26)). |
 | Technology | Must run on phones and deploy on Vercel. There is no build step: one may be added only for a concrete need shown by measurement (for example bundling for phone load time), and the user decides. Licensed asset files are allowed (`assets/CREDITS.md`). |
-| Order of work | Test and repair what is already built (`HANDOFF.md`) before widening. A phase counts as done when it is played, not when it is written. |
+| Order of work | Preserve existing systems and acceptance while the owner-authorized three new planetary workstreams and galactic design run independently; a phase counts as done when it is played, not when written. |
 
 ## Status
 
@@ -224,7 +226,7 @@ Cross-cutting work from the archived modernization plan (`docs/archive/OPEN_WORL
 
 ## Master development sequence
 
-This table is the current owner-approved order. The original amendments are preserved as decision records. Phase numbers and the Living RPG spec’s internal milestone numbers identify requirements within their own documents.
+This table is the current owner-approved dependency sequence, with a parallel-development exception for milestone 10 and narrative design for milestone 12 per the [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md). Historical amendments are preserved, and individual phase numbers or Living RPG milestones retain their original meaning. Parallel implementation is not acceptance or merge authorization.
 
 | # | Work | Requirements |
 |---|---|---|
@@ -237,10 +239,22 @@ This table is the current owner-approved order. The original amendments are pres
 | 7 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 8 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 9 | Complete first-time player experience refinement | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
-| 10 | Develop Elyndra, its orbit and independent campaign | [Universe scope](#universe-scope-owner-2026-12-26) |
+| 10A | Develop Elyndra, all six regions, orbit and independent campaign | [Elyndra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention); owner-authorized parallel work; [playable checkpoint](docs/ELYNDRA.md) |
+| 10B | Develop Chandra, civic capital/regions, orbit and independent campaign | [Chandra brief](docs/GALACTIC_CAMPAIGNS.md#campaign-4-chandra--a-signature-is-not-a-vote); owner-authorized parallel work |
+| 10C | Develop Habes, royal capital/regions, orbit and independent campaign | [Habes brief](docs/GALACTIC_CAMPAIGNS.md#campaign-5-habes--a-crown-is-held-in-trust); owner-authorized parallel work |
 | 11 | Complete remaining core gameplay systems, including advanced metropolitan features | Remaining work in Phases 4, 6, 7, 8 and 9; [metropolis](#veyra-vertical-metropolis-deferred) |
-| 12 | Develop The Convergence | [Universe scope](#universe-scope-owner-2026-12-26) |
+| 12 | Develop The Convergence, linking five independent campaigns | [Design and consequences](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); design now authorized, implementation gated |
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
+
+### Five-world parallel implementation and release track
+
+**Current approved integrated checkpoint:** the five-world canon, Chandra, Elyndra and Habes local slices have been integrated; reusable mission cinematic core is in this approved release. All five registered worlds and twenty chart routes pass deterministic integration (50/50); substantial regional/campaign depth, authored narrative cue content, full browser/device and commercial acceptance remain. Convergence remains design only.
+
+- **Integrated snapshot:** owner-approved #79–82 have merged into main `f9e8b50` after combined 45/45 deterministic checks; production last verified at `939ac7d`, later production pending Vercel availability. This is not a full browser or hardware pass. See current [handoff](HANDOFF.md) and [QA](QA_REPORT.md), not branch historical headings.
+- **Priority now:** complete the playable Crownwater, Votive Capital/Parallax Station and Glassmere/Marrowlight Exchange local vertical slices independently, while finishing Kharuun Acts 4–5 and the remaining regions and outstanding Veyra/browser acceptance. Local campaign must be independently playable, with neutral ordinary landing, travel, vendors, local decisions, saved progress and an orbital destination. Reuse shared vehicle/commerce/travel/ownership and model services. Implement local region expansion, meaningful optional faction/relationship progression, residences and repeatable work, then verify all acts and regions on each world.
+- **Integration release path:** reconcile exact shared imports/registrations, distinct orbit coordinates and IDs, optional format-2 flags, localized state and collision/scene/asset cleanup. Run deterministic baseline comparisons and current browser/hardware gates for each PR; owner approval for every merge/deployment. No global or five-copy engine rewrite. Shared interface additions require demonstrated needs and regression tests; do not describe scenery as gameplay or propositional content as implemented. Ship acceptance remains separate from documentation, design and a ready PR.
+- **Convergence:** after five local campaigns substantially complete, verify local-to-crossworld outcome adapters and accessibility without membership/wealth, then implement only with explicit owner authorization. Its five-act design and consequence matrix are already set out in [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md). The sixth campaign must have distinct durable outcomes without closing the world or revealing the Hush.
+- **Commercial readiness:** complete remaining core/fleet/metropolitan and accessibility work, all local and shared travel acceptance on desktop/phone, save/recovery/ownership and post-campaign play, art/audio/source-license audit and production checkpoint/rollback evidence. Retain existing milestones 1–13, not a new target that hides previous acceptance debt.
 
 ### Step 6 acceptance: shared celestial rendering
 
@@ -258,7 +272,11 @@ The design is in [the shared sky](docs/FLEET_ORBIT.md#shared-sky); what has and 
 
 **Integrated verification checkpoint:** main `fd85fee` and its READY production deployment include the merged milestone 1–7 implementation slices. The latest complete combined deterministic run passes; actual browser, hardware and some full campaign acceptance remain open. No milestone is marked fully accepted by this evidence. See [remaining acceptance and unresolved visual report](docs/INTEGRATED_RELEASE_VERIFICATION.md), with earlier branch results retained in QA_REPORT.md.
 
+**Galactic narrative/cinematic campaign checkpoint:** [master scene audit and 69 earned optional cues](docs/GALACTIC_NARRATIVE_CINEMATICS.md) implement the present Veyra and Kharuun narrative scenes over independent #87 director infrastructure, with local choices, two optional earned interplanetary comparisons, no mandatory cutscenes or Convergence implementation. Combined deterministic 49/49 on branch stack; actual browser/device framing and full new-planet integration pending. Future Kharuun Acts IV–V and new planet briefs preserve every local campaign's independence and the Hush mystery.
+
 **Cinematic Phase II checkpoint (step 5):** upgraded render-only Veyra reveal and Kharuun arrival, actual registered flagship/bridge/cast/evidence assets and their original fallback, preserving the original eased playable prologue. See [prologue staging and acceptance](docs/PROLOGUE_HANDOFF.md). Deterministic verification does not establish browser/hardware visual acceptance.
+
+**Campaign cinema foundation (cross-milestone):** reusable native cue presentation, optional player-controlled captions/camera, checkpoint-safe format 2 seen history independent of progression. Narrative cue content and acceptance remain separate. [Contract and handoff](docs/CAMPAIGN_CINEMATICS.md).
 
 Throughout every step: defect fixes, performance protection, save compatibility, small modularity improvements, and incremental urban, graphical and navigation improvements (decision 4 below). The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
 
@@ -282,7 +300,7 @@ Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3
 
 ## Universe scope (owner, 2026-12-26)
 
-Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-driven, open-world space-fantasy RPG universe. Three planets, each with its own orbit, identity, independent campaign, regional activities and real links to the shared RPG systems, are the initial scope, not an architectural limit. Original IP, established lore and the approved art direction are kept throughout. Direction only: nothing below is authorized for implementation until its place in the master sequence comes up.
+Replaces "Phase 10: Two more worlds", and the original three-planet scope is expanded by the owner’s [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md). Veyra Burning is an extensible, narrative-driven, open-world space-fantasy RPG universe. Five independent, fully developed planets, each with orbit, identity, regional activities and real links to the shared RPG systems, are the initial scope, not an architectural limit. The owner authorizes parallel development of Elyndra, Chandra and Habes, narrative integration now and no Convergence implementation before its gate. Original IP and established lore, architecture and release protections stand.
 
 **Veyra** (civilization, political power, inequality, industry, urban conflict). Keeps Act I (the eight chapters), Act II "After the Fire", Act III "The Quiet War", the underground campaign, the faction campaigns, companion and relationship stories, and every existing district, interior, settlement and orbital place. Acts II and III stay on Veyra. Its orbit is to be completed with distinct faction facilities, commercial stations, shipyards, civilian traffic, salvage, explorable interiors and space activities.
 
@@ -290,7 +308,11 @@ Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-
 
 **Elyndra** (provisional name). A lush, mountainous ocean world: forests, mountains, oceans, islands, coasts, rivers and waterfalls, floating or elevated settlements, its own wildlife, ancient ruins, science and exploration, and conflict between preservation and exploitation. Provisional regions: Crownwater (floating or coastal capital), Verdant Reach (forest and wildlife), Shattered Coast (coastal settlements, salvage), Skyroot Highlands (mountain communities, elevated traversal), Silent Basin (ruins), Drowned Archive (submerged structures). Its own multi-act campaign (themes: discovery, lost history, scientific responsibility, preservation, the cost of ancient knowledge), characters, factions, economy and progression, and an orbit of exploration vessels, research stations, expeditions, ancient structures and trade. The Hush's established mysteries are kept; Elyndra must not explain its full nature. Names and regions are reconciled with the universe bible before any design (`docs/lore/CANON.md`, "Planets and campaigns").
 
-**The Convergence** (provisional title). A fourth campaign, begun only once the three planetary campaigns are substantially complete, drawing on their persistent outcomes: governments, faction membership, rank and standing, alliances and betrayals, relationships, economic choices, discoveries, specialisation and progression, owned vehicles, ships and gear, and major decisions. Possible phases: fractured worlds, unlikely alliances, gathering forces, convergence, a new political order. It must allow genuinely different resolutions, leave a playable universe afterwards and never close the universe to later planets or campaigns. A cross-campaign consequence matrix is written before any of it is built.
+**Chandra** (provisional name). An original prosperous republican world of civic institutions, diplomacy, rolling hills/lakes, universities and public/exclusive residential spaces. Votive Capital, Assembly of Tables, public gardens, commercial and records routes, diplomatic stations including Parallax and civilian passage. Independent multi-act campaign about procurement accountability, competing public interests, diplomatic legitimacy and reforms. Preserve meaningful non-affiliated participation, local access, property and commerce. [Campaign brief](docs/GALACTIC_CAMPAIGNS.md#campaign-4-chandra--a-signature-is-not-a-vote).
+
+**Habes** (provisional name). An original wealthy aristocratic monarchy, Kept Crown and rival Aulren/Tessivar households, Glassmere capital with palace/gardens, estates, mountain and coastal retreats, cultural institutions, orbital hospitality and civilian ceremonial fleets. Marrowlight Exchange is a public terminal; independent player can participate in court proceedings without allegiance. Multi-act succession, trade and oversight choices with lasting local effects. [Campaign brief](docs/GALACTIC_CAMPAIGNS.md#campaign-5-habes--a-crown-is-held-in-trust).
+
+**The Convergence** (provisional title). The sixth overarching campaign, implementation only after the five local campaigns are substantially complete. A five-act coalition-facing arc of fractured routes, separate tables, verified common receipt, negotiated terms and post-ratification departure. Multiple political outcomes, continued public access and local sovereignty, no obligatory allegiance or Hush revelation. The bounded read-only cross-campaign consequence matrix is documented in [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md#cross-campaign-consequence-matrix); actual adapters are future design, not implemented.
 
 ### Extensible universe architecture
 
@@ -303,7 +325,7 @@ Step 2 follows Living RPG verification and precedes Connected World. [CONTRACT.m
 5. Set reusable patterns for registering orbital environments and campaigns.
 6. Namespace planet-specific saved state, keeping save format 2 loadable.
 7. Make planet assets and environment resources load and release cleanly.
-8. Demonstrate the shared interfaces with Veyra and Kharuun. Elyndra is the first new planet to inherit them, at step 10.
+8. Demonstrate the shared interfaces with Veyra and Kharuun. Elyndra, Chandra and Habes inherit them in the owner-authorized parallel milestone 10 lanes; preserve distinct local modules.
 
 No speculative engine rewrite and no general framework: every change answers a demonstrated project need.
 
@@ -400,11 +422,17 @@ Step 5 follows an accepted Phase I checkpoint in release order; the owner subseq
 Found while reconciling the amendment and settled by the owner the same day.
 
 1. **Act II's third Listener hall moves to Veyra.** The three required halls of Act II are all on Veyra; where the third stands is chosen when Act II is designed (step 7). Kharuun's Forgotten Reach stays as an optional cross-campaign connection that neither campaign requires (`docs/lore/STORY.md` §2 and §5).
-2. **"The Convergence" is reserved for the fourth overarching campaign.** The underground campaign's Act III is renamed **"The Gathering"**, subject to lore consistency (`docs/UNDERGROUND_CAMPAIGN.md`; no clash found in `docs/lore/` on 2026-12-26).
-3. **Elyndra's region names stay provisional.** Echoes of existing lore, whether meant or accidental, are settled during its narrative design (step 10). Noted for then: "Drowned Archive" against the Drowning, "Silent Basin" against the Dominion's vocabulary of quiet, "Verdant Reach" against Kharuun's Forgotten Reach and Verdant Wells.
+2. **"The Convergence" is reserved for the overarching campaign (originally fourth, now sixth under the five-world amendment).** The underground campaign's Act III is renamed **"The Gathering"**, subject to lore consistency (`docs/UNDERGROUND_CAMPAIGN.md`; no clash found in `docs/lore/` on 2026-12-26).
+3. **Elyndra's region names stay provisional.** Echoes of existing lore are reconciled in the [five-world campaign brief](docs/GALACTIC_CAMPAIGNS.md#campaign-3-elyndra--the-cost-of-attention). Noted for then: "Drowned Archive" against the Drowning, "Silent Basin" against the Dominion's vocabulary of quiet, "Verdant Reach" against Kharuun's Forgotten Reach and Verdant Wells.
 4. **Incremental urban, graphical and navigation improvements are allowed throughout development;** the later owner amendment brings core metropolitan reconstruction Phase I forward to step 4; advanced metropolitan features stay at step 11. Before recovering anything from the historical graphics branches (pull requests 30, 31 and 33, `feature/art-*`), verify what of it is already integrated on `main`.
 5. **The master development sequence supersedes the old planetary expansion restrictions** (the former Phase 10 gate). Critical technical dependencies still hold: the architecture milestone (step 2) comes before new planetary content builds on it, and save compatibility, budgets and the campaign are protected throughout.
 
 ### Kharuun orbital content checkpoint (development branch)
 
 Owner-authorized step 8 follow-up: Copper Ledger Station adds a second public dock, commercial access and independent contract, three discovery sites, campaign-linked water witness, bounded civilian traffic; uses merged #73 for the distant Veyra visual. Existing Dry Measure/Red Lintel and shared orbital/vehicle/save format remain unchanged. Merged as #74; browser/hardware acceptance remained outstanding. Subsequent isolated development adds Sundial Works, a fourth dock with working supply services, two mapped independent survey sites with a persistent civilian contract, optional Act III transit record and reused library assets. See [orbit content](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works). This is an implemented follow-up, not a new release or proof of complete orbital parity. Independent browser and hardware acceptance remain open.
+
+### Independent Habes regional checkpoint (owner-authorized fourth/fifth-planet expansion)
+
+See [Habes](docs/HABES.md): independent charter monarchy slice registered with five regional landing places, connected public roads, open royal palace avenue, actual commerce, residence/ground ownership, Marrowlight civilian orbital station and ceremonial yacht, and a three-act independent political campaign with three persisted outcomes. Owner authorized parallel development, not completion of a full planet or the subsequent Convergence. Expanded royal ship/interior/lifestyle content and browser/device gates remain open.
+
+**Habes second independent checkpoint:** completed a furnished council and four distinctive regional rooms, optional three-evidence public mediation and independent liaison appointment, repeatable dated two-house courier with rollback protection, two additional shared residences, resort commerce/free-play garden table, and a furnished ceremonial yacht's public manifest task. The original campaign and endings remain separate; live companion followers, extensive royal interiors/city expansion and full browser/hardware acceptance remain future work.

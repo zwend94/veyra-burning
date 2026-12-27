@@ -686,7 +686,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
 
 // User-paced subtitles and dispatch actions: one control path for touch, keys
 // and gamepad, no waits or mandatory cinematic time.
-function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
+function cinematic({ title, intro, script, onCue, onEnd, skipLabel, onDismiss, escSkip = false }) {
   const s = open('cinematic', { label: title });
   const top = $('div', 'film-head', s.el);
   $('strong', '', top, title); $('span', '', top, intro);
@@ -694,10 +694,12 @@ function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
   speech.setAttribute('aria-live', 'polite');
   const who = $('b', '', speech), line = $('p', '', speech);
   const controls = $('div', 'film-controls', box);
-  let index = 0;
-  const done = () => { if (remove(s)) onEnd(); };
-  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done(); else paint(); });
-  const skip = button(controls, skipLabel, 'btn small', done);
+  let index = 0, ending = false;
+  const done = reason => { ending = true; if (remove(s)) onEnd(reason); };
+  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done('completed'); else paint(); });
+  const skip = button(controls, skipLabel, 'btn small', () => done('skipped'));
+  if (escSkip) s.back = () => done('skipped');
+  if (onDismiss) s.dispose = () => { if (!ending) onDismiss(); };
   s.advance = () => { if (document.activeElement !== skip) { next.click(); return true; } return false; };
   function paint() {
     const page = script[index];

@@ -167,3 +167,7 @@ Read a row as *how this power treats that one*. Asymmetry is intentional.
 | **Listeners' heirs** | the Burning | well-meant and loud | thieves with good hymns | indifferent | the people we failed | — |
 
 Standing is already coupled in code: Kindling and Dominion are opposed, and gaining one costs the other half as much (`js/rpg.js:314`) **[canon]**. The matrix proposes that the Syndicate and the Floor should be coupled the same way, inversely, when `factions.js` is built (`HANDOFF.md`, implementation queue item 4).
+
+## New planetary political institutions (proposed)
+
+The owner-approved five-world scope adds independent local movements and institutions (see [GALACTIC](GALACTIC.md#one-region-five-independent-political-arguments)), not new membership entries in the four established global factions. Elyndra's Open Measure and stewards/surveyors; Chandra's civic assembly, review voices and institutions; Habes's crown/charter office and Houses Aulren/Tessivar have independent motives, services and contradictions. Their local trust and public access do not autojoin/expel the player from Kindling, Dominion, Syndicate or Free Traders. Crossworld diplomacy reads local government choices rather than inferring authority from a personal membership rank. Reuse shared services and generalize membership only with a concrete, verified need.

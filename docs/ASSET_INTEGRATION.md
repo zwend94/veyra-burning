@@ -117,3 +117,7 @@ Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` con
 ## Zenith and metropolitan modular visual kit
 
 See [modular Zenith and metro kit](MODULAR_ZENITH_METROPOLIS_ASSETS.md) for the 11 additional original identifiers, measured envelopes, placement, collision contracts, working demonstration scenes and acceptance commands. Keep existing fallback assets and lazy loading. The isolated asset branch is based on merged #77 and the subsequent changelog update at main `efb7078`; no campaign/shop/minigame behavior or city geometry is implied by the asset supply.
+
+### Further planet workers
+
+Five-world development uses this one library. Existing #77 finite load and scene-lifetime limits and #79 modular kit are merged on main `f9e8b50`. New worlds use separate original visual registry modules, namespaced IDs and native geometry fallback; no duplicated GLBs or unbounded per-world leases. Read [Art Bible planetary proposals](ART_BIBLE.md#17-five-world-visual-identity-owner-scope-2026-12-27-proposals) before new visual design. Original Elyndra research and habitat, Chandra public civic/passenger, Habes garden and hospitality assets may expand after local workers identify concrete gaps. Shared showrooms are not physical hardware acceptance.

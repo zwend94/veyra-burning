@@ -60,6 +60,14 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
         assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);
         await page.screenshot({path:resolve(path,(mobile?'mobile':'desktop')+'-'+set+'-walkthrough.png')});
       }
+      // Landmark kit sets.
+      for(const set of ['government','assembly','temple','sanctum','transit','homes']){
+        await page.locator(`button[data-set="${set}"]`).click();
+        await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,set);
+        await page.waitForTimeout(150);
+        assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);
+        await page.screenshot({path:resolve(path,(mobile?'mobile':'desktop')+'-'+set+'-walkthrough.png')});
+      }
       assert.deepEqual(errors,[]);await page.close();
     }
     process.stdout.write('Desktop/mobile screenshots and walking checks passed.\n');

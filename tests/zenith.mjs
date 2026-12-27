@@ -100,15 +100,17 @@ const lib=createAssetLibrary({...(process.env.VB_ZENITH_ASSET_ROOT?{root:new URL
 const manifest=await lib.listing();assert.ok(COMMERCIAL_MODELS.every(m=>!m.id||manifest.some(a=>a.id===m.id)));
 let acquired=0,released=0,drawBudget=0;const used=new Set();const visualRoot=new THREE.Group();
 const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.get(id);acquired++;used.add(id);drawBudget+=l.draws;return {...l,release(){released++;drawBudget-=l.draws;l.release();}};});
-const settle=()=>new Promise(r=>setTimeout(r,40));
+// Await actual model attachment instead of assuming 40ms of CPU/IO time.
+const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
+const ids=new Set(manifest.map(a=>a.id));
 for(const pt of [V3(31,13,-17),V3(-31,13,-17),V3(MARKET_X[0],0,212),V3(MARKET_X[5],0,212),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
-  dresser.update(pt,true);await settle();assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
+  dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
 }
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 if(manifest.some(a=>a.id==='zenith-retail-counter'))for(const id of ['zenith-retail-counter','zenith-restaurant-bar','zenith-dining-booth','zenith-berth-suite','zenith-game-console','zenith-gallery-gate','zenith-concourse-barrier'])assert.ok(used.has(id),'preferred GLB not loaded '+id);
 let resolve;const lateRoot=new THREE.Group();const late=createCommercialDressing(lateRoot,()=>new Promise(r=>resolve=r));
 late.update(V3(MARKET_X[0],0,212),true);await Promise.resolve();late.clear();
-let dropped=0;resolve({scene:new THREE.Group(),release:()=>dropped++});await settle();assert.equal(dropped,1);assert.equal(lateRoot.children.length,0);
+let dropped=0;resolve({scene:new THREE.Group(),release:()=>dropped++});await settle(()=>dropped===1);assert.equal(dropped,1);assert.equal(lateRoot.children.length,0);
 for(const m of MARKET_SHOPS){const d=merchant(m.id);assert.equal(d.place,'zenith');assert.ok(C.listing(m.id).every(q=>q.key));}
 console.log(JSON.stringify({connectedShops:MARKET_SHOPS.length,realAssetLeases:acquired,released}));
 

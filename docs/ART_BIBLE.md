@@ -20,6 +20,8 @@ Five rules, in order of precedence when they conflict:
 
 ### References and what to take from them
 
+**Owner direction 2026-12-27:** the overriding thematic lens across the five-world setting is sweeping original space opera: competing civilian and political institutions, layered history and ancient mystery, recurring fallible characters, dramatic orbital silhouettes and lived-in public worlds. The historical reference-grid below records earlier location-specific influences; use them only as secondary visual/mechanical techniques where useful. No identifiable Expanded Universe characters, settings, plot beats, costume/ship designs, dialogue or musical material may be reproduced.
+
 Phase I (step 4) adds continuous vertical neighborhoods: dense usable boulevards, crossings, stepped terraces, retail street edges, and distinct civic/industrial materials. The continuous layered city-scale reference is Coruscant; only principles of density, transit and vertical layering are used. These are references for principles. Nothing recognisable is copied: no characters, vehicles, weapons, buildings, costumes, logos or interface layouts.
 
 | Reference | Governs | Take | Do not take |
@@ -303,3 +305,17 @@ Untextured primitives standing in for finished things (faceted-ball trees are th
 ## 16. The crossing
 
 City and space are separate zones joined at 5200 m. The art must hide the seam: the sky darkens and stars appear before it, the same sun direction and planet colours hold on both sides, the last cloud deck gives a shared frame of motion, and orbit opens on Veyra below filling the lower view. Making the two zones one continuous space is an engine change outside this document.
+
+## 17. Five-world visual identity (owner scope 2026-12-27; proposals)
+
+The [five-world amendment](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) permits new planet modules in parallel. Keep established Veyra and Kharuun palettes and Galactic Noir UI. The proposed [political worldbook](lore/GALACTIC.md) defines cultural differences; no specific franchise place, species, costume, ship silhouette, insignia, art or sound is to be copied. Distinct local materials/signage and readable public/controlled entrances carry identity without rewriting rendering.
+
+| World | Surface silhouette and materials | Orbital read | Shared asset adaptation |
+|---|---|---|---|
+| Veyra | Vertical industrial layering, dense inhabited passages, original metro terraces; existing muted industrial palette and signs | Industrial public hubs, shipyards, Zenith Crown | Keep modular storefronts/guardrails/transit/colliders and old skyline; not a new theme |
+| Kharuun | Broad ochre basins, patched plate, wind-cut rock and oasis green | Repaired freighters, copper/earth stations, field survey terminals | Reuse cargo/workbench fittings, field structures and stable skiff forms |
+| Elyndra | Curved terrace walls, ocean-facing low floating/coastal platforms, forest canopies, weathered pale stone, warm green practical light | Open research ring, civilian observation ships, wind/water instrument motifs | Adapt modular rail/gallery, benches, public desk and canopy, keep the six region identities readable; underwater silhouette and fog bounded |
+| Chandra | Garden courtyards, tall but accessible civic hall with visible tables and arcades, pale ceramic, river/rolling hills | Diplomatic passenger terminal, circular public galleries, civilian communications and arrival concourse | Use original civic colonnade, shared counters/benches and clear signage; no Senate/franchise lookalike |
+| Habes | Layered garden terraces, axial courtyard behind public entrance, ivory/jade/brass/indigo accents, carefully worn service paths | Marrowlight hospitality and household ceremony, distinguish public terminal vs optional titled guest wing | Use existing curved bar/dining/suite/gate kits with new material accents; original yacht silhouette and decorative crest, never borrowed royal iconography |
+
+Procedural fallback, actual shared GLB IDs, zone-scoped leases, and #77 mobile budgets remain mandatory. Do not pay the new scene cost merely because a world exists in the registry. Distinct planets in every other orbit come through shared celestial registration and its bounded distant representation. Avoid near-identical costumes for everyone or hardcoding species to political groups; use existing rig morphs and nonhuman proposals only after originality and silhouette review. Asset providers own model registry/license files, content workers own collision/traversal. Confirm comparative visuals on physical hardware and actual scene transitions before acceptance.

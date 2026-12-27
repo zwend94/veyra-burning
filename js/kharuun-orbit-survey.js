@@ -2,6 +2,7 @@
 // orbital sites, then return to the exchange. Scoped ledger records survive
 // travel and death; nothing is written into surface campaign progress.
 import { G, V3, Kit, THREE } from './core.js';
+import { missionCueOption } from './mission-cues.js';
 import { zoneRoot, addProvider } from './world.js';
 import { advanceOperation, operationStage } from './orbital-ledger.js';
 import { addXp, stand } from './rpg.js';
@@ -31,7 +32,11 @@ export function createWitnessRoute(zone, at, acquire = acquireAsset) {
     }else if(stage()===3&&advance('turnIn')){
       G.credits+=480;addXp(85,'Three Witnesses');stand('traders',2);bump('jobs');bump('earned',480);
       note('Sundial Works reconciled the ordinary beacon and mineral sampler receipts.');G.api.save();ui.banner('Three Witnesses · settled','+480 credits');
-    }else say(stage()===4?'The witnesses agree. We have no further claim on your time.':'Follow the indicated witness, then return here.');
+    }else if(stage()===4){
+      const options=missionCueOption('orbit:'+SURVEY,G);
+      if(options.length)ui.choose({name:'Nessa Venn',sub:'Sundial Works',text:'The witnesses agree. We have no further claim on your time.',opts:[...options,{t:'Leave'}]});
+      else say('The witnesses agree. We have no further claim on your time.');
+    }else say('Follow the indicated witness, then return here.');
     sync();
   }
   function read(i){

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-27: metropolitan landmark kit and in-world asset dressing (#89, #88)
+
+- 19 original government, Listener, transport and street landmark GLBs with reproducible source, 93 total asset entries and six workbench sets. Assets not yet placed in external Dominion Quarter.
+- Existing library assets placed near-only across Ashwater, Forgotten Reach, wilds and Veyra/Kharuun orbital waystations with collision, fallbacks and lease teardown; touch workbench tabs swipe.
+- Combined 53/53 deterministic, unchanged asset budgets and manifest regeneration; physical/browser acceptance pending. #78 remains WIP.
+
+## 2026-12-27: galactic narrative and earned cinematic scenes (#90)
+
+- 69 original optional chapter, companion, faction, Hush and orbital recollections unlocked by actual earned campaign state. Two Veyra/Kharuun comparison callbacks connect prior choices without gating independent campaigns or resolving open mysteries. Original master narrative, cue placement and cinematic direction.
+- Combined five-world deterministic 52/52; browser/device acceptance remains outstanding. No Convergence implementation.
+
+## 2026-12-27: Habes and reusable campaign cinematics (#85, #87)
+
+- Added five Habes regions, royal court and three-act charter campaign, regional interiors, mediation, independent liaison, dated courier, luxury properties and ceremonial yacht/diplomatic station.
+- Five registered worlds, 20 directed chart routes and independent Format-2 local campaign state regression. Reusable optional campaign cinematics provide local camera, accessible subtitles, skip/reduced-motion and checkpoint-safe restoration without changing prologue or rewards.
+- Combined deterministic 50/50, unchanged baseline; actual browser/device acceptance pending. Production build remains rate-limited.
+
+## 2026-12-27: Elyndra planetary checkpoint (#84)
+
+- Six physically built archipelago regions, four-act charter, three outcomes, six distinct field studies, peaceful orbital recovery, two research docks, transport, commerce, residence, optional field companion and original regional wildlife/architecture. Combined deterministic 47/47; browser/device verification and wider polish pending. Vercel production rate-limited.
+
+## 2026-12-27: five-world roadmap and Chandra checkpoint (#83, #86)
+
+- Owner-approved five-world roadmap, original galactic canon and Convergence design only. Chandra adds Votive Capital, Lakecrest and Orchard Rise, diplomatic orbit, independent nine-stage political campaign, commerce and travel. 46/46 deterministic passed; browser/hardware pending; public deployment rate-limited.
+
 ## 2026-12-27: modular models, cinematic Phase II, Kharuun orbit and Zenith expansion (#79–#82)
 
 - Eleven original modular GLBs for Zenith and the metropolis, 74 registry entries, bounded actual loader and three walkable model demonstrations (#79).

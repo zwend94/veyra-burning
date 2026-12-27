@@ -2,6 +2,7 @@
 // on any registered orbit. All interactions use the normal Act key/touch
 // prompt and the map uses the same authored approach positions.
 import { G, V3, Kit } from './core.js';
+import { missionCueOption } from './mission-cues.js';
 import { zoneRoot, addProvider } from './world.js';
 import { ui } from './ui.js';
 import { addXp, stand, cargoRoom } from './rpg.js';
@@ -15,7 +16,7 @@ const dispose = g => {
   g?.traverse(o => o.geometry?.dispose());
 };
 
-export function createOrbitalOperations({ zone, dock, counter, desk, contract, sites, access, wing, reward, briefing }) {
+export function createOrbitalOperations({ zone, dock, counter, desk, contract, sites, access, wing, peaceful = false, reward, briefing }) {
   const salvage = { ...contract, pos: V3(...contract.p) };
   const prospects = sites.map(s => ({ ...s, pos: V3(...s.p) }));
   let office, handles = [], local = null, foes = [], friends = [], removeBoxes;
@@ -28,7 +29,10 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   function contact() {
     if (!standAt()) return;
     const n = stage();
-    if (n === 4) return message('Manifest settled. The other marked sites are open to independents.');
+    if (n === 4) {
+      const options=missionCueOption('orbit:'+contract.id,G);
+      return options.length?ui.choose({name:desk,sub:'Manifest settled',text:'The other marked sites are open to independents.',opts:[...options,{t:'Leave'}]}):message('Manifest settled. The other marked sites are open to independents.');
+    }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
       G.credits += reward.credits;
@@ -127,6 +131,11 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     syncHandles();
     if (stage() !== 1 || !activeFlight()) return;
     const v = G.veh;
+    if (peaceful && near(v.pos, salvage.pos, 1250)) {
+      if (checkpoint('secure')) { G.api.save(); G.api.radio(desk, 'Beacon acquired. Slow beside the instrument and recover the record.'); }
+      return;
+    }
+    if (peaceful) return;
     if (encounterCleared(foes)) {
       clear();
       if (checkpoint('secure')) {
@@ -146,12 +155,12 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     const n = stage();
     if (!office || n === 0 || n === 4) return null;
     return { pos: n === 3 ? office : salvage.pos, zone, kind: 'job', title: contract.title || contract.name,
-      label: ['','Clear interception lane','Recover manifest','Return manifest'][n] };
+      label: ['',peaceful?'Approach the survey beacon':'Clear interception lane','Recover manifest','Return manifest'][n] };
   }
   function chart() {
     return [salvage, ...prospects].filter(s => s !== salvage || stage()).map(s => ({
       id: s.id, name: s.name, x: s.pos.x, y: s.pos.y, z: s.pos.z, p: s.pos, layer: 'orbit', kind: 'place',
-      blurb: s === salvage ? 'Recover the dispatch manifest after the interceptors are clear.' : s.discovery,
+      blurb: s === salvage ? peaceful?'Approach the instrument and recover its record.':'Recover the dispatch manifest after the interceptors are clear.' : s.discovery,
       skipRadius: 150, arrival: s.pos.clone().add(V3(0, 18, 570)), heading: s.pos,
     }));
   }
