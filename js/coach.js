@@ -32,6 +32,10 @@ export const TIPS = [
     text: K([['E', 'Use the lift to change levels']], [['X', 'Use the lift to change levels']], [['Use', 'Ride to another level']]), lit: 'act' },
   { id: 'drive', when: c => c.driving, info: true,
     text: K([['W / S', 'Drive or slow'], ['A / D', 'Steer'], ['E', 'Get out when stopped']], [['Left stick', 'Drive and steer'], ['X', 'Get out when stopped']], [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]), lit: 'thr act' },
+  { id: 'dock', when: c => c.flying && c.near === 'dock', done: (c, s) => s.dock,
+    text: K([['E', 'Dock when the prompt appears']], [['X', 'Dock when the prompt appears']], [['Land', 'Dock when the prompt appears']]), lit: 'act' },
+  { id: 'land', when: c => c.flying && c.near === 'land', done: (c, s) => s.land,
+    text: K([['E', 'Set down when the landing prompt appears']], [['X', 'Set down when the landing prompt appears']], [['Land', 'Set down when the prompt appears']]), lit: 'act' },
   { id: 'map', when: c => c.foot && (c.story >= 1 || c.local), done: (c, s) => s.map,
     text: K([['M', 'Map: every place, and a route to it']], [['Back', 'Map: every place, and a route to it']], [['Map', 'Every place, and a route to it']]), lit: 'map' },
   { id: 'pack', when: c => c.foot && c.gifts, done: (c, s) => s.char,
@@ -79,7 +83,7 @@ export function coachTick(dt, c, device = 'keys') {
   return cur ? { id: cur.id, keys: words(cur, device), lit: cur.lit || '' } : null;
 }
 // The player did something a tip can be waiting for: talk, board, shop, map or char (the character screen)
-const LEARNS = { talk: ['talk'], board: ['board'], shop: ['shop'], lift: ['lift'], map: ['map'], char: ['pack', 'standing'] };
+const LEARNS = { talk: ['talk'], board: ['board'], shop: ['shop'], lift: ['lift'], dock: ['dock'], land: ['land'], map: ['map'], char: ['pack', 'standing'] };
 export function coachDid(what) { seen[what] = 1; const s = state(); for (const id of LEARNS[what] || []) s[id] = 'done'; }
 // The player closed the tip: it is not shown again
 export function coachDismiss() { if (cur) close(cur, true); }

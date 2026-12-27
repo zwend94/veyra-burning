@@ -65,6 +65,10 @@ fresh(); G.flags.tips = Object.fromEntries(C.tipIds().map(i => [i, 'done'])); de
 t = run(base({ story: 1, near: 'lift' }), 3, 'touch'); ok(t?.id === 'lift' && t.keys[0][0] === 'Use', 'lifts explain the existing interaction in touch words');
 C.coachDid('lift'); t = run(base({ story: 1, near: 'lift' }), 3); ok(t?.id !== 'lift', 'using a lift masters the tip');
 delete G.flags.tips.drive; t = run(base({ foot: false, driving: true }), 3, 'pad'); ok(t?.id === 'drive' && t.keys[0][0] === 'Left stick', 'first drive teaches movement without a disconnected tutorial');
+delete G.flags.tips.dock; t = run(base({ foot: false, flying: true, near: 'dock' }), 20, 'touch'); t = run(base({ foot: false, flying: true, near: 'dock' }), 3, 'touch');
+ok(G.flags.tips.dock > 0, 'docking tip is shown when the interaction is available'); C.coachDid('dock');
+delete G.flags.tips.land; t = run(base({ foot: false, flying: true, near: 'land' }), 3, 'keys');
+ok(t?.id === 'land' && t.keys[0][0] === 'E', 'land tip follows the available prompt rather than being always visible'); C.coachDid('land');
 delete G.flags.tips.map; t = run(base({ city: false, local: true, story: 0 }), 20, 'touch'); t = run(base({ city: false, local: true, story: 0 }), 3, 'touch');
 ok(G.flags.tips.map > 0, 'independent local campaigns can show the map tip before Veyra chapter two');
 

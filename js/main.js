@@ -634,14 +634,14 @@ const shown = k => (k === 'hush' ? 'job' : k);
 const v3 = V3(), v4 = V3(), S = { markers: [], radar: { blips: [], rects: [] }, reticle: {} }; let prompted = null, hudN = 0, nearIt = null;
 // What a new player has done so far this session, for the tips (js/coach.js)
 const did = { walked: 0, turned: 0, ran: 0, dashed: false, at: null, yaw: 0 };
-const nearKind = it => (!it || it.no ? null : /^Talk to/.test(it.t) ? 'talk' : /^(Board|Take the)/.test(it.t) ? 'board' : /^Browse/.test(it.t) ? 'shop' : it.kind === 'lift' ? 'lift' : null);
+const nearKind = it => (!it || it.no ? null : /^Talk to/.test(it.t) ? 'talk' : /^(Board|Take the)/.test(it.t) ? 'board' : /^Browse/.test(it.t) ? 'shop' : it.kind === 'lift' ? 'lift' : /^Dock at /.test(it.t) ? 'dock' : /^(Land|Set down)$/.test(it.t) ? 'land' : null);
 function tips(dt) {
   const foot = G.mode === 'foot';
   if (foot && P.alive) { if (did.at) { const d = Math.hypot(P.pos.x - did.at.x, P.pos.z - did.at.z); if (d < 3) { did.walked += d; if (down('boost') && d > dt * 6.5) did.ran += dt; } } did.at = (did.at || V3()).copy(P.pos); did.turned += Math.abs(angDelta(did.yaw, P.camYaw)); did.yaw = P.camYaw; if (P.dodge > 0) did.dashed = true; } else did.at = null;
-  if (prologue.active || ui.isOpen() || !P.alive) return null;
+  if (prologue.active || ui.isOpen() || !P.alive || G.mode === 'fly' && S.objective?.hint) return null;
   const r = rpgState();
-  return coachTick(dt, { foot, city: G.zone === 'city', story: G.story, local: !!localCampaignFor(G.zone), step: missions.step(), near: foot ? nearKind(nearIt) : null, far: S.dist ?? 0, flying: G.mode === 'fly', driving: G.mode === 'drive', saved: G.savedAt != null && G.time - G.savedAt < 6,
-    walked: did.walked, turned: did.turned, ran: did.ran, dashed: did.dashed, gifts: G.story >= 1 || !!localCampaignFor(G.zone) && r.inventory.length > 0 || !!localCampaignFor(G.zone) && r.xp > 0, standing: Object.values(r.standing || {}).some(v => v),
+  return coachTick(dt, { foot, city: G.zone === 'city', story: G.story, local: !!localCampaignFor(G.zone), step: missions.step(), near: foot || G.mode === 'fly' ? nearKind(nearIt) : null, far: S.dist ?? 0, flying: G.mode === 'fly', driving: G.mode === 'drive', saved: G.savedAt != null && G.time - G.savedAt < 6,
+    walked: did.walked, turned: did.turned, ran: did.ran, dashed: did.dashed, gifts: G.story >= 1 || !!localCampaignFor(G.zone) && (r.inventory.length > 0 || r.xp > 0), standing: Object.values(r.standing || {}).some(v => v),
     foe: foot && G.ents.some(e => e.alive && e.kind === 'troop' && hostile(e, P) && e.pos.distanceTo(P.pos) < 30), hurt: P.hp < P.maxHp * .6, medkits: itemCount('medkit') > 0, points: r.points > 0, full: G.fullAt != null && G.time - G.fullAt < 15,
     mark: id => { const n = G.npcs[id]; if (n && !G.waypoint && n.zone === G.zone) G.waypoint = { zone: n.zone, pos: n.pos, label: n.name || id }; } }, device());
 }
