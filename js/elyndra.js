@@ -31,7 +31,7 @@ const OWNER={planet:ELYNDRA,id:'tide-runner'},HOME={pos:[-10,8+ROVER.rest,25],ya
 registerGround(ELYNDRA,'tide-runner',{spec:{...ROVER,name:'Tiderunner',max:20,boost:32,bodyHeight:3.4},build:()=>buildRover(0x74a49a),support:(x,z)=>{const h=groundHeight(x,z);return h>1?h:NaN;},maxRise:.8,maxDrop:.9,animate:(v,s,dt)=>v.wheels.forEach(w=>w.rotation.x-=s*dt/WHEEL_R)});
 const leave={t:'Leave'};
 function payStep(r){if(!progress(flags(),r.id))return false;grant({credits:90},'elyndra-step-'+r.act);addXp(45,'Elyndra charter');note(`${r.name}: an observation entered on the public charter.`);save();return true;}
-function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`);}
+function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`,'mission-completed');}
 const dialogue=(name,text,opts)=>ui.choose({name,sub:'Open Measure',text,opts:[...opts,leave]});
 // The player may compare two public proceedings they personally completed.
 // Neither society receives the other's records or a claim on its archives.

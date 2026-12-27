@@ -49,6 +49,9 @@ Elyndra's optional post-charter Unpublished Interval links two existing regional
 ## Overnight immersion Hour 3 (draft #91)
 
 Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s existing interactions and a Hadda consequence; no new systems, economic payouts or changes to campaign closure. Five targeted Node tests passed; browser/physical acceptance outstanding. Continue Hour 4 Elyndra, inspect latest main and active work, preserve the [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy this branch.
+## Mobile notification priority
+
+Isolated `fix/mobile-notification-priority` from `488d555`. Semantic priority and compact feed, with mission prominence; see QA_REPORT.md for exact verification and browser limitations. Reconcile shared `js/ui.js`, `js/main.js`, tests and docs after core integration. No merge or deploy.
 
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
