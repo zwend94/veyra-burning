@@ -17,7 +17,7 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 
 ## Status
 
-The master sequence below sets priority. PR #57 is live on main at `c95b92d` after owner merge; previously outstanding hardware and browser acceptance is not established by that merge. Connected World PR #58 remains isolated on `feature/connected-world`, now retargeted to main, with 33/33 integrated deterministic checks passed and mandatory hardware-backed browser acceptance still pending. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
+The master sequence below sets priority. PR #57 is live on main at `c95b92d` after owner merge; previously outstanding hardware and browser acceptance is not established by that merge. Connected World PR #58 is merged on main at `df426cf`; its documented 33/33 deterministic checks passed before merge, but merger is not independent hardware acceptance. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
 
 ## The original fantasy (working names, all open to change)
 
@@ -78,7 +78,7 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **Companions:** Tamsin, Deke, Moth and one new Listener character, each with a three-part personal quest and a follow-and-fight mode.
 - **Side stories:** ten multi-step stranger stories in the Red Dead manner, found in the street, not on a board.
 
-**Milestone 7 implementation checkpoint (2026-12-27):** [Veyra campaign handoff](docs/VEYRA_CAMPAIGN.md). Acts II–III, their three collectives/mandates, four personal quests and City Beneath chapters 2–12 are implemented on `feature/veyra-campaign-completion`, pending browser/hardware acceptance and review. Act I and its existing saved checkpoint remain unchanged. This authorized parallel implementation does not reprioritize the revised master sequence or accept milestones 4–6. Remaining ambient companion behavior and underground repeatables are tracked in the campaign documents.
+**Milestone 7 implementation checkpoint (2026-12-27):** [Veyra campaign handoff](docs/VEYRA_CAMPAIGN.md). Acts II–III, their three collectives/mandates, four personal quests, Edrin Valech’s optional Act I receipt and Act II/III allocation choices, and City Beneath chapters 2–12 are implemented on `feature/veyra-campaign-completion`, pending browser/hardware acceptance and review. Act I and its existing saved checkpoint remain unchanged. This authorized parallel implementation does not reprioritize the revised master sequence or accept milestones 4–6. Remaining ambient companion behavior and underground repeatables are tracked in the campaign documents.
 
 ### Phase 4: A denser Veyra
 

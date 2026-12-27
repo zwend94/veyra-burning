@@ -43,12 +43,77 @@ globalThis.document = doc; globalThis.window = globalThis; const keys = []; glob
 globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
 
-const { G, V3 } = await import(new URL('js/core.js', root)), W = await import(new URL('js/world.js', root)), { DISTRICTS } = await import(new URL('js/districts.js', root));
+const { G, V3 } = await import(new URL('js/core.js', root)), W = await import(new URL('js/world.js', root)), { DISTRICTS, buildDistrict } = await import(new URL('js/districts.js', root));
 const I = await import(new URL('js/interiors.js', root)), Life = await import(new URL('js/interiorlife.js', root)), S = await import(new URL('js/safehouse.js', root)), L = await import(new URL('js/liberation.js', root));
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 const me = { pos: V3(0, 0, 0) }; G.player = me; G.handles = []; G.places = []; G.zone = 'city'; G.mode = 'foot'; G.credits = 2000; G.flags = {};
 let radio = 0; G.api = { radio: () => radio++, save: () => {}, heal: () => {}, placeAt: () => null, talk: () => {}, cards: () => {} };
 G.cam = { position: me.pos };
+// Separate process: mount the actual city builders, providers and lift
+// geometry and assert every required late-game post has been placed.
+if (process.argv.includes('--assembled')) {
+  const rootImport = f => import(new URL(`js/${f}.js`, root));
+  const { linkNodes, initCrowd, populate, addNamed } = await rootImport('crowd');
+  const { initFinds, reachable } = await rootImport('finds');
+  const { initApronTransit } = await rootImport('apron-transit');
+  const { initPierWalk } = await rootImport('surface-network');
+  const deep = await rootImport('deeplevels');
+  const { buildFootings, initFootLifts } = await rootImport('footings');
+  const { buildAloft } = await rootImport('aloft');
+  const { buildSilt } = await rootImport('silt');
+  const { buildDeeps } = await rootImport('deeps');
+  const { THREE } = await rootImport('core');
+  const { placeLayer, layerOf, standing } = await rootImport('mapdata');
+  initCrowd(new THREE.Scene());
+  G.joined = true;
+  for (const [i, d] of DISTRICTS.entries()) {
+    const b = buildDistrict(d, { surfaceRoads: true }), x = (d.cx + .5) * 320, z = (d.cz + .5) * 320;
+    const p = { ...d, ...b, x, z, pos: V3(x, d.y, z), seed: 11 + i * 7, zone: 'city' };
+    W.roots.city.add(p.group);
+    p.links = linkNodes(p.nodes, p.boxes); populate(p); G.places.push(p); addNamed(p);
+    W.addProvider('city', (px, pz, r, out) => {
+      if (Math.abs(px - x) < r + 170 && Math.abs(pz - z) < r + 170) for (const k of p.boxes)
+        if (k.x1 > px - r && k.x0 < px + r && k.z1 > pz - r && k.z0 < pz + r) out.push(k);
+    });
+  }
+  G.places.push(...buildAloft(), buildSilt(), buildDeeps(), ...deep.buildDeepLevels(), ...I.buildInteriors(), buildFootings());
+  const at = id => G.places.find(p => p.id === id);
+  initApronTransit(at('anchorage')); initPierWalk(at('pier'));
+  const a = V3(), b = V3();
+  for (const p of G.places) if (p.zone === 'city' && p.links) p.links = p.links.map((l, i) => {
+    const [x, y, z] = p.nodes[i];
+    const keep = l.filter(j => {
+      const [xx, yy, zz] = p.nodes[j], len = Math.hypot(xx - x, zz - z) || 1;
+      return Math.abs(yy - y) > .5 || [-.45, 0, .45].every(o => {
+        const dx = (z - zz) * o / len, dz = (xx - x) * o / len;
+        return W.lineClear(a.set(x + dx, y + .55, z + dz), b.set(xx + dx, yy + .55, zz + dz));
+      });
+    });
+    return keep.length ? keep : l;
+  });
+  initFinds(); L.initLiberation(); S.initSafehouses(); initFootLifts(); deep.initDeepLevels(); I.initInteriors();
+  for (const id of ['halden', 'glass', 'canopy', 'sump', 'anchorage', 'court']) {
+    const count = L.postList().filter(q => q.town === id).length;
+    ok(count === 3, `${id}: ${count}/3 actual mandatory liberation posts`);
+  }
+  for (const id of ['counterhall', 'quietannex']) {
+    const r = at(id), atDoor = r.door?.front, p = r.door?.pl;
+    const can = atDoor && p && reachable(p).some(n => Math.hypot(n[0] - atDoor.x, n[2] - atDoor.z) < 42 && Math.abs(n[1] - atDoor.y) < .5 &&
+      W.lineClear(V3(n[0], n[1] + 1.1, n[2]), V3(atDoor.x, atDoor.y + 1.1, atDoor.z)));
+    const shown = p && standing('city', r.spots.spawn, r, G.places);
+    ok(shown?.place === p && shown.y === atDoor.y && shown.layer === layerOf('city', atDoor.y) && placeLayer('city', r, G.places) === shown.layer &&
+      (id !== 'quietannex' || shown.layer === 'under'), `${id}: room map matches its actual door, not its generic recovery home`);
+    ok(can && Math.abs(W.groundAt(atDoor.x, atDoor.y + .5, atDoor.z) - atDoor.y) < .1, `${id}: mounted exterior door at ${p?.id || 'missing'}; walker line and footing from actual district graph`);
+  }
+  for (const [id, keys] of [
+    ['hollow', ['echo1', 'echo2', 'gallery']], ['stillwater', ['echo']], ['cross', ['tea', 'pump1', 'pump2', 'pump3']], ['counterhall', ['push', 'pull', 'cut', 'boss']],
+    ['quietannex', ['intake', 'service', 'files', 'venn', 'damper']],
+  ]) {
+    const p = at(id);
+    ok(p && keys.every(k => p.spots[k]), `${id}: all ${keys.length} mission-specific anchors exist in built geometry`);
+  }
+  process.exit(bad ? 1 : 0);
+}
 // stand-ins for the districts the doors open from: a deck, a long wall to the north, a row of walk nodes in front of it
 const centres = {}, fakes = [];
 for (const D of DISTRICTS) {

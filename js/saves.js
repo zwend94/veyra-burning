@@ -3,6 +3,7 @@
 import { cleanMods, cleanFleet } from './fleet.js';
 import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
 import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campaign-state.js';
+import { cleanValech } from './valech-state.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
@@ -81,6 +82,11 @@ export function upgrade(o, ships) {
     const campaign = cleanVeyraCampaign(s.flags.veyraCampaign);
     if (s.story >= 8 && s.flags.won && campaign) s.flags.veyraCampaign = campaign;
     else delete s.flags.veyraCampaign;
+  }
+  if (plain(s.flags?.arc) && 'valech' in s.flags.arc) {
+    s.flags.arc = { ...s.flags.arc };
+    const valech = cleanValech(s.flags.arc.valech);
+    if (valech) s.flags.arc.valech = valech; else delete s.flags.arc.valech;
   }
   if (plain(s.flags?.ug)) s.flags.ug = cleanUndergroundContinuation(s.flags.ug);
   // Planet-local steps are consumed with strict comparisons. Repair only damaged

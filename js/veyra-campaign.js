@@ -6,6 +6,7 @@ import * as rel from './relations.js';
 import { note } from './journal.js';
 import { grant } from './commerce.js';
 import { ACT_I_END, campaignEndingOptions } from './veyra-campaign-state.js';
+import { createValech } from './valech-campaign.js';
 import { campaignTools } from './veyra-campaign-tools.js';
 
 const state = () => G.flags.veyraCampaign;
@@ -21,7 +22,8 @@ const END = {
 };
 export function createVeyraCampaign(H) {
   const { converse, choose, toast, stands, sway, banner } = H;
-  const { at, named, use, listen, read, decide, wait, enter, fight, resonance } = campaignTools(H);
+  const tools = campaignTools(H), valech = createValech(H, tools);
+  const { at, named, use, listen, read, decide, wait, enter, fight, resonance } = tools;
   const contact = named('odessa', 'halden'), vane = named('vane', 'tether'), tamsin = named('tamsin', 'halden');
   const council = named('hale', 'court');
   const dusk = () => state()?.disposition === 'teach';
@@ -70,6 +72,7 @@ export function createVeyraCampaign(H) {
       resonance('The west alcove: face the sounding plate and Push', at('hollow', 'echo1'), 'push', state, 'hollowPush', 'The first plate answers under your feet.'),
       resonance('Farther down the nave, face the second alcove and Pull', at('hollow', 'echo2'), 'pull', state, 'hollowPull', 'An answering vibration travels along the water channel.'),
       lesson,
+      valech.live(),
     ] },
     { title: 'After the Fire: Still Water', reward: 550, steps: () => [
       listen(named('hessel', 'stillwater'), 'Hessel', 'This door has no handle. Push where it hears you. On the far side there is a weight waiting to be called home. A traveller who can attend may cross.', 'Hear the Hall.'),
@@ -120,8 +123,9 @@ export function createVeyraCampaign(H) {
             effect: () => { stands(standing); sway(align); record('tamsin', id === 'council' ? 12 : id === 'continuity' ? -5 : 3, 'mandate'); },
           }));
         }),
+      valech.testimony(),
       listen(tamsin, 'Tamsin', 'The count is on the street, where people can read it. Some want to tear it down already. That, at least, is a complaint they can make out loud.', 'Go on.'),
-    ], done: () => { const e = END[state()?.ending]; if (e) { announce(e[0], e[2]); choose(e[0], 'After the Quiet War', e[2], [{ t: 'Keep flying' }], true); } } },
+    ], done: () => { const e = END[state()?.ending]; if (e) { announce(e[0], e[2]); choose(e[0], 'After the Quiet War', [e[2], valech.epilogue()].filter(Boolean).join(' '), [{ t: 'Keep flying' }], true); } } },
   ];
   const arc = [
     ['tamsin', 'halden', 'Berth Four', [
@@ -165,6 +169,11 @@ export function createVeyraCampaign(H) {
   }
   return {
     chapters: DEF, jobs,
+    options(id) {
+      const v = valech.options(id);
+      if (id === 'hale' && state()?.ending && valech.epilogue()) v.push({ t: 'How is the receipt settlement working?', note: 'Public-count consequence', f: valech.recap });
+      return v;
+    },
     start() {
       if (G.story !== ACT_I_END || !G.flags.won || !G.flags.hush || state()?.started) return false;
       G.flags.veyraCampaign = { started: 1 }; return true;

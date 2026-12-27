@@ -7,10 +7,10 @@ const v = p => V3(p.x, p.y, p.z);
 export function campaignTools(H) {
   const { step, kill, choose, converse, toast } = H;
   const place = id => G.api.place(id);
-  const at = (id, key = 'spawn') => () => {
+  const at = (id, key = 'spawn') => Object.assign(() => {
     const p = place(id), q = p?.spots?.[key] || p?.pos;
     return q ? v(q) : null;
-  };
+  }, { placeId: id });
   const door = id => () => {
     const p = place(id), q = p?.door?.front || place(p?.home)?.spots?.spawn;
     return q ? v(q) : null;
@@ -20,7 +20,13 @@ export function campaignTools(H) {
     return p ? v(p) : at(fallback)();
   };
   const pos = f => f() || G.api.playerPos();
-  const marker = (f, label) => () => ({ zone: 'city', pos: pos(f), label });
+  const marker = (f, label) => () => {
+    const rm = f.placeId && place(f.placeId), front = rm?.kind === 'campaign' && rm.door?.front;
+    // Sealed rooms render far above their district. After Continue/death the
+    // checkpoint is still live, but the player may need to enter again.
+    if (front && G.api.dockedAt() !== rm.id) return { zone: 'city', pos: v(front), label: `Enter ${rm.name}`, entrance: rm.id };
+    return { zone: 'city', pos: pos(f), label };
+  };
   const ready = (f, r) => {
     const q = G.zone === 'city' && G.api.onFoot() && f();
     return !!q && G.api.playerPos().distanceTo(q) < r;
@@ -71,7 +77,7 @@ export function campaignTools(H) {
   function fight(text, id, f, enemies, opts = {}) {
     // kill's removed-entity guard handles zone departure. Gate approach and
     // completion to the local footprint, so passing in a ship cannot clear it.
-    const k = kill(text, { cp: true, hot: true, zone: 'city', at: () => pos(f), range: 26, label: opts.label || 'Hostiles',
+    const k = kill(text, { cp: true, hot: true, zone: 'city', at: () => pos(f), range: 26, label: opts.label || 'Hostiles', marker: marker(f, opts.label || 'Hostiles'),
       spawn(b) {
         opts.open?.();
         if (opts.ally) {

@@ -4,7 +4,9 @@ This file records observed test results and measurements. Results apply to the r
 
 ## Parallel milestone 7: Veyra campaign (2026-12-27 UTC)
 
-- `node tests/veyra-campaign.mjs`: existing Act I opt-in boundary, 25 distinct continuation objectives and all three Veyra mandates; three complete independent City Beneath runs with three routes and outcomes; five personal quests; actual mission-runner state, save checkpoints, grant and payout; malformed optional state isolated. Inputs, world positions and encounter kills are fixtures, not browser gameplay.
+- Targeted Tier 1 ran syntax, campaign/assembled geometry, interiors, job play/flight, saves, maps, commerce, factions and universe: **11/11 passed**, 13.149 s. No baseline changes.
+- `node tests/veyra-campaign.mjs`: existing Act I opt-in boundary, 27 distinct continuation objectives and all three Veyra mandates; three complete independent City Beneath runs with three routes and outcomes; five personal quests; actual mission-runner state, save checkpoints, grant and payout; malformed optional state isolated. Covers Valech’s optional Act I receipt without progress changes, live Act II relay and three independently persisted Act III custody outcomes without replacing the three mandates. Inputs, world positions and encounter kills are fixtures, not browser gameplay.
+- `node tests/interiors.mjs --assembled`: twelve real city districts and deep tiles, all 18 mandatory posts, reachable door/support in Foundry and Sumpward, named mission anchors in the actual builders, and map markers on each room’s real exterior layer. Campaign fixture additionally exercises Continue outside both sealed rooms, enters through the destination door, and resumes the pending step.
 - `node tests/interiors.mjs`: original room regression, Annex gate and Counterweight geometry, door opening and collision transitions. For the exact implementation checklist and remaining keyboard/touch, save and hardware runs see [Veyra campaign](docs/VEYRA_CAMPAIGN.md). No threshold changes; no browser acceptance asserted.
 
 ## PR #58 integration and production rollback checkpoint (2026-12-27 UTC)

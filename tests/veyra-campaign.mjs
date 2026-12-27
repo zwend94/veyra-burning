@@ -11,7 +11,7 @@ const R = await import('../js/rpg.js'), { upgrade } = await import('../js/saves.
 const rel = await import('../js/relations.js');
 const { campaignEndingOptions } = await import('../js/veyra-campaign-state.js');
 
-let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves;
+let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom;
 const me = V3(0, 0, 0), player = { pos: me, camYaw: 0, pushCd: 0, pullCd: 0, focus: 100, alive: true };
 const by = new Map(), names = new Map(), np = new Map();
 const home = { odessa: 'halden', vane: 'tether', hessel: 'stillwater', hale: 'court', tamsin: 'halden', deke: 'patience', moth: 'sump',
@@ -20,9 +20,9 @@ const key = p => p.toArray().map(Math.round).join(',');
 function site(id) {
   if (!by.has(id)) {
     const x = 200 * (1 + by.size), pos = V3(x, 0, -x), spots = {}, node = pos.toArray();
-    const door = { front: V3(x + 25, 0, -x) };
+    const door = { front: V3(x + 25, 0, -x) }, room = ['counterhall', 'quietannex'].includes(id);
     spots.spawn = pos;
-    by.set(id, { id, pos, spots: new Proxy(spots, { get(t, k) {
+    by.set(id, { id, pos, name: id, kind: room ? 'campaign' : 'town', spots: new Proxy(spots, { get(t, k) {
       if (!Object.hasOwn(t, k)) t[k] = V3(x + Object.keys(t).length * 2, 0, -x + 12);
       names.set(key(t[k]), id); return t[k];
     } }), nodes: Array.from({ length: 12 }, (_, i) => [node[0] + 6 * Math.cos(i / 2), 0, node[2] + 6 * Math.sin(i / 2)]), door });
@@ -53,7 +53,7 @@ const api = {
 };
 G.api = new Proxy(api, { get(t, k) { return Object.hasOwn(t, k) ? t[k] : () => null; } });
 function reset(flags = {}) {
-  dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0;
+  dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set();
   Object.assign(G, { ents: [], vehicles: [], handles: [], npcs: {}, player, story: 8, flags: { won: true, hush: true, blade: true, hushQ: 2, ...flags }, zone: 'city', mode: 'foot', time: 8,
     credits: 1800, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', owned: ['kestrel'] });
   R.rpgLoad(undefined);
@@ -87,6 +87,11 @@ function tick(kind, opts) {
   if (!o) return;
   const mark = M.markers().find(m => m.kind === kind);
   assert.ok(mark, o.text + ' missing marker');
+  if (mark.entrance) {
+    assert.deepEqual(mark.pos.toArray(), site(mark.entrance).door.front.toArray(), 'resume targets the real exterior instead of the sky');
+    here = mark.entrance; me.copy(site(here).spots.spawn);
+    resumedRoom.add(here); return;
+  }
   here = names.get(key(mark.pos)); G.zone = mark.zone; G.mode = 'foot'; me.copy(mark.pos);
   if (/^Enter /.test(o.text)) { entered.add(here); }
   if (/^Free /.test(o.text)) {
@@ -128,7 +133,15 @@ function drive(kind, opts, max = 600) {
   for (let i = 0; i < max && (target() || dialog); i++) {
     const o = target(), state = kind === 'story' ? G.story + ':' + M.step() : M.jobState()?.i;
     if (o) progress.add(o.text);
+    const mark = M.markers().find(m => m.kind === kind);
     // Restart a qualified checkpoint once during each run, not dialogue.
+    if (!dialog && here && (here === 'counterhall' || here === 'quietannex') && !resumedRoom.has(here) && !/^Enter /.test(o?.text || '')
+      && mark && names.get(key(mark.pos)) === here && !mark.pos.equals(site(here).door.front)) {
+      const restore = here; reload();
+      here = restore === 'counterhall' ? 'foundry' : 'sumpward';
+      const after = M.markers().find(m => m.kind === kind);
+      assert.equal(after?.entrance, restore, 'reload inside a sealed room marks its entrance');
+    }
     if (!passedTurn && !dialog && (kind === 'story' ? G.story === 10 && M.step() === 1 : state >= 1)) {
       passedTurn = true; reload();
       assert.equal(kind === 'story' ? G.story + ':' + M.step() : M.jobState()?.i, state);
@@ -153,12 +166,25 @@ assert.equal(M.objective(), null);
 assert.equal(G.flags.veyraCampaign, undefined);
 dialog = null;
 
-for (const [ending, reply] of [['charter', /The Open Charter/], ['council', /Every Name Counted/], ['continuity', /The Water Keeps Running/]]) {
+reset({ won: false, arc: { prologue: { beacon: 1 } } });
+G.story = 3;
+open('odessa', /Read the unacknowledged cargo receipt/);
+assert.match(dialog.text, /E. Valech/);
+chooseTop([/Keep a copy/]);
+assert.deepEqual(snapshot().flags.arc, { prologue: { beacon: 1 }, valech: { receipt: 1 } });
+assert.equal(G.story, 3, 'Act I receipt neither unlocks nor advances a chapter');
+
+for (const [ending, reply, custody, settle] of [
+  ['charter', /The Open Charter/, 'meter', /Grant Meter custody/],
+  ['council', /Every Name Counted/, 'witness', /Let witnesses keep/],
+  ['continuity', /The Water Keeps Running/, 'public', /Publish totals/],
+]) {
   reset(); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
   R.addStanding('traders', 35); R.addStanding('kindling', 60);
   open('odessa', /After the Fire/);
-  const seen = drive('story', [reply, /Teach the safe cuts/, /Make the first cut/]);
+  const seen = drive('story', [reply, settle, /Teach the safe cuts/, /Make the first cut/]);
   assert.equal(G.story, 15);
+  assert.ok(resumedRoom.has('counterhall'), 'actually tested an indoor Continue at Counterweight');
   assert.equal(G.flags.veyraCampaign.ending, ending);
   for (const f of ['hollow', 'stillwater', 'counterPush', 'counterPull', 'keystone', 'truth']) assert.equal(G.flags.veyraCampaign[f], 1, f);
   assert.equal(Object.keys(G.flags.posts).length, 6);
@@ -167,6 +193,11 @@ for (const [ending, reply] of [['charter', /The Open Charter/], ['council', /Eve
   const credit = G.credits; reload(); M.update(.5);
   assert.equal(G.credits, credit, 'no repeat completion reward or keystone on Continue');
   assert.equal(snapshot().flags.veyraCampaign.ending, ending);
+  assert.deepEqual(snapshot().flags.arc.valech, { contact: 1, custody });
+  G.zone = 'city'; dialog = null;
+  open('hale', /How is the receipt settlement working/);
+  assert.match(dialog.text, custody === 'meter' ? /scheduled audit/ : custody === 'witness' ? /named witness/ : /Household names/);
+  dialog = null;
   console.log(`ok   After the Fire / The Quiet War ending ${ending}; ${seen.size} distinct objectives, save/reload and one keystone`);
 }
 const contacts = { 2: 'vessa', 3: 'tallant', 4: 'lusk', 5: 'dessa', 6: 'lusk', 7: 'hessel', 8: 'dessa', 9: 'vessa', 10: 'mabry', 11: 'hessel', 12: 'vessa' };
@@ -189,6 +220,7 @@ for (const [ending, reply, ingress, path] of [
     assert.equal(snapshot().flags.ug.ch, n);
   }
   assert.equal(G.flags.ug.ingress, ingress);
+  assert.ok(resumedRoom.has('quietannex'), 'actually tested an indoor Continue at the Annex');
   assert.equal(G.flags.ug.ending, ending);
   assert.equal(G.flags['ug_ending_' + ending], 1);
   assert.equal(M.objective(), null, 'The City Beneath is independent of Acts II–III');
@@ -216,8 +248,9 @@ drive('job', [/Keep the page private/]);
 assert.equal(snapshot().flags.ug.spratWitness, 'kept');
 assert.ok(rel.value('sprat') >= 22);
 console.log('ok   Sprat keeps the witness page and volunteers lookout help');
-const malformed = upgrade({ v: 2, story: 9, flags: { won: true, hullFlag: 1, veyraCampaign: { started: 1, ending: 'nope', counterPush: 1, counterPull: 'yes', companions: { tamsin: 'kept', deke: ['bad'] } }, ug: { ch: 5, ingress: 'nope', holder: 'floor' } } }, { kestrel: {} });
+const malformed = upgrade({ v: 2, story: 9, flags: { won: true, hullFlag: 1, arc: { prologue: { beacon: 1 }, valech: { contact: 1, receipt: 'no', custody: 'bad' } }, veyraCampaign: { started: 1, ending: 'nope', counterPush: 1, counterPull: 'yes', companions: { tamsin: 'kept', deke: ['bad'] } }, ug: { ch: 5, ingress: 'nope', holder: 'floor' } } }, { kestrel: {} });
 assert.deepEqual(malformed.flags.veyraCampaign, { started: 1, counterPush: 1, companions: { tamsin: 'kept' } });
 assert.deepEqual(malformed.flags.ug, { ch: 5, holder: 'floor' });
 assert.equal(malformed.flags.hullFlag, 1);
+assert.deepEqual(malformed.flags.arc, { prologue: { beacon: 1 }, valech: { contact: 1 } });
 console.log('ok   malformed optional data is discarded without mutating other format-2 progress');
