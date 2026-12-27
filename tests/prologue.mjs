@@ -32,6 +32,7 @@ const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
+const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
 const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
@@ -422,6 +423,13 @@ assert.equal(prelude.stage, 'defend');
 assert.equal(liveTutorial().length, 2);
 assert.ok(P.alive && P.hp >= 95, 'standing still through the initial lesson does not cause repeated deaths');
 assert.equal(roots.kharuun.children.filter(c => c === G.ents.find(e => e.group === c)?.group).length, 2);
+// Both sources can point to the very same actors; each identity is marked once.
+// Check objective data uses the real entity, not a coordinate/name heuristic.
+const seen = new Set();
+const authored = prelude.markers();
+assert.deepEqual(authored.map(m=>m.entity),liveTutorial());
+assert.equal([...authored.map(m=>m.entity),...liveTutorial()].filter(e=>claimEntityMarker(seen,e,G.zone)).length,2);
+
 const aimFoot = p => {
   const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
   const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));

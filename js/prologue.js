@@ -185,7 +185,7 @@ export function createPrologue(engine) {
     },
     markers() {
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
-      if (stage === 'battle' || stage === 'defend') return targets.filter(e => e.alive).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy' }));
+      if (stage === 'battle' || stage === 'defend') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
       if (stage === 'walk' || stage === 'listen') return [{ pos: ground(stage === 'walk' ? RENDEZVOUS : SIGNAL), label: 'Ashwater relay' }];
       return [];
