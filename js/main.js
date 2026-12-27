@@ -865,7 +865,17 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
+  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  // The title camera is not Halden's spawn cell. Set it first and complete
+  // its real streamed view before exposing Begin Story; otherwise the initial
+  // city generator commits a large second batch during the visible title loop.
+  step(.016); streamCity(cam.position, true);
+  // Wait for the initial programs when parallel compilation is supported.
+  // Keep boot bounded even if a driver never reports program readiness.
+  let compileDeadline;
+  await Promise.race([renderer.compileAsync(scene, cam), new Promise(resolve => { compileDeadline = setTimeout(resolve, 5000); })])
+    .finally(() => clearTimeout(compileDeadline));
+  draw();
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

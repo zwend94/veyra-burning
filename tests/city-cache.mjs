@@ -183,7 +183,10 @@ for(let i=0;i<20;i++){
   const next=observeFrameBudget(governor,2,{eligible:true,playing:true,quality,scale});
   if(next){actions.push({wall:governor.wall,...next});scale=next.scale;quality=next.quality??quality;}
 }
-assert.ok(actions[0].wall<=12&&actions[0].scale===.86,'early real-time response even at 0.5 FPS');
+assert.ok(actions[0].wall<=12&&actions[0].scale===.72,'early real-time response at the existing floor on 0.5 FPS');
+const moderate=newFrameBudget();let moderateAction=null;
+for(let i=0;i<360&&!moderateAction;i++)moderateAction=observeFrameBudget(moderate,1/30,{eligible:true,playing:true,quality:2,scale:1});
+assert.equal(moderateAction?.scale,.86,'moderate slow-down keeps the existing gradual ladder');
 assert.ok(actions.some(x=>x.scale===.72));assert.ok(actions.some(x=>x.quality===1));
 assert.ok(actions.every(x=>x.scale>=.72));assert.ok(governor.downgrades<=2);
 governor=newFrameBudget();scale=1;
@@ -195,3 +198,13 @@ assert.equal(scale,.72);
 for(let i=0;i<10;i++)assert.equal(observeFrameBudget(governor,2,{eligible:false,playing:true,quality:2,scale}),null);
 assert.equal(governor.slow,0);assert.equal(observeFrameBudget(governor,2,{eligible:true,playing:true,quality:2,scale}),null);
 console.log('ok    elapsed-time adaptive resolution, no preset change on title, no adaptation while paused or cinematic');
+
+// A title-camera cell differs from the player spawn cell. Completing the
+// actual title view synchronously during boot must leave no partial stream
+// that later commits while a user is interacting with the menu.
+const oldQuality=G.quality;G.quality=0;
+C.releaseCityChunks();C.streamCity(V3(160,60,160),true);
+C.streamCity(V3(-10,92,394));assert.equal(C.cityStreamPending(),true);
+C.streamCity(V3(-10,92,394),true);assert.equal(C.cityStreamPending(),false);
+C.releaseCityChunks();G.quality=oldQuality;
+console.log('ok    actual title-camera stream completes before the menu');
