@@ -30,17 +30,21 @@ LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['ely
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
 LIST.push(['metro', 'metro.cjs'], ['node-metro', 'metro.mjs']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
+LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);
+const softwareRelease=args.includes('--software-release');
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 
 const eligible = LIST.filter(([name, file]) => {
+  if (softwareRelease && ['live-desktop','live-phone'].includes(name)) return false;
   if (tier === '1') return name === 'syntax' || name.startsWith('node-');
   if (tier === '2') return file?.endsWith('.cjs') && !name.startsWith('node-');
   return true;
 });
-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3'].includes(a))
+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))
   .map(a => `unknown option ${a}`);
+if (softwareRelease && (tier !== '3' || accept)) errors.push('--software-release is only for Tier 3 without --accept');
 if (tiers.length > 1) errors.push('choose one tier');
 if (tier === '2' && !only.length) errors.push('Tier 2 requires browser job prefixes');
 if (tier === '3' && only.length) errors.push('Tier 3 runs the full suite and takes no prefixes');

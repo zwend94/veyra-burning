@@ -6,6 +6,8 @@ for (const f of ['js/main.js','js/mystery-new.js','tests/suite.cjs','.github/wor
   const p=plan([f]); assert.equal(p.deterministic,'node-'); assert.ok(p.browser.includes('budget-phone') && p.browser.includes('metro') && p.browser.includes('planet-travel') && p.browser.includes('prologue-phone'));
 }
 assert.ok(plan(['css/style.css']).browser.includes('mobile-flight-layout'));
+assert.ok(plan(['css/style.css']).browser.includes('live-functional-desktop'));
+assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));

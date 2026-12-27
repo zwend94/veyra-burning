@@ -22,8 +22,7 @@ is used. Concurrent obsolete runs for the same PR are canceled; one browser/job
 at a time inside each suite. Failed first attempts remain failures even when
 retry succeeds. Artifacts retain compact summaries and attempt logs for seven days.
 
-Manually dispatch `Veyra validation` with `release=true` on the consolidated
-candidate for the existing complete Tier 3 release suite. Do not infer human,
+Manually dispatch `Veyra validation` with `release=true` for the complete mandatory software suite (Tier 3 with the explicit software-release selector). Set `software_diagnostics=true` only when original raw FPS diagnostics are needed; the separate check retains original failures and is not the mandatory Integration validation check. Default unqualified Tier 3 remains available for hardware acceptance. Do not infer human,
 real phone, hardware GPU, or live-host acceptance from software rendering. Those
 are separately recorded in QA_REPORT; unavailable environments are not passed.
 

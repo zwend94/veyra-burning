@@ -1,13 +1,14 @@
 # QA — current evidence and release gates
 
-Snapshot 2026-12-27 22:25 UTC. Only observed results count. [Historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) preserves prior reports, failed attempts, commands, exact SHAs and thresholds. [Handoff](HANDOFF.md) describes current branch status; [workflow](AGENT_WORKFLOW.md#testing-tiers) defines tests. Documentation-only changes do not constitute gameplay testing.
+Snapshot 2026-12-27 22:48 UTC. Only observed results count. [Historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) preserves prior reports, failed attempts, commands, exact SHAs and thresholds. [Handoff](HANDOFF.md) describes current branch status; [workflow](AGENT_WORKFLOW.md#testing-tiers) defines tests. Documentation-only changes do not constitute gameplay testing.
 
 ## Independently eligible main integrations
 
 - #125 squash `e88e89c3cf8bf3536ae85d89a4c82c68c7f144b9`: docs-only, 696 internal links and clean diff.
 - #124 squash `7d4e8ea766d6cd0306cc0b3e5644bab5d0c34c13`, exact tree `fe525c9cb99e5a9212593ccbc0abf6f47fd823b3`: unchanged tested source runtime after docs merge; focused HUD markers/prologue/Kharuun state/saves 4/4 passed.
 - #126 squash `e2c1df799c7d4b526ec20dc8da13eec689ebdcf7`, exact tree `4090910c0a234beeb7d9bc028e6b6e58059600ec`: source-equivalent scoped combined runtime, only doc changes plus previously verified prologue fixture differ; notification priority, HUD identity, syntax pass. Vercel reports build-rate-limit on this main, production alias still `57ea0f49`.
-- Full combined release and physical/live gates remain separate. [Historical independent CI source evidence](docs/archive/CI_SOURCE_QA_2026-12-27.md) preserves earlier failed and successful attempts without altering thresholds.
+- #127 squash `8e023bc999b901e91fe63e804333a257a17cc6f8`: independently verified #115 memory/static geometry subset, [strict run 52182187439](https://github.com/zwend94/veyra-burning/actions/runs/52182187439) desktop 214.6 MB and phone 227.9 MB, 69/69 scenes each, no page errors; four focused regressions passed. [Source evidence](docs/MEMORY_RETENTION_RELEASE.md).
+- Full combined release and hardware acceptance remain separate. [Historical independent CI source evidence](docs/archive/CI_SOURCE_QA_2026-12-27.md) preserves earlier failed and successful attempts without altering thresholds.
 
 ## Current evidence
 
@@ -43,3 +44,7 @@ Snapshot 2026-12-27 22:25 UTC. Only observed results count. [Historical QA](docs
 ## Acceptance still required
 
 Use [browser protocol](docs/BROWSER_VERIFICATION.md). Verify exact candidate SHA, ordinary inputs, five worlds/20 routes, docking/descent/land/disembark, Zenith decks and commerce, saves and recovery, progression/cinematic skip, mobile and desktop controls. Run unchanged `VB_HARDWARE=1 node tests/live.cjs phone` and desktop; `VB_HARDWARE=1 node tests/budget.cjs phone` and desktop on verified real GPU; actual iPhone/iPad separate. Tier 3 gates and baseline protections unchanged. Prior owner exception for unavailable browser/hardware does not waive actual failures; evidence must be classified accurately. Preserve actual logs/screenshots with the exact tested tree. See [historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) for every pre-consolidation measurement and failed attempt.
+
+## Owner correction: software diagnostic versus functional release gate
+
+16:44 CST: Existing 1.3/.6 FPS SwiftShader failure and other original historical checks are **retained**, not passed or erased. Profiling established dominant software GPU completion latency. Absolute FPS alone is no longer an independent commercial gate. Actual functional state/input/render/crash, memory/resource ceilings and mission/save/nav remain mandatory. New live-functional gate uses actual production frames, actual input across simulation time, visible frame and context checks, finite deadline; original live diagnostic remains unchanged. New functional gate source assertions and selected hosted checks must pass before claiming functional acceptance; prior owner physical play is for the production build only, not newer candidate hardware evidence.

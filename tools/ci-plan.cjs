@@ -30,7 +30,7 @@ function plan(files, release = false) {
     keys.forEach(k=>matched.add(k));
   }
   if (!matched.size) all.forEach(k=>matched.add(k));
-  return { mode:'runtime', deterministic:'node-', browser:[...new Set(['live-desktop','live-phone', ...[...matched].flatMap(k=>areas[k])])], files };
+  return { mode:'runtime', deterministic:'node-', browser:[...new Set(['live-functional-desktop','live-functional-phone', ...[...matched].flatMap(k=>areas[k])])], files };
 }
 function changed(base, head) {
   // No shell interpolation. No external PR data is evaluated as code.

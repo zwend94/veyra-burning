@@ -9,6 +9,10 @@ on:
         description: Run the existing complete Tier 3 suite
         type: boolean
         default: false
+      software_diagnostics:
+        description: Run original real-time SwiftShader FPS diagnostic tests (non-required check)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -52,6 +56,7 @@ jobs:
           node tests/ci-plan.cjs
           node tests/production-smoke.cjs
           node tests/touchbot.cjs
+          node tests/live-functional-policy.cjs
           node tests/sentry-config.cjs
           node --experimental-vm-modules tools/check-modules.cjs
       - name: Deterministic syntax, save, gameplay and asset checks
@@ -79,7 +84,7 @@ jobs:
       - name: Consolidated release checks
         if: steps.plan.outputs.mode == 'release'
         run: |
-          node tests/suite.cjs --tier=3 --json
+          node tests/suite.cjs --tier=3 --software-release --json
           git diff --exit-code -- tests/baseline.json
       - name: Upload actual verdicts and failed-attempt diagnostics
         if: always()
@@ -96,3 +101,27 @@ jobs:
       - name: Verification limits
         if: always()
         run: echo 'Hosted Chromium uses software WebGL. Real-device, physical GPU and human acceptance are separate.' >> "$GITHUB_STEP_SUMMARY"
+
+  software_diagnostics:
+    name: Software rendering diagnostics (not a required merge check)
+    if: github.event_name == 'workflow_dispatch' && inputs.software_diagnostics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          VB_JOBS=1 node tests/suite.cjs --tier=2 live-desktop live-phone --json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: software-rendering-diagnostics
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
