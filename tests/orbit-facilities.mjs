@@ -51,3 +51,38 @@ assert.deepEqual(orbitPresentation('second-orbit', false), { orbital:true, radar
 assert.equal(orbitPresentation('surface', false).radarRange, 900);
 assert.equal(orbitPresentation('first-orbit', true).radarRange, 55);
 console.log('ok    dock model transforms, scoped asset IDs, orbit radar profile and faction/independent access');
+
+// The five registered orbits use two stations, seven tenders, two lighters,
+// two frigates, three relays and one each of the remaining large classes.
+// Retain all simultaneously, as the real boot path does, and count unique
+// backing buffers instead of counting independent BufferAttribute wrappers.
+const fleets = [model, ...['carrier','dreadnought','frigate','frigate','relay','relay','relay','wreck',
+  'tender','lighter','tender','station','tender','tender','tender','tender','tender','lighter'].map(buildCapital)];
+const hulls = m => [m.fore,m.aft,m.spin].filter(Boolean).flatMap(g => {
+  const found = []; g.traverse(o => { if(o.geometry) found.push(o.geometry); }); return found;
+});
+const unique = new Set(), colors = new Set();
+let logical = 0, retained = 0;
+for(const m of fleets)for(const g of hulls(m))for(const [name,a] of Object.entries(g.attributes)){
+  logical += a.array.byteLength;
+  if(!unique.has(a.array.buffer)){unique.add(a.array.buffer);retained+=a.array.buffer.byteLength;}
+  if(name==='color'){assert.ok(!colors.has(a.array),'each hull retains its own tint');colors.add(a.array);}
+}
+assert.ok(logical-retained >= 20*1048576, 'five orbits must eliminate >=20 MiB of exactly repeated hull data');
+const other = fleets[12]; // second full station in the boot-order fixture
+assert.deepEqual(model.boxes,other.boxes); assert.deepEqual(model.dock,other.dock);
+assert.notEqual(model.boxes,other.boxes); assert.notEqual(model.dock,other.dock);
+const a=hulls(model),b=hulls(other);
+assert.equal(a.length,b.length);
+for(let i=0;i<a.length;i++){
+  assert.notEqual(a[i],b[i]);
+  for(const name of ['position','normal']){
+    assert.notEqual(a[i].getAttribute(name),b[i].getAttribute(name),'independent GPU attribute lifetime');
+    assert.equal(a[i].getAttribute(name).array,b[i].getAttribute(name).array,'exact immutable CPU array reuse');
+  }
+  let da=0,db=0;a[i].addEventListener('dispose',()=>da++);b[i].addEventListener('dispose',()=>db++);
+  a[i].dispose();assert.equal(da,1);assert.equal(db,0);
+  b[i].computeBoundingSphere();assert.ok(Number.isFinite(b[i].boundingSphere.radius));
+}
+model.fore.position.x=33;assert.equal(other.fore.position.x,0,'one station transform must not affect another');
+console.log('ok    exact capital geometry reuse; '+(logical/1048576).toFixed(2)+' → '+(retained/1048576).toFixed(2)+' MiB; independent tint, docking, transforms and GPU disposal');
