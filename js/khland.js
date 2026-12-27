@@ -1,3 +1,4 @@
+import { REACH, REACH_FLAT, REACH_TRAIL } from './khreach-data.js';
 // Kharuun, the Ashwater basin: the shape of the land and where things stand on it. Pure data and maths, no three.js,
 // so `node tests/kharuun.mjs` can check it. x east, z south, y up, metres. Ashwater is at the origin.
 
@@ -22,11 +23,11 @@ export function fence(p) {
 }
 // ground levelled for buildings and set pieces: r is flat, the next `fade` metres blend into the dunes
 const FLATS = [{ x: 0, z: 0, r: 88, fade: 90, y: 0 }, { x: SITES.wreck.x, z: SITES.wreck.z, r: 46, fade: 50, y: 0 }, { x: SITES.mast.x, z: SITES.mast.z, r: 30, fade: 60, y: 5 }, { x: SITES.needle.x, z: SITES.needle.z, r: 30, fade: 60, y: 1 },
-  { x: WELLS.x, z: WELLS.z, r: 100, fade: 80, y: 0 }, { x: SITES.wpad.x, z: SITES.wpad.z, r: 34, fade: 40, y: 0 }, { x: SITES.tap.x, z: SITES.tap.z, r: 30, fade: 45, y: 0 }];
+  { x: WELLS.x, z: WELLS.z, r: 100, fade: 80, y: 0 }, { x: SITES.wpad.x, z: SITES.wpad.z, r: 34, fade: 40, y: 0 }, { x: SITES.tap.x, z: SITES.tap.z, r: 30, fade: 45, y: 0 }, REACH_FLAT];
 // packed-earth tracks out of the east gate
 export const ROADS = [[[64, 0], [190, -46], [300, -150], [404, -236]], [[64, 0], [96, -92], [20, -210], [-150, -250], [-270, -380], [-376, -478]],
   [[64, 0], [250, 30], [450, 70], [700, 120], [950, 185], [1200, 250], [1390, 292], [1460, 297]],   // the east road to Verdant Wells
-  [[1460, 297], [1470, 200], [1478, 60], [1480, -100]]];   // and the flume track north to the junction
+  [[1460, 297], [1470, 200], [1478, 60], [1480, -100]], REACH_TRAIL];   // and the flume track north to the junction
 
 export function mulberry(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hash = (x, z) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -123,7 +124,7 @@ export function scrub() {
   const r = mulberry(5571), out = [];
   while (out.length < 1100) {
     const x = (r() - .5) * EDGE * 1.9, z = (r() - .5) * EDGE * 1.9;
-    if (roadDist(x, z) > 7 && Math.hypot(x, z) > 74 && r() > sandiness(x, z) * .85) out.push({ x, z, s: .4 + r() * .9, yaw: r() * 6.283 });
+    if (Math.hypot(x - REACH.x, z - REACH.z) > REACH_FLAT.r && roadDist(x, z) > 7 && Math.hypot(x, z) > 74 && r() > sandiness(x, z) * .85) out.push({ x, z, s: .4 + r() * .9, yaw: r() * 6.283 });
   }
   return out;
 }
@@ -146,7 +147,7 @@ export function farScrub() {
   const r = mulberry(5572), out = [];
   for (let tries = 0; out.length < 1500 && tries < 20000; tries++) {
     const x = EDGE - 100 + r() * (WELLS.x + 100), z = -820 + r() * 2200;
-    if (east(x, z) && roadDist(x, z) > 7 && greenness(x, z) < .3 && Math.hypot(x - WELLS.x, z - WELLS.z) > 150 && r() > sandiness(x, z) * .85) out.push({ x, z, s: .4 + r() * .9, yaw: r() * 6.283 });
+    if (east(x, z) && Math.hypot(x - REACH.x, z - REACH.z) > REACH_FLAT.r && roadDist(x, z) > 7 && greenness(x, z) < .3 && Math.hypot(x - WELLS.x, z - WELLS.z) > 150 && r() > sandiness(x, z) * .85) out.push({ x, z, s: .4 + r() * .9, yaw: r() * 6.283 });
   }
   return out;
 }

@@ -2,6 +2,8 @@
 // owned here and freed by dispose(), so leaving the planet gives the memory back.
 import { THREE, V3, Kit, mats, clamp, smooth, sign, rng } from './core.js';
 import { height, roadDist, sandiness, noise, MESAS, mesaBoxes, boulders, scrub, mulberry, SITES, EDGE, WELLS, axisDist, greenness, farBoulders, farScrub } from './khland.js';
+import { buildReach } from './khreach-geometry.js';
+import { REACH } from './khreach-data.js';
 import { wells, cropGeo } from './khwells.js';
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = V3(), _s = V3(), _e = new THREE.Euler(), UP = V3(0, 1, 0);
@@ -380,6 +382,7 @@ export function buildScene() {
   const cg = cropGeo(), crops = new THREE.InstancedMesh(cg, M.crop, WL.fields.length); crops.receiveShadow = true; crops.frustumCulled = false;
   WL.fields.forEach((f, i) => { _q.setFromAxisAngle(UP, f.yaw); crops.setMatrixAt(i, _m.compose(_p.set(f.x, f.y - .05, f.z), _q, _s.set(f.s, f.s * f.sy, f.s))); crops.setColorAt(i, f.c); }); wg.add(crops);
   wg.visible = false;
+  const reach = buildReach(); group.add(reach.group); boxes.push(...reach.boxes);
 
   const rock = new Kit(); mesas(rock); add(new THREE.Mesh(rock.litGeo(), M.rock));
   const far = new Kit(); horizon(far); horizonEast(far); add(new THREE.Mesh(far.litGeo(), M.rock), false);
@@ -414,6 +417,7 @@ export function buildScene() {
     group, boxes, lamps, water, ground,
     update(dt, cam, time) {
       ground.update(cam, 2);
+      reach.group.visible = Math.hypot(cam.x - REACH.x, cam.z - REACH.z) < 850;
       const near = Math.hypot(cam.x - WELLS.x, cam.z - WELLS.z) < 1500; wg.visible = near; if (near) for (const m of spinners) m.rotation.x += dt * m.userData.spin * (.8 + .5 * Math.sin(time * .31));
       if (Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam);
       M.cloth.userData.time.value = time; U.uTime.value = time;

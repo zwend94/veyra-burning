@@ -1,0 +1,17 @@
+partdown 3
+part "Command chair panels" {
+  material "ABS"
+  made by machine
+  sketch f4_plan on xy(420 mm) { outline = polygon([[-270 mm, -260 mm], [270 mm, -260 mm], [270 mm, 260 mm], [-270 mm, 260 mm]]) }
+  f4 = extrude(f4_plan, 80 mm)
+  f4_bevel = chamfer(edges(f4.top, f4.sides), 28 mm)
+  sketch f6_plan on yz(-250 mm) { outline = polygon([[190 mm, 480 mm], [290 mm, 480 mm], [400 mm, 1180 mm], [320 mm, 1200 mm]]) }
+  f6 = extrude(f6_plan, 500 mm)
+  sketch f10_plan on xy(650 mm) { outline = polygon([[-345 mm, -240 mm], [-265 mm, -240 mm], [-265 mm, 180 mm], [-345 mm, 180 mm]]) }
+  f10 = extrude(f10_plan, 60 mm)
+  f10_bevel = chamfer(edges(f10.top, f10.sides), 18 mm)
+  sketch f12_plan on xy(650 mm) { outline = polygon([[265 mm, -240 mm], [345 mm, -240 mm], [345 mm, 180 mm], [265 mm, 180 mm]]) }
+  f12 = extrude(f12_plan, 60 mm)
+  f12_bevel = chamfer(edges(f12.top, f12.sides), 18 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

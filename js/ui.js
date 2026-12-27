@@ -6,6 +6,7 @@ import { G, clamp } from './core.js';
 import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
+import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, fn) => { const b = $('button', cls || 'btn', parent, text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
@@ -67,6 +68,7 @@ addEventListener('keydown', e => {
   const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
   e.stopPropagation();
   if (e.code === 'Tab') return;
+  if (e.target.tagName === 'SELECT' && e.code !== 'Escape') return;
   const early = s.kind !== 'title' && performance.now() - s.t0 < 180;
   const range = e.target.tagName === 'INPUT' && /Arrow(Left|Right)/.test(e.code);
   if (range) return;
@@ -120,16 +122,20 @@ function bar(parent, name, kind) {
 // Presentation only: mission state, markers and rewards never depend on this tracker.
 function objectiveTracker(parent, panel, label) {
   const restore = button(parent, label, 'btn small objective-restore', () => paint(true));
+  restore.setAttribute('aria-label', label);
+  const summary = $('span','objective-summary',restore);
   parent.insertBefore(restore, panel);
   const close = button(panel, 'Hide', 'btn small objective-hide', () => paint(false));
   close.setAttribute('aria-label', 'Collapse ' + label.toLowerCase());
   let key = '', present = false, timer;
   function paint(expanded) {
     clearTimeout(timer);
+    if (expanded && coarse.matches) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
     show(panel, present && expanded); show(restore, present && !expanded);
     restore.setAttribute('aria-expanded', String(present && expanded));
     if (present && expanded) timer = setTimeout(() => paint(false), 6500);
   }
+  parent.addEventListener('objective-expand', e => { if (e.detail !== panel) paint(false); });
   // Keep interactions on these controls out of the engine's window input handlers.
   for (const el of [panel, restore]) {
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup'])
@@ -139,7 +145,7 @@ function objectiveTracker(parent, panel, label) {
     present = !!value;
     // Distances and progress counters update every frame; only new instructions reopen the card.
     const next = value ? JSON.stringify([value.title, value.text]) : '';
-    if (next !== key) { key = next; paint(present); }
+    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && !coarse.matches); }
     else if (!present) paint(false);
   };
 }
@@ -393,16 +399,21 @@ function bundle(fn) {
   held = [];
   try { fn(); } finally { const all = held.filter(Boolean); held = null; if (all.length) toast(all.join('\n'), 'good'); }
 }
+let pendingBanner = null;
+function resumeBanner() { if (pendingBanner) { const next = pendingBanner; pendingBanner = null; banner(...next); } }
 function radio(who, text) {
   ui.init();
   clearTimeout(radioT);
-  if (!text) { radioEl.hidden = true; return; }
+  if (!text) { radioEl.hidden = true; resumeBanner(); return; }
+  if (!bannerEl.hidden) { pendingBanner = [bTitle.textContent, bSub.textContent]; clearTimeout(bannerT); bannerEl.hidden = true; }
   rWho.textContent = who || ''; rText.textContent = text; radioEl.hidden = false;
-  radioT = setTimeout(() => { radioEl.hidden = true; }, 2500 + text.length * 45);
+  radioT = setTimeout(() => { radioEl.hidden = true; resumeBanner(); }, 2500 + text.length * 45);
 }
 function banner(title, subtitle) {
   ui.init();
   clearTimeout(bannerT);
+  if (!title) { pendingBanner = null; bannerEl.hidden = true; return; }
+  if (!radioEl.hidden) { pendingBanner = [title, subtitle]; bannerEl.hidden = true; return; }
   bTitle.textContent = title || ''; bSub.textContent = subtitle || ''; bannerEl.hidden = true;
   void bannerEl.offsetWidth; bannerEl.hidden = !title;
   bannerT = setTimeout(() => { bannerEl.hidden = true; }, 3600);
@@ -522,7 +533,7 @@ function controls() {
   for (const [h, rows] of CONTROLS) {
     const c = $('section', '', cols); $('h3', '', c, h);
     const dl = $('dl', '', c);
-    for (const [k, v] of rows) { $('dt', '', dl, k); $('dd', '', dl, v); }
+    for (const [k, v] of rows) { $('dt', '', dl, h === 'On foot' && k === 'Right mouse' ? 'Right mouse or ' + aimKeyLabel() : k); $('dd', '', dl, v); }
   }
   $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
   back.focus({ preventScroll: true });
@@ -542,6 +553,12 @@ function settings(arg) {
   const ib = button(inv, '', 'btn seg', () => { set('invert', !G.invert); paintInv(); });
   const paintInv = () => { ib.textContent = G.invert ? 'On' : 'Off'; ib.setAttribute('aria-pressed', !!G.invert); };
   paintInv();
+  const ar = $('label', 'row', body); $('span', '', ar, 'Keyboard aim / block');
+  const select = $('select', 'btn seg aim-binding', ar);
+  select.setAttribute('aria-label', 'Keyboard aim binding');
+  for (const code of AIM_KEYS) { const option = $('option', '', select, code.slice(3)); option.value = code; }
+  select.value = aimKey();
+  select.onchange = () => { if (setAimKey(select.value)) cb?.('aimKey', select.value); };
   slider('Volume', 'volume', 0, 1, 0.05, v => Math.round(v * 100) + '%');
   const hr = $('div', 'row', body); $('span', '', hr, 'Tips for new players');
   const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
@@ -624,12 +641,8 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
     if (empty && o.used) confirm(`Overwrite slot ${o.n}?`, `${slotName(o)}, ${o.credits} cr, ${when(o.at)}. A new game here replaces it.`, 'Overwrite', start); else start();
   } });
   const used = () => !!list?.().some(o => o.used || o.broken);
-  if (onPrologue) button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, onPrologue) : go(() => onPrologue(1))());
-  const classic = button(nav, 'New game', canContinue || onPrologue ? 'btn' : 'btn primary', () => used() ? pick('New game', true, onNew) : go(() => onNew?.(1))());
-  if (onPrologue) {
-    classic.title = 'Start directly at Halden Terrace, without the cinematic prologue';
-    classic.setAttribute('aria-description', classic.title);
-  }
+  const beginStory = onPrologue || onNew;
+  button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, beginStory) : go(() => beginStory?.(1))());
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
@@ -702,12 +715,21 @@ function buildTouch() {
   // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip' };
-  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }
   H.tnext = add('power', 'Next'); show(H.tnext, false);
+  // Secondary controls stay discoverable without covering the viewport.
+  const more = button(t, 'More', 'tb touch-more', () => {
+    const open = document.body.dataset.secondary !== 'open';
+    document.body.dataset.secondary = open ? 'open' : 'closed';
+    more.textContent = open ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(open));
+  });
+  more.setAttribute('aria-label','More touch controls'); more.setAttribute('aria-expanded','false');
+  document.body.dataset.secondary = 'closed';
+
 }
 
 function clear() { while (stack.length) remove(stack[stack.length - 1]); }
@@ -719,9 +741,9 @@ function init(opts) {
   hudEl = document.getElementById('hud'); root = document.getElementById('ui');
   H = buildHud();
   const msg = $('div', 'msgs', document.body);
-  radioEl = $('div', 'plate radio', msg); rWho = $('b', '', radioEl); rText = $('span', '', radioEl); radioEl.hidden = true;
+  radioEl = $('div', 'radio subtitle', msg); rWho = $('b', '', radioEl); rText = $('span', '', radioEl); radioEl.hidden = true;
   radioEl.setAttribute('aria-live', 'polite');
-  bannerEl = $('div', 'banner', msg); bTitle = $('strong', '', bannerEl); bSub = $('span', '', bannerEl); bannerEl.hidden = true;
+  bannerEl = $('div', 'banner subtitle', msg); bannerEl.setAttribute('aria-live','polite'); bTitle = $('strong', '', bannerEl); bSub = $('span', '', bannerEl); bannerEl.hidden = true;
   toastBox = $('div', 'toasts', msg); toastBox.setAttribute('aria-live', 'polite');
   promptEl = $('div', 'plate prompt', msg); promptEl.hidden = true;
   if (coarse.matches) { buildTouch(); document.body.classList.add('touch'); }

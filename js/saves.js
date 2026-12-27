@@ -106,6 +106,17 @@ export function upgrade(o, ships) {
     const fixed = localStep(kharuun, 5, ['cut', 'rigged']);
     if (plain(kharuun.act2)) fixed.act2 = localStep(kharuun.act2, 6, ['deal', 'fight']);
     else delete fixed.act2;
+    if (plain(kharuun.act3)) {
+      const a = localStep(kharuun.act3, 6, ['local', 'shared', 'meter']);
+      for (const k of ['evidence','samples']) if (a[k] != null && (!Number.isInteger(a[k]) || a[k] < 0 || a[k] > 7)) delete a[k];
+      if (a.field != null && ![1,3,4].includes(a.field)) delete a.field;
+      if (a.step===2 && a.evidence===7) a.step=3;
+      if (a.step>=3 && a.evidence!==7) a.step=2;
+      if (a.step>=5 && !a.choice) a.step=4;
+      if (a.field===3 && a.samples!==7) a.field=1;
+      if (a.field === 1 && a.samples === 7) a.field = 3;
+      fixed.act3 = a;
+    } else delete fixed.act3;
     if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);
     s.flags.kharuun = fixed;
     // The existing acquisition flag stays readable by earlier format-2 builds.

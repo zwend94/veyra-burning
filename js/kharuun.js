@@ -6,6 +6,8 @@ import { roots, addProvider, setFloor } from './world.js';
 import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
 import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
+import { createAct3 } from './khact3.js';
+import { REACH_SITES as REACH } from './khreach-data.js';
 import { createAct2 } from './khact2.js';
 import { enterRover, removeVehicle } from './player.js';
 import { makeOwnedGround, recallOwnedGround } from './ground.js';
@@ -16,7 +18,7 @@ import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
-let boxes = [], scene = null, story = null, act2 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
+let boxes = [], scene = null, story = null, act2 = null, act3 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor;
 
@@ -65,7 +67,7 @@ export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
 
 function chart() {
-  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap]].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
+  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap], ['reach','Forgotten Reach','The Wind Ledger and its ancient stone courts.', REACH.square]].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
   return { places, geo: { ground: kharuunGround(), roads: ROADS, mesas: MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) } };
@@ -81,6 +83,8 @@ function regions() {
     place('ashwater', 'Ashwater', 'A frontier spaceport on a thirsty world.', kp.clone(), kp, spawn(), 909),
     place('wells', 'Verdant Wells', 'Terraced farms fed by one spring, and the steward who counts the water.',
       V3(SITES.wells.x, 0, SITES.wells.z), V3(SITES.wpad.x, 0, SITES.wpad.z), V3(SITES.wspawn.x, 0, SITES.wspawn.z), 910),
+    place('reach', 'Forgotten Reach', 'Wind Ledger keepers, survey records and old stone under the dunes.',
+      V3(REACH.square.x,0,REACH.square.z),V3(REACH.pad.x,0,REACH.pad.z),V3(REACH.spawn.x,0,REACH.spawn.z),911),
   ];
 }
 
@@ -112,27 +116,27 @@ export function ensureBuilt() {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   });
   removeFloor = setFloor('kharuun', height);
-  act2 = createAct2(); story = createStory({ hadda: () => act2?.hadda() });
+  act2 = createAct2(); act3 = createAct3(); story = createStory({ hadda: () => act3?.hadda() || act2?.hadda() });
   const F = G.flags.kharuun ||= { step: 0 };
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
   removeBoxes(); removeFloor();
-  story?.dispose(); story = null; act2?.dispose(); act2 = null; scene?.dispose(); scene = null; boxes = [];
+  story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
   if (!built) return;
   scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-  story.update(dt); act2.update(dt);
+  story.update(dt); act2.update(dt); act3.update(dt);
   const F = G.flags.kharuun;
   if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
   syncRoverPrompts();
 }
 // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
 export function relight(env, lights, scene3, low) { return built ? scene.light(env, lights, scene3, low) : 1; }
-export function objective() { return built ? story.objective() || act2.objective() : null; }
-export function marker() { return built ? story.marker() || act2.marker() : null; }
+export function objective() { return built ? story.objective() || act2.objective() || act3.objective() : null; }
+export function marker() { return built ? story.marker() || act2.marker() || act3.marker() : null; }
 export function lamps() { return scene ? scene.lamps : []; }

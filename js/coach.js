@@ -2,6 +2,7 @@
 // player has shown they can do it. Pure logic: main.js says what is true now and what the player just did; G.flags.tips
 // (saved) keeps 'done' for a tip shown and mastered or dismissed, or how many times it has been shown without either.
 import { G } from './core.js';
+import { aimKeyLabel } from './input.js';
 
 const LIFE = 16;     // seconds a tip stays up when nothing ends it sooner
 const AGAIN = 2;     // a tip that asks for something the player has not done yet comes back once more, later
@@ -52,7 +53,7 @@ let cur = null, left = 0, wait = 0, seen = {};
 const state = () => (G.flags.tips ||= {});
 const open = t => { const v = state()[t.id]; return v !== 'done' && (v | 0) < (t.info ? 1 : AGAIN); };
 const close = (t, master) => { const s = state(); if (master || t.info) s[t.id] = 'done'; cur = null; wait = GAP; };
-const words = (t, device) => (typeof t.text === 'function' ? t.text() : t.text[device] || t.text.keys);
+const words = (t, device) => { const rows = typeof t.text === 'function' ? t.text() : t.text[device] || t.text.keys; return device === 'keys' ? rows.map(([k,v]) => [k === 'Right button' && v === 'Aim' ? 'Right button / ' + aimKeyLabel() : k, v]) : rows; };
 
 // The tip to draw now, or null: { id, keys: [[key, what]...], lit }
 export function coachTick(dt, c, device = 'keys') {

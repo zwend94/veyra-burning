@@ -10,7 +10,7 @@ Separate owner-authorized `feature/asset-library` branch, started at verified ma
 
 ## Pickup contracts
 
-Y-up, metres, floor-level origin for characters/interiors, +Z character/storefront orientation and -Z ship orientation. The original standard GLBs are portable and single-contained. This project's loader is deliberately not a generic third-party GLB importer: accepts only bounded embedded-buffer indexed triangles, two vertex-color materials, and supported transforms/animation. No remote references, skins, compressed meshes, morphs or embedded textures. The two WebP color maps are loaded separately. The library service fetches on demand, shares cached geometry across simultaneous instances and disposes it on last release; the showrooms swap and recycle sets. Consumers own game collision, ship specs, nav, LOD distances and animation mixers.
+Y-up, metres, floor-level origin for characters/interiors, +Z character/storefront orientation and -Z ship orientation. The original standard GLBs are portable and single-contained. This project's loader is deliberately not a generic third-party GLB importer: accepts only bounded embedded-buffer indexed triangles, up to three vertex-color materials, float or normalized 16-bit vertex colour, optional normals (none means flat shading), and supported transforms/animation. No remote references, skins, compressed meshes, morphs or embedded textures. The two WebP color maps are loaded separately. The library service fetches on demand, shares cached geometry across simultaneous instances and disposes it on last release; the showrooms swap and recycle sets. Consumers own game collision, ship specs, nav, LOD distances and animation mixers.
 
 ```js
 import { acquireAsset } from './asset-library.js';
@@ -45,3 +45,63 @@ Observed: all 11 files and 544,004 payload bytes validated; 9 original GLBs and 
 3. For a later main-scene integration, inspect same-pose baseline and candidate street/bridge/flight images at all quality levels, test collision/controls/free travel and call `VB_HARDWARE=1 node tests/budget.cjs phone` and `VB_HARDWARE=1 node tests/budget.cjs desktop` without changing ceilings. Retain procedural fallbacks and change main-game credits only in the integrated PR. Exit/cancel unloads the showroom GLBs; deleting the isolated page removes this demo without changing gameplay.
 
 This PR is an asset and isolated composition checkpoint, not release approval or any automatic dependency merge.
+
+## Phase 2: reusable asset families (branch `feature/asset-fidelity-phase-2`)
+
+Workbench only. No gameplay, save, collision or live-prologue code changed; the prologue still draws its procedural bridge. The one shared file the live game uses, `js/asset-library.js`, only accepts more than before.
+
+### Pipeline
+
+1. **Shape.** Props with bevelled or swept forms start as Claude 3D Builds (Partdown) designs: `tools/cad/generate.py` writes `tools/cad/designs/`, one part per colour role. Ship shells, architecture and settlement pieces use `tools/asset-shapes.mjs`, because single faces cost two triangles and a solid modeller cannot make them.
+2. **Export.** 3D Builds exports STEP, STL, 3MF and DXF, **not GLB**, and STL carries no colour. One STL per role is committed under `tools/cad/stl/`. Rebuilding those STL files needs the 3D Builds kernel, which is not in this repository; everything after them runs with Node alone.
+3. **Convert.** `tools/build-cad-assets.mjs` turns millimetres, Z up into metres, Y up, colours each role, bakes a height shade and adds screen readouts and the hologram.
+4. **Register.** `tools/asset-registry.mjs` holds id, path and use; the manifest adds bytes, hash, bounds, collision box and level of detail.
+
+```
+node tools/build-asset-library.mjs && node tools/build-cad-assets.mjs && node tools/build-bridge-assets.mjs && node tools/build-kit-assets.mjs && node tools/update-asset-manifest.mjs
+```
+
+`tools/asset-profile.mjs` is the one GLB writer. The nine earlier models kept their bytes when it was split out; `horizon-bridge` is now built by `tools/build-bridge-assets.mjs`.
+
+### Models
+
+| Family | Id | Triangles | Bytes | Source |
+|---|---|---|---|---|
+| architecture | `facade-bay` | 344 | 11,316 | shape kit |
+| architecture | `facade-bay-shop` | 406 | 12,588 | shape kit |
+| architecture | `skywalk-span` | 384 | 11,188 | shape kit |
+| architecture | `storefront-provisions` | 174 | 7,612 | shape kit |
+| consoles | `command-console` | 1,004 | 40,172 | 3D Builds |
+| consoles | `holo-table` | 766 | 20,172 | 3D Builds |
+| consoles | `station-compact` | 252 | 12,404 | 3D Builds |
+| consoles | `station-helm` | 294 | 13,964 | 3D Builds |
+| consoles | `station-twin` | 318 | 14,752 | 3D Builds |
+| furniture | `cargo-crate` | 156 | 8,220 | 3D Builds |
+| furniture | `command-chair` | 260 | 11,740 | 3D Builds |
+| industrial | `pump-skid` | 556 | 20,620 | 3D Builds |
+| kharuun | `kharuun-condenser` | 370 | 10,872 | shape kit |
+| kharuun | `kharuun-hab` | 192 | 6,612 | shape kit |
+| kharuun | `kharuun-scrub` | 356 | 9,672 | shape kit |
+| kharuun | `kharuun-stall` | 545 | 12,980 | shape kit |
+| lighting | `deck-lamp` | 176 | 6,168 | shape kit |
+| spacecraft-interiors | `bridge-dressing` | 2,322 | 53,484 | shape kit |
+| spacecraft-interiors | `bulkhead-door` | 214 | 12,036 | shape kit |
+| spacecraft-interiors | `corridor-section` | 284 | 10,192 | shape kit |
+| spacecraft-interiors | `horizon-bridge` | 950 | 29,980 | shape kit |
+
+**Conventions.** Metres, +Y up, fronts +Z (the bridge shell views toward -Z), origin on the floor at the middle. `skywalk-span` has its deck top at y=0. No UVs or textures. Each manifest collision box is the model's bounds; shells, the corridor, the door, the span and the scrub have `none`, so their consumer builds its own. The only level-of-detail pair is the hero `command-console` and the three stations.
+
+**Animation.** `bulkhead-door` has a `Cycle` clip that moves two leaf nodes.
+
+### Budgets
+
+Every set stays inside the existing workbench ceilings (10,000 model triangles, 24 draws, 350 KiB). The bridge: 9,272 triangles, 20 draws, 303,266 bytes; before it was 7,200, 16 and 314,638. The two characters are 5,904 of those triangles, which is why the furnishings are one baked file.
+
+### Characters (investigated, nothing downloaded)
+
+The profile rejects skinned meshes, and CAD solids have no skeleton, so no character changed. Candidates read on 2026-12-27: Quaternius [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) (CC0, humanoid rig, glTF, the page says about 13,000 triangles on average) and [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) (CC0, part of it free). Using them needs skin support in the loader, a triangle reduction, and a check against the Valech bible; verify the free archive and its licence file before adding anything.
+
+### Not verified
+
+- A physical phone or GPU: every capture here is software WebGL, so there is no frame-time figure.
+- Integration into the live game, including a camera-safe swap of the prologue bridge.
