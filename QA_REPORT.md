@@ -1,5 +1,11 @@
 # QA report
 
+## Elyndra playable planetary checkpoint — 2026-12-27
+
+Branch `feature/elyndra-development` reconciled with main `f9e8b50` (#79–82). `node tests/suite.cjs --tier=1 node- --json`: **46/46 passed**, 71.998 s, no unavailable/uncompleted/failed/retried jobs; no baseline updates. New `node tests/elyndra.mjs` assembles actual geometry and registrations, verifies six dry pads, spawn/merchant/NPC/research points, the dry collision body walk on the overwater floating observatory and through submerged pressure passage, scoped orbital docks, travel registration, all four acts by actual registered callbacks, final choice, reward, repeatable survey guard, residence/companion and format-2 round trip and unload/reload cleanup. Isolated maximum visible static terrain/region triangles 91,026, six minimum static draw calls and 279 collision boxes; not total GPU/frame/heap acceptance. Existing budgets and thresholds unchanged.
+
+**Outstanding**: `node tests/elyndra.cjs` and `node tests/elyndra.cjs phone`, full through-input interplanetary round trips, orbit operations and dock/ship recall, mobile touch and portrait/landscape, screenshots and physical device budgets. Browser executable is missing (`/usr/bin/chromium` wrapper points to absent `/usr/lib/chromium/chromium`; Playwright cache absent); no repeated failed installation attempts. Fixture syntax checked only. Full Tier 3 and both hardware-backed `node tests/budget.cjs phone`/`desktop` (existing thresholds) plus Elyndra-specific surface/orbit scenes remain acceptance gates. No merge/deploy authorized. Compact six-region implementation is not commercial-scale art or full environmental depth. See [Elyndra checkpoint](docs/ELYNDRA.md).
+
 ## Four-PR release integration (2026-12-27)
 
 - Owner approved ordered squash merges #79, #80, #81, #82. Tested exact combined implementation tree `c2d4cb8b5caf7de31977b2ddedc73416aeafdb46` on original main `efb7078`, with conflicts limited to additive documentation. `node tests/suite.cjs --tier=1 node- --json`: **45/45 passed** in 66.279s; zero failed, incomplete, timed-out attempts or baseline updates. Final release metadata is documentation-only. This corroborates the independent branch regression results below.

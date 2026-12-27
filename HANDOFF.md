@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Elyndra development (milestone 10, parallel owner authorization)
+
+`feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+
 ## Approved four-PR release checkpoint (#79–#82)
 
 Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.

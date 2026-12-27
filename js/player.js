@@ -211,7 +211,7 @@ function leave() {
   if (!ok) P.body.p.set(v.pos.x, v.box.y1 + .1, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
 }
 function tryLand() {
-  const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
+  const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (surfaceFor(G.zone)?.landable?.(v.pos.x,v.pos.z,g) === false) return ui.toast('Find a dry marked landing area.', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
 }
 export const canDock = pl => dockDecision(pl, G).ok;

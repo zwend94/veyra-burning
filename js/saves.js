@@ -1,4 +1,5 @@
 import { cleanSimRecords } from './zenith-sim.js';
+import { cleanElyndra } from './elyndra-data.js';
 // Three save slots in localStorage, format 2: reading, checking, backups and recovery. Pure logic, no engine imports; main.js says what a save holds.
 // Keep the format number at 2 and only add optional fields: builds already in use refuse any other number, and their players would lose the slot from view.
 import { cleanMods, cleanFleet } from './fleet.js';
@@ -12,7 +13,7 @@ import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
@@ -125,6 +126,7 @@ export function upgrade(o, ships) {
     if (fixed.rover === true) claimGround(s.flags, 'kharuun', 'dustrunner', 'rover');
     if (groundRecord(s.flags, 'kharuun', 'dustrunner')?.type === 'rover') fixed.rover = true;
   }
+  if (plain(s.flags?.elyndra)) { const e=cleanElyndra(s.flags.elyndra); if ('ground' in e) e.ground=cleanGroundRecords(e.ground); s.flags.elyndra=e; }
   if (plain(s.flags?.veyra) && 'ground' in s.flags.veyra) s.flags.veyra = {...s.flags.veyra,ground:cleanGroundRecords(s.flags.veyra.ground)};
   for (const f of ['upgrades', 'cargo']) if (s[f]) s[f] = Object.fromEntries(Object.entries(s[f]).filter(([, v]) => Number.isFinite(v)));
   if ('heat' in s) { if (Number.isFinite(s.heat)) s.heat = Math.max(0, Math.min(5, s.heat)); else delete s.heat; } // wanted level: optional, and not worth losing a save over

@@ -237,7 +237,7 @@ This table is the current owner-approved order. The original amendments are pres
 | 7 | Complete Veyra’s campaign and underground storyline | Phase 3 and [Underground campaign](docs/UNDERGROUND_CAMPAIGN.md) |
 | 8 | Complete Kharuun’s regions, orbit and independent campaign | [Kharuun](docs/KHARUUN.md) |
 | 9 | Complete first-time player experience refinement | [First-time player experience](#major-first-time-player-experience-overhaul) and Phase 8 |
-| 10 | Develop Elyndra, its orbit and independent campaign | [Universe scope](#universe-scope-owner-2026-12-26) |
+| 10 | Develop Elyndra, its orbit and independent campaign | [Universe scope](#universe-scope-owner-2026-12-26); [playable checkpoint and remaining scope](docs/ELYNDRA.md) |
 | 11 | Complete remaining core gameplay systems, including advanced metropolitan features | Remaining work in Phases 4, 6, 7, 8 and 9; [metropolis](#veyra-vertical-metropolis-deferred) |
 | 12 | Develop The Convergence | [Universe scope](#universe-scope-owner-2026-12-26) |
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
@@ -282,7 +282,7 @@ Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3
 
 ## Universe scope (owner, 2026-12-26)
 
-Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-driven, open-world space-fantasy RPG universe. Three planets, each with its own orbit, identity, independent campaign, regional activities and real links to the shared RPG systems, are the initial scope, not an architectural limit. Original IP, established lore and the approved art direction are kept throughout. Direction only: nothing below is authorized for implementation until its place in the master sequence comes up.
+Replaces "Phase 10: Two more worlds". Veyra Burning is an extensible, narrative-driven, open-world space-fantasy RPG universe. Three planets, each with its own orbit, identity, independent campaign, regional activities and real links to the shared RPG systems, are the initial scope, not an architectural limit. Original IP, established lore and the approved art direction are kept throughout. Direction only unless explicitly authorized by the owner. On 2026-12-27 the owner authorized parallel planetary development including step 10, while preserving technical and release gates.
 
 **Veyra** (civilization, political power, inequality, industry, urban conflict). Keeps Act I (the eight chapters), Act II "After the Fire", Act III "The Quiet War", the underground campaign, the faction campaigns, companion and relationship stories, and every existing district, interior, settlement and orbital place. Acts II and III stay on Veyra. Its orbit is to be completed with distinct faction facilities, commercial stations, shipyards, civilian traffic, salvage, explorable interiors and space activities.
 
