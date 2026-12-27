@@ -55,10 +55,14 @@ export const WILD_PLACES = Object.freeze([
 export const FRONTIER_PLACES = Object.freeze([
   p('cargo-crate', 412, -375, 1, {range:140}),
   p('glass-outcrop', 490, -390, 0, {range:180}),
+  p('glass-expanse-salvage', 498, -390, 1, {solid:false,range:130}),
   p('pump-skid', 1158, -142, 0, {range:150}),
+  p('redscar-wash-gauge', 1165, -142, 2, {solid:false,range:130}),
+  p('kharuun-field-surveyor', 1092, -148, 1, {solid:false,clip:'Consult',range:90}),
   p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
   p('cargo-crate', 507,410, 2, {range:140}),
-  p('pump-skid', 582,405, 1, {range:150})
+  p('pump-skid', 582,405, 1, {range:150}),
+  p('irongrave-verifier-desk', 590,405, 2, {solid:false,range:130})
 ]);
 export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES]);
 

@@ -3,6 +3,30 @@
 // casts and cinematic controls below use ordinary game input.
 const path=require('node:path'), mode=process.argv[2]||'sanctuary',touch=process.argv.includes('touch');
 require('./lib.cjs').run(async p=>{
+  if(touch)await p.evaluate(()=>{
+    // Drive the actual on-screen stick/look and buttons (no keyboard
+    // substitution on coarse-pointer fixtures). Pilot provides navigation,
+    // the DOM touch controls provide all movement and look values.
+    const stick=document.querySelector('#tl-stick'),look=document.querySelector('#tl-look'),held={},keys={KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]},buttons={ShiftLeft:'boost',ShiftRight:'boost',Space:'jump',KeyC:'down'},original=B.key;
+    let moving=false, origin=null; const events={start:0,move:0,look:0};
+    const send=(el,type,id,x,y)=>{const t=new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],changedTouches:[t]}));};
+    const center=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];};
+    const button=(act,on)=>{const el=document.querySelector('[data-act="'+act+'"]');if(!el)return;const [x,y]=center(el);send(el,on?'touchstart':'touchend',20+['boost','jump','down','fire','aim'].indexOf(act),x,y);};
+    B.key=(k,on)=>{
+      if(on===!!held[k])return;held[k]=on;
+      if(buttons[k]){button(buttons[k],on);return;}if(!keys[k])return original(k,on);
+      let x=0,y=0;for(const [key,d] of Object.entries(keys))if(held[key]){x+=d[0];y+=d[1];}
+      if(x||y){if(!moving){origin=center(stick);moving=true;send(stick,'touchstart',10,...origin);events.start++;}
+        send(stick,'touchmove',10,origin[0]+x*46,origin[1]+y*46);events.move++;
+      }else if(moving){send(stick,'touchend',10,...origin);moving=false;origin=null;}
+    };
+    B.look=(dx,dy)=>{
+      const [x,y]=center(look),n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/220));
+      for(let i=0;i<n;i++){send(look,'touchstart',11,x,y);send(look,'touchmove',11,x+dx/(2.4*n),y+dy/(2.4*n));send(look,'touchend',11,x,y);events.look++;}
+    };
+    B.mouse=(b,on)=>button(b===0?'fire':'aim',on);
+    window.ACT1_TOUCH_INPUTS=events;
+  });
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
   const stage=async(n,step,inner,place)=> {
     await p.evaluate(async ({n,step,inner,place})=>{
@@ -87,6 +111,7 @@ require('./lib.cjs').run(async p=>{
     p.ok(before.one&&before.rig==='bolster'&&before.npcs.length===0,'one original projected actor, no accidental anchor NPCs');
     await action('KeyE','act');await p.getByRole('button',{name:'Skip cinematic',exact:true}).waitFor({timeout:5000});
     await p.sim(.5);await p.shot('act1-malek-audience-'+(touch?'touch':'desktop'));
+    await p.getByRole('button',{name:'Hear him out',exact:true}).click();await p.sim(1.2);await p.shot('act1-malek-portrait-'+(touch?'touch':'desktop'));
     await p.getByRole('button',{name:'Skip cinematic',exact:true}).click();await p.waitForTimeout(250);
     p.ok((await state()).act1.malek===undefined,'skip does not decide the story choice');
     await p.sim(.2);await requireWalk(/Answer private transmission/,3.9,25);await action('KeyE','act');
@@ -121,4 +146,5 @@ require('./lib.cjs').run(async p=>{
     await stage(5,2,{forbiddenStep:1,evidence:undefined},'sump');await requireWalk(/Talk to Moth/,3.4,100);await action('KeyE','act');await say(/Give the witnesses/);
     p.ok((await state()).story===6&&(await state()).act1.evidence==='witnesses','Moth’s witness choice uses real NPC and advances original chapter');
   }else throw Error('unknown Act I fixture '+mode);
+  if(touch){const e=await p.evaluate(()=>ACT1_TOUCH_INPUTS);console.log('TOUCH MOVEMENT',JSON.stringify(e));p.ok(e.start>0&&e.move>0&&e.look>0,'actual touchscreen movement stick and drag camera input were exercised');}
 },touch?{touch:true,w:844,h:390}:{w:960,h:540}).catch(e=>{console.log(e);process.exit(1);});

@@ -110,6 +110,23 @@ window.PILOT = (async () => {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
+      // New authored Hush puzzles route through the real doorway, then
+      // use the same relative aim and cast input as an ordinary player.
+      if(same && /^(Face the bowl.*Push|Sound a Tacet training post|Face the sounding bowl)/i.test(txt)){
+        fire(false);aim(false);free();
+        if(/Enter the training court|Return through the training door/i.test(m.label)){
+          await walk(()=>m.pos,()=>flat(P.pos,m.pos)<1.5,45);return;
+        }
+        if(flat(P.pos,m.pos)>9)await walk(()=>m.pos,()=>flat(P.pos,m.pos)<8,45);
+        if(flat(P.pos,m.pos)<1.3){B.key('KeyS',true);await tick(.45);B.key('KeyS',false);return;}
+        const dx=m.pos.x-P.pos.x,dz=m.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),d=B.ang(P.camYaw,target);
+        B.look(-d/(.0022*G.sens),0); await tick(.1);
+        if(P.focus>=30)await press(/Face the sounding bowl/i.test(txt)?'KeyR':'KeyF');
+        else await tick(.7);return;
+      }
+      if(same && /Enter the archive wing/i.test(m.label)){
+        fire(false);aim(false);free();await walk(()=>m.pos,()=>flat(P.pos,m.pos)<1.5,45);return;
+      }
       if(same && /^(Draw the ribbon|Hold Aim to practise)/i.test(txt)){
         fire(false);aim(false);free();if(flat(P.pos,m.pos)>10)await walk(()=>m.pos,()=>flat(P.pos,m.pos)<9,30);
         if(P.weapon!==3){await press('Digit4');await tick(.35);return;}

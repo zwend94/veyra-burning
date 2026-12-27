@@ -49,5 +49,19 @@ lib.run(async p => {
     p.ok(result.equipped&&result.weapon===3&&result.drawn>.9&&result.form===id&&result.front>0&&result.practice===1&&result.color==='copper',id+' draws and strikes through '+(touch?'touch':'mouse'));
     p.ok(result.extra===(id==='duet') && (id==='counterpoise'?result.rear>0:result.rear===0),id+' uses its own rig and directional coverage');
     await p.shot('blade-form-'+id+(touch?'-touch':'-desktop'));
+    if(!touch){
+      // Supplement the ordinary swing evidence with a direct, labeled
+      // inspection camera on the actual equipped gameplay rig, not a
+      // standalone showroom model. The input and hit assertions are above.
+      const camera=await p.evaluate(()=>{
+        const {P,cam}=VB,V=P.pos.constructor,from=cam.position.toArray(),q=cam.quaternion.toArray(),fov=cam.fov;
+        const world=P.rig.getWorldPosition(new V()),yaw=P.rig.rotation.y;
+        cam.position.copy(world).add(new V(Math.sin(yaw)*2.7+Math.cos(yaw)*.9,1.4,Math.cos(yaw)*2.7-Math.sin(yaw)*.9));
+        cam.lookAt(world.clone().add(new V(0,.99,0)));cam.fov=40;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+        return {from,q,fov};
+      });
+      await p.shot('blade-form-'+id+'-inspection-desktop');
+      await p.evaluate(({from,q,fov})=>{const c=VB.cam;c.position.fromArray(from);c.quaternion.fromArray(q);c.fov=fov;c.updateProjectionMatrix();c.updateMatrixWorld();},camera);
+    }
   }
 },touch?{touch:true,w:844,h:390}:{w:960,h:540}).catch(e=>{console.log(e);process.exit(1);});

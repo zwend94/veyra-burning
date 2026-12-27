@@ -2,7 +2,7 @@
 
 Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](../HANDOFF.md). Select only the relevant specification; refer to [roadmap](../ROADMAP.md) for order and [QA](../QA_REPORT.md) for evidence. Source, exact Git/host evidence and owner-approved canon decide discrepancies. History/archives retain old evidence, not live instructions.
 
-**Inventory:** 84 Markdown documents including this index, from recursively enumerated tracked files on 586a4cf plus this consolidation additions.
+**Inventory:** 84 Markdown documents at the original consolidation checkpoint; subsequent scoped additions are indexed below.
 
 ## Agent role definitions (read only when delegated)
 
@@ -39,10 +39,12 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
 - [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)
+- [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
 - [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
 - [docs/CHANDRA.md](CHANDRA.md)
 - [docs/COMMERCIAL_STRATEGY.md](COMMERCIAL_STRATEGY.md)
+- [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
 - [docs/DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md)
 - [docs/ELYNDRA.md](ELYNDRA.md)
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
@@ -57,6 +59,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/LIVING_RPG.md](LIVING_RPG.md)
 - [docs/METROPOLIS.md](METROPOLIS.md)
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
+- [docs/PLUGIN_CAPABILITIES.md](PLUGIN_CAPABILITIES.md)
 - [docs/PROLOGUE_HANDOFF.md](PROLOGUE_HANDOFF.md)
 - [docs/ROADMAP_REQUIREMENTS.md](ROADMAP_REQUIREMENTS.md)
 - [docs/SENTRY_RUNTIME.md](SENTRY_RUNTIME.md)
@@ -102,6 +105,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/lore/FACTIONS.md](lore/FACTIONS.md)
 - [docs/lore/GALACTIC.md](lore/GALACTIC.md)
 - [docs/lore/HISTORY.md](lore/HISTORY.md)
+- [docs/lore/MALEK.md](lore/MALEK.md)
 - [docs/lore/KHARUUN.md](lore/KHARUUN.md)
 - [docs/lore/SECRETS.md](lore/SECRETS.md)
 - [docs/lore/STORY.md](lore/STORY.md)
