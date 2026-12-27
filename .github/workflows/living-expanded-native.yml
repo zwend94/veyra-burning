@@ -1,0 +1,75 @@
+name: Living expanded Veyra/native exact runtime acceptance (review only)
+on:
+  push:
+    branches: [audit/living-final-native-evidence]
+permissions:
+  contents: read
+jobs:
+  resource:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H, tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          node tests/budget.cjs "$VIEW"
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: living-expanded-resource-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  local:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H, tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          node tests/local-counter-context.mjs
+          node tests/interior-service-rounds.mjs
+          node tests/civilian-depth.mjs
+          set +e
+          node tests/local-counter-context.cjs "$VIEW"
+          LOCAL=$?
+          node tests/local-crowd-routines.cjs "$VIEW"
+          ROUTES=$?
+          echo "LOCAL_COUNTER=$LOCAL LOCAL_ROUNDS=$ROUTES"
+          test "$LOCAL" -eq 0 && test "$ROUTES" -eq 0
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: living-expanded-local-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
