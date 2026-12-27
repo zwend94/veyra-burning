@@ -11,6 +11,7 @@ import {note,CODEX} from './journal.js';
 import {grant,spend} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
 import {registerMerchant} from './merchants.js';
+import {registerMarket} from './economy.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {zoneRoot} from './world.js';
 import {HZONE,HORBIT,POINTS,CHOICES,cleanHabes,act,height} from './habes-data.js';
@@ -28,9 +29,12 @@ registerResidence({id:RESIDENCE,zone:HZONE,name:'Glassmere Garden Residence',pri
 registerResidence({id:'habes-silverfall-suite',zone:HZONE,name:'Silverfall Overlook Suite',price:2600,blurb:'An independent hill retreat beside the waterfall. Its sealed lockers use the shared stash.'});
 registerResidence({id:'habes-tessivar-berth',zone:HZONE,name:'Tessivar Coastal Residence',price:2100,blurb:'A quiet room near the passenger quay, independent of house membership.'});
 const QUAY='habes-quay-stores';
-registerMerchant({id:SHOP,who:SHOP,name:'Glassmere Atelier',spec:'boutique',place:'glassmere',zone:HZONE,world:HZONE,spot:point('market').toArray(),faction:'traders',mul:1.08,purse:1600,buys:['apparel','food','drink','medical','component','material','collectible'],stock:[['glass_candy',5],['sunfruit',5],['bitterleaf',6],['weave_fibre',8],['coag_spray',3]]});
-registerMerchant({id:QUAY,who:QUAY,name:'Tessivar Passenger Stores',spec:'general',place:'tessivar-quay',zone:HZONE,world:HZONE,spot:point('tessivar').clone().add(V3(0,0,8)).toArray(),faction:'traders',mul:1.02,purse:1400,buys:['material','utility','food','drink','component'],stock:[['repair_kit',4],['night_coffee',4],['compass_pie',4],['circuit',4],['dock_resin',6]],services:['repair','craft']});
-registerMerchant({id:'habes-aulren-garden',who:'habes-aulren-garden',name:'Aulren Public Garden Supply',spec:'general',place:'aulren-terrace',zone:HZONE,world:HZONE,spot:point('aulrenMarket').toArray(),faction:'traders',mul:1,purse:1000,buys:['food','medical','material'],stock:[['botanicals',8],['bitterleaf',6],['sunfruit',6],['weave_fibre',5]],services:[]});
+registerMarket({who:SHOP,world:HZONE,zone:HZONE,place:'glassmere',name:'Glassmere Atelier',mul:{silk:1.27,spice:1.16,lumen:1.22}});
+registerMarket({who:QUAY,world:HZONE,zone:HZONE,place:'tessivar-quay',name:'Tessivar Passenger Stores',mul:{coolant:.82,filters:.95,medgel:1.12}});
+registerMarket({who:'habes-aulren-garden',world:HZONE,zone:HZONE,place:'aulren-terrace',name:'Aulren Public Garden Supply',mul:{saltroot:.8,silk:.9,medgel:1.02}});
+registerMerchant({id:SHOP,who:SHOP,name:'Glassmere Atelier',spec:'boutique',goods:true,place:'glassmere',zone:HZONE,world:HZONE,spot:point('market').toArray(),faction:'traders',mul:1.08,purse:1600,buys:['apparel','food','drink','medical','component','material','collectible'],stock:[['glass_candy',5],['sunfruit',5],['bitterleaf',6],['weave_fibre',8],['coag_spray',3]]});
+registerMerchant({id:QUAY,who:QUAY,name:'Tessivar Passenger Stores',spec:'general',goods:true,place:'tessivar-quay',zone:HZONE,world:HZONE,spot:point('tessivar').clone().add(V3(0,0,8)).toArray(),faction:'traders',mul:1.02,purse:1400,buys:['material','utility','food','drink','component'],stock:[['repair_kit',4],['night_coffee',4],['compass_pie',4],['circuit',4],['dock_resin',6]],services:['repair','craft']});
+registerMerchant({id:'habes-aulren-garden',who:'habes-aulren-garden',name:'Aulren Public Garden Supply',spec:'general',goods:true,place:'aulren-terrace',zone:HZONE,world:HZONE,spot:point('aulrenMarket').toArray(),faction:'traders',mul:1,purse:1000,buys:['food','medical','material'],stock:[['botanicals',8],['bitterleaf',6],['sunfruit',6],['weave_fibre',5]],services:[]});
 registerMerchant({id:'habes-quiet-isle-salon',who:'habes-quiet-isle-salon',name:'Quiet Isle Resort Stores',spec:'food',place:'quiet-isle',zone:HZONE,world:HZONE,spot:point('resortShop').toArray(),faction:'traders',mul:1.05,purse:900,buys:['food','drink','medical','apparel'],stock:[['sunfruit',6],['compass_pie',5],['bitterleaf',5],['culvert_tea',4]],services:['food']});
 Object.assign(CODEX,{
  habes:{id:'habes',cat:'places',title:'Habes',text:'A wealthy charter monarchy. The large houses maintain roads, reservoirs and passenger fleets. Any resident can petition the Crown; the question is whether it has to answer.'},

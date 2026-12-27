@@ -60,3 +60,14 @@ const p=planets.find(p=>p.id==='habes'),globe=createLocalGlobe(p.celestial.radiu
 assert.deepEqual(globe.material.uniforms.uMap.value.image.data,paintMap(p.celestial,256,color,write).data);
 let disposed=0;globe.material.uniforms.uMap.value.addEventListener('dispose',()=>disposed++);globe.material.dispose();globe.geometry.dispose();assert.equal(disposed,1);
 console.log('Five unique map palettes, shared local map, bounded remote cache and texture disposal verified.');
+
+// Actual native commodity markets reuse the one existing shared registry and hold.
+const E=await import('../js/economy.js'),C=await import('../js/commerce.js'),R=await import('../js/rpg.js'),O=await import('../js/orbitmarket.js'),{G}=await import('../js/core.js'),{merchant}=await import('../js/merchants.js');
+assert.equal(E.worldMarkets('veyra').length,6);assert.equal(O.layout().stalls.length,6);assert.equal(O.board({}).length,6);
+for(const id of ['kharuun','elyndra','chandra','habes']){const rows=E.worldMarkets(id);assert.ok(rows.length>=2,id+' has distinct native commodity markets');for(const m of rows){assert.equal(merchant(m.who).goods,true);assert.equal(merchant(m.who).zone,m.zone);assert.equal(E.marketAt(m.place,m.zone).who,m.who);assert.ok(!Object.hasOwn(m.mul,'quiet'),'protected quiet glass is never added to native commodity stock');}}
+assert.equal(E.marketAt('glass','kharuun').who,'glass_supply');assert.equal(E.marketAt('glass','city'),undefined);assert.equal(E.marketAt('canopy','city').who,'ngozi');assert.equal(E.marketAt('cinder','space').who,'trader');
+Object.assign(G,{zone:'kharuun',flags:structuredClone(flags),credits:1000,cargo:{},mods:[],story:8,ship:'kestrel',fleet:{}});R.rpgLoad(undefined);
+const buy=C.listing('glass_supply').find(q=>q.key==='lumen');assert.ok(buy?.max>=1);assert.ok(C.buy('glass_supply','lumen',1).ok);assert.equal(G.cargo.lumen,1);const paid=1000-G.credits;assert.ok(paid>0);
+E.see(G.flags,'glass_supply');assert.ok(disk.write(2,{v:2,story:G.story,last:'glass',lastZone:'kharuun',flags:G.flags,cargo:G.cargo,ship:G.ship,credits:G.credits}));const transported=disk.read(2);assert.equal(transported.cargo.lumen,1);assert.ok(E.seen(transported.flags).some(r=>r.who==='glass_supply'));
+Object.assign(G,{zone:'chandra',flags:transported.flags,cargo:transported.cargo,credits:transported.credits});const sold=C.sell('chandra-ceramics',{cargo:'lumen'},1);assert.ok(sold.ok&&sold.total>paid,'native transparent legal price spread');assert.equal(G.cargo.lumen||0,0);assert.ok(G.credits>1000);E.see(G.flags,'chandra-ceramics');assert.ok(E.seen(G.flags).some(r=>r.who==='chandra-ceramics'));
+console.log('Native markets: four world-specific commodity economies, scoped location lookup, unchanged Spindle six-stall layout, real cargo purchase/save/sale and price history.');

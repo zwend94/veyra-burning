@@ -10,6 +10,7 @@ import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padP
 import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {registerMerchant} from './merchants.js';
+import {registerMarket} from './economy.js';
 import {grant,spend} from './commerce.js';
 import {note,bump} from './journal.js';
 import {addXp} from './rpg.js';
@@ -29,7 +30,8 @@ let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,
 export function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
 const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,r=4)=>G.mode==='foot'&&G.zone===ELYNDRA&&G.player?.alive&&G.player.pos.distanceTo(V3(...p))<r;
 const LOCAL_STOCK={salvage:[['medkit',4],['repair_kit',5],['boost_charge',2],['circuit',8],['scrap',12]]};
-for(const r of REGIONS)registerMerchant({id:r.id+'-stores',name:r.name+' Stores',spec:r.kind==='salvage'?'salvage':'general',place:r.id,zone:ELYNDRA,world:ELYNDRA,spot:[r.x+17,r.y,r.z-10],faction:'traders',purse:750,mul:1.02,buys:['utility','material','salvage','component'],stock:LOCAL_STOCK[r.kind]||[['medkit',4],['repair_kit',3],['boost_charge',2],['circuit',4],['scrap',5]],services:['repair','craft']});
+const COMMODITIES={crownwater:{medgel:.9,lumen:1.18,silk:1.1},'verdant-reach':{medgel:1.2,filters:1.15,saltroot:1.05},'shattered-coast':{coolant:.82,lumen:.9,filters:1.12}};
+for(const r of REGIONS){if(COMMODITIES[r.id])registerMarket({who:r.id+'-stores',world:ELYNDRA,zone:ELYNDRA,place:r.id,name:r.name+' Stores',mul:COMMODITIES[r.id]});registerMerchant({id:r.id+'-stores',name:r.name+' Stores',spec:r.kind==='salvage'?'salvage':'general',goods:!!COMMODITIES[r.id],who:r.id+'-stores',place:r.id,zone:ELYNDRA,world:ELYNDRA,spot:[r.x+17,r.y,r.z-10],faction:'traders',purse:750,mul:1.02,buys:['utility','material','salvage','component'],stock:LOCAL_STOCK[r.kind]||[['medkit',4],['repair_kit',3],['boost_charge',2],['circuit',4],['scrap',5]],services:['repair','craft']});}
 const OWNER={planet:ELYNDRA,id:'tide-runner'},HOME={pos:[-10,8+ROVER.rest,25],yaw:0};
 registerGround(ELYNDRA,'tide-runner',{spec:{...ROVER,name:'Tiderunner',max:20,boost:32,bodyHeight:3.4},build:()=>buildRover(0x74a49a),support:(x,z)=>{const h=groundHeight(x,z);return h>1?h:NaN;},maxRise:.8,maxDrop:.9,animate:(v,s,dt)=>v.wheels.forEach(w=>w.rotation.x-=s*dt/WHEEL_R)});
 const leave={t:'Leave'};
