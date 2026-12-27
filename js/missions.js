@@ -14,6 +14,8 @@ import { createDeeps } from './deepslife.js';
 import { createDeepLife } from './deeplife.js';
 import { createUnderground } from './underground.js';
 import { ACT_I_END } from './veyra-campaign-state.js';
+import { freshAct1, revisedAct1, act1Label } from './act1-state.js';
+import { createAct1 } from './act1-campaign.js';
 import { createVeyraCampaign } from './veyra-campaign.js';
 import { createVeyraUnderground } from './veyra-underground.js';
 import { createQuests } from './quests.js';
@@ -168,15 +170,15 @@ const board = (text, o = {}) => step(text, {
 // Several steps kept under one step number, so a chapter can grow without changing what older saves mean.
 // How far it got is in G.flags[key]; each part is a checkpoint. o.end(true) runs when all are done, o.end(false) when interrupted
 const stages = (list, key, o = {}) => {
-  let i = 0; const c = () => list[i];
-  const s = { cp: true, get hot() { return c().hot; }, get fight() { return c().fight; }, get text() { return c().text; }, get hint() { return c().hint; }, marker: () => c().marker?.(), sub: () => c().sub?.() };
-  s.start = () => { s.failed = null; s.over = false; i = clamp(G.flags[key] | 0, 0, list.length - 1); c().start(); };
+  let i = 0; const c = () => list[i], state = o.state || (() => G.flags);
+  const s = { cp: true, get talk() { return c().talk; }, onTalk: () => c().onTalk?.(), get tag() { return c().tag; }, get hot() { return c().hot; }, get fight() { return c().fight; }, get text() { return c().text; }, get hint() { return c().hint; }, marker: () => c().marker?.(), sub: () => c().sub?.() };
+  s.start = () => { s.failed = null; s.over = false; i = clamp(state()[key] | 0, 0, list.length - 1); c().start(); };
   s.tick = dt => {
     const ok = c().tick(dt); s.failed = c().failed; if (s.failed || !ok) return false;
     if (i === list.length - 1) return (s.over = true);
-    c().end(); G.flags[key] = ++i; c().start(); audio.sfx('ui'); toast(c().text); G.api.save(); return false;
+    c().end(); state()[key] = ++i; c().start(); audio.sfx('ui'); toast(c().text); G.api.save(); return false;
   };
-  s.end = () => { c().end(); if (s.over) delete G.flags[key]; o.end?.(s.over); };
+  s.end = () => { c().end(); if (s.over) delete state()[key]; o.end?.(s.over); };
   return s;
 };
 // Spawn once the player is close, finish when every target is down. Targets taken away unbeaten (leaving the zone clears it) come back on return
@@ -225,6 +227,8 @@ const deadWeight = () => createDeadWeight({ step, stages, off, banner: (a, b) =>
 const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
+
+const act1 = createAct1({ step, stages, kill, choose, converse, toast, npcMark, uiOpen:()=>ui.isOpen(), callingMarker:()=>calling && cur(calling).marker?.() || {zone:'city',pos:sumpEdge(),label:'Tollo’s calling'}, callingText:()=>calling && cur(calling).text });
 
 const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
@@ -456,8 +460,9 @@ function advance(q, dt) {
 }
 function beginStory(at) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
-  story = def ? run(def, at) : null;
-  if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
+  const local = def && G.story < ACT_I_END && revisedAct1(G.flags) ? {...def,steps:()=>act1.wrap(G.story,def.steps())} : def;
+  story = local ? run(local, at) : null;
+  if (story) { ui.banner(act1Label(G.story,def.title,G.flags), `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
 }
 function finishStory() {
   const q = story; story = null;
@@ -920,7 +925,7 @@ function salvage() {
 const KEEPSAKES = ['reed_whistle', 'counting_cord', 'lamp_key'];
 function carry(k, id) { const t = k.tick; k.tick = dt => { const ok = t(dt); if (ok) R.addItem(id); return ok; }; return k; }
 const HUSH = [
-  { title: 'What the Noise Hides', reward: 600, ready: () => G.story >= 2 && !!G.api.place('hollow'),
+  { title: 'What the Noise Hides', reward: 600, ready: () => (G.story >= 2 || G.story >= 1 && revisedAct1(G.flags)) && !!G.api.place('hollow'),
     hail: () => { G.api.radio(...HUSH_LINES.hail); toast(HUSH_LINES.hailToast); },
     steps: () => [
       goTo('Follow the sound to the edge of the Sump', () => ({ zone: 'city', pos: sumpEdge(), label: 'The sound' }), () => G.api.onFoot() && G.api.playerPos().distanceTo(sumpEdge()) < 14),
@@ -977,6 +982,7 @@ function hush(dt) {
 export const missions = {
   start(at, saved) {
     halt(story); halt(job); halt(calling);
+    if (!saved && at === 0 && G.story === 0 && !G.flags.act1) G.flags.act1 = freshAct1();
     story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0; hushAt = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
     beginStory(at);
@@ -1019,14 +1025,14 @@ export const missions = {
   },
   markers() {
     const out = [];
-    for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     return out;
   },
-  objective() { return story ? { title: story.title, text: G.story === 0 && story.i === 3 && G.mode === 'foot' ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
+  objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
-  callingObjective() { return hushOn() ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
+  callingObjective() { return hushOn() && !(story && cur(story).tag==='act1-blade-gate') ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
   // Testing: start the street encounter with this id just ahead of the player
   encounterJump(id) { const e = encounters.make(id, G.api.playerPos()); return e ? startJob(e.make(e.pos)) : false; },
   encounterIds: () => encounters.ids(),

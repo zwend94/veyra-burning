@@ -47,6 +47,18 @@ The shared Blade skill tree still applies; frame practice advances three bounded
 
 The equipment frame is stored by the existing Format-2 extension alongside other optional slots; old saves with no frame keep the original Common Ribbon, and no existing gear item or campaign identifier is replaced. Mastery and appearance are bounded fields of existing RPG stats.
 
+## Checkpoint C: fresh-game Act I interleaving
+
+The 27 December owner directive supersedes the earlier optional-lines-only direction for **new games**, not existing save interpretation or revelation boundaries. Actual main mission IDs/step numbers/rewards remain. A new optional `flags.act1` route record uses the existing nested checkpoint runner, sanitizes damaged fields, and is set only on a fresh start at chapter 0; previously saved legacy routes remain playable verbatim.
+
+| Revised chapter | Original chapter | Added playable material |
+|---|---|---|
+| Awakening | Grease and Gravity | Existing delivery and Ibb choice; listen at Marsh's Glasshouse bowl, the Hush finds the player, then face the brass tongue and actually Push. Existing resources, camera, control and checkpoint. |
+| The First Blade | The Broken Compass | Existing recruitment, patrol and Tamsin's route. Main story waits for the **original full** Tollo/Hollow calling, including echoes, blade and return. A single story marker redirects to the calling and suppresses duplicate HUD objective. Existing independent quest rewards are not paid twice. |
+| The Mentor | Break Atmosphere | Existing flight, dock and Varro briefing. Listen or act: Tollo's recorded lesson grants one bounded starter skill rank via existing learning (or a skill point if already mastered), remembers relationship and philosophical tempo. |
+
+Further five revised chapters remain planned until implemented. New first-time tutorial points mobile players to the existing More touch tray. The original progression is retained for saved campaigns; existing legacy automation remains explicitly run as legacy, while revised-route tests cover new substeps and actual input. No Hush origin, ancient builder, Silencer identity or protected secret is disclosed.
+
 ## Next checkpoints
 
 1. Verify actual ordinary input and effects on desktop and touch; measure progression and save/Continue across existing campaigns.
@@ -55,4 +67,4 @@ The equipment frame is stored by the existing Format-2 extension alongside other
 4. Reconcile the eight existing Act I chapters to owner-approved Awakening, First Blade, Mentor, Dominion Hunter, Lost Sanctuary, Forbidden Knowledge, Apprentice and Lord Malek objectives. Preserve IDs, old checkpoints, credits and branch continuity; no forced rewrite of later acts.
 5. Integrate mission training, philosophical choices, companion reactions, discovery locations and return progression. Verify the entire eight-chapter fresh save and older compatible slots before release.
 
-**Current status:** branch source implementation checkpoints A–B; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.
+**Current status:** branch source implementation checkpoints A–C; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.

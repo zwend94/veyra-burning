@@ -75,10 +75,10 @@ function pull() {
 }
 export function updatePowers() {
   const P = G.player; placeWard(); if (!G.flags.hush || G.safe) return;
-  if (!G.flags.met_hush) { G.flags.met_hush = 1; ui.toast(inp.padOn ? 'Y pushes, right stick click pulls. Tap jump twice to leap.' : inp.touch ? 'Tap jump twice to leap.' : 'F pushes, R pulls. Tap jump twice to leap.', 'info'); }
+  if (!G.flags.met_hush) { G.flags.met_hush = 1; ui.toast(inp.padOn ? 'Y pushes, right stick click pulls. Tap jump twice to leap.' : inp.touch ? 'Open More for Push and Pull. Tap Jump twice to leap.' : 'F pushes, R pulls. Tap jump twice to leap.', 'info'); }
   if (hit('push')) push(); if (hit('pull')) pull();
   const list = castable(), next = hit('power'), go = hit('cast'); if (!list.length) return;
-  if (!G.flags.met_cast) { G.flags.met_cast = 1; ui.toast(inp.padOn ? 'RB casts, D-pad right picks the power' : inp.touch ? 'Cast throws the chosen power, Next picks another' : 'T casts, Z picks the power', 'info'); }
+  if (!G.flags.met_cast) { G.flags.met_cast = 1; ui.toast(inp.padOn ? 'RB casts, D-pad right picks the power' : inp.touch ? 'Open More. Cast throws the chosen power, Next picks another' : 'T casts, Z picks the power', 'info'); }
   if (next && list.length > 1) { picked = list[(list.indexOf(picked) + 1) % list.length]; audio.sfx('ui'); ui.toast(skill(picked).name, 'info'); publish(list); }
   if (go) use(picked);
 }
