@@ -224,7 +224,12 @@ const snapshot = () => prologue.active && preludeBase
 let warned = -1e9;
 function save() {
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
-  if (performance.now() - warned > 60000) { warned = performance.now(); ui.toast('Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad'); }
+  if (performance.now() - warned > 60000) {
+    warned = performance.now();
+    ui.toast(disk.stale(slot)
+      ? 'This slot changed in another tab. Export this session from Settings to keep its progress.'
+      : 'Could not save: browser storage is full or blocked. Settings can export your save to a file.', 'bad');
+  }
 }
 // Leaving the page saves too, unless another tab has played this slot since. Phones close hidden pages without a further word.
 const leaving = () => { if (playing && !sealed && !disk.stale(slot)) save(); };
