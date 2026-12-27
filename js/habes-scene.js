@@ -5,6 +5,13 @@ import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './ha
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
+ // Habes has a local coastal sky rather than inheriting the industrial city
+ // dome. Its colour follows the shared world clock, and the enclosure stays
+ // inside the foot-camera range. One mesh, no texture or additional effects.
+ const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColors=new Float32Array(skyPos.count*3),skyC=new THREE.Color(),horizon=new THREE.Color(0xc5dfd8),zenith=new THREE.Color(0x5189a5),low=new THREE.Color(0xa6c9ca);
+ for(let i=0;i<skyPos.count;i++){const f=skyPos.getY(i)/4200;skyC.copy(horizon).lerp(f>=0?zenith:low,Math.abs(f));skyC.toArray(skyColors,i*3);}
+ skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColors,3));
+ const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,depthWrite:false,fog:false}),sky=new THREE.Mesh(skyGeo,skyMat),dayTint=new THREE.Color(0xffffff),nightTint=new THREE.Color(0x354761);sky.renderOrder=-100;group.add(sky);ownedMaterials.push(skyMat);
  const box=(x,y,z,w,h,d,c,solid=true)=>{
    K.box(x,y,z,w,h,d,c,o);
    if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});
@@ -175,5 +182,5 @@ export function buildHabesScene(){
   boxes.push({x0:x-.35,x1:x+.35,y0:y,y1:y+4,z0:z-.35,z1:z+.35});
  }
  group.add(K.build({compact:true,cast:false}));
- return {group,boxes,fallbacks,dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());groundMat.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
+ return {group,boxes,fallbacks,setNight(n){skyMat.color.lerpColors(dayTint,nightTint,Math.max(0,Math.min(1,n)));},dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());groundMat.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
 }
