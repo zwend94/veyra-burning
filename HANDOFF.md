@@ -377,3 +377,7 @@ Follow-up checkpoint adds three local favors and relationship/reward consequence
 
 ### Milestone 9 · first-time player checkpoint
 Independent `feature/first-time-player-overhaul`, from main 8529389 (Dominion Quarter). Audit and implemented onboarding cues are described in QA_REPORT.md. This does not change prologue difficulty, saved checkpoints, Court choice economics, or campaign progression. Reconcile main/mission HUD seams with #99 and later release changes before approval. The independent Kharuun milestone-8 work is a dependency only of end-to-end first-hour acceptance/extended Kharuun onboarding; no speculative later-region hooks here. Natural-input browser and unfamiliar-player acceptance remain open.
+
+
+## Sentry production activation staged
+Real browser gate passed on exact merged `fc91fbf`; controlled development event confirmed, disposable key deactivated. Owner-authorized Production-only settings verified names-only; live static artifact unchanged until one ordinary next deployment becomes possible after Vercel quota. Do not force production test exceptions, and ensure actual public READY SHA, generated configuration and organic telemetry are checked. [Evidence and next checks](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
