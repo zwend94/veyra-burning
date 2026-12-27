@@ -96,7 +96,10 @@ const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } 
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
-const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
+window.VBTelemetry?.setContext(() => ({zone:G.zone, quality:G.quality, mode:G.mode}));
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { window.VBTelemetry?.capture('webgl-init',e); throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), cam = G.cam = new THREE.PerspectiveCamera(62, 1, .3, 130000); scene.fog = new THREE.FogExp2(0xe08a58, .00045); for (const { zone } of [...allPlanets(), ...allOrbits()]) zoneRoot(zone);
 for (const [id, root] of Object.entries(roots)) { root.visible = id === G.zone; scene.add(root); }

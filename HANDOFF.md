@@ -256,3 +256,6 @@ Habes continuation: the original #85 checkpoint gained independent service-trust
 ## Metropolitan landmark kit
 
 Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
+
+## Sentry runtime review
+Separate `feature/sentry-runtime-integration`: error-only optional SDK, disabled shipped config, exact release stamping and confirmed development receipt via isolated SDK harness. Reconcile additive main.js / asset-library / test runner seams after #95; preserve all other runtime changes. No deploy or enable-production authorization. [Config and verification](docs/SENTRY_RUNTIME.md), [QA](QA_REPORT.md#sentry-runtime-review-branch).
