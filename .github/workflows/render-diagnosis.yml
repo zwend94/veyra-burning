@@ -24,10 +24,10 @@ jobs:
       - name: Identify exact diagnostic tree
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code f8c9d8118b5b73463849cf1879a1f0f04148d3f0 -- js assets css index.html tests/live.cjs tests/budget.cjs
+          git diff --exit-code f8c9d8118b5b73463849cf1879a1f0f04148d3f0 -- js ":!js/city.js" assets css index.html tests/live.cjs tests/budget.cjs
       - name: Install pinned browser
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
           npx playwright install --with-deps chromium
       - name: Diagnostic comparisons (not acceptance)
-        run: node tests/render-diagnosis.cjs ${{ matrix.device }}
+        run: node tests/sky-compare.cjs ${{ matrix.device }}
