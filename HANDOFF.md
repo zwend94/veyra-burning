@@ -4,6 +4,39 @@ Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch 
 
 Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
 
+## Release readiness and required environment
+
+PR #57 frozen head `0267ce8` targets main; PR #58 includes that exact code and its own mounted surface checkpoint `3ffce93`. GitHub reports previews built successfully but no gameplay workflow result. Dot cloud Playwright executable absent; system wrapper has no binary, cloud browser loopback denied, and the protected #58 preview requires Vercel sign-in. Do not attempt the failed Chromium installation again. A browser-capable hardware environment (Codex or the owner's connected computer) is a genuine dependency for the remaining gates; Vercel sign-in permits interactive preview but does not substitute for automated hardware/heap runs.
+
+On #57 first (exact branch), reuse the existing Quiet Exit checkpoint, verify the complete Kindling path and then run remaining integrated acceptance:
+
+```sh
+git switch codex/consolidated-development
+git pull --ff-only
+VB_HARDWARE=1 node tests/kindling.cjs --from-sump --quiet-exit-only
+VB_HARDWARE=1 node tests/kindling.cjs --from-sump
+VB_HARDWARE=1 node tests/kindling.cjs
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 factions planet-travel orbitrespawn orbital hangar saves primary-fire kharuun kharuun2 --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+```
+
+Then on #58 (combined integration):
+
+```sh
+git switch feature/connected-world
+git pull --ff-only
+VB_HARDWARE=1 node tests/apron.cjs
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 surface- map saves garage hijack flight footings --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+VB_HARDWARE=1 node tests/suite.cjs --tier=3 --json
+```
+
+The surface jobs capture route screenshots and verify keyboard/touch arrival, map and parking; manually confirm all portal rail joins, drive both ways, steer/boost/reverse/dismount via desktop and mobile, use the Pier pedestrian spur without blocking the landing pad, verify safe edges and lifts, and inspect screenshot/heap reports. The Node combined continuous drive and parking restoration passed, but none of these browser paths can be declared passed here. Follow the unchanged budgets and baseline rules below; a successful Vercel build or Node suite is insufficient.
+
+**Merge sequence (only when separately authorized):** finish and verify #57, merge #57 to main, retarget #58 from `codex/consolidated-development` to main, confirm its diff excludes #57, reconcile any new base fixes without force or silent loss, rerun affected tests and comprehensive final regression if integration changed, then request separate #58 merge authorization. No cinematic prologue until both are accepted. Neither PR is currently production-ready.
+
 ## Active PR #58 checkpoint
 
 The Anchorage service apron has a marked 185 m local lane and a claimable ground-only runabout using the existing model/controller. Map endpoints, parking, recall and format-2 Veyra ownership are wired into actual gameplay; Node tests with actual deck geometry pass. Owner-approved six-link surface network is mounted, all ten local rail openings are implemented, and all five through-road paths drive both ways and walk end-to-end in deterministic tests. At Lantern Pier use the 2 m pedestrian spur from its road junction beside the existing landing pad, not through it. No tower removal ([surface network](docs/SURFACE_NETWORK.md)). Run `node tests/surface-transport.mjs`; browser acceptance: `VB_HARDWARE=1 node tests/apron.cjs`, then touch/gamepad ordinary play and both unchanged budgets. Continue on the surface network, not underground expansion. Existing PR #57 acceptance requirements below remain release gates.

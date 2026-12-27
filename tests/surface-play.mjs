@@ -118,3 +118,31 @@ for(const id of ['collegium','anchorage','glass']){
   if(id==='anchorage')ends.push([2390,30,730]);
   for(let i=1;i<ends.length;i++){const path=districtGroundPath(p,ends[0],ends[i]);assert.ok(path,`district connector at ${id} is clear`);}
 }
+// Combined local lanes and major bridges, with one vehicle and no repositioning
+// between districts. This catches seam/pad/path defects hidden by isolated legs.
+N.ensureSurfaceRoads();
+const {claimGround}=await imp('vehicle-state.js'),{makeOwnedGround,recordGroundParking}=await imp('ground.js');
+const owner={planet:'veyra',id:'apron-runabout'},home={pos:[2390,30.74,730],yaw:-Math.PI/2};
+G.flags={};claimGround(G.flags,owner.planet,owner.id,'apron-runabout');
+const h=makeOwnedGround('apron-runabout','city',owner,home);assert.ok(h);h.parked=false;
+const anchor=G.places.find(p=>p.id==='anchorage'),college=G.places.find(p=>p.id==='collegium');
+const r0=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='collegium'&&r.to==='anchorage'),r1=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='halden'&&r.to==='collegium');
+const first=[...r0.points].reverse(),second=[...r1.points].reverse();
+const local0=districtGroundPath(anchor,[2390,30,730],first[0]),local1=districtGroundPath(college,first.at(-1),second[0]);
+assert.ok(local0&&local1);
+const combined=[...local0.map(([x,z])=>[x,30,z]),...first.slice(1),...local1.slice(1).map(([x,z])=>[x,120,z]),...second.slice(1)];
+let waypoint=1,elapsed=0;
+for(;waypoint<combined.length&&elapsed<25000;elapsed++){
+  const t=combined[waypoint],dx=t[0]-h.pos.x,dz=t[2]-h.pos.z,d=Math.hypot(dx,dz);
+  if(d<2){waypoint++;continue;}
+  const f=V3(0,0,-1).applyQuaternion(h.q),e=Math.atan2((f.x*dz-f.z*dx)/d,(f.x*dx+f.z*dz)/d);
+  driveGround(h,.05,{steer:Math.max(-1,Math.min(1,e*1.6)),throttle:d<12||Math.abs(e)>.2?.24:.85});
+}
+assert.equal(waypoint,combined.length,'one vehicle drives from local bay via Anchorage/Collegium to Halden: '+JSON.stringify({waypoint,elapsed,pos:h.pos.toArray()}));
+h.parked=true;assert.ok(recordGroundParking(h),'new district parking is accepted');
+const at=h.pos.toArray();
+h.group.removeFromParent();h.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==h);
+G.flags=JSON.parse(JSON.stringify(G.flags));const restored=makeOwnedGround('apron-runabout','city',owner,home);
+assert.deepEqual(restored.pos.toArray(),at,'cross-district parking restores without returning to Anchorage');
+restored.group.removeFromParent();restored.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==restored);N.releaseSurfaceRoads();
+console.log(JSON.stringify({combinedDistricts:['anchorage','collegium','halden'],frames:elapsed}));

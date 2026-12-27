@@ -2,6 +2,13 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Combined release readiness check (2026-12-26)
+
+- PR #57 head `0267ce8` targets main `1acd733`; PR #58 mounted checkpoint `3ffce93` targets #57 at exactly `0267ce8`. GitHub reported both draft/open and mergeable; Vercel preview statuses success, no GitHub Actions workflow runs or gameplay check results. Preview build success is not gameplay verification.
+- Reused 29/29 deterministic checks on #57; combined inherited+feature Tier 1 on #58 33/33 (37.1 s). Additional deterministic continuous drive through actual Anchorage apron, Collegium and Halden with one vehicle, no position resets between districts, completed in 4,670 controller frames and preserved final Halden parking across serialized restoration. These are real controller checks, not browser acceptance.
+- **Genuine browser blocker:** on the attached Dot environment Playwright Chromium executable is absent and the system Chromium wrapper has no browser binary. No install retry. Served the exact frozen #57 checkout locally; cloud browser could not open the loopback URL (ERR_CONNECTION_REFUSED). The actual #58 Vercel preview opened a Vercel authentication page, not the game; #57 preview protection was already observed earlier. No gameplay screenshot, hardware heap result or comprehensive browser release verdict from this environment. No baseline acceptance.
+- Both PRs remain **not release-ready** until a browser-capable hardware environment completes the exact acceptance in HANDOFF; review of implementation may proceed without treating this as approval to merge. Do not start cinematic prologue, merge or deploy production. Retarget #58 to main only after #57's separately authorized merge and then reconcile/retest the integrated branch.
+
 ## PR #58 mounted surface network checkpoint (owner approved)
 
 - Base `abd7876`; owner approved the six links and ten local rail openings. Exact scoped rail collider cuts and visual rail-bar/post clipping, no tower or building changes. Normal scene builds the network; existing layout/mission spot/pad/NPC/node data match original. Addressed a demonstrated seam defect: sphere contacts against the receiving deck stopped the ground vehicle at the bridge threshold; ground contacts now distinguish valid ground-height contact from barriers. Scoped deck ray/sphere/walking support and cleanup tested.
