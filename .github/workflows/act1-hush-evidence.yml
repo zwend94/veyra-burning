@@ -1,13 +1,13 @@
-name: Act I learned Hush discipline browser evidence
+name: Act I exact Hush and stillblade desktop and touch evidence
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  hush:
+  mechanics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -19,18 +19,30 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code bd130254434978e3a61e653f0868154428a19df1 -- js assets css index.html tests
-      - name: Pinned software Chromium
+          git diff --exit-code c0737b5b73e6e9755e991c5505c8d485dc9b1b66 -- js assets css index.html tests
+      - id: install
+        name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Desktop and touch casting fixtures
+      - name: Existing and new Hush power desktop and touch
         run: node tests/hushpowers.cjs
+      - name: Six frame models, mastery and desktop input
+        if: always() && steps.install.outcome == 'success'
+        run: node tests/stillblade-forms.cjs
+      - name: Six frame models, mastery and touch input
+        if: always() && steps.install.outcome == 'success'
+        run: node tests/stillblade-forms.cjs touch
+      - name: Legacy standard blade and initial power behavior
+        if: always() && steps.install.outcome == 'success'
+        run: node tests/blade.cjs
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hush-disciplines
-          path: tests/shots/hush-*.png
+          name: act1-hush-forms
+          path: |
+            tests/shots/hush-*.png
+            tests/shots/blade-*.png
           if-no-files-found: ignore
           retention-days: 7

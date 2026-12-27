@@ -21,7 +21,7 @@ const TABS = { hero: 'Hero', factions: 'Factions', skills: 'Skills', gear: 'Gear
 const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
 const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
 const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
-const SLOT = { blade: 'Keystone', grip: 'Grip', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
+const SLOT = { blade: 'Keystone', grip: 'Grip', frame: 'Blade form', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
 // powers thrown with cast, and anything a skill's line does not say
 const CASTS = { sense: 'Rank 2 also shows things to find.', slow: 'Enemies, their shots and ships slow. You do not.', sway: 'Rank 1 turns troopers and thugs, rank 2 officers, rank 3 marksmen and shield troopers.', ward: 'Lasts until spent, or a few seconds.', mend: 'Heals you and Kindling fighters nearby.', pacify: 'Hitting one wakes it.', crush: 'One enemy, through any shield.', arc: 'Jumps between enemies standing close.' };
 const WORDS = {
@@ -176,6 +176,19 @@ function skills(body, redraw) {
 
 function gear(body, redraw) {
   const s = R.rpgState(), changed = () => { applyStats(); redraw(); };
+  if (G.flags.blade) {
+    const form = R.currentBladeForm();
+    $('h3', '', body, 'Rest the ribbon');
+    const panel = $('div', 'card', body);
+    $('b', '', panel, form.name); $('p', '', panel, form.desc);
+    $('small', '', panel, !R.equippedItem('frame') ? 'Shared Blade skill tree. Equip a frame to practise its own form.' : `Form mastery ${R.bladeMasteryRank(form)}/3 · practice ${R.bladeMastery(form)}/180`);
+    const paints = $('div', 'tabs', panel);
+    for (const paint of R.bladePalette()) {
+      const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { if (R.selectBladeColor(paint.i)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
+      b.setAttribute('aria-disabled', !paint.unlocked); b.setAttribute('aria-pressed', paint.id === R.currentBladeColor().id);
+      if (!paint.unlocked) b.title = paint.hush ? 'After Hearing the Hush' : 'Level ' + paint.level;
+    }
+  }
   $('h3', '', body, 'Equipped');
   const slots = $('div', 'list', body);
   for (const k of R.SLOTS) {

@@ -1,3 +1,4 @@
+import { BLADE_FORMS, FRAME_ID } from './stillblade-forms.js';
 // Item content beyond the first set: data only, no imports. inventory.js registers the pack items, trade goods and
 // outfits, rpg.js the gear, and commerce.js decides who sells what from the tags. Effects use rpg.js STATS keys only.
 
@@ -60,7 +61,9 @@ export const VALUABLES = [
 
 // ---------------------------------------------------------------- gear. drop: false pieces are bought, crafted or awarded, never rolled
 const G_ = (id, slot, rarity, value, name, fx, desc, tags, req) => ({ id, slot, rarity, value, name, fx, desc, tags, drop: false, ...(req && { req }) });
+const FRAME_STAT = { standard: { focusRegen: .15 }, duet: { chainDmg: .04 }, counterpoise: { heavyCharge: .05 }, bolster: { deflectWindow: .02 }, cant: { riposteDmg: .05 }, ballast: { bladeDmg: .025 } };
 export const GEAR = [
+  ...BLADE_FORMS.map(f => G_(FRAME_ID(f), 'frame', f.rarity, f.value, f.item, FRAME_STAT[f.id], f.desc, ['blade'], { flag: 'blade', level: f.level })),
   G_('dust_goggles', 'visor', 0, 70, 'Dust goggles', { gunSpread: -.1 }, 'Keeps the grit out and the sights where you left them.', ['outfitter', 'general']),
   G_('pilot_visor', 'visor', 1, 210, 'Lock-on visor', { lockTime: -.2, missileDmg: .08 }, 'Paints a box round whatever you are annoyed with.', ['outfitter', 'orbital']),
   G_('marks_lens', 'visor', 2, 560, 'Marksman lens', { longboltDmg: .2, gunSpread: -.15 }, 'Ground for someone who only fires once.', ['outfitter'], { level: 5 }),

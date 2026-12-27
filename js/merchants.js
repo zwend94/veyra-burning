@@ -39,7 +39,11 @@ export function registerMerchant(def) {
   return m;
 }
 
-for (const d of ZENITH_SHOPS) registerMerchant(zenithMerchant(d));
+for (const d of ZENITH_SHOPS) {
+  const m = zenithMerchant(d);
+  if (d.id === 's_zenith_outfitter') m.stock = [...m.stock, ...['standard', 'duet', 'counterpoise', 'bolster', 'cant', 'ballast'].map(id => ['blade_frame_' + id, 1, { flag: 'blade' }])];
+  registerMerchant(m);
+}
 
 // ---------------------------------------------------------------- the city and the orbit
 // 'medkit:4 needle' -> [['medkit', 4], ['needle', 1]]
@@ -86,7 +90,7 @@ M('s_canopy', 'Terrace Provisions', 'food', 'canopy', 'traders', 1.1, 350, 'food
 // The Sump and under it
 M('grist', 'Grist\'s Scrap', 'salvage', 'sump', 'syndicate', 1, 1200, 'material salvage component', S('repair_kit:3 cool_gel:5 scrap:20 dock_resin:8 circuit:4 salvage_coat dredge_magnet'), { shop: 'gristshed', services: ['craft'], scrapper: true });
 M('moth', 'Moth\'s Exchange', 'underground', 'sump', 'syndicate', 1.15, 3500, 'salvage collectible trinket', [...S('stim:4 focus_tonic:3 medkit:4 vacuum_gin:3 nerve_patch:3 clean_papers duel_grip bore_mod'), ...when({ member: ['syndicate', 2] }, 'syn_grip')], { goods: true, hidden: true });
-M('s_sump', 'Penny\'s Barrow', 'salvage', 'sump', 'syndicate', .95, 600, 'salvage trinket material', [...S('smoked_eel:5 scrap:10 circuit:3 brawl_grip cord_grip'), ...blade('plain_key'), ...when({ freed: true }, 'stim:2')], { keeper: 'Rook Penny' });
+M('s_sump', 'Penny\'s Barrow', 'salvage', 'sump', 'syndicate', .95, 600, 'salvage trinket material', [...S('smoked_eel:5 scrap:10 circuit:3 brawl_grip cord_grip'), ...blade('plain_key blade_frame_standard blade_frame_duet'), ...when({ freed: true }, 'stim:2')], { keeper: 'Rook Penny' });
 M('brine', 'The Choir\'s Table', 'underground', 'sumpward', 'syndicate', 1.15, 2800, 'salvage collectible', [...S('focus_tonic:3 shield_cell:3 repair_kit:3 smoked_eel:4 overload_mod'), ...blade('ember_grip')], { hidden: true });
 M('pellam', 'Pellam\'s Tea and Lamps', 'food', 'cross', 'traders', .95, 200, 'food drink', S('culvert_tea:12 bitterleaf:8 steam_bun:5 quiet_salts:3'));
 M('tibbet', 'The Brass Hand Back Table', 'underground', 'stillwater', 'syndicate', 1.15, 2800, 'collectible trinket salvage', S('medkit:4 stim:2 cool_gel:4 gun_coil:3 sink_mod glass_key'), { hidden: true });
@@ -101,12 +105,12 @@ M('mabry', 'Mabry\'s Stall', 'food', 'footings', 'traders', .95, 350, 'food salv
 // Keelside, Foundry, Anchorage, Pier
 M('cobb', 'Cobb\'s Spares', 'mechanic', 'keelside', 'traders', 1.05, 1800, 'material salvage module ship', S('ablative longburn rack flak coolant_loop ablator_mod dock_resin:6 circuit:6'), { goods: true, shop: 'cobbspares' });
 M('brisk', 'Brisk\'s Soup Deck', 'food', 'keelside', 'traders', .95, 250, 'food', [...S('saltroot_stew:8 noodle_bowl:6 dock_stout:6 culvert_tea:4'), ...when({ freed: true }, 'compass_pie:4')], { services: ['food'] });
-M('s_workshop', 'Tapping Floor Workshop', 'workshop', 'foundry', 'traders', 1, 1400, 'material component weapon', [...S('scrap:18 gun_coil:4 dock_resin:6 key_blank:2 tuned_grip'), ...blade('heavy_key'), ...hullPlate, ...slabFit, ...when({ freed: true }, 'yard_patch:3')], { keeper: 'Tamber Oss' });
+M('s_workshop', 'Tapping Floor Workshop', 'workshop', 'foundry', 'traders', 1, 1400, 'material component weapon', [...S('scrap:18 gun_coil:4 dock_resin:6 key_blank:2 tuned_grip'), ...blade('heavy_key blade_frame_ballast blade_frame_counterpoise'), ...hullPlate, ...slabFit, ...when({ freed: true }, 'yard_patch:3')], { keeper: 'Tamber Oss' });
 M('s_chandler', 'Berth Seven Chandlery', 'orbital', 'anchorage', 'traders', 1.05, 1500, 'material utility component', [...S('boost_charge:5 repair_kit:4 shield_cell:3 night_coffee:5 weave_fibre:10 mag_boots pilot_visor'), ...when({ freed: true }, 'missile_pod:2')], { keeper: 'Bosun Reddy' });
 M('s_pier', 'Lulu\'s Sweet Booth', 'food', 'pier', 'traders', 1.1, 400, 'food trinket collectible', [...S('glass_candy:12 compass_pie:4 black_fizz:8 look_pier'), ...when({ freed: true }, 'sunfruit:5')], { keeper: 'Lulu Vantry' });
 
 // Collegium, Ward, Court, the Hollow
-M('wenna', 'Long Library Desk', 'artifact', 'collegium', 'traders', 1.1, 4500, 'artifact collectible', [...S('sense_band quiet_grip bitterleaf:4'), ...blade('mirror_key'), ...when({ freed: true }, 'focus_tonic:2')]);
+M('wenna', 'Long Library Desk', 'artifact', 'collegium', 'traders', 1.1, 4500, 'artifact collectible', [...S('sense_band quiet_grip bitterleaf:4'), ...blade('mirror_key blade_frame_cant blade_frame_bolster'), ...when({ freed: true }, 'focus_tonic:2')]);
 M('s_ward', 'Visitors\' Commissary', 'general', 'ward', 'dominion', 1.15, 600, 'utility medical', [...S('steam_bun:6 black_fizz:4 coag_spray:5 medkit:3 shield_cell:2 duster'), ...when({ freed: true }, 'knit_gel:2'), ...when({ member: ['dominion', 2] }, 'dom_coat')], { keeper: 'Clerk Mossop' });
 M('s_court', 'Carraway and Daughters', 'boutique', 'court', 'dominion', 1.35, 6000, 'collectible artifact apparel', [...S('look_vermilion court_grip leapers'), ...when({ rep: ['traders', 15] }, 'founder_seal'), ...when({ freed: true }, 'quiet_salts:2')], { keeper: 'Ysolde Carraway' });
 M('s_hollow', 'The Offering Bowl', 'artifact', 'hollow', 'traders', 1, 1500, 'artifact', S('quiet_salts:3 focus_tonic:3 culvert_tea:3 reed_charm'), { keeper: 'The Bowl Keeper', hidden: true });

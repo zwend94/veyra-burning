@@ -18,7 +18,7 @@ const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'ga
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
-const NEW_SLOTS = ['visor', 'boots', 'charm', 'rig'], NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
+const NEW_SLOTS = ['visor', 'boots', 'charm', 'rig', 'frame'], NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
 const list = v => (Array.isArray(v) ? v : []), newGear = g => NEW_SLOTS.includes(g?.slot), newItem = e => NEW_IDS.has(e?.id);
 const without = (a, test) => list(a).filter(e => !test(e)), only = (a, test) => list(a).filter(test);
 // Returns a copy of snapshot o laid out for storage; o and the live state it points into are left alone
