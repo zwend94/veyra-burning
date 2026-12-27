@@ -1,5 +1,9 @@
 # QA report
 
+## Overnight Hour 11 — shared merchant quantity limits (draft #91)
+
+Five focused Node jobs passed: `commerce` (133 checks), `econ` (29), `items` (39), `saves` (50), `five-worlds` (all 20 directed travel routes). New tests include two remaining hold units, full pack, rising commodity buy price with read-only quote, actual feasible buy, and quantity bounded by local merchant purse. Existing trade ceilings and atomicity pass unchanged. Module syntax and diff clean. Browser acceptance: open a regular vendor, cargo merchant and commodity trader through ordinary interaction, use Max with limited credits/hold/purse and verify correct successful quantity; inspect market labels, portrait and landscape touch layout, save/reload; run `node tests/shop.cjs` and `node tests/shop.cjs touch`. Browser and hardware unavailable; no full-suite/device/visual pass claimed.
+
 
 ## Overnight Hour 10 — earned Habes cinematic reflections (draft #91)
 
