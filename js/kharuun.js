@@ -16,6 +16,8 @@ import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
+import { makeVeyraBackdrop, PC, PR } from './space.js';
+import { populate } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, act3 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
@@ -61,7 +63,7 @@ function globe() {
 }
 const orbitalGlobe = globe();
 roots.space.add(orbitalGlobe);
-registerKharuunOrbit(orbitalGlobe);
+registerKharuunOrbit(orbitalGlobe, { makeBackdrop: makeVeyraBackdrop, center: PC, radius: PR, populate });
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);

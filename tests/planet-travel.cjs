@@ -71,6 +71,10 @@ const { open } = require('./lib.cjs');
 
       await travel('Kharuun', kharuun.orbit);
       const tender = G.places.some(p => p.zone === kharuun.orbit && p.id === 'dry-measure' && p.pads.length > 0);
+      const copper = G.places.find(p => p.zone === kharuun.orbit && p.id === 'copper-ledger');
+      const chart = orbitFor(kharuun.orbit).chart().places;
+      if (!copper?.pads.length || !chart.some(p=>p.id===copper.id&&p.arrival) || !chart.some(p=>p.id==='silent-hauler')) throw Error('Expanded Kharuun orbit is not registered');
+      if (!roots[kharuun.orbit].children.some(q=>q.name==='Veyra · distant visual')) throw Error('Distant Veyra was not mounted');
       G.veh.pos.copy(kharuun.center);
       G.veh.pos.z += kharuun.entryRadius - 10;
       await crossBoundary();
@@ -81,6 +85,7 @@ const { open } = require('./lib.cjs');
       await crossBoundary();
       const unloaded = !nimPresent();
       await travel('Veyra', veyra.orbit);
+      if (roots[kharuun.orbit].children.some(q=>q.name==='Veyra · distant visual')) throw Error('Distant Veyra leaked after orbital transfer');
       G.veh.pos.copy(veyra.center);
       G.veh.pos.y += veyra.entryRadius - 10;
       await crossBoundary();

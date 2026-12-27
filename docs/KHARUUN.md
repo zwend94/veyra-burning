@@ -53,3 +53,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
 In the playable local URL, use ordinary controls with a copied save after Act 2. Start Act 3 from Hadda, drive the Dustrunner along the actual north spur from the east road and back (desktop and physical mobile touch), stop/park/dismount at the Reach, walk the whole site and inspect the three ruin points. Check a wrong inference leaves the step playable; choose each settlement on independent slots, close the account, and complete the field survey. Verify collision barriers, aircraft land/launch at the pad, marker/map navigation, reward and standings, shop stock/trade, death/Continue before and after custody, vehicle position, and departure to Kharuun orbit and return. Capture at least approach, ruin, market and map from ground and air, and the before/after save state. Ensure an old Act 1/2 slot (without `act3`) remains unchanged until the player accepts the work. Preserve all existing mobile/desktop ceilings; no browser or hardware claim is made from the deterministic fixture.
+
+### Orbital follow-up: Copper Ledger
+
+The distinct orbital station and optional water-witness record connect Ashwater's closed account to an ordinary commercial ledger without modifying Act I–III progression. Two independent dispatches, public commerce, a sparse ore field and a distant Veyra visual use the shared architecture. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station). Future Acts IV–V lore remains unchanged.
