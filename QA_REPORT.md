@@ -36,3 +36,7 @@ Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs
 ## Acceptance still required
 
 Use [browser protocol](docs/BROWSER_VERIFICATION.md). Verify exact candidate SHA, ordinary inputs, five worlds/20 routes, docking/descent/land/disembark, Zenith decks and commerce, saves and recovery, progression/cinematic skip, mobile and desktop controls. Run unchanged `VB_HARDWARE=1 node tests/live.cjs phone` and desktop; `VB_HARDWARE=1 node tests/budget.cjs phone` and desktop on verified real GPU; actual iPhone/iPad separate. Tier 3 gates and baseline protections unchanged. Prior owner exception for unavailable browser/hardware does not waive actual failures; evidence must be classified accurately. Preserve actual logs/screenshots with the exact tested tree. See [historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) for every pre-consolidation measurement and failed attempt.
+
+### Living Civilizations — reference checkpoint (unmerged, 2026-12-27)
+
+[Dedicated reference slice](docs/LIVING_CIVILIZATIONS.md): existing Halden graph, people, occupation-linked rounds, contextual and prior-deal/return-counter greetings wired to existing Format-2 bits, no gameplay state expansion. Actual deterministic Halden graph and crowd update, existing commerce, saves, relations and faction checks pass. Dedicated rendered desktop/phone fixture is present but not yet verified; physical devices and regional breadth not claimed. Exact source and verification status are in the isolated source PR.

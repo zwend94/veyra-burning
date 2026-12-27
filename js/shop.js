@@ -1,4 +1,5 @@
 // The merchant screen, the same for every shop, stall, trader and cantina. Money and goods only move through commerce.js
+import { counterGreeting } from './civilian-routines.js';
 // (and rpg.js craft at a bench); this file shows them and says why something cannot be had.
 import { G } from './core.js';
 import { audio } from './audio.js';
@@ -40,6 +41,7 @@ let styled = false;
 const good = id => Object.hasOwn(E.GOODS, id);
 export function openShop(mid, tab) {
   const m = merchant(mid); if (!m) return null;
+  const visited = G.flags.merch?.[mid]?.seen === 1;
   if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
@@ -75,6 +77,8 @@ export function openShop(mid, tab) {
   }
 
   function buyTab(side, body) {
+    const greeting = counterGreeting(m, G.flags, visited, R.rpgState().standing[m.faction] || 0);
+    if (greeting) $('p', 'note counter-greeting', body, greeting);
     const list = C.listing(mid), kinds = [...new Set(list.map(r => r.kind))];
     if (kinds.length > 1) {
       const chips = $('div', 'chips', body);

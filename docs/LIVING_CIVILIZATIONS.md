@@ -1,0 +1,33 @@
+# Living Civilizations — Depth Before Breadth
+
+Owner directive, 2026-12-27. This supersedes numerical expansion targets. Creative development should deepen existing settlements, occupations, services, relationships and quests. Original canon/revelation boundaries, Format-2 persistence, performance ceilings and current campaign stages remain unchanged. Read [Living RPG](LIVING_RPG.md), [canon](lore/CANON.md), [roadmap](../ROADMAP.md) and [coordination](DEVELOPMENT_COORDINATION.md). Engineering Director owns independent verification, integration and release.
+
+## Content audit / scope
+
+Reference baseline: main `23aa56baa7499155002e06af286936f7e7f31fb2`, checked remote. Existing flagship #122 (head `732fd01`) and planetary parity #114 (head `d5242b6`) are independent creative work. This branch must not replace their district geometry, offworld local campaign/crowd content, asset or quest assignments.
+
+- **Veyra:** existing named mission actors, procedural crowd people, walk graph, merchants, jobs, relationship history and liberation (posts). `crowd.js` before this branch used random graph hops and generic ambient lines; occupation/job and destination did not connect. Merchants already have distinct offered inventory, price factors, faction gates, period restocking and persisted discovery. Improve their contextual presentation rather than adding another economy.
+- **Kharuun:** existing frontier settlements, local Act IV–V, merchant registrations and campaign consequences. Preserve regional travel and existing recurring errands. #114 already addresses planetary-specific crowd/content and ordinary traversal; coordinate before extending.
+- **Elyndra:** native settlement/study services, conservation and local council choices in existing `elyndra.js`, `elyndra-studies.js` and state. #122 already has charter reactions. Revisit these systems after a reference slice, avoid duplicating those callbacks.
+- **Chandra:** civic/waterfront venues, political careers, relationship contacts, local acts and market retail in existing adapters. #122 already contains court-access choice. Preserve both route and staged campaign conditions.
+- **Habes:** court/leisure venues, merchant/house relationships, heritage exploration and staged story. #122 heritage discoveries are already playable checkpoint work; no new sites or actors.
+- **Zenith:** existing five-deck station, services/activity coverage. No changes to floor/geometry/exhibits; #111 and flagship station worker own that scope. The new slice is a native Halden graph, its occupation routes and existing local merchant context, not a new independent mechanic to simulate in Zenith. Shared shop interface, price and save gates remain covered by current Zenith and commerce fixtures.
+
+## Phase A — Halden Terrace playable reference
+
+Implemented on source, not merged or deployed. Preserve 166 seeded ambient people, same names/jobs/initial poses and current named actor anchors. A subset now travels purposeful existing graph routes to the repair bay, job exchange, Broken Compass, clinic and supplies; jobs influence destinations, day/late shift changes the agenda and departures/dwell are staggered. Navigation uses precomputed reverse graph trees from multiple existing public walk nodes, rejects disconnected components and keeps movement on existing collision-clear centreline. No per-frame pathfinding, dynamic objects, asset loads or new save tables. Existing fear, blade, injury, conversation and offscreen crowd mechanisms remain; station/other planetary initialization is unchanged. Routines use existing crowd animation; pedestrians pause when a nearby player is in their path.
+
+When talking to scheduled pedestrians, existing dialogue includes the actual route destination and occupation line; established meaningful street-interaction bits in Format-2 saves permit neutral recognition (these bits do not encode the approach, so no invented gratitude/hostility). Existing post-liberation flags are reflected in local lines. The five existing Halden counters now use job/establishment-specific first and return greeting notes, reputation refusal/remediation where existing commerce applies it, and the existing liberated-price consequence. No new purchases, rewards, standing, progression, mechanics, price factors, inventory or NPCs are introduced. All transactions still go through `commerce.js`; real discovery and stock records survive saves as before.
+
+### Acceptance evidence
+
+- `node tests/civilian-depth.mjs` passed with actual built Halden geometry and graph, all five anchor groups, every route edge, reuse, no component teleportation, seeded identity/count/initial pose parity, unchanged fixed counters, actual 60s crowd update (166 existing, 111 scheduled; 5 distinct destinations, at least 2 actual dwell destinations), real merchant purchase, original Format-2 roundtrip and existing price/stock consequence, departure visibility. Counts are evidence, not growth targets.
+- `node tests/commerce.mjs`, `node tests/saves.mjs`, `node tests/relations.mjs`, `node tests/factions.mjs` all passed. Syntax checks passed for touched code and browser fixture, no baseline changed.
+- `node tests/civilian-depth.cjs` (desktop) / `node tests/civilian-depth.cjs touch` (390×844 tap UI) is the targeted rendered ordinary-input fixture; story skip supplies the initial state and on-screen interaction uses the existing test pilot. Phone traversal in the fixture uses keyboard-driven walking and actual touch taps; hardware/touch-walking acceptance must remain separate. Hosted run not yet complete. No screenshots or physical hardware acceptance claimed before actual artifacts.
+
+## Next checkpoints
+
+1. Verify reference desktop/phone rendered interaction, and bounded crowd route CPU/heap changes against main. Tighten crowd dwell/conversation/handoffs if actual evidence reveals bunching or stale reactions; no mandatory threshold reductions.
+2. Extend to two existing Veyra districts, based on actual public walk graph and merchant roles; use existing saved local decisions instead of new objectives. Audit existing repeated errands for narrative/service opportunities; coordinate branch ownership before altering `missions.js` or shared economy.
+3. Native planetary adapters require separate existing location/relationship evidence and authored local language. Coordinate with #114 and #122, preserve their same-purpose implementations and avoid new content totals.
+4. Complete consolidated gameplay, save/transition, NPC interaction, commerce and visual acceptance. Record exact source and hosted results in QA and PR before handoff. Do not merge/deploy from this branch.
