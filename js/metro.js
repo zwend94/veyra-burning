@@ -14,7 +14,7 @@ import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
 const CENTRE = V3((P.BLOCK.x0 + P.BLOCK.x1) / 2, P.DECK, (P.BLOCK.z0 + P.BLOCK.z1) / 2);
-const TACET_POINTS = { act1Training: V3(-1748,P.DECK,-1073), act1Archive: V3(-1714,P.DECK,-1122), act1Bowl: V3(-1760,P.DECK,-1117) };
+const TACET_POINTS = { act1Training: V3(-1748,P.DECK,-1073), act1Archive: V3(-1714,P.DECK,-1122), act1Bowl: V3(-1760,P.DECK,-1117), act1TrainingEntry: V3(-1760,P.DECK,-1088), act1TrainingExit: V3(-1760,P.DECK,-1102), act1ArchiveEntry: V3(-1723,P.DECK,-1122) };
 const root = new THREE.Group(); root.name = 'dominion-quarter';
 
 // ---------------------------------------------------------------- places (crowd, map, taxi, spawn)

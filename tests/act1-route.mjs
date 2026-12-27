@@ -11,7 +11,7 @@ const {upgrade,stow,unstow}=await import('../js/saves.js'),{journalLoad,journalS
 let pending,handles,here,autosaves,foes,filmFinish,filmSeen=false; const me=V3(),player={pos:me,camYaw:0,focusMax:60,focus:0,alive:true,pushCd:0,pullCd:0};
 const sites=new Map(), people=new Map();
 function site(id){
-  if(!sites.has(id)){const x=100*(sites.size+1),pos=V3(x,0,0);const spots=new Proxy({spawn:pos,awakeningStand:V3(x,0,0),awakeningBowl:V3(x,0,-3),act1Training:V3(x,0,-3),act1Bowl:V3(x+10,0,-3),act1Archive:V3(x+15,0,0)}, {get(t,k){return t[k]||pos;}});sites.set(id,{id,pos,spots,nodes:[[x,0,0],[x+5,0,0]],links:[[1],[0]]});}
+  if(!sites.has(id)){const x=100*(sites.size+1),pos=V3(x,0,0);const spots=new Proxy({spawn:pos,awakeningStand:V3(x,0,0),awakeningBowl:V3(x,0,-3),act1Training:V3(x,0,12),act1Bowl:V3(x+10,0,-15),act1Archive:V3(x+15,0,-15),act1TrainingEntry:V3(x,0,5),act1TrainingExit:V3(x,0,-10),act1ArchiveEntry:V3(x+12,0,-15)}, {get(t,k){return t[k]||pos;}});sites.set(id,{id,pos,spots,nodes:[[x,0,0],[x+5,0,0]],links:[[1],[0]]});}
   return sites.get(id);
 }
 function person(id){if(!people.has(id))people.set(id,site({marsh:'canopy',varro:'patience',tamsin:'halden',brannik:'halden'}[id]||id).pos.clone());return people.get(id).clone();}
@@ -88,12 +88,12 @@ check('Dominion Hunter is a local deck encounter, cannot clear by departing, and
 check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts and archive choice',()=>{
   reset(4,{act1:{route:1,hunter:1},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
   assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');talk();M.update(.1);
-  assert.equal(G.flags.act1.sanctuaryStep,2);me.copy(marker().pos).add(V3(0,0,3));player.camYaw=0;player.pushCd=1.1;M.update(.1);
+  assert.equal(G.flags.act1.sanctuaryStep,2);me.copy(site('tacet').spots.act1Training).add(V3(0,0,3));player.camYaw=0;player.pushCd=1.1;M.update(.1);
   assert.equal(G.flags.act1.sanctuaryPush,1);assert.equal(G.flags.act1.sanctuaryStep,3);
-  reload();me.copy(marker().pos).add(V3(0,0,3));player.focus=24;player.pullCd=.3;M.update(.1);assert.equal(G.flags.act1.sanctuaryPull,undefined);
+  reload();me.copy(site('tacet').spots.act1Bowl).add(V3(0,0,3));player.focus=24;player.pullCd=.3;M.update(.1);assert.equal(G.flags.act1.sanctuaryPull,undefined);
   player.pullCd=0;M.update(.1);player.focus=60;player.pullCd=.3;M.update(.1);
   assert.equal(player.focus,35);assert.equal(G.flags.act1.sanctuaryPull,1);assert.equal(G.flags.act1.sanctuaryStep,4);
-  me.copy(marker().pos);M.update(.1);act('Decide');talk(/Share both readings/);M.update(.1);
+  me.copy(site('tacet').spots.act1Archive);M.update(.1);act('Decide');talk(/Share both readings/);M.update(.1);
   assert.equal(G.story,5);assert.equal(G.flags.act1.sanctuary,'shared');assert.equal(Rel.value('ilse'),8);assert.equal(G.credits,1200);
 });
 
@@ -114,7 +114,7 @@ check('Malek cinematic cancel cannot advance; skip still requires a consequentia
   reset(7,{act1:{route:1,evidence:'sealed'},hush:1,blade:1},0,true);G.zone='space';here='patience';
   M.talkTo('varro');talk();M.update(.1);assert.match(M.objective().text,/Dominion transmission/);
   me.copy(marker().pos);M.update(.1);act('Answer private transmission');assert.ok(filmFinish);filmFinish({reason:'cancelled'});assert.equal(pending,null);assert.equal(G.flags.act1.malek,undefined);
-  act('Answer private transmission');filmSeen=true;filmFinish({reason:'skipped'});assert.ok(pending);talk(/Who gets to audit/);
+  act('Answer private transmission');filmSeen=true;filmFinish({reason:'skipped'});assert.equal(pending,null);act('Answer private transmission');assert.ok(pending);talk(/Who gets to audit/);
   assert.equal(G.flags.act1.malek,'question');assert.equal(G.flags.act1.malekEncounter,1);reload();M.update(.1);assert.match(M.objective().text,/Dominion screen/);assert.equal(G.story,7);
   // Stage only the original final debrief in this fixture; ship victory is
   // tested by the unchanged legacy campaign browser jobs.
