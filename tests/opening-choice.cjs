@@ -12,13 +12,34 @@ require('./lib.cjs').run(async page => {
     VB.G.flags.flown = 1;
     VB.missions.start(3);
   });
+  // spawnAt sets the player's transform but the HUD and camera update during step().
+  // Synchronize them after the checkpoint shortcut before sending walking input.
+  await page.sim(.1);
   const speak = prompt => page.evaluate(async prompt => {
     const pilot = await PILOT;
+    const { G, P, ui } = VB;
+    const state = () => {
+      const m = B.mk(), npc = G.npcs.marsh;
+      return {
+        mode: G.mode, zone: G.zone, pos: P.pos.toArray().map(Math.round),
+        alive: P.alive, frozen: G.frozen, open: ui.isOpen(), prompt: B.prompt(),
+        objective: B.obj(), marker: m && { label: m.label, zone: m.zone, pos: m.pos.toArray().map(Math.round) },
+        marsh: npc && { pos: npc.pos.toArray().map(Math.round), zone: npc.zone, hidden: !!npc.hidden },
+      };
+    };
+    const before = state();
     const marker = B.mk();
-    if (!marker || !await pilot.walk(() => marker.pos, () => B.prompt().includes(prompt), 75)) return false;
-    B.tap('KeyE');
-    B.sim(.1);
-    return VB.ui.isOpen();
+    // The HUD may use a differently capitalized display name. Match the same
+    // interaction label exactly (apart from its input prefix and case), and
+    // still require ordinary walking and a successful dialogue interaction.
+    const atMarsh = () => B.prompt().replace(/^E\s+/, '').trim().toLowerCase() === prompt.toLowerCase()
+      && P.pos.distanceTo(marker.pos) < 4;
+    const reached = !!marker && await pilot.walk(() => marker.pos, atMarsh, 75);
+    const arrival = state();
+    if (reached) { B.tap('KeyE'); B.sim(.1); }
+    const after = state();
+    return { ok: reached && ui.isOpen(), before, arrival, after,
+      stalls: (pilot.T.stalls || []).slice(-5) };
   }, prompt);
   const pageText = async () => {
     for (let i = 0; i < 10; i++) {
@@ -33,7 +54,12 @@ require('./lib.cjs').run(async page => {
     await page.locator('.talk button.opt:visible').first().click();
   };
 
-  page.ok(await speak('Talk to Marsh'), 'walked to Marsh and gave him the crate');
+  const delivery = await speak('Talk to Marsh');
+  page.ok(delivery.ok, 'walked to Marsh and gave him the crate');
+  if (!delivery.ok) {
+    console.log('Marsh delivery evidence:', JSON.stringify(delivery));
+    throw new Error('Marsh delivery did not open dialogue; cannot exercise the subsequent story choice');
+  }
   for (let i = 0; i < 3; i++) await chooseFirst();
   await pageText();
   if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot('takeover-court-form-' + answer);
