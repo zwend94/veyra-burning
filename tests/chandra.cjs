@@ -8,6 +8,8 @@ const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
     await page.startHalden();
     const result=await page.evaluate(async()=>{
       const {G,P,enter,step}=VB,{surfaceFor,orbitFor}=await import('/js/universe.js'),p=surfaceFor('chandra');
+      // Hangar terminals are registered at boot and persist across zones.
+      const persistent=new Set(G.handles.filter(h=>h.zone==='chandra'));
       const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const settle=async()=>{for(let i=0;i<200&&G.crossing;i++)await wait(20);if(G.crossing)throw Error('crossing not settled');};
       enter(G.vehicles.find(v=>v.owned));G.api.toSpace();await settle();await wait(600);
@@ -21,10 +23,14 @@ const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
       const landed=G.zone==='chandra'&&G.handles.some(h=>h.label==='Talk to Clerk Mara Vei');
       VB.spawnAt('chandra-votive','chandra');step(1/60);VB.draw();const surface=G.last==='chandra-votive'&&G.mode==='foot';
       VB.spawnAt('chandra-parallax','chandra-orbit');step(1/60);VB.draw();const dock=G.last==='chandra-parallax'&&G.mode==='foot';
-      const clean=!G.handles.some(h=>h.zone==='chandra');
-      return {landed,surface,dock,clean,zone:G.zone};
+      const added=G.handles.filter(h=>h.zone==='chandra'&&!persistent.has(h)).map(h=>h.label);
+      const removed=[...persistent].filter(h=>!G.handles.includes(h)).map(h=>h.label);
+      return {landed,surface,dock,added,removed,zone:G.zone};
     });
-    assert.ok(result.landed&&result.surface&&result.dock&&result.clean,JSON.stringify(result));await page.shot('chandra-parallax-'+(process.argv[2]||'desktop'));
+    assert.ok(result.landed&&result.surface&&result.dock,JSON.stringify(result));
+    assert.deepEqual(result.added,[], 'surface handles acquired on arrival are released on departure');
+    assert.deepEqual(result.removed,[], 'persistent hangar terminals survive the round trip');
+    await page.shot('chandra-parallax-'+(process.argv[2]||'desktop'));
     await page.evaluate(()=>{VB.spawnAt('chandra-votive','chandra');VB.step(1/60);});await page.shot('chandra-votive-'+(process.argv[2]||'desktop'));
     console.log('ok    Chandra chart skip, descent, registered recoveries and zone cleanup');
   }finally{await browser.close();}

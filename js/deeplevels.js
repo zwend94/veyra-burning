@@ -418,7 +418,7 @@ function echo() {
   if (s.echo || Math.hypot(dx, dz) > 2.2 || Math.abs(P.pos.y - (Y + 1.1)) > 2.5) return;
   s.echo = 1; const found = Array.isArray(G.flags.finds) ? G.flags.finds : (G.flags.finds = []); if (!found.includes('echo_still')) found.push('echo_still');
   applyStats(); P.focus = P.focusMax; bump('echoes'); unlock('still_echo'); note('Listener echo: Still Water'); audio.sfx('pickup');
-  ui.banner('Still Water', CODEX.still_echo.text); G.api?.save?.();
+  ui.banner('Still Water', CODEX.still_echo.text, 'narrative'); G.api?.save?.();
 }
 const away = new Set();
 export function updateDeepLevels(camPos, dt) {

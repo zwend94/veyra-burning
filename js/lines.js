@@ -297,6 +297,9 @@ export const LINES = {
     "Up top calls us rats. We call them up top, and we say it like a diagnosis.",
     "The clinic in the Sump has one rule: pay the fee and the Dominion forgets your face for a week. Pay late and it remembers you for life.",
   ],
+  concord: ["They say the chamber is a perfect circle so nobody can sit at the head of it. Somebody does.", "I came to petition about the water tariff. That was a season ago.", "Mind the avenue. The columns are older than the Act and better built.", "The tram is the only thing in this quarter that runs to time."],
+  tacet: ["My grandmother came here to learn. Now I come here to look.", "Keep your voice down. Not for the Dominion. For the house.", "The bowl rang on its own last week. Nobody reported it.", "They left the doors because they could not open them."],
+  legation: ["Everything here costs more because the windows are clean.", "Go down to the Tally Walk if you want the people who do the work.", "Envoys walk the upper bridges so they need not meet anyone.", "Nine Bells pours the best tea above Datum. Do not tell the Still Table."],
   dock: [
     "Cinder Dock is the only station in orbit that smells of bread. Somebody is always baking on the lower ring.",
     "The Cinder clerks pay well for cargo that arrives on time. They pay less for anything that arrives with a story.",

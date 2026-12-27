@@ -15,25 +15,31 @@ registerGround('city',type,{
   animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;},
 });
 let vehicle=null,handle=null,markings=null;
+// Where the one owned runabout can be claimed and recalled: the Anchorage apron and the Legation motor court.
+export const BAYS=[{home:APRON_HOME,counter:APRON_COUNTER},{home:{pos:[-1390,180.74,-996],yaw:0},counter:[-1376,180,-995]}];
 const owned=()=>groundRecord(G.flags,owner.planet,owner.id)?.type===type;
 const near=(p,q=APRON_HOME.pos)=>Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2])<400;
 const parkedAt=()=>groundRecord(G.flags,owner.planet,owner.id)?.park?.pos||APRON_HOME.pos;
 const clearHandle=()=>{handle?.remove();handle=null;};
-function spawn(){if(!vehicle&&owned())vehicle=makeOwnedGround(type,'city',owner,APRON_HOME);}
+const from=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+function spawn(home=APRON_HOME){if(!vehicle&&owned())vehicle=makeOwnedGround(type,'city',owner,home);}
 function updatePrompt(pos){
-  if(!near(pos)){clearHandle();return;}
-  const away=owned()&&(vehicle?.parked?vehicle.pos.distanceTo(V3(...APRON_HOME.pos))>5:Math.hypot(...parkedAt().map((x,i)=>x-APRON_HOME.pos[i]))>5);
+  const bay=BAYS.find(b=>near(pos,b.home.pos));
+  if(!bay){clearHandle();return;}
+  const home=bay.home,counter=bay.counter;
+  const away=owned()&&from(vehicle?.parked?vehicle.pos.toArray():parkedAt(),home.pos)>5;
   const label=!owned()?'Claim apron runabout':away?'Recall apron runabout':null;
-  if(handle?.label===label)return;
+  if(handle?.label===label&&handle.bay===bay)return;
   clearHandle();
   if(!label)return;
-  handle=G.api.interact({zone:'city',pos:V3(...APRON_COUNTER),r:3,footOnly:true,label,f(){
+  handle=G.api.interact({zone:'city',pos:V3(...counter),r:3,footOnly:true,label,f(){
     if(G.mode!=='foot'||G.zone!=='city')return;
-    if(!owned()){claimGround(G.flags,owner.planet,owner.id,type);spawn();if(vehicle){G.api.save();ui.toast('Apron runabout registered. Board it nearby.','good');}}
-    else if((spawn(),vehicle)&&recallOwnedGround(vehicle,APRON_HOME)){G.api.save();ui.toast('Runabout returned to the apron bay.','good');}
-    else ui.toast('The apron bay must be clear.','bad');
-    updatePrompt(V3(...APRON_COUNTER));
+    if(!owned()){claimGround(G.flags,owner.planet,owner.id,type);spawn(home);if(vehicle){recordGroundParking(vehicle);G.api.save();ui.toast('Apron runabout registered. Board it nearby.','good');}}
+    else if((spawn(home),vehicle)&&recallOwnedGround(vehicle,home)){G.api.save();ui.toast('Runabout returned to the bay.','good');}
+    else ui.toast('The bay must be clear.','bad');
+    updatePrompt(V3(...counter));
   }});
+  handle.bay=bay;
 }
 // Keep the overlay to a single batched mesh, at the existing deck surface.
 export function initApronTransit(place){

@@ -31,5 +31,14 @@ check('a change with no event, or no number, is ignored', Rel.nudge('deke', 10) 
 G.flags = { rel: { tamsin: { v: 'lots' }, deke: null } };
 check('a damaged record reads as nothing', Rel.value('tamsin') === 0 && Rel.value('deke') === 0 && Rel.stage('tamsin') === 'stranger');
 
+reset();
+check('unknown contacts and unearned known contacts are hidden', Rel.knownContacts().length === 0 && !('rel' in G.flags));
+check('planet registration is additive and idempotent', Rel.registerContact('test-contact', 'Test Contact', 'Test World') && !Rel.registerContact('test-contact', 'Wrong', 'Wrong'));
+Rel.nudge('test-contact', 15, 'first'); Rel.nudge('sprat', -5, 'first'); Rel.nudge('sprat', 5, 'repair');
+const roster = Rel.knownContacts();
+check('earned cross-world contact and repaired zero relationship retain their names and stages', roster.length === 2 && roster.some(c => c.id === 'test-contact' && c.world === 'Test World' && c.stage === 'ally' && c.value === 15) && roster.some(c => c.id === 'sprat' && c.value === 0 && c.stage === 'stranger'));
+check('roster reads a supplied save without changing it', JSON.stringify(Rel.knownContacts(JSON.parse(JSON.stringify(G.flags)))) === JSON.stringify(roster));
+G.flags.rel.unknown = {v:99,seen:{x:1}}; G.flags.rel.vane = {v:'bad',seen:[]};
+check('unregistered or malformed history does not reveal names', Rel.knownContacts().length === 2);
 console.log(bad ? `${bad} FAILED` : 'all ok');
 if (bad) process.exitCode = 1;

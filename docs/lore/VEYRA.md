@@ -14,6 +14,7 @@ The defining fact, and the one a writer must never soften: **in Veyra a person's
 | +4750 | **Earshot Post** | A Dominion listening post, "abandoned on paper, and visited far more often than that suggests", with no residents and which "still hums at night" (`js/aloft.js:15,33`) **[canon]**. The fourth Listening Post, in plain sight above the city. What visits it is the Quiet Office (`FACTIONS.md` §1) |
 | +260 | Canopy Gardens | Food grown under real glass. The only clean water that falls on anyone |
 | +180 | Sovereign Court | The garrison. "ORDER IS SHELTER" |
+| +180 | **[proposed]** Concord of Measures, The Tacet House, Legation Terraces | The Assembly, the Listeners' upper house and the envoys, on one deck with the garrison |
 | +150 | Lantern Pier / The Quiet Ward | Pleasure and detention at the same height, two platforms apart, which nobody planned and everybody notices |
 | +120 | Orrery Collegium | A roof fund that was cut |
 | +60 | Glass Market | Awnings, two prices, a clock six minutes fast |
@@ -56,7 +57,8 @@ The Floor keeps its own count in reply. The tally house writes down every name, 
 
 No organised religion is named in shipped code, and the bible does not invent a church. What exists instead **[proposed]**:
 
-- **The Offering Bowl**, a merchant at the Hollow (`js/merchants.js:93`) **[canon]**. Nobody runs it. People leave things and people take things, and both are understood as correct. This is as close to a temple as Veyra has, and it is a bowl in a ruin.
+- **The Offering Bowl**, a merchant at the Hollow (`js/merchants.js:93`) **[canon]**. Nobody runs it. People leave things and people take things, and both are understood as correct. This is as close to a living temple as Veyra has, and it is a bowl in a ruin.
+- **[proposed]** **The Tacet House** (`js/metro-plan.js`), beside Sovereign Court: the one house the Listeners kept up in the light, for writing down water levels and teaching the first year. Seized in the Burning and reopened by the Dominion as a public lesson. The great hall and archive are open; the meditation and training doors have no handle on this side.
 - **Keeping**, the Listener-descended practice: tending a light, a channel or a name. Vane's buoy, Dessa's fuses, Brisk's bowls, Cobb's careful dismantling. It is not worship; it is maintenance treated as a moral category, and it is the deepest value in the setting.
 - **The Choir's hymns**, sung by people who no longer know they are instructions (`FACTIONS.md` §6).
 - **The Dominion's civic creed**: order is shelter, be calm, be counted. Delivered without irony by people who have seen a district die of bad arithmetic.

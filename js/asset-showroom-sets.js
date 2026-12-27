@@ -153,6 +153,30 @@ export const SETS={
       ['residence-stack',[18,0,-7],-.3,1,[11,17,8]]],
     blocks:[[-16,-4,-9,1],[-2,10,-2.4,1.2],[12,22,-12,-2]]
   },
+  portalFits:{
+    name:'Surveyed ceremonial fittings',camera:[0,18,0,.04],room:[-27,27,-9,24],sky:'veyra',
+    assets:[['dominion-assembly-portal-fit',[-9,0,-3],0,1,[16,16,6]],['listener-portal-fit',[9,0,-3],0,1,[16,18,4]],['dominion-standard-fit',[0,0,7],0,1,[2.4,13,.7]]],
+    blocks:[[-17,-13,-6,0],[-5,-1,-6,0],[1,5,-5,-1],[13,17,-5,-1],[-.35,.35,6.65,7.35]]
+  },
+  zenithHubFittings:{
+    name:'Zenith / hub fittings',camera:[0,9,0,0],room:[-11,11,-8,15],sky:'studio',
+    assets:[['zenith-hub-lift-door',[0,0,-5],0,1,[4,4.4,.4]],['zenith-hub-observatory-console',[-4.6,0,0],0,1,[5.8,1.3,1.8]],['zenith-hub-maintenance-console',[4.6,0,0],0,1,[5.8,1.3,1.8]]],
+    blocks:[[-2,-1.5,-5.2,-4.8],[1.5,2,-5.2,-4.8],[-7.5,-1.7,-.9,.9],[1.7,7.5,-.9,.9]]
+  },
+  kharuunRegionalFittings:{
+    name:'Kharuun / regional survey life',camera:[0,9,0,.04],room:[-12,12,-8,12],sky:'kharuun',
+    assets:[['glass-expanse-salvage',[-5,0,-3],0,1,[4.8,1.25,3.6]],['redscar-wash-gauge',[0,0,-4],0,1,[1.8,1.68,1.35]],['irongrave-verifier-desk',[4,0,-3],0,1,[1.48,1.57,.88]],['kharuun-field-surveyor',[1,0,0],0,1,[.572,1.728,.411],'Consult']],
+    blocks:[[-7.4,-2.6,-4.8,-1.2],[-.9,.9,-4.7,-3.3],[3.26,4.74,-3.44,-2.56]]
+  },
+  civilizationFittings:{
+    name:'Civilization architecture / regional material studies',camera:[0,11,0,.06],room:[-16,16,-8,13],sky:'studio',
+    assets:[['elyndra-field-canopy',[-10,0,-3],0,1,[8.04,3.99,5]],['chandra-garden-arcade',[0,0,-3],0,1,[8,4.59,3.95]],['habes-reception-terrace',[10,0,-3],0,1,[8,5.1,3.515]]],
+    blocks:[[-14,-13.3,-5.5,-4.8],[-6.7,-6,-5.5,-4.8],[-4,-3.3,-4.95,-4.25],[3.3,4,-4.95,-4.25],[6,6.7,-3.4,-2.6],[13.3,14,-3.4,-2.6]]
+  },
+  researchCraft:{
+    name:'Elyndra / peaceful observation craft',camera:[0,10,0,-.08],room:[-12,12,-9,14],sky:'studio',
+    assets:[['elyndra-monitoring-skiff',[0,.5,-1],0,1,[7.9,1.35,7.125]]],blocks:[[-4,4,-5,3]]
+  },
   station:{
     name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
     // Four of the ring's eight segments, to show the join and the open side.
