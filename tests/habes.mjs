@@ -5,7 +5,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const noop=()=>{};const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');
-const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,NORTH_PROMENADE,roadDistance,CHOICES,HABES_MODELS,act,cleanHabes,height}=await import('../js/habes-data.js');
+const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,NORTH_PROMENADE,SOUTH_PROMENADE,CHOICES,HABES_MODELS,act,cleanHabes,height}=await import('../js/habes-data.js');
 const {groundAt,solid,moveBody,zoneRoot}=await import('../js/world.js');
 const {surfaceFor,orbitFor,orbitJump,registerOrbit,planetTransit,savedPlace}=await import('../js/universe.js');
 const {merchant}=await import('../js/merchants.js');
@@ -35,27 +35,30 @@ for(const r of ROADS)for(let j=1;j<r.length;j++){
  for(let t=0;t<=1;t+=1/Math.ceil(len)){const a=x+(X-x)*t,b=z+(Z-z)*t,y=height(a,b);
  assert.equal(y,0,'flat connected public bypass');assert.equal(solid(a,y+1,b,2.8,.8).length,0,`runabout clearance ${a},${b}`);}
 }
-// The northern public road is substantially shorter than the old palace
-// bypass. Its map and terrain use precisely the same shared route data.
-assert.ok(p.chart().geo.roads.includes(NORTH_PROMENADE));
+// Both direct roads share the same map, terrain and reusable collision system.
+// They avoid palace detours and preserve public access at the original junctions.
 const routeLength=line=>line.slice(1).reduce((d,b,i)=>d+Math.hypot(b[0]-line[i][0],b[1]-line[i][1]),0);
 const throughPalace=[[-330,-207],[-110,-115],[-110,130],[0,130],[110,130],[110,-115],[285,-287]];
-assert.ok(routeLength(NORTH_PROMENADE)<routeLength(throughPalace)*.65);
+const southernDetour=[[325,298],[110,130],[0,130],[-110,130],[-290,378]];
 const {roadPlan,roadHeight}=await import('../js/road.js');
-const ribbon=roadPlan(NORTH_PROMENADE.map(([x,z])=>[x,.12,z]),{halfWidth:7,maxStep:12});
-for(const row of ribbon.rows){for(const f of [-.82,0,.82]){const a=row.center,x=a[0]+(row.left[0]-a[0])*f,z=a[2]+(row.left[2]-a[2])*f;assert.ok(Math.abs(roadHeight(ribbon,x,z)-.12)<.0001);assert.equal(height(x,z),0);assert.equal(groundAt(x,1,z),0);assert.equal(solid(x,1,z,.35,.75).length,0,'continuous paved walking lane');}}
 const {makeGround,driveGround}=await import('../js/ground.js'),{removeVehicle}=await import('../js/player.js');
-for(const route of [NORTH_PROMENADE,[...NORTH_PROMENADE].reverse()]){
- const [a,b]=route,angle=(x,z)=>Math.atan2(-x,-z),v=makeGround('rover',HZONE,V3(a[0],.74,a[1]),angle(b[0]-a[0],b[1]-a[1]));v.parked=false;
- let i=1,steps=0,maxDeviation=0;const heading=V3();
- try{while(i<route.length&&steps++<12000){const [x,z]=route[i],dx=x-v.pos.x,dz=z-v.pos.z,d=Math.hypot(dx,dz);if(d<2.4){i++;continue;}
-  heading.set(0,0,-1).applyQuaternion(v.q);const target=angle(dx,dz),current=angle(heading.x,heading.z),error=Math.atan2(Math.sin(target-current),Math.cos(target-current)),steer=Math.max(-1,Math.min(1,-1.8*error));
-  driveGround(v,1/30,{steer,throttle:d<12?.17:.35});assert.ok(Math.abs(v.pos.y-v.D.rest)<.08,'runabout stays on terrain support');maxDeviation=Math.max(maxDeviation,roadDistance(v.pos.x,v.pos.z));}
- assert.equal(i,route.length,'actual shared runabout drives complete route');assert.ok(maxDeviation<6.5,'runabout remains on paved corridor');
- }finally{removeVehicle(v);}
+function nearRoute(line,x,z){let best=Infinity;for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,f=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-a-f*dx,z-b-f*dz));}return best;}
+for(const [path,detour,ratio,marker] of [[NORTH_PROMENADE,throughPalace,.65,'habes-north-promenade'],[SOUTH_PROMENADE,southernDetour,.82,'habes-south-promenade']]){
+ assert.ok(p.chart().geo.roads.includes(path));assert.ok(p.chart().places.some(q=>q.id===marker&&q.noTaxi));
+ assert.ok(routeLength(path)<routeLength(detour)*ratio,'real direct route shorter than old palace detour');
+ const ribbon=roadPlan(path.map(([x,z])=>[x,.12,z]),{halfWidth:7,maxStep:12});
+ for(const row of ribbon.rows){for(const f of [-.82,0,.82]){const a=row.center,x=a[0]+(row.left[0]-a[0])*f,z=a[2]+(row.left[2]-a[2])*f;assert.ok(Math.abs(roadHeight(ribbon,x,z)-.12)<.0001);assert.equal(height(x,z),0);assert.equal(groundAt(x,1,z),0);assert.equal(solid(x,1,z,.35,.75).length,0,'continuous paved walking lane');}}
+ for(const route of [path,[...path].reverse()]){
+  const [a,b]=route,angle=(x,z)=>Math.atan2(-x,-z),v=makeGround('rover',HZONE,V3(a[0],.74,a[1]),angle(b[0]-a[0],b[1]-a[1]));v.parked=false;
+  let i=1,steps=0,maxDeviation=0;const heading=V3();
+  try{while(i<route.length&&steps++<12000){const [x,z]=route[i],dx=x-v.pos.x,dz=z-v.pos.z,d=Math.hypot(dx,dz);if(d<2.4){i++;continue;}
+   heading.set(0,0,-1).applyQuaternion(v.q);const target=angle(dx,dz),current=angle(heading.x,heading.z),error=Math.atan2(Math.sin(target-current),Math.cos(target-current)),steer=Math.max(-1,Math.min(1,-1.8*error));
+   driveGround(v,1/30,{steer,throttle:d<12?.17:.35});assert.ok(Math.abs(v.pos.y-v.D.rest)<.08,'runabout stays on terrain support');maxDeviation=Math.max(maxDeviation,nearRoute(path,v.pos.x,v.pos.z));}
+  assert.equal(i,route.length,'actual shared runabout drives complete route');assert.ok(maxDeviation<6.5,'runabout remains on specific paved corridor');
+  }finally{removeVehicle(v);}
+ }
+ console.log(marker+': '+Math.round(routeLength(path))+'m, '+Math.round((1-routeLength(path)/routeLength(detour))*100)+'% shorter; bidirectional shared runabout drive and paved walking clearance.');
 }
-console.log('Habes North Promenade:',Math.round(routeLength(NORTH_PROMENADE))+'m, '+Math.round((1-routeLength(NORTH_PROMENADE)/routeLength(throughPalace))*100)+'% shorter; bidirectional shared runabout drive and paved walking clearance.');
-
 for(const q of G.places) {for(const a of [q.pads[0],q.spots.spawn]){assert.equal(groundAt(a.x,a.y+2,a.z),a.y);assert.equal(solid(a.x,a.y+1,a.z,.32,.8).length,0,`${q.id} landing and spawn clearance`);}}
 for(const [k,[x,z]] of Object.entries(POINTS))assert.equal(solid(x,height(x,z)+1,z,.32,.8).length,0,`${k} interaction clearance`);
 for(const [x,a,b] of [[-35,-35,-47],[-409,-252,-261],[409,254,244],[369,-331,-341],[-326,335,324]]){
