@@ -1,6 +1,6 @@
 # Veyra Acts II–III and The City Beneath
 
-Milestone 7 is an authorized parallel workstream from main `df426cf`, reconciled with main at `f148f45` (#62; authoritative Valech bible), not an acceptance waiver for the Urban Densification or prologue work. Act I’s chapters, rewards and credit roll are unchanged. This feature uses optional save-format-2 flags and the original quest, world, powers and inventory interfaces. No migration is needed. Use a copied slot for acceptance; an older build cannot play the new chapter numbers.
+Milestone 7 is an authorized parallel workstream from main `df426cf`, reconciled with main at `f148f45` (#62; authoritative Valech bible) then `47215c4` (#61 fleet and #64 asset library), not an acceptance waiver for the Urban Densification or prologue work. Act I’s chapters, rewards and credit roll are unchanged. This feature uses optional save-format-2 flags and the original quest, world, powers and inventory interfaces. No migration is needed. Use a copied slot for acceptance; an older build cannot play the new chapter numbers.
 
 ## Playable route
 
@@ -16,7 +16,7 @@ Valech’s prologue appearance remains on the independent prologue workstream. T
 Run `node tests/suite.cjs --tier=1 node-veyra-campaign node-veyra-geometry node-interiors node-jobplay node-jobflight node-saves node-mapdata node-commerce node-factions node-universe --json`. Then run:
 
 ```sh
-VB_HARDWARE=1 node tests/suite.cjs --tier=2 interiors deeplevels underground liberation saves planet-travel kharuun kharuun2 --json
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 interiors deeplevels underground liberation saves planet-travel kharuun kharuun2 asset-showroom --json
 VB_HARDWARE=1 node tests/budget.cjs phone
 VB_HARDWARE=1 node tests/budget.cjs desktop
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -26,8 +26,8 @@ On `http://127.0.0.1:4173`, play the route above on desktop keyboard/mouse and a
 
 ## Parallel PR integration
 
-Keep both changes when subsequently reconciling Living RPG/urban/prologue work; do not update the save format. Urban PR #59 and this branch both add merchant rows in `js/merchants.js`: preserve both Exchange registrations and Vessa’s ending stock. Cinematic PR #60 and this branch both extend `js/combat.js` and `js/saves.js`: preserve scoped combat behavior and each optional saved record. The other save extension on PR #61 must likewise preserve unknown sibling records including `arc.valech`, `veyraCampaign` and the underground job checkpoint. The campaign does not change `main.js`, city layout, or the Act I mission definitions.
+Keep both changes when subsequently reconciling Living RPG/urban/prologue work; do not update the save format. Urban PR #59 and this branch both add merchant rows in `js/merchants.js`: preserve both Exchange registrations and Vessa’s ending stock. Cinematic PR #60 and this branch both extend `js/combat.js` and `js/saves.js`: preserve scoped combat behavior and each optional saved record. PR #61 is now merged on main: the combined Format-2 parser keeps `orbitalOps`, earned survey fittings, `arc.valech`, `veyraCampaign` and the underground job checkpoint. The asset library and manifest from merged #64 are unchanged; campaign rooms continue using their programmatic geometry. The campaign does not change `main.js`, city layout, or the Act I mission definitions.
 
 ### Release isolation
 
-This branch reconciles the approved lore-only #62 commit but deliberately does not merge the separate urban, prologue, or asset branches. Before release integration, keep one untouched exported pre-Act-I/Act-I-complete slot and a separate copied post-Act-II/Act-III slot; verify format-2 import, independent slots, death recovery at each new room, and planetary return. Do not open an advanced campaign slot in an old production build and overwrite the only export: the original eight chapters do not contain these new chapter indices. Do not deploy or promote this PR without ordinary-control browser and physical mobile evidence.
+This branch reconciles merged #62, #64 and #61 from main but deliberately does not merge the independent urban or prologue branches. Before release integration, keep one untouched exported pre-Act-I/Act-I-complete slot and a separate copied post-Act-II/Act-III slot; verify format-2 import, independent slots, death recovery at each new room, and planetary return. Do not open an advanced campaign slot in an old production build and overwrite the only export: the original eight chapters do not contain these new chapter indices. Do not deploy or promote this PR without ordinary-control browser and physical mobile evidence.

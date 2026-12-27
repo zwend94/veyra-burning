@@ -81,11 +81,11 @@ function open(id, option) {
   assert.match(chooseTop([option]), option);
 }
 function snapshot() {
-  return upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState(), rpgx: { rpg: R.rpgSave() } }))), { kestrel: {} });
+  return upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState(), rpgx: { rpg: R.rpgSave() }, mods: G.mods, fleet: G.fleet, owned: G.owned, ship: G.ship }))), { kestrel: {} });
 }
 function reload() {
   const save = unstow(snapshot(), R.CAP, e => R.def(e?.id)?.kind !== 'quest');
-  G.flags = save.flags; G.credits = save.credits;
+  G.flags = save.flags; G.credits = save.credits; G.mods = save.mods; G.fleet = save.fleet;
   R.rpgLoad(save.rpgx.rpg);
   M.start(save.step, save); dialog = null;
 }
@@ -197,7 +197,8 @@ for (const [ending, reply] of [
   ['declined', /Defer custody/, /next sitting/],
 ]) {
   const receipt = custody === 'public' || custody === 'declined';
-  reset(receipt ? { arc: { prologue: { beacon: 1 }, valech: { receipt: 1 } } } : {}); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
+  reset({ ...(receipt ? { arc: { prologue: { beacon: 1 }, valech: { receipt: 1 } } } : {}),
+    orbitalOps: { 'kharuun-orbit': { 'water-manifest': 4, 'talc-seam': 4 } } }); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
   R.addStanding('traders', 35); R.addStanding('kindling', 60);
   open('odessa', /After the Fire/);
   const seen = drive('story', [reply, settle, /Teach the safe cuts/, /Make the first cut/]);
@@ -221,6 +222,8 @@ for (const [ending, reply] of [
   const earlier = snapshot();
   const roundTrip = upgrade(JSON.parse(JSON.stringify(earlier)), { kestrel: {} });
   assert.deepEqual(roundTrip.flags, earlier.flags, 'Format-2 repeated migration is stable');
+  assert.deepEqual(roundTrip.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest': 4, 'talc-seam': 4 } }, 'campaign choices preserve completed off-world operations');
+  assert.ok(roundTrip.mods.includes('surveyCradle'), 'earned orbital survey fitting persists with campaign and prologue state');
   G.zone = 'city'; dialog = null;
   open('hale', /How is the receipt settlement working/);
   assert.match(dialog.text, expected);
