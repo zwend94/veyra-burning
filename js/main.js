@@ -1,7 +1,7 @@
 // Boot, places, engine services, HUD feed, main loop.
 import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
-import { newFrameBudget, observeFrameBudget } from './frame-budget.js';
+import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
@@ -730,7 +730,7 @@ function radar(h, pl) {
 }
 // ------------------------------------------------------------ loop
 let last = 0, playing = false, musicT = 0, tcam = 0, musPlace, musNext, musHeld = 0;
-document.addEventListener('visibilitychange', () => { last = 0; frameBudget.slow = 0; });
+document.addEventListener('visibilitychange', () => { last = 0; clearFramePressure(frameBudget); });
 function musicTick(dt) {
   if ((musicT -= dt) > 0) return; musicT = 1; const foes = G.ents.filter(e => e.alive && hostile(e, P) && (e.kind === 'troop' ? e.alert : e.ai?.tgt === P || e.kind === 'ship') && e.pos.distanceTo(P.pos) < (G.mode === 'foot' ? 60 : 1500)).length; if (foes) G.fight = 6; else G.fight = (G.fight || 0) - 1;
   // a district has to hold for a few seconds before its theme takes over, so flying across one does not flap
@@ -804,7 +804,7 @@ function frame(t) {
   const elapsed = last ? Math.max(.001, (t - last) / 1000) : .016;
   last = t;
   const dt = Math.min(elapsed, .05); // physics remains bounded exactly as before
-  if (document.hidden || ui.covered()) { frameBudget.slow = 0; return; }
+  if (document.hidden || ui.covered()) { clearFramePressure(frameBudget); return; }
   if (!G.frozen || campaignFilm.active) step(dt); draw();
   const next = observeFrameBudget(frameBudget, elapsed, {
     eligible: !G.frozen && !campaignFilm.active && !preludeFilm,
@@ -876,6 +876,7 @@ async function boot() {
   await Promise.race([renderer.compileAsync(scene, cam), new Promise(resolve => { compileDeadline = setTimeout(resolve, 5000); })])
     .finally(() => clearTimeout(compileDeadline));
   draw();
+  seedMeasuredGpuFrame(frameBudget, await awaitInitialGpuFrame(renderer.getContext()));
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
