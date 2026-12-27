@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — native Chandra and Habes model placement
+
+Chandra `5bafe2e29dead9d5da8c3341b0b5fc734618bc26` tree `3d8db4cfc88e98a50f0c913d0cf2929ef966da10`: `node tests/chandra.mjs` passes actual Orchard witness-terminal scene lease, increased regional count, fallback/refusal/late disposal and existing navigation/campaign/commerce; 9 static draws/54,468 tris. Habes `6b2fe9406226ed5842430fc49b83f7296ad90863` tree `0fa9e4dc8c433054bf576e72d4ccb9c276b94a68`: syntax and `node tests/habes.mjs` passed open arrival canopy straight walk, actual solid pillar and clear aisle, all native model decode/lease/refusal/release and original road/story/save gates; 25 static shell draws/58,664 tris/453 colliders. Existing licensed 96-tri witness-terminal and 192-tri habes-reception-terrace, no new binaries; procedural fallbacks still authoritative for collision. No raster/browser/device verification. [Parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — existing native Crownwater furniture lease
 
 `26111f710d52042bfadda169da39919a46704d29` tree `9c0ea94fd545e5da970a682a740bcc8063053f8c`: `node tests/elyndra.mjs` passed real registered table-set GLB mount, native placement collider, one-lease nearest selection/hysteresis, fallback hide/restore, refusal, late release and actual bytes returned to zero. Manifest 383 tris/3 draws/10,432 bytes, no new source asset, Apache-2.0. Prior injected fixture `32f0940` lacked Three namespace (test import repaired in `3926b03`), current selected pass. Static shell 11 min draws/90,578 peak tris/416 colliders; previous local campaign/Format-2/orbit tests pass. Actual shader/raster, browser/device performance and newer consolidated acceptance remain outstanding. Reconciled main `742894818f87bdb4978cd5361f2d61f67038a15d` separately without runtime conflicts. [Parity ledger](docs/PLANETARY_PARITY.md).
