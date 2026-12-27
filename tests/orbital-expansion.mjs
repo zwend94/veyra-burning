@@ -296,6 +296,13 @@ const routeCredits=G.credits;routeDesk.f();routeDesk.f();
 assert.equal(G.credits,routeCredits+480);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
 assert.equal(JSON.stringify(G.flags.kharuun),originalGround,'surface state untouched');
+for(const choice of ['metered','brokered','freed']){
+ G.flags.kharuun.act4={step:5,choice:'audit',receipts:7};G.flags.kharuun.act5={step:4,choice,witnesses:7};
+ G.player.pos.copy(routeClerk.pos);kn.update();assert.equal(routeClerk.label,'File the final water settlement receipt');
+ const funds=G.credits;routeClerk.f();routeClerk.f();assert.equal(G.credits,funds);assert.equal(G.flags.kharuun.act5.orbitReceipt,true);
+ const recovered=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:sundial.id,lastZone:sundial.zone})),VEH);
+ assert.equal(recovered.flags.kharuun.act5.orbitReceipt,true);assert.equal(recovered.flags.kharuun.act5.choice,choice);
+}
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
 const civ=[];G.ents=civ;
 G.api.spawnShips=(type,faction,n,pos,config)=> {assert.equal(faction,'civil');assert.ok(config.passive&&config.dest);const ships=Array.from({length:n},()=>({type,faction,alive:true,pos,mission:true}));civ.push(...ships);return ships;};

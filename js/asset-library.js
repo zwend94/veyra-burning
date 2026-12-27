@@ -208,5 +208,5 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
   return {get,listing,usage:()=>({...held,loading,queued:waiting.length})};
 }
 const library=createAssetLibrary();
-export const acquireAsset=id=>library.get(id);
+export const acquireAsset=id=>library.get(id).catch(e=>{globalThis.VBTelemetry?.capture('asset-load',e);throw e;});
 export const assetManifest=()=>library.listing();

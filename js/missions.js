@@ -221,7 +221,7 @@ function subs(id, kind) {
 function open(id) { G.api.unlockCapital(id); cap(id)?.setShield(false); }
 
 // ---------------------------------------------------------------- story
-const deadWeight = () => createDeadWeight({ step, stages, off, banner: (a, b) => ui.banner(a, b) });
+const deadWeight = () => createDeadWeight({ step, stages, off, banner: (a, b) => ui.banner(a, b, 'narrative') });
 const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
@@ -410,7 +410,7 @@ const IBB_REPLY = {
 function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
-  else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.');
+  else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
   setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
 }
 
@@ -457,13 +457,13 @@ function advance(q, dt) {
 function beginStory(at) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   story = def ? run(def, at) : null;
-  if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`); toast(cur(story).text); }
+  if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
 }
 function finishStory() {
   const q = story; story = null;
   pay(q.reward); G.rep += 3; G.story++;
   ui.bundle(() => {
-    toast(`${q.title} complete. +${q.reward} credits`, 'good');
+    ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
     addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
   });
   q.done?.(); G.api.save(); beginStory();
@@ -471,7 +471,7 @@ function finishStory() {
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
   job = run(j); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
-  ui.banner(j.title, `Pays ${j.reward}`); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
+  ui.banner(j.title, `Pays ${j.reward}`, 'mission-assigned'); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
 function endJob(ok, why) {
@@ -484,8 +484,8 @@ function endJob(ok, why) {
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(q.xp ?? (race ? XP.race : XP.job), 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
-    toast(`${q.title} done. +${q.reward + extra + tip} credits`, 'good'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
-  } else { audio.sfx('deny'); toast(why || `${q.title} failed.`, 'bad'); G.api.save(); }
+    ui.missionNotice(`${q.title} done. +${q.reward + extra + tip} credits`, 'good', 'mission-completed'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
+  } else { audio.sfx('deny'); ui.missionNotice(why || `${q.title} failed.`, 'bad', 'mission-failed'); G.api.save(); }
 }
 // Work that can be made again from its kind and seed. Street one-offs have no seed, and the pit is a wager that ends when you leave it
 const remade = j => Number.isFinite(j.seed) && Object.hasOwn(JOBS, j.kind) && !j.kind.startsWith('act_pit');
@@ -627,8 +627,8 @@ const deeplife = createDeepLife({ step, kill, worth, posOf, toast, converse, cho
 const foot = createFoot({ step, kill, worth, posOf, converse }); Object.assign(JOBS, foot.jobs); Object.assign(JOB_DEEDS, foot.deeds); Object.assign(NPC, foot.npc); Object.assign(PNAME, foot.names);
 // The underground campaign, chapter 1 (js/underground.js, docs/UNDERGROUND_CAMPAIGN.md). npcName reads the table above,
 // already merged with the names the Silt and Undercroft modules add.
-const ug = createUnderground({ banner: (a, b) => ui.banner(a, b), step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
-const campaignHelpers = { step, kill, choose, converse, toast, sway, stands, banner: (a, b) => ui.banner(a, b), uiOpen: () => ui.isOpen(), talkNpc: talk,
+const ug = createUnderground({ banner: (a, b) => ui.banner(a, b, 'narrative'), step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
+const campaignHelpers = { step, kill, choose, converse, toast, sway, stands, banner: (a, b) => ui.banner(a, b, 'narrative'), uiOpen: () => ui.isOpen(), talkNpc: talk,
   talkNpcChoice: (id, text, closed, done, apply) => step(text, { cp: true, talk: id, marker: () => npcMark(id),
     tick: () => !!done(), onTalk: s => {
       if (s.done) return;
@@ -641,7 +641,7 @@ const veyra = createVeyraCampaign(campaignHelpers), below = createVeyraUndergrou
 STORY.push(...veyra.chapters); Object.assign(JOBS, veyra.jobs, below.jobs);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
-const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
+const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b, 'narrative') }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
 // The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
 JOBS.duel = () => {
   const n = Math.min(RANKS.length - 1, G.flags.duels | 0), k = RANKS[n], at = () => { const p = G.api.npcPos('tobin') || posOf('collegium'), q = (G.api.place('collegium')?.nodes || []).filter((_, i, l) => G.api.place('collegium').links[i].length).map(n => [n, Math.hypot(n[0] - p.x, n[2] - p.z)]).filter(([, d]) => d > 7).sort((a, b) => a[1] - b[1])[0]?.[0]; return q ? V3(q[0], q[1], q[2]) : p; };
@@ -962,13 +962,13 @@ function hush(dt) {
     return;
   }
   const q = calling, i = q.i, r = advance(q, dt);
-  if (r === 'fail') { toast(cur(q).failed, 'bad'); restart(q); }
+  if (r === 'fail') { ui.missionNotice(cur(q).failed, 'bad', 'mission-failed'); restart(q); }
   else if (r === 'done') {
     calling = null; pay(q.reward); G.flags.hushQ = n + 1; delete G.flags.hushIn;
     addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward); spoils('hush'); sway(3);
-    toast(`${q.title} complete. +${q.reward} credits`, 'good'); q.done?.(); G.api.save();
+    ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed'); q.done?.(); G.api.save();
   } else if (q.i !== i) {
-    if (!i) { G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush'); }
+    if (!i) { G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush', 'mission-assigned'); }
     audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save();
   }
 }
@@ -995,7 +995,7 @@ export const missions = {
     arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {
       const r = advance(story, dt);
-      if (r === 'fail') { toast(cur(story).failed, 'bad'); restart(story); } else if (r === 'done') finishStory();
+      if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
     }
     // faction work ends with the membership: leaving or expulsion drops it unpaid, and a storyline step is offered again on rejoining
     if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);

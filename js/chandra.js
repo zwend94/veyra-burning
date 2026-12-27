@@ -1,3 +1,5 @@
+import { paintChandra as orbitalPaint } from './planet-art.js';
+import { createLocalGlobe } from './celestial-view.js';
 // Content registration only. Chandra uses the existing travel, map, player,
 // commerce, recovery and save interfaces. No engine or combat forks.
 import {G,THREE,V3,smooth} from './core.js';
@@ -8,7 +10,6 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {ROVER,buildRover,WHEEL_R} from './khrover.js';
 import {enterRover,removeVehicle} from './player.js';
 import {populate} from './crowd.js';
-import {STAR} from './celestial.js';
 import {acquireAsset} from './asset-library.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 import {buildChandraScene} from './chandra-scene.js';
@@ -86,17 +87,8 @@ function regions(){
   const nearby=REMOTE.map(q=>{const pos=point([q.x,q.z]),pl={id:q.id,name:q.name,blurb:q.blurb,zone:ZONE,x:pos.x,y:pos.y,z:pos.z,pos,pads:[point(q.pad)],spots:{spawn:point(q.spawn)},boxes:[],nodes:[[q.x,0,q.z+6],[q.x,0,q.z+18],[q.x+8,0,q.z+18],[q.x-8,0,q.z+18]],links:[[1],[0,2,3],[1],[1]],npcs:[],lamps:[],folk:3,seed:8422+q.x,contains:p=>Math.abs(p.x-q.x)<62&&Math.abs(p.z-q.z)<62&&Math.abs(p.y)<35};populate(pl);return pl;});
   return [pl,...nearby];
 }
-const sea=new THREE.Color(0x416f8e),land=new THREE.Color(0x729768),sand=new THREE.Color(0xb8b9a0);
-function paint(x,y,z,c){
-  const q=Math.sin(x*12+y*5)*.24+Math.cos(z*11-x*4)*.21+Math.sin(y*8-z*6)*.19;
-  c.copy(sea).lerp(land,smooth(-.1,.16,q)).lerp(sand,smooth(.35,.58,q)*.6);
-  return smooth(.25,.45,q)*smooth(.7,.92,Math.sin(x*38+z*22)*Math.cos(y*21));
-}
-function makeGlobe(){
-  const geo=new THREE.IcosahedronGeometry(RADIUS,18),p=geo.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
-  for(let i=0;i<p.count;i++){const x=p.getX(i)/RADIUS,y=p.getY(i)/RADIUS,z=p.getZ(i)/RADIUS;paint(x,y,z,c);c.multiplyScalar(.15+.85*Math.max(0,x*STAR.dir.x+y*STAR.dir.y+z*STAR.dir.z)).toArray(col,i*3);}
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.copy(center);return m;
-}
+const paint=orbitalPaint;
+function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.45,.79,.76],dusk:[.94,.54,.31],glow:[.76,1.05,.9]});}
 registerPlanet({
   id:ZONE,name:'Chandra',zone:ZONE,orbit:ORBIT,top:TOP,terrain:height,landable:(x,z)=>!waterAt(x,z),fence(p){fence(p);if(G.mode==='foot'&&waterAt(p.x,p.z)){const q=point(SITES.shore);p.copy(q);}},localSky:true,flightHandles:false,
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),

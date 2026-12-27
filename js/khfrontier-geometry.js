@@ -1,0 +1,23 @@
+import { THREE, Kit, mats } from './core.js';
+import { FRONTIER } from './khfrontier-data.js';
+export function buildFrontier(){
+ const boxes=[], groups=[];
+ for(const r of FRONTIER){
+   const g=new THREE.Group(), k=new Kit(), glow=new Kit();g.name=r.name;g.position.set(r.x,0,r.z);g.visible=false;
+   function solid(x,z,w,d,h,col,y=0){k.box(x,y+h/2,z,w,h,d,col,{flat:true});boxes.push({x0:r.x+x-w/2,x1:r.x+x+w/2,z0:r.z+z-d/2,z1:r.z+z+d/2,y0:y,y1:y+h});}
+   // Main avenue x=0 and pad-to-market crosswalk z=13 left open.
+   for(const x of [-25,20]){
+     solid(x,-23,13,.6,3.1,r.color);solid(x-6.5,-17,.5,12,3.1,r.color);solid(x+6.5,-17,.5,12,3.1,r.color);solid(x,-17,14,13,.2,0x41484a,3.1);
+     glow.box(x,3.5,-11,8,.25,.18,0xe7bc79,{glow:1});
+   }
+   solid(23,25,14,.5,3,r.color);solid(16,20,.5,10,3,r.color);solid(30,20,.5,10,3,r.color);solid(23,20,14,11,.2,0x313d3e,3);
+   solid(-10,-12,2,2,1.1,0x424c4e);glow.box(-10,1.2,-12,1.4,.14,.7,0x8dc5ca,{glow:1});
+   k.cyl(-34,.06,13,9,9,.12,0x424c4e,{seg:24});glow.tor(-34,.14,13,8.5,.1,0xd9e6af,{rx:Math.PI/2,glow:1,seg:24,rs:5});
+   // Distinct local landmarks, outside the path network.
+   if(r.id==='glass'){solid(-31,-34,9,4,2,0x68787c);solid(28,-34,12,5,1.7,0x62777a);k.box(28,2.1,-34,10,.22,4,0x9fc8c8);}
+   if(r.id==='redscar'){for(const x of [-56,52])solid(x,-8,7,32,6,0xa15d42);}
+   if(r.id==='irongrave'){for(const x of [-31,32]){solid(x,-35,8,6,6,0x626c71);k.box(x,6.1,-35,12,.3,2,0x9b9c86);}}
+   const mesh=new THREE.Mesh(k.litGeo(),mats.lit);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh,new THREE.Mesh(glow.glowGeo(),mats.glow));groups.push({r,g});
+ }
+ return {groups,boxes,update(cam){for(const {r,g} of groups)g.visible=Math.hypot(cam.x-r.x,cam.z-r.z)<500;}};
+}

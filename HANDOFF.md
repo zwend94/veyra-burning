@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Downstream authorized stabilization (2026-12-27)
+
+Following core `8fb89f6` and Dominion #78 `8529389`, owner authorized the sequential release of Sentry #98, HUD #99, Zenith storefronts #100 and five-world orbital visual #101. #98 squash `4a6d5a11cb171ad683c1d5bb4b1c2136f80115a0`, #99 `59356039597e109ea284e3e9444cf3f95d8c328e`, #100 `453de381d46d7c4f5cc66dd1db33d9b5900a0f93`; each fetched main exactly matched validated staged tree. #101 carries final batch verification and a fixture-only race correction. Exact combined executable tree `225746745fd8281c4c7f4414cfcca83b5980a692` passed 58/58 Tier1 and nine focused jobs plus three direct Chandra runs. Initial 56/58 failed due unchanged economy resource timeout and Chandra's mock-refusal cache race, no retry-as-pass. Production telemetry remains disabled; Sentry development receipt is not production activation. Last production verified READY at #100 `453de38` deployment `dpl_6RmZmWcyauJvsTHbd6KtJiP6eDNA`; subsequent auto release verify separately. No manual deployment, no #97 duplicate merge. Physical hardware / hosted natural gameplay deferred by owner, not passed. New Zenith hub, Kharuun, onboarding, CI and other PRs remain separate.
+
 ## Owner-approved core release sequence (2026-12-27, 09:45 CST)
 
 Owner explicitly approved #95 → #96 → #94 → #91 with browser and hardware gates deferred (not passed). #95 squash `c55c71d8d6db32246543a47709d24f7653e5ef71`, verified exact source; #96 incremental documentation-only squash `97d6d060fdfcacf9e1ea7a9c037368732065fd9b`; #94 Chandra squash `947326d7d978a543c1c1a886cacfc7fd191ac0df`, verified exact rehearsed tree. #91 is the final sequential release PR carrying this record. Review-only #97 `9f447c5ab6e449462461867fa3eb63e1db2762e1` tree `59b0589609ceb41ab065f9976fc66040e8024dbc` passed 55/55 deterministic jobs, ten targeted checks; final release runtime, tests, CSS, index and assets compared byte-identical to that accepted candidate. Only documentation and review-branch Vercel configuration differ. Earlier draft-only / no release authorization notes below are historical and superseded only for this four-PR release. Never merge #97 as duplicate. #78, Sentry #98, HUD #99 and other independent work remain excluded pending separate review/authorization. Hosted sign-in handoff was followed by two browser runtime resets; no served commit, WebGL, natural gameplay, physical device or GPU/heap acceptance claimed. Production last verified READY `939ac7d48ddb0b27a71af0090379130b437684a1`; rollout and quota-safe retry owned by release coordinator, no manual deployments from this branch.
@@ -49,6 +53,16 @@ Elyndra's optional post-charter Unpublished Interval links two existing regional
 ## Overnight immersion Hour 3 (draft #91)
 
 Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s existing interactions and a Hadda consequence; no new systems, economic payouts or changes to campaign closure. Five targeted Node tests passed; browser/physical acceptance outstanding. Continue Hour 4 Elyndra, inspect latest main and active work, preserve the [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy this branch.
+## Mobile notification priority
+
+Isolated `fix/mobile-notification-priority` from `488d555`. Semantic priority and compact feed, with mission prominence; see QA_REPORT.md for exact verification and browser limitations. Reconcile shared `js/ui.js`, `js/main.js`, tests and docs after core integration. No merge or deploy.
+## Zenith permanent gameplay integration hub
+
+Independent `feature/zenith-gameplay-hub` stacked on #100 exact `3eabe9b`; retarget/reconcile against current main after #100 lands. Five connected station floors, adjacent local lifts and source-backed coverage index; 13 actual live/fixture desk interactions and 51 coverage records. Existing commercial concourse, docking, suite, games, native campaign gates and Format-2 saves retained. See `docs/ZENITH_EXCHANGE.md` and QA. Browser/device checks unverified. No merge/deployment.
+
+## Zenith inward-facing retail correction
+
+Separate branch `fix/zenith-interior-storefronts` from main `488d555`. Eleven shops now line the lower interior concourse; existing external Spindle commodity displays are independent, unaltered navigation targets, never retail stores. Landing paths, saves and upper leisure/residence retained. See `docs/ZENITH_EXCHANGE.md` and QA for deterministic evidence and pending browser/device checks. Reconcile isolated Zenith edits in `js/main.js` after the core integration candidate; no merge/deploy authorized.
 
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
@@ -322,6 +336,23 @@ PR #78 independent changes: verified Concord Road and transport fixture, origina
 ### Final integration validation
 
 Core main `8fb89f6` was reconciled into the existing #78 without changing candidate runtime, test, or asset files from `3973c7fca27c79f6395d6f5b77599d650388519c` (56/56 deterministic). Chandra orbital mount fixture waits for every expected model, preserving assertions; first combined run reported one flake, then three direct fixture passes and a full clean run. The existing production config is preserved; only the existing metropolis preview-disable rule is retained. No worker merged or deployed this PR.
+## Sentry runtime review
+Separate `feature/sentry-runtime-integration`: error-only optional SDK, disabled shipped config, exact release stamping and confirmed development receipt via isolated SDK harness. Reconcile additive main.js / asset-library / test runner seams after #95; preserve all other runtime changes. No deploy or enable-production authorization. [Config and verification](docs/SENTRY_RUNTIME.md), [QA](QA_REPORT.md#sentry-runtime-review-branch).
+### Five-world orbital environment isolation
+
+Branch `feature/lore-accurate-orbital-environments` starts at 488d555. See docs/FLEET_ORBIT.md (Five-world orbital artwork checkpoint) and QA_REPORT.md. New art only: original unit-sphere planetary painting, shared home/distant shader cues, bounded civilian dressing at existing Elyndra and Habes sites. Preserve #95's orbit-dressing lifecycle, #94's Chandra and #91's navigation during reconciliation. No changes to navigation, campaign, save rules or surface placement. Do not confuse deterministic tests with GPU or screenshot acceptance.
+
+### Dedicated asset pipeline — Batch A
+Six original fitted GLBs available in isolated asset branch, see docs/ASSET_PRODUCTION_BACKLOG.md for placement IDs, exact survey aperture, collision ownership and queued Kharuun/civilization variants. No gameplay files touched. Workbench updated. Consumer workers may adopt after registry merges; retain fallback.
+
+### Asset pipeline — batch B
+Eight additional original GLBs on branch feature/asset-production-batch-b stacked on batch A #102; docs/ASSET_PRODUCTION_BACKLOG.md lists source-backed IDs and exact footprints. Three requested Kharuun props, civilian surveyor compatible clips, three distinct architectural pieces and peaceful monitoring skiff. No gameplay dependencies. Retarget incremental-only diff to main after #102 merges.
+
+### Kharuun milestone 8 completion branch – checkpoint
+
+`feature/kharuun-milestone8-completion` based on 8529389: three remaining settlements, road/terrain/pad data and bounded geometry; local Acts IV–V receipt inquiry, three remedies, three endings, save repair, local relationship/commerce and optional Sundial final receipt. Existing campaign and authored mystery intact. See QA for six targeted deterministic tests. Next: complete additional independent regional side activities, verify actual road driving and browser/hardware, independent review and orbital integration against latest main. Do not merge or deploy independently.
+
+Follow-up checkpoint adds three local favors and relationship/reward consequences, six near-range original GLB dressing placements and the distinct final orbit acknowledgement after the Reach record. Actual Dustrunner controller passed all six directed new-road traversals; orbital/save and real asset lifecycle fixtures passed. No full-suite rerun while release coordinator is testing; rebase and run final deterministic suite after release main stabilizes. No merge/deploy.
 
 ### Milestone 9 · first-time player checkpoint
 Independent `feature/first-time-player-overhaul`, from main 8529389 (Dominion Quarter). Audit and implemented onboarding cues are described in QA_REPORT.md. This does not change prologue difficulty, saved checkpoints, Court choice economics, or campaign progression. Reconcile main/mission HUD seams with #99 and later release changes before approval. The independent Kharuun milestone-8 work is a dependency only of end-to-end first-hour acceptance/extended Kharuun onboarding; no speculative later-region hooks here. Natural-input browser and unfamiliar-player acceptance remain open.

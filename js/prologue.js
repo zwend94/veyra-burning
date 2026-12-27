@@ -69,7 +69,7 @@ export function createPrologue(engine) {
     if (stage === 'flight') {
       rings = G.api.ringSet(GATES.map(q => V3(...q)));
       shuttleAt(V3(...GATES[0]).add(V3(-75, 6, -115)), 2050);
-      ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run');
+      ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run', 'narrative');
       radio(GUIDE, 'Ivo, you’re on the uncounted run. Ashwater needs the receipt before dawn. Take the short line through the amber rings.');
     } else if (stage === 'battle') {
       if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
@@ -82,7 +82,7 @@ export function createPrologue(engine) {
       G.api.removeEnts(ships); ships = []; G.target = null;
       radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
     } else if (stage === 'walk') {
-      ui.banner('Kharuun', 'South of Ashwater · Before dawn');
+      ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
       radio(GUIDE, 'I put us down in the flats. Relay’s just ahead. Leave the cutter; these people need to hear back.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
