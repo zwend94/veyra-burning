@@ -9,7 +9,7 @@ import { rpgState } from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
-import { routinePlan, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
+import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
 
 const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
 const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
@@ -19,15 +19,22 @@ export function initCrowd(scene) {
   M.torso = mk(p.torso, MAX); M.robe = mk(p.robe, MAX); M.arm = mk(p.arm, MAX * 2); M.leg = mk(p.leg, MAX * 2); for (const s of SP) M[s] = mk(p.head[s], MAX); scene.add(root);
 }
 // Link the walk graph where straight lines are clear
-export function linkNodes(nodes, boxes, maxD = 62, clearance = .45) {
+export function linkNodes(nodes, boxes, maxD = 62, clearance = .45, candidates = null) {
   const L = nodes.map(() => []), o = V3(), d = V3();
   const fat = boxes.map(b => ({ x0: b.x0 - clearance, x1: b.x1 + clearance, y0: b.y0, y1: b.y1, z0: b.z0 - clearance, z1: b.z1 + clearance }));
-  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) continue; o.set(a[0], a[1] + .8, a[2]); d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const D = d.length(); if (D > maxD || D < .5) continue; d.divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } }
+  const test=(i,j)=>{ const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) return; o.set(a[0], a[1] + .8, a[2]); d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const D = d.length(); if (D > maxD || D < .5) return; d.divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } };
+  for(let i=0;i<nodes.length;i++){
+    if(candidates){for(const j of candidates[i])if(j>i)test(i,j);}
+    else for(let j=i+1;j<nodes.length;j++)test(i,j);
+  }
   return L;
 }
 export function populate(pl) {
   const r = rng(pl.seed || 5), ok = pl.links.map((l, i) => l.length ? i : -1).filter(i => i >= 0); pl.people = []; if (!ok.length) return;
-  const count = Math.min(MAX, pl.cap ? pl.folk : Math.round(pl.folk * 3.6)), plan = routinePlan(pl, linkNodes);
+  const count=Math.min(MAX,pl.cap?pl.folk:Math.round(pl.folk*3.6));
+  // Retain the verified eager Halden reference. Other native district plans
+  // are only compiled when their existing crowd first becomes active.
+  const plan=routinePlan(pl)||(pl.id==='halden'?routinePlan(pl,linkNodes):null);
   for (let i = 0; i < count; i++) {
     const s = pl.uniform ? 'human' : r() < .42 ? 'human' : SP[1 + Math.floor(r() * 4)], n = ok[Math.floor(r() * ok.length)], to = pl.links[n][Math.floor(r() * pl.links[n].length)], t = r(), a = pl.nodes[n], b = pl.nodes[to], ox = (r() - .5) * 2.6, oz = (r() - .5) * 2.6;
     pl.people.push({ sp: s, name: pick(NAMES[s] || NAMES.human, r), species: s, job: s === 'automaton' ? pick(['cargo automaton', 'street sweeper', 'courier unit', 'translator unit'], r) : pick(JOBS, r), place: pl.id, n, to, x: a[0] + (b[0] - a[0]) * t, y: a[1], z: a[2] + (b[2] - a[2]) * t, ox, oz, sx: 0, sz: 0, yaw: r() * 6, v: .9 + r() * .9, ph: r() * 6, wait: r() < .3 ? r() * 20 : 0, sk: pick(SKIN[s], r), co: pl.uniform ? pick(pl.uniform, r) : pick(COAT, r), lg: pick(LEG, r), robe: s !== 'automaton' && r() < .26, h: .92 + r() * .16, k: 0, scare: 0 });
@@ -91,7 +98,13 @@ export let active = null; const near = [], fwd = V3();
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
   for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = q.contains?.(p) ? 0 : Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
-  const fresh = active !== pl, share = pl ? outdoors(pl) : 1, plan = pl ? routinePlan(pl) : null, drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
+  const fresh=active!==pl,share=pl?outdoors(pl):1;
+  let plan=pl?routinePlan(pl):null;
+  if(fresh&&pl&&pl.id!=='halden'&&!plan&&supportsCivilianRoutines(pl)){
+    plan=routinePlan(pl,linkNodes);
+    pl.people.forEach((a,i)=>seedCivilianRoutine(plan,a,i));
+  }
+  const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
   root.visible = !!pl; near.length = 0;
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
   if(plan)prepareCrowdSpacing(plan,pl.people);

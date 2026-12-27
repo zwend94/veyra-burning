@@ -136,3 +136,56 @@ assert.ok(rounds.active>=oldWalk.active*.8,'spacing must not manufacture a pass 
 assert.equal(pl.people.length,comparison.people.length);
 console.log('ok same-seed actual 120s crowd profile, mean/peak 0.5m pairs and actual update CPU (not rendered FPS):',JSON.stringify({oldWalk,rounds}));
 G.zone='space';updateCrowd(V3(0,0,0),0);
+
+// Expansion is native Veyra only, lazy on actual first activation. Compare
+// identical authored geometry, seeds, place ids, clock and camera; the
+// comparison zone has no added routines but keeps Glass's original late-hour
+// share because outdoors() still sees the same id.
+for(const id of ['glass','canopy']){
+ const d=DISTRICTS.find(q=>q.id===id),built=buildDistrict(d,{surfaceRoads:true}),x=(d.cx+.5)*CH,z=(d.cz+.5)*CH,seed=11+DISTRICTS.indexOf(d)*7;
+ const native={...built,id,zone:'city',x,y:d.y,z,pos:V3(x,d.y,z),seed};
+ native.links=linkNodes(native.nodes,native.boxes);
+ const old={...native,zone:'routine-comparison'};
+ populate(native);populate(old);
+ assert.equal(routinePlan(native),null,id+' no prebuilt route trees before first activation');
+ assert.ok(native.people.every(a=>!a.routine));
+ const identity=a=>[a.name,a.job,a.sp,a.x,a.y,a.z,a.n,a.to];
+ assert.deepEqual(native.people.map(identity),old.people.map(identity),id+' original seeded population untouched');
+ const eye=V3(x,d.y+1.1,z+20);
+ cam.position.copy(eye);cam.position.z+=20;cam.lookAt(eye);
+ function sample(place){
+  let total=0,peak=0,count=0,visible=0,ms=0;const visited=new Set(),arrived=new Set(),rng0=Math.random;
+  Math.random=rng(199);
+  try{
+   G.zone='space';updateCrowd(V3(),0);
+   Object.assign(G,{cam,places:[place],zone:place.zone,flags:{},mode:'foot',time:2,player:null});env.t=.05;env.rain=0;
+   for(let i=0;i<1200;i++){
+    G.time+=.1;const t=performance.now();updateCrowd(eye,.1);ms+=performance.now()-t;
+    if(i%20!==0)continue;
+    const people=place.people.filter(a=>!a.in&&!a.down&&Math.abs(a.y-eye.y)<2&&Math.hypot(a.x-eye.x,a.z-eye.z)<50);
+    let pairs=0;
+    for(let j=0;j<people.length;j++)for(let k=j+1;k<people.length;k++)if(Math.hypot(people[j].x-people[k].x,people[j].z-people[k].z)<.5)pairs++;
+    for(const a of place.people)if(a.routine?.label){visited.add(a.routine.label);if(a.routine.at&&a.wait>0)arrived.add(a.routine.at);}
+    total+=pairs;visible+=people.length;peak=Math.max(peak,pairs);count++;
+   }
+   return {pairs:total/count,peak,visible:visible/count,ms:ms/1200,visited:[...visited],arrived:[...arrived]};
+  }finally{Math.random=rng0}
+ }
+ const orig=sample(old),living=sample(native),p=routinePlan(native);
+ assert.ok(p&&native.people.some(a=>a.routine),id+' first activation created a native plan');
+ assert.equal(native.people.length,old.people.length);
+ assert.ok(living.pairs<=orig.pairs,id+' cannot worsen local close pairs '+JSON.stringify({orig,living}));
+ assert.ok(living.visible>=orig.visible*.8,id+' cannot hide people to pass');
+ assert.ok(living.visited.length>=3&&living.arrived.length>=2,id+' several real routes and actual arrival '+JSON.stringify(living));
+ const story= native.people.find(a=>a.routine?.label);
+ assert.ok(civilGreeting(story,{}).includes(story.routine.label)||story.routine.at);
+ assert.match(civilGreeting(story,{met:{[id+'/'+story.name]:1}}),/remember/);
+ assert.equal(civilGreeting(story,{posts:{halden:7}}).includes('posts are quiet'),false,'other district state not applied');
+ assert.match(civilGreeting(story,{posts:{[id]:7}}),/posts are quiet/);
+ for(const stop of Object.values(p.stops))for(const route of stop.targets)for(let i=0;i<route.next.length;i++){
+   const j=route.next[i];if(j>=0&&i!==j)assert.ok(native.links[i].includes(j)&&p.links[i].includes(j));
+ }
+ const bytes=Object.values(p.stops).reduce((n,s)=>n+s.targets.reduce((a,r)=>a+r.next.byteLength,0),0);
+ assert.ok(bytes<30000,'bounded native route array allocation');
+ console.log('ok native lazy district, same-seed 120s overlap profile and route evidence',id,JSON.stringify({orig,living,people:native.people.length,scheduled:native.people.filter(a=>a.routine).length,bytes}));
+}

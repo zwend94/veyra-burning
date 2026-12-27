@@ -21,6 +21,33 @@ const PROFILES = {
   errands: { test: /./, work: ['supplies', 'exchange'], rest: ['meal', 'clinic'], say: 'I do my rounds before the evening traffic. There is always another counter to visit.' },
 };
 
+const GLASS = Object.freeze({
+  exchange:['ngozi','the goods exchange'], meal:['pim','Pim’s noodle stall'],
+  motors:['cassius','the motors showroom'], plaza:['$center','the market fountain'],
+});
+const CANOPY = Object.freeze({
+  glasshouse:['marsh','the Glasshouse'], track:['jinx','the race organiser’s stretch'],
+  garden:['$center','the central garden basin'],
+});
+const GLASS_PROFILES = {
+  repair:{test:/mechanic|engineer|welder|splicer|valet|instructor|tinker|trimmer/,work:['motors','exchange'],rest:['meal','plaza'],say:'I check the fittings before I quote a repair. A shiny casing does not make a sound engine.'},
+  trade:{test:/broker|courier|porter|cargo|dock|ledger|seller|dealer|glassblow|painter|clerk/,work:['exchange','plaza'],rest:['meal','plaza'],say:'The market changes its mind between bells. I compare prices before paying.'},
+  food:{test:/cook|baker|tea/,work:['meal','exchange'],rest:['plaza','meal'],say:'A hot bowl brings people back to the awnings, whatever the price of freight.'},
+  errands:{test:/./,work:['exchange','plaza'],rest:['meal','plaza'],say:'I use the fountain as a meeting point. Everyone can find the market from there.'},
+};
+const CANOPY_PROFILES = {
+  garden:{test:/gardener|water tester|cistern|sluice|pigeon|sweeper|medic|doctor|trimmer/,work:['glasshouse','garden'],rest:['garden','glasshouse'],say:'Water and growing beds need their rounds, even when the city is busy somewhere else.'},
+  routes:{test:/instructor|valet|courier|runner|rigger|mechanic|sorter|engineer/,work:['track','garden'],rest:['garden','glasshouse'],say:'I check the paths near the racing stretch. Even runners need somewhere quiet to stop.'},
+  errands:{test:/./,work:['glasshouse','garden'],rest:['garden','track'],say:'The terraces have their own pace. I take the long way around the water whenever I can.'},
+};
+const DISTRICT_ROUNDS={
+  halden:{stops:HALDEN,profiles:PROFILES},
+  glass:{stops:GLASS,profiles:GLASS_PROFILES},
+  canopy:{stops:CANOPY,profiles:CANOPY_PROFILES},
+};
+const contentFor=pl=>pl.zone==='city'&&!pl.cap&&Object.hasOwn(DISTRICT_ROUNDS,pl.id)?DISTRICT_ROUNDS[pl.id]:null;
+export const supportsCivilianRoutines=pl=>!!contentFor(pl);
+
 function routesTo(pl, links, target) {
   // linkNodes is undirected. One reverse breadth-first tree per local stop,
   // constructed once at populate; a walker chooses just its next graph edge.
@@ -34,14 +61,14 @@ function routesTo(pl, links, target) {
 
 export function routinePlan(pl, makeLinks) {
   if (plans.has(pl)) return plans.get(pl);
-  const content = pl.id === 'halden' && pl.zone === 'city' && !pl.cap ? HALDEN : null;
-  if (!content || typeof makeLinks !== 'function') return null;
+  const content=contentFor(pl);
+  if(!content||typeof makeLinks!=='function')return null;
   // Do not add geometry or graph edges: select a wide subset of the real
   // walking graph using its original swept-box test and larger body margin.
-  const links = makeLinks(pl.nodes,pl.boxes,62,ROUTINE_CLEARANCE).map((l,i)=>l.filter(j=>pl.links[i].includes(j)));
+  const links = makeLinks(pl.nodes,pl.boxes,62,ROUTINE_CLEARANCE,pl.links).map((l,i)=>l.filter(j=>pl.links[i].includes(j)));
   const stops = {};
-  for (const [key, [id, label]] of Object.entries(content)) {
-    const anchor = pl.npcs.find(p => p.id === id);
+  for (const [key, [id, label]] of Object.entries(content.stops)) {
+    const anchor = id==='$center'?{x:pl.x,y:pl.y,z:pl.z}:pl.npcs.find(p=>p.id===id);
     if (!anchor) continue;
     // Several public walk nodes near each destination, not the named person,
     // counter, door or exact stall. Keep mission/interaction points free.
@@ -54,7 +81,7 @@ export function routinePlan(pl, makeLinks) {
     const near = candidates.sort((a,b) => a[1] - b[1] || a[0] - b[0]).slice(0, 7);
     if (near.length) stops[key] = { label, targets: near.map(([target]) => ({ target, next: routesTo(pl,links,target) })) };
   }
-  const plan = { stops, links, nodes: pl.nodes };
+  const plan = { stops, links, nodes: pl.nodes, profiles:content.profiles,district:pl.id };
   plans.set(pl, plan);
   return plan;
 }
@@ -64,10 +91,11 @@ export function seedCivilianRoutine(plan, person, index) {
   // A subset makes rounds, the rest keep the existing spontaneous life. Use
   // assignment index, not an extra RNG draw, so nobody's name/look is reseeded.
   if (index % 3 === 2) return false;
-  const role = Object.keys(PROFILES).find(k => PROFILES[k].test.test(person.job || ' ')) || 'errands';
-  const p = PROFILES[role];
+  const profiles=plan.profiles||PROFILES;
+  const role=Object.keys(profiles).find(k=>profiles[k].test.test(person.job||' '))||'errands';
+  const p=profiles[role];
   if (!p.work.concat(p.rest).some(k => plan.stops[k]?.targets.some(t => t.next[person.to]>=0))) return false;
-  person.routine = { role, variant: (index * 17 + 3) >>> 0, stagger: (index * 7 % 13 - 6) / 180, leg: 0, phase: null, goal: -1, label: null, at: null, delay: 0 };
+  person.routine = { district:plan.district,role, variant: (index * 17 + 3) >>> 0, stagger: (index * 7 % 13 - 6) / 180, leg: 0, phase: null, goal: -1, label: null, at: null, delay: 0 };
   laneFor(plan,person,person.n,person.to);
   return true;
 }
@@ -134,7 +162,7 @@ export function occupiedStop(plan,folk,person){
 export function nextCivilianStop(plan, person, at, timeOfDay) {
   const r = person.routine;
   if (!plan || !r || !plan.stops || !Number.isInteger(at)) return null;
-  const p = PROFILES[r.role] || PROFILES.errands;
+  const p=plan.profiles?.[r.role]||plan.profiles?.errands||PROFILES.errands;
   const day = ((timeOfDay || 0) + r.stagger + 1) % 1, phase = day < .28 || day > .72 ? 'work' : 'rest';
   let dwell = 0;
   if (r.phase !== phase) { r.phase = phase; r.leg = 0; r.goal = -1; r.at = null; }
@@ -163,18 +191,19 @@ export function recycledRoutine(person) {
 }
 
 export function civilGreeting(person, flags = {}) {
-  if (!person.routine || person.place !== 'halden') return null;
-  const r = person.routine;
+  const profiles=Object.hasOwn(DISTRICT_ROUNDS,person.place)?DISTRICT_ROUNDS[person.place].profiles:null;
+  if(!person.routine||!profiles||person.routine.district!==person.place)return null;
+  const r=person.routine;
   // Existing met bits represent materially settled street interactions. They
   // don't distinguish generous from coercive actions, so acknowledge without
   // inventing a friend, grievance, or a second reward.
   if (Object.hasOwn(flags.met || {}, `${person.place}/${person.name}`) && flags.met[`${person.place}/${person.name}`] === 1)
     return 'We have had our dealings before. I remember. Best let me finish my rounds now.';
-  if (((flags.posts?.halden | 0) & 7) === 7)
+  if (((flags.posts?.[person.place] | 0) & 7) === 7)
     return 'All three posts are quiet now. The rounds take the same legs, but nobody stops me for papers.';
-  if (r.at && person.wait > 0) return `Taking a short pause by ${r.at}. ${PROFILES[r.role]?.say || PROFILES.errands.say}`;
-  if (r.label) return `I am on my way to ${r.label}. ${PROFILES[r.role]?.say || PROFILES.errands.say}`;
-  return PROFILES[r.role]?.say || PROFILES.errands.say;
+  if (r.at && person.wait > 0) return `Taking a short pause by ${r.at}. ${profiles[r.role]?.say || profiles.errands.say}`;
+  if (r.label) return `I am on my way to ${r.label}. ${profiles[r.role]?.say || profiles.errands.say}`;
+  return profiles[r.role]?.say || profiles.errands.say;
 }
 
 const HALDEN_COUNTERS = {
