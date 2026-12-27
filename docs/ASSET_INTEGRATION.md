@@ -15,7 +15,7 @@ lease.release();
 - Keep the procedural version until the promise resolves, and if it rejects.
 - The consumer owns collision, triggers, level-of-detail distances and `AnimationMixer`s. A manifest `collision` of type `box` is only the model's bounds.
 - Call `release()` for every lease, including one that arrives after its scene was disposed.
-- The live game loads the manifest over the network. **The registry supports up to 256 entries and a 1 MiB manifest.** It currently has 63 real entries; metadata is loaded without GLBs. Model decoding stays lazy and reference-counted with at most 64 distinct resident/in-flight models and 256 active leases (including clones). Release every acquired handle on teardown; an unused decoded model is immediately disposed. On limit or load failure retain the existing procedural fallback. The per-GLB 256 KiB and existing geometry/material/scene budgets are unchanged. Do not increase limits without measuring use and hardware budgets.
+- The live game loads the manifest over the network. **The registry supports up to 256 entries and a 1 MiB manifest.** It currently has 63 real entries; metadata is loaded without GLBs. Model decoding stays lazy and reference-counted with at most 64 distinct resident/in-flight models and 256 active leases (including clones). Release every acquired handle on teardown; an unused decoded model is immediately disposed. On limit or load failure retain the existing procedural fallback. The per-GLB 256 KiB and existing geometry/material/scene budgets are unchanged. Do not increase limits without measuring use and hardware budgets. At most four models load at once. Distinct models held are also capped at 8 MiB of files and 150,000 triangles on touch or low-memory devices (24 MiB and 400,000 elsewhere); past that `acquireAsset` rejects with `asset memory budget`.
 
 ## Prologue bridge and flagship
 
@@ -98,6 +98,14 @@ These are free-station pieces in the art bible's warm style. They are not the Ci
 | `table-set` | Table, three stools and a lamp hanging from y=3. |
 
 Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby people and keep the procedural rigs for crowds.
+
+## Adding models from another workstream
+
+1. Build the GLB into `assets/<folder>/` with `tools/asset-profile.mjs` or `tools/asset-shapes.mjs`.
+2. Add `tools/registry/<your-area>.mjs` exporting `rows`, keyed by id: `{path, family, title, facing, source, use}` (see `tools/asset-registry.mjs`).
+3. Add the rows to `assets/CREDITS.md`, run `node tools/update-asset-manifest.mjs`, then `node tests/asset-library.mjs`.
+
+Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
 
 ## What to watch
 
