@@ -22,7 +22,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   const btn = name => p.getByRole('button', { name, exact: true });
   const local = (n = 1) => p.evaluate(i => JSON.parse(localStorage.getItem('veyra-burning-2-slot' + i)), n);
   const reload = async () => {
-    await p.reload();
+    await p.reload({ waitUntil: 'commit' });
     await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   };
   const pickSlot = n => click(p.locator('.slots .opt').filter({ has: p.locator('kbd', { hasText: new RegExp('^' + n + '$') }) }));
