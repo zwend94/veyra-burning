@@ -1,5 +1,14 @@
 # QA report
 
+## Integrated milestone 1–7 release verification (2026-12-27 UTC)
+
+- Verified main fd85fee2dec93e8414877a4c386df13686932418 (#57–#64 developing releases merged; #62 narrative only); Vercel production deployment dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg READY at the exact same commit. No production merge/deploy by this verification branch.
+- `node tests/suite.cjs --tier=1 node- --json`: **38/38 passed**, 41.725s, no failures, incomplete jobs or retries. Covers all merged deterministic jobs including Veyra campaign, geometry, prologue, registry, fleet, orbital operations, asset library, surface and saves.
+- Added a combined post-merge format-2 slot/backup fixture in tests/saves.mjs: advanced Veyra campaign and underground outcomes, Valech custody/relationship state, Kharuun local campaign and rover, both planetary parking records, orbital salvage/earnings, scope/selected fleet and separate historical checkpoint. Targeted `node tests/suite.cjs --tier=1 node-saves node-veyra-campaign node-prologue node-orbital-expansion node-surface-play node-kharuun-state --json` passed **7/7**, 15.414s; no failure or retry.
+- `node --expose-gc tests/city-cache.mjs --profile`: 81,967 identical seeded base rows, zero retained detail rows from base traversal, 11.04 MB forced-GC heap delta, bounded base/detail caches; descriptor hash checks passed. Not an actual mobile heap/GPU verdict.
+- Current production cloud browser reached rendered title. Input dispatch timed out on Controls; focused Enter recovery also timed out before input. The local Chromium wrapper has no installed binary. No new browser play or hardware/mobile budget acceptance; no install retry. Existing prior software-rendered evidence remains valid only for its own named build and scope. The grenade report remains unidentified and unreproduced; the Controls source calls the existing virtual item Pulse charge. No combat or ground code change. See [integrated acceptance and exact remaining requirements](docs/INTEGRATED_RELEASE_VERIFICATION.md).
+
+
 ## Fleet and orbital expansion checkpoint
 
 - Base `df426cf` on `feature/fleet-orbital-expansion`. Targeted Tier 1 (syntax plus fleet, hangar, saves, orbital, Kharuun state, universe, orbit facilities, orbital expansion, city lighting/cache and map data): **11/11 passed** in 9.8 s, no failure, timeout, incomplete job or baseline change. `node tests/orbital-expansion.mjs` independently passed actual tender pad, spawn and corridor geometry; derelict floor and clear locker anchors; guard reset and no duplicate reward after clearing and unloading; scoped chart/skip/descent, reward and cargo constraints, offer/ownership/fittings and format 2 tests. Orbital sky now uses the registered orbit rather than assuming Veyra, and orbital job markers now populate the typed objective tracker.
