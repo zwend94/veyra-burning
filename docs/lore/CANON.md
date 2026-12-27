@@ -10,6 +10,7 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | `HISTORY.md` | Seven eras, seventeen events, the dating convention |
 | `FACTIONS.md` | Six powers, their contradictions, the relationship matrix |
 | `CHARACTERS.md` | Biographies, the cast web, companions |
+| [VALECH.md](VALECH.md) | Proposed recurring character, original Acts II–III missions and continuity design; not implemented or canon |
 | `VEYRA.md` | The vertical city: districts, institutions, daily life, culture |
 | `KHARUUN.md` | The frontier world: culture, water politics, the Reach |
 | `THE_HUSH.md` | What it is, what it is believed to be, its rules and limits |
