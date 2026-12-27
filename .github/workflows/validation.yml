@@ -1,6 +1,5 @@
-# REVIEW-ONLY diagnostic workflow. This branch must never merge. It does not
-# replace the permanent full path-aware integration workflow in PR #108.
-name: Veyra focused regression diagnosis
+# REVIEW-ONLY. Do not merge this temporary diagnostic workflow.
+name: Veyra focused browser follow-up
 on:
   pull_request:
     branches: [main]
@@ -11,12 +10,18 @@ concurrency:
   group: veyra-focused-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  deterministic:
-    name: Focused candidate Tier 1
+  browser:
+    name: Follow-up ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        name: [opening, budget-profile, zenith-timing]
     env:
       VB_JOBS: '1'
+      GROUP: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,76 +30,51 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Identify exact synthetic tree
+      - name: Exact tree and mandatory omitted fixture
         run: |
           git log -1 --format='commit %H, tree %T'
           test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
           git diff --check HEAD^1 HEAD
-          node tests/ci-plan.cjs
-          node tests/production-smoke.cjs
+          node tests/sentry-config.cjs
           node tests/touchbot.cjs
           node --experimental-vm-modules tools/check-modules.cjs
-      - name: All existing deterministic regressions
-        run: node tests/suite.cjs --tier=1 node- --json
-      - name: Check unchanged baseline
-        if: always()
-        run: git diff --exit-code -- tests/baseline.json
-      - name: Actual Tier 1 verdict
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: focused-tier1-${{ github.run_id }}
-          path: |
-            tests/shots/summary.json
-            tests/shots/suite.json
-            tests/shots/logs/
-          if-no-files-found: ignore
-  browser:
-    name: Focused browser ${{ matrix.name }}
-    needs: deterministic
-    runs-on: ubuntu-24.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        include:
-          - name: budgets
-            tests: budget-phone budget-desktop
-          - name: opening
-            tests: opening-choice- prologue-phone onboarding
-          - name: mobile-notifications
-            tests: mobile-ux-phone mobile-ux-small mobile-ux-large
-          - name: assets-and-live
-            tests: zenith-commercial metro asset-showroom live-desktop live-phone
-    env:
-      VB_JOBS: '1'
-      BROWSER_JOBS: ${{ matrix.tests }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Record exact tested tree
-        run: git log -1 --format='commit %H, tree %T'
       - name: Install pinned browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Strict selected existing browser tests
-        run: node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
+      - name: Existing strict opening and prologue regressions
+        if: matrix.name == 'opening'
+        run: node tests/suite.cjs --tier=2 opening-choice- prologue-phone --json
+      - name: Strict phone budget with actual Stillwater dispatch breakdown
+        if: matrix.name == 'budget-profile'
+        env:
+          VB_BUDGET_PROFILE: '1'
+        run: |
+          set -o pipefail
+          mkdir -p tests/shots
+          timeout 170s node tests/budget.cjs phone | tee tests/shots/budget-profile.log
+      - name: Independent Zenith timing diagnosis (not release acceptance)
+        if: matrix.name == 'zenith-timing'
+        run: |
+          set -o pipefail
+          mkdir -p tests/shots
+          # The existing suite still records a red 170s timeout. This isolated
+          # diagnostic tests whether the *same assertions* pass within the
+          # test registry's intended 300-second allowance, without changing it.
+          timeout 300s node tests/zenith-commercial.cjs | tee tests/shots/zenith-timing.log
       - name: Check unchanged baseline
         if: always()
         run: git diff --exit-code -- tests/baseline.json
-      - name: Preserve every actual verdict
+      - name: Preserve exact verdicts and dispatch breakdown
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: focused-${{ matrix.name }}-${{ github.run_id }}
+          name: follow-up-${{ matrix.name }}-${{ github.run_id }}
           path: |
             tests/shots/summary.json
             tests/shots/suite.json
             tests/shots/logs/
+            tests/shots/budget-phone.json
+            tests/shots/budget-profile.log
+            tests/shots/zenith-timing.log
           if-no-files-found: ignore

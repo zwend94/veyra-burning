@@ -29,7 +29,12 @@ require('./lib.cjs').run(async page => {
     };
     const before = state();
     const marker = B.mk();
-    const reached = !!marker && await pilot.walk(() => marker.pos, () => B.prompt().includes(prompt), 75);
+    // The HUD may use a differently capitalized display name. Match the same
+    // interaction label exactly (apart from its input prefix and case), and
+    // still require ordinary walking and a successful dialogue interaction.
+    const atMarsh = () => B.prompt().replace(/^E\s+/, '').trim().toLowerCase() === prompt.toLowerCase()
+      && P.pos.distanceTo(marker.pos) < 4;
+    const reached = !!marker && await pilot.walk(() => marker.pos, atMarsh, 75);
     const arrival = state();
     if (reached) { B.tap('KeyE'); B.sim(.1); }
     const after = state();

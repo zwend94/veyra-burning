@@ -25,7 +25,7 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
 const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
 
 // Sets up one view in the page, draws it once and returns its numbers. The steps are those of gfx.cjs.
-const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly]) => {
+const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, diagnose]) => {
   const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
   VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
   const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
@@ -33,9 +33,34 @@ const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at
   if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
   env.t = t; VB.step(1 / 60);
   if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
-  VB.draw();
-  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; // null: this browser reports no heap
-}, [place, t, off, at, fly]);
+  // Opt-in draw-dispatch profile at the existing Stillwater view. Counts actual
+  // renderer.info increments, including shadow submissions and composer passes;
+  // no extra frame, changed camera, disabled scene element or relaxed assertion.
+  const direct = renderer.renderBufferDirect, breakdown = new Map();
+  if (diagnose) {
+    const { roots } = await import('/js/world.js');
+    const tags = new Map(Object.entries(roots).map(([id,group])=>[group,'zone:'+id]));
+    for (const pl of G.places) if(pl.group)tags.set(pl.group,'place:'+pl.id);
+    for (const [id,npc] of Object.entries(G.npcs)) if(npc.group)tags.set(npc.group,'npc:'+id);
+    if(P.rig)tags.set(P.rig,'player');
+    for(const [i,v] of G.vehicles.entries())if(v.group)tags.set(v.group,'vehicle:'+i);
+    renderer.renderBufferDirect = function(camera,scene,geometry,material,object,group) {
+      const before = renderer.info.render.calls;
+      const result = direct.call(this,camera,scene,geometry,material,object,group);
+      const calls = renderer.info.render.calls-before;
+      if(calls>0){
+        let owner='scene/other';
+        for(let p=object;p;p=p.parent)if(tags.has(p)){owner=tags.get(p);break;}
+        const pass=material.isMeshDepthMaterial||material.isMeshDistanceMaterial?'shadow':'color';
+        const key=[pass,owner,object.type,geometry.type,material.type].join('|');
+        breakdown.set(key,(breakdown.get(key)||0)+calls);
+      }
+      return result;
+    };
+  }
+  try { VB.draw(); } finally { if(diagnose)renderer.renderBufferDirect=direct; }
+  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, ...(diagnose?{drawBreakdown:Object.fromEntries([...breakdown].sort((a,b)=>b[1]-a[1]))}:{}) }; // null: this browser reports no heap
+}, [place, t, off, at, fly, process.env.VB_BUDGET_PROFILE==='1'&&place==='stillwater']);
 
 const zenithView=(p,point)=>p.evaluate(async point=>{
   const {G,P,cam,renderer}=VB;VB.spawnAt('zenith','space');
