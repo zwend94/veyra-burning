@@ -6,12 +6,13 @@ const touch=process.argv[2]==='touch';
 (async()=>{
  const [b,p]=await open(touch?{w:400,h:860,touch:true,tap:true}:{w:960,h:540});
  const click=l=>touch?l.tap():l.click();
- async function dismiss(){
+ async function reveal(){
   await p.waitForTimeout(210);
   for(let i=0;i<12&&await p.locator('button.next').isVisible();i++){
    await click(p.locator('button.next'));await p.waitForTimeout(180);
   }
-  const leave=p.getByRole('button',{name:'Leave',exact:true});await leave.waitFor({timeout:5000});await click(leave);await p.waitForTimeout(230);await p.sim(.12);
+ }
+ async function dismiss(){await reveal();const leave=p.locator('.talk header button');await leave.waitFor({timeout:5000});await click(leave);await p.waitForTimeout(230);await p.sim(.12);
  }
  try{
   await p.startHalden();await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp,null,{polling:100});
@@ -37,10 +38,12 @@ const touch=process.argv[2]==='touch';
     return {leg,n:route.length,frames,prompt:B.prompt(),pos:VB.P.pos.toArray()};
    },d);
    console.log('WALK',d.id,JSON.stringify(walk));assert.equal(walk.leg,walk.n);assert.equal(walk.prompt,touch?d.label:'E '+d.label);
+   if(i===sites.length-1)await p.shot('habes-waterfall-environment-'+(touch?'touch':'desktop'));
    await p.evaluate(()=>{B.tap('KeyE');B.sim(.16);});
    await p.getByRole('heading',{name:d.title,exact:true}).waitFor({timeout:5000});
    const after=await p.evaluate(id=>({credits:VB.G.credits,xp:VB.G.rpg.xp,story:VB.G.story,found:VB.G.journal.codex.includes(id),saved:Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).some(k=>JSON.parse(localStorage.getItem(k))?.rpgx?.journal?.codex?.includes(id))}),d.id);
    assert.equal(after.xp,before.xp+40);assert.equal(after.credits,before.credits);assert.equal(after.story,before.story);assert.ok(after.found&&after.saved);
+   await reveal();assert.equal(await p.locator('.talk .say span').first().textContent(),d.text);
    if(i===sites.length-1)await p.shot('habes-water-measure-'+(touch?'touch':'desktop'));
    await dismiss();
    await p.evaluate(()=>{B.tap('KeyE');B.sim(.15);});await p.getByRole('heading',{name:d.title,exact:true}).waitFor({timeout:5000});

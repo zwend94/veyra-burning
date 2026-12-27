@@ -1,4 +1,4 @@
-name: Habes heritage desktop retry (review only)
+name: Habes waterfall and heritage visual evidence (review only)
 on:
   push:
     branches: [audit/habes-heritage-evidence]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   heritage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -21,9 +21,11 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium
       - run: node tests/habes-landmarks.cjs
       - if: always()
+        run: node tests/habes-landmarks.cjs touch
+      - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: heritage-desktop
+          name: silverfall-visual-evidence
           path: tests/shots/
           if-no-files-found: ignore
           retention-days: 7
