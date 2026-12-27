@@ -1,17 +1,17 @@
-name: Act I remaining revised chapter evidence
+name: Act I first stillblade ordinary-input verification
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  remaining:
+  first-blade:
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:
-        group: [choices, encounters]
+        group: [local, full-calling]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,32 +23,28 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 4d4719f6bd2474530f8bed7524b09a7058e22cae -- js assets css index.html tests
+          git diff --exit-code 77357859b81a80d7b3df8a7e94217a8f8de27757 -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Actual mentor and witness NPC decisions
-        if: matrix.group == 'choices' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs mentor
-      - name: Actual sanctuary traversal and casts
-        if: always() && matrix.group == 'choices' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs sanctuary
-      - name: Malek projection, desktop interaction and skip decision
-        if: matrix.group == 'encounters' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs malek
-      - name: Malek projection, touch HUD action and skip decision
-        if: always() && matrix.group == 'encounters' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs malek touch
-      - name: Named deck encounter approach and ordinary combat
-        if: always() && matrix.group == 'encounters' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs duels
+      - name: Ordinary first blade desktop practice and tone
+        if: matrix.group == 'local' && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs blade
+      - name: Touch first blade actual practice and tone
+        if: always() && matrix.group == 'local' && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs blade touch
+      - name: Full revised original calling input-only
+        if: matrix.group == 'full-calling' && steps.install.outcome == 'success'
+        run: node tests/hush.cjs 1 300 revised
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-chapters-${{ matrix.group }}
-          path: tests/shots/act1-*.png
+          name: act1-first-blade-${{ matrix.group }}
+          path: |
+            tests/shots/act1-first-blade-*.png
+            tests/shots/hush-1.png
           if-no-files-found: ignore
           retention-days: 7

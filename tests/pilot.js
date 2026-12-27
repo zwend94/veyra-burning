@@ -51,7 +51,7 @@ window.PILOT = (async () => {
   }
   const enemiesFoot = () => G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction !== 'kindling' && e.faction !== 'civil' && (e.angry || G.heat > 0 || e.faction === 'pirate') && e.pos.distanceTo(P.pos) < 55 && Math.abs(e.pos.y - P.pos.y) < 9 && lineClear(cam.position, e.pos)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
   let strafe = 0, dashAt = 0;
-  async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); if (T.careful) await guard(e); await tick(.1); T.fight += .1; }
+  async function shoot(e) { if (P.weapon===3) { B.tap('Digit1'); await tick(.1); } const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); if (T.careful) await guard(e); await tick(.1); T.fight += .1; }
   // What a player does besides shooting, by the same keys: give ground to whoever closes, dash (C) from a baton, take a medkit (B) when hurt.
   async function guard(e) {
     const near = G.ents.filter(q => q.alive && q.kind === 'troop' && q.faction === e.faction && Math.abs(q.pos.y - P.pos.y) < 3).reduce((d, q) => Math.min(d, q.pos.distanceTo(P.pos) - (q.type === 'baton' ? 3 : 0)), 1e9);
@@ -110,7 +110,13 @@ window.PILOT = (async () => {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
-      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
+      if(same && /^(Draw the ribbon|Hold Aim to practise)/i.test(txt)){
+        fire(false);aim(false);free();if(flat(P.pos,m.pos)>10)await walk(()=>m.pos,()=>flat(P.pos,m.pos)<9,30);
+        if(P.weapon!==3){await press('Digit4');await tick(.35);return;}
+        if(/Draw the ribbon/i.test(txt)){B.mouse(0,true);await tick(.04);B.mouse(0,false);await tick(.6);}
+        else{B.mouse(2,true);await tick(.6);B.mouse(2,false);await tick(.08);}return;
+      }
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab|Ask|Decide|Answer/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
         await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
       if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|Second Helping|jammed clamps|traffic lanes|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
