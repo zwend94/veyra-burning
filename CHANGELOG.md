@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: "Cast and models" on the title screen (#92)
+
+- A title-screen button opens the asset workbench on the cast, with "Back to the game" or Escape to return. The game's frame loop pauses while it is open, and the longer menu does not clip the game name on short phones.
+- Checked with software WebGL at desktop and phone sizes; full browser suite and a physical phone not run.
+
 ## 2026-12-27: metropolitan landmark kit and in-world asset dressing (#89, #88)
 
 - 19 original government, Listener, transport and street landmark GLBs with reproducible source, 93 total asset entries and six workbench sets. Assets not yet placed in external Dominion Quarter.
