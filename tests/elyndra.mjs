@@ -124,4 +124,9 @@ G.mode='foot';G.player.pos.copy(office.pos);const before=G.credits;office.f();of
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
 for(const q of props){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
+const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,lib.get);
+realDressing.update(V3(-6,8,-48));for(let i=0;i<100&&!realRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));
+let actualMeshes=0;realRoot.traverse(o=>{if(o.isMesh)actualMeshes++;});assert.ok(actualMeshes>0&&lib.usage().bytes>0,'real approved GLB mounted in native room');
+assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,false);realDressing.dispose();assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,true);realScene.dispose();
+
 console.log('Peaceful orbital dispatch, docking floor, reward-once, six side studies and local shared GLB decode/release verified.');

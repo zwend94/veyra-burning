@@ -75,7 +75,7 @@ export function buildElyndraScene(){
    }
    // Small study-table GLB fits this same physical envelope; fallback remains
    // a meaningful furniture group when the optional asset lease is refused.
-   const smallTable=new Kit();smallTable.box(bx-6,y+.75,bz-48,2.3,.2,1.8,wood,{flat:true});smallTable.box(bx-6,y+.35,bz-48,.4,.7,.4,trim,{flat:true});
+   const smallTable=new Kit();smallTable.box(bx-6.04,y+.75,bz-47.745,2.3,.2,1.8,wood,{flat:true});smallTable.box(bx-6.04,y+.35,bz-47.745,.4,.7,.4,trim,{flat:true});
    smallTable.box(bx-7,y+.35,bz-48,.45,.7,.45,stone,{flat:true});smallTable.box(bx-5,y+.35,bz-48,.45,.7,.45,stone,{flat:true});
    const tableFallback=smallTable.build({cast:false,receive:true});local.add(tableFallback);fallbacks.set('crownwater-study-table',tableFallback);
    boxes.push({x0:bx-7.192,x1:bx-4.888,y0:y,y1:y+1.0,z0:bz-48.662,z1:bz-46.828});
