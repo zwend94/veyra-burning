@@ -1,5 +1,12 @@
 # QA report
 
+## Asset load budget #77 integration (2026-12-27)
+
+- Verified base `d2f7a7c56fc3686190d6d630d75036fe057e78b8` (#76). Full deterministic `node tests/suite.cjs --tier=1 node- --json` **44/44 passed**, 60.432s; zero failed/retried/incomplete. Direct asset and prologue jobs passed. No baseline changes. Existing asset registry/GLB/scene budgets preserved; four concurrent loads, touch/low-memory distinct-model limits (8 MiB/150k triangles), desktop (24 MiB/400k) and existing reference-count/fallback tests passed.
+- Independent renderless reproduction of the prologue browser fixture's line-108 failure mechanism on both the base main and #77, using the actual pointer-lock event handler: a delayed exit after real checkpoint retry emits the ordinary menu edge; while the modal-safe guard is active, killing the escort leaves stage at battle but zero living escorts. A normal unpaused step produces one new escort and one fighter, preserving credits and progression. Strengthened the browser fixture to resume an actual pause via UI if necessary, advance a bounded number of steps and require one *different* living replacement, one fighter and no frozen/open state. No gameplay or asset-loader changes to hide the assertion. This demonstrates the timing failure path, not proof that every previous intermittent browser failure had this cause.
+- Browser rerun unavailable here: Chromium wrapper points at absent executable; no installation retry. The previous worker's browser results apply only to their own runs. Actual browser repeats and physical phone/GPU budgets remain outstanding. Keep `node tests/prologue.cjs desktop` as a required browser repetition when available. #77 pending owner approval.
+- Station/metropolis asset supply is separate from #77 integration; use unique `tools/registry/<area>.mjs` modules per kit and preserve shared fallback/lifecycle contracts.
+
 ## Asset roadmap #70 release integration and registry capacity (2026-12-27)
 
 - Reconciled the existing asset PR against owner-approved main `ec8454830d7ea2dbce6425356d46fd1832817294` (#75 Zenith, #72 Galactic Noir and #74 Kharuun orbit). Merge was clean; all prior files/tests retained. Browser/device verification waived as a gate for this release, not claimed as passed.

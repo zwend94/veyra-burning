@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Asset load budget verification (#77)
+
+Separate draft from main `d2f7a7c`. Loader budgets and fallback behavior unchanged from the PR, deterministic suite 44/44; renderless reproduction isolates the prologue escort retry/pointer-lock timing path without hiding the original assertion. Browser repeats and hardware remain outstanding. See [QA_REPORT.md](QA_REPORT.md#asset-load-budget-77-integration-2026-12-27). Station and metropolis model supply must use separate registry modules and branches; no merge/deploy without owner approval.
+
 ## Asset roadmap release integration (#70, pending owner approval)
 
 Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit); prior live checkpoint `939ac7d` is Vercel READY. Corrected the 64-entry registry bottleneck using a finite 256-entry cap, bounded manifest bytes, resident models and clone leases, and reference-counted disposal. [Asset integration](docs/ASSET_INTEGRATION.md) describes capacity and lifecycle. The asset PR is pending owner release approval; cinematic Phase II and mobile flight-layout workstreams excluded.
