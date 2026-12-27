@@ -1,0 +1,78 @@
+ok    desktop default quality 2, expected 2
+ok    Zenith hangar loaded bounded actual GLB dressing
+ok    Zenith dining loaded bounded actual GLB dressing
+ok    Zenith market0 loaded bounded actual GLB dressing
+ok    Zenith market5 loaded bounded actual GLB dressing
+ok    Zenith hub-bench loaded bounded actual GLB dressing
+ok    Zenith hub-contracts loaded bounded actual GLB dressing
+ok    Zenith hub-coverage loaded bounded actual GLB dressing
+FAIL  desktop street:halden              draws  208  ktris  1092  geo  180  tex  36  heap 315.4MB  over: heapMB
+FAIL  desktop street:glass               draws  152  ktris  1004  geo  116  tex  33  heap 333MB  over: heapMB
+FAIL  desktop street:court               draws  145  ktris   854  geo  114  tex  32  heap 356MB  over: heapMB
+FAIL  desktop street:canopy              draws  171  ktris  1165  geo  135  tex  31  heap 357.1MB  over: heapMB
+FAIL  desktop street:sump                draws  156  ktris   920  geo  126  tex  34  heap 314.2MB  over: heapMB
+FAIL  desktop street:anchorage           draws  164  ktris  1093  geo  133  tex  32  heap 338.8MB  over: heapMB
+FAIL  desktop street:hollow              draws   99  ktris   660  geo   83  tex  28  heap 321.8MB  over: heapMB
+FAIL  desktop street:foundry             draws  122  ktris   795  geo  100  tex  30  heap 338.3MB  over: heapMB
+FAIL  desktop street:pier                draws  173  ktris  1026  geo  120  tex  38  heap 331.6MB  over: heapMB
+FAIL  desktop street:collegium           draws  154  ktris  1092  geo  133  tex  30  heap 323.3MB  over: heapMB
+FAIL  desktop street:ward                draws   92  ktris   736  geo   78  tex  30  heap 307.5MB  over: heapMB
+FAIL  desktop street:keelside            draws  137  ktris  1000  geo  111  tex  30  heap 310.3MB  over: heapMB
+FAIL  desktop street:tether              draws  157  ktris   671  geo  101  tex  32  heap 311.7MB  over: heapMB
+FAIL  desktop street:drift               draws  105  ktris   653  geo   81  tex  30  heap 315.3MB  over: heapMB
+FAIL  desktop street:skein               draws  166  ktris   683  geo  110  tex  29  heap 307.5MB  over: heapMB
+FAIL  desktop street:earshot             draws  140  ktris   620  geo   93  tex  31  heap 306.9MB  over: heapMB
+FAIL  desktop street:silt                draws  155  ktris   761  geo  115  tex  32  heap 311.7MB  over: heapMB
+FAIL  desktop street:deeps               draws  219  ktris   730  geo  149  tex  36  heap 309.9MB  over: heapMB
+FAIL  desktop street:sumpward            draws  140  ktris   805  geo  105  tex  33  heap 310.7MB  over: heapMB
+FAIL  desktop street:cross               draws  216  ktris   649  geo  147  tex  40  heap 312.1MB  over: heapMB
+FAIL  desktop street:stillwater          draws  245  ktris   647  geo  166  tex  39  heap 312.1MB  over: draws, heapMB
+FAIL  desktop street:hawser              draws  146  ktris    84  geo  111  tex  22  heap 317.1MB  over: heapMB
+FAIL  desktop street:kettles             draws  142  ktris    86  geo  113  tex  21  heap 334.2MB  over: heapMB
+FAIL  desktop street:drip                draws  144  ktris    78  geo  113  tex  21  heap 338.6MB  over: heapMB
+FAIL  desktop street:gristshed           draws   92  ktris    72  geo   61  tex  21  heap 322.6MB  over: heapMB
+FAIL  desktop street:cobbspares          draws   89  ktris    63  geo   60  tex  21  heap 330.6MB  over: heapMB
+FAIL  desktop street:home_sump           draws   62  ktris    49  geo   36  tex  20  heap 326.6MB  over: heapMB
+FAIL  desktop street:home_halden         draws   64  ktris    51  geo   38  tex  20  heap 330.4MB  over: heapMB
+FAIL  desktop street:home_anchorage      draws   60  ktris    46  geo   34  tex  20  heap 329.8MB  over: heapMB
+FAIL  desktop street:home_canopy         draws   31  ktris    32  geo   19  tex  20  heap 334.9MB  over: heapMB
+FAIL  desktop street:home_glass          draws   64  ktris    51  geo   38  tex  20  heap 333.4MB  over: heapMB
+FAIL  desktop street:garrison            draws  120  ktris    63  geo   66  tex  21  heap 343.4MB  over: heapMB
+FAIL  desktop street:counterhall         draws   66  ktris    47  geo   73  tex  20  heap 343MB  over: heapMB
+FAIL  desktop street:quietannex          draws   62  ktris    46  geo   69  tex  20  heap 343.4MB  over: heapMB
+FAIL  desktop street:footings            draws  217  ktris   959  geo  170  tex  31  heap 341.1MB  over: heapMB
+FAIL  desktop street:concord             draws  144  ktris   850  geo  151  tex  33  heap 351.6MB  over: heapMB
+FAIL  desktop street:tacet               draws  144  ktris   752  geo  155  tex  33  heap 361MB  over: heapMB
+FAIL  desktop street:legation            draws  168  ktris   953  geo  175  tex  34  heap 363.6MB  over: heapMB
+FAIL  desktop hangar:dry-measure         draws   60  ktris    96  geo   73  tex  25  heap 336.5MB  over: heapMB
+FAIL  desktop hangar:copper-ledger       draws   76  ktris   109  geo   82  tex  25  heap 337.3MB  over: heapMB
+FAIL  desktop hangar:sundial-works       draws   85  ktris   176  geo   91  tex  25  heap 339.4MB  over: heapMB
+FAIL  desktop chandra:assembly           draws  127  ktris    96  geo  116  tex  25  heap 320.8MB  over: heapMB
+FAIL  desktop chandra:academy            draws   84  ktris    81  geo  135  tex  25  heap 321.6MB  over: heapMB
+FAIL  desktop chandra:culture            draws   82  ktris    79  geo  147  tex  25  heap 321.3MB  over: heapMB
+FAIL  desktop chandra:shore              draws  144  ktris    99  geo  175  tex  25  heap 321.8MB  over: heapMB
+FAIL  desktop hangar:parallax            draws   75  ktris   111  geo   83  tex  27  heap 325.3MB  over: heapMB
+FAIL  desktop hangar:commonwater         draws   74  ktris    93  geo   82  tex  27  heap 327.3MB  over: heapMB
+FAIL  desktop habes-palace               draws  117  ktris   117  geo  131  tex  31  heap 325.7MB  over: heapMB
+FAIL  desktop habes-retreat              draws   62  ktris    79  geo   79  tex  31  heap 329.9MB  over: heapMB
+FAIL  desktop hangar:marrowlight         draws   68  ktris   103  geo   74  tex  27  heap 328.6MB  over: heapMB
+FAIL  desktop hold:red-lintel            draws   65  ktris    75  geo   81  tex  26  heap 331.6MB  over: heapMB
+FAIL  desktop zenith:hangar              draws  167  ktris  1370  geo  149  tex  28  heap 316.4MB  over: heapMB
+FAIL  desktop zenith:dining              draws  161  ktris  1367  geo  147  tex  28  heap 316.5MB  over: heapMB
+FAIL  desktop zenith:market0             draws  170  ktris  1371  geo  147  tex  28  heap 316.7MB  over: heapMB
+FAIL  desktop zenith:market5             draws  163  ktris  1365  geo  143  tex  28  heap 316.8MB  over: heapMB
+FAIL  desktop zenith:hub-bench           draws  162  ktris  1369  geo  144  tex  28  heap 318.1MB  over: heapMB
+FAIL  desktop zenith:hub-contracts       draws  164  ktris  1369  geo  144  tex  28  heap 317.1MB  over: heapMB
+FAIL  desktop zenith:hub-coverage        draws  167  ktris  1369  geo  144  tex  28  heap 318.9MB  over: heapMB
+FAIL  desktop fly:skyline-dusk           draws  121  ktris   686  geo  141  tex  42  heap 347MB  over: heapMB
+FAIL  desktop fly:orbit                  draws   83  ktris  1215  geo  101  tex  26  heap 344.1MB  over: heapMB
+FAIL  desktop fly:kharuun-orbit          draws   48  ktris    57  geo   77  tex  26  heap 352.9MB  over: heapMB
+FAIL  desktop fly:copper-ledger-orbit    draws   44  ktris    43  geo   73  tex  26  heap 343.8MB  over: heapMB
+FAIL  desktop fly:chandra-parallax-orbit draws   45  ktris    55  geo   76  tex  27  heap 340.1MB  over: heapMB
+FAIL  desktop fly:chandra-observatory-orbit draws   42  ktris    44  geo   73  tex  27  heap 345.7MB  over: heapMB
+FAIL  desktop fly:chandra-surface        draws  195  ktris   115  geo  220  tex  26  heap 360.8MB  over: heapMB
+FAIL  desktop fly:habes-orbit            draws   36  ktris    53  geo   67  tex  27  heap 368.9MB  over: heapMB
+FAIL  desktop fly:habes-surface          draws   90  ktris   106  geo  102  tex  33  heap 365.5MB  over: heapMB
+FAIL  desktop fly:sundial-orbit          draws   53  ktris   106  geo   82  tex  26  heap 373.8MB  over: heapMB
+FAIL  desktop fly:spindle                draws  136  ktris  1330  geo  126  tex  28  heap 386.7MB  over: heapMB
+ok    desktop no page errors
