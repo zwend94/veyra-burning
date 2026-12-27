@@ -322,3 +322,7 @@ PR #78 independent changes: verified Concord Road and transport fixture, origina
 ### Final integration validation
 
 Core main `8fb89f6` was reconciled into the existing #78 without changing candidate runtime, test, or asset files from `3973c7fca27c79f6395d6f5b77599d650388519c` (56/56 deterministic). Chandra orbital mount fixture waits for every expected model, preserving assertions; first combined run reported one flake, then three direct fixture passes and a full clean run. The existing production config is preserved; only the existing metropolis preview-disable rule is retained. No worker merged or deployed this PR.
+
+### Kharuun milestone 8 completion branch – checkpoint
+
+`feature/kharuun-milestone8-completion` based on 8529389: three remaining settlements, road/terrain/pad data and bounded geometry; local Acts IV–V receipt inquiry, three remedies, three endings, save repair, local relationship/commerce and optional Sundial final receipt. Existing campaign and authored mystery intact. See QA for six targeted deterministic tests. Next: complete additional independent regional side activities, verify actual road driving and browser/hardware, independent review and orbital integration against latest main. Do not merge or deploy independently.

@@ -47,6 +47,12 @@ export function createWitnessRoute(zone, at, acquire = acquireAsset) {
   function record(){
     if(!atDesk(clerk))return;
     if(G.flags.kharuun?.act3?.step!==6)return say('The Reach keeper has not closed that account. We will not second-guess the ground.');
+    const final=G.flags.kharuun?.act5;
+    if(final?.step===4&&!final.orbitReceipt&&['metered','brokered','freed'].includes(final.choice)){
+      final.orbitReceipt=true;note('Sundial Works acknowledged the final local water settlement without changing its jurisdiction.');
+      say({metered:'The meter is subject to local review. Our freight ledger will honor corrections from the public sitting.',brokered:'The witnessed term governs the ground. The exchange records only delivery receipts.',freed:'Community maintenance belongs to the ground. Our freighters will record deliveries without levying a water claim.'}[final.choice]);G.api.save();return;
+    }
+
     if(!advanceOperation(G.flags,zone,'reach-transit-copy','collect'))return say('Your Reach transit copy is already filed.');
     const choice=G.flags.kharuun.act3.choice;
     note('Sundial Works filed the Reach closing receipt under its existing custody terms. No new claim on the ruins was made.');

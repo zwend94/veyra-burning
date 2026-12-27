@@ -123,6 +123,21 @@ export function upgrade(o, ships) {
       if (a.step!==6 || a.field!==4 || !['asked','drivers','keepers'].includes(a.lampPlan)) delete a.lampPlan;
       fixed.act3 = a;
     } else delete fixed.act3;
+    if (fixed.act3?.step===6 && plain(kharuun.act4)) {
+      const a=localStep(kharuun.act4,5,['audit','restitution','withdraw']);
+      if (!Number.isInteger(a.receipts)||a.receipts<0||a.receipts>7)a.receipts=0;
+      if(a.step>=2&&a.receipts!==7)a.step=1;
+      if(a.step>=4&&!a.choice)a.step=3;
+      fixed.act4=a;
+    } else delete fixed.act4;
+    if(fixed.act4?.step===5&&plain(kharuun.act5)){
+      const a=localStep(kharuun.act5,4,['metered','brokered','freed']);
+      if(!Number.isInteger(a.witnesses)||a.witnesses<0||a.witnesses>7)a.witnesses=0;
+      if(a.step>=2&&a.witnesses!==7)a.step=1;
+      if(a.step>=3&&!a.choice)a.step=2;
+      if(a.step!==4||a.orbitReceipt!==true)delete a.orbitReceipt;
+      fixed.act5=a;
+    }else delete fixed.act5;
     if ('ground' in fixed) fixed.ground = cleanGroundRecords(fixed.ground);
     s.flags.kharuun = fixed;
     // The existing acquisition flag stays readable by earlier format-2 builds.
