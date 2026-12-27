@@ -17,11 +17,11 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {makeOwnedGround,recallOwnedGround} from './ground.js';
 import {enterRover,removeVehicle} from './player.js';
 import {registerResidence,visitRegisteredResidence} from './safehouse.js';
-import {PEOPLE,nudge,value,stage} from './relations.js';
+import {registerContact,nudge,value,stage} from './relations.js';
 
 const point=k=>{const [x,z]=POINTS[k];return V3(x,height(x,z),z);};
 const SHOP='habes-glassmere-stores';
-for(const id of ['habes-dara','habes-sena','habes-mirren','habes-vey','habes-neris'])if(!PEOPLE.includes(id))PEOPLE.push(id);
+for(const [id,name] of [['habes-dara','Dara Vos'],['habes-sena','Archivist Sena Rell'],['habes-mirren','Regent Mirren Ashvale'],['habes-vey','Envoy Vey Arlan'],['habes-neris','Envoy Neris Venn']])registerContact(id,name,'Habes');
 export const RESIDENCE='habes-glassmere-residence';
 registerResidence({id:RESIDENCE,zone:HZONE,name:'Glassmere Garden Residence',price:1400,blurb:'A private furnished room overlooking the public gardens. It shares the offworld inventory stash.'});
 registerResidence({id:'habes-silverfall-suite',zone:HZONE,name:'Silverfall Overlook Suite',price:2600,blurb:'An independent hill retreat beside the waterfall. Its sealed lockers use the shared stash.'});

@@ -1,5 +1,9 @@
 # QA report
 
+## Overnight Hour 8 — persistent people across worlds (draft #91)
+
+Four focused Node jobs (`relations`, `habes`, `saves`, `five-worlds`) passed. Earned contacts are read from the existing relationship records, with registered names/worlds, repaired-neutral history, no unearned names, duplicate registration or malformed/unknown record exposure. Actual Habes dialogue events and Veyra fixture relationship survive Format-2 round trip and region unload/orbit switch with unchanged roster. JS and character browser fixture syntax, diff clean. Browser fixture checks the Factions panel shows both worlds but not unearned contacts, and portrait/landscape fit. Natural acceptance: develop relationships through Veyra and Habes quests, return/travel/save/load, open Character > Factions on desktop and mobile; run `node tests/character.cjs`. Browser unavailable, no browser/device/full-suite or hardware budget pass claimed. No thresholds, rewards or save layout changed.
+
 ## Overnight Hour 7 — scenic flight presentation (draft #91)
 
 Four focused Node jobs (`flight-hud`, `five-worlds`, `universe`, `input-aim`) individually passed. Bounded nearest two public region labels on local campaign surfaces exclude mission/waypoint duplicates, other zones and current/underground regions; five-world datum telemetry hides in orbit or nonflight modes. Module syntax, `node --check tests/mobile-flight-layout.cjs` and diff clean. Browser fixture now asserts Veyra surface vs orbit altitude visibility, not executed. Natural desktop/mobile acceptance: fly normally through each world, approach two public regions, set a waypoint, confirm no duplicate and objective retained, then ascend/descend and confirm datum readout and existing controls at four mobile viewports; run `node tests/mobile-flight-layout.cjs` and existing hardware budgets. No rendered, device or full suite claim.
