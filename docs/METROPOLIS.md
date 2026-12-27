@@ -47,7 +47,7 @@ Detail is built one district group a frame within 950 m (700 m at low quality) a
 
 ## Library models
 
-The 3D asset work (`feature/asset-fidelity-phase-2`) is separate. These ids are placeholders here and are swapped for a library model, instanced, when the manifest lists one: `dom-colonnade-column`, `dom-assembly-wall-bay`, `dom-assembly-entrance`, `dom-statue`, `dom-standard`, `tacet-tower-tier`, `tacet-tower-crown`, `tacet-gate`, `tacet-archive-shelf`, `tacet-lamp`, `tacet-training-post`. Collision always comes from the plan, so a model cannot change where the player can walk. No model with these ids exists yet, so every one is a placeholder today.
+The 3D asset work is separate. These ids are placeholders here and are swapped for a library model, instanced, when the manifest lists one: `dom-colonnade-column`, `dom-assembly-wall-bay`, `dom-assembly-entrance`, `dom-statue`, `dom-standard`, `tacet-tower-tier`, `tacet-tower-crown`, `tacet-gate`, `tacet-archive-shelf`, `tacet-lamp`, `tacet-training-post`. Collision always comes from the plan, so a model cannot change where the player can walk. No model with these ids exists yet, so every one is a placeholder today.
 
 ## Before and after
 
