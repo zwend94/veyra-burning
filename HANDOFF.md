@@ -478,3 +478,8 @@ The sole release coordinator added exact CPU position/normal array sharing in ca
 
 
 Both strict browser budget jobs now pass on the exact combined static-index candidate cb3b60e: all 69 scenes per device, cached 227.9 MB (limits 260/245), no page errors, and unchanged Halden render metrics. Full Tier 1 59/59. Review-only #121 artifacts preserve the results. Remaining live-loop and Zenith desktop acceptance must be tested; preserve source-only release order and deployment-rate limit.
+
+### Elapsed-time render governor checkpoint
+The memory budgets and 59 Tier 1 tests pass on the pre-governor combined runtime. Desktop Zenith direct 80/80 passed; underground pump and both software live tests remain red (live also red on unchanged main). Found and corrected adaptive resolution's capped simulation-time grace/slow accounting; targeted deterministic check verifies no change to physics or presets/scale bounds. New runtime needs real live retest. Do not treat platform slowness as a passed test, or merge the review-only reference tree.
+
+Footings diagnostic on both pre-governor candidate and main passed all original assertions and actual pump pickup/return. Strengthened the unreliable fixture to wait for the actual Ratchet wave and verify each objective transition, rather than treating absent foes as victory. New exact fixture plus adaptive live-loop retest pending. No gameplay rules changed.

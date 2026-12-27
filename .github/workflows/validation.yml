@@ -1,4 +1,4 @@
-name: Review-only Footings pump fault isolation
+name: Review-only adaptive loop and Footings acceptance
 on:
   pull_request:
     branches: [main]
@@ -6,17 +6,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: footings-pump-probe-${{ github.event.pull_request.number }}
+  group: adaptive-loop-evidence-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  probe:
-    name: Original Footings acceptance with diagnostic trace (${{ matrix.version }})
+  check:
+    name: Exact candidate (${{ matrix.check }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        version: [candidate, main]
+        check: [live-desktop, live-phone, footings]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,30 +25,31 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Exact commit and original liveness criteria
+        run: |
+          git log -1 --format='commit %H, tree %T'
+          git diff --exit-code HEAD^1 HEAD -- tests/live.cjs tests/liveness.cjs tests/baseline.json tests/budget.cjs
+          node tests/city-cache.mjs
       - name: Install pinned software browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Trace the existing pump objective without changing acceptance
+      - name: Actual unchanged live criteria or strengthened pump fixture
         env:
-          VERSION: ${{ matrix.version }}
+          CHECK: ${{ matrix.check }}
         run: |
-          set -eu
           set -o pipefail
-          if [ "$VERSION" = main ]; then
-            git worktree add --detach "$RUNNER_TEMP/vb-main" 586a4cfa3680c26de3afdaebe13371c846f849da
-            cp tests/footings-diagnostic.cjs tests/lib.cjs "$RUNNER_TEMP/vb-main/tests/"
-            ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-main/node_modules"
-            (cd "$RUNNER_TEMP/vb-main" && git log -1 --format='commit %H, tree %T' && node tests/footings-diagnostic.cjs) | tee diagnostic.log
-          else
-            git log -1 --format='commit %H, tree %T'
-            node tests/footings-diagnostic.cjs | tee diagnostic.log
-          fi
-      - name: Preserve diagnostic output
+          case "$CHECK" in
+            live-desktop|live-phone) node tests/live.cjs "${CHECK#live-}" | tee acceptance.log ;;
+            footings) node tests/footings.cjs | tee acceptance.log ;;
+          esac
+      - name: Preserve actual verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: footings-pump-${{ matrix.version }}-${{ github.run_id }}
-          path: diagnostic.log
+          name: revised-${{ matrix.check }}-${{ github.run_id }}
+          path: |
+            acceptance.log
+            tests/shots/*.png
           if-no-files-found: ignore
           retention-days: 7
