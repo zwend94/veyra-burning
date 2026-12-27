@@ -1,0 +1,27 @@
+# Planetary parity development checkpoint (2026-12-27)
+
+Owner mandate: deepen the four non-Veyra planets to at least Veyra's actual environmental/gameplay quality, not inflate building counts. No new planet or core gameplay systems. Original IP, Art Bible and Hush revelation boundaries remain binding.
+
+## Source-backed comparative matrix
+
+Baseline main `c0f8e825c81b59a38740a8f251100480ac460494`. All rows are existing implementation, not demonstrated commercial parity or rendered acceptance. Reuse the [overnight feature matrix](OVERNIGHT_IMMERSION_LEDGER.md#feature-coverage-matrix-source-evidence) for feature-by-feature history; the following captures environmental / gameplay gaps now.
+
+| World | Source-backed actual content | Parity gaps and next priority |
+|---|---|---|
+| Veyra benchmark | 12 principal districts in `districts.js`, further named aloft/underground/interior sites and Dominion quarter. Streamed procedural city, dense animated populations, roads/runabouts/lifts/tram, many faction/commerce/progression options, local and shared campaigns and Zenith orbit. | Benchmark is existing breadth and coherent traversal rather than copying its industrial design. Browser/device acceptance still distinct. |
+| Kharuun | `khland.js`, `khscene.js`, `kharuun.js`, `khfrontier-data.js`: six registered landing/settlement sites, quadtree terrain, settlement/Reach geometry, frontier contracts and Acts I–V, road and rover, orbit trade and operations. | Environmental depth and civilian life at native settlements, native asset placements pending #111; no duplication of campaign or onboarding/Marsh worker. |
+| Elyndra | `elyndra-data.js`, `elyndra-scene.js`, `elyndra.js`: six archipelago sites, observatory and underwater pressure gallery, one initial named interlocutor per region, ferry, dry-island Tiderunner, six shared merchants, independent Open Charter / companion / optional observation studies, two peaceful orbital docks. | Public academy and distinctive coast first; larger inhabited streets/terraces, native architectural identity, less repeated market geometry, ambient populations and useful activities at all six. |
+| Chandra | `chandra-data.js`, `chandra-scene.js`, `chandra.js`: three registered regions, civic capital, academy, regional roads, populated capital, local commerce, property, campaign and diplomatic orbit. | Civic street continuity, depth of academic and lakeside environment, actual visual remediation; preserve #94 and native asset placements. |
+| Habes | `habes-data.js`, `habes-scene.js`, `habes.js`: five royal/house/coastal districts, public routes, interior rooms, runabout, ambient walk graph, merchants, three campaign outcomes, civic mediation, property and orbit. | Resolve coplanar pavement first; then distinctive architecture, court culture and settled waterfronts while protecting commoners' access and established charter. |
+
+## Recoverable implementation
+
+- `66ec5d1d7fa792508f89af137acff9b2ce472212`: Elyndra sky sphere 12 km exceeded 9 km foot-camera plane; 4.2 km, un-fogged and non-depth-writing enclosure fits throughout bounded surface. Source/math-confirmed defect risk, no rendered claim.
+- `96d0bf570a4f1ffb6fdb82f74f89a195964e7cc0`: Habes pavement top was exactly coplanar with sampled ground and nested landing pad colors. Separate decorative slabs and landing bands without changing height/collision. Both planetary Node suites passed.
+- `b1ccba8a09468554eaef8a0f6569d7b955d33366`: walkable Crownwater public reading hall and gardens; collision-backed furniture and walls, map marker and bounded 14 civilian walk graph using shared crowd API.
+- `f02c6dc1c4a4b1739af0759fe4d83c3b6837170e`: sky color gradient, physically separate decorative pad/central promenade surfaces, academy pillars receive collision. Existing test fixture then dropped the two orbital places during added population check, causing unrelated orbital floor assertion failure; retained both surface/orbital fixtures in `6dc563135931337f856363aa452e7bf5079b09dc` (tree `538c11102162eaad82a5e7a08804111d04ec89b9`).
+- Actual deterministic verification on runtime checkpoint: Elyndra tests passed, 6 static minimum draws / 89,762 static peak triangles, 354 colliders; existing untouched 35/145,000 per-region static ceilings. Physical walk to new hall, map marker, civilian graph and unload, original pressure corridor, ferry/campaign and Format-2 checks passed. Habes tests passed on rendering checkpoint, 22 shell draws / 52,648 shell triangles / 348 colliders. Static values are not GPU/device budgets.
+
+## Acceptance limitations and next executable task
+
+No before/after screenshots or confirmed gameplay rendering on these branch commits. GPT development site serves main, not this candidate. Do not represent these fixes as resolving all observed rendering corruption. Exact phase B next: replace abrupt Elyndra flight-region detail pop-out with a bounded low-detail native landmark skyline; add actual civilian presence/locally meaningful activities at a second region, then targeted geometry/route tests. Continue into Habes, Chandra, Kharuun one coherent location at a time. Coordinate shared memory/asset lifecycle, native placement #111 and early gameplay workers; do not recreate core systems. Full parity, screenshot, mobile performance, browser input and cross-planet travel acceptance remain open. Keep draft PR #114; no independent merge/deploy.
