@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — Habes and Chandra persistent market terms
+
+Habes `f3dd9f597b8cf4c36c95ce4df8457fe25432cba8` tree `b4ab05cb55af02f02947b93af8e5c3cccde78857`: syntax and `node tests/habes.mjs` pass all three charter outcomes' distinct bounded native price effects, real closing dialogue, Format-2 restoration, original reward/relationships/geometry (25 shell draws/68,432 tris). Chandra `e83abb69dbac5b3d68749176cf79a1a68e2596a5` tree `f8dcc59ee5cb7813db483c0f1ba241f405485170`: syntax and `node tests/chandra.mjs` pass actual and alternate persistent public market terms, original campaign/service/asset/orbit checks (9 static draws/54,468 tris). No final full newer-suite or actual browser/device acceptance. [Parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — native orbit skiffs and natural coastal profiles
 
 Elyndra `a98d07410549b94961be6da7c4d6969ee2c5e123` tree `b174200f558ce5a8876a1337565b0cfea7e109db`: `node tests/elyndra.mjs` passed actual original native monitoring skiff orbital lease/release, clear >450m active hull, no false dock destination. Habes `4a15b57b887d10e539ebd124fb8f1faf73feb861` tree `b6f5a691910c320eaba3504bb0965bfa1f6941da`: round render-only coastal island skirt (inside vertex retains original playable height, outside >=1000m beneath ocean) targeted pass. Exact later `6d81ac97325bdb7c679885f17ea6eccb1d49b993` tree `62ce87a01527dbff16cf82df68403053cad62e3f`: Habes + Elyndra syntax and selected suites pass, Elyndra 15km water and seabed two quads, old fence/collision unchanged. Habes 25 static shell draws/68,432 tris/453 colliders; Elyndra 12 min static draws/90,580 peak tris/416 colliders, original static caps preserved. No rendered/physical GPU data; actual ocean appearance remains to verify. [Parity ledger](docs/PLANETARY_PARITY.md).
