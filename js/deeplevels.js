@@ -106,7 +106,7 @@ function builder(def) {
     // a pipe laid along x at height y, beside a wall
     pipe(x0, x1, z, y, rad, c) { K.cyl((x0 + x1) / 2, y, z, rad, rad, x1 - x0, c, f({ seg: 8, rz: PI / 2 })); },
     done() {
-      const hull = K.build({ split: 2.5 }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, staticBuffers: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       for (const k of boxes) if (k.y0 > Y + 5.4) k.noland = true; // nobody parks on the roofs or the lift heads
       return { id: def.id, name: def.name, blurb: def.blurb, zone: 'city', under: true, home: def.home, x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: def.seed, folk: def.folk, group, boxes, pads: [], nodes, npcs, spots, lamps, parked: [] };
