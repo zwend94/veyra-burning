@@ -3,6 +3,17 @@ import { G, clamp } from './core.js';
 export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false, dev: 'keys' };
 const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'fire', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyT: 'cast', KeyZ: 'power', KeyV: 'view', KeyX: 'flip', KeyB: 'quick', Digit5: 'quick2', Digit6: 'quick3', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
 // Once the Hush is learned these mean something else on foot
+// Foot-only keyboard aim. Offer a short list of unassigned gameplay keys;
+// no modifier/browser shortcuts, and no overlap with modal/map controls.
+export const AIM_KEYS = Object.freeze(['KeyU','KeyN','KeyK','KeyO']);
+export const aimKey = () => AIM_KEYS.includes(G.aimKey) ? G.aimKey : AIM_KEYS[0];
+export const aimKeyLabel = () => aimKey().slice(3);
+let keyboardAimCode = null;
+export function setAimKey(code) {
+  if (!AIM_KEYS.includes(code)) return false;
+  keyboardAimCode = null; set('aim', false, 'keyboardAim'); if (!down('aim')) edge.aim = false;
+  G.aimKey = code; return true;
+}
 const FOOT = { KeyF: 'push', KeyR: 'pull' }, PAD_FOOT = { 3: 'push', 11: 'pull', 5: 'cast', 15: 'power' };
 // RB keeps sprinting (and D-pad right stays free) until there is a power to cast
 const PAD_CAST = { 5: true, 15: true };
@@ -12,14 +23,14 @@ function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = o
 export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
-export function releaseAll() { for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
+export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
 let cv, ever = false, refused = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
 export function initInput(canvas, playing) {
   cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
-  addEventListener('keydown', e => { const a = onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
-  addEventListener('keyup', e => { const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); });
+  addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot') { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
+  addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); });
   addEventListener('blur', releaseAll);
   document.addEventListener('pointerlockchange', () => { const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked; if (inp.locked) refused = false; if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l'); });
   cv.addEventListener('mousedown', e => { if (!playing() || inp.touch) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? 'aim' : 'fire', true, 'm'); });
@@ -70,6 +81,7 @@ const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
 const edgeTurn = (v, flying) => inp.locked || inp.touch || flying || Math.abs(v) < .82 ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - .82) / .15);
 // Call once per frame before the game reads input
 export function pollInput(dt, flying) {
+  if (G.mode !== 'foot' && src.aim?.keyboardAim) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); if (!down('aim')) edge.aim = false; }
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
   if (g) { inp.padOn = true; for (const b in PAD) { const on = !!g.buttons[b]?.pressed, air = flying && PAD_AIR[b], foot = !!PAD_FOOT[b] && onFoot() && (!PAD_CAST[b] || !!G.canCast), walk = !!PAD_WALK[b] && G.mode === 'foot'; set(PAD[b], on && !air && !foot && !walk, 'p' + b); if (PAD_WALK[b]) set(PAD_WALK[b], on && walk, 'p' + b); if (PAD_AIR[b]) set(PAD_AIR[b], on && !!air, 'p' + b); if (PAD_FOOT[b]) set(PAD_FOOT[b], on && foot, 'p' + b); } px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
   if (g && (px || py || rx || ry || g.buttons.some(b => b?.pressed))) inp.dev = 'pad'; // which device prompts should speak for

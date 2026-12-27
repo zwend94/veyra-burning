@@ -218,7 +218,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
+const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
   if (changed) {

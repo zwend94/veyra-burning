@@ -1,6 +1,6 @@
 // Whole story by shortcut (teleports, instant kills): proves the chapters chain, NOT that they are playable.
 // node tests/story.cjs <from chapter> <stop at chapter>
-const from=+process.argv[2]||0,to=+process.argv[3]||9;let done=false;(async()=>{const[b,p]=await require('./lib.cjs').open({w:640,h:360});await p.click('text=New game');
+const from=+process.argv[2]||0,to=+process.argv[3]||9;let done=false;(async()=>{const[b,p]=await require('./lib.cjs').open({w:640,h:360});await p.startHalden();
 await p.evaluate(f=>{const G=VB.G;G.story=f;G.joined=f>1;if(f>6){G.flags.breached=G.flags.gensOpen=true}VB.spawnAt(f>2&&f!=5?'patience':'halden');window.__world=new Set(G.handles);VB.missions.start()},from); // __world: doors, stalls and terminals that are not the story's
 let last='',n=0,lines=0;const T0=Date.now();for(let k=0;k<420;k++){
  const s=await p.evaluate(()=>{const {G,P,missions:M}=VB;P.hp=100;P.since=9;if(G.veh){G.veh.hull=G.veh.hullMax;}

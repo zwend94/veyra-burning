@@ -26,7 +26,7 @@ const save = (f, url) => fs.writeFileSync(path.join(out, f + '.jpg'), Buffer.fro
   fs.mkdirSync(out, { recursive: true }); let bad = 0;
   for (const [name, o, q] of PASSES) {
     const [b, p] = await open(o);
-    await p.click('text=New game'); await p.waitForTimeout(400);
+    await p.startHalden(); await p.waitForTimeout(400);
     await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
     for (const [vn, eye, look] of VIEWS) for (const [tn, t] of TIMES) save(`${name}-${vn}-${tn}`, await view(p, [place, t, eye, look]));
     // five frames a metre or so apart, walking up the street

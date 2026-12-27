@@ -13,7 +13,7 @@ const { open } = require('./lib.cjs'), path = require('path');
   const btn = async t => { await beat(); await p.locator('button', { hasText: t }).last().click(); };
   const playing = () => p.waitForFunction(() => VB.G.mode === 'foot', null, { polling: 50, timeout: 10000 });
   try {
-    await p.click('text=New game'); await p.waitForTimeout(500);
+    await p.startHalden(); await p.waitForTimeout(500);
     await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
     await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
 

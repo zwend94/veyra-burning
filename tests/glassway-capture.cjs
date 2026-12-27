@@ -14,7 +14,8 @@ const variants=[['phone',{w:844,h:390,touch:true},0,{draws:210,ktris:1460,geomet
   for(const [variant,opts,quality,limit] of variants){
     const [b,p]=await open(opts);
     try {
-      await p.click('text=New game');await p.waitForTimeout(400);
+      if (p.startHalden) await p.startHalden(); else await p.getByRole('button',{name:'New game',exact:true}).click();
+      await p.waitForTimeout(400);
       await p.evaluate(q=>{VB.G.quality=q;VB.remake();},quality);
       for(const [name,eye,look] of views){
         const r=await p.evaluate(async ([eye,look])=>{

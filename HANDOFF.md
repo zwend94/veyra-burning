@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Owner-authorized five-PR release integration (2026-12-27 UTC)
+
+Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prior stable main `fd85fee2dec93e8414877a4c386df13686932418`, production `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` (READY), is the rollback checkpoint. Combined integration was validated before main mutation; see [QA_REPORT.md](QA_REPORT.md#five-pr-release-integration-2026-12-27). Browser and physical hardware gates are explicitly waived for this release only, not reported as passed. Earlier branch-specific status and authorization statements below are historical. Cinematic Phase II is excluded; continue it independently. The unresolved underground visual requires a reproducible screenshot, location and action.
+
 ## Current integrated verification
 
 Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85fee`) after the earlier fleet and assets merges. Production deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` is READY. Separate `fix/integrated-release-verification` records the latest combined deterministic evidence and targeted save regression, not a release or geometry change. Continue the [milestone 1–7 verification checklist](docs/INTEGRATED_RELEASE_VERIFICATION.md) on actual hardware; browser and unresolved ground visual evidence remain open. The previous branch checkpoints below are historical.
@@ -143,3 +147,7 @@ If the first comparison command fails its ceiling, still run the other separatel
 After the gate, create `tests/ground.cjs` using ordinary driving/walking input: board, drive both directions, turn/park/dismount, stop at edge without flight, cross below drain, walk to existing Undercroft path, use both original lifts, verify rescue beyond deck, route map, save/reload and ownership; include phone touch and desktop. Compare outside-corridor geometry, draw/heap costs at both portals and midpoint, and asset cleanup on repeated crossings. The test is not yet written because the playable route is not mounted.
 
 [Earlier handoffs](docs/archive/HANDOFF_before_consolidation.md) and the [release-era handoff](docs/archive/HANDOFF_2026-12-24_release-era.md) preserve prior branch snapshots, decisions and investigations.
+
+### Mobile UX refinement checkpoint (separate branch)
+
+`fix/mobile-ux-refinement` from `fd85fee` contains UI/input/settings and test-harness changes only. No campaign-system, rendering asset or graphics-pipeline changes. See the mobile UX entry in [QA_REPORT.md](QA_REPORT.md) for the 40/40 deterministic result and exact remaining browser/hardware checks. The old direct New game button is intentionally removed; tests that need Halden use the real Begin story then explicit skip path. The cinematic Phase II worker is independent; preserve the sole entry and pause/skip/checkpoint contracts when integrating. No merge or deployment authorized.

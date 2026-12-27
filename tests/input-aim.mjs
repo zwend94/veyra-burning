@@ -1,0 +1,27 @@
+// Real input event handlers, no renderer or game state shortcuts beyond mode.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+const root=new URL('..',import.meta.url).pathname.replace(/\/$/,'');
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:${JSON.stringify('file://'+root+'/js/vendor/three/build/three.module.min.js')},shortCircuit:true}:n(s,c)}`));
+const handlers={}, mouse={}, doc={addEventListener(){}};
+Object.assign(globalThis,{document:doc,window:globalThis,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>(handlers[k]??=[]).push(f)});
+const {G}=await import('../js/core.js');
+const I=await import('../js/input.js');
+G.mode='foot'; G.flags={}; G.sens=1;
+let playing=true;
+I.initInput({addEventListener:(k,f)=>mouse[k]=f},()=>playing);
+const key=(k,code,repeat=false)=>handlers[k].forEach(f=>f({code,repeat,preventDefault(){}}));
+const a=I.aimKey();assert.equal(a,'KeyU');
+key('keydown',a);assert(I.down('aim'));assert(I.hit('aim'));
+key('keydown',a,true);assert(!I.hit('aim'));
+key('keyup','KeyN');assert(I.down('aim'),'unrelated key release cannot clear aim');
+key('keyup',a);assert(!I.down('aim'));
+assert(!I.setAimKey('KeyW'),'movement conflict refused');
+assert(I.setAimKey('KeyN'));key('keydown',a);assert(!I.down('aim'));
+key('keydown','KeyN');assert(I.down('aim'));I.setAimKey('KeyK');assert(!I.down('aim'));
+key('keydown','KeyK');assert(I.down('aim'));handlers.blur.forEach(f=>f());assert(!I.down('aim'));
+playing=false;key('keydown','KeyK');assert(!I.down('aim'));playing=true;
+G.mode='fly';key('keydown','KeyK');assert(!I.down('aim'));assert(!I.hit('aim'),'foot aim cannot fire a missile');
+G.mode='foot';mouse.mousedown({button:2});assert(I.down('aim'));key('keydown','KeyK');key('keyup','KeyK');assert(I.down('aim'),'mouse and keyboard independent');
+handlers.mouseup.forEach(f=>f({button:2}));assert(!I.down('aim'));
+console.log('ok    aim remapping, conflict rejection, keyup, blur, menu isolation, flight isolation and mouse source');
