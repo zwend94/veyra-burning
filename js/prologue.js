@@ -6,6 +6,7 @@ import { P } from './player.js';
 import { ui } from './ui.js';
 import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
+import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { PROLOGUE_TITLE, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
 
@@ -19,10 +20,10 @@ export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x28252
   coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
 const TEXT = {
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
-  battle: ['Defend the relay shuttle.', 'Break the raiders’ pass before they reach the shuttle.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
+  battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'Then fly toward the planet marker until the descent begins.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
   walk: ['Cross the sand to the relay.', 'Mara is already below. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
-  defend: ['Clear the raiders’ two gun drones.', 'The relay cannot answer while their carrier is jamming it.', 'Aim, Fire, Down to dash', 'Right click, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
+  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Aim, Fire, Down to dash', 'Right click / keyboard aim, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
 
@@ -73,12 +74,10 @@ export function createPrologue(engine) {
     } else if (stage === 'battle') {
       if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
       const v = G.veh;
-      targets = [-1, 1].flatMap((side, i) => {
-        const at = V3(side * (14 + i * 5), i * 7, -205 - i * 72).applyQuaternion(v.q).add(v.pos);
-        return G.api.spawnShips('scrapper', 'pirate', 1, at, { name: i ? 'Rake Two' : 'Rake One', spread: 0, skill: .15, target: i ? P : ships[0], face: P.pos });
-      });
-      for (const e of targets) { e.prologue = true; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 38; }
-      radio(GUIDE, 'Two contacts, no call signs. They’re between us and the drop. Get them off our shuttle.');
+      const at = V3(-14, 0, -205).applyQuaternion(v.q).add(v.pos);
+      targets = G.api.spawnShips('scrapper', 'pirate', 1, at, { name: 'Rake One', spread: 0, skill: .05, target: ships[0], face: P.pos });
+      for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.ai.fire = 6; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 32; }
+      radio(GUIDE, 'One contact, no call sign. It’s between us and the drop. Take your time, then get it off our shuttle.');
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
       radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
@@ -87,9 +86,10 @@ export function createPrologue(engine) {
       radio(GUIDE, 'I put us down in the flats. Relay’s just ahead. Leave the cutter; these people need to hear back.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
-      targets = G.api.spawnTroops('wisp', 'pirate', points, { alert: true });
-      for (const e of targets) { e.prologue = true; e.hull = e.hullMax = 28; e.cd = 1.7; }
-      radio(GUIDE, 'Gun drones. Get clear of the relay and put them out of the air. I can’t send a thing through that noise.');
+      targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
+      for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.hull = e.hullMax = 24; e.cd = 6; }
+      targets[0].name = 'Relay raider';
+      radio(GUIDE, 'A raider and a gun drone. Find your feet, then clear both. I can’t send a thing through that noise.');
     } else if (stage === 'listen') {
       radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
     }
@@ -168,7 +168,9 @@ export function createPrologue(engine) {
       if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
       if (stage === 'walk' && P.pos.distanceTo(ground(RENDEZVOUS)) < 4) return check('atRelay');
       if (stage === 'defend' && defeated(targets)) {
-        targets = []; return check('drones');
+        // Keep the defeated actor handles until cinematic cleanup; the ground
+        // raider has a death animation that may still be present at receipt.
+        return check('drones');
       }
       // Bound the chart too: only the ordinary Kharuun skip may move the
       // leash, from the interception to the destination's descent envelope.
@@ -192,7 +194,7 @@ export function createPrologue(engine) {
       if (!stage || !TEXT[stage]) return null;
       const [text, sub, touch, keys, pad, coach] = TEXT[stage];
       return { title: PROLOGUE_TITLE, text, sub, hint: G.hints === false ? null : {
-        keys: [[({ touch, keys, pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,
+        keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
     },
   };

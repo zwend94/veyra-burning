@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Introductory tutorial difficulty (owner-approved scoped release)
+
+Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
+
 ## Owner-authorized five-PR release integration (2026-12-27 UTC)
 
 Owner authorized sequential squash release of #65, #68, #67, #66, #69 only. Prior stable main `fd85fee2dec93e8414877a4c386df13686932418`, production `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg` (READY), is the rollback checkpoint. Combined integration was validated before main mutation; see [QA_REPORT.md](QA_REPORT.md#five-pr-release-integration-2026-12-27). Browser and physical hardware gates are explicitly waived for this release only, not reported as passed. Earlier branch-specific status and authorization statements below are historical. Cinematic Phase II is excluded; continue it independently. The unresolved underground visual requires a reproducible screenshot, location and action.

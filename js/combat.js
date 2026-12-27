@@ -21,6 +21,8 @@ export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, c
 // The historical opening shares scenery with the present-day campaign,
 // not targets, damage or factions. In normal play this admits every entity.
 const inEncounter = e => !G.prologueActive || e === G.player || e?.prologue === true;
+// Authored onboarding actors only: never alter normal campaign archetype stats.
+const tutorialEase = e => G.prologueActive && e.prologue === true && e.tutorialEase === true;
 export function hostile(a, b) {
   if (!inEncounter(a) || !inEncounter(b)) return false;
   const x = a.faction, y = b.faction; if (x === y || x === 'civil' || y === 'civil') return false;
@@ -83,7 +85,7 @@ export function clearZone() { report = null; removeEnts(G.ents.filter(e => e.kin
 // At most two fighters press an attack on the player at once
 function turnToShoot(e, max = 2, hold = 1.2) { let n = 0; for (const o of G.ents) if (o !== e && o.shotAt > G.time - hold) n++; if (n >= max) return false; e.shotAt = G.time; return true; }
 function shipAI(e, dt) {
-  const d = VEH[e.type], ai = e.ai; ai.t -= dt; ai.fire -= dt; ai.brk -= dt; e.sinceHit += dt; if (e.sinceHit > 6 && e.shield < e.shieldMax) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * .06 * dt);
+  const d = VEH[e.type], ai = e.ai, easy = tutorialEase(e); ai.t -= dt; ai.fire -= dt; ai.brk -= dt; e.sinceHit += dt; if (e.sinceHit > 6 && e.shield < e.shieldMax) e.shield = Math.min(e.shieldMax, e.shield + e.shieldMax * .06 * dt);
   if (e.scared) e.scared = Math.max(0, e.scared - dt);
   if (ai.t <= 0) {
     ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 2600 : 2400;
@@ -93,7 +95,7 @@ function shipAI(e, dt) {
     }
     ai.tgt = best;
   }
-  const max = d.max * (G.zone === 'space' ? 1.35 : 1); let want = max * .55, dir = _a;
+  const max = d.max * (G.zone === 'space' ? 1.35 : 1) * (easy ? .4 : 1); let want = max * .55, dir = _a;
   const t = ai.tgt;
   if (ai.brk > 0) { dir.copy(ai.away); want = max * (t === G.player ? .85 : 1.15); }
   else if (t && t.alive) {
@@ -102,9 +104,9 @@ function shipAI(e, dt) {
     if (L < clear) { ai.brk = t === G.player ? rand(3, 5) : rand(1.1, 2.4); ai.away = V3(rand(-1, 1), rand(-.5, .9), rand(-1, 1)).addScaledVector(_b.normalize(), -.6).normalize(); }
     _c.copy(F).applyQuaternion(e.q); const dot = _c.dot(dir);
     if (dot > .985 && L < 1000 && ai.fire <= 0 && !(t === G.player && (G.safe || !turnToShoot(e)))) {
-      ai.burst = (ai.burst || 0) + 1; ai.fire = ai.burst % 4 === 0 ? (t === G.player ? rand(1.6, 3) : rand(1, 2)) : .14; const gs = d.guns, gp = gs[ai.burst % gs.length];
-      _d.set(...gp).applyQuaternion(e.q).add(e.pos); const sp = t === G.player ? .036 - e.skill * .016 : .02; _c.copy(dir).add(_e.set(rand(-sp, sp), rand(-sp, sp), rand(-sp, sp))).normalize();
-      bolt(_d, _c, 800, { dmg: e.type === 'halberd' ? 11 : 6, own: e, fac: e.faction, col: COL[e.faction], w: .35, len: 11, life: 1.5 }); const dd = _d.distanceTo(G.cam.position); if (dd < 700) audio.sfx(e.faction === 'dominion' ? 'domlaser' : 'laser', { vol: .35 * (1 - dd / 700) });
+      ai.burst = (ai.burst || 0) + 1; ai.fire = easy ? rand(3, 4.5) : ai.burst % 4 === 0 ? (t === G.player ? rand(1.6, 3) : rand(1, 2)) : .14; const gs = d.guns, gp = gs[ai.burst % gs.length];
+      _d.set(...gp).applyQuaternion(e.q).add(e.pos); const sp = (t === G.player ? .036 - e.skill * .016 : .02) * (easy ? 5 : 1); _c.copy(dir).add(_e.set(rand(-sp, sp), rand(-sp, sp), rand(-sp, sp))).normalize();
+      bolt(_d, _c, 800, { dmg: easy ? 1 : e.type === 'halberd' ? 11 : 6, own: e, fac: e.faction, col: COL[e.faction], w: .35, len: 11, life: 1.5 }); const dd = _d.distanceTo(G.cam.position); if (dd < 700) audio.sfx(e.faction === 'dominion' ? 'domlaser' : 'laser', { vol: .35 * (1 - dd / 700) });
     }
   } else { // cruise or orbit home
     const h = e.dest || ai.home; _b.copy(h).sub(e.pos); const L = _b.length();
@@ -116,7 +118,7 @@ function shipAI(e, dt) {
   }
   if (ai.block > 0) { dir.y += ai.block * 2.4; dir.normalize(); want *= 1 - Math.min(.6, ai.block * .5); }
   if (G.zone === 'city' && e.pos.y < -300) dir.y += .3;
-  _m.lookAt(_c.set(0, 0, 0), dir, UP); _q.setFromRotationMatrix(_m); const ang = e.q.angleTo(_q), step = d.turn * .58 * dt; e.q.slerp(_q, ang > .0001 ? Math.min(1, step / ang) : 1);
+  _m.lookAt(_c.set(0, 0, 0), dir, UP); _q.setFromRotationMatrix(_m); const ang = e.q.angleTo(_q), step = d.turn * .58 * dt * (easy ? .42 : 1); e.q.slerp(_q, ang > .0001 ? Math.min(1, step / ang) : 1);
   _c.copy(F).applyQuaternion(e.q); e.vel.lerp(_c.multiplyScalar(want), 1 - Math.exp(-1.6 * dt)); e.pos.addScaledVector(e.vel, dt);
   // bank into turns
   _c.set(1, 0, 0).applyQuaternion(e.q); const bank = clamp(-_c.dot(dir) * 1.6, -1.1, 1.1); ai.bank = damp(ai.bank || 0, bank, 3, dt);
@@ -268,24 +270,25 @@ function batonPose(e) {
 }
 const meet = e => { if (HINT[e.type] && !G.flags['met_' + e.type]) { G.flags['met_' + e.type] = 1; ui.toast(HINT[e.type], 'info'); } };
 function wispAI(e, dt) {
+  const easy = tutorialEase(e);
   e.cd -= dt; e.stag = Math.max(0, (e.stag || 0) - dt); const p = G.player; let t = null, bd = 60;
-  if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (e.alert ? 120 : 24)) { t = p; bd = q; } }
+  if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (easy ? 32 : e.alert ? 120 : 24)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; t = o; } }
   if (e.calm > 0) t = null;
-  e.ang += dt * .7 * e.side; if (t) _a.set(t.pos.x + Math.cos(e.ang) * 8, t.pos.y + 2.4 + Math.sin(G.time * 1.3 + e.id) * .6, t.pos.z + Math.sin(e.ang) * 8); else _a.set(e.home.x, e.home.y + 2.7, e.home.z);
-  _a.sub(e.pos); const L = _a.length(); _a.multiplyScalar(Math.min(7, L * 1.6) / Math.max(.01, L)); e.fl.lerp(_a, 1 - Math.exp(-2.4 * dt));
+  e.ang += dt * .7 * e.side * (easy ? .3 : 1); if (t) _a.set(t.pos.x + Math.cos(e.ang) * 8, t.pos.y + 2.4 + Math.sin(G.time * 1.3 + e.id) * .6, t.pos.z + Math.sin(e.ang) * 8); else _a.set(e.home.x, e.home.y + 2.7, e.home.z);
+  _a.sub(e.pos); const L = _a.length(); _a.multiplyScalar(Math.min(easy ? 2 : 7, L * 1.6) / Math.max(.01, L)); e.fl.lerp(_a, 1 - Math.exp(-2.4 * dt));
   const sp = e.fl.length(); if (sp > .05) { _b.copy(e.fl).divideScalar(sp); if (raycast(e.pos, _b, sp * dt + .7) < sp * dt + .7) { e.fl.multiplyScalar(-.5); if ((e.flip || 0) < G.time) { e.side *= -1; e.flip = G.time + 1; } } else e.pos.addScaledVector(e.fl, dt); }
   if (t) {
     _a.copy(t.pos).sub(e.pos).normalize(); e.yaw += angDelta(e.yaw, Math.atan2(_a.x, _a.z)) * Math.min(1, dt * 6); e.see = ((e.k = (e.k || 0) + 1) + e.id) % 8 === 0 ? lineClear(e.pos, t.pos) : e.see; if (e.see) { e.alert = true; if (t === p) meet(e); }
-    if (e.see && e.cd <= 0 && !e.stag && bd < 30 && !(t === p && (G.safe || !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = e.n % 2 ? .2 : rand(1.4, 2.4); _b.copy(e.pos).addScaledVector(_a, .7); _a.add(_c.set(rand(-.05, .05), rand(-.05, .05), rand(-.05, .05))).normalize(); bolt(_b, _a, 60, { dmg: t === p ? 4 : 9, own: e, fac: e.faction, col: COL[e.faction], w: .06, len: .8, life: 1.2 }); audio.sfx('blaster', { vol: .3 * Math.max(.1, 1 - bd / 50), pitch: 1.4 }); }
+    if (e.see && e.cd <= 0 && !e.stag && bd < 30 && !(t === p && (G.safe || !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = easy ? rand(3.5, 5) : e.n % 2 ? .2 : rand(1.4, 2.4); _b.copy(e.pos).addScaledVector(_a, .7); const s = easy ? .22 : .05; _a.add(_c.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); bolt(_b, _a, 60, { dmg: easy ? 1 : t === p ? 4 : 9, own: e, fac: e.faction, col: COL[e.faction], w: .06, len: .8, life: 1.2 }); audio.sfx('blaster', { vol: .3 * Math.max(.1, 1 - bd / 50), pitch: 1.4 }); }
   }
   e.b.p.copy(e.pos); e.group.position.copy(e.pos); e.group.rotation.set(clamp(e.fl.length() * .03, 0, .3), e.yaw, 0);
 }
 function troopAI(e, dt) {
-  const b = e.b; let speed = 0, aim = 0, pitch = 0; e.cd -= dt; e.stag = Math.max(0, (e.stag || 0) - dt);
+  const b = e.b, easy = tutorialEase(e); let speed = 0, aim = 0, pitch = 0; e.cd -= dt; e.stag = Math.max(0, (e.stag || 0) - dt);
   if (e.thrown > 0) return thrownAI(e, dt);
   let t = null, bd = 60; const p = G.player;
-  if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (e.alert ? 220 : 22)) { t = p; bd = q; } }
+  if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (easy ? 30 : e.alert ? 220 : 22)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; t = o; } }
   if (e.calm > 0) { t = null; if (e.beam) { e.beam.visible = false; e.lockT = 0; } }
   if (t) {
@@ -310,6 +313,7 @@ function troopAI(e, dt) {
       }
       // a drawn blade sends the gunners back, if there is floor behind them
       if (hero && e.see && bd < 9.5 && p.weapon === BLADE_SLOT && BACKS.has(e.type)) { const k = 2 / (bd || 1); if (walkable(b.p, b.p.x - _a.x * k, b.p.z - _a.z * k)) { _b.set(-_a.x, 0, -_a.z); speed = 3.8; } }
+      if (easy) speed *= .36;
       if (_b.lengthSq() > .01) _b.normalize(); const grip = duel && e.duel.dash > 0 ? 40 : 7; b.v.x = damp(b.v.x, _b.x * speed, grip, dt); b.v.z = damp(b.v.z, _b.z * speed, grip, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
       // keep off ledges
       if (b.ground && groundAt(b.p.x + b.v.x * .4, b.p.y + .3, b.p.z + b.v.z * .4) < b.p.y - 3) { b.v.x *= -.6; b.v.z *= -.6; e.side *= -1; }
@@ -317,7 +321,7 @@ function troopAI(e, dt) {
         e.beam.visible = false; if (!e.see || e.stag || t === p && G.safe) e.lockT = 0;
         else { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0) { e.lockT = (e.lockT || 0) + dt; if (e.lockT < 1.15 || !e.shot) e.shot = (e.shot || V3()).copy(t.pos); _d.copy(e.shot).sub(_c.set(b.p.x, b.p.y + 1.45, b.p.z)); const L = _d.length(); _d.divideScalar(L); e.beam.visible = e.lockT < 1.15 || G.time * 20 % 2 < 1; e.beam.rotation.set(-Math.asin(_d.y), Math.atan2(_d.x, _d.z) - e.yaw, 0, 'YXZ'); e.beam.scale.set(1, 1, L);
           if (e.lockT > 1.5) { e.lockT = 0; e.cd = rand(2.2, 3.6); _c.addScaledVector(_d, .9); bolt(_c, _d, 190, { dmg: t === p ? 22 : 40, own: e, fac: e.faction, col: 0xff4a36, w: .1, len: 3, life: 1 }); smoke(_c.x, _c.y, _c.z, 0, .5, 0, 0x8a8480, .6, .7, .4); audio.sfx('laser', { vol: .5, pitch: .7 }); } } }
-      } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
+      } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = easy ? rand(3.5, 5) : e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1) * (easy ? 4 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: easy ? 1 : t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
     }
   } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
   if (!t && e.escort && p.alive && G.mode === 'foot' && Math.abs(p.pos.y - b.p.y) < 3 && p.pos.distanceTo(e.pos) < 52) {

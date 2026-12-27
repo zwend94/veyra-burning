@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: easier Uncounted Run tutorial
+
+- One introductory fighter and two ground-stage opponents (one ground raider, one airborne drone), with slower movements, gentler encounters and a learning window.
+- Mission checkpoints, relay, cutscenes, reward and save format retained. Later campaign difficulty unchanged.
+
 ## 2026-12-27: five-PR release checkpoint (#65, #68, #67, #66, #69)
 
 - Integrated verification and Format-2 combined recovery tests (#65).
