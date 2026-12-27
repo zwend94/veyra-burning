@@ -40,7 +40,7 @@ require('./lib.cjs').run(async p => {
   const world = await p.evaluate(() => {
     const { pl } = H, seen = new Set([0]); for (const i of seen) for (const j of pl.links[i]) seen.add(j);
     const inside = pl.nodes.filter(n => pl.boxes.some(b => n[0] > b.x0 - .4 && n[0] < b.x1 + .4 && n[2] > b.z0 - .4 && n[2] < b.z1 + .4 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8)).length;
-    let tris = 0, signs = 0; pl.group.traverse(m => { if (!m.isMesh) return; tris += m.geometry.attributes.position.count / 3; if (m.material.map) signs++; });
+    let tris = 0, signs = 0; pl.group.traverse(m => { if (!m.isMesh) return; tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; if (m.material.map) signs++; });
     return { nodes: pl.nodes.length, reached: seen.size, inside, tris: Math.round(tris), signs, lamps: pl.lamps.length, pillar: W.solid(pl.x + 12, pl.y + 5, pl.z, .2).length > 0, floor: Object.values(pl.spots).every(q => Math.abs(W.groundAt(q.x, q.y + .5, q.z) - q.y) < .3) };
   });
   p.ok(world.reached === world.nodes && !world.inside, `walk graph in one piece and clear of walls ${JSON.stringify(world)}`);

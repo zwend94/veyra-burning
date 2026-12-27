@@ -54,7 +54,7 @@ export function builder(def = SILT) {
     post(x, z, c) { B.cyl(x, 2.6, z, .12, .18, 5.2, 0x2c2a28, { seg: 6 }); B.b(x, z, .7, .7, 5.1, 5.6, c, { glow: 1.8 }); B.col(x, z, .3, .3, 0, 5.4); B.lamp(x, 5.8, z, c); },
     sign(text, w, color, x, y, z, ry = 0, o) { const m = sign(text, w, color, o); m.material.side = THREE.FrontSide; m.position.set(x, y, z); m.rotation.y = ry; group.add(m); signs.push(m); },
     done() {
-      const hull = K.build({ split: 2.5 }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, staticBuffers: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       const free = n => !boxes.some(b => b.x0 < n[0] + .7 && b.x1 > n[0] - .7 && b.z0 < n[2] + .7 && b.z1 > n[2] - .7 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8) && !local.some(([x, z]) => Math.abs(n[0] - X - x) < 9.5 && Math.abs(n[2] - Z - z) < 9.5);
       // the arrival node sits outside the pad's keep-clear square, so it survives the filter

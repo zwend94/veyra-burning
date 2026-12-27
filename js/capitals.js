@@ -795,7 +795,43 @@ function lighter() {
 }
 
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter };
-export function buildCapital(type) { return BUILD[type](); }
+// Capital hulls are immutable in local coordinates; destruction animates their
+// groups, not their vertices. Keep every geometry/attribute and tint independent
+// for GPU disposal and appearance, but share byte-identical CPU position/normal
+// backing arrays for repeated classes. Weak references retain no unused hull.
+const hullArrays = new Map();
+function shareHullArrays(type, model) {
+  if (typeof WeakRef !== 'function') return;
+  let slots = hullArrays.get(type);
+  if (!slots) hullArrays.set(type, slots = new Map());
+  for (const part of ['fore', 'aft', 'spin']) {
+    let i = 0;
+    model[part]?.traverse(mesh => {
+      if (!mesh.geometry) return;
+      const slot = i++;
+      for (const name of ['position', 'normal']) {
+        const attribute = mesh.geometry.getAttribute(name), array = attribute?.array;
+        if (!(array instanceof Float32Array)) continue;
+        const key = part + ':' + slot + ':' + name;
+        const prior = slots.get(key)?.deref();
+        if (prior?.length === array.length) {
+          // Bit comparison preserves every vertex and signed zero exactly.
+          const a = new Uint32Array(array.buffer, array.byteOffset, array.length);
+          const b = new Uint32Array(prior.buffer, prior.byteOffset, prior.length);
+          let j = 0;
+          while (j < a.length && a[j] === b[j]) j++;
+          if (j === a.length) { attribute.array = prior; continue; }
+        }
+        slots.set(key, new WeakRef(array));
+      }
+    });
+  }
+}
+export function buildCapital(type) {
+  const model = BUILD[type]();
+  shareHullArrays(type, model);
+  return model;
+}
 
 // ---------------------------------------------------------------- asteroids
 export function asteroidGeos() {
