@@ -1,6 +1,6 @@
 # Asset integration for gameplay work
 
-For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. Everything here is on branch `feature/asset-fidelity-phase-2` and is **not in `main` yet**: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
+For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). `valech-command`, `officer-quill`, `receipt-returns`, `measured-horizon-capital` and the restaged `bridge-dressing` are still on branch `feature/asset-fidelity-phase-2`: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
 
 ## Using a model
 
@@ -49,5 +49,4 @@ Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
 
 ## What to watch
 
-- Merge order: this branch and most feature branches add to `HANDOFF.md` and `QA_REPORT.md`, so the later merge resolves those two by keeping both sections.
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.
