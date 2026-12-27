@@ -1,10 +1,11 @@
 // Veyra keeps its existing orbit, faction story and Long Patience dock.
 import { facilityAccess } from './access.js';
-import { V3 } from './core.js';
+import { G, V3 } from './core.js';
 import { createOrbitalOperations } from './orbital-activities.js';
+import { orbitDressing, VEYRA_ORBIT_PLACES } from './orbit-dressing.js';
 
 export const patienceYard = { mule: { factor: .85, access: { faction: 'kindling', minRank: 2, minStanding: 20 } } };
-export const veyraOperations = createOrbitalOperations({
+const operations = createOrbitalOperations({
   zone: 'space',
   dock: 'patience',
   counter: p => V3(p.pos.x - 8, p.y, p.pos.z - 65),
@@ -18,3 +19,11 @@ export const veyraOperations = createOrbitalOperations({
   reward: { credits: 1150, xp: 145, faction: 'kindling', standing: 4 },
   briefing: 'A salvage crew took the wrong ledger off Old Sorrow. One of our pilots has the trail. Clear the lane and bring the canister to the carrier.',
 });
+const dressing = orbitDressing('space', VEYRA_ORBIT_PLACES);
+// The orbit's scenery comes and goes with its operations.
+export const veyraOperations = {
+  ...operations,
+  load() { operations.load(); dressing.load(); },
+  unload() { dressing.unload(); operations.unload(); },
+  update() { operations.update(); dressing.update(0, G.cam?.position); },
+};

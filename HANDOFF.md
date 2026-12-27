@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Conditional external asset integration
+
+Owner approved external PRs only when ready. #89 original landmark library and #88 Kharuun/orbit dressing independently verified in combined five-world runtime 53/53; final integration recorded in QA, no hardware pass. #78 Dominion Quarter explicitly remains WIP with asset slots not matching #89's IDs and outstanding test/reconciliation; no merge. Hourly branch #91 must reconcile latest main before Hour 2. Vercel rate-limited; do not deploy intermediate revisions.
+
 ## Five-world narrative integration and overnight program
 
 Owner-approved #90 earned optional mission cues integrated after #87; all five worlds, existing shared systems and Format-2 save preserved. 52/52 combined deterministic checks, exact evidence in QA. Separate overnight branch `overnight/five-planet-immersion` will maintain `docs/OVERNIGHT_IMMERSION_LEDGER.md`, with one primary worker/cycle and 12-hour stop condition. External #78 metropolitan and #88/#89 asset branches remain separately owned and unmerged; avoid overlapping them. No Convergence runtime implementation, no browser/hardware pass or production deployment implied.
@@ -27,6 +31,10 @@ Owner-authorized independent fourth-planet branch `feature/chandra-development`,
 ## Elyndra development (milestone 10, parallel owner authorization)
 
 `feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter and six distinct field studies, peaceful orbital research, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction and peaceful orbital-operation configuration, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+
+## Library models in Kharuun and both orbits
+
+Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
 
 ## Approved four-PR release checkpoint (#79–#82)
 
@@ -240,3 +248,7 @@ Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merg
 Branch `feature/habes-development` from efb7078, reconciled f9e8b50 (#79–82). See [Habes handoff](docs/HABES.md) for five landing places, public bypass, three-act political campaign, civic consequences and shared residence registration API. Core dependency is the existing registry; `registerResidence` and `visitRegisteredResidence` are additive shared hooks coordinated with peer planetary workers; no save format increment. Browser/device acceptance remains outstanding. No merge or deployment authorized.
 
 Habes continuation: the original #85 checkpoint gained independent service-trust mediation, separate persistent liaison choice, daily public dispatch, additional staffed interior/property services and the Amber Sill public manifest activity. See the second checkpoint in docs/HABES.md. The original Crown ending and shared Format-2 fields remain compatible; browser/device gates still outstanding.
+
+## Metropolitan landmark kit
+
+Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.

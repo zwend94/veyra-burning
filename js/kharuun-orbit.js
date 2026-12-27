@@ -12,6 +12,8 @@ import { KPOS, KR } from './khland.js';
 import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { operationStage, advanceOperation } from './orbital-ledger.js';
+import { orbitDressing } from './orbit-dressing.js';
+import { KHARUUN_ORBIT_PLACES } from './khdressing.js';
 import { note } from './journal.js';
 import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
@@ -120,6 +122,7 @@ const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', titl
 export function registerKharuunOrbit(globe, options = {}) {
   const assets = {}, root = zoneRoot(KHARUUN_ORBIT);
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
+  const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES);
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
     facility('dry-measure', 'Dry Measure', 'tender', P, dry, 205, 0x86dacc);
@@ -166,7 +169,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     ring.position.copy(CENTER); ring.rotation.set(-Math.PI / 2, .35, .17); root.add(ring);
     field = industrialField(); root.add(field.group);
     removeField = addProvider(KHARUUN_ORBIT, (x,z,r,out) => { for (const box of field.boxes) if(box.x0<x+r && box.x1>x-r && box.z0<z+r && box.z1>z-r) out.push(box); });
-    ops.load(); copperOps.load(); witnesses.load();
+    ops.load(); copperOps.load(); witnesses.load(); dressing.load();
     const dock = () => !G.prologueActive && G.zone === KHARUUN_ORBIT && G.mode === 'foot' && G.api.dockedAt() === COPPER_STATION;
     extraHandles = [
       G.api.interact({zone:KHARUUN_ORBIT, footOnly:true,pos:COUNTER,r:3.3,label:'Browse Copper Ledger Stores',f:()=>{if(dock() && G.player?.alive && G.player.pos.distanceTo(COUNTER)<3.6)G.api.shop('copper_ledger_stores');}}),
@@ -182,7 +185,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     boarding.load();
   }
   function unload() {
-    boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload();
+    boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload(); dressing.unload();
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
@@ -215,7 +218,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     init, load, unload, update(_dt, cam) {
       if (cam) for (const c of Object.values(assets)) c.group.visible = cam.distanceToSquared(c.pos) < 4200 ** 2;
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;
-      ops.update(); copperOps.update(); witnesses.update(); boarding.update();
+      ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam);
     }, refresh() { ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
     chart, ambient, capitals: () => assets, operations: { marker: () => {
       const board=boarding.marker();if(board)return board;

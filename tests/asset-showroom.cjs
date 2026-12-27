@@ -40,8 +40,29 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
         await page.waitForTimeout(375);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();
       }
       assert.ok(start-(await page.evaluate(()=>window.assetShowroom.metrics().z))>.15,'input moves walking camera');
+      if(mobile){
+        // A thumb swipe that starts on a set button must scroll the row.
+        const nav=page.locator('header nav'),b=await page.getByRole('button',{name:'Flagship',exact:true}).boundingBox();
+        const c=await page.context().newCDPSession(page);
+        const at=dx=>[{x:b.x+b.width/2-dx,y:b.y+b.height/2}];
+        await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});
+        for(let dx=20;dx<=240;dx+=20){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(dx)});await page.waitForTimeout(30);}
+        await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await c.detach();
+        await page.waitForTimeout(400);
+        assert.ok(await nav.evaluate(e=>e.scrollLeft)>150,'the set list swipes on a phone');
+        assert.equal(await page.evaluate(()=>document.body.dataset.scene),'bridge','a swipe is not a tap');
+      }
       for(const [label,set] of [['Cast','cast'],['Flagship','flagship'],['Flight hangar','fleet'],['Exchange','exchange'],['Kharuun','kharuun'],['Consoles','consoles'],['Industry','industry'],['Interiors','interiors'],['Streets','streets'],['Towers','metropolis'],['Sidewalk','sidewalk'],['Tavern','tavern'],['Station','station'],['Hangar bay','hangar'],['Ruins','ruins'],['Regions','regions'],['Settlement','settlement'],['Zenith retail','zenithRetail'],['Zenith leisure','zenithLeisure'],['Metro amenities','metroAmenities'],['Command bridge','bridge']]){
         await page.getByRole('button',{name:label,exact:true}).click();
+        await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,set);
+        await page.waitForTimeout(150);
+        assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);
+        await page.screenshot({path:resolve(path,(mobile?'mobile':'desktop')+'-'+set+'-walkthrough.png')});
+      }
+      // Landmark kit sets.
+      for(const set of ['government','assembly','temple','sanctum','transit','homes']){
+        await page.locator(`button[data-set="${set}"]`).click();
         await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,set);
         await page.waitForTimeout(150);
         assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);

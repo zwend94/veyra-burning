@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27: metropolitan landmark kit and in-world asset dressing (#89, #88)
+
+- 19 original government, Listener, transport and street landmark GLBs with reproducible source, 93 total asset entries and six workbench sets. Assets not yet placed in external Dominion Quarter.
+- Existing library assets placed near-only across Ashwater, Forgotten Reach, wilds and Veyra/Kharuun orbital waystations with collision, fallbacks and lease teardown; touch workbench tabs swipe.
+- Combined 53/53 deterministic, unchanged asset budgets and manifest regeneration; physical/browser acceptance pending. #78 remains WIP.
+
 ## 2026-12-27: galactic narrative and earned cinematic scenes (#90)
 
 - 69 original optional chapter, companion, faction, Hush and orbital recollections unlocked by actual earned campaign state. Two Veyra/Kharuun comparison callbacks connect prior choices without gating independent campaigns or resolving open mysteries. Original master narrative, cue placement and cinematic direction.
