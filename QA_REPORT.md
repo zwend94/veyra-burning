@@ -1065,3 +1065,45 @@ state unchanged. No assertion failure logged prior to timeout; timeout is still
 a non-pass. This diagnosis does not replace the original 170s strict gate or
 apply a timeout relaxation. Live throughput remains red. Diagnostics do not
 authorize merging the review-only tree or enabling the mandatory branch gate.
+
+#### Final release-coordinator handoff — 2026-12-27
+
+#118 exact rig-shadow tree `94c79338f88ddfd3fb7b9e1fb5b52aa873d84fa9`,
+run 52153478229 measured Stillwater **227 → 192 draws** (210 unchanged
+ceiling), 310k triangles, 167 geometries, 24 textures, other phone renderer
+metrics within ceiling. Phone failed strict heap 272.8 MB/260; desktop 170s timeout.
+Exact rover/deep-retention and passive-sampling follow-up
+`a9afdb3c17099e343f04d0e54bb43f556f221aaf`, head d54a7d2, run 52156856322,
+artifact 17994318443: strict phone budget remains **FAIL** because
+`performance.memory.usedJSHeapSize` returned the same 272.8 MB across all
+69 scenes. Stillwater 192 draws. Separate CDP `Runtime.getHeapUsage` sampled
+passively after each original metric (no forced GC) reported JS used
+49.44–128.18 MiB, total 113.77–173.96 MiB, embedder 9.05–30.84 MiB and
+backing storage 204.85–244.08 MiB. Habes orbit 128.18 MiB used fell naturally
+to 49.82 MiB on Habes surface; final Spindle 71.90 MiB. These distinct API
+measurements are diagnostic, not an acceptance substitute. Do not manufacture
+a passing result by switching metrics or thresholds. #115 owns retention and
+render optimization; desktop/physical hardware and live-loop gates remain red.
+
+Review-only #120, hosted run 52157218549: baseline SHA
+`68a2a3ffc5b656aaab8efb8567a5383cb388979a` tree
+`9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff`, fixed SHA
+`3ab57576e1f87483d2136b22e67667e165212f20` tree
+`ee845b7448064c6088746743905473eb8b3fe831`. Both SHA-pinned software-render
+diagnostic jobs succeeded. Crownwater raw stale-camera distance 5,497.93 m,
+stable 3.59 m; both stable captures show intended floor/camera rendering.
+Baseline reproduced two Halden notices offworld; corrected sample showed zero
+offworld notices and preserved both Halden notices in their intended location.
+Elyndra orbital approach, Habes skip/descent/landing controlled fixtures passed.
+Fixed candidate also passed Habes desktop/touch and Elyndra desktop/phone
+**4/4** in 89.607s, no baseline update. Artifacts 17995092803/17995051544.
+This supports #114 scoped rendering/notice work, not artistic parity, actual
+live player corruption or physical performance acceptance. Never merge either
+diagnostic PR #118 or #120. Preserve independently owned #114/#115 source.
+
+Freeze parallel development here; one release coordinator owns further
+reconciliation. Main observed 586a4cfa3680c26de3afdaebe13371c846f849da.
+Permanent #108 fixture/workflow changes exclude #113's already merged source
+paths. Local four CI fixtures, static 191-module checker, changed test syntax
+and unchanged baseline checks passed. No mandatory branch checks activated,
+no CI gate green claim, no production deploy.

@@ -403,3 +403,9 @@ preserves independent touch/prologue and notification fixture corrections and
 all unresolved budget, Zenith desktop and live software-loop status. Do not
 activate the required merge gate before the production-relevant failures are
 resolved and a real successful validation is recorded.
+
+Final coordinator handoff: source CI retains verified #118 fixture repairs,
+mandatory Sentry configuration, and #120 SHA-pinned diagnostic evidence.
+Strict heap, desktop budget, live loop and desktop Zenith acceptance remain red.
+Parallel work frozen; preserve #114/#115 independently, close diagnostic PRs
+only when evidence is durably retained. Root owns next verification and release.
