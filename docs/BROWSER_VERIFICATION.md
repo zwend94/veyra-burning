@@ -1,9 +1,9 @@
 # Browser verification
 
-**Current procedure:** Prefer the [private GPT development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for hosted browser gameplay; it resolves latest main on a new launch, so confirm the served SHA before attributing a test. Unmerged features require isolated exact-branch testing. The sign-in handoff succeeded on the owner's side but the cloud browser runtime reset twice; local Chromium executable was absent. Do not repeat failed installs or the same login attempt. One reasonable recovery, then available deterministic and static evidence; record rendered/device limitations without treating them as passes. See [HANDOFF](../HANDOFF.md#current-release-and-active-work-2026-12-27) for the owner-approved release exception. Preserve test save exports and never write a real player's slots.
+**Current procedure:** Prefer the [private GPT development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for hosted browser gameplay; it resolves latest main on a new launch, so confirm the served SHA before attributing a test. Unmerged features require isolated exact-branch testing. Earlier sign-in handoffs reset, but the Site status endpoint verified exact main 586a4cf at 20:55 UTC with four critical resources HTTP 200; owner then reported smooth gameplay. This is owner manual main evidence, not exact candidate or device-suite acceptance. Local Chromium wrapper has no target binary; hosted software browser is available but the unchanged candidate live test failed. Do not repeat failed installs or the same login attempt. One reasonable recovery, then available deterministic and static evidence; record rendered/device limitations without treating them as passes. See [HANDOFF](../HANDOFF.md#current-release-and-active-work-2026-12-27) for the owner-approved release exception. Preserve test save exports and never write a real player's slots.
 
 
-This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names the active branch and next check. [QA_REPORT.md](../QA_REPORT.md#consolidated-development-pr-57) records what already passed and where runs stopped. [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers) defines the tiers and baseline rules.
+This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names the active branch and next check. [QA_REPORT.md](archive/QA_REPORT_2026-12-27_pre-consolidation.md#consolidated-development-pr-57) records what already passed and where runs stopped. [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers) defines the tiers and baseline rules.
 
 ## 0. Start
 
@@ -92,4 +92,4 @@ Prologue (step 5, not started): when separately in scope, test the complete open
 
 [Audit coverage and outstanding checks](INDEPENDENT_AUDIT_FINDINGS.md)
 
-For hosted testing, follow the [tool-specific environment and main synchronization protocol](../QA_REPORT.md#hosted-development-test-protocol).
+For hosted testing, follow the [tool-specific environment and main synchronization protocol](archive/QA_REPORT_2026-12-27_pre-consolidation.md#hosted-development-test-protocol).

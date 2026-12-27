@@ -2,7 +2,7 @@
 
 The entry point to the universe bible. Written 2026-12-25 on `feature/universe-bible` from `main` at `fccc287`. **Originally proposed**: individual decisions become canon on owner approval. The Edrin Valech character bible was approved separately by the owner; its future mission proposals are not thereby completed gameplay.
 
-This directory holds what the universe *is*. It does not hold what is built (`HANDOFF.md`), what is planned (`ROADMAP.md`), what passed a test (`QA_REPORT.md`), what shipped (`CHANGELOG.md`), how the code is shaped (`CLAUDE.md`, `CONTRACT.md`), or how a region and its missions are to be constructed (`docs/KHARUUN.md`, `docs/UNDERGROUND_CAMPAIGN.md`). Those documents keep their authority. Where this bible touches them it cites them and does not restate them.
+This directory holds what the universe *is*. It does not hold what is built (`HANDOFF.md`), what is planned (`ROADMAP.md`), what passed a test (`QA_REPORT.md`), what shipped (`CHANGELOG.md`), how the code is shaped ([engine guide](../ENGINE_GUIDE.md), [contract](../../CONTRACT.md)), or how a region and its missions are to be constructed (`docs/KHARUUN.md`, `docs/UNDERGROUND_CAMPAIGN.md`). Those documents keep their authority. Where this bible touches them it cites them and does not restate them.
 
 | File | Holds |
 |---|---|

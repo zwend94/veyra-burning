@@ -1,6 +1,6 @@
 # Campaign cinematic infrastructure
 
-Independent Phase B on feature/campaign-cinematic-infrastructure, based on merged cinematic Phase II. Presentation only: no new campaign dialogue, objectives, quests, planets, outcomes or rewards. The narrative workstream owns cue content and opt-in conversation choices. The historical prologue and mission chronology remain unchanged.
+Merged reusable Phase B through #87, with later earned cue integration #90 and #91. The following original implementation checkpoint explains the interface; the historical branch is not active. Presentation only: no new campaign dialogue, objectives, quests, planets, outcomes or rewards. The narrative workstream owns cue content and opt-in conversation choices. The historical prologue and mission chronology remain unchanged.
 
 ## Mission author contract
 

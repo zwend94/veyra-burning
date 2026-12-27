@@ -24,7 +24,7 @@ Choose **Begin story** to play The Uncounted Run. After the prologue, talk to Od
 
 ### Explore the five worlds
 
-After the introductory story, board your ship, ascend to orbit and open the chart (M) to select a registered world by skip drive. Land on Kharuun at Ashwater to meet Warden Hadda Roun; Elyndra's Crownwater, Chandra's Votive Capital and Habes's Glassmere likewise have public surface and orbital access. Veyra includes the Dominion Quarter, its ground/transit links and the orbital Zenith Exchange. Travel, local campaign choices, shops and ownership use shared systems. Kharuun currently has Acts I–III and three regions, with Acts IV–V and further regions assigned for development.
+After the introductory story, board your ship, ascend to orbit and open the chart (M) to select a registered world by skip drive. Land on Kharuun at Ashwater to meet Warden Hadda Roun; Elyndra's Crownwater, Chandra's Votive Capital and Habes's Glassmere likewise have public surface and orbital access. Veyra includes the Dominion Quarter, its ground/transit links and the orbital Zenith Exchange. Travel, local campaign choices, shops and ownership use shared systems. Kharuun has six registered regions and Acts I–V on main; full natural gameplay and device acceptance remain open. The public production deployment may lag main; see [current handoff](HANDOFF.md).
 
 Progress is saved in browser-local Format-2 slots. The live, private development and local origins keep separate saves. Preserve exports before testing recovery or rollback.
 
@@ -95,7 +95,7 @@ Three.js r170 as plain ES modules, no build step and no package. Models, texture
 
 | Read | For |
 |---|---|
-| `CLAUDE.md` | Commands, architecture and the rules for working here |
+| [CLAUDE.md](CLAUDE.md) | Concise working rules; [engine guide](docs/ENGINE_GUIDE.md) for commands and architecture |
 | `HANDOFF.md` | Current state, known failures and what to do next |
 | `ROADMAP.md` | The plan |
 | `CONTRACT.md` | Data shapes, axes and the originality rules |
@@ -107,8 +107,8 @@ Three.js r170 as plain ES modules, no build step and no package. Models, texture
 
 Pushing to `main` updates the public site, so work happens on a development branch. For ongoing work, use the branch and PR named in [HANDOFF.md](HANDOFF.md). The code is licensed under Apache 2.0 (`LICENSE`).
 
-Surface districts are connected by the six-link road network (five driveable through routes, Lantern Pier pedestrian spur). Claim/recall the ground-only runabout at the Anchorage service apron; use map routes. Browser/hardware release acceptance remains outstanding (QA_REPORT.md). Phase I neighborhood work is not yet live.
+Surface districts are connected by the six-link road network (five driveable through routes, Lantern Pier pedestrian spur). Claim/recall the ground-only runabout at the Anchorage service apron; use map routes. Browser/hardware release acceptance remains outstanding (QA_REPORT.md). The Exchange, Glassway Terrace and Dominion Quarter are integrated; actual deployment and rendered acceptance are tracked separately in [HANDOFF.md](HANDOFF.md).
 
 ## Development status and verification
 
-[Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)
+[Documentation index](docs/DOCUMENTATION_INDEX.md) · [Current status](HANDOFF.md) · [Quality evidence](QA_REPORT.md) · [Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)
