@@ -1,3 +1,5 @@
+import { paintDesert as orbitalPaint } from './planet-art.js';
+import { createLocalGlobe } from './celestial-view.js';
 // Kharuun, the desert frontier world: the one thing main.js imports to use it. Builds the ground scene and its story
 // lazily on arrival, tears both down on departure, and answers the handful of questions the engine needs about it.
 import * as THREE from 'three';
@@ -16,7 +18,6 @@ import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
 import { placeAssets } from './asset-places.js';
 import { KHARUUN_PLACES } from './khdressing.js';
-import { STAR, smoothstep } from './celestial.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
 import { populate } from './crowd.js';
@@ -27,7 +28,6 @@ const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor, models = null;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
-const SAND = new THREE.Color(0xc98a52), PALE = new THREE.Color(0xe6c08c), ROCK = new THREE.Color(0x7c3f2a);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
@@ -54,23 +54,8 @@ registerPlanet({
 });
 // The planet's surface, banded sand and dark basins: it colours the globe in its own orbit and the disc seen from
 // other worlds, both lit by the one star. Returns the little night light of a few frontier settlements.
-function paintKharuun(x, y, z, c) {
-  const land = noise(x * 3 + y * 2, z * 3 - y * 2), band = noise(y * 9 + x, z * 1.5);
-  c.copy(SAND).lerp(PALE, Math.max(0, Math.min(1, (band - .35) * 2))).lerp(ROCK, Math.max(0, Math.min(1, (land - .55) * 3)));
-  return smoothstep(.9, .97, noise(x * 11 + y * 5, z * 11 - y * 7)) * .4;
-}
-function globe() {
-  const geo = new THREE.IcosahedronGeometry(KR, 24), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const day = STAR.dir;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) / KR, y = p.getY(i) / KR, z = p.getZ(i) / KR;
-    paintKharuun(x, y, z, c);
-    c.multiplyScalar(.12 + .88 * Math.max(0, x * day.x + y * day.y + z * day.z)).toArray(col, i * 3);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
-  m.position.copy(center); return m;
-}
+function paintKharuun(x,y,z,c){return orbitalPaint(x,y,z,c);}
+function globe(){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]});}
 const orbitalGlobe = globe();
 // Borrow the local planet appearance for a render-only film; the shared
 // celestial system and registered orbit retain ownership of the original.

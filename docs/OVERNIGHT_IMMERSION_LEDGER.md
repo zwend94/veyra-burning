@@ -127,3 +127,7 @@ Evidence anchors (checked code, not just outlines): `js/veyra-campaign.js`, `js/
 ### Owner-approved core sequential release
 
 After twelve cycles, owner approved #95/#96/#94/#91 with browser/hardware deferral. GitHub merged #95 at c55c71d, #96 at 97d6d06 (incremental docs/config only), #94 at 947326d. This final #91 release checkpoint preserves the 12-cycle implementation and prior QA records. Review-only #97 exact tree 59b0589 accepted 55/55 deterministic jobs and 10 focused checks; runtime and test source byte identity verified against sequential release. No new gameplay in integration, no duplicate umbrella merge, no Sentry/Dominion/mobile HUD scope, browser/hardware unknown and production rollout separately owned. See HANDOFF and QA for exact SHAs and outstanding acceptance.
+
+### Downstream post-program integration
+
+Owner-authorized batch #98/#99/#100/#101 after core and #78. Initial full run 56/58 failed due economy contention and mock-refusal fixture race; corrected test setup, repeated Chandra three times, serial exact corrected candidate 58/58 clean with unchanged limits. Nine focused checks passed. Source #98/#99/#100 verified exact staged squash main 4a6d5a1/5935603/453de38; #101 carries final evidence. Original branch rules preserved, monitoring remains disabled in production, browser/device evidence deferred. No overlap with newly active future milestones. QA/HANDOFF record complete evidence.
