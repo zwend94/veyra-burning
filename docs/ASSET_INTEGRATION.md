@@ -85,7 +85,7 @@ These are free-station pieces in the art bible's warm style. They are not the Ci
 
 ## Placed in the game: Kharuun and both orbits
 
-`js/asset-places.js` puts library models into a zone: `placeAssets({parent, zone, rows, ground})`. It loads a row only within range (240 m by default), releases it on leaving, takes collision from the manifest box unless the row gives `boxes`, and leaves the procedural scene untouched when a load fails. `js/khdressing.js` holds the Ashwater, Forgotten Reach, wild and Kharuun orbit rows.
+`js/asset-places.js` puts library models into a zone: `placeAssets({parent, zone, rows, ground})`. It draws within the configured range (240 m by default), starts loading at 1.2 times that range, and releases the model and its collision beyond 1.5 times the range or on zone unload. Orbital placements include altitude in the range check. Collision comes from the manifest box unless a row supplies `boxes` or opts out with `solid: false`. Procedural scenery stays available if a model fails to load. `js/khdressing.js` holds the Ashwater, Forgotten Reach, wild and Kharuun orbit rows.
 
 `js/orbit-dressing.js` builds a free waystation (`waystation([x,y,z])`: hub, four ring quarters, two docking arms, hangar bay, a tug and a shuttle) and gives an orbit `load`, `update` and `unload`.
 
