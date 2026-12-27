@@ -4,7 +4,7 @@
 
 ## Current owner decision
 
-The original isolated prologue is preserved. The owner’s later amendment supersedes the prior indirect-only approach: add Commander Edrin Valech aboard his original flagship, show him again in a restrained stinger, and keep both shots isolated from the campaign. This matches the separately merged [Valech character bible](https://github.com/zwend94/veyra-burning/blob/f148f45e54dda8f2bae8f1a1bb445163ea1e28d3/docs/lore/VALECH.md), reviewed without changing this branch’s base or pulling unrelated code. This is specific to the opening; first direct contact between Valech and Carnivorous still belongs in Veyra Act II. No new flagship zone, campaign state, canon explanation of the Hush or release permission is implied.
+The original isolated prologue is preserved. The owner’s later amendment supersedes the prior indirect-only approach: add Commander Edrin Valech aboard his original flagship, show him again in a restrained stinger, and keep both shots isolated from the campaign. This matches the separately merged [Valech character bible](https://github.com/zwend94/veyra-burning/blob/f148f45e54dda8f2bae8f1a1bb445163ea1e28d3/docs/lore/VALECH.md), reviewed and incorporated from main by a non-force branch reconciliation; no other feature branch was integrated. This is specific to the opening; first direct contact between Valech and Carnivorous still belongs in Veyra Act II. No new flagship zone, campaign state, canon explanation of the Hush or release permission is implied.
 
 ## What plays
 
