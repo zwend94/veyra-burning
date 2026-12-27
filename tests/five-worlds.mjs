@@ -71,3 +71,23 @@ const buy=C.listing('glass_supply').find(q=>q.key==='lumen');assert.ok(buy?.max>
 E.see(G.flags,'glass_supply');assert.ok(disk.write(2,{v:2,story:G.story,last:'glass',lastZone:'kharuun',flags:G.flags,cargo:G.cargo,ship:G.ship,credits:G.credits}));const transported=disk.read(2);assert.equal(transported.cargo.lumen,1);assert.ok(E.seen(transported.flags).some(r=>r.who==='glass_supply'));
 Object.assign(G,{zone:'chandra',flags:transported.flags,cargo:transported.cargo,credits:transported.credits});const sold=C.sell('chandra-ceramics',{cargo:'lumen'},1);assert.ok(sold.ok&&sold.total>paid,'native transparent legal price spread');assert.equal(G.cargo.lumen||0,0);assert.ok(G.credits>1000);E.see(G.flags,'chandra-ceramics');assert.ok(E.seen(G.flags).some(r=>r.who==='chandra-ceramics'));
 console.log('Native markets: four world-specific commodity economies, scoped location lookup, unchanged Spindle six-stall layout, real cargo purchase/save/sale and price history.');
+
+// Ambient local NPCs retain the existing walk graph and dialogue renderer, but
+// their occupations, conversations and work directions describe their world.
+const {localCrowdProfile}=await import('../js/planetary-crowd.js'),{populate,lineFor}=await import('../js/crowd.js');
+const profileCases=[['kharuun','redscar','wash observer','Redscar','metered'],['elyndra','crownwater','reading hall keeper','Crownwater','preserve'],['chandra','chandra-votive','assembly clerk','Assembly','review'],['habes','glassmere','court registrar','Glassmere','audit']];
+const localFlags={won:true,kharuun:{act5:{step:4,choice:'metered'}},elyndra:{step:7,choice:'preserve'},chandra:{step:9,reform:'review'},habes:{step:7,choice:'audit'}};
+const frozen=JSON.stringify(localFlags),noVeyra=/Halden|Sump|Spindle|Glass Quarter|Cinder Dock|Old Sorrow|the Terrace|the Enclave/i;
+for(const [zone,place,occupation,landmark] of profileCases){
+ const profile=localCrowdProfile(zone,place,localFlags);assert.ok(profile.jobs.includes(occupation));assert.ok(profile.lines.some(line=>line.includes(landmark)));assert.ok(profile.lines.every(line=>!noVeyra.test(line)));assert.ok(profile.work&&!noVeyra.test(profile.work));
+ const before=localCrowdProfile(zone,place,{});assert.equal(profile.lines.length,before.lines.length+1,'specific completed local decision adds one contextual line');
+ const pl={id:place,zone,seed:265,folk:8,nodes:[[0,0,0],[0,0,6]],links:[[1],[0]]};populate(pl);assert.ok(pl.people.length>0);assert.ok(pl.people.every(q=>q.species==='automaton'?profile.units.includes(q.job):profile.jobs.includes(q.job)));assert.ok(pl.people.some(q=>q.job===occupation));
+ Object.assign(G,{zone,flags:localFlags,joined:true,heat:5});for(let i=0;i<50;i++)assert.ok(profile.lines.includes(lineFor(pl.people[i%pl.people.length])),'live local chatter does not inherit Veyra heat, allegiance or victory');
+ assert.ok(localCrowdProfile(zone,place,localFlags,true).lines.every(line=>!noVeyra.test(line)));
+}
+assert.equal(JSON.stringify(localFlags),frozen);assert.equal(localCrowdProfile('city','glass',localFlags),null);assert.equal(localCrowdProfile('space','cinder',localFlags),null);
+const {JOBS,LINES}=await import('../js/lines.js');const legacy={id:'glass',zone:'city',seed:265,folk:8,nodes:[[0,0,0],[0,0,6]],links:[[1],[0]]};populate(legacy);assert.ok(legacy.people.filter(x=>x.species!=='automaton').every(q=>JOBS.includes(q.job)));
+Object.assign(G,{zone:'city',flags:{won:true},heat:0,joined:false});const random=Math.random;try{Math.random=()=>0;assert.equal(lineFor(legacy.people[0]),LINES.won[0]);}finally{Math.random=random;}
+const {missions}=await import('../js/missions.js'),{ui}=await import('../js/ui.js');const originalChoose=ui.choose;let dialogue=null;ui.choose=q=>{dialogue=q;};
+try{Object.assign(G,{zone:'kharuun',flags:localFlags,heat:0,joined:false,witness:null});const q={name:'Test courier',species:'human',job:'wash observer',place:'redscar',line:'Local introduction'};missions.crowdTalk(q);assert.equal(dialogue.text,'Local introduction');assert.equal(dialogue.opts.find(o=>o.t==='Got any work?').off,false);assert.ok(dialogue.opts.find(o=>o.t==='What is the talk?'));}finally{ui.choose=originalChoose;}
+console.log('Actual local crowd occupations and conversations, local completed-choice context, Veyra legacy pool and unchanged profile state.');
