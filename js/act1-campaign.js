@@ -118,16 +118,31 @@ export function createAct1(H) {
   }
   function sanctuary() {
     const training=tools.at('tacet','act1Training'), bowl=tools.at('tacet','act1Bowl'), archive=tools.at('tacet','act1Archive');
-    return [
-      step('Speak with Keeper Ilse in Tacet House',{cp:true,talk:'ilse',marker:()=>npcMark('ilse','Keeper Ilse'),onTalk:s=>converse([['Keeper Ilse','A seal came here from the lord who now calls himself Malek. He trained once to wait for a sound to finish. Now his order asks that every archive record exactly the same sound. Read ours before it is audited.','I will listen.']],()=>{s.done=true;})}),
-      tools.resonance('Sound a Tacet training post with Push',training,'push',state,'sanctuaryPush','One post rings. The next does not. The archive preserves failed observations too.'),
-      tools.resonance('Face the sounding bowl and call its loose tone with Pull',bowl,'pull',state,'sanctuaryPull','A low note travels across the bowl. The two observations disagree; neither explains the Hush.'),
-      tools.decide('Decide how the Tacet fragment should be kept',archive,'Keeper Ilse',
+    const entry=tools.at('tacet','act1TrainingEntry'), exit=tools.at('tacet','act1TrainingExit'), archiveEntry=tools.at('tacet','act1ArchiveEntry');
+    const insideCourt=()=>G.api.playerPos().z>(entry()?.z??0)-6;
+    const local=()=>G.zone==='city'&&G.api.onFoot()&&G.api.place('tacet')?.pos.distanceTo(G.api.playerPos())<150;
+    // Dynamic actual doorway hints: direct pointing at the far post sent the
+    // ordinary walker into a sealed-wall segment. Keep cast targets fixed.
+    const guide=(k,condition,way,label)=>{
+      const marker=k.marker; k.marker=()=>local()&&condition()&&way()?{zone:'city',pos:way(),label}:marker();return k;
+    };
+    const inRoom=(k,pred,verb,key)=>{
+      const tick=k.tick;k.tick=dt=>{if(state()[key])return true;if(!local()||!pred()){k.d.cd=G.player?.[verb+'Cd']||0;return false;}return tick(dt);};
+      return k;
+    };
+    const push=inRoom(guide(tools.resonance('Sound a Tacet training post with Push',training,'push',state,'sanctuaryPush','One post rings. The next does not. The archive preserves failed observations too.'),
+      ()=>!insideCourt(),entry,'Enter the training court'),insideCourt,'push','sanctuaryPush');
+    const pull=inRoom(guide(tools.resonance('Face the sounding bowl and call its loose tone with Pull',bowl,'pull',state,'sanctuaryPull','A low note travels across the bowl. The two observations disagree; neither explains the Hush.'),
+      insideCourt,exit,'Return through the training door'),()=>!insideCourt(),'pull','sanctuaryPull');
+    const choice=guide(tools.decide('Decide how the Tacet fragment should be kept',archive,'Keeper Ilse',
        'There are two records of the same ordinary rainstorm, preserved by two Listeners. One heard a note; the other heard nothing. Keep both in our custody, or offer both readings to travelling scholars? Neither is a verdict.',
        state,'sanctuary',()=>[
         {id:'custody',label:'Keep both readings in Tacet custody',note:'Protect the quiet archive',effect:()=>{Rel.nudge('ilse',12,'act1:sanctuary');R.lean(3,'Tacet custody');G.api.save();},line:'Both records remain in the care of Tacet House.'},
         {id:'shared',label:'Share both readings with independent scholars',note:'Protect disagreement',effect:()=>{Rel.nudge('ilse',8,'act1:sanctuary');R.lean(4,'Open inquiry');G.api.save();},line:'Both accounts are available for study, without declaring either true.'}
-       ]),
+       ]),()=>G.api.playerPos().x<(archiveEntry()?.x??0)-4,archiveEntry,'Enter the archive wing');
+    return [
+      step('Speak with Keeper Ilse in Tacet House',{cp:true,talk:'ilse',marker:()=>npcMark('ilse','Keeper Ilse'),onTalk:s=>converse([['Keeper Ilse','A seal came here from the lord who now calls himself Malek. He trained once to wait for a sound to finish. Now his order asks that every archive record exactly the same sound. Read ours before it is audited.','I will listen.']],()=>{s.done=true;})}),
+      push,pull,choice,
     ];
   }
   function forbidden() {
@@ -186,11 +201,11 @@ export function createAct1(H) {
         s.d.handle=b.interact({zone:'space',pos:relay(),label:'Answer private transmission',r:4,footOnly:true,f(){
           if(!near(4.5)||H.uiOpen()||state().malek)return;
           if(film?.seen?.(MALEK_CUE)||s.d.heard){decide(s);return;}
-          audio.sfx('ring',{pitch:.57,vol:.55});
-          if(film?.play?.(MALEK_CUE,{onComplete:({reason})=>{if(reason==='completed'||reason==='skipped'){s.d.heard=true;decide(s);}}}))return;
+          audio.sfx('malekNotice',{vol:.62});
+          if(film?.play?.(MALEK_CUE,{onComplete:({reason})=>{if(reason==='completed'||reason==='skipped'){s.d.heard=true;toast('Answer the transmission when ready.','info');}}}))return;
           // Presentation unavailable is not a progression blocker; the same
           // original scripted dialogue plays before the choice.
-          converse(MALEK_LINES,()=>{s.d.heard=true;decide(s);});
+          converse(MALEK_LINES,()=>{s.d.heard=true;toast('Answer the transmission when ready.','info');});
         }});
         return false;
       },

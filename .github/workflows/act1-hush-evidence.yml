@@ -1,17 +1,17 @@
-name: Act I first stillblade ordinary-input verification
+name: Act I evidence-led corrections and first blade fixtures
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  first-blade:
+  retest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        group: [local, full-calling]
+        group: [blade, sanctuary, malek]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,28 +23,32 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 77357859b81a80d7b3df8a7e94217a8f8de27757 -- js assets css index.html tests
+          git diff --exit-code bbecc729b757e433f7c7f046af559193be925b5f -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Ordinary first blade desktop practice and tone
-        if: matrix.group == 'local' && steps.install.outcome == 'success'
+      - name: Revised local First Blade ordinary desktop interaction
+        if: matrix.group == 'blade' && steps.install.outcome == 'success'
         run: node tests/act1-chapters.cjs blade
-      - name: Touch first blade actual practice and tone
-        if: always() && matrix.group == 'local' && steps.install.outcome == 'success'
+      - name: Revised local First Blade touch input
+        if: always() && matrix.group == 'blade' && steps.install.outcome == 'success'
         run: node tests/act1-chapters.cjs blade touch
-      - name: Full revised original calling input-only
-        if: matrix.group == 'full-calling' && steps.install.outcome == 'success'
-        run: node tests/hush.cjs 1 300 revised
+      - name: Actual sanctuary real doorways, casts and choice
+        if: matrix.group == 'sanctuary' && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs sanctuary
+      - name: Malek improved projection and desktop pointer/choice
+        if: matrix.group == 'malek' && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs malek
+      - name: Malek improved projection and mobile touch button
+        if: always() && matrix.group == 'malek' && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs malek touch
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-first-blade-${{ matrix.group }}
-          path: |
-            tests/shots/act1-first-blade-*.png
-            tests/shots/hush-1.png
+          name: act1-g-${{ matrix.group }}
+          path: tests/shots/act1-*.png
           if-no-files-found: ignore
           retention-days: 7

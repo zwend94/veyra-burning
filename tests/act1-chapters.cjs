@@ -8,6 +8,7 @@ require('./lib.cjs').run(async p=>{
     await p.evaluate(async ({n,step,inner,place})=>{
       const {G,P}=VB,R=await import('/js/rpg.js');
       VB.ui.close();G.api.clearHeat();G.story=n;G.joined=true;G.flags={flown:1,hush:1,blade:1,hushQ:1,act1:{route:1,awake:1,firstPush:1,mentor:'listen',...inner}};
+      if(n===1){G.flags.blade=0;G.flags.hushQ=0;G.flags.hushHeard=1;}
       G.flags.coreOpen=n>=6;G.flags.breached=n>=7;R.rpgLoad({xp:R.xpFor(8)});VB.spawnAt(place);VB.missions.start(step,{step});
       // Fixture equipment represents a normal earned Chapter 3 loadout.
       P.hp=P.maxHp;P.focus=P.focusMax;
@@ -18,7 +19,8 @@ require('./lib.cjs').run(async p=>{
   const say=async(re,max=10)=>{
     for(let i=0;i<max;i++){
       await p.waitForTimeout(180);
-      const next=p.locator('.talk button.next:visible');if(await next.count()){await next.click();continue;}
+      const next=p.locator('.talk button.next:visible');if(await next.count()){
+        try{await next.click({timeout:5000});}catch(e){const hit=await next.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return {rect:[x,y,r.width,r.height],target:t?.outerHTML.slice(0,300),lock:document.pointerLockElement?.id,modal:document.body.classList.contains('modal')};});console.log('DIALOG POINTER',JSON.stringify(hit));await p.shot('act1-dialog-pointer-'+mode);throw e;}continue;}
       const opt=p.locator('.talk button.opt:visible');if(!await opt.count())break;
       let b=re&&opt.filter({hasText:re});if(b&&await b.count()){await b.first().click();break;}await opt.first().click();
     }
@@ -68,11 +70,14 @@ require('./lib.cjs').run(async p=>{
   } else if(mode==='sanctuary'){
     await stage(4,4,{sanctuaryStep:1},'tacet');await requireWalk(/Talk to Keeper Ilse/,3.3);await action('KeyE','act');await say();
     p.ok((await state()).act1.sanctuaryStep===2,'Ilse’s original interaction advances the actual revised sanctuary');
+    if(/Enter the training court/i.test(await p.evaluate(()=>B.mk()?.label)))await requireWalk(null,1.5,100);
     await requireWalk(null,7,100);await face();await action('KeyF','push');await p.sim(.25);
     p.ok((await state()).act1.sanctuaryPush===1,'ordinary aim and Push rings the physical training post');
     await p.shot('act1-sanctuary-training-'+(touch?'touch':'desktop'));
+    if(/Return through the training door/i.test(await p.evaluate(()=>B.mk()?.label)))await requireWalk(null,1.5,100);
     await requireWalk(null,7,100);await face();await action('KeyR','pull');await p.sim(.25);
     p.ok((await state()).act1.sanctuaryPull===1,'ordinary aim and Pull resonates at the sounding bowl');
+    if(/Enter the archive wing/i.test(await p.evaluate(()=>B.mk()?.label)))await requireWalk(null,1.5,100);
     await requireWalk(/Decide/,3.4,100);await action('KeyE','act');await say(/Share both readings/);
     const s=await state();console.log('SANCTUARY',JSON.stringify(s));p.ok(s.story===5&&s.act1.sanctuary==='shared','archive choice completes the chapter and preserves selected history');
     await p.shot('act1-sanctuary-archive-'+(touch?'touch':'desktop'));
@@ -84,6 +89,7 @@ require('./lib.cjs').run(async p=>{
     await p.sim(.5);await p.shot('act1-malek-audience-'+(touch?'touch':'desktop'));
     await p.getByRole('button',{name:'Skip cinematic',exact:true}).click();await p.waitForTimeout(250);
     p.ok((await state()).act1.malek===undefined,'skip does not decide the story choice');
+    await p.sim(.2);await requireWalk(/Answer private transmission/,3.9,25);await action('KeyE','act');
     await say(/Who gets to audit/);
     const s=await state();console.log('MALEK',JSON.stringify(s));
     p.ok(s.act1.malek==='question'&&s.act1.malekEncounter===1&&/Dominion screen/i.test(s.obj)&&!s.film,'choosing after cinematic releases controls and advances to the original fleet finale');
