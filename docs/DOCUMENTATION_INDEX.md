@@ -51,6 +51,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
 - [docs/HABES.md](HABES.md)
+- [docs/HUSH_BIBLE.md](HUSH_BIBLE.md)
 - [docs/KHARUUN.md](KHARUUN.md)
 - [docs/LANDMARK_KIT.md](LANDMARK_KIT.md)
 - [docs/LIVING_RPG.md](LIVING_RPG.md)

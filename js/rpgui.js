@@ -3,6 +3,7 @@ import { G } from './core.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
+import { DISCIPLINE_BY_ID } from './hush-disciplines.js';
 import * as J from './journal.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
@@ -159,6 +160,8 @@ function skills(body, redraw) {
       $('span', '', head, n.name); $('span', '', head, `${rank}/${n.max}`);
       $('p', '', card, n.desc);
       if (CASTS[n.id]) $('small', '', card, `Cast power. ${CASTS[n.id]}`);
+      const discipline = DISCIPLINE_BY_ID[n.id];
+      if (discipline) $('small', '', card, `Cast power · ${discipline.cost} focus · ${discipline.cd}s rest. Later ranks strengthen the effect.`);
       const fx = Object.entries(n.fx).filter(([k]) => WORDS[k] || FLAGS[k]).map(([k, v]) => effect(k, v));
       if (fx.length) $('small', '', card, `Per rank: ${fx.join(', ')}`);
       const needs = [`level ${n.level}`, ...n.req.map(r => R.skill(r).name), ...(n.align ? [`${cap(n.align.side)} ${n.align.at}`] : [])];

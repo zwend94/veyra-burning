@@ -3,6 +3,7 @@ import { G, clamp, rng } from './core.js';
 import * as B from './inventory.js';
 import { CAP, unmet } from './inventory.js';
 import { GEAR } from './catalog.js';
+import { DISCIPLINES } from './hush-disciplines.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -115,6 +116,7 @@ export const TREES = {
     N('pacify', 'Pacify', 'Ask a fight to stop. It listens.', 2, 11, ['mend', 'sway'], { pacify: 1, pacifyTime: 2.5 }, 'calm'),
     N('crush', 'Crush', 'Close your hand. Something else closes too.', 3, 5, ['push'], { crush: 1, crushDmg: 20 }, 'fury'),
     N('arc', 'Chain Arc', 'Anger that jumps from one armoured man to the next.', 3, 11, ['crush'], { arc: 1, arcTargets: 1, arcDmg: .2 }, 'fury'),
+    ...DISCIPLINES.map(d => N(d.id, d.name, d.desc, d.max, d.level, d.req, {}, d.side)),
   ],
   gunhand: [
     N('grip', 'Steady Hand', 'The sidearm hits harder.', 3, 1, [], { sidearmDmg: .12 }),
