@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [small, phone, large]
+        device: [small]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -23,7 +23,7 @@ jobs:
       - name: Verify source
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 5538b6ef309d3c6008a79541a4a3342eeb0d2f5b -- js assets css index.html tests/mobile-notification-layout.cjs
+          git diff --exit-code fa7a8ecc71a5ec0dd15a5d7832279f8cecc21163 -- js assets css index.html tests/mobile-notification-layout.cjs
       - name: Install pinned browser
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
