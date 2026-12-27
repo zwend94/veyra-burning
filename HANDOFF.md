@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Conditional external asset integration
+
+Owner approved external PRs only when ready. #89 original landmark library and #88 Kharuun/orbit dressing independently verified in combined five-world runtime 53/53; final integration recorded in QA, no hardware pass. #78 Dominion Quarter explicitly remains WIP with asset slots not matching #89's IDs and outstanding test/reconciliation; no merge. Hourly branch #91 must reconcile latest main before Hour 2. Vercel rate-limited; do not deploy intermediate revisions.
+
 ## Five-world narrative integration and overnight program
 
 Owner-approved #90 earned optional mission cues integrated after #87; all five worlds, existing shared systems and Format-2 save preserved. 52/52 combined deterministic checks, exact evidence in QA. Separate overnight branch `overnight/five-planet-immersion` will maintain `docs/OVERNIGHT_IMMERSION_LEDGER.md`, with one primary worker/cycle and 12-hour stop condition. External #78 metropolitan and #88/#89 asset branches remain separately owned and unmerged; avoid overlapping them. No Convergence runtime implementation, no browser/hardware pass or production deployment implied.
@@ -27,6 +31,10 @@ Owner-authorized independent fourth-planet branch `feature/chandra-development`,
 ## Elyndra development (milestone 10, parallel owner authorization)
 
 `feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter and six distinct field studies, peaceful orbital research, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction and peaceful orbital-operation configuration, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+
+## Library models in Kharuun and both orbits
+
+Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
 
 ## Approved four-PR release checkpoint (#79–#82)
 

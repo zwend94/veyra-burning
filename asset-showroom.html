@@ -17,7 +17,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ffd
 footer{position:absolute;inset:auto 0 0;z-index:2;padding:.8rem max(1rem,env(safe-area-inset-left)) max(.8rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d171ce9 38%);display:flex;align-items:end;justify-content:space-between;gap:.5rem;pointer-events:none}
 #status{font-size:.83rem;max-width:32ch}#status a{color:#acd8d4;pointer-events:auto} .pad{display:none;gap:.34rem;pointer-events:auto}
 .pad button{min-width:44px;color:#fff}
-@media (max-width:760px){header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}nav button{flex:0 0 auto}}#error{position:absolute;inset:35% 10% auto;padding:1rem;background:#472d26;z-index:4}
+@media (max-width:760px){header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}header nav{touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}nav button{flex:0 0 auto;touch-action:pan-x}}#error{position:absolute;inset:35% 10% auto;padding:1rem;background:#472d26;z-index:4}
 @media (pointer:coarse),(max-width:760px){.pad{display:grid;grid-template-columns:repeat(3,1fr)}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-row:2}.pad button:nth-child(3){grid-row:2}.pad button:nth-child(4){grid-row:2}nav{gap:.2rem}button{min-height:44px;padding:.3rem .55rem;font-size:.86rem}.sub{max-width:33ch}.title{font-size:1rem}}
 </style>
 </head>

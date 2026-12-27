@@ -1,5 +1,10 @@
 # QA report
 
+## External asset work integration (#89, #88, 2026-12-27 UTC)
+
+- Owner conditional approval: combined exact implementation tree `ff894b54e291034bf636f3a5a733c088ea8c1675` based on `bdd80d0` includes original #89 landmark kit `a5d7b73` and #88 in-world dressing `e09c54c`. `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` **53/53 passed**, 87.969s, no failed/incomplete/timeouts or baseline updates. `node tests/asset-library.mjs`: 93 entries, real model decode, existing per-file/scene/residency caps passed; registry regeneration exactly unchanged. `node tests/asset-places.mjs`: actual placed-model collision/clearance, near-only mount, lifecycle, failure fallback, space hull/mission clearance and disposal passed. Five-world and narrative tests retained.
+- External #89 recorded software-WebGL rendering of six new workbench sets; no physical device or actual city placement claimed. #88 adds actual placements in Kharuun and Veyra/Kharuun orbit; actual phone frame time/full browser/device acceptance remain open. No budget thresholds changed. #78 explicitly remains WIP and unmerged; landmark IDs are not interchangeable with its placeholder slots. Production Vercel rate limit remains.
+
 ## Final five-world narrative integration (2026-12-27)
 
 - Owner-approved #90 content-only delta beyond its #87 stack applied to current main `6f0f2ca`; 69 optional cues, Chandra/Elyndra/Habes registrations, #87 input recovery, repaired async Zenith test and peaceful Elyndra dispatch all preserved. Combined runtime tree `cf3b67fec50deda049654e1b4ff2aa1185ca2e26` passed `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json`: **52/52 passed** (82.629s), zero failed/incomplete/timeouts, no baseline update. Focused 69 cue gates, actual director skip/state preservation, five-world routes, and peaceful Elyndra dispatcher/field study regression passed.
