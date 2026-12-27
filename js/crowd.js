@@ -8,6 +8,7 @@ import { env } from './city.js';
 import { rpgState } from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
+import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 
 const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
 const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
@@ -125,7 +126,11 @@ export function updateCrowd(p, dt) {
   }
   tip = 0;
   for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
-  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) continue; q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt); }
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { clearRigShadow(q.group); continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
+    // Deep named actors are frequently close together in the sun's shadow map;
+    // batch their exact posed shadow triangles without changing color geometry.
+    if (q.zone==='city' && q.pos.y < -250) syncRigShadow(q.group);
+  }
 }
 // someone else walks in from out of sight
 function newcomer(pl, a, p) {

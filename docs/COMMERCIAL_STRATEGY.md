@@ -1,6 +1,6 @@
 # Commercial strategy
 
-**Status: proposed, nothing implemented.** Taken from sections 12, 13 and 18 to 20 of the archived modernization plan (`docs/archive/OPEN_WORLD_MODERNIZATION_PLAN.md`), unchanged in substance. There is no payment code, no store, no analytics and no backend in the game today (a search of `js/`, `index.html` and `sw.js` found no payment or analytics code; the service worker is the only thing that fetches), and the user has not agreed a business model. Every price and projection below is a hypothesis to validate with market research and players.
+**Status: proposed, nothing implemented.** Taken from sections 12, 13 and 18 to 20 of the archived modernization plan (`docs/archive/OPEN_WORLD_MODERNIZATION_PLAN.md`), unchanged in substance. There is no payment code, commercial store, product analytics or account/save backend in the game; optional error-only Sentry SDK is integrated, with Production activation still unverified. At the original strategy checkpoint there was no telemetry (a search of `js/`, `index.html` and `sw.js` found no payment or analytics code; the service worker is the only thing that fetches), and the user has not agreed a business model. Every price and projection below is a hypothesis to validate with market research and players.
 
 ## Rule of precedence
 

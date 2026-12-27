@@ -1,6 +1,6 @@
 # Fleet and orbital foundations (Milestone 8)
 
-**Current status:** five independent registered orbital environments and twenty directed chart routes are implemented; #95 bounded proximity leases and transition cleanup are merged. #101's distinct geographic rendering and bounded civilian orbital scenery are in release reconciliation. Kharuun milestone 8 owns additional compatible orbital gameplay; no new destinations or visual acceptance presumed. [QA](../QA_REPORT.md).
+**Current status:** five independent registered orbital environments and twenty directed chart routes are implemented; #95 bounded proximity leases and transition cleanup are merged. #101's distinct geographic rendering and bounded civilian orbital scenery are merged. #103 implements Kharuun milestone 8 local campaign/region additions; #114 further parity is unmerged. Actual five-world visual and device acceptance remains unverified. [QA](../QA_REPORT.md).
 
 
 ## Kharuun orbital expansion: Sundial Works
@@ -47,7 +47,7 @@ Status: first playable slice implemented and owner-merged via PR #61 at `47215c4
 
 ## Shared sky
 
-Every planet hangs in every other planet's orbit, from one registry. `js/celestial.js` holds the pure rules, `js/celestial-view.js` the drawing; neither names a planet. Acceptance is [ROADMAP step 6](../ROADMAP.md#step-6-acceptance-shared-celestial-rendering).
+Every planet hangs in every other planet's orbit, from one registry. `js/celestial.js` holds the pure rules, `js/celestial-view.js` the drawing; neither names a planet. Acceptance is [ROADMAP step 6](ROADMAP_REQUIREMENTS.md#step-6-acceptance-shared-celestial-rendering).
 
 - **Registry.** A planet's `registerPlanet` entry carries `celestial: { position, radius, air, dusk, glow, paint }`. `position` is in system coordinates, which are the same numbers an orbit zone uses, so Veyra sits at the origin and Kharuun at `KPOS`. `radius` sets only how large the world looks from elsewhere (Veyra 4400, Kharuun 2600: about 18 and 11 degrees across from each other). `air` and `dusk` are the atmosphere's day and terminator colours, `glow` the night-light colour, and `paint(x, y, z, color)` colours a point on the unit sphere and returns its night light.
 - **One star.** `STAR` in `celestial.js` lights every orbit, the sky's sun disc, every distant planet and Kharuun's local globe. The star's colour in orbit no longer follows the city's clock. The starfield is the existing shared sky.

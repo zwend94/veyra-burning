@@ -40,6 +40,13 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       const q = VB.prologue.markers()[0];
       if (which === 'rings' || which === 'descend') {
         if (q && VB.G.veh && !VB.G.skip && !VB.G.crossing) B.flyTo(q.pos, which === 'rings' ? .48 : .85);
+      } else if (which === 'land') {
+        if (VB.G.mode === 'fly' && !VB.G.crossing && q && VB.G.veh) {
+          const v = VB.G.veh, d = v.pos.distanceTo(q.pos);
+          B.flyTo(q.pos, Math.min(.5, Math.max(.045, d / 230)));
+          if (/\bLand\b/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); }
+        }
+
       } else if (which === 'dogfight') {
         const v = VB.G.veh;
         const e = VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos))[0];
@@ -139,11 +146,19 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       for (let i = 0; i < 300 && VB.G.skip; i++) { B.sim(.05); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
     });
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun-orbit', 'the registered orbital transfer completes before descent');
-    const landed = await runUntil('descend', ['chart'], 42);
-    assert.equal(landed.stage, 'walk', JSON.stringify(landed));
+    await p.evaluate(() => { window.inboundCraft = VB.G.veh; });
+    const descent = await runUntil('descend', ['chart'], 42);
+    assert.equal(descent.stage, 'landing', JSON.stringify(descent));
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
+    assert.equal(await p.evaluate(() => VB.G.mode), 'fly');
+    assert.equal(await p.evaluate(() => VB.G.veh === inboundCraft && !inboundCraft.parked && inboundCraft.pos.y > 500), true, 'same aircraft, fly mode, high approach after crossing');
+    assert.equal((await local()).flags.prologue, 'landing');
     assert.equal((await local()).last, 'halden', 'portable save anchor is still Halden');
-    await p.waitForTimeout(800); await shot('kharuun-relay');
+    await p.waitForTimeout(800); await p.sim(.18); await shot('kharuun-descent');
+    const landed = await runUntil('land', ['landing'], 75);
+    assert.equal(landed.stage, 'walk', JSON.stringify(landed));
+    assert.equal(await p.evaluate(async () => { const {height}=await import('/js/khland.js'); return VB.G.mode==='foot' && VB.G.veh===null && inboundCraft.parked && Math.abs(inboundCraft.pos.y-height(inboundCraft.pos.x,inboundCraft.pos.z)-inboundCraft.D.rest)<.1; }), true, 'landed by input before on-foot handoff');
+    await shot('kharuun-relay');
 
     await reload(); await click(btn('Continue'));
     await bot();
@@ -151,7 +166,20 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
     assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'defend');
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
+    // Real alert makes generic enemy markers eligible in addition to mission
+    // objectives. Inspect the DOM actually drawn, including after each kill.
+    const markerCounts = await p.evaluate(() => {
+      const count = () => [...document.querySelectorAll('.mk.k-enemy')].filter(e => !e.hidden).length;
+      const targets = () => VB.G.ents.filter(e => e.alive && e.prologue && e.faction === 'pirate');
+      for (let i=0;i<180 && !targets().every(e=>e.alert);i++) B.sim(.06);
+      return { actors: targets().length, alerted: targets().every(e=>e.alert), markers: count() };
+    });
+    assert.deepEqual(markerCounts,{actors:2,alerted:true,markers:2},'two alert actors, two visible HUD enemy markers');
+    await reload(); await click(btn('Continue')); await bot(); await p.sim(.12);
+    assert.equal(await stage(), 'defend');
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),2,'save/reload recreates exactly two indicators');
     const drones = await runUntil('drones', ['defend'], 30);
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0,'cleared mission has no enemy indicators');
     assert.equal(drones.stage, 'listen', JSON.stringify(drones));
     await shot('relay-clear');
     const handoff = await runUntil('relay', ['listen'], 14);
@@ -195,7 +223,18 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await filmReady(); await click(btn('Skip briefing'));
     assert.equal(await stage(), 'flight', 'skip of the scene still launches the playable lesson');
     await bot();
-    await p.evaluate(() => { B.tap('Escape'); B.sim(.06); });
+    // This fixture stops RAF, so advance the first gameplay frames after
+    // leaving the briefing before using the newly mounted flight HUD. A real
+    // touch must hit the visible Menu control, not a synthetic Escape while
+    // body still reports cinematic mode.
+    await p.sim(.12);
+    if (touch) {
+      await p.locator('.tb[data-act="menu"]').tap();
+      await p.sim(.06);
+    } else {
+      await p.evaluate(() => { B.tap('Escape'); B.sim(.06); });
+    }
+    assert.ok(await p.evaluate(()=>VB.ui.isOpen()),'the gameplay pause menu opened');
     await p.waitForTimeout(220); await click(btn('Skip to Halden Terrace'));
     assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
     assert.equal((await local(2)).flags.prologue, undefined);

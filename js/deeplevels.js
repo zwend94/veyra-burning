@@ -106,7 +106,7 @@ function builder(def) {
     // a pipe laid along x at height y, beside a wall
     pipe(x0, x1, z, y, rad, c) { K.cyl((x0 + x1) / 2, y, z, rad, rad, x1 - x0, c, f({ seg: 8, rz: PI / 2 })); },
     done() {
-      const hull = K.build({ split: 2.5 }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, staticBuffers: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       for (const k of boxes) if (k.y0 > Y + 5.4) k.noland = true; // nobody parks on the roofs or the lift heads
       return { id: def.id, name: def.name, blurb: def.blurb, zone: 'city', under: true, home: def.home, x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: def.seed, folk: def.folk, group, boxes, pads: [], nodes, npcs, spots, lamps, parked: [] };
@@ -117,8 +117,10 @@ function builder(def) {
 // A small moving part: its own mesh in the tile's group, and one box that follows it
 function part(B, make, w, h, d) {
   const K = new Kit(); make(K); const m = K.build({ cast: false }); B.group.add(m);
-  const k = { x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0, on: true };
-  return { m, k, set(x, y, z) { m.position.set(x, y, z); Object.assign(k, { x0: B.X + x - w / 2, x1: B.X + x + w / 2, y0: Y + y, y1: Y + y + h, z0: B.Z + z - d / 2, z1: B.Z + z + d / 2 }); } };
+  // Keep only the fixed tile origin in the moving part closure. Capturing B
+  // would retain the full Stillwater construction buffers for the entire run.
+  const { X, Z } = B, k = { x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0, on: true };
+  return { m, k, set(x, y, z) { m.position.set(x, y, z); Object.assign(k, { x0: X + x - w / 2, x1: X + x + w / 2, y0: Y + y, y1: Y + y + h, z0: Z + z - d / 2, z1: Z + z + d / 2 }); } };
 }
 
 // ------------------------------------------------------------ Sumpward Reach (west)
@@ -329,7 +331,7 @@ function poseHall(dt) {
 function build(def) {
   const B = builder(def); ({ sumpward, cross, stillwater })[def.id](B);
   const extra = def.id === 'stillwater' ? hallParts(B) : def.id === 'cross' ? floodPart(B) : null;
-  const pl = B.done(); pl.B = B;
+  const pl = B.done(); // Keep the finished tile, not its builder and duplicate Kit buffers.
   if (def.id === 'stillwater') hall = extra; if (def.id === 'cross') water = extra;
   return pl;
 }

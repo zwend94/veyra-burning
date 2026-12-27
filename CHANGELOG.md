@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: later integrated release-stamp and fixture corrections
+
+- #110 exact Sentry release/environment config and #117 activation evidence documentation; production activation staged, not verified deployed. #113 Marsh opening-choice fixture/canonical display name is latest observed main `586a4cf`. Verified READY production remains `57ea0f4`; do not conflate merges and deployment.
+- #108/#111/#114/#115/#122 remain unmerged; review-only branches are evidence, not production changes. Current exact status: [handoff](HANDOFF.md), [QA](QA_REPORT.md).
+
 ## 2026-12-27: downstream stabilization, production assets and milestone 8/9 implementation
 
 - #98 optional privacy-bounded Sentry monitoring (shipped disabled); #99 routine mobile notifications compact; #100 Zenith's eleven inward-facing shop bays and walkable pad routes; #101 five distinctive orbital visual identities. Combined corrected runtime 58/58, no browser/device acceptance claimed.
@@ -57,7 +62,7 @@
 - Measured Horizon opening and closing cinematics, animated Valech bridge staging and flagship arrival; existing tutorial progression and difficulty preserved (#80).
 - Sundial Works, commercial dock and the persistent Three Witnesses exploration route (#81).
 - Zenith Crown of Commerce: connected six-stall market, eleven staffed merchants, two-level atrium, real commerce, property/aircar services, arcade and isolated sandbox (#82).
-- Combined integration 45/45 deterministic checks passed, no baseline changes. Browser/device and GPU acceptance remain outstanding; production status must be verified independently because Vercel reported a build-rate-limit cooldown. [QA evidence](QA_REPORT.md#four-pr-release-integration-2026-12-27).
+- Combined integration 45/45 deterministic checks passed, no baseline changes. Browser/device and GPU acceptance remain outstanding; production status must be verified independently because Vercel reported a build-rate-limit cooldown. [QA evidence](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md#four-pr-release-integration-2026-12-27).
 
 ## 2026-12-27: interface, orbit, Zenith and asset merges (#70, #72-#77)
 
@@ -82,7 +87,7 @@
 - Glassway Terrace: second connected urban neighborhood, market, plaza, parking and upper walkway (#67).
 - Kharuun Forgotten Reach region and Act III, road, Wind Ledger settlement and regional survey (#66).
 - Single Begin story option, compact mobile HUD and subtitles, contextual touch controls and remappable desktop aim (#69).
-- Combined deterministic 41/41 and focused follow-up tests passed; no baseline updates. Owner waived combined browser/physical-hardware release gates only for this deployment. [QA](QA_REPORT.md#five-pr-release-integration-2026-12-27). No Phase II cinematic changes.
+- Combined deterministic 41/41 and focused follow-up tests passed; no baseline updates. Owner waived combined browser/physical-hardware release gates only for this deployment. [QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md#five-pr-release-integration-2026-12-27). No Phase II cinematic changes.
 
 Newest first. "Live" means on `main`.
 
@@ -107,7 +112,7 @@ Newest first. "Live" means on `main`.
 
 - Preserve independent contract bonus eligibility across faction changes and format 2 save reloads.
 - Register Veyra and Kharuun travel destinations, atmospheric transitions and surface lifecycle callbacks. Add travel smoke coverage and update test fixtures.
-- Reconcile the active documentation and move superseded handoffs and local-model instructions to the archive. See [QA_REPORT.md](QA_REPORT.md#consolidated-development-pr-57) for verification.
+- Reconcile the active documentation and move superseded handoffs and local-model instructions to the archive. See [QA_REPORT.md](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md#consolidated-development-pr-57) for verification.
 
 - Preserve Kharuun Acts 1–2 campaign state and payouts, format-2 scoped recovery destinations, independent orbit registration and public/faction-aware fleet offer foundations.
 - Share ground vehicle factory, ownership, parking and recall; preserve restored rovers during aircraft recovery and dispose their private model resources.
