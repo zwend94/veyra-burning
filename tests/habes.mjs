@@ -52,7 +52,7 @@ assert.ok(handles.some(h=>h.label==='Play Aulren garden table'));click('Browse A
 click('Talk to Regent Mirren Ashvale',0);click('The succession register',0);click('The public witness',0);
 assert.equal(G.flags.habes.step,2);click('Talk to Regent Mirren Ashvale',0);
 click('Aulren maintenance account',0);click('Tessivar passenger manifest',0);click('Talk to Regent Mirren Ashvale',0);click('Talk to Archivist Sena Rell',0);const before=G.credits;click('Talk to Regent Mirren Ashvale',0);
-assert.equal(G.flags.habes.step,7);assert.equal(G.flags.habes.choice,'audit');assert.equal(value('habes-dara'),34);assert.equal(G.credits,before+1800);assert.equal(act(G.flags.habes,'close'),null);
+assert.equal(G.flags.habes.step,7);assert.equal(G.flags.habes.choice,'audit');assert.equal(G.flags.econ.lasting['habes-public-charter:habes-glassmere-stores'].mul,.90);assert.equal(value('habes-dara'),34);assert.equal(G.credits,before+1800);assert.equal(act(G.flags.habes,'close'),null);
 click('Talk to Archivist Sena Rell',0);click('Read the Silverfall receipt',0);click('Talk to Archivist Sena Rell',0);assert.equal(G.flags.habes.review,3);
 // The optional mediation follows all three physical interiors, leaves the
 // Crown ending intact and supports a separate independent-player liaison path.
@@ -122,7 +122,8 @@ const copyFunds=G.credits;G.player.pos.copy(transfer.pos);transfer.f();assert.eq
 G.docked=yacht.id;G.player.pos.copy(manifest.pos);manifest.f();assert.equal(G.flags.orbitalOps[HORBIT]['amber-sill-manifest'],4);
 G.docked=station.id;G.player.pos.copy(transfer.pos);transfer.f();transfer.f();assert.equal(G.credits,copyFunds+290);
 o.unload();assert.equal(handles.length,0);
-for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);}
+const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');
+for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);const flags={habes:s};applyHabesMarketTerms(flags,s);applyHabesMarketTerms(flags,s);assert.equal(Object.keys(flags.econ.lasting).length,3);assert.deepEqual(Object.values(flags.econ.lasting).map(q=>q.mul),({audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]})[choice]);const restored=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(flags)),last:'glassmere',lastZone:HZONE},VEH);assert.equal(restored.flags.habes.choice,choice);assert.equal(Object.keys(restored.flags.econ.lasting).length,3);assert.ok(economy.buyPrice(restored.flags,'habes-glassmere-stores','silk')<=economy.buyPrice({},'habes-glassmere-stores','silk'));}
 assert.equal(cleanHabes({step:7,evidence:0,choice:'audit'}).step,1);
 // Strict decode real integrated catalog leases and verify late/fallback cleanup.
 const lib=createAssetLibrary({root:new URL('../',import.meta.url),fetcher:async url=>{const b=await readFile(new URL(url));return new Response(b,{status:200});},budget:{bytes:8*1024*1024,triangles:150000}});

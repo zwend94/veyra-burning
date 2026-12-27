@@ -11,7 +11,7 @@ import {note,CODEX} from './journal.js';
 import {grant,spend} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
 import {registerMerchant} from './merchants.js';
-import {registerMarket} from './economy.js';
+import {registerMarket,lasting} from './economy.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {zoneRoot} from './world.js';
 import {HZONE,HORBIT,POINTS,CHOICES,cleanHabes,act,height} from './habes-data.js';
@@ -43,9 +43,17 @@ Object.assign(CODEX,{
  'marrowlight-exchange':{id:'marrowlight-exchange',cat:'places',title:'Marrowlight Exchange',text:'A public passenger terminal housed in a ceremonial orbital palace. Independent travellers use the same dock as house envoys.'}
 });
 const owner={planet:HZONE,id:'glassmere-car'},home={pos:[POINTS.yard[0],.74,POINTS.yard[1]],yaw:0};
+// Local charter outcomes can alter modest posted supply terms through the
+// existing economy. No house-allegiance lock, extra grant, or offworld effect.
+const MARKET_TERMS={audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]};
+const CHARTER_GOODS=[[SHOP,'silk'],[QUAY,'coolant'],['habes-aulren-garden','saltroot']];
+export function applyHabesMarketTerms(flags,record){
+ if(record?.step!==7||!Object.hasOwn(MARKET_TERMS,record.choice))return;
+ CHARTER_GOODS.forEach(([who,good],i)=>lasting(flags,'habes-public-charter:'+who,who,good,MARKET_TERMS[record.choice][i]));
+}
 let checked=null;
 const state=()=>{if(G.flags.habes!==checked||!checked)checked=G.flags.habes=cleanHabes(G.flags.habes);return checked;};
-function write(action,arg){const n=act(state(),action,arg);if(!n)return false;checked=G.flags.habes=n;G.api.save();return true;}
+function write(action,arg){const n=act(state(),action,arg);if(!n)return false;checked=G.flags.habes=n;applyHabesMarketTerms(G.flags,n);G.api.save();return true;}
 const CIVIC_PAPERS=[
  ['aulrenPaper','Read Aulren’s steward agreement','Aulren paid the gardeners’ wages. Its court office then entered the same contribution as a new fee, though the original charter did not permit it.'],
  ['tessivarPaper','Read Tessivar’s passenger petition','Twenty-seven passengers signed one account. The manifest counts twenty-six seats; the missing seat belongs to an infant, not a missing traveller.'],
@@ -59,7 +67,7 @@ const TALK=[
 ];
 const title=n=>n<3?'The Unwritten Seat':n<5?'The Price of Passage':'A Charter for Tomorrow';
 export function createHabesStory(){
- const handles=[],cast=[];let rover=null,board=null,recall=null;
+ const handles=[],cast=[];let rover=null,board=null,recall=null;applyHabesMarketTerms(G.flags,state());
  function handle(p,label,f,visible=()=>true){
   const h=G.api.interact({zone:HZONE,footOnly:true,pos:p,r:3.2,label,f:()=>{
     if(G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(p)<4.2&&visible())f();
@@ -133,7 +141,7 @@ export function createHabesStory(){
   if(n===4)return talk('Regent Mirren Ashvale',title(n),'The charges can be corrected without deciding who deserves the seat. Bring the evidence to the Charter Office for a compact.',[{t:'Submit both accounts',f:()=>write('compact')}]);
   if(n===5)return talk('Regent Mirren Ashvale',title(n),'There must be a public decision. The registrar will certify your recommendation; I will answer it.');
   if(n===6)return talk('Regent Mirren Ashvale',title(n),CHOICES[s.choice].desc,[{t:'Close the public account',f:rewardClose}]);
-  if(n===7)return talk('Regent Mirren Ashvale','The Kept Crown · '+stage('habes-mirren'),CHOICES[s.choice].desc+' The Charter Office employs independent witnesses.');
+  if(n===7)return talk('Regent Mirren Ashvale','The Kept Crown · '+stage('habes-mirren'),CHOICES[s.choice].desc+' The Charter Office employs independent witnesses. Publicly listed local market terms reflect the settlement.');
   return talk('Regent Mirren Ashvale',title(n),'There is no decision without both copies. Follow the public registry.');
  }
  function registrar(){
