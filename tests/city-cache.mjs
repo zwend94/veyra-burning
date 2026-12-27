@@ -171,3 +171,27 @@ for(const key of ['lit','glow']){
 const custom=stat.build({staticBuffers:true,glow:mats.lit});
 assert.ok(custom.userData.glow.geometry.getAttribute('normal'),'lit or custom glow retains normals');
 console.log('ok    static indexed geometry exact expanded bytes and triangle counts; unlit normal omission only');
+
+// Adaptive rendering must respond to real elapsed time even when the physics
+// clock is capped at 50ms/frame. Preserve the default preset and resolution
+// ladder, and never drop quality during the animated title or a cinematic.
+const {newFrameBudget,observeFrameBudget}=await import('../js/frame-budget.js');
+let governor=newFrameBudget();
+for(let i=0;i<900;i++)assert.equal(observeFrameBudget(governor,1/60,{eligible:true,playing:true,quality:2,scale:1}),null);
+let scale=1,quality=2,actions=[];governor=newFrameBudget();
+for(let i=0;i<20;i++){
+  const next=observeFrameBudget(governor,2,{eligible:true,playing:true,quality,scale});
+  if(next){actions.push({wall:governor.wall,...next});scale=next.scale;quality=next.quality??quality;}
+}
+assert.ok(actions[0].wall<=12&&actions[0].scale===.86,'early real-time response even at 0.5 FPS');
+assert.ok(actions.some(x=>x.scale===.72));assert.ok(actions.some(x=>x.quality===1));
+assert.ok(actions.every(x=>x.scale>=.72));assert.ok(governor.downgrades<=2);
+governor=newFrameBudget();scale=1;
+for(let i=0;i<40;i++){
+  const next=observeFrameBudget(governor,1,{eligible:true,playing:false,quality:2,scale});
+  if(next){assert.equal(next.quality,undefined);scale=next.scale;}
+}
+assert.equal(scale,.72);
+for(let i=0;i<10;i++)assert.equal(observeFrameBudget(governor,2,{eligible:false,playing:true,quality:2,scale}),null);
+assert.equal(governor.slow,0);assert.equal(observeFrameBudget(governor,2,{eligible:true,playing:true,quality:2,scale}),null);
+console.log('ok    elapsed-time adaptive resolution, no preset change on title, no adaptation while paused or cinematic');
