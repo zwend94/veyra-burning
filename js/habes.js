@@ -1,9 +1,11 @@
+import { paintHabes as orbitalPaint } from './planet-art.js';
+import { createLocalGlobe } from './celestial-view.js';
 // Habes's surface owns all local geometry, story handles, and vehicle leases.
 // The engine discovers it and its independent orbit through the shared registry.
 import {G,THREE,V3,clamp} from './core.js';
 import {zoneRoot,addProvider,setFloor} from './world.js';
 import {registerPlanet} from './universe.js';
-import {STAR,smoothstep} from './celestial.js';
+import {smoothstep} from './celestial.js';
 import {buildHabesScene} from './habes-scene.js';
 import {createHabesStory} from './habes-story.js';
 import {registerHabesOrbit} from './habes-orbit.js';
@@ -15,17 +17,8 @@ import {updateSky} from './city.js';
 import {acquireAsset} from './asset-library.js';
 
 const center=V3(...HPOS),root=zoneRoot(HZONE);
-const water=new THREE.Color(0x215f72),forest=new THREE.Color(0x748b55),stone=new THREE.Color(0xc0b59d);
-export function paintHabes(x,y,z,c){
- const w=Math.sin(5*x+2*y)*Math.cos(4*z-y)+.42*Math.sin(13*z+6*y)*Math.cos(10*x);
- const land=smoothstep(-.15,.18,w);c.copy(water).lerp(forest,land).lerp(stone,smoothstep(.65,1.05,w)*.6);
- return smoothstep(.75,1,w)*land*.45;
-}
-function globe(){
- const geo=new THREE.IcosahedronGeometry(HR,24),p=geo.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
- for(let i=0;i<p.count;i++){const x=p.getX(i)/HR,y=p.getY(i)/HR,z=p.getZ(i)/HR;paintHabes(x,y,z,c);c.multiplyScalar(.12+.88*Math.max(0,x*STAR.dir.x+y*STAR.dir.y+z*STAR.dir.z)).toArray(col,i*3);}
- geo.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.copy(center);return m;
-}
+export const paintHabes=orbitalPaint;
+function globe(){return createLocalGlobe(HR,center,{paint:paintHabes,air:[.52,.78,.76],dusk:[.75,.53,.32],glow:[.7,1,.88]});}
 registerHabesOrbit(globe,{populate});
 registerGround(HZONE,'rover',{spec:{...ROVER,name:'Glassmere Runabout'},build:()=>buildRover(0x547d75),continuous:true,support:(x,z)=>Math.hypot(x,z)<=EDGE?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 // The centralized luxury kits are instances only when nearby. Failed or

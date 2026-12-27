@@ -11,10 +11,10 @@ export function openZenithDirectory(){
   const sh=openSheet({title:'The Zenith Exchange • visitor directory',show:draw});if(!sh)return;const body=$('div','body',sh.box);
   function draw(){sh.redraw(body,()=>{
     const h=(t)=>$('h3','',body,t),p=t=>$('p','note',body,t);
-    h('Spindle commercial promenade');p('From the lower gallery, follow the cyan concourse through the east gate, turn south, then west along six canopy shops. Walk straight past the hangar without crossing its docking field.');
+    h('Interior commercial promenade');p('Disembark and walk straight through the hangar doorway. All eleven merchants face the continuous lower concourse; the six original external commodity price boards remain separate flight destinations.');
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
-    h('Lower gallery');p('Passenger cabin, hangar, outfitter, provisions, salvage, crafting and ship fitting.');
-    h('Upper gallery');p('Take the lift beside the cabin for the Atelier, Horizon Table, Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
+    h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
+    h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
     h('Coming later');p('Expanded suites and decoration, full-size live-world training/racing, and companion activities.');
   });}sh.start();
 }
