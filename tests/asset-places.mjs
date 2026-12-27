@@ -78,3 +78,43 @@ assert.equal(library.usage().bytes, 0, 'late arrivals are released');
 const broken = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES.slice(0, 3), acquire: () => Promise.reject(Error('offline')), manifest: library.listing });
 assert.equal(await broken.ready, 0); broken.dispose();
 console.log('ok   placed models: clear spots, lazy mount, near-only drawing, collision, release and failure');
+
+// Orbital scenery: clear of every hull, dock approach and mission point, and
+// it loads and unloads with its orbit.
+{
+  const { VEYRA_ORBIT_PLACES, orbitDressing } = await import('../js/orbit-dressing.js');
+  const { KHARUUN_ORBIT_PLACES } = await import('../js/khdressing.js');
+  const { buildCapital } = await import('../js/capitals.js');
+  const { KPOS } = await import('../js/khland.js');
+  const { veyraOperations } = await import('../js/veyra-orbit-ops.js');
+  const hull = (type, [x, y, z]) => {
+    const boxes = buildCapital(type).boxes;
+    return { x0: x + Math.min(...boxes.map(b => b.x0)), x1: x + Math.max(...boxes.map(b => b.x1)), y0: y + Math.min(...boxes.map(b => b.y0)), y1: y + Math.max(...boxes.map(b => b.y1)), z0: z + Math.min(...boxes.map(b => b.z0)), z1: z + Math.max(...boxes.map(b => b.z1)) };
+  };
+  const k = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
+  const veyra = [['station', [400, 300, -1400]], ['carrier', [-3000, 500, -2400]], ['dreadnought', [3200, 800, -4000]], ['frigate', [5200, 500, -2800]], ['frigate', [-800, 700, -6200]], ['wreck', [1800, 700, 5600]]].map(a => hull(...a));
+  const { ZENITH_POS } = await import('../js/zenith.js');
+  veyra.push({ x0: ZENITH_POS[0] - 260, x1: ZENITH_POS[0] + 260, y0: ZENITH_POS[1] - 200, y1: ZENITH_POS[1] + 220, z0: ZENITH_POS[2] - 290, z1: ZENITH_POS[2] + 260 });
+  const kharuun = [['tender', k(-1550, 420, 5600)], ['lighter', k(4250, 740, 9500)], ['tender', k(-5300, 1000, 4300)]].map(a => hull(...a));
+  const points = { space: [[-3750, 1100, -3400], [-7000, 740, 3550], [1000, -600, 400]], 'kharuun-orbit': [k(-3600, 650, 8850), k(3200, 240, 7450), k(4950, -250, 5120), k(-7300, 900, 6200), k(-6000, 500, 8300), k(-4100, 850, 2150), k(-1700, 1300, 10600)] };
+  const near = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m && a.z0 < b.z1 + m && a.z1 > b.z0 - m;
+  for (const [zone, rows, hulls] of [['space', VEYRA_ORBIT_PLACES, veyra], ['kharuun-orbit', KHARUUN_ORBIT_PLACES, kharuun]]) {
+    for (const row of rows) {
+      const entry = manifest.find(a => a.id === row.id);
+      const [b] = placedBoxes(footprint(entry), [row.at[0], row.y, row.at[1]], row.turn);
+      assert.ok(!hulls.some(h => near(b, h, 10)), `${row.id} at ${row.at} touches a hull`);
+      assert.ok(!points[zone].some(([x, y, z]) => near(b, { x0: x, x1: x, y0: y, y1: y, z0: z, z1: z }, 120)), `${row.id} crowds a mission point`);
+    }
+    providers.clear();
+    const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
+    const scene = orbitDressing(zone, rows, { acquire: library.get, manifest: library.listing, provide: provideAny });
+    scene.load(); scene.load();
+    assert.equal(await scene.placed.ready, rows.length);
+    scene.update(.1, { x: rows[0].at[0], z: rows[0].at[1] });
+    assert.ok(walls(rows[0].at[0], rows[0].at[1]) > 0, 'the hub is solid');
+    scene.unload();
+    assert.equal(providers.size, 0); assert.equal(library.usage().bytes, 0); assert.equal(scene.placed, null);
+  }
+  assert.equal(typeof veyraOperations.load, 'function');
+}
+console.log('ok   orbital scenery: clear of hulls and missions, solid, released with the orbit');

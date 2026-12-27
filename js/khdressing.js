@@ -2,6 +2,9 @@
 // approach to the Forgotten Reach and a few landmarks off the tracks. Data only.
 // `turn` is in quarter turns; every spot is clear of walls, prompts and roads
 // (tests/asset-places.mjs holds them to that).
+import { waystation } from './orbit-dressing.js';
+import { KPOS } from './khland.js';
+
 const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
 export const ASHWATER_PLACES = Object.freeze([
   p('kharuun-windpump', -46, -18, 0, { clip: 'Turn', range: 420 }),
@@ -48,3 +51,14 @@ export const WILD_PLACES = Object.freeze([
   p('kharuun-scrub', 120, -70, 0, { solid: false, range: 130 }),
 ]);
 export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES]);
+
+// In orbit: a waystation off the lanes, and craft waiting beside the two docks.
+const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
+const craft = (id, [x, y, z], turn) => Object.freeze({ id, at: [x, z], y, turn, range: 2600 });
+export const KHARUUN_ORBIT_PLACES = Object.freeze([
+  ...waystation(at(2400, 600, 5200)),
+  craft('cargo-tug', at(-1380, 400, 5640), 0),
+  craft('cargo-tug', at(-1720, 410, 5580), 2),
+  craft('relief-shuttle', at(-5100, 1030, 4340), 0),
+  craft('relief-shuttle', at(-5500, 990, 4330), 0),
+]);
