@@ -15,8 +15,9 @@ export function buildChandraScene(){
     colour.set(roadDist(x,z)<12?0x8c8d78:h<-.8?0x827b63:0x73935d).lerp(new THREE.Color(0xb5b28b),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
   geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(col,3));const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
   // The district is a walk-through civic campus. Every frontage has an open doorway.
-  block(0,0,14,43,.12,120,C.ivory,false);
-  for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.075,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.14,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
+  // The campus apron and road bed formerly differed by 5 mm, making their overlapping flat surfaces unstable at distance. Keep visual separation below a footstep.
+  block(0,0,14,43,.06,120,C.ivory,false);
+  for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.12,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.21,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
   // Draped regional road ribbons give the route an actual paved surface
   // and a bright centre stripe, using the same height function as the engine.
   function ribbon(line,half,offset,color){
@@ -64,7 +65,7 @@ export function buildChandraScene(){
         block(x+s*10,.12,z-8+row*5,12,.85,1.7,C.bronze);
         for(let seat=0;seat<4;seat++)K.box(x+s*(5+seat*3.2),.93,z-8+row*5,2.7,.28,1.6,0x758e82,flat);
       }
-      K.box(x,.13,z,3,.05,34,0x939d88,flat);
+      K.box(x,.18,z,3,.05,34,0x939d88,flat);
       for(const s of [-1,1])for(let j=0;j<5;j++)K.box(x+s*29,5,z-13+j*6,1.1,9,1.1,C.ivory,flat);
     }else{
       // Visible interior desk, shelves and a light strip; front is truly accessible.
@@ -109,6 +110,27 @@ export function buildChandraScene(){
     }
     block(x,6.9,z-20,31,.55,27,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze);
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
+  }
+  // Orchard Rise's field-study commons is distinct from the diplomatic
+  // suburb. Ivory framed glasshouse with open entrance, workstations, and
+  // planted strips on the sampled terrain, adjacent to the existing academy.
+  const ax=-376,az=215;
+  block(ax,0,az,20,.1,20,C.ivory,false);
+  block(ax,0,az-10,20,5.6,1,C.stone);
+  for(const s of [-1,1]){
+    block(ax+s*9.5,0,az,1,5.6,20,C.ivory);
+    block(ax+s*7,0,az+10,6,4.8,1,C.ivory);
+    for(let j=0;j<3;j++){
+      const z=az-6+j*6;block(ax+s*6,0,z,2,1.15,3,C.bronze);
+      K.box(ax+s*6,1.22,z,1.7,.14,2.65,C.teal,flat);
+      K.box(ax+s*9,3.7,z,.05,2.4,4,C.glass,flat);
+    }
+    K.box(ax+s*6,5.9,az,10,.6,21,C.teal,flat);
+  }
+  for(const z of [az-9,az-3,az+3,az+9])block(ax,5.6,z,20,.62,.5,C.bronze);
+  for(const x of [-383,-375,-367])for(const z of [235,241,247]){
+    const y=height(x,z);block(x,y,z,4,.38,4,C.stone);
+    for(let j=0;j<3;j++)K.sph(x-1.25+j*1.25,y+.85,z,.7,1.1,.7,C.leaf,{...flat,seg:6});
   }
   // Open philosophical academy and cultural court, away from existing
   // arrival lines; stone posts leave central paths and archive contacts clear.

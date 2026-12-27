@@ -86,7 +86,7 @@ for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
 }
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
-body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
+body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
 body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
 p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:

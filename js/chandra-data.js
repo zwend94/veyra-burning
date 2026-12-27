@@ -78,6 +78,7 @@ export const CHART=[
   ['chandra-residence','Votive Residences','A quiet address beside the common gardens.',SITES.residence],
   ['chandra-shore','Commonwater Shore','A public ecological survey station.',SITES.shore],
  ['chandra-academy','Common Measure Academy','A Listener-linked school of civic attention.',SITES.academy],
+ ['chandra-field-commons','Orchard Field Commons','Public study hall and cultivated sample beds.',[-376,215]],
  ['chandra-academy-garden','Measure Garden','A quiet public garden for reflective practice.',SITES.academyGarden],
  ['chandra-academy-archive','Academy Archive','Preserved accounts, with no revelation of the Hush.',SITES.academyArchive],
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
