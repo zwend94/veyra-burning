@@ -146,8 +146,14 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   served.fail=false;(await broken.get(extended[1].id)).release();
   const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
   const models=list.filter(a=>a.format==='glb');
-  assert.ok(models.length<=ASSET_LIMITS.resident);
-  (await Promise.all(models.map(a=>shipped.get(a.id)))).forEach(a=>a.release());
+  assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
+  // Shipped registry is larger than the concurrent resident cap. Actual
+  // scene-sized windows exercise every real model under the unchanged mobile
+  // memory budget, returning reservations before the next window.
+  for(let i=0;i<models.length;i+=16){
+    (await Promise.all(models.slice(i,i+16).map(a=>shipped.get(a.id)))).forEach(a=>a.release());
+    assert.deepEqual(shipped.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+  }
 }
 console.log('ok   expanded asset registry: 80 actual loads, finite resident/lease/manifest bounds and disposal');
 
@@ -159,6 +165,22 @@ for(const [id,s] of Object.entries(SETS)){
   assert.ok(figures.bytes<=350*1024&&figures.triangles<=10000&&figures.draws<=24);budgets[id]=figures;
   const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
 }
+// Each modular prop has a strict project profile and separately owned collision.
+const modular=list.filter(a=>a.family?.endsWith('-modular'));
+assert.equal(modular.length,11);
+for(const a of modular){
+  assert.ok(a.bytes<=32*1024&&a.triangles<=1500&&a.draws<=3);
+  assert.equal(a.boundsM[0][1],0);assert.equal(a.collision.type,'none');
+}
+assert.ok(modular.reduce((n,a)=>n+a.bytes,0)<=192*1024);
+for(const scene of ['zenithRetail','zenithLeisure','metroAmenities']){
+  const spec=SETS[scene], [x,z]=spec.camera;
+  const [nx,nz]=walkAssetRoom(spec,x,z,0,-2);assert.ok(Math.abs(nx-x)<1e-7&&Math.abs(nz-z+2)<1e-7);
+}
+const gate=decodeLibraryGLB(asBuffer(bytes.get('assets/buildings/zenith-gallery-gate.glb')));
+gate.scene.updateMatrixWorld(true);
+const ray=(x)=>new Raycaster(new Vector3(x,1.65,2),new Vector3(0,0,-1),0,4).intersectObject(gate.scene,true).length;
+assert.equal(ray(0),0,'gallery clear walking aperture');assert.ok(ray(3.46)>0,'gallery pier is real geometry');gate.dispose();
 const pos=walkAssetRoom(SETS.bridge,0,2,0,-11);
 assert.ok(pos[1]>.29&&pos[1]<.46,'bridge collision stops at center console');
 const wall=walkAssetRoom(SETS.bridge,0,6,30,0);

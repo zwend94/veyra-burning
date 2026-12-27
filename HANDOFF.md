@@ -186,3 +186,7 @@ After the gate, create `tests/ground.cjs` using ordinary driving/walking input: 
 ### Mobile UX refinement checkpoint (separate branch)
 
 `fix/mobile-ux-refinement` from `fd85fee` contains UI/input/settings and test-harness changes only. No campaign-system, rendering asset or graphics-pipeline changes. See the mobile UX entry in [QA_REPORT.md](QA_REPORT.md) for the 40/40 deterministic result and exact remaining browser/hardware checks. The old direct New game button is intentionally removed; tests that need Halden use the real Begin story then explicit skip path. The cinematic Phase II worker is independent; preserve the sole entry and pause/skip/checkpoint contracts when integrating. No merge or deployment authorized.
+
+## Independent modular asset supply (Zenith and metro)
+
+Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merged #77 plus the owner’s changelog-only update). Eleven actual original GLBs with compact profile, sources, measured bounds and credits; three isolated walkable showroom demonstrations and deterministic tests. [Exact IDs, dimensions, collision and integration examples](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md). Zenith/urban gameplay remains under its respective workers; adopt these IDs after merging or stacking the asset dependency, retain fallbacks, keep scene collision and release logic unchanged. No merge/deploy authorized. Browser/hardware acceptance outstanding.

@@ -54,13 +54,13 @@ for(const [id,row] of Object.entries(added)){
   const min=round(bounds.min),max=round(bounds.max);
   assets.push({id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
     creator:'Veyra Burning contributors',license:'Apache-2.0',attribution:'Project LICENSE applies; no separate third-party credit.',
-    source:row.source,sourceUrl:'https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source,
+    source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
     bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
     boundsM:[min,max],animations:a.animations.map(c=>c.name),
     collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
     lod:row.lod??'single level',
     optimization:'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
-    status:'rendered in the workbench with software WebGL; physical-device acceptance pending'});
+    status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'});
   a.dispose();
 }
 const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);
