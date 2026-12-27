@@ -1,5 +1,11 @@
 # QA report
 
+## Chandra playable fourth-planet checkpoint
+
+- Reconciled `feature/chandra-development` to owner-approved main `f9e8b50` (#79–82). `node tests/suite.cjs --tier=1 node- --json`: **46/46 passed**, 65.350 s, zero failed/uncompleted/timed-out attempts, no baseline change. Prior 46-check run also passed before the final regional/asset additions.
+- New `node tests/chandra.mjs` (2.723 s in final suite): real planetary/orbit registration and recovery IDs, formatted save round trip with legacy flags intact, physical `moveBody` paths through both capital interiors and each authored regional road/hall, distinct scoped political branches and reward-once checks, local property and shared commerce, repeatable service and two-copy diplomacy delivery, physical station floors and clear receipt desk, actual four GLB leases mounted and late release on unload. Static authored geometry: surface 43,168 triangles / 5 draws, station 33,916 triangles / 6 draws (not full-frame/GPU/heap measurements). Existing mobile budgets unchanged.
+- Attempted `node tests/chandra.cjs`: Playwright could not find its Chromium or fallback Chrome executable at `/opt/google/chrome/chrome`; no installation attempts or fake screenshots. New browser smoke and phone variant recorded but unverified; full natural-input planetary play, screenshots and hardware ceilings remain open. See [Chandra acceptance and remaining scope](docs/CHANDRA.md#validation-and-continuation). No merge/deploy authorization.
+
 ## Four-PR release integration (2026-12-27)
 
 - Owner approved ordered squash merges #79, #80, #81, #82. Tested exact combined implementation tree `c2d4cb8b5caf7de31977b2ddedc73416aeafdb46` on original main `efb7078`, with conflicts limited to additive documentation. `node tests/suite.cjs --tier=1 node- --json`: **45/45 passed** in 66.279s; zero failed, incomplete, timed-out attempts or baseline updates. Final release metadata is documentation-only. This corroborates the independent branch regression results below.
