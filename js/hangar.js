@@ -14,6 +14,8 @@ import { ownedShips, ownsShip, vehicleRoster } from './vehicle-state.js';
 import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
+import { CAPITAL_HULLS } from './capital-catalog.js';
+import { CAPITAL_AVAILABLE, capitalOffer, capitalYard } from './capital-state.js';
 
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
@@ -215,6 +217,23 @@ export function openHangar(tab = 'fleet') {
         audio.sfx('buy'); unlock(k); view.sel = k; G.api.save(); ui.toast(`${VEH[k].name} bought. Fly it from the Fleet page.`, 'good'); draw();
       });
       buy.disabled = !offer.ok;
+    }
+    if (capitalYard(pl) && !G.prologueActive) {
+      $('h3','',body,'Capital vessels');
+      $('p','note',body,'The corvette remains in your private orbital berth. Find it on the chart; approach and dock normally in your current spacecraft.');
+      for (const id of CAPITAL_AVAILABLE) {
+        const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
+        $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
+        $('p','',card,d.role);$('small','',card,d.deck+' • fixed Veyra berth');
+        if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
+        const b=button(card,offer.owned?'Owned':'Purchase corvette','btn small','buy-capital-'+id,()=>{
+          if(b.disabled)return;
+          const result=G.api.buyCapital?.(id,pl);
+          if(!result?.ok){audio.sfx('deny');ui.toast(result?.why||'Capital berth unavailable.','info');draw();return;}
+          audio.sfx('buy');G.api.save();ui.toast(d.name+' purchased. Its berth is on your orbital chart.','good');draw();
+        });
+        b.disabled=!offer.ok;
+      }
     }
   }
   function garage() {

@@ -7,6 +7,8 @@ import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR } from './space.js';
+import { createCapitalFacility } from './capital-facility.js';
+import { CAPITAL_HOME_ZONE, CAPITAL_BERTH } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
@@ -199,12 +201,14 @@ const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet')});
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
 G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
 const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
+  buyCapital: (id, facility) => ownedCapital.purchase(id,facility),
   spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
@@ -287,6 +291,7 @@ function setZone(z) {
     zoneFor(G.zone)?.unload?.();
   }
   G.zone = z;
+  ownedCapital.sync(z);
   if(z==='city')ensureSurfaceRoads();
   const activeRoot = zoneRoot(z);
   if (!activeRoot.parent) scene.add(activeRoot);
@@ -303,6 +308,8 @@ function setZone(z) {
 }
 function spawnAt(id, savedZone) {
   campaignFilm.cancel();
+  // Owned orbital recovery must restore the berth before resolving lastZone.
+  if(id===CAPITAL_BERTH && (savedZone==null||savedZone===CAPITAL_HOME_ZONE)) ownedCapital.sync(CAPITAL_HOME_ZONE);
   G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }

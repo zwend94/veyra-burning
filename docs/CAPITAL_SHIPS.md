@@ -21,7 +21,7 @@ Owner-approved 2026-12-27, start main `e2c1df7`. This is a parallel expansion of
 Each entry has a distinct intended silhouette, fictional handling profile, capacity, operating cost, maker, role and deck plan. The registry does not imply a real-time handling implementation, rendered model or playable interior. Only verified runtime entries may be sold.
 
 ## Delivery sequence and acceptance
-1. A — Catalogue, continuity, asset audit/spec. 
+1. A — Catalogue, continuity, asset audit/spec.
 2. B — Shared purchase and optional state, validated docking/recovery; exactly one loaded capital facility at once. Separate active small-craft identity, condition, fittings and cargo; preserve normal interplanetary routes, continue and respawn.
 3. C — Sentinel, Wayfarer, Bastion playable exteriors and usable rooms/hangar as the first vertical slice; only then expand catalogue sales. Ensure legal approaches and pedestrian routes. Test ordinary inputs, not just fixtures.
 4. D–F — Frigates/cruisers, then carrier hangar management, then dreadnought endgame progression. Class-specific visual interiors and practical trade-offs; never merely recolor. Operating costs remain fictional and transparent; no offline penalties.
@@ -29,5 +29,7 @@ Each entry has a distinct intended silhouette, fictional handling profile, capac
 6. H — Actual desktop/mobile/gamepad input, exterior/interior/hangar screenshots, save migration, resource lifecycle and unchanged thresholds (including physical hardware where required). Keep Vercel preview/quota status distinct from acceptance.
 
 ## Ledger
-- Phase A: source registry and spec checkpoint, 15 designs; no claim of functioning capital ownership or actual ship travel.
-- Phases B–H: pending. Next: implement validated optional ownership record and a real mounted corvette facility using shared docking and hangar UI. Verify duplicate-safe purchase and round-trip exact Format-2 saves; do not advertise unavailable models.
+- Phase A: source registry and spec checkpoint, 15 designs.
+- Phase B / first Phase C slice: Sentinel only. Cinder Dock and Zenith shipyard offer the 150,000 cr purchase and retain the ordinary active small craft, fittings, cargo and wear. Purchase mounts one private corvette at a reserved Veyra orbital approach; normal chart, dock computer, pad, walking, bridge and hangar interactions use the existing world. Format-2 optional capitalFleet records restore the berth before saved-place lookup; leaving Veyra orbit unmounts geometry/handles, returning remounts. No upkeep debits or capital propulsion yet; a fixed berth is not mobile headquarters.
+- Source test `node tests/capital-fleet.mjs` passed purchase-once, unavailable/insufficient-credit rejection, actual generated geometry, walkable axial deck/clear approach, chart/dock authorization, exact scoped save round trip, repeated mount and disposal. This is not natural desktop/mobile input, rendered appearance, physical-device budget or complete class acceptance.
+- Remaining: natural input purchase/board/depart/reload evidence; Wayfarer and Bastion; all 12 larger designs; active vessel transfer and capital travel, alternate orbital locations, repairs and warehousing, operating costs, crew/interior expansion and every outstanding Phase D–H condition. Do not sell incomplete models.

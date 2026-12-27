@@ -1,3 +1,4 @@
+import { cleanCapitalFleet } from './capital-state.js';
 import { cleanSimRecords } from './zenith-sim.js';
 import { cleanElyndra } from './elyndra-data.js';
 // Three save slots in localStorage, format 2: reading, checking, backups and recovery. Pure logic, no engine imports; main.js says what a save holds.
@@ -98,6 +99,7 @@ export function upgrade(o, ships) {
   }
   if (plain(s.flags?.ug)) s.flags.ug = cleanUndergroundContinuation(s.flags.ug);
   if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
+  if (s.flags && Object.hasOwn(s.flags, 'capitalFleet')) s.flags.capitalFleet = cleanCapitalFleet(s.flags.capitalFleet);
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.
   const localStep = (record, max, choices) => {

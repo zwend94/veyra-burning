@@ -236,6 +236,20 @@ function buildDock(S, fy, oz, P, kind) {
     for (const z of [-106, -98, -90]) for (const y of [0, 2]) { solid(-22, -18, y + 0.5, y + 0.9, z - 1.6, z + 1.6, dk); vis(-20, y + 1.02, z, 3.6, 0.24, 2.8, pick([C.teal, C.oxblood, C.sand], r)); vis(-21.3, y + 1.3, z, 0.8, 0.3, 2.2, C.cream); }
     for (const s of [-1, 1]) for (const x of [-3, 0, 3]) figures(x, -96 + s * 6.2, C.kinTrim);
     spot('varro', 0, -104, 0); spot('deke', -12, -84, HALF); spot('quartermaster', 16, -87, -HALF); spot('brief', 0, -86, Math.PI);
+  } else if (kind === 'owned-sentinel') {
+    // A compact owner-operated corvette: open bridge, communal seats,
+    // bunk alcove and a maintenance bench. Keep the axial corridor clear.
+    console_(-13,-95,5,2.4); console_(14,-96,5,2.4);
+    for (const z of [-103,-89]) {
+      solid(-21,-17,0,.72,z-2,z+2,C.steel);
+      vis(-19,.88,z,3.8,.28,3.8,C.teal);
+      vis(-20.35,1.07,z,1,.14,3.3,C.cream);
+    }
+    solid(15,21,0,1.15,-88,-82,P.b); vis(18,1.22,-85,5.8,.14,5.8,P.t);
+    solid(8,13,0,.75,-108,-104,P.c); vis(10.5,.9,-106,4.8,.28,3.8,C.sand);
+    glow(0,.045,-92,2,.03,28,accent,1.1);
+    // Shared hangar/fleet interaction is mounted by capital-facility.js.
+    // No named cast or duplicate NPC mission IDs are registered here.
   } else if (kind === 'tender' || kind === 'lighter') {
     // Plain working cargo room: tanks, bench and stripped-out control panels,
     // with the central lane clear from the hangar to the blast doors.
@@ -794,8 +808,68 @@ function lighter() {
   return S.out(220, dock);
 }
 
-const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter };
-export function buildCapital(type) { return BUILD[type](); }
+// Original split-keel Sentinel corvette. A standard dock core is wrapped
+// with two elevated hull spines and a low forward bridge; no solid shell
+// crosses the aft approach, hangar, central corridor or rooms.
+function ownedSentinel() {
+  const S = new Ship(831,0), P = { a:0x536e75,b:0x93a3a4,c:0x373e46,t:0xb58b54,g:0x5ddacd,win:[0xcde7df,0xffcd8b] };
+  const dock = buildDock(S,0,30,P,'owned-sentinel');
+  for (const x of [-38,38]) {
+    S.solid(x,36,-36,27,13,138,P.a);
+    S.taper(x,36,-112,27,13,26,.48,.55,P.b);
+    S.col(x,36,-112,21,13,26);
+    S.solid(x,35,35,29,12,38,P.c);
+    S.greeble('y',42.5,-98,45,x-11,x+11,35,5,1.6,[P.a,P.b,P.c]);
+    S.zcyl(x,-11,25,9,12,70,P.c,{seg:12});
+    S.col(x,-11,25,18,18,70);
+    S.tor(x,-11,60,12,.75,P.t,{seg:24,rs:4,glow:1.4});
+    S.bar([x,43,-70],[x,43,28],.7,P.g,{glow:1.3});
+  }
+  S.solid(0,25,-102,48,12,35,P.b);
+  S.windows('-z',-119.6,-19,19,22,27,3,3,.9,P.win,1.8,1.2);
+  S.solid(0,34,-64,44,8,12,P.c);
+  S.solid(0,36,22,43,8,13,P.a);
+  S.mast(0,39,-65,14,1,P.g);
+  return S.out(210,dock);
+}
+const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel };
+// Capital hulls are immutable in local coordinates; destruction animates their
+// groups, not their vertices. Keep every geometry/attribute and tint independent
+// for GPU disposal and appearance, but share byte-identical CPU position/normal
+// backing arrays for repeated classes. Weak references retain no unused hull.
+const hullArrays = new Map();
+function shareHullArrays(type, model) {
+  if (typeof WeakRef !== 'function') return;
+  let slots = hullArrays.get(type);
+  if (!slots) hullArrays.set(type, slots = new Map());
+  for (const part of ['fore', 'aft', 'spin']) {
+    let i = 0;
+    model[part]?.traverse(mesh => {
+      if (!mesh.geometry) return;
+      const slot = i++;
+      for (const name of ['position', 'normal']) {
+        const attribute = mesh.geometry.getAttribute(name), array = attribute?.array;
+        if (!(array instanceof Float32Array)) continue;
+        const key = part + ':' + slot + ':' + name;
+        const prior = slots.get(key)?.deref();
+        if (prior?.length === array.length) {
+          // Bit comparison preserves every vertex and signed zero exactly.
+          const a = new Uint32Array(array.buffer, array.byteOffset, array.length);
+          const b = new Uint32Array(prior.buffer, prior.byteOffset, prior.length);
+          let j = 0;
+          while (j < a.length && a[j] === b[j]) j++;
+          if (j === a.length) { attribute.array = prior; continue; }
+        }
+        slots.set(key, new WeakRef(array));
+      }
+    });
+  }
+}
+export function buildCapital(type) {
+  const model = BUILD[type]();
+  shareHullArrays(type, model);
+  return model;
+}
 
 // ---------------------------------------------------------------- asteroids
 export function asteroidGeos() {
