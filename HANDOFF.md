@@ -468,3 +468,7 @@ mandatory Sentry configuration, and #120 SHA-pinned diagnostic evidence.
 Strict heap, desktop budget, live loop and desktop Zenith acceptance remain red.
 Parallel work frozen; preserve #114/#115 independently, close diagnostic PRs
 only when evidence is durably retained. Root owns next verification and release.
+
+
+### Coordinator checkpoint: capital buffer retention
+The sole release coordinator added exact CPU position/normal array sharing in capital builders. All 19 fixture models preserve bytes, dock/collision metadata and independent tint/geometry disposal; 23.59 MiB less unique backing storage in the Node fixture. The source PR remains draft pending the unchanged full browser budget and release verification. Do not merge review-only combined evidence branches; use the source branch after verification.

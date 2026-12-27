@@ -1236,3 +1236,7 @@ Permanent #108 fixture/workflow changes exclude #113's already merged source
 paths. Local four CI fixtures, static 191-module checker, changed test syntax
 and unchanged baseline checks passed. No mandatory branch checks activated,
 no CI gate green claim, no production deploy.
+
+
+### Release coordinator – exact capital hull buffer reuse (2026-12-27)
+Prior integrated runtime tree `8bda301b955e0800fadb7f3e49149f4dafab30a4` (all four frozen implementation branches) passed 59/59 Tier 1 jobs, 193 module checks and the standalone Sentry configuration test. The new change shares only byte-identical immutable position and normal CPU arrays among repeated capital classes; distinct Three.js attribute wrappers, geometry objects, tint arrays and group transforms remain independent. The 19-model boot-equivalent fixture retained 73.57 → 49.98 MiB (23.59 MiB saved), with all pre/post model geometry, color, collision and docking SHA-256 digests identical. Focused `node tests/orbit-facilities.mjs` and `node tests/orbital-expansion.mjs` passed in the combined runtime checkout. Actual unchanged software-browser phone/desktop budgets still require rerun; this Node buffer measurement is not browser heap acceptance. No thresholds or baseline changes.
