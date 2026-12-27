@@ -1,5 +1,10 @@
 # Veyra release and development handoff
 
+## Four-world parity final bounded route checkpoint — draft #114 (2026-12-27 18:34 UTC)
+
+- Exact runtime `c090731006a9aa1c5b9c9f840ffa95f47b849f7e`, tree `f13ecabfa7c2be27f4249c44f8301debd40752f9`: Southern Public Promenade Tessivar–Quiet Isle is 634 m vs 799 m via Glassmere (21% shorter). North Aulren–Silverfall remains 740 m, 38% shorter. Both are continuous mitered paved links on the shared terrain, named map waypoints (no taxi), same road draw group. Actual shared runabout drive in **both directions on both paths**, specific route deviation <6.5m, sampled paved walking lanes, all prior road/pad/mission/commerce/save/asset/orbital checks: `node tests/habes.mjs` pass, 25 shell draws/68,248 triangles/450 colliders under unchanged budget. `node tests/asset-places.mjs` passed existing registered model placements, collision, lazy mount/release/refusal and orbit scenery.
+- Reconcile now-current main `586a4cfa3680c26de3afdaebe13371c846f849da` (#113 canonical Marsh name/test; root's exact hosted opening 4/4, distinct scope), only js/main.js and tests/opening-choice.cjs changed upstream; no overlap with parity source. Preserve both prior exact 59/59 deterministic results, latest at fc802c2, and latest focused road tests; no third full suite. Final reconciled-tree syntax/static check pending. #114 stays draft; not a claim of release readiness, complete planetary parity, actual visuals or hardware acceptance.
+
 ## Four-world parity route checkpoint — draft #114 (2026-12-27 18:29 UTC)
 
 - Exact all-suite checkpoint `fc802c2f071e878c40347d1bbfbe3a58533850e4`, tree `94712d28f1e85333179a554a667f68188ea56626`: `VB_JOBS=1 node tests/suite.cjs --tier=1 node- --json` **59/59 pass**, exit 0, 390955 ms, zero failed, uncompleted, timed-out or unavailable jobs, no baseline changes. Standalone `node tests/sentry-config.cjs` passed. Supersedes previous all-suite in tested scope; includes all four local civilian profiles and six Elyndra region populations.
