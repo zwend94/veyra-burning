@@ -20,7 +20,7 @@ export const DISTRICTS = [
 import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
 import { LOOKS } from './looks.js';
-import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
+import { indexFacade, createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
 
 const PI = Math.PI, H = PI / 2;
 const quad = new THREE.PlaneGeometry(1, 1).toNonIndexed();
@@ -129,6 +129,11 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const W = frame(0, 0);
   // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
   function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3 }); group.add(b); group.userData.detail = b.userData.detail;
+    if (id === "halden") b.traverse(m => {
+      if (!m.isMesh) return;
+      if (m.material.isMeshBasicMaterial) m.geometry.deleteAttribute("normal");
+      indexFacade(m.geometry);
+    });
     if (U) { const s = signMesh(look, U.signs), p = poolMesh(look, U.pools); group.add(s, p); signs.push(s, p); }
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 

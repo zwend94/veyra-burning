@@ -252,3 +252,38 @@ export function poolMesh(look, list) {
   }));
   m.renderOrder = 1; return m;
 }
+
+// Static district batches are mostly adjacent triangle pairs. Share identical
+// corners locally, preserving seams, normal breaks, face order and colours.
+// No coordinate rounding or district-sized string-key lookup table.
+export function indexFacade(g) {
+  if (g.index || g.attributes.position.count < 1024) return;
+  const attrs = Object.values(g.attributes), pos = g.attributes.position.array;
+  const count = pos.length / 3, Index = count > 65535 ? Uint32Array : Uint16Array;
+  const indices = new Index(count);
+  let used = 0;
+  function same(i, j) {
+    if (pos[i*3] !== pos[j*3] || pos[i*3+1] !== pos[j*3+1] || pos[i*3+2] !== pos[j*3+2]) return false;
+    for (const {array, itemSize} of attrs) {
+      for (let a = i*itemSize, b = j*itemSize; a < (i+1)*itemSize; a++, b++)
+        if (array[a] !== array[b]) return false;
+    }
+    return true;
+  }
+  for (let i = 0; i < count; i++) {
+    let j = i - 1;
+    while (j >= 0 && i - j <= 5 && !same(i, j)) j--;
+    indices[i] = j >= 0 && i - j <= 5 ? indices[j] : used++;
+  }
+  const stride = attrs.reduce((n,a) => n + a.itemSize * a.array.BYTES_PER_ELEMENT, 0);
+  if ((count - used) * stride <= indices.byteLength) return;
+  for (const [key, attr] of Object.entries(g.attributes)) {
+    const {array, itemSize, normalized} = attr, packed = new array.constructor(used * itemSize);
+    for (let i = 0; i < count; i++) {
+      const offset = indices[i] * itemSize;
+      for (let k = 0; k < itemSize; k++) packed[offset+k] = array[i*itemSize+k];
+    }
+    g.setAttribute(key, new THREE.BufferAttribute(packed, itemSize, normalized));
+  }
+  g.setIndex(new THREE.BufferAttribute(indices, 1));
+}
