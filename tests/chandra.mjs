@@ -58,7 +58,7 @@ assert.equal(alternate.chandra.response,'mediate');assert.equal(alternate.chandr
 assert.equal(G.credits,2400);
 press('Talk to Ione Kelt','archive');choose('Witness the independent review docket');assert.equal(G.flags.chandra.accountability,'review');assert.equal(G.credits,2570);
 press('Talk to Envoy Pel Orrun','embassy');choose('Carry two diplomatic copies');press('Talk to Delegate Sallin Tor','lakecrest');choose('Hand over the public reform copy');press('Talk to Researcher Yven Mell','orchard');choose('Hand over the public reform copy');press('Talk to Envoy Pel Orrun','embassy');choose('Submit the two acknowledged copies');assert.equal(G.flags.chandra.liaison,'done');assert.equal(G.credits,2950);
-press('Talk to Rill Venn','market');choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));
+press('Talk to Rill Venn','market');choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));press('Talk to Market steward','lakecrestMarket');choose('Browse provisions');assert.equal(shop,'chandra-lakecrest-market');assert.equal(merchant(shop).place,'chandra-lakecrest');
 press('Visit Votive residence','residence');choose('Buy apartment (900)');assert.equal(G.credits,2050);assert.equal(G.flags.chandra.residence,true);
 press('File a public service note','service');assert.equal(G.flags.chandra.service,'assigned');
 press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'sampled');press('File a public service note','service');assert.equal(G.flags.chandra.services,1);const paid=G.credits;
@@ -87,7 +87,7 @@ for(const road of REGIONAL_ROADS){
 }
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
 body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
-body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
+body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
 p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in

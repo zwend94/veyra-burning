@@ -132,6 +132,22 @@ export function buildChandraScene(){
     const y=height(x,z);block(x,y,z,4,.38,4,C.stone);
     for(let j=0;j<3;j++)K.sph(x-1.25+j*1.25,y+.85,z,.7,1.1,.7,C.leaf,{...flat,seg:6});
   }
+  // Lakecrest's lakeside residents have a real public provisions exchange
+  // off the passenger arrival route, with an inward-facing service counter.
+  const lx=372,lz=-205;
+  block(lx,0,lz,18,.10,20,C.ivory,false);
+  block(lx,0,lz-10,18,5.4,1,C.stone);
+  for(const s of [-1,1]){
+    block(lx+s*8.5,0,lz,1,5.4,20,C.ivory);
+    block(lx+s*6.5,0,lz+10,5,4.4,1,C.teal);
+    K.box(lx+s*8,3.5,lz,0.08,2.7,8,C.glass,flat);
+    block(lx+s*5,0,lz-4,3,1.1,5,C.bronze);
+    block(lx+s*5,1.1,lz-4,2.6,.2,4.6,C.teal,false);
+  }
+  block(lx,5.4,lz,20,.5,21,C.ivory);
+  K.box(lx,6.05,lz+9.5,17,.40,.65,C.bronze,flat);
+  K.box(lx,4.7,lz+10.6,6,.38,.12,C.rim,glow);
+  block(lx,0,lz-8,7,1.05,1,C.bronze);
   // Open philosophical academy and cultural court, away from existing
   // arrival lines; stone posts leave central paths and archive contacts clear.
   for(const [cx,cz] of [[-330,185],[325,-248]]){

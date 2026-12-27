@@ -7,7 +7,7 @@ export const SITES={
   arrival:[0,118], pad:[0,147], assembly:[0,-64], ministry:[-52,-19],
   archive:[52,-19], university:[-52,45], market:[52,45],
   embassy:[-110,-64], garden:[110,-64], residence:[110,45],
-  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248]
+  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248], lakecrestMarket:[372,-199]
 };
 export const VENUES=[
   ['Assembly of Tables',0,-79,65,40,19,'assembly'],
@@ -82,6 +82,7 @@ export const CHART=[
  ['chandra-academy-garden','Measure Garden','A quiet public garden for reflective practice.',SITES.academyGarden],
  ['chandra-academy-archive','Academy Archive','Preserved accounts, with no revelation of the Hush.',SITES.academyArchive],
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
+ ['chandra-lakecrest-market','Lakecrest public market','Passenger provisions and publicly listed goods.',SITES.lakecrestMarket],
   ...REMOTE.map(p=>[p.id,p.name,p.blurb,p.spawn]),
 ];
 // Idempotent optional local state; preserves shared ground records and unknown future keys.
