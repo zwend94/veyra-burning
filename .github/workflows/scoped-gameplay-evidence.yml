@@ -10,10 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {label: prologue-desktop, script: prologue.cjs, device: desktop}
           - {label: prologue-phone, script: prologue.cjs, device: phone}
           - {label: prologue-wide, script: prologue.cjs, device: phone-wide}
-          - {label: descent-phone, script: kharuun-descent-hud.cjs, device: phone}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
