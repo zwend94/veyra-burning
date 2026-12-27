@@ -5,13 +5,14 @@
 // happens only when something changes, never every frame. ui.map() opens it.
 // Conventions tests rely on (tests/map.cjs, shop.cjs, deeps.cjs, footings.cjs, kharuun.cjs, pilot.js): `.map .places li` rows with
 // one <b> name, an <em> distance and their buttons; `.map .filters button` with aria-pressed; `.chart` with data-marks.
+import { UI_THEME as T, uiAlpha as alpha } from './ui-theme.js';
 import { clamp } from './core.js';
 import * as M from './mapdata.js';
 
 const KMAX = { city: 6, kharuun: 5, space: .9 }, NEAR = { city: 300, kharuun: 650, space: 7000 };
-const COL = { bg: { city: '#140a0e', space: '#0b0912', kharuun: '#20140c' }, deck: 'rgba(120,132,136,.26)', deckHi: 'rgba(170,184,186,.36)', edge: 'rgba(255,233,207,.55)',
-  block: ['rgba(98,62,58,.85)', 'rgba(124,78,70,.92)', 'rgba(150,98,84,.96)'], path: 'rgba(255,233,207,.22)', tower: 'rgba(44,32,38,.6)', towerHi: 'rgba(60,44,52,.82)',
-  ember: '#ff7a3c', cream: '#ffe9cf', teal: '#5fd0c8', ink: '#160a0e', route: '#ffb347', enemy: '#b78aff' };
+const COL = { bg: { city: T.background, space: T.background, kharuun: T.surface }, deck: alpha(T.muted, .26), deckHi: alpha(T.text, .36), edge: alpha(T.text, .55),
+  block: [alpha(T.raised, .85), alpha(T.selected, .92), alpha(T.friendlyDark, .96)], path: alpha(T.text, .22), tower: alpha(T.surface, .6), towerHi: alpha(T.raised, .82),
+  selection: T.highlight, text: T.text, navigation: T.navigation, background: T.background, route: T.navigation, hostile: T.hostile };
 const MODES = { foot: 'On foot', fly: 'Flying', drive: 'Driving', auto: 'Autopilot', title: 'On foot' };
 
 export function mapScreen(o, kit) {
@@ -219,7 +220,7 @@ export function mapScreen(o, kit) {
     // ground
     x.fillStyle = COL.bg[kind] || COL.bg.city; x.fillRect(0, 0, w, h);
     if (!space && !city && groundCanvas()) { const g = geo.ground; x.imageSmoothingEnabled = true; x.globalAlpha = .9; x.drawImage(ground, X(g.x0), Y(g.z0), g.nx * g.step * k, g.nz * g.step * k); x.globalAlpha = 1; }
-    if (space) { x.fillStyle = 'rgba(255,233,207,.28)'; for (let i = 0; i < 180; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
+    if (space) { x.fillStyle = alpha(T.text, .28); for (let i = 0; i < 180; i++) x.fillRect((i * 137.508 * 7) % w, (i * 71.31 * 13) % h, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
     if (city) grid(x, w, h, k, X, Y);
     if (city && geo.towers && k > .035) { // the streamed city: footprints only, darker where a tower stands above the level shown
       const t = geo.towers(wx0, wz0, wx1, wz1), ref = layer === 'all' ? -Infinity : (LAY.find(l => l.id === layer)?.lo ?? -900);
@@ -227,64 +228,64 @@ export function mapScreen(o, kit) {
       if (t.pending && again < 40) { again++; setTimeout(() => s.el.isConnected && draw(), 30); } else if (!t.pending) again = 0;
     }
     if (space) spaceScene(x, k, X, Y);
-    if (!space && !city && geo.roads) { x.strokeStyle = 'rgba(232,196,140,.7)'; x.lineWidth = Math.max(1.2, 5 * k); x.setLineDash([]); for (const r of geo.roads) { x.beginPath(); r.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); } }
-    if (!space && !city && geo.mesas) for (const m of geo.mesas) { x.beginPath(); x.arc(X(m.x), Y(m.z), Math.max(2, m.r * k), 0, 7); x.fillStyle = 'rgba(110,62,40,.75)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke(); }
+    if (!space && !city && geo.roads) { x.strokeStyle = alpha(T.navigation, .7); x.lineWidth = Math.max(1.2, 5 * k); x.setLineDash([]); for (const r of geo.roads) { x.beginPath(); r.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); } }
+    if (!space && !city && geo.mesas) for (const m of geo.mesas) { x.beginPath(); x.arc(X(m.x), Y(m.z), Math.max(2, m.r * k), 0, 7); x.fillStyle = alpha(T.raised, .75); x.fill(); x.strokeStyle = alpha(T.text, .25); x.lineWidth = 1; x.stroke(); }
     // places: ghosts of other levels, then the level shown in full
     const areas = geo.areas || [];
     x.lineWidth = 1;
-    for (const a of areas) if (!onLayer(a)) { x.setLineDash([4, 4]); rect(a.geo.bounds, 'rgba(95,208,200,.04)', 'rgba(95,208,200,.22)'); x.setLineDash([]); }
+    for (const a of areas) if (!onLayer(a)) { x.setLineDash([4, 4]); rect(a.geo.bounds, alpha(T.navigation, .04), alpha(T.navigation, .22)); x.setLineDash([]); }
     for (const a of areas) if (onLayer(a)) placeShape(x, a, k, X, Y, rect);
-    if (city) for (const r of geo.roads || []) if (onLayer(r)||r.layers?.includes(layer)) { x.save(); x.strokeStyle = r.pedestrian?'#c8b888':'#6eaaa1'; x.lineWidth = 3; x.beginPath(); r.points.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b))); x.stroke(); x.restore(); }
+    if (city) for (const r of geo.roads || []) if (onLayer(r)||r.layers?.includes(layer)) { x.save(); x.strokeStyle = r.pedestrian?T.job:T.navigation; x.lineWidth = 3; x.beginPath(); r.points.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b))); x.stroke(); x.restore(); }
     // lifts, stairs and doors between levels
     const liftLabels = []; if (city && k > .06) for (const c of geo.conns || []) if (c.kind !== 'walk') conn(x, c, k, X, Y, liftLabels);
     if (city && k > .7) for (const d of geo.doors || []) if (onLayer(d)) { const px = X(d.x), py = Y(d.z); door(x, px, py); pts.push([px, py, { ...d, name: d.label, what: 'Entrance' }, 4]); }
     // the selected destination's walking route
     if (legs.length) { x.save(); x.strokeStyle = COL.route; x.lineWidth = 3; x.setLineDash([7, 5]); x.lineCap = 'round'; for (const l of legs) { x.beginPath(); l.pts.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); } x.restore(); }
     // enemies: faction facilities and posts
-    if (fl.enemies) for (const e of geo.enemies || []) { const px = X(e.x), py = Y(e.z), g = onLayer(e) ? 1 : .4; x.globalAlpha = g; x.fillStyle = COL.enemy; x.fillRect(px - 5, py - 5, 10, 10); x.strokeStyle = COL.ink; x.lineWidth = 2; x.strokeRect(px - 5, py - 5, 10, 10); x.globalAlpha = 1; pts.push([px, py, { ...e, name: e.label, what: 'Hostile' }, 4]); }
+    if (fl.enemies) for (const e of geo.enemies || []) { const px = X(e.x), py = Y(e.z), g = onLayer(e) ? 1 : .4; x.globalAlpha = g; x.fillStyle = COL.hostile; x.fillRect(px - 5, py - 5, 10, 10); x.strokeStyle = COL.background; x.lineWidth = 2; x.strokeRect(px - 5, py - 5, 10, 10); x.globalAlpha = 1; pts.push([px, py, { ...e, name: e.label, what: 'Hostile' }, 4]); }
     // labels gather here and are placed last, most important first
     const labels = [], lab = (px, py, text, pri, r, col) => { x.font = font(pri); labels.push({ x: px, y: py, w: x.measureText(text).width + 14, h: pri >= 60 ? 20 : 17, r, pri, text, col }); };
     for (const [px, py, t, col] of liftLabels) lab(px, py, t, 22, 10, col);
     // shops: dots, named when close or chosen
-    for (const p of vis) if (p.kind === 'shop') { const px = X(p.x), py = Y(p.z), on = p === sel || p === hover, g = onLayer(p) ? 1 : .45; x.globalAlpha = g; x.fillStyle = on ? COL.ember : '#ffb347'; x.beginPath(); x.arc(px, py, on ? 6 : 4, 0, 7); x.fill(); x.strokeStyle = COL.ink; x.lineWidth = 1.5; x.stroke(); x.globalAlpha = 1; pts.push([px, py, p, 3]); if (on || k > 1.6) lab(px, py, p.name, on ? 85 : 18, 9); }
+    for (const p of vis) if (p.kind === 'shop') { const px = X(p.x), py = Y(p.z), on = p === sel || p === hover, g = onLayer(p) ? 1 : .45; x.globalAlpha = g; x.fillStyle = on ? COL.selection : T.job; x.beginPath(); x.arc(px, py, on ? 6 : 4, 0, 7); x.fill(); x.strokeStyle = COL.background; x.lineWidth = 1.5; x.stroke(); x.globalAlpha = 1; pts.push([px, py, p, 3]); if (on || k > 1.6) lab(px, py, p.name, on ? 85 : 18, 9); }
     // places: a badge each; another level's are faded, with an arrow saying up or down
     for (const p of [...vis.filter(p => p.kind !== 'shop'), ...areas.filter(a => !a.row && fl.places)]) {
       const px = X(p.x), py = Y(p.z), on = p === sel || p === hover || (p.id && p.id === sel?.id), same = onLayer(p), nr = space ? 9 : clamp(60 * k, 8, 16);
       if (px < -60 || py < -60 || px > w + 60 || py > h + 60) continue;
       x.globalAlpha = same ? 1 : .5;
-      if (space) spaceBadge(x, p, px, py, on); else { cut(x, px, py, nr + 4); x.fillStyle = on ? 'rgba(255,122,60,.35)' : 'rgba(95,208,200,.18)'; x.fill(); cut(x, px, py, nr); x.fillStyle = on ? '#1f5a60' : (p.row === false ? '#1c1620' : '#2a141b'); x.fill(); x.strokeStyle = on ? COL.cream : 'rgba(95,208,200,.85)'; x.lineWidth = on ? 2 : 1.5; x.stroke(); }
+      if (space) spaceBadge(x, p, px, py, on); else { cut(x, px, py, nr + 4); x.fillStyle = on ? alpha(T.highlight, .35) : alpha(T.navigation, .18); x.fill(); cut(x, px, py, nr); x.fillStyle = on ? T.friendlyDark : (p.row === false ? T.surface : T.raised); x.fill(); x.strokeStyle = on ? COL.text : alpha(T.navigation, .85); x.lineWidth = on ? 2 : 1.5; x.stroke(); }
       if (!same || rel(p) !== 'same') arrow(x, px + nr + 3, py - nr - 1, rel(p));
       x.globalAlpha = 1; pts.push([px, py, p, nr]);
-      lab(px, py, p.name, on ? 90 : same ? 60 : 32, nr + 5, on ? COL.ember : same ? COL.cream : 'rgba(255,233,207,.6)');
+      lab(px, py, p.name, on ? 90 : same ? 60 : 32, nr + 5, on ? COL.selection : same ? COL.text : alpha(T.text, .6));
     }
     // objectives
     for (const m of vm) {
-      if (m.x == null) continue; const px = X(m.x), py = Y(m.z), col = BLIP[m.kind] || '#ffd36b', same = onLayer(m); x.globalAlpha = same ? 1 : .55;
+      if (m.x == null) continue; const px = X(m.x), py = Y(m.z), col = BLIP[m.kind] || T.job, same = onLayer(m); x.globalAlpha = same ? 1 : .55;
       x.globalAlpha *= m.active ? .3 : .16; x.fillStyle = col; x.beginPath(); x.arc(px, py, 13, 0, 7); x.fill(); x.globalAlpha = same ? 1 : .55;
-      x.fillStyle = col; x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.closePath(); x.fill(); x.strokeStyle = COL.ink; x.lineWidth = 2; x.stroke();
+      x.fillStyle = col; x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.closePath(); x.fill(); x.strokeStyle = COL.background; x.lineWidth = 2; x.stroke();
       const r = me && m.y != null ? M.relation(zone, me, { layer: m.layer || M.layerOf(zone, m.y), y: m.y }) : 'same'; if (r !== 'same') arrow(x, px + 10, py - 9, r);
       x.globalAlpha = 1; pts.push([px, py, { ...m, name: m.label, what: m.active ? 'Objective' : 'Job' }, 18]); if (m.label) lab(px, py, m.label, m.active ? 80 : 50, 12, col);
     }
-    if (geo.way) { const q = geo.way, px = X(q.x), py = Y(q.z); x.globalAlpha = onLayer(q) ? 1 : .55; x.strokeStyle = COL.cream; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py - 10); x.lineTo(px + 9, py); x.lineTo(px, py + 10); x.lineTo(px - 9, py); x.closePath(); x.stroke(); x.globalAlpha = 1; pts.push([px, py, { ...q, name: q.label, what: 'Your waypoint' }, 9]); lab(px, py, `Waypoint: ${q.label}`, 70, 13, COL.cream); }
-    if (sel && rows.has(sel) && sel.kind !== 'shop' && !space) { x.save(); x.shadowColor = COL.ember; x.shadowBlur = 12; x.strokeStyle = COL.ember; x.lineWidth = 2; cut(x, X(sel.x), Y(sel.z), clamp(60 * k, 8, 16) + 7); x.stroke(); x.restore(); }
+    if (geo.way) { const q = geo.way, px = X(q.x), py = Y(q.z); x.globalAlpha = onLayer(q) ? 1 : .55; x.strokeStyle = COL.text; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py - 10); x.lineTo(px + 9, py); x.lineTo(px, py + 10); x.lineTo(px - 9, py); x.closePath(); x.stroke(); x.globalAlpha = 1; pts.push([px, py, { ...q, name: q.label, what: 'Your waypoint' }, 9]); lab(px, py, `Waypoint: ${q.label}`, 70, 13, COL.text); }
+    if (sel && rows.has(sel) && sel.kind !== 'shop' && !space) { x.save(); x.shadowColor = COL.selection; x.shadowBlur = 5; x.strokeStyle = COL.selection; x.lineWidth = 2; cut(x, X(sel.x), Y(sel.z), clamp(60 * k, 8, 16) + 7); x.stroke(); x.restore(); }
     // you: always on top, with a label nothing covers
     const taken = [];
     if (me) {
       const px = X(me.x), py = Y(me.z), mine = onLayer(me), inView = px > I.l + 8 && px < w - I.r - 8 && py > I.t + 8 && py < h - I.b - 8;
       if (inView) {
-        x.save(); x.translate(px, py); x.globalAlpha = .22; x.fillStyle = COL.ember; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); x.globalAlpha = 1;
+        x.save(); x.translate(px, py); x.globalAlpha = .22; x.fillStyle = COL.navigation; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); x.globalAlpha = 1;
         x.rotate(-(player.heading || 0));
-        const cone = x.createRadialGradient ? x.createRadialGradient(0, 0, 4, 0, 0, 46) : null; if (cone) { cone.addColorStop(0, 'rgba(255,233,207,.42)'); cone.addColorStop(1, 'rgba(255,233,207,0)'); x.fillStyle = cone; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 46, -Math.PI / 2 - .5, -Math.PI / 2 + .5); x.closePath(); x.fill(); }
+        const cone = x.createRadialGradient ? x.createRadialGradient(0, 0, 4, 0, 0, 46) : null; if (cone) { cone.addColorStop(0, alpha(T.text, .42)); cone.addColorStop(1, alpha(T.text, 0)); x.fillStyle = cone; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 46, -Math.PI / 2 - .5, -Math.PI / 2 + .5); x.closePath(); x.fill(); }
         x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 10); x.lineTo(0, 5); x.lineTo(-10, 10); x.closePath();
-        x.lineWidth = 4; x.strokeStyle = COL.ink; x.stroke(); x.fillStyle = mine ? COL.cream : 'rgba(255,233,207,.25)'; x.fill(); x.lineWidth = 2; x.strokeStyle = COL.ember; x.stroke(); x.restore();
+        x.lineWidth = 4; x.strokeStyle = COL.background; x.stroke(); x.fillStyle = mine ? COL.text : alpha(T.text, .25); x.fill(); x.lineWidth = 2; x.strokeStyle = COL.navigation; x.stroke(); x.restore();
         const text = mine ? 'You are here' : `You, ${M.layerName(zone, me.layer)}`; x.font = font(100); const tw = x.measureText(text).width + 16, bx = clamp(px - tw / 2, I.l + 2, w - I.r - tw - 2), by = py - 44 < I.t + 2 ? py + 24 : py - 44;
         cv.dataset.you = `${Math.round(px)},${Math.round(py)}`;
-        pill(x, bx, by, tw, 22, COL.ember, COL.ink, text); taken.push([bx, by, bx + tw, by + 22], [px - 14, py - 14, px + 14, py + 14]); pts.push([px, py, { ...me, name: 'You', what: here.name || '' }, 10]);
+        pill(x, bx, by, tw, 22, COL.navigation, COL.background, text); taken.push([bx, by, bx + tw, by + 22], [px - 14, py - 14, px + 14, py + 14]); pts.push([px, py, { ...me, name: 'You', what: here.name || '' }, 10]);
       } else { // off the map: an arrow at the edge pointing back to you
         cv.dataset.you = 'off';
         const [cx, cy] = M.mid(w, h, I), a = Math.atan2(py - cy, px - cx), ex = clamp(cx + Math.cos(a) * w, I.l + 22, w - I.r - 22), ey = clamp(cy + Math.sin(a) * h, I.t + 22, h - I.b - 22);
-        x.save(); x.translate(ex, ey); x.rotate(a); x.beginPath(); x.moveTo(12, 0); x.lineTo(-8, -9); x.lineTo(-4, 0); x.lineTo(-8, 9); x.closePath(); x.fillStyle = COL.ember; x.fill(); x.strokeStyle = COL.ink; x.lineWidth = 2; x.stroke(); x.restore();
-        x.font = font(100); const tw = x.measureText('You').width + 12; pill(x, clamp(ex - tw / 2, I.l + 2, w - I.r - tw - 2), ey + (ey > h / 2 ? -34 : 14), tw, 20, COL.ember, COL.ink, 'You'); taken.push([ex - 20, ey - 34, ex + 20, ey + 34]);
+        x.save(); x.translate(ex, ey); x.rotate(a); x.beginPath(); x.moveTo(12, 0); x.lineTo(-8, -9); x.lineTo(-4, 0); x.lineTo(-8, 9); x.closePath(); x.fillStyle = COL.navigation; x.fill(); x.strokeStyle = COL.background; x.lineWidth = 2; x.stroke(); x.restore();
+        x.font = font(100); const tw = x.measureText('You').width + 12; pill(x, clamp(ex - tw / 2, I.l + 2, w - I.r - tw - 2), ey + (ey > h / 2 ? -34 : 14), tw, 20, COL.navigation, COL.background, 'You'); taken.push([ex - 20, ey - 34, ex + 20, ey + 34]);
       }
     }
     // compass and scale, inside the open part
@@ -292,40 +293,40 @@ export function mapScreen(o, kit) {
     scale(x, I.l + 16, h - I.b - 18, k, w - I.l - I.r);
     taken.push([w - I.r - 48, I.t + 6, w - I.r - 6, I.t + 50]);
     x.textBaseline = 'middle'; x.textAlign = 'center';
-    for (const L of M.placeLabels(labels, w, h, taken)) { const [a, b, c, d] = L.box; x.font = font(L.pri); x.beginPath(); rr(x, a, b, c - a, d - b, (d - b) / 2); x.fillStyle = 'rgba(12,5,8,.84)'; x.fill(); x.strokeStyle = L.pri >= 85 ? 'rgba(255,122,60,.7)' : 'rgba(255,233,207,.16)'; x.lineWidth = 1; x.stroke(); x.fillStyle = L.col || COL.cream; x.fillText(L.text, (a + c) / 2, (b + d) / 2 + 1); }
+    for (const L of M.placeLabels(labels, w, h, taken)) { const [a, b, c, d] = L.box; x.font = font(L.pri); x.beginPath(); rr(x, a, b, c - a, d - b, (d - b) / 2); x.fillStyle = alpha(T.background, .84); x.fill(); x.strokeStyle = L.pri >= 85 ? alpha(T.highlight, .7) : alpha(T.text, .16); x.lineWidth = 1; x.stroke(); x.fillStyle = L.col || COL.text; x.fillText(L.text, (a + c) / 2, (b + d) / 2 + 1); }
   }
 
   function placeShape(x, a, k, X, Y, rect) {
     const g = a.geo; if (!g) return;
     x.setLineDash([]); x.lineWidth = 1;
-    if (k < .05) { rect(g.bounds, 'rgba(95,208,200,.10)', 'rgba(95,208,200,.45)'); return; }
+    if (k < .05) { rect(g.bounds, alpha(T.navigation, .10), alpha(T.navigation, .45)); return; }
     for (const d of g.decks) rect(d, d[4] > -.6 ? COL.deckHi : COL.deck);
     if (k > .12) for (const b of g.blocks) { if ((b[2] - b[0]) * k < .8 && (b[3] - b[1]) * k < .8) continue; rect(b, COL.block[b[4] > 14 ? 2 : b[4] > 4 ? 1 : 0]); }
-    rect(g.bounds, null, 'rgba(95,208,200,.5)');
-    if (k > .1) for (const [px, pz] of g.pads) { const sx = X(px), sy = Y(pz), r = Math.max(4, 9 * k); x.beginPath(); x.arc(sx, sy, r, 0, 7); x.strokeStyle = 'rgba(255,211,107,.85)'; x.lineWidth = 1.5; x.stroke(); if (r > 6) { x.font = '700 10px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,211,107,.9)'; x.fillText('PAD', sx, sy + 1); } pts.push([sx, sy, { x: px, z: pz, y: a.y, layer: a.layer, name: `Landing pad, ${a.name}`, what: 'Pad' }, r]); }
+    rect(g.bounds, null, alpha(T.navigation, .5));
+    if (k > .1) for (const [px, pz] of g.pads) { const sx = X(px), sy = Y(pz), r = Math.max(4, 9 * k); x.beginPath(); x.arc(sx, sy, r, 0, 7); x.strokeStyle = alpha(T.job, .85); x.lineWidth = 1.5; x.stroke(); if (r > 6) { x.font = '700 10px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = alpha(T.job, .9); x.fillText('PAD', sx, sy + 1); } pts.push([sx, sy, { x: px, z: pz, y: a.y, layer: a.layer, name: `Landing pad, ${a.name}`, what: 'Pad' }, r]); }
   }
   function conn(x, c, k, X, Y, liftLabels) {
-    const ends = [c.a, c.b], col = c.color != null ? '#' + c.color.toString(16).padStart(6, '0') : COL.cream;
+    const ends = [c.a, c.b], col = c.color != null ? '#' + c.color.toString(16).padStart(6, '0') : COL.text;
     const lay = e => M.layerOf(zone, (e.place && (geo.areas || []).find(a => a.id === e.place)?.y) ?? e.y), vis = ends.map(e => layer === 'all' || lay(e) === layer);
     if (!vis[0] && !vis[1]) return;
     ends.forEach((e, i) => {
       if (!vis[i]) return; const o = ends[1 - i], dir = o.y > e.y + 2 ? 'above' : o.y < e.y - 2 ? 'below' : 'same', px = X(e.x), py = Y(e.z), r = k > .5 ? 8 : 6;
-      x.beginPath(); rr(x, px - r, py - r, r * 2, r * 2, 3); x.fillStyle = COL.ink; x.fill(); x.strokeStyle = col; x.lineWidth = 2; x.stroke(); arrow(x, px, py, dir, col, r * .9);
+      x.beginPath(); rr(x, px - r, py - r, r * 2, r * 2, 3); x.fillStyle = COL.background; x.fill(); x.strokeStyle = col; x.lineWidth = 2; x.stroke(); arrow(x, px, py, dir, col, r * .9);
       pts.push([px, py, { x: e.x, y: e.y, z: e.z, layer: lay(e), name: e.label || (c.kind === 'stair' ? 'Stair' : 'Lift'), what: c.kind === 'stair' ? 'Stair' : 'Lift' }, r]);
       if (k > 1.3 && e.label) liftLabels.push([px, py, e.label, col]);
     });
   }
   function spaceScene(x, k, X, Y) {
     const sp = geo.space || {};
-    for (const b of sp.bodies || []) { const px = X(b.x), py = Y(b.z), r = Math.max(10, b.r * k); const g = x.createRadialGradient ? x.createRadialGradient(px, py, r * .2, px, py, r) : null; if (g) { g.addColorStop(0, b.color || 'rgba(255,160,102,.35)'); g.addColorStop(1, 'rgba(255,160,102,0)'); x.fillStyle = g; } else x.fillStyle = 'rgba(255,160,102,.2)'; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,233,207,.25)'; x.lineWidth = 1; x.stroke(); }
-    if (sp.belt) { x.strokeStyle = 'rgba(168,152,138,.35)'; x.lineWidth = Math.max(2, sp.belt.w * k); x.beginPath(); x.arc(X(sp.belt.x), Y(sp.belt.z), sp.belt.r * k, 0, 7); x.stroke(); }
+    for (const b of sp.bodies || []) { const px = X(b.x), py = Y(b.z), r = Math.max(10, b.r * k); const g = x.createRadialGradient ? x.createRadialGradient(px, py, r * .2, px, py, r) : null; if (g) { g.addColorStop(0, b.color || alpha(T.highlight, .35)); g.addColorStop(1, alpha(T.highlight, 0)); x.fillStyle = g; } else x.fillStyle = alpha(T.highlight, .2); x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.strokeStyle = alpha(T.text, .25); x.lineWidth = 1; x.stroke(); }
+    if (sp.belt) { x.strokeStyle = alpha(T.muted, .35); x.lineWidth = Math.max(2, sp.belt.w * k); x.beginPath(); x.arc(X(sp.belt.x), Y(sp.belt.z), sp.belt.r * k, 0, 7); x.stroke(); }
     x.lineWidth = 1.2; x.setLineDash([6, 6]);
-    x.strokeStyle = 'rgba(95,208,200,.45)'; for (const l of sp.lanes || []) { x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); }
-    if (fl.enemies) { x.strokeStyle = 'rgba(183,138,255,.5)'; for (const l of sp.patrols || []) { x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.closePath(); x.stroke(); } }
+    x.strokeStyle = alpha(T.navigation, .45); for (const l of sp.lanes || []) { x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); }
+    if (fl.enemies) { x.strokeStyle = alpha(T.hostile, .5); for (const l of sp.patrols || []) { x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.closePath(); x.stroke(); } }
     x.setLineDash([]);
-    if (sp.spindle) { const px = X(sp.spindle.x), py = Y(sp.spindle.z); x.strokeStyle = COL.cream; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 6, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px, py - 11); x.lineTo(px, py + 11); x.stroke(); pts.push([px, py, { x: sp.spindle.x, z: sp.spindle.z, y: sp.spindle.y, name: 'The Spindle', what: 'Space elevator', blurb: 'The space elevator. Lifters climb it from the upper air.' }, 6]); }
+    if (sp.spindle) { const px = X(sp.spindle.x), py = Y(sp.spindle.z); x.strokeStyle = COL.text; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 6, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px, py - 11); x.lineTo(px, py + 11); x.stroke(); pts.push([px, py, { x: sp.spindle.x, z: sp.spindle.z, y: sp.spindle.y, name: 'The Spindle', what: 'Space elevator', blurb: 'The space elevator. Lifters climb it from the upper air.' }, 6]); }
   }
-  function spaceBadge(x, p, px, py, on) { x.fillStyle = on ? COL.ember : BLIP[p.kind] || COL.teal; x.beginPath(); if (p.kind === 'enemy' || p.ship) { x.moveTo(px - 11, py); x.lineTo(px - 4, py - 6); x.lineTo(px + 11, py); x.lineTo(px - 4, py + 6); } else { x.moveTo(px, py - 8); x.lineTo(px + 8, py); x.lineTo(px, py + 8); x.lineTo(px - 8, py); } x.closePath(); x.fill(); x.strokeStyle = COL.ink; x.lineWidth = 2; x.stroke(); }
+  function spaceBadge(x, p, px, py, on) { x.fillStyle = p.kind === 'enemy' || p.kind === 'hostile' ? COL.hostile : on ? COL.selection : BLIP[p.kind] || COL.navigation; x.beginPath(); if (p.kind === 'enemy' || p.ship) { x.moveTo(px - 11, py); x.lineTo(px - 4, py - 6); x.lineTo(px + 11, py); x.lineTo(px - 4, py + 6); } else { x.moveTo(px, py - 8); x.lineTo(px + 8, py); x.lineTo(px, py + 8); x.lineTo(px - 8, py); } x.closePath(); x.fill(); x.strokeStyle = COL.background; x.lineWidth = 2; x.stroke(); }
 
   addEventListener('resize', onResize); function onResize() { layout(); }
   s.dispose = () => removeEventListener('resize', onResize);
@@ -337,23 +338,23 @@ export function mapScreen(o, kit) {
 const font = pri => pri >= 85 ? '700 14px "Saira Condensed","Arial Narrow",sans-serif' : pri >= 50 ? '600 14px "Saira Condensed","Arial Narrow",sans-serif' : '600 12px "Saira Condensed","Arial Narrow",sans-serif';
 function rr(x, a, b, w, h, r) { if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
 function cut(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); }
-function pill(x, a, b, w, h, bg, fg, text) { x.beginPath(); rr(x, a, b, w, h, h / 2); x.fillStyle = bg; x.fill(); x.strokeStyle = 'rgba(22,10,14,.9)'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, a + w / 2, b + h / 2 + 1); }
+function pill(x, a, b, w, h, bg, fg, text) { x.beginPath(); rr(x, a, b, w, h, h / 2); x.fillStyle = bg; x.fill(); x.strokeStyle = alpha(T.background, .9); x.lineWidth = 1.5; x.stroke(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, a + w / 2, b + h / 2 + 1); }
 // a small triangle: up for above you, down for below
-function arrow(x, px, py, dir, col = '#ffe9cf', r = 5) { if (dir === 'same') { x.fillStyle = col; x.fillRect(px - r * .5, py - 1, r, 2); return; } const s = dir === 'above' ? -1 : 1; x.beginPath(); x.moveTo(px - r * .8, py - s * r * .45); x.lineTo(px + r * .8, py - s * r * .45); x.lineTo(px, py + s * r * .6); x.closePath(); x.fillStyle = col; x.fill(); x.strokeStyle = '#160a0e'; x.lineWidth = 1; x.stroke(); }
-function door(x, px, py) { x.fillStyle = '#160a0e'; x.fillRect(px - 4, py - 5, 8, 10); x.strokeStyle = '#ffd36b'; x.lineWidth = 1.5; x.strokeRect(px - 4, py - 5, 8, 10); x.fillStyle = '#ffd36b'; x.fillRect(px + 1, py - .5, 1.5, 1.5); }
+function arrow(x, px, py, dir, col = T.text, r = 5) { if (dir === 'same') { x.fillStyle = col; x.fillRect(px - r * .5, py - 1, r, 2); return; } const s = dir === 'above' ? -1 : 1; x.beginPath(); x.moveTo(px - r * .8, py - s * r * .45); x.lineTo(px + r * .8, py - s * r * .45); x.lineTo(px, py + s * r * .6); x.closePath(); x.fillStyle = col; x.fill(); x.strokeStyle = T.background; x.lineWidth = 1; x.stroke(); }
+function door(x, px, py) { x.fillStyle = T.background; x.fillRect(px - 4, py - 5, 8, 10); x.strokeStyle = T.job; x.lineWidth = 1.5; x.strokeRect(px - 4, py - 5, 8, 10); x.fillStyle = T.job; x.fillRect(px + 1, py - .5, 1.5, 1.5); }
 function grid(x, w, h, k, X, Y) {
   let step = 80; while (step * k < 36) step *= 2; const gap = step * k; x.lineWidth = 1;
-  for (const [vert, from, span] of [[true, X(0), w], [false, Y(0), h]]) for (let v = ((from % gap) + gap) % gap, i = 0; v < span; v += gap, i++) { x.strokeStyle = 'rgba(95,208,200,.05)'; x.beginPath(); if (vert) { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } x.stroke(); }
+  for (const [vert, from, span] of [[true, X(0), w], [false, Y(0), h]]) for (let v = ((from % gap) + gap) % gap, i = 0; v < span; v += gap, i++) { x.strokeStyle = alpha(T.navigation, .05); x.beginPath(); if (vert) { x.moveTo(v, 0); x.lineTo(v, h); } else { x.moveTo(0, v); x.lineTo(w, v); } x.stroke(); }
 }
 function compass(x, cx, cy) {
-  x.beginPath(); x.arc(cx, cy, 18, 0, 7); x.fillStyle = 'rgba(12,5,8,.8)'; x.fill(); x.strokeStyle = 'rgba(255,233,207,.35)'; x.lineWidth = 1; x.stroke();
-  x.fillStyle = '#ff7a3c'; x.beginPath(); x.moveTo(cx, cy - 15); x.lineTo(cx + 4, cy - 4); x.lineTo(cx - 4, cy - 4); x.closePath(); x.fill();
-  x.fillStyle = 'rgba(255,233,207,.4)'; x.beginPath(); x.moveTo(cx, cy + 15); x.lineTo(cx + 4, cy + 4); x.lineTo(cx - 4, cy + 4); x.closePath(); x.fill();
-  x.fillStyle = 'rgba(255,233,207,.95)'; x.font = '700 11px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', cx, cy + 1);
+  x.beginPath(); x.arc(cx, cy, 18, 0, 7); x.fillStyle = alpha(T.background, .8); x.fill(); x.strokeStyle = alpha(T.text, .35); x.lineWidth = 1; x.stroke();
+  x.fillStyle = T.highlight; x.beginPath(); x.moveTo(cx, cy - 15); x.lineTo(cx + 4, cy - 4); x.lineTo(cx - 4, cy - 4); x.closePath(); x.fill();
+  x.fillStyle = alpha(T.text, .4); x.beginPath(); x.moveTo(cx, cy + 15); x.lineTo(cx + 4, cy + 4); x.lineTo(cx - 4, cy + 4); x.closePath(); x.fill();
+  x.fillStyle = alpha(T.text, .95); x.font = '700 11px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', cx, cy + 1);
 }
 function scale(x, sx, gy, k, room) {
   const SC = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], mx = Math.min(140, room * .3); let len = SC[0]; for (const s of SC) if (s * k <= mx) len = s;
-  const sw = len * k; x.fillStyle = 'rgba(12,5,8,.7)'; x.fillRect(sx - 6, gy - 12, sw + 58, 22);
-  x.strokeStyle = 'rgba(255,233,207,.75)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx, gy); x.lineTo(sx + sw, gy); x.moveTo(sx, gy - 4); x.lineTo(sx, gy + 4); x.moveTo(sx + sw, gy - 4); x.lineTo(sx + sw, gy + 4); x.stroke();
-  x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '600 12px "Saira Condensed",sans-serif'; x.fillStyle = 'rgba(255,233,207,.8)'; x.fillText(len >= 1000 ? len / 1000 + ' km' : len + ' m', sx + sw + 8, gy + 1);
+  const sw = len * k; x.fillStyle = alpha(T.background, .7); x.fillRect(sx - 6, gy - 12, sw + 58, 22);
+  x.strokeStyle = alpha(T.text, .75); x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx, gy); x.lineTo(sx + sw, gy); x.moveTo(sx, gy - 4); x.lineTo(sx, gy + 4); x.moveTo(sx + sw, gy - 4); x.lineTo(sx + sw, gy + 4); x.stroke();
+  x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '600 12px "Saira Condensed",sans-serif'; x.fillStyle = alpha(T.text, .8); x.fillText(len >= 1000 ? len / 1000 + ' km' : len + ' m', sx + sw + 8, gy + 1);
 }

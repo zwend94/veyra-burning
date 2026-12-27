@@ -1,5 +1,14 @@
 # QA report
 
+## Galactic Noir UI theme
+
+Theme-only branch `feature/galactic-noir-theme` from main `fc660f0` (#71). Changes are CSS tokens, embedded UI styles, Canvas map/radar paint colours, icon/manifest/browser chrome and docs. No world assets, geometry, game difficulty, input handling, campaign, save-format or rendering pipeline changes. No baseline updates.
+
+- `node tests/suite.cjs --tier=1 node- --json`: **PASS, 42/42**, no failures or uncompleted jobs, 43.567 s. Includes `node-galactic-noir`, actual prologue deterministic regression, objective dismissal, aim key, save/asset/surface/orbit regressions and syntax. The test checks eight exact approved values, Canvas/CSS token equality, marker roles, action/hostile states, theme link/metadata and WCAG luminance for twelve role pairs.
+- `node tests/galactic-noir.mjs`: passed again after a final title text-shadow readability refinement. Ratios on authored surfaces: primary action 5.31:1, hover 6.25:1, navigation chip 11.71:1, secondary text over a 92% plate on pure white 5.98:1, primary 12.63:1, story purple 4.69:1, friendly 8.79:1, danger label 5.97:1, mobile control on worst white behind its 84% plate 9.66:1, warning 12.95:1, hostile glyph on opaque map surface 3.75:1 (non-text threshold 3:1), focus ring 8.57:1. These are deterministic authored colour-pair calculations, not WCAG certification of the moving game scene.
+- Browser comparison **not run**: the attached computer has Playwright but its Chromium executable and actual system Chromium/Chrome binaries are absent. Prior installation was blocked; not retried. No protected preview bypass or fabricated screenshot. No physical hardware claim.
+- For remaining acceptance on an available browser, capture identical before/after states in separate `fc660f0` and theme worktrees with `node tests/mobile-ux.cjs desktop`, `phone` and `phone-wide`; these capture title, briefing, ground, court subtitle, flight and orbit. Keep dated copies of `tests/shots/ux-*.png` before rerunning. Run `node tests/suite.cjs --tier=2 map shop prologue- mobile-ux- quality --json` and inspect map/route/hostile/ally labels, keyboard focus, menus/settings, character/inventory/commerce, loading, dialogue and warning states. Verify both mobile orientations and three quality levels without changing input/layout. Existing hardware-dependent checks and full release suite remain pending. No merge/deploy authorization.
+
 ## Easier Uncounted Run onboarding (2026-12-27)
 
 - Base main `be7a144d3bebba7900b672357b82e81e6304cc4a`, preceding production `dpl_G8LRfqVhrztnqoivPKud8qUaP9pe` READY. Owner authorized scoped release after deterministic validation.

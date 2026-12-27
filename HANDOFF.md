@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Galactic Noir interface workstream (draft, no release authorization)
+
+Theme-only branch from main `fc660f0` (#71 tutorial ease integrated). The owner-approved [Galactic Noir direction](docs/ART_BIBLE.md#13-interface-and-hud--galactic-noir) centralizes CSS and Canvas palettes, restyles the HUD, title, menus, dialogue, commerce, maps, mobile controls, cinematic overlays and application chrome without changing campaign, models, saves, or input behaviour. Existing cinematic and asset branches remain independent; preserve the theme CSS and presentation imports on reconciliation. Actual regression evidence and remaining visual acceptance: [QA_REPORT.md](QA_REPORT.md#galactic-noir-ui-theme).
+
 ## Introductory tutorial difficulty (owner-approved scoped release)
 
 Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
