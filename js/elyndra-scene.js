@@ -73,7 +73,20 @@ export function buildElyndraScene(){
   }else if(r.kind==='forest'){
    // Fixed foliage away from walks and pad; reused low-poly model instances.
    const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.65,5,6),new THREE.MeshStandardMaterial({color:0x634939}),54),leaves=new THREE.InstancedMesh(leafCanopy(),new THREE.MeshStandardMaterial({color:0x367b51,side:THREE.DoubleSide}),54),dummy=new THREE.Object3D();ownMats.add(trunks.material);ownMats.add(leaves.material);
-   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7){dummy.scale.setScalar(0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);leaves.setMatrixAt(i,dummy.matrix);continue;}dummy.position.set(x,h+2.5,z);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+5;dummy.scale.set(3.7,3.6,3.7);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}local.add(trunks,leaves);
+   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7||(x>bx+34&&x<bx+64&&z>bz+14&&z<bz+60)){dummy.scale.setScalar(0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);leaves.setMatrixAt(i,dummy.matrix);continue;}dummy.position.set(x,h+2.5,z);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+5;dummy.scale.set(3.7,3.6,3.7);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}local.add(trunks,leaves);
+   // Public conservation blind: a direct walking approach from the court
+   // to an open viewing deck. No inaccessible roof jump or hidden collision.
+   box(48,y-.06,27,6,.14,24,stone,false);
+   box(48,y-.04,44,22,.16,18,wood,false);
+   box(48,y+3.2,52,22,6.4,.8,trim);
+   for(const s of [-1,1]){
+     for(const z of [36,51])box(48+s*10,y+2.7,z,1,5.4,1,wood);
+     box(48+s*10,y+.6,43,.6,1.2,15,trim);
+     box(48+s*6,y+.45,48,5,.9,1.5,wood);
+   }
+   box(48,y+5.6,46,23,.45,15,roof);
+   box(48,y+1.04,50,6,.18,1.2,stone);
+   k.box(bx+48,y+1.19,bz+50,4.8,.12,.92,glow,{flat:true});
    // Visible tidewings in fixed census area, animated via shared bounded group update.
    const birds=new Kit();for(let i=0;i<8;i++){const x=i*3-10,z=Math.sin(i)*5;for(const sign of [-1,1])birds.wedge(x+sign*.9,0,z,1.8,.14,.6,.25,.75,0xb6e4cf,{ry:sign*.3,rz:sign*.16});birds.box(x,0,z,.3,.35,1.6,0x446d69);birds.wedge(x,0,z+.6,.8,.1,.5,.3,.4,0x87b69f);}const b=birds.build({cast:false,receive:false});b.name='tidewings';b.position.set(bx+42,y+12,bz+30);local.add(b);
   }else if(r.kind==='salvage'){
@@ -119,7 +132,7 @@ export function buildElyndraScene(){
   const outline=new Kit(),ob=(x,h,z,w,ht,d,c)=>outline.box(bx+x,y+h,bz+z,w,ht,d,c,{flat:true});
   ob(-49,-.13,0,34,.34,34,trim);ob(-10,.04,0,46,.12,30,stone);
   if(r.kind==='academy'){ob(0,4,-57,42,8,28,stone);ob(0,8.2,-57,44,.4,29,roof);outline.tor(bx,y+14,bz,17,.8,roof,{seg:20,rs:5});ob(142,-.5,0,108,1,12,stone);ob(219,-.6,0,48,1.2,40,stone);ob(216,8,0,24,.65,28,roof);}
-  else if(r.kind==='forest'){for(let j=0;j<12;j++){const q=j*2.39996,d=42+(j%3)*13;outline.cyl(bx+Math.cos(q)*d,y+4,bz+Math.sin(q)*d,2,4,8,0x367b51,{seg:5});}}
+  else if(r.kind==='forest'){ob(48,2.8,46,23,5.6,15,roof);for(let j=0;j<12;j++){const q=j*2.39996,d=42+(j%3)*13;outline.cyl(bx+Math.cos(q)*d,y+4,bz+Math.sin(q)*d,2,4,8,0x367b51,{seg:5});}}
   else if(r.kind==='salvage'){for(let j=0;j<6;j++)ob(5+j*9,1.5,35,6,3,7,j%2?wood:trim);ob(55,9,18,2,18,2,trim);ob(40,17,18,32,1.8,2,trim);ob(0,4,-53,40,8,31,roof);}
   else if(r.kind==='monastery'){ob(42,10,-26,21,20,18,stone);outline.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:8});ob(-12,5.2,40,8,2,27,stone);}
   else if(r.kind==='ruins'){for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
