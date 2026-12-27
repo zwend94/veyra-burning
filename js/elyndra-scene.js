@@ -110,7 +110,17 @@ export function buildElyndraScene(){
    for(const x of [-8,8])box(x,y+.6,-65,4,1.2,1.4,stone);
 
   }else if(r.kind==='monastery'){
-   box(42,y+10,-26,21,20,18,stone);k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{seg:24});
+   // Replace the solid placeholder monastery tower with a genuinely
+   // enterable highland instrument chamber. Retain the recognizable roof.
+   box(42,y-.07,-26,21,.18,18,stone,false);
+   box(42,y+10,-35,21,20,1,stone);
+   for(const s of [-1,1]){box(42+s*10,y+10,-26,1,20,18,stone);box(42+s*7,y+10,-17,7,20,1,stone);
+     for(const z of [-30,-22]){box(42+s*6,y+.6,z,4,1.2,2.4,trim);k.box(bx+42+s*6,y+1.32,bz+z,3.6,.15,2.2,glow,{flat:true});}
+     box(42+s*9,y+11,-26,.3,9,10,0x74a2a2,false);
+   }
+   box(42,y+20,-26,21.4,.45,18.4,roof);box(42,y+1,-33,7,2,1.8,trim);
+   k.tor(bx+42,y+11,bz-26,6,.30,glow,{rx:Math.PI/2,seg:24});
+k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{seg:24});
    for(let i=0;i<5;i++)box(9+i*8,y+3,-44,2,6,2,stone);
    // A functional-scale aqueduct and waterfall into a lower rain garden.
    box(-12,y-.6,30,10,1.2,16,stone);box(-12,y+5.2,40,8,2,27,stone);for(const s of [-1,1])box(-12+s*4,y+7,40,.7,2,27,trim);box(-12,y+6.2,40,6,.18,26,0x399da8,false);
@@ -120,6 +130,14 @@ export function buildElyndraScene(){
   }else if(r.kind==='ruins'){
    for(let i=0;i<7;i++){const t=i*Math.PI/3.5;box(50+Math.cos(t)*13,y+3+rr()*3,30+Math.sin(t)*13,2,6+rr()*3,3,0x858d81);}
    k.tor(bx+50,y+.45,bz+30,8,.5,0x758781,{seg:18,rs:4});
+   // A modern reversible survey work shelter stands apart from the ruins.
+   // Equipment and seating never imply an origin or alter the ancient stones.
+   box(-2,y-.06,52,23,.18,16,stone,false);
+   box(-2,y+2.3,59,23,4.6,.7,roof);
+   for(const s of [-1,1]){for(const z of [45,59])box(-2+s*10,y+2.2,z,.8,4.4,.8,trim);box(-2+s*6,y+.6,54,5,1.2,3,wood);}
+   box(-2,y+4.6,52,24,.45,17,roof);
+   k.box(bx-2,y+1.2,bz+57,6,.2,.9,glow,{flat:true});
+
   }else if(r.kind==='archive'){
    // Underwater walkable dry pressure passage, not a swimming mechanic. Clear centreline; transparent water above.
    const glazing=new Kit();for(let z=11;z<=45;z+=3){const h=groundHeight(bx+30,bz+z);for(const s of [-1,1]){box(30+s*4,h+2.2,z,.35,4.4,.45,trim);glazing.box(bx+30+s*4,h+2.2,bz+z,.14,4.4,3.05,0x73c8c9);boxes.push({x0:bx+30+s*4-.15,x1:bx+30+s*4+.15,y0:h,y1:h+4.4,z0:bz+z-1.525,z1:bz+z+1.525});}box(30,h+4.4,z,8.4,.3,3.05,roof);}const mat=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false});ownMats.add(mat);local.add(glazing.build({mat,cast:false,receive:false}));
@@ -135,7 +153,7 @@ export function buildElyndraScene(){
   else if(r.kind==='forest'){ob(48,2.8,46,23,5.6,15,roof);for(let j=0;j<12;j++){const q=j*2.39996,d=42+(j%3)*13;outline.cyl(bx+Math.cos(q)*d,y+4,bz+Math.sin(q)*d,2,4,8,0x367b51,{seg:5});}}
   else if(r.kind==='salvage'){for(let j=0;j<6;j++)ob(5+j*9,1.5,35,6,3,7,j%2?wood:trim);ob(55,9,18,2,18,2,trim);ob(40,17,18,32,1.8,2,trim);ob(0,4,-53,40,8,31,roof);}
   else if(r.kind==='monastery'){ob(42,10,-26,21,20,18,stone);outline.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:8});ob(-12,5.2,40,8,2,27,stone);}
-  else if(r.kind==='ruins'){for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
+  else if(r.kind==='ruins'){ob(-2,2.3,52,24,4.6,17,roof);for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
   else if(r.kind==='archive'){ob(30,2,24,8.4,.6,30,roof);}
   const far=outline.build({cast:false,receive:false});group.add(far);far.visible=false;regions.push({r,local,far});
 
