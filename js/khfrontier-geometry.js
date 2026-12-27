@@ -42,7 +42,8 @@ export function buildFrontier(){
    if(r.id==='irongrave'){
      // Reclamation hall is open to the yard through its north door, with
      // repaired panels, shelves and seating kept away from the busy pad.
-     solid(-24,50,19,1,5,0x68716c);solid(-33,40,1,20,5,0x59605e);solid(-15,40,1,20,5,0x59605e);
+     // West wall is broken into solid piers, preserving the registered cargo-crate placement at world (507,410) as a loaded model in its own alcove.
+     solid(-24,50,19,1,5,0x68716c);solid(-33,31,1,2,5,0x59605e);solid(-33,44.5,1,11,5,0x59605e);solid(-33,35.5,1,7,.9,0x59605e,4.1);solid(-15,40,1,20,5,0x59605e);
      solid(-31,30,5,1,5,r.color);solid(-17,30,5,1,5,r.color);
      solid(-24,40,21,22,.35,0x41484a,5);
      for(const x of [-29,-19])for(const z of [36,44]){
