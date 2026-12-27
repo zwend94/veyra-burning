@@ -1,4 +1,4 @@
-name: Review-only real frame timing diagnosis
+name: Review-only measured emergency live retest
 on:
   pull_request:
     branches: [main]
@@ -6,13 +6,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: frame-timing-diagnostic-${{ github.event.pull_request.number }}
+  group: emergency-live-retest-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  diagnose:
-    name: Software renderer diagnostic only (${{ matrix.device }})
+  live:
+    name: Original live acceptance (${{ matrix.device }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -25,24 +25,27 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact candidate
+      - name: Verify actual exact candidate and unchanged mandatory scripts
         run: |
           git log -1 --format='commit %H, tree %T'
+          git diff --check HEAD^1 HEAD
           git diff --exit-code HEAD^1 HEAD -- tests/live.cjs tests/liveness.cjs tests/baseline.json tests/budget.cjs
-      - name: Install pinned browser
+          node tests/city-cache.mjs
+          node --experimental-vm-modules tools/check-modules.cjs
+      - name: Install pinned software browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Actual frame timing, no acceptance verdict
+      - name: Unmodified actual live acceptance
         env:
           DEVICE: ${{ matrix.device }}
         run: |
           set -o pipefail
-          node tests/live-profile.cjs "$DEVICE" | tee diagnostic.log
+          node tests/live.cjs "$DEVICE" | tee acceptance.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frame-diagnostic-${{ matrix.device }}-${{ github.run_id }}
-          path: diagnostic.log
+          name: emergency-live-${{ matrix.device }}-${{ github.run_id }}
+          path: acceptance.log
           if-no-files-found: ignore
           retention-days: 7
