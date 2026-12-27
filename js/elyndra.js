@@ -120,10 +120,16 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
  const ruinsRoom=[-732,18,623];addHandle(ruinsRoom,'Read the public field shelter notice',()=>{if(!near(ruinsRoom))return;dialogue('Silent Basin survey shelter','A rubbing records the surface of a stone, not its author. The open archive keeps observations and interpretations in separate columns. The old marks remain where they were found.',[]);});
 
 
- for(const regionId of ['crownwater','shattered-coast']){
- const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===regionId);if(!town)continue;const nodes=[];
- for(let x=-18;x<=18;x+=6)for(let z=-61;z<=28;z+=6){const a=town.x+x,b=town.z+z;if(solid(a,town.y+1,b,.9,.75).length===0)nodes.push([a,town.y,b]);}
- town.nodes=nodes;town.links=linkNodes(nodes,scene.boxes,13);town.folk=regionId==='crownwater'?4:3;populate(town);}
+ for(const r of REGIONS){
+ const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===r.id);if(!town)continue;const nodes=[],wide=r.id==='crownwater'||r.id==='shattered-coast';
+ // Quiet study settlements retain smaller public-court populations than
+ // the working port and capital. The shared crowd renderer selects only the
+ // nearest town. Offsets stay on dry, even ground away from the landing pad.
+ const clear=(x,z)=>Math.abs(groundHeight(x,z)-town.y)<.08&&solid(x,town.y+1,z,1.8,.75).length===0;
+ for(let x=wide?-18:-12;x<=(wide?18:12);x+=6)for(let z=wide?-61:-6;z<=(wide?28:12);z+=6){const a=town.x+x,b=town.z+z;if(wide?solid(a,town.y+1,b,.9,.75).length===0:clear(a,b))nodes.push([a,town.y,b]);}
+ town.nodes=nodes;town.links=linkNodes(nodes,scene.boxes,wide?13:6.1);
+ if(!wide)town.links=town.links.map((links,i)=>links.filter(j=>{const a=nodes[i],b=nodes[j];return clear((a[0]+b[0])/2,(a[2]+b[2])/2);}));
+ town.folk=r.id==='crownwater'?4:r.id==='shattered-coast'?3:2;populate(town);}
 
 
 }
