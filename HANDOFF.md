@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Zenith Exchange independent foundation
+
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+
 ## Introductory tutorial difficulty (owner-approved scoped release)
 
 Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
