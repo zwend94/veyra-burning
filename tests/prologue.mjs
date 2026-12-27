@@ -24,6 +24,7 @@ const { height } = await import('../js/khland.js');
 const { buildScene } = await import('../js/khscene.js');
 const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
+const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
 const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
@@ -72,7 +73,7 @@ const removeBoxes = addProvider('kharuun', (x, z, r, out) => {
 const oldZone = G.zone; G.zone = 'kharuun';
 for (let z = 86; z <= 112; z += .5) assert.equal(solid(22, height(22, z) + .9, z, .46, .91).length, 0, 'clear walk outside established settlement collision');
 G.zone = oldZone;
-let ring, finish = 0;
+let ring, film, filmCloses = 0, finish = 0;
 const clean = () => { hardFoot(); clearZone(); resetAircraftForSpawn(); releaseAll(); Object.assign(P, { alive: true, energy: 0, cd: 0, hp: 100, weapon: 0, dodge: 0 }); };
 G.api = {
   placeAt: () => null, recoveryPlace: () => null, radio: noop,
@@ -81,6 +82,7 @@ G.api = {
   save() { disk.write(1, make({ prologue: G.flags.prologue })); },
 };
 const prelude = createPrologue({
+  film(config) { film = config; return () => { film = null; filmCloses++; }; },
   orbit(at, facing) {
     clean(); G.zone = 'space'; G.flags.flown = 1;
     const v = makeVehicle('finch', 'space', at, 0); v.taken = true; P.pos.copy(at); enter(v);
@@ -111,7 +113,48 @@ const until = (predicate, input, max) => {
   while (seconds - start < max && !predicate() && P.alive) { input(); frame(); }
   assert.ok(predicate(), JSON.stringify({ stage: prelude.stage, pos: P.pos, alive: P.alive, targets: prelude.markers().map(x => x.label) }));
 };
-assert.ok(prelude.start('flight'));
+// Geometry and animation are real; the modal and WebGL draw are acceptance boundaries.
+const render = makeBridgeFilm();
+const bridge = bridgeScript('briefing'), stinger = bridgeScript('debrief');
+assert.equal(Object.keys(BRIDGE_ASSETS).length, 4);
+assert.ok(bridge.every(p => p.line && p.action));
+assert.equal(bridge.at(-1).action, 'Launch the cutter');
+assert.match(stinger.at(-1).line, /both received before the pilot launched/);
+assert.match(bridge.filter(p => p.who === VALECH).map(p => p.line).join(' '), /certify a delivery/);
+const lens = [[1280, 800], [390, 844], [844, 390], [820, 1180]];
+const scenes = new Set();
+for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
+  render.cue(page);
+  assert.ok(render.update(.02, w / h, true));
+  assert.equal(render.camera.aspect, w / h);
+  const fixed = render.camera.position.clone();
+  render.update(8, w / h, true);
+  assert.deepEqual(render.camera.position.toArray(), fixed.toArray(), 'reduced motion locks framing');
+  assert.ok(render.camera.matrixWorld.elements.every(Number.isFinite));
+  scenes.add(render.scene);
+}
+assert.equal(scenes.size, 2, 'bridge and exterior use separate bounded sets');
+for (const s of scenes) {
+  let draw = 0, triangles = 0;
+  s.traverseVisible(o => { if (o.isMesh) { draw++; triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count)/3; } });
+  assert.ok(draw >= 4 && draw < 49, 'bridge and launch geometry have a compact draw limit: ' + draw);
+  assert.ok(triangles < 58_000, 'bridge film budget includes Veyra planet and shell: ' + triangles);
+}
+render.dispose(); render.dispose();
+assert.ok([...scenes].every(s => s.children.length === 0), 'film disposal releases scene ownership');
+assert.equal(render.update(.1, 1), false);
+
+assert.ok(prelude.start('briefing'));
+assert.equal(prologueCheckpoint(disk.read(1)), 'briefing');
+assert.equal(prelude.objective(), null, 'no gameplay HUD under subtitles');
+assert.equal(film.title, FLAGSHIP);
+assert.equal(film.skipLabel, 'Skip briefing');
+prelude.start(prologueCheckpoint(disk.read(1))); // title Continue re-opens the briefing
+assert.equal(filmCloses, 1);
+film.onEnd(); // same safe launch for normal last action or skip of only the briefing
+assert.equal(filmCloses, 2);
+assert.equal(prelude.stage, 'flight');
+assert.equal(prologueCheckpoint(disk.read(1)), 'flight');
 assert.equal(prelude.permits('space', 'kharuun'), false);
 assert.equal(disk.list()[0].prologue, true);
 assert.equal(disk.list()[0].title, PROLOGUE_TITLE);
@@ -211,6 +254,14 @@ set('KeyW', false);
 prelude.interaction().f();
 assert.match(dialog.text.join(' '), /Hush/);
 dialog.opts[0].f();
+assert.equal(finish, 0, 'receipt does not bypass the cinematic stinger');
+assert.equal(prelude.stage, 'debrief');
+assert.equal(prologueCheckpoint(disk.read(1)), 'debrief');
+assert.equal(film.skipLabel, 'Skip closing scene');
+assert.equal(roots.kharuun.children.length, 0, 'film begins after unloading its last tutorial actor');
+prelude.start(prologueCheckpoint(disk.read(1)));
+assert.equal(film.script[0].shot, 'late', 'Continue resumes the closing beat, not the fight');
+film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);
 assert.equal(roots.kharuun.children.length, 0, 'retry and completion release scene content and enemies');
@@ -218,5 +269,21 @@ assert.equal(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).leng
 assert.equal(prologueCheckpoint(disk.read(1)), null);
 assert.equal(disk.read(1).credits, 250);
 assert.equal(disk.read(2).credits, 812, 'alternate slot untouched');
+assert.ok(prelude.start('briefing'));
+prelude.finish(); // equivalent to a caller's whole-prologue skip; no scenes or flags linger
+assert.equal(finish, 2);
+assert.equal(film, null);
+assert.equal(prologueCheckpoint(disk.read(1)), null);
+assert.ok(prelude.start('battle'));
+const lastModal = death;
+try {
+  globalThis.setTimeout = fn => { scheduled.push(fn); };
+  P.hit(9999);
+  prelude.finish();
+  scheduled.shift()();
+  assert.equal(death, lastModal, 'no stale fee or recovery modal after skipping while down');
+} finally { globalThis.setTimeout = timer; }
+assert.equal(finish, 3);
+assert.equal(disk.read(2).story, 5);
 removeBoxes(); kharuun.dispose();
-console.log('ok    bounded format-2 prologue, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; travel/UI fixtures only');
+console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; travel/UI fixtures only');

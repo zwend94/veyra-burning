@@ -6,6 +6,7 @@ import { P } from './player.js';
 import { ui } from './ui.js';
 import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
+import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { PROLOGUE_TITLE, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
@@ -26,8 +27,9 @@ const TEXT = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null;
   const dispose = () => {
+    closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false;
     removeCollision?.(); removeCollision = null;
@@ -79,7 +81,7 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Two contacts, no call signs. They’re between us and the drop. Get them off our shuttle.');
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
-      radio(GUIDE, 'Clear. Put Kharuun in the skip drive and point her toward the dust. I’ll get the ground relay breathing.');
+      radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn');
       radio(GUIDE, 'I put us down in the flats. Relay’s just ahead. Leave the cutter; these people need to hear back.');
@@ -92,7 +94,17 @@ export function createPrologue(engine) {
       radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
     }
   }
+  function showFilm(script) {
+    const opening = stage === 'briefing', onEnd = () => check(opening ? 'launch' : 'close');
+    closeFilm = engine.film({
+      title: FLAGSHIP, intro: opening ? 'Veyra high orbit · An earlier run' : 'Private log · After receipt',
+      script, onEnd, skipLabel: opening ? 'Skip briefing' : 'Skip closing scene',
+    });
+  }
   function enterStage(next) {
+    // Hand the existing orbit entry its normal starting state only after the
+    // interactive launch cue. The relay completion similarly owns a closed cut.
+    if (next === 'flight' || next === 'debrief') return start(next);
     stage = next;
     beat();
     checkpoint();
@@ -101,6 +113,8 @@ export function createPrologue(engine) {
     if (!validCheckpoint(next)) return false;
     dispose();
     stage = next; G.prologueActive = true;
+    const film = bridgeScript(next);
+    if (film) { checkpoint(); showFilm(film); return true; }
     const orbit = ['flight', 'battle', 'chart'].includes(stage);
     origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(stage === 'walk' ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
@@ -138,13 +152,13 @@ export function createPrologue(engine) {
           'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
           '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
           'You send the names on the sheet. One by one, the return lamp blinks for each person. For tonight, every one of them is counted.',
-        ], opts: [{ t: 'Continue to Halden Terrace', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
+        ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
         document.exitPointerLock?.();
       } };
     },
     update(dt) {
       if (operator) animatePerson(operator, { talk: promptOpen ? 1 : 0 }, dt);
-      if (!stage || !P.alive || G.safe || G.crossing) return;
+      if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
       if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
       if (stage === 'battle' && ships.some(s => !s.alive)) {
         ui.toast('The relay shuttle was lost. Back to the interception.', 'bad');
@@ -175,7 +189,7 @@ export function createPrologue(engine) {
       return [];
     },
     objective() {
-      if (!stage) return null;
+      if (!stage || !TEXT[stage]) return null;
       const [text, sub, touch, keys, pad, coach] = TEXT[stage];
       return { title: PROLOGUE_TITLE, text, sub, hint: G.hints === false ? null : {
         keys: [[({ touch, keys, pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,

@@ -658,6 +658,30 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   focusFirst(box);
 }
 
+// User-paced subtitles and dispatch actions: one control path for touch, keys
+// and gamepad, no waits or mandatory cinematic time.
+function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
+  const s = open('cinematic', { label: title });
+  const top = $('div', 'film-head', s.el);
+  $('strong', '', top, title); $('span', '', top, intro);
+  const box = $('div', 'film-card', s.el), speech = $('div', 'film-speech', box);
+  speech.setAttribute('aria-live', 'polite');
+  const who = $('b', '', speech), line = $('p', '', speech);
+  const controls = $('div', 'film-controls', box);
+  let index = 0;
+  const done = () => { if (remove(s)) onEnd(); };
+  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done(); else paint(); });
+  const skip = button(controls, skipLabel, 'btn small', done);
+  s.advance = () => { if (document.activeElement !== skip) { next.click(); return true; } return false; };
+  function paint() {
+    const page = script[index];
+    who.textContent = page.who; line.textContent = page.line; next.textContent = page.action;
+    onCue(page); next.focus({ preventScroll: true });
+  }
+  paint();
+  return () => remove(s);
+}
+
 function dead({ text, onOk } = {}) {
   clear();
   const s = open('dead', { label: 'You went down' });
@@ -704,4 +728,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };

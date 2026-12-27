@@ -1,6 +1,6 @@
 # Development handoff
 
-**This branch:** [Cinematic prologue handoff](docs/PROLOGUE_HANDOFF.md), milestone 5; independent of the urban branch. The owner approved parallel development, not release. The Connected World text below is inherited reference material.
+**This branch:** [Cinematic prologue handoff](docs/PROLOGUE_HANDOFF.md), milestone 5; independent of the urban branch. The owner approved parallel development, not release, and added the Measured Horizon briefing and Valech's stinger to the existing playable opening. The Connected World text below is an inherited historical checkpoint, not a restriction on this separate branch.
 
 ## Prior Connected World handoff
 

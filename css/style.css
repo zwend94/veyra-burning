@@ -428,3 +428,21 @@ body.touch #hud:has(.objective-restore), body.touch #hud:has(.objective-hide) { 
 .objective-restore, .objective-hide { pointer-events: auto; touch-action: manipulation; min-height: 44px; }
 .objective-restore { align-self: flex-start; }
 .obj .objective-hide { grid-column: 1 / -1; justify-self: end; }
+
+/* Prologue film: render the stage behind a safe-area-aware, user-paced script. */
+.cinematic { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; overflow-y: auto;
+  box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #081119d9, transparent 22%, transparent 56%, #070e15ed); }
+.film-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: #e3efe9; text-shadow: 0 2px 6px #040a11; }
+.film-head strong { font-size: clamp(16px, 3vw, 30px); text-transform: uppercase; letter-spacing: .09em; }
+.film-head span { font-size: clamp(12px, 2vw, 15px); color: #a8cac1; }
+.film-card { width: min(100%, 750px); box-sizing: border-box; margin: auto auto 0; padding: 12px clamp(12px, 3vw, 26px);
+  color: #f0f4ec; background: #0a141bd9; border: 1px solid #90b9af60; border-radius: 8px; }
+.film-speech b { display: block; font-size: clamp(14px, 2vw, 18px); color: #e6c787; }
+.film-speech p { margin: 3px 0 10px; font-size: clamp(14px, 2.1vw, 20px); line-height: 1.32; }
+.film-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.film-controls button { min-height: 44px; }
+@media (orientation: landscape) and (max-height: 490px) {
+  .film-card { width: min(100%, 835px); padding-top: 7px; padding-bottom: 7px; }
+  .film-speech p { margin-bottom: 3px; }
+}

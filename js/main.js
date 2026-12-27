@@ -59,6 +59,7 @@ import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
+import { makeBridgeFilm } from './prologue-bridge.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
@@ -232,8 +233,21 @@ function spawnAt(id, savedZone) {
   G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
+let preludeFilm = null;
+const reduceSceneMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const updatePreludeFilm = dt => preludeFilm?.update(dt, cam.aspect, reduceSceneMotion.matches);
 const prologue = createPrologue({
+  film(config) {
+    resetPreludePilot();
+    G.mode = 'cine';
+    G.frozen = false; // the film renders while ordinary scene simulation is paused
+    ui.radio('', ''); ui.banner(''); ui.prompt(null);
+    const cut = preludeFilm = makeBridgeFilm();
+    const close = ui.cinematic({ ...config, onCue(page) { cut.cue(page); updatePreludeFilm(0); } });
+    return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+  },
   orbit(at, facing) {
+    const fromFilm = G.mode === 'cine';
     resetPreludePilot();
     setZone('space');
     const craft = makeVehicle('finch', 'space', at, 0);
@@ -243,6 +257,8 @@ const prologue = createPrologue({
     enter(craft);
     craft.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
     sync(craft);
+    if (fromFilm) { ui.fade(true, 0); ui.fade(false, .48); }
+    lock();
   },
   ground(at) {
     resetPreludePilot();
@@ -499,7 +515,9 @@ function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.l
 function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
 let wasOpen = false;
 export function step(dt) {
-  G.time += dt; G.dt = dt; const title = G.mode === 'title';
+  G.time += dt; G.dt = dt;
+  if (preludeFilm) { updatePreludeFilm(dt); return; }
+  const title = G.mode === 'title';
   if (title) { tcam += dt * .02; const h = place('halden'); const a = 2.2 + Math.sin(tcam * 2) * .35; cam.position.set(h.x + Math.cos(a) * 290, h.y + 92 + Math.sin(tcam * 3) * 14, h.z + Math.sin(a) * 290); cam.near = 1; cam.lookAt(h.x + 60, h.y + 45, h.z - 40); P.pos.copy(cam.position); }
   else {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
@@ -534,7 +552,16 @@ function relight(dt = 0) {
   const L = lights.sun; L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld(); footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
 }
 const sunC = new THREE.Color();
-function draw() { renderer.info.reset(); if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
+function draw() { renderer.info.reset();
+  if (preludeFilm) {
+    updatePreludeFilm(0); // refresh projection on orientation/viewport change
+    const exposure = renderer.toneMappingExposure;
+    renderer.toneMappingExposure = 1.12;
+    renderer.render(preludeFilm.scene, preludeFilm.camera);
+    renderer.toneMappingExposure = exposure;
+    return;
+  }
+  if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
@@ -547,7 +574,7 @@ function begin(fresh, n, withPrologue = false) {
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
   disk.setLast(slot); disk.keep(slot);
   audio.init(); audio.setVolume(G.volume);
-  const s = !fresh && disk.read(slot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'flight' : null);
+  const s = !fresh && disk.read(slot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
   if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19;
   rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; }

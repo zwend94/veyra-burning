@@ -20,7 +20,13 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   };
   const click = loc => touch ? loc.tap() : loc.click();
   const btn = name => p.getByRole('button', { name, exact: true });
-  const local = () => p.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
+  const local = (n = 1) => p.evaluate(i => JSON.parse(localStorage.getItem('veyra-burning-2-slot' + i)), n);
+  const reload = async () => {
+    await p.reload();
+    await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+  };
+  const pickSlot = n => click(p.locator('.slots .opt').filter({ has: p.locator('kbd', { hasText: new RegExp('^' + n + '$') }) }));
+  const filmReady = () => p.waitForTimeout(220);
   const shot = name => p.shot(`prologue-${device}-${name}`);
   const runUntil = (which, modes, budget) => p.evaluate(async ({ which, modes, budget }) => {
     const V = VB.P.pos.constructor;
@@ -59,6 +65,23 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   }, { which, modes, budget });
   try {
     await click(btn('Begin story'));
+    assert.equal(await stage(), 'briefing');
+    assert.equal((await local()).flags.prologue, 'briefing');
+    assert.equal(await p.evaluate(() => VB.G.mode), 'cine');
+    await reload(); await click(btn('Continue')); await filmReady();
+    const screen = p.getByRole('dialog', { name: 'Measured Horizon' });
+    assert.ok(await screen.isVisible(), 'Continue resumes the ship briefing');
+    await shot('flagship-bridge');
+    if (touch) await click(btn('Hear Mara’s report')); else await p.keyboard.press('Enter');
+    assert.match(await screen.innerText(), /ready to receive/);
+    await click(btn('Hear Valech'));
+    assert.match(await screen.innerText(), /cannot certify a delivery/);
+    await shot('valech');
+    await click(btn('Read the dispatch'));
+    await click(btn('Unseal the civilian manifest'));
+    await click(btn('Take the dispatch'));
+    await shot('flagship-exterior');
+    await click(btn('Launch the cutter'));
     await bot();
     await p.sim(.1);
     assert.equal(await stage(), 'flight');
@@ -98,9 +121,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal((await local()).last, 'halden', 'portable save anchor is still Halden');
     await p.waitForTimeout(800); await shot('kharuun-relay');
 
-    await p.reload();
-    await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
-    await click(btn('Continue'));
+    await reload(); await click(btn('Continue'));
     await bot();
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
@@ -113,7 +134,16 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     for (let i = 0; i < 7 && await p.locator('.talk button.next:visible').count(); i++) {
       await p.waitForTimeout(220); await click(p.locator('.talk button.next:visible'));
     }
-    await click(p.locator('.talk button.opt').filter({ hasText: /Continue to Halden Terrace/ }));
+    await click(p.locator('.talk button.opt').filter({ hasText: /Transmit and close the relay/ }));
+    assert.equal(await stage(), 'debrief');
+    assert.equal((await local()).flags.prologue, 'debrief');
+    await reload(); await click(btn('Continue')); await filmReady();
+    assert.equal(await stage(), 'debrief');
+    await click(btn('Look at the returns'));
+    await click(btn('Inspect the earlier records'));
+    assert.match(await screen.innerText(), /before the pilot launched/);
+    await shot('valech-stinger');
+    await click(btn('Continue to Halden Terrace'));
     await p.sim(.2);
     assert.equal(await stage(), null);
     assert.equal(await p.evaluate(() => VB.G.zone), 'city');
@@ -123,17 +153,28 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(save.flags.prologue, undefined); assert.equal(save.flags.hush, undefined);
     assert.equal(save.flags.kharuun, undefined, 'the historical visit does not advance Kharuun’s campaign');
     await p.waitForTimeout(1790); await shot('halden');
-    await p.reload();
-    await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
-    await click(btn('Continue'));
+    await reload(); await click(btn('Continue'));
     assert.equal(await stage(), null);
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
 
     if (touch) {
       for (const k of ['thr', 'stick', 'fire', 'target', 'map']) assert.ok(dogfight.used?.[k] || landed.used?.[k] || drones.used?.[k], k + ' used by touch');
     }
+    await reload(); await click(btn('Begin story')); await p.waitForTimeout(220); await pickSlot(2);
+    await filmReady(); await click(btn('Skip briefing'));
+    assert.equal(await stage(), 'flight', 'skip of the scene still launches the playable lesson');
+    await bot();
+    await p.evaluate(() => { B.tap('Escape'); B.sim(.06); });
+    await p.waitForTimeout(220); await click(btn('Skip to Halden Terrace'));
+    assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
+    assert.equal((await local(2)).flags.prologue, undefined);
+    assert.equal((await local(1)).story, 0);
+    await reload(); await click(btn('New game')); await p.waitForTimeout(220); await pickSlot(3);
+    assert.equal(await stage(), null, 'direct New game never opens the film or replaces other slots');
+    assert.equal((await local(3)).flags.prologue, undefined);
+    assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
     assert.deepEqual(p.errs, []);
-    console.log(`ok    ${device}: orbital flight and battle, free checkpoint retry, chart skip and landing, ground movement/defense, relay, old opening and Continue`);
+    console.log(`ok    ${device}: flagship, dispatch, orbital flight and battle, retry, chart and landing, ground defenses, stinger, Skip, Continue and direct New game`);
   } finally {
     await b.close();
   }

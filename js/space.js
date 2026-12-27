@@ -42,6 +42,14 @@ const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.028, 96, 64), new THR
   fragmentShader: 'varying vec3 n; varying vec3 w; uniform vec3 uSun; void main(){vec3 V=normalize(cameraPosition-w); float d=clamp(-dot(normalize(n),V),0.,1.); float l=dot(normalize(n),uSun); float a=pow(d,2.4)*2.4; vec3 c=mix(vec3(1.,.4,.2),vec3(.4,.74,.9),smoothstep(-.05,.35,l)); gl_FragColor=vec4(c*a*smoothstep(-.25,.25,l),1.);}' }));
 atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false; root.add(atm);
 
+// A camera-only scene can borrow the authored Veyra look without moving the
+// registered orbit's planet or owning its shared geometry and materials.
+export function makeVeyraBackdrop() {
+  const g = new THREE.Group();
+  for (const p of [planet, atm]) { const m = p.clone(); m.position.set(0, 0, 0); g.add(m); }
+  return g;
+}
+
 export const CAPS = {
   cinder: { type: 'station', name: 'Cinder Dock', p: [400, 300, -1400], fac: 'civil', blurb: 'Free station. Traders, fuel, gossip.' },
   patience: { type: 'carrier', name: 'Long Patience', p: [-3000, 500, -2400], fac: 'kindling', blurb: 'Kindling carrier, hiding in plain sight.' },
