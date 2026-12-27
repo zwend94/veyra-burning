@@ -60,6 +60,18 @@ t = run(base({ step: 3, saved: true }), 3); ok(t?.id === 'saved', 'the first sav
 run(base({ step: 3, saved: true }), 20); t = run(base({ step: 3, saved: true }), 5); ok(t?.id !== 'saved', 'once');
 t = run(base({ story: 1, step: 0 }), 3); ok(t?.id === 'free' && /Nothing is timed/.test(t.keys[1][1]), 'chapter 2 opens by saying the city is free and the story will wait');
 
+// Contextual mobility and local campaigns: no additional campaign flags.
+fresh(); G.flags.tips = Object.fromEntries(C.tipIds().map(i => [i, 'done'])); delete G.flags.tips.lift;
+t = run(base({ story: 1, near: 'lift' }), 3, 'touch'); ok(t?.id === 'lift' && t.keys[0][0] === 'Use', 'lifts explain the existing interaction in touch words');
+C.coachDid('lift'); t = run(base({ story: 1, near: 'lift' }), 3); ok(t?.id !== 'lift', 'using a lift masters the tip');
+delete G.flags.tips.drive; t = run(base({ foot: false, driving: true }), 3, 'pad'); ok(t?.id === 'drive' && t.keys[0][0] === 'Left stick', 'first drive teaches movement without a disconnected tutorial');
+delete G.flags.tips.dock; t = run(base({ foot: false, flying: true, near: 'dock' }), 20, 'touch'); t = run(base({ foot: false, flying: true, near: 'dock' }), 3, 'touch');
+ok(G.flags.tips.dock > 0, 'docking tip is shown when the interaction is available'); C.coachDid('dock');
+delete G.flags.tips.land; t = run(base({ foot: false, flying: true, near: 'land' }), 3, 'keys');
+ok(t?.id === 'land' && t.keys[0][0] === 'E', 'land tip follows the available prompt rather than being always visible'); C.coachDid('land');
+delete G.flags.tips.map; t = run(base({ city: false, local: true, story: 0 }), 20, 'touch'); t = run(base({ city: false, local: true, story: 0 }), 3, 'touch');
+ok(G.flags.tips.map > 0, 'independent local campaigns can show the map tip before Veyra chapter two');
+
 // old saves
 G.flags = {}; G.story = 4; C.veteran(); ok(C.tipIds().every(i => G.flags.tips[i] === 'done'), 'a save from before the tips, past the opening, gets none of them');
 G.flags = {}; G.story = 0; C.veteran(); ok(!G.flags.tips, 'a new game keeps them');

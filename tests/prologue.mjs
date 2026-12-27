@@ -306,6 +306,7 @@ assert.equal(disk.list()[0].prologue, true);
 assert.equal(disk.list()[0].title, PROLOGUE_TITLE);
 assert.match(prelude.objective().hint.keys[0][0], /W \/ S/);
 inp.touch = true; assert.match(prelude.objective().hint.keys[0][0], /Speed slider/); inp.touch = false;
+assert.match(prelude.objective().sub, /Scene 2 of 8/);
 G.hints = false; assert.equal(prelude.objective().hint, null); G.hints = true;
 until(() => prelude.stage === 'battle', () => follow(prelude.markers()[0].pos, .48), 24);
 assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
