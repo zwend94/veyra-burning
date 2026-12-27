@@ -89,6 +89,13 @@ export const SETS={
       ['deck-lamp',[4.2,0,1.2],0,1,[.48,2.5,.48]],['road-deck',[0,.72,-12],Math.PI/2,1,[12,2.8,16]]],
     blocks:[[-5.6,.8,-2.6,.2],[1.2,3.4,-1.9,.3],[4.2,6.2,-4.4,-2.4],[-8.2,-5.8,-4.2,-1.8],[3.95,4.45,.95,1.45]]
   },
+  tavern:{
+    name:'RPG interior / tavern with townspeople',camera:[.5,3.6,.05,-.1],room:[-6,6,-5,7],sky:'studio',
+    lights:[[-1.6,2.2,.4,0xffb45e,9,8],[2.3,2,.8,0xffb45e,7,7]],
+    assets:[['tavern-bar',[-1,0,-1.8],0,1,[4.4,2.7,2.2]],['market-vendor',[-1.5,0,-2.3],.15,1,[.6,1.75,.4],'Offer'],
+      ['table-set',[2.1,0,.2],.3,1,[2.2,3,2]],['dockhand',[.55,0,-.35],-.5,1,[.65,1.75,.5],'Work']],
+    blocks:[[-3.2,1.2,-3.3,-1.05],[1,3.2,-.8,1.3],[.2,.9,-.7,0]]
+  },
   station:{
     name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
     // Four of the ring's eight segments, to show the join and the open side.

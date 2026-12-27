@@ -1768,6 +1768,214 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "dockhand",
+      "path": "assets/characters/dockhand.glb",
+      "format": "glb",
+      "title": "Dockhand",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Townsperson for docks, hangars and yards. Clips: Idle, Walk, Consult, Work.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 131984,
+      "sha256": "ebcf553c124e41deb60d1882087f05a3722309d1811a13fef41160b505a9f469",
+      "triangles": 4284,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.723,
+        0.441
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        [
+          0.286,
+          1.72,
+          0.176
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        "max": [
+          0.286,
+          1.72,
+          0.176
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "market-vendor",
+      "path": "assets/characters/market-vendor.glb",
+      "format": "glb",
+      "title": "Market vendor",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Townsperson for markets, counters and taverns. Clips: Idle, Walk, Consult, Offer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 128720,
+      "sha256": "20daf556676e8fd421a9f3ed5165c424eacc96a43c03ebbed7c033b0de8e7f1a",
+      "triangles": 4200,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "tavern-bar",
+      "path": "assets/interiors/tavern-bar.glb",
+      "format": "glb",
+      "title": "Tavern bar and shelves",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Counter faces +Z; leave 0.7 m behind it for a keeper.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-interior-assets.mjs",
+      "bytes": 24376,
+      "sha256": "6fdafb1fbb8cb348282090251e69f67620bbc459fa0c3934405d2856d931a42a",
+      "triangles": 1053,
+      "draws": 3,
+      "dimensionsM": [
+        4.4,
+        2.7,
+        2.18
+      ],
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -1.45
+        ],
+        [
+          2.2,
+          2.7,
+          0.73
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -1.45
+        ],
+        "max": [
+          2.2,
+          2.7,
+          0.73
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "table-set",
+      "path": "assets/interiors/table-set.glb",
+      "format": "glb",
+      "title": "Table, stools and hanging lamp",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Common rooms and tea houses. The lamp hangs from y=3.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-interior-assets.mjs",
+      "bytes": 10432,
+      "sha256": "08c813434954a8d1c423b54293ef2cc8f3fa0d993ec571233513a7c01eb5d481",
+      "triangles": 383,
+      "draws": 3,
+      "dimensionsM": [
+        2.305,
+        3,
+        1.835
+      ],
+      "boundsM": [
+        [
+          -1.192,
+          0,
+          -0.662
+        ],
+        [
+          1.112,
+          3,
+          1.172
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",

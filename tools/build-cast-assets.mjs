@@ -107,7 +107,13 @@ function figure(id,title,look) {
     [fore.R,'rotation',[[0,0,0],[-.55,0,0],[-.9,0,0],[-.55,0,0],[0,0,0]]]]});
   // The open hand held out for the other person's copy, and held there.
   const hold=(mid)=>[[0,0,0],mid.map(v=>v*.65),mid,mid,[0,0,0]];
-  m.clips.push({name:'Offer',times:[0,.7,1.3,3.1,4],tracks:[
+  // Four clips at most: a working figure trades the offer for a two-handed task.
+  if(look.work){
+    const beat=(a,b)=>[[a,0,0],[b,0,0],[a,0,0],[b,0,0],[a,0,0]];
+    m.clips.push({name:'Work',times:[0,.5,1,1.5,2],tracks:[[head,'rotation',beat(.22,.3)],
+      [upper.R,'rotation',beat(-.5,-.34)],[upper.L,'rotation',beat(-.34,-.5)],
+      [fore.R,'rotation',beat(-.75,-1.15)],[fore.L,'rotation',beat(-1.15,-.75)]]});
+  } else m.clips.push({name:'Offer',times:[0,.7,1.3,3.1,4],tracks:[
     [head,'rotation',hold([.07,.06,0])],
     [upper.R,'rotation',hold([-.42,0,.03])],
     [fore.R,'rotation',hold([-1.08,-1.5,0])]]});
@@ -158,6 +164,38 @@ const officer={coat:0x8c8f7a,coatLow:0x666a5a,collar:0xc1a775,seam:0x3c3f35,stra
     add(head,block,[-.114,.07,.038],[.006,.012,.012],C.cool);
   }};
 
+// Two townspeople on the same joints: told apart by hat, load and length.
+const dockhand={coat:0xb27a3e,coatLow:0x87592c,collar:0x3a4449,seam:0x4c3a24,strap:0x2d3940,trousers:0x4c5b66,trouserLow:0x333e46,
+  skin:0xb98865,skinLow:0x8a6048,sclera:0xb09a86,iris:0x2a1a10,brow:0x3a2418,lower:0x8a5444,work:true,
+  torso(add,hips){
+    for(const x of [-.1,.1])add(hips,block,[x,.33,.128],[.04,.4,.014],0x2d3940,{rz:x*-.5});
+    add(hips,block,[0,.24,.125],[.3,.035,.02],0xd9c27a);                            // reflective band
+    add(hips,block,[0,.27,-.19],[.26,.34,.13],0x6b5a3a);add(hips,block,[0,.46,-.19],[.28,.07,.15],0x4f4330); // pack
+    add(hips,block,[-.16,-.04,.06],[.05,.14,.08],C.charcoal,{ry:-.4});add(hips,block,[.165,-.02,.055],[.045,.1,.07],0x6c737a,{ry:.4});
+  },
+  head(add,head){
+    add(head,BALL,[0,.165,.004],[.236,.13,.246],0xd9a441);                           // hard cap
+    add(head,block,[0,.142,.128],[.15,.018,.07],0xb98a30,{rx:.12});
+    add(head,block,[0,.176,.122],[.045,.034,.018],0xf6f0cf);
+    add(head,BALL,[0,.08,-.052],[.2,.16,.14],0x2a1c14);
+  }};
+const vendor={coat:0x7d4a55,coatLow:0x58343d,collar:0xd8c9a6,seam:0x40262c,strap:0xd8c9a6,trousers:0x3d4a46,trouserLow:0x29332f,
+  skin:0x7d5340,skinLow:0x5a3a2c,sclera:0x9a8474,iris:0x1d110b,brow:0x2b1b12,lower:0x6c3b33,
+  torso(add,hips){
+    add(hips,tube(.17,.215,14),[0,-.19,0],[1,.3,.72],0x6d3f49);                      // long coat skirt
+    add(hips,block,[0,-.14,.152],[.2,.34,.012],0xd8c9a6,{rx:-.1});                   // trading apron
+    for(const x of [-.05,.05])add(hips,block,[x,-.1,.165],[.07,.075,.012],0xb9a784,{rx:-.1});
+    add(hips,block,[0,.47,.122],[.2,.05,.03],0xe85d9a,{rz:.18});                     // scarf
+    add(hips,block,[.19,-.08,-.02],[.06,.18,.17],0x6b4a30);add(hips,block,[.02,.24,.128],[.028,.5,.012],0x4a3322,{rz:-.72});
+  },
+  head(add,head){
+    add(head,BALL,[0,.172,-.008],[.232,.14,.236],0x2f8f8a);                          // wrapped head cloth
+    add(head,tube(.118,.116,14),[0,.158,-.004],[1,.04,1.02],0xd9a441);
+    add(head,SMALL,[.07,.19,-.09],[.09,.1,.09],0x2f8f8a);
+  }};
+
 const out=(path,bytes)=>writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);
 out('characters/valech-command.glb',figure('valech-command','Commander Edrin Valech, shipboard',valech));
 out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
+out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
+out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));

@@ -15,7 +15,7 @@ lease.release();
 - Keep the procedural version until the promise resolves, and if it rejects.
 - The consumer owns collision, triggers, level-of-detail distances and `AnimationMixer`s. A manifest `collision` of type `box` is only the model's bounds.
 - Call `release()` for every lease, including one that arrives after its scene was disposed.
-- The live game loads the manifest over the network; the loader allows at most 64 entries.
+- The live game loads the manifest over the network. **The loader allows at most 64 entries and 63 are used.** A second new entry makes every load fail, so raise the limit in `js/asset-library.js` deliberately before adding more.
 
 ## Prologue bridge and flagship
 
@@ -87,6 +87,17 @@ A district needs many copies. `acquireAsset` clones share geometry but each stil
 | `cargo-tug`, `relief-shuttle` | 16, 12 long | Bow toward -Z. No flight definitions or collision. |
 
 These are free-station pieces in the art bible's warm style. They are not the Cinder Dock or any named station; gameplay decides where they go.
+
+## Townspeople and tavern
+
+| Id | Use |
+|---|---|
+| `dockhand` | Docks, hangars, yards. Clips `Idle`, `Walk`, `Consult`, `Work`. |
+| `market-vendor` | Markets, counters, taverns. Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `tavern-bar` | Front faces +Z; a keeper stands behind it at local z about -0.5. |
+| `table-set` | Table, three stools and a lamp hanging from y=3. |
+
+Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby people and keep the procedural rigs for crowds.
 
 ## What to watch
 
