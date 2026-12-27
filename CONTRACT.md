@@ -118,3 +118,5 @@ A registered dock place may supply a facility-specific `flightPath(vehicle, plac
 ### Optional landing restrictions
 
 A registered surface may define `landable(x,z,height)`; returning false denies voluntary aircraft landing through the shared controller. Other worlds retain prior behavior. This permits ocean worlds to distinguish an actual dry landing surface from underlying seabed collision.
+
+A shared orbital operation can opt into `peaceful: true`: arrival near the authored recovery site advances its secure stage without creating interceptors. Its slow-flight recovery and docked, reward-once turn-in still use the normal scoped ledger. Omitted or false preserves the existing encounter behavior.

@@ -2,7 +2,7 @@
 
 ## Elyndra development (milestone 10, parallel owner authorization)
 
-`feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+`feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter and six distinct field studies, peaceful orbital research, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction and peaceful orbital-operation configuration, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
 
 ## Approved four-PR release checkpoint (#79–#82)
 

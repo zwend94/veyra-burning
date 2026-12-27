@@ -35,7 +35,6 @@ export const CAMPAIGN=[
  {title:'III — The Pressure Gallery',text:'Walk down the protected passage at Drowned Archive and check its witness register.',region:'drowned-archive'},
  {title:'IV — The Right to Refuse',text:'Return to Crownwater and submit a recommendation to the Open Measure.',region:'crownwater'},
 ];
-const own=(o,k)=>o&&Object.hasOwn(o,k)?o[k]:undefined;
 const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 export function cleanElyndra(record){
  const r=plain(record)?record:{},step=Number.isInteger(r.step)&&r.step>=0&&r.step<=7?r.step:0;
@@ -44,6 +43,7 @@ export function cleanElyndra(record){
  if(safe.step===7&&!safe.choice)safe.step=6;
  if(!Number.isInteger(r.latestDay)||r.latestDay<0)delete safe.latestDay;
  if(!Number.isInteger(r.dailyMask)||r.dailyMask<0||r.dailyMask>63)delete safe.dailyMask;
+ safe.sideRead=Number.isInteger(r.sideRead)&&r.sideRead>=0&&r.sideRead<=63?r.sideRead:0;safe.sideDone=(Number.isInteger(r.sideDone)&&r.sideDone>=0&&r.sideDone<=63?r.sideDone:0)&safe.sideRead;
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }
