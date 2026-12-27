@@ -1,6 +1,6 @@
 # Urban Densification Phase I development handoff
 
-Active branch `feature/urban-densification` from main `df426cfebf7a052853bc0861356a6e475211ffd6`. [Owner revised master roadmap](docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md), [Phase I design](docs/URBAN_DENSIFICATION.md). Build and verify one real Orrery Collegium–Anchorage neighborhood before expanding. Do not start prologue, move districts without dependency survey, merge or deploy. Preserve existing surface network, buildings, missions, navigation and format 2. New construction authorized within measured footprint; prior unapproved Footings geometry remains deferred.
+Active branch `feature/urban-densification` originally from main `df426cfebf7a052853bc0861356a6e475211ffd6`, reconciled with current main `f148f45e54dda8f2bae8f1a1bb445163ea1e28d3` (merged PR #62, authoritative [Valech bible](docs/lore/VALECH.md)). [Owner revised master roadmap](docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md), [Phase I design](docs/URBAN_DENSIFICATION.md). Build and verify one real Orrery Collegium–Anchorage neighborhood before expanding. Do not start prologue, move districts without dependency survey, merge or deploy. Preserve existing surface network, buildings, missions, navigation and format 2. New construction authorized within measured footprint; prior unapproved Footings geometry remains deferred.
 
 ## Phase I implementation checkpoint
 
@@ -8,7 +8,7 @@ PR #59 mounts the Exchange neighborhood on the existing Collegium–Anchorage ro
 
 ## Release readiness and required environment
 
-Both PRs #57 and #58 were merged by the owner. Main and current Vercel production match `df426cf`, deployment `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` READY; prior #57 `c95b92d` rollback remains recorded. Deployment does not imply browser/hardware acceptance. The 33/33 deterministic suite and copied save parser rehearsal on the #58 code checkpoint passed. The browser Chromium executable and hardware GPU were unavailable, and remote preview was too slow for full input acceptance. Do not repeat failed installs. [Rollback record](docs/RELEASE_CHECKPOINTS.md). Finish mandatory inherited acceptance before releasing dependent work; do not block independent implementation on unavailable hardware.
+Both PRs #57 and #58 were merged by the owner. Main and current Vercel production match docs-only `f148f45`, deployment `dpl_7vxMFEjJtGQWKBZ99Dfp1jYpWkw7` READY; prior game checkpoint `df426cf` deployment `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` retained; prior #57 `c95b92d` rollback remains recorded. Deployment does not imply browser/hardware acceptance. The 33/33 deterministic suite and copied save parser rehearsal on the #58 code checkpoint passed. The browser Chromium executable and hardware GPU were unavailable, and remote preview was too slow for full input acceptance. Do not repeat failed installs. [Rollback record](docs/RELEASE_CHECKPOINTS.md). The #62 merge is docs-only; preserve the new bible and revised release sequence. Finish mandatory inherited acceptance before releasing dependent work; do not block independent implementation on unavailable hardware.
 
 On the now-live #57 revision (isolated checkout, not a feature branch), reuse the existing Quiet Exit checkpoint, verify the complete Kindling path and then run remaining integrated acceptance:
 

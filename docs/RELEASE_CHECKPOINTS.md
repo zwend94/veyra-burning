@@ -34,3 +34,7 @@ Current blocker: Dot environment lacks an operational local hardware-backed Chro
 ## Phase I base (2026-12-27 UTC)
 
 Owner merged #58. Main `df426cfebf7a052853bc0861356a6e475211ffd6` and current production `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` verified READY/production aliases. This is the pre-Phase-I rollback reference; not proof of full acceptance. Existing #57 rollback retained. Phase I is separately branched; no merge/deploy authorized.
+
+## Latest pre-Phase-I production checkpoint (2026-12-27 UTC)
+
+Owner merged design-only PR #62; current main and production are `f148f45e54dda8f2bae8f1a1bb445163ea1e28d3`, Vercel READY production deployment `dpl_7vxMFEjJtGQWKBZ99Dfp1jYpWkw7`. No game or test source changed from #58. This supersedes df426cf as the latest production rollback reference for a future #59 release. #59 reconciled to this main, no merge/deploy authorized.

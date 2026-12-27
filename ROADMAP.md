@@ -75,6 +75,7 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **Act I (existing, kept):** chapters 1-8, with short Hush moments threaded in as optional lines, not new steps.
 - **Act II, "After the Fire":** the Dominion sends Silencers. Find three Listener halls, a surviving teacher, and build a second keystone. Each hall is a traversal-and-puzzle space built on powers.
 - **Act III, "The Quiet War":** free the districts one by one, choose who governs Veyra afterwards, confront the Silencer captain. Three endings from alignment and faction standing.
+- **Recurring political character (proposal; design checkpoint only):** [Edrin Valech](docs/lore/VALECH.md), a nonhuman commander of the prologue flagship, present indirectly in Act I, in direct contact with Carnivorous in Act II and central to the public count in Act III. Preserve the three governance endings; keep later campaign appearances optional, gated by their own milestones.
 - **Companions:** Tamsin, Deke, Moth and one new Listener character, each with a three-part personal quest and a follow-and-fight mode.
 - **Side stories:** ten multi-step stranger stories in the Red Dead manner, found in the street, not on a board.
 
@@ -357,7 +358,7 @@ The heading is retained as a stable link; the revised owner decision supersedes 
 
 ### Cinematic prologue and integrated tutorial
 
-Step 5 follows an accepted Phase I checkpoint. Owner direction: an original cinematic space battle over Veyra transitions into a ground assault on Kharuun. Integrate contextual flight, movement and combat tutorials into ordinary gameplay, not a detached menu tutorial. Keep original IP, existing campaign continuity, save-format compatibility, and the established Hush revelation boundaries. Preserve the existing eight chapters and Kharuun's independent campaign; reconcile the opening's time/context with the canon before implementation. Broader onboarding refinement and unfamiliar-player study stay at step 9. This is direction only; do not implement before milestone 4 acceptance.
+Step 5 follows an accepted Phase I checkpoint in release order; the owner subsequently authorized independent parallel development. Owner direction: begin aboard Commander Edrin Valech’s original flagship, the Measured Horizon, using the [authoritative character bible](docs/lore/VALECH.md) merged in PR #62; transition seamlessly into the playable orbital sequence above Veyra and ground adventure on Kharuun, concluding with a restrained suggestion of the commander’s knowledge. Integrate contextual flight, movement and combat tutorials into ordinary gameplay, not a detached menu tutorial. Keep original IP, existing campaign continuity, save-format compatibility, and the established Hush revelation boundaries. Preserve the existing eight chapters and Kharuun's independent campaign; reconcile the opening's time/context with the canon before implementation. Broader onboarding refinement and unfamiliar-player study stay at step 9. Parallel development is authorized only on its separate PR; preserve release and acceptance gates.
 
 ## Decisions on the amendment's contradictions (owner, 2026-12-26)
 

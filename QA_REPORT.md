@@ -2,6 +2,12 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Phase I production-integration reconciliation (2026-12-27 UTC)
+
+- Updated from PR #59 checkpoint `99f8eba` against current main `f148f45e54dda8f2bae8f1a1bb445163ea1e28d3`. Main changed only ROADMAP.md, CANON.md and the authoritative VALECH.md after `df426cf`; normal merge preserved all code/test changes and the merged canon. Existing gameplay code outside the urban/transport/market integration is unchanged. Re-run `node tests/suite.cjs --tier=1 node-surface-play node-surface-network node-road node-mapdata node-saves node-commerce --json`: **7/7 passed**, 12.469 s, no failures, timeouts or incomplete jobs. The previous integrated 33/33 remains applicable because the game/test tree is byte-identical.
+- The owner reports a grenade appearing beneath ground. At both current main and PR #59 there is no tracked grenade-named game feature, and the Phase I diff does not edit world.js, player.js or combat.js. Current live main excludes the unmerged neighborhood. No location, mode, screenshot or named item was supplied, so the visual cannot be reproduced or attributed to Phase I. The new deck support/solid geometry was independently exercised; general ground/camera/item visual bug remains a separate QA triage item for the relevant worker if reproduced on a preview or production, with exact district, object, action and screenshot needed. Do not claim a fix.
+- Required live and hardware gates remain open: same missing local Chromium executable and absent GPU device, no repeated installation; exact screenshot and input acceptance in [Urban Densification](docs/URBAN_DENSIFICATION.md#acceptance-on-hardware-ready-checkout). Production integration only, no merge or deploy without owner authorization.
+
 ## Phase I Exchange neighborhood checkpoint (PR #59)
 
 - Survey: existing Collegium–Anchorage straight x1600..2240 and y120..30 at z960. The 80×180 m bounding footprint is clear of real seeded tower boxes; no relocation, no tower removal. New width tapers at x1880..1896 and 1944..1960. Six street blocks, actual market counter, cross street, ramp and guarded overlook. Existing six logical links, surveyed cuts, district mission/NPC/pad/spawn data preserved.
