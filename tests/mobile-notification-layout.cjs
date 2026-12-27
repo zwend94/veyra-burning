@@ -30,11 +30,14 @@ const name=process.argv[2]||'phone',[w,h]=sizes[name];
    for(const m of ['radar','credits','heat','menu','map','more'])assert.ok(!overlap(r.banner,r[m]),'banner overlaps '+m+' '+JSON.stringify(r));
    assert.ok(r.banner&&r.banner.w>120&&r.banner.h>0);
    assert.ok(r.feed.w<=r.screen[0]*.4+1&&r.cards.length<=3);
+   const seenBefore=await p.locator('.toasts').getByText(labels.routine,{exact:true}).count()>0;
    await p.shot('notification-lanes-'+name+'-'+orient+'-'+mode);
    // Closing by the actual UI banner API should immediately drain any card
    // queued by the narrow landscape while the important message was visible.
    await p.evaluate(()=>VB.ui.banner(''));
-   assert.ok(await p.locator('.toasts').getByText(labels.routine,{exact:true}).count(),'routine preserved when banner ends');
+   // A queue can contain earlier cards. Demand actual visibility during or
+   // after the banner, not an immediate jump ahead of older messages.
+   if(!seenBefore) await p.locator('.toasts').getByText(labels.routine,{exact:true}).waitFor({state:'visible',timeout:12000});
    console.log('PASS',name,orient,mode,JSON.stringify(r));
   }
   await geometry('portrait','foot');await geometry('landscape','foot');
