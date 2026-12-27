@@ -95,6 +95,22 @@ export function buildChandraScene(){
     block(x,0,z,5,.35,5,C.stone);K.cyl(x,2.1,z,.19,.24,3.6,0x665640,{seg:6,...flat});
     K.sph(x,4.3,z,4.4,4.4,4.4,C.leaf,flat);
   }
+  // A western public forum belongs to citizens, not the Assembly chamber.
+  // Open air paved axis and shaded side benches reconnect the west street.
+  const fx=-142,fz=-24;
+  block(fx,0,fz,32,.08,36,C.ivory,false);
+  block(fx,0,-5,9,.08,35,C.stone,false);
+  for(const s of [-1,1]){
+    for(const z of [-34,-24,-14]){
+      block(fx+s*11,0,z,6,.5,1.8,C.bronze);
+      block(fx+s*13,0,z,.7,1.6,2.0,C.teal);
+    }
+    for(const z of [-41,-9]){block(fx+s*14,0,z,1.2,5.2,1.2,C.ivory);K.box(fx+s*14,5.3,z,2,.3,2,C.bronze,flat);}
+    block(fx+s*14,5.15,fz,4,.6,35,C.stone);
+  }
+  block(fx,0,-41,17,.72,1.2,C.stone);
+  K.box(fx,.92,-41,10,.20,1.3,C.teal,flat);
+  K.box(fx,.11,fz,3,.06,25,C.bronze,flat);
   // Two separable suburban destinations, each actual walk-in public hall,
   // residence wing, garden court and independent flight pad. Level precincts
   // match the same terrain support function, with road cuts between them.

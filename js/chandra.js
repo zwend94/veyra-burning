@@ -80,9 +80,9 @@ function update(dt,cam){
   if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
 }
 const chart=()=>({places:CHART.map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS]}});
-const CIVIC_NODES=[[0,0,100],[0,0,84],[0,0,64],[0,0,12],[-90,0,12],[-90,0,84],[90,0,12],[90,0,84],[-40,0,84],[40,0,84]];
+const CIVIC_NODES=[[0,0,100],[0,0,84],[0,0,64],[0,0,12],[-90,0,12],[-90,0,84],[90,0,12],[90,0,84],[-40,0,84],[40,0,84],[-125,0,12],[-142,0,12],[-142,0,-7],[-142,0,-24]];
 function regions(){
-  const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival)},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5],[4,8],[3,7],[6,9],[5,1],[1,7]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
+  const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival)},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5,10],[4,8],[3,7],[6,9],[5,1],[1,7],[4,11],[10,12],[11,13],[12]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
   populate(pl);
   const nearby=REMOTE.map(q=>{const pos=point([q.x,q.z]),pl={id:q.id,name:q.name,blurb:q.blurb,zone:ZONE,x:pos.x,y:pos.y,z:pos.z,pos,pads:[point(q.pad)],spots:{spawn:point(q.spawn)},boxes:[],nodes:[[q.x,0,q.z+6],[q.x,0,q.z+18],[q.x+8,0,q.z+18],[q.x-8,0,q.z+18]],links:[[1],[0,2,3],[1],[1]],npcs:[],lamps:[],folk:3,seed:8422+q.x,contains:p=>Math.abs(p.x-q.x)<62&&Math.abs(p.z-q.z)<62&&Math.abs(p.y)<35};populate(pl);return pl;});
   return [pl,...nearby];

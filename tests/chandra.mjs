@@ -52,6 +52,7 @@ for(let i=0;i<actions.length;i++){
  assert.equal(story.objective().title,STEPS[i][0]);
  const [name,site,a]=actions[i];press(name,site);choose(a);
 }
+press('Read the forum minutes','forum');assert.match(dialog.text,/independent review office/);
 assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
 const alternate={};for(const [site,choice] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','mediate'],['embassy','listen'],['garden','compare'],['assembly','sunset'],['civic','witness'],['assembly','ratify']])assert.ok(advance(alternate,site,choice));
 assert.equal(alternate.chandra.response,'mediate');assert.equal(alternate.chandra.reform,'sunset');assert.equal(advance(alternate,'assembly','ratify'),false);
@@ -81,7 +82,7 @@ const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
 body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
 walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
-walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
+body.p.set(-142,0,12);walk(-142,-24);assert.ok(p.chart().places.some(q=>q.id==='chandra-public-forum'));body.p.set(52,0,45);walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
 for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
 }

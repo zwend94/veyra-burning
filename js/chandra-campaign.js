@@ -151,6 +151,11 @@ export function createChandraCampaign(hooks={}){
     group.position.copy(pos);group.rotation.y=Math.PI;root.add(group);cast.push(group);
     interact(site,site==='residence'?'Visit Votive residence':('Talk to '+name),()=>talk(site));
   }
+  interact('forum','Read the forum minutes',()=>{
+    const f=state(G.flags);
+    const account=f.step<9?'The first open session is being prepared. Any resident can submit an objection without forfeiting the right to inspect the record.':f.reform==='review'?'The independent review office will publish its first report. A recorded objection asks who appoints the reviewers; the answer and the dissent both remain public.':'The temporary authority expires on a published date. A recorded objection asks whether emergency services can continue after that date; the answer and dissent both remain public.';
+    ui.choose({name:'Public civic forum',sub:'Reserved minutes',text:account,opts:[leave]});
+  });
   interact('shore','Log Commonwater shoreline sample',()=>{
     const f=state(G.flags);
     if(!f.shoreSurvey){f.shoreSurvey=true;if(f.service==='assigned')f.service='sampled';grant({credits:110,items:[['botanicals',1]]},'chandra-shore');addXp(30,'Commonwater survey');G.api.save();ui.toast('Shore survey entered in the public record.','good');}

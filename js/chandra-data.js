@@ -7,7 +7,7 @@ export const SITES={
   arrival:[0,118], pad:[0,147], assembly:[0,-64], ministry:[-52,-19],
   archive:[52,-19], university:[-52,45], market:[52,45],
   embassy:[-110,-64], garden:[110,-64], residence:[110,45],
-  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248], lakecrestMarket:[372,-199]
+  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248], lakecrestMarket:[372,-199], forum:[-142,-24]
 };
 export const VENUES=[
   ['Assembly of Tables',0,-79,65,40,19,'assembly'],
@@ -79,6 +79,7 @@ export const CHART=[
   ['chandra-shore','Commonwater Shore','A public ecological survey station.',SITES.shore],
  ['chandra-academy','Common Measure Academy','A Listener-linked school of civic attention.',SITES.academy],
  ['chandra-field-commons','Orchard Field Commons','Public study hall and cultivated sample beds.',[-376,215]],
+ ['chandra-public-forum','Public civic forum','An ordinary citizens’ forum linked to the west street.',SITES.forum],
  ['chandra-academy-garden','Measure Garden','A quiet public garden for reflective practice.',SITES.academyGarden],
  ['chandra-academy-archive','Academy Archive','Preserved accounts, with no revelation of the Hush.',SITES.academyArchive],
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
