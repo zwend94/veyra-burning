@@ -56,7 +56,7 @@ A newer main may supersede an older smoke; rerun on the new commit, never
 reinterpret stale-byte failure as proof the previous SHA deployed.
 
 Sentry is opt-in and is handled in its existing runtime integration workstream.
-Keep production configuration disabled until independently authorized and tested;
+The owner authorized production Sentry activation and configuration was staged; it remains unverified until the exact eligible main deploys and a real controlled event is received;
 do not infer an event from a local flush or upload secrets via GitHub Actions.
 When configured, use exact release commit and environment, confirming receipt
 and filtering through Sentry. No new release API credential or integration is

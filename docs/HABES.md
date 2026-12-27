@@ -1,5 +1,7 @@
 # Habes — independent charter monarchy
 
+**Release status:** #114 parity work remains separate; no environmental or commercial parity claimed. See [current handoff](../HANDOFF.md) and [QA](../QA_REPORT.md).
+
 PR #85 and #91's Open Invitation/reception reflections are merged; the local charter outcomes and optional content are playable slices, not full device or commercial acceptance. See [QA](../QA_REPORT.md).
 
 

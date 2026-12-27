@@ -1,5 +1,5 @@
 # Production asset backlog
-Owned by the asset production workstream; consumers retain existing gameplay, collision, and fallback. No new asset is required for a gameplay checkpoint until its integration owner confirms the fit. All assets original, Apache-2.0, metres +Y/+Z, and stable registry IDs.
+Batches A+B are integrated into the 107-record main registry; native placement #111 remains separate. Owned by the asset production workstream at the checkpoint; consumers retain existing gameplay, collision, and fallback. No new asset is required for a gameplay checkpoint until its integration owner confirms the fit. All assets original, Apache-2.0, metres +Y/+Z, and stable registry IDs.
 
 ## Batch A — priority requested fittings
 | Stable ID | Consumer | Verified envelope | Integration |

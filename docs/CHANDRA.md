@@ -1,5 +1,7 @@
 # Chandra — first playable planetary milestone
 
+**Release status:** #114 parity work remains separate; no environmental or commercial parity claimed. See [current handoff](../HANDOFF.md) and [QA](../QA_REPORT.md).
+
 **Current disposition:** #94 merged at `947326d` with expanded civic surface/campaign, Parallax and Commonwater Observatory; its local content and runtime were included in the verified #97 reference and later #78 suite. Rendered visual and physical-device checks remain outstanding; see [QA](../QA_REPORT.md). The branch descriptions below are historical.
 
 

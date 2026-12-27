@@ -1,10 +1,7 @@
 # AGENTS.md
 
-Codex and Claude follow the same repository rules.
+Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 
-- Start with [HANDOFF.md](HANDOFF.md) for the active branch, checkpoint and next task.
-- Read [CLAUDE.md](CLAUDE.md) for working rules, commands and the running architecture.
-- Follow [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) for ownership, testing tiers, development efficiency and session continuity.
-- Use [ROADMAP.md](ROADMAP.md#master-development-sequence) for milestone order and [QA_REPORT.md](QA_REPORT.md) for recorded verification.
+Read only the relevant sections identified by the [documentation index](docs/DOCUMENTATION_INDEX.md): [roadmap](ROADMAP.md), [QA](QA_REPORT.md), [workflow/testing](AGENT_WORKFLOW.md), [engine guide](docs/ENGINE_GUIDE.md), [contract](CONTRACT.md), planetary/canon/art or asset specifications as applicable. Historical archives are evidence, not instructions.
 
-Push to the work branch. Pushing or merging to `main` requires explicit owner authorization because it deploys the public site.
+Push recoverable verified work to its dedicated branch. Merge/deploy only with owner authorization and passing applicable gates. Never weaken tests/budgets or claim unperformed verification.
