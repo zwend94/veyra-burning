@@ -1,6 +1,7 @@
 // Ashwater's people and its one job: "The Dry Line". Talk, trade and a short chain of errands that gets the water
 // flowing again. State lives in G.flags.kharuun so a save remembers it; everything spawned here is cleaned up on leave().
 import { G, V3 } from './core.js';
+import { missionCueOption } from './mission-cues.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
@@ -73,7 +74,7 @@ export function createStory(hooks = {}) {
     ]);
   }
   function talkHadda() {
-    if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', h?.text || 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [...(h?.opts || []), leave]); }
+    if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', h?.text || 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [...(h?.opts || []), ...missionCueOption('hadda',G), leave]); }
     if (F.step === 4) {
       choose('Warden Hadda Roun', 'Well-keeper', F.choice === 'cut' ? 'You cut the meter loose. Bold. The Dominion will send someone to ask why their ledger stopped counting. We will be ready, or we will be gone.' : 'You rigged the dial. Careful. The Dominion will go on believing this town is as dry as it looks, and that is exactly how I want them to keep believing it.', [
         { t: 'For the trouble', f: later(() => { F.step = 5; reward(); }) },

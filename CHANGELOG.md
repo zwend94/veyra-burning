@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: galactic narrative and earned cinematic scenes (#90)
+
+- 69 original optional chapter, companion, faction, Hush and orbital recollections unlocked by actual earned campaign state. Two Veyra/Kharuun comparison callbacks connect prior choices without gating independent campaigns or resolving open mysteries. Original master narrative, cue placement and cinematic direction.
+- Combined five-world deterministic 52/52; browser/device acceptance remains outstanding. No Convergence implementation.
+
 ## 2026-12-27: Habes and reusable campaign cinematics (#85, #87)
 
 - Added five Habes regions, royal court and three-act charter campaign, regional interiors, mediation, independent liaison, dated courier, luxury properties and ceremonial yacht/diplomatic station.

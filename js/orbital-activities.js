@@ -2,6 +2,7 @@
 // on any registered orbit. All interactions use the normal Act key/touch
 // prompt and the map uses the same authored approach positions.
 import { G, V3, Kit } from './core.js';
+import { missionCueOption } from './mission-cues.js';
 import { zoneRoot, addProvider } from './world.js';
 import { ui } from './ui.js';
 import { addXp, stand, cargoRoom } from './rpg.js';
@@ -28,7 +29,10 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   function contact() {
     if (!standAt()) return;
     const n = stage();
-    if (n === 4) return message('Manifest settled. The other marked sites are open to independents.');
+    if (n === 4) {
+      const options=missionCueOption('orbit:'+contract.id,G);
+      return options.length?ui.choose({name:desk,sub:'Manifest settled',text:'The other marked sites are open to independents.',opts:[...options,{t:'Leave'}]}):message('Manifest settled. The other marked sites are open to independents.');
+    }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
       G.credits += reward.credits;

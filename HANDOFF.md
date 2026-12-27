@@ -1,8 +1,16 @@
 # Veyra release and development handoff
 
+## Five-world narrative integration and overnight program
+
+Owner-approved #90 earned optional mission cues integrated after #87; all five worlds, existing shared systems and Format-2 save preserved. 52/52 combined deterministic checks, exact evidence in QA. Separate overnight branch `overnight/five-planet-immersion` will maintain `docs/OVERNIGHT_IMMERSION_LEDGER.md`, with one primary worker/cycle and 12-hour stop condition. External #78 metropolitan and #88/#89 asset branches remain separately owned and unmerged; avoid overlapping them. No Convergence runtime implementation, no browser/hardware pass or production deployment implied.
+
 ## Five actual planetary registrations and optional cinematics
 
 Owner-approved #83, #86, #84 and #85 integrated in order, #87 approved for the combined release. All five worlds' existing local campaign and shared travel registrations now coexist; 50/50 deterministic suite passed and added 20 directed jump route/Format-2 tests. Cinematic core is independent from mission advancement; the narrative cue content worker remains separate until tested against this exact main. #78 external Dominion Quarter remains draft and conflicted; do not duplicate its geometry. See QA for unverified physical/browser/device gates. Production remains subject to Vercel rate limit, not equivalent to main.
+
+## Galactic narrative and earned campaign scenes
+
+Independent `feature/galactic-mission-narrative`, stacked onto exact cinematic infrastructure #87 head `748b8f6` (based on merged Chandra `07cf3e0`). [Master narrative audit and scene matrix](docs/GALACTIC_NARRATIVE_CINEMATICS.md) documents three movements, the approved Valech continuity, original musical direction, existing Veyra/City Beneath/faction/companion/orbit and Kharuun Acts I–III scenes, plus implementation-ready future campaign links. **69 earned optional cues** are wired to actual safe NPC and settled dispatch dialogs. Access is local, validated by existing committed choices; play/skip is presentation only. Two Veyra–Kharuun comparison scenes require actual existing local receipts and protect private material. No new campaign state, reward, mandatory cutscene or Convergence code. Full combined deterministic 49/49 on `99d6a46` tree, source flags and earnings checked, physical/browser acceptance remains outstanding. Retarget/reconcile after foundation merges and after any other concurrent planet integrations; do not duplicate #87 or weaken tests. No merge/deploy by this branch.
 
 ## Campaign cinematic infrastructure
 

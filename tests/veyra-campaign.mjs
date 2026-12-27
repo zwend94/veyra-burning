@@ -228,6 +228,15 @@ for (const [ending, reply] of [
   open('hale', /How is the receipt settlement working/);
   assert.match(dialog.text, expected);
   dialog = null;
+  // Actual NPC path offers the optional earned cinematic, independent from
+  // the real mission runner's already committed choices/rewards.
+  const filmed=[], known=new Set(), sceneFlags=JSON.stringify(G.flags), sceneCredits=G.credits;
+  api.cinematic={register: def=>{filmed.push(def);return true;}, play:id=>{known.add(id);return true;}, seen:id=>known.has(id)};
+  M.talkTo('hale'); const first=dialog.opts.find(o=>o.note==='Optional cinematic');assert(first);dialog=null;first.f();await Promise.resolve();
+  assert.equal(filmed[0].id,'veyra.act3.receipt.'+custody);
+  M.talkTo('hale'); const mandate=dialog.opts.find(o=>o.note==='Optional cinematic');assert(mandate);dialog=null;mandate.f();await Promise.resolve();
+  assert.equal(filmed[1].id,'veyra.act3.mandate.'+ending);assert.equal(JSON.stringify(G.flags),sceneFlags);assert.equal(G.credits,sceneCredits);
+  delete api.cinematic;
   console.log(`ok   After the Fire / The Quiet War ending ${ending}, custody ${custody}, receipt ${receipt}; ${seen.size} distinct objectives, save/reload and one keystone`);
 }
 const contacts = { 2: 'vessa', 3: 'tallant', 4: 'lusk', 5: 'dessa', 6: 'lusk', 7: 'hessel', 8: 'dessa', 9: 'vessa', 10: 'mabry', 11: 'hessel', 12: 'vessa' };
