@@ -1,5 +1,10 @@
 # QA report
 
+## Overnight Hour 5 — shared civic passage (draft #91)
+
+`node tests/five-worlds.mjs`, `node tests/mapdata.mjs`, `node tests/universe.mjs` and `node tests/saves.mjs` passed individually. Five actual world registrations, all 20 directed remote routes, symbolic-distance-independent skip eligibility, preserved prologue restrictions and local distance gates, remote chart rows/cards, no local remote-waypoint action, callback and blocked-travel behavior covered. Module syntax and diff clean. Browser route to verify later: from each registered orbit open the chart, select a remote world, confirm visitor notes and no false local waypoint/distance, use Skip drive, then chart and dock at its actual public station or descend. Repeat docked, mobile portrait and landscape; no browser or physical device acceptance measured. No thresholds or save format changed.
+
+
 ## Overnight Hour 4 — Elyndra, The Unpublished Interval (draft #91)
 
 Four focused Node jobs (`elyndra`, `saves`, `five-worlds`, `mission-cues`) passed, including actual dialogue handles, both outcomes, required field study/marker progression, stale/out-of-range callback, malformed state and Format-2 reload; no extra choice payout or altered charter. Existing static scene peak 89,762 triangles; no rendered, browser, device or full-suite claim. Remaining: natural desktop/mobile play through accept, both studies, two witness conversations, ferry/ship round trip, conclusion and save/reload, with existing hardware thresholds. Browser runtime unavailable; no retry.
