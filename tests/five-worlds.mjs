@@ -4,7 +4,7 @@ import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
-const {V3}=await import('../js/core.js');
+const {V3,THREE}=await import('../js/core.js');
 const {allPlanets,allOrbits,registerOrbit,orbitJump,chartedPlanetsFrom,destinationsFrom,planetTransit,descentTarget,localCampaignFor}=await import('../js/universe.js');
 const {celestialBodies,sightings,homeBody}=await import('../js/celestial.js');
 registerOrbit({zone:'space',name:'Veyra orbit'}); // main.js runtime adapter, other orbit registrations actual
@@ -26,3 +26,25 @@ const disk=createSaves({ls,ships:VEH,now:()=>42});const flags={kharuun:{step:5,c
 for(const p of planets){assert.ok(disk.write(1,{v:2,story:8,credits:1250,last:`test-${p.id}`,lastZone:p.zone,flags}));const out=disk.read(1);assert.equal(out.v,2);assert.equal(out.lastZone,p.zone);assert.equal(out.credits,1250);assert.equal(out.flags.kharuun.choice,'cut');assert.equal(out.flags.elyndra.choice,'licensed');assert.equal(out.flags.elyndra.sideDone,63);assert.equal(out.flags.chandra.response,'publish');assert.equal(out.flags.habes.choice,'audit');assert.equal(out.flags.unrelated.marker,true);}
 assert.ok(disk.check({v:2,story:0,flags:{},credits:250}));
 console.log('Five real planet registrations; 20 directed jump routes and four remote sky bodies per orbit; scoped format-2 simultaneous campaign flags survive each world.');
+
+// Original authored maps differ without labels; same visual descriptor from every orbit.
+const {paintMap}=await import('../js/celestial.js'),{createLocalGlobe,createCelestialView}=await import('../js/celestial-view.js');
+const color=new THREE.Color(),srgb=new THREE.Color();
+const write=(c,d,k)=>{srgb.copy(c).convertLinearToSRGB();for(const [i,v] of [srgb.r,srgb.g,srgb.b].entries())d[k+i]=Math.round(Math.max(0,Math.min(1,v))*255);};
+const summaries=new Map();
+for(const p of planets){
+ const map=paintMap(p.celestial,128,color,write),acc=[0,0,0],lights=[],palette=new Set();
+ for(let k=0;k<map.data.length;k+=4){for(let i=0;i<3;i++)acc[i]+=map.data[k+i];lights.push(map.data[k+3]);palette.add([map.data[k]>>4,map.data[k+1]>>4,map.data[k+2]>>4].join(','));}
+ assert.ok(palette.size>12,p.id+' varied land/water/cloud coloration');
+ summaries.set(p.id,acc.map(v=>v/lights.length));
+}
+for(const [id,a] of summaries)for(const [other,b] of summaries)if(id!==other)assert.ok(Math.hypot(...a.map((v,i)=>v-b[i]))>12,id+' distinct from '+other);
+const parent=new THREE.Group(),view=createCelestialView(parent);
+for(const p of planets){view.update(p.orbit,null);assert.equal(view.group.children.filter(q=>q.visible).length,4);}
+const kept=view.group.children.map(m=>m.material.uniforms.uMap.value);
+for(let i=0;i<8;i++)for(const p of planets)view.update(p.orbit,null);
+assert.equal(view.group.children.length,5);assert.deepEqual(view.group.children.map(m=>m.material.uniforms.uMap.value),kept);
+const p=planets.find(p=>p.id==='habes'),globe=createLocalGlobe(p.celestial.radius,p.center,p.celestial);
+assert.deepEqual(globe.material.uniforms.uMap.value.image.data,paintMap(p.celestial,256,color,write).data);
+let disposed=0;globe.material.uniforms.uMap.value.addEventListener('dispose',()=>disposed++);globe.material.dispose();globe.geometry.dispose();assert.equal(disposed,1);
+console.log('Five unique map palettes, shared local map, bounded remote cache and texture disposal verified.');

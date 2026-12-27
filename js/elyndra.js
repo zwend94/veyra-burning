@@ -1,8 +1,9 @@
+import { paintElyndra as orbitalPaint } from './planet-art.js';
+import { createLocalGlobe } from './celestial-view.js';
 // One registration and self-contained local campaign for Elyndra. The main engine only imports this module.
 import {G,THREE,V3} from './core.js';
 import {zoneRoot,addProvider,setFloor,lineClear,solid,groundAt} from './world.js';
 import {registerPlanet} from './universe.js';
-import {STAR} from './celestial.js';
 import {buildElyndraScene} from './elyndra-scene.js';
 import {registerElyndraOrbit} from './elyndra-orbit.js';
 import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,region,cleanElyndra,progress,dailySurvey,rank} from './elyndra-data.js';
@@ -19,9 +20,9 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {removeVehicle,placePlayer} from './player.js';
 import {storeItem,takeStored} from './safehouse.js';
 import {acquireAsset} from './asset-library.js';
-const root=zoneRoot(ELYNDRA),center=V3(...CENTER),ocean=new THREE.Color(0x2b7d98),forest=new THREE.Color(0x638769),snow=new THREE.Color(0xe4e5d4);
-const paint=(x,y,z,c)=>{const land=.5+.28*Math.sin(x*9+Math.cos(z*5))*Math.cos(y*6-z*3)+.15*Math.cos(z*13+y*4);c.copy(ocean).lerp(forest,Math.max(0,Math.min(1,(land-.53)*7)));if(Math.abs(y)>.82)c.lerp(snow,(Math.abs(y)-.82)*5);return 0;};
-function makeGlobe(){const geo=new THREE.IcosahedronGeometry(RADIUS,24),p=geo.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i)/RADIUS,y=p.getY(i)/RADIUS,z=p.getZ(i)/RADIUS;paint(x,y,z,c);c.multiplyScalar(.12+.88*Math.max(0,x*STAR.dir.x+y*STAR.dir.y+z*STAR.dir.z)).toArray(col,i*3);}geo.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.copy(center);return m;}
+const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
+const paint=orbitalPaint;
+function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.4,.78,.91],dusk:[.32,.64,.66],glow:[.5,.9,1.1]});}
 registerElyndraOrbit(makeGlobe());
 let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,record,rover=null,companion=null,assetEpoch=0,assetLease=null,assetKey=null;
 export function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}

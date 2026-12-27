@@ -256,3 +256,7 @@ Habes continuation: the original #85 checkpoint gained independent service-trust
 ## Metropolitan landmark kit
 
 Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
+
+### Five-world orbital environment isolation
+
+Branch `feature/lore-accurate-orbital-environments` starts at 488d555. See docs/FLEET_ORBIT.md (Five-world orbital artwork checkpoint) and QA_REPORT.md. New art only: original unit-sphere planetary painting, shared home/distant shader cues, bounded civilian dressing at existing Elyndra and Habes sites. Preserve #95's orbit-dressing lifecycle, #94's Chandra and #91's navigation during reconciliation. No changes to navigation, campaign, save rules or surface placement. Do not confuse deterministic tests with GPU or screenshot acceptance.
