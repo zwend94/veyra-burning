@@ -109,6 +109,31 @@ export function buildHabesScene(){
      box(x,.45,z-23,19,.9,.65,C.stone);
      for(const s of [-1,1])box(x+s*9.2,.45,z-28,.65,.9,10,C.stone);
 
+   } else if(d.id==='aulren-terrace'){
+     // Distinct public stewardship greenhouse and terraced nursery. The
+     // existing central house avenue and reservoir approach remain open.
+     const hx=x-48,hz=z+9;
+     pavement(hx,hz,22,20,C.stone,.06);
+     wall(hx,hz-10,20,.8,5,C.stone);
+     for(const side of [-1,1]){
+       wall(hx+side*9.5,hz,1,20,5,C.jade);
+       wall(hx+side*7,hz+10,6,.8,5,C.stone);
+       box(hx+side*6,1,hz-4,4,2,5,C.stone);
+       box(hx+side*6,2.05,hz-4,3.4,.12,4.2,C.grass,false);
+       for(let j=0;j<3;j++)K.sph(hx+side*6-1+j,2.5,hz-4,.85,.8,.85,0x6d9c66,o);
+     }
+     box(hx,5.3,hz,23,.6,21,C.trim);K.taper(hx,6.4,hz,22,1.6,20,.72,.8,C.roof,o);
+     for(const zz of [hz+16,hz+25]){
+       box(hx,.35,zz,18,.7,6,C.stone);box(hx,.76,zz,16,.12,5,C.grass,false);
+       for(let j=0;j<6;j++)K.sph(hx-6+j*2.4,1.4,zz,1.2,1.3,1.2,0x62945f,o);
+     }
+   } else if(d.id==='tessivar-quay'){
+     // Passenger shop is now visibly sheltered at its established physical
+     // merchant position, door-facing the landing plaza and road.
+     const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.06);
+     for(const side of [-1,1])for(const dz of [-9,9])column(hx+side*5,hz+dz,4.8);
+     box(hx,5.05,hz,12,.5,22,C.trim);K.taper(hx,6,hz,11.5,1.5,21,.7,.8,C.roof,o);
+     box(hx,.66,hz-7,7,1.32,1.4,C.jade);
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
      // Covered resort terrace flanks the public avenue, retaining the
      // complete drive lane, landing pad and lodge entrances.

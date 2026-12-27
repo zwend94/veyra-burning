@@ -24,9 +24,9 @@ const {dayKey}=await import('../js/contracts.js');
 registerOrbit({zone:'space'});const p=surfaceFor(HZONE),o=orbitFor(HORBIT),handles=[];
 assert.equal(orbitJump('space',p).zone,HORBIT);assert.equal(planetTransit(HZONE,p,'depart').zone,HORBIT);
 Object.assign(G,{zone:HZONE,mode:'foot',flags:{},credits:10000,player:{alive:true,pos:V3(),hp:10,maxHp:100,focus:5,focusMax:60},places:p.regions(),handles,vehicles:[],ents:[]});rpgLoad();
-let opts=[],line='',saves=0;
+let opts=[],line='',saves=0,shop='';
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
-G.api={save(){saves++;},radio(){},shop(){},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
+G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
 const count=handles.length;
 assert.equal(G.places.length,5);assert.ok(G.places.every(q=>q.people.length>0));
@@ -44,9 +44,10 @@ for(const [x,a,b] of [[-35,-35,-47],[-409,-252,-261],[409,254,244],[369,-331,-34
 }
 for(let z=95;z>=-51;z-=1){assert.equal(groundAt(0,1,z),0);assert.equal(solid(0,1,z,.32,.8).length,0,'palace central avenue');}
 for(const x of [-72,72]){const walker={p:V3(x,0,0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<720;i++){walker.v.set(0,0,-2.5);moveBody(walker,1/60);}assert.ok(walker.p.z<-29,'Walk into public gallery '+x);}
-const overlook={p:V3(345,0,-326),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<360;i++){overlook.v.set(0,0,-2.5);moveBody(overlook,1/60);}assert.ok(overlook.p.z<-340,'dry public approach to waterfall overlook');assert.ok(p.chart().places.some(q=>q.id==='silverfall-overlook'));assert.ok(p.chart().places.some(q=>q.id==='quiet-isle-terrace'));
+const gardenWalk={p:V3(-433,0,-221),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<365;i++){gardenWalk.v.set(0,0,-2.5);moveBody(gardenWalk,1/60);}assert.ok(gardenWalk.p.z<-236,'walk into Aulren public greenhouse');const overlook={p:V3(345,0,-326),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<360;i++){overlook.v.set(0,0,-2.5);moveBody(overlook,1/60);}assert.ok(overlook.p.z<-340,'dry public approach to waterfall overlook');assert.ok(p.chart().places.some(q=>q.id==='silverfall-overlook'));assert.ok(p.chart().places.some(q=>q.id==='quiet-isle-terrace'));
 assert.ok(p.chart().places.some(q=>q.id==='glassmere-court-gallery'));assert.ok(G.places[0].nodes.some(n=>Math.abs(n[0])>=60),'Glassmere walk graph extends beyond royal avenue');
 function click(label,choice){const h=handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos);opts=[];h.f();if(choice!==undefined){const q=opts[choice];assert.ok(q?.f,label+' choice');q.f();}}
+click('Browse Aulren Public Garden Supply');assert.equal(shop,'habes-aulren-garden');assert.equal(merchant(shop).place,'aulren-terrace');click('Browse Tessivar Passenger Stores');assert.equal(shop,'habes-quay-stores');
 click('Talk to Regent Mirren Ashvale',0);click('The succession register',0);click('The public witness',0);
 assert.equal(G.flags.habes.step,2);click('Talk to Regent Mirren Ashvale',0);
 click('Aulren maintenance account',0);click('Tessivar passenger manifest',0);click('Talk to Regent Mirren Ashvale',0);click('Talk to Archivist Sena Rell',0);const before=G.credits;click('Talk to Regent Mirren Ashvale',0);
