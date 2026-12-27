@@ -500,7 +500,15 @@ function ambient(dt) {
   orbitAmbient(p, civ);
 }
 function veyraOrbitAmbient(p, civ) {
-  const den = (id, pos, r, f) => { const d = p.distanceTo(pos), L = dens.get(id); if (d < r && !L) dens.set(id, f()); else if (L && d > 7000) dens.delete(id); };
+  const den = (id, pos, r, spawn) => {
+    const d = p.distanceTo(pos), patrol = dens.get(id);
+    if (d < r && !patrol) dens.set(id, spawn());
+    else if (patrol && d > 7000) {
+      // Persistent ambient escorts do not use the ordinary combat cull.
+      removeEnts(patrol.filter(ship => ship.keep));
+      dens.delete(id);
+    }
+  };
   if (civ.length < 5) { const a = caps.cinder.pos, out = Math.random() < .5, s = out ? V3(a.x + rand(-500, 500), a.y + 200, a.z + 700) : V3(rand(-2500, 2500), -2600, rand(-3000, 1500)); for (const e of spawnShips(pick(['freighter', 'barge', 'shuttle']), 'civil', 1, s, { spread: 40, dest: out ? V3(rand(-3000, 3000), -3000, rand(-3500, 1500)) : V3(a.x + rand(-300, 300), a.y + 120, a.z + 800) })) e.passive = true; }
   den('pat', caps.patience.pos, 2400, () => spawnShips('finch', 'kindling', 4, V3().copy(caps.patience.pos).setY(caps.patience.pos.y + 350), { spread: 300 }).map(e => (e.keep = 1, e)));
   if (caps.meridian.alive) den('mer', caps.meridian.pos, 2800, () => spawnShips('lancet', 'dominion', 4, V3().copy(caps.meridian.pos).setY(caps.meridian.pos.y + 500), { spread: 400 }));

@@ -99,6 +99,20 @@ const { open } = require('./lib.cjs');
       G.veh.pos.copy(veyra.center);
       G.veh.pos.y += veyra.entryRadius - 10;
       await crossBoundary();
+      // Patience's friendly escorts use the persistent combat flag. Re-entry
+      // within the same orbit must replace the patrol instead of adding to it.
+      VB.spawnAt('patience', 'space');
+      const pilotShip = G.vehicles.find(v => v.owned);
+      enter(pilotShip);
+      for (const altitude of [900, 8400, 900, 8400, 900]) {
+        pilotShip.pos.copy(VB.caps.patience.pos);
+        pilotShip.pos.y += altitude;
+        pilotShip.vel.set(0, 0, 0);
+        pilotShip.thr = 0;
+        for (let i = 0; i < 115; i++) step(1 / 30);
+        const escorts = G.ents.filter(e => e.kind === 'ship' && e.faction === 'kindling' && !e.mission && e.alive);
+        if (escorts.length !== (altitude === 900 ? 4 : 0)) throw Error('Wrong Patience patrol size: ' + escorts.length);
+      }
       // A disposable fixture zone exercises mounting and teardown for a second registered orbit.
       const calls = [];
       let removeFloor;
