@@ -83,5 +83,6 @@ export function act(state,action,arg){
 export const HABES_MODELS=[
  {id:'zenith-retail-counter',at:[56,0,42],scale:.82,bounds:[[-4.5,0,-1.95],[4.5,4,1.06]],color:0x867b68},
  {id:'zenith-berth-suite',at:[-56,0,43],scale:.86,bounds:[[-3.5,0,-2.5],[3.525,2.5,2.5]],color:0xb9ae91},
- {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766}
+ {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766},
+ {id:'habes-reception-terrace',at:[375,0,268],scale:1.5,bounds:[[-4,0,-1.75],[4,5.1,1.765]],color:0xd7d3be,open:true}
 ];

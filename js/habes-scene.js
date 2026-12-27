@@ -136,8 +136,7 @@ export function buildHabesScene(){
      // Passenger shop is now visibly sheltered at its established physical
      // merchant position, door-facing the landing plaza and road.
      const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.06);
-     for(const side of [-1,1])for(const dz of [-9,9])column(hx+side*5,hz+dz,4.8);
-     box(hx,5.05,hz,12,.5,22,C.trim);K.taper(hx,6,hz,11.5,1.5,21,.7,.8,C.roof,o);
+     // Native habes-reception-terrace lease supplies the actual open arrival canopy; its exact column fallback is below.
      box(hx-3.5,.66,hz-7,3,1.32,1.4,C.jade);
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
      // Covered resort terrace flanks the public avenue, retaining the
@@ -191,6 +190,15 @@ export function buildHabesScene(){
  // Fallbacks remain visually furnished and are replaced (not layered) on lease.
  for(const m of HABES_MODELS){
   const [a,b]=m.bounds.map(v=>v.map((n,i)=>m.at[i]+n*m.scale));
+  if(m.open){
+    // Model recipe has only two open support columns and an overhead slab.
+    // The full GLB envelope is never turned into a solid obstruction.
+    const f=new Kit(),[x,y,z]=m.at,s=m.scale;
+    function piece(px,py,pz,w,h,d,c){const X=x+px*s,Y=y+py*s,Z=z+pz*s;f.box(X,Y,Z,w*s,h*s,d*s,c,o);boxes.push({x0:X-w*s/2,x1:X+w*s/2,y0:Y-h*s/2,y1:Y+h*s/2,z0:Z-d*s/2,z1:Z+d*s/2});}
+    for(const side of [-1,1])piece(side*3.6,2.2,0,.8,4.4,1,C.trim);
+    piece(0,4.625,0,8,.45,3.5,C.stone);piece(0,4.975,0,7.8,.25,2.7,C.roof);
+    const g=f.build({cast:false});group.add(g);fallbacks.set(m.id,g);continue;
+  }
   boxes.push({x0:a[0],x1:b[0],y0:a[1],y1:b[1],z0:a[2],z1:b[2]});
   const f=new Kit(),x=(a[0]+b[0])/2,z=(a[2]+b[2])/2,w=b[0]-a[0],d=b[2]-a[2],h=Math.min(1.05,b[1]-a[1]);
   f.box(x,h/2,z,w,h,d,m.color,o);f.box(x,h+.04,z,w,.08,d,C.trim,o);
@@ -218,9 +226,9 @@ export function buildHabesScene(){
  // not a swimming simulation; the playable ground fence ends at the coast.
  const seaGeo=new THREE.PlaneGeometry(5200,5200),seaMat=new THREE.MeshStandardMaterial({color:0x387f92,roughness:.42,metalness:.14});
  const sea=new THREE.Mesh(seaGeo,seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=-18;group.add(sea);ownedMaterials.push(seaMat);
- const hills=new Kit();for(let i=0;i<15;i++){const a=i*Math.PI*2/15,d=1040+(i%3)*65;
-   if(Math.cos(a)>.45&&Math.sin(a)>.05)continue;hills.sph(Math.cos(a)*d,34,Math.sin(a)*d,230+(i%3)*45,140+(i%4)*30,250+(i%2)*45,0x66836e,{flat:true});
- }group.add(hills.build({cast:false}));
+ for(let i=0;i<15;i++){const a=i*Math.PI*2/15,d=1040+(i%3)*65;
+   if(Math.cos(a)>.45&&Math.sin(a)>.05)continue;K.sph(Math.cos(a)*d,34,Math.sin(a)*d,230+(i%3)*45,140+(i%4)*30,250+(i%2)*45,0x66836e,{flat:true});
+ }
  const roadK=new Kit();
  for(const line of ROADS)for(let j=1;j<line.length;j++){
   const [x,z]=line[j-1],[a,b]=line[j],len=Math.hypot(a-x,b-z),ang=Math.atan2(a-x,b-z);
