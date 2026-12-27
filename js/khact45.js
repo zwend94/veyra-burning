@@ -34,7 +34,7 @@ const endings={
 };
 for(let i=0;i<F.length;i++){
  const r=F[i];registerContact(ids[i],names[i],'Kharuun');
- registerMerchant({id:r.id+'_supply',who:r.id+'_supply',name:r.name+' Supply',spec:'salvage',place:r.id,zone:'kharuun',world:'kharuun',spot:[r.market.x,0,r.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',3]]});
+ registerMerchant({id:r.id+'_supply',who:r.id+'_supply',name:r.name+' Supply',spec:'salvage',place:r.id,zone:'kharuun',world:'kharuun',spot:[r.market.x,0,r.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:i===0?[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',3],['scrap',10],['circuit',5]]:i===1?[['steam_bun',8],['culvert_tea',12],['coag_spray',4],['repair_kit',3]]:[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',7],['circuit',5]]});
 }
 const pos=q=>V3(q.x,height(q.x,q.z),q.z), k=()=>G.flags.kharuun, a=()=>k()?.act4, b=()=>k()?.act5;
 const ready=()=>k()?.act3?.step===6;
@@ -86,6 +86,7 @@ export function createAct45(){
    handle(r.contact,'Talk to '+names[i],()=>witness(i));
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }
+ const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.',[]));
  function hadda(){
    if(!ready())return null;
    if(A()===0)return {text:'The Reach is closed. Irongrave’s fee register still does not match the road receipts. Visit Glass Expanse, Redscar Canyon, and the yard itself.',opts:[{t:'Open Irongrave’s ledger inquiry',f:()=>{if(ready()&&!A()){k().act4={step:1,receipts:0};G.api.save();}}}]};

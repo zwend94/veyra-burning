@@ -16,6 +16,18 @@ export function buildFrontier(){
    // Distinct local landmarks, outside the path network.
    if(r.id==='glass'){solid(-31,-34,9,4,2,0x68787c);solid(28,-34,12,5,1.7,0x62777a);k.box(28,2.1,-34,10,.22,4,0x9fc8c8);}
    if(r.id==='redscar'){for(const x of [-56,52])solid(x,-8,7,32,6,0xa15d42);}
+   if(r.id==='glass'){
+     // Covered salvage sorting shelter, with empty visitor aisle and retained
+     // cargo fragments as actual physical obstacles rather than featureless blocks.
+     solid(42,48,17,.8,4.8,r.color);solid(34,39,.8,18,4.8,0x727570);solid(50,39,.8,18,4.8,0x727570);
+     solid(36,30,5,.8,4.8,r.color);solid(48,30,5,.8,4.8,r.color);
+     solid(42,39,18,20,.25,0x41484a,4.8);
+     for(const x of [37,47]){
+       solid(x,43,3,5,1.2,0x66777b);
+       for(let j=0;j<3;j++)k.box(x,.18+j*.25,36+j*1.25,2.5,.12,1,0x8ca5a8,{flat:true});
+     }
+     glow.box(42,4.4,29.45,7,.24,.12,0xdad097,{glow:1});
+   }
    if(r.id==='irongrave'){for(const x of [-31,32]){solid(x,-35,8,6,6,0x626c71);k.box(x,6.1,-35,12,.3,2,0x9b9c86);}}
    if(r.id==='irongrave'){
      // Reclamation hall is open to the yard through its north door, with
@@ -34,7 +46,7 @@ export function buildFrontier(){
    // Low-detail settlement landmarks survive the old 500m detail cut.
    const farKit=new Kit();for(const x of [-25,20])farKit.box(x,1.6,-17,14,3.2,13,r.color,{flat:true});
    farKit.box(23,1.5,20,14,3,11,r.color,{flat:true});
-   if(r.id==='glass'){farKit.box(28,.85,-34,12,1.7,5,0x62777a);}
+   if(r.id==='glass'){farKit.box(28,.85,-34,12,1.7,5,0x62777a);farKit.box(42,2.4,39,18,4.8,20,0x727570);}
    if(r.id==='redscar'){for(const x of [-56,52])farKit.box(x,3,-8,7,6,32,0xa15d42);}
    if(r.id==='irongrave'){farKit.box(-24,2.5,40,21,5,22,0x59605e);for(const x of [-31,32])farKit.box(x,3,-35,8,6,6,0x626c71);}
    const silhouette=new THREE.Mesh(farKit.litGeo(),mats.lit);g.add(mesh,litGlow,silhouette);mesh.visible=litGlow.visible=false;g.visible=true;groups.push({r,g,mesh,litGlow,silhouette});
