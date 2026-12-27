@@ -121,3 +121,7 @@ Phase I additions are planet-specific Veyra data using existing city/transport/w
 ### Zenith station extension
 
 A registered dock place may supply a facility-specific `flightPath(vehicle, place, departing)` returning world-space vector waypoints. Absent the hook, the shared dock/launch controller is unchanged. Zenith uses it to clear the existing Spindle canopies without moving its registered mouth or pads. Station shops use the shared merchant registry; optional `recipes` entries name existing crafting IDs and require the craft service. Sandbox fixture flags are passed explicitly to data/rule adapters; never swap the live campaign state, save slot, economy or progression to run a test. See [Zenith activity and acceptance](docs/ZENITH_EXCHANGE.md).
+
+## Optional mission cinematic presentation
+
+G.api.cinematic.register/play/seen/cancel accepts bounded, declarative namespaced local-zone cues. See [cinematic contract](docs/CAMPAIGN_CINEMATICS.md). Presentation can never be a chapter/quest/ending gate or reward path; commit gameplay checkpoints before the optional offer. Freeze current simulation and use a separate bounded live camera or unchanged viewpoint; no alternate worlds, assets or render target. The optional flags.cinematicSeen Format-2 array is bounded and sanitized independently, never mission state. Historical playable prologue remains distinct.

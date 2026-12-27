@@ -24,15 +24,36 @@ export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
 export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
-let cv, ever = false, refused = false;
+let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
+// A short cinematic may end before the asynchronous pointerlockchange
+// event arrives. Suppress only that intentional exit's synthetic Pause edge.
+export function releaseCinematicPointer() {
+  if (!cv || document.pointerLockElement !== cv || !document.exitPointerLock) return false;
+  cinematicExit = true; cinematicRestore = false;
+  try { document.exitPointerLock(); } catch { cinematicExit = false; }
+  return true;
+}
+export function returnCinematicPointer(want) {
+  if (cinematicExit) { cinematicRestore = !!want; return; }
+  if (want && live()) lock();
+}
 export function initInput(canvas, playing) {
   cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
   addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot') { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
   addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); });
   addEventListener('blur', releaseAll);
-  document.addEventListener('pointerlockchange', () => { const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked; if (inp.locked) refused = false; if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l'); });
+  document.addEventListener('pointerlockchange', () => {
+    const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked;
+    if (inp.locked) refused = false;
+    if (!inp.locked && cinematicExit) {
+      const restore = cinematicRestore; cinematicExit = cinematicRestore = false;
+      if (restore && playing()) lock();
+      return;
+    }
+    if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l');
+  });
   cv.addEventListener('mousedown', e => { if (!playing() || inp.touch) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? 'aim' : 'fire', true, 'm'); });
   addEventListener('mouseup', e => { set(e.button === 2 ? 'aim' : 'fire', false, 'm'); });
   cv.addEventListener('contextmenu', e => e.preventDefault());

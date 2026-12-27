@@ -1,5 +1,10 @@
 # QA report
 
+## Campaign cinematic infrastructure (Phase B)
+
+- Full Tier 1 46/46 passed (59.571s) with zero failures, retries or incomplete jobs. Additional direct controller test passed after stale UI validity guard. Targeted campaign cinematics and input tests: copied/namespaced bounded definitions, actual Three camera, no forced timeline, static fallback, busy/wrong-zone rejection, cancellation/dismissal/skip/duplicate completion, bounded Format 2 history and independent slots, stale modal and async pointer-lock recovery. Real controller camera and save parser run against an injected modal/engine adapter; actual main/UI path is covered by written browser fixture, not simulated as a browser pass.
+- Existing prologue remains independent; new controller has no content/mission advancement or rewards. No geometry, actors, audio or GPU target. Existing local Chromium executable unavailable; no install retry. Actual desktop/mobile/browser input, screenshots, hardware budgets and authored cue acceptance remain open. See [API and browser commands](docs/CAMPAIGN_CINEMATICS.md). No merge/deploy.
+
 ## Four-PR release integration (2026-12-27)
 
 - Owner approved ordered squash merges #79, #80, #81, #82. Tested exact combined implementation tree `c2d4cb8b5caf7de31977b2ddedc73416aeafdb46` on original main `efb7078`, with conflicts limited to additive documentation. `node tests/suite.cjs --tier=1 node- --json`: **45/45 passed** in 66.279s; zero failed, incomplete, timed-out attempts or baseline updates. Final release metadata is documentation-only. This corroborates the independent branch regression results below.

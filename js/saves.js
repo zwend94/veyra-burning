@@ -4,6 +4,7 @@ import { cleanSimRecords } from './zenith-sim.js';
 import { cleanMods, cleanFleet } from './fleet.js';
 import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
 import { prologueCheckpoint } from './prologue-state.js';
+import { cleanCinematicSeen } from './cinematic-state.js';
 import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campaign-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps } from './orbital-ledger.js';
@@ -83,6 +84,7 @@ export function upgrade(o, ships) {
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
   if (plain(s.flags?.zenithSim)) s.flags.zenithSim=cleanSimRecords(s.flags.zenithSim);
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
+  if (s.flags && Object.hasOwn(s.flags,'cinematicSeen')) { const seen=cleanCinematicSeen(s.flags.cinematicSeen); if(seen.length) s.flags.cinematicSeen=seen; else delete s.flags.cinematicSeen; }
   if (s.flags && 'veyraCampaign' in s.flags) {
     const campaign = cleanVeyraCampaign(s.flags.veyraCampaign);
     if (s.story >= 8 && s.flags.won && campaign) s.flags.veyraCampaign = campaign;

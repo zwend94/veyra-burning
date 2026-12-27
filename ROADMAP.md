@@ -272,6 +272,8 @@ The design is in [the shared sky](docs/FLEET_ORBIT.md#shared-sky); what has and 
 
 **Cinematic Phase II checkpoint (step 5):** upgraded render-only Veyra reveal and Kharuun arrival, actual registered flagship/bridge/cast/evidence assets and their original fallback, preserving the original eased playable prologue. See [prologue staging and acceptance](docs/PROLOGUE_HANDOFF.md). Deterministic verification does not establish browser/hardware visual acceptance.
 
+**Campaign cinema foundation (cross-milestone):** reusable native cue presentation, optional player-controlled captions/camera, checkpoint-safe format 2 seen history independent of progression. Narrative cue content and acceptance remain separate. [Contract and handoff](docs/CAMPAIGN_CINEMATICS.md).
+
 Throughout every step: defect fixes, performance protection, save compatibility, small modularity improvements, and incremental urban, graphical and navigation improvements (decision 4 below). The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
 
 Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 11, except Phase I urban densification at step 4 and the prologue/tutorial at step 5.
