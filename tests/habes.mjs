@@ -89,7 +89,7 @@ const courierFunds=G.credits;click('Charter courier office',0);click('Aulren ser
 assert.equal(G.credits,courierFunds+160);assert.equal(G.flags.habes.civic.dispatch.day,dayKey());assert.equal(G.flags.habes.civic.dispatch.stage,4);
 click('Charter courier office');assert.equal(G.credits,courierFunds+160);
 assert.ok(merchant('habes-quiet-isle-salon'));
-const table=newGarden();for(const i of [1,0,2,3,5,4,6,7,9,8,10,11,13,12,14,15])assert.ok(gardenMove(table,i));assert.ok(table.done&&table.score[0]>table.score[1]);const leisureFunds=G.credits;assert.ok(settleHabesGarden(table));assert.equal(settleHabesGarden(table),false);assert.equal(G.credits,leisureFunds+60);
+const table=newGarden();for(const i of [1,0,2,3,5,4,6,7,9,8,10,11,13,12,14,15])assert.ok(gardenMove(table,i));assert.ok(table.done&&table.score[0]>table.score[1]);const leisureFunds=G.credits;assert.ok(settleHabesGarden(table));assert.equal(settleHabesGarden(table),false);assert.equal(settleHabesGarden(table,'Aulren Terrace'),false,'same first-win reward across both venues');assert.equal(G.credits,leisureFunds+60);
 for(const decision of Object.keys(SETTLEMENTS)){let c={};for(const [a,b] of [['accept'],['paper',0],['paper',1],['paper',2],['resolve',decision],['close'],['liaison','guide']]){c=civicAction(c,a,b,99);assert.ok(c,a);}
  assert.equal(c.mediation.stage,4);assert.equal(c.mediation.resolution,decision);assert.equal(c.liaison,'guide');
 }
