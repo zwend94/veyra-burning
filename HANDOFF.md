@@ -129,3 +129,7 @@ If the first comparison command fails its ceiling, still run the other separatel
 After the gate, create `tests/ground.cjs` using ordinary driving/walking input: board, drive both directions, turn/park/dismount, stop at edge without flight, cross below drain, walk to existing Undercroft path, use both original lifts, verify rescue beyond deck, route map, save/reload and ownership; include phone touch and desktop. Compare outside-corridor geometry, draw/heap costs at both portals and midpoint, and asset cleanup on repeated crossings. The test is not yet written because the playable route is not mounted.
 
 [Earlier handoffs](docs/archive/HANDOFF_before_consolidation.md) and the [release-era handoff](docs/archive/HANDOFF_2026-12-24_release-era.md) preserve prior branch snapshots, decisions and investigations.
+
+### Mobile UX refinement checkpoint (separate branch)
+
+`fix/mobile-ux-refinement` from `fd85fee` contains UI/input/settings and test-harness changes only. No campaign-system, rendering asset or graphics-pipeline changes. See the mobile UX entry in [QA_REPORT.md](QA_REPORT.md) for the 40/40 deterministic result and exact remaining browser/hardware checks. The old direct New game button is intentionally removed; tests that need Halden use the real Begin story then explicit skip path. The cinematic Phase II worker is independent; preserve the sole entry and pause/skip/checkpoint contracts when integrating. No merge or deployment authorized.

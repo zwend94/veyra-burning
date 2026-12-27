@@ -59,7 +59,7 @@ const view = (p, s, i) => p.evaluate(async ([s, i]) => {
   fs.mkdirSync(dir, { recursive: true });
   const [o, q] = SIZES[size], [b, p] = await open(o), cost = {};
   try {
-    await p.click('text=New game'); await p.waitForTimeout(400);
+    await p.startHalden(); await p.waitForTimeout(400);
     await p.evaluate(q => { if (VB.G.quality !== q) { VB.G.quality = q; VB.remake(); } }, q);
     for (const s of S.filter(s => s.n.includes(only))) for (let i = 0; i < (s.move || 1); i++) {
       const { url, ...r } = await view(p, s, i), name = s.n + (s.move ? '-' + i : '');

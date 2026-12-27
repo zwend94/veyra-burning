@@ -18,7 +18,7 @@ const PASSES = [['desktop', { w: 960, h: 540 }, 2], ['phone', { w: 844, h: 390, 
   fs.mkdirSync(out, { recursive: true }); let bad = 0; const info = {};
   for (const [name, o, q] of PASSES) {
     const [b, p] = await open(o);
-    await p.click('text=New game'); await p.waitForTimeout(400); await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
+    await p.startHalden(); await p.waitForTimeout(400); await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
     for (const [n, place, t, eye, look] of V) {
       const r = await p.evaluate(async ([place, t, off, at]) => {
         const { G, P, cam, env, renderer } = VB; G.mode = 'foot'; VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 20; i++) VB.step(1 / 30);

@@ -26,6 +26,7 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
       await page.waitForTimeout(200);
       await empty.click();
     }
+    if(name==='Begin story')await page.skipStory();
     await page.waitForFunction(() => VB.G.mode === 'foot' && !VB.ui.isOpen(), null, { polling: 50, timeout: 5000 });
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
     await page.waitForFunction(() => window.B?.inp, null, { polling: 50 });
@@ -35,9 +36,9 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
   try {
     if (w) {
       if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot(`takeover-title-${mobile}`);
-      const titleButton = await button('New game').boundingBox();
-      check(titleButton && titleButton.y >= 0 && titleButton.y + titleButton.height <= h, 'New game is visible without scrolling');
-      await boot('New game');
+      const titleButton = await button('Begin story').boundingBox();
+      check(titleButton && titleButton.y >= 0 && titleButton.y + titleButton.height <= h, 'Begin story is visible without scrolling');
+      await boot('Begin story');
       await advance(3);
       check(await contains('Left thumb'), 'the opening teaches touch movement');
       if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot(`takeover-walk-${mobile}`);
@@ -52,7 +53,7 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
       return;
     }
     if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot('takeover-title-desktop');
-    await boot('New game');
+    await boot('Begin story');
     await advance(3);
     check(await contains('W A S D'), 'the opening teaches keyboard movement');
     if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot('takeover-walk-desktop');
@@ -116,7 +117,7 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
     await row.getByRole('button', { name: 'On', exact: true }).click();
     await row.getByRole('button', { name: 'Off', exact: true }).waitFor();
     await button('Back').click();
-    await boot('New game');
+    await boot('Begin story');
     await advance(4);
     check(!await tip.isVisible() && await page.evaluate(() => VB.G.hints === false), 'Settings can turn tips off on a fresh save');
   } finally {

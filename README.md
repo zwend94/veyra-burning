@@ -20,7 +20,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. On Windows, use `py -m http.server 8000`. Opening `index.html` directly from disk will not work.
 
-Choose **New game**, then go and talk to Odessa, in the garage near your ship.
+Choose **Begin story** to play The Uncounted Run. After the prologue, talk to Odessa in the garage near your ship.
 
 ### A second planet: Kharuun
 
@@ -37,7 +37,7 @@ Progress is saved in the browser you play in. The online version and your local 
 | Shift | Sprint |
 | Space | Jump; hold in the air for the boost pack |
 | Left mouse or Left Ctrl | Fire |
-| Right mouse | Aim |
+| Right mouse / U (remappable in Settings) | Aim |
 | C | Dash; shots miss you while it lasts |
 | 1 / 2 / 3, or Q | Sidearm, scattergun (close range), longbolt (slow, heavy, breaks shields) |
 | G | Pulse charge |
@@ -54,7 +54,7 @@ Later in the story you get the Stillblade and learn the Hush.
 |---|---|
 | 4, or Q | Draw the Stillblade |
 | Left mouse or Left Ctrl | Strike; hold for a heavy cut |
-| Right mouse (Block on touch) | Block; block just before a shot lands to deflect it |
+| Right mouse / U (Block on touch) | Block; block just before a shot lands to deflect it |
 | F (gamepad Y, or Push on touch) | Push |
 | R (gamepad right stick click, or Pull on touch) | Pull |
 | Space twice | Leap |

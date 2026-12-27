@@ -175,12 +175,13 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
     assert.equal((await local(2)).flags.prologue, undefined);
     assert.equal((await local(1)).story, 0);
-    await reload(); await click(btn('New game')); await p.waitForTimeout(220); await pickSlot(3);
-    assert.equal(await stage(), null, 'direct New game never opens the film or replaces other slots');
+    await reload(); assert.equal(await btn('New game').count(),0,'no redundant New game option'); await click(btn('Begin story')); await p.waitForTimeout(220); await pickSlot(3);
+    await filmReady(); assert.equal(await stage(),'briefing','sole new-story entry opens full cinematic'); await p.skipStory();
+    assert.equal(await stage(), null, 'explicit prologue skip preserves other slots');
     assert.equal((await local(3)).flags.prologue, undefined);
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
     assert.deepEqual(p.errs, []);
-    console.log(`ok    ${device}: flagship, dispatch, orbital flight and battle, retry, chart and landing, ground defenses, stinger, Skip, Continue and direct New game`);
+    console.log(`ok    ${device}: flagship, dispatch, orbital flight and battle, retry, chart and landing, ground defenses, stinger, Skip, Continue and protected new story`);
   } finally {
     await b.close();
   }

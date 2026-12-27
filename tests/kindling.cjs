@@ -64,7 +64,7 @@ const quietOnly = process.argv.includes('--quiet-exit-only');
   };
   const state = () => p.evaluate(() => A.state());
   try {
-    await p.click('text=New game'); await p.waitForTimeout(500); await inject();
+    await p.startHalden(); await p.waitForTimeout(500); await inject();
     await p.evaluate(() => { // shortcut: chapters done, a Volunteer, level 6
       const { G } = VB; G.story = 99; VB.missions.start(); G.joined = true; G.credits = 3000;
       G.flags.fac = { in: { kindling: 1 }, service: { kindling: 0 }, out: {} }; G.rpg.standing.kindling = 30; G.rpg.level = 6; G.rpg.xp = 1850;

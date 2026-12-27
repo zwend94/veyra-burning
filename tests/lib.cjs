@@ -39,12 +39,26 @@ exports.open = async (o = {}) => {
   }
   p.sim = (s, dt = 1 / 60) => p.evaluate(([s, dt]) => { for (let i = 0, n = Math.round(s / dt); i < n; i++) VB.step(dt); }, [s, dt]);
   p.shot = async n => { await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); };
+  p.skipStory = async () => {
+    await p.getByRole('button', { name:'Skip briefing', exact:true }).waitFor({timeout:15000});
+    await p.waitForTimeout(220);
+    await p.getByRole('button', { name:'Skip briefing', exact:true }).click();
+    await p.waitForFunction(() => VB.G.mode === 'fly' && !VB.ui.isOpen(), null, {polling:50,timeout:15000});
+    await p.keyboard.press('KeyP');
+    // The harness pauses RAF. The menu hotkey is processed by a game step.
+    if(!o.live)await p.sim(.12);
+    await p.getByRole('button', {name:'Skip to Halden Terrace',exact:true}).waitFor({timeout:15000});
+    await p.waitForTimeout(220);
+    await p.getByRole('button', {name:'Skip to Halden Terrace',exact:true}).click();
+    await p.waitForFunction(() => VB.G.mode==='foot' && !VB.ui.isOpen(),null,{polling:50,timeout:15000});
+  };
+  p.startHalden = async () => { await p.getByRole('button',{name:'Begin story',exact:true}).click(); await p.skipStory(); };
   return [b, p];
 };
 // Start a new game with the input-only player (bot.js, window.B) loaded. fn(p) uses p.go(pageFn, arg) and p.ok(cond, text).
 exports.run = async (fn, o) => {
   const [b, p] = await exports.open(o); let bad = 0;
-  await p.click('text=New game');
+  await p.startHalden();
   await p.waitForFunction(() => VB.G.mode === 'foot' && !VB.ui.isOpen(), null, { polling: 50, timeout: 5000 });
   await p.waitForTimeout(500); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => B.inp, null, { polling: 50 });
   p.go = async (f, a) => { const r = await p.evaluate(f, a); console.log(typeof r === 'string' ? r : JSON.stringify(r)); return r; };

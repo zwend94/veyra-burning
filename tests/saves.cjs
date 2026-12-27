@@ -32,8 +32,8 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     ok(got[0] === put && got[1] === 1 && got[2] === 'duel_grip' && got[3] === 1, 'experience, skills, gear, alignment, standing, codex and log survive a reload');
 
     // ---- three slots
-    await reload(); const one = await read(1); await btn('New game'); // leaving the page saves, so read the slot after it
-    await btn('Empty'); await playing(); // the last empty one: slot 3
+    await reload(); const one = await read(1); await btn('Begin story'); // leaving the page saves, so read the slot after it
+    await btn('Empty'); await p.skipStory(); await playing(); // the last empty one: slot 3
     await p.evaluate(() => { VB.G.credits = 31; VB.G.api.save(); });
     ok(JSON.stringify(await read(1)) === JSON.stringify(one) && (await read(3)).credits === 31 && !(await read(2)), 'a new game in slot 3 leaves slots 1 and 2 alone');
     ok(await p.evaluate(() => VB.G.rpg.level === 1 && !VB.G.flags.blade && !VB.G.rpg.inventory.length), 'a new game starts without the other slot\'s level, blade or gear');
@@ -81,7 +81,7 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     await p.evaluate(() => { VB.G.api.save(); }); await reload(); const good = await read(1);
     const wreck = async t => { await p.evaluate(([k, t]) => { localStorage.setItem(k, t); }, [K(1), t]); await reload(); };
     for (const [t, label] of [['{"v":2,"sto', 'Damaged save'], ['{"v":3,"story":1}', 'Made by a newer version'], ['{"v":2,"story":2,"credits":"x"}', 'Damaged save']]) {
-      await wreck(t); await btn('New game'); await beat(); const row = await p.locator('button.opt').first().textContent();
+      await wreck(t); await btn('Begin story'); await beat(); const row = await p.locator('button.opt').first().textContent();
       ok(row.includes(label) && row.includes('Backup'), `${t} is shown as: ${row}`); await p.locator('button.opt').first().click(); await beat();
       ok(await p.evaluate(([k, t]) => localStorage.getItem(k) === t, [K(1), t]), 'and picking it for a new game asks first');
     }

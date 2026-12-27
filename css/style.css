@@ -446,3 +446,127 @@ body.touch #hud:has(.objective-restore), body.touch #hud:has(.objective-hide) { 
   .film-card { width: min(100%, 835px); padding-top: 7px; padding-bottom: 7px; }
   .film-speech p { margin-bottom: 3px; }
 }
+
+/* Mobile UI refinement: distinct reserved peripheral lanes; only the user
+   expands objectives/secondary actions. Core gameplay and input are unchanged. */
+.objective-summary { display: none; }
+body.touch .objective-restore { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; padding: 3px 8px; white-space: nowrap; }
+body.touch .objective-restore[hidden] { display: none; }
+body.touch .objective-summary { display: inline-block; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-weight: 400; font-size: 12px; }
+body.touch #hud .bl, body.touch #hud .br { top: calc(5px + var(--safe-t)); bottom: auto; width: min(145px, calc((100vw - 88px)/2 - 9px)); padding: 4px 6px; gap: 1px; background: rgba(24,12,18,.62); }
+body.touch #hud .bl { left: 5px; }
+body.touch #hud .br { left: calc(9px + min(145px, calc((100vw - 88px)/2 - 9px))); }
+body.touch #hud .bar { grid-template-columns: 44px minmax(12px,1fr) auto; gap: 3px; font-size: 11px; line-height: 15px; }
+body.touch #hud .bar .trk { height: 5px; }
+body.touch #hud .bar .val { font-size: 12px; min-width: 13px; }
+body.touch #hud .big { gap: 4px; flex-wrap: wrap; font-size: 11px; align-items: center; }
+body.touch #hud .big strong, body.touch #hud .big .spd strong { font-size: 13px; }
+body.touch #hud .big .alt, body.touch #hud .big .spd span { display: inline; }
+body.touch #hud .tr { right: 5px; top: calc(5px + var(--safe-t)); gap: 1px; }
+body.touch #hud .radar { width: 65px; height: 65px; }
+body.touch #hud .credits { font-size: 13px; }
+body.touch #hud .pip { width: 13px; height: 10px; }
+body.touch #hud .tl { left: 5px; top: calc(100px + var(--safe-t)); width: min(245px, calc(100vw - 162px)); max-height: 39vh; overflow-y: auto; pointer-events: none; gap: 3px; }
+body.touch #hud .tl .obj { padding: 5px 8px; pointer-events: auto; }
+body.touch #hud .tl .job:not([hidden]), body.touch #hud .obj small:not(:empty) { display: block; }
+body.touch #hud .obj p { margin: 2px 0; font-size: 12px; }
+body.touch #hud .obj b, body.touch #hud .obj small { font-size: 11px; }
+body.touch #hud .tip { padding: 4px 6px; gap: 4px; }
+body.touch #hud .tip .hint { font-size: 11px; gap: 2px 5px; }
+body.touch #hud .tip .tipx { min-height: 44px; }
+body.touch #hud .objective-hide { min-height: 44px; }
+/* Compact subtitle and district-announcement lanes. Full conversation choices remain scrollable. */
+.radio.subtitle { background: rgba(13,8,11,.72); padding: 6px 10px; border-radius: 6px; text-align: center; min-width: 0; max-width: min(570px, calc(100vw - 24px)); top: auto; bottom: calc(198px + var(--safe-b)); font-size: 14px; line-height: 1.35; }
+.radio.subtitle b { display: block; font-size: 13px; margin: 0 0 2px; color: var(--amber); }
+.banner.subtitle { left: 50%; right: auto; top: calc(70px + var(--safe-t)); width: min(500px, 82vw); transform: translateX(-50%); padding: 3px 8px; animation: none; }
+.banner.subtitle strong { font-size: 19px; line-height: 1.2; }
+.banner.subtitle span { font-size: 13px; border: 0; margin: 2px 0 0; padding: 0; min-width: 0; }
+body.modal .banner { visibility: hidden; }
+body.touch .radio.subtitle { width: max-content; max-width: min(520px, calc(100vw - 24px)); bottom: calc(186px + var(--safe-b)); font-size: 12px; }
+body.touch .banner.subtitle { top: calc(78px + var(--safe-t)); width: min(200px, calc(100vw - 180px)); background: rgba(13,8,11,.5); border-radius: 4px; }
+body.touch .banner.subtitle strong { font-size: 14px; }
+body.touch .banner.subtitle span { font-size: 11px; }
+body.touch .prompt { bottom: calc(135px + var(--safe-b)); max-width: calc(100vw - 20px); padding: 3px 9px; font-size: 13px; white-space: normal; }
+body.touch .toasts { top: calc(145px + var(--safe-t)); right: 5px; max-width: min(140px, 38vw); gap: 3px; }
+body.touch .toast { font-size: 11px; padding: 4px 6px; }
+body.touch .talk .panel { width: min(640px, 100%); max-height: min(50dvh, 19rem); gap: 5px; padding: 8px 10px; }
+body.touch .talk .panel h2 { font-size: 18px; }
+body.touch .talk .say { font-size: 14px; line-height: 1.35; }
+body.touch .talk .panel button { min-height: 44px; }
+body.touch .talk .panel header span { font-size: 11px; }
+/* Persistent primary controls at the bottom and utility cluster at the top.
+   All secondary actions are reachable in More, or shown when a lesson names them. */
+body.touch .tb { width: 48px; height: 48px; font-size: 12px; background: rgba(28,11,16,.56); }
+body.touch .tb[data-act="fire"] { right: 12px; bottom: calc(12px + var(--safe-b)); width: 64px; height: 64px; font-size: 16px; }
+body.touch .tb[data-act="act"] { right: 18px; bottom: calc(82px + var(--safe-b)); }
+body.touch .tb[data-act="jump"] { right: 84px; bottom: calc(12px + var(--safe-b)); }
+body.touch .tb[data-act="boost"] { right: 140px; bottom: calc(12px + var(--safe-b)); }
+body.touch .tb[data-act="aim"], body.touch .tb[data-act="missile"], body.touch[data-mode="foot"] .tb[data-act="missile"] { right: 84px; bottom: calc(68px + var(--safe-b)); }
+body.touch[data-mode="foot"] .tb[data-act="missile"] { right: 140px; bottom: calc(68px + var(--safe-b)); }
+body.touch .tb[data-act="map"], body.touch .tb[data-act="menu"], body.touch .touch-more { top: calc(96px + var(--safe-t)); bottom: auto; width: 45px; height: 44px; border-radius: 6px; }
+body.touch .tb[data-act="menu"] { right: 5px; }
+body.touch .tb[data-act="map"] { right: 52px; }
+body.touch .touch-more { right: 99px; }
+body.touch .tb[data-act="call"], body.touch .tb[data-act="target"] { right: 12px; top:auto; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="down"] { right: 68px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="roll"] { right: 124px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="flip"] { right: 180px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="push"] { right: 68px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="pull"] { right: 124px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="cast"] { right: 180px; bottom:calc(137px + var(--safe-b)); }
+body.touch .tb[data-act="power"] { right: 68px; bottom:calc(193px + var(--safe-b)); }
+body.touch .tb[data-act="char"] { right: 12px; top:auto; bottom:calc(193px + var(--safe-b)); border-radius: 8px; }
+body.touch[data-secondary="closed"] .tb[data-secondary] { display: none; }
+body.touch[data-mode="foot"][data-tip~="call"] .tb[data-act="call"],
+body.touch[data-mode="foot"][data-tip~="down"] .tb[data-act="down"],
+body.touch[data-mode="fly"][data-coach~="target"] .tb[data-act="target"],
+body.touch[data-mode="fly"][data-coach~="roll"] .tb[data-act="roll"],
+body.touch[data-mode="fly"][data-coach~="down"] .tb[data-act="down"] { display: block; }
+body.touch[data-mode="foot"][data-tip~="down"] .tb[data-act="down"] { display: block; }
+body.touch[data-secondary="open"] .radio.subtitle { bottom: calc(255px + var(--safe-b)); }
+body.touch #tl-stick { width: 40%; height: 38%; }
+body.touch #tl-stick i { left: 12px; bottom: calc(12px + var(--safe-b)); width: 96px; height: 96px; }
+body.touch #tl-thr { --h: 115px; left: 12px; bottom: calc(130px + var(--safe-b)); width: 44px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch #hud .bl, body.touch #hud .br { width: min(160px, 20vw); }
+  body.touch #hud .br { left: calc(9px + min(160px, 20vw)); }
+  body.touch #hud .tl { top: calc(82px + var(--safe-t)); width: min(240px, 31vw); max-height: 45vh; }
+  body.touch .tb[data-act="map"], body.touch .tb[data-act="menu"], body.touch .touch-more { top: calc(8px + var(--safe-t)); }
+  body.touch .tb[data-act="menu"] { right: 78px; }
+  body.touch .tb[data-act="map"] { right: 125px; }
+  body.touch .touch-more { right: 172px; }
+  body.touch #tl-thr { left: 116px; bottom: calc(14px + var(--safe-b)); --h: 126px; }
+  body.touch .radio.subtitle { bottom: calc(58px + var(--safe-b)); max-width: calc(100vw - 420px); }
+  body.touch .prompt { bottom: calc(8px + var(--safe-b)); max-width: calc(100vw - 420px); }
+  body.touch[data-secondary="open"] .radio.subtitle { bottom: calc(58px + var(--safe-b)); }
+  body.touch .banner.subtitle { top: calc(48px + var(--safe-t)); }
+  body.touch .toasts { top: calc(78px + var(--safe-t)); }
+}
+.aim-binding { color: var(--cream); background: var(--ink); min-height: 44px; }
+/* Essential flight target/descent and ground dash are never gated behind More. */
+body.touch[data-mode="fly"] .tb[data-act="target"], body.touch[data-mode="fly"] .tb[data-act="down"],
+body.touch[data-mode="foot"][data-secondary="closed"] .tb[data-act="call"] { display: block; }
+body.touch[data-mode="foot"][data-secondary="open"] .tb[data-act="down"] { display:block; right:194px; bottom:calc(68px + var(--safe-b)); }
+body.touch[data-mode="foot"][data-tip~="down"] .tb[data-act="down"] { right:194px; bottom:calc(68px + var(--safe-b)); }
+@media (orientation: portrait) {
+  body.touch[data-mode="fly"] .prompt { bottom: calc(198px + var(--safe-b)); max-width:calc(100vw - 124px); }
+  body.touch[data-mode="fly"] .radio.subtitle { bottom:calc(251px + var(--safe-b)); }
+  body.touch[data-mode="foot"] .prompt { bottom:calc(198px + var(--safe-b)); }
+  body.touch[data-mode="foot"] .radio.subtitle { bottom:calc(251px + var(--safe-b)); }
+  body.touch[data-secondary="open"] .prompt { bottom:calc(248px + var(--safe-b)); }
+  body.touch[data-secondary="open"] .radio.subtitle { bottom:calc(301px + var(--safe-b)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .radio.subtitle, body.touch .prompt { max-width:calc(100vw - 480px); min-width:120px; }
+}
+
+/* Announcements and radio share a single subtitle lane; JS queues an announcement while radio is active. */
+.banner.subtitle { top:auto; bottom:calc(198px + var(--safe-b)); }
+body.touch .banner.subtitle { top:auto; bottom:calc(186px + var(--safe-b)); width:min(520px, calc(100vw - 24px)); }
+@media (orientation:portrait) {
+  body.touch .banner.subtitle { bottom:calc(251px + var(--safe-b)); }
+  body.touch[data-secondary="open"] .banner.subtitle { bottom:calc(301px + var(--safe-b)); }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  body.touch .banner.subtitle { bottom:calc(58px + var(--safe-b)); width:auto; max-width:calc(100vw - 480px); min-width:120px; }
+}
