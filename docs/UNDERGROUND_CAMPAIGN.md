@@ -1,6 +1,6 @@
 # The City Beneath: underground campaign
 
-The City Beneath is part of owner-approved milestone 7. Chapter 1 is on main and unchanged. Chapters 2–12 are implemented on the [parallel campaign branch](VEYRA_CAMPAIGN.md), pending browser acceptance. The earlier proposal below is retained as design history where it differs from the acceptance checklist; notably, ambient follower callouts and repeatables are not implemented.
+The City Beneath is part of owner-approved milestone 7. Chapter 1 and Chapters 2–12 are integrated via #63; see [Veyra campaign](VEYRA_CAMPAIGN.md) and [QA](../QA_REPORT.md) for pending full natural-input/browser acceptance. The earlier proposal below is retained as design history where it differs from the acceptance checklist; notably, ambient follower callouts and repeatables are not implemented.
 
 Written 2026-12-24 on `feature/underground-campaign`, from `main` at `f8e15fc`. Original setting and names only (`CONTRACT.md`, originality rules).
 

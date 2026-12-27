@@ -1,6 +1,6 @@
 # Cinematic prologue handoff
 
-**Disposition:** #60 and #80 are merged, preserving the easier tutorial and premium staging. Milestone 9's first-time-player overhaul is assigned independently; do not presume the new work or its Kharuun-dependent acceptance complete. [QA](../QA_REPORT.md) owns actual results.
+**Disposition:** #60 and #80 are merged, preserving the easier tutorial and premium staging. Milestone 9's independent contextual onboarding checkpoint (#104) is merged; Kharuun-dependent first-hour natural acceptance remains open. Owner-reported landing continuity and enemy-marker issues are being investigated on independent #124. [QA](../QA_REPORT.md) owns actual results.
 
 
 **Original branch checkpoint:** `feature/cinematic-prologue`, independently based on verified main `df426cfebf7a052853bc0861356a6e475211ffd6` (#57 and #58 merged). The owner authorized parallel development of master milestone 5; [revised roadmap amendment](ROADMAP_AMENDMENT_2026-12-27_MASTER.md). Do not merge or deploy, touch Urban Densification, or infer earlier milestone acceptance from this work.
@@ -42,7 +42,7 @@ Portrait framing is tested at actual 390 × 844, plus desktop, wide phone and ta
 
 ## Next verification
 
-See [QA_REPORT.md](../QA_REPORT.md#cinematic-prologue-the-uncounted-run-2026-12-27) for observed results. Run on actual hardware Chromium with Playwright, already available before starting:
+See [QA_REPORT.md](archive/QA_REPORT_2026-12-27_pre-consolidation.md#cinematic-prologue-the-uncounted-run-2026-12-27) for observed results. Run on actual hardware Chromium with Playwright, already available before starting:
 
 ```sh
 VB_HARDWARE=1 VB_JOBS=2 node tests/suite.cjs --tier=2 prologue- asset-showroom opening opening-choice onboarding primary-fire saves planet-travel kharuun --json

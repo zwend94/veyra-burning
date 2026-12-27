@@ -1,6 +1,6 @@
 # Central asset-library checkpoint
 
-**Current registry and production:** actual manifest contains 93 entries at audit start. #64, #65, #70, #77, #79, #89 and #88 asset milestones are merged; #94 and #78 mount registered assets near-only. The new assigned production pipeline will supply original optimized civilization architecture, Zenith and Kharuun modules, characters and civilian craft through the existing manifest/workbench and license rules. Track actual count in [manifest](../assets/manifest.json), not historical batch counts.
+**Current registry:** 107 manifest records verified on main 586a4cf (#102/#106 add 14). #94/#78 and #109 mount registered assets; #111 additional 15 exhibits and native Dominion/Kharuun fittings are not yet merged. See [utilization ledger](ASSET_UTILIZATION.md) for model-by-model status. Current [manifest](../assets/manifest.json) wins over dated counts; historic batches below remain evidence.
 
 
 Separate owner-authorized `feature/asset-library` branch, started at verified main `df426cf`, reconciled onto latest main `f148f45` with PR #62’s Valech bible. No production scene, save, input code, world geometry, vendor file, service worker, or other worker branch changed. The standalone [asset workbench](../asset-showroom.html) lets you walk through four actual asset sets, compare blockout against models, and use keyboard or touch. It never reads campaign saves. This supplies the visual asset dependency of Phase I, milestone 5 and milestone 6; it does not mark any campaign or graphical milestone accepted.

@@ -1,5 +1,7 @@
 # Elyndra — The Open Charter
 
+**Release status:** #114 parity work remains separate; no environmental or commercial parity claimed. See [current handoff](../HANDOFF.md) and [QA](../QA_REPORT.md).
+
 #91's Unpublished Interval and Kharuun-comparison dialogue have merged; the wider regional and browser/device scope remains outstanding. See [QA](../QA_REPORT.md) and [handoff](../HANDOFF.md).
 
 
