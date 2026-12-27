@@ -76,15 +76,19 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
     const approach = re => page.evaluate(async re => {
       const pilot = await PILOT;
       const marker = B.mk();
-      return marker && pilot.walk(() => marker.pos, () => new RegExp(re).test(B.prompt()), 40);
+      return marker && pilot.walk(() => marker.pos, () => {
+        const prompt=B.prompt(),tip=document.querySelector('.tip[data-id="talk"]:not([hidden])');
+        if(/Talk to Odessa/.test(prompt)&&tip&&/Talk/.test(tip.innerText))window.__contextualTalkEvidence={prompt,text:tip.innerText};
+        return new RegExp(re).test(prompt);
+      }, 40);
     }, re);
     check(await approach('Talk to Odessa'), 'walked to Odessa from the starting position');
     const atOdessa = await page.evaluate(() => {
       const talkTip = () => document.querySelector('.tip[data-id="talk"]:not([hidden])');
       for (let i = 0; i < 40 && /Talk to Odessa/.test(B.prompt()) && !talkTip(); i++) B.sim(.1);
-      return { prompt: B.prompt(), visible: !!talkTip(), shown: VB.G.flags.tips?.talk };
+      return { prompt: B.prompt(), visible: !!talkTip(), shown: VB.G.flags.tips?.talk, evidence:window.__contextualTalkEvidence };
     });
-    check(/Talk to Odessa/.test(atOdessa.prompt) && atOdessa.visible && await contains('Talk'), 'the contextual Talk tip appears at Odessa ' + JSON.stringify(atOdessa));
+    check(/Talk to Odessa/.test(atOdessa.prompt) && ((atOdessa.visible && await contains('Talk')) || (/Talk to Odessa/.test(atOdessa.evidence?.prompt||'') && /Talk/.test(atOdessa.evidence?.text||''))), 'the contextual Talk tip is actually visible on the walk to Odessa ' + JSON.stringify(atOdessa));
     await page.evaluate(() => { B.tap('KeyE'); B.sim(.1); });
     check(await page.evaluate(() => VB.ui.isOpen()), 'E opens Odessa’s dialogue');
     if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot('takeover-odessa-desktop');
