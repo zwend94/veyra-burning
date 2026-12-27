@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Asset fidelity phase 2 (separate branch)
+
+`feature/asset-fidelity-phase-2`, from main `fd85fee`: a 3D Builds to GLB pipeline, 20 new library models and a rebuilt command bridge, all in the isolated workbench. Owner review of its pull request is next; no merge or deploy is authorized. Details, commands and limits: [asset library](docs/ASSET_LIBRARY_HANDOFF.md#phase-2-reusable-asset-families-branch-featureasset-fidelity-phase-2). Screenshots: `docs/asset-fidelity/`.
+
 ## Release sequence
 
 The owner approved squash integration of [Exchange Phase I (#59)](https://github.com/zwend94/veyra-burning/pull/59), [The Uncounted Run (#60)](https://github.com/zwend94/veyra-burning/pull/60), and [Acts II–III and The City Beneath (#63)](https://github.com/zwend94/veyra-burning/pull/63), in that order. #59 merged at `708e71c` and #60 at `e4d32fb`. Hardware acceptance was removed as a merge requirement for these PRs. Hardware measurements remain outstanding.

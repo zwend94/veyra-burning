@@ -588,3 +588,14 @@ Not tested: real DOM rendering, touch gestures, desktop pointer lock, persistenc
 - Playwright Chromium Headless Shell with SwiftShader reached the opening briefing, resumed it through Continue with an unlocked pointer, advanced the dialogue, launched, cleared the guide rings and exercised defeat and escort recovery before reaching the chart. The desktop walkthrough then failed to transfer from Veyra orbit.
 - A named Format 2 chart checkpoint reproduced the real mouse click leaving the chart open with no skip queued. Focusing the destination action opened a card that moved the target between mouse press and release. The map now previews keyboard focus while keeping pointer actions stable. The same checkpoint passed with a real mouse click, closed the chart and transferred the craft into registered Kharuun orbit. The full prologue test now checks that the click queues the skip before stepping time.
 - The complete `node tests/prologue.cjs desktop` rerun passed using SwiftShader after the reload helper waited for navigation commit and then the existing game boot condition. It covered the briefing, launch, escort fight and retry, chart transfer, Kharuun descent, relay defenses, stinger, Halden return, Continue, both skip paths and independent save slots. Screenshots were captured. Hardware performance and physical mobile release acceptance remain open.
+
+## Asset fidelity phase 2 (2026-12-27, branch `feature/asset-fidelity-phase-2`)
+
+Cloud container, headless Chromium 158 from the npm package `@sparticuz/chromium` with SwiftShader (software WebGL 2). No physical device or GPU.
+
+- `node tests/suite.cjs --tier=1 node- --json`: 38/38 passed.
+- `node tests/suite.cjs --tier=2 prologue-desktop --json`: 1/1 passed (the live game loads `measured-horizon` through the changed loader).
+- `node tests/asset-showroom.cjs`: passed; desktop and phone-sized captures of all nine sets, keyboard and touch movement, bridge draw and triangle caps.
+- Workbench at 390 x 844, default camera (draws / triangles): bridge 17/10,182, consoles 9/1,392, industry 9/856, interiors 15/926, streets 11/1,554, settlement 9/1,121. Blocking `command-console.glb` showed one blockout fallback and no page error.
+- Not run: the other browser jobs, the full tier 3 suite, `tests/budget.cjs`, hardware frame time. No baseline or limit changed.
+
