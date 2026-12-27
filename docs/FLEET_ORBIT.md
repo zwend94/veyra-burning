@@ -1,5 +1,13 @@
 # Fleet and orbital foundations (Milestone 8)
 
+## Kharuun orbital expansion: Copper Ledger Station
+
+- In the registered Kharuun orbit, the chart offers **Copper Ledger Station**, an independent industrial station with distinguishing copper radiators and the shared three-pad tender dock, public hangar, grounded accessible counters, and ten ambient crew on the existing crowd graph. Browse Copper Ledger Stores for supplies, salvage trade, repair and crafting. This does not alter Dry Measure, Red Lintel or Veyra's orbital economy.
+- Read Copper Ledger dispatch, find the Lost Ore Receipt, complete the shared recovery sequence and return it for 620 credits, XP and Traders standing. Copper Drift, Silent Hauler and Relay Clock offer separate once-only discoveries; the drift has a sparse instanced asteroid field and the hauler/clock have distinct props. The water-witness ledger responds to the closed Ashwater account after Act 1 and gives a once-only optional 40 XP record without changing the surface quest or revealing unresolved canon. It does not require the historical prologue.
+- At most five passive civilian traffic actors use the ordinary ship lifecycle in the new orbit: water freighter, ore barge, shuttle, survey patrol and charter freighter. No additional hostile patrols; contracts reuse existing encounter logic. Chart lanes include the tender, station and ore field. Remote Veyra is rendered by the merged shared celestial sky (#73), not a duplicate Kharuun-specific model, physical root transfer, collision or descent target. Kharuun's existing entry/return routes remain authoritative.
+- All new operation states use scoped optional Format-2 orbitalOps entries, and commerce uses the normal merchant ledger. The station registers before boot recovery via the existing model-derived dock/pad, and its local discovery field, remote planet proxy and handles are cleaned on unload.
+- This is a representative playable content slice, not full parity with Veyra. A bespoke additional station hull/boarding deck, deeper story missions, further named crews, extra stations and visits remain expansion work. No real browser/hardware results claimed; see QA_REPORT.md.
+
 Status: first playable slice implemented and owner-merged via PR #61 at `47215c4`; deterministic verification passed, desktop and real mobile input/budgets pending. Master step 6 follows the authoritative revised sequence in ROADMAP.md; parallel implementation does not clear earlier release gates. The Living RPG specification calls this internal Milestone 8. Keep the existing worlds, art and format 2 saves.
 
 ## What to play

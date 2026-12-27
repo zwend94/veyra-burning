@@ -17,6 +17,7 @@ import { registerPlanet } from './universe.js';
 import { STAR, smoothstep } from './celestial.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
+import { populate } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, act3 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
@@ -69,7 +70,7 @@ function globe() {
   m.position.copy(center); return m;
 }
 const orbitalGlobe = globe();
-registerKharuunOrbit(orbitalGlobe);   // the globe belongs to Kharuun orbit; elsewhere the shared sky draws it
+registerKharuunOrbit(orbitalGlobe, { populate });   // own orbit globe; shared sky draws remote planets
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);

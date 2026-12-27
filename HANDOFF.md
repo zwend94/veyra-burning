@@ -1,6 +1,11 @@
 # Veyra release and development handoff
 
-## Galactic Noir interface workstream (draft, no release authorization)
+## Kharuun orbital expansion (separate draft workstream)
+
+Based on main `fc660f0`, reconciled with the shared-sky release `8db5359`: new Copper Ledger Station, third explorable dock, independent ore receipt dispatch, optional discoveries and campaign witness, capped passive civilian traffic, instanced fragments and retained shared-sky distant Veyra visual. Only Kharuun content modules, docs and targeted test fixtures changed. No merge or deploy authorized. Preserve all previous orbit and campaign routing. Read [FLEET_ORBIT.md](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station) and QA_REPORT.md; hardware/browser acceptance pending and further orbital parity remains open.
+## Galactic Noir interface release (#72)
+
+Owner approved and squash-merged #72 at `fd55089`; browser/hardware acceptance remains outstanding. The branch evidence below is historical.
 
 Theme-only branch originally from main `fc660f0` (#71 tutorial ease integrated), reconciled with `8db5359` (#73 shared celestial rendering). The combined deterministic suite passed; no celestial changes are part of the PR diff. The owner-approved [Galactic Noir direction](docs/ART_BIBLE.md#13-interface-and-hud--galactic-noir) centralizes CSS and Canvas palettes, restyles the HUD, title, menus, dialogue, commerce, maps, mobile controls, cinematic overlays and application chrome without changing campaign, models, saves, or input behaviour. Existing cinematic and asset branches remain independent; preserve the theme CSS and presentation imports on reconciliation. Actual regression evidence and remaining visual acceptance: [QA_REPORT.md](QA_REPORT.md#galactic-noir-ui-theme).
 
