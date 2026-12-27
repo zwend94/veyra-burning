@@ -723,11 +723,11 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
 }
 
 // The asset workbench over the title screen. It is a page of its own, so it never reads or writes a campaign save.
-function models() {
+function models(category) {
   const s = sub('models', { label: 'Cast and models' });
   s.back = () => remove(s);
   const back = button(s.el, 'Back to the game', 'btn primary', () => s.back()); // before the frame, so Tab moves into it
-  const view = $('iframe', '', s.el); view.title = 'Cast and models'; view.src = 'asset-showroom.html?scene=cast';
+  const view = $('iframe', '', s.el); view.title = 'Cast and models'; view.src = 'asset-showroom.html?scene=cast'+(typeof category==='string'?'&category='+encodeURIComponent(category):'');
   back.focus({ preventScroll: true });
 }
 
@@ -834,4 +834,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };

@@ -42,7 +42,8 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     const boxes = row.solid === false ? [] : placedBoxes(row.boxes || collisionOf(entry), [x, y, z], row.turn);
     const lease = await acquire(row.id);
     if (slot.load !== request) { lease.release(); return false; }
-    lease.scene.position.set(x, y, z); lease.scene.rotation.y = (row.turn || 0) * QUARTER;
+    lease.scene.userData.placementId=row.id;lease.scene.position.set(x, y, z); lease.scene.rotation.y = (row.turn || 0) * QUARTER;
+    if(row.displaySize){const span=Math.max(...entry.dimensionsM);if(span>0)lease.scene.scale.setScalar(row.displaySize/span);}
     lease.scene.visible = slot.near;
     let mixer = null;
     const clip = row.clip && lease.animations.find(a => a.name === row.clip);
@@ -67,6 +68,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
       if (disposed) return;
       for (const slot of slots) {
         const { row, range } = slot;
+        if(row.when && !row.when()){release(slot);continue;}
         const dy = row.y == null ? 0 : row.y - cam.y;
         const distance = Math.hypot(row.at[0] - cam.x, dy, row.at[1] - cam.z);
         slot.near = distance < range;
@@ -83,6 +85,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
         }
       }
     },
+    suspend() { for (const slot of slots) release(slot); },
     dispose() {
       if (disposed) return;
       disposed = true; remove(); group.removeFromParent();
