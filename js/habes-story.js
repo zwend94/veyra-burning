@@ -7,9 +7,10 @@ import {cleanCivic,civicAction,dispatchView,SETTLEMENTS,RECEPTION} from './habes
 import {bump} from './journal.js';
 import {openHabesGarden} from './habes-leisure.js';
 import {ui} from './ui.js';
-import {note,CODEX} from './journal.js';
+import {note,CODEX,unlock} from './journal.js';
+import {HABES_LANDMARKS} from './habes-landmarks.js';
 import {grant,spend} from './commerce.js';
-import {addXp,addStanding} from './rpg.js';
+import {addXp,addStanding,XP} from './rpg.js';
 import {registerMerchant} from './merchants.js';
 import {registerMarket,lasting} from './economy.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
@@ -42,6 +43,7 @@ Object.assign(CODEX,{
  'habes-charter':{id:'habes-charter',cat:'factions',title:'Charter Office',text:'A registrar, an auditor and a second key. None is permitted to inherit the office.'},
  'marrowlight-exchange':{id:'marrowlight-exchange',cat:'places',title:'Marrowlight Exchange',text:'A public passenger terminal housed in a ceremonial orbital palace. Independent travellers use the same dock as house envoys.'}
 });
+for(const d of HABES_LANDMARKS)CODEX[d.id]={id:d.id,cat:'places',title:d.title,text:d.text};
 const owner={planet:HZONE,id:'glassmere-car'},home={pos:[POINTS.yard[0],.74,POINTS.yard[1]],yaw:0};
 // Local charter outcomes can alter modest posted supply terms through the
 // existing economy. No house-allegiance lock, extra grant, or offworld effect.
@@ -193,6 +195,17 @@ export function createHabesStory(){
  handle(point('council'),'Public council clerk',council);
  handle(point('archive'),'Read the Kept Crown’s archive',()=>talk('Charter archive','A duplicate key','Before Glassmere’s present charter, the houses kept separate copies of public accounts. The Charter Office was created so no claimant could hold the only original. The exact date and authorship of older inscriptions remain unknown.'));
  CIVIC_PAPERS.forEach(([key,label,line],i)=>{const ready=()=>civic().mediation.stage===1&&!(civic().mediation.papers&1<<i);handle(point(key),label,()=>talk('Mediation record','The Two Keys',line,[{t:'Enter this evidence',f:()=>{if(civ('paper',i))note(line);}}]),ready);});
+ // Each discovery is an actual local interaction beside existing scenery.
+ // unlock() is the persistent once-only guard; no house allegiance, campaign
+ // progression or additional credits are required or modified.
+ for(const d of HABES_LANDMARKS){
+  const [x,z]=d.point,p=V3(x,height(x,z),z);
+  handle(p,d.label,()=>{
+   if(unlock(d.id)){addXp(XP.discovery,'Habes cultural discovery');note('Discovered '+d.title);G.api.save();}
+   const s=state(),after=s.step===7?d.after[s.choice]:null;
+   talk(d.title,'Public heritage',d.text+(after?' '+after:''));
+  });
+ }
  handle(point('dispatch'),'Charter courier office',dispatch);
  for(const [key,label,a,stage] of [['aulrenDispatch','Aulren service desk','dispatch-aulren',1],['tessivarDispatch','Tessivar passenger docket','dispatch-tessivar',2]]){
   const ready=()=>{const d=dispatchView(civic().dispatch,dayKey());return d.day===dayKey()&&d.stage===stage;};

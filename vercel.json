@@ -16,7 +16,8 @@
       "audit/permanent-ci-source-checkpoint": false,
       "integration/sole-release-candidate": false,
       "feature/veyra-flagship-immersion": false,
-      "audit/deadline-combined-release": false
+      "audit/deadline-combined-release": false,
+      "audit/habes-heritage-evidence": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",
