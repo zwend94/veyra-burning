@@ -1,11 +1,11 @@
-name: Flagship exact Glassway desktop and phone evidence
+name: Flagship exact Chandra civic route evidence
 on:
   push:
     branches: [audit/flagship-glassway-browser]
 permissions:
   contents: read
 jobs:
-  glassway:
+  hearing:
     strategy:
       fail-fast: false
       matrix:
@@ -23,18 +23,17 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code f836b94610b5040823d2d630fd90710bb2b63162 -- js assets css index.html tests/glassway-walk.cjs
+          git diff --exit-code 81ca449bdaf67d60db255475d6ac58b40f17144c -- js assets css index.html tests/chandra-hearing.cjs
       - name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
           npx playwright install --with-deps chromium
-      - name: Actual Glassway inputs and rendered scenes
-        run: node tests/glassway-walk.cjs ${{ matrix.device }}
-      - name: Screenshots
+      - name: Actual Chandra inputs and rendered scenes
+        run: node tests/chandra-hearing.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: glassway-${{ matrix.device }}
-          path: tests/shots/glassway-*.png
+          name: chandra-hearing-${{ matrix.device }}
+          path: tests/shots/chandra-hearing-*.png
           if-no-files-found: ignore
           retention-days: 7
