@@ -9,7 +9,7 @@ import {enterRover,removeVehicle} from './player.js';
 import {ui} from './ui.js';
 const ZONE='kharuun', CARTS=Object.keys(TIER_GROUND);
 export const TIER_YARD=Object.freeze([30,0,-15]);
-export const TIER_GROUND_HOME=Object.freeze({nomad:{pos:[34,.74,-24],yaw:0},titan:{pos:[35,.92,-34],yaw:0}});
+export const TIER_GROUND_HOME=Object.freeze({nomad:{pos:[34,.74,-24],yaw:0},titan:{pos:[28,.92,-34],yaw:0}});
 const owner=id=>({planet:ZONE,id:'tier-'+id});
 const record=(state,id)=>groundRecord(state.flags,ZONE,owner(id).id);
 export function tierGroundOffer(state,id){
@@ -94,7 +94,7 @@ export function createTierGroundDealer(){
  }
  function open(){
   if(!local())return;
-  ui.choose({name:'Ashwater Survey Vehicles',sub:'Professional frontier equipment',text:'Two kinds of work: quick survey routes or heavy, patient hauling. These ground vehicles stay on Kharuun and share ordinary parking and recall.',opts:[...CARTS.map(id=>{
+  ui.choose({name:'Ashwater Survey Vehicles',sub:'Professional and elite frontier equipment',text:'Two kinds of work: quick survey routes or heavy, patient hauling. These ground vehicles stay on Kharuun and share ordinary parking and recall.',opts:[...CARTS.map(id=>{
    const d=TIER_GROUND[id],o=tierGroundOffer(G,id);
    return o.own?{t:'Recall '+d.name,note:d.desc,f:()=>recall(id)}:{t:'Buy '+d.name+' ('+d.price+' cr)',note:d.desc,off:!o.ok,f:()=>purchase(id)};
   }),{t:'Leave'}]});
