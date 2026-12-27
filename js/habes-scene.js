@@ -95,7 +95,30 @@ export function buildHabesScene(){
    if(d.id==='silverfall') {
      wall(x,z-37,42,6,13,C.stone);
      K.box(x,7,z-32,15,12,.25,C.water,o);box(x,.12,z-28,17,.24,8,C.water);
-   } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});}
+     // The public overlook steps toward the waterfall without crossing the
+     // reflecting basin. Keep the main travel lane and witness room doors open.
+     pavement(x,z-13,24,12,C.stone,.08);
+     for(const s of [-1,1]){
+       box(x+s*11,.45,z-17,1,.9,10,C.trim);box(x+s*7,.44,z-18,5,.88,1.1,C.jade);
+       box(x+s*44,.4,z-18,13,.8,13,C.stone);
+       box(x+s*44,.84,z-18,11,.08,11,C.grass,false);
+       for(let j=0;j<3;j++){const xx=x+s*44-3+j*3;K.cyl(xx,2.2,z-18,.17,.28,2.7,0x795a3c,{seg:6,flat:true});K.sph(xx,3.8,z-18,3,3,3,0x507b5a,o);}
+     }
+     // Layered ivory spillway facing east/west, with stone parapet at the
+     // water edge. Existing governor and private review positions untouched.
+     box(x,.45,z-23,19,.9,.65,C.stone);
+     for(const s of [-1,1])box(x+s*9.2,.45,z-28,.65,.9,10,C.stone);
+
+   } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
+     // Covered resort terrace flanks the public avenue, retaining the
+     // complete drive lane, landing pad and lodge entrances.
+     for(const s of [-1,1]){
+       const xx=x+s*17; pavement(xx,z+20,12,24,C.stone,.09);
+       for(const dz of [9,30]){column(xx+s*5,z+dz,4.8);}
+       box(xx,5.05,z+20,13,.5,25,C.trim);K.taper(xx,6,z+20,12,1.5,24,.65,.82,C.jade,o);
+       for(const dz of [15,25]){box(xx,.85,z+dz,4,.22,2.4,C.trim);box(xx,.4,z+dz-2.2,5,.6,1,C.jade);box(xx,.4,z+dz+2.2,5,.6,1,C.jade);}
+     }
+   }
    else {for(const s of [-1,1])column(x+s*8,z-18,6);box(x,6.4,z-18,20,.8,7,C.trim);}
  }
  // Bespoke room interiors: clear aisle from the doorway to each paper or
