@@ -758,3 +758,9 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
     max-height: max(44px, min(39vh, calc(100dvh - var(--urgent-banner-bottom, 200px) - 198px - var(--safe-b))));
   }
 }
+@media (orientation: landscape) and (max-width: 650px) and (max-height: 560px) {
+  /* At 568×320 the five flight telemetry rows wrap to 94px. Keep the
+     important announcement below their actual envelope and above the reticle. */
+  body.touch[data-mode="fly"] .msgs { --msg-top: 102px; }
+  body.touch[data-mode="fly"] .msgs .banner.subtitle[hidden] + .toasts { margin-top: 0; }
+}
