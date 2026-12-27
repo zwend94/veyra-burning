@@ -93,3 +93,5 @@ Stillwater's shipped line — "a door with no handle on this side" — is better
 ## 8. What the city is for, dramatically
 
 Every campaign in `STORY.md` is the same question at a different altitude: **who is counted, and by whom.** Act I asks it of the sky (the Meridian counts ships). The underground campaign asks it of the floor (the Quiet Works counts people nobody else does). Kharuun asks it of a meter on a pipe. The answer the game must never give cleanly is that counting is the problem — because the Floor's own reply to being uncounted was to build a tally house.
+
+The owner-authorized five-world expansion asks related questions elsewhere: whose observation may be taken (Elyndra), whose signature genuinely represents a vote (Chandra), whose privilege binds a duty (Habes). These are parallel questions, not extensions of Veyran sovereignty or origin mysteries. [Galactic](GALACTIC.md) and [campaign plans](../GALACTIC_CAMPAIGNS.md) keep their stories independent.

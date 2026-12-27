@@ -1,5 +1,9 @@
 # QA report
 
+## Chandra and five-world canon integration (2026-12-27)
+
+- Owner-approved #83 doc-only and #86 Chandra, combined current main `0f4a8ed` plus exact #86 `8c133aa`. All prior canon retained; only handoff insertion conflict. `node tests/suite.cjs --tier=1 node- --json` **46/46 passed**, 75.042s, zero failed/incomplete/timeouts, baseline unchanged. Browser and hardware remain unverified.
+
 ## Chandra playable fourth-planet checkpoint
 
 - Reconciled `feature/chandra-development` to owner-approved main `f9e8b50` (#79–82). `node tests/suite.cjs --tier=1 node- --json`: **46/46 passed**, 65.350 s, zero failed/uncompleted/timed-out attempts, no baseline change. Prior 46-check run also passed before the final regional/asset additions.

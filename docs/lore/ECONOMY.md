@@ -75,3 +75,7 @@ Pirates are "unlit hulls on the scope" **[canon]**, mostly Belt crews who were s
 ## 7. What a player's wealth means
 
 Credits buy hulls, modules, rooms and stock, and they do not buy altitude. A licence to live higher is an allocation, not a purchase, and no amount of money in the game moves the player up the column — which is the point. The richest smuggler on Halden Terrace is still at datum. The only ways up are the Kindling's (take the sky), the Dominion's (be counted and be useful) and the Floor's (make the bottom worth staying in), and those are the three endings `STORY.md` already owes.
+
+## Interplanetary markets (proposed)
+
+The [galactic economy](GALACTIC.md#interplanetary-economy) specifies plausible supply/demand and civil contracts between all five worlds without changing existing price factors, water-right custom, origin of red spice or coin semantics. Cap payout and stock through existing shared commerce; ordinary credit, local receipts and revocable access remain distinct. A political outcome is not a free asset or infinite arbitrage source.
