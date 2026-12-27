@@ -37,6 +37,10 @@ export const CODEX = Object.fromEntries([
   E('places', 'halden', 'Halden Terrace', 'Home port. Warm brick, loud cantinas and honest grease.'),
   E('places', 'glass', 'Glass Market', 'Awnings in every colour and a price on everything under them. Some things have two.'),
   E('places', 'court', 'Sovereign Court', 'The Dominion garrison. Violet banners, quiet boots and very clean steps that nobody enjoys.'),
+  E('places', 'concord', 'Concord of Measures', 'The Assembly, the ministries and the Plaza of the Count. Every vote here is recorded, including the ones nobody was asked to cast.'),
+  E('places', 'tacet', 'The Tacet House', 'A public hall with quiet chambers. The inner doors have no handle on this side.'),
+  E('places', 'legation', 'Legation Terraces', 'Envoys, good tea and very clean shop windows. The Tally Walk runs underneath and is where the work gets done.'),
+  E('hush', 'tacet_house', 'The Quiet Hall', 'The sound of a bowl lasts longer than expected; the archive stones carry no inscriptions. Their purpose remains uncertain.'),
   E('places', 'canopy', 'Canopy Gardens', 'Terraces, clear water and glass domes for those who can pay. The rest can look up.'),
   E('places', 'sump', 'The Sump', 'Steam, neon and scrap beneath the city. It is where things fall, including people, who then open shops.'),
   E('places', 'anchorage', 'The Anchorage', 'The civil spaceport. Long queues, late departures and honest cargo, mostly.'),
@@ -79,7 +83,7 @@ export const CODEX = Object.fromEntries([
   E('hush', 'fury', 'Fury', 'The loud path. It works at once and sends the bill later.'),
 ].map(e => [e.id, e]));
 
-const DISTRICTS = ['halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier', 'collegium', 'ward', 'keelside', 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings'];
+const DISTRICTS = ['concord', 'tacet', 'legation', 'halden', 'glass', 'court', 'canopy', 'sump', 'anchorage', 'hollow', 'foundry', 'pier', 'collegium', 'ward', 'keelside', 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings'];
 const fresh = () => ({ codex: [], stats: {}, log: [], achieved: [] });
 export function journalState() { return G.journal || (G.journal = fresh()); }
 export const journalSave = () => JSON.parse(JSON.stringify(journalState()));

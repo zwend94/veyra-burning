@@ -8,6 +8,8 @@ Use existing road, ground support and collision/math layers, planet-local owners
 
 Acceptance: compare street-level and aerial captures before/after, desktop/mobile and all qualities. Walk and drive both directions through the neighborhood and its intersections/side streets, reach the second level, dismount/park/reload/recall, navigate from map, fly over and land at both existing districts, access missions/merchants, test collisions/edges, preserve existing campaign and save data. Run inherited hardware budget and regression gates without baseline weakening. Only expand to other districts after this representative neighborhood is accepted; cinematic prologue waits. Advanced interiors/NPC routines/economy/activities are milestone 11.
 
+**Phase II, the Dominion Quarter** (four touching districts, first complete metropolitan area) is described in [METROPOLIS.md](METROPOLIS.md).
+
 ## First playable checkpoint: Exchange neighborhood
 
 Implemented on Phase I PR #59, not merged/accepted. Independent geometry survey used actual seeded city boxes (143 in the relevant eight cells): the straight Collegium–Anchorage link runs x1600→2240, z960, y120→30 (14.0625% grade). The surveyed 80×180 m bounding footprint x1880–1960/z870–1050 clears all existing tower boxes; retain both district anchors, all existing pads, spots, NPCs, and approach turns. No tower removal or district relocation is justified for this representative block. The widened deck tapers from the original 12 m boulevard across 16 m to its maximum 180 m width for the central 48 m, then back again, with the original slope and perimeter rail continuity. All other five links retain their original geometry.

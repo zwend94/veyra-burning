@@ -45,8 +45,8 @@ assert.ok(disk.write(1,{v:2,story:4,last:RESEARCH,lastZone:ORBIT,credits:G.credi
 const recovered=disk.read(1);assert.equal(recovered.last,RESEARCH);assert.equal(recovered.lastZone,ORBIT);G.flags=recovered.flags;desk.f();assert.equal(G.credits,160);
 // Actual async GLBs mount, and every lease is disposed on zone unload.
 for(let i=0;i<200;i++){
-  const mounted=places.flatMap(p=>p.cap.group.children.filter(o=>o.name==='chandra-civic-models'));
-  if(mounted.length===2&&mounted.every(o=>o.children.filter(c=>!c.visible).length>=2))break;
+  const ready=places.every(p=>{const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');return models?.children.filter(c=>!c.visible).length===p.cap.fixtures.length;});
+  if(ready)break;
   await new Promise(r=>setTimeout(r,15));
 }
 for(const p of places){const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');assert.equal(models.children.filter(c=>!c.visible).length,p.cap.fixtures.length);}

@@ -33,7 +33,7 @@ const all = K.merchants();
 check('at least 30 merchants', all.length >= 30, `${all.length}`);
 const places = {}; for (const m of all) (places[m.place] ||= []).push(m.id);
 console.log(`     ${all.length} merchants: ` + Object.entries(places).map(([p, l]) => `${p} ${l.length}`).join(', '));
-const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith'.split(' ');
+const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith concord tacet legation'.split(' ');
 check('every accessible district has one, and no place is made up', DISTRICTS.every(p => places[p]) && Object.keys(places).every(p => DISTRICTS.includes(p)), DISTRICTS.filter(p => !places[p]).join());
 const shelvesOf = all.map(m => m.stock.map(e => e[0]).sort().join());
 check('every merchant has its own assortment', new Set(shelvesOf).size === all.length && all.every(m => m.stock.length >= 3));
