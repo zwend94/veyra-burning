@@ -10,6 +10,9 @@ Main and production now include #59 (`708e71c`), #60 (`e4d32fb`) and #63 (`fd85f
 
 Branch `feature/urban-neighborhood-phase1-next` from `fd85fee`, owner authorized another scoped neighborhood after Exchange's merge. Glassway Terrace mounts the actual approved Anchorage–Glass link, using widened 96×200m surveyed support, six collidable mixed-height blocks and lower cores, sidewalk/crossing/plaza, working provisions merchant, explicit parking and guarded walk-only upper terrace. It shares the existing road renderer, ground vehicle controller, map, commerce, shared asset loader and format-2 save; no other branch, topology or asset files changed. Existing road and Exchange controller paths and focused deterministic suite pass. See [Glassway scope and exact commands](docs/URBAN_DENSIFICATION.md#second-playable-checkpoint-glassway-terrace-anchorageglass-market), [QA_REPORT.md](QA_REPORT.md). Software-browser, comparative captures, hardware budgets and complete integrated acceptance remain outstanding on this head. Separate draft PR, no merge/deploy.
 
+## Parallel master step 8: Forgotten Reach
+
+Independent `feature/kharuun-regional-expansion` from latest main `fd85fee` (#63 merged). New playable third region and Act 3; no new global architecture or separate planetary zone. [Exact route, behavior and remaining browser/hardware gates](docs/KHARUUN.md#acceptance-regional-branch). The earlier merged assets, Veyra campaign and fleet/orbit evidence below remains intact. This branch is not merged or deployed.
 
 ## Release sequence
 
