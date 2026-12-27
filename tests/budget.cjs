@@ -31,6 +31,15 @@ const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at
   return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; // null: this browser reports no heap
 }, [place, t, off, at, fly]);
 
+const zenithView=(p,point)=>p.evaluate(async point=>{
+  const {G,P,cam,renderer}=VB;VB.spawnAt('zenith','space');
+  const {zenithPoint}=await import('/js/zenith.js'),{placePlayer}=await import('/js/player.js'),pos=zenithPoint(point);
+  placePlayer(pos.x,pos.y,pos.z,0);
+  for(let i=0;i<15;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
+  const assets=VB.caps.zenith.group.children.filter(c=>c.name==='assetNode_0').length;
+  cam.position.set(pos.x+4,pos.y+3,pos.z+6);cam.lookAt(pos.x,pos.y+2,pos.z-8);cam.updateMatrixWorld();VB.draw();
+  return {assets,draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
+},point);
 async function pass([name, o, q]) {
   const [b, p] = await open(o), rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
@@ -44,6 +53,10 @@ async function pass([name, o, q]) {
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
+    for(const point of ['hangar','dining','market0','market5']){
+      const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);
+      ok(r.assets>0&&r.assets<=4,'Zenith '+point+' loaded bounded actual GLB dressing');
+    }
     for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
     const L = LIMITS[name];
     for (const [s, r] of rows) {

@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Zenith Crown of Commerce continuation
+
+Owner-authorized `feature/zenith-exchange-commercial-interiors` from main d2f7a7c, reconciled with efb7078 (#77 asset budget and changelog), preserving merged #75 and asset library #70. The existing six canopy decks at the Spindle are physically connected to Zenith, with real merchant counters, commodity information boards, covered retail route, original atrium/crown, distinct interior furnishings and shared asset-loader reuse. Added real property and city-aircar dealership ownership, arcade simulators and reflex drill, eleven actual merchant keepers, explicit-state sandbox adapters and station-specific flight clearance. Optional #79 modular visuals validated against its exact asset tree with #70 fallback. Final combined deterministic suite 45/45 passed. See [activity matrix and exact acceptance](docs/ZENITH_EXCHANGE.md). This branch is not authorized to merge/deploy.
+
 ## Asset load budget verification (#77)
 
 Separate draft reconciled with main `d2f7a7c`. Loader budgets and fallback behavior unchanged from the PR, final reconciled deterministic suite 45/45; renderless reproduction isolates the prologue escort retry/pointer-lock timing path without hiding the original assertion. Browser repeats and hardware remain outstanding. See [QA_REPORT.md](QA_REPORT.md#asset-load-budget-77-integration-2026-12-27). Station and metropolis model supply must use separate registry modules and branches; no merge/deploy without owner approval.
@@ -14,7 +18,7 @@ Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit);
 
 ## Zenith Exchange independent foundation
 
-Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, merged in #75 at ec84548; historical foundation. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
 ## Kharuun orbital expansion release (#74)
 
 Owner approved #74 and #72; combined main `939ac7d`, Vercel production `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh` READY with HTTP 200. Earlier branch statuses are historical. Browser and hardware acceptance remain outstanding.

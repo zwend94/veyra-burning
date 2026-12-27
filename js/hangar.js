@@ -226,6 +226,14 @@ export function openHangar(tab = 'fleet') {
       const why = Cars.full() ? 'No bay free.' : G.heat >= 1 ? 'Not while a patrol is looking for it.' : ''; $('small', '', card, why || 'New plates, new papers, a new and blameless past.');
       button(card, `Keep it (${Cars.PLATES} cr)`, 'btn small', 'keep', () => done(Cars.keepCar(v), `The ${name.toLowerCase()} is yours`)).disabled = !!why || G.credits < Cars.PLATES;
     }
+    if(here()?.id==='zenith'){
+      $('h3','','body','Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
+      for(let model=0;model<Cars.MODELS;model++){
+        const price=Cars.carBuyPrice(model),card=$('div','card',body);
+        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');
+        button(card,'Purchase for city garage','btn small','buy-car-'+model,()=>done(Cars.buyCar(model,0x792ce8),'Vehicle delivered to city garage')).disabled=Cars.full()||G.credits<price||G.heat>=1;
+      }
+    }
     if (!g.cars.length) $('p', 'note', body, 'Nothing kept yet.');
     g.cars.forEach((car, i) => {
       const o = Cars.outside(car), card = $('div', 'card', body), b = $('b', '', card), near = o && o.pos.distanceTo(P.pos) < 45; $('span', '', b, Cars.carName(car)); $('span', '', b, o ? near ? 'Outside' : 'Left in the city' : 'In its bay');

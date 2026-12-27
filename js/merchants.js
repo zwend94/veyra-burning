@@ -11,6 +11,7 @@ let shelf = null;
 
 export const merchant = id => all.get(id) || null;
 export const merchants = () => [...all.values()];
+export const merchantRecipes = m => Object.values(R.RECIPES).filter(r=>r.at===m.who||m.recipes?.includes(r.id));
 // whether any merchant ever puts this on the shelf: what can be bought never sells for near its value
 export const stockedSomewhere = id => (shelf ||= new Set(merchants().flatMap(m => m.stock.map(e => e[0])))).has(id);
 
@@ -24,6 +25,7 @@ export function registerMerchant(def) {
   if (!R.FACTIONS.includes(m.faction) || (m.rep && !R.FACTIONS.includes(m.rep[0]))) bad('unknown faction');
   if (!(m.mul >= .95 && m.mul <= 1.4)) bad('price factor out of range');
   if (!Number.isFinite(m.purse) || m.purse < 0) bad('bad purse');
+  if (m.recipes && (!m.services.includes('craft') || !Array.isArray(m.recipes) || new Set(m.recipes).size !== m.recipes.length || m.recipes.some(id => !Object.hasOwn(R.RECIPES,id)))) bad('unknown recipe or service');
   if (m.services.some(s => !SERVICES.includes(s))) bad('unknown service');
   const seen = new Set();
   for (const [id, qty] of m.stock) {

@@ -104,17 +104,20 @@ const open = () => (G.story || 0) >= 2; // factions start asking once the campai
 const yes = (lines = []) => ({ ok: true, lines });
 const no = why => ({ ok: false, why, lines: [] });
 
-export function joinBlock(f) {
+// Explicit-state eligibility shared by normal faction dialogue and isolated test fixtures.
+export function joinBlockFor(f,state) {
   const d = FACTION[f]; if (!d) return 'No such faction';
-  if (rankOf(f)) return 'Already a member';
-  const other = EXCLUDES[f];
-  if (other && rankOf(other)) return `Not while you belong to the ${FACTION[other].short}`;
-  if (members().length >= MAXMEMBER) return 'Two allegiances is all anyone can keep';
-  if (d.join.story && (G.story || 0) < d.join.story) return 'Not yet. The war has to know your face first';
-  const need = part('out')[f] ? REJOIN : d.join.stand;
-  if (standing(f) < need) return `Needs standing ${need} with the ${d.short}`;
+  const fac=plain(state.flags?.fac)?state.flags.fac:{};
+  const rank=k=>{const n=fac.in?.[k];return Number.isInteger(n)&&n>0?Math.min(4,n):0;};
+  if(rank(f))return 'Already a member';
+  const other=EXCLUDES[f]; if(other&&rank(other))return `Not while you belong to the ${FACTION[other].short}`;
+  if(IDS.filter(rank).length>=MAXMEMBER)return 'Two allegiances is all anyone can keep';
+  if(d.join.story&&(state.story||0)<d.join.story)return 'Not yet. The war has to know your face first';
+  const need=fac.out?.[f]?REJOIN:d.join.stand;
+  if((state.rpg?.standing?.[f]||0)<need)return `Needs standing ${need} with the ${d.short}`;
   return '';
 }
+export function joinBlock(f) {return joinBlockFor(f,{flags:G.flags,story:G.story,rpg:R.rpgState()});}
 export function join(f) {
   const why = joinBlock(f); if (why) return no(why);
   const s = write(), d = FACTION[f];

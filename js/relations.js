@@ -9,17 +9,17 @@ export const ESTRANGED = -20;
 const STAGES = [[55, 'confidant'], [30, 'friend'], [10, 'ally']];
 export const STAGE_NAME = { confidant: 'Confidant', friend: 'Friend', ally: 'Ally', stranger: 'Acquaintance', estranged: 'Estranged' };
 
-const read = id => G.flags.rel?.[id];
-export const value = id => (Number.isFinite(read(id)?.v) ? clamp(read(id).v, -100, 100) : 0);
+const read = (id,flags=G.flags) => flags.rel?.[id];
+export const value = (id,flags=G.flags) => (Number.isFinite(read(id,flags)?.v) ? clamp(read(id,flags).v, -100, 100) : 0);
 export const stageOf = v => (v <= ESTRANGED ? 'estranged' : STAGES.find(s => v >= s[0])?.[1] || 'stranger');
-export const stage = id => stageOf(value(id));
-export const seen = (id, key) => !!read(id)?.seen?.[key];
+export const stage = (id,flags=G.flags) => stageOf(value(id,flags));
+export const seen = (id, key,flags=G.flags) => !!read(id,flags)?.seen?.[key];
 export const atLeast = (id, name) => value(id) >= STAGES.find(s => s[1] === name)[0];
 
 // one event counts once, however often it is reported; returns the stage it moved the person to, or null
-export function nudge(id, n, key) {
-  if (!PEOPLE.includes(id) || !Number.isFinite(n) || !key || seen(id, key)) return null;
-  const was = stage(id), old = value(id), all = (G.flags.rel ||= {});
+export function nudge(id, n, key, flags=G.flags) {
+  if (!PEOPLE.includes(id) || !Number.isFinite(n) || !key || seen(id, key,flags)) return null;
+  const was = stage(id,flags), old = value(id,flags), all = (flags.rel ||= {});
   all[id] = { ...all[id], v: clamp(old + n, -100, 100), seen: { ...all[id]?.seen, [key]: 1 } };
-  return stage(id) === was ? null : stage(id);
+  return stage(id,flags) === was ? null : stage(id,flags);
 }
