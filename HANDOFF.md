@@ -2,7 +2,7 @@
 
 ## Four-planet parity immersion (draft #114)
 
-Isolated branch `feature/planetary-parity-immersion` from `c0f8e82`; runtime checkpoint `6dc5631` corrects source-confirmed Elyndra sky/pad and Habes pavement depth defects and supplies a walkable Crownwater academy reading hall, gardens and shared crowd circulation. Focused deterministic checks pass; no rendered/device acceptance. See [comparison, exact SHA evidence, limitations and continuation checklist](docs/PLANETARY_PARITY.md). Keep separate from #111 asset placements, budget and onboarding workers; do not independently merge or deploy.
+Isolated branch `feature/planetary-parity-immersion` from `c0f8e82`; runtime checkpoint `27f56a6` corrects source-confirmed Elyndra sky/pad and Habes pavement depth defects and supplies a walkable Crownwater academy reading hall, gardens and shared crowd circulation, plus Shattered Coast sorting hall, civilian circulation, salvage stock and six island flight LOD silhouettes. Focused deterministic checks pass; no rendered/device acceptance. See [comparison, exact SHA evidence, limitations and continuation checklist](docs/PLANETARY_PARITY.md). Keep separate from #111 asset placements, budget and onboarding workers; do not independently merge or deploy.
 
 ## Current verified release and remaining gates (2026-12-27)
 
