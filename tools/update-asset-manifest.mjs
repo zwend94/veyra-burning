@@ -52,14 +52,19 @@ for(const [id,row] of Object.entries(added)){
   const path='assets/'+row.path+'.glb',b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
   const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
   const min=round(bounds.min),max=round(bounds.max);
+  if(row.provenance){
+    const p=row.provenance;
+    if(p.license!=='CC0-1.0'||!p.creator||!p.attribution||!/^https:\/\//.test(p.licenseUrl)||!/^https:\/\//.test(p.downloadUrl)||!/^[0-9a-f]{64}$/.test(p.sourceSha256)||!Array.isArray(p.sourceFiles)||!p.sourceFiles.length)
+      throw Error('external asset provenance incomplete: '+id);
+  }
   assets.push({id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
     creator:'Veyra Burning contributors',license:'Apache-2.0',attribution:'Project LICENSE applies; no separate third-party credit.',
-    source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
+    ...(row.provenance??{}),source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
     bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
     boundsM:[min,max],animations:a.animations.map(c=>c.name),
     collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
     lod:row.lod??'single level',
-    optimization:'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
+    optimization:row.optimization??'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
     status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'});
   a.dispose();
 }
