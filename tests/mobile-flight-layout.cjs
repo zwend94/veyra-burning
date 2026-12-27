@@ -28,7 +28,13 @@ const { open } = require('./lib.cjs');
       assert.ok(!overlaps(lane,a),name+' outside marker lane');
       for(const [other,b] of Object.entries(c)) if(name<other) assert.ok(!overlaps(a,b),name+' overlaps '+other);
     }
-    if(expanded) assert.ok(c.roll&&c.flip,'secondary flight controls reachable');
+    if(expanded){
+      assert.ok(c.roll&&c.flip,'secondary flight controls reachable');
+      for(const k of ['roll','flip']) assert.ok(c[k].x>w/2,k+' on the right side');
+      assert.ok(c.roll.y+c.roll.h<=c.act.y&&c.flip.y+c.flip.h<=c.act.y,'Roll and Flip above Land');
+    }
+    assert.ok(c['tl-thr'].h>=(h>w?120:140),'tall Speed slider');
+    assert.ok(c['tl-thr'].x<w/2,'Speed slider on the left');
   };
   try {
     await p.startHalden();
