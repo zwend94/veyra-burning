@@ -1,5 +1,13 @@
 # QA report
 
+## Fleet and orbital expansion checkpoint
+
+- Base `df426cf` on `feature/fleet-orbital-expansion`. Targeted Tier 1 (syntax plus fleet, hangar, saves, orbital, Kharuun state, universe, orbit facilities, orbital expansion, city lighting/cache and map data): **11/11 passed** in 9.8 s, no failure, timeout, incomplete job or baseline change. `node tests/orbital-expansion.mjs` independently passed actual tender pad, spawn and corridor geometry; derelict floor and clear locker anchors; guard reset and no duplicate reward after clearing and unloading; scoped chart/skip/descent, reward and cargo constraints, offer/ownership/fittings and format 2 tests. Orbital sky now uses the registered orbit rather than assuming Veyra, and orbital job markers now populate the typed objective tracker.
+- Integration against latest main `f148f45` retained the canon index and Valech design intact. The first complete deterministic run exposed a release defect: the earned Survey cradle was tagged as ordinary merchant stock. It now stays in the shared item catalogue and cannot be stocked by merchants. The complete rerun (`node tests/suite.cjs --tier=1 node- --json`) passed **34/34**, 52.2 s, with no failures, timeouts or baseline change. The subsequent release-targeted run passed **12/12** in 13.0 s and covers recovery of that earned licence if an older build strips the unknown ID, plus the retained ore, paint, fitting, lockbox item and scoped save location through the existing format-2 write/read path.
+- Added distinction between local atmospheric routes and existing chart destination labels, and extended the normal travel fixture and hardware budget scenes. Not run here: Playwright’s browser executable is absent, the existing system wrapper has no Chromium binary, and no hardware GPU device is exposed. Browser flight combat, boarding, touch/mobile, screenshots, all hardware ceilings and full release-suite gates are **outstanding**; no install retry or ceiling changes. See [acceptance](docs/FLEET_ORBIT.md#acceptance-and-remaining-scope).
+
+
+
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
 ## PR #58 integration and production rollback checkpoint (2026-12-27 UTC)

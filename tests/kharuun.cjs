@@ -161,7 +161,7 @@ require('./lib.cjs').run(async p => {
   // 7: fly home to Veyra the same way, by proximity, not a teleport
   await p.evaluate(() => { const v = VB.G.vehicles.find(v => v.owned); VB.enter(v); });
   const toSpace2 = await p.evaluate(async () => { let t = 0; const V = VB.P.pos.constructor; B.sim(1); while (t < 90 && VB.G.zone === 'kharuun' && VB.G.veh) { const v = VB.G.veh; B.key('Space', true); B.flyTo(new V(v.pos.x, v.pos.y + 600, v.pos.z - 600), .9); B.sim(.1); t += .1; await new Promise(r => setTimeout(r)); } B.key('Space', false); return { t: Math.round(t), zone: VB.G.zone }; });
-  p.ok(toSpace2.zone === 'space', 'climbed from Kharuun into orbit: ' + JSON.stringify(toSpace2));
+  p.ok(toSpace2.zone === 'kharuun-orbit', 'climbed from Kharuun into orbit: ' + JSON.stringify(toSpace2));
   await wait(900);
   p.ok(await skipTo('veyra'), 'the orbit map offers a skip to Veyra');
   const toVeyra = await flyUntilZone([PC.x, PC.y, PC.z], 'city', { thr: 1, max: 120 });
