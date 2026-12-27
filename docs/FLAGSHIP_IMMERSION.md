@@ -42,3 +42,7 @@ The existing three independent Open Measure charter outcomes now yield 18 distin
 ## Owner amendment — consolidated Veyra metropolis (15:44 CST)
 
 [Metropolitan masterplan](METROPOLITAN_MASTERPLAN.md) is the approved-direction planning checkpoint, not relocated geometry. Fixed the existing four-cell elevated Dominion Quarter at the center of proposed compact connected urban parcels; audited all 12 districts, all existing lower/upper destinations, roads/tram/lifts, mission/save/asset dependencies. Proposed six-principal center envelope 5,120×2,880 m → 1,280×960 m (horizontal planning parcels, not verified route dimensions); original district identities and heights retained initially. Plan-first incremental survey, no mass relocation before clearance, preservation and actual performance gates. The release deadline remains unchanged; do not restart earlier flagship work or merge unverified geometry.
+
+### Metropolitan checkpoint — Glassway anchor preservation
+
+The existing Glassway placement, procedural meshes for four saved supper states, collision, commerce/marker positions and ground paths now share one legacy anchor without moving any geometry. Original and refactored fixture hashes match exactly (all mesh attributes and 5,661 sampled positions). Focused existing surface, network, map and save checks pass. See [masterplan](METROPOLITAN_MASTERPLAN.md) for the remaining road-resurvey and migration gates. No broad relocation or physical-device performance claim.
