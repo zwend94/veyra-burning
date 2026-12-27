@@ -11,6 +11,10 @@ require('./lib.cjs').run(async p => {
   for (const [t, re] of [['hero', /Level \d+/], ['skills', /Keen Ribbon/], ['gear', /Stash: 4 pieces\. Pack \d+\/48/], ['journal', /Codex/]]) { await tab(t); const s = await p.locator('.char .body').innerText(); p.ok(re.test(s), `${t} tab shows its content`); await p.waitForTimeout(200); await p.screenshot({ path: `${__dirname}/shots/char-${t}.png` }); }
   for (const g of ['log', 'achievements', 'record', 'codex']) { await p.click(`.char [data-k="page-${g}"]`); p.ok((await p.locator('.char .body').innerText()).length > 40, `journal page ${g} has text`); }
 
+  await p.evaluate(async () => { const r = await import('/js/relations.js'); r.nudge('tamsin', 12, 'fixture-contact'); r.nudge('habes-dara', 15, 'fixture-contact'); });
+  await tab('factions');
+  const contacts = await p.locator('.char .body').innerText();
+  p.ok(/People across worlds/.test(contacts) && /Tamsin/.test(contacts) && /Dara Vos/.test(contacts) && /Habes/.test(contacts) && !/Envoy Neris Venn/.test(contacts), 'earned local and offworld contacts appear without unearned names');
   await tab('skills'); const before = await p.evaluate(() => ({ pts: R.rpgState().points, dmg: R.stat('bladeDmg', 32) })); await p.click('.char [data-k="learn-keen"]');
   const after = await p.evaluate(() => ({ pts: R.rpgState().points, dmg: R.stat('bladeDmg', 32), rank: R.rank('keen') })); p.ok(after.rank === 1 && after.pts === before.pts - 1 && after.dmg > before.dmg, `learning spends a point and raises blade damage ${before.dmg} to ${after.dmg}`);
   p.ok(await p.evaluate(() => { const b = document.querySelector('.char [data-k="learn-mastery"]'), n = R.rpgState().points; b?.click(); return R.rank('mastery') === 0 && R.rpgState().points === n; }), 'a skill with unmet needs cannot be learned');
@@ -26,7 +30,7 @@ require('./lib.cjs').run(async p => {
   // small screens: nothing wider than the window, close button reachable
   for (const [w, h] of [[844, 390], [390, 844]]) {
     await p.setViewportSize({ width: w, height: h });
-    for (const t of ['hero', 'skills', 'gear', 'journal']) { await tab(t); const r = await p.evaluate(() => { const b = document.querySelector('.char .body'), c = document.querySelector('.char [data-k="close"]').getBoundingClientRect(); return { over: b.scrollWidth - b.clientWidth, close: c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, h: b.clientHeight }; }); p.ok(r.over <= 1 && r.close && r.h > 120, `${t} fits ${w} x ${h} ${JSON.stringify(r)}`); if (t === 'skills') await p.screenshot({ path: `${__dirname}/shots/char-phone-${w}.png` }); }
+    for (const t of ['hero', 'factions', 'skills', 'gear', 'journal']) { await tab(t); const r = await p.evaluate(() => { const b = document.querySelector('.char .body'), c = document.querySelector('.char [data-k="close"]').getBoundingClientRect(); return { over: b.scrollWidth - b.clientWidth, close: c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, h: b.clientHeight }; }); p.ok(r.over <= 1 && r.close && r.h > 120, `${t} fits ${w} x ${h} ${JSON.stringify(r)}`); if (t === 'skills') await p.screenshot({ path: `${__dirname}/shots/char-phone-${w}.png` }); }
   }
   await p.click('.char [data-k="close"]'); p.ok(!(await isOpen()), 'Close closes it');
 }).catch(e => { console.log(e); process.exit(1); });

@@ -110,6 +110,24 @@ for(const [zone,id,title,who,line] of [
   ['kharuun-orbit','three-witnesses','Two clocks, one account','Nessa Venn · Sundial Works','Two ordinary clocks were read and their witnesses returned. A receipt is useful precisely because someone can compare it.'],
 ]) CUES.push(row(`${zone==='space'?'veyra':'kharuun'}.orbit.${id}`,zone,'orbit:'+id,title,s=>operationStage(s.flags,zone,id)===4,[c(who,line),c('The dispatch counter','The next crew can read what was settled. No new right on the surface follows from this return.')]));
 
+// Quiet Isle has a local, earned epilogue, not an enacted royal reception.
+const receptionEarned = (s,choice) => {
+  const h=s.flags?.habes, q=h?.civic, m=q?.mediation, r=q?.reception;
+  return h?.step===7&&h?.evidence===15&&oneOf(h?.choice,['audit','joint','crown'])&&
+    m?.stage===4&&m?.papers===7&&oneOf(m?.resolution,['ledger','pool','defer'])&&
+    oneOf(q?.liaison,['guide','independent'])&&r?.accepted===true&&r?.heard===3&&r?.choice===choice;
+};
+CUES.push(row('habes.reception.open','habes','habes-dara','The empty chair',s=>receptionEarned(s,'open'),[
+  c('Dara Vos','I have seen the gallery after the guests leave. There are always unused chairs. I want this next invitation to reach the people who set them out.'),
+  c('Dara Vos','The houses must keep their promises when the doors open. Leaving a chair free is not the same as giving someone a voice.'),
+  c('Carnivorous’s reflection','A public invitation is a beginning. The people who receive it will decide what it becomes.')
+],true));
+CUES.push(row('habes.reception.separate','habes','habes-dara','Two invitations',s=>receptionEarned(s,'separate'),[
+  c('Dara Vos','I would fold two copies of each invitation. One for the house that sends it, one for the person who has to answer.'),
+  c('Dara Vos','Each house must answer for its own guests now. I will be watching for the names neither list includes.'),
+  c('Carnivorous’s reflection','A boundary can make responsibility visible. It can also make an empty chair easier to overlook.')
+],true));
+
 // An optional scene is visible only at a suitable local conversational entry.
 // Sort detailed/late beats before older ones; caller displays one at a time
 // so an existing merchant or story menu never turns into a new campaign UI.

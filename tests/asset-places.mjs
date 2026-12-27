@@ -57,25 +57,41 @@ const provide = (zone, fn) => { assert.equal(zone, 'kharuun'); providers.add(fn)
 const walls = (x, z) => { const out = []; for (const fn of providers) fn(x, z, 3, out); return out.length; };
 const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire: library.get, manifest: library.listing });
 assert.equal(walls(-46, -18), 0, 'no wall before the model is there');
-assert.equal(await placed.ready, KHARUUN_PLACES.length);
-assert.equal(placed.mounted, KHARUUN_PLACES.length);
-assert.equal(walls(-46, -18), 1);
+assert.equal(await placed.ready, 0, 'entering a zone alone does not load distant geometry');
 placed.update(.1, { x: -40, z: -10 });
+assert.ok(await placed.ready < KHARUUN_PLACES.length, 'only the nearby district has model leases');
+assert.equal(walls(-46, -18), 1);
 const shown = () => placed.group.children.filter(o => o.visible);
 const near = shown().length;
 assert.ok(near > 8 && near < KHARUUN_PLACES.length, 'only what is near is drawn: ' + near);
 let draws = 0; for (const o of shown()) o.traverse(m => { if (m.isMesh) draws++; });
 assert.ok(draws <= 80, 'town dressing stays within 80 extra draws: ' + draws);
 assert.ok(library.usage().bytes > 0);
+placed.update(.1, { x: 783, z: -598 });
+await placed.ready;
+assert.equal(walls(-46, -18), 0, 'leaving the town removes its old collision');
+assert.ok(walls(779, -598) > 0, 'the Reach entrance loads at its own approach');
+placed.update(.1, { x: 2000, z: 2000 });
+assert.equal(placed.mounted, 0);
+assert.equal(library.usage().bytes, 0, 'moving out of range releases model leases');
 placed.dispose(); placed.dispose();
 assert.equal(walls(-46, -18), 0);
 assert.equal(providers.size, 0);
 assert.equal(parent.children.length, 0);
 assert.equal(library.usage().bytes, 0, 'every lease returned');
-const late = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES.slice(0, 4), acquire: library.get, manifest: library.listing });
-late.dispose(); await late.ready;
+let start, finish;
+const started = new Promise(resolve => { start = resolve; });
+const pending = new Promise(resolve => { finish = resolve; });
+const late = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES.slice(0, 1), acquire: async id => {
+  const lease = await library.get(id); start(); await pending; return lease;
+}, manifest: library.listing });
+late.update(.1, { x: -40, z: -10 });
+const lateReady = late.ready;
+await started;
+late.dispose(); finish(); await lateReady;
 assert.equal(library.usage().bytes, 0, 'late arrivals are released');
 const broken = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES.slice(0, 3), acquire: () => Promise.reject(Error('offline')), manifest: library.listing });
+broken.update(.1, { x: -40, z: -10 });
 assert.equal(await broken.ready, 0); broken.dispose();
 console.log('ok   placed models: clear spots, lazy mount, near-only drawing, collision, release and failure');
 
@@ -109,10 +125,25 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
     }
     providers.clear();
     const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
-    const scene = orbitDressing(zone, rows, { acquire: library.get, manifest: library.listing, provide: provideAny });
+    const scene = orbitDressing(zone, rows, {
+      acquire: async id => {
+        const lease = await library.get(id); lease.scene.name = id; return lease;
+      },
+      manifest: library.listing, provide: provideAny,
+    });
     scene.load(); scene.load();
-    assert.equal(await scene.placed.ready, rows.length);
-    scene.update(.1, { x: rows[0].at[0], z: rows[0].at[1] });
+    assert.equal(await scene.placed.ready, 0);
+    scene.update(.1, { x: rows[0].at[0], y: rows[0].y + 5000, z: rows[0].at[1] });
+    assert.equal(await scene.placed.ready, 0, 'orbit clearance includes altitude');
+    const loaded = new Set();
+    for (const row of rows) {
+      scene.update(.1, { x: row.at[0], y: row.y, z: row.at[1] });
+      assert.ok(await scene.placed.ready > 0);
+      for (const o of scene.placed.group.children) loaded.add(o.name + ':' + o.position.toArray().join(',') + ':' + o.rotation.y);
+    }
+    assert.equal(loaded.size, rows.length, 'all planned orbital models mounted across their approach points');
+    scene.update(.1, { x: rows[0].at[0], y: rows[0].y, z: rows[0].at[1] });
+    await scene.placed.ready;
     assert.ok(walls(rows[0].at[0], rows[0].at[1]) > 0, 'the hub is solid');
     scene.unload();
     assert.equal(providers.size, 0); assert.equal(library.usage().bytes, 0); assert.equal(scene.placed, null);

@@ -1,1 +1,14 @@
-{ "git": { "deploymentEnabled": { "fix/zenith-interior-storefronts": false, "feature/zenith-gameplay-hub": false } } }
+{
+  "git": {
+    "deploymentEnabled": {
+      "audit/independent-integration-repairs": false,
+      "audit/documentation-findings": false,
+      "feature/metropolis-phase-2": false,
+      "fix/zenith-interior-storefronts": false,
+      "feature/lore-accurate-orbital-environments": false,
+      "feature/asset-production-batches": false,
+      "feature/asset-production-batch-b": false,
+      "feature/zenith-gameplay-hub": false
+    }
+  }
+}

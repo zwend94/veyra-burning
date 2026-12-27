@@ -4,12 +4,13 @@ export const ENDINGS = ['charter', 'council', 'continuity'];
 export const UG_ENDINGS = ['bell', 'treaty', 'floor'];
 const plain = o => o != null && typeof o === 'object' && !Array.isArray(o);
 const FLAGS = ['started', 'metVane', 'hollowPush', 'hollowPull', 'hollow', 'stillwater', 'counterPush', 'counterPull', 'keystone', 'truth'];
-const CHOICES = { disposition: ['teach', 'keep'], ending: ENDINGS };
+const CHOICES = { disposition: ['teach', 'keep'], ending: ENDINGS, liftRecord: ['totals', 'witnesses'] };
 export function cleanVeyraCampaign(o) {
   if (!plain(o) || o.started !== 1) return undefined;
   const r = {};
   for (const key of FLAGS) if (o[key] === 1) r[key] = 1;
   for (const [key, values] of Object.entries(CHOICES)) if (values.includes(o[key])) r[key] = o[key];
+  if (!r.ending) delete r.liftRecord;
   if (plain(o.companions)) {
     const c = {};
     for (const key of ['tamsin', 'deke', 'moth', 'vane', 'sprat']) {

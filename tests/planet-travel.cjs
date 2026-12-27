@@ -35,7 +35,7 @@ const { open } = require('./lib.cjs');
         await wait(220);
         const row = [...document.querySelectorAll('.places li')].find(li => li.querySelector('b')?.textContent === name);
         const button = [...(row?.querySelectorAll('button') ?? [])].find(b => /skip drive/i.test(b.textContent));
-        if (!button) throw new Error(`Missing skip offer for ${name}`);
+        if (!button) throw new Error(`Missing skip offer for ${name}: ${JSON.stringify({zone:G.zone,mode:G.mode,crossing:G.crossing,pos:VB.P.pos.toArray(),alive:VB.P.alive,skip:G.skip?.name,rows:[...document.querySelectorAll(".places li b")].map(b=>b.textContent)})}`);
         button.click();
         await wait(300);
         for (let i = 0; i < 900 && G.skip; i++) {
@@ -47,6 +47,10 @@ const { open } = require('./lib.cjs');
         activeRoots.push(Object.keys(roots).filter(zone => roots[zone].visible));
       };
       enter(G.vehicles.find(v => v.owned));
+      const interrupted = G.api.toSpace();
+      VB.ui.fade(false, 0);
+      const result = await Promise.race([interrupted, wait(1000).then(() => 'pending')]);
+      if (result !== false || G.crossing || G.zone !== 'city') throw Error('An interrupted atmospheric fade left the flight transition locked: ' + result);
       G.api.toSpace();
       await settled();
       await wait(800);
@@ -88,12 +92,27 @@ const { open } = require('./lib.cjs');
       G.veh.vel.set(0, 0, 0);
       await crossBoundary();
       const unloaded = !nimPresent();
+      if (!VB.P.pos.equals(G.veh.pos)) throw Error('The chart still reads the surface position after reaching orbit');
       await travel('Veyra', veyra.orbit);
       step(1/60);
       if (VB.scene.getObjectByName('celestial:veyra')?.visible || !VB.scene.getObjectByName('celestial:kharuun')?.visible) throw Error('Shared sky did not swap distant planets');
       G.veh.pos.copy(veyra.center);
       G.veh.pos.y += veyra.entryRadius - 10;
       await crossBoundary();
+      // Patience's friendly escorts use the persistent combat flag. Re-entry
+      // within the same orbit must replace the patrol instead of adding to it.
+      VB.spawnAt('patience', 'space');
+      const pilotShip = G.vehicles.find(v => v.owned);
+      enter(pilotShip);
+      for (const altitude of [900, 8400, 900, 8400, 900]) {
+        pilotShip.pos.copy(VB.caps.patience.pos);
+        pilotShip.pos.y += altitude;
+        pilotShip.vel.set(0, 0, 0);
+        pilotShip.thr = 0;
+        for (let i = 0; i < 115; i++) step(1 / 30);
+        const escorts = G.ents.filter(e => e.kind === 'ship' && e.faction === 'kindling' && !e.mission && e.alive);
+        if (escorts.length !== (altitude === 900 ? 4 : 0)) throw Error('Wrong Patience patrol size: ' + escorts.length);
+      }
       // A disposable fixture zone exercises mounting and teardown for a second registered orbit.
       const calls = [];
       let removeFloor;

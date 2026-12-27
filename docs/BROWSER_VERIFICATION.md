@@ -84,3 +84,9 @@ The earlier opening and objective tracker are already integrated in part. Reuse 
 Phase I: verify the representative corridor by ordinary walk, drive and flight inputs, sidewalks, side streets, crossings, accessible shopfronts, alternate elevation, edges/collision, existing district mission and pad accesses, map guidance, parking and format-2 Continue. Capture matched before/after street and aerial frames at all qualities, desktop and phone; pass existing budget ceilings and integrated suite. See [Phase I](URBAN_DENSIFICATION.md). No expansion or milestone 5 before acceptance.
 
 Prologue (step 5, not started): when separately in scope, test the complete opening sequence with contextual flight, movement and combat input, both control schemes, skip/retry, checkpoint reload and handoff to existing campaign, without revealing future story facts. Step 9 remains independent unfamiliar-player refinement.
+
+## Latest independent browser evidence
+
+[Audit coverage and outstanding checks](INDEPENDENT_AUDIT_FINDINGS.md)
+
+For hosted testing, follow the [tool-specific environment and main synchronization protocol](../QA_REPORT.md#hosted-development-test-protocol).

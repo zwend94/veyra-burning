@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('/telemetry-config.json')) return;
   e.respondWith(IMMUTABLE.test(url.pathname) ? cacheFirst(e.request) : networkFirst(e.request, url));
 });
 
@@ -24,7 +24,7 @@ self.addEventListener('message', (e) => {
   if (!Array.isArray(e.data?.keep)) return;
   e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(e.data.keep.map(async (u) => {
     const url = new URL(u, self.location.href);
-    if (url.origin === self.location.origin && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
+    if (url.origin === self.location.origin && !url.pathname.endsWith('/telemetry-config.json') && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
   }))));
 });
 

@@ -1,5 +1,61 @@
 # Veyra release and development handoff
 
+## Downstream authorized stabilization (2026-12-27)
+
+Following core `8fb89f6` and Dominion #78 `8529389`, owner authorized the sequential release of Sentry #98, HUD #99, Zenith storefronts #100 and five-world orbital visual #101. #98 squash `4a6d5a11cb171ad683c1d5bb4b1c2136f80115a0`, #99 `59356039597e109ea284e3e9444cf3f95d8c328e`, #100 `453de381d46d7c4f5cc66dd1db33d9b5900a0f93`; each fetched main exactly matched validated staged tree. #101 carries final batch verification and a fixture-only race correction. Exact combined executable tree `225746745fd8281c4c7f4414cfcca83b5980a692` passed 58/58 Tier1 and nine focused jobs plus three direct Chandra runs. Initial 56/58 failed due unchanged economy resource timeout and Chandra's mock-refusal cache race, no retry-as-pass. Production telemetry remains disabled; Sentry development receipt is not production activation. Last production verified READY at #100 `453de38` deployment `dpl_6RmZmWcyauJvsTHbd6KtJiP6eDNA`; subsequent auto release verify separately. No manual deployment, no #97 duplicate merge. Physical hardware / hosted natural gameplay deferred by owner, not passed. New Zenith hub, Kharuun, onboarding, CI and other PRs remain separate.
+
+## Owner-approved core release sequence (2026-12-27, 09:45 CST)
+
+Owner explicitly approved #95 → #96 → #94 → #91 with browser and hardware gates deferred (not passed). #95 squash `c55c71d8d6db32246543a47709d24f7653e5ef71`, verified exact source; #96 incremental documentation-only squash `97d6d060fdfcacf9e1ea7a9c037368732065fd9b`; #94 Chandra squash `947326d7d978a543c1c1a886cacfc7fd191ac0df`, verified exact rehearsed tree. #91 is the final sequential release PR carrying this record. Review-only #97 `9f447c5ab6e449462461867fa3eb63e1db2762e1` tree `59b0589609ceb41ab065f9976fc66040e8024dbc` passed 55/55 deterministic jobs, ten targeted checks; final release runtime, tests, CSS, index and assets compared byte-identical to that accepted candidate. Only documentation and review-branch Vercel configuration differ. Earlier draft-only / no release authorization notes below are historical and superseded only for this four-PR release. Never merge #97 as duplicate. #78, Sentry #98, HUD #99 and other independent work remain excluded pending separate review/authorization. Hosted sign-in handoff was followed by two browser runtime resets; no served commit, WebGL, natural gameplay, physical device or GPU/heap acceptance claimed. Production last verified READY `939ac7d48ddb0b27a71af0090379130b437684a1`; rollout and quota-safe retry owned by release coordinator, no manual deployments from this branch.
+
+## Chandra Republican Civilization, Visual Reconstruction & Orbital Expansion
+
+Owner-directed isolated `feature/chandra-immersion` from main `0d1215b`, reconciled with `488d555` (#93). Surface reconstruction, regional roads, academy/cultural court and bounded district landmark leases; richer political dialogue, two optional quests/ten outcome cues and expanded Parallax + Commonwater Observatory orbit. See [Chandra immersion](docs/CHANDRA.md#republican-immersion-reconstruction-featurechandra-immersion) for actual features, authored asset counts, independent critic findings and pending browser/hardware acceptance. Preserve original IP, Hush boundaries, and separate overnight #91. No merge/deploy authorization.
+## Overnight immersion Hour 12 — final checkpoint (draft #91)
+
+Program finished. Combined temporary #91/#95/#96/#94 candidate 943e34a passed 55/55 deterministic checks; five #91-specific tests also passed. No runtime changes in Hour 12. #78 still owns Dominion Quarter and its unresolved combined conflicts/landmark/canon acceptance. Recommend owner-approved #95 first, reconcile stacked #96, then #94 and #91, #78 last. Hosted GPT site authentication required; exact SHA, WebGL, real gameplay/physical acceptance outstanding; no false visual pass. No merged/deployed changes. See [ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md) and [QA](QA_REPORT.md#overnight-hour-12--combined-stabilization-2026-12-27). Do not start further scheduled expansions without new direction.
+
+## Overnight immersion Hour 11 (draft #91)
+
+Shared shop Max now respects actual stock, carrying room, funds, local merchant purse and rising commodity prices. Five targeted Node jobs passed. Browser/device checks outstanding. Next Hour 12 final regression and consolidated report; no merge/deploy. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md).
+
+
+## Overnight immersion Hour 10 (draft #91)
+
+Two optional Habes Quiet Isle scenes add Dara's personal reflection on the completed Open Invitation decision. Five focused Node jobs passed; rendered and physical verification pending. Next Hour 11 living-world activities, commerce, transport and exploration. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
+## Overnight immersion Hour 9 (draft #91)
+
+Sere now offers an optional comparison with the player’s completed Forgotten Reach hearing at the existing charter decision and after completion. Three custody-specific responses, no imported jurisdiction or new reward. Four focused Node jobs passed; browser/device outstanding. Next Hour 10 cinematic/dialogue refinement; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
+## Overnight immersion Hour 8 (draft #91)
+
+The existing Character > Factions people panel now displays earned relationships from Veyra and Habes together, including repaired neutral contacts. Four focused Node jobs passed; rendered/mobile checks pending. Next Hour 9 mission quality and interconnected narrative. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
+## Overnight immersion Hour 7 (draft #91)
+
+Atmospheric sightseeing gains two bounded public destination labels on four non-Veyra surfaces and datum height on all five. Four focused Node jobs passed; rendered/device checks pending. Next Hour 8 shared RPG/companions/persistence; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
+## Overnight immersion Hour 6 (draft #91)
+
+Habes optional Open Invitation uses existing Dara and house envoys for a persistent cultural decision after mediation and liaison. Four focused Node jobs passed; rendered and device QA outstanding. Next Hour 7 fictional arcade flight; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
+## Overnight immersion Hour 5 (draft #91)
+
+Redirected from Chandra #94's owned campaign/geometry/orbit to public visitor notices and corrected interplanetary chart semantics across five worlds. Four focused tests passed; rendered travel/device QA outstanding. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Next Hour 6 Habes relationships. No merge or deploy.
+
+
+## Overnight immersion Hour 4 (draft #91)
+
+Elyndra's optional post-charter Unpublished Interval links two existing regional studies with a philosophical choice and lasting Sere/Nevi/Sova callbacks. Four focused Node jobs passed, no browser/device acceptance. Next Hour 5 Chandra; inspect #94 and avoid overlapping its changes. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy.
+
+
+## Overnight immersion Hour 3 (draft #91)
+
+Kharuun optional post-survey spare-strip allocation now uses Maera and Perr’s existing interactions and a Hadda consequence; no new systems, economic payouts or changes to campaign closure. Five targeted Node tests passed; browser/physical acceptance outstanding. Continue Hour 4 Elyndra, inspect latest main and active work, preserve the [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). Do not merge or deploy this branch.
+## Mobile notification priority
+
+Isolated `fix/mobile-notification-priority` from `488d555`. Semantic priority and compact feed, with mission prominence; see QA_REPORT.md for exact verification and browser limitations. Reconcile shared `js/ui.js`, `js/main.js`, tests and docs after core integration. No merge or deploy.
 ## Zenith permanent gameplay integration hub
 
 Independent `feature/zenith-gameplay-hub` stacked on #100 exact `3eabe9b`; retarget/reconcile against current main after #100 lands. Five connected station floors, adjacent local lifts and source-backed coverage index; 13 actual live/fixture desk interactions and 51 coverage records. Existing commercial concourse, docking, suite, games, native campaign gates and Format-2 saves retained. See `docs/ZENITH_EXCHANGE.md` and QA. Browser/device checks unverified. No merge/deployment.
@@ -47,6 +103,10 @@ Owner-authorized independent fourth-planet branch `feature/chandra-development`,
 ## Library models in Kharuun and both orbits
 
 Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
+
+## Independent corrective integration audit
+
+Draft [#95](https://github.com/zwend94/veyra-burning/pull/95) on `audit/independent-integration-repairs`, based on main `488d555`. Save conflict protection, atmospheric and taxi recovery, graphics pass disposal and proximity-based asset leasing are verified in the [independent QA record](QA_REPORT.md#independent-corrective-integration-audit-2026-12-27). The branch disables its automatic Vercel preview. #78, #91 and #94 retain separate ownership and acceptance. Production was verified at `939ac7d` during the audit.
 
 ## Approved four-PR release checkpoint (#79–#82)
 
@@ -264,3 +324,26 @@ Habes continuation: the original #85 checkpoint gained independent service-trust
 ## Metropolitan landmark kit
 
 Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
+
+## Audit review packet
+
+[Detailed audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)
+
+## Dominion Quarter completion checkpoint
+
+PR #78 independent changes: verified Concord Road and transport fixture, original library substitutions with safe fit and local lease budgets, whole building assets, neutral Tacet descriptions (no unapproved origin or Listener writing), stale asynchronous lift guard. Three model visuals intentionally keep procedural aperture/banner fallbacks; do not equate the mapped registry IDs with completed visual acceptance. Core #95/#96/#94/#91 are merged at 8fb89f6. Reconciled with verified combined candidate; see QA and docs/METROPOLIS.md. Physical browser acceptance remains outstanding.
+
+### Final integration validation
+
+Core main `8fb89f6` was reconciled into the existing #78 without changing candidate runtime, test, or asset files from `3973c7fca27c79f6395d6f5b77599d650388519c` (56/56 deterministic). Chandra orbital mount fixture waits for every expected model, preserving assertions; first combined run reported one flake, then three direct fixture passes and a full clean run. The existing production config is preserved; only the existing metropolis preview-disable rule is retained. No worker merged or deployed this PR.
+## Sentry runtime review
+Separate `feature/sentry-runtime-integration`: error-only optional SDK, disabled shipped config, exact release stamping and confirmed development receipt via isolated SDK harness. Reconcile additive main.js / asset-library / test runner seams after #95; preserve all other runtime changes. No deploy or enable-production authorization. [Config and verification](docs/SENTRY_RUNTIME.md), [QA](QA_REPORT.md#sentry-runtime-review-branch).
+### Five-world orbital environment isolation
+
+Branch `feature/lore-accurate-orbital-environments` starts at 488d555. See docs/FLEET_ORBIT.md (Five-world orbital artwork checkpoint) and QA_REPORT.md. New art only: original unit-sphere planetary painting, shared home/distant shader cues, bounded civilian dressing at existing Elyndra and Habes sites. Preserve #95's orbit-dressing lifecycle, #94's Chandra and #91's navigation during reconciliation. No changes to navigation, campaign, save rules or surface placement. Do not confuse deterministic tests with GPU or screenshot acceptance.
+
+### Dedicated asset pipeline — Batch A
+Six original fitted GLBs available in isolated asset branch, see docs/ASSET_PRODUCTION_BACKLOG.md for placement IDs, exact survey aperture, collision ownership and queued Kharuun/civilization variants. No gameplay files touched. Workbench updated. Consumer workers may adopt after registry merges; retain fallback.
+
+### Asset pipeline — batch B
+Eight additional original GLBs on branch feature/asset-production-batch-b stacked on batch A #102; docs/ASSET_PRODUCTION_BACKLOG.md lists source-backed IDs and exact footprints. Three requested Kharuun props, civilian surveyor compatible clips, three distinct architectural pieces and peaceful monitoring skiff. No gameplay dependencies. Retarget incremental-only diff to main after #102 merges.

@@ -19,7 +19,7 @@ void main(){vec3 d=normalize(w-cameraPosition);float c=dot(d,uDir);vec3 side=d-u
  if(disc>0.){float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
   vec4 t=texture2D(uMap,vec2(atan(N.z,N.x)*.15915494+.5,asin(clamp(N.y,-1.,1.))*.31830989+.5));
   float mu=dot(N,uSun),day=smoothstep(-.08,.35,mu);
-  col=t.rgb*(.22+.9*max(mu,0.));
+  col=t.rgb*(.12+.96*max(mu,0.));
   float spot=step(.72,h3(floor(N*150.)));
   col+=uGlow*t.a*(1.-day)*(.3+1.5*spot);
   float rim=pow(1.-clamp(dot(N,-d),0.,1.),2.6);
@@ -39,7 +39,7 @@ export function createCelestialView(parent) {
   const write = (c, data, k) => { srgb.copy(c).convertLinearToSRGB(); data[k] = Math.round(Math.min(1, srgb.r) * 255); data[k + 1] = Math.round(Math.min(1, srgb.g) * 255); data[k + 2] = Math.round(Math.min(1, srgb.b) * 255); };
 
   function make(body) {
-    const sky = body.celestial, map = paintMap(sky, G.quality > 0 ? 256 : 128, color, write);
+    const sky = body.celestial, map = paintMap(sky, G.quality > 1 ? 512 : 256, color, write);
     const texture = new THREE.DataTexture(map.data, map.width, map.height);
     texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping;
     texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false; texture.needsUpdate = true;
@@ -69,4 +69,36 @@ export function createCelestialView(parent) {
   }
 
   return { group, update };
+}
+
+// A local globe uses the same unit-sphere texture and light/glow terms as the
+// remote disc. One mesh, one map. Caller owns mesh geometry and material;
+// disposal of material also disposes the map. Existing persistent/film clones
+// retain their original shared ownership.
+export function createLocalGlobe(radius, center, sky) {
+  const color = new THREE.Color(), srgb = new THREE.Color();
+  const map=paintMap(sky,256,color,(c,d,k)=>{
+    srgb.copy(c).convertLinearToSRGB();
+    for(const [i,v] of [srgb.r,srgb.g,srgb.b].entries())d[k+i]=Math.round(255*Math.max(0,Math.min(1,v)));
+  });
+  const tex=new THREE.DataTexture(map.data,map.width,map.height);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;
+  tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;
+  const material=new THREE.ShaderMaterial({
+    uniforms:{uMap:{value:tex},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
+    vertexShader:'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader:`varying vec3 n,w;uniform vec3 uSun,uAir,uDusk,uGlow;uniform sampler2D uMap;
+    void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float mu=dot(N,uSun),day=smoothstep(-.08,.35,mu);
+    vec4 t=texture2D(uMap,vec2(atan(N.z,N.x)*.15915494+.5,asin(clamp(N.y,-1.,1.))*.31830989+.5));
+    vec3 col=t.rgb*(.12+.96*max(mu,0.))+uGlow*t.a*(1.-day)*1.15;
+    float rim=pow(1.-clamp(dot(N,V),0.,1.),2.6);
+    col=mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*(day*.7+.1),clamp(rim,0.,.85));
+    gl_FragColor=vec4(col,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }`
+  });
+  material.addEventListener('dispose',()=>tex.dispose());
+  const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,24),material);
+  mesh.position.copy(center);mesh.name='local-planet-globe';return mesh;
 }

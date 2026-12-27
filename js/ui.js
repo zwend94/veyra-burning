@@ -8,6 +8,7 @@ import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
+import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -189,7 +190,7 @@ function buildHud() {
   const br = $('div', 'plate br', h);
   const big = $('div', 'big', br);
   const sp = $('div', 'spd', big); o.speed = $('strong', '', sp); $('span', '', sp, 'm/s');
-  o.altw = $('div', 'alt', big); $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
+  o.altw = $('div', 'alt', big); o.altw.title = 'Height above the world datum, in metres; not ground clearance'; $('span', '', o.altw, 'Alt'); o.alt = $('strong', '', o.altw);
   o.misw = $('div', 'mis', big); $('span', '', o.misw, 'Missiles'); o.mis = $('strong', '', o.misw);
   o.big = big;
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
@@ -394,42 +395,81 @@ function hud(s) {
 }
 
 // ------------------------------------------------------------- transient messages
-let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, fadeT;
+let toastBox, radioEl, rWho, rText, radioT, bannerEl, bTitle, bSub, bannerT, promptEl, fadeEl, cancelFade;
 
 // At most three cards are up; the rest wait their turn. A warning does not wait, and bundle() folds a burst of rewards into one card.
-let held = null; const waiting = [];
+let held = null; const waiting = [], urgent = [];
+function drainToast() {
+  while (waiting.length && toastBox.children.length < 3) {
+    const [text, kind] = waiting.shift();
+    const t = $('div', 'toast ' + (kind || ''), toastBox, text);
+    if (toastBox.children.length > 1 && toastBox.scrollHeight > toastBox.clientHeight + 1) {
+      t.remove(); waiting.unshift([text, kind]); break;
+    }
+    const ms = notificationDuration(text, coarse.matches);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => { if (t.parentNode === toastBox) { t.remove(); drainToast(); } }, ms + 400);
+  }
+}
 function toast(text, kind) {
   ui.init();
   if (held) return void held.push(text);
-  if (toastBox.children.length >= 3) {
-    if (kind !== 'bad') { waiting.push([text, kind]); if (waiting.length > 8) waiting.shift(); return; }
-    toastBox.firstChild.remove();
+  if (!coarse.matches) {
+    if (toastBox.children.length >= 3) {
+      if (kind !== 'bad') { waiting.push([text, kind]); if (waiting.length > 8) waiting.shift(); return; }
+      toastBox.firstChild.remove();
+    }
+    const t = $('div', 'toast ' + (kind || ''), toastBox, text), ms = notificationDuration(text, false);
+    setTimeout(() => t.classList.add('out'), ms); setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) toast(...n); }, ms + 400);
+    return;
   }
-  const t = $('div', 'toast ' + (kind || ''), toastBox, text), ms = 3200 + 900 * (String(text).split('\n').length - 1);
-  setTimeout(() => t.classList.add('out'), ms); setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) toast(...n); }, ms + 400);
+  if (coarse.matches && (waiting.some(n => n[0] === text && n[1] === kind) || [...toastBox.children].some(t => t.textContent === text))) return;
+  waiting.push([text, kind]); if (waiting.length > 8) waiting.shift();
+  drainToast();
 }
 function bundle(fn) {
   held = [];
   try { fn(); } finally { const all = held.filter(Boolean); held = null; if (all.length) toast(all.join('\n'), 'good'); }
 }
 let pendingBanner = null;
-function resumeBanner() { if (pendingBanner) { const next = pendingBanner; pendingBanner = null; banner(...next); } }
-function radio(who, text) {
+function resumeBanner() {
+  if (coarse.matches && !bannerEl.hidden) return;
+  const next = coarse.matches ? urgent.shift() : pendingBanner;
+  pendingBanner = null;
+  if (next) banner(...next);
+}
+function radio(who, text, priority = 'routine') {
   ui.init();
+  if (text && notificationLane(priority, coarse.matches) === 'feed') return toast([who, text].filter(Boolean).join(' — '), 'info');
   clearTimeout(radioT);
   if (!text) { radioEl.hidden = true; resumeBanner(); return; }
-  if (!bannerEl.hidden) { pendingBanner = [bTitle.textContent, bSub.textContent]; clearTimeout(bannerT); bannerEl.hidden = true; }
+  if (!bannerEl.hidden) {
+    const next = [bTitle.textContent, bSub.textContent, bannerEl.dataset.priority];
+    if (coarse.matches) urgent.unshift(next); else pendingBanner = next;
+    clearTimeout(bannerT); bannerEl.hidden = true;
+  }
   rWho.textContent = who || ''; rText.textContent = text; radioEl.hidden = false;
-  radioT = setTimeout(() => { radioEl.hidden = true; resumeBanner(); }, 2500 + text.length * 45);
+  radioT = setTimeout(() => { radioEl.hidden = true; resumeBanner(); }, coarse.matches ? 3600 : 2500 + text.length * 45);
 }
-function banner(title, subtitle) {
+function banner(title, subtitle, priority = 'routine') {
   ui.init();
+  if (!title) { clearTimeout(bannerT); pendingBanner = null; urgent.length = 0; bannerEl.hidden = true; return; }
+  if (notificationLane(priority, coarse.matches) === 'feed') return toast([title, subtitle].filter(Boolean).join(' — '), 'info');
+  if (!radioEl.hidden || (coarse.matches && !bannerEl.hidden)) {
+    if (coarse.matches) { if (urgent.length < 8) urgent.push([title, subtitle, priority]); }
+    else { clearTimeout(bannerT); pendingBanner = [title, subtitle, priority]; bannerEl.hidden = true; }
+    return;
+  }
   clearTimeout(bannerT);
-  if (!title) { pendingBanner = null; bannerEl.hidden = true; return; }
-  if (!radioEl.hidden) { pendingBanner = [title, subtitle]; bannerEl.hidden = true; return; }
+  bannerEl.dataset.priority = priority;
   bTitle.textContent = title || ''; bSub.textContent = subtitle || ''; bannerEl.hidden = true;
-  void bannerEl.offsetWidth; bannerEl.hidden = !title;
-  bannerT = setTimeout(() => { bannerEl.hidden = true; }, 3600);
+  void bannerEl.offsetWidth; bannerEl.hidden = false;
+  bannerT = setTimeout(() => { bannerEl.hidden = true; if (coarse.matches) resumeBanner(); }, 3600);
+}
+// Keep desktop's original reward/failure toast; mobile elevates only explicit mission events.
+function missionNotice(text, kind, priority) {
+  if (coarse.matches) ui.banner(text, '', priority);
+  else ui.toast(text, kind);
 }
 function prompt(text) {
   ui.init();
@@ -451,11 +491,14 @@ function damage(dir) {
 }
 function fade(on, seconds = 0.5) {
   ui.init();
-  clearTimeout(fadeT);
+  cancelFade?.();
   fadeEl.style.transitionDuration = seconds + 's';
   void fadeEl.offsetWidth;
   fadeEl.classList.toggle('on', !!on);
-  return new Promise(res => { fadeT = setTimeout(res, seconds * 1000); });
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { cancelFade = null; resolve(true); }, seconds * 1000);
+    cancelFade = () => { clearTimeout(timer); resolve(false); };
+  });
 }
 
 // ------------------------------------------------------------- conversation / shop
@@ -776,4 +819,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
