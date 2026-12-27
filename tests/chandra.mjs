@@ -65,6 +65,11 @@ press('Visit Votive residence','residence');choose('Buy apartment (900)');assert
 press('File a public service note','service');assert.equal(G.flags.chandra.service,'assigned');
 press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'sampled');press('File a public service note','service');assert.equal(G.flags.chandra.services,1);const paid=G.credits;
 press('File a public service note','service');assert.equal(G.credits,paid);assert.equal(G.flags.chandra.service,'assigned');
+assert.equal(G.flags.chandra.serviceSite,'fieldCommons');assert.match(story.objective().text,/Orchard/);assert.deepEqual(story.marker().pos.toArray(),V3(SITES.fieldCommons[0],height(...SITES.fieldCommons),SITES.fieldCommons[1]).toArray());press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'assigned');
+press('Record the public field sample','fieldCommons');choose('Enter the observation');press('File a public service note','service');assert.equal(G.flags.chandra.services,2);assert.equal(G.credits,paid+90);
+press('File a public service note','service');assert.equal(G.flags.chandra.serviceSite,'lakecrestMarket');press('Check the public passenger provisions record','lakecrestMarket');choose('Enter the observation');press('File a public service note','service');assert.equal(G.flags.chandra.services,3);assert.equal(G.credits,paid+180);press('File a public service note','service');assert.equal(G.flags.chandra.serviceSite,'shore');
+assert.equal(state({chandra:{step:9,service:'assigned'}}).serviceSite,'shore');
+
 const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.set(k,v)},ships:{kestrel:1}});
 assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
