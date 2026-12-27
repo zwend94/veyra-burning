@@ -17,7 +17,7 @@ const GAP = 95, FAR = 5000, ROW_Z = 190, TOP_Y = 110;
 
 // What each market asks and pays today, as its own counter would, and how high its crates stand: cheap is plentiful
 export function board(flags) {
-  return E.MARKETS.map(k => {
+  return E.worldMarkets('veyra').map(k => {
     const m = merchant(k.who), factor = R.priceMul(m.faction) * (freed(m) ? .9 : 1);
     const goods = Object.keys(k.mul).map(id => {
       const buy = E.buyPrice(flags, k.who, id, factor), sell = E.sellPrice(flags, k.who, id, factor);
@@ -44,7 +44,7 @@ export function daily(day) {
 }
 export function layout() {
   const z = SPINDLE.z + ROW_Z, y = SPINDLE.y;
-  const stalls = E.MARKETS.map((k, i) => { const x = SPINDLE.x + (i - 2.5) * GAP; return { who: k.who, x, y, z, handle: V3(x, y + 8, z + 30) }; });
+  const stalls = E.worldMarkets('veyra').map((k, i) => { const x = SPINDLE.x + (i - 2.5) * GAP; return { who: k.who, x, y, z, handle: V3(x, y + 8, z + 30) }; });
   return { stalls, daily: { x: SPINDLE.x, y: y + TOP_Y, z, handle: V3(SPINDLE.x, y + TOP_Y + 8, z + 30) } };
 }
 
