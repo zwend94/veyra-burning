@@ -834,3 +834,7 @@ Habes second checkpoint: `node tests/habes.mjs` passes actual shared moveBody tr
 ## "Cast and models" button on the title screen (2026-12-27 UTC)
 
 Branch `feature/cast-and-models-button`, from main `13e6c06`. The title menu opens `asset-showroom.html?scene=cast` in a frame over the title; "Back to the game" or Escape removes it, and the game's frame loop pauses while it is open. `node tests/title-models.cjs` and `node tests/title-models.cjs phone` (software WebGL, 960x540 and 375x553) passed: the cast set loads with no fallback and is drawn, the game clock stays still while covered, closing returns to the title, no page errors. `node tests/onboarding.cjs phone` passed. `node tests/suite.cjs --tier=1 node- --json` 53/53. The full browser suite and a physical phone were not run. Not deployed.
+
+## Audit coverage index
+
+[Defect register and release gates](docs/INDEPENDENT_AUDIT_FINDINGS.md)

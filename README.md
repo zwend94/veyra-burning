@@ -108,3 +108,7 @@ Three.js r170 as plain ES modules, no build step and no package. Models, texture
 Pushing to `main` updates the public site, so work happens on a development branch. For ongoing work, use the branch and PR named in [HANDOFF.md](HANDOFF.md). The code is licensed under Apache 2.0 (`LICENSE`).
 
 Surface districts are connected by the six-link road network (five driveable through routes, Lantern Pier pedestrian spur). Claim/recall the ground-only runabout at the Anchorage service apron; use map routes. Browser/hardware release acceptance remains outstanding (QA_REPORT.md). Phase I neighborhood work is not yet live.
+
+## Development status and verification
+
+[Independent audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)
