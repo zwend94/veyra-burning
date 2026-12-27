@@ -1,5 +1,17 @@
 # QA report
 
+## Shared celestial rendering (feature/celestial-rendering)
+
+- From main `fc660f0`. `node tests/suite.cjs --tier=1 node- --json` **42/42 passed**, no retries or incomplete jobs, baseline unchanged. The new `node tests/celestial.mjs` covers the two real registrations, opposite sighting directions, markers on the drawn planet, a stand-in third world and moon, 200 rounds of zone changes with no new objects, geometry or textures, the skip-drive swell and both surface maps. One intended assertion change in `tests/orbital-expansion.mjs`: Kharuun's local globe now leaves with its orbit instead of returning to Veyra orbit.
+- **Offline pictures, not gameplay:** [desktop size](docs/celestial/offline-desktop.jpg) and [phone size](docs/celestial/offline-phone.jpg) run the game's own sky, planet and celestial shaders and surface maps in a software OpenGL 4.5 renderer (Mesa llvmpipe), with its tone curve but no ships, stations, HUD or post-processing. They show the shaders compile and each planet is identifiable from the other's orbit. They are not WebGL, browser or device evidence.
+- **Not run:** every browser test, including `planet-travel`, `orbital`, `orbitrespawn`, the prologue jobs, `quality` and both `budget` passes; play by input on desktop or phone; flight into the jump, docking and atmospheric transitions in the running game. No browser is installed here. Expected cost in orbit: one draw and two triangles per distant planet and one texture per planet seen (at most 256×128); Veyra orbit no longer holds Kharuun's 12,500-triangle globe. Budgets are unchanged but unmeasured. The first sight of Veyra paints its map once (about 140 ms in Node here at 256 wide, less on quality 0), at the moment of the jump.
+
+```sh
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 planet-travel orbital orbitrespawn hangar saves kharuun prologue- primary-fire quality --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+```
+
 ## Easier Uncounted Run onboarding (2026-12-27)
 
 - Base main `be7a144d3bebba7900b672357b82e81e6304cc4a`, preceding production `dpl_G8LRfqVhrztnqoivPKud8qUaP9pe` READY. Owner authorized scoped release after deterministic validation.
