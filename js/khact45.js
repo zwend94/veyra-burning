@@ -11,9 +11,9 @@ import { grant } from './commerce.js';
 import * as R from './rpg.js';
 import { note } from './journal.js';
 const work=[
- {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.']},
- {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.']},
- {title:'The reclaimed shelves',brief:'One lot of spare fittings was returned. Check its receipt and decide how to identify the stock.',finding:'The fittings were returned in usable condition. Their past allocation is not a present ownership claim.',choices:['List the parts available for local repair','Reserve them for the next public maintenance inventory'],lines:['The local repair inventory lists the returned parts.','The public maintenance inventory retains the returned fittings.']}
+ {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.'],after:['The sorting clerk has pinned a receipt with the inventory number only. The household line is blank.','The seal is intact in the private returns ledger; the public shelf records only the returned crate.']},
+ {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.'],after:['A dated chalk mark at the supply stall shows the last observation, not a promise that the crossing is safe.','The witness keeps the dated reading in the route book beside the older wash observations.']},
+ {title:'The reclaimed shelves',brief:'One lot of spare fittings was returned. Check its receipt and decide how to identify the stock.',finding:'The fittings were returned in usable condition. Their past allocation is not a present ownership claim.',choices:['List the parts available for local repair','Reserve them for the next public maintenance inventory'],lines:['The local repair inventory lists the returned parts.','The public maintenance inventory retains the returned fittings.'],after:['The repair foreman has entered the fittings on the public shelf list. No new debt is attached.','The returned fittings are entered in the next public maintenance inventory rather than the private account.']}
 ];
 const names=['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr'];
 const ids=['glass_clerk','redscar_witness','irongrave_verifier'];
@@ -46,11 +46,16 @@ export function createAct45(){
  const handle=(q,label,fn,show=()=>true)=>{const h=G.api.interact({zone:'kharuun',pos:pos(q),r:3.4,footOnly:true,label,f:()=>{if(show()&&near(q))fn();}});handles.push({h,show});};
  function advance(rec,step,message){rec.step=step;if(message)note(message);G.api.save();}
  function read(i){
-   const r=F[i], bit=1<<i;
-   if(B()===4&&b().side?.[r.id]?.step===1){
-     const w=work[i];return choose(w.title,w.finding,w.choices.map((t,j)=>({t,f:()=>{const st=b().side?.[r.id];if(B()!==4||!near(r.receipt)||st?.step!==1)return;st.choice=j;advance(st,2,w.lines[j]);}})));
+   const r=F[i], bit=1<<i, st=b()?.side?.[r.id], w=work[i];
+   if(B()===4&&st?.step===1){
+     return choose(w.title,w.finding,w.choices.map((t,j)=>({t,f:()=>{const st=b().side?.[r.id];if(B()!==4||!near(r.receipt)||st?.step!==1)return;st.choice=j;advance(st,2,w.lines[j]);}})));
    }
-   if(A()!==1||a().receipts&bit)return;
+   // Let players revisit the same physical evidence after it has been filed.
+   // Historical and side-case records are read-only; no reward or mission
+   // state is touched, including during a later visit after Format-2 load.
+   if(B()===4&&[2,3].includes(st?.step)&&[0,1].includes(st.choice))return choose(w.title,w.finding+' '+w.lines[st.choice]+(st.step===3?' '+w.after[st.choice]:' The witness has not yet certified this copy.'),[]);
+   if(A()>=2||A()===1&&(a().receipts&bit))return choose('Filed delivery receipt',lines[i]+(A()>=4&&remedies[a().choice]?' '+remedies[a().choice][1]:''),[]);
+   if(A()!==1)return;
    choose('Delivery receipt',lines[i],[{t:'Record the receipt',f:()=>{if(A()!==1||!near(r.receipt)||a().receipts&bit)return;a().receipts=(a().receipts||0)|bit;advance(a(),a().receipts===7?2:1,lines[i]);}}]);
  }
  function witness(i){
@@ -65,7 +70,7 @@ export function createAct45(){
       const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1];
       const start={t:'Offer help: '+w.title,f:()=>{if(B()!==4||!near(r.contact)||b().side?.[r.id])return;(b().side||={})[r.id]={step:1};G.api.save();}};
       if(st?.step===2)return choose(names[i],w.lines[st.choice],[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}}]);
-      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]:st?.step===1?w.brief:w.brief),st?[]:[start]);
+      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]+' '+w.after[st.choice]:w.brief),st?[]:[start]);
    }
    if(i===2&&A()===2){
      return choose(names[i],'The receipts disagree with the invoice. What can you establish without guessing a culprit?',[
@@ -82,7 +87,7 @@ export function createAct45(){
    for(const [q,look,coat] of [[r.contact,'deke',r.color],[r.market,'cobb',0x826c57]]){
      const g=makePerson({...LOOKS[look],coat});g.position.copy(pos(q));roots.kharuun.add(g);g.visible=false;cast.push({g,q});
    }
-   handle(r.receipt,'Read '+r.name+' receipt',()=>read(i),()=>A()===1&&!((a().receipts||0)&1<<i)||B()===4&&b().side?.[r.id]?.step===1);
+   handle(r.receipt,'Read '+r.name+' receipt',()=>read(i),()=>A()>=1);
    handle(r.contact,'Talk to '+names[i],()=>witness(i));
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }

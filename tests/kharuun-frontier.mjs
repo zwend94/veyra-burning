@@ -20,12 +20,21 @@ function at(t){world.update(.01);const h=[...handles].find(o=>o.label===t&&o.zon
 function choose(t){const row=dialog.opts.find(o=>o.t===t);assert.ok(row,t+' in '+dialog.text);row.f();}
 for(const [remedy,ending] of [['Publish an audited, redacted account','Retain metering under public local review'],['Negotiate a witnessed restitution covenant','Broker water under a witnessed term'],['Withdraw the disputed claim locally','Recognize free local access with a maintenance obligation']]){
  G.flags={kharuun:{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7}}};G.zone='kharuun';G.mode='foot';G.credits=1000;R.rpgLoad(undefined);mount();
- hadda('Open Irongrave’s ledger inquiry');for(const r of FRONTIER){at('Read '+r.name+' receipt');choose('Record the receipt');reload();}
+ hadda('Open Irongrave’s ledger inquiry');for(const r of FRONTIER){at('Read '+r.name+' receipt');choose('Record the receipt');reload();const saved=JSON.stringify(G.flags),money=G.credits;at('Read '+r.name+' receipt');assert.equal(dialog.name,'Filed delivery receipt');assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);assert.equal(JSON.stringify(G.flags),saved);assert.equal(G.credits,money);}
  at('Talk to Yard verifier Cato Merr');choose('The receipts prove which person took the fee');assert.equal(G.flags.kharuun.act4.step,2);
  at('Talk to Yard verifier Cato Merr');choose('Two undelivered containers were billed twice');at('Talk to Yard verifier Cato Merr');choose(remedy);reload();hadda('Close Irongrave’s account');assert.equal(G.credits,1680);
  hadda('Convene the water sitting');for(const name of ['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr']){at('Talk to '+name);choose('Record the local maintenance request');reload();}
  hadda(ending);reload();hadda('Enter the final local settlement');reload();assert.equal(G.credits,2520);assert.equal(G.flags.kharuun.act5.step,4);assert.equal(G.flags.kharuun.act3.choice,'local');assert.equal(world.hadda().opts.length,0);
- for(const [i,t,name,choice] of [[0,'A name on the salvage','Salvage clerk Lio Venn','File the inventory number alone'],[1,'Before the next wash','Route witness Ressa Darr','Post the observed reading at the supply stall'],[2,'The reclaimed shelves','Yard verifier Cato Merr','Reserve them for the next public maintenance inventory']]){at('Talk to '+name);choose('Offer help: '+t);reload();at('Read '+FRONTIER[i].name+' receipt');choose(choice);reload();at('Talk to '+name);choose('Close '+t);reload();assert.equal(G.flags.kharuun.act5.side[FRONTIER[i].id].step,3);}
+ for(const [i,t,name,choices,expected] of [
+ [0,'A name on the salvage','Salvage clerk Lio Venn',['File the inventory number alone','Return the tag to the clerk unread'],[/household line is blank/,/seal is intact/]],
+ [1,'Before the next wash','Route witness Ressa Darr',['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],[/dated chalk mark/,/route book/]],
+ [2,'The reclaimed shelves','Yard verifier Cato Merr',['List the parts available for local repair','Reserve them for the next public maintenance inventory'],[/public shelf list/,/public maintenance inventory rather than the private account/]]
+ ]){const j=ending==='Broker water under a witnessed term'?1:0;at('Talk to '+name);choose('Offer help: '+t);reload();at('Read '+FRONTIER[i].name+' receipt');choose(choices[j]);reload();
+  at('Read '+FRONTIER[i].name+' receipt');assert.match(dialog.text,/not yet certified/);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);
+  at('Talk to '+name);choose('Close '+t);reload();assert.equal(G.flags.kharuun.act5.side[FRONTIER[i].id].step,3);
+  const saved=JSON.stringify(G.flags),money=G.credits,xp=R.rpgSave().xp;at('Read '+FRONTIER[i].name+' receipt');assert.match(dialog.text,expected[j]);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);
+  at('Talk to '+name);assert.match(dialog.text,expected[j]);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);assert.equal(JSON.stringify(G.flags),saved);assert.equal(G.credits,money);assert.equal(R.rpgSave().xp,xp);
+ }
  assert.equal(G.credits,2880);unload();
 }
 const built=buildFrontier(),boxes=[...built.boxes,...MESAS.flatMap(m=>mesaBoxes(m)),...[...boulders(),...farBoulders()].filter(b=>b.s>1.1).map(b=>({x0:b.x-b.s*.72,x1:b.x+b.s*.72,z0:b.z-b.s*.72,z1:b.z+b.s*.72,y0:height(b.x,b.z)-1,y1:height(b.x,b.z)+b.s*.8}))];
