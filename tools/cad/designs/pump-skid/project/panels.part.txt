@@ -1,0 +1,11 @@
+partdown 3
+part "Pump skid panels" {
+  material "ABS"
+  made by machine
+  sketch f6_plan on yz(380 mm) { outline = polygon([[250 mm, 420 mm], [202.254 mm, 566.946 mm], [77.2542 mm, 657.764 mm], [-77.2542 mm, 657.764 mm], [-202.254 mm, 566.946 mm], [-250 mm, 420 mm], [-202.254 mm, 273.054 mm], [-77.2542 mm, 182.236 mm], [77.2542 mm, 182.236 mm], [202.254 mm, 273.054 mm]]) }
+  f6 = extrude(f6_plan, 420 mm)
+  sketch f17_plan on xy(140 mm) { outline = polygon([[860 mm, -330 mm], [1040 mm, -330 mm], [1040 mm, -130 mm], [860 mm, -130 mm]]) }
+  f17 = extrude(f17_plan, 760 mm)
+  f17_bevel = chamfer(edges(f17.top, f17.sides), 24 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

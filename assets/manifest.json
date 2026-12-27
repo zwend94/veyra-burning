@@ -41,7 +41,20 @@
         "Consult"
       ],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.347,
+          0,
+          -0.145
+        ],
+        "max": [
+          0.347,
+          1.859,
+          0.194
+        ]
+      }
     },
     {
       "id": "line-officer",
@@ -81,7 +94,20 @@
         "Consult"
       ],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.347,
+          0,
+          -0.145
+        ],
+        "max": [
+          0.347,
+          1.809,
+          0.194
+        ]
+      }
     },
     {
       "id": "measured-horizon",
@@ -118,7 +144,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -30.5,
+          -17.2,
+          -89.5
+        ],
+        "max": [
+          30.5,
+          23.225,
+          83.5
+        ]
+      }
     },
     {
       "id": "horizon-bridge",
@@ -155,7 +194,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -10,
+          -0.3,
+          -8.01
+        ],
+        "max": [
+          10,
+          4.88,
+          8
+        ]
+      }
     },
     {
       "id": "exchange-storefront",
@@ -192,7 +244,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -4.6,
+          0,
+          -1.3
+        ],
+        "max": [
+          4.6,
+          4.41,
+          1.58
+        ]
+      }
     },
     {
       "id": "relay-courier",
@@ -229,7 +294,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.585,
+          -0.46,
+          -3.605
+        ],
+        "max": [
+          2.585,
+          1.227,
+          2.855
+        ]
+      }
     },
     {
       "id": "terrace-runabout",
@@ -266,7 +344,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.081,
+          -0.006,
+          -1.8
+        ],
+        "max": [
+          1.081,
+          1.55,
+          2.162
+        ]
+      }
     },
     {
       "id": "kharuun-wind-ledge",
@@ -303,7 +394,20 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.559,
+          -0.167,
+          -3.048
+        ],
+        "max": [
+          3.919,
+          2.808,
+          2.6
+        ]
+      }
     },
     {
       "id": "witness-terminal",
@@ -340,7 +444,436 @@
       ],
       "animations": [],
       "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
-      "status": "integrated in isolated showroom; browser acceptance pending"
+      "status": "integrated in isolated showroom; browser acceptance pending",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.325,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.325,
+          0.957,
+          0.282
+        ]
+      }
+    },
+    {
+      "id": "command-console",
+      "path": "assets/props/command-console.glb",
+      "format": "glb",
+      "title": "Command console",
+      "family": "consoles",
+      "facing": "+Z",
+      "use": "Close-up bridge console with three displays; command rooms and control centres.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/command-console/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/command-console/project/main.asm.txt",
+      "bytes": 40172,
+      "sha256": "0a46ccda5597fbd0e5e1a572be79b2ab45fcf2638564d21f1abbf29923877cad",
+      "triangles": 1004,
+      "draws": 3,
+      "dimensionsM": [
+        1.4,
+        1.4,
+        0.628
+      ],
+      "boundsM": [
+        [
+          -0.7,
+          0,
+          -0.262
+        ],
+        [
+          0.7,
+          1.4,
+          0.366
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.7,
+          0,
+          -0.262
+        ],
+        "max": [
+          0.7,
+          1.4,
+          0.366
+        ]
+      },
+      "lod": "LOD0; station-helm, station-twin and station-compact serve distant rows",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-helm",
+      "path": "assets/props/station-helm.glb",
+      "format": "glb",
+      "title": "Helm station",
+      "family": "consoles",
+      "facing": "+Z",
+      "use": "Wide single-display station for helm, traffic or dispatch desks.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/station-helm/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/station-helm/project/main.asm.txt",
+      "bytes": 13964,
+      "sha256": "4e604f9b5ae9a6f985a84bcf041e028d8101aeff2c1efed507c4dd6348d74959",
+      "triangles": 294,
+      "draws": 3,
+      "dimensionsM": [
+        1.6,
+        1.4,
+        0.628
+      ],
+      "boundsM": [
+        [
+          -0.8,
+          0,
+          -0.262
+        ],
+        [
+          0.8,
+          1.4,
+          0.366
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.8,
+          0,
+          -0.262
+        ],
+        "max": [
+          0.8,
+          1.4,
+          0.366
+        ]
+      },
+      "lod": "LOD1 of the console family",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-twin",
+      "path": "assets/props/station-twin.glb",
+      "format": "glb",
+      "title": "Twin-screen station",
+      "family": "consoles",
+      "facing": "+Z",
+      "use": "Two-display station for sensor or records desks.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/station-twin/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/station-twin/project/main.asm.txt",
+      "bytes": 14752,
+      "sha256": "ee384642b513e3be067cff08270a22bc6a01d5bf08eee72604b51f4f8b914a26",
+      "triangles": 318,
+      "draws": 3,
+      "dimensionsM": [
+        1.4,
+        1.4,
+        0.628
+      ],
+      "boundsM": [
+        [
+          -0.7,
+          0,
+          -0.262
+        ],
+        [
+          0.7,
+          1.4,
+          0.366
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.7,
+          0,
+          -0.262
+        ],
+        "max": [
+          0.7,
+          1.4,
+          0.366
+        ]
+      },
+      "lod": "LOD1 of the console family",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "station-compact",
+      "path": "assets/props/station-compact.glb",
+      "format": "glb",
+      "title": "Compact station",
+      "family": "consoles",
+      "facing": "+Z",
+      "use": "Narrow station for corridors, lift lobbies and shop counters.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/station-compact/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/station-compact/project/main.asm.txt",
+      "bytes": 12404,
+      "sha256": "bf5601f6d95a3641a884d488bcd242b5a2b2556c2ad5934ff016950543996d91",
+      "triangles": 252,
+      "draws": 3,
+      "dimensionsM": [
+        0.9,
+        1.4,
+        0.628
+      ],
+      "boundsM": [
+        [
+          -0.45,
+          0,
+          -0.262
+        ],
+        [
+          0.45,
+          1.4,
+          0.366
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.45,
+          0,
+          -0.262
+        ],
+        "max": [
+          0.45,
+          1.4,
+          0.366
+        ]
+      },
+      "lod": "LOD1 of the console family",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "holo-table",
+      "path": "assets/props/holo-table.glb",
+      "format": "glb",
+      "title": "Holographic command table",
+      "family": "consoles",
+      "facing": "+Z",
+      "use": "Chart table with a wire globe; briefing rooms and relay halls.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/holo-table/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/holo-table/project/main.asm.txt",
+      "bytes": 20172,
+      "sha256": "dba65ee6ee9d4f95d8aafeb5808e51b57c990e2fd45d54d4dcdaa57bd621a00f",
+      "triangles": 766,
+      "draws": 3,
+      "dimensionsM": [
+        4.012,
+        2.04,
+        2.012
+      ],
+      "boundsM": [
+        [
+          -2.006,
+          0,
+          -1.006
+        ],
+        [
+          2.006,
+          2.04,
+          1.006
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.006,
+          0,
+          -1.006
+        ],
+        "max": [
+          2.006,
+          2.04,
+          1.006
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "command-chair",
+      "path": "assets/props/command-chair.glb",
+      "format": "glb",
+      "title": "Command chair",
+      "family": "furniture",
+      "facing": "+Z",
+      "use": "Bridge, office and cockpit-adjacent seating.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/command-chair/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/command-chair/project/main.asm.txt",
+      "bytes": 11740,
+      "sha256": "4f7f6f4a1da8a2e42a36567534c18ad56dee09e69fa3836df93d64184248cb74",
+      "triangles": 260,
+      "draws": 3,
+      "dimensionsM": [
+        0.69,
+        1.245,
+        0.687
+      ],
+      "boundsM": [
+        [
+          -0.345,
+          0,
+          -0.41
+        ],
+        [
+          0.345,
+          1.245,
+          0.277
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.345,
+          0,
+          -0.41
+        ],
+        "max": [
+          0.345,
+          1.245,
+          0.277
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "cargo-crate",
+      "path": "assets/props/cargo-crate.glb",
+      "format": "glb",
+      "title": "Cargo crate",
+      "family": "furniture",
+      "facing": "+Z",
+      "use": "Hangars, pads, markets and holds.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/cargo-crate/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/cargo-crate/project/main.asm.txt",
+      "bytes": 8220,
+      "sha256": "4b3b078424a0d5b0bca56b3a08d8a42bb233a6e183a5e1243b964ce3a2190208",
+      "triangles": 156,
+      "draws": 3,
+      "dimensionsM": [
+        1.212,
+        0.816,
+        0.818
+      ],
+      "boundsM": [
+        [
+          -0.606,
+          0,
+          -0.406
+        ],
+        [
+          0.606,
+          0.816,
+          0.412
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.606,
+          0,
+          -0.406
+        ],
+        "max": [
+          0.606,
+          0.816,
+          0.412
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "pump-skid",
+      "path": "assets/props/pump-skid.glb",
+      "format": "glb",
+      "title": "Pump skid",
+      "family": "industrial",
+      "facing": "+Z",
+      "use": "Foundry, pump rooms, water works and hangar plant.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/cad/designs/pump-skid/project/main.asm.txt",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/cad/designs/pump-skid/project/main.asm.txt",
+      "bytes": 20620,
+      "sha256": "1ae3e70fa0c39c979f7f11fb6b896691dabc156fd2db5ef9bee682a90adbe761",
+      "triangles": 556,
+      "draws": 3,
+      "dimensionsM": [
+        2.2,
+        1.25,
+        0.9
+      ],
+      "boundsM": [
+        [
+          -1.1,
+          0,
+          -0.45
+        ],
+        [
+          1.1,
+          1.25,
+          0.45
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.1,
+          0,
+          -0.45
+        ],
+        "max": [
+          1.1,
+          1.25,
+          0.45
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
       "id": "relay-brushed-panels",

@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
 import {decodeLibraryGLB} from '../js/asset-library.js';
+import {collection} from './asset-registry.mjs';
 
 const modelUses={
   valechtunic:{title:'Valech civilian command prototype',facing:'+Z',use:'Provisional original crested civilian commander; review against character bible.'},
@@ -33,8 +34,26 @@ const assets=rows.map(({id,path})=>{
     boundsM:[round(bounds.min),round(bounds.max)],animations:a.animations.map(c=>c.name),
     optimization:'Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.',
     status:'integrated in isolated showroom; browser acceptance pending'};
+  Object.assign(r,collection.overrides[id]??{});
+  r.collision={type:'box',min:r.boundsM[0],max:r.boundsM[1]};
   a.dispose();return r;
 });
+// Phase 2 collection: compact profile, one registry row each.
+for(const [id,row] of Object.entries(collection.added)){
+  const path='assets/'+row.path+'.glb',b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
+  const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
+  const min=round(bounds.min),max=round(bounds.max);
+  assets.push({id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
+    creator:'Veyra Burning contributors',license:'Apache-2.0',attribution:'Project LICENSE applies; no separate third-party credit.',
+    source:row.source,sourceUrl:'https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source,
+    bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
+    boundsM:[min,max],animations:a.animations.map(c=>c.name),
+    collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
+    lod:row.lod??'single level',
+    optimization:'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
+    status:'rendered in the workbench with software WebGL; physical-device acceptance pending'});
+  a.dispose();
+}
 const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);
 assets.push({id:'relay-brushed-panels',path:texture,format:'webp',title:'Relay brushed panels',
   creator:'Lennart Demes / ambientCG',license:'CC0-1.0',attribution:'Not required; source credited voluntarily.',

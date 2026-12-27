@@ -1,0 +1,30 @@
+partdown 3
+part "Command console accents" {
+  material "ABS"
+  made by machine
+  sketch f16_plan on yz(-620 mm) { outline = polygon([[-344.382 mm, 832.107 mm], [-331.273 mm, 837.023 mm], [-333.38 mm, 842.64 mm], [-346.489 mm, 837.725 mm]]) }
+  f16 = extrude(f16_plan, 1240 mm)
+  sketch f17_plan on yz(-680 mm) { outline = polygon([[177.923 mm, 1376.22 mm], [180.965 mm, 1393.96 mm], [169.137 mm, 1395.99 mm], [166.096 mm, 1378.25 mm]]) }
+  f17 = extrude(f17_plan, 1360 mm)
+  sketch f18_plan on yz(-192 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f18 = extrude(f18_plan, 52 mm)
+  sketch f23_plan on yz(168 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f23 = extrude(f23_plan, 52 mm)
+  sketch f38_plan on yz(-48 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f38 = extrude(f38_plan, 52 mm)
+  sketch f39_plan on yz(24 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f39 = extrude(f39_plan, 52 mm)
+  frame dial0_seat = place(origin: [-430 mm, -275.094 mm, 858.09 mm], z: [0, -0.351123, 0.936329], x: [1, 0, 0])
+  sketch dial0_plan on dial0_seat { outline = ngon(10, across: 58 mm) }
+  dial0 = extrude(dial0_plan, 22 mm)
+  frame dial1_seat = place(origin: [-330 mm, -275.094 mm, 858.09 mm], z: [0, -0.351123, 0.936329], x: [1, 0, 0])
+  sketch dial1_plan on dial1_seat { outline = ngon(10, across: 58 mm) }
+  dial1 = extrude(dial1_plan, 22 mm)
+  frame dial2_seat = place(origin: [330 mm, -275.094 mm, 858.09 mm], z: [0, -0.351123, 0.936329], x: [1, 0, 0])
+  sketch dial2_plan on dial2_seat { outline = ngon(10, across: 58 mm) }
+  dial2 = extrude(dial2_plan, 22 mm)
+  frame dial3_seat = place(origin: [430 mm, -275.094 mm, 858.09 mm], z: [0, -0.351123, 0.936329], x: [1, 0, 0])
+  sketch dial3_plan on dial3_seat { outline = ngon(10, across: 58 mm) }
+  dial3 = extrude(dial3_plan, 22 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

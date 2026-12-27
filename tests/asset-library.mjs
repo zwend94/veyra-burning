@@ -30,7 +30,8 @@ for(const a of list){
   assert.deepEqual(model.animations.map(x=>x.name),a.animations);
   const size=new Box3().setFromObject(model.scene).getSize(new Vector3()).toArray().map(x=>+x.toFixed(3));
   assert.deepEqual(size,a.dimensionsM);
-  if(a.animations.length){
+  if(a.collision&&a.collision.type==='box')assert.deepEqual([a.collision.min,a.collision.max],a.boundsM);
+  if(a.animations.includes('Consult')){
     const mixer=new AnimationMixer(model.scene),head=model.scene.getObjectByName('assetNode_2');
     mixer.clipAction(model.animations.find(c=>c.name==='Consult')).play();
     mixer.update(.61);assert.ok(head.quaternion.angleTo(head.quaternion.clone().identity())>.02);
@@ -38,6 +39,13 @@ for(const a of list){
   }
   model.dispose();model.dispose();
 }
+// Compact profile: no stored normals shades flat, and colour is normalised 16-bit.
+const compact=bytes.get('assets/props/command-console.glb'),asBuffer=f=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength);
+const flat=decodeLibraryGLB(asBuffer(compact));
+flat.scene.traverse(o=>{if(!o.isMesh)return;
+  assert.equal(o.geometry.attributes.normal,undefined);assert.equal(o.geometry.attributes.color.itemSize,4);assert.ok(o.geometry.attributes.color.normalized);
+  if(o.material.isMeshStandardMaterial)assert.ok(o.material.flatShading);});
+flat.dispose();
 const example=bytes.get('assets/props/witness-terminal.glb');
 function modify(mutate){
   const n=example.readUInt32LE(12),rec=JSON.parse(example.toString('utf8',20,20+n));mutate(rec);
@@ -48,6 +56,8 @@ function modify(mutate){
 assert.throws(()=>inspectLibraryGLB(modify(j=>{j.buffers[0].uri='https://example.invalid/tracking.bin';})),/external/);
 assert.throws(()=>inspectLibraryGLB(modify(j=>{j.bufferViews[0].byteLength=999999;})),/buffer layout/);
 assert.throws(()=>inspectLibraryGLB(modify(j=>{j.nodes[0].children=[0];})),/node tree/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.accessors[0].normalized=true;})),/accessor/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.materials=[0,1,2,3].map(()=>j.materials[0]);})),/materials/);
 assert.throws(()=>inspectLibraryGLB(modify(j=>{j.images=[{uri:'//example.invalid/in.jpg'}];})),/unsupported/);
 let requests=0,fail=false;
 const fake=async url=>{

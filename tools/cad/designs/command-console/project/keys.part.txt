@@ -1,0 +1,46 @@
+partdown 3
+part "Command console keys" {
+  material "ABS"
+  made by machine
+  sketch f19_plan on yz(-120 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f19 = extrude(f19_plan, 52 mm)
+  sketch f20_plan on yz(-48 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f20 = extrude(f20_plan, 52 mm)
+  sketch f21_plan on yz(24 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f21 = extrude(f21_plan, 52 mm)
+  sketch f22_plan on yz(96 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-168.352 mm, 898.118 mm], [-172.917 mm, 910.29 mm], [-214.115 mm, 894.841 mm]]) }
+  f22 = extrude(f22_plan, 52 mm)
+  sketch f24_plan on yz(-192 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f24 = extrude(f24_plan, 52 mm)
+  sketch f25_plan on yz(-120 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f25 = extrude(f25_plan, 52 mm)
+  sketch f26_plan on yz(-48 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f26 = extrude(f26_plan, 52 mm)
+  sketch f27_plan on yz(24 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f27 = extrude(f27_plan, 52 mm)
+  sketch f28_plan on yz(96 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f28 = extrude(f28_plan, 52 mm)
+  sketch f29_plan on yz(168 mm) { outline = polygon([[-151.498 mm, 904.438 mm], [-110.3 mm, 919.888 mm], [-114.864 mm, 932.06 mm], [-156.063 mm, 916.61 mm]]) }
+  f29 = extrude(f29_plan, 52 mm)
+  sketch f30_plan on yz(-192 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f30 = extrude(f30_plan, 52 mm)
+  sketch f31_plan on yz(-120 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f31 = extrude(f31_plan, 52 mm)
+  sketch f32_plan on yz(-48 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f32 = extrude(f32_plan, 52 mm)
+  sketch f33_plan on yz(24 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f33 = extrude(f33_plan, 52 mm)
+  sketch f34_plan on yz(96 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f34 = extrude(f34_plan, 52 mm)
+  sketch f35_plan on yz(168 mm) { outline = polygon([[-93.4458 mm, 926.208 mm], [-52.2473 mm, 941.657 mm], [-56.8119 mm, 953.83 mm], [-98.0104 mm, 938.38 mm]]) }
+  f35 = extrude(f35_plan, 52 mm)
+  sketch f36_plan on yz(-192 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f36 = extrude(f36_plan, 52 mm)
+  sketch f37_plan on yz(-120 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f37 = extrude(f37_plan, 52 mm)
+  sketch f40_plan on yz(96 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f40 = extrude(f40_plan, 52 mm)
+  sketch f41_plan on yz(168 mm) { outline = polygon([[-35.3934 mm, 947.977 mm], [5.8051 mm, 963.427 mm], [1.2405 mm, 975.599 mm], [-39.958 mm, 960.15 mm]]) }
+  f41 = extrude(f41_plan, 52 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

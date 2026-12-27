@@ -36,6 +36,9 @@ function baseSet(scene,spec,self) {
     starGeo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
     scene.add(new T.Points(starGeo,owns(new T.PointsMaterial({color:0xe6eeff,size:1.4,sizeAttenuation:false}))));
     panel(scene,owns(new T.SphereGeometry(36,18,12)),material(0x428e9b),[8,-27,-106]);
+  } else if(spec.sky==='studio') {
+    scene.background=new T.Color(0x151f27);
+    const key=new T.DirectionalLight(0xffe8cf,1.9);key.position.set(-3,6,9);scene.add(key);
   } else {
     const sky=spec.sky==='veyra'?0x799eab:0xcfa07e;
     scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,21,90);

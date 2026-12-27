@@ -1,0 +1,16 @@
+partdown 3
+part "Command console screens" {
+  material "ABS"
+  made by machine
+  sketch f11_plan on yz(-296 mm) { outline = polygon([[118.11 mm, 1027.31 mm], [173.868 mm, 1352.57 mm], [166.969 mm, 1353.75 mm], [111.211 mm, 1028.49 mm]]) }
+  f11 = extrude(f11_plan, 592 mm)
+  sketch f12_plan on yz(-640 mm) { outline = polygon([[118.11 mm, 1027.31 mm], [173.868 mm, 1352.57 mm], [166.969 mm, 1353.75 mm], [111.211 mm, 1028.49 mm]]) }
+  f12 = extrude(f12_plan, 296 mm)
+  sketch f13_plan on yz(344 mm) { outline = polygon([[118.11 mm, 1027.31 mm], [173.868 mm, 1352.57 mm], [166.969 mm, 1353.75 mm], [111.211 mm, 1028.49 mm]]) }
+  f13 = extrude(f13_plan, 296 mm)
+  sketch f14_plan on yz(-560 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-3.5582 mm, 959.916 mm], [-4.9627 mm, 963.661 mm], [-210.955 mm, 886.414 mm]]) }
+  f14 = extrude(f14_plan, 300 mm)
+  sketch f15_plan on yz(260 mm) { outline = polygon([[-209.551 mm, 882.668 mm], [-3.5582 mm, 959.916 mm], [-4.9627 mm, 963.661 mm], [-210.955 mm, 886.414 mm]]) }
+  f15 = extrude(f15_plan, 300 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

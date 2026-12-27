@@ -1,0 +1,8 @@
+partdown 3
+part "Pump skid screens" {
+  material "ABS"
+  made by machine
+  sketch f18_plan on xy(690 mm) { outline = polygon([[885 mm, -336 mm], [1015 mm, -336 mm], [1015 mm, -330 mm], [885 mm, -330 mm]]) }
+  f18 = extrude(f18_plan, 140 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

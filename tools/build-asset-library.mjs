@@ -2,80 +2,12 @@
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {dirname} from 'node:path';
+import {make,C} from './asset-profile.mjs';
 
-const C={slate:0x536272, dark:0x28363f, charcoal:0x1b272b, silver:0x8da3a3, beige:0xd3c4aa, rubber:0x242f2e,
-  amber:0xb27f4e, copper:0x855f44, sea:0x527c78, glass:0x255869, visor:0x213438, sand:0xae784a, pale:0xcaa777,
-  skin:0x926348, bone:0xb69867, ink:0x211b1b, lip:0x6c453d, warm:0xffba64, cool:0x8edadd, red:0xc3664f};
 const box=new T.BoxGeometry(1,1,1), ball=new T.SphereGeometry(.5,12,8), ico=new T.IcosahedronGeometry(.5,0);
 const cylinder=new T.CylinderGeometry(.5,.5,1,12,1);
 function tapered(top,bottom,segments=8){return new T.CylinderGeometry(top/2,bottom/2,1,segments,1);}
 function archring(radius,tube){return new T.TorusGeometry(radius,tube,6,24);}
-const pos=new T.Vector3(),nor=new T.Vector3(),rot=new T.Quaternion(),euler=new T.Euler(),matrix=new T.Matrix4(),nmat=new T.Matrix3();
-function make(name) {
-  const nodes=[],geom=[],clips=[];
-  function group(label,origin=[0,0,0],parent=null) {
-    const i=nodes.length;nodes.push({name:label,translation:origin,children:[]});geom.push([[],[]]);if(parent!=null)nodes[parent].children.push(i);return i;
-  }
-  function add(i,g,x,y,z,w,h,d,color,{rx=0,ry=0,rz=0,glow=false}={}){
-    rot.setFromEuler(euler.set(rx,ry,rz));matrix.compose(new T.Vector3(x,y,z),rot,new T.Vector3(w,h,d));nmat.getNormalMatrix(matrix);
-    const P=g.getAttribute('position'),N=g.getAttribute('normal'),I=g.getIndex(),dest=geom[i][+glow];
-    const col=new T.Color(color);
-    for(let k=0;k<(I?I.count:P.count);k++){
-      const j=I?I.getX(k):k;pos.fromBufferAttribute(P,j).applyMatrix4(matrix);nor.fromBufferAttribute(N,j).applyMatrix3(nmat).normalize();
-      dest.push([pos.x,pos.y,pos.z,nor.x,nor.y,nor.z,col.r,col.g,col.b]);
-    }
-  }
-  const bin=[],views=[],accessors=[],meshes=[];
-  const view=(bytes,target) => {
-    let off=bin.reduce((n,v)=>n+v.length,0),pad=(4-off%4)%4;if(pad){bin.push(Buffer.alloc(pad));off+=pad;}
-    const i=views.length;views.push({buffer:0,byteOffset:off,byteLength:bytes.length,...(target?{target}:{})});bin.push(bytes);return i;
-  };
-  function accessor(a,n,type,component,target,minmax=false){
-    const i=accessors.length, data=Buffer.alloc(a.length*(component===5123?2:4));
-    a.forEach((v,j)=>component===5123?data.writeUInt16LE(v,j*2):data.writeFloatLE(v,j*4));
-    const rec={bufferView:view(data,target),componentType:component,count:a.length/n,type};
-    if(minmax){rec.min=Array(n).fill(Infinity);rec.max=Array(n).fill(-Infinity);
-      for(let j=0;j<a.length;j++){let k=j%n,v=Math.fround(a[j]);rec.min[k]=Math.min(rec.min[k],v);rec.max[k]=Math.max(rec.max[k],v);}}
-    accessors.push(rec);return i;
-  }
-  function encode(){
-    nodes.forEach((n,i)=>{
-      const primitives=[];
-      geom[i].forEach((verts,material)=>{
-        if(!verts.length)return;
-        const registry=new Map(),unique=[],indices=[];
-        for(const v of verts){const id=v.map(f=>Math.round(f*1e5)).join(',');let j=registry.get(id);if(j==null){j=unique.length;registry.set(id,j);unique.push(v);}indices.push(j);}
-        if(unique.length>65535)throw Error('split asset primitive');
-        const P=unique.flatMap(v=>v.slice(0,3)),N=unique.flatMap(v=>v.slice(3,6)),RGB=unique.flatMap(v=>v.slice(6,9));
-        primitives.push({attributes:{POSITION:accessor(P,3,'VEC3',5126,34962,true),NORMAL:accessor(N,3,'VEC3',5126,34962),COLOR_0:accessor(RGB,3,'VEC3',5126,34962)},indices:accessor(indices,1,'SCALAR',5123,34963),material});
-      });
-      if(primitives.length){n.mesh=meshes.length;meshes.push({name:n.name,primitives});}
-      if(!n.children.length)delete n.children;
-      if(n.translation.every(x=>x===0))delete n.translation;
-    });
-    const animations=clips.map(({name,tracks,times})=>{
-      const input=accessor(times,1,'SCALAR',5126,0,true),samplers=[],channels=[];
-      for(const [node,path,values] of tracks){const q=path==='rotation';
-        const a=q?values.flatMap(d=>new T.Quaternion().setFromEuler(new T.Euler(...d)).toArray()):values.flat();
-        samplers.push({input,output:accessor(a,q?4:3,q?'VEC4':'VEC3',5126),interpolation:'LINEAR'});
-        channels.push({sampler:samplers.length-1,target:{node,path}});
-      }
-      return {name,samplers,channels};
-    });
-    const b=Buffer.concat(bin),json={asset:{version:'2.0',generator:'Veyra workshop procedural asset profiles'},scene:0,
-      scenes:[{name,nodes:[0]}],nodes,meshes,materials:[
-        {name:'Workshop matte',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:.08,roughnessFactor:.74}},
-        {name:'Screen and strip glow',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85},extensions:{KHR_materials_unlit:{}}}],
-      ...(meshes.some(m=>m.primitives.some(p=>p.material===1))?{extensionsUsed:['KHR_materials_unlit']}:{materials:[{name:'Workshop matte',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:.08,roughnessFactor:.74}}]}),
-      accessors,bufferViews:views,buffers:[{byteLength:b.length}],...(animations.length?{animations}:{})};
-    const j=Buffer.from(JSON.stringify(json));const jp=Buffer.alloc((4-j.length%4)%4,32),bp=Buffer.alloc((4-b.length%4)%4);
-    const header=Buffer.alloc(12),jh=Buffer.alloc(8),bh=Buffer.alloc(8);
-    header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+j.length+jp.length+b.length+bp.length,8);
-    jh.writeUInt32LE(j.length+jp.length);jh.write('JSON',4);bh.writeUInt32LE(b.length+bp.length);bh.write('BIN\0',4);
-    return Buffer.concat([header,jh,j,jp,bh,b,bp]);
-  }
-  return {group,add,encode,clips};
-}
 function model(id,path,name,builder) {
   const m=make(name),root=m.group(name);
   const b=(x,y,z,w,h,d,c,o)=>m.add(root,box,x,y,z,w,h,d,c,o);
