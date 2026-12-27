@@ -39,6 +39,7 @@ const { open } = require('./lib.cjs');
   try {
     await p.startHalden();
     await p.evaluate(()=>VB.enter(VB.G.vehicles.find(v=>v.owned))); await p.sim(.2);
+    assert.equal(await p.locator('#hud .alt').getAttribute('hidden'),null,'surface altitude shown');
     for(const [w,h] of [[390,844],[320,568],[844,390],[568,320]]){
       await p.setViewportSize({width:w,height:h}); await p.sim(.12);
       await check(w,h,false); await p.shot('flight-layout-'+w+'x'+h);
@@ -48,6 +49,7 @@ const { open } = require('./lib.cjs');
     await p.evaluate(()=>VB.G.api.toSpace());
     await p.waitForFunction(()=>!VB.G.crossing&&VB.G.zone==='space',null,{timeout:20000});
     await p.sim(.2); await p.setViewportSize({width:390,height:844}); await p.sim(.12);
+    assert.notEqual(await p.locator('#hud .alt').getAttribute('hidden'),null,'orbit altitude hidden');
     await check(390,844,false); await p.shot('flight-layout-orbit');
     // Two independent simultaneous touches use the existing input handlers.
     const c=await controls(), session=await p.context().newCDPSession(p), point=(r,id)=>({x:r.x+r.w/2,y:r.y+r.h/2,id});

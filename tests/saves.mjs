@@ -16,7 +16,14 @@ ok(d.restore(1) && d.read(1).credits === 5 && ls.m.get(SLOT + '1-damaged') === '
 const old = JSON.stringify({ story: 3, credits: 7 }); ls = box({ [OLD]: old }); d = make(ls); d.migrate(); ok(d.read(1).story === 3 && d.read(1).v === 2, 'the save from before slots moves to slot 1');
 ls = box({ [OLD]: old, [SLOT + 1]: 'junk' }); d = make(ls); d.migrate(); ok(ls.m.get(SLOT + 1) === 'junk', 'but never over something unreadable');
 
-ls = box({ [SLOT + 1]: S() }); d = make(ls); d.keep(1); ok(!d.stale(1), 'a slot just opened is not stale'); ls.m.set(SLOT + 1, S({ at: 1e6 })); ok(d.stale(1), 'another tab makes it stale'); d.write(1, { v: 2, story: 1 }); t = 2e6; d.write(1, { v: 2, story: 1 }); ok(!d.stale(1), 'its own save does not');
+ls = box({ [SLOT + 1]: S() }); d = make(ls); d.keep(1); ok(!d.stale(1), 'a slot just opened is not stale');
+const secondTab = createSaves({ ls, ships, now: () => 10 });
+secondTab.keep(1);
+secondTab.write(1, { v: 2, story: 2, credits: 300 });
+ok(d.stale(1), 'a different write with the same timestamp makes the first tab stale');
+ok(d.write(1, { v: 2, story: 1 }) === false && d.read(1).story === 2, 'a stale autosave cannot erase newer progress');
+ok(d.restore(1) && d.read(1).story === 1 && secondTab.stale(1), 'a restored revision makes an older session stale');
+d.keep(1); t = 2e6; d.write(1, { v: 2, story: 1 }); ok(!d.stale(1), 'its own save does not make a reopened slot stale');
 ls.full = true; ok(d.write(1, { v: 2, story: 9 }) === false && d.read(1).story === 1, 'a full disk is reported and leaves the old save');
 
 const s = upgrade({ v: 2, story: 1, flags: { posts: 'x', met: [], finds: ['a'], won: 1 }, cargo: { scrap: 2, ore: 'x' }, extra: 4 }, ships);

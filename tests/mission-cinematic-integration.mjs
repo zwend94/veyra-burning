@@ -28,4 +28,19 @@ state.flags=loaded.flags;state.zone='kharuun';state.story=0;state.flags.kharuun=
 option=missionCueOption('hadda',state)[0];option.f();await Promise.resolve();assert.equal(cinema.activeId,'kharuun.act1.receipt.rigged');
 state.zone='city';cinema.update(.1,1.6);assert.equal(cinema.active,false);assert(!state.flags.cinematicSeen.includes('kharuun.act1.receipt.rigged'));assert.equal(saved,2);
 assert.equal(availableMissionCues('hadda',state).length,0,'old zone cannot offer local story');assert.equal(state.credits,200);
+// The new Habes cue is earned independently, cannot select an incomplete
+// reception, and records only presentation state on a valid skip.
+state.zone='habes';state.flags.habes={step:7,evidence:15,choice:'audit',civic:{mediation:{stage:4,papers:7,resolution:'pool'},liaison:'guide',reception:{accepted:true,heard:1,choice:'open'}}};
+assert.deepEqual(availableMissionCues('habes-dara',state),[]);
+state.flags.habes.civic.reception.heard=3;
+for(const choice of ['open','separate']){
+ state.flags.habes.civic.reception.choice=choice;
+ const prior=structuredClone(state.flags), n=saved;
+ option=missionCueOption('habes-dara',state)[0];assert(option);option.f();await Promise.resolve();
+ assert.equal(cinema.activeId,'habes.reception.'+choice);assert.equal(shown.script.length,3);
+ assert.equal(cinema.update(.1,.46,true),null);
+ shown.onEnd(choice==='open'?'skipped':'completed');assert.deepEqual(state.flags,{...prior,cinematicSeen:[...prior.cinematicSeen,'habes.reception.'+choice]});assert.equal(saved,n+1);assert.equal(state.credits,200);
+ assert.deepEqual(missionCueOption('habes-dara',state),[]);
+}
+const reloaded=upgrade({v:2,story:0,flags:state.flags},{kestrel:{}});assert.deepEqual(reloaded.flags.cinematicSeen,state.flags.cinematicSeen);
 console.log('ok actual director plays and skips earned branch-specific cues, retains source state, persists only presentation history, and cancels on zone change');

@@ -24,6 +24,10 @@ const CHOICES = {
   shared: ['Lend a redacted record to both settlements', 'Both Ashwater and the Wells receive the same account, with the names of the witnesses held by the Reach. The loan can be withdrawn.', 'traders', 7, 2],
   meter: ['File an anonymous copy with the licensed survey office', 'The survey office can publish its comparison, but the original stays in the Reach. Locals will ask whether a permit can be revoked in practice.', 'dominion', 9, -3],
 };
+const LAMP_PLANS = {
+  drivers: ['Let the road crews borrow the spare witness strips', 'Perr will keep the strips at the market for drivers to borrow and return. Maera has agreed to postpone the next ridge reading if the case comes back empty.', 4],
+  keepers: ['Keep the strips at the Reach for the next storm', 'Maera will keep the spare strips for the next ridge reading. Perr will post the last readings by the market so drivers can decide whether to wait.', 2],
+};
 registerMerchant({id:'reach_market',who:'reach_market',name:'The Wind Ledger',spec:'salvage',place:'reach',zone:'kharuun',world:'kharuun',spot:[Q.market.x,0,Q.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:[['steam_bun',5],['culvert_tea',6],['coag_spray',4],['repair_kit',2]]});
 
 const pos = p => V3(p.x,height(p.x,p.z),p.z);
@@ -57,7 +61,12 @@ export function createAct3() {
     if(step()===4)return custody();
     if(step()===5)return talk(keeper.name,'Forgotten Reach',CHOICES[state().choice][1],[]);
     const A=state();
-    if(A.field===4)return talk(keeper.name,'Wind Ledger',CHOICES[A.choice][1],[]);
+    if(A.field===4){
+      if(A.lampPlan==='asked')return talk(keeper.name,'The spare strips','Perr has the spare witness strips in his shop. Ask him what a driver needs before the next storm.',[]);
+      if(LAMP_PLANS[A.lampPlan])return talk(keeper.name,'The spare strips',LAMP_PLANS[A.lampPlan][1],[]);
+      return talk(keeper.name,'Wind Ledger',CHOICES[A.choice][1]+' We have one case of spare witness strips. The drivers need a reading on the road; we need a comparison here when the next storm settles.',[
+        {t:'Discuss the spare strips with Perr',f:()=>{if(step()!==6||state().field!==4||state().lampPlan||!onSpot(Q.keeper))return;state().lampPlan='asked';G.api.save();}}]);
+    }
     if(!A.field)return talk(keeper.name,'Wind Ledger','Three of our sample lamps are out for a dust reading. I need their tags, not the stones around them. Bring back the readings from the west bench, market edge and south ridge.',[{t:'Take the field survey',f:()=>{if(!state().field){state().field=1;G.api.save();}}}]);
     if(A.field===3)return talk(keeper.name,'Wind Ledger','The three readings agree. The dust belongs here as much as we do. Thank you.',[{t:'File the field survey',f:()=>{if(state().field!==3)return; if(grant({credits:180,items:[['repair_kit',1]]},'reach_field_survey').ok){state().field=4;R.addXp(R.XP.job,'job');note('Returned all three field readings to the Reach keepers.');G.api.save();}}}]);
     return talk(keeper.name,'Wind Ledger','Three lamps. The journal points to the next one.',[]);
@@ -92,25 +101,38 @@ export function createAct3() {
   }
   handle(Q.keeper,'Talk to Maera Kett',keeperTalk);
   handle(Q.surveyor,'Talk to Surveyor Tev Dain',surveyTalk);
-  handle(Q.market,'Talk to Perr Tann',()=>talk(market.name,'Wind Ledger','No one sells the stone. I sell things you can replace.',[{t:'Browse wares',f:()=>G.api.shop('reach_market')}]));
+  function marketTalk(){
+    const browse={t:'Browse wares',f:()=>G.api.shop('reach_market')};
+    const A=record();
+    if(step()!==6||A.field!==4)return talk(market.name,'Wind Ledger','No one sells the stone. I sell things you can replace.',[browse]);
+    if(LAMP_PLANS[A.lampPlan])return talk(market.name,'Wind Ledger',LAMP_PLANS[A.lampPlan][1],[browse]);
+    if(A.lampPlan!=='asked')return talk(market.name,'Wind Ledger','No one sells the stone. I sell things you can replace.',[browse]);
+    const weir=G.flags.kharuun.act2.choice==='deal'?'The Redscar bucket bargain keeps more people on the road now.':'The canal is clear, but the Redscar drivers still need to know when the road is passable.';
+    return talk(market.name,'The spare strips',weir+' One case is all we have until a hauler comes. A borrowed strip helps the next driver; keeping the case here lets Maera compare a fresh storm with her old reading. Neither choice moves a water claim.',[
+      ...Object.entries(LAMP_PLANS).map(([id,[title,line,standing]])=>({t:title,f:()=>{
+        if(step()!==6||state().field!==4||state().lampPlan!=='asked'||!onSpot(Q.market))return;
+        state().lampPlan=id;R.addStanding('traders',standing);note(line);G.api.save();
+      }})),browse]);
+  }
+  handle(Q.market,'Talk to Perr Tann',marketTalk);
   MARKS.forEach((k,i)=>handle(Q[k],['Examine the ringing arch','Examine the metal plate','Examine the listening relief'][i],()=>evidence(k,i),()=>step()===2&&!((record()?.evidence|0)&1<<i)));
   SAMPLES.forEach((k,i)=>handle(Q[k],['Read the west sample lamp','Read the market sample lamp','Read the south sample lamp'][i],()=>sample(i),()=>step()===6&&record()?.field===1&&!((record()?.samples|0)&1<<i)));
   function objective(){
     const A=record(), n=step(); if(!ready())return null;
-    const text = n===1?'Travel to the Forgotten Reach and meet Maera Kett':n===2?'Examine all three ruin observations':n===3?'Compare the three observations with Surveyor Tev Dain':n===4?'Return to Maera Kett and decide who holds the record':n===5?'Return to Warden Hadda in Ashwater':n===6&&A.field===1?'Read the three field lamps':n===6&&A.field===3?'Return the readings to Maera Kett':null;
-    return text?{title:n<=5?'What the Reach Remembers':'Wind Ledger Field Survey',text,sub:n===2?((A.evidence||0).toString(2).replace(/0/g,'').length)+' of 3':n===6&&A.field===1?((A.samples||0).toString(2).replace(/0/g,'').length)+' of 3':undefined}:null;
+    const text = n===1?'Travel to the Forgotten Reach and meet Maera Kett':n===2?'Examine all three ruin observations':n===3?'Compare the three observations with Surveyor Tev Dain':n===4?'Return to Maera Kett and decide who holds the record':n===5?'Return to Warden Hadda in Ashwater':n===6&&A.field===1?'Read the three field lamps':n===6&&A.field===3?'Return the readings to Maera Kett':n===6&&A.field===4&&A.lampPlan==='asked'?'Discuss the spare strips with Perr Tann':null;
+    return text?{title:n<=5?'What the Reach Remembers':A.lampPlan==='asked'?'The Spare Strips':'Wind Ledger Field Survey',text,sub:n===2?((A.evidence||0).toString(2).replace(/0/g,'').length)+' of 3':n===6&&A.field===1?((A.samples||0).toString(2).replace(/0/g,'').length)+' of 3':undefined}:null;
   }
   function marker(){
     const A=record(),n=step();if(!objective())return null;
     if(n===2||n===6&&A.field===1){const set=n===2?MARKS:SAMPLES, mask=n===2?A.evidence:A.samples,k=set.find((_,i)=>!((mask|0)&1<<i));return k?{pos:pos(Q[k]),label: n===2?'Ruin observation':'Field lamp'}:null;}
-    const q=n===3?Q.surveyor:n===5?SITES.well:Q.keeper;return {pos:pos(q),label:n===3?'Surveyor Tev Dain':n===5?'Warden Hadda Roun':'Maera Kett'};
+    const spare=n===6&&A.lampPlan==='asked',q=spare?Q.market:n===3?Q.surveyor:n===5?SITES.well:Q.keeper;return {pos:pos(q),label:spare?'Perr Tann':n===3?'Surveyor Tev Dain':n===5?'Warden Hadda Roun':'Maera Kett'};
   }
   return {
     hadda() {
       if(!ready())return null;
       if(!step())return {text:'A survey permit arrived with a water claim in its margin. The Forgotten Reach lies north of the east road. Go speak to Maera; she will tell you whether they have a spring or a piece of paper.',opts:[{t:'Investigate the Forgotten Reach',f:()=>{if(step())return;G.flags.kharuun.act3={step:1};G.api.save();}}]};
       if(step()===5)return {text:CHOICES[state().choice][1],opts:[{t:'Close the Reach account',f:()=>{if(step()!==5)return;if(grant({credits:620},'kharuun_reach_act3').ok){state().step=6;R.addXp(R.XP.job,'job');note('The Forgotten Reach’s water claim was corrected; its origins remain unresolved.');audio.sfx('win');G.api.save();}}}]};
-      return {text:step()>=6?'The Reach’s account is entered. Nobody has earned the right to tell the stones what they are.':'Ask Maera for the missing page at the Forgotten Reach.',opts:[]};
+      return {text:step()>=6?'The Reach’s account is entered. Nobody has earned the right to tell the stones what they are.'+(state().lampPlan==='drivers'?' Perr lends his spare strips now; our returning drivers have one less reason to guess at the weather.':state().lampPlan==='keepers'?' Maera kept the strips for the next storm. We read the last comparison at Perr’s market before sending a driver.':''):'Ask Maera for the missing page at the Forgotten Reach.',opts:[]};
     },
     objective,marker,
     update(dt) { for(const {h,visible} of handles)h.zone=visible()?'kharuun':''; const p=G.api.playerPos(),near=Math.hypot(p.x-REACH.x,p.z-REACH.z)<180;for(const n of cast){n.group.visible=near;if(near)animatePerson(n.group,{},dt);}},

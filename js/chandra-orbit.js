@@ -9,42 +9,46 @@ import {addXp,stand} from './rpg.js';
 import {note} from './journal.js';
 import {advanceOperation,operationStage} from './orbital-ledger.js';
 import {ui} from './ui.js';
+import {RESEARCH,civicDressing,mountCivicModels,civicFlotilla} from './chandra-orbit-civic.js';
 import {CENTER,ORBIT,STATION,ZONE} from './chandra-data.js';
 const at=(x,y,z)=>V3(CENTER[0]+x,CENTER[1]+y,CENTER[2]+z);
 const stationPos=at(-5200,650,5300), floor=stationPos.y-49;
 const desk=V3(stationPos.x-6,floor,stationPos.z-62);
 const counter=V3(stationPos.x+8,floor,stationPos.z-60);
 const witness=at(-7300,450,8200), relay=at(3600,800,6200);
-const data={blurb:'A public passenger and diplomatic terminal with a bonded manifest desk.'};
+const researchPos=at(4900,1200,-5700), researchDesk=researchPos.clone().add(V3(0,-49,-76));
+const observatory={blurb:'Commonwater Observatory: a public register of shoreline and orbital research.'};
+const researchLog='commonwater-register';
+const data={blurb:'A public passenger and diplomatic terminal with a bonded manifest desk, concourse and civic gallery.'};
 const contract='transit-witness', discovery='parallax-relay';
 registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:'Parallax Chandlery',spec:'orbital',place:STATION,zone:ORBIT,world:ZONE,faction:'traders',spot:counter.toArray(),mul:1,purse:1400,buys:['utility','component','material'],stock:[['repair_kit',5],['shield_cell',4],['boost_charge',4],['circuit',8],['dock_resin',5]],services:['repair','craft']});
 
 export function setupChandraOrbit(makeGlobe,populate){
-  const assets={},root=zoneRoot(ORBIT);let globe=null,handles=[],ships=[],next=0;
+  const assets={},root=zoneRoot(ORBIT);let globe=null,handles=[],ships=[],models=[],next=0;
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
     if(assets[STATION])return;
-    const b=buildCapital('tender'),group=new THREE.Group(),p=stationPos;
+    for(const [id,name,p,def,research] of [
+      [STATION,'Parallax Station',stationPos,data,false],
+      [RESEARCH,'Commonwater Observatory',researchPos,observatory,true]
+    ]){
+    const b=buildCapital('tender'),group=new THREE.Group();
     group.position.copy(p);group.add(b.fore,b.aft);root.add(group);group.traverse(o=>o.castShadow=false);
     const boxes=b.boxes.map(q=>({...q,x0:q.x0+p.x,x1:q.x1+p.x,y0:q.y0+p.y,y1:q.y1+p.y,z0:q.z0+p.z,z1:q.z1+p.z}));
     const [mx,,mz]=b.dock.mouth,fy=b.dock.floorY;
     boxes.push({x0:p.x+mx-44,x1:p.x+mx+44,y0:p.y+fy-1,y1:p.y+fy+27,z0:p.z+mz,z1:p.z+mz+1.4,foot:true});
-    // Original paired civic sails above the working passenger module; never intersect mouth/launch path.
-    const k=new Kit();
-    for(const s of [-1,1]){
-      k.box(s*112,72,-50,4,82,140,0xe8dcc0,{flat:true});
-      k.box(s*112,116,-50,18,7,140,0x2b6e73,{flat:true});
-      for(let i=0;i<7;i++)k.box(s*115,39+i*11,-50,1.2,.3,130,0xb2dfd7,{flat:true,glow:1.2});
-      boxes.push({x0:p.x+s*112-2,x1:p.x+s*112+2,y0:p.y+31,y1:p.y+120,z0:p.z-120,z1:p.z+20});
-    }
-    group.add(k.build({compact:true,cast:false,receive:false}));
-    const cap=assets[STATION]={id:STATION,name:'Parallax Station',type:'tender',faction:'civil',group,pos:p,r:240,boxes,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
-    const pl=makeDockPlace(ORBIT,STATION,cap,data,{folk:12,lampColor:0xb0e4d9});
+    const fixtures=civicDressing({group,pos:p,boxes,research});
+    const cap=assets[id]={id,name,type:'tender',faction:'civil',group,pos:p,r:240,boxes,fixtures,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
+    const pl=makeDockPlace(ORBIT,id,cap,def,{folk:research?6:12,lampColor:0xb0e4d9});
     pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):pl.nodes.map(()=>[]);if(linkNodes)populate?.(pl);G.places.push(pl);
     addProvider(ORBIT,(x,z,r,out)=>{if(Math.abs(x-p.x)<240+r&&Math.abs(z-p.z)<250+r)out.push(...boxes);});
+    }
+    const flotilla=civicFlotilla(researchPos);assets[RESEARCH].group.add(flotilla.group);
+    flotilla.group.position.sub(researchPos);
+    addProvider(ORBIT,(x,z,r,out)=>{for(const b of flotilla.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
   }
-  const activeFoot=p=>G.zone===ORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.playerPos().distanceTo(p)<4.2&&G.api.dockedAt()===STATION;
+  const activeFoot=(p,id=STATION)=>G.zone===ORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.playerPos().distanceTo(p)<4.2&&G.api.dockedAt()===id;
   const activeFly=p=>G.zone===ORBIT&&G.mode==='fly'&&G.player?.alive&&G.veh?.zone===ORBIT&&G.veh.D.space&&!G.skip&&!G.crossing&&G.veh.pos.distanceTo(p)<90&&G.veh.vel.length()<=48;
   function office(){
     if(!activeFoot(desk))return;
@@ -55,9 +59,18 @@ export function setupChandraOrbit(makeGlobe,populate){
   }
   function load(){
     if(globe)return;globe=makeGlobe();root.add(globe);
+    models=Object.values(assets).map(cap=>mountCivicModels(cap.group,cap.fixtures));
     const marker=(p,label,footOnly,f)=>handles.push(G.api.interact({zone:ORBIT,pos:p,footOnly,r:footOnly?3.5:80,label,f}));
     marker(desk,'Parallax public manifest desk',true,office);
     marker(counter,'Browse Parallax Chandlery',true,()=>{if(activeFoot(counter))G.api.shop('chandra-parallax-store');});
+    marker(desk.clone().add(V3(6,0,-14)),'Read the civic gallery register',true,()=>{
+      if(activeFoot(desk.clone().add(V3(6,0,-14))))G.api.radio('Public gallery','The republic keeps five separate records of every public expenditure. The passenger archive is one; the Commonwater Observatory measures what the capital cannot see from the ground.');
+    });
+    marker(researchDesk,'Compare Commonwater orbital survey',true,()=>{
+      if(!activeFoot(researchDesk,RESEARCH))return;
+      if(action('collect',researchLog)){grant({credits:160},'chandra-commonwater-register');addXp(35,'Commonwater survey');note('The public orbital survey records seasonal water levels without claiming to explain the Hush.');G.api.save();ui.toast('Commonwater survey entered. +160 credits','good');}
+      else ui.toast('Commonwater survey already entered.','info');
+    });
     marker(witness,'Read transit witness',false,()=>{
       if(!activeFly(witness))return ui.toast('Slow below 48 m/s and approach within 90 m.','info');
       if(stage()===1&&action('secure')&&action('recover')){G.api.save();ui.toast('Arrival receipt captured. Return to Parallax.','good');}
@@ -73,20 +86,21 @@ export function setupChandraOrbit(makeGlobe,populate){
     markerGroup=k.build({compact:true,cast:false});root.add(markerGroup);
   }
   let markerGroup;
-  function unload(){for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
+  function unload(){for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
     globe?.removeFromParent();globe?.geometry.dispose();globe?.material.dispose();globe=null;
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
-  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),site('chandra-witness','Transit Witness',witness,'Public arrival log.'),site('chandra-relay','Parallax Relay',relay,'Independent traffic witness.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]]]}};}
+  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),chartFacility(RESEARCH,assets[RESEARCH],observatory),site('chandra-witness','Transit Witness',witness,'Public arrival log.'),site('chandra-relay','Parallax Relay',relay,'Independent traffic witness.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]],[[stationPos.x,stationPos.z],[researchPos.x,researchPos.z]]]}};}
   function ambient(p,civ){
     if(G.prologueActive)return;ships=ships.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);
-    if(civ.length>=4||ships.length>=4||p.distanceToSquared(stationPos)>3600**2)return;
-    const i=next++%4,side=i%2?1:-1,src=stationPos.clone().add(V3(side*1700,460+i*100,950)),dst=stationPos.clone().add(V3(-side*2400,460+i*100,950));
+    const hub=p.distanceToSquared(stationPos)<p.distanceToSquared(researchPos)?stationPos:researchPos;
+    if(civ.length>=4||ships.length>=4||p.distanceToSquared(hub)>3600**2)return;
+    const i=next++%4,side=i%2?1:-1,src=hub.clone().add(V3(side*1700,460+i*100,950)),dst=hub.clone().add(V3(-side*2400,460+i*100,950));
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
-    update(_dt,cam){if(cam&&assets[STATION])assets[STATION].group.visible=cam.distanceToSquared(stationPos)<4400**2;},
+    update(_dt,cam){if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
     refresh(){if(ships.length)G.api.removeEnts(ships);ships=[];},
     operations:{marker(){return stage()===1?{pos:witness,label:'Transit witness'}:stage()===3?{pos:desk,label:'Parallax manifest desk'}:null;}}});
 }

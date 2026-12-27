@@ -5,7 +5,26 @@
 // Axes as everywhere: x east, z south (north is -z, up on the map), y up, metres.
 import { height as khHeight, greenness as khGreen, roadDist as khRoad, axisDist as khAxis, EDGE as KH_EDGE } from './khland.js';
 
-import { orbitFor } from './universe.js';
+import { orbitFor, orbitJump } from './universe.js';
+
+// Visitor-facing notices describe already implemented public destinations; no new access or faction gates.
+const VISITOR_NOTICES = {
+  veyra: 'Zenith Exchange offers orbital commerce and entertainment; Halden and the connected surface districts lie below.',
+  kharuun: 'Copper Ledger and Sundial serve the frontier trade; descend for Ashwater and the Reach communities.',
+  elyndra: 'Open Water Observatory and Chart Assembly serve survey crews; Crownwater is the gateway to field studies.',
+  chandra: 'Parallax Station serves civic passage; Votive Capital houses the Assembly of Tables, with Lakecrest and Orchard Rise beyond.',
+  habes: 'Marrowlight Exchange serves the charter monarchy; Glassmere offers public gardens and court precincts.',
+};
+// An interplanetary chart symbol is a direction, not a locally flyable waypoint.
+export function planetChartRow(zone, d) {
+  const jump = orbitJump(zone, d), at = (jump && d.celestial?.position) || d.point;
+  return { id: d.id, name: d.name, x: at.x, z: at.z, y: at.y, layer: 'orbit', blurb: [d.blurb, VISITOR_NOTICES[d.id]].filter(Boolean).join(' '), kind: 'place', p: at, skipRadius: d.skipRadius, heading: jump?.heading ?? d.heading, arrival: jump?.arrival, transferPlanet: jump ? d : undefined, remote: !!jump };
+}
+export const chartTravel = (q, far, space, restricted = false) => far && (!restricted || q.id === 'kharuun') && !q.noTaxi && (q.remote || q.dist > (space ? 2600 : 200));
+export function chartDirections(q) {
+  if (!q.remote) return null;
+  return { steps: [q.travel ? 'Use the skip drive to enter this world’s orbit.' : 'Passage is not available in your current state. Open the chart while flying a space-capable craft when travel is permitted.', 'On arrival, open the local chart for stations and services, or fly toward the planet to descend.'], legs: [] };
+}
 
 // ------------------------------------------------------------ layers
 // Bands of height, top first. Interiors (y 6000, `under`) are shown at their street door, on their district's layer.

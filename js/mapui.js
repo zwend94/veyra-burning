@@ -63,14 +63,14 @@ export function mapScreen(o, kit) {
   // ---------------------------------------------------------- rows: name, distance, level, actions; details live in the card
   const rows = new Map();
   const rel = q => me && q.y != null ? M.relation(zone, me, { layer: q.layer || M.layerOf(zone, q.y), y: q.y }) : 'same';
-  const relText = q => { const r = rel(q), L = multi && q.layer && q.layer !== me?.layer ? ` (${M.layerName(zone, q.layer)})` : '', dy = me && q.y != null ? Math.abs(Math.round(q.y - me.y)) : 0; return r === 'same' ? 'Your level' : `${r === 'above' ? 'Above' : 'Below'} you${dy >= 20 ? `, ${fmtDist(dy)}` : ''}${L}`; };
+  const relText = q => { if (q.remote) return 'Interplanetary passage'; const r = rel(q), L = multi && q.layer && q.layer !== me?.layer ? ` (${M.layerName(zone, q.layer)})` : '', dy = me && q.y != null ? Math.abs(Math.round(q.y - me.y)) : 0; return r === 'same' ? 'Your level' : `${r === 'above' ? 'Above' : 'Below'} you${dy >= 20 ? `, ${fmtDist(dy)}` : ''}${L}`; };
   const ordered = [...places].sort((a, b) => (a.kind === 'shop') - (b.kind === 'shop') || (a.dist ?? 0) - (b.dist ?? 0));
   for (const p of ordered) {
     const li = $('li', '', list); rows.set(p, li); li.dataset.kind = p.kind; if (p.layer) li.dataset.layer = p.layer;
-    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, fmtDist(p.dist));
+    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, p.remote ? 'Other orbit' : fmtDist(p.dist));
     const r = rel(p); $('span', 'lvl ' + r, li, relText(p));
     const a = $('div', 'acts', li);
-    button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
+    if (!p.remote) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
     if (travelLabel && p.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(p.id); });
     li.addEventListener('focusin', e => {
       // Showing the card resizes the list. Keep pointer targets in place
@@ -93,13 +93,13 @@ export function mapScreen(o, kit) {
     for (const [p, li] of rows) li.classList.toggle('sel', p === q);
     card.textContent = ''; card.hidden = !q;
     if (q) {
-      const t = $('div', 'ph', card); $('strong', '', t, q.name || q.label); if (q.dist != null) $('em', '', t, fmtDist(q.dist));
+      const t = $('div', 'ph', card); $('strong', '', t, q.name || q.label); if (q.dist != null) $('em', '', t, q.remote ? 'Other orbit' : fmtDist(q.dist));
       $('span', 'lvl ' + rel(q), card, [q.what, relText(q)].filter(Boolean).join(' \u00b7 '));
       if (q.blurb) $('p', '', card, q.blurb);
       const plan = route?.(q); legs = plan?.legs || [];
       if (plan?.steps?.length) { const ol = $('ol', 'route', card); for (const st of plan.steps) $('li', '', ol, st); }
       const a = $('div', 'acts', card);
-      if (rows.has(q)) { button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(q.id); }); if (travelLabel && q.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(q.id); }); }
+      if (rows.has(q)) { if (!q.remote) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(q.id); }); if (travelLabel && q.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(q.id); }); }
       else if (onWaypointAt && q.x != null) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypointAt({ x: q.x, y: q.y ?? 0, z: q.z, label: q.name || q.label }); });
       button(a, 'Clear', 'btn small', () => pick(null));
       if (!fromList) rows.get(q)?.scrollIntoView?.({ block: 'nearest' });
