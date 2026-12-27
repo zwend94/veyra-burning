@@ -10,7 +10,7 @@ because a PR is mechanically mergeable.
 `Veyra validation / Integration validation` runs on GitHub's synthetic merge
 commit against current main (not untrusted code under `pull_request_target`).
 The workflow records commit/tree and checks whitespace, static ES module
-resolution, and CI orchestration fixtures. Markdown-only changes outside
+resolution, and CI orchestration fixtures, including the mandatory standalone Sentry release stamping fixture. Markdown-only changes outside
 `assets/` avoid browser and deterministic gameplay runs; asset credits changes
 are not exempt. All runtime and unknown paths run the complete Tier 1 Node
 suite (syntax, saves, asset profiles/license metadata, gameplay) and selected
@@ -81,6 +81,8 @@ node tools/ci-plan.cjs HEAD^ HEAD
 node tools/production-smoke.cjs # only when checkout equals deployed target
 ```
 
-CI currently has no demonstrated remote execution in this checkpoint.
-GitHub Actions enablement, required check enforcement, Vercel event delivery,
-and software browser installation are pending actual CI evidence.
+Initial hosted Actions run 52136087426 verified checkout, static checks, Tier 1,
+Chromium installation and artifact upload. Its Tier 2 result was red (21/29);
+see QA_REPORT for failures and the touch fixture correction. Do not treat the
+recorded baseline run as acceptance of a newer tree. Required check enforcement,
+the revised browser verdict and Vercel event delivery remain outstanding.

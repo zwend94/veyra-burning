@@ -51,6 +51,8 @@ jobs:
           fi
           node tests/ci-plan.cjs
           node tests/production-smoke.cjs
+          node tests/touchbot.cjs
+          node tests/sentry-config.cjs
           node --experimental-vm-modules tools/check-modules.cjs
       - name: Deterministic syntax, save, gameplay and asset checks
         if: steps.plan.outputs.mode == 'runtime'

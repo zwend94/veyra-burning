@@ -1,6 +1,9 @@
 # Elyndra — The Open Charter
 
-Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. This branch implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
+#91's Unpublished Interval and Kharuun-comparison dialogue have merged; the wider regional and browser/device scope remains outstanding. See [QA](../QA_REPORT.md) and [handoff](../HANDOFF.md).
+
+
+Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. Merged PR #84 implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
 
 ## Geography, people and activity
 

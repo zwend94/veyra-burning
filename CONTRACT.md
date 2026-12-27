@@ -1,5 +1,8 @@
 # Veyra Burning: engine contract
 
+**Implementation checkpoint:** registered planetary surfaces/orbits, Format-2 concurrent-session protection, cancellation-safe transitions, and proximity-scoped model leases are current through #95/#94/#91/#78. Preserve existing optional scoped state; cancel superseded transitions without relocating a player or clearing another transition, and release old compositor/model resources including late acquisitions. Refer to [handoff](HANDOFF.md) and [QA](QA_REPORT.md) for release and verification status. The future Zenith gameplay coverage registry is assigned, not yet an engine contract.
+
+
 Technical architecture (data shapes, axes, services) and the originality rules. Written before the code: where they differ, the code wins. `CLAUDE.md` describes the running architecture, `docs/VISUAL_STANDARDS.md` the look. Modules added since (economy, quests, interiors, deep levels, safehouses, fleet and more) are described in `CLAUDE.md`, not here.
 
 Browser game, Three.js r170 ES modules, no build step. `import { THREE, G, Kit, C, mats, sign, V3, rng, ... } from './core.js'` (READ js/core.js first).
@@ -97,6 +100,12 @@ A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, sec
 - Independent campaigns cannot require another planet’s main story, Hush progression, affiliation or owned property. Each registered destination offers a normal public route, safe local recovery, neutral basic services, and proper scope of map/collision/asset lifecycle. Check unique stable identifiers, entry radii/anchor approaches and cross-zone save/return.
 - Local factions should keep local scopes until actual membership registration needs justify shared extension; four global factions, rank contracts and mutual exclusions are preserved. Local government approval is not personal membership. Do not silently apply Veyra political effects to offworld civilians.
 - [Convergence consequence matrix](docs/GALACTIC_CAMPAIGNS.md#cross-campaign-consequence-matrix) is a design-only contract. Future pure read-only local adapters validate committed facts and permission; crossworld summaries do not mutate the source flags, expose protected knowledge, duplicate inventory/ownership, or revoke normal travel. Proposed optional `flags.convergence` is not a currently implemented schema. Implementation and release still gated by roadmap and owner scope.
+
+### Permanent Zenith gameplay integration hub
+
+Zenith remains one registered civil facility, `space/zenith`, with five named local deck districts and the existing Spindle transit. `js/zenith-hub.js` owns local points, adjacent lift pairs, geometry, desk actions and the coverage registry. Each row has a stable mechanic ID, source file(s), district, live/fixture/external status, prerequisites and verification reference. The Grand Concourse provides reusable desk slots and the index for future systems.
+
+Every production gameplay PR must review this registry and either connect the mechanic using its existing shared API, exercise it with isolated explicit state where that API supports it, or document the native location/canon/reward reason it cannot safely run at Zenith. A fixture must never change live flags, save, money, XP, companion state or mission completion. Local station lift routes use real adjacent registered endpoints and guard against stale/off-level callbacks; all levels recover through the existing station spawn and Format-2 state, not a second orbital facility. No speculative engine or new save version.
 
 ### Registered ground vehicle foundation (partial)
 

@@ -1,5 +1,8 @@
 # Veyra Urban Densification and Vertical Metropolis — Phase I
 
+Phase I's Exchange (#59) and Glassway Terrace (#67) are merged; Phase II Dominion Quarter (#78) is merged under the owner's scoped release authorization, with browser/device verification still outstanding. The original requirements and dependency order below are kept as design and acceptance evidence, not active merge restrictions superseded by the owner's later authorization. [Metropolis](METROPOLIS.md).
+
+
 Owner-approved master step 4 (2026-12-27). Start with Orrery Collegium–Anchorage, not citywide expansion. [Owner amendment](ROADMAP_AMENDMENT_2026-12-27_MASTER.md), [surface network](SURFACE_NETWORK.md), [art bible](ART_BIBLE.md), [visual standards](VISUAL_STANDARDS.md).
 
 The representative neighborhood must have usable boulevards and sidewalks, intersecting side streets, plaza, buildings with readable street frontage, shops, an accessible second elevation, and continuous ground and pedestrian movement. Flight remains possible; do not obstruct landing pads, mission access or existing traffic paths. Original civic-to-industrial identity follows the existing altitude gradient. Keep district anchors and IDs unless direct survey demonstrates a justified relocation and its dependencies can be verified. Do not expand merely by adding decorative objects to bridges.

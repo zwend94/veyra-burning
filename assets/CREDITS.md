@@ -124,3 +124,17 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `buildings/transit-lift.glb` | Transit lift entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
 | `buildings/residence-stack.glb` | Residential stack | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
 | `buildings/market-arcade.glb` | Market arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/dominion-assembly-portal-fit.glb` | Surveyed assembly entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `buildings/listener-portal-fit.glb` | Surveyed Listener portal | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/dominion-standard-fit.glb` | Ceremonial standard | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `interiors/zenith-hub-lift-door.glb` | Zenith lift doorway overlay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/zenith-hub-observatory-console.glb` | Zenith observation console | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/zenith-hub-maintenance-console.glb` | Zenith maintenance console | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `characters/kharuun-field-surveyor.glb` | Kharuun field surveyor | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `props/glass-expanse-salvage.glb` | Glass Expanse salvage pile | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `props/redscar-wash-gauge.glb` | Redscar wash gauge | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `props/irongrave-verifier-desk.glb` | Irongrave verifier desk | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `buildings/elyndra-field-canopy.glb` | Elyndra field canopy | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `buildings/chandra-garden-arcade.glb` | Chandra garden arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `buildings/habes-reception-terrace.glb` | Habes reception terrace | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `ships/elyndra-monitoring-skiff.glb` | Elyndra monitoring skiff | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |

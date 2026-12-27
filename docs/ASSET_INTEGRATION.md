@@ -1,5 +1,8 @@
 # Asset integration for gameplay work
 
+**Current consumers:** #78, #94 and the prior Zenith/Kharuun placement work use the existing registry. #95's proximity and late-release handling are merged. A dedicated original asset batch worker is assigned; keep collision authoritative in the consuming scene, do not duplicate a model or relax existing budgets. [Current handoff](../HANDOFF.md).
+
+
 For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. The ids in **City, settlement and interior pieces** are in `main` (pull request #68). The other registered pieces and restaged `bridge-dressing` are in main after #70. Build against IDs, keep procedural fallbacks, and do not duplicate asset files into a consumer branch.
 
 ## Using a model
@@ -125,3 +128,6 @@ Five-world development uses this one library. Existing #77 finite load and scene
 ## Independent placement verification
 
 [Asset lifetime and browser findings](INDEPENDENT_AUDIT_FINDINGS.md#defect-register)
+
+## Production asset fits
+[Production backlog and precise envelopes](ASSET_PRODUCTION_BACKLOG.md) contains the latest optional geometry for surveyed Dominion portals/standards and Zenith hub fittings. Acquire via stable registry ID; keep plan-owned collision, near-only leases and fallback. These are not automatic gameplay placements.

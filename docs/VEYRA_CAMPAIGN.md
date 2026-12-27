@@ -1,5 +1,8 @@
 # Veyra Acts II–III and The City Beneath
 
+The original #63 campaign is merged; #91 adds optional civic continuity dialogue. The cinematic prologue and Phase II (#80) are separately merged. Full natural-input campaign/underground acceptance is pending; historical feature-branch descriptions below are not current ownership.
+
+
 Milestone 7 is an authorized parallel workstream from main `df426cf`, reconciled with main at `f148f45` (#62; authoritative Valech bible) then `47215c4` (#61 fleet and #64 asset library), not an acceptance waiver for the Urban Densification or prologue work. Act I’s chapters, rewards and credit roll are unchanged. This feature uses optional save-format-2 flags and the original quest, world, powers and inventory interfaces. No migration is needed. Use a copied slot for acceptance; an older build cannot play the new chapter numbers.
 
 ## Playable route

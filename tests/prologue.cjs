@@ -195,7 +195,18 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await filmReady(); await click(btn('Skip briefing'));
     assert.equal(await stage(), 'flight', 'skip of the scene still launches the playable lesson');
     await bot();
-    await p.evaluate(() => { B.tap('Escape'); B.sim(.06); });
+    // This fixture stops RAF, so advance the first gameplay frames after
+    // leaving the briefing before using the newly mounted flight HUD. A real
+    // touch must hit the visible Menu control, not a synthetic Escape while
+    // body still reports cinematic mode.
+    await p.sim(.12);
+    if (touch) {
+      await p.locator('.tb[data-act="menu"]').tap();
+      await p.sim(.06);
+    } else {
+      await p.evaluate(() => { B.tap('Escape'); B.sim(.06); });
+    }
+    assert.ok(await p.evaluate(()=>VB.ui.isOpen()),'the gameplay pause menu opened');
     await p.waitForTimeout(220); await click(btn('Skip to Halden Terrace'));
     assert.equal(await stage(), null, 'skip of the whole prologue goes to the normal campaign');
     assert.equal((await local(2)).flags.prologue, undefined);

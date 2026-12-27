@@ -1,5 +1,8 @@
 # Kharuun: a second planet
 
+**Current work:** Acts I–III, Ashwater/Verdant Wells/Forgotten Reach and the merged orbital facilities are available. #91 adds The Spare Strips optional decision. The separate milestone-8 completion assignment covers Acts IV–V, the remaining regions and compatible orbital/side gameplay; no acceptance or new release is implied. [Current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
+
+
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
 This document is the planetary design for all six regions and the five-act campaign. Ashwater with Act 1 and Verdant Wells with Act 2 are on main. Forgotten Reach and Act 3 are merged in #66, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
@@ -65,3 +68,11 @@ Sundial Works extends the independent orbital economy with an ordered two-site c
 ### Five-world campaign links (proposed, no implementation)
 
 The [galactic campaign design](GALACTIC_CAMPAIGNS.md#campaign-2-kharuun--who-controls-access-to-water) preserves the five-act sequence and provides the Act 4–5 outline and downstream consequences. Do not turn the Reach into a prerequisite for another world. Water settlement, consent and trade receipts can later seed a local delegation in The Convergence even if Valech is absent. No other world gains ownership of a water right through a copied record. #81 Sundial Works/Three Witnesses is merged on main `f9e8b50`; ordinary browser/device acceptance remains outstanding. The orbital receipt is optional evidence, not a replacement for regional Act 4–5.
+
+### Milestone 8 implementation checkpoint — six registered regions and Acts IV–V
+
+Glass Expanse, Redscar Canyon and Irongrave are now registered settlements in the existing basin. Each has terrain flats, connecting road, public landing point, collision-authored two-batch architecture, local witness and neutral supply market. The original Ashwater, Wells, Reach, and Dustrunner paths remain intact. After Act III, Hadda offers a three-region receipt inquiry; the yard verdict distinguishes a duplicate fee from a claim about an individual. Audit, restitution or withdrawal are persistent local remedies, followed by a three-region witness route and metered, brokered or freed stewardship. The final settlement may be acknowledged at Sundial Works without modifying earlier custody, ownership or rewards. All choices are local and old saves gain no compulsory progression.
+
+The new names of local functionaries are working content; the earlier lore remains authoritative. The mystery's builders, purpose and nature remain unresolved. This checkpoint does not add new core systems. Rendered play, hardware ceilings and richer site art, independent region activity loops beyond existing commerce and the campaign, and broader orbital parity remain outstanding. See QA and HANDOFF.
+
+After the water sitting, each region offers an independently saved local favor: Glass Expanse's returned salvage tag, Redscar's dated wash reading, and Irongrave's reclaimed fittings. These branch in how the local record is retained; relationship and supplies are earned once and all neutral merchants stay accessible. The shared asset library supplies near-only decorative working objects, without replacing collision-authority geometry. Sundial acknowledges all three outcomes after the separate Reach transit record; no additional orbital payout or jurisdiction follows.

@@ -199,3 +199,20 @@ out('characters/valech-command.glb',figure('valech-command','Commander Edrin Val
 out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
 out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
 out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));
+
+// Regional civilian on the established rig, not a named story character.
+const surveyor={coat:0x776d50,coatLow:0x56503d,collar:0x485d5e,seam:0x393e37,strap:0x7ba49b,trousers:0x52544b,trouserLow:0x3e4037,
+  skin:0x9d7452,skinLow:0x705037,sclera:0xc5b9a4,iris:0x304a48,brow:0x352b23,lower:0x85584b,work:true,
+  torso(add,h){
+    add(h,block,[0,.33,.135],[.25,.18,.02],0x4e6765);
+    for(const x of [-.09,.09])add(h,block,[x,.48,.13],[.045,.1,.018],0xbba46d,{rz:-x});
+    add(h,block,[.14,-.05,.071],[.085,.18,.09],0x677575);
+    add(h,block,[0,.24,-.178],[.24,.31,.12],0x3b5155);
+  },
+  head(add,h){
+    add(h,BALL,[0,.17,0],[.232,.13,.242],0x545f56);
+    add(h,block,[0,.14,.115],[.21,.03,.085],0x798780);
+    add(h,BALL,[0,.09,-.06],[.19,.17,.14],0x3c2e26);
+  }
+};
+out('characters/kharuun-field-surveyor.glb',figure('kharuun-field-surveyor','Kharuun field surveyor',surveyor));

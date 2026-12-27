@@ -1,5 +1,8 @@
 # Fleet and orbital foundations (Milestone 8)
 
+**Current status:** five independent registered orbital environments and twenty directed chart routes are implemented; #95 bounded proximity leases and transition cleanup are merged. #101's distinct geographic rendering and bounded civilian orbital scenery are in release reconciliation. Kharuun milestone 8 owns additional compatible orbital gameplay; no new destinations or visual acceptance presumed. [QA](../QA_REPORT.md).
+
+
 ## Kharuun orbital expansion: Sundial Works
 
 - Sundial Works is a fourth dock: a public industrial spindle with a real three-pad hangar, existing station-model geometry, its own supply/repair/craft counter and twelve ambient workers. The physical dock uses shared collision, chart, save recovery and hangar interfaces. It is not another Copper Ledger tender.
@@ -70,3 +73,11 @@ Every planet hangs in every other planet's orbit, from one registry. `js/celesti
 ### Five-world orbital expansion (proposed scope, no new acceptance)
 
 The [owner amendment](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) extends this architecture to Elyndra’s research orbit, Chandra’s public diplomatic/passenger facilities and Habes’s public and optional royal/household terminals. Each independently registers its orbit/planet, physical arrival/launch boundary, celestial body, chart, local callbacks, public and optional gated docks, civilian route and repeatable progression. Preserve Veyra/Zenith and Kharuun/Sundial paths, normal ownership/recovery and saved discovery flags. All ten planet pairs need bidirectional travel/regression, scene lifetime and hardware verification once integrated. No assumption that a diplomatic or ceremonial vessel has a new combat role. See [galactic campaign design](GALACTIC_CAMPAIGNS.md).
+
+### Five-world orbital artwork checkpoint
+
+The local and distant appearances of Kharuun, Elyndra, Chandra and Habes now sample their own deterministic unit-sphere surface painting. The shared art profiles distinguish ochre mineral strata and dust, a mountainous broken ocean world with pale poles, temperate agricultural Chandra and deep indigo oceans/lush Habes. Clouds are restrained geographic layers; local and remote versions share the same palette, texture direction, star, terminator, rim and settlement illumination. Veyra retains its established detailed city shader and remote counterpart. Neither chart positions, system radii, local entry boundaries nor the 20 directed jumps change: remote discs remain a fixed-angle, depth-ordered backdrop, not objects in the player's accessible space.
+
+Existing Veyra and Kharuun orbital facilities and traffic remain intact. Elyndra's two existing survey stations now have a stationary civilian survey shuttle and service tug outside the actual docking corridor; Habes's existing Marrowlight/Amber Sill sites have two civilian craft set off their public approaches. These are scenery, not added docks, ships for sale or new canon. Chandra retains its existing Parallax civic traffic; the separate #94 expansion owns additional station placement. Each new craft uses the asset registry/zone dressing lifecycle and is removed on unloading. No surface world changes. Remote maps are lazily cached (five at most, 256-wide low/medium or 512-wide high; total RGBA data ceiling 2.5 MiB), local maps are 256-wide, and material disposal releases per-globe texture. The persistent Kharuun and Elyndra local globe ownership is unchanged.
+
+Actual rendered comparison and hardware/mobile frame and heap acceptance are still required; no new budget ceiling or route baseline.

@@ -1,4 +1,7 @@
 # Zenith and metropolitan modular visual kit
+
+Merged supply checkpoint #79; subsequent Zenith/metro consumers use existing registered IDs. The historical independent asset branch below is not an active assignment.
+
 Owner-directed centralized asset supply. Separate feature branch; no campaign, collision engine, road topology, or station geometry changes. Base: main `efb7078` after PR #77's registry extension and finite loader budgets merged, plus the owner’s changelog-only update. Existing `exchange-storefront`, `tavern-bar`, `table-set`, `holo-table`, `transit-stop`, `street-tree`, `market-vendor` and `dockhand` remain valid, particularly as fallback or distant variants. These original models are distinct luxury/metro variants; character rigs and navigation systems are reused rather than duplicated.
 
 ## Stable identifiers and placement
