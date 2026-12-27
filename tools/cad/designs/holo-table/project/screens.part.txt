@@ -1,0 +1,8 @@
+partdown 3
+part "Holographic command table screens" {
+  material "ABS"
+  made by machine
+  sketch f4_plan on xy(910 mm) { outline = polygon([[-1328 mm, -680 mm], [1328 mm, -680 mm], [1620 mm, -388 mm], [1620 mm, 388 mm], [1328 mm, 680 mm], [-1328 mm, 680 mm], [-1620 mm, 388 mm], [-1620 mm, -388 mm]]) }
+  f4 = extrude(f4_plan, 8 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

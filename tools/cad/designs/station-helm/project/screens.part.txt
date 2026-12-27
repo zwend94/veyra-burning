@@ -1,0 +1,8 @@
+partdown 3
+part "Helm station screens" {
+  material "ABS"
+  made by machine
+  sketch f7_plan on yz(-740 mm) { outline = polygon([[118.11 mm, 1027.31 mm], [173.868 mm, 1352.57 mm], [166.969 mm, 1353.75 mm], [111.211 mm, 1028.49 mm]]) }
+  f7 = extrude(f7_plan, 1480 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

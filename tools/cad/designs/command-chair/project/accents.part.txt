@@ -1,0 +1,10 @@
+partdown 3
+part "Command chair accents" {
+  material "ABS"
+  made by machine
+  sketch f2_plan on xy(45 mm) { outline = polygon([[110.865 mm, 45.922 mm], [45.922 mm, 110.865 mm], [-45.922 mm, 110.865 mm], [-110.865 mm, 45.922 mm], [-110.865 mm, -45.922 mm], [-45.922 mm, -110.865 mm], [45.922 mm, -110.865 mm], [110.865 mm, -45.922 mm]]) }
+  f2 = extrude(f2_plan, 30 mm)
+  sketch f8_plan on yz(-150 mm) { outline = polygon([[318 mm, 1200 mm], [402 mm, 1180 mm], [410 mm, 1225 mm], [326 mm, 1245 mm]]) }
+  f8 = extrude(f8_plan, 300 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
