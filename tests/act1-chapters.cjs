@@ -118,6 +118,7 @@ require('./lib.cjs').run(async p=>{
     await say(/Who gets to audit/);
     const s=await state();console.log('MALEK',JSON.stringify(s));
     p.ok(s.act1.malek==='question'&&s.act1.malekEncounter===1&&/Dominion screen/i.test(s.obj)&&!s.film,'choosing after cinematic releases controls and advances to the original fleet finale');
+    p.ok(await p.evaluate(async()=>{const R=await import('/js/rpg.js');return R.rpgState().standing.kindling===2&&R.rpgState().standing.dominion===-1;}),'questioning Malek applies actual persistent faction standing only once');
     p.ok(await p.evaluate(()=>!VB.G.sceneRoot.getObjectByName('act1-malek-projection')),'projection removed at checkpoint');
   } else if(mode==='duels'){
     for(const c of [{n:3,step:2,inner:{hunterStep:1},place:'patience',role:'examiner'},{n:6,step:2,inner:{apprenticeStep:1},place:'meridian',role:'apprentice'}]){
@@ -145,6 +146,33 @@ require('./lib.cjs').run(async p=>{
     p.ok((await state()).story===3&&(await state()).act1.mentor==='listen','mentor choice uses real NPC and advances original chapter');
     await stage(5,2,{forbiddenStep:1,evidence:undefined},'sump');await requireWalk(/Talk to Moth/,3.4,100);await action('KeyE','act');await say(/Give the witnesses/);
     p.ok((await state()).story===6&&(await state()).act1.evidence==='witnesses','Moth’s witness choice uses real NPC and advances original chapter');
+    p.ok(await p.evaluate(async()=>{const R=await import('/js/rpg.js');return R.rpgState().standing.kindling===10&&R.rpgState().standing.dominion===-5;}),'witness choice adds two standing beyond the original eight-point chapter standing grant');
+  }else if(mode==='memories'){
+    await stage(8,0,{aftermath:1,malekEncounter:1,malek:'question',sanctuary:'shared',sanctuaryPush:1,sanctuaryPull:1,evidence:'witnesses'},'tacet');
+    await p.evaluate(()=>{VB.G.flags.won=true;});await p.sim(.2);
+    const visit=async(id,prompt)=>{
+      const arrived=await p.evaluate(async({id,prompt})=>{
+        const pilot=await PILOT,G=VB.G;
+        const at=G.npcs[id]?.pos||G.handles.find(h=>h.zone===G.zone&&typeof h.label==='string'&&h.label.includes(prompt))?.pos;
+        return !!at&&await pilot.walk(()=>at,()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<3.3&&B.prompt().includes(prompt),90);
+      },{id,prompt});
+      if(!arrived)throw Error('local memory conversation not reachable: '+prompt+' '+JSON.stringify(await state()));
+      await action('KeyE','act');
+    };
+    const play=async(title,id)=>{
+      const cr=await p.evaluate(()=>VB.G.credits);
+      for(let i=0;i<10;i++){await p.waitForTimeout(180);const next=p.locator('.talk button.next:visible');if(!await next.count())break;await next.click({timeout:5000});}
+      await p.locator('.talk button.opt:visible').filter({hasText:'View story scene: '+title}).first().click({timeout:5000});
+      await p.getByRole('button',{name:'Skip cinematic',exact:true}).waitFor({timeout:10000});
+      p.ok(await p.evaluate(id=>VB.G.api.cinematic.activeId===id,id),'real earned scene is offered and opened: '+id);
+      await p.shot('act1-memory-'+id.replaceAll('.','-'));
+      await p.getByRole('button',{name:'Skip cinematic',exact:true}).click();await p.sim(.3);
+      p.ok(await p.evaluate(({id,cr})=>VB.G.api.cinematic.seen(id)&&VB.G.credits===cr&&!VB.G.api.cinematic.activeId,{id,cr}),'earned memory closes, records optional history and pays no reward');
+    };
+    await visit('ilse','Keeper Ilse');await play('Two honest readings','veyra.revised.sanctuary.shared');
+    // Local campaign prerequisite is explicitly staged, not inferred from Veyra.
+    await p.evaluate(()=>{VB.G.flags.kharuun={step:5,choice:'rigged'};VB.spawnAt('ashwater');});await p.sim(.25);
+    await visit('hadda','Warden Hadda Roun');await play('Different observations','galactic.compare.kharuun.tacet');
   }else throw Error('unknown Act I fixture '+mode);
   if(touch){const e=await p.evaluate(()=>ACT1_TOUCH_INPUTS);console.log('TOUCH MOVEMENT',JSON.stringify(e));p.ok(e.start>0&&e.move>0&&e.look>0,'actual touchscreen movement stick and drag camera input were exercised');}
 },touch?{touch:true,w:844,h:390}:{w:960,h:540}).catch(e=>{console.log(e);process.exit(1);});
