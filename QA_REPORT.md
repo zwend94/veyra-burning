@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — conservation and public waterfront terraces
+
+Elyndra `c63b330ecf2a2d3be5a0022119167f5d2f966a80` tree `74c1c56a4d23f5d317e23a0f65fb6681ad044a9a` syntax and `node tests/elyndra.mjs` passed: 11 minimum static draws, 90,554 peak static tris, 389 colliders. Ordinary simulated walk through cleared blind and read actual register through existing dialogue; chart, existing missions, economy, persistence/orbit regression pass. Habes `8f97faa1e74955407392b9f2073b77fdffbeecdd` tree `852e9e0bc476457884bb512c5bfe906410375587`: syntax and `node tests/habes.mjs` passed 25 static shell draws, 56,964 static tris, 447 colliders, dry waterfall approach, no remaining tested route collision, shared station/property/campaign and unload checks. Results on targeted unmerged commits, no physical or rendered verification. [Parity implementation ledger](docs/PLANETARY_PARITY.md).
+
 ## Planetary parity: Chandra and Kharuun (draft #114, 2026-12-27)
 
 Chandra `05dffcaaf0d38086b129f577b29a0abe37a31309`, tree `7842a5661f9718c48ec6b71de82ea0df84f1b42c`: syntax and `node tests/chandra.mjs` passed, 53,928 static tris/9 draws and orbit 35,756/12. Current tests exercised walking through new Orchard Commons, existing roads, academic/civic access, campaign, save, GLB refusal and late loads. Kharuun `3fcd81f33e95ab5e77e012c6ad1f2ca26fd514fe`, tree `7a3794174a0e3d27f1a0f689e0605b57a1ddeb7c` plus test-only `17784107f0072cec283fe78bf28fd15c75a439a1`: syntax and `node tests/kharuun-frontier.mjs` passed three Acts IV–V remedies, rewards/receipts, six directed route traversals, new Irongrave hall walk, skyline tier visibility and actual mounted crowd/cleanup. No physical GPU, browser gameplay, screenshot, final parity or production acceptance. [Source/integration gaps](docs/PLANETARY_PARITY.md).
