@@ -26,6 +26,7 @@ require('./lib.cjs').run(async p=>{
  await inject();await run(1);
  p.ok(await openNamed(),'ordinary-input walk and talk to existing Tamsin');
  p.ok(await clickText('Ask about the three names'),'named follow-up is visible in actual NPC options');
+ if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');
  await p.shot(tag+'-choice');
  const before=await snapshot();
  p.ok(await clickText('Tell her what you left out'),'choose acknowledgment');

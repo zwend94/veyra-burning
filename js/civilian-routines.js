@@ -3,6 +3,9 @@
 // Only researched local plans are enabled. Named mission actors stay at their
 // existing anchors: a moving shopkeeper must never strand a quest.
 const plans = new WeakMap();
+// A route with .45m body clearance plus .6m lateral lane allowance.
+// Only graph edges proven by the existing linkNodes collision predicate are scheduled.
+const ROUTINE_CLEARANCE = 1.05;
 const HALDEN = Object.freeze({
   repair: ['odessa', "Odessa's repair bay"],
   meal: ['brannik', 'the Broken Compass'],
@@ -18,21 +21,24 @@ const PROFILES = {
   errands: { test: /./, work: ['supplies', 'exchange'], rest: ['meal', 'clinic'], say: 'I do my rounds before the evening traffic. There is always another counter to visit.' },
 };
 
-function routesTo(pl, target) {
+function routesTo(pl, links, target) {
   // linkNodes is undirected. One reverse breadth-first tree per local stop,
   // constructed once at populate; a walker chooses just its next graph edge.
   const next = new Int32Array(pl.nodes.length).fill(-1), q = [target];
   next[target] = target;
-  for (let k = 0; k < q.length; k++) for (const n of pl.links[q[k]]) if (next[n] === -1) {
+  for (let k = 0; k < q.length; k++) for (const n of links[q[k]]) if (next[n] === -1) {
     next[n] = q[k]; q.push(n);
   }
   return next;
 }
 
-export function routinePlan(pl) {
+export function routinePlan(pl, makeLinks) {
   if (plans.has(pl)) return plans.get(pl);
   const content = pl.id === 'halden' && pl.zone === 'city' && !pl.cap ? HALDEN : null;
-  if (!content) return null;
+  if (!content || typeof makeLinks !== 'function') return null;
+  // Do not add geometry or graph edges: select a wide subset of the real
+  // walking graph using its original swept-box test and larger body margin.
+  const links = makeLinks(pl.nodes,pl.boxes,62,ROUTINE_CLEARANCE).map((l,i)=>l.filter(j=>pl.links[i].includes(j)));
   const stops = {};
   for (const [key, [id, label]] of Object.entries(content)) {
     const anchor = pl.npcs.find(p => p.id === id);
@@ -42,31 +48,87 @@ export function routinePlan(pl) {
     const candidates = [];
     for (let i = 0; i < pl.nodes.length; i++) {
       const n = pl.nodes[i], d = Math.hypot(n[0] - anchor.x, n[2] - anchor.z);
-      if (pl.links[i].length && Math.abs(n[1] - anchor.y) < .65 && d >= 4 && d <= 42
+      if (links[i].length && Math.abs(n[1] - anchor.y) < .65 && d >= 4 && d <= 42
           && !pl.npcs.some(p => Math.abs(p.y - n[1]) < 2 && Math.hypot(p.x - n[0], p.z - n[2]) < 3.6)) candidates.push([i, d]);
     }
-    const near = candidates.sort((a,b) => a[1] - b[1] || a[0] - b[0]).slice(0, 5);
-    if (near.length) stops[key] = { label, targets: near.map(([target]) => ({ target, next: routesTo(pl,target) })) };
+    const near = candidates.sort((a,b) => a[1] - b[1] || a[0] - b[0]).slice(0, 7);
+    if (near.length) stops[key] = { label, targets: near.map(([target]) => ({ target, next: routesTo(pl,links,target) })) };
   }
-  const plan = { stops };
+  const plan = { stops, links, nodes: pl.nodes };
   plans.set(pl, plan);
   return plan;
 }
 
 export function seedCivilianRoutine(plan, person, index) {
-  if (!plan || person.stationary) return false;
+  if (!plan || person.stationary || !plan.links[person.n]?.includes(person.to)) return false;
   // A subset makes rounds, the rest keep the existing spontaneous life. Use
   // assignment index, not an extra RNG draw, so nobody's name/look is reseeded.
   if (index % 3 === 2) return false;
   const role = Object.keys(PROFILES).find(k => PROFILES[k].test.test(person.job || ' ')) || 'errands';
   const p = PROFILES[role];
-  if (!p.work.concat(p.rest).some(k => plan.stops[k]?.targets.length)) return false;
-  person.routine = { role, variant: (index * 17 + 3) >>> 0, stagger: (index * 7 % 13 - 6) / 180, leg: 0, phase: null, goal: -1, label: null, at: null };
-  // linkNodes tests clearance of the centreline with an extra .45m margin.
-  // Do not carry the random street-walk 2.6m offset into the narrower plan.
-  person.ox = Math.max(-.04, Math.min(.04, person.ox));
-  person.oz = Math.max(-.04, Math.min(.04, person.oz));
+  if (!p.work.concat(p.rest).some(k => plan.stops[k]?.targets.some(t => t.next[person.to]>=0))) return false;
+  person.routine = { role, variant: (index * 17 + 3) >>> 0, stagger: (index * 7 % 13 - 6) / 180, leg: 0, phase: null, goal: -1, label: null, at: null, delay: 0 };
+  laneFor(plan,person,person.n,person.to);
   return true;
+}
+
+// Opposing travellers keep opposite sides; the bounded side offset stays
+// within the proven clearance through an edge. At a corner interpolation
+// between two allowed offsets stays in the same swept envelope.
+export function laneFor(plan, person, a, b) {
+  const n = plan?.nodes[a], t = plan?.nodes[b];
+  if (!person.routine || !n || !t || !plan.links[a]?.includes(b)) return false;
+  const dx = t[0]-n[0], dz = t[2]-n[2], d = Math.hypot(dx,dz);
+  if (!d) return false;
+  const lane = .36+(person.routine.variant%5)*.055;
+  person.ox = dz/d*lane; person.oz=-dx/d*lane;
+  return true;
+}
+// A reusable, tiny spatial hash for the active crowd. No physics bodies,
+// all-pairs search, timers, per-frame route building, or per-frame heap rows.
+// Nodes can be shared by several itineraries: let a stopped colleague finish
+// and keep a short following gap instead of stacking duplicate poses.
+const BINS = 512, hashCell = (x,z) => ((Math.imul(x,73856093)^Math.imul(z,19349663)) & (BINS-1));
+export function prepareCrowdSpacing(plan, folk) {
+  if (!plan) return;
+  let grid = plan.spacing;
+  if (!grid || grid.next.length !== folk.length)
+    grid = plan.spacing={head:new Int16Array(BINS),next:new Int16Array(folk.length),x:new Int32Array(folk.length),z:new Int32Array(folk.length)};
+  grid.head.fill(-1);
+  for (let i=0;i<folk.length;i++) {
+    const q=folk[i]; if(q.in||q.down)continue;
+    const x=grid.x[i]=Math.floor(q.x),z=grid.z[i]=Math.floor(q.z),h=hashCell(x,z);
+    grid.next[i]=grid.head[h];grid.head[h]=i;
+  }
+}
+export function spacedStep(plan, folk, person, dx,dz,D,step) {
+  const grid=plan?.spacing; if(!grid||!step||D<.001)return step;
+  const ux=dx/D,uz=dz/D,ix=Math.floor(person.x),iz=Math.floor(person.z);
+  let allowed=step;
+  for(let x=ix-2;x<=ix+2;x++)for(let z=iz-2;z<=iz+2;z++){
+    for(let i=grid.head[hashCell(x,z)];i>=0;i=grid.next[i]){
+      if(grid.x[i]!==x||grid.z[i]!==z)continue;
+      const q=folk[i];if(q===person||q.in||q.down||Math.abs(q.y-person.y)>1)continue;
+      const rx=q.x-person.x,rz=q.z-person.z,ahead=rx*ux+rz*uz;
+      if(ahead<=0||ahead>1.5||Math.abs(rz*ux-rx*uz)>.60)continue;
+      const tgt=plan.nodes[q.to];
+      // Same-way walkers and people already dwelling make a queue; let
+      // opposite/cross traffic use their own side rather than deadlock.
+      if(!q.routine||q.wait>0||q.talk>0||q.stationary||!tgt||
+         (tgt[0]+q.ox-q.x)*ux+(tgt[2]+q.oz-q.z)*uz>0)
+        allowed=Math.min(allowed,Math.max(0,ahead-.72));
+    }
+  }
+  return allowed;
+}
+export function occupiedStop(plan,folk,person){
+  const grid=plan?.spacing;if(!grid)return false;
+  const ix=Math.floor(person.x),iz=Math.floor(person.z);
+  for(let x=ix-1;x<=ix+1;x++)for(let z=iz-1;z<=iz+1;z++)for(let i=grid.head[hashCell(x,z)];i>=0;i=grid.next[i]){
+    if(grid.x[i]!==x||grid.z[i]!==z)continue;
+    const q=folk[i];if(q!==person&&!q.in&&!q.down&&Math.abs(q.y-person.y)<1&&(q.wait>0||q.talk>0)&&Math.hypot(q.x-person.x,q.z-person.z)<.95)return true;
+  }
+  return false;
 }
 
 export function nextCivilianStop(plan, person, at, timeOfDay) {
@@ -97,7 +159,7 @@ export function nextCivilianStop(plan, person, at, timeOfDay) {
 }
 
 export function recycledRoutine(person) {
-  if (person.routine) Object.assign(person.routine, { goal: -1, label: null, at: null });
+  if (person.routine) Object.assign(person.routine, { goal: -1, label: null, at: null, delay: 0 });
 }
 
 export function civilGreeting(person, flags = {}) {

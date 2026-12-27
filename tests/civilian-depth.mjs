@@ -10,16 +10,16 @@ const element=()=>({style:{},children:[],appendChild:noop,addEventListener:noop,
 globalThis.document={createElement:element,getElementById:element,body:element(),head:element(),addEventListener:noop};
 globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;
 globalThis.matchMedia=()=>({matches:false,addEventListener:noop});globalThis.innerWidth=1280;globalThis.innerHeight=720;
-const {G,V3,THREE}=await import('../js/core.js');
+const {G,V3,THREE,rng}=await import('../js/core.js');
 const {DISTRICTS,buildDistrict}=await import('../js/districts.js');
 const {linkNodes,populate,updateCrowd,initCrowd,lineFor}=await import('../js/crowd.js');
-const {routinePlan,seedCivilianRoutine,nextCivilianStop,civilGreeting,counterGreeting,recycledRoutine}=await import('../js/civilian-routines.js');
+const {routinePlan,seedCivilianRoutine,nextCivilianStop,civilGreeting,counterGreeting,recycledRoutine,laneFor,prepareCrowdSpacing,spacedStep,occupiedStop}=await import('../js/civilian-routines.js');
 const {env,CH}=await import('../js/city.js');
 const {upgrade}=await import('../js/saves.js');
 const C=await import('../js/commerce.js'),R=await import('../js/rpg.js'),{merchant}=await import('../js/merchants.js');
 const D=DISTRICTS.find(q=>q.id==='halden'), built=buildDistrict(D,{surfaceRoads:true}), X=(D.cx+.5)*CH, Z=(D.cz+.5)*CH;
 const pl={...built,id:D.id,zone:'city',x:X,y:D.y,z:Z,pos:V3(X,D.y,Z),seed:11};
-pl.links=linkNodes(pl.nodes,pl.boxes); const plan=routinePlan(pl);
+pl.links=linkNodes(pl.nodes,pl.boxes); const plan=routinePlan(pl,linkNodes);
 assert.equal(routinePlan(pl),plan,'route tree reused, not per-frame');
 assert.deepEqual(Object.keys(plan.stops).sort(), ['clinic','exchange','meal','repair','supplies']);
 for(const stop of Object.values(plan.stops)) for(const route of stop.targets){
@@ -29,15 +29,24 @@ for(const stop of Object.values(plan.stops)) for(const route of stop.targets){
    if(route.next[x]<0)continue;
    while(x!==route.target){
      const n=route.next[x];
-     assert.ok(pl.links[x].includes(n),'only authored walk graph edges');
+     assert.ok(pl.links[x].includes(n)&&plan.links[x].includes(n),'only authored, clearance-proven walk graph edges');
      x=n; assert.ok(++steps<=pl.nodes.length,'route reaches destination without cycle');
    }
  }
 }
+const from=plan.links.findIndex(a=>a.length>0),to=plan.links[from][0],one={routine:{variant:0}},two={routine:{variant:0}};
+assert.ok(laneFor(plan,one,from,to));assert.ok(laneFor(plan,two,to,from));
+assert.ok(Math.hypot(one.ox-two.ox,one.oz-two.oz)>=.72-1e-7,'opposing lane offsets are separated');
+const spacingPlan={nodes:[[0,0,0],[4,0,0]]};
+const a0={x:0,y:0,z:0,to:1,ox:0,oz:0,routine:{}},a1={x:.8,y:0,z:0,to:1,ox:0,oz:0,routine:{},wait:5};
+const pair=[a0,a1];prepareCrowdSpacing(spacingPlan,pair);
+assert.ok(spacedStep(spacingPlan,pair,a0,4,0,4,.3)<.1,'following walker slows rather than overlap a stopped colleague');
+assert.equal(occupiedStop(spacingPlan,pair,a0),true);
+a1.in=true;assert.equal(spacedStep(spacingPlan,pair,a0,4,0,4,.3),.3,'invisible crowd does not block');
 assert.equal(routinePlan({...pl,id:'zenith',zone:'space'}),null);assert.equal(routinePlan({...pl,id:'glass'}),null);
 populate(pl); const folk=pl.people, atStart=folk.map(a=>({name:a.name,sp:a.sp,job:a.job,x:a.x,y:a.y,z:a.z,n:a.n,to:a.to})), scheduled=folk.filter(a=>a.routine);
 assert.equal(folk.length,Math.min(230,Math.round(built.folk*3.6))); assert.ok(scheduled.length>0 && scheduled.length<folk.length);
-assert.ok(scheduled.every(q=>Math.abs(q.ox)<=.04&&Math.abs(q.oz)<=.04));
+assert.ok(scheduled.every(q=>Math.hypot(q.ox,q.oz)<=.6&&plan.links[q.n].includes(q.to)));
 const comparison={...pl,id:'unplanned'}; populate(comparison);
 assert.deepEqual(atStart,comparison.people.map(a=>({name:a.name,sp:a.sp,job:a.job,x:a.x,y:a.y,z:a.z,n:a.n,to:a.to})), 'same original seeded identities, occupations and starting positions');
 const fixed={stationary:[0,0,0],job:'mechanic',ox:.3,oz:.3}; assert.equal(seedCivilianRoutine(plan,fixed,0),false,'fixed counter untouched');
@@ -51,8 +60,8 @@ assert.ok(subsequent && subsequent.dwell>=8 && q.routine.at===label && q.routine
 const night=nextCivilianStop(plan,q,goal,.55);assert.ok(night&&q.routine.phase==='rest','late shift changes destination selection');
 recycledRoutine(q);assert.equal(q.routine.label,null);
 const tiny={id:'halden',zone:'city',nodes:[[0,0,0],[4,0,0],[20,0,0],[24,0,0]],links:[[1],[0],[3],[2]],npcs:[{id:'odessa',x:0,y:0,z:0}]};
-const off= {job:'mechanic',ox:0,oz:0};
-assert.ok(seedCivilianRoutine(routinePlan(tiny),off,0)); // reachable only in first component for both anchors? ensure no fabricated route
+const off= {job:'mechanic',ox:0,oz:0,n:0,to:1};
+assert.ok(seedCivilianRoutine(routinePlan(tiny,()=>tiny.links),off,0)); // reachable only in first component for both anchors? ensure no fabricated route
 const rr=nextCivilianStop(routinePlan(tiny),off,2,.02);
 assert.ok(!rr||tiny.links[2].includes(rr.next));
 
@@ -95,3 +104,34 @@ assert.equal(C.listing(m.id).find(q=>q.id==='bitterleaf').left,5,'purchase/stock
 G.zone='space';updateCrowd(V3(0,0,0),.1);
 assert.ok(scene.children.every(ch=>!ch.visible),'crowd root hidden on departure');
 console.log('ok actual existing save, merchant buy, return and post consequence, zone visibility');
+
+// Reproducible actual-update comparison on the same geometry, seeds, camera,
+// and simulated clock. Baseline uses the original non-scheduled walkers
+// (same population), not a made-up threshold/budget or fewer people.
+function profileCrowd(c) {
+  let pairs=0,worst=0,samples=0,all=0,mx=0,updateMs=0;
+  const original=Math.random;Math.random=rng(199);
+  try {
+    G.zone='space';updateCrowd(V3(0,0,0),0);
+    Object.assign(G,{cam,places:[c],zone:'city',mode:'foot',flags:{},time:2,player:null});env.t=.05;env.rain=0;
+    for(let i=0;i<1200;i++){
+      G.time+=.1;const start=performance.now();updateCrowd(player,.1);updateMs+=performance.now()-start;
+      if(i%20!==0)continue;
+      let count=0,active=c.people.filter(a=>!a.in&&!a.down&&Math.abs(a.y-player.y)<2&&Math.hypot(a.x-player.x,a.z-player.z)<50);
+      let nearMax=0;
+      for(let j=0;j<active.length;j++){
+        let m=0;for(let k=0;k<active.length;k++)if(j!==k&&Math.hypot(active[j].x-active[k].x,active[j].z-active[k].z)<.5){if(k>j)count++;m++}
+        nearMax=Math.max(m,nearMax);
+      }
+      pairs+=count;all+=active.length;mx=Math.max(mx,nearMax);worst=Math.max(worst,count);samples++;
+    }
+  } finally {Math.random=original}
+  return {closePairs:pairs/samples,peakPairs:worst,peakNeighbors:mx,active:all/samples,meanUpdateMs:updateMs/1200};
+}
+comparison.id='unplanned';populate(comparison);comparison.id='halden';populate(pl);
+const oldWalk=profileCrowd(comparison),rounds=profileCrowd(pl);
+assert.ok(rounds.closePairs<=oldWalk.closePairs,'scheduled routes must not increase visible pedestrian overlaps');
+assert.ok(rounds.active>=oldWalk.active*.8,'spacing must not manufacture a pass by removing the visible crowd');
+assert.equal(pl.people.length,comparison.people.length);
+console.log('ok same-seed actual 120s crowd profile, mean/peak 0.5m pairs and actual update CPU (not rendered FPS):',JSON.stringify({oldWalk,rounds}));
+G.zone='space';updateCrowd(V3(0,0,0),0);
