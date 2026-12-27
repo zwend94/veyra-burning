@@ -24,18 +24,20 @@ export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
 export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
-let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false;
+let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false, cinematicPointerActive = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
 // A short cinematic may end before the asynchronous pointerlockchange
 // event arrives. Suppress only that intentional exit's synthetic Pause edge.
 export function releaseCinematicPointer() {
+  cinematicPointerActive = true;
   if (!cv || document.pointerLockElement !== cv || !document.exitPointerLock) return false;
   cinematicExit = true; cinematicRestore = false;
   try { document.exitPointerLock(); } catch { cinematicExit = false; }
   return true;
 }
 export function returnCinematicPointer(want) {
+  cinematicPointerActive = false;
   if (cinematicExit) { cinematicRestore = !!want; return; }
   if (want && live()) lock();
 }
@@ -46,7 +48,12 @@ export function initInput(canvas, playing) {
   addEventListener('blur', releaseAll);
   document.addEventListener('pointerlockchange', () => {
     const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked;
-    if (inp.locked) refused = false;
+    if (inp.locked) {
+      refused = false;
+      // A lock request dispatched before the cue may complete after the
+      // modal appears. Relinquish that stale capture without synthesizing Pause.
+      if (cinematicPointerActive) { releaseCinematicPointer(); return; }
+    }
     if (!inp.locked && cinematicExit) {
       const restore = cinematicRestore; cinematicExit = cinematicRestore = false;
       if (restore && playing()) lock();

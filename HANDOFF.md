@@ -2,11 +2,15 @@
 
 ## Campaign cinematic infrastructure
 
-Separate branch feature/campaign-cinematic-infrastructure: reusable opt-in cue registry, native captions/skip, bounded safe live-zone camera, motion/accessibility and checkpoint/input restoration. Optional format-2 presentation history only. Narrative lead independently owns cue content and mission hooks. [API and exact verification](docs/CAMPAIGN_CINEMATICS.md). Historical prologue untouched. No merge/deploy.
+Separate branch feature/campaign-cinematic-infrastructure: reusable opt-in cue registry, native captions/skip, bounded safe live-zone camera, motion/accessibility and checkpoint/input restoration. Optional format-2 presentation history only. Narrative lead independently owns cue content and mission hooks. [API and exact verification](docs/CAMPAIGN_CINEMATICS.md). Historical prologue untouched. Frozen #87 is reconciled to main `07cf3e0`; final 47/47 Tier 1 passed (78.886s), including asynchronous pointer capture recovery. The remaining browser/device and authored cue checks are documented; root owns reconciliation with later parallel branches. No merge/deploy.
 
 ## Five-world galactic narrative and roadmap integration
 
 Owner-approved independent `feature/galactic-campaign-integration`, based on merged `f9e8b50`. **Documentation only**, no game changes, merges or deployment authorized by this workstream. [Preserved owner amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) authorizes milestone 10A/B/C parallel local planets; [galactic lore](docs/lore/GALACTIC.md) and [six-campaign outlines/matrix](docs/GALACTIC_CAMPAIGNS.md) distinguish established Veyra/Kharuun facts, worker proposals and future cross-campaign contract. The Convergence has a proposed five-act design, five durable political resolutions and explicit neutral/withheld/old-save fallbacks, **no implementation**. Keep each local campaign independent and every open Hush mystery open. No release acceptance implied. The following release and workstream checkpoints are historical; production last verified at `939ac7d`, later rate-limited. Dedicated local workers `feature/elyndra-development`, `feature/chandra-development`, `feature/habes-development` must reconcile precise IDs, local choice/completion keys, proposed names, shared imports and save tests with this plan; they can continue independently and merge only when authorized. Prioritize local playable vertical slices, Kharuun Acts 4–5/remaining regions, shared travel and state validation, then full planetary completion and finally authorized Convergence implementation.
+
+## Chandra civic planet
+
+Owner-authorized independent fourth-planet branch `feature/chandra-development`, reconciled with main `f9e8b50`. Playable Votive Capital, independent political acts, shared transport/commerce/save interfaces, Parallax diplomatic orbit. [Chandra design, evidence and open scope](docs/CHANDRA.md). Canon reconciliation remains with parallel lead; no Hush reveal, merge, or deploy. Browser and physical budgets are pending.
 
 ## Approved four-PR release checkpoint (#79–#82)
 

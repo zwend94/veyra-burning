@@ -34,4 +34,11 @@ playing=true;I.returnCinematicPointer(true);assert.equal(requests,0);
 events.pointerlockchange();assert.equal(requests,1);assert.equal(I.hit('menu'),false);
 doc.pointerLockElement=canvas;events.pointerlockchange();doc.pointerLockElement=null;events.pointerlockchange();
 assert.equal(I.hit('menu'),true,'ordinary pointer unlock still opens pause');
+// A request made just before the cue can finish after its modal opens.
+playing=false; requests=0; assert.equal(doc.pointerLockElement,null);
+assert.equal(I.releaseCinematicPointer(),false);
+doc.pointerLockElement=canvas; events.pointerlockchange();
+assert.equal(doc.pointerLockElement,null,'late lock must immediately release while cinematic owns input');
+playing=true; I.returnCinematicPointer(false); events.pointerlockchange();
+assert.equal(I.hit('menu'),false); assert.equal(requests,0,'prior unlocked state does not acquire lock');
 console.log('ok    cinematic late unlock/return, ordinary unlock pause edge, aim remapping, conflict rejection, keyup, blur, menu isolation, flight isolation and mouse source');

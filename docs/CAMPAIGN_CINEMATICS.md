@@ -48,7 +48,7 @@ Use stable IDs on milestones already committed and ordinary opt-in conversations
 
 ## Integration and device acceptance
 
-js/campaign-cinematics.js owns cue registry/lifecycle, a separate temporary camera and bounded rail. js/cinematic-state.js owns pure optional state. Main freezes normal simulation and renders one camera using existing scene/renderer; no additional models, targets, or imported audio files. UI extends existing native cinematic caption/skip with optional reason and dismissal hooks; historical caller unchanged. Intentional pointer unlock suppresses only the delayed synthetic Pause edge; ordinary unlock still pauses.
+js/campaign-cinematics.js owns cue registry/lifecycle, a separate temporary camera and bounded rail. js/cinematic-state.js owns pure optional state. Main freezes normal simulation and renders one camera using existing scene/renderer; no additional models, targets, or imported audio files. UI extends existing native cinematic caption/skip with optional reason and dismissal hooks; historical caller unchanged. Intentional pointer unlock suppresses only the delayed synthetic Pause edge; ordinary unlock still pauses. A capture requested before the cinematic but delivered during it is immediately released without Pause. Previous unlocked state remains unlocked.
 
 Run:
 
@@ -59,4 +59,4 @@ Run:
     VB_HARDWARE=1 node tests/budget.cjs phone
     VB_HARDWARE=1 node tests/budget.cjs desktop
 
-The browser fixture registers a test-only cue in normal Halden after the existing tutorial skip, not a new mission. On real devices verify opt-in labels, portrait/landscape captions, keyboard/gamepad focus and skip, static reduced-motion view, camera clipping, frozen timer/mission/player, prior input/pointer restoration, seen history through Continue, historical prologue gameplay and lack of rewards/progression. No actual browser/hardware evidence was obtained here. The narrative branch must verify each authored cue against the physical route and reveal checkpoint; do not infer browser acceptance from pure controller tests.
+The browser fixture registers a test-only cue in normal Halden after the existing tutorial skip, not a new mission. On real devices verify opt-in labels, portrait/landscape captions, keyboard/gamepad focus and skip, static reduced-motion view, camera clipping, frozen timer/mission/player, prior input/pointer restoration, seen history through Continue, historical prologue gameplay and lack of rewards/progression. The frozen implementation on main `07cf3e0` passed final exact-code Tier 1 47/47 (78.886s) with no failures, incomplete jobs, timeouts or baseline changes. No actual browser/hardware evidence was obtained here. The narrative branch must verify each authored cue against the physical route and reveal checkpoint; do not infer browser acceptance from pure controller tests.
