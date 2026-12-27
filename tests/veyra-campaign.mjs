@@ -364,3 +364,20 @@ for (const kit of ['traffic', 'tuner']) {
   assert.match(M.objective().text, /route from Tamsin/);
   console.log('ok   Odessa '+kit+' kit survives reload and booth hold clears patrol');
 }
+
+for (const alert of [false, true]) {
+  reset(); G.story = 6; G.flags = {watchAlert:alert}; G.zone = 'space'; here = 'meridian';
+  M.start(2); me.copy(M.markers()[0].pos); M.update(.1);
+  assert.equal(G.ents.length, alert ? 8 : 10);
+  M.update(.1);
+  const lift = handles.findLast(h => h.label === 'Plant charge');
+  assert.ok(lift.footOnly); lift.f(); chooseTop([/Hold the lift/]); M.update(.1);
+  assert.equal(M.objective().sub, alert ? '1:20' : '1:15');
+  assert.equal(M.step(), 2);
+  G.story = 7; M.start(0); M.talkTo('varro');
+  while (dialog) chooseTop([/Save two/]);
+  M.update(.1); reload();
+  assert.equal(G.flags.watchReserve, true);
+  assert.match(M.objective().text, /Dominion screen/);
+  console.log('ok   last lift, alert '+alert+', and reserve flight order');
+}

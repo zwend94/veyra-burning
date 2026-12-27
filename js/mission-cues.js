@@ -10,7 +10,7 @@ const va = s => s.flags?.arc?.valech;
 const kh = s => s.flags?.kharuun;
 const act = (s,n) => done(s,n) && vc(s)?.started === 1;
 const row = (id, zone, npc, title, gate, lines, scenic = false) => ({ id, zone, npc: Array.isArray(npc) ? npc : [npc], title, gate, lines, scenic });
-const v = (id,npc,title,n,lines,scenic=false) => row('veyra.act1.'+id, npc==='varro'||npc==='deke'?'space':'city', npc,title,s=>done(s,n),lines,scenic);
+const v = (id,npc,title,n,lines,scenic=false,earned=()=>true) => row('veyra.act1.'+id, npc==='varro'||npc==='deke'?'space':'city', npc,title,s=>done(s,n)&&earned(s),lines,scenic);
 const a = (id,npc,title,n,gate,lines,scenic=false) => row('veyra.'+id,'city',npc,title,s=>act(s,n)&&gate(s),lines,scenic);
 const u = (id,npc,title,n,gate,lines) => row('veyra.ug.'+id,'city',npc,title,s=>ug(s,n)&&gate(s),lines);
 const c = (speaker, line) => ({ who:speaker,line });
@@ -24,6 +24,8 @@ const CUES = [
   v('05.cargo','moth','One copy',6,[c('The Sump','Cargo can be put in a locker. A name on a page has a longer journey.'),c('Moth','The code is here. For once do not ask whether I bought the person who wrote it. I did not.')]),
   v('06.departure','varro','A long way home',7,[c('Long Patience','The lights marking the old return lane are still burning. A crew walks its deck with a list of the people due back.'),c('Varro','The best report says the crew is home. All the other columns can wait a moment.')],true),
   v('07.aftermath','varro','The sky and the ground',8,[c('Long Patience','No iron shadow over the city. Below it, ladders and windows are still small points of light.'),c('Varro','We have the sky. The pumps below it do not run on a speech. Tomorrow someone will ask what we intend to do about that.')],true),
+  v('01.transmission','tamsin','The seventh glass',2,[c('Broken Compass','Brannik sets a seventh glass of water beside the six. He leaves the jug on the table.'),c('Tamsin','That one’s yours. You stayed long enough for every name to go through.')],true,s=>s.flags.watchBooth===true),
+  v('07.lift','varro','Going down',8,[c('Long Patience','The lift bell rings twice. The last shift spills out in borrowed shirts. Somebody has sewn the old brass lift button onto a cuff.'),c('Varro','They asked for your name. I said you’d tell them yourself. Go on. Your bread’s getting cold.')],true,s=>s.flags.watchLift===true),
   row('veyra.act1.valech','city','odessa','The unsigned receipt',s=>done(s,1)&&va(s)?.receipt===1,[c('Workshop dispatch','Dispatch entered. Receipt remains open.'),c('Odessa','A dispatcher can sign that something left a pad. They ought to wait for the other half before calling it a delivery.')]),
   a('calling.noise','vane','What the noise hides',9,s=>oneOf(s.flags?.hushQ,[1,2])&&oneOf(s.flags?.hush,[1,true])&&oneOf(s.flags?.blade,[1,true]),[c('A remembered place','Three echoes were heard at the Hollow. The stillblade was taken. A keeper at the Sump had asked to be heard.'),c('Vane','Keep what you actually heard separate from what you thought it meant.')]),
   a('calling.rooms','vane','Three quiet rooms',9,s=>s.flags?.hushQ===2&&s.flags?.keepsakes===3&&oneOf(s.flags?.hush,[1,true])&&oneOf(s.flags?.blade,[1,true]),[c('A remembered return','A reed whistle, a counting cord, a lamp key. Three ordinary keepsakes returned to the person who asked for them.'),c('Vane','Their owners mattered before their instruments did.')]),

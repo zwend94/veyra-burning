@@ -159,7 +159,7 @@ function step(text, o = {}) {
   if (o.onTalk) s.onTalk = () => o.onTalk(s);
   return s;
 }
-const talk = (id, text, pages, o = {}) => step(text, { talk: id, marker: () => npcMark(id), onTalk: s => converse(pages, () => { s.done = true; }), ...o });
+const talk = (id, text, pages, o = {}) => step(text, { talk: id, marker: () => npcMark(id), onTalk: s => converse(pages, () => { if (o.after) o.after(s); else s.done = true; }), ...o });
 const goTo = (text, mark, test, o = {}) => step(text, { marker: mark, tick: test, ...o });
 const board = (text, o = {}) => step(text, {
   marker: () => ({ zone: G.zone, pos: copy(G.vehicles.find(v => v.type === G.ship)?.pos || npcAt('odessa')), label: 'Your ship' }),
@@ -206,8 +206,8 @@ const interact = (text, { zone, at, label, r = 3, times = 1, ...o }) => step(tex
 });
 const escape = (text, secs, mark, test, why) => step(text, {
   hot: true, marker: mark,
-  tick: s => { if (s.t > secs) s.failed = why; return test(); },
-  sub: s => clock(secs - s.t),
+  tick: s => { if (s.t > secs()) s.failed = why; return test(); },
+  sub: s => clock(secs() - s.t),
 });
 const loseHeat = (text, o = {}) => step(text, { hot: true, tick: () => G.heat <= 0, sub: () => (G.hidden ? 'Out of sight. Stay hidden' : G.mode === 'foot' ? 'They can see you. Get round a corner' : 'They can see you. Run low, keep towers between you'), ...o });
 
@@ -383,7 +383,7 @@ const STORY = [
       },
       sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
-      ['Deke', () => G.flags.watchSaved === 3 ? 'All three made it. She ran down my ramp twice just to show her dad how.' : `${G.flags.watchSaved} of three made it. I keep the ramp down. I know what the instruments say.`, 'I’ll sit with you.', 'haulers'],
+      ['Deke', () => G.flags.watchSaved === 3 ? 'All three made it. She ran down my ramp twice just to show her dad how.' : ![1, 2].includes(G.flags.watchSaved) ? 'They’re still counting the arrivals. I’m keeping the ramp down.' : `${G.flags.watchSaved} of three made it. I keep the ramp down. I know what the instruments say.`, 'I’ll sit with you.', 'haulers'],
       ['Deke', 'Someone left a jar of pickles on the step. They used to pack those for the night shift.', 'Pass it over.']], { cp: true }),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
@@ -402,7 +402,7 @@ const STORY = [
     step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
       marker: () => ({ zone: 'city', pos: terminalPos(), label: 'Terminal' }),
       start: (s, b) => {
-        s.d.h = b.interact({ zone: 'city', pos: terminalPos(), label: 'Copy the access codes', r: 3, f() {
+        s.d.h = b.interact({ zone: 'city', pos: terminalPos(), footOnly: true, label: 'Copy the access codes', r: 3, f() {
           const covered = copies() >= 2;
           const extract = broadcast => {
             s.d.h.remove(); G.flags.watchAlert = broadcast;
@@ -448,30 +448,46 @@ const STORY = [
         }
         return G.api.playerPos().distanceTo(reactorPos()) < 14;
       } }),
-    interact('Plant the charge on the reactor', { hot: true, zone: 'space', label: 'Plant charge', r: 4, at: () => off(reactorPos(), 0, 0, 3) }),
-    escape('Get back to your ship and put 2500 m between you and the Meridian', 90,
+    step('Plant the charge on the reactor', { hot: true,
+      marker: () => ({ zone: 'space', pos: off(reactorPos(), 0, 0, 3), label: 'Plant charge' }),
+      start(s, b) {
+        const h = b.interact({ zone: 'space', footOnly: true, label: 'Plant charge', r: 4,
+          pos: off(reactorPos(), 0, 0, 3), f: () => dispatch(s, 'Night shift', 'Iron Meridian • last lift', 0,
+            G.flags.watchAlert === true ? 'We’re ready. Hold the lift for us and we can get the last crew to a tender. It will cost you ten seconds.' :
+              'Someone’s banging on the lift doors. Divert power and the crew can get out. You’ll have fifteen fewer seconds to get clear.', [
+              ['Run straight back.', '90 seconds', () => { h.remove(); G.flags.watchLift = false; }],
+              ['Hold the lift.', G.flags.watchAlert === true ? '80 seconds' : '75 seconds', () => { h.remove(); G.flags.watchLift = true; }],
+            ]) });
+      } }),
+    escape('Get back to your ship and put 2500 m between you and the Meridian',
+      () => G.flags.watchLift === true ? (G.flags.watchAlert === true ? 80 : 75) : 90,
       () => ({ zone: 'space', pos: off(posOf('meridian'), 0, 0, 2700), label: 'Safe distance' }),
-      () => flying() && G.api.playerPos().distanceTo(posOf('meridian')) >= 2500,
+      () => G.zone === 'space' && flying() && G.api.playerPos().distanceTo(posOf('meridian')) >= 2500,
       'The charge went off with you still too close.'),
   ], done: () => { G.flags.breached = true; G.api.radio('Varro', 'Her shields are glass now. Come home. We finish this.'); } },
   { title: 'Meridian Falls', reward: 10000, steps: () => [
     talk('varro', 'Stand with Varro before the last launch', [
       ['Varro', 'Your charge cracked her open. The core is bare. Every ship we own is fuelling.', 'Every ship?'],
-      ['Varro', 'Including the laundry shuttle.', 'Then it is serious.'],
+      ['Varro', () => G.flags.watchLift === true ? 'Including a tender full of engineers who say you held a lift for them. They’ve volunteered to fly recovery.' : 'Including the laundry shuttle. Our pilots are writing names on their cuffs in case we lose the records.', 'Who takes the first watch?'],
       ['Varro', 'If you would like to say something stirring, now is the time.', 'Win, and dinner is on me.'],
-      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.', 'launch']]),
+      ['Varro', 'They have never fought so hard for anything.', 'Nobody tell them about my budget.', 'launch']], {
+        after: s => dispatch(s, 'Varro', 'Final launch • wing orders', 0,
+          'Twelve Finches. We can put eight on the first line, or hold two more for the long flight to the core. I’ll tell Deke what you decide.', [
+            ['Lead with eight.', '8 on the line • 4 at the core', () => { G.flags.watchReserve = false; }],
+            ['Save two for the last leg.', '6 on the line • 6 at the core', () => { G.flags.watchReserve = true; }],
+          ]) }),
     kill('Break the Dominion screen', { cp: true, hot: true, zone: 'space', range: 2600, label: 'Battle line',
       at: () => off(posOf('meridian'), -400, 250, 2700),
       spawn: b => {
         open('meridian');
         const at = off(posOf('meridian'), -400, 250, 2700);
-        b.ships('finch', 'kindling', 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
-        G.api.radio('Deke', 'All wings, this is the one. Gerald says hello.');
+        b.ships('finch', 'kindling', G.flags.watchReserve === true ? 6 : 8, off(at, 0, 0, 500), { spread: 200, name: 'Finch' });
+        G.api.radio('Deke', 'First flight, with me. Reserve, wait for the core. Bring everybody home.');
         return [...b.ships('lancet', 'dominion', 8, off(at, -300, 0, 0), { spread: 250 }), ...b.ships('halberd', 'dominion', 3, off(at, 300, 40, 0), { spread: 200 })];
       } }),
     step('Destroy the exposed reactor core', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: copy(corePos()), label: 'Reactor core' }),
-      start: (s, b) => { open('meridian'); b.ships('finch', 'kindling', 4, off(posOf('meridian'), 0, 300, 800), { spread: 200, name: 'Finch' }); },
+      start: (s, b) => { open('meridian'); b.ships('finch', 'kindling', G.flags.watchReserve === true ? 6 : 4, off(posOf('meridian'), 0, 300, 800), { spread: 200, name: 'Finch' }); },
       tick: s => {
         const core = (cap('meridian')?.subs || []).filter(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`));
         if (cap('meridian')?.alive && (core.length ? !gone(core) : s.t < 45)) return false;
@@ -481,7 +497,7 @@ const STORY = [
     talk('varro', 'Return to Varro', [
       ['Varro', 'It is falling. Look at it. I rehearsed a speech for this.', 'Go ahead.'],
       ['Varro', 'I have forgotten all of it. Well done, pilot. Well done.', 'Is there food now?'],
-      ['Varro', 'The quartermaster found a crate of real bread.', 'Worth it.']]),
+      ['Varro', () => G.flags.watchLift === true ? 'The night shift baked bread in the galley. They kept the first loaf for the one who held the lift.' : 'The quartermaster found a crate of real bread. There’s a place for you beside the families from Lift Nine.', 'Worth it.']]),
   ], done: () => {
     G.flags.won = true;
     choose('Veyra Unbound', 'The end, and the morning after', `The Iron Meridian burned for two nights over Veyra, and the city came out on its balconies to watch. The relays went dark. The patrols went home, or went quiet, or asked Brannik for work. Marsh planted the lower beds again. ${HERO} ate an entire loaf, slept for a day, and woke to a list of jobs, because freedom turns out to need couriers. The sky is yours. Fly it.`, [{ t: 'Keep flying', f: later() }], true);
