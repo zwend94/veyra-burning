@@ -1,0 +1,202 @@
+// Actual mounted network, approved rail changes and deterministic traversal.
+import assert from "node:assert/strict";
+import { register } from 'node:module';
+const noop = () => {};
+class El {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
+    this.classList = { add: c => { if (!this.className.split(' ').includes(c)) this.className += ' ' + c; }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => on ? this.classList.add(c) : this.classList.remove(c), contains: c => this.className.split(' ').includes(c) }; }
+  appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
+  remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
+  set textContent(v) { this.children.forEach(c => c.parent = null); this.children = []; this._t = String(v); }
+  get textContent() { return this._t + this.children.map(c => c.textContent).join(' '); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k]; }
+  addEventListener(k, f) { (this.ls[k] ||= []).push(f); }
+  get isConnected() { let e = this; while (e.parent) e = e.parent; return e === doc.body || e === doc.uiRoot || e === doc.head; }
+  get offsetParent() { return this.isConnected ? this.parent : null; }
+  get clientWidth() { return 320; } get clientHeight() { return 200; }
+  all() { return this.children.flatMap(c => [c, ...c.all()]); }
+  querySelectorAll(sel) { const a = this.all(); if (sel === '[data-k]') return a.filter(e => e.dataset.k); return a.filter(e => e.tagName === 'BUTTON' && !e.disabled); }
+  contains(e) { return e === this || this.all().includes(e); }
+  focus() { doc.activeElement = this; this.onfocus?.(); }
+  click() { if (this.disabled) return; let stop = false; for (let e = this; e; e = e.parent) for (const f of e.ls.click || []) f({ target: this, stopPropagation: noop, preventDefault: noop }); this.onclick?.(); }
+  closest(s) { for (let e = this; e; e = e.parent) if (e.tagName === 'BUTTON') return e; return null; }
+  get firstChild() { return this.children[0]; } animate() {} getContext() { return null; } blur() {}
+}
+const doc = { activeElement: null, createElement: t => new El(t), head: new El('head'), body: new El('body'), uiRoot: new El('div'), addEventListener: noop, exitPointerLock: noop };
+doc.getElementById = id => doc.uiRoot;
+
+const root = new URL('../', import.meta.url);
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { if (s === 'three') return { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true }; return next(s, c); }`));
+const ctx = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : noop), set: (t, k, v) => { t[k] = v; return true; } });
+const ce = doc.createElement; doc.createElement = t => { const e = ce(t); if (t === 'canvas') e.getContext = ctx; return e; };
+globalThis.matchMedia = () => ({ matches: false, addEventListener: noop });
+globalThis.document = doc; globalThis.window = globalThis; const keys = []; globalThis.addEventListener = (k, f) => { if (k === 'keydown') keys.push(f); }; globalThis.removeEventListener = (k, f) => { const i = keys.indexOf(f); if (i >= 0) keys.splice(i, 1); };
+globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
+Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
+const imp = p => import(new URL('js/' + p, root));
+const {G,V3,THREE}=await imp('core.js'),W=await imp('world.js');
+const P=await imp('metro-plan.js'),M=await imp('metro.js');
+const {DISTRICTS,buildDistrict}=await imp('districts.js');
+const {surfaceCuts}=await imp('surface-rails.js');
+const N=await imp('surface-network.js'),{driveGround,makeGround,validGroundParking,groundFor}=await imp('ground.js');
+const {BAYS}=await imp('apron-transit.js'),{savedPlace}=await imp('universe.js');
+const {ui}=await imp('ui.js'),{liftDistrict}=await imp('liftmarks.js');
+const report={};
+
+// ---------------- the plan: clear streets, clear pads, level seams, usable ends
+const inStreet=(b,s)=>b.y0<P.DECK+3.4&&b.y1>P.DECK+.55&&b.x0<s.x1&&b.x1>s.x0&&b.z0<s.z1&&b.z1>s.z0;
+// the quarter's own perimeter rail is thin and lies on the block edge; streets stop at it
+const edgeRail=b=>b.y1-b.y0<1.15&&b.y0===P.DECK&&(b.x1-b.x0<.4||b.z1-b.z0<.4)&&(b.x0<P.BLOCK.x0+1||b.x1>P.BLOCK.x1-1||b.z0<P.BLOCK.z0+1||b.z1>P.BLOCK.z1-1);
+for(const s of P.STREETS)assert.deepEqual(P.BOXES.filter(b=>!edgeRail(b)&&inStreet(b,s)),[],'street is clear: '+s.name);
+for(const p of Object.values(P.PADS).flat().concat(P.COURT_PADS))
+  assert.ok(!P.BOXES.some(b=>b.y1>P.DECK+.3&&b.y0<P.DECK+30&&b.x0<p.x+15&&b.x1>p.x-15&&b.z0<p.z+15&&b.z1>p.z-15),'pad is clear '+p.x+','+p.z);
+for(const l of P.LIFTS)for(const p of [l.foot,l.head]){assert.ok(P.surfaceAt(...p),'lift end on a surface: '+l.id);assert.ok(P.standable(p[0],p[2],p[1]),'lift end is clear: '+l.id);}
+for(const m of P.MARKERS){assert.ok(P.surfaceAt(...m.p),'marker on a surface: '+m.id);assert.ok(P.standable(m.p[0],m.p[2],m.p[1]),'marker is clear: '+m.id);}
+for(const list of Object.values(P.METRO_NPCS))for(const n of list)assert.ok(P.standable(n.x,n.z,P.DECK+(n.y||0),.4),'person is not inside a wall: '+n.id);
+assert.equal(P.METRO_PLACES.length,3);
+// the Court is left where it was: nothing of the quarter is built on its deck
+const onCourt=p=>p.x+p.w/2>-1879&&p.x-p.w/2<-1641&&p.z+p.dz/2>-1559&&p.z-p.dz/2<-1321&&p.y<P.UPPER&&p.y+p.h>P.DECK+.3;
+assert.deepEqual(P.parts.filter(p=>p.solid&&onCourt(p)),[],'no quarter solid on the Court deck');
+// no other district's deck lies under the block
+for(const d of DISTRICTS){if(d.id==='court')continue;const x=(d.cx+.5)*320,z=(d.cz+.5)*320;
+  assert.ok(x+120<=P.BLOCK.x0||x-120>=P.BLOCK.x1||z+120<=P.BLOCK.z0||z-120>=P.BLOCK.z1,'no overlap with '+d.id);}
+
+// ---------------- the running modules, with the Court beside them
+G.zone='city';G.mode='foot';G.quality=2;G.vehicles=[];G.npcs={};G.handles=[];G.flags={};G.time=0;
+G.player={alive:true,pos:V3(),vel:V3(),body:{p:V3(),v:V3(),w:.35,h:1.8,ground:true},hp:40,maxHp:100,energy:50};
+let shop=null;
+G.api={placeAtPoint:(x,y,z)=>{G.player.body.p.set(x,y,z);G.player.pos.set(x,y+1.1,z);},shop:id=>{shop=id;},save(){}};
+const court={...DISTRICTS.find(d=>d.id==='court'),...buildDistrict(DISTRICTS.find(d=>d.id==='court'),{surfaceRoads:true}),x:-1760,z:-1440,zone:'city'};
+W.addProvider('city',(x,z,r,out)=>{if(Math.abs(court.x-x)<r+170&&Math.abs(court.z-z)<r+170)for(const b of court.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
+const places=M.buildMetroPlaces();M.setMetroCourt(court.boxes);N.ensureSurfaceRoads();
+G.places=[court,...places];
+assert.equal(surfaceCuts('court').length,8);
+for(const p of places){
+  assert.ok(p.nodes.length>100&&p.links.some(l=>l.length)&&p.people.length>0,'people can walk in '+p.id);
+  assert.equal(savedPlace(G.places,p.id,'city'),p,'a save made here reloads here');
+  assert.ok(Math.abs(W.groundAt(p.spots.spawn.x,P.DECK+.5,p.spots.spawn.z)-P.DECK)<.05,'spawn has floor: '+p.id);
+  assert.ok(!liftDistrict(p),'no underground lift waypoints up here');
+}
+
+// ---------------- streaming: one district group a frame, all released when far
+const centre=V3(-1600,182,-1280);
+for(let i=0;i<8;i++){G.time+=1;M.updateMetro(centre,1,2);}
+const near=M.metroStats();assert.equal(near.near,5);report.near=near;
+M.updateMetro(V3(20000,30,20000),1,2);assert.equal(M.metroStats().near,0,'detail is disposed when far');
+report.far=M.metroStats();assert.ok(report.far.triangles<near.triangles);
+for(let i=0;i<8;i++)M.updateMetro(centre,1,0);assert.equal(M.metroStats().near,5,'low quality builds the same collision and detail when close');
+
+// ---------------- walking
+const walkTo=(body,x,z,speed=6)=>{let n=0;for(;n<4000;n++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.4)return true;
+  body.v.set(dx/d*speed,body.ground?-.2:body.v.y-18*.05,dz/d*speed);W.moveBody(body,.05);}return false;};
+const walker=(x,y,z)=>({p:V3(x,y,z),v:V3(),w:.35,h:1.8,ground:true});
+// out through each of the Court's eight new openings
+for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,east=c.axis==='z',body=walker(east?-1652:mid,P.DECK,east?mid:-1332);
+  assert.ok(walkTo(body,east?-1628:mid,east?mid:-1308),'walked through the Court rail at '+mid);
+  assert.ok(Math.abs(body.p.y-P.DECK)<.1,'stayed on the deck');}
+const start={x:-1636,y:P.DECK,z:-1440};let walked=0,rides=0;
+// the two inner rooms have no route until the doors open
+for(const m of P.MARKERS)if(/meditation|training/.test(m.id)){
+  const to={x:m.p[0],y:m.p[1],z:m.p[2]};assert.equal(P.metroRoute(start,to),null,'sealed: '+m.id);
+  assert.match(M.metroDirections(V3(start.x,start.y+1.1,start.z),{id:m.id,...to}).steps[0],/sealed/);}
+G.flags.hush=true;
+for(const m of P.MARKERS){
+  const r=P.metroRoute(start,{x:m.p[0],y:m.p[1],z:m.p[2]});assert.ok(r,'there is a route to '+m.id);
+  let at=walker(start.x,start.y,start.z);
+  for(const leg of r.legs){
+    const y=P.SURFACES.find(s=>s.id===leg.surface).y,first=leg.pts[0];
+    if(Math.abs(at.p.y-y)>1||Math.hypot(at.p.x-first[0],at.p.z-first[1])>4){at=walker(first[0],y,first[1]);rides++;}
+    for(const [x,z] of leg.pts){assert.ok(walkTo(at,x,z),`walking to ${m.id} stopped at ${at.p.x.toFixed(1)},${at.p.y.toFixed(1)},${at.p.z.toFixed(1)} on ${leg.surface}`);walked++;}
+    assert.ok(Math.abs(at.p.y-y)<.6,'on the right level going to '+m.id+' '+at.p.y);
+  }
+  assert.ok(Math.hypot(at.p.x-m.p[0],at.p.z-m.p[2])<4,'arrived at '+m.id);
+}
+G.flags.hush=false;
+report.walk={markers:P.MARKERS.length,waypoints:walked,liftLegs:rides};
+assert.ok(M.metroDirections(V3(-1636,181.1,-1440),{x:P.MARKERS[0].p[0],y:P.MARKERS[0].p[1],z:P.MARKERS[0].p[2]})?.legs.length);
+assert.ok(M.metroMap(()=>'street').length===P.MARKERS.length&&M.metroRoadMap(()=>'street').length>P.STREETS.length);
+
+// ---------------- lifts, through their own prompts
+ui.fade=()=>Promise.resolve();
+M.updateMetro(centre,1,2);
+const lifts=G.handles.filter(h=>h.kind==='lift');assert.equal(lifts.length,P.LIFTS.length*2);
+for(const h of lifts){G.mode='foot';h.f();await Promise.resolve();await Promise.resolve();
+  const p=G.player.body.p;assert.ok(p.distanceTo(h.peer)<.01,'lift arrives: '+h.label);
+  assert.ok(Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.1,'and there is a floor: '+h.label+' '+W.groundAt(p.x,p.y+.3,p.z));}
+
+// ---------------- sealed doors, before and after the Hush
+for(const s of P.SEALS){
+  const wide=s.x1-s.x0>s.z1-s.z0,x=(s.x0+s.x1)/2,z=(s.z0+s.z1)/2,
+    from=wide?[x,z-4]:[x+4,z],to=wide?[x,z+4]:[x-4,z];
+  for(const hush of [false,true]){G.flags.hush=hush;const body=walker(from[0],P.DECK,from[1]);
+    for(let i=0;i<60;i++){const dx=to[0]-body.p.x,dz=to[1]-body.p.z,d=Math.hypot(dx,dz)||1;body.v.set(dx/d*4,-.2,dz/d*4);W.moveBody(body,.05);}
+    assert.equal(Math.hypot(body.p.x-to[0],body.p.z-to[1])<1,hush,`${s.id} door ${hush?'opens':'holds'}`);}
+}
+G.flags.hush=false;
+
+// ---------------- the Concord Line
+const seen=new Set();for(let t=0;t<P.TRAM_PERIOD;t+=.5){const s=P.tramState(t);if(s.at)seen.add(s.at.id);
+  const q=P.tramPoint(s.s);assert.ok(Number.isFinite(q.x)&&Number.isFinite(q.z));}
+assert.equal(seen.size,4);
+const boards=G.handles.filter(h=>/Concord Line|^$/.test(h.label));assert.ok(boards.length>=4);
+let time=0;while(P.tramState(time).at?.id!==P.TRAM_STOPS[0].id)time+=.25;
+const platform=st=>{const r=st.station.platform;return [(r.x0+r.x1)/2,(r.z0+r.z1)/2];};
+G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);
+  assert.ok(Math.abs(W.groundAt(x,P.TRANSIT+.3,z)-P.TRANSIT)<.05,'platform floor');
+  const h=G.handles.find(h=>h.pos.distanceTo(G.player.body.p)<1&&/^Board/.test(h.label));assert.ok(h,'boarding prompt');h.f();}
+assert.ok(M.riding());
+let frames=0;for(;frames<4000;frames++){G.time+=.05;M.metroRide();const s=P.tramState(G.time);if(s.at?.id===P.TRAM_STOPS[1].id)break;}
+assert.ok(M.riding()&&Math.hypot(G.player.body.p.x-P.tramPoint(P.tramState(G.time).s).x,G.player.body.p.z-P.tramPoint(P.tramState(G.time).s).z)<.1,'carried to the next stop');
+G.handles.find(h=>/^Get off/.test(h.label)).f();assert.ok(!M.riding());
+{const p=G.player.body.p,[x,z]=platform(P.TRAM_STOPS[1]);assert.ok(Math.hypot(p.x-x,p.z-z)<.1&&Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.05,'set down on the platform');}
+// leaving by any other means ends the ride
+G.time=time;{const [x,z]=platform(P.TRAM_STOPS[0]);G.api.placeAtPoint(x,P.TRANSIT,z);G.handles.find(h=>/^Board/.test(h.label)&&h.pos.distanceTo(G.player.body.p)<1).f();}
+G.api.placeAtPoint(-1440,P.DECK,-1440);M.metroRide();assert.ok(!M.riding());
+report.tram={period:+P.TRAM_PERIOD.toFixed(1),rideFrames:frames};
+
+// ---------------- driving: every street end to end, the skyway, the ramp, both ways
+const runabout=(x,y,z,yaw)=>{const v=makeGround('apron-runabout','city',V3(x,y+.74,z),yaw);v.parked=false;return v;};
+const drive=(points,name)=>{
+  const [a,b]=points,v=runabout(a[0],a[1],a[2],Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])));
+  let leg=1,frames=0;
+  for(;frames<20000&&leg<points.length;frames++){
+    const t=points[leg],dx=t[0]-v.pos.x,dz=t[2]-v.pos.z,d=Math.hypot(dx,dz);
+    if(d<3.5){leg++;continue;}
+    const f=V3(0,0,-1).applyQuaternion(v.q),cross=f.x*dz/d-f.z*dx/d,dot=(f.x*dx+f.z*dz)/d,steer=Math.max(-1,Math.min(1,Math.atan2(cross,dot)*1.5));
+    driveGround(v,.05,{steer,throttle:d<12||Math.abs(steer)>.3?.3:.8});
+  }
+  const end=v.pos.clone();v.group.removeFromParent();v.dispose?.();G.vehicles=G.vehicles.filter(o=>o!==v);
+  assert.equal(leg,points.length,`drove ${name}; stopped at ${end.toArray().map(n=>n.toFixed(1))} on leg ${leg}`);
+  return frames;
+};
+let driven=0;
+for(const s of P.STREETS){const along=s.x1-s.x0>s.z1-s.z0,cx=(s.x0+s.x1)/2,cz=(s.z0+s.z1)/2,
+  a=along?[s.x0+5,P.DECK,cz]:[cx,P.DECK,s.z0+5],b=along?[s.x1-5,P.DECK,cz]:[cx,P.DECK,s.z1-5];
+  driven+=drive([a,b],s.name);driven+=drive([b,a],s.name+' back');}
+// from inside the Court out into the quarter on its own streets
+for(const z of [-1416,-1464])driven+=drive([[-1668,P.DECK,z],[-1520,P.DECK,z]],'Court to quarter at '+z);
+for(const r of P.METRO_ROADS){const pts=r.points.map(p=>[...p]);driven+=drive(pts,r.from);driven+=drive([...pts].reverse(),r.from+' back');}
+report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
+const def=groundFor('city','apron-runabout');
+for(const bay of BAYS)if(bay.home.pos[0]<0){assert.ok(validGroundParking(def,'city',bay.home),'the Legation bay takes the runabout');assert.ok(P.standable(bay.counter[0]-1.2,bay.counter[2],bay.counter[1]),'and there is room to use its recall post');}
+assert.ok(validGroundParking(def,'city',{pos:[-1600,P.DECK+.74,-1200],yaw:0}),'parking in the quarter survives a save');
+
+// ---------------- air traffic climbs over, and nowhere else
+for(const y of [-300,-170,-75,105])assert.equal(P.liftLane(-1600,y,-1280),y);
+for(const y of [170,192])assert.ok(P.liftLane(-1600,y,-1280)>=P.LANE_CLEAR);
+assert.equal(P.liftLane(0,170,0),170);
+let worst=0,last=null;for(let x=-2400;x<=-800;x+=2){const y=P.liftLane(x,170,-1280);if(last!=null)worst=Math.max(worst,Math.abs(y-last));last=y;}
+assert.ok(worst<4,'the climb is gradual, not a jump: '+worst);
+
+// ---------------- release
+M.releaseMetro();assert.equal(M.metroStats().near,0);assert.ok(!M.riding());
+console.log(JSON.stringify(report));

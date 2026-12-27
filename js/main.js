@@ -49,6 +49,7 @@ import { createCelestialView } from './celestial-view.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
 import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections, urbanSurfacePlaces, urbanSurfaceAreas } from './surface-network.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
+import { buildMetroPlaces, setMetroCourt, updateMetro, releaseMetro, metroRide, metroMap, metroRoadMap, metroDirections } from './metro.js';
 import './veyra.js';
 import './kharuun.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
@@ -129,7 +130,9 @@ async function buildPlaces() {
   bootMsg('Fuelling the fleet in orbit'); await rest();
   for (const orbit of allOrbits()) orbit.init?.({ linkNodes });
   for (const planet of allPlanets()) if (planet.regions) G.places.push(...planet.regions());
-  for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name;
+  // last, so the seeded finds and loose things of every earlier place stay where they were
+  bootMsg('Convening the Assembly'); await rest(); G.places.push(...buildMetroPlaces()); setMetroCourt(G.places.find(p => p.id === 'court').boxes);
+  for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }
 
 function buildVeyraOrbit() {
@@ -147,7 +150,7 @@ function buildVeyraOrbit() {
 const place = id => findPlace(G.places, id, G.zone);
 // Where a craft waits for someone at this place: its own pad, or its home place's when it is underground and has none
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
-const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
+const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
 const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
@@ -176,6 +179,7 @@ G.api = {
   unlockCapital(id) { if (id !== 'meridian') return; G.flags.gensOpen = true; for (const s of caps[id].subs) if (s.type === 'gen') s.inv = false; },
   // can somebody stand within arm's reach of a point at chest height, level with it
   footing(q) { for (let i = 0; i < 9; i++) { const a = i * .785, d = i ? 1.6 : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = groundAt(x, q.y + .4, z); if (Math.abs(g - q.y + 1.1) < 2 && !solid(x, g + 1, z, .35, .8).length) return true; } return false; },
+  placeAtPoint: (x, y, z) => placePlayer(x, y, z, P.yaw),
   playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
   heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
   descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
@@ -228,7 +232,7 @@ const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, inver
 function setZone(z) {
   const changed = G.zone !== z;
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
@@ -480,13 +484,13 @@ function openMap() {
     ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: m.spot ? lay({y:at.y}) : lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
   }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
-  if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})));
+  if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})),...metroMap(y=>lay({y})));
   for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = far && (!prologue.active || q.id === 'kharuun') && !q.noTaxi && q.dist > (sp ? 2600 : 200); }
   const city = G.zone === 'city', conns = city ? connections(G.handles, placeAt) : [], g = graph(city ? [...conns, ...walkJoins(G.places, walkable)] : []), at = p => standing(G.zone, p, city ? placeAt(p) : null, G.places);
   const areas = city ? G.places.filter(p => p.zone === 'city' && !(p.under && p.y > INDOORS)).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), geo: placeGeo(p), row: !p.under, blurb: p.blurb, what: p.under ? 'Underground, reached on foot' : '' })) : [];
   if(city)areas.push(...urbanSurfaceAreas(y=>lay({y})));
   const enemies = !city || !G.joined ? [] : [...postMarkers().filter(m => m.kind === 'enemy').map(m => ({ x: m.pos.x, z: m.pos.z, y: m.pos.y, layer: at(m.pos).layer, label: m.label })), ...postList().filter(q => !q.taken && q.town !== pl?.id).map(q => ({ x: q.x, z: q.z, y: q.y, layer: lay(place(q.town) || { y: q.y }), label: 'Dominion post' }))];
-  const geo = { areas, conns, enemies, roads: city ? [...surfaceMap(y=>lay({y})),...(apron?.roads||[])] : [], towers: city ? (x0, z0, x1, z1) => towers(chunk, CH, x0, z0, x1, z1) : null,
+  const geo = { areas, conns, enemies, roads: city ? [...surfaceMap(y=>lay({y})),...(apron?.roads||[]),...metroRoadMap(y=>lay({y}))] : [], towers: city ? (x0, z0, x1, z1) => towers(chunk, CH, x0, z0, x1, z1) : null,
     doors: city ? G.places.filter(p => p.under && p.y > INDOORS && p.door).map(p => ({ x: p.door.front.x, z: p.door.front.z, y: p.door.front.y, layer: lay(p), label: p.name })) : [],
     ...surfaceChart?.geo,
     space: sp ? { ...chart?.geo, bodies: destinations.flatMap(d => d.body ? [d.body] : []) } : null,
@@ -495,7 +499,7 @@ function openMap() {
     alt: sp ? '' : `Alt ${Math.round(surfaceChart ? P.pos.y : me.y - CITY_FLOOR)} m`, mode: { foot: 'On foot', fly: vn ? `Flying the ${vn}` : 'Flying', drive: vn ? `Driving the ${vn}` : 'Driving', auto: 'Autopilot' }[G.mode] || 'On foot', modeId: G.mode };
   ui.map({ zone: G.zone, title: orbit?.chartTitle || orbit?.name || surface?.name, places: ps, here, geo, player: { x: me.x, z: me.z, y: me.y, layer: me.layer, heading: h, place: me.place?.id },
     markers: (prologue.active ? prologue.markers().map(m => ({ ...m, kind: 'story', zone: G.zone })) : local ? [local.marker?.()].filter(Boolean).map(m => ({ ...m, zone: G.zone, kind: 'job' })) : [...missions.markers(), ...(op ? [op] : [])].filter(m => m.zone === G.zone)).map((m, i, all) => { const q = at(m.pos); return { x: q.x, z: q.z, y: q.y, layer: q.layer, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) }; }),
-    route: q => apronDirections(me,q) || surfaceDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
+    route: q => apronDirections(me,q) || metroDirections(me,q) || surfaceDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
     onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
@@ -589,7 +593,7 @@ export function step(dt) {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
-    updatePlayer(dt); updateApronTransit(P.pos); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
+    updatePlayer(dt); metroRide(); updateApronTransit(P.pos); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it; if (hit('act') && it?.f) { audio.sfx('ui'); const k = nearKind(it); if (k && !prologue.active) coachDid(k); it.f(); }
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     if (!prologue.active) updateDeadWeight(dt);
@@ -600,7 +604,7 @@ export function step(dt) {
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
+  if (G.zone === 'city') { updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (!prologue.active) updateJourney();
   updateWeather(cam, P.vel, dt); updateFx(dt); farTick();

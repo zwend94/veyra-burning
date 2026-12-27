@@ -7,6 +7,7 @@ import { LOOKS } from './looks.js';
 import { urbanU } from './urban.js';
 import { orbitFor } from './universe.js';
 import { STAR } from './celestial.js';
+import { METRO_CELLS, liftLane } from './metro-plan.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -97,8 +98,8 @@ const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
 });
 
 // ------------------------------------------------------------ chunk generation
-// The extra entries clear the blocks over the Silt and the Undercroft (js/silt.js, js/deeps.js), which are not in DISTRICTS: adding them there would shift the skyline around them
-const cache = new Map(), detailCache = new Map(), BASE_CACHE_LIMIT = 1024, DETAIL_CACHE_LIMIT = 48, dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }].map(d => [d.cx + ',' + d.cz, d]));
+// The extra entries clear the blocks over the Silt, the Undercroft and the Dominion Quarter (js/silt.js, js/deeps.js, js/metro-plan.js), which are not in DISTRICTS
+const cache = new Map(), detailCache = new Map(), BASE_CACHE_LIMIT = 1024, DETAIL_CACHE_LIMIT = 48, dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }, ...METRO_CELLS].map(d => [d.cx + ',' + d.cz, d]));
 const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
 // Render detail is only used in the closest 21 cells at quality 2, and never
@@ -281,6 +282,7 @@ export function updateTraffic(p, dt) {
     const lane = c.a + K * Math.round((pk - c.a) / K), q = along + ((((c.s - along + S) % (2 * S)) + 2 * S) % (2 * S)) - S;
     const y = c.y + Math.sin(G.time * .6 + i) * .5;
     if (c.ax) c.p.set(q, y, lane * CH + c.off); else c.p.set(lane * CH + c.off, y, q);
+    c.p.y = liftLane(c.p.x, y, c.p.z); // the lanes climb over the Dominion Quarter
     // heading: models face -Z
     let cs, sn; if (c.ax) { cs = 0; sn = -c.dir; } else { cs = -c.dir; sn = 0; }
     e.fill(0, o, o + 16); e[o] = cs * CS; e[o + 2] = -sn * CS; e[o + 5] = CS; e[o + 8] = sn * CS; e[o + 10] = cs * CS; e[o + 12] = c.p.x; e[o + 13] = c.p.y; e[o + 14] = c.p.z; e[o + 15] = 1;

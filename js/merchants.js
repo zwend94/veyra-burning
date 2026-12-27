@@ -57,6 +57,13 @@ const orbit = { zone: 'space' };
 M('s_exchange_provisions','Exchange Provisions','food','anchorage','traders',1,250,'food drink',S('steam_bun:8 bitterleaf:6 black_fizz:8'),{keeper:'Meri Voss',spot:[1905,77.109375,981.5],services:['food']});
 M('s_glassway_provisions','Glassway Provisions','food','glass','traders',1,250,'food drink',S('steam_bun:8 glass_candy:6 night_coffee:4'),{keeper:'Glassway counter',spot:[1888,48.215625,-11.5],services:['food']});
 
+// The Dominion Quarter's counters (js/metro-plan.js COUNTERS)
+M('s_still_table','The Still Table','food','legation','traders',1.15,500,'food drink',S('saltroot_stew:6 compass_pie:5 sunfruit:4 culvert_tea:6'),{keeper:'Host Oren',spot:[-1489,180,-1137.2],services:['food']});
+M('s_envoy_tailor','Envoy Tailoring','boutique','legation','traders',1.25,3000,'collectible trinket apparel',S('look_vermilion soft_soles duster'),{keeper:'Tailor Ysolt',spot:[-1462,180,-1137.2]});
+M('s_nine_bells','Nine Bells Tea','food','legation','traders',1,300,'food drink',S('culvert_tea:12 bitterleaf:8 steam_bun:8 glass_candy:6'),{keeper:'Nine Bells counter',spot:[-1490,180,-1102.8],services:['food']});
+M('s_count_kiosk','Count Kiosk','food','concord','dominion',1.1,250,'food drink',S('steam_bun:8 black_fizz:8 night_coffee:6'),{keeper:'Kiosk clerk',spot:[-1626,180,-1389]});
+M('s_lamp_stall','Lamp Stall','food','tacet','traders',.95,200,'food drink',S('culvert_tea:8 bitterleaf:8 sunfruit:6'),{keeper:'Lamp seller',spot:[-1776,180,-1019]});
+
 // Halden
 M('odessa', 'Odessa\'s Repair Bay', 'mechanic', 'halden', 'kindling', 1, 1400, 'material component ship module', [...S('repair_kit:4 shield_cell:3 dock_resin:6 needle deflector plate_mod screen_mod cargo_net work_coat'), ...when({ rep: ['kindling', 15] }, 'aegis_coat')], { services: ['craft', 'upgrade', 'repair', 'hangar'] });
 M('brannik', 'The Broken Compass', 'food', 'halden', 'traders', 1, 250, 'food drink', S('compass_pie:6 steam_bun:8 dock_stout:10 black_fizz:10'), { services: ['food'] });

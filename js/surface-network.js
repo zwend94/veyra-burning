@@ -8,6 +8,7 @@ import {districtGroundPath} from './surface-path.js';
 import {urbanRoad,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
 import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './glassway-neighborhood.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
+import {METRO_ROADS,metroGround} from './metro-plan.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 // The surveyed Pier centreline crosses its live landing pad. Keep both
 // main road links and join them outside the pad, then walk along its clear
@@ -30,11 +31,14 @@ const plans=NETWORK_ROUTES.map(r=>{
   const plan=make(r.points),physical=make(physicalPoints(r));
   return {...r,plan,physical,support:makeRoadSupport(plan)};
 });
+// The Dominion Quarter's elevated road and service ramp use the same deck, rail,
+// mesh and support path as the district links.
+const metroPlans=METRO_ROADS.map(r=>{const plan=roadPlan(r.points,{halfWidth:r.width/2,maxStep:6});return {...r,plan,physical:plan,support:makeRoadSupport(plan)};});
 // The public overlook is a walk-only deck with matching end and side rails.
 const promenade=roadPlan([URBAN_RAMP.from,URBAN_RAMP.to,URBAN_RAMP.end],{halfWidth:URBAN_RAMP.width/2,maxStep:4});
 const terrace=roadPlan([GLASSWAY_RAMP.from,GLASSWAY_RAMP.to,GLASSWAY_RAMP.end],{halfWidth:GLASSWAY_RAMP.width/2,maxStep:4});
 const upperRoutes=[{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade},{from:'glassway-ramp',to:'glassway-terrace',pedestrian:true,plan:terrace,physical:terrace}];
-const urbanRoutes=[...plans,...upperRoutes];
+const urbanRoutes=[...plans,...metroPlans,...upperRoutes];
 export const urbanSurfacePlaces=layer=>[...urbanMap(layer),...glasswayMap(layer)];
 // Keep single-area export for existing consumers/tests and add aggregate.
 export const urbanSurfaceArea=urbanMapArea;
@@ -55,7 +59,7 @@ function railRuns(route,side){
   finish();return out;
 }
 export function surfaceRoadSupport(x,z,ceiling=Infinity){
-  let floor=-Infinity;for(const p of plans)if(!p.pedestrian)floor=Math.max(floor,p.support(x,z,ceiling));return floor;
+  let floor=-Infinity;for(const p of [...plans,...metroPlans])if(!p.pedestrian)floor=Math.max(floor,p.support(x,z,ceiling));return floor;
 }
 // Decks are already solid; only their actual street-level volumes are
 // drivable. Aircraft pad circles stay reserved for flight.
@@ -64,7 +68,7 @@ export function cityGroundSupport(x,z,ceiling=Infinity){
   // its footprint as drive support (including parking footprint probes).
   if(glasswayRampFootprint(x,z))return -Infinity;
   if(x>=URBAN_RAMP.from[0]-.2&&x<=URBAN_RAMP.end[0]+.2&&Math.abs(z-URBAN_RAMP.from[2])<=URBAN_RAMP.width/2+.2)return -Infinity;
-  let h=surfaceRoadSupport(x,z,ceiling);
+  let h=Math.max(surfaceRoadSupport(x,z,ceiling),metroGround(x,z,ceiling));
   for(const p of G.places){
     if(!SURFACE_IDS.includes(p.id)||p.id==='pier'||p.y>ceiling||Math.abs(x-p.x)>160||Math.abs(z-p.z)>160)continue;
     if(p.pads?.some(q=>Math.hypot(q.x-x,q.z-z)<16))continue;
@@ -155,7 +159,7 @@ export function updateSurfaceRoads(pos,quality=G.quality){
 export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
 export const surfaceRoadStats=()=>({routes:plans.length,batches:data.length,visible:data.filter(b=>b.active).length,meshes:liveMesh?1:0,triangles:(liveMesh?.geometry.attributes.position.count||0)/3,colliders:cleanup.length});
 export function surfaceMap(layerOf){
-  return [...plans.map(r=>({name:r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to,layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
+  return [...[...plans,...metroPlans].map(r=>({name:r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to,layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
 }
 // Use graph links for directions without drawing a straight line through a
 // district building. The Pier leg ends at the road junction for vehicles.

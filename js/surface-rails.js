@@ -1,7 +1,9 @@
 // Only the ten approved existing perimeter rail cuts. Collision matches the
 // exact surveyed original box; visual bars/posts clip to the same interval.
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
-const cuts=SURFACE_ROAD_PROPOSALS.flatMap(r=>r.cuts);
+import {COURT_CUTS} from './metro-plan.js';
+// The network's ten surveyed openings, then the Court's eight into the Dominion Quarter.
+const cuts=[...SURFACE_ROAD_PROPOSALS.flatMap(r=>r.cuts),...COURT_CUTS];
 export const surfaceCuts=id=>cuts.filter(c=>c.place===id);
 const E=1e-6,match=(a,b)=>['x0','x1','y0','y1','z0','z1'].every(k=>Math.abs(a[k]-b[k])<E);
 function split(box,cut){
@@ -10,16 +12,17 @@ function split(box,cut){
   const out=[];if(box[a]<cut.lo)out.push({...box,[b]:cut.lo});if(box[b]>cut.hi)out.push({...box,[a]:cut.hi});
   return out;
 }
+// A wall may carry more than one opening; an untouched box is returned as itself.
+const splitAll=(box,found)=>found.reduce((list,c)=>list.flatMap(b=>split(b,c)),[box]);
 export function cutRailCollider(box,openings){
-  const c=openings.find(c=>match(c.wall,box));return c?split(box,c):[box];
+  return splitAll(box,openings.filter(c=>match(c.wall,box)));
 }
 export function cutRailVisual(box,openings){
-  const cut=openings.find(c=>{
+  return splitAll(box,openings.filter(c=>{
     const w=c.wall,axis=c.axis,other=axis==='x'?'z':'x',a=axis+'0',b=axis+'1',o=other+'0',p=other+'1';
     // Low thin perimeter bars, posts and glow strips only; fascia, deck,
     // lamps, buildings and other dressing do not qualify.
     return box.y0>=w.y0-E&&box.y1<=w.y1+.15&&box[p]-box[o]<=.7&&
       box[o]>=w[o]-.25&&box[p]<=w[p]+.25&&box[a]>=w[a]-.25&&box[b]<=w[b]+.25&&box[a]<c.hi&&box[b]>c.lo;
-  });
-  return cut?split(box,cut):[box];
+  }));
 }
