@@ -50,8 +50,8 @@ run(async p=>{
   p.ok(await p.evaluate(()=>VB.G.mode==='drive'),'boarded through game input');
   const answer=await p.go(async ([points,touch])=>{
     let leg=1,n=0;
-    const stick=document.querySelector('#tl-stick'),box=stick.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
-    const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:x+s*46,clientY:y-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
+    const stick=touch?document.querySelector('#tl-stick'):null,box=touch?stick.getBoundingClientRect():null;
+    const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:box.x+box.width/2+s*46,clientY:box.y+box.height/2-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
     if(touch)send('touchstart',0,0);
     while(VB.G.mode==='drive'&&leg<points.length&&n++<24000){
       const v=VB.G.veh,target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,d=Math.hypot(dx,dz);
@@ -74,7 +74,7 @@ run(async p=>{
   await tap('map','KeyM');await p.evaluate(()=>VB.step(.03));await p.waitForTimeout(200);
   p.ok(await p.getByText('Your apron runabout',{exact:true}).count()>0,'map shows saved ground vehicle');
   if(routeId==='urban-exchange')p.ok(await p.getByText('Exchange overlook',{exact:true}).count()>0,'map exposes Phase I pedestrian overlook');await p.shot('surface-'+routeId+'-map');
-  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.getByRole('button',{name:'Continue',exact:true}).click();
   await p.waitForFunction(()=>VB.G.mode==='foot',null,{polling:100,timeout:5000});
   const saved=await p.evaluate(()=>VB.G.flags.veyra?.ground?.['apron-runabout']?.park);
