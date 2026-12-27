@@ -834,3 +834,16 @@ Habes second checkpoint: `node tests/habes.mjs` passes actual shared moveBody tr
 ## "Cast and models" button on the title screen (2026-12-27 UTC)
 
 Branch `feature/cast-and-models-button`, from main `13e6c06`. The title menu opens `asset-showroom.html?scene=cast` in a frame over the title; "Back to the game" or Escape removes it, and the game's frame loop pauses while it is open. `node tests/title-models.cjs` and `node tests/title-models.cjs phone` (software WebGL, 960x540 and 375x553) passed: the cast set loads with no fallback and is drawn, the game clock stays still while covered, closing returns to the title, no page errors. `node tests/onboarding.cjs phone` passed. `node tests/suite.cjs --tier=1 node- --json` 53/53. The full browser suite and a physical phone were not run. Not deployed.
+
+## Audit coverage index
+
+[Defect register and release gates](docs/INDEPENDENT_AUDIT_FINDINGS.md)
+
+## Hosted development test protocol
+
+- **OpenAI products, including ChatGPT and Codex.** Use the [ChatGPT-hosted development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for hosted browser testing. Always keep the site synchronized with GitHub `main`. Reload before each session and verify the served commit against GitHub.
+- **Claude.** Use the [private Claude artifact](https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH) for hosted browser testing. Always keep the artifact synchronized with GitHub `main`. A Git push does not update the artifact. Follow the artifact publishing instructions in [CLAUDE.md](CLAUDE.md#publishing) and verify its source commit before each session.
+
+If either environment is stale or its revision cannot be verified, resolve synchronization before proceeding or record the blocker. Confirm authenticated access, WebGL rendering and actual asset loads before gameplay. Record the loaded SHA, input profile, screenshots, console errors and reproduction steps. Use local branch environments for unmerged changes and retain the established test tiers and acceptance criteria. Vercel production requires explicit release authorization.
+
+**Access check blocked.** The Cloud browser failed to initialize with `the gaas-browser node_repl sandbox cannot be disabled`. A separate unauthenticated HTTP request to the site's root returned 401. GitHub main resolved to `488d5555259f9df4114398c762fb804e06e270d0`. The served revision, authenticated access, WebGL, asset loading and gameplay remain unverified. No browser screenshot or game console evidence was available from this attempt.

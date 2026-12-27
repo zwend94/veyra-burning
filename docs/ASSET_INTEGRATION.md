@@ -121,3 +121,7 @@ See [modular Zenith and metro kit](MODULAR_ZENITH_METROPOLIS_ASSETS.md) for the 
 ### Further planet workers
 
 Five-world development uses this one library. Existing #77 finite load and scene-lifetime limits and #79 modular kit are merged on main `f9e8b50`. New worlds use separate original visual registry modules, namespaced IDs and native geometry fallback; no duplicated GLBs or unbounded per-world leases. Read [Art Bible planetary proposals](ART_BIBLE.md#17-five-world-visual-identity-owner-scope-2026-12-27-proposals) before new visual design. Original Elyndra research and habitat, Chandra public civic/passenger, Habes garden and hospitality assets may expand after local workers identify concrete gaps. Shared showrooms are not physical hardware acceptance.
+
+## Independent placement verification
+
+[Asset lifetime and browser findings](INDEPENDENT_AUDIT_FINDINGS.md#defect-register)

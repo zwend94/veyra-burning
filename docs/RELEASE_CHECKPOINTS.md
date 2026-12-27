@@ -42,3 +42,7 @@ Owner merged design-only PR #62; current main and production are `f148f45e54dda8
 ## Current production rollback reference after #64 and #61
 
 Owner merged asset library #64 (105053e) and fleet/orbit #61 (`47215c49fb203c485930f9938ed028a736401171`). Current Vercel production deployment `dpl_BJwPGsuc2HXT4r3BHwPzpYk3gS6m` READY with public alias. Reconcile #59 onto this commit; rollback only with future owner authorization if a release is actually performed. Production availability does not prove hardware gameplay acceptance.
+
+## Latest independently observed production checkpoint
+
+[Audit production and release status](INDEPENDENT_AUDIT_FINDINGS.md#open-work-and-production)
