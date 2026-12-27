@@ -838,3 +838,9 @@ Branch `feature/cast-and-models-button`, from main `13e6c06`. The title menu ope
 ## Audit coverage index
 
 [Defect register and release gates](docs/INDEPENDENT_AUDIT_FINDINGS.md)
+
+## Hosted development test protocol
+
+Use [the ChatGPT-hosted development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for browser acceptance of GitHub main. Before each session, compare the revision served after reload with the authoritative GitHub main SHA. Confirm authenticated access, WebGL rendering and actual asset loads before gameplay. Record the loaded SHA, input profile, screenshots, console errors and reproduction steps. Use local branch environments for unmerged changes and retain the established test tiers and acceptance criteria. Vercel production requires explicit release authorization.
+
+**Access check blocked.** The Cloud browser failed to initialize with `the gaas-browser node_repl sandbox cannot be disabled`. A separate unauthenticated HTTP request to the site's root returned 401. GitHub main resolved to `488d5555259f9df4114398c762fb804e06e270d0`. The served revision, authenticated access, WebGL, asset loading and gameplay remain unverified. No browser screenshot or game console evidence was available from this attempt.
