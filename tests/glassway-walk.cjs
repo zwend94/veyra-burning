@@ -1,7 +1,9 @@
-// Named Phase I checkpoint; link, shop and overlook use ordinary keyboard input.
+// Named Phase I checkpoint; link, shop and overlook use ordinary keyboard/touch input.
 // VB_HARDWARE=1 node tests/glassway-walk.cjs
-const {run}=require('./lib.cjs');
+const {run}=require('./lib.cjs'),path=require('node:path');
+const touch=process.argv[2]==='touch';
 run(async p=>{
+  if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
   await p.go(async()=>{
     VB.spawnAt('anchorage');const {placePlayer}=await import('/js/player.js');
     placePlayer(1920,48,0,Math.PI);B.sim(.3);
@@ -25,13 +27,27 @@ run(async p=>{
   await p.evaluate(()=>{B.tap('KeyE');B.sim(.2);});
   await p.waitForTimeout(300);
   p.ok(await p.getByText('Glassway Provisions',{exact:true}).count()>0,'existing commerce opens at new stall');
-  await p.shot('glassway-shop');await p.evaluate(()=>{B.tap('Escape');B.sim(.2);});
+  await p.shot('glassway-shop'+(touch?'-touch':''));
+  if(touch)await p.getByRole('button',{name:'Close',exact:true}).tap();else await p.evaluate(()=>{B.tap('Escape');B.sim(.2);});
+  await p.sim(.2);
   const exit=()=>p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayExit(VB.P.pos);});
+  await travel(await exit());
+  const hatch=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:supper'));});
+  const use=async(pattern,expected)=>{
+    p.ok(pattern.test(await p.evaluate(()=>B.prompt())), 'on-foot prompt '+pattern);
+    await p.evaluate(()=>{B.tap('KeyE');B.sim(.25);});
+    p.ok(await p.evaluate(()=>VB.G.flags.glasswaySupper)===expected,'supper call '+expected);
+  };
+  await travel(hatch);
+  await use(/Answer the supper bell/i,'ready');await p.shot('glassway-hatch'+(touch?'-touch':''));
   await travel(await exit());
   const route=await p.evaluate(async()=>{const u=await import('/js/glassway-neighborhood.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:terrace'));});
   await travel(route);
   const pos=await p.evaluate(()=>VB.P.pos.toArray());
   p.ok(pos[1]>52&&pos[2]< -30,'player reached second elevation');
-  await p.shot('glassway-terrace');await travel(await exit());
+  await use(/Call the market porters/i,'market');
+  await p.shot('glassway-terrace'+(touch?'-touch':''));await travel(await exit());
   const at=await p.evaluate(()=>VB.P.pos.toArray());p.ok(Math.hypot(at[0]-1920,at[2])<2&&Math.abs(at[1]-49.1)<.7,'returned through open ramp end to crossroads');
-},{}).catch(e=>{console.error(e);process.exitCode=1;});
+  await travel(hatch);await use(/Visit the night cook/i,'market');await p.shot('glassway-thanks'+(touch?'-touch':''));
+  if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&r.used.act>=4&&!Object.values(r.blocked).some(Boolean),'real touch stick and interaction controls '+JSON.stringify(r));}
+},touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
