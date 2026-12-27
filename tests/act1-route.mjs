@@ -8,17 +8,17 @@ Object.assign(globalThis,{document:any(),window:globalThis,localStorage:{getItem
 const {G,V3}=await import('../js/core.js'),{missions:M}=await import('../js/missions.js'),{ui}=await import('../js/ui.js');
 const S=await import('../js/act1-state.js'),R=await import('../js/rpg.js'),Rel=await import('../js/relations.js');
 const {upgrade,stow,unstow}=await import('../js/saves.js'),{journalLoad,journalSave,unlocked}=await import('../js/journal.js');
-let pending,handles,here,autosaves; const me=V3(),player={pos:me,camYaw:0,focusMax:60,focus:0,alive:true,pushCd:0,pullCd:0};
+let pending,handles,here,autosaves,foes; const me=V3(),player={pos:me,camYaw:0,focusMax:60,focus:0,alive:true,pushCd:0,pullCd:0};
 const sites=new Map(), people=new Map();
 function site(id){
-  if(!sites.has(id)){const x=100*(sites.size+1),pos=V3(x,0,0);const spots=new Proxy({spawn:pos,awakeningStand:V3(x,0,0),awakeningBowl:V3(x,0,-3)}, {get(t,k){return t[k]||pos;}});sites.set(id,{id,pos,spots,nodes:[[x,0,0],[x+5,0,0]],links:[[1],[0]]});}
+  if(!sites.has(id)){const x=100*(sites.size+1),pos=V3(x,0,0);const spots=new Proxy({spawn:pos,awakeningStand:V3(x,0,0),awakeningBowl:V3(x,0,-3),act1Training:V3(x,0,-3),act1Bowl:V3(x+10,0,-3),act1Archive:V3(x+15,0,0)}, {get(t,k){return t[k]||pos;}});sites.set(id,{id,pos,spots,nodes:[[x,0,0],[x+5,0,0]],links:[[1],[0]]});}
   return sites.get(id);
 }
 function person(id){if(!people.has(id))people.set(id,site({marsh:'canopy',varro:'patience',tamsin:'halden',brannik:'halden'}[id]||id).pos.clone());return people.get(id).clone();}
 ui.choose=o=>{pending=o;};ui.isOpen=()=>!!pending;ui.toast=ui.radio=ui.banner=noop;ui.bundle=f=>f();
 const api={place:site,npcPos:person,playerPos:()=>me.clone(),onFoot:()=>G.mode==='foot',dockedAt:()=>here,save:()=>autosaves++,touch:()=>false,radio:noop,clearHeat:noop,capital:()=>null,
   interact(o){const h={...o,remove(){h.removed=true;}};handles.push(h);return h;},
-  spawnTroops:()=>[],spawnShips:()=>[],removeEnts:noop};
+  spawnTroops(look,faction,pts,o){const made=pts.map(pos=>({look,faction,pos,alive:true,hull:100,hullMax:100,duel:{},role:o.act1Role}));foes.push(...made);return made;},spawnShips:()=>[],removeEnts(list){for(const e of list){if(e.alive)e.removed=true;e.alive=false;}}};
 G.api=new Proxy(api,{get:(t,k)=>Object.hasOwn(t,k)?t[k]:()=>null});
 const snapshot=()=>upgrade(JSON.parse(JSON.stringify(stow({v:2,story:G.story,step:M.step(),hstep:M.hushStep(),flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:journalSave()}}))),{kestrel:{}});
 function reload(){
@@ -26,7 +26,7 @@ function reload(){
 }
 function reset(story,flags={},at=0,saved=true){
   Object.assign(G,{flags,story,zone:story===2?'space':'city',mode:'foot',credits:0,rep:0,heat:0,joined:false,cargo:{},mods:[],fleet:{},ship:'kestrel',ents:[],vehicles:[],npcs:{},handles:[],player});
-  here=null;me.set(0,0,0);Object.assign(player,{camYaw:0,focus:0,pushCd:0,pullCd:0,alive:true});R.rpgLoad(undefined);journalLoad(undefined);pending=null;handles=[];autosaves=0;
+  here=null;foes=[];me.set(0,0,0);Object.assign(player,{camYaw:0,focus:0,pushCd:0,pullCd:0,alive:true});R.rpgLoad(undefined);journalLoad(undefined);pending=null;handles=[];autosaves=0;
   M.start(at,saved?{step:at}:undefined);
 }
 const talk=(choice,max=25)=>{for(let i=0;pending&&i<max;i++){const d=pending;pending=null;const o=(choice&&d.opts.find(o=>choice.test(o.t)))||d.opts[0];assert.ok(o);o.f?.();}};
@@ -74,4 +74,25 @@ check('damaged optional route records neither infer a power nor change other sav
   assert.equal(S.cleanAct1({route:0}),null);
   const s=upgrade({v:2,story:0,step:3,flags:{act1:{route:1,awake:1,firstPush:1,awakeningStep:99,mentor:'bogus',junk:1},ibbForm:'torn'}},{kestrel:{}});
   assert.equal(s.flags.ibbForm,'torn');assert.equal(s.flags.act1.awakeningStep,1);assert.equal(s.flags.act1.awake,undefined);assert.equal(s.flags.act1.firstPush,undefined);assert.equal(s.flags.act1.junk,undefined);
+});
+
+check('Dominion Hunter is a local deck encounter, cannot clear by departing, and pays legacy chapter once',()=>{
+  reset(3,{act1:{route:1},hush:1,blade:1},2,true);G.zone='space';here='patience';
+  M.talkTo('deke');talk();M.update(.1);assert.match(M.objective().text,/Sera Renn/);
+  me.copy(marker().pos);G.mode='fly';M.update(.1);assert.equal(foes.length,0);
+  G.mode='foot';M.update(.1);assert.equal(foes[0].role,'examiner');
+  here=null;M.update(.1);assert.equal(G.story,3);assert.equal(foes[0].removed,true);
+  here='patience';M.update(.1);assert.equal(foes.length,2);
+  foes[1].alive=false;M.update(.1);assert.equal(G.story,4);assert.equal(G.flags.act1.hunter,1);assert.equal(G.credits,900);
+});
+check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts and archive choice',()=>{
+  reset(4,{act1:{route:1,hunter:1},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
+  assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');talk();M.update(.1);
+  assert.equal(G.flags.act1.sanctuaryStep,2);me.copy(marker().pos).add(V3(0,0,3));player.camYaw=0;player.pushCd=1.1;M.update(.1);
+  assert.equal(G.flags.act1.sanctuaryPush,1);assert.equal(G.flags.act1.sanctuaryStep,3);
+  reload();me.copy(marker().pos).add(V3(0,0,3));player.focus=24;player.pullCd=.3;M.update(.1);assert.equal(G.flags.act1.sanctuaryPull,undefined);
+  player.pullCd=0;M.update(.1);player.focus=60;player.pullCd=.3;M.update(.1);
+  assert.equal(player.focus,35);assert.equal(G.flags.act1.sanctuaryPull,1);assert.equal(G.flags.act1.sanctuaryStep,4);
+  me.copy(marker().pos);M.update(.1);act('Decide');talk(/Share both readings/);M.update(.1);
+  assert.equal(G.story,5);assert.equal(G.flags.act1.sanctuary,'shared');assert.equal(Rel.value('ilse'),8);assert.equal(G.credits,1200);
 });

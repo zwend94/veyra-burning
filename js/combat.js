@@ -11,6 +11,7 @@ import { ui } from './ui.js';
 import { RADIO } from './lines.js';
 import { guardBolt, guardStrike, BLADE_SLOT } from './melee.js';
 import * as Hunter from './silencer.js';
+import { ACT1_DUELISTS } from './act1-canon.js';
 import { addXp, XP, lootKill, lean, stand, rpgState } from './rpg.js';
 import { bump, unlock } from './journal.js';
 import { personOnRay, eachPerson, others } from './crowd.js';
@@ -176,12 +177,13 @@ function buildWisp(col) {
 }
 export function spawnTroops(looks, faction, at, o = {}) {
   return at.map((p, i) => {
-    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : look === 'duelist' ? Hunter.partner(o.rank) : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, silencer: Hunter.HP, duelist: Hunter.RANKS[o.rank | 0].hp }[look] || 65;
+    const named = ACT1_DUELISTS[o.act1Role];
+    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : look === 'duelist' ? (named?.look || Hunter.partner(o.rank)) : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, silencer: Hunter.HP, duelist: named?.hp || Hunter.RANKS[o.rank | 0].hp }[look] || 65;
     const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard', silencer: 'Silencer' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (o.escort && faction === 'kindling') { e.escort = true; e.name = look === 'rebel' ? 'Kindling escort' : look[0].toUpperCase() + look.slice(1); }
-    if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; }
+    if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; if (look==='duelist' && named) { Object.assign(e.duel, {col:named.col,dmg:named.dmg,guard:named.guard,slow:named.slow}); e.name=named.name; } }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }

@@ -6,8 +6,10 @@ import * as R from './rpg.js';
 import * as Rel from './relations.js';
 import { note, unlock } from './journal.js';
 import { revisedAct1, act1NeedsBlade } from './act1-state.js';
+import { ACT1_DUELISTS } from './act1-canon.js';
 
 Rel.registerContact('tollo', 'Tollo', 'Veyra');
+Rel.registerContact('ilse', 'Keeper Ilse', 'Veyra');
 
 const state = () => G.flags.act1;
 const lesson = choice => {
@@ -82,6 +84,50 @@ export function createAct1(H) {
       }
     });
   }
+  // Keep an encounter tied to the actual deck, not a nearby exterior
+  // coordinates. Despawning, departing or dying never counts as victory.
+  function dockDuel(role, place, key, flag, lead, ending) {
+    const def = ACT1_DUELISTS[role], target=()=>G.api.place(place)?.spots?.[key];
+    const near=r=>G.zone==='space' && G.api.onFoot() && G.api.dockedAt()===place && target() && G.api.playerPos().distanceTo(target())<r;
+    const k=step('Face '+def.name, {
+      cp:true,hot:true,
+      marker:()=>({zone:'space',pos:(G.api.dockedAt()===place && target()) || G.api.place(place)?.pos || G.api.playerPos(),label:def.name}),
+      sub:s=>s.d.foe?.alive?(s.d.second?'Second stance · ':'')+Math.ceil(s.d.foe.hull)+' resolve':'',
+      tick(s,b) {
+        if(state()[flag])return true;
+        if(!near(55) || s.d.foe?.removed){if(s.d.foe){b.clear();s.d.foe=null;s.d.second=false;}return false;}
+        if(!s.d.foe){if(!near(30))return false; s.d.foe=b.troops('duelist','dominion',[target()],{rank:0,act1Role:role,name:def.name})[0];if(s.d.foe)G.api.radio(def.name,lead);return false;}
+        const foe=s.d.foe;
+        if(def.second && foe.alive && !s.d.second && foe.hull<=foe.hullMax*.5) {
+          s.d.second=true; Object.assign(foe.duel,def.second); foe.duel.open=Math.max(foe.duel.open||0,1.5);
+          G.api.radio(def.name,'The Measure has only one answer. I cannot afford to miss it again.');
+          toast('Fen changes stance. Open guard, quicker cadence.','info');
+        }
+        if(foe.alive)return false;
+        state()[flag]=1; note(ending); G.api.save(); return true;
+      }
+    });
+    k.fight=true; return k;
+  }
+  function examiner() {
+    return dockDuel('examiner','patience','act1Examiner','hunter',
+      'By the Vow of the Measure, those haulers were impounded. You delivered people without receipts. Lord Malek wants the record corrected.',
+      'Examiner Renn fell. The refugee manifests are still with Deke. A private Dominion order calls itself the Vow of the Measure.');
+  }
+  function sanctuary() {
+    const training=tools.at('tacet','act1Training'), bowl=tools.at('tacet','act1Bowl'), archive=tools.at('tacet','act1Archive');
+    return [
+      step('Speak with Keeper Ilse in Tacet House',{cp:true,talk:'ilse',marker:()=>npcMark('ilse','Keeper Ilse'),onTalk:s=>converse([['Keeper Ilse','A seal came here from the lord who now calls himself Malek. He trained once to wait for a sound to finish. Now his order asks that every archive record exactly the same sound. Read ours before it is audited.','I will listen.']],()=>{s.done=true;})}),
+      tools.resonance('Sound a Tacet training post with Push',training,'push',state,'sanctuaryPush','One post rings. The next does not. The archive preserves failed observations too.'),
+      tools.resonance('Face the sounding bowl and call its loose tone with Pull',bowl,'pull',state,'sanctuaryPull','A low note travels across the bowl. The two observations disagree; neither explains the Hush.'),
+      tools.decide('Decide how the Tacet fragment should be kept',archive,'Keeper Ilse',
+       'There are two records of the same ordinary rainstorm, preserved by two Listeners. One heard a note; the other heard nothing. Keep both in our custody, or offer both readings to travelling scholars? Neither is a verdict.',
+       state,'sanctuary',()=>[
+        {id:'custody',label:'Keep both readings in Tacet custody',note:'Protect the quiet archive',effect:()=>{Rel.nudge('ilse',12,'act1:sanctuary');R.lean(3,'Tacet custody');G.api.save();},line:'Both records remain in the care of Tacet House.'},
+        {id:'shared',label:'Share both readings with independent scholars',note:'Protect disagreement',effect:()=>{Rel.nudge('ilse',8,'act1:sanctuary');R.lean(4,'Open inquiry');G.api.save();},line:'Both accounts are available for study, without declaring either true.'}
+       ]),
+    ];
+  }
   function wrap(chapter, list) {
     if (!revisedAct1(G.flags)) return list;
     const out = list.slice(), nest = (index, key, extra) => {
@@ -90,6 +136,8 @@ export function createAct1(H) {
     if(chapter===0) nest(3,'awakeningStep',[awaken(),firstPush()]);
     if(chapter===1) nest(3,'bladeStep',[bladeGate()]);
     if(chapter===2) nest(2,'mentorStep',[mentor()]);
+    if(chapter===3) nest(2,'hunterStep',[examiner()]);
+    if(chapter===4) nest(4,'sanctuaryStep',sanctuary());
     return out;
   }
   return { wrap };

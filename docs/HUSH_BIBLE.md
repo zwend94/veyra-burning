@@ -68,3 +68,9 @@ Further five revised chapters remain planned until implemented. New first-time t
 5. Integrate mission training, philosophical choices, companion reactions, discovery locations and return progression. Verify the entire eight-chapter fresh save and older compatible slots before release.
 
 **Current status:** branch source implementation checkpoints A–C; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.
+
+## Checkpoint D: The Dominion Hunter and The Lost Sanctuary
+
+Act I chapter 4 follows the original refugee convoy and Deke debrief with a local, named Examiner Renn duel aboard the existing Long Patience. Departing/despawn cannot advance it. Chapter 5 keeps the three relay objectives and Varro debrief, then returns the player to Tacet House: talk to Ilse, use actual facing/range-gated Push at a training post and Pull at the sounding bowl, and choose custody or sharing of contradictory archive observations. Existing route, rewards, step IDs and save compatibility are retained. [Malek and the Vow](lore/MALEK.md) records the owner-approved leadership amendment, ordinary institutional continuity and protected mysteries. No direct Valech encounter, no answers to the Hush's origins. Named anchor coordinates reuse the existing deck and metro geometry, pending any parent masterplan adjustments.
+
+Verification: exact C hosted [run 52187441319](https://github.com/zwend94/veyra-burning/actions/runs/52187441319) passed legacy and new Hush desktop/gamepad and mobile, both ordinary-input revised Awakening branches with walking, aim, Push and Continue, no page errors. D deterministic route 7/7; focused Tier 1 6/6 (syntax, relations, saves, Veyra campaign, Veyra geometry, Act I route). D rendered encounter and sanctuary acceptance pending.

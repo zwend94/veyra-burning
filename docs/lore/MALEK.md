@@ -1,0 +1,13 @@
+# Lord Malek and the Vow of the Measure
+
+**[canon: owner decision, 2026-12-27]** Lord Malek is the Dominion's supreme authority, an original fallen Hush master and recurring central antagonist. This supersedes only the former open question of leadership; the Meter, Court, Quiet Office, Sovereign Act, material origins, institutions, ordinary employees and independent planetary governments retain their established histories. Malek is not a replacement for Commander Edrin Valech: preserve [Valech's separate role and reveal boundary](VALECH.md).
+
+**[implemented on draft Act I branch]** Examiner Sera Renn, an exposed-face Court official and Vow practitioner, delivers a private directive in the Long Patience after the old refugee convoy. The Tacet House expedition has Keeper Ilse remember Malek as a student of listening who now demands identical records. Both are witness accounts, not proof of any ancient mystery. The Vow of the Measure uses the Dominion's original language of allocation and correct receipts to justify forced agreement.
+
+## Character and institutions
+
+**[proposed narrative development approved in direction, precise details provisional]** Malek emerged from the long struggle to distribute Veyra's water, heat and air fairly; his fear is another generation abandoned to arbitrary scarcity. He once studied attentive listening, but came to believe consent and disagreement are variables he cannot afford. His argument is not that compassion is weak but that compassion must be enforceable. He mistakes a complete ledger for a complete world. The elite Vow of the Measure is a private ruling order; its apprentices compete to make the world conform to its doctrine. The Vow is not a newly invented standing faction or a confirmed origin for the Silencers. Its internal hierarchy is distinct from the Dominion's ordinary administrative and military ranks.
+
+His visual brief is an open-faced older figure, silver hair, indigo tailoring, warm antique-metal details and an asymmetrical ochre stillblade; no copied silhouette, insignia, protected character, dialogue or music. His voice is controlled and precise. His musical brief is original muted low textures and dissonant ticking intervals, with no borrowed melody. Act I introduces influence rather than resolving his trajectory. No direct Valech confrontation before its established Act II boundary.
+
+**[open]** Preserve every question in [SECRETS.md](SECRETS.md) and the [revelation matrix](STORY.md#9-the-revelation-matrix). The Vow's claims are not answers to the Hush's source, the Drowning, the third verse, the identity of H or the Silencers' origins. No permanent defeat of Malek in Act I.
