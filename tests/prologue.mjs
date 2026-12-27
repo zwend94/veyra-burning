@@ -191,9 +191,13 @@ inp.touch = true; assert.match(prelude.objective().hint.keys[0][0], /Speed slide
 G.hints = false; assert.equal(prelude.objective().hint, null); G.hints = true;
 until(() => prelude.stage === 'battle', () => follow(prelude.markers()[0].pos, .48), 24);
 assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
-assert.equal(prelude.markers().length, 2);
+const liveTutorial = () => G.ents.filter(e => e.alive && e.prologue && e.faction === 'pirate');
+assert.equal(prelude.markers().length, 1);
+assert.deepEqual(liveTutorial().map(e => e.type), ['scrapper']);
+assert.ok(liveTutorial().every(e => e.tutorialEase && e.ai.fire >= 5), 'opening grace and local difficulty');
 prelude.retry();
-assert.equal(prelude.markers().length, 2, 'checkpoint retry replaces, not duplicates, enemies');
+assert.equal(prelude.markers().length, 1, 'checkpoint retry replaces, not duplicates, the fighter');
+assert.equal(liveTutorial().length, 1);
 const scheduled = [], timer = globalThis.setTimeout;
 try {
   globalThis.setTimeout = fn => { scheduled.push(fn); };
@@ -211,11 +215,21 @@ shuttle.hit(9999, G.ents.find(e => e.faction === 'pirate')); // named negative f
 frame();
 assert.equal(prelude.stage, 'battle', 'a lost shuttle rewinds instead of allowing an empty victory');
 assert.equal(G.ents.filter(e => e.name === shuttle.name && e.alive).length, 1);
-assert.equal(prelude.markers().length, 2);
+assert.equal(prelude.markers().length, 1);
+assert.equal(liveTutorial().length, 1);
+const openingFoe = liveTutorial()[0], time0 = seconds;
+while (seconds - time0 < 3) frame();
+assert.equal(prelude.stage, 'battle');
+assert.equal(liveTutorial().length, 1, 'no reinforcements in learning window');
+assert.ok(!openingFoe.ai.burst, 'no early attacks during learning window');
+while(seconds - time0 < 9) frame();
+assert.equal(prelude.stage, 'battle');
+assert.equal(liveTutorial().length, 1);
+assert.equal(P.alive, true, 'beginner can remain in the interception without losing the pilot');
 until(() => prelude.stage === 'chart', () => {
   const e = G.ents.filter(e => e.alive && e.faction === 'pirate').sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0];
   // Use the real lead prediction threshold/bolts. Keep the sight on the crossing target.
-  follow(e.pos.clone().addScaledVector(e.vel, e.pos.distanceTo(P.pos) / 1050), .64, true);
+  follow(e.pos.clone().addScaledVector(e.vel, e.pos.distanceTo(P.pos) / 1050), .35, true);
 }, 66);
 set('ControlLeft', false);
 assert.equal(prologueCheckpoint(disk.read(1)), 'chart');
@@ -263,6 +277,18 @@ assert.equal(prelude.interaction(), null, 'relay cannot be used during combat');
 assert.equal(prologueCheckpoint(disk.read(1)), 'defend');
 prelude.start(prologueCheckpoint(disk.read(1)));
 assert.equal(prelude.markers().length, 2);
+assert.deepEqual(liveTutorial().map(e => e.type).sort(), ['thug', 'wisp']);
+assert.ok(liveTutorial().every(e => e.tutorialEase && e.cd >= 5 && !e.alert));
+const groundActive = liveTutorial(), groundTime = seconds;
+while(seconds - groundTime < 3) frame();
+assert.equal(prelude.stage, 'defend');
+assert.equal(liveTutorial().length, 2);
+assert.ok(groundActive.every(e => !e.n), 'both enemies allow a learning window');
+assert.ok(groundActive.find(e => e.type === 'wisp').fl.length() <= 2.01, 'introductory airborne actor is slow');
+while(seconds - groundTime < 12) frame();
+assert.equal(prelude.stage, 'defend');
+assert.equal(liveTutorial().length, 2);
+assert.ok(P.alive && P.hp >= 95, 'standing still through the initial lesson does not cause repeated deaths');
 assert.equal(roots.kharuun.children.filter(c => c === G.ents.find(e => e.group === c)?.group).length, 2);
 const aimFoot = p => {
   const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
@@ -271,8 +297,14 @@ const aimFoot = p => {
     movementY: -delta(P.camPitch, Math.atan2(p.y - P.pos.y, Math.hypot(dx, dz))) / .0022 });
 };
 set('ControlLeft', true);
+until(() => liveTutorial().length === 1, () => {
+  const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
+  aimFoot(e.pos);
+}, 15);
+assert.equal(prelude.stage, 'defend', 'both grounded and airborne opponents must be cleared');
+assert.equal(prelude.interaction(), null);
 until(() => prelude.stage === 'listen', () => {
-  const e = G.ents.find(e => e.alive && e.type === 'wisp');
+  const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
   aimFoot(e.pos);
 }, 20);
 set('ControlLeft', false);
@@ -317,5 +349,15 @@ try {
 } finally { globalThis.setTimeout = timer; }
 assert.equal(finish, 3);
 assert.equal(disk.read(2).story, 5);
+const normalShip = spawnShips('scrapper', 'pirate', 1, P.pos.clone().add(V3(100, 0, 0)), {spread: 0})[0];
+assert.equal(normalShip.hull, VEH.scrapper.hull);
+assert.equal(normalShip.shield, VEH.scrapper.shield);
+assert.equal(normalShip.tutorialEase, undefined, 'ordinary ship uses unchanged archetype');
+removeEnts([normalShip]);
+G.zone = 'kharuun';
+const normalGround = spawnTroops(['thug','wisp'], 'pirate', [{x:22,y:height(22,112),z:112},{x:25,y:height(25,112),z:112}], {alert:true});
+assert.deepEqual(normalGround.map(e=>e.hull), [45,30]);
+assert.ok(normalGround.every(e=>e.alert && !e.tutorialEase));
+removeEnts(normalGround);
 removeBoxes(); kharuun.dispose();
 console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only');

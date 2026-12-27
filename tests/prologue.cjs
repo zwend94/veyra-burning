@@ -45,7 +45,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
         const e = VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos))[0];
         if (e) {
           const d = e.pos.distanceTo(v.pos), at = e.pos.clone().addScaledVector(e.vel, d / 1050);
-          B.flyTo(at, .64);
+          B.flyTo(at, .35);
           if (!targetUsed) { B.tap('KeyR'); targetUsed = true; }
           const forward = new V(0, 0, -1).applyQuaternion(v.q);
           B.mouse(0, forward.dot(at.clone().sub(v.pos).normalize()) > .986);
@@ -54,7 +54,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
         if (which === 'relay' && /Send the manifest/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
         if (q) { const err = B.face(q.pos.x, q.pos.y + 1.2, q.pos.z, .7); B.key('KeyW', err < .24); }
       } else if (which === 'drones') {
-        const e = VB.G.ents.find(e => e.alive && e.type === 'wisp');
+        const e = VB.G.ents.filter(e => e.alive && e.prologue && e.faction === 'pirate' && e.kind === 'troop').sort((a,b)=>a.pos.distanceTo(VB.P.pos)-b.pos.distanceTo(VB.P.pos))[0];
         if (e) B.mouse(0, B.face(e.pos.x, e.pos.y, e.pos.z, .75) < .13);
       }
       B.sim(.06);
@@ -97,7 +97,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.evaluate(() => VB.P.hit(9999));
     await click(btn('Get back up'));
     assert.equal(await stage(), 'battle');
-    assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 2);
+    assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 1);
     assert.equal((await local()).credits, 250);
     await p.evaluate(() => {
       const shuttle = VB.G.ents.find(e => e.name === 'Ashwater relay shuttle');
@@ -131,6 +131,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
     assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'defend');
+    assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     const drones = await runUntil('drones', ['defend'], 30);
     assert.equal(drones.stage, 'listen', JSON.stringify(drones));
     await shot('relay-clear');
