@@ -28,7 +28,9 @@ require('./lib.cjs').run(async p => {
       P.body.p.set(q.x + Math.sin(yaw)*1.5,q.y+.1,q.z+Math.cos(yaw)*1.5);
       B.sim(.3); B.face(q.x,q.y+1,q.z,.5); B.sim(.2); return B.prompt();
     },id);
-    console.log(id,prompt); await act();
+    console.log(id,prompt);
+    if (id === 'bar') p.ok(prompt.includes('Sallow'),'named Cinder prompt');
+    await act();
   };
   await at('odessa');
   await reply('traffic map');

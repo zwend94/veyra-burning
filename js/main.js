@@ -146,7 +146,7 @@ addEventListener('resize', size);
 // ------------------------------------------------------------ places
 const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
-const NAMES = { marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
+const NAMES = { bar: 'Sallow', hob: 'Dockmaster Hob', deke: 'Deke', trader: 'Station Trader', marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
 async function buildPlaces() {
   for (let i = 0; i < DISTRICTS.length; i++) {
     const D = DISTRICTS[i], b = buildDistrict(D,{surfaceRoads:true}), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
