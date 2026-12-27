@@ -206,3 +206,7 @@ After the gate, create `tests/ground.cjs` using ordinary driving/walking input: 
 ## Independent modular asset supply (Zenith and metro)
 
 Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merged #77 plus the owner’s changelog-only update). Eleven actual original GLBs with compact profile, sources, measured bounds and credits; three isolated walkable showroom demonstrations and deterministic tests. [Exact IDs, dimensions, collision and integration examples](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md). Zenith/urban gameplay remains under its respective workers; adopt these IDs after merging or stacking the asset dependency, retain fallbacks, keep scene collision and release logic unchanged. No merge/deploy authorized. Browser/hardware acceptance outstanding.
+
+## Metropolitan landmark kit
+
+Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.

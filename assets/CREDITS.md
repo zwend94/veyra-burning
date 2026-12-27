@@ -101,3 +101,26 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `environments/metro-transit-platform.glb` | Transit platform pavilion | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
 | `buildings/metro-corner-storefront.glb` | Corner store shell | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
 | `buildings/metro-civic-colonnade.glb` | Civic colonnade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-zenith-metropolis-assets.mjs) | 2026-12-27 |
+
+<!-- Metropolitan landmark kit. -->
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `buildings/dominion-assembly-front.glb` | Dominion assembly front | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `interiors/dominion-assembly-chamber.glb` | Dominion assembly chamber | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/dominion-admin-block.glb` | Dominion administration block | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/dominion-envoy-residence.glb` | Diplomatic residence | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `environments/civic-monument.glb` | Civic monument | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `environments/civic-plaza-pool.glb` | Plaza pool | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/listener-gate.glb` | Listener temple gate | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/listener-tower.glb` | Listener temple tower | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `interiors/listener-hall.glb` | Listener entrance hall | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `interiors/listener-archive.glb` | Listener archive stack | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `interiors/listener-cell.glb` | Listener meditation chamber | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `interiors/listener-practice.glb` | Listener training floor | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `props/listener-chime.glb` | Listener chime stand | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `environments/monorail-span.glb` | Monorail span | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `vehicles/monorail-car.glb` | Monorail passenger car | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `environments/skyport-pad.glb` | Skyport landing pad | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/transit-lift.glb` | Transit lift entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/residence-stack.glb` | Residential stack | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/market-arcade.glb` | Market arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
