@@ -86,20 +86,20 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `transit-lift` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `residence-stack` | Partial | Main source: js/chandra-data.js; verify actual mount on combined tree. |
 | `market-arcade` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
-| `dominion-assembly-portal-fit` | Pending | Dominion exact-fit portal (no collider replacement). Asset-only PR #102/#106. |
-| `listener-portal-fit` | Pending | Tacet exact-fit portal. Asset-only PR #102/#106. |
-| `dominion-standard-fit` | Pending | Dominion authored standard. Asset-only PR #102/#106. |
-| `zenith-hub-lift-door` | Pending | Hub lift elevation dressing; preserve existing lifts. Asset-only PR #102/#106. |
-| `zenith-hub-observatory-console` | Pending | Grand Concourse desk dressing. Asset-only PR #102/#106. |
-| `zenith-hub-maintenance-console` | Pending | Undercurrent desk dressing. Asset-only PR #102/#106. |
-| `kharuun-field-surveyor` | Pending | Kharuun surveyor NPC opt-in rig. Asset-only PR #102/#106. |
-| `glass-expanse-salvage` | Pending | Glass Expanse exterior salvage decoration. Asset-only PR #102/#106. |
-| `redscar-wash-gauge` | Pending | Redscar wash-gauge kiosk. Asset-only PR #102/#106. |
-| `irongrave-verifier-desk` | Pending | Irongrave verifier desk. Asset-only PR #102/#106. |
-| `elyndra-field-canopy` | Pending | Elyndra field study park. Asset-only PR #102/#106. |
-| `chandra-garden-arcade` | Pending | Chandra public garden arcade. Asset-only PR #102/#106. |
-| `habes-reception-terrace` | Pending | Habes estate reception terrace. Asset-only PR #102/#106. |
-| `elyndra-monitoring-skiff` | Pending | Elyndra orbit peaceful survey traffic. Asset-only PR #102/#106. |
+| `dominion-assembly-portal-fit` | Mounted | Dominion Quarter exact-fit Assembly entrance: metro-landmarks.js, metro.js (all rotated apertures and real lease/eviction tested); Zenith exhibit. |
+| `listener-portal-fit` | Mounted | Tacet gate exact-fit: metro-landmarks.js, metro.js (world aperture and real lease/eviction tested); Zenith exhibit. |
+| `dominion-standard-fit` | Mounted | Dominion ceremonial standard: metro-landmarks.js, metro.js (real lease/eviction tested); Zenith exhibit. |
+| `zenith-hub-lift-door` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `zenith-hub-observatory-console` | Mounted | Grand Concourse observatory desk tabletop fitting, zenith-commercial.js; Zenith exhibit. |
+| `zenith-hub-maintenance-console` | Mounted | Undercurrent bench tabletop fitting, zenith-commercial.js; Zenith exhibit. |
+| `kharuun-field-surveyor` | Mounted | Redscar animated civilian surveyor (Consult), khdressing.js; Zenith exhibit. |
+| `glass-expanse-salvage` | Mounted | Glass Expanse working-edge decoration, khdressing.js; Zenith exhibit. |
+| `redscar-wash-gauge` | Mounted | Redscar wash-gauge working edge, khdressing.js; Zenith exhibit. |
+| `irongrave-verifier-desk` | Mounted | Irongrave yard working edge, khdressing.js; Zenith exhibit. |
+| `elyndra-field-canopy` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `chandra-garden-arcade` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `zenith-retail-counter` | Mounted | elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-restaurant-bar` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-dining-booth` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
@@ -107,7 +107,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `zenith-game-console` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-gallery-gate` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-concourse-barrier` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `metro-sidewalk-service` | Pending | No production consumer found; assess native fit and subsequent gallery. |
+| `metro-sidewalk-service` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `metro-transit-platform` | Mounted | elyndra.js (source consumer; rendered verification outstanding) |
 | `metro-corner-storefront` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `metro-civic-colonnade` | Mounted | chandra.js (source consumer; rendered verification outstanding) |
@@ -116,4 +116,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Acceptance and expansion
 
-Grand exhibits are on the upper deck side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. The independent fitted asset batches and regional native models must be integrated after their PRs enter the same tested tree. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.
+Thirty-three exhibits are on the Grand Concourse, Undercurrent and Meridian side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. All 15 previously pending models now have an exhibit or native consumer. The lift frame remains an exhibit because the real lift uses a solid authored enclosure and action interaction, not a walk-through door; mounting an open frame over that collision would be misleading. Native planetary fits and the remaining conditional source claims require further verification. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.
+
+## Native fit checkpoint
+
+Three exact Dominion fittings preserve original authored collision; model streaming is bounded to 140–180m and removes the procedural visuals only after acquiring a lease. Kharuun working-edge models use the existing placement runtime, no new collisions or quest NPCs, and the actual regional geometry is part of clearance tests. Two Zenith native consoles are scaled tabletop overlays above the existing structural counters; no hidden/buried full-size fit. All additions retain near-only leases. Tests: `node tests/metro.mjs`, `node tests/asset-places.mjs`, `node tests/zenith.mjs`. Rendered visual and hardware verification remains outstanding.
