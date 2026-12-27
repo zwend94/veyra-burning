@@ -17,7 +17,27 @@ export function buildFrontier(){
    if(r.id==='glass'){solid(-31,-34,9,4,2,0x68787c);solid(28,-34,12,5,1.7,0x62777a);k.box(28,2.1,-34,10,.22,4,0x9fc8c8);}
    if(r.id==='redscar'){for(const x of [-56,52])solid(x,-8,7,32,6,0xa15d42);}
    if(r.id==='irongrave'){for(const x of [-31,32]){solid(x,-35,8,6,6,0x626c71);k.box(x,6.1,-35,12,.3,2,0x9b9c86);}}
-   const mesh=new THREE.Mesh(k.litGeo(),mats.lit);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh,new THREE.Mesh(glow.glowGeo(),mats.glow));groups.push({r,g});
+   if(r.id==='irongrave'){
+     // Reclamation hall is open to the yard through its north door, with
+     // repaired panels, shelves and seating kept away from the busy pad.
+     solid(-24,50,19,1,5,0x68716c);solid(-33,40,1,20,5,0x59605e);solid(-15,40,1,20,5,0x59605e);
+     solid(-31,30,5,1,5,r.color);solid(-17,30,5,1,5,r.color);
+     solid(-24,40,21,22,.35,0x41484a,5);
+     for(const x of [-29,-19])for(const z of [36,44]){
+       solid(x,z,3,2,1.15,0x6e7772);
+       k.box(x,1.4,z,2.6,.45,1.6,0xa88c61,{flat:true});
+     }
+     glow.box(-24,4.8,29.45,8,.3,.1,0xe7bc79,{glow:1});
+     k.box(-24,.06,40,18,.1,19,0x877665,{flat:true});
+   }
+   const mesh=new THREE.Mesh(k.litGeo(),mats.lit);mesh.castShadow=true;mesh.receiveShadow=true;const litGlow=new THREE.Mesh(glow.glowGeo(),mats.glow);
+   // Low-detail settlement landmarks survive the old 500m detail cut.
+   const farKit=new Kit();for(const x of [-25,20])farKit.box(x,1.6,-17,14,3.2,13,r.color,{flat:true});
+   farKit.box(23,1.5,20,14,3,11,r.color,{flat:true});
+   if(r.id==='glass'){farKit.box(28,.85,-34,12,1.7,5,0x62777a);}
+   if(r.id==='redscar'){for(const x of [-56,52])farKit.box(x,3,-8,7,6,32,0xa15d42);}
+   if(r.id==='irongrave'){farKit.box(-24,2.5,40,21,5,22,0x59605e);for(const x of [-31,32])farKit.box(x,3,-35,8,6,6,0x626c71);}
+   const silhouette=new THREE.Mesh(farKit.litGeo(),mats.lit);g.add(mesh,litGlow,silhouette);mesh.visible=litGlow.visible=false;g.visible=true;groups.push({r,g,mesh,litGlow,silhouette});
  }
- return {groups,boxes,update(cam){for(const {r,g} of groups)g.visible=Math.hypot(cam.x-r.x,cam.z-r.z)<500;}};
+ return {groups,boxes,update(cam){for(const {r,mesh,litGlow,silhouette} of groups){const ne=Math.hypot(cam.x-r.x,cam.z-r.z)<500;mesh.visible=litGlow.visible=ne;silhouette.visible=!ne;}}};
 }
