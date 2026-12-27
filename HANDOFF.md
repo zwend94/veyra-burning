@@ -1,5 +1,23 @@
 # Veyra release and development handoff
 
+## Current release and active work (2026-12-27)
+
+At the documentation audit start, main and Vercel production both resolve to `85293893d037008bab2ed2e92a9cf0f1f872c544` (#78), deployment `dpl_G5abYaCBBTfnz8fCfukaCuCgsXym` READY. This confirms the deployed revision, not rendered gameplay. #95 → #96 → #94 → #91 merged sequentially; their runtime matches review-only #97's tested runtime. #78 subsequently added the four-district Dominion Quarter and ground connection to Halden; its corrected combined candidate passed 56/56. [QA_REPORT.md](QA_REPORT.md) records the exact evidence, [CHANGELOG.md](CHANGELOG.md) the actual merges. #97 must never be merged: it duplicates the four core source PRs.
+
+| Workstream | Current scope at audit start |
+|---|---|
+| #98 Sentry | SDK implemented, development event receipt independently verified; production monitoring disabled until configured. Await sequential release reconciliation. |
+| #99 mobile notification priorities | Implemented bounded compact routine feed; viewport fixtures present, rendered acceptance pending. |
+| #100 Zenith storefronts | Implemented inward-facing 11 shops and walkable routes from both pads; awaiting release reconciliation. |
+| #101 planetary/orbital visuals | Distinct local/distant visual identities and bounded civilian scenery implemented; awaiting sequential integration. |
+| Zenith five-level hub | #105 open separate expansion after #100; five districts and reusable mechanic coverage registry, not yet integrated or accepted. |
+| Kharuun milestone 8 | #103 open for Acts IV–V and six regional settlements; main currently has Acts I–III. |
+| First-time experience milestone 9 | #104 open for independent first-hour onboarding; Kharuun-dependent acceptance follows milestone 8. |
+| Asset pipeline | #102 open for batch A surveyed Dominion portals and Zenith fittings; subsequent civilization, Kharuun, character and vehicle batches assigned. No new main asset count or acceptance claimed. |
+
+Owner's 09:45 CST release directive allows otherwise verified releases when browser infrastructure is unavailable after one recovery attempt. Critical or high-severity defects, failed mandatory automated tests, save corruption and security defects remain blockers. Record browser/device evidence as outstanding, not passed. All entries below are historical checkpoints unless explicitly dated later; do not resume obsolete branches, treat older rate-limit notes as current, or construe older no-merge instructions as current release authorization.
+
+
 ## Owner-approved core release sequence (2026-12-27, 09:45 CST)
 
 Owner explicitly approved #95 → #96 → #94 → #91 with browser and hardware gates deferred (not passed). #95 squash `c55c71d8d6db32246543a47709d24f7653e5ef71`, verified exact source; #96 incremental documentation-only squash `97d6d060fdfcacf9e1ea7a9c037368732065fd9b`; #94 Chandra squash `947326d7d978a543c1c1a886cacfc7fd191ac0df`, verified exact rehearsed tree. #91 is the final sequential release PR carrying this record. Review-only #97 `9f447c5ab6e449462461867fa3eb63e1db2762e1` tree `59b0589609ceb41ab065f9976fc66040e8024dbc` passed 55/55 deterministic jobs, ten targeted checks; final release runtime, tests, CSS, index and assets compared byte-identical to that accepted candidate. Only documentation and review-branch Vercel configuration differ. Earlier draft-only / no release authorization notes below are historical and superseded only for this four-PR release. Never merge #97 as duplicate. #78, Sentry #98, HUD #99 and other independent work remain excluded pending separate review/authorization. Hosted sign-in handoff was followed by two browser runtime resets; no served commit, WebGL, natural gameplay, physical device or GPU/heap acceptance claimed. Production last verified READY `939ac7d48ddb0b27a71af0090379130b437684a1`; rollout and quota-safe retry owned by release coordinator, no manual deployments from this branch.

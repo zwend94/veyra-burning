@@ -13,7 +13,7 @@ Preserved as a historical record. Branch, queue and verification instructions be
 - Desktop onboarding Settings passed in an isolated input run. The revised Talk-tip assertion also passed. The combined desktop script still needs one clean end-to-end verdict.
 - **Next session first.** Run `node tests/factions.cjs` in hardware-backed Chromium, beginning with the already verified Tamsin signup and Dead Drops acceptance fixture. Get three drops by input, verify the single payout and service increment, and continue through the save/reload assertions. The software run stalled at title actionability. Keep full Kindling endings and traversal verdicts open until exercised.
 - Once the preceding gates pass, the first registration candidate is the orbit map's planetary destinations. The Veyra and Kharuun entries can supply their display point, skip radius and arrival heading to the same map and skip path. Keep Veyra's entry marker distinct from its planet centre and leave campaign dispatch and format 2 saves in place for this slice.
-- [First Footings connection proposal](docs/GROUND_TRANSPORT.md) compares the Undercroft and Silt candidates against the current collision data. The Undercroft is the recommendation for owner review. Corridor approval and the budget baseline are still open.
+- [First Footings connection proposal](../GROUND_TRANSPORT.md) compares the Undercroft and Silt candidates against the current collision data. The Undercroft is the recommendation for owner review. Corridor approval and the budget baseline are still open.
 
 ## Work in progress: adaptive mobile HUD
 

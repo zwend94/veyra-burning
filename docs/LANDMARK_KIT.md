@@ -1,6 +1,6 @@
 # Metropolitan landmark kit
 
-Original models for Veyra's government quarter, the Listener temple, transport and street-level homes and trade. Built by `node tools/build-landmark-assets.mjs`, then `node tools/update-asset-manifest.mjs`. They are in the library and the asset workbench only: nothing places them in the city yet, because city placement belongs to the metropolis work.
+Original models for Veyra's government quarter, the Listener temple, transport and street-level homes and trade. Built by `node tools/build-landmark-assets.mjs`, then `node tools/update-asset-manifest.mjs`. They are registered and available in the workbench; #78 now places compatible original models in the Dominion Quarter, with survey-authoritative collision and three safe procedural fallback slots. See [Metropolis](METROPOLIS.md#library-models) for placement and remaining fit work.
 
 Metres, origin on the floor, +Z is the approach side. One level of detail each: place near-only and instance repeats. `solid` means the manifest carries a box collision; for the others the consumer collides walls, piers and counters itself.
 

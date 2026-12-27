@@ -1,5 +1,8 @@
 # Veyra Burning: engine contract
 
+**Implementation checkpoint:** registered planetary surfaces/orbits, Format-2 concurrent-session protection, cancellation-safe transitions, and proximity-scoped model leases are current through #95/#94/#91/#78. Preserve existing optional scoped state; cancel superseded transitions without relocating a player or clearing another transition, and release old compositor/model resources including late acquisitions. Refer to [handoff](HANDOFF.md) and [QA](QA_REPORT.md) for release and verification status. The future Zenith gameplay coverage registry is assigned, not yet an engine contract.
+
+
 Technical architecture (data shapes, axes, services) and the originality rules. Written before the code: where they differ, the code wins. `CLAUDE.md` describes the running architecture, `docs/VISUAL_STANDARDS.md` the look. Modules added since (economy, quests, interiors, deep levels, safehouses, fleet and more) are described in `CLAUDE.md`, not here.
 
 Browser game, Three.js r170 ES modules, no build step. `import { THREE, G, Kit, C, mats, sign, V3, rng, ... } from './core.js'` (READ js/core.js first).

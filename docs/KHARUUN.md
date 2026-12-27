@@ -1,5 +1,8 @@
 # Kharuun: a second planet
 
+**Current work:** Acts I–III, Ashwater/Verdant Wells/Forgotten Reach and the merged orbital facilities are available. #91 adds The Spare Strips optional decision. The separate milestone-8 completion assignment covers Acts IV–V, the remaining regions and compatible orbital/side gameplay; no acceptance or new release is implied. [Current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
+
+
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
 This document is the planetary design for all six regions and the five-act campaign. Ashwater with Act 1 and Verdant Wells with Act 2 are on main. Forgotten Reach and Act 3 are merged in #66, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.

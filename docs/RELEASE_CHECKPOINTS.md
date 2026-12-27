@@ -1,5 +1,10 @@
 # Sequential release checkpoints (PRs #57 and #58)
 
+## Current verified production checkpoint (2026-12-27 CST)
+
+At reconciliation start the Vercel production alias was READY at `85293893d037008bab2ed2e92a9cf0f1f872c544`, deployment `dpl_G5abYaCBBTfnz8fCfukaCuCgsXym` (#78). Previous known READY core rollback is `8fb89f636b9e46f0dc37f7526dac07bbab9995b9`, deployment `dpl_99YomWw3n4uyFUt8UCdmctSayV1S`. The owner waived unavailable browser/hardware gates for the scoped release, not evidence; see [QA](../QA_REPORT.md). The older sequence, rollback references and environment constraints below are preserved as historical records, not active branch instructions.
+
+
 Recorded 2026-12-27 UTC. The owner authorized both releases in sequence **only after mandatory acceptance**, not an unconditional merge. No production change was made. The two branches are still open drafts.
 
 ## Pre-release rollback checkpoint

@@ -1,5 +1,8 @@
 # Chandra — first playable planetary milestone
 
+**Current disposition:** #94 merged at `947326d` with expanded civic surface/campaign, Parallax and Commonwater Observatory; its local content and runtime were included in the verified #97 reference and later #78 suite. Rendered visual and physical-device checks remain outstanding; see [QA](../QA_REPORT.md). The branch descriptions below are historical.
+
+
 Owner-authorized development ahead of the earlier three-planet roadmap. The provisional name Chandra, Votive Capital, Parallax Station and locally implemented names remain subject to the galactic canon reconciliation. No franchise names, silhouettes, characters, institutions, or lore are copied; the reference is the theme of republican civic responsibility and diplomacy. This campaign does not provide a new explanation of the Hush or require any other planet's outcome.
 
 ## Place and access

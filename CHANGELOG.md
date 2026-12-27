@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27: core stabilization, immersion and Dominion Quarter (#95, #96, #94, #91, #78)
+
+- #95 `c55c71d`: concurrent-session save protection, cancel-safe transitions, graphics disposal and bounded asset streaming. #96 `97d6d06`: incremental independent audit documentation.
+- #94 `947326d`: Chandra civic reconstruction, academy, campaign choices and Commonwater/Parallax orbit. #91 `8fb89f6`: twelve-cycle immersive narrative, optional decisions, flight navigation, relationship roster and commerce improvements.
+- #78 `8529389`: four contiguous Dominion Quarter districts, Concord Road to Halden, lifts, tram and landmark visual placements. Three safe procedural visual fallbacks retained; unapproved Tacet history remains outside canon.
+- See [QA_REPORT.md](QA_REPORT.md) for exact integrated test evidence; rendered/device checks remain explicitly outstanding. Production and rollback evidence: [release checkpoints](docs/RELEASE_CHECKPOINTS.md).
+
+
 ## 2026-12-27: taller flight Speed slider, Roll and Flip on the right (#93)
 
 - On phones in flight, the Speed slider is taller (128px upright, 150px sideways) and Roll and Flip sit on the right in a row above Land.

@@ -1,5 +1,10 @@
 # QA report
 
+## Current reconciliation pointer (2026-12-27)
+
+No new gameplay tests were run for the documentation-only reconciliation. The core reference tree #97 passed 55/55, with ten focused checks; the sequential core release's runtime and tests were compared byte-for-byte. #78's corrected combined candidate passed 56/56 with no baseline or threshold changes; the initial Chandra fixture readiness race and correction remain recorded in its checkpoint below. These are candidate-specific results, not visual/device acceptance. Production READY is recorded independently in [release checkpoints](docs/RELEASE_CHECKPOINTS.md). Historic draft headings and prior quota observations below describe their original test sessions, not current branch or deployment state.
+
+
 ## Core sequential release acceptance (2026-12-27)
 
 Owner accepted the verified deterministic tree and explicitly deferred browser/hardware gates for these four PRs only. Exact review-only #97 tree `59b0589609ceb41ab065f9976fc66040e8024dbc` passed `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` **55/55** in 217.372s, zero retries/failures/incomplete/timeouts/baseline changes; targeted saves/concurrent-slot, five-worlds (20 directed routes), Zenith (18 actual leases acquired/released, six shops), asset-places, commerce, Chandra narrative/orbit, mission cinematic integration, flight-hud and relations all passed. Actual source release sequence #95 c55c71d, #96 97d6d06, #94 947326d; each fetched tree matched the rehearsal. #91 sequential reconciliation preserves both QA/HANDOFF sections and has runtime, test sources, CSS, index and assets byte-identical to #97; only docs and preview config differ, no new untested runtime. Hosted main browser inspection after owner authentication and one recovery timed out (32.88s and 32.92s, both kernel resets), no alternate connected computer or installed Playwright binary. No new browser/device test claimed. Required hosted gameplay/actual rendered and physical hardware evidence deferred, not discarded. Sentry and Dominion/other later PRs excluded. Vercel production last verified READY 939ac7d, no manual deploy.
