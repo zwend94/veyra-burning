@@ -153,6 +153,16 @@ export const SETS={
       ['residence-stack',[18,0,-7],-.3,1,[11,17,8]]],
     blocks:[[-16,-4,-9,1],[-2,10,-2.4,1.2],[12,22,-12,-2]]
   },
+  portalFits:{
+    name:'Surveyed ceremonial fittings',camera:[0,18,0,.04],room:[-27,27,-9,24],sky:'veyra',
+    assets:[['dominion-assembly-portal-fit',[-9,0,-3],0,1,[16,16,6]],['listener-portal-fit',[9,0,-3],0,1,[16,18,4]],['dominion-standard-fit',[0,0,7],0,1,[2.4,13,.7]]],
+    blocks:[[-17,-13,-6,0],[-5,-1,-6,0],[1,5,-5,-1],[13,17,-5,-1],[-.35,.35,6.65,7.35]]
+  },
+  zenithHubFittings:{
+    name:'Zenith / hub fittings',camera:[0,9,0,0],room:[-11,11,-8,15],sky:'studio',
+    assets:[['zenith-hub-lift-door',[0,0,-5],0,1,[4,4.4,.4]],['zenith-hub-observatory-console',[-4.6,0,0],0,1,[5.8,1.3,1.8]],['zenith-hub-maintenance-console',[4.6,0,0],0,1,[5.8,1.3,1.8]]],
+    blocks:[[-2,-1.5,-5.2,-4.8],[1.5,2,-5.2,-4.8],[-7.5,-1.7,-.9,.9],[1.7,7.5,-.9,.9]]
+  },
   station:{
     name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
     // Four of the ring's eight segments, to show the join and the open side.

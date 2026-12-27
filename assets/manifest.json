@@ -3898,6 +3898,258 @@
       "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
     },
     {
+      "id": "dominion-assembly-portal-fit",
+      "path": "assets/buildings/dominion-assembly-portal-fit.glb",
+      "format": "glb",
+      "title": "Surveyed assembly entrance",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "16×16×6 m, 8×8 m clear central aperture; keep both piers and lintel collision. Fit without scaling.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 12864,
+      "sha256": "129efbbdb1424bd8dfe94aef8114415b4b8e2d80e999e0b4d8f64a95a5d78449",
+      "triangles": 540,
+      "draws": 3,
+      "dimensionsM": [
+        16,
+        16,
+        6
+      ],
+      "boundsM": [
+        [
+          -8,
+          0,
+          -3
+        ],
+        [
+          8,
+          16,
+          3
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
+      "id": "listener-portal-fit",
+      "path": "assets/buildings/listener-portal-fit.glb",
+      "format": "glb",
+      "title": "Surveyed Listener portal",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "16×18×4 m, 8×9 m clear central aperture; keep both surveyed piers and lintel collision. No writing.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 12840,
+      "sha256": "ffdd99233c95a0b6b57ec9dfec995a1c3cede44f74b34bad3c8fe558e762519e",
+      "triangles": 540,
+      "draws": 3,
+      "dimensionsM": [
+        16,
+        18,
+        4
+      ],
+      "boundsM": [
+        [
+          -8,
+          0,
+          -2
+        ],
+        [
+          8,
+          18,
+          2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
+      "id": "dominion-standard-fit",
+      "path": "assets/props/dominion-standard-fit.glb",
+      "format": "glb",
+      "title": "Ceremonial standard",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "2.4×13×0.7 m visual envelope, fixed central post; only the original narrow post collider remains. No whole-bounds collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 4380,
+      "sha256": "9d18c202a7814c00d7fd1e2f9faf017fa78ecf22cc123d1d7677a5a8860aa40d",
+      "triangles": 96,
+      "draws": 3,
+      "dimensionsM": [
+        2.4,
+        13,
+        0.7
+      ],
+      "boundsM": [
+        [
+          -1.2,
+          0,
+          -0.35
+        ],
+        [
+          1.2,
+          13,
+          0.35
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
+      "id": "zenith-hub-lift-door",
+      "path": "assets/interiors/zenith-hub-lift-door.glb",
+      "format": "glb",
+      "title": "Zenith lift doorway overlay",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "4×4.4×0.4 m; 3×4 m clear portal, visually frame existing lift; not a moving door.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 4324,
+      "sha256": "3caefa8d37b86d836e471c92a96fb38b9188cd953a39c922a42770bff3d3d57f",
+      "triangles": 96,
+      "draws": 3,
+      "dimensionsM": [
+        4,
+        4.4,
+        0.4
+      ],
+      "boundsM": [
+        [
+          -2,
+          0,
+          -0.2
+        ],
+        [
+          2,
+          4.4,
+          0.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
+      "id": "zenith-hub-observatory-console",
+      "path": "assets/props/zenith-hub-observatory-console.glb",
+      "format": "glb",
+      "title": "Zenith observation console",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "5.8×1.3×1.8 m floor origin, +Z face; mount within authored counter collider.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 9344,
+      "sha256": "7fd38f2d87a489ef0984904673c59ee53fb5cd8fcdc456c5793ed3a813d86e32",
+      "triangles": 348,
+      "draws": 3,
+      "dimensionsM": [
+        5.8,
+        1.3,
+        1.8
+      ],
+      "boundsM": [
+        [
+          -2.9,
+          0,
+          -0.9
+        ],
+        [
+          2.9,
+          1.3,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
+      "id": "zenith-hub-maintenance-console",
+      "path": "assets/props/zenith-hub-maintenance-console.glb",
+      "format": "glb",
+      "title": "Zenith maintenance console",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "5.8×1.3×1.8 m original brushed bronze and cyan maintenance fitting, existing counter collision owns behavior.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-a.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-production-batches/tools/build-production-batch-a.mjs",
+      "bytes": 9344,
+      "sha256": "583be931aec81b27fa8ec8f38f56e47b6112b8b494b079b09e311f4285202a6c",
+      "triangles": 348,
+      "draws": 3,
+      "dimensionsM": [
+        5.8,
+        1.3,
+        1.8
+      ],
+      "boundsM": [
+        [
+          -2.9,
+          0,
+          -0.9
+        ],
+        [
+          2.9,
+          1.3,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Compact original static fitting; use near-only, retain authoritative surveyed collision and fallback.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Original generated visual fitting; deterministic validation; rendered/device verification pending"
+    },
+    {
       "id": "zenith-retail-counter",
       "path": "assets/interiors/zenith-retail-counter.glb",
       "format": "glb",

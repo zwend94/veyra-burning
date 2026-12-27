@@ -337,3 +337,6 @@ Separate `feature/sentry-runtime-integration`: error-only optional SDK, disabled
 ### Five-world orbital environment isolation
 
 Branch `feature/lore-accurate-orbital-environments` starts at 488d555. See docs/FLEET_ORBIT.md (Five-world orbital artwork checkpoint) and QA_REPORT.md. New art only: original unit-sphere planetary painting, shared home/distant shader cues, bounded civilian dressing at existing Elyndra and Habes sites. Preserve #95's orbit-dressing lifecycle, #94's Chandra and #91's navigation during reconciliation. No changes to navigation, campaign, save rules or surface placement. Do not confuse deterministic tests with GPU or screenshot acceptance.
+
+### Dedicated asset pipeline — Batch A
+Six original fitted GLBs available in isolated asset branch, see docs/ASSET_PRODUCTION_BACKLOG.md for placement IDs, exact survey aperture, collision ownership and queued Kharuun/civilization variants. No gameplay files touched. Workbench updated. Consumer workers may adopt after registry merges; retain fallback.

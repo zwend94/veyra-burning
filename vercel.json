@@ -5,7 +5,8 @@
       "audit/documentation-findings": false,
       "feature/metropolis-phase-2": false,
       "fix/zenith-interior-storefronts": false,
-      "feature/lore-accurate-orbital-environments": false
+      "feature/lore-accurate-orbital-environments": false,
+      "feature/asset-production-batches": false
     }
   }
 }
