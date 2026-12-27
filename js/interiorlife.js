@@ -101,10 +101,15 @@ const pay = n => { if (G.credits < n) return false; G.credits -= n; audio.sfx('b
 export function bar(rm, said) {
   const c = CREW[rm.id]; if (!c?.keep) return; chat(rm, 'keep');
   const [name, title, hello] = c.keep;
-  ui.choose({ name, sub: `${title}. ${G.credits} cr`, text: said || pick(hello), opts: [
-    ...c.menu.map(([t, price, nb, fx]) => ({ t: `${t} (${price} cr)`, note: nb, off: G.credits < price, f: () => {
+  const pending = !!G.flags.tip;
+  ui.choose({ name, sub: `${title}. ${G.credits} cr`, text: said || (pending ? 'The extra thanks for your next job is already arranged. Make the delivery first, then come back for another round.' : pick(hello)), opts: [
+    ...c.menu.map(([t, price, nb, fx]) => ({ t: `${t} (${price} cr)`, note: fx==='tip'&&pending?'Already arranged for your next job; cannot stack.':nb,
+      off: G.credits < price || (fx==='tip'&&pending), f: () => {
+      // The existing bonus is deliberately one-use. Do not take another
+      // payment for an already-pending benefit, even from a stale dialogue.
+      if(fx==='tip'&&G.flags.tip)return bar(rm,'The next job already carries the extra thanks. Keep your credits until it is done.');
       if (!pay(price)) return; if (fx === 'tip') G.flags.tip = 1; else G.api.heal?.(fx); G.api.save?.();
-      bar(rm, `${t}, coming up. ${pick(RUMOURS)}`);
+      bar(rm, `${t}, coming up. ${fx==='tip'?'The next job will tip five percent more. '+pick(RUMOURS):pick(RUMOURS)}`);
     } })),
     { t: 'What is the talk?', f: () => bar(rm, pick(RUMOURS)) },
     { t: 'Leave' }] });
@@ -112,7 +117,7 @@ export function bar(rm, said) {
 export function tip(rm) {
   const b = CREW[rm.id]?.band; if (!b) return;
   if (!pay(5)) { audio.sfx('deny'); return ui.toast('Not even five credits. The music carries on regardless.', 'bad'); }
-  chat(rm, 'band'); ui.toast(`${b[0]} plays ${pick(b[2])} for you`, 'good');
+  chat(rm, 'band'); ui.toast(`${b[0]} plays ${pick(b[2])} for you`, 'good'); G.api.save?.();
 }
 export function cards(rm) {
   const c = CREW[rm.id]?.cards; if (!c) return; chat(rm, 'cards');
