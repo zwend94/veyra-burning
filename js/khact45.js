@@ -87,6 +87,7 @@ export function createAct45(){
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }
  const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.',[]));
+ const gauge={x:F[1].x+39,z:F[1].z-35};handle(gauge,'Read the canyon wash notice',()=>choose('Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record.',[]));
  function hadda(){
    if(!ready())return null;
    if(A()===0)return {text:'The Reach is closed. Irongrave’s fee register still does not match the road receipts. Visit Glass Expanse, Redscar Canyon, and the yard itself.',opts:[{t:'Open Irongrave’s ledger inquiry',f:()=>{if(ready()&&!A()){k().act4={step:1,receipts:0};G.api.save();}}}]};

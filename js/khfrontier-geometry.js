@@ -28,6 +28,16 @@ export function buildFrontier(){
      }
      glow.box(42,4.4,29.45,7,.24,.12,0xdad097,{glow:1});
    }
+   if(r.id==='redscar'){
+     // Road crews shelter on the dry east spur, off the surveyed southern
+     // vehicle corridor. The wash instrument faces an open pedestrian aisle.
+     for(const x of [32,46])for(const z of [-40,-26])solid(x,z,.8,.8,4.2,r.color);
+     solid(39,-40,15,.6,3,0xa36a4d);solid(39,-33,16,16,.3,0x766452,4.2);
+     for(const x of [34,44])solid(x,-34,3,1.5,.85,0x69685b);
+     solid(39,-38,4,1.2,1.2,0x68787c);
+     glow.box(39,1.35,-38,3,.18,.9,0xe0ba79,{glow:1});
+     k.box(39,.05,-33,14,.09,14,0xa58968,{flat:true});
+   }
    if(r.id==='irongrave'){for(const x of [-31,32]){solid(x,-35,8,6,6,0x626c71);k.box(x,6.1,-35,12,.3,2,0x9b9c86);}}
    if(r.id==='irongrave'){
      // Reclamation hall is open to the yard through its north door, with
@@ -47,7 +57,7 @@ export function buildFrontier(){
    const farKit=new Kit();for(const x of [-25,20])farKit.box(x,1.6,-17,14,3.2,13,r.color,{flat:true});
    farKit.box(23,1.5,20,14,3,11,r.color,{flat:true});
    if(r.id==='glass'){farKit.box(28,.85,-34,12,1.7,5,0x62777a);farKit.box(42,2.4,39,18,4.8,20,0x727570);}
-   if(r.id==='redscar'){for(const x of [-56,52])farKit.box(x,3,-8,7,6,32,0xa15d42);}
+   if(r.id==='redscar'){for(const x of [-56,52])farKit.box(x,3,-8,7,6,32,0xa15d42);farKit.box(39,4,-33,16,1,16,0x766452);}
    if(r.id==='irongrave'){farKit.box(-24,2.5,40,21,5,22,0x59605e);for(const x of [-31,32])farKit.box(x,3,-35,8,6,6,0x626c71);}
    const silhouette=new THREE.Mesh(farKit.litGeo(),mats.lit);g.add(mesh,litGlow,silhouette);mesh.visible=litGlow.visible=false;g.visible=true;groups.push({r,g,mesh,litGlow,silhouette});
  }
