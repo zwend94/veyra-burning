@@ -322,3 +322,6 @@ PR #78 independent changes: verified Concord Road and transport fixture, origina
 ### Final integration validation
 
 Core main `8fb89f6` was reconciled into the existing #78 without changing candidate runtime, test, or asset files from `3973c7fca27c79f6395d6f5b77599d650388519c` (56/56 deterministic). Chandra orbital mount fixture waits for every expected model, preserving assertions; first combined run reported one flake, then three direct fixture passes and a full clean run. The existing production config is preserved; only the existing metropolis preview-disable rule is retained. No worker merged or deployed this PR.
+
+### Milestone 9 · first-time player checkpoint
+Independent `feature/first-time-player-overhaul`, from main 8529389 (Dominion Quarter). Audit and implemented onboarding cues are described in QA_REPORT.md. This does not change prologue difficulty, saved checkpoints, Court choice economics, or campaign progression. Reconcile main/mission HUD seams with #99 and later release changes before approval. The independent Kharuun milestone-8 work is a dependency only of end-to-end first-hour acceptance/extended Kharuun onboarding; no speculative later-region hooks here. Natural-input browser and unfamiliar-player acceptance remain open.

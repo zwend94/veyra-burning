@@ -229,8 +229,8 @@ const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.
 const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
     talk('odessa', 'Collect your Kestrel from Odessa', [
-      ['Odessa', 'She flies again. I replaced the left coupling, the right coupling, and a sandwich you left in the intake.', 'Was the sandwich all right?'],
-      ['Odessa', 'It was not all right. It had opinions. Your crate for Marsh is aboard: Canopy Gardens, lower beds. Straight there, and no stunts.', 'No stunts. Then lunch.'],
+      ['Odessa', 'She flies again, Carnivorous. Your papers say pilot, and today you’ve got a delivery. I replaced both couplings and the sandwich you left in the intake.', 'Was the sandwich all right?'],
+      ['Odessa', 'It was not all right. It had opinions. Your crate for Marsh is aboard: Canopy Gardens, lower beds. He’s growing food where the lamps burned the old beds. Get those seedlings there in one piece. No stunts.', 'No stunts. Then lunch.'],
       ['Odessa', 'Delivery first. Lunch is for people who pay their repair bill on time.', 'Cruel. Fair. Cruel.'],
       ['Odessa', 'And fly low and polite. The Dominion fines anyone who flies as if the sky were theirs. If you want lunch money afterwards, Ledger by the pads has work.', 'Low, polite, on time.']]),
     board('Board the Kestrel', { cp: true }),
@@ -411,7 +411,7 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'The story waits at the Broken Compass. Nothing else does'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
 }
 
 function pitch(s) {
@@ -1023,7 +1023,7 @@ export const missions = {
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     return out;
   },
-  objective() { return story ? { title: story.title, text: cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
+  objective() { return story ? { title: story.title, text: G.story === 0 && story.i === 3 && G.mode === 'foot' ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },

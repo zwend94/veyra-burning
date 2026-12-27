@@ -8,7 +8,7 @@ import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
-import { PROLOGUE_TITLE, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -19,10 +19,10 @@ const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
 export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
   coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
 const TEXT = {
-  flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
+  flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
-  chart: ['Open the chart and skip to Kharuun.', 'Then fly toward the planet marker until the descent begins.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
-  walk: ['Cross the sand to the relay.', 'Mara is already below. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
+  walk: ['Cross the sand to the relay.', 'You are on foot now. Mara is already below; follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Aim, Fire, Down to dash', 'Right click / keyboard aim, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
@@ -193,7 +193,8 @@ export function createPrologue(engine) {
     objective() {
       if (!stage || !TEXT[stage]) return null;
       const [text, sub, touch, keys, pad, coach] = TEXT[stage];
-      return { title: PROLOGUE_TITLE, text, sub, hint: G.hints === false ? null : {
+      const chapter = STAGES.indexOf(stage);
+      return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${sub}`, hint: G.hints === false ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
     },
