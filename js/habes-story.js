@@ -1,6 +1,7 @@
 // Local succession and compact story. No requirement to pledge allegiance,
 // change the Veyra chapter, join a house, or reveal any Hush mystery.
 import {G,V3} from './core.js';
+import {missionCueOption} from './mission-cues.js';
 import {dayKey} from './contracts.js';
 import {cleanCivic,civicAction,dispatchView,SETTLEMENTS,RECEPTION} from './habes-civic.js';
 import {bump} from './journal.js';
@@ -98,7 +99,7 @@ export function createHabesStory(){
   if(l){
    const r=civic().reception;
    const lead=l==='guide'?'I will keep our village register.':'Your independent route gives the lodge a neutral witness.';
-   if(r.choice)return talk('Dara Vos','Quiet Isle reception',lead+' '+RECEPTION[r.choice].text);
+   if(r.choice)return talk('Dara Vos','Quiet Isle reception',lead+' '+RECEPTION[r.choice].text,missionCueOption('habes-dara',G).map(o=>({...o,f:()=>{if(at('quietLiaison'))o.f();}})));
    if(!r.accepted)return talk('Dara Vos','The Open Invitation',lead+' A court reception is planned. The houses disagree about whether ordinary residents belong in the gallery. Hear both envoys before suggesting a custom.',[{t:'Hear the two houses',f:()=>{if(at('quietLiaison'))civ('reception-accept');}}]);
    if(r.heard!==3)return talk('Dara Vos','The Open Invitation','Two invitations, two different promises. Hear both envoys before we answer.');
    return talk('Dara Vos','The Open Invitation','One gallery gives residents a shared voice, but neither house wants the other to claim its guests. Separate audiences make each house accountable for its own promises. Which invitation should the lodge endorse?',Object.entries(RECEPTION).map(([id,q])=>({t:q.label,f:()=>{

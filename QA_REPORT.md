@@ -1,5 +1,10 @@
 # QA report
 
+
+## Overnight Hour 10 — earned Habes cinematic reflections (draft #91)
+
+Five focused Node jobs passed: `tests/habes.mjs`, `tests/mission-cues.mjs` (71 cues), `tests/mission-cinematic-integration.mjs`, `tests/campaign-cinematics.mjs`, `tests/saves.mjs`. Actual Quiet Isle dialogue exposes the matching scene after the reception choice, rejects stale out-of-range callbacks, and leaves reward/state unchanged. Director rejects incomplete evidence; both branches, skip/completion, reduced motion and Format-2 seen history pass; existing rail and cancellation/recovery coverage unchanged. No browser or physical-device result: on exact-head preview complete Crown, mediation, liaison and both reception choices through natural inputs; revisit Dara, view each matching scene, inspect portrait/landscape framing and subtitles, skip/recover and confirm no repeat invitation after reload; run existing campaign cinematic browser tests and current hardware budgets. No geometry/assets/physics changes; no rendered measurement or full-suite claim.
+
 ## Overnight Hour 9 — two-world charter continuity (draft #91)
 
 Four focused Node jobs (`elyndra`, `saves`, `five-worlds`, `mission-cues`) passed. Actual Sere interaction tests incomplete/invalid Kharuun records, three earned custody precedents, off-range stale click, unchanged local recommendation options/flags/credits/save count, then actual Format-2 reload with shared custody and a completed charter. No reward, new mission stage or new cinematic. Existing 69 cues, 20 travel directions, and static Elyndra fixture retained (89,762 triangles, not GPU acceptance). Module syntax and diff checks clean. Natural browser acceptance: finish Reach Act III, travel to Crownwater, open comparison during final charter discussion, return to choose, save/reload and revisit Sere; verify no additional reward or altered outcomes. Browser/device/full suite not run.

@@ -62,3 +62,8 @@ Additional browser acceptance: enter each of the five furnished rooms through it
 ## Hour 6 — The Open Invitation (overnight draft #91)
 
 After The Two Keys and either of Dara’s liaison paths, Quiet Isle offers an optional reception dilemma. Hear Vey at Aulren and Neris at Tessivar, then recommend a public gallery for residents or separate house audiences with published guest lists. Deferred decisions stay open, the objective points to each envoy and back to Dara, and all three contacts remember the outcome. Each choice affects existing relationship events once; no credits, XP, new geometry, house allegiance or change to the Crown outcome. The bounded optional reception record in `flags.habes.civic` is sanitized on read; Format 2 unchanged. The reception is a political dialogue outcome, not a simulated ceremony. Browser route: after mediation, choose either liaison, accept at Quiet Isle, follow the markers to both envoys, return and choose, leave/return and reload; confirm all three callbacks and unchanged Crown ending. Physical device verification remains outstanding.
+
+
+### Overnight Hour 10: earned Quiet Isle reflections (draft #91)
+
+After The Open Invitation, Dara offers the matching optional scene, **The empty chair** (public gallery) or **Two invitations** (separate audiences). Each uses the shared cinematic director and existing seen-history gate; no scene changes the Crown, service settlement, reception, credits, XP or relationships. The conversations anticipate the future reception rather than simulate it. Deterministic invitation/skip/reload checks passed; rendered and device acceptance pending in QA_REPORT.md.

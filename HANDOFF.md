@@ -1,5 +1,10 @@
 # Veyra release and development handoff
 
+
+## Overnight immersion Hour 10 (draft #91)
+
+Two optional Habes Quiet Isle scenes add Dara's personal reflection on the completed Open Invitation decision. Five focused Node jobs passed; rendered and physical verification pending. Next Hour 11 living-world activities, commerce, transport and exploration. See [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
 ## Overnight immersion Hour 9 (draft #91)
 
 Sere now offers an optional comparison with the player’s completed Forgotten Reach hearing at the existing charter decision and after completion. Three custody-specific responses, no imported jurisdiction or new reward. Four focused Node jobs passed; browser/device outstanding. Next Hour 10 cinematic/dialogue refinement; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.

@@ -58,6 +58,7 @@ assert.equal(G.flags.habes.civic.mediation.stage,4);assert.equal(G.flags.habes.c
 assert.equal(value('habes-vey'),25);assert.equal(value('habes-neris'),25);click('Talk to Dara Vos — Quiet Isle',1);assert.equal(G.flags.habes.civic.liaison,'independent');
 // Optional reception uses existing envoys, both liaison paths and a durable account.
 const beforeReception=JSON.parse(JSON.stringify(G.flags));
+const scenes=[];G.api.cinematic={register:q=>{scenes.push(q);return true;},play:()=>true,seen:()=>false};G.api.playerPos=()=>G.player.pos;
 for(const [liaison,decision,option] of [['guide','open',0],['independent','separate',1]]){
  G.flags=JSON.parse(JSON.stringify(beforeReception));G.flags.habes.civic.liaison=liaison;
  const balances=[G.credits,value('habes-dara'),value('habes-vey'),value('habes-neris')];
@@ -73,6 +74,9 @@ for(const [liaison,decision,option] of [['guide','open',0],['independent','separ
  assert.equal(p.campaign.objective(),null);
  assert.deepEqual([G.credits,value('habes-dara'),value('habes-vey'),value('habes-neris')],[balances[0],balances[1]+(option?5:12),balances[2]+(option?10:5),balances[3]+(option?5:10)]);
  G.flags=JSON.parse(JSON.stringify(G.flags));click('Talk to Dara Vos — Quiet Isle');assert.match(line,option?/Separate audiences/:/public gallery/);
+ const view=opts.find(o=>o.t.startsWith('View story scene:'));assert.ok(view);const sceneCount=scenes.length, sceneFlags=JSON.stringify(G.flags),sceneCredits=G.credits;
+ G.player.pos.set(99999,0,99999);view.f();await Promise.resolve();assert.equal(scenes.length,sceneCount);
+ click('Talk to Dara Vos — Quiet Isle');opts.find(o=>o.t.startsWith('View story scene:')).f();await Promise.resolve();assert.equal(scenes.length,sceneCount+1);assert.equal(scenes.at(-1).id,'habes.reception.'+decision);assert.equal(scenes.at(-1).beats.length,3);assert.equal(JSON.stringify(G.flags),sceneFlags);assert.equal(G.credits,sceneCredits);
  click('Talk to Envoy Vey Arlan');assert.match(line,option?/publish its register/:/unpatroned guests/);
  click('Talk to Envoy Neris Venn');assert.match(line,option?/passenger list/:/never seen the gallery/);
 }
