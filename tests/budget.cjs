@@ -14,6 +14,8 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
   ['kharuun-orbit', 'dry-measure', .36, [480, 145, 690], [0, 0, 0]],
   ['copper-ledger-orbit', 'copper-ledger', .36, [480, 145, 690], [0, 0, 0]],
+  ['habes-orbit', 'marrowlight-exchange', .36, [480, 145, 690], [0,0,0]],
+  ['habes-surface', 'glassmere', .06, [210, 130, 175], [0, 2, -35]],
   ['sundial-orbit', 'sundial-works', .36, [480, 145, 690], [0, 0, 0]],
   ['spindle', 'cinder', .4, [-1000, 760, 3990], [-1000, 720, 3590]], // the market row on the Spindle's +z side; offsets are from Cinder Dock
 ];
@@ -54,6 +56,9 @@ async function pass([name, o, q]) {
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);
+    rows.push(['habes-palace', await view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false)]);
+    rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
+    rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
     for(const point of ['hangar','dining','market0','market5']){
       const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);

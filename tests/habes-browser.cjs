@@ -1,0 +1,25 @@
+// Browser acceptance smoke: ordinary map Skip drive and boundary transition,
+// then fixture landing at the normal save recovery location for input walking.
+// Full flight/roads/property/reload and hardware passage remain the manual gates.
+const touch=process.argv[2]==='touch',path=require('path');
+require('./lib.cjs').run(async p=>{
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  const travel=await p.evaluate(async()=>{
+    const {G,enter,step}=VB,{surfaceFor}=await import('/js/universe.js'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+    const habes=surfaceFor('habes'),settle=async()=>{for(let i=0;i<200&&G.crossing;i++)await wait(20);if(G.crossing)throw Error('transition did not settle');};
+    const craft=G.vehicles.find(v=>v.owned);enter(craft);G.api.toSpace();await settle();G.api.openMap();await wait(250);
+    const row=[...document.querySelectorAll('.places li')].find(li=>li.querySelector('b')?.textContent==='Habes');
+    const b=[...(row?.querySelectorAll('button')||[])].find(b=>/skip drive/i.test(b.textContent));if(!b)throw Error('missing Habes chart offer');b.click();await wait(300);
+    for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}
+    if(G.zone!==habes.orbit||G.veh!==craft||G.skip)throw Error('orbit skip failed');
+    const dock=G.places.find(q=>q.id==='marrowlight-exchange');if(!dock?.pads.length)throw Error('station missing');
+    G.veh.pos.copy(habes.center);G.veh.pos.z+=habes.entryRadius-10;G.veh.vel.set(0,0,0);
+    for(let i=0;i<3&&!G.crossing;i++)step(1/60);await settle();if(G.zone!=='habes')throw Error('descent failed');
+    VB.spawnAt('glassmere','habes');return {zone:G.zone,last:G.last};
+  });p.ok(travel.zone==='habes'&&travel.last==='glassmere','registered Habes chart travel and descent');await p.shot('habes-'+(touch?'touch':'desktop')+'-landing');
+  const result=await p.evaluate(async()=>{const q=await PILOT,{POINTS,height}=await import('/js/habes-data.js'),at=k=>{const [x,z]=POINTS[k];return VB.P.pos.clone().set(x,height(x,z),z);};const target=at('regent');const done=()=>Math.hypot(VB.P.pos.x-target.x,VB.P.pos.z-target.z)<3;return q.walk(()=>target,done,180);});
+  p.ok(result,'walked through the real royal avenue to the Regent');await p.shot('habes-'+(touch?'touch':'desktop')+'-palace');
+  if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(250);
+  p.ok(await p.evaluate(()=>document.body.innerText.includes('Serve as an independent witness')),'actual audience dialogue opens');
+  await p.getByText('Serve as an independent witness',{exact:true}).click();p.ok(await p.evaluate(()=>VB.G.flags.habes?.step===1),'independent local campaign accepted');
+},{w:touch?844:960,h:touch?390:540,touch,tap:touch});
