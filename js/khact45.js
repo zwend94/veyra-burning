@@ -6,7 +6,7 @@ import { height,SITES } from './khland.js';
 import { FRONTIER as F } from './khfrontier-data.js';
 import { makePerson,LOOKS,animatePerson } from './people.js';
 import { registerMerchant } from './merchants.js';
-import { registerMarket } from './economy.js';
+import { registerMarket,lasting } from './economy.js';
 import { registerContact,nudge } from './relations.js';
 import { grant } from './commerce.js';
 import * as R from './rpg.js';
@@ -39,14 +39,24 @@ for(let i=0;i<F.length;i++){
  registerMerchant({id:r.id+'_supply',who:r.id+'_supply',name:r.name+' Supply',spec:'salvage',goods:true,place:r.id,zone:'kharuun',world:'kharuun',spot:[r.market.x,0,r.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:i===0?[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',3],['scrap',10],['circuit',5]]:i===1?[['steam_bun',8],['culvert_tea',12],['coag_spray',4],['repair_kit',3]]:[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',7],['circuit',5]]});
 }
 const pos=q=>V3(q.x,height(q.x,q.z),q.z), k=()=>G.flags.kharuun, a=()=>k()?.act4, b=()=>k()?.act5;
+ // The existing local settlements have different maintenance priorities.
+ // Posted prices reflect bounded assistance through the shared market
+ // mechanism, not a new economy, new reward, or claim on any other world.
+const maintainedGoods=[['glass_supply','coolant'],['redscar_supply','filters'],['irongrave_supply','filters']];
+const settlementTerms={metered:[.90,.98,.98],brokered:[.98,.90,.96],freed:[.97,.96,.90]};
+function applySettlementPrices(){
+ const s=b();if(s?.step!==4||!Object.hasOwn(settlementTerms,s.choice))return;
+ maintainedGoods.forEach(([who,good],i)=>lasting(G.flags,'kharuun-public-water:'+who,who,good,settlementTerms[s.choice][i]));
+}
+
 const ready=()=>k()?.act3?.step===6;
 const A=()=>a()?.step||0,B=()=>b()?.step||0;
 export function createAct45(){
- const handles=[],cast=[];
+ const handles=[],cast=[];applySettlementPrices();
  const near=q=>G.zone==='kharuun'&&G.mode==='foot'&&!G.prologueActive&&G.api.playerPos().distanceTo(pos(q))<4.6;
  const choose=(name,text,opts)=>ui.choose({name,sub:'The Thirsting World',text,opts:[...opts,{t:'Leave'}]});
  const handle=(q,label,fn,show=()=>true)=>{const h=G.api.interact({zone:'kharuun',pos:pos(q),r:3.4,footOnly:true,label,f:()=>{if(show()&&near(q))fn();}});handles.push({h,show});};
- function advance(rec,step,message){rec.step=step;if(message)note(message);G.api.save();}
+ function advance(rec,step,message){rec.step=step;if(rec===b()&&step===4)applySettlementPrices();if(message)note(message);G.api.save();}
  function read(i){
    const r=F[i], bit=1<<i;
    if(B()===4&&b().side?.[r.id]?.step===1){
@@ -98,7 +108,7 @@ export function createAct45(){
    if(!B())return {text:'The receipts are settled. Hear what the three road communities require of a final water arrangement, then return to the public sitting.',opts:[{t:'Convene the water sitting',f:()=>{if(A()===5&&!B()){k().act5={step:1,witnesses:0};G.api.save();}}}]};
    if(B()===2)return {text:'The communities have spoken. The earlier meter, weir and Reach records stay as written. No claim travels beyond Kharuun. What should the sitting adopt?',opts:Object.entries(endings).map(([id,[t,line]])=>({t,f:()=>{if(B()!==2)return;b().choice=id;R.addStanding('traders',8);for(const c of ids)nudge(c,5,'water-sitting');advance(b(),3,line);}}))};
    if(B()===3)return {text:endings[b().choice][1],opts:[{t:'Enter the final local settlement',f:()=>{if(B()===3&&grant({credits:840},'kharuun_thirsting_act5').ok){R.addXp(R.XP.job,'job');advance(b(),4,'The Thirsting World is settled under the local community’s chosen terms.');}}}]};
-   return {text:B()===4?endings[b().choice][1]:'Visit the remaining representatives before a final sitting.',opts:[]};
+   return {text:B()===4?endings[b().choice][1]+' The posted frontier maintenance prices now reflect the settlement terms.':'Visit the remaining representatives before a final sitting.',opts:[]};
  }
  const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.well;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.well;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));return r?(b().side[r.id].step===1?r.receipt:r.contact):null;}};
  const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
