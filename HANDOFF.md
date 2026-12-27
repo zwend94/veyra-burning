@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Independent corrective integration audit
+
+Draft [#95](https://github.com/zwend94/veyra-burning/pull/95) on `audit/independent-integration-repairs`, based on main `488d555`. Save conflict protection, atmospheric and taxi recovery, graphics pass disposal and proximity-based asset leasing are verified in the [independent QA record](QA_REPORT.md#independent-corrective-integration-audit-2026-12-27). The branch disables its automatic Vercel preview. #78, #91 and #94 retain separate ownership and acceptance. Production was verified at `939ac7d` during the audit.
+
 ## Mobile flight controls: taller throttle, Roll and Flip on the right
 
 Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.
