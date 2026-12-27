@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {Box3,Vector3,AnimationMixer} from '../js/vendor/three/build/three.module.min.js';
+import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary} from '../js/asset-library.js';
+import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
+
+const root=new URL('../',import.meta.url);
+const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=JSON.parse(raw).assets;
+assert.equal(new Set(list.map(a=>a.id)).size,list.length);
+assert.equal(new Set(list.map(a=>a.path)).size,list.length);
+assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
+const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!=='manifest.json')
+  .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
+assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
+const bytes=new Map();
+for(const a of list){
+  const f=await readFile(new URL(a.path,root));bytes.set(a.path,f);
+  assert.equal(f.length,a.bytes);
+  assert.equal(createHash('sha256').update(f).digest('hex'),a.sha256);
+  assert.ok(a.license&&a.creator&&a.attribution&&a.sourceUrl&&a.optimization&&a.use);
+  if(a.format==='webp'){
+    assert.equal(f.toString('ascii',8,12),'WEBP');assert.ok(a.bytes<=24*1024);
+    assert.match((a.sourceArchiveSha256??a.sourceSha256),/^[0-9a-f]{64}$/);assert.ok(a.downloadUrl&&a.licenseUrl);
+    continue;
+  }
+  const model=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+  assert.equal(model.triangles,a.triangles);assert.equal(model.draws,a.draws);
+  assert.deepEqual(model.animations.map(x=>x.name),a.animations);
+  const size=new Box3().setFromObject(model.scene).getSize(new Vector3()).toArray().map(x=>+x.toFixed(3));
+  assert.deepEqual(size,a.dimensionsM);
+  if(a.animations.length){
+    const mixer=new AnimationMixer(model.scene),head=model.scene.getObjectByName('assetNode_2');
+    mixer.clipAction(model.animations.find(c=>c.name==='Consult')).play();
+    mixer.update(.61);assert.ok(head.quaternion.angleTo(head.quaternion.clone().identity())>.02);
+    mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+  }
+  model.dispose();model.dispose();
+}
+const example=bytes.get('assets/props/witness-terminal.glb');
+function modify(mutate){
+  const n=example.readUInt32LE(12),rec=JSON.parse(example.toString('utf8',20,20+n));mutate(rec);
+  const j=Buffer.from(JSON.stringify(rec)),p=Buffer.alloc((4-j.length%4)%4,32),bin=example.subarray(20+n);
+  const h=Buffer.from(example.subarray(0,20));h.writeUInt32LE(j.length+p.length,12);h.writeUInt32LE(20+j.length+p.length+bin.length,8);
+  const x=Buffer.concat([h,j,p,bin]);return x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength);
+}
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.buffers[0].uri='https://example.invalid/tracking.bin';})),/external/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.bufferViews[0].byteLength=999999;})),/buffer layout/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.nodes[0].children=[0];})),/node tree/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.images=[{uri:'//example.invalid/in.jpg'}];})),/unsupported/);
+let requests=0,fail=false;
+const fake=async url=>{
+  const path=url.pathname.slice(1);requests++;
+  if(path==='assets/manifest.json')return {ok:true,json:async()=>JSON.parse(raw)};
+  const f=bytes.get(path);return {ok:!!f&&!fail,arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};
+};
+const lib=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/')});
+const [a,b]=await Promise.all([lib.get('witness-terminal'),lib.get('witness-terminal')]);
+assert.equal(requests,2,'one manifest and one model fetch');
+assert.notEqual(a.scene,b.scene);
+let g,disposed=0;b.scene.traverse(o=>{if(!g&&o.isMesh)g=o.geometry;});g.addEventListener('dispose',()=>disposed++);
+a.release();a.release();assert.equal(disposed,0);b.release();assert.equal(disposed,1);
+fail=true;await assert.rejects(lib.get('witness-terminal'),/unavailable/);fail=false;
+const c=await lib.get('witness-terminal');assert.equal(requests,4,'failed entry can be retried');c.release();
+await assert.rejects(lib.get('https://example.invalid/'),/unknown/);
+const budgets={};
+for(const [id,s] of Object.entries(SETS)){
+  const rows=s.assets.map(([name])=>{const a=list.find(x=>x.id===name);assert.ok(a);return a;});
+  const data=[...new Set(rows)];
+  const figures={bytes:data.reduce((n,a)=>n+a.bytes,0)+(s.texture?list.find(x=>x.id===s.texture).bytes:0),triangles:rows.reduce((n,a)=>n+a.triangles,0),draws:rows.reduce((n,a)=>n+a.draws,0)};
+  assert.ok(figures.bytes<=350*1024&&figures.triangles<=10000&&figures.draws<=24);budgets[id]=figures;
+  const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
+}
+const pos=walkAssetRoom(SETS.bridge,0,2,0,-11);
+assert.ok(pos[1]>-.33&&pos[1]<.1,'bridge collision stops at center console');
+const wall=walkAssetRoom(SETS.bridge,0,6,30,0);
+assert.ok(wall[0]>9&&wall[0]<9.29,'outside wall cannot be tunneled through');
+process.stdout.write(JSON.stringify({assets:list.length,bytes:list.reduce((n,a)=>n+a.bytes,0),budgets,checks:'all passed'})+'\n');

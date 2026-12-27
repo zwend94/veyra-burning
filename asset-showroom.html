@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veyra Burning | Asset workbench</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+:root{color-scheme:dark;background:#10191f;color:#f4e8d2;font:16px system-ui;--cream:#f4e8d2;--deep:#15262b}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+main{height:100dvh;overflow:hidden;position:relative}header{position:absolute;inset:0 0 auto;z-index:1;padding:.65rem max(1rem,env(safe-area-inset-left));background:linear-gradient(#0d171cee,#0d171c66,transparent);pointer-events:none}
+.title{margin:0;font:600 1.25rem Saira,system-ui;letter-spacing:.07em} .sub{margin:.1rem 0 .45rem;color:#c6d1ce;font-size:.85rem}nav{display:flex;flex-wrap:wrap;gap:.35rem;pointer-events:auto}
+button{min-height:42px;padding:.4rem .7rem;background:#23363b;color:var(--cream);border:1px solid #748883;border-radius:.3rem;font:inherit;touch-action:none}
+button[aria-pressed=true]{background:#70543d;border-color:#e8b777}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ffd289;outline-offset:2px}
+footer{position:absolute;inset:auto 0 0;z-index:2;padding:.8rem max(1rem,env(safe-area-inset-left)) max(.8rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d171ce9 38%);display:flex;align-items:end;justify-content:space-between;gap:.5rem;pointer-events:none}
+#status{font-size:.83rem;max-width:32ch}#status a{color:#acd8d4;pointer-events:auto} .pad{display:none;gap:.34rem;pointer-events:auto}
+.pad button{min-width:44px;color:#fff}#error{position:absolute;inset:35% 10% auto;padding:1rem;background:#472d26;z-index:4}
+@media (pointer:coarse),(max-width:760px){.pad{display:grid;grid-template-columns:repeat(3,1fr)}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-row:2}.pad button:nth-child(3){grid-row:2}.pad button:nth-child(4){grid-row:2}nav{gap:.2rem}button{min-height:44px;padding:.3rem .55rem;font-size:.86rem}.sub{max-width:33ch}.title{font-size:1rem}}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="view" tabindex="0" aria-label="3D asset room. W A S D or arrows to move; drag to look."></canvas>
+  <header><h1 class="title">Veyra Burning / Asset workbench</h1><p class="sub">Development scene · does not write or load campaign saves</p>
+    <nav aria-label="Sets and comparison"><button type="button" data-set="bridge">Command bridge</button><button type="button" data-set="fleet">Flight hangar</button><button type="button" data-set="exchange">Exchange</button><button type="button" data-set="kharuun">Kharuun</button><button type="button" id="compare">Before / after</button></nav>
+  </header>
+  <p id="error" hidden role="alert"></p>
+  <footer><div id="status" role="status"><span id="detail">Preparing set…</span><br><a href="assets/CREDITS.md">Asset credits</a> · <a href="assets/manifest.json">Manifest</a></div>
+    <div class="pad" aria-label="Movement controls"><button type="button" data-key="w" aria-label="Forward">↑</button><button type="button" data-key="a" aria-label="Left">←</button><button type="button" data-key="s" aria-label="Back">↓</button><button type="button" data-key="d" aria-label="Right">→</button></div></footer>
+</main>
+<script type="module" src="js/asset-showroom.js"></script>
+</body>
+</html>

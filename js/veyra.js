@@ -11,7 +11,7 @@ registerPlanet({
   unload: releaseCityChunks,
   id: 'veyra', name: 'Veyra', zone: 'city', orbit: 'space', top: TOP, launchClamp: TOP - 2,
   center: PC, entryRadius: PR + 500, point: V3(0, -2500, 0),
-  skipRadius: 0, heading: V3(0, -9000, 0),
+  skipRadius: 0, orbitArrival: V3(0, -2700, 0), heading: V3(0, -9000, 0),
   body: { x: 0, z: 0, r: 3200, color: 'rgba(255,160,102,.38)' },
   blurb: 'Home. Skip to the edge of the air, then dive.',
   arrive({ v, e, changeZone, banner }) {

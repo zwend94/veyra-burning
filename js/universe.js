@@ -19,6 +19,18 @@ export const localCampaignFor = zone => zoneFor(zone)?.campaign;
 export const allPlanets = () => planets.values();
 export const surfaceFor = zone => planets.get(zone);
 export const destinationsFrom = orbit => Array.from(planets.values()).filter(p => p.orbit === orbit);
+// Local descent remains scoped. The chart additionally offers registered remote
+// planets that declare an arrival point outside their physical entry boundary.
+export function orbitJump(from, target) {
+  if (!orbitFor(from) || !target || surfaceFor(target.zone) !== target || target.orbit === from || !orbitFor(target.orbit)) return null;
+  const a = target.orbitArrival, c = target.center;
+  if (!a || !c || ![a.x, a.y, a.z, c.x, c.y, c.z, target.entryRadius].every(Number.isFinite) ||
+      !(target.entryRadius > 0) || Math.hypot(a.x - c.x, a.y - c.y, a.z - c.z) <= target.entryRadius + 150) return null;
+  return { zone: target.orbit, arrival: a, heading: c };
+}
+export function chartedPlanetsFrom(orbit) {
+  return orbitFor(orbit) ? [...planets.values()].filter(p => p.orbit === orbit || orbitJump(orbit, p)) : [];
+}
 export function descentTarget(orbit, pos) {
   for (const planet of planets.values()) {
     if (planet.orbit === orbit && pos.distanceTo(planet.center) < planet.entryRadius) return planet;

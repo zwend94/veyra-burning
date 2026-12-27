@@ -38,3 +38,7 @@ Owner merged #58. Main `df426cfebf7a052853bc0861356a6e475211ffd6` and current pr
 ## Latest pre-Phase-I production checkpoint (2026-12-27 UTC)
 
 Owner merged design-only PR #62; current main and production are `f148f45e54dda8f2bae8f1a1bb445163ea1e28d3`, Vercel READY production deployment `dpl_7vxMFEjJtGQWKBZ99Dfp1jYpWkw7`. No game or test source changed from #58. This supersedes df426cf as the latest production rollback reference for a future #59 release. #59 reconciled to this main, no merge/deploy authorized.
+
+## Current production rollback reference after #64 and #61
+
+Owner merged asset library #64 (105053e) and fleet/orbit #61 (`47215c49fb203c485930f9938ed028a736401171`). Current Vercel production deployment `dpl_BJwPGsuc2HXT4r3BHwPzpYk3gS6m` READY with public alias. Reconcile #59 onto this commit; rollback only with future owner authorization if a release is actually performed. Production availability does not prove hardware gameplay acceptance.

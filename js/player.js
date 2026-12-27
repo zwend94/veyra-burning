@@ -204,10 +204,10 @@ function tryLand() {
 }
 export const canDock = pl => dockDecision(pl, G).ok;
 function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pts, side ? 6 : 4.6, new THREE.Quaternion(), leave); }
-export function skipTo(pos, r, name, heading = pos, arrival) {
-  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
+export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet) {
+  const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (!transferPlanet && v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
-  G.skip = { t: 0, dst, face: V3().copy(heading), name }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
+  G.skip = { t: 0, dst, face: V3().copy(heading), name, transferPlanet, from: G.zone, craft: v }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
 function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
@@ -267,7 +267,7 @@ function fly(dt) {
 export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || e === G.target || e.inv || e.kind === 'troop') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000)) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
   const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', 1.4)) : dt; a.copy(s.t < 3.6 ? s.dst : s.face).sub(v.pos).normalize(); q1.setFromRotationMatrix(new THREE.Matrix4().lookAt(b.set(0, 0, 0), a, UP)); v.q.slerp(q1, 1 - Math.exp(-3.5 * dt));
-  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; v.pos.copy(s.dst); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(80); v.thr = .5; ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
+  if (s.t > 1.4 && s.t < 3.6) { s.on = Math.min(1, (s.t - 1.4) / .35); } if (s.t >= 3.6 && !s.done) { s.done = true; if (s.transferPlanet && (s.from !== G.zone || s.craft !== v || !G.api.arriveOrbit?.(v, s.transferPlanet))) { G.skip = null; ui.fade(false, .4); return; } v.pos.copy(s.dst); v.vel.copy(F).applyQuaternion(v.q).multiplyScalar(80); v.thr = .5; ui.fade(false, .4); shake.v = .8; audio.sfx('bigexplode', { vol: .3, pitch: 2 }); G.api.skipped?.(); } if (s.t > 3.6) s.on = Math.max(0, 1 - (s.t - 3.6) / .5); if (s.t > 4.4) G.skip = null;
 }
 // ------------------------------------------------------------ on foot
 function foot(dt) {

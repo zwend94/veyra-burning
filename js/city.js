@@ -5,6 +5,7 @@ import { trafficGeos } from './ships.js';
 import { DISTRICTS } from './districts.js';
 import { LOOKS } from './looks.js';
 import { urbanU } from './urban.js';
+import { orbitFor } from './universe.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -435,7 +436,7 @@ export function updateSky(lights, camPos, dt, alt) {
   const an = env.t * Math.PI * 2, e = Math.cos(an); env.sunDir.value.set(Math.sin(an) * .9, e * .8 + .02, .42).normalize();
   const el = env.sunDir.value.y; let i = 0; while (i < KEY.length - 2 && el > KEY[i + 1][0]) i++;
   const A = KEY[i], B = KEY[i + 1], t = clamp((el - A[0]) / (B[0] - A[0]), 0, 1), up = smooth(1500, TOP, alt);
-  const inSpace = G.zone === 'space';
+  const inSpace = !!orbitFor(G.zone);
   env.night.value = inSpace ? 1 : 1 - smooth(-.06, .3, el);
   skyU.uSpace.value = inSpace ? 1 : up * .93; skyU.uTime.value = G.time; skyU.uRain.value = env.rain || 0;
   skyU.uTop.value.lerpColors(A[1], B[1], t); skyU.uHor.value.lerpColors(A[2], B[2], t); skyU.uLow.value.lerpColors(A[3], B[3], t); skyU.uSunCol.value.lerpColors(A[4], B[4], t);

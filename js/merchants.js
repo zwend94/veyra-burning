@@ -28,7 +28,7 @@ export function registerMerchant(def) {
   for (const [id, qty] of m.stock) {
     const d = R.def(id);
     if (!d) bad(`unknown item ${id}`);
-    if (d.kind === 'quest' || d.kind === 'trade' || Object.hasOwn(GOODS, id) || !(d.value > 0)) bad(`${id} cannot be stocked`);
+    if (d.kind === 'quest' || d.kind === 'trade' || d.earned || Object.hasOwn(GOODS, id) || !(d.value > 0)) bad(`${id} cannot be stocked`);
     if (!Number.isInteger(qty) || qty < 1 || seen.has(id)) bad(`bad stock line ${id}`);
     seen.add(id);
   }

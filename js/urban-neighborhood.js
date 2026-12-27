@@ -99,10 +99,11 @@ export const urbanRoadMap=layerOf=>[
 export function urbanNear(q){
   return q.x>=URBAN.x0&&q.x<=URBAN.x1&&Math.abs(q.z-URBAN.cz)<=urbanHalfWidth(q.x)&&Math.abs((q.y??urbanY(q.x))-urbanY(q.x))<15;
 }
-const cross=[1920,960],entry=[1899,1028],approach=[1899,1022];
+const cross=[1920,960],entry=[1899,1028],approach=[1895,1028];
 export function urbanClear(x,z,radius=.45){
   if(x<1840||x>2000||Math.abs(z-960)+radius>Math.min(urbanHalfWidth(x-radius),urbanHalfWidth(x+radius))-.15)return false;
-  if(radius>1.5&&x+radius>=1898.8&&x-radius<=1943.2&&Math.abs(z-1028)<=3.2+radius)return false;
+  // The guarded promenade can only be entered through its open west end.
+  if(x+radius>=1898.8&&x-radius<=1943.2&&Math.abs(z-1028)<=3.2+radius)return false;
   const y=urbanY(x);
   return !urbanBoxes.some(b=>b.x0<x+radius&&b.x1>x-radius&&b.z0<z+radius&&b.z1>z-radius&&b.y0<y+3.4&&b.y1>y+.05);
 }

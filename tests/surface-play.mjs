@@ -172,9 +172,27 @@ let k=1,n=0;for(;n<5000&&k<drivePath.length;n++){
 }
 assert.equal(k,drivePath.length,'drove from the existing bridge into the new side street: '+JSON.stringify(car.pos.toArray()));
 car.group.removeFromParent();car.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==car);
-const ramp=U.URBAN_RAMP,walker={p:V3(...ramp.from),v:V3(),w:.35,h:1.8,ground:true};
-let steps=0;while(walker.p.x<ramp.end[0]-1&&steps++<1500){walker.v.set(4,-.2,0);W.moveBody(walker,.05);}
-assert.ok(walker.p.x>ramp.end[0]-1.1&&Math.abs(walker.p.y-ramp.end[1])<.15,'walked up the elevated promenade: '+JSON.stringify(walker.p.toArray()));
+const ramp=U.URBAN_RAMP,walker={p:V3(1920,75,960),v:V3(),w:.35,h:1.8,ground:true};
+const walkPath=points=>{
+  let leg=0,steps=0;
+  for(;leg<points.length&&steps<5000;steps++){
+    const [x,z]=points[leg],dx=x-walker.p.x,dz=z-walker.p.z,d=Math.hypot(dx,dz);
+    if(d<.35){leg++;continue;}
+    walker.v.set(dx/d*4,-.2,dz/d*4);W.moveBody(walker,.05);
+    assert.ok(walker.ground,'walk stayed supported on the actual deck');
+  }
+  assert.equal(leg,points.length,'walk passed every route waypoint, including the guarded ramp entry: '+JSON.stringify(walker.p.toArray()));
+};
+// Validate the full face-to-face route, not an artificial start on the ramp.
+const up=U.urbanPath({id:'urban:overlook',x:ramp.end[0],y:ramp.end[1],z:ramp.end[2]}).map(p=>[p[0],p[2]]);
+up[up.length-1]=[1942,1028];
+assert.ok(up.some(p=>p[0]===1895&&p[1]===1028),'route approaches open west end before climbing');
+walkPath(up);
+assert.ok(walker.p.x>1941&&Math.abs(walker.p.y-ramp.end[1])<.15,'walked up the elevated promenade: '+JSON.stringify(walker.p.toArray()));
+const upper=walker.p.toArray();
+const down=U.urbanExit({x:walker.p.x,y:walker.p.y+1.1,z:walker.p.z});assert.ok(down?.length);
+walkPath(down);
+assert.ok(Math.hypot(walker.p.x-1920,walker.p.z-960)<.5&&Math.abs(walker.p.y-75)<.1,'returned down the protected ramp through open west end');
 assert.equal(N.cityGroundSupport(ramp.end[0]-1,ramp.end[2],ramp.end[1]+1),-Infinity,'upper pedestrian deck and low underside not offered as drive support');
 const probe=makeGround('apron-runabout','city',V3(1895,uy(1895)+.74,1028),-Math.PI/2);probe.parked=false;
 for(let i=0;i<200;i++)driveGround(probe,.05,{steer:0,throttle:1});
@@ -196,4 +214,4 @@ const mapArea=N.urbanSurfaceArea(()=> 'street');assert.ok(mapArea.geo.decks.leng
 const merchant=(await imp('merchants.js')).merchant('s_exchange_provisions');
 assert.ok(merchant?.stall&&merchant.keeper&&merchant.stock.length===3,'authored market counter uses the real commerce registry');
 N.releaseSurfaceRoads();assert.equal(U.urbanStats().meshes,0);assert.equal(W.solid(1905,85,910,.4).length,0,'new urban provider removed during zone cleanup');
-console.log(JSON.stringify({urban:{footprint:[80,180],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));
+console.log(JSON.stringify({urban:{footprint:[80,180],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:upper,returnedToCrossroads:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));

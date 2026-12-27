@@ -26,8 +26,13 @@ run(async p=>{
   p.ok(await p.getByText('Exchange Provisions',{exact:true}).count()>0,'existing shop opens at the urban stall');
   await p.shot('urban-shop');
   await p.evaluate(()=>{B.tap('Escape');B.sim(.2);});
-  await travel([[1920,981.5],[1920,1022],[1899,1022],[1899,1028],[1931,1028],[1942,1028]]);
+  await travel([[1920,981.5],[1920,960]]);
+  const route=await p.evaluate(async()=>{const u=await import('/js/urban-neighborhood.js');return u.urbanPath({id:'urban:overlook',x:1943,y:81.953125,z:1028}).map(q=>[q[0],q[2]]);});
+  route[route.length-1]=[1942,1028];await travel(route);
   const pos=await p.evaluate(()=>VB.P.pos.toArray());
   p.ok(pos[1]>82&&pos[0]>1940,'player reached second elevation');
   await p.shot('urban-overlook');
+  const back=await p.evaluate(async()=>{const u=await import('/js/urban-neighborhood.js');const p=VB.P.pos;return u.urbanExit({x:p.x,y:p.y,z:p.z});});
+  await travel(back);
+  const at=await p.evaluate(()=>VB.P.pos.toArray());p.ok(Math.hypot(at[0]-1920,at[2]-960)<2&&Math.abs(at[1]-76.1)<.7,'returned through open west end to crossroads');
 },{}).catch(e=>{console.error(e);process.exitCode=1;});

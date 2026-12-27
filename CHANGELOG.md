@@ -5,7 +5,13 @@ Newest first. "Live" means on `main`.
 ## Unreleased on feature/urban-densification
 
 - Owner-approved 13-step sequence prioritizes Phase I densification, then the cinematic prologue; no prologue implementation on this branch.
-- Mounted Exchange neighborhood prototype: widened boulevard and crossing, six solid street blocks, an actual provisions merchant, guarded elevated promenade, map footprint and local navigation. Deterministic checks passed; hardware/browser acceptance and comparative screenshots still pending.
+- Mounted Exchange neighborhood prototype: widened boulevard and crossing, six solid street blocks, an actual provisions merchant, guarded elevated promenade, map footprint and local navigation. Deterministic checks passed; actual authenticated preview confirmed route map/taxi/waypoint and initial movement. Fixed overlook west-end approach; hardware, complete browser traversal and comparative neighborhood screenshots still pending.
+
+## 2026-12-26, live: fleet/orbital expansion, shared asset library and Valech canon
+
+- #62 owner-merged authoritative character design `f148f45` (no gameplay changes).
+- #64 owner-merged `105053e`: centralized original GLBs, verified CC0 textures, manifest/licensing and isolated showcase. Hardware/visual browser acceptance outstanding.
+- #61 owner-merged `47215c4`: distinct Kharuun orbit, Dry Measure/Red Lintel, public and faction orbital dispatches, salvage/mining/survey, hangar progression. Vercel deployment `dpl_BJwPGsuc2HXT4r3BHwPzpYk3gS6m` READY. 34/34 branch deterministic verification, 12/12 focused tests; production cloud browser reached boot only. No hardware or full gameplay pass claimed.
 
 ## 2026-12-26, live: Connected World (PR #58)
 

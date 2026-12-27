@@ -9,7 +9,20 @@ const noop = () => {};
 const ctx = new Proxy({}, { get: (t,k) => k in t ? t[k] : k === 'measureText' ? () => ({ width:10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop:noop }) : k === 'getImageData' ? () => ({ data:new Uint8ClampedArray(4) }) : noop, set: (t,k,v) => (t[k]=v,true) });
 globalThis.document = { createElement: () => ({ getContext: () => ctx, style: {} }) };
 const C = await import('../js/city.js');
-const { G,V3 } = await import('../js/core.js');
+const { G,V3,THREE } = await import('../js/core.js');
+const { registerOrbit } = await import('../js/universe.js');
+registerOrbit({zone:'space'}); registerOrbit({zone:'kharuun-orbit'});
+const lights={sun:{color:new THREE.Color()},hemi:{color:new THREE.Color(),groundColor:new THREE.Color()}};
+Object.assign(G,{time:0, mode:'fly', quality:0});
+for (const zone of ['space','kharuun-orbit']) {
+  G.zone=zone; C.updateSky(lights,V3(30,800,70),0,9999);
+  assert.equal(C.env.night.value,1);
+  assert.equal(lights.sun.intensity,3.2,zone+' must use orbital lighting at mobile quality');
+  assert.equal(lights.hemi.intensity,.75);
+}
+G.zone='city'; C.env.t=0; C.updateSky(lights,V3(30,800,70),0,1700);
+assert.equal(C.env.night.value,0,'atmospheric lighting restored on return');
+
 const hex = c => createHash('sha256').update(JSON.stringify(c)).digest('hex');
 const locations = [[-4,4],[-3,4],[-2,3],[-2,4],[0,0],[13,-19],[25,14],[-35,-12]];
 const serial = c => ({ i:c.i,boxes:c.boxes,ads:c.ads,d:c.d,h:c.h });

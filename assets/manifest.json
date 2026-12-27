@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "valechtunic",
+      "path": "assets/characters/valech-civilian.glb",
+      "format": "glb",
+      "title": "Valech civilian command prototype",
+      "facing": "+Z",
+      "use": "Provisional original crested civilian commander; review against character bible.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 102020,
+      "sha256": "f3456f5ec1121a1376c144c16a002d69d95301b847c832fda7bf80215dd9dc8d",
+      "triangles": 2892,
+      "draws": 6,
+      "dimensionsM": [
+        0.693,
+        1.859,
+        0.339
+      ],
+      "boundsM": [
+        [
+          -0.347,
+          0,
+          -0.145
+        ],
+        [
+          0.347,
+          1.859,
+          0.194
+        ]
+      ],
+      "animations": [
+        "Walk",
+        "Consult"
+      ],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "line-officer",
+      "path": "assets/characters/line-officer.glb",
+      "format": "glb",
+      "title": "Relay watch officer",
+      "facing": "+Z",
+      "use": "Animated civilian crew; Walk and Consult assignments.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 100192,
+      "sha256": "0053122d9c0527bbf4c15f4f109f66a8b8fffe0930aa24ee76ffbbd596355367",
+      "triangles": 3012,
+      "draws": 6,
+      "dimensionsM": [
+        0.693,
+        1.808,
+        0.339
+      ],
+      "boundsM": [
+        [
+          -0.347,
+          0,
+          -0.145
+        ],
+        [
+          0.347,
+          1.809,
+          0.194
+        ]
+      ],
+      "animations": [
+        "Walk",
+        "Consult"
+      ],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "measured-horizon",
+      "path": "assets/ships/measured-horizon.glb",
+      "format": "glb",
+      "title": "Measured Horizon relief flagship",
+      "facing": "-Z",
+      "use": "Provisional bridge exterior shot; relay rescue flagship, cosmetic only.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 82728,
+      "sha256": "8432bc7b292ee5ec4b087be0dbbf2abda3a4ad0da86378f01633132bf1c45bee",
+      "triangles": 1560,
+      "draws": 2,
+      "dimensionsM": [
+        61,
+        40.425,
+        173
+      ],
+      "boundsM": [
+        [
+          -30.5,
+          -17.2,
+          -89.5
+        ],
+        [
+          30.5,
+          23.225,
+          83.5
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "horizon-bridge",
+      "path": "assets/interiors/horizon-bridge.glb",
+      "format": "glb",
+      "title": "Relay command bridge",
+      "facing": "-Z viewport",
+      "use": "Walkable visual bridge shell. Consumer owns collision; floor origin at y=0 and rear doorway at +Z.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 94836,
+      "sha256": "5e76c6725063a5da3bbb683090937e5dd87e820a580b368d01cd55bd7bf8589b",
+      "triangles": 1200,
+      "draws": 2,
+      "dimensionsM": [
+        20,
+        5.18,
+        16.01
+      ],
+      "boundsM": [
+        [
+          -10,
+          -0.3,
+          -8.01
+        ],
+        [
+          10,
+          4.88,
+          8
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "exchange-storefront",
+      "path": "assets/buildings/exchange-storefront.glb",
+      "format": "glb",
+      "title": "Exchange storefront bay",
+      "facing": "+Z",
+      "use": "Repeatable facade set in Exchange; not a functional shop or building collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 36256,
+      "sha256": "ac1c1d43c1311f6bd0c80d6a35f6a076ca633f26df33362005f3e6da638eff67",
+      "triangles": 480,
+      "draws": 2,
+      "dimensionsM": [
+        9.2,
+        4.41,
+        2.88
+      ],
+      "boundsM": [
+        [
+          -4.6,
+          0,
+          -1.3
+        ],
+        [
+          4.6,
+          4.41,
+          1.58
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "relay-courier",
+      "path": "assets/ships/relay-courier.glb",
+      "format": "glb",
+      "title": "Relay courier",
+      "facing": "-Z",
+      "use": "Civilian dispatch craft / secondary traffic model. No flight definition or collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 16372,
+      "sha256": "b702d0c2ad9fc2a08fed4fa0c34558fe762a24e627127796fe014a514ea2e601",
+      "triangles": 204,
+      "draws": 2,
+      "dimensionsM": [
+        5.17,
+        1.687,
+        6.46
+      ],
+      "boundsM": [
+        [
+          -2.585,
+          -0.46,
+          -3.605
+        ],
+        [
+          2.585,
+          1.227,
+          2.855
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "terrace-runabout",
+      "path": "assets/vehicles/terrace-runabout.glb",
+      "format": "glb",
+      "title": "Terrace utility runabout",
+      "facing": "-Z",
+      "use": "Visual civilian ground vehicle. Consumer owns controls, dimensions and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 31964,
+      "sha256": "aa9b8af0e0caef523e6e9a22d54c47062211e7b43d12ddec0178f51c598695bf",
+      "triangles": 552,
+      "draws": 2,
+      "dimensionsM": [
+        2.162,
+        1.556,
+        3.962
+      ],
+      "boundsM": [
+        [
+          -1.081,
+          -0.006,
+          -1.8
+        ],
+        [
+          1.081,
+          1.55,
+          2.162
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "kharuun-wind-ledge",
+      "path": "assets/environments/kharuun-wind-ledge.glb",
+      "format": "glb",
+      "title": "Kharuun wind-cut ledge",
+      "facing": "radial",
+      "use": "A weathered sandstone clump at Kharuun trail margins.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 53664,
+      "sha256": "3b37628d4c6efb5392961ce92c31825955103be9161f8960f08c59e07c9eaf4e",
+      "triangles": 460,
+      "draws": 1,
+      "dimensionsM": [
+        7.478,
+        2.975,
+        5.648
+      ],
+      "boundsM": [
+        [
+          -3.559,
+          -0.167,
+          -3.048
+        ],
+        [
+          3.919,
+          2.808,
+          2.6
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "witness-terminal",
+      "path": "assets/props/witness-terminal.glb",
+      "format": "glb",
+      "title": "Quiet Works witness terminal",
+      "facing": "+Z",
+      "use": "Optional story prop. Behavior, dialogue and collision live in consuming systems.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs",
+      "bytes": 9632,
+      "sha256": "51b19fb4731d26646da9cc40948fcce6f3131ada983f63b1cd84fc3b5c8d76aa",
+      "triangles": 96,
+      "draws": 2,
+      "dimensionsM": [
+        0.65,
+        0.957,
+        0.552
+      ],
+      "boundsM": [
+        [
+          -0.325,
+          0,
+          -0.27
+        ],
+        [
+          0.325,
+          0.957,
+          0.282
+        ]
+      ],
+      "animations": [],
+      "optimization": "Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "relay-brushed-panels",
+      "path": "assets/textures/relay-brushed-panels.webp",
+      "format": "webp",
+      "title": "Relay brushed panels",
+      "creator": "Lennart Demes / ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "Not required; source credited voluntarily.",
+      "sourceUrl": "https://ambientcg.com/view?id=MetalPlates016B",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "downloadUrl": "https://ambientcg.com/get?file=MetalPlates016B_1K-JPG.zip",
+      "sourceMember": "MetalPlates016B_1K-JPG_Color.jpg",
+      "sourceArchiveSha256": "7e63104056b42336311fe8fc1182b9cb76d9bd70f5d43c48153c595c25f113f5",
+      "bytes": 7958,
+      "sha256": "7a031dc167250c6f1548639d60a6928bc1689d007ee798107f5083804eca52d7",
+      "width": 256,
+      "height": 256,
+      "use": "Replaceable maintenance deck plates in the bridge showroom.",
+      "optimization": "Resampled 1024 to 256 Lanczos and encoded WebP q78; no normal map, displacement or additional maps.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    },
+    {
+      "id": "kharuun-packed-sand",
+      "path": "assets/textures/kharuun-packed-sand.webp",
+      "format": "webp",
+      "title": "Kharuun packed sand",
+      "creator": "Rob Tuytel / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; source credited voluntarily.",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg",
+      "sourceSha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+      "bytes": 8382,
+      "sha256": "c98c643f43de213aba24e27d4412f0104c4551b43e13876da6f023c1dda5b3d3",
+      "width": 256,
+      "height": 256,
+      "use": "Tiling colour for Kharuun equipment forecourt and sand paths.",
+      "optimization": "Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.",
+      "status": "integrated in isolated showroom; browser acceptance pending"
+    }
+  ]
+}
