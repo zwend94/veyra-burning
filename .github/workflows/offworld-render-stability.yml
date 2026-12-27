@@ -1,0 +1,88 @@
+name: Offworld stable rendering and notice diagnosis (review only)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened]
+permissions:
+  contents: read
+concurrency:
+  group: offworld-stability-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  diagnose:
+    if: github.head_ref == 'audit/offworld-render-stability'
+    name: Stable rendering ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            sha: '68a2a3ffc5b656aaab8efb8567a5383cb388979a'
+            tree: '9c5d8cb196e6de5e3ec078412b3a4c6fcaea91ff'
+          - label: fixed
+            sha: '3ab57576e1f87483d2136b22e67667e165212f20'
+            tree: 'ee845b7448064c6088746743905473eb8b3fe831'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout exact game and same diagnostic fixture
+        env:
+          SHA: ${{ matrix.sha }}
+          TREE: ${{ matrix.tree }}
+        run: |
+          set -eu
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
+          git show 3ab57576e1f87483d2136b22e67667e165212f20:tests/offworld-render.cjs > /tmp/offworld-render.cjs
+          git checkout --detach "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          mkdir -p ci-results
+          git log -1 --format='Exact game commit %H, tree %T' | tee ci-results/source.txt
+          cp /tmp/offworld-render.cjs tests/offworld-render.cjs
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Syntax before execution
+        run: |
+          node --check js/main.js
+          node --check tests/lib.cjs
+          node --check tests/elyndra.cjs
+          node --check tests/habes-browser.cjs
+          node --check tests/offworld-render.cjs
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Stable camera, render, floor, fade and location notice diagnostic
+        env:
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -o pipefail
+          node tests/offworld-render.cjs "$LABEL" | tee ci-results/diagnostic.log
+      - name: Verify revised capture timing preserves existing fixture progression
+        if: matrix.label == 'fixed'
+        env:
+          VB_JOBS: '1'
+        run: |
+          node tests/suite.cjs --tier=2 elyndra-desktop elyndra-phone habes-browser --json | tee ci-results/tier2.json
+          git diff --exit-code -- tests/baseline.json
+      - name: Upload both raw and stable rendered evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offworld-stability-${{ matrix.label }}-${{ github.run_id }}
+          path: |
+            ci-results/
+            tests/shots/*.png
+            tests/shots/summary.json
+            tests/shots/suite.json
+            tests/shots/logs/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Evidence limits
+        if: always()
+        run: echo 'Actual software Chromium. Raw ordering is deliberately stale fixture; stable capture is explicitly stepped. Controlled recovery and boundary fixture, not full natural gameplay or real-device performance. Never merge this review-only branch.' >> "$GITHUB_STEP_SUMMARY"
