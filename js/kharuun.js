@@ -14,6 +14,8 @@ import { makeOwnedGround, recallOwnedGround } from './ground.js';
 import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
+import { placeAssets } from './asset-places.js';
+import { KHARUUN_PLACES } from './khdressing.js';
 import { STAR, smoothstep } from './celestial.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
@@ -22,7 +24,7 @@ import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, act3 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
-let removeBoxes, removeFloor;
+let removeBoxes, removeFloor, models = null;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 const SAND = new THREE.Color(0xc98a52), PALE = new THREE.Color(0xe6c08c), ROCK = new THREE.Color(0x7c3f2a);
@@ -130,19 +132,20 @@ export function ensureBuilt() {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   });
   removeFloor = setFloor('kharuun', height);
+  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
   act2 = createAct2(); act3 = createAct3(); story = createStory({ hadda: () => act3?.hadda() || act2?.hadda() });
   const F = G.flags.kharuun ||= { step: 0 };
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
-  removeBoxes(); removeFloor();
+  removeBoxes(); removeFloor(); models?.dispose(); models = null;
   story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
   if (!built) return;
-  scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+  models.update(dt, cam); scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
   story.update(dt); act2.update(dt); act3.update(dt);
   const F = G.flags.kharuun;
