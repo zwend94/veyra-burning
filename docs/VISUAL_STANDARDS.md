@@ -1,6 +1,6 @@
 # Visual standards
 
-What the game must look like, and how a visual change is judged. Gathered from `CONTRACT.md`, `CLAUDE.md`, `ROADMAP.md` (Phase 6) and section 6 of the archived modernization plan. It records the standards already in force; the look itself is in `ART_BIBLE.md`. Rendering work itself is planned in `ROADMAP.md`, Phase 6.
+What the game must look like, and how a visual change is judged. Gathered from `CONTRACT.md`, `CLAUDE.md`, `ROADMAP.md` (Phase 6) and section 6 of the archived modernization plan. It records the standards already in force; the look itself is in `ART_BIBLE.md`. Rendering work itself is planned in `ROADMAP.md`, Phase 6; urban reconstruction Phase I is master step 4. Capture matching street-level and aerial before/after scenes, confirm roadway support/collision and pedestrian access, and use the existing unchanged budgets.
 
 ## In force
 

@@ -7,7 +7,7 @@ const routeId=process.argv[2]||'collegium-anchorage',touch=process.argv.includes
 run(async p=>{
   const setup=await p.go(async id=>{
     const {NETWORK_ROUTES}=await import('/js/surface-network.js');
-    const route=NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
+    const route=id==='urban-exchange'?{from:'collegium',to:'urban-market',points:[[1870,82.03125,960],[1918,75.28125,960],[1920,75,998],[1920,75,1004]]}:NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
     if(!route)throw new Error('Unknown mounted route '+id);
     const {placePlayer}=await import('/js/player.js');
     const {claimGround,parkGround}=await import('/js/vehicle-state.js');
@@ -50,8 +50,8 @@ run(async p=>{
   p.ok(await p.evaluate(()=>VB.G.mode==='drive'),'boarded through game input');
   const answer=await p.go(async ([points,touch])=>{
     let leg=1,n=0;
-    const stick=document.querySelector('#tl-stick'),box=stick.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
-    const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:x+s*46,clientY:y-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
+    const stick=touch?document.querySelector('#tl-stick'):null,box=touch?stick.getBoundingClientRect():null;
+    const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:box.x+box.width/2+s*46,clientY:box.y+box.height/2-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
     if(touch)send('touchstart',0,0);
     while(VB.G.mode==='drive'&&leg<points.length&&n++<24000){
       const v=VB.G.veh,target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,d=Math.hypot(dx,dz);
@@ -72,10 +72,17 @@ run(async p=>{
   const parking=await p.evaluate(()=>VB.G.flags.veyra?.ground?.['apron-runabout']?.park);
   p.ok(await p.evaluate(()=>VB.G.mode==='foot')&&!!parking,'dismount records owned parking');
   await tap('map','KeyM');await p.evaluate(()=>VB.step(.03));await p.waitForTimeout(200);
-  p.ok(await p.getByText('Your apron runabout',{exact:true}).count()>0,'map shows saved ground vehicle');await p.shot('surface-'+routeId+'-map');
-  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+  p.ok(await p.getByText('Your apron runabout',{exact:true}).count()>0,'map shows saved ground vehicle');
+  if(routeId==='urban-exchange')p.ok(await p.getByText('Exchange overlook',{exact:true}).count()>0,'map exposes Phase I pedestrian overlook');await p.shot('surface-'+routeId+'-map');
+  await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.getByRole('button',{name:'Continue',exact:true}).click();
   await p.waitForFunction(()=>VB.G.mode==='foot',null,{polling:100,timeout:5000});
+  const saved=await p.evaluate(()=>VB.G.flags.veyra?.ground?.['apron-runabout']?.park);
+  p.ok(saved?.pos.every((x,i)=>Math.abs(x-parking.pos[i])<.05),'Continue retains exact parked pose');
+  // Exchange is outside the 400m vehicle streaming radius of the previous
+  // named district. This explicitly named checkpoint only inspects remount;
+  // normal travel to the neighborhood is covered by the earlier input drive.
+  if(routeId==='urban-exchange')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');placePlayer(1920,75,960,0);for(let i=0;i<15;i++)VB.step(.03);});
   const restored=await p.evaluate(()=>{for(let i=0;i<12;i++)VB.step(.03);const r=VB.G.vehicles.filter(v=>v.groundOwner?.id==='apron-runabout');return {park:VB.G.flags.veyra?.ground?.['apron-runabout']?.park,count:r.length,pos:r[0]?.pos.toArray()};});
   p.ok(restored.count===1&&restored.pos.every((x,i)=>Math.abs(x-parking.pos[i])<.05),'Continue restores exactly one runabout at the new district');
 },touch?{w:844,h:390,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

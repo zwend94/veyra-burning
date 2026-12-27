@@ -2,11 +2,22 @@
 
 Newest first. "Live" means on `main`.
 
-## Unreleased on feature/connected-world
+## Unreleased on feature/urban-densification
+
+- Owner-approved 13-step sequence prioritizes Phase I densification, then the cinematic prologue; no prologue implementation on this branch.
+- Mounted Exchange neighborhood prototype: widened boulevard and crossing, six solid street blocks, an actual provisions merchant, guarded elevated promenade, map footprint and local navigation. Deterministic checks passed; actual authenticated preview confirmed route map/taxi/waypoint and initial movement. Fixed overlook west-end approach; hardware, complete browser traversal and comparative neighborhood screenshots still pending.
+
+## 2026-12-26, live: fleet/orbital expansion, shared asset library and Valech canon
+
+- #62 owner-merged authoritative character design `f148f45` (no gameplay changes).
+- #64 owner-merged `105053e`: centralized original GLBs, verified CC0 textures, manifest/licensing and isolated showcase. Hardware/visual browser acceptance outstanding.
+- #61 owner-merged `47215c4`: distinct Kharuun orbit, Dry Measure/Red Lintel, public and faction orbital dispatches, salvage/mining/survey, hangar progression. Vercel deployment `dpl_BJwPGsuc2HXT4r3BHwPzpYk3gS6m` READY. 34/34 branch deterministic verification, 12/12 focused tests; production cloud browser reached boot only. No hardware or full gameplay pass claimed.
+
+## 2026-12-26, live: Connected World (PR #58)
 
 - Split Connected World into a dependent release milestone after stabilized PR #57; surface-district connectivity takes priority over Footings/underground expansion. The existing Anchorage apron now has a marked 185 m road and a claimable runabout with map navigation, parking and recall. Node verification passed; the six-link surface network is mounted including ten approved railing openings and a Pier pedestrian bypass, with bidirectional deterministic driving and walking. Normal browser and hardware acceptance remain open.
 
-- Reconciled with main at `c95b92d`; all 33 integrated Tier 1 jobs passed and save parser compatibility was rehearsed. Browser/hardware release gates remain outstanding.
+- Reconciled with main at `c95b92d`; all 33 integrated Tier 1 jobs passed and save parser compatibility was rehearsed. Browser/hardware release gates remain outstanding. Owner merged PR #58 at `df426cf`; production deployment `dpl_5wsALZ79Eh7RhgD9nkKLVF49rx5A` READY.
 
 ## 2026-12-26, live: consolidated development milestones (PR #57)
 

@@ -42,7 +42,7 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
       assert.ok(start-(await page.evaluate(()=>window.assetShowroom.metrics().z))>.15,'input moves walking camera');
       for(const [label,set] of [['Flight hangar','fleet'],['Exchange','exchange'],['Kharuun','kharuun'],['Command bridge','bridge']]){
         await page.getByRole('button',{name:label,exact:true}).click();
-        await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,s);
+        await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,set);
         await page.waitForTimeout(150);
         assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);
         await page.screenshot({path:resolve(path,(mobile?'mobile':'desktop')+'-'+set+'-walkthrough.png')});

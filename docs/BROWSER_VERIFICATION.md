@@ -4,7 +4,7 @@ This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names t
 
 ## 0. Start
 
-- Resume the consolidated branch and PR named in the handoff. Use hardware-backed Chromium for live performance and when software rendering prevents a verdict.
+- Resume the active branch and PR named in the handoff, using immutable merged checkpoints for inherited tests. Use hardware-backed Chromium for live performance and when software rendering prevents a verdict.
 - Start at the outstanding checks named in the handoff. Dead Drops collection, the exact payout and the service increment have browser evidence. Reuse that evidence while finishing the remaining faction and Kindling acceptance paths.
 - Build checks around actual input and name fixture shortcuts. Keep the test verdict tied to the commit tested.
 
@@ -72,9 +72,15 @@ Record the tested revision, scope, result and unverified paths in [QA_REPORT.md]
 
 ## 8. Major first-time player experience overhaul
 
-The earlier opening and objective tracker are already integrated in part. Reuse `tests/onboarding.cjs`, `tests/opening-choice.cjs`, `tests/objective-tracker.cjs`, `tests/opentouch.cjs` and existing flight and opening regressions. The acceptance milestone is step 7 of the [master sequence](../ROADMAP.md#master-development-sequence).
+The earlier opening and objective tracker are already integrated in part. Reuse `tests/onboarding.cjs`, `tests/opening-choice.cjs`, `tests/objective-tracker.cjs`, `tests/opentouch.cjs` and existing flight and opening regressions. The acceptance milestone is step 9 of the [master sequence](../ROADMAP.md#master-development-sequence).
 
 - Play the complete opening, both Court-form choices and Continue. Verify the walk, look, talk and board tips, their saved dismissals, the Settings toggle, and keyboard, controller and touch wording.
 - Check the objective tracker and notifications with real browser input, including restore and focus, pointer lock, touch gestures, and small phone portrait and landscape layouts. Include the existing objective transitions and such scenarios as escort and Marsh.
 - Capture desktop and phone evidence where visuals are under review. Record performance and play outcomes at the relevant milestone and release gates.
 - The owner arranges unfamiliar desktop and phone players. Observe whether they can start, find objectives, learn the controls and reach open-city play.
+
+## 9. Urban Densification Phase I and later cinematic prologue
+
+Phase I: verify the representative corridor by ordinary walk, drive and flight inputs, sidewalks, side streets, crossings, accessible shopfronts, alternate elevation, edges/collision, existing district mission and pad accesses, map guidance, parking and format-2 Continue. Capture matched before/after street and aerial frames at all qualities, desktop and phone; pass existing budget ceilings and integrated suite. See [Phase I](URBAN_DENSIFICATION.md). No expansion or milestone 5 before acceptance.
+
+Prologue (step 5, not started): when separately in scope, test the complete opening sequence with contextual flight, movement and combat input, both control schemes, skip/retry, checkpoint reload and handoff to existing campaign, without revealing future story facts. Step 9 remains independent unfamiliar-player refinement.

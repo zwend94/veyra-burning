@@ -50,6 +50,9 @@ const hullPlate = R.def('plating')?.kind === 'material' ? S('plating:8') : [];
 const slabFit = R.def('mod_plating') ? S('mod_plating') : [];
 const orbit = { zone: 'space' };
 
+// A real local street-market counter in the surveyed Exchange neighborhood.
+M('s_exchange_provisions','Exchange Provisions','food','anchorage','traders',1,250,'food drink',S('steam_bun:8 bitterleaf:6 black_fizz:8'),{keeper:'Meri Voss',spot:[1905,77.109375,981.5],services:['food']});
+
 // Halden
 M('odessa', 'Odessa\'s Repair Bay', 'mechanic', 'halden', 'kindling', 1, 1400, 'material component ship module', [...S('repair_kit:4 shield_cell:3 dock_resin:6 needle deflector plate_mod screen_mod cargo_net work_coat'), ...when({ rep: ['kindling', 15] }, 'aegis_coat')], { services: ['craft', 'upgrade', 'repair', 'hangar'] });
 M('brannik', 'The Broken Compass', 'food', 'halden', 'traders', 1, 250, 'food drink', S('compass_pie:6 steam_bun:8 dock_stout:10 black_fizz:10'), { services: ['food'] });
