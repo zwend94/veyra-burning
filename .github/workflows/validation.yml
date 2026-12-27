@@ -1,5 +1,5 @@
-# REVIEW-ONLY. Do not merge this temporary diagnostic workflow.
-name: Veyra focused browser follow-up
+# REVIEW-ONLY diagnostic. Never merge this temporary workflow.
+name: Veyra strict budget follow-up
 on:
   pull_request:
     branches: [main]
@@ -7,21 +7,22 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: veyra-focused-${{ github.event.pull_request.number }}
+  group: veyra-budget-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   browser:
-    name: Follow-up ${{ matrix.name }}
+    name: Strict ${{ matrix.device }} budget
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
-        name: [opening, budget-profile, zenith-timing]
+        device: [phone, desktop]
     env:
+      VB_BUDGET_PROFILE: '1'
       VB_JOBS: '1'
-      GROUP: ${{ matrix.name }}
+      BUDGET_DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -30,51 +31,35 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact tree and mandatory omitted fixture
+      - name: Identify exact tested synthetic tree
         run: |
           git log -1 --format='commit %H, tree %T'
           test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
           git diff --check HEAD^1 HEAD
-          node tests/sentry-config.cjs
-          node tests/touchbot.cjs
           node --experimental-vm-modules tools/check-modules.cjs
+      - name: Exact rig shadow geometry and lifecycle deterministic regressions
+        if: matrix.device == 'phone'
+        run: |
+          node tests/city-cache.mjs
+          node tests/deeplevels.mjs
       - name: Install pinned browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Existing strict opening and prologue regressions
-        if: matrix.name == 'opening'
-        run: node tests/suite.cjs --tier=2 opening-choice- prologue-phone --json
-      - name: Strict phone budget with actual Stillwater dispatch breakdown
-        if: matrix.name == 'budget-profile'
-        env:
-          VB_BUDGET_PROFILE: '1'
+      - name: Unchanged strict browser budget and dispatch profile
         run: |
           set -o pipefail
           mkdir -p tests/shots
-          timeout 170s node tests/budget.cjs phone | tee tests/shots/budget-profile.log
-      - name: Independent Zenith timing diagnosis (not release acceptance)
-        if: matrix.name == 'zenith-timing'
-        run: |
-          set -o pipefail
-          mkdir -p tests/shots
-          # The existing suite still records a red 170s timeout. This isolated
-          # diagnostic tests whether the *same assertions* pass within the
-          # test registry's intended 300-second allowance, without changing it.
-          timeout 300s node tests/zenith-commercial.cjs | tee tests/shots/zenith-timing.log
-      - name: Check unchanged baseline
+          timeout 170s node tests/budget.cjs "$BUDGET_DEVICE" | tee tests/shots/budget-profile.log
+      - name: Verify unchanged baseline
         if: always()
         run: git diff --exit-code -- tests/baseline.json
-      - name: Preserve exact verdicts and dispatch breakdown
+      - name: Preserve full diagnostic result
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: follow-up-${{ matrix.name }}-${{ github.run_id }}
+          name: budget-${{ matrix.device }}-${{ github.run_id }}
           path: |
-            tests/shots/summary.json
-            tests/shots/suite.json
-            tests/shots/logs/
-            tests/shots/budget-phone.json
+            tests/shots/budget-*.json
             tests/shots/budget-profile.log
-            tests/shots/zenith-timing.log
           if-no-files-found: ignore

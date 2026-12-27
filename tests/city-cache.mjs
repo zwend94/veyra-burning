@@ -95,6 +95,41 @@ for (const [name,j] of Object.entries(rig.userData.j)) {
   }
 }
 assert.doesNotThrow(()=>animatePerson(rig,{speed:1,talk:true},1/30));
+// Underground named-actor shadow proxy preserves the exact currently posed
+// triangle positions, and the existing color draw geometry remains untouched.
+const { syncRigShadow, clearRigShadow } = await import('../js/rig-shadow.js');
+const named=makePerson(LOOKS.rebel), originals=[];
+named.traverse(m=>{if(m.isMesh&&m.castShadow)originals.push(m);});
+assert.ok(originals.length>=13);
+const colors=originals.map(m=>m.geometry);
+named.position.set(-243,-848,1302);named.rotation.y=1.3;
+const expectedShadow=()=>{
+  named.updateWorldMatrix(true,true);
+  const inv=new THREE.Matrix4().copy(named.matrixWorld).invert(),out=[];
+  for(const m of originals) {
+    let show=true;for(let a=m;a!==named;a=a.parent)if(!a.visible){show=false;break;}
+    if(!show)continue;
+    const tr=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld),v=V3(),a=m.geometry.attributes.position;
+    for(let i=0;i<a.count;i++)out.push(...v.fromBufferAttribute(a,i).applyMatrix4(tr).toArray());
+  }
+  return Float32Array.from(out);
+};
+let proxy;
+for(let i=0;i<5;i++){
+  animatePerson(named,{talk:i%2===0,stagger:i>2},1/30);
+  const expected=expectedShadow();syncRigShadow(named);
+  const found=named.children.find(o=>o.name==='namedRigShadow');
+  assert.ok(found?.castShadow && !found.material.colorWrite && !found.material.depthWrite);
+  if(proxy)assert.equal(found,proxy,'same bounded proxy across animation frames');proxy=found;
+  assert.equal(proxy.geometry.drawRange.count,expected.length/3);
+  assert.deepEqual(proxy.geometry.attributes.position.array.slice(0,expected.length),expected);
+  assert.ok(originals.every((m,k)=>m.geometry===colors[k]&&!m.castShadow));
+}
+let disposed=0;proxy.geometry.addEventListener('dispose',()=>disposed++);
+clearRigShadow(named);assert.equal(disposed,1);assert.equal(proxy.parent,null);
+assert.ok(originals.every(m=>m.castShadow),'original casts restored upon release');
+syncRigShadow(named);clearRigShadow(named);
+
 if (process.argv.includes('--profile')) {
   globalThis.gc?.();const before=process.memoryUsage();
   const rigs=Array.from({length:100},()=>makePerson(LOOKS.rebel));
