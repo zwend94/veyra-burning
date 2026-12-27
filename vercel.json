@@ -1,1 +1,1 @@
-{ "git": { "deploymentEnabled": { "fix/zenith-interior-storefronts": false } } }
+{ "git": { "deploymentEnabled": { "fix/zenith-interior-storefronts": false, "feature/zenith-gameplay-hub": false } } }

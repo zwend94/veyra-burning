@@ -3,6 +3,7 @@
 import { THREE, V3, Kit, mats } from './core.js';
 import { SPINDLE } from './orbittraffic.js';
 import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, RETAIL_BAYS } from './zenith-commercial.js';
+import { HUB_POINTS, hubContains, hubGeometry } from './zenith-hub.js';
 export const ZENITH_ID = 'zenith';
 export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
 export const ZENITH = {
@@ -11,12 +12,12 @@ export const ZENITH = {
 };
 const METAL=0x242135, FLOOR=0x39354c, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef, CREAM=0xedeaf7;
 export const ZENITH_POINTS=Object.freeze({
-  ...COMMERCIAL_POINTS, arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
+  ...COMMERCIAL_POINTS,...HUB_POINTS, arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
   games:[0,12,-45],
   sandbox:[0,12,-70], suite:[-34,12,-71], hangar:[-20,0,30],
 });
 export const zenithPoint = name => V3(...ZENITH_POINTS[name]).add(V3(...ZENITH_POS));
-export const zenithContains = p => {const x=p.x-ZENITH_POS[0],y=p.y-ZENITH_POS[1],z=p.z-ZENITH_POS[2];return (Math.abs(x)<46&&z>-88&&z<88&&y>=-2&&y<26)||marketContains(x,y,z);};
+export const zenithContains = p => {const x=p.x-ZENITH_POS[0],y=p.y-ZENITH_POS[1],z=p.z-ZENITH_POS[2];return (Math.abs(x)<46&&z>-88&&z<88&&y>=-2&&y<26)||marketContains(x,y,z)||hubContains(x,y,z);};
 export const ZENITH_SHOPS=Object.freeze([
   {id:'s_zenith_provisions', name:'Arrival Provisions', spec:'general', faction:'traders', stock:[['steam_bun',8],['medkit',4],['night_coffee',4]], buys:['food','drink','medical'], keeper:'Arrival steward', point:'provisions'},
   {id:'s_zenith_outfitter', name:'Gallery Outfitters', spec:'outfitter', faction:'traders', recipes:['coil_mod','gel','up_pack'], stock:[['cool_gel',6],['pulse_cell',6],['gun_coil',3]], buys:['weapon','component'], services:['craft','upgrade'], keeper:'Outfitter', point:'outfitter'},
@@ -97,10 +98,12 @@ export function buildZenith() {
   }
   // Enclosed arrival portal and short physical bridge to the original Spindle hub.
   // The hub remains a structural/traffic model, not a path into its solid collision box.
-  commercialGeometry(box,glow);
+  commercialGeometry(box,glow);hubGeometry(box,glow,b=>boxes.push(b));
   const fore=k.build({mat:mats.hull,cast:false,receive:false}), aft=new THREE.Group();
   const paneMat=new THREE.MeshBasicMaterial({color:CYAN,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
   for(const x of [-46,46]) {const pane=new THREE.Mesh(new THREE.PlaneGeometry(86,9),paneMat);pane.rotation.y=Math.PI/2;pane.position.set(x,17.5,-44);fore.add(pane);}
+  const pos=[],idx=[];for(const x of [-44,44]){const i=pos.length/3;pos.push(x,62,-85,x,62,13,x,68,13,x,68,-85);idx.push(i,i+1,i+2,i,i+2,i+3);}
+  const windows=new THREE.BufferGeometry();windows.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));windows.setIndex(idx);fore.add(new THREE.Mesh(windows,paneMat));
   fore.add(commercialCanopy(paneMat),commercialSigns());
   for(const [x0,x1,z0,z1] of [[-420,134,205,224],[116,134,-17,205],[46,125,-26,-8]])boxes.push({x0,x1,y0:12,y1:12.2,z0,z1});
 

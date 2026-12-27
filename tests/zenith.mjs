@@ -58,7 +58,7 @@ const route=(points,y)=>{for(let i=0;i<points.length;i++){
 route([[0,-70],[0,-17],[39,-17]],0);
 route(MARKET_PATH,0);
 // Drive the actual collision controller over the entire concourse in both directions.
-function walk(path){const w=(n)=>V3(ZENITH_POS[0]+n[0],ZENITH_POS[1],ZENITH_POS[2]+n[1]);const body={p:w(path[0]),v:V3(),w:.35,h:1.8,ground:true}; for(const n of path.slice(1)){const target=w(n);for(let step=0;body.p.distanceTo(target)>.15&&step<1800;step++){const d=target.clone().sub(body.p);body.v.copy(d).normalize().multiplyScalar(Math.min(5,d.length()/.05));body.v.y=-.2;moveBody(body,.05);assert.ok(Math.abs(body.p.y-target.y)<.02,'walk fell or climbed');}assert.ok(body.p.distanceTo(target)<.16,JSON.stringify({n,at:body.p}));}}
+function walk(path,y=0){const w=(n)=>V3(ZENITH_POS[0]+n[0],ZENITH_POS[1]+y,ZENITH_POS[2]+n[1]);const body={p:w(path[0]),v:V3(),w:.35,h:1.8,ground:true}; for(const n of path.slice(1)){const target=w(n);for(let step=0;body.p.distanceTo(target)>.15&&step<1800;step++){const d=target.clone().sub(body.p);body.v.copy(d).normalize().multiplyScalar(Math.min(5,d.length()/.05));body.v.y=-.2;moveBody(body,.05);assert.ok(Math.abs(body.p.y-target.y)<.02,'walk fell or climbed');}assert.ok(body.p.distanceTo(target)<.16,JSON.stringify({n,at:body.p}));}}
 walk(MARKET_PATH);walk([...MARKET_PATH].reverse());
 // The original commodity boards remain untouched; merchant approaches are
 // now entirely interior, with no jumps, elevation change or exterior detour.
@@ -80,6 +80,36 @@ route([[0,-55],[-34,-55],[-34,-71]],12);
 route([[12,-65],[12,-40],[31,-40]],12);
 for(const shop of ZENITH_SHOPS){const m=merchant(shop.id),p=zenithPoint(shop.point);assert.ok(C.listing(shop.id).every(q=>q.key));assert.equal(m.zone,'space');assert.equal(m.place,'zenith');assert.ok(m.stock.length);assert.equal(groundAt(p.x,p.y+.5,p.z,.1),p.y);assert.equal(solid(p.x,p.y+1,p.z,.4,.8).length,0);}
 route([[0,-65],[12,-65],[12,-40],[-12,-40],[-30,-40]],12);
+// Five new connected districts use actual shared floor/collider and lift
+// registration data. Exercise all accessible desks from either lift door,
+// verify bidirectional adjacent stops and reject obsolete/off-level callbacks.
+const {HUB_DISTRICTS,HUB_DESKS,HUB_LIFTS,HUB_POINTS,HUB_COVERAGE,hubLiftAllowed,hubDistrictAt,hubRoutePoint,hubNodes}=await import('../js/zenith-hub.js');
+assert.equal(HUB_DISTRICTS.length,5);assert.equal(HUB_LIFTS.length,8);
+for(const a of HUB_DISTRICTS)for(const b of HUB_DISTRICTS){
+  assert.equal(hubDistrictAt(a.y+1.1),a);let here=a,y=a.y+1.1,legs=0;
+  while(here!==b){const r=hubRoutePoint(y,b.y),l=HUB_LIFTS.find(q=>q.from===r?.point);assert.ok(l);y=HUB_POINTS[l.to][1];here=hubDistrictAt(y);assert.ok(++legs<=4);}
+  assert.equal(hubRoutePoint(y,b.y),null);
+}
+for(const l of HUB_LIFTS){
+  const a=HUB_POINTS[l.from],b=HUB_POINTS[l.to];assert.ok(HUB_LIFTS.some(q=>q.from===l.to&&q.to===l.from));
+  const d=HUB_DISTRICTS.findIndex(q=>q.y===a[1]),e=HUB_DISTRICTS.findIndex(q=>q.y===b[1]);assert.equal(Math.abs(d-e),1);
+  const state={zone:'space',mode:'foot',alive:true,frozen:false,busy:false,point:[a[0],a[1]+1.1,a[2]]};
+  assert.ok(hubLiftAllowed(l.from,state));
+  for(const other of [{point:b},{mode:'fly'},{frozen:true},{busy:true},{alive:false},{zone:'city'}])assert.equal(hubLiftAllowed(l.from,{...state,...other}),false);
+  route([[a[0],a[2]],[0,-76],[-a[0],a[2]]],a[1]);walk([[a[0],a[2]],[0,-76],[-a[0],a[2]]],a[1]);
+}
+for(const desk of HUB_DESKS){
+  const [x,y,z]=HUB_POINTS['hub-'+desk.id];
+  for(const side of [-5,5]){const path=[[side,-76],[10,-68],[10,z],[x,z]];route(path,y);walk(path,y);walk([...path].reverse(),y);}
+}
+for(const d of HUB_DISTRICTS){route([[12,-72]],d.y);}
+const crowdNodes=hubNodes().map(([x,y,z])=>[ZENITH_POS[0]+x,ZENITH_POS[1]+y,ZENITH_POS[2]+z]);
+const crowdLinks=linkNodes(crowdNodes,z.boxes,90);assert.ok(crowdLinks.every(a=>a.length>0));
+for(let i=0;i<crowdLinks.length;i++)for(const j of crowdLinks[i])assert.equal(crowdNodes[i][1],crowdNodes[j][1],'no off-deck crowd link');
+for(const side of [-44,44])assert.ok(solid(ZENITH_POS[0]+side,ZENITH_POS[1]+64,ZENITH_POS[2]-36,.4,.7).length,'grand observation window collision');
+assert.equal(new Set(HUB_COVERAGE.map(r=>r.id)).size,HUB_COVERAGE.length);
+for(const r of HUB_COVERAGE){assert.ok(HUB_DISTRICTS.some(d=>d.id===r.district));assert.ok(['live','fixture','external'].includes(r.status));assert.ok(r.prereq&&r.test&&r.source);for(const src of r.source.split(' / '))await readFile(new URL('../js/'+src,import.meta.url));}
+console.log(JSON.stringify({fiveDecks:HUB_DISTRICTS.length,adjacentLiftEdges:HUB_LIFTS.length,liveDesks:HUB_DESKS.length,coverage:HUB_COVERAGE.length}));
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true},'zenith'));
 assert.ok(zenithTransitAllowed({mode:'foot',zone:'space',orbitUnlocked:true},'anchorage'));
 for(const extra of [{busy:true},{heat:2},{prologue:true},{orbitUnlocked:false},{mode:'fly'}])assert.equal(zenithTransitAllowed({mode:'foot',zone:'city',orbitUnlocked:true,...extra},'zenith'),false);
@@ -114,7 +144,7 @@ const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.g
 // Await actual model attachment instead of assuming 40ms of CPU/IO time.
 const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
 const ids=new Set(manifest.map(a=>a.id));
-for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
+for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
   dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
 }
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);

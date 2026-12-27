@@ -6,6 +6,7 @@ import { newSandbox,sandboxAction,sandboxView,MEDKIT_PRICE,simulatorMove } from 
 import { newGame, turn, legalMoves, view, play, aiMove } from './cards.js';
 import { mountZenithSim, mountTargetDrill } from './zenith-sim-ui.js';
 import { ZENITH_SHOPS } from './zenith.js';
+import { HUB_DISTRICTS, HUB_COVERAGE } from './zenith-hub.js';
 const ROW='btn small';
 export function openZenithDirectory(){
   const sh=openSheet({title:'The Zenith Exchange • visitor directory',show:draw});if(!sh)return;const body=$('div','body',sh.box);
@@ -15,10 +16,17 @@ export function openZenithDirectory(){
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
-    h('Coming later');p('Expanded suites and decoration, full-size live-world training/racing, and companion activities.');
+    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the rear lift bank.');}
   });}sh.start();
 }
 
+export function openZenithCoverage(){
+  const tabs=Object.fromEntries(HUB_DISTRICTS.map(d=>[d.id,d.name]));
+  const sh=openSheet({title:'Zenith gameplay integration index',tabs,show:draw});if(!sh)return;const body=$('div','body',sh.box);
+  function draw(district){sh.redraw(body,()=>{for(const row of HUB_COVERAGE.filter(q=>q.district===district)){
+    const card=$('div','card',body);$('b','',card,row.id.replaceAll('-',' '));$('p','note',card,row.status+' • '+row.prereq);$('small','',card,row.source);
+  }});}sh.start();
+}
 const prize=(game,win,sandbox)=>settleWin(game,win,sandbox,grant,()=>G.api.save());
 export function openZenithGames(sandbox=false){
   let fixture=sandbox?newSandbox():null, garden=fixture?.garden??newGarden(), dials=fixture?.dials??newDials(), cards=null, last='', stopSim=null;

@@ -58,7 +58,8 @@ import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
-import { openZenithGames, openZenithDirectory } from './zenith-ui.js';
+import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint } from './zenith-hub.js';
+import { openZenithGames, openZenithDirectory, openZenithCoverage } from './zenith-ui.js';
 import { INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -146,16 +147,21 @@ function buildVeyraOrbit() {
     });
     if (!pl) continue;
     if (id === ZENITH_ID) {
-      pl.contains=zenithContains; pl.flightPath=zenithFlightPath; pl.folk=20; pl.spots.spawn=zenithPoint('arrival');
+      pl.contains=zenithContains; pl.flightPath=zenithFlightPath; pl.folk=26; pl.spots.spawn=zenithPoint('arrival');
       for(const {side,z} of RETAIL_BAYS.filter((_,i)=>i%2===0))pl.lamps.push([c.pos.x+side*33,c.pos.y+4.8,c.pos.z+z,0xb66cff]);
       for(const z of [25,85,145,205])pl.lamps.push([c.pos.x+125,c.pos.y+6,c.pos.z+z,0x35d9ef]);
       for(const x of [-12,12])for(const z of [-60,-40,-13])pl.nodes.push([c.pos.x+x,c.pos.y+12,c.pos.z+z]);
       for(const x of [-25,25])pl.lamps.push([c.pos.x+x,c.pos.y+17,c.pos.z-24,0xb66cff]);
+      for(const [x,y,z] of hubNodes())pl.nodes.push([c.pos.x+x,c.pos.y+y,c.pos.z+z]);
+      for(const [x,y,z,color] of hubLamps())pl.lamps.push([c.pos.x+x,c.pos.y+y,c.pos.z+z,color]);
     }
-    pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl);
+    pl.links = linkNodes(pl.nodes, id===ZENITH_ID?pl.boxes:pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl);
     if(id===ZENITH_ID)ZENITH_SHOPS.forEach((shop,i)=>{
       const q=pl.people[i],p=zenithKeeperPoint(shop);if(!q)return;
       Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),merchant:shop.id,name:shop.keeper,job:'shop attendant',yaw:zenithKeeperYaw(shop),wait:0});
+    });
+    if(id===ZENITH_ID)HUB_DISTRICTS.forEach((d,i)=>{
+      const q=pl.people[ZENITH_SHOPS.length+i],p=zenithPoint('hub-'+d.id+'-up').add(V3(7,0,4));if(q)Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),job:'visitor',yaw:Math.PI/2,wait:0});
     });
     G.places.push(pl); addNamed(pl);
   }
@@ -431,6 +437,15 @@ function initZenith() {
   });
   lift('lowerLift','upperLift','Gallery lift: upper lounge');
   lift('upperLift','lowerLift','Gallery lift: lower promenade');
+  for(const {from,to,label} of HUB_LIFTS){
+    const p=zenithPoint(from),peer=zenithPoint(to);
+    G.api.interact({zone:'space',pos:p,peer,kind:'lift',r:3,footOnly:true,label,f:()=>{
+      if(placeAt(P.pos)?.id!==ZENITH_ID||!hubLiftAllowed(from,{zone:G.zone,mode:G.mode,alive:P.alive,frozen:G.frozen,busy:G.crossing||prologue.active,point:P.pos.clone().sub(hub.cap.pos).toArray()}))return;
+      placePlayer(peer.x,peer.y,peer.z,0);audio.sfx('dock');
+    }});
+  }
+  const actions={sandbox:()=>openZenithGames(true),gear:()=>openChar({tab:'gear'}),skills:()=>openChar({tab:'skills'}),inventory:()=>openChar({tab:'inventory'}),hero:()=>openChar({tab:'hero'}),contracts:()=>G.api.contracts(),factions:()=>openChar({tab:'factions'}),journal:()=>openChar({tab:'journal'}),map:()=>openMap(),directory:()=>openZenithDirectory(),coverage:()=>openZenithCoverage()};
+  for(const d of HUB_DESKS)handle(zenithPoint('hub-'+d.id),d.label,actions[d.action]);
   const boardRows=spindleMarketLayout().stalls;
   for(const [i,row] of boardRows.entries()){
     handle(zenithPoint('market'+i).add(V3(0,0,5)),'Read Spindle commodity prices',()=>openBoard(row.who));
@@ -544,6 +559,10 @@ function openMap() {
   if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const [point,name] of [['marketGate','Interior retail entrance'],['marketCorner','Central retail concourse'],['marketTurn','Interior market promenade'],['galleryDirectory','Zenith gallery amenities'],['arrival','Spindle passenger cabin'],['lowerLift','Gallery lift'],['upperLift','Lower promenade lift'],['games','Entertainment lounge'],['sandbox','Development bench'],['suite','Private berth']]){
     const p=zenithPoint(point);ps.push({id:'zenith:'+point,name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to this station amenity.'});
   }
+  if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const d of HUB_DISTRICTS){
+    const point=HUB_LIFTS.find(l=>l.from.startsWith('hub-'+d.id+'-'))?.from;if(!point||Math.abs(P.pos.y-pl.cap.pos.y-d.y)>5)continue;
+    const p=zenithPoint(point);ps.push({id:'zenith:'+d.id,name:d.name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:d.blurb+' Use the rear lift bank.'});
+  }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
     const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
   }
@@ -601,6 +620,7 @@ function hud(dt) {
   const v = G.mode === 'foot' ? null : G.veh, pl = placeAt(P.pos), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
   const local = localCampaignFor(G.zone), zone = zoneFor(G.zone);
   Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: v ? (G.zone === 'city' ? v.pos.y + 900 : null) : null, boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
+  if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const mk = (p, label, kind, color) => ms.push(proj(apparentPoint(G.zone, p, cam.position, seenAt), { label, kind, dist: p.distanceTo(P.pos), color }));
   beacon.visible = false;
   if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story'); } }
@@ -608,7 +628,13 @@ function hud(dt) {
   else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind)); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind)); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind)); }
   if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy');
   for (const m of prologue.active ? [] : [...postMarkers(), ...homeMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
-  if (G.waypoint?.zone === G.zone) { if (G.waypoint.pos.distanceTo(P.pos) < 150) G.waypoint = null; else mk(G.waypoint.pos, G.waypoint.label, 'way'); }
+  if (G.waypoint?.zone === G.zone) {
+    const local=pl?.id===ZENITH_ID&&G.mode==='foot'&&zenithContains(G.waypoint.pos);
+    const route=local&&hubRoutePoint(P.pos.y-pl.cap.pos.y,G.waypoint.pos.y-pl.cap.pos.y);
+    if(route)mk(zenithPoint(route.point),route.label,'way');
+    else if(G.waypoint.pos.distanceTo(P.pos)<(local?3:150))G.waypoint=null;
+    else mk(G.waypoint.pos,G.waypoint.label,'way');
+  }
   if (G.mode === 'fly' && !local && !prologue.active) { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const c of Object.values(orbitFor(G.zone)?.capitals?.() || {})) { if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
   if (G.mode === 'foot' && G.zone === 'city') for (const hd of liftMarks(G.handles, pl, placeAt)) mk(v3.copy(hd.pos).setY(hd.pos.y + 2.4).clone(), hd.label, 'lift', hd.lift);
@@ -649,7 +675,7 @@ function musicTick(dt) {
   const here = placeAt(P.pos)?.id; if (here !== musNext) { musNext = here; musHeld = 0; } if (++musHeld >= 3 || musPlace === undefined) musPlace = here;
   audio.music(G.fight > 0 ? 'combat' : 'calm', { place: G.freeHere && ['court', 'ward'].includes(musPlace) ? 'free' : musPlace }); audio.tension(G.heat / 5 + foes * .15);
 }
-function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70) { l.intensity = 0; return; } l.position.set(q[1][0], Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
+function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
 function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
 let wasOpen = false;

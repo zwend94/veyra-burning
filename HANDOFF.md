@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Zenith permanent gameplay integration hub
+
+Independent `feature/zenith-gameplay-hub` stacked on #100 exact `3eabe9b`; retarget/reconcile against current main after #100 lands. Five connected station floors, adjacent local lifts and source-backed coverage index; 13 actual live/fixture desk interactions and 51 coverage records. Existing commercial concourse, docking, suite, games, native campaign gates and Format-2 saves retained. See `docs/ZENITH_EXCHANGE.md` and QA. Browser/device checks unverified. No merge/deployment.
+
 ## Zenith inward-facing retail correction
 
 Separate branch `fix/zenith-interior-storefronts` from main `488d555`. Eleven shops now line the lower interior concourse; existing external Spindle commodity displays are independent, unaltered navigation targets, never retail stores. Landing paths, saves and upper leisure/residence retained. See `docs/ZENITH_EXCHANGE.md` and QA for deterministic evidence and pending browser/device checks. Reconcile isolated Zenith edits in `js/main.js` after the core integration candidate; no merge/deploy authorized.

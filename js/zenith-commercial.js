@@ -1,6 +1,7 @@
 // Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
+import { HUB_DISTRICTS,HUB_DESKS } from './zenith-hub.js';
 import { acquireAsset } from './asset-library.js';
 export const MARKET_X = Object.freeze(Array.from({length:6},(_,i)=>(i-2.5)*95-150));
 const MID=0x39354c, DARK=0x151222, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef;
@@ -86,6 +87,7 @@ export function commercialGeometry(box,glow){
 // Visual dressing uses the existing asset registry. At most four model leases,
 // only the nearest gallery/row on foot; late promises release on zone exit.
 export const COMMERCIAL_MODELS=Object.freeze([
+  ...HUB_DESKS.map(d=>({id:'station-compact',at:[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+1.3,d.z-4],scale:.6,rot:0})),
   ...RETAIL_BAYS.map(({side,z})=>({id:null,at:[side*40,0,z],scale:.92,rot:-side*Math.PI/2,preferred:'zenith-retail-counter'})),
   {id:'tavern-bar',at:[-31,13.1,-17],scale:1.4,rot:0,preferred:'zenith-restaurant-bar',preferredAt:[-31,12.05,-17],preferredScale:1.3},
   {id:'holo-table',at:[31,13.1,-17],scale:1.7,rot:0},
@@ -128,7 +130,7 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0]];
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0])];
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side],i)=>{

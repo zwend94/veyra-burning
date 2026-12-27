@@ -60,7 +60,7 @@ async function pass([name, o, q]) {
     rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
     rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
-    for(const point of ['hangar','dining','market0','market5']){
+    for(const point of ['hangar','dining','market0','market5','hub-bench','hub-contracts','hub-coverage']){
       const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);
       ok(r.assets>0&&r.assets<=4,'Zenith '+point+' loaded bounded actual GLB dressing');
     }
