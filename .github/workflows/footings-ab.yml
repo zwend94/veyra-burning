@@ -1,0 +1,43 @@
+name: Footings exact A-B diagnostic
+on:
+  push:
+    branches: [audit/perf115-footings-ab]
+permissions:
+  contents: read
+jobs:
+  footings:
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [candidate, baseline]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          RUNTIME: ${{ matrix.runtime }}
+        run: |
+          if [ "$RUNTIME" = baseline ]; then
+            git checkout c548b4742893411fdc921b4fd7be8d0507365826 -- js css assets index.html telemetry-config.json
+            echo "Runtime: current main c548b47; fixture identical to candidate"
+          else
+            echo "Runtime: #115 source 63f1f0b"
+          fi
+          node tests/footings.cjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: footings-${{ matrix.runtime }}
+          path: tests/shots/footings*
+          if-no-files-found: ignore
+          retention-days: 7
