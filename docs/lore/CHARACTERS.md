@@ -1,6 +1,6 @@
 # Characters
 
-Biographies for the existing cast. The brief's rule is followed strictly: **no new characters are invented here.** The one promotion is Vane, a name already in the code with nothing attached to it (`js/missions.js:686`), who becomes the surviving Listener that `ROADMAP.md` Phase 3 asks for. The three proposed people in `docs/UNDERGROUND_CAMPAIGN.md` §4 (Dannet Rove, Tace Dray, Maren Venn) are that document's, and are summarised here, not redefined.
+Biographies for the existing cast. The original brief’s rule here covered only the existing cast. New planetary character proposals now live in [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) with their local implementation workers; this file remains the biographies of the established cast. No old character is reassigned to a new world. The one promotion is Vane, a name already in the code with nothing attached to it (`js/missions.js:686`), who becomes the surviving Listener that `ROADMAP.md` Phase 3 asks for. The three proposed people in `docs/UNDERGROUND_CAMPAIGN.md` §4 (Dannet Rove, Tace Dray, Maren Venn) are that document's, and are summarised here, not redefined.
 
 Codex entries are **[canon]** and quoted. Everything after each quote is **[proposed]** unless cited.
 
@@ -132,3 +132,7 @@ Who connects to whom, for writers placing a new scene.
 > "If H calls your ship, answer. Ignoring H costs more than any fare." / "Do not mention H to the Dominion, and do not mention the Dominion to H." (`js/lines.js:398-399`) **[canon]**
 
 **[open].** H is never seen, never met and never confirmed. Two theories circulate in-world and the game backs neither: that H is the last cut-out of the Listener courier network, and that H is Hessel, filing what it hears and occasionally acting on it. The second is better and must stay unproven. Writers: H may send work. H may not appear.
+
+## Five-world casting boundary (2026-12-27 owner scope)
+
+New local cast names and motives are proposed in the [campaign outlines](../GALACTIC_CAMPAIGNS.md), not confirmations of deployed actors. Keep Valech’s [approved biography](VALECH.md) unchanged; new offworld appearances are only optional procedural witnesses, never secret narrators or required authority. Independent local characters retain their motives, right to refuse and post-campaign lives. Distinct actor IDs must be namespaced and visually readable across mobile.

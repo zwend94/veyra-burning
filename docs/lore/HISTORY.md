@@ -130,3 +130,7 @@ Nothing is known of whoever first sank a shaft to it. What they left is the cons
 *Evidence:* the Halo and its four generators (`js/capitals.js:325,350`) **[canon]**; "The Dominion has the sky" (`js/missions.js:244`) **[canon]**.
 
 **Present day, FR 909 / Order 65 / thirty-one.** Ashwater's cistern has been dry for two years (`js/khstory.js:80`) **[canon]**. The drowned tram came up out of the Silt eight years ago (`js/silt.js:69`) **[canon]**. Rusk's cell door in the Quiet Ward has been open for a month and he has not mentioned it (`js/journal.js:31`) **[canon]**. A pilot on Halden Terrace is about to collect a rebuilt Kestrel from a shipwright who has rebuilt it before (`js/missions.js:213`) **[canon]**.
+
+## Contemporary inhabited routes (2026-12-27 proposed expansion)
+
+The five-world [galactic history](GALACTIC.md#political-history-contemporary-routes-not-a-rewritten-ancient-timeline) records relative contemporary events and trade relationships, not a date or attribution for the ancient construction. The seven Veyran eras, founding/FR anchors and disputed accounts above remain unchanged. Other worlds' accounts of the Burning are incomplete and cannot disclose its actual cause before the approved Veyran revelation.
