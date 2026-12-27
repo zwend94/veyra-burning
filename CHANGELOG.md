@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27: five-world roadmap and Chandra checkpoint (#83, #86)
+
+- Owner-approved five-world roadmap, original galactic canon and Convergence design only. Chandra adds Votive Capital, Lakecrest and Orchard Rise, diplomatic orbit, independent nine-stage political campaign, commerce and travel. 46/46 deterministic passed; browser/hardware pending; public deployment rate-limited.
+
 ## 2026-12-27: modular models, cinematic Phase II, Kharuun orbit and Zenith expansion (#79–#82)
 
 - Eleven original modular GLBs for Zenith and the metropolis, 74 registry entries, bounded actual loader and three walkable model demonstrations (#79).
