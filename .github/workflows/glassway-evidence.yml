@@ -23,7 +23,7 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 81ca449bdaf67d60db255475d6ac58b40f17144c -- js assets css index.html tests/chandra-hearing.cjs
+          git diff --exit-code 373d1b70a7ca1894dfc876b0d4fee3954e43424d -- js assets css index.html tests/chandra-hearing.cjs
       - name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.55.1
