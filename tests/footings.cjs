@@ -77,11 +77,19 @@ require('./lib.cjs').run(async p => {
   p.ok(lamps.got === 'Lights out' && lamps.won && !lamps.left, `lamp job played to the end ${JSON.stringify(lamps)}`);
   const pump = await p.evaluate(async () => {
     const got = await H.job('corm', /happened to the water/); await H.talkOut();
-    await H.use(H.pl.spots.den, /nothing/, 25); const won = await H.fight();
-    const lift = await H.use(H.pl.spots.pump, /pump head/i), back = await H.use(H.npc('corm'), /pump head/i); await H.talkOut(); H.run(2);
-    return { got, won, lift, back, left: VB.missions.jobTitle() || null };
+    // Walk to actual encounter activation. The old impossible /nothing/
+    // prompt consumed an arbitrary 25 simulated seconds, and fight() could
+    // report success when the wave had not spawned at all.
+    const pilot = await PILOT, job = () => VB.missions.jobObjective();
+    const engaged = await pilot.walk(() => H.pl.spots.den, () => /^\d+ left$/.test(job()?.sub || ''), 60);
+    const won = engaged && await H.fight(); H.run(.5);
+    const cleared = job()?.text === 'Take the pump head from behind the shack';
+    const lift = cleared && await H.use(H.pl.spots.pump, /pump head/i);
+    const carrying = job()?.text === 'Carry it back to Corm';
+    const back = carrying && await H.use(H.npc('corm'), /pump head/i); await H.talkOut(); H.run(2);
+    return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null };
   });
-  p.ok(pump.got === 'The pump head' && pump.won && pump.lift && pump.back && !pump.left, `pump job played to the end ${JSON.stringify(pump)}`);
+  p.ok(pump.got === 'The pump head' && pump.engaged && pump.won && pump.cleared && pump.lift && pump.carrying && pump.back && !pump.left, `pump job played to the end ${JSON.stringify(pump)}`);
 
   const map = await p.evaluate(async () => { B.tap('KeyM'); H.run(.1); await new Promise(r => setTimeout(r, 400)); return { names: [...document.querySelectorAll('.places b')].filter(b => /Footings|Sump/.test(b.innerText)).map(b => b.innerText) }; });
   p.ok(map.names.length >= 2, `the map lists the Footings beside the Sump ${JSON.stringify(map)}`); await p.screenshot({ path: require('path').join(__dirname, 'shots', 'footings-map.png') });
