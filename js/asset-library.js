@@ -1,0 +1,146 @@
+// Loader for the repository's deliberately narrow GLB profile. This is not a
+// general glTF importer. Standard exported GLBs also work in a full loader.
+import * as T from './vendor/three/build/three.module.min.js';
+
+const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4};
+const ROOT=new URL('../',import.meta.url);
+const err=m=>{throw new Error('Asset profile: '+m);};
+const ok=(cond,m)=>{if(!cond)err(m);};
+const arr=(value,max,name)=>{ok(Array.isArray(value)&&value.length<=max,name);return value;};
+const int=(value,lo,hi)=>Number.isInteger(value)&&value>=lo&&value<=hi;
+const finite=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+const noKeys=(o,keys)=>Object.keys(o).every(k=>keys.includes(k));
+
+export function inspectLibraryGLB(buffer) {
+  ok(buffer instanceof ArrayBuffer&&int(buffer.byteLength,32,CAP),'file size');
+  const view=new DataView(buffer);
+  const at=(n)=>view.getUint32(n,true);
+  ok(at(0)===0x46546c67&&at(4)===2&&at(8)===buffer.byteLength,'GLB header');
+  const jsonLength=at(12),binAt=20+jsonLength;
+  ok(jsonLength%4===0&&binAt+8<=buffer.byteLength&&at(16)===0x4e4f534a,'JSON chunk');
+  const binLength=at(binAt);
+  ok(binLength%4===0&&at(binAt+4)===0x004e4942&&binAt+8+binLength===buffer.byteLength,'BIN chunk');
+  const j=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(buffer,20,jsonLength)));
+  ok(j&&j.asset?.version==='2.0'&&noKeys(j,['asset','scene','scenes','nodes','meshes','materials','extensionsUsed','accessors','bufferViews','buffers','animations']),'unsupported document fields');
+  ok(!j.extensionsUsed||(j.extensionsUsed.length===1&&j.extensionsUsed[0]==='KHR_materials_unlit'),'extensions');
+  ok(j.scene===0&&j.scenes?.length===1&&j.scenes[0].nodes?.length===1&&j.scenes[0].nodes[0]===0,'scene');
+  ok(j.buffers?.length===1&&noKeys(j.buffers[0],['byteLength'])&&int(j.buffers[0].byteLength,binLength-3,binLength),'external or invalid buffer');
+  const vb=arr(j.bufferViews,512,'buffer views');
+  for(const v of vb)ok(v.buffer===0&&int(v.byteOffset,0,binLength)&&int(v.byteLength,1,binLength)&&v.byteOffset%4===0&&v.byteOffset+v.byteLength<=j.buffers[0].byteLength&&noKeys(v,['buffer','byteOffset','byteLength','target']),'buffer layout');
+  const aa=arr(j.accessors,512,'accessors');
+  const access=aa.map(a=>{
+    const w=WIDTH[a.type],v=vb[a.bufferView],s=a.componentType===5126?4:a.componentType===5123?2:0;
+    ok(w&&v&&s&&noKeys(a,['bufferView','componentType','count','type','min','max'])&&int(a.count,1,65535)&&w*s*a.count===v.byteLength,'accessor');
+    const off=binAt+8+v.byteOffset,n=a.count*w;
+    const values=s===4?new Float32Array(buffer,off,n):new Uint16Array(buffer,off,n);
+    if(s===4)for(const x of values)ok(Number.isFinite(x),'non-finite value');
+    return {a,values};
+  });
+  function get(i,type,ct) {
+    const v=access[i];
+    ok(v&&v.a.type===type&&v.a.componentType===ct,'accessor type');
+    return v;
+  }
+  const materials=arr(j.materials,2,'materials');
+  for(const m of materials)ok(noKeys(m,['name','pbrMetallicRoughness','extensions'])&&m.pbrMetallicRoughness&&noKeys(m.pbrMetallicRoughness,['baseColorFactor','metallicFactor','roughnessFactor'])&&finite(m.pbrMetallicRoughness.baseColorFactor,4)&&m.pbrMetallicRoughness.baseColorFactor.every(x=>x===1)&&[m.pbrMetallicRoughness.metallicFactor,m.pbrMetallicRoughness.roughnessFactor].every(x=>x>=0&&x<=1)&&(!m.extensions||Object.keys(m.extensions).length===1&&m.extensions.KHR_materials_unlit),'material or texture reference');
+  let triangles=0,draws=0;
+  const meshes=arr(j.meshes,MAX_NODES,'meshes');
+  for(const mesh of meshes)for(const p of arr(mesh.primitives,2,'primitives')){
+    ok(noKeys(p,['attributes','indices','material'])&&noKeys(p.attributes,['POSITION','NORMAL','COLOR_0'])&&int(p.material,0,materials.length-1),'primitive');
+    const count=get(p.attributes.POSITION,'VEC3',5126).a.count;
+    for(const role of ['NORMAL','COLOR_0'])ok(get(p.attributes[role],'VEC3',5126).a.count===count,'attribute length');
+    const iv=get(p.indices,'SCALAR',5123).values;ok(iv.length%3===0,'triangle index length');
+    for(const i of iv)ok(i<count,'triangle index range');
+    triangles+=iv.length/3;draws++;
+  }
+  const nodes=arr(j.nodes,MAX_NODES,'nodes'),seen=new Set(),used=new Set();
+  function visit(id,depth) {
+    ok(int(id,0,nodes.length-1)&&!seen.has(id)&&depth<=8,'node tree');seen.add(id);
+    const n=nodes[id];ok(noKeys(n,['name','translation','children','mesh'])&&(!n.translation||finite(n.translation,3)),'node properties');
+    if(n.mesh!=null){ok(int(n.mesh,0,meshes.length-1)&&!used.has(n.mesh),'mesh reference');used.add(n.mesh);}
+    for(const child of arr(n.children??[],MAX_NODES,'children'))visit(child,depth+1);
+  }
+  visit(0,0);ok(seen.size===nodes.length&&used.size===meshes.length&&triangles<=6000&&draws<=10,'geometry budget or unknown nodes');
+  for(const a of arr(j.animations??[],4,'animations')){
+    ok(typeof a.name==='string'&&a.name.length<=48,'animation name');
+    arr(a.samplers,MAX_NODES,'samplers');
+    for(const c of arr(a.channels,MAX_NODES,'animation channels')){
+      const q=c.target?.path==='rotation';
+      ok((q||c.target?.path==='translation')&&int(c.target.node,0,nodes.length-1),'animation target');
+      const s=a.samplers[c.sampler];ok(s&&s.interpolation==='LINEAR','animation interpolation');
+      const times=get(s.input,'SCALAR',5126).values,output=get(s.output,q?'VEC4':'VEC3',5126);
+      ok(times.length>1&&times[0]>=0&&output.a.count===times.length&&times.at(-1)<=20,'animation samples');
+      for(let i=1;i<times.length;i++)ok(times[i]>times[i-1],'animation order');
+      if(q)for(let i=0;i<output.values.length;i+=4)ok(Math.abs(Math.hypot(...output.values.subarray(i,i+4))-1)<.002,'rotation value');
+    }
+  }
+  return {j,access,triangles,draws};
+}
+
+export function decodeLibraryGLB(buffer) {
+  const {j,access,triangles,draws}=inspectLibraryGLB(buffer);
+  const materials=j.materials.map(m=>m.extensions?new T.MeshBasicMaterial({vertexColors:true}):
+    new T.MeshStandardMaterial({vertexColors:true,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
+  const geometries=new Set();
+  const nodes=j.nodes.map((n,i)=>{
+    const object=new T.Group();object.name='assetNode_'+i;object.userData.part=n.name;
+    if(n.translation)object.position.fromArray(n.translation);
+    if(n.mesh!=null)for(const p of j.meshes[n.mesh].primitives){
+      const g=new T.BufferGeometry();geometries.add(g);
+      for(const [attribute,role] of [['position','POSITION'],['normal','NORMAL'],['color','COLOR_0']])
+        g.setAttribute(attribute,new T.BufferAttribute(access[p.attributes[role]].values,3));
+      g.setIndex(new T.BufferAttribute(access[p.indices].values,1));g.computeBoundingSphere();
+      object.add(new T.Mesh(g,materials[p.material]));
+    }
+    return object;
+  });
+  j.nodes.forEach((n,i)=>n.children?.forEach(c=>nodes[i].add(nodes[c])));
+  const animations=(j.animations??[]).map(a=>new T.AnimationClip(a.name,-1,a.channels.map(c=>{
+    const s=a.samplers[c.sampler],q=c.target.path==='rotation',Track=q?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
+    return new Track(nodes[c.target.node].name+(q?'.quaternion':'.position'),access[s.input].values,access[s.output].values);
+  })));
+  let disposed=false;
+  return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
+}
+
+export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
+  const entries=new Map();
+  let manifest;
+  async function listing() {
+    manifest??=(async()=>{
+      const r=await fetcher(new URL('assets/manifest.json',root));ok(r.ok,'manifest unavailable');
+      const v=await r.json();
+      ok(v.version===1&&Array.isArray(v.assets)&&v.assets.length<=64,'manifest version or count');
+      return v.assets;
+    })().catch(e=>{manifest=null;throw e;});
+    return manifest;
+  }
+  async function get(id) {
+    let entry=entries.get(id);
+    if(!entry){
+      entry={refs:0,promise:(async()=>{
+        const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
+        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&int(info.bytes,32,CAP),'unknown model or path');
+        const r=await fetcher(new URL(info.path,root));ok(r.ok,'model unavailable');
+        const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
+        const decoded=decodeLibraryGLB(b);
+        if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
+        return decoded;
+      })()};
+      entries.set(id,entry);
+    }
+    entry.refs++;
+    function remove(decoded){
+      if(--entry.refs===0){entries.delete(id);decoded?.dispose();}
+    }
+    let decoded;try{decoded=await entry.promise;}catch(e){remove();throw e;}
+    const scene=decoded.scene.clone(true);
+    let released=false;
+    return {scene,animations:decoded.animations,triangles:decoded.triangles,draws:decoded.draws,
+      release(){if(released)return;released=true;scene.removeFromParent();remove(decoded);}};
+  }
+  return {get,listing};
+}
+const library=createAssetLibrary();
+export const acquireAsset=id=>library.get(id);
+export const assetManifest=()=>library.listing();
