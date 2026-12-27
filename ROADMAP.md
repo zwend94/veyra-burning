@@ -244,6 +244,10 @@ This table is the current owner-approved dependency sequence, with a parallel-de
 | 12 | Develop The Convergence, linking five independent campaigns | [Design and consequences](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); design now authorized, implementation gated |
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
 
+### Owner metropolitan consolidation direction (2026-12-27)
+
+[Metropolitan masterplan](docs/METROPOLITAN_MASTERPLAN.md): compact connected city around the fixed elevated Dominion Quarter, six principal districts and all remaining neighborhoods accounted for; continuous Footings lower city. Plan-before-relocation, incremental survey and verification, preserved lore/Format-2/traffic/mission and performance gates. This supersedes the isolated-platform final geometry assumption without changing milestone order. Flagship #122 owns the staged direction.
+
 ### Five-world parallel implementation and release track
 
 All five worlds have registered playable local slices and distinct orbital destinations; twenty directed chart routes pass deterministic integration. The Veyra campaign (Acts I–III), Kharuun Acts I–III, Elyndra Open Charter, Chandra civic campaign and Habes charter campaign have local defined outcomes. The current merged Chandra expansion and overnight improvements add optional earned content and shared navigation, relations and commerce. Dominion Quarter adds four connected districts, transport and landmark models with safe visual fallbacks. See [HANDOFF.md](HANDOFF.md#current-release-and-active-work-2026-12-27) for the exact release and active assignments.

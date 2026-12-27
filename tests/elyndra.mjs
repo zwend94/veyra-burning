@@ -5,7 +5,7 @@ const noop=()=>{};
 const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');const {REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
-const {sidePoint,studyFor}=await import('../js/elyndra-studies.js');
+const {sidePoint,studyFor,charterAftermath}=await import('../js/elyndra-studies.js');
 const {buildElyndraScene}=await import('../js/elyndra-scene.js');const {surfaceFor,orbitFor,registerOrbit,orbitJump,planetTransit,findPlace,savedPlace}=await import('../js/universe.js');
 const {groundAt,solid,lineClear,addProvider,setFloor,moveBody}=await import('../js/world.js');const {merchant}=await import('../js/merchants.js');
 await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');
@@ -109,6 +109,17 @@ for(const choice of ['Publish the method and the uncertainty','Give the communit
  G.credits=funds;
 }
 assert.equal(cleanElyndra({step:7,choice:'sealed',consultation:true,testimony:3,consultationChoice:'method'}).consultationChoice,undefined);
+// Every existing charter disposition is reflected by each of the six actual
+// keeper dialogue handles after reloading the saved state; no extra rewards.
+const afterFlags=JSON.parse(JSON.stringify(G.flags)),afterFunds=G.credits,afterSaves=saved;
+const responses=new Set();
+for(const choice of ['preserve','licensed','sealed']){
+ const raw={v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:{...afterFlags,elyndra:{...afterFlags.elyndra,step:7,choice}}};
+ const restored=upgrade(raw,VEH);G.flags=restored.flags;
+ for(const r of REGIONS){const line=charterAftermath(G.flags.elyndra,r.id);assert.ok(line);responses.add(line);apply('Talk to '+r.person);assert.ok(dialogueText.includes(line),r.id+' '+choice);assert.equal(G.flags.elyndra.choice,choice);}
+}
+assert.equal(responses.size,18);assert.equal(charterAftermath({step:6,choice:'sealed'},REGIONS[0].id),'');assert.equal(charterAftermath({step:7,choice:'unknown'},REGIONS[0].id),'');assert.equal(G.credits,afterFunds);assert.equal(saved,afterSaves);G.flags=afterFlags;
+
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
 p.load();assert.equal(G.handles.length,35);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);

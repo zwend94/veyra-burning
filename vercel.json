@@ -14,7 +14,9 @@
       "docs/sentry-browser-evidence": false,
       "feature/permanent-ci-cd": false,
       "audit/permanent-ci-source-checkpoint": false,
-      "integration/sole-release-candidate": false
+      "integration/sole-release-candidate": false,
+      "feature/veyra-flagship-immersion": false,
+      "audit/deadline-combined-release": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",

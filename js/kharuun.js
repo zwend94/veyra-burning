@@ -42,8 +42,10 @@ registerPlanet({
   arrive({ v, e, changeZone, banner }) {
     changeZone('kharuun');
     const kp = pad();
-    v.pos.set(kp.x, KTOP - 250, kp.z - 500);
-    e.x = -.4;
+    // Start south of the settlement facing the surface approach. The
+    // player remains aboard and has the full normal flight controls.
+    v.pos.set(kp.x, KTOP - 250, kp.z + 500);
+    e.x = -.4; e.y = 0;
     G.last = 'ashwater'; G.lastZone = 'kharuun';
     banner('Kharuun', 'Ashwater, and the wide dry country around it');
   },

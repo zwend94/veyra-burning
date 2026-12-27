@@ -7,7 +7,7 @@ import {registerPlanet} from './universe.js';
 import {buildElyndraScene} from './elyndra-scene.js';
 import {registerElyndraOrbit} from './elyndra-orbit.js';
 import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,region,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
-import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy} from './elyndra-studies.js';
+import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {registerMerchant} from './merchants.js';
 import {registerMarket} from './economy.js';
@@ -74,8 +74,8 @@ function talk(r){if(!near(npcPoint(r)))return;const f=flags();
  if((r.act===0||r.act===1)&&f.step>=2){opts.push({t:f.companion?'Release Nevi from field duty':'Invite Nevi as a field companion',f:()=>{f.companion=!f.companion;save();}});}
  if(studied(f,r.id)&&!submitted(f,r.id))opts.push({t:'Present field study: '+studyFor(r).title,f:()=>reportStudy(r)});if(!studied(f,r.id))opts.push({t:'About the field study',f:()=>G.api.radio(r.person,'Study the separate instrument southwest of this court. Return with the evidence before giving a conclusion.')});
  if(r.act!==0&&f.step===r.act)opts.push({t:'Where is the observation?',f:()=>G.api.radio(r.person,r.kind==='archive'?'Follow the marked covered ramp to the below-water register.':'The public station is east of this courtyard. Record what you can observe, not what you wish it meant.')});
- const accounts=f.consultation&&[0,1,5].includes(r.act)?consultationLine(f,r):'';
- dialogue(r.person,`${r.blurb} Your charter rank: ${rank(f)}.${f.step===7?' Recommendation recorded: '+f.choice+'.':''}${accounts?' '+accounts:''}`,opts);
+ const accounts=f.consultation&&[0,1,5].includes(r.act)?consultationLine(f,r):'', aftermath=charterAftermath(f,r.id);
+ dialogue(r.person,`${r.blurb} Your charter rank: ${rank(f)}.${f.step===7?' Recommendation recorded: '+f.choice+'.':''}${accounts?' '+accounts:''}${aftermath?' '+aftermath:''}`,opts);
 }
 function consultationLine(f,r){
  if(f.consultationChoice==='method')return r.act===0?'The report now shows its margins of uncertainty, not a false consensus.':r.act===1?'I can show the students exactly where the census went quiet.':'The outside reviewers can repeat our pressure method, not invent missing readings.';
