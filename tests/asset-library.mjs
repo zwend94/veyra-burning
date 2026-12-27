@@ -167,7 +167,7 @@ for(const [id,s] of Object.entries(SETS)){
 }
 // Each modular prop has a strict project profile and separately owned collision.
 const modular=list.filter(a=>a.family?.endsWith('-modular'));
-assert.equal(modular.length,11);
+assert.equal(modular.length,14);
 for(const a of modular){
   assert.ok(a.bytes<=32*1024&&a.triangles<=1500&&a.draws<=3);
   assert.equal(a.boundsM[0][1],0);assert.equal(a.collision.type,'none');
@@ -203,3 +203,23 @@ for(const [shot,targets] of Object.entries(sight))for(const target of targets)fo
   assert.ok(!hit,`${shot} shot blocked at ${hit?.point.toArray().map(v=>v.toFixed(2))}`);
 }
 process.stdout.write(JSON.stringify({assets:list.length,bytes:list.reduce((n,a)=>n+a.bytes,0),budgets,checks:'all passed'})+'\n');
+
+// Production batch A: exact apertures and bounded, non-colliding visual overlays.
+for(const [id,w,h,d,clearW,clearH] of [
+ ['dominion-assembly-portal-fit',16,16,6,8,8],
+ ['listener-portal-fit',16,18,4,8,9],
+ ['zenith-hub-lift-door',4,4.4,.4,3,4]
+]){
+ const a=list.find(v=>v.id===id);assert.deepEqual(a.dimensionsM,[w,h,d]);assert.equal(a.collision.type,'none');
+ const model=decodeLibraryGLB(asBuffer(bytes.get(a.path)));model.scene.updateMatrixWorld(true);
+ model.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});
+ for(const x of [-clearW/2+.02,0,clearW/2-.02])for(const y of [.05,1.7,clearH-.02])
+  assert.equal(new Raycaster(new Vector3(x,y,d+2),new Vector3(0,0,-1)).intersectObject(model.scene,true).length,0,id+' clear aperture');
+ for(const x of [-w/2+.2,w/2-.2])assert.ok(new Raycaster(new Vector3(x,1,d+2),new Vector3(0,0,-1)).intersectObject(model.scene,true).length,id+' pier');
+ model.dispose();
+}
+for(const id of ['dominion-standard-fit','zenith-hub-observatory-console','zenith-hub-maintenance-console']){
+ const a=list.find(v=>v.id===id);assert.equal(a.collision.type,'none');assert.ok(a.draws<=3&&a.bytes<16*1024);
+ assert.deepEqual(a.dimensionsM,id==='dominion-standard-fit'?[2.4,13,.7]:[5.8,1.3,1.8]);
+}
+console.log('ok   production batch A: surveyed open apertures and six compact visual fittings');

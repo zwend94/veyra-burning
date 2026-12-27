@@ -124,3 +124,9 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `buildings/transit-lift.glb` | Transit lift entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
 | `buildings/residence-stack.glb` | Residential stack | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
 | `buildings/market-arcade.glb` | Market arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-landmark-assets.mjs) | 2026-12-27 |
+| `buildings/dominion-assembly-portal-fit.glb` | Surveyed assembly entrance | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `buildings/listener-portal-fit.glb` | Surveyed Listener portal | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/dominion-standard-fit.glb` | Ceremonial standard | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `interiors/zenith-hub-lift-door.glb` | Zenith lift doorway overlay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/zenith-hub-observatory-console.glb` | Zenith observation console | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
+| `props/zenith-hub-maintenance-console.glb` | Zenith maintenance console | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-a.mjs) | 2026-12-27 |
