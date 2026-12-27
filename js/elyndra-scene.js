@@ -34,6 +34,33 @@ export function buildElyndraScene(){
    // Crownwater's floating halls: open monumental arches and radial court.
    for(let i=0;i<12;i++){const t=i*Math.PI/6;box(Math.cos(t)*17,y+7,Math.sin(t)*17,1.3,14,1.3,stone,false);}
    k.tor(bx,y+14,bz,17,.8,roof,{seg:32,rs:8});k.tor(bx,y+15,bz,11,.4,glow,{seg:24,rs:6});
+   // Public reading hall: roof and shaded perimeter frame an eight-metre
+   // central aisle from the existing academy. Furnishing and low garden walls
+   // share real colliders with the walk graph, never the landing corridor.
+   box(0,y-.09,-57,42,.24,28,stone,false);
+   box(0,y+4,-70,42,8,1,trim);
+   for(const s of [-1,1]){
+     box(s*20.5,y+4,-57,1,8,26,stone);
+     box(s*12,y+4,-44,16,8,1,stone);
+     for(const x of [7,15])box(s*x,y+3.9,-66,1.1,7.8,1.1,roof);
+     for(const z of [-54,-62]){
+       box(s*12,y+.9,z,9,.24,2.8,wood);
+       for(const dx of [-3.5,3.5])box(s*12+dx,y+.43,z,.7,.86,2,trim);
+       box(s*12,y+.43,z+3.2,8,.86,.9,stone);
+       for(let i=0;i<3;i++)box(s*12-2.7+i*2.7,y+1.08,z,.9,.12,.55,i%2?glow:0xb5a78a,false);
+     }
+   }
+   box(0,y+8.2,-57,44,.4,29,roof);
+   k.tor(bx,y+9,bz-57,8,.35,glow,{rx:Math.PI/2,seg:24,rs:5});
+   // Deliberately different, sheltered waterfront gardens: a clear promenade
+   // runs through the middle, with low seats and raised cultivation beds.
+   for(const s of [-1,1]){
+     const gx=s*21;
+     box(gx,y+.36,46,15,.72,12,stone);
+     box(gx,y+.78,46,13,.12,10,0x507f62,false);
+     for(let i=0;i<5;i++){const px=bx+gx-5+i*2.5;k.cyl(px,y+1.6,bz+46,.15,.3,1.8,wood,{seg:5});k.sph(px,y+2.7,bz+46,2.4,2.4,2.4,0x54846b,{flat:true});}
+     box(gx,y+.44,36,8,.88,1.1,trim);
+   }
    // Coastal floating observatory: supported accessible deck and railings cross the waterline.
    box(142,y-.5,0,108,1,12,stone);box(219,y-.6,0,48,1.2,40,stone);
    for(const s of [-1,1]){box(145,y+.65,s*6,100,1.3,.3,trim);box(219,y+.65,s*20,48,1.3,.3,trim);for(const x of [202,230]){k.cyl(x,2,s*12,4,5,12,trim,{seg:10});box(x,y+4,s*12,1.5,8,1.5,stone);}}

@@ -16,6 +16,8 @@ for(const r of REGIONS){for(const q of [padPoint(r),spawnPoint(r),npcPoint(r),re
 // A clear pressure-gallery centerline from its entrance to the submerged witness.
 const ar=REGIONS[5];for(let z=9;z<=38;z++){const x=ar.x+30,h=groundHeight(x,ar.z+z);assert.equal(solid(x,h+1,ar.z+z,.32,.72).length,0,`pressure passage blocked at ${z}`);}
 assert.ok(researchPoint(ar)[1]<0);
+const scholar={p:V3(0,8,-30),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<370;i++){scholar.v.set(0,-.8,-5);moveBody(scholar,1/60);}assert.ok(scholar.p.z<-59&&scholar.p.y>=7.8,'walk through the public reading hall');assert.ok(p.chart().places.some(q=>q.id==='crownwater-reading-hall'));
+
 const walk={p:V3(94,groundAt(94,20,0),0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<1700;i++){walk.v.set(5,-.8,0);moveBody(walk,1/60);}assert.ok(walk.p.x>230&&walk.p.y>=7.9,JSON.stringify(walk.p));
 const dive={p:V3(ar.x+30,groundHeight(ar.x+30,ar.z+9),ar.z+9),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<420;i++){dive.v.set(0,-1,5);moveBody(dive,1/60);}assert.ok(dive.p.z>ar.z+40&&dive.p.y<-12,JSON.stringify(dive.p));let min=Infinity,max=0;for(const r of REGIONS){s.update(V3(r.x,r.y,r.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=((m.geometry.index?.count??m.geometry.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1);}});min=Math.min(min,draws);max=Math.max(max,tris);assert.ok(draws<35&&tris<145000,JSON.stringify({region:r.id,draws,tris}));}
 console.log(JSON.stringify({elyndraStaticMinimumDraws:min,elyndraStaticPeakTriangles:max,boxes:s.boxes.length}));s.dispose();undo();unbox();
