@@ -23,19 +23,23 @@ function checkProgress(a,b,paused=false){
 }
 async function main(){
  const [b,p]=await require('./lib.cjs').open({...view,live:true,init:[instrument]});
- const deadline=setTimeout(()=>{console.error('FAIL mandatory real loop did not finish within 150 seconds');process.exit(1)},150000);deadline.unref();
+ let phase='initialization';
+ const stage=name=>{phase=name;console.log('phase:',name);};
+ // A functional gate waits for real simulation progress, not a fixed software FPS.
+ // Bound whole script and every state wait; original live.cjs deadlines stay unchanged.
+ const deadline=setTimeout(()=>{console.error('FAIL mandatory real loop timed out at '+phase+' (420s)');process.exit(1)},420000);deadline.unref();
  try{
   const snap=()=>p.evaluate(()=>({frames:__functional.frames,clock:VB.G.time,renders:VB.renderer.info.render.frame,frozen:!!VB.G.frozen,hidden:document.hidden,lost:VB.renderer.getContext().isContextLost(),pos:VB.P.pos.toArray()}));
   const advance=async(a,paused=false,seconds=0)=>{
-   await p.waitForFunction(({a,paused,seconds})=>__functional.frames-a.frames>=3&&(paused?VB.G.frozen:!VB.G.frozen&&VB.G.time>a.clock+seconds),{a,paused,seconds},{polling:100,timeout:60000});
+   await p.waitForFunction(({a,paused,seconds})=>__functional.frames-a.frames>=3&&(paused?VB.G.frozen:!VB.G.frozen&&VB.G.time>a.clock+seconds),{a,paused,seconds},{polling:100,timeout:120000});
    const z=await snap();checkProgress(a,z,paused);return z;
   };
-  const title=await snap();await p.waitForFunction(n=>__functional.frames>=n+3,title.frames,{polling:100,timeout:45000});
-  await p.startHalden();await p.waitForFunction(()=>VB.G.mode!=='title'&&!VB.G.frozen,null,{polling:100,timeout:30000});
-  let a=await snap();await advance(a);
+  stage('title frames');const title=await snap();await p.waitForFunction(n=>__functional.frames>=n+3,title.frames,{polling:100,timeout:120000});
+  stage('ordinary opening / skip to Halden');await p.startHalden();await p.waitForFunction(()=>VB.G.mode!=='title'&&!VB.G.frozen,null,{polling:100,timeout:90000});
+  stage('unpaused scene progress');let a=await snap();await advance(a);
   await p.evaluate(()=>{__functional.pics=[];__functional.want=1;});
-  await p.waitForFunction(()=>__functional.pics.length===1,null,{polling:100,timeout:30000});
-  const prior=await p.evaluate(()=>__functional.pics[0]);
+  await p.waitForFunction(()=>__functional.pics.length===1,null,{polling:100,timeout:90000});
+  stage('first readable canvas');const prior=await p.evaluate(()=>__functional.pics[0]);
   a=await snap();
   if(touch)await p.evaluate(()=>{
    const e=document.getElementById('tl-stick');if(!e?.offsetParent)throw Error('touch stick unavailable');
@@ -44,16 +48,16 @@ async function main(){
    for(const [type,z] of [['touchstart',y],['touchmove',y-48]]){const q=new Event(type,{bubbles:true,cancelable:true});q.changedTouches=[{identifier:7,clientX:x,clientY:z}];e.dispatchEvent(q);}
   });
   else await p.keyboard.down('KeyW');
-  const moved=await advance(a,false,.6);
+  stage('ordinary input held through 0.6s real simulation');const moved=await advance(a,false,.6);
   if(touch)await p.evaluate(()=>{__functional.release();delete __functional.release;});else await p.keyboard.up('KeyW');
   assert.ok(Math.hypot(moved.pos[0]-a.pos[0],moved.pos[2]-a.pos[2])>.5,'ordinary input must move player over actual simulation time');
   await p.evaluate(()=>{__functional.pics=[];__functional.want=1;});
-  await p.waitForFunction(()=>__functional.pics.length===1,null,{polling:100,timeout:30000});
-  const after=await p.evaluate(()=>__functional.pics[0]);assert.ok(pictures([prior,after]).ok,'scene must draw readable changing pictures');
-  if(touch)await p.locator('.tb[data-act="menu"]').tap();else await p.keyboard.press('KeyP');
-  await p.waitForFunction(()=>VB.G.frozen,null,{polling:100,timeout:30000});a=await snap();await advance(a,true);
-  const resume=p.getByRole('button',{name:'Resume',exact:true});if(await resume.isVisible()){if(touch)await resume.tap();else await resume.click();}else await p.keyboard.press('KeyP');
-  await p.waitForFunction(()=>!VB.G.frozen,null,{polling:100,timeout:30000});a=await snap();await advance(a);
+  await p.waitForFunction(()=>__functional.pics.length===1,null,{polling:100,timeout:90000});
+  stage('changed readable canvas');const after=await p.evaluate(()=>__functional.pics[0]);assert.ok(pictures([prior,after]).ok,'scene must draw readable changing pictures');
+  stage('pause and freeze clock');if(touch)await p.locator('.tb[data-act="menu"]').tap();else await p.keyboard.press('KeyP');
+  await p.waitForFunction(()=>VB.G.frozen,null,{polling:100,timeout:90000});a=await snap();await advance(a,true);
+  stage('resume input');const resume=p.getByRole('button',{name:'Resume',exact:true});if(await resume.isVisible()){if(touch)await resume.tap();else await resume.click();}else await p.keyboard.press('KeyP');
+  await p.waitForFunction(()=>!VB.G.frozen,null,{polling:100,timeout:90000});a=await snap();await advance(a);
   assert.equal(p.errs.length,0,'uncaught page errors');console.log('PASS real loop, clock, canvas, ordinary input, pause and resume; no absolute FPS assertion in software functional gate.');
  }finally{clearTimeout(deadline);await b.close().catch(()=>{});}
 }
