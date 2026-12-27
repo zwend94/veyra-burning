@@ -2,6 +2,7 @@
 // its items and markets. Ids in economy.js GOODS are never stock: merchants with goods: true trade them as commodities.
 import * as R from './rpg.js';
 import { GOODS } from './economy.js';
+import { ZENITH_SHOPS, zenithMerchant } from './zenith.js';
 
 export const SPECS = ['general', 'outfitter', 'medical', 'food', 'blade', 'workshop', 'salvage', 'commodity', 'mechanic', 'dealer', 'boutique', 'artifact', 'underground', 'orbital'];
 export const SERVICES = ['craft', 'repair', 'upgrade', 'hangar', 'vehicles', 'food'];
@@ -35,6 +36,8 @@ export function registerMerchant(def) {
   all.set(m.id, m); shelf = null;
   return m;
 }
+
+for (const d of ZENITH_SHOPS) registerMerchant(zenithMerchant(d));
 
 // ---------------------------------------------------------------- the city and the orbit
 // 'medkit:4 needle' -> [['medkit', 4], ['needle', 1]]

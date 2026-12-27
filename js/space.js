@@ -5,6 +5,7 @@ import { buildCapital, asteroidGeos } from './capitals.js';
 import { env } from './city.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
+import { ZENITH, buildZenith } from './zenith.js';
 
 const root = roots.space;
 export const PR = 36000, PC = V3(0, -40500, 0);
@@ -60,6 +61,7 @@ export const CAPS = {
   relay2: { type: 'relay', name: 'Relay two', p: [8600, 1500, 2600], fac: 'dominion', blurb: 'Dominion listening post.' },
   relay3: { type: 'relay', name: 'Relay three', p: [7000, 600, 5000], fac: 'dominion', blurb: 'Dominion listening post.' },
   sorrow: { type: 'wreck', name: 'Old Sorrow', p: [1800, 700, 5600], fac: 'civil', blurb: 'A dead liner. Still full of pockets.' },
+  zenith: ZENITH,
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
 export const caps = {};
@@ -68,7 +70,7 @@ export const rocks = [];
 
 export function buildSpace() {
   for (const id in CAPS) {
-    const d = CAPS[id], b = buildCapital(d.type), g = new THREE.Group(), pos = V3(...d.p); g.position.copy(pos); g.add(b.fore, b.aft); if (b.spin) g.add(b.spin); root.add(g);
+    const d = CAPS[id], b = id === 'zenith' ? buildZenith() : buildCapital(d.type), g = new THREE.Group(), pos = V3(...d.p); g.position.copy(pos); g.add(b.fore, b.aft); if (b.spin) g.add(b.spin); root.add(g);
     for (const o of [b.fore, b.aft, b.spin]) o?.traverse(m => { m.castShadow = false; });
     const boxes = b.boxes.map(k => ({ x0: k.x0 + pos.x, x1: k.x1 + pos.x, y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z, foot: k.foot }));
     caps[id] = { id, name: d.name, type: d.type, faction: d.fac, group: g, fore: b.fore, aft: b.aft, spin: b.spin, boxes, defs: b.subs, subs: [], dock: b.dock, pos, r: b.r || b.length / 2, length: b.length, alive: true, shielded: false, locked: false, dying: 0 };

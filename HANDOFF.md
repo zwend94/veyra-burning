@@ -1,6 +1,11 @@
 # Veyra release and development handoff
 
-## Kharuun orbital expansion (separate draft workstream)
+## Zenith Exchange independent foundation
+
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+## Kharuun orbital expansion release (#74)
+
+Owner approved #74 and #72; combined main `939ac7d`, Vercel production `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh` READY with HTTP 200. Earlier branch statuses are historical. Browser and hardware acceptance remain outstanding.
 
 Based on main `fc660f0`, reconciled with the shared-sky release `8db5359`: new Copper Ledger Station, third explorable dock, independent ore receipt dispatch, optional discoveries and campaign witness, capped passive civilian traffic, instanced fragments and retained shared-sky distant Veyra visual. Only Kharuun content modules, docs and targeted test fixtures changed. No merge or deploy authorized. Preserve all previous orbit and campaign routing. Read [FLEET_ORBIT.md](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station) and QA_REPORT.md; hardware/browser acceptance pending and further orbital parity remains open.
 ## Galactic Noir interface release (#72)

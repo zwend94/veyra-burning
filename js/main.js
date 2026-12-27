@@ -53,6 +53,8 @@ import './veyra.js';
 import './kharuun.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
+import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode } from './zenith.js';
+import { openZenithGames } from './zenith-ui.js';
 import { INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -138,13 +140,14 @@ function buildVeyraOrbit() {
       uniform: id === 'patience' ? [0xb7a58a, 0xc4562a, 0x8a6a48] : null,
     });
     if (!pl) continue;
+    if (id === ZENITH_ID) { pl.contains=zenithContains; pl.folk=14; pl.spots.spawn=zenithPoint('arrival'); }
     pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl); G.places.push(pl); addNamed(pl);
   }
 }
 const place = id => findPlace(G.places, id, G.zone);
 // Where a craft waits for someone at this place: its own pad, or its home place's when it is underground and has none
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
-const inside = (pl, p) => pl.zone === G.zone && (pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
+const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < 156 && Math.abs(p.z - pl.z) < 156 && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
 const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
@@ -344,6 +347,45 @@ async function crossing(route) {
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
 
+// The Spindle cabin is a registered foot transit, not the flight crossing API.
+// An active craft travels as tether freight; condition is preserved and no reward is granted.
+function initZenith() {
+  const hub=place(ZENITH_ID), base=place('anchorage');
+  if(!hub||!base)return;
+  const near=chooseZenithSurfaceNode(base,reachable(base),G.handles.filter(h=>h.zone==='city').map(h=>h.pos),p=>solid(p.x,p.y+1,p.z,.8,.9).length>0);
+  if(!near) return;
+  const lower=V3(...near);base.spots.zenith=lower;
+  const travel=(dest,zone,at)=>{
+    if(!zenithTransitAllowed({zone:G.zone,mode:G.mode,heat:G.heat,busy:G.api.busy(),prologue:prologue.active,orbitUnlocked:!!G.flags.orbit},dest))
+      return ui.toast('Spindle cabin unavailable during pursuit, active jobs or before your first orbital flight','info');
+    const v=myShip(), damage=v&&[v.hull,v.shield,v.missiles];
+    spawnAt(dest,zone);
+    if(damage){const ship=myShip();if(ship){ship.hull=Math.min(ship.hullMax,damage[0]);ship.shield=Math.min(ship.shieldMax,damage[1]);ship.missiles=Math.min(ship.missiles,damage[2]);}}
+    placePlayer(at.x,at.y,at.z,0);audio.sfx('dock');ui.banner(dest===ZENITH_ID?'The Zenith Exchange':'Anchorage','Spindle passenger and freight cabin');save();
+  };
+  const handle=(point,label,f,zone='space')=>G.api.interact({zone,pos:point,r:3,footOnly:true,label,f});
+  handle(lower,'Spindle: ascend to Zenith Exchange',()=>travel(ZENITH_ID,'space',zenithPoint('arrival')),'city');
+  handle(zenithPoint('arrival'),'Spindle: descend to Anchorage',()=>travel('anchorage','city',lower));
+  const lift=(from,to,label)=>handle(zenithPoint(from),label,()=>{
+    if(G.mode!=='foot'||G.zone!=='space'||placeAt(P.pos)?.id!==ZENITH_ID)return;
+    const p=zenithPoint(to);placePlayer(p.x,p.y,p.z,0);audio.sfx('dock');
+  });
+  lift('lowerLift','upperLift','Gallery lift: upper lounge');
+  lift('upperLift','lowerLift','Gallery lift: lower promenade');
+  for(const shop of ZENITH_SHOPS)handle(zenithPoint(shop.point),'Browse '+shop.name,()=>G.api.shop(shop.id));
+  handle(zenithPoint('games'),'Circuit Garden and Twin Dials',()=>openZenithGames());
+  handle(zenithPoint('dining').clone().add(V3(0,0,8)),'Play Undertow with the steward',()=>G.api.cards('zenith_steward',{name:'Zenith steward',skill:1}));
+  handle(zenithPoint('sandbox'),'Development bench (isolated fixture)',()=>openZenithGames(true));
+  handle(zenithPoint('suite'),'Rest in a private berth (70 cr)',()=>{
+    if(P.hp>=P.maxHp)return ui.toast('You are already rested','info');
+    if(!commerce.spend(70))return ui.toast('You need 70 credits','info');
+    G.api.heal(P.maxHp);save();ui.toast('Rested in a private berth','good');
+  });
+  // Visible, compact, nonblocking cabin sign at the chosen valid surface node.
+  const frame=new Kit();for(const x of [-1.5,1.5])frame.box(lower.x+x,lower.y+1.5,lower.z-1.4,.16,3,.18,0x39354c);
+  frame.box(lower.x,lower.y+3,lower.z-1.4,3,.25,.25,0x792ce8,{glow:1.2});
+  roots.city.add(frame.build({cast:false}));
+}
 // ------------------------------------------------------------ ambient life
 let denT = 0; const dens = new Map();
 // Now and then the Court speaks to Halden Terrace from its loudspeakers, until there is no Court to do it
@@ -429,6 +471,9 @@ function openMap() {
     : sp ? [...(chart?.places ?? []), ...destinations.map(d => { const jump = orbitJump(G.zone, d), at = (jump && d.celestial?.position) || d.point; return { id: d.id, name: d.name, x: at.x, z: at.z, y: at.y, layer: 'orbit', blurb: d.blurb, kind: 'place', p: at, skipRadius: d.skipRadius, heading: jump?.heading ?? d.heading, arrival: jump?.arrival, transferPlanet: jump ? d : undefined }; })]
     : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const far = prologue.active ? prologue.stage === 'chart' && sp && G.mode === 'fly' : surfaceChart ? false : sp ? G.mode === 'fly' : G.mode === 'foot' && !pl?.under && !pl?.floor; // no taxi comes down the stair
+  if(G.zone==='city'&&place('anchorage')?.spots.zenith){
+    const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
+  }
   for (const m of merchants()) {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
@@ -634,7 +679,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();
