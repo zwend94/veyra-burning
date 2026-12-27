@@ -8,12 +8,24 @@ export const SETS={
     assets:[
       ['horizon-bridge',[0,0,0],0,1,[20,4.9,16]],
       ['bridge-dressing',[0,0,0],0,1,[15,2,6]],
-      ['valechtunic',[-2.35,0,-3.43],.12,1,[.63,1.86,.40],'Consult'],
-      ['line-officer',[4.72,0,-6.45],-.4,1,[.65,1.8,.39],'Consult'],
+      // The prologue's actor marks (js/prologue-bridge.js).
+      ['valechtunic',[-.82,0,-2.27],.29,1,[.63,1.86,.40],'Consult'],
+      ['line-officer',[1.23,0,-2.57],-.36,1,[.65,1.8,.39],'Consult'],
       ['witness-terminal',[-4.91,0,.22],.35,1,[.65,.96,.56]]
     ],
-    blocks:[[-2.1,2.1,-2.8,-.6],[-7.1,-5.4,-6.15,-4.95],[5.4,7.1,-6.15,-4.95],[-7.3,-5.9,-3,-1.6],[5.9,7.3,-3,-1.6],
+    blocks:[[-2.25,1.75,-1.97,.03],[-7.1,-5.4,-6.15,-4.95],[5.4,7.1,-6.15,-4.95],[-7.3,-5.9,-3,-1.6],[5.9,7.3,-3,-1.6],
       [-5.9,-5.2,-1.8,-1.1],[5.2,5.9,-1.8,-1.1],[-5.3,-4.54,-.13,.59]]
+  },
+  cast:{
+    name:'Cinematic cast / Valech, officer and the two returns',camera:[.25,2.75,.03,-.2],room:[-6,6,-5,6],sky:'studio',
+    assets:[['valech-command',[-.65,0,0],.3,1,[.6,1.76,.4],'Offer'],['officer-quill',[.75,0,-.15],-.38,1,[.6,1.72,.4],'Consult'],
+      ['receipt-returns',[.05,.92,.75],0,.8,[1.26,.04,.42]]],
+    blocks:[[-1,-.3,-.35,.35],[.4,1.1,-.5,.2],[-.45,.55,.55,.95]]
+  },
+  flagship:{
+    name:'Measured Horizon / close-range hull',camera:[3.3,8.6,.36,-.04],room:[-12,12,-12,12],sky:'orbit',
+    assets:[['measured-horizon-capital',[0,1.5,-7],-.62,.085,[61.1,40.4,173.1]]],
+    blocks:[[-7,7,-12,0]]
   },
   fleet:{
     name:'Relief flagship and courier hangar',camera:[2.65,11,.25,-.07],room:[-12,12,-12,12],sky:'orbit',

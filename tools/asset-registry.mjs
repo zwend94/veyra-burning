@@ -7,6 +7,14 @@ const row=(path,family,title,source,use,extra={})=>({path,family,title,facing:'+
 export const collection={
   overrides:{},
   added:{
+    'valech-command':row('characters/valech-command','cast','Commander Edrin Valech, shipboard','tools/build-cast-assets.mjs',
+      'Close and mid shots of Valech aboard the Measured Horizon. Clips: Idle, Walk, Consult, Offer (open hand held out). valechtunic remains the distant and crowd level.',{lod:'LOD0; valechtunic is LOD1'}),
+    'officer-quill':row('characters/officer-quill','cast','Officer Neri Quill','tools/build-cast-assets.mjs',
+      'The bridge officer in the prologue briefing, in the colours of the current rig. Clips: Idle, Walk, Consult, Offer.',{lod:'LOD0; line-officer is LOD1'}),
+    'receipt-returns':row('props/receipt-returns','cast','Two returns with copper clips','tools/build-flagship-assets.mjs',
+      'Desk prop for the manifest and closing shots: the same missing interval on both, sender box signed, receiver box blank.',{collision:false}),
+    'measured-horizon-capital':row('ships/measured-horizon-capital','flagship','Measured Horizon, close range','tools/build-flagship-assets.mjs',
+      'Flagship for the launch shot and fly-bys, same origin, scale and envelope as measured-horizon. Cosmetic only.',{facing:'-Z',collision:false,lod:'LOD0; measured-horizon is LOD1'}),
     'corridor-section':row('interiors/corridor-section','spacecraft-interiors','Ship corridor section','tools/build-kit-assets.mjs',
       'Repeats along Z at a 4 m pitch; ships, stations and service decks.',{collision:false}),
     'bulkhead-door':row('interiors/bulkhead-door','spacecraft-interiors','Bulkhead door','tools/build-kit-assets.mjs',

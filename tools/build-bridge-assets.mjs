@@ -97,8 +97,10 @@ function dressing() {
     placeStation(p,i<2?'station-helm':'station-twin',w.m.tri,place([x,0,z],turn),variant,{keys:i>1}));
   // Chairs sit on each station's +Z side and face it.
   for(const [x,z,turn] of [[-5.55,-1.45,.9],[5.55,-1.45,-.9]])placeDesign(p,'command-chair',{...place([x,0,z],turn+Math.PI),tri:w.m.tri});
-  const table=placeDesign(p,'holo-table',{...place([0,0,-1.7],0),tri:w.m.tri});
-  plotTable(p,table);hologram(p,table,[0,1.55,0],.34);
+  // The table sits where the prologue's desk is, so its seven camera shots and
+  // actor marks work unchanged. The hologram is kept off to one side, out of them.
+  const table=placeDesign(p,'holo-table',{...place([-.25,0,-.97],0),tri:w.m.tri});
+  plotTable(p,table);hologram(p,table,[1.55,1.36,0],.2);
   return w;
 }
 

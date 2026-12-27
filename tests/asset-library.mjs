@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {Box3,Vector3,AnimationMixer} from '../js/vendor/three/build/three.module.min.js';
+import {Box3,Vector3,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
@@ -90,7 +90,24 @@ for(const [id,s] of Object.entries(SETS)){
   const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
 }
 const pos=walkAssetRoom(SETS.bridge,0,2,0,-11);
-assert.ok(pos[1]>-.33&&pos[1]<.1,'bridge collision stops at center console');
+assert.ok(pos[1]>.29&&pos[1]<.46,'bridge collision stops at center console');
 const wall=walkAssetRoom(SETS.bridge,0,6,30,0);
 assert.ok(wall[0]>9&&wall[0]<9.29,'outside wall cannot be tunneled through');
+// The bridge models must leave the prologue's own camera shots clear, so
+// gameplay can swap them in without moving a camera or an actor mark.
+const film=await readFile(new URL('js/prologue-bridge.js',root),'utf8');
+const CAM=Function('return '+film.match(/const CAM = (\{[\s\S]*?\n\});/)[1])();
+const room=new Group();
+for(const name of ['horizon-bridge','bridge-dressing']){
+  const f=bytes.get(list.find(x=>x.id===name).path),m=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+  m.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});room.add(m.scene);
+}
+room.updateMatrixWorld(true);
+const valech=[-.82,1.62,-2.27],officer=[1.23,1.58,-2.57],returns=[[-.615,.945,-.8],[.045,.945,-.8]];
+const sight={wide:[valech,officer],vale:[valech],late:[valech,officer],last:[valech],desk:returns,reports:returns};
+for(const [shot,targets] of Object.entries(sight))for(const target of targets){
+  const from=new Vector3(...CAM[shot][0]),to=new Vector3(...target),reach=from.distanceTo(to);
+  const hit=new Raycaster(from,to.sub(from).normalize(),.05,reach-.03).intersectObject(room,true)[0];
+  assert.ok(!hit,`${shot} shot blocked at ${hit?.point.toArray().map(v=>v.toFixed(2))}`);
+}
 process.stdout.write(JSON.stringify({assets:list.length,bytes:list.reduce((n,a)=>n+a.bytes,0),budgets,checks:'all passed'})+'\n');

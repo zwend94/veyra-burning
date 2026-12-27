@@ -1,0 +1,53 @@
+# Asset integration for gameplay work
+
+For anyone wiring library models into the game. Ids are stable; sizes, bounds and collision boxes are in `assets/manifest.json`. Everything here is on branch `feature/asset-fidelity-phase-2` and is **not in `main` yet**: build against the ids, keep your procedural fallback, and do not copy the files into another branch.
+
+## Using a model
+
+```js
+import {acquireAsset} from './asset-library.js';
+const lease = await acquireAsset('command-console'); // rejects if missing or invalid
+scene.add(lease.scene);                              // origin on the floor, metres, +Y up
+// on leaving the zone:
+lease.release();
+```
+
+- Keep the procedural version until the promise resolves, and if it rejects.
+- The consumer owns collision, triggers, level-of-detail distances and `AnimationMixer`s. A manifest `collision` of type `box` is only the model's bounds.
+- Call `release()` for every lease, including one that arrives after its scene was disposed.
+- The live game loads the manifest over the network; the loader allows at most 64 entries.
+
+## Prologue bridge and flagship
+
+| Id | Where it goes | Notes |
+|---|---|---|
+| `horizon-bridge` | bridge scene origin | Shell; viewport toward -Z. |
+| `bridge-dressing` | bridge scene origin | Table at (-0.25, 0, -0.97), where the current desk is; stations and chairs. |
+| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `officer-quill` | (1.23, 0, -2.57), yaw -0.36 | Same clip names. |
+| `receipt-returns` | (-0.285, 0.921, -0.8) | For the `desk` and `reports` shots. |
+| `measured-horizon-capital` | where `measured-horizon` is now | Same origin, scale and envelope. |
+
+The seven camera shots in `js/prologue-bridge.js` work unchanged. The floor is at y=0, so actors lose the current 0.104 platform lift. The integration still has to:
+
+1. Replace `makeBridge()` and the two `makePerson` actors only after all their models resolve.
+2. Run one mixer per actor; play `Idle`, and `Consult` or `Offer` while that actor speaks.
+3. Keep the backdrop, stars and lights the film already owns.
+4. Acquire the flagship the same way as today, before the launch cut.
+
+Screenshots from those camera shots: `docs/asset-fidelity/prologue-shots.jpg`.
+
+## City, settlement and interior pieces
+
+| Need | Ids | Placement |
+|---|---|---|
+| Street fronts | `facade-bay`, `facade-bay-shop`, `storefront-provisions`, `exchange-storefront` | Front faces +Z; facade bays tile every 3.2 m along X. |
+| Elevated walkways | `skywalk-span`, `deck-lamp` | Span is 8 m along X with its deck top at y=0. |
+| Ship and station interiors | `corridor-section`, `bulkhead-door` | Corridor repeats every 4 m along Z; the door has a `Cycle` clip and no collision. |
+| Desks and plant | `command-console`, `station-helm`, `station-twin`, `station-compact`, `holo-table`, `command-chair`, `cargo-crate`, `pump-skid` | Screens face +Z. |
+| Kharuun | `kharuun-hab`, `kharuun-condenser`, `kharuun-stall`, `kharuun-scrub`, `kharuun-wind-ledge` | Massing and dressing; build collision to suit the site. |
+
+## What to watch
+
+- Merge order: this branch and most feature branches add to `HANDOFF.md` and `QA_REPORT.md`, so the later merge resolves those two by keeping both sections.
+- Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

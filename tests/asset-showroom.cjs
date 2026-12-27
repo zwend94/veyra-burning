@@ -40,7 +40,7 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
         await page.waitForTimeout(375);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();
       }
       assert.ok(start-(await page.evaluate(()=>window.assetShowroom.metrics().z))>.15,'input moves walking camera');
-      for(const [label,set] of [['Flight hangar','fleet'],['Exchange','exchange'],['Kharuun','kharuun'],['Consoles','consoles'],['Industry','industry'],['Interiors','interiors'],['Streets','streets'],['Settlement','settlement'],['Command bridge','bridge']]){
+      for(const [label,set] of [['Cast','cast'],['Flagship','flagship'],['Flight hangar','fleet'],['Exchange','exchange'],['Kharuun','kharuun'],['Consoles','consoles'],['Industry','industry'],['Interiors','interiors'],['Streets','streets'],['Settlement','settlement'],['Command bridge','bridge']]){
         await page.getByRole('button',{name:label,exact:true}).click();
         await page.waitForFunction(s=>document.body.dataset.ready==='true'&&document.body.dataset.scene===s,set);
         await page.waitForTimeout(150);

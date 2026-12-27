@@ -608,3 +608,4 @@ Cloud container, headless Chromium 158 from the npm package `@sparticuz/chromium
 - Workbench at 390 x 844, default camera (draws / triangles): bridge 17/10,182, consoles 9/1,392, industry 9/856, interiors 15/926, streets 11/1,554, settlement 9/1,121. Blocking `command-console.glb` showed one blockout fallback and no page error.
 - Not run: the other browser jobs, the full tier 3 suite, `tests/budget.cjs`, hardware frame time. No baseline or limit changed.
 
+- Priority 1 addition (flagship and cast): `node tests/suite.cjs --tier=1 node- --json` 38/38 passed; `node tests/asset-showroom.cjs` passed with the `cast` and `flagship` sets; `tests/asset-library.mjs` now also checks that the prologue's camera shots see past the bridge models. The prologue itself is unchanged and still draws its procedural bridge.

@@ -410,6 +410,204 @@
       }
     },
     {
+      "id": "valech-command",
+      "path": "assets/characters/valech-command.glb",
+      "format": "glb",
+      "title": "Commander Edrin Valech, shipboard",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Close and mid shots of Valech aboard the Measured Horizon. Clips: Idle, Walk, Consult, Offer (open hand held out). valechtunic remains the distant and crowd level.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 135220,
+      "sha256": "85aebe7f4d123e44fca2956b4e937c8d7d6255202afdc6d6fa9aa6b74b9bcdea",
+      "triangles": 4212,
+      "draws": 9,
+      "dimensionsM": [
+        0.577,
+        1.757,
+        0.317
+      ],
+      "boundsM": [
+        [
+          -0.291,
+          -0.003,
+          -0.144
+        ],
+        [
+          0.286,
+          1.755,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.291,
+          -0.003,
+          -0.144
+        ],
+        "max": [
+          0.286,
+          1.755,
+          0.173
+        ]
+      },
+      "lod": "LOD0; valechtunic is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "officer-quill",
+      "path": "assets/characters/officer-quill.glb",
+      "format": "glb",
+      "title": "Officer Neri Quill",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The bridge officer in the prologue briefing, in the colours of the current rig. Clips: Idle, Walk, Consult, Offer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
+      "bytes": 130728,
+      "sha256": "74343825c2dc33607202bfa3f37ddcd0d49ded66ca88c13279e1c245aad0d688",
+      "triangles": 4216,
+      "draws": 10,
+      "dimensionsM": [
+        0.572,
+        1.711,
+        0.326
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.153
+        ],
+        [
+          0.286,
+          1.708,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.153
+        ],
+        "max": [
+          0.286,
+          1.708,
+          0.173
+        ]
+      },
+      "lod": "LOD0; line-officer is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "receipt-returns",
+      "path": "assets/props/receipt-returns.glb",
+      "format": "glb",
+      "title": "Two returns with copper clips",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Desk prop for the manifest and closing shots: the same missing interval on both, sender box signed, receiver box blank.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-flagship-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-flagship-assets.mjs",
+      "bytes": 9772,
+      "sha256": "ff6ae10864eec58a6a2b99caa1188931cec86b1872bb44d4032e91ab8861eb42",
+      "triangles": 204,
+      "draws": 3,
+      "dimensionsM": [
+        1.26,
+        0.034,
+        0.42
+      ],
+      "boundsM": [
+        [
+          -0.63,
+          0.008,
+          -0.21
+        ],
+        [
+          0.63,
+          0.042,
+          0.21
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "measured-horizon-capital",
+      "path": "assets/ships/measured-horizon-capital.glb",
+      "format": "glb",
+      "title": "Measured Horizon, close range",
+      "family": "flagship",
+      "facing": "-Z",
+      "use": "Flagship for the launch shot and fly-bys, same origin, scale and envelope as measured-horizon. Cosmetic only.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-flagship-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-flagship-assets.mjs",
+      "bytes": 93528,
+      "sha256": "0140d41233bdf7cb19a32005928b9d8d8aaf0666a84a8f49f359af084eda8a80",
+      "triangles": 4218,
+      "draws": 3,
+      "dimensionsM": [
+        61.12,
+        40.425,
+        173.06
+      ],
+      "boundsM": [
+        [
+          -30.56,
+          -17.2,
+          -89.56
+        ],
+        [
+          30.56,
+          23.225,
+          83.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "LOD0; measured-horizon is LOD1",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "corridor-section",
       "path": "assets/interiors/corridor-section.glb",
       "format": "glb",
@@ -998,14 +1196,14 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-bridge-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-bridge-assets.mjs",
-      "bytes": 53484,
-      "sha256": "6371b00d44fc946798c8c9a3209f0049b039defc2253983dbabc418d1d7c33b6",
+      "bytes": 53500,
+      "sha256": "06bf45281700bc92115f48d6193f633a644519b8bd6fa84620ea0c208857cd51",
       "triangles": 2322,
       "draws": 3,
       "dimensionsM": [
         14.462,
-        1.89,
-        5.413
+        1.56,
+        6.143
       ],
       "boundsM": [
         [
@@ -1015,8 +1213,8 @@
         ],
         [
           7.231,
-          1.89,
-          -0.694
+          1.56,
+          0.036
         ]
       ],
       "animations": [],

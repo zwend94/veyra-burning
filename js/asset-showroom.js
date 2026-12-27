@@ -80,6 +80,9 @@ function baseSet(scene,spec,self) {
       scene.add(batch);
     }
   }
+  if(spec===SETS.cast){ // a plain plinth under the two returns
+    panel(scene,owns(new T.BoxGeometry(1.1,.92,.46)),material(0x2b3a41),[.05,.46,.75]);
+  }
   if(spec===SETS.fleet){
     const strips=owns(new T.MeshBasicMaterial({color:0x81caaf})),geo=owns(new T.BoxGeometry(.095,.016,17));
     for(const x of [-9,-6,6,9])panel(scene,geo,strips,[x,.008,-1]);

@@ -51,6 +51,10 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `props/command-chair.glb` | Command chair | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/command-chair/project/main.asm.txt) | 2026-12-27 |
 | `props/cargo-crate.glb` | Cargo crate | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/cargo-crate/project/main.asm.txt) | 2026-12-27 |
 | `props/pump-skid.glb` | Pump skid | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/pump-skid/project/main.asm.txt) | 2026-12-27 |
+| `characters/valech-command.glb` | Commander Edrin Valech, shipboard | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `characters/officer-quill.glb` | Officer Neri Quill | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
+| `props/receipt-returns.glb` | Two returns with copper clips | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
+| `ships/measured-horizon-capital.glb` | Measured Horizon, close range | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
 | `manifest.json` | Library provenance, limits and identifiers | Veyra Burning contributors | Apache-2.0 | [Manifest builder](../tools/update-asset-manifest.mjs) | 2026-12-27 |
 
 Original files inherit the [project licence](../LICENSE); model and palette designs are original proposals, not canon or franchise likenesses. Both acquired source maps are independently CC0 with no attribution requirement; credited above voluntarily. The isolated workbench links to these credits and the manifest. Main-game credits remain unchanged until main-game adoption.

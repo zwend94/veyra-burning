@@ -97,7 +97,11 @@ node tools/build-asset-library.mjs && node tools/build-cad-assets.mjs && node to
 
 Every set stays inside the existing workbench ceilings (10,000 model triangles, 24 draws, 350 KiB). The bridge: 9,272 triangles, 20 draws, 303,266 bytes; before it was 7,200, 16 and 314,638. The two characters are 5,904 of those triangles, which is why the furnishings are one baked file.
 
-### Characters (investigated, nothing downloaded)
+### Valech's flagship, bridge and cast
+
+Ids, clips, placements and what gameplay has to do to use them: [asset integration](ASSET_INTEGRATION.md). `valech-command` and `officer-quill` are rigid jointed figures (`tools/build-cast-assets.mjs`), about 4,200 triangles each; they do not use skinning. `measured-horizon-capital` is the close-range flagship and carries no weapon geometry. `tests/asset-library.mjs` casts rays along the prologue's own camera shots, read from `js/prologue-bridge.js`, and fails if the bridge models block Valech, the officer or the two returns.
+
+### Characters from outside (investigated, nothing downloaded)
 
 The profile rejects skinned meshes, and CAD solids have no skeleton, so no character changed. Candidates read on 2026-12-27: Quaternius [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) (CC0, humanoid rig, glTF, the page says about 13,000 triangles on average) and [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) (CC0, part of it free). Using them needs skin support in the loader, a triangle reduction, and a check against the Valech bible; verify the free archive and its licence file before adding anything.
 
