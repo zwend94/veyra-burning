@@ -54,3 +54,6 @@ Four focused, nonoverlapping improvements (all above 80): map destination search
 
 ### Checkpoint A — destination search
 Implemented optional current-filter search inside the existing destination sheet, case/diacritic/word matching only disclosed name/group/type, clear and no-match state, no active mission suppression or changed availability. Text input does not invoke map hotkeys. Local destination-search and existing mapdata tests passed, syntax and diff clean; browser keyboard/touch verification pending. No gameplay state/save change.
+
+### Checkpoint B — client accessibility preferences
+Implemented three opt-in settings in the existing Settings screen: larger text for radio/dialogue/cinematic subtitles, solid contrast panel, and reduce UI motion/immediate dialogue text with directional damage cue retained. Default stays unchanged; local browser preference persisted separately from Format-2 player saves; storage failure is fail-open. Registered dedicated deterministic and desktop/phone browser tests in existing suite. Focused Tier 1 exact local source 5/5 (syntax, objective-tracker, notifications, destination search, readability); mapdata also passed. Browser evidence pending, no physical hardware or release claim.
