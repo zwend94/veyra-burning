@@ -1,0 +1,14 @@
+partdown 3
+part "Cargo crate accents" {
+  material "ABS"
+  made by machine
+  sketch f4_plan on xy(800 mm) { outline = polygon([[-380 mm, -402 mm], [-290 mm, -402 mm], [-290 mm, 402 mm], [-380 mm, 402 mm]]) }
+  f4 = extrude(f4_plan, 16 mm)
+  sketch f5_plan on xy(90 mm) { outline = polygon([[-380 mm, -412 mm], [-290 mm, -412 mm], [-290 mm, -402 mm], [-380 mm, -402 mm]]) }
+  f5 = extrude(f5_plan, 726 mm)
+  sketch f6_plan on xy(800 mm) { outline = polygon([[290 mm, -402 mm], [380 mm, -402 mm], [380 mm, 402 mm], [290 mm, 402 mm]]) }
+  f6 = extrude(f6_plan, 16 mm)
+  sketch f7_plan on xy(90 mm) { outline = polygon([[290 mm, -412 mm], [380 mm, -412 mm], [380 mm, -402 mm], [290 mm, -402 mm]]) }
+  f7 = extrude(f7_plan, 726 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -2,7 +2,7 @@
 // general glTF importer. Standard exported GLBs also work in a full loader.
 import * as T from './vendor/three/build/three.module.min.js';
 
-const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4};
+const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
 const ROOT=new URL('../',import.meta.url);
 const err=m=>{throw new Error('Asset profile: '+m);};
 const ok=(cond,m)=>{if(!cond)err(m);};
@@ -30,7 +30,8 @@ export function inspectLibraryGLB(buffer) {
   const aa=arr(j.accessors,512,'accessors');
   const access=aa.map(a=>{
     const w=WIDTH[a.type],v=vb[a.bufferView],s=a.componentType===5126?4:a.componentType===5123?2:0;
-    ok(w&&v&&s&&noKeys(a,['bufferView','componentType','count','type','min','max'])&&int(a.count,1,65535)&&w*s*a.count===v.byteLength,'accessor');
+    // The only normalised data allowed is 16-bit RGBA vertex colour.
+    ok(w&&v&&s&&noKeys(a,['bufferView','componentType','count','type','min','max','normalized'])&&int(a.count,1,65535)&&w*s*a.count===v.byteLength&&(a.normalized===undefined||a.normalized===true&&s===2&&a.type==='VEC4'),'accessor');
     const off=binAt+8+v.byteOffset,n=a.count*w;
     const values=s===4?new Float32Array(buffer,off,n):new Uint16Array(buffer,off,n);
     if(s===4)for(const x of values)ok(Number.isFinite(x),'non-finite value');
@@ -41,14 +42,17 @@ export function inspectLibraryGLB(buffer) {
     ok(v&&v.a.type===type&&v.a.componentType===ct,'accessor type');
     return v;
   }
-  const materials=arr(j.materials,2,'materials');
+  const materials=arr(j.materials,MATERIALS,'materials');
   for(const m of materials)ok(noKeys(m,['name','pbrMetallicRoughness','extensions'])&&m.pbrMetallicRoughness&&noKeys(m.pbrMetallicRoughness,['baseColorFactor','metallicFactor','roughnessFactor'])&&finite(m.pbrMetallicRoughness.baseColorFactor,4)&&m.pbrMetallicRoughness.baseColorFactor.every(x=>x===1)&&[m.pbrMetallicRoughness.metallicFactor,m.pbrMetallicRoughness.roughnessFactor].every(x=>x>=0&&x<=1)&&(!m.extensions||Object.keys(m.extensions).length===1&&m.extensions.KHR_materials_unlit),'material or texture reference');
   let triangles=0,draws=0;
   const meshes=arr(j.meshes,MAX_NODES,'meshes');
-  for(const mesh of meshes)for(const p of arr(mesh.primitives,2,'primitives')){
+  for(const mesh of meshes)for(const p of arr(mesh.primitives,MATERIALS,'primitives')){
     ok(noKeys(p,['attributes','indices','material'])&&noKeys(p.attributes,['POSITION','NORMAL','COLOR_0'])&&int(p.material,0,materials.length-1),'primitive');
     const count=get(p.attributes.POSITION,'VEC3',5126).a.count;
-    for(const role of ['NORMAL','COLOR_0'])ok(get(p.attributes[role],'VEC3',5126).a.count===count,'attribute length');
+    // Normals may be left out: the faces then shade flat.
+    if(p.attributes.NORMAL!==undefined)ok(get(p.attributes.NORMAL,'VEC3',5126).a.count===count,'attribute length');
+    const colour=access[p.attributes.COLOR_0]?.a.normalized?get(p.attributes.COLOR_0,'VEC4',5123):get(p.attributes.COLOR_0,'VEC3',5126);
+    ok(colour.a.count===count,'attribute length');
     const iv=get(p.indices,'SCALAR',5123).values;ok(iv.length%3===0,'triangle index length');
     for(const i of iv)ok(i<count,'triangle index range');
     triangles+=iv.length/3;draws++;
@@ -79,18 +83,30 @@ export function inspectLibraryGLB(buffer) {
 
 export function decodeLibraryGLB(buffer) {
   const {j,access,triangles,draws}=inspectLibraryGLB(buffer);
-  const materials=j.materials.map(m=>m.extensions?new T.MeshBasicMaterial({vertexColors:true}):
-    new T.MeshStandardMaterial({vertexColors:true,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor}));
+  const made=new Map();
+  function material(index,flat) {
+    const m=j.materials[index],unlit=!!m.extensions,key=index+(flat&&!unlit?':flat':'');
+    let built=made.get(key);
+    if(!built){
+      built=unlit?new T.MeshBasicMaterial({vertexColors:true}):
+        new T.MeshStandardMaterial({vertexColors:true,flatShading:flat,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor});
+      made.set(key,built);
+    }
+    return built;
+  }
   const geometries=new Set();
   const nodes=j.nodes.map((n,i)=>{
     const object=new T.Group();object.name='assetNode_'+i;object.userData.part=n.name;
     if(n.translation)object.position.fromArray(n.translation);
     if(n.mesh!=null)for(const p of j.meshes[n.mesh].primitives){
       const g=new T.BufferGeometry();geometries.add(g);
-      for(const [attribute,role] of [['position','POSITION'],['normal','NORMAL'],['color','COLOR_0']])
-        g.setAttribute(attribute,new T.BufferAttribute(access[p.attributes[role]].values,3));
+      for(const [attribute,role] of [['position','POSITION'],['normal','NORMAL'],['color','COLOR_0']]){
+        if(p.attributes[role]===undefined)continue;
+        const {a,values}=access[p.attributes[role]];
+        g.setAttribute(attribute,new T.BufferAttribute(values,WIDTH[a.type],!!a.normalized));
+      }
       g.setIndex(new T.BufferAttribute(access[p.indices].values,1));g.computeBoundingSphere();
-      object.add(new T.Mesh(g,materials[p.material]));
+      object.add(new T.Mesh(g,material(p.material,p.attributes.NORMAL===undefined)));
     }
     return object;
   });
@@ -100,7 +116,7 @@ export function decodeLibraryGLB(buffer) {
     return new Track(nodes[c.target.node].name+(q?'.quaternion':'.position'),access[s.input].values,access[s.output].values);
   })));
   let disposed=false;
-  return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
+  return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of made.values())m.dispose();}};
 }
 
 export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {

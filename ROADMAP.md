@@ -242,6 +242,8 @@ This table is the current owner-approved order. The original amendments are pres
 | 12 | Develop The Convergence | [Universe scope](#universe-scope-owner-2026-12-26) |
 | 13 | Complete commercial polish, performance, accessibility and release verification | Engineering tracks and [Commercial strategy](docs/COMMERCIAL_STRATEGY.md) |
 
+**Integrated verification checkpoint:** main `fd85fee` and its READY production deployment include the merged milestone 1–7 implementation slices. The latest complete combined deterministic run passes; actual browser, hardware and some full campaign acceptance remain open. No milestone is marked fully accepted by this evidence. See [remaining acceptance and unresolved visual report](docs/INTEGRATED_RELEASE_VERIFICATION.md), with earlier branch results retained in QA_REPORT.md.
+
 Throughout every step: defect fixes, performance protection, save compatibility, small modularity improvements, and incremental urban, graphical and navigation improvements (decision 4 below). The order never postpones a critical stability fix or a foundational dependency. Within a step, testing what is built comes before new breadth (`HANDOFF.md`).
 
 Technical phase dependencies still apply: Phase 2 rests on Phase 1, and Phases 3 to 5 on Phase 2. Phases 6 to 8 (graphics, sound, feel) may continue in small slices alongside, as the amendment allows small navigation, usability, environmental and visual improvements at any time; their large remaining parts are step 11, except Phase I urban densification at step 4 and the prologue/tutorial at step 5.

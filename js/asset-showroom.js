@@ -18,6 +18,32 @@ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 function panel(parent,geo,material,position=[0,0,0],ry=0){
   const m=new T.Mesh(geo,material);m.position.fromArray(position);m.rotation.y=ry;parent.add(m);return m;
 }
+// Veyra from orbit: a lit planet-city with a teal-to-ember rim (art bible,
+// "Orbit and space"). Drawn into a canvas, so it costs no download.
+function planetMap() {
+  const c=document.createElement('canvas');c.width=1024;c.height=512;
+  const g=c.getContext('2d');let seed=7;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+  const base=g.createLinearGradient(0,0,0,512);base.addColorStop(0,'#24505c');base.addColorStop(.5,'#2b3d45');base.addColorStop(1,'#46302a');
+  g.fillStyle=base;g.fillRect(0,0,1024,512);
+  // Districts as clusters of light, joined by arteries, never a regular net.
+  const hubs=Array.from({length:120},()=>[rnd()*1024,40+rnd()*432,10+rnd()*30]);
+  g.strokeStyle='rgba(255,176,90,.75)';g.lineWidth=2.2;
+  hubs.forEach(([x,y],i)=>{const [u,v]=hubs[(i*7+3)%hubs.length];if(Math.abs(u-x)<190){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2+rnd()*50-25,(y+v)/2+rnd()*50-25,u,v);g.stroke();}});
+  for(const [x,y,r] of hubs){const glow=g.createRadialGradient(x,y,0,x,y,r*1.6);glow.addColorStop(0,'rgba(255,150,70,.4)');glow.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=glow;g.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2);}
+  for(const [x,y,r] of hubs)for(let i=0;i<r*9;i++){
+    const a=rnd()*Math.PI*2,d=rnd()*rnd()*r*1.8;
+    g.fillStyle=rnd()>.86?'#9fe6e0':rnd()>.5?'#ffd79a':'#e8904a';
+    g.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d*.6,2.8,2.8);
+  }
+  return c;
+}
+function planet(scene,owns) {
+  const map=owns(new T.CanvasTexture(planetMap()));map.colorSpace=T.SRGBColorSpace;
+  const world=panel(scene,owns(new T.SphereGeometry(36,40,24)),owns(new T.MeshBasicMaterial({map,fog:false})),[8,-27,-106]);
+  world.rotation.set(.35,2.2,.1);
+  for(const [r,colour,opacity] of [[36.5,0x6fd8d0,.34],[37.6,0xff8a4a,.12]])
+    panel(scene,owns(new T.SphereGeometry(r,32,18)),owns(new T.MeshBasicMaterial({color:colour,transparent:true,opacity,side:T.BackSide,blending:T.AdditiveBlending,depthWrite:false,fog:false})),[8,-27,-106]);
+}
 function baseSet(scene,spec,self) {
   const owns=o=>{self.push(()=>o.dispose());return o;};
   const material=(color)=>owns(new T.MeshStandardMaterial({color,roughness:.84}));
@@ -26,6 +52,9 @@ function baseSet(scene,spec,self) {
   scene.add(new T.HemisphereLight(spec.sky==='kharuun'?0xffd0a2:0xa2cbd5,0x4c3632,2.1));
   const sun=new T.DirectionalLight(spec.sky==='kharuun'?0xffd3ad:0xc8e4ec,2.1);sun.position.set(-7,8,-6);scene.add(sun);
   const fill=new T.DirectionalLight(0xffb680,1.25);fill.position.set(5,3,9);scene.add(fill);
+  for(const [x,y,z,colour,intensity,range] of spec.lights??[]){
+    const lamp=new T.PointLight(colour,intensity,range,1.6);lamp.position.set(x,y,z);scene.add(lamp);
+  }
   if(spec.sky==='orbit') {
     scene.background=new T.Color(0x080e19);
     const starGeo=owns(new T.BufferGeometry()),pts=[];
@@ -35,7 +64,10 @@ function baseSet(scene,spec,self) {
     }
     starGeo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
     scene.add(new T.Points(starGeo,owns(new T.PointsMaterial({color:0xe6eeff,size:1.4,sizeAttenuation:false}))));
-    panel(scene,owns(new T.SphereGeometry(36,18,12)),material(0x428e9b),[8,-27,-106]);
+    planet(scene,owns);
+  } else if(spec.sky==='studio') {
+    scene.background=new T.Color(0x151f27);
+    const key=new T.DirectionalLight(0xffe8cf,1.9);key.position.set(-3,6,9);scene.add(key);
   } else {
     const sky=spec.sky==='veyra'?0x799eab:0xcfa07e;
     scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,21,90);
@@ -65,6 +97,10 @@ function proxy(scene,spec,entry,owner) {
     for(const x of [-9.82,9.82])basic(new T.BoxGeometry(.36,4.7,16),0x44535c,[x,2.35,0]);
     basic(new T.BoxGeometry(20,.2,16),0x303f46,[0,4.8,0]);
     basic(new T.BoxGeometry(20,.92,.24),0x34424a,[0,.46,-7.9]);
+    return;
+  }
+  // The furnishings stand in as the boxes a player collides with.
+  if(id==='bridge-dressing'){
     for(const [l,r,t,b] of spec.blocks)basic(new T.BoxGeometry(r-l,.85,b-t),0x54636a,[(l+r)/2,.425,(b+t)/2]);
     return;
   }

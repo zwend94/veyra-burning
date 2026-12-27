@@ -1,5 +1,12 @@
 # QA report
 
+## Integrated milestone 1–7 release verification (2026-12-27 UTC)
+
+- Verified main fd85fee2dec93e8414877a4c386df13686932418 (#57–#64 developing releases merged; #62 narrative only); Vercel production deployment dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg READY at the exact same commit. No production merge/deploy by this verification branch.
+- `node tests/suite.cjs --tier=1 node- --json`: **38/38 passed**, 41.725s, no failures, incomplete jobs or retries. Covers all merged deterministic jobs including Veyra campaign, geometry, prologue, registry, fleet, orbital operations, asset library, surface and saves.
+- Added a combined post-merge format-2 slot/backup fixture in tests/saves.mjs: advanced Veyra campaign and underground outcomes, Valech custody/relationship state, Kharuun local campaign and rover, both planetary parking records, orbital salvage/earnings, scope/selected fleet and separate historical checkpoint. Targeted `node tests/suite.cjs --tier=1 node-saves node-veyra-campaign node-prologue node-orbital-expansion node-surface-play node-kharuun-state --json` passed **7/7**, 15.414s; no failure or retry.
+- `node --expose-gc tests/city-cache.mjs --profile`: 81,967 identical seeded base rows, zero retained detail rows from base traversal, 11.04 MB forced-GC heap delta, bounded base/detail caches; descriptor hash checks passed. Not an actual mobile heap/GPU verdict.
+- Current production cloud browser reached rendered title. Input dispatch timed out on Controls; focused Enter recovery also timed out before input. The local Chromium wrapper has no installed binary. No new browser play or hardware/mobile budget acceptance; no install retry. Existing prior software-rendered evidence remains valid only for its own named build and scope. The grenade report remains unidentified and unreproduced; the Controls source calls the existing virtual item Pulse charge. No combat or ground code change. See [integrated acceptance and exact remaining requirements](docs/INTEGRATED_RELEASE_VERIFICATION.md).
 ## Phase I Glassway Terrace checkpoint
 
 - Base main `fd85fee`, branch `feature/urban-neighborhood-phase1-next`. Surveyed 173 actual seeded city boxes; padded 96×200m site is clear of tower volumes for y15–96 and preserves established overhead/under-deck traffic elevations. Existing tests confirm exact approved ten rail cuts and identical district pads, spots, nodes and NPC definitions.
@@ -596,3 +603,14 @@ Not tested: real DOM rendering, touch gestures, desktop pointer lock, persistenc
 - Playwright Chromium Headless Shell with SwiftShader reached the opening briefing, resumed it through Continue with an unlocked pointer, advanced the dialogue, launched, cleared the guide rings and exercised defeat and escort recovery before reaching the chart. The desktop walkthrough then failed to transfer from Veyra orbit.
 - A named Format 2 chart checkpoint reproduced the real mouse click leaving the chart open with no skip queued. Focusing the destination action opened a card that moved the target between mouse press and release. The map now previews keyboard focus while keeping pointer actions stable. The same checkpoint passed with a real mouse click, closed the chart and transferred the craft into registered Kharuun orbit. The full prologue test now checks that the click queues the skip before stepping time.
 - The complete `node tests/prologue.cjs desktop` rerun passed using SwiftShader after the reload helper waited for navigation commit and then the existing game boot condition. It covered the briefing, launch, escort fight and retry, chart transfer, Kharuun descent, relay defenses, stinger, Halden return, Continue, both skip paths and independent save slots. Screenshots were captured. Hardware performance and physical mobile release acceptance remain open.
+
+## Asset fidelity phase 2 (2026-12-27, branch `feature/asset-fidelity-phase-2`)
+
+Cloud container, headless Chromium 158 from the npm package `@sparticuz/chromium` with SwiftShader (software WebGL 2). No physical device or GPU.
+
+- `node tests/suite.cjs --tier=1 node- --json`: 38/38 passed.
+- `node tests/suite.cjs --tier=2 prologue-desktop --json`: 1/1 passed (the live game loads `measured-horizon` through the changed loader).
+- `node tests/asset-showroom.cjs`: passed; desktop and phone-sized captures of all nine sets, keyboard and touch movement, bridge draw and triangle caps.
+- Workbench at 390 x 844, default camera (draws / triangles): bridge 17/10,182, consoles 9/1,392, industry 9/856, interiors 15/926, streets 11/1,554, settlement 9/1,121. Blocking `command-console.glb` showed one blockout fallback and no page error.
+- Not run: the other browser jobs, the full tier 3 suite, `tests/budget.cjs`, hardware frame time. No baseline or limit changed.
+

@@ -2,80 +2,12 @@
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {dirname} from 'node:path';
+import {make,C} from './asset-profile.mjs';
 
-const C={slate:0x536272, dark:0x28363f, charcoal:0x1b272b, silver:0x8da3a3, beige:0xd3c4aa, rubber:0x242f2e,
-  amber:0xb27f4e, copper:0x855f44, sea:0x527c78, glass:0x255869, visor:0x213438, sand:0xae784a, pale:0xcaa777,
-  skin:0x926348, bone:0xb69867, ink:0x211b1b, lip:0x6c453d, warm:0xffba64, cool:0x8edadd, red:0xc3664f};
 const box=new T.BoxGeometry(1,1,1), ball=new T.SphereGeometry(.5,12,8), ico=new T.IcosahedronGeometry(.5,0);
 const cylinder=new T.CylinderGeometry(.5,.5,1,12,1);
 function tapered(top,bottom,segments=8){return new T.CylinderGeometry(top/2,bottom/2,1,segments,1);}
 function archring(radius,tube){return new T.TorusGeometry(radius,tube,6,24);}
-const pos=new T.Vector3(),nor=new T.Vector3(),rot=new T.Quaternion(),euler=new T.Euler(),matrix=new T.Matrix4(),nmat=new T.Matrix3();
-function make(name) {
-  const nodes=[],geom=[],clips=[];
-  function group(label,origin=[0,0,0],parent=null) {
-    const i=nodes.length;nodes.push({name:label,translation:origin,children:[]});geom.push([[],[]]);if(parent!=null)nodes[parent].children.push(i);return i;
-  }
-  function add(i,g,x,y,z,w,h,d,color,{rx=0,ry=0,rz=0,glow=false}={}){
-    rot.setFromEuler(euler.set(rx,ry,rz));matrix.compose(new T.Vector3(x,y,z),rot,new T.Vector3(w,h,d));nmat.getNormalMatrix(matrix);
-    const P=g.getAttribute('position'),N=g.getAttribute('normal'),I=g.getIndex(),dest=geom[i][+glow];
-    const col=new T.Color(color);
-    for(let k=0;k<(I?I.count:P.count);k++){
-      const j=I?I.getX(k):k;pos.fromBufferAttribute(P,j).applyMatrix4(matrix);nor.fromBufferAttribute(N,j).applyMatrix3(nmat).normalize();
-      dest.push([pos.x,pos.y,pos.z,nor.x,nor.y,nor.z,col.r,col.g,col.b]);
-    }
-  }
-  const bin=[],views=[],accessors=[],meshes=[];
-  const view=(bytes,target) => {
-    let off=bin.reduce((n,v)=>n+v.length,0),pad=(4-off%4)%4;if(pad){bin.push(Buffer.alloc(pad));off+=pad;}
-    const i=views.length;views.push({buffer:0,byteOffset:off,byteLength:bytes.length,...(target?{target}:{})});bin.push(bytes);return i;
-  };
-  function accessor(a,n,type,component,target,minmax=false){
-    const i=accessors.length, data=Buffer.alloc(a.length*(component===5123?2:4));
-    a.forEach((v,j)=>component===5123?data.writeUInt16LE(v,j*2):data.writeFloatLE(v,j*4));
-    const rec={bufferView:view(data,target),componentType:component,count:a.length/n,type};
-    if(minmax){rec.min=Array(n).fill(Infinity);rec.max=Array(n).fill(-Infinity);
-      for(let j=0;j<a.length;j++){let k=j%n,v=Math.fround(a[j]);rec.min[k]=Math.min(rec.min[k],v);rec.max[k]=Math.max(rec.max[k],v);}}
-    accessors.push(rec);return i;
-  }
-  function encode(){
-    nodes.forEach((n,i)=>{
-      const primitives=[];
-      geom[i].forEach((verts,material)=>{
-        if(!verts.length)return;
-        const registry=new Map(),unique=[],indices=[];
-        for(const v of verts){const id=v.map(f=>Math.round(f*1e5)).join(',');let j=registry.get(id);if(j==null){j=unique.length;registry.set(id,j);unique.push(v);}indices.push(j);}
-        if(unique.length>65535)throw Error('split asset primitive');
-        const P=unique.flatMap(v=>v.slice(0,3)),N=unique.flatMap(v=>v.slice(3,6)),RGB=unique.flatMap(v=>v.slice(6,9));
-        primitives.push({attributes:{POSITION:accessor(P,3,'VEC3',5126,34962,true),NORMAL:accessor(N,3,'VEC3',5126,34962),COLOR_0:accessor(RGB,3,'VEC3',5126,34962)},indices:accessor(indices,1,'SCALAR',5123,34963),material});
-      });
-      if(primitives.length){n.mesh=meshes.length;meshes.push({name:n.name,primitives});}
-      if(!n.children.length)delete n.children;
-      if(n.translation.every(x=>x===0))delete n.translation;
-    });
-    const animations=clips.map(({name,tracks,times})=>{
-      const input=accessor(times,1,'SCALAR',5126,0,true),samplers=[],channels=[];
-      for(const [node,path,values] of tracks){const q=path==='rotation';
-        const a=q?values.flatMap(d=>new T.Quaternion().setFromEuler(new T.Euler(...d)).toArray()):values.flat();
-        samplers.push({input,output:accessor(a,q?4:3,q?'VEC4':'VEC3',5126),interpolation:'LINEAR'});
-        channels.push({sampler:samplers.length-1,target:{node,path}});
-      }
-      return {name,samplers,channels};
-    });
-    const b=Buffer.concat(bin),json={asset:{version:'2.0',generator:'Veyra workshop procedural asset profiles'},scene:0,
-      scenes:[{name,nodes:[0]}],nodes,meshes,materials:[
-        {name:'Workshop matte',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:.08,roughnessFactor:.74}},
-        {name:'Screen and strip glow',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.85},extensions:{KHR_materials_unlit:{}}}],
-      ...(meshes.some(m=>m.primitives.some(p=>p.material===1))?{extensionsUsed:['KHR_materials_unlit']}:{materials:[{name:'Workshop matte',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:.08,roughnessFactor:.74}}]}),
-      accessors,bufferViews:views,buffers:[{byteLength:b.length}],...(animations.length?{animations}:{})};
-    const j=Buffer.from(JSON.stringify(json));const jp=Buffer.alloc((4-j.length%4)%4,32),bp=Buffer.alloc((4-b.length%4)%4);
-    const header=Buffer.alloc(12),jh=Buffer.alloc(8),bh=Buffer.alloc(8);
-    header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+j.length+jp.length+b.length+bp.length,8);
-    jh.writeUInt32LE(j.length+jp.length);jh.write('JSON',4);bh.writeUInt32LE(b.length+bp.length);bh.write('BIN\0',4);
-    return Buffer.concat([header,jh,j,jp,bh,b,bp]);
-  }
-  return {group,add,encode,clips};
-}
 function model(id,path,name,builder) {
   const m=make(name),root=m.group(name);
   const b=(x,y,z,w,h,d,c,o)=>m.add(root,box,x,y,z,w,h,d,c,o);
@@ -178,49 +110,6 @@ model('measured-horizon','ships/measured-horizon.glb','Measured Horizon relay fl
   b(0,-5,71,12,2,23,C.amber);
 });
 
-model('horizon-bridge','interiors/horizon-bridge.glb','Relay command bridge',({m,root,b,c})=>{
-  b(0,-.15,0,20,.3,16,C.dark);
-  for(const x of [-9.82,9.82]){
-    b(x,2.35,0,.36,4.7,16,C.slate);
-    b(x*.995,3.66,0,.16,.105,14.8,C.warm,{glow:true});
-    for(const z of [-6,-3,0,3,6]) {
-      b(x*.966,1.62,z,.343,3.25,.24,C.dark,{rx:.11});
-      b(x*.941,2.45,z,.12,.68,1.12,C.sea);
-    }
-  }
-  b(0,4.78,0,20,.2,16,C.charcoal);
-  for(const z of [-6,-3,0,3,6]){
-    b(0,4.6,z,20,.23,.35,C.dark);
-    for(const x of [-4.9,4.9])b(x,4.42,z,1.3,.095,.22,C.warm,{glow:true});
-  }
-  // Wide open forward viewing aperture, framed with a cantilevered metal sill.
-  b(0,.46,-7.88,20,.92,.24,C.slate);
-  b(0,4.38,-7.88,20,.64,.24,C.slate);
-  for(const x of [-9.5,-5.4,0,5.4,9.5]){
-    b(x,2.47,-7.89,.29,3.14,.24,C.slate,{rz:x*.009});
-    b(x*.98,2.74,-7.75,.055,2.2,.04,C.cool,{glow:true});
-  }
-  for(const x of [-5.7,5.7])b(x,2.35,7.88,8.6,4.7,.24,C.slate);
-  b(0,4,7.85,3,1.3,.25,C.dark);
-  for(const x of [-1.58,1.58])b(x,1.56,7.8,.14,3.05,.16,C.warm,{glow:true});
-  for(const x of [-6.2,6.2])for(const z of [-5.6,-2.4]){
-    b(x,.41,z,2.5,.82,.94,C.dark,{ry:x<0?.18:-.18});
-    b(x,.86,z,2.65,.17,1.19,C.silver,{ry:x<0?.18:-.18});
-    b(x,1.05,z-.29,1.88,.45,.08,C.glass,{rx:-.37,ry:x<0?.18:-.18});
-    b(x,1.15,z-.24,.95,.05,.024,C.cool,{glow:true});
-    b(x-.64,.943,z-.26,.16,.05,.031,C.warm,{glow:true});
-  }
-  b(0,.498,-1.7,3.8,.99,1.85,C.slate);
-  b(0,1.037,-1.7,4,.12,2.1,C.silver);
-  b(0,1.112,-1.7,2.9,.045,1.3,C.glass);
-  for(const x of [-1.25,-.68,0,.6,1.2])b(x,1.14,-1.72,.033,.018,.86,C.cool,{glow:true});
-  for(const x of [-2.15,2.15])b(x,.01,3,.072,.018,8.1,C.amber);
-  for(const z of [3.9,-4.2])for(const x of [-7.2,7.2]) {
-    b(x,.39,z,1.45,.78,1.03,C.beige);
-    b(x,.79,z,1.55,.035,1.14,C.slate);
-    b(x,.87,z+.2,.38,.123,.55,C.sea);
-  }
-});
 model('exchange-storefront','buildings/exchange-storefront.glb','Exchange storefront bay',({m,root,b,c})=>{
   b(0,2.1,-.48,8.8,4.2,.8,C.beige);
   b(0,.18,0,9,.36,2.6,C.dark);

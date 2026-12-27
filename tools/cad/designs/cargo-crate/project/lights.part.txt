@@ -1,0 +1,8 @@
+partdown 3
+part "Cargo crate lights" {
+  material "ABS"
+  made by machine
+  sketch f9_plan on xy(588 mm) { outline = polygon([[-40 mm, -404 mm], [40 mm, -404 mm], [40 mm, -396 mm], [-40 mm, -396 mm]]) }
+  f9 = extrude(f9_plan, 24 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

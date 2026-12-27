@@ -1,0 +1,15 @@
+partdown 3
+assembly "Twin-screen station" {
+  use chassis = part("chassis.part")
+  use panels = part("panels.part")
+  use deck = part("deck.part")
+  use screens = part("screens.part")
+  use accents = part("accents.part")
+  use lights = part("lights.part")
+  joint chassis_seat = fixed(world, chassis.origin, same_way: true)
+  joint panels_seat = fixed(world, panels.origin, same_way: true)
+  joint deck_seat = fixed(world, deck.origin, same_way: true)
+  joint screens_seat = fixed(world, screens.origin, same_way: true)
+  joint accents_seat = fixed(world, accents.origin, same_way: true)
+  joint lights_seat = fixed(world, lights.origin, same_way: true)
+}
