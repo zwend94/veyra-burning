@@ -25,8 +25,7 @@ const { cleanOrbitalOps, advanceOperation, operationStage, encounterCleared } = 
 
 const globe = new THREE.Group(), center = V3(26000, 1800, -9000);
 registerOrbit({ zone: 'space' });
-const originalMaterial = new THREE.MeshBasicMaterial(), originalGeometry = new THREE.SphereGeometry(36000, 4, 2);
-registerKharuunOrbit(globe, { makeBackdrop:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(originalGeometry,originalMaterial));return g;}, center:V3(0,-40500,0), radius:36000 });
+registerKharuunOrbit(globe);
 const kh = { zone: 'kharuun', orbit: KHARUUN_ORBIT, center, entryRadius: 3100, orbitArrival: center.clone().add(V3(0,0,4100)), depart() {}, arrive() {} };
 const ve = { zone: 'city', orbit: 'space', center: V3(0,-40500,0), entryRadius: 36500, orbitArrival: V3(0,-2700,0), depart() {}, arrive() {} };
 registerPlanet(ve); registerPlanet(kh);
@@ -93,10 +92,6 @@ for(let z=18;z>=-68;z--){
 }
 const baselineChildren = zoneRoot(KHARUUN_ORBIT).children.length;
 kn.load(); kn.refresh();
-const distant = zoneRoot(KHARUUN_ORBIT).children.find(g=>g.name==='Veyra · distant visual');
-assert.ok(distant && distant.position.distanceTo(V3(26000,1800,-9000))>70000);
-assert.ok(distant.children[0].geometry!==originalGeometry && distant.children[0].material===originalMaterial);
-assert.ok(!descentTarget(KHARUUN_ORBIT,distant.position),'visual proxy is never an atmospheric trigger');
 const office = G.handles[0];
 G.player.pos.copy(office.pos);
 assert.equal(solid(office.pos.x, office.pos.y + 1, office.pos.z, .32, .8).length, 0, 'dispatch counter approach is clear');
@@ -267,7 +262,7 @@ kn.unload();
 assert.ok(civ.every(e=>!e.alive));G.ents=[];
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
-assert.equal(globe.parent, zoneRoot('space'));
+assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other worlds see the shared sky instead');
 kn.load(); kn.unload(); // repeat lifecycle without leaving leaked handles or extra orbit meshes
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);

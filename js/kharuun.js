@@ -14,9 +14,9 @@ import { makeOwnedGround, recallOwnedGround } from './ground.js';
 import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
+import { STAR, smoothstep } from './celestial.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
-import { makeVeyraBackdrop, PC, PR } from './space.js';
 import { populate } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
@@ -25,11 +25,13 @@ const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
+const SAND = new THREE.Color(0xc98a52), PALE = new THREE.Color(0xe6c08c), ROCK = new THREE.Color(0x7c3f2a);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
   orbitArrival: V3(KPOS.x, KPOS.y, KPOS.z + KR + 1550),
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
+  celestial: { position: center, radius: KR, air: [.86, .62, .42], dusk: [.82, .3, .14], glow: [1.1, .7, .36], paint: paintKharuun },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
   load: ensureBuilt, unload: teardown, regions, chart,
   campaign: { update, objective, marker }, relight,
@@ -48,22 +50,27 @@ registerPlanet({
     banner('Kharuun orbit', 'Dust, and a long way down');
   },
 });
-// the planet as seen from orbit: banded sand and dark basins, always in the space scene
+// The planet's surface, banded sand and dark basins: it colours the globe in its own orbit and the disc seen from
+// other worlds, both lit by the one star. Returns the little night light of a few frontier settlements.
+function paintKharuun(x, y, z, c) {
+  const land = noise(x * 3 + y * 2, z * 3 - y * 2), band = noise(y * 9 + x, z * 1.5);
+  c.copy(SAND).lerp(PALE, Math.max(0, Math.min(1, (band - .35) * 2))).lerp(ROCK, Math.max(0, Math.min(1, (land - .55) * 3)));
+  return smoothstep(.9, .97, noise(x * 11 + y * 5, z * 11 - y * 7)) * .4;
+}
 function globe() {
   const geo = new THREE.IcosahedronGeometry(KR, 24), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const day = new THREE.Vector3(-.65, .5, .57).normalize(), sand = new THREE.Color(0xc98a52), pale = new THREE.Color(0xe6c08c), rock = new THREE.Color(0x7c3f2a);
+  const day = STAR.dir;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) / KR, y = p.getY(i) / KR, z = p.getZ(i) / KR;
-    const land = noise(x * 3 + y * 2, z * 3 - y * 2), band = noise(y * 9 + x, z * 1.5);
-    c.copy(sand).lerp(pale, Math.max(0, Math.min(1, (band - .35) * 2))).lerp(rock, Math.max(0, Math.min(1, (land - .55) * 3))).multiplyScalar(.12 + .88 * Math.max(0, x * day.x + y * day.y + z * day.z)).toArray(col, i * 3);
+    paintKharuun(x, y, z, c);
+    c.multiplyScalar(.12 + .88 * Math.max(0, x * day.x + y * day.y + z * day.z)).toArray(col, i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
   m.position.copy(center); return m;
 }
 const orbitalGlobe = globe();
-roots.space.add(orbitalGlobe);
-registerKharuunOrbit(orbitalGlobe, { makeBackdrop: makeVeyraBackdrop, center: PC, radius: PR, populate });
+registerKharuunOrbit(orbitalGlobe, { populate });   // own orbit globe; shared sky draws remote planets
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);

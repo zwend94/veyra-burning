@@ -58,18 +58,6 @@ const copperOps = createOrbitalOperations({
   briefing: 'A mining charter lost its ore receipt. Dry Measure has its own accounts; we need ours returned before the next loading window.',
 });
 
-// Presentation-only distant planet: reuse Veyra's authored texture/shader
-// but at a sky scale, without a second physical planet or descent boundary.
-export function distantVeyra({makeBackdrop, center, radius}) {
-  const group = makeBackdrop();
-  group.name = 'Veyra · distant visual';
-  // Borrow only the authored materials. Keep low-resolution proxy geometry
-  // for this distant object and dispose that geometry when leaving orbit.
-  group.children.forEach((m,i)=>{ if(m.isMesh)m.geometry=new THREE.SphereGeometry(radius*(i?1.028:1),32,16); });
-  group.position.copy(center.clone().sub(CENTER).normalize().multiplyScalar(80000).add(CENTER));
-  group.scale.setScalar(3000 / radius);
-  return group;
-}
 function industrialField() {
   const group = new THREE.Group(), random = rng(68104); group.name='Kharuun industrial field';
   const rocks = [];
@@ -122,9 +110,9 @@ function copperExterior(group, boxes) {
 const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', title:'Red Lintel', loot:'spent_core', xp:90,
   guards:[[-7,-78],[8,-93]], locker:[-2,-91] });
 
-export function registerKharuunOrbit(globe, veyraVisual) {
+export function registerKharuunOrbit(globe, options = {}) {
   const assets = {}, root = zoneRoot(KHARUUN_ORBIT);
-  let ring, backdrop, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
+  let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
     facility('dry-measure', 'Dry Measure', 'tender', P, dry, 205, 0x86dacc);
@@ -144,7 +132,7 @@ export function registerKharuunOrbit(globe, veyraVisual) {
       const c = assets[id] = { id, name, type, faction: 'civil', group, pos, r: radius, boxes, fore: b.fore, aft: b.aft, dock: b.dock, defs: [], subs: [], alive: true, dying: 0 };
       const place = makeDockPlace(KHARUUN_ORBIT, id, c, data, { folk: id === COPPER_STATION ? 10 : 0, lampColor });
       place.links = linkNodes ? linkNodes(place.nodes, boxes, 90) : place.nodes.map(() => []);
-      if(id === COPPER_STATION && linkNodes) veyraVisual?.populate?.(place);
+      if(id === COPPER_STATION && linkNodes) options.populate?.(place);
       G.places.push(place);
       // Static registered dock; available during boot's terminal placement.
       addProvider(KHARUUN_ORBIT, (x, z, r, out) => {
@@ -159,7 +147,6 @@ export function registerKharuunOrbit(globe, veyraVisual) {
     const material = new THREE.MeshBasicMaterial({ color: 0xc19270, transparent: true, opacity: .17, side: THREE.DoubleSide, depthWrite: false });
     ring = new THREE.Mesh(geometry, material);
     ring.position.copy(CENTER); ring.rotation.set(-Math.PI / 2, .35, .17); root.add(ring);
-    if(veyraVisual) {backdrop = distantVeyra(veyraVisual); root.add(backdrop);}
     field = industrialField(); root.add(field.group);
     removeField = addProvider(KHARUUN_ORBIT, (x,z,r,out) => { for (const box of field.boxes) if(box.x0<x+r && box.x1>x-r && box.z0<z+r && box.z1>z-r) out.push(box); });
     ops.load(); copperOps.load();
@@ -182,8 +169,7 @@ export function registerKharuunOrbit(globe, veyraVisual) {
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
-    backdrop?.removeFromParent();backdrop?.children.forEach(m=>m.geometry?.dispose());backdrop=null; // own proxy geometry; shared materials remain live
-    zoneRoot('space').add(globe);
+    globe.removeFromParent();
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {

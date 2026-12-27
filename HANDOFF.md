@@ -2,11 +2,15 @@
 
 ## Kharuun orbital expansion (separate draft workstream)
 
-Based on main `fc660f0`: new Copper Ledger Station, third explorable dock, independent ore receipt dispatch, optional discoveries and campaign witness, capped passive civilian traffic, instanced fragments and distant Veyra visual. Only Kharuun content modules, docs and targeted test fixtures changed. No merge or deploy authorized. Preserve all previous orbit and campaign routing. Read [FLEET_ORBIT.md](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station) and QA_REPORT.md; hardware/browser acceptance pending and further orbital parity remains open.
+Based on main `fc660f0`, reconciled with the shared-sky release `8db5359`: new Copper Ledger Station, third explorable dock, independent ore receipt dispatch, optional discoveries and campaign witness, capped passive civilian traffic, instanced fragments and retained shared-sky distant Veyra visual. Only Kharuun content modules, docs and targeted test fixtures changed. No merge or deploy authorized. Preserve all previous orbit and campaign routing. Read [FLEET_ORBIT.md](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station) and QA_REPORT.md; hardware/browser acceptance pending and further orbital parity remains open.
 
 ## Introductory tutorial difficulty (owner-approved scoped release)
 
 Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
+
+## Shared celestial rendering (branch `feature/celestial-rendering`)
+
+Owner request, part of master step 6: Veyra and Kharuun visible from each other's orbit, from one registry that takes further planets by registration. Implemented from main `fc660f0` (after #71); deterministic tests pass. **Next:** actual desktop and phone play and pictures in a browser (see [QA_REPORT.md](QA_REPORT.md#shared-celestial-rendering-featurecelestial-rendering)), then owner review. No merge or deploy is authorized. Design: [the shared sky](docs/FLEET_ORBIT.md#shared-sky). The asset branch (PR #70), the theme branch (PR #72) and the prologue files are untouched.
 
 ## Owner-authorized five-PR release integration (2026-12-27 UTC)
 
