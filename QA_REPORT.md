@@ -1046,3 +1046,22 @@ timed out at 170 s both times, not an assertion failure; touch completed its
 full five-deck route and all merchant/return checks. Separate diagnostic tests
 must distinguish software runner timing from runtime defects, without changing
 limits. No release acceptance inferred from partial passes.
+
+#118 narrow follow-up (run 52151430619, exact tree
+`b8570942831641476a541ea9eda7e5530de3efcf`): four targeted browser jobs **4/4**
+passed in 242.291s, torn/signed Marsh choice and phone/phone-wide complete
+prologue. No baseline update, zero failures. #113 label/fixture correction was
+merged separately as main `586a4cfa3680c26de3afdaebe13371c846f849da`; permanent
+CI retains only verified prologue/mobile harness changes, not the source change.
+Sentry fixture and static integrity also passed on every follow-up runner.
+Budget diagnostic artifact 17993076778: phone 289.9 MB/260, Stillwater 227/210
+draws, 304k triangles; dispatch breakdown identifies four rig shadow passes
+(player, knuckle, sorrel, hessel) totaling 55 calls and matching color calls.
+Budget remediation remains separate; no change to budget limit.
+Zenith independent bounded timing diagnostic exited 124 at 300s after reaching
+the Grand Concourse lift; previous checks showed real shop interactions,
+five-deck lifts, skills, the isolated bench, flight simulator, and canonical
+state unchanged. No assertion failure logged prior to timeout; timeout is still
+a non-pass. This diagnosis does not replace the original 170s strict gate or
+apply a timeout relaxation. Live throughput remains red. Diagnostics do not
+authorize merging the review-only tree or enabling the mandatory branch gate.

@@ -396,3 +396,10 @@ The permanent CI source also preserves #117 Sentry configuration and mandates
 its standalone release/privacy fixture. Review-only #118 corrected the mobile
 notification fixture, passed all six touch viewports, and has three focused
 browser groups running; see exact QA evidence. Do not merge the review-only PR.
+
+#118 narrow follow-up passed all 4 opening/prologue checks; #113 canonical label
+and fixture correction merged separately at 586a4cf. Permanent CI source
+preserves independent touch/prologue and notification fixture corrections and
+all unresolved budget, Zenith desktop and live software-loop status. Do not
+activate the required merge gate before the production-relevant failures are
+resolved and a real successful validation is recorded.
