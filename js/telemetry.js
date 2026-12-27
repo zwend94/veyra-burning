@@ -5,7 +5,7 @@
   const zones = new Set(['city','space','footings','deeps','silt','kharuun','kharuun-orbit','elyndra','elyndra-orbit','chandra','chandra-orbit','habes','habes-orbit']);
   const modes = new Set(['title','foot','fly','drive','flight','ground','ship','car','orbit']);
   const maxEvents = 8, pending = [], sent = new Set(), handled = new WeakSet();
-  let sdk, config, context = () => ({}), disabled = false;
+  let sdk, config, context = () => ({}), disabled = false, attempts = 0;
   const location = root.location;
   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   function contextTags() {
@@ -39,13 +39,14 @@
       exception:{values:[{type:'Error',value,stacktrace:{frames},mechanism:{type:'generic',handled:!['uncaught','rejection'].includes(channel)}}]}};
   }
   function capture(channel, error) {
-    if (!channels.has(channel) || disabled || channel === 'development-test') return;
+    if (!channels.has(channel) || disabled || channel === 'development-test' || attempts >= 16) return;
     if (error && typeof error === 'object') {
       if (['uncaught','rejection'].includes(channel) && handled.has(error)) return;
       if (channel === 'webgl-init' || channel === 'asset-load') handled.add(error);
     }
     // Keep only a bounded pre-init queue. No user data is accepted by context setter.
     if (!sdk) { if (pending.length < maxEvents) pending.push([channel,error]); return; }
+    attempts++;
     try { sdk.captureException(error instanceof Error ? error : new Error('Runtime failure'), {tags:{channel}}); } catch {}
   }
   root.VBTelemetry = Object.freeze({capture, setContext(getter){if(typeof getter === 'function') context=getter;}});
