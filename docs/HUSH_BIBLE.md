@@ -30,12 +30,29 @@ Three ranks strengthen each newly added technique. Existing keys T/Z, gamepad an
 
 **Zenith coverage:** shared progression is already galaxy-wide; techniques use ordinary runtime play rather than special station mechanics. Combat/instinct restrictions in safe zones remain. Do not bypass those or write test progression to ordinary saves. Test technique effects in the existing explicit-state Halden browser fixture and ordinary mission route, not a new showroom engine.
 
+## Checkpoint B: six original stillblade forms
+
+The common ribbon remains the default for legacy saves; existing blade and grip slots continue to hold keystones and interchangeable grip fittings. The optional equipment **frame** adds a mechanical form; frames are physical items in the existing pack, purchase, crafting, storage and persistence systems. They are stocked at the native Sump, Foundry and Collegium merchants and the established Zenith Gallery Outfitters after the blade is earned. Odessa's existing bench offers the five additional frame recipes, with level and story requirements.
+
+| Form | Game identity | Frame visual |
+|---|---|---|
+| Common Ribbon | Original balanced legacy profile | Existing flat ribbon, unmodified |
+| Split Refrain | Four quick cuts; reduced reach and timed guard latitude | Two short ribbons on independently animated hands |
+| Counterpoise Staff | Two-directional sweep; slower recovery and reduced pursuit | Extended grip with original opposed flat ribbons |
+| Bracket Guard | Forgiving timed guard and broader guard orientation; slower draw, shorter reach | Asymmetric ceramic braces and offset luminous fins |
+| Canting Reed | Single-target work and strong timed answer; narrow coverage | Curved instrument handle and narrow swept ribbon |
+| Ballast Slab | Weighty short sequence, stronger broad heavy cut, slower recovery and stricter guard | Wide tapered luminous sheet, reinforced chassis |
+
+The shared Blade skill tree still applies; frame practice advances three bounded ranks from actual successful attacks and timed guards (never awarded simply for equipping). Rank benefits are modest and class-specific. The Gear screen exposes the five original amber/teal/material-adjacent palette options, gated by story/level. Violet remains the NPC Silencer identity. Shape changes use the existing procedural character rig/motion and shared ribbon geometry, not external assets or paid generation. Only per-instance dynamic trails are disposed on change; cached shapes are bounded, and no extra character meshes mount until their form is equipped. Native gear merchant/bench use and Zenith outfitter placement satisfy the gameplay integration requirement without a new showroom or unsafe combat in public safe areas. More bespoke downloadable GLB item-exhibition variants are still planned, not claimed.
+
+The equipment frame is stored by the existing Format-2 extension alongside other optional slots; old saves with no frame keep the original Common Ribbon, and no existing gear item or campaign identifier is replaced. Mastery and appearance are bounded fields of existing RPG stats.
+
 ## Next checkpoints
 
 1. Verify actual ordinary input and effects on desktop and touch; measure progression and save/Continue across existing campaigns.
-2. Extend existing stillblade systems with genuinely mechanically distinctive classes, original art (the established flat ribbon, never a copied rod), upgrades and mastery. Reuse existing equipment/save/data rather than duplicate inventories.
+2. Verify the six implemented form models, individual animations, input, commerce and mastery in rendered desktop and touch scenes. More bespoke original assets and natural campaign acquisition remain open.
 3. Introduce Malek's character and conflicted authority, while preserving Valech and revelation conditions.
 4. Reconcile the eight existing Act I chapters to owner-approved Awakening, First Blade, Mentor, Dominion Hunter, Lost Sanctuary, Forbidden Knowledge, Apprentice and Lord Malek objectives. Preserve IDs, old checkpoints, credits and branch continuity; no forced rewrite of later acts.
 5. Integrate mission training, philosophical choices, companion reactions, discovery locations and return progression. Verify the entire eight-chapter fresh save and older compatible slots before release.
 
-**Current status:** branch source implementation checkpoint A; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.
+**Current status:** branch source implementation checkpoints A–B; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.

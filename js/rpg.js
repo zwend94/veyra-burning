@@ -4,6 +4,7 @@ import * as B from './inventory.js';
 import { CAP, unmet } from './inventory.js';
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
+import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -169,7 +170,7 @@ export const TIER_LEVEL = { hz: 6, el: 12 };
 export const UNLOCKS = [[6, 'Hazard work on the job board; faction rank three'], [12, 'Elite work on the job board; faction rank four']];
 
 // ---------------------------------------------------------------- gear
-export const SLOTS = ['blade', 'grip', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2'];
+export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots', 'charm', 'rig', 'ship1', 'ship2'];
 const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
 export const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
@@ -354,6 +355,26 @@ export function priceMul(faction) {
 // ---------------------------------------------------------------- inventory
 const find = uid => rpgState().inventory.find(i => i.uid === uid);
 export function equippedItem(slot) { const u = rpgState().equipped[slot]; return u == null ? null : find(u) || null; }
+export function currentBladeForm() { return bladeForm(equippedItem('frame')?.id); }
+export function bladeMastery(form = currentBladeForm()) { return masteryProgress(rpgState().stats['blade.form.' + form.id]); }
+export function bladeMasteryRank(form = currentBladeForm()) { return masteryRank(bladeMastery(form)); }
+export function practiceBlade(form = currentBladeForm()) {
+  if (!G.flags.blade || !BLADE_FORMS.includes(form) || !equippedItem('frame')) return false;
+  const s = rpgState().stats, k = 'blade.form.' + form.id, before = bladeMastery(form);
+  s[k] = stepMastery(before); return masteryRank(s[k]) > masteryRank(before);
+}
+export function bladePalette() {
+  return BLADE_COLORS.map((c, i) => ({ ...c, i, unlocked: !!G.flags.blade && rpgState().level >= c.level && (!c.hush || !!G.flags.hush) }));
+}
+export function currentBladeColor() {
+  const i = rpgState().stats['blade.color'], c = bladeColor(i);
+  return G.flags.blade && rpgState().level >= c.level && (!c.hush || G.flags.hush) ? c : BLADE_COLORS[0];
+}
+export function selectBladeColor(i) {
+  if (!Number.isInteger(i) || !bladePalette()[i]?.unlocked) return false;
+  rpgState().stats['blade.color'] = i; return true;
+}
+
 export function give(item) {
   const s = rpgState(), it = typeof item === 'string' ? cleanGear(Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
   if (!it || B.used(s) >= CAP) return false;
@@ -387,7 +408,7 @@ export function sell(uid, mul = 1) {
   const it = remove(uid); if (!it) return 0;
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
-const SUB = { blade: 'stillblade', grip: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
+const SUB = { blade: 'stillblade', grip: 'stillblade', frame: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
 for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
 
 // ---------------------------------------------------------------- the pack: stacks of consumables, valuables and quest items (js/inventory.js)
@@ -420,6 +441,7 @@ export const RECIPES = Object.fromEntries([
   R('plate_mod', 'Fit spare plating', 'odessa', { plating: 3, ore: 2 }, 150, { item: 'plate_mod' }, 'More ship between you and them.'),
   R('gun_roll', 'Tinker a gun part', 'quill', { ore: 4, plating: 2, coolant: 1 }, 400, { roll: ['gun', 2] }, 'Quill will not promise which part.'),
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
+  ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
   R('up_shield', 'Rework the shield', 'odessa', { plating: 5, coolant: 3 }, 500, { upgrade: 'shield' }, 'One shield tier.'),
   R('up_engine', 'Rebore the engines', 'odessa', { ore: 5, coolant: 4 }, 600, { upgrade: 'engine' }, 'One engine tier.'),
@@ -434,6 +456,7 @@ export const craftCost = (id, mul = 1) => Math.ceil(RECIPES[id].cost * mul);
 export function canCraft(id, mul = 1) {
   const r = Object.hasOwn(RECIPES, id) && RECIPES[id], no = why => ({ ok: false, why });
   if (!r) return no('Unknown recipe');
+  const locked = unmet(r.req); if (locked) return no(locked);
   const short = Object.entries(r.needs).find(([k, n]) => (G.cargo[k] || 0) < n);
   if (short) return no(`Needs ${short[1]} ${MATERIALS[short[0]].toLowerCase()}`);
   if (G.credits < craftCost(id, mul)) return no('Not enough credits');

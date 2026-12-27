@@ -7,7 +7,7 @@ import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
 import { dockDecision } from './orbit-facilities.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
@@ -42,7 +42,7 @@ export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
   const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
-  old.parent?.add(n); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
+  old.parent?.add(n); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
 }
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
