@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-27: five-PR release checkpoint (#65, #68, #67, #66, #69)
+
+- Integrated verification and Format-2 combined recovery tests (#65).
+- 20 additional reusable 3D library models and modular command bridge workbench; 31 registered models total (#68).
+- Glassway Terrace: second connected urban neighborhood, market, plaza, parking and upper walkway (#67).
+- Kharuun Forgotten Reach region and Act III, road, Wind Ledger settlement and regional survey (#66).
+- Single Begin story option, compact mobile HUD and subtitles, contextual touch controls and remappable desktop aim (#69).
+- Combined deterministic 41/41 and focused follow-up tests passed; no baseline updates. Owner waived combined browser/physical-hardware release gates only for this deployment. [QA](QA_REPORT.md#five-pr-release-integration-2026-12-27). No Phase II cinematic changes.
+
 Newest first. "Live" means on `main`.
 
 ## Unreleased on feature/urban-densification

@@ -14,7 +14,7 @@ const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn
 (async () => {
   const want = S.filter(([name], i) => !(part && i % part[2] !== part[1] - 1) && !(only && !name.includes(only))).map(s => s[0]); // the suite checks every one of these comes back
   fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'shots', part ? `gfx-${part[1]}.expect.json` : 'gfx.expect.json'), JSON.stringify(want));
-  const [b, p] = await require('./lib.cjs').open({ w: 960, h: 540 }); await p.click('text=New game'); await p.waitForTimeout(400); const out = {};
+  const [b, p] = await require('./lib.cjs').open({ w: 960, h: 540 }); await p.startHalden(); await p.waitForTimeout(400); const out = {};
   for (const [i, [name, place, t, off, at, fly, rain]] of S.entries()) {
     if (part && i % part[2] !== part[1] - 1) continue;
     if (only && !name.includes(only)) continue;

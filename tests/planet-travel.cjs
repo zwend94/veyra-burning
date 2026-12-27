@@ -8,7 +8,7 @@ const { open } = require('./lib.cjs');
     localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
   }] });
   try {
-    await page.getByRole('button', { name: 'New game', exact: true }).click();
+    await page.startHalden();
     const result = await page.evaluate(async () => {
       const { G, enter, step } = VB;
       const { surfaceFor, orbitFor, localCampaignFor, destinationsFrom, registerOrbit } = await import('/js/universe.js');

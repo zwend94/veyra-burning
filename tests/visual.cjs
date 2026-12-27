@@ -68,7 +68,7 @@ async function scene(p, s) {
   for (const [size, o, q] of SIZES.filter(z => !only || z[0] === only)) {
     const [b, p] = await open(o);
     try {
-      await p.click('text=New game'); await p.waitForTimeout(400);
+      await p.startHalden(); await p.waitForTimeout(400);
       await p.evaluate(q => { if (VB.G.quality !== q) { VB.G.quality = q; VB.remake(); } }, q);
       for (const s of S.filter(s => !filter || s.n.includes(filter))) {
         // the blade and the push change the save's flags and leave troopers behind, so they go last

@@ -34,7 +34,7 @@ async function pass([name, o, q]) {
   const [b, p] = await open(o), rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
   try {
-    await p.click('text=New game'); await p.waitForTimeout(400);
+    await p.startHalden(); await p.waitForTimeout(400);
     const def = await p.evaluate(() => VB.G.quality);
     ok(def === q, `${name} default quality ${def}, expected ${q}`);
     if (def !== q) await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);

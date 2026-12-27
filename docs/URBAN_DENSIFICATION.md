@@ -36,3 +36,31 @@ Compare street, cross-street and aerial PNGs at each quality; inspect pavement w
 Production-integration reconciliation: main `f148f45` incorporates PR #62’s authoritative [Valech bible](lore/VALECH.md); no Phase I geometry or acceptance rules changed. Separate visual issue reported without a reproducer (see QA_REPORT.md).
 
 Latest production integration: main `47215c4` includes merged fleet and asset library. Actual cloud preview of prior head verified low-quality start, route map, taxi, waypoint and initial character movement. Real traversal/visual screenshots of the block and device/GPU budgets remain outstanding. The overlook path now uses the open west end with rails intact; deterministic full approach, ascent and return pass. Repeat the updated `urban-walk.cjs` on hardware.
+
+## Second playable checkpoint: Glassway Terrace (Anchorage–Glass Market)
+
+The owner subsequently authorized a second representative neighborhood independently of outstanding hardware verification. The implementation starts from main `fd85fee` (Exchange, prologue, fleet, Veyra campaign and asset library merged). It is not a new release or claim of Phase I completion. No re-survey/relocation of other districts.
+
+- Actual seeded box survey checks all 173 boxes from x-cells 5–6 and z-cells −2–1 against the padded footprint x1871.5–1968.5 / z−100–100 / y15–96. No overlap. The existing Anchorage–Glass centerline (x1920, z640→−640, y36→60, 1.875% grade) is unchanged. At z±100 the original 12m roadway begins its 20m taper toward a 96m-wide developed slab; through centerline and all ten previously approved district rail openings stay unchanged. Buildings and lower structural cores stay inside that envelope, above y15 and below y96, thus clear of air lanes around −53 and 105 even with traffic's vertical jitter. No city seed or population shift, pad change, district relocation, campaign anchor, or existing save-schema change.
+- Six inhabited-looking terraced blocks have physical lower cores, upper setbacks, differentiated glazing, storefronts, sidewalks, a plaza/cross street and planters. The real Glassway Provisions counter at x1888/z−11.5 has its own stock using shared commerce. A 40m ramp rises 4m to a guarded 15m pedestrian terrace; its low-underpass footprint is excluded from driving and parking. Accessible approach is through the open south end; map paths avoid ramp rails. Signed map destinations: crossroads, provisions, plaza parking and terrace. Existing apron runabout can drive from Anchorage, park on the west plaza and continue to Glass Market. No new vehicle or save schema.
+- Shared asset `exchange-storefront` is used at medium/high within 110m through `acquireAsset`; crossing 155m or selecting Low releases it, including stale in-flight requests. The underlying occupied wall/fallback and commerce do not depend on asset availability. No asset paths, manifest or Duet pipeline files modified. Six original procedural blocks plus a reused façade preserve original IP and district palette.
+- Existing two compact neighborhood mesh groups stream near the player and dispose beyond range; the optional façade adds at most 480 triangles/two draws. The road remains one batch. Deterministic measurements and remaining limits are in [QA_REPORT.md](../QA_REPORT.md); this is not a hardware-budget pass.
+
+### Glassway acceptance
+
+From this feature branch (or an independent checkout of its exact head):
+
+```sh
+node --expose-gc tests/surface-play.mjs
+node tests/suite.cjs --tier=1 node-surface- node-road node-mapdata node-saves node-commerce node-catalog node-asset-library --json
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 surface-glassway glassway-walk --json
+VB_HARDWARE=1 node tests/glassway-capture.cjs /tmp/glassway-after
+git worktree add --detach ../veyra-glassway-before fd85fee
+cp tests/glassway-capture.cjs ../veyra-glassway-before/tests/
+(cd ../veyra-glassway-before && VB_HARDWARE=1 node tests/glassway-capture.cjs /tmp/glassway-before)
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+VB_HARDWARE=1 node tests/suite.cjs --tier=3 --json
+```
+
+For functional testing without a GPU, run the same input/capture commands without `VB_HARDWARE=1`; report visibly as software rendering. Then compare matching boulevard, cross-street and aerial PNGs at each quality. Inspect facade overlay, slope, ramp guardrail joins and collision, overhead air lane, unchanged landing pads and building clearance. On actual devices, walk shop/terrace/return, drive both ways along Anchorage–Glass Market, enter and park at the west plaza, reload/remount/recall, follow map from each district and Exchange, buy/sell, fly overhead and land at original pads, and resume original missions. Capture desktop/mobile/gamepad evidence. The input fixture begins at a named checkpoint and exercises real driving, parking and Continue; the named proximity checkpoint after Continue checks remount, not a full return journey. Keep unchanged GPU/heap thresholds. Do not weaken tests, declare Phase I complete, or widen more corridors without separate authorization.

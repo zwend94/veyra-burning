@@ -42,7 +42,7 @@ const FAULTS = {
     const pics = async ms => { await p.evaluate(() => { __live.pics.length = 0; __live.want = 1e6; }); await p.waitForTimeout(ms); return p.evaluate(() => { __live.want = 0; return __live.pics.splice(0); }); };
 
     let c = classify(await watch(2000)); ok(c.state === 'running', `title screen runs on the game's own loop: ${fmt(c)}`);
-    await p.click('text=New game');
+    await p.startHalden();
     await p.waitForFunction(() => VB.G.mode !== 'title', null, { polling: 100, timeout: 20000 }).catch(() => { });
     ok(await p.evaluate(() => VB.G.mode !== 'title'), `new game starts play (mode ${await p.evaluate(() => VB.G.mode)})`);
     if (fault) { await p.evaluate(FAULTS[fault]); console.log(`note  fault injected: ${fault}`); }

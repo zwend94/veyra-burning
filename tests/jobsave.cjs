@@ -12,7 +12,7 @@ const { open } = require('./lib.cjs');
   const cont = async () => { await btn('Continue'); await playing(); };
   try {
     await p.evaluate(() => localStorage.clear()); await reload();
-    await btn('New game'); await playing();
+    await p.startHalden(); await playing();
     await p.evaluate(() => { VB.G.story = 99; VB.missions.start(); VB.spawnAt('halden'); VB.G.credits = 500; VB.G.api.save(); });
 
     // ---- a job from the board is in the save and comes back after a reload
