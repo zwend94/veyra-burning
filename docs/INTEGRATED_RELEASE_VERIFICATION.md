@@ -1,5 +1,8 @@
 # Integrated release verification (milestones 1–7)
 
+**Current navigation:** This report describes an earlier milestone 1–7 checkpoint; the later core and Dominion Quarter releases and their precise evidence are in [HANDOFF](../HANDOFF.md), [QA](../QA_REPORT.md) and [release checkpoints](RELEASE_CHECKPOINTS.md). Its incomplete ordinary-input and physical-device checks remain valuable; do not treat historic branch or production SHAs as current.
+
+
 **Scope:** verification-only checkpoint from merged main `fd85fee2dec93e8414877a4c386df13686932418`. No expansion of campaign, planets, urban geometry, assets, user interface or combat. This branch does not authorize merge or deployment.
 
 The owner merged #57 (Living RPG), #58 (surface links), #62 (Valech narrative), #64 (assets), #61 (fleet and independent orbit), #59 (Exchange Phase I), #60 (prologue), and #63 (Veyra Acts II–III/underground). Current production was verified READY at `fd85fee`, deployment `dpl_GKuDDjgvvBH6SQbGeM9suiJXJACg`. This is deployment evidence, not full gameplay or device acceptance. The owner removed the hardware gate for earlier individual merges, not the testing evidence requirement.

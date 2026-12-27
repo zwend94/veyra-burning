@@ -1,5 +1,8 @@
 # Habes — independent charter monarchy
 
+PR #85 and #91's Open Invitation/reception reflections are merged; the local charter outcomes and optional content are playable slices, not full device or commercial acceptance. See [QA](../QA_REPORT.md).
+
+
 **Owner-directed provisional fifth planet, 2026-12-27 UTC.** Habes and its local names are original working proposals. The earlier three-planet sequence is superseded for this independent development branch by the owner’s instruction to develop Chandra and Habes in parallel. This is not a declaration of completion of the full universe milestone. Canon coordination: see [canon index](lore/CANON.md); the Hush, its builders and origins remain unresolved, and the project’s existing characters and history are unchanged.
 
 ## Identity

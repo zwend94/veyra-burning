@@ -1,6 +1,9 @@
 # Cinematic prologue handoff
 
-**Original branch checkpoint:** `feature/cinematic-prologue`, independently based on verified main `df426cfebf7a052853bc0861356a6e475211ffd6` (#57 and #58 merged). The owner authorized parallel development of master milestone 5; [revised roadmap record in PR #59](https://github.com/zwend94/veyra-burning/blob/feature/urban-densification/docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md). Do not merge or deploy, touch Urban Densification, or infer earlier milestone acceptance from this work.
+**Disposition:** #60 and #80 are merged, preserving the easier tutorial and premium staging. Milestone 9's first-time-player overhaul is assigned independently; do not presume the new work or its Kharuun-dependent acceptance complete. [QA](../QA_REPORT.md) owns actual results.
+
+
+**Original branch checkpoint:** `feature/cinematic-prologue`, independently based on verified main `df426cfebf7a052853bc0861356a6e475211ffd6` (#57 and #58 merged). The owner authorized parallel development of master milestone 5; [revised roadmap amendment](ROADMAP_AMENDMENT_2026-12-27_MASTER.md). Do not merge or deploy, touch Urban Densification, or infer earlier milestone acceptance from this work.
 
 **Phase II continuation:** `feature/cinematic-prologue-phase-2` reconciled with main `efb7078db95f92f0e790e44d58245caf3d9f5dfc` (changelog only after verified code `329573b5`), retaining the eased tutorial, Galactic Noir, shared celestial sky, registered asset loader, mobile layout and pointer-lock retry fix. This is a cinematic-only staging upgrade; actual gameplay and saves remain unchanged.
 

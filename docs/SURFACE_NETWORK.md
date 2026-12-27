@@ -1,5 +1,8 @@
 # Existing surface district network (PR #58)
 
+#58 is merged. #78 extends the existing ground network with the Concord Road connection to Halden and connected walkable Dominion districts; this does not convert the original Footings proposal into an implemented corridor. See [Metropolis](METROPOLIS.md).
+
+
 Status: owner-approved and mounted and deployed via merged PR #58; deterministic traversal verified; browser/hardware release acceptance remains open. Owner redirected Connected World on 2026-12-26 to connect existing districts before underground expansion. The six links form a minimal connected tree across the seven requested districts. Survey the actual seeded geometry and existing district boxes; do not remove towers. The original Footings amendment and alignment remain preserved in [GROUND_TRANSPORT.md](GROUND_TRANSPORT.md).
 
 ## Recommended network and approval package

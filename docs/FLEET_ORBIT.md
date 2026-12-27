@@ -1,5 +1,8 @@
 # Fleet and orbital foundations (Milestone 8)
 
+**Current status:** five independent registered orbital environments and twenty directed chart routes are implemented; #95 bounded proximity leases and transition cleanup are merged. #101's distinct geographic rendering and bounded civilian orbital scenery are in release reconciliation. Kharuun milestone 8 owns additional compatible orbital gameplay; no new destinations or visual acceptance presumed. [QA](../QA_REPORT.md).
+
+
 ## Kharuun orbital expansion: Sundial Works
 
 - Sundial Works is a fourth dock: a public industrial spindle with a real three-pad hangar, existing station-model geometry, its own supply/repair/craft counter and twelve ambient workers. The physical dock uses shared collision, chart, save recovery and hangar interfaces. It is not another Copper Ledger tender.

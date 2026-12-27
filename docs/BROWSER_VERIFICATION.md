@@ -1,5 +1,8 @@
 # Browser verification
 
+**Current procedure:** Prefer the [private GPT development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for hosted browser gameplay; it resolves latest main on a new launch, so confirm the served SHA before attributing a test. Unmerged features require isolated exact-branch testing. The sign-in handoff succeeded on the owner's side but the cloud browser runtime reset twice; local Chromium executable was absent. Do not repeat failed installs or the same login attempt. One reasonable recovery, then available deterministic and static evidence; record rendered/device limitations without treating them as passes. See [HANDOFF](../HANDOFF.md#current-release-and-active-work-2026-12-27) for the owner-approved release exception. Preserve test save exports and never write a real player's slots.
+
+
 This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names the active branch and next check. [QA_REPORT.md](../QA_REPORT.md#consolidated-development-pr-57) records what already passed and where runs stopped. [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers) defines the tiers and baseline rules.
 
 ## 0. Start
