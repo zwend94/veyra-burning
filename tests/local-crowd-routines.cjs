@@ -28,17 +28,27 @@ require('./lib.cjs').run(async p=>{
   const pilot=await PILOT;await pilot.walk(()=>({x:person.x,y:person.y,z:person.z}),ok,90);
   B.key('KeyW',false);B.key('ShiftLeft',false);return ok();
  },[id,name]);
- const use=async()=>{if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await sim(.2);await wait(350);await page()};
+ const use=async()=>{if(touch)await p.evaluate(()=>B.tap('KeyE'));else await p.keyboard.press('KeyE');await sim(.2);await wait(350);await page()};
  const say=()=>p.evaluate(()=>document.querySelector('.talk .say')?.textContent||'');
  await boot();
  for(const id of ['glass','canopy']){
   const data=await p.evaluate(id=>{
     const pl=VB.G.places.find(q=>q.id===id&&q.zone==='city'),before=!!Rounds.routinePlan(pl);
-    const original=pl.people.length;VB.spawnAt(id,'city');VB.env.t=.05;for(let i=0;i<360;i++)VB.step(.05);
-    const folks=pl.people.filter(q=>q.routine),names=new Set(folks.map(q=>q.routine.label).filter(Boolean));
-    return {before,original,after:pl.people.length,count:folks.length,labels:[...names]};
+    const original=pl.people.length;VB.spawnAt(id,'city');VB.env.t=.05;
+    const names=new Set(),arrived=new Set(),start=VB.G.time;
+    // Observe a full native routine window, not just a screenshot of the
+    // initial spawn queue 18s in. Individual original dwell can last 20s
+    // even before a first route, and the wider district graph is traversed
+    // at ordinary civilian speed.
+    for(let i=0;i<2400;i++){
+      VB.step(.05);
+      if(i%20)continue;
+      for(const q of pl.people)if(q.routine?.label){names.add(q.routine.label);if(q.routine.at&&q.wait>0)arrived.add(q.routine.at)}
+    }
+    const folks=pl.people.filter(q=>q.routine),plan=Rounds.routinePlan(pl);
+    return {before,original,after:pl.people.length,count:folks.length,labels:[...names],arrived:[...arrived],stops:Object.keys(plan?.stops||{}),elapsed:VB.G.time-start};
   },id);
-  p.ok(data.original===data.after&&data.count>0&&data.labels.length>=2,'existing native crowd schedules and distinct destinations '+id+' '+JSON.stringify(data));
+  p.ok(data.original===data.after&&data.count>0&&data.labels.length>=2&&data.arrived.length>=1,'existing native crowd schedules and distinct destinations '+id+' '+JSON.stringify(data));
   await p.shot(tag+'-'+id+'-street');
   const name=await select(id);p.ok(!!name&&await walk(id,name),'ordinary input walk to scheduled '+id+' resident');
   await use();p.ok(/on my way|short pause|market|fittings|hot bowl|terraces|growing beds|paths|water/i.test(await say()),'native occupational route dialogue '+id);
