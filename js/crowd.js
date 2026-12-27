@@ -88,7 +88,7 @@ function put(m, i, x, y, z, yaw, pitch, h, col) { // yaw then pitch about local 
 export let active = null; const near = [], fwd = V3();
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
-  for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
+  for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = q.contains?.(p) ? 0 : Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
   const fresh = active !== pl, share = pl ? outdoors(pl) : 1, drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
   root.visible = !!pl; near.length = 0;
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
@@ -107,6 +107,7 @@ export function updateCrowd(p, dt) {
     const tgt = pl.nodes[a.to]; let v = 0;
     if (a.down || a.hurt > 0) { /* floored or flinching: stays put */ }
     else if (a.talk > 0) { a.talk -= dt; a.yaw += angDelta(a.yaw, Math.atan2(p.x - a.x, p.z - a.z)) * dt * 6; }
+    else if(a.stationary){ /* Merchants keep their authored counter position. */ }
     else if (a.wait > 0 && !scareT) a.wait -= dt;
     else {
       const tx = tgt[0] + a.ox, tz = tgt[2] + a.oz, dx = tx - a.x, dz = tz - a.z, D = Math.hypot(dx, dz); v = scareT && Math.hypot(a.x - sp.x, a.z - sp.z) < 60 ? 4.6 : a.v;
@@ -128,6 +129,7 @@ export function updateCrowd(p, dt) {
 }
 // someone else walks in from out of sight
 function newcomer(pl, a, p) {
+  if(a.stationary){const [x,y,z]=a.stationary;if(Math.hypot(x-p.x,z-p.z)<22)return;Object.assign(a,{x,y,z,hp:HP,down:0,hurt:0,wait:0,talk:0});return;}
   let pool = near; if (!pool.length) pool = pl.nodes.map((q, i) => pl.links[i].length && Math.hypot(q[0] - p.x, q[2] - p.z) > 22 ? i : -1).filter(i => i >= 0);
   if (!pool.length) return; const k = pick(pool), q = pl.nodes[k];
   a.n = k; a.to = pick(pl.links[k]); a.x = q[0] + a.ox; a.y = q[1]; a.z = q[2] + a.oz; a.hp = HP; a.down = a.hurt = a.wait = a.talk = 0; a.name = pick(NAMES[a.sp] || NAMES.human);

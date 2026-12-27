@@ -1,3 +1,4 @@
+import { cleanSimRecords } from './zenith-sim.js';
 // Three save slots in localStorage, format 2: reading, checking, backups and recovery. Pure logic, no engine imports; main.js says what a save holds.
 // Keep the format number at 2 and only add optional fields: builds already in use refuse any other number, and their players would lose the slot from view.
 import { cleanMods, cleanFleet } from './fleet.js';
@@ -11,7 +12,7 @@ import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
@@ -80,6 +81,7 @@ export function upgrade(o, ships) {
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  if (plain(s.flags?.zenithSim)) s.flags.zenithSim=cleanSimRecords(s.flags.zenithSim);
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
   if (s.flags && 'veyraCampaign' in s.flags) {
     const campaign = cleanVeyraCampaign(s.flags.veyraCampaign);

@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Approved four-PR release checkpoint (#79–#82)
+
+Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.
+
 ## Cinematic Phase II
 
 Separate branch `feature/cinematic-prologue-phase-2`, reconciled to main `efb7078` (changelog-only after verified code `329573b5`). Actual Measured Horizon capital, bridge shell/dressing, both animated cast and private return assets are wired into the opening/closing render-only scenes, with atomic fallback and lease teardown. New orbital reveal, camera rails, evidence close-ups and Kharuun flagship arrival preserve the eased gameplay tutorial, single Begin story entry, mobile controls and save checkpoints. [Cinematic handoff](docs/PROLOGUE_HANDOFF.md) and QA_REPORT.md contain observed evidence and browser/device gaps. No merge or deploy.
@@ -7,6 +11,10 @@ Separate branch `feature/cinematic-prologue-phase-2`, reconciled to main `efb707
 ## Kharuun orbit completion follow-up
 
 Independent owner-directed branch `feature/kharuun-orbital-completion` from `d2f7a7c`, reconciled with `329573b` (#77 asset loader; also includes #70/#74/#75/#76). New public Sundial Works facility, real merchant, two mapped civilian survey beacons, ordered persistent Three Witnesses contract, optional closed Act III transit copy, and three existing shared asset IDs with native fallbacks. No shared engine or ground campaign changes and no merge/deploy authorization. See [orbit content](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works) and QA_REPORT.md; hardware/browser acceptance and additional bespoke environments remain open.
+
+## Zenith Crown of Commerce continuation
+
+Owner-authorized `feature/zenith-exchange-commercial-interiors` from main d2f7a7c, reconciled with efb7078 (#77 asset budget and changelog), preserving merged #75 and asset library #70. The existing six canopy decks at the Spindle are physically connected to Zenith, with real merchant counters, commodity information boards, covered retail route, original atrium/crown, distinct interior furnishings and shared asset-loader reuse. Added real property and city-aircar dealership ownership, arcade simulators and reflex drill, eleven actual merchant keepers, explicit-state sandbox adapters and station-specific flight clearance. Optional #79 modular visuals validated against its exact asset tree with #70 fallback. Final combined deterministic suite 45/45 passed. See [activity matrix and exact acceptance](docs/ZENITH_EXCHANGE.md). This branch is not authorized to merge/deploy.
 
 ## Asset load budget verification (#77)
 
@@ -22,7 +30,7 @@ Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit);
 
 ## Zenith Exchange independent foundation
 
-Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, merged in #75 at ec84548; historical foundation. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
 ## Kharuun orbital expansion release (#74)
 
 Owner approved #74 and #72; combined main `939ac7d`, Vercel production `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh` READY with HTTP 200. Earlier branch statuses are historical. Browser and hardware acceptance remain outstanding.

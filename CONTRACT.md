@@ -110,3 +110,7 @@ Format 2 adds optional `lastZone` beside the existing `last` place ID for recove
 ## Urban densification (owner, 2026-12-27)
 
 Phase I additions are planet-specific Veyra data using existing city/transport/world interfaces. Shared geometry is the authority for rendered decks, walk/drive support, collision, map paths and access. Separate seeded detail streams; reuse streamed render batches, compact materials and bounded disposable resources; no change to unrelated collision or seeded layout. District relocation is allowed only with explicit dependency audit (mission spots, pads, NPCs, route graph, spawn/recovery and old-format save coordinates); stable identifiers and format 2 are retained. Existing facilities and sight lines are protected. Preserve altitude/class identities and original IP. Active requirements: [Urban Densification](docs/URBAN_DENSIFICATION.md).
+
+### Zenith station extension
+
+A registered dock place may supply a facility-specific `flightPath(vehicle, place, departing)` returning world-space vector waypoints. Absent the hook, the shared dock/launch controller is unchanged. Zenith uses it to clear the existing Spindle canopies without moving its registered mouth or pads. Station shops use the shared merchant registry; optional `recipes` entries name existing crafting IDs and require the craft service. Sandbox fixture flags are passed explicitly to data/rule adapters; never swap the live campaign state, save slot, economy or progression to run a test. See [Zenith activity and acceptance](docs/ZENITH_EXCHANGE.md).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27: modular models, cinematic Phase II, Kharuun orbit and Zenith expansion (#79–#82)
+
+- Eleven original modular GLBs for Zenith and the metropolis, 74 registry entries, bounded actual loader and three walkable model demonstrations (#79).
+- Measured Horizon opening and closing cinematics, animated Valech bridge staging and flagship arrival; existing tutorial progression and difficulty preserved (#80).
+- Sundial Works, commercial dock and the persistent Three Witnesses exploration route (#81).
+- Zenith Crown of Commerce: connected six-stall market, eleven staffed merchants, two-level atrium, real commerce, property/aircar services, arcade and isolated sandbox (#82).
+- Combined integration 45/45 deterministic checks passed, no baseline changes. Browser/device and GPU acceptance remain outstanding; production status must be verified independently because Vercel reported a build-rate-limit cooldown. [QA evidence](QA_REPORT.md#four-pr-release-integration-2026-12-27).
+
 ## 2026-12-27: interface, orbit, Zenith and asset merges (#70, #72-#77)
 
 - Shared sky: Veyra and Kharuun visible from each other's orbit (#73).

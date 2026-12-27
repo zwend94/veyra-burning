@@ -4,25 +4,43 @@ import { grant } from './commerce.js';
 import { newGarden,gardenMove,gardenAI,newDials,dialMove,settleWin } from './zenith-games.js';
 import { newSandbox,sandboxAction,sandboxView,MEDKIT_PRICE,simulatorMove } from './zenith-sandbox.js';
 import { newGame, turn, legalMoves, view, play, aiMove } from './cards.js';
+import { mountZenithSim, mountTargetDrill } from './zenith-sim-ui.js';
+import { ZENITH_SHOPS } from './zenith.js';
 const ROW='btn small';
+export function openZenithDirectory(){
+  const sh=openSheet({title:'The Zenith Exchange • visitor directory',show:draw});if(!sh)return;const body=$('div','body',sh.box);
+  function draw(){sh.redraw(body,()=>{
+    const h=(t)=>$('h3','',body,t),p=t=>$('p','note',body,t);
+    h('Spindle commercial promenade');p('From the lower gallery, follow the cyan concourse through the east gate, turn south, then west along six canopy shops. Walk straight past the hangar without crossing its docking field.');
+    ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
+    h('Lower gallery');p('Passenger cabin, hangar, outfitter, provisions, salvage, crafting and ship fitting.');
+    h('Upper gallery');p('Take the lift beside the cabin for the Atelier, Horizon Table, Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
+    h('Coming later');p('Expanded suites and decoration, full-size live-world training/racing, and companion activities.');
+  });}sh.start();
+}
+
 const prize=(game,win,sandbox)=>settleWin(game,win,sandbox,grant,()=>G.api.save());
 export function openZenithGames(sandbox=false){
-  let fixture=sandbox?newSandbox():null, garden=fixture?.garden??newGarden(), dials=fixture?.dials??newDials(), cards=null, last='';
-  const tabs=sandbox?{bench:'Fixture bench',garden:'Circuit Garden',dials:'Twin Dials',cards:'Undertow practice',race:'Lane simulator'}:{garden:'Circuit Garden',dials:'Twin Dials',race:'Lane simulator'};
+  let fixture=sandbox?newSandbox():null, garden=fixture?.garden??newGarden(), dials=fixture?.dials??newDials(), cards=null, last='', stopSim=null;
+  const tabs=sandbox?{bench:'Fixture bench',garden:'Circuit Garden',dials:'Twin Dials',cards:'Undertow practice',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'}:{garden:'Circuit Garden',dials:'Twin Dials',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'};
   const title=sandbox?'Zenith development bench — local fixture only':'Zenith entertainment lounge';
   let training=fixture||newSandbox();
-  const sh=openSheet({title,tabs,show:render,onClose:()=>{fixture=null;cards=null;}});
+  const sh=openSheet({title,tabs,show:render,onClose:()=>{stopSim?.();fixture=null;cards=null;}});
   if(!sh)return;
   const main=$('div','body',sh.box);
   function render(tab){
+    stopSim?.();stopSim=null;
     sh.sub.textContent=sandbox?'Read/write only in this disposable fixture. No save or real credits.':'Free-play strategy tables; first win rewards once using normal credit rules.';
     sh.redraw(main,()=>{
       const add=(label,id,fn)=>button(main,label,ROW,id,()=>{fn();render(tab);});
       const note=t=>$('p','note',main,t);
-      if(tab==='bench'){
-        note('Actual shared pack stack, price, experience thresholds, access checks, fleet purchase and paint work on a disposable state. Dialogue and companion toggles are prototype fixtures only.');
+      if(['flight','racing','targets'].includes(tab)){
+        const settled=(s,improved)=>{if(sandbox)return '';const message=prize(tab,s.hits>=(tab==='targets'?8:6),false);if(improved&&!message.includes('First-win reward:'))G.api.save();return message;};
+        stopSim=tab==='targets'?mountTargetDrill(main,sandbox?fixture.flags:G.flags,settled):mountZenithSim(main,tab,sandbox?fixture.flags:G.flags,settled);
+      }else if(tab==='bench'){
+        note('Actual shared pack, prices, XP thresholds, faction eligibility, relationship event ledger, companion choice validation, campaign ending checks and fleet purchase/paint work on a disposable state. These are data/rule fixtures, not live mission or companion entities.');
         note(JSON.stringify(sandboxView(fixture)));
-        for(const [id,label] of Object.entries({buy:'Buy fixture medkit ('+MEDKIT_PRICE+' test cr)',use:'Remove fixture medkit',xp:'Grant 25 fixture XP',dialogue:'Choose support response',faction:'Advance fixture faction standing',style:'Toggle fitted ship paint',companion:'Toggle fixture companion',fund:'Grant 15,000 test cr',ship:'Purchase Stiletto from test yard',member:'Toggle test Traders membership'}))add(label,id,()=>sandboxAction(fixture,id));
+        for(const [id,label] of Object.entries({buy:'Buy fixture medkit ('+MEDKIT_PRICE+' test cr)',use:'Remove fixture medkit',xp:'Grant 25 fixture XP',dialogue:'Choose support response',faction:'Advance fixture faction standing',style:'Toggle fitted ship paint',companion:'Set fixture companion choice',fund:'Grant 15,000 test cr',ship:'Purchase Stiletto from test yard',vehicle:'Purchase aircar for fixture garage',member:'Join or leave fixture Traders membership'}))add(label,id,()=>sandboxAction(fixture,id));
         add('Reset local fixture','reset',()=>{fixture=newSandbox();training=fixture;garden=fixture.garden;dials=fixture.dials;cards=null;last='';});
       }else if(tab==='garden'){
         note('Draft eight cells against the steward. Score one for each cell and one for each orthogonal connection to an existing own cell.');
