@@ -982,3 +982,35 @@ Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config
 
 ## Sentry actual browser and production activation gate
 Exact merged main `fc91fbf` (tree `104d37c`) served from Git archive in [isolated GitHub Actions run 52146789638](https://github.com/zwend94/veyra-burning/actions/runs/52146789638), job 161248195821: software Chromium actual WebGL/title/Begin story/Skip briefing and 5 seconds live opening, no page errors, one controlled envelope and privacy allowlist passed, actual event `6963f0a6d021420f8fb2ca434a74fc5a` confirmed with matching development release. Temporary limited key deactivated. Vercel quota 402 prevented preview; owner-authorized production variables staged, no deployment. See [activation status](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
+
+### Permanent CI/CD checkpoint (pre-integration)
+
+Local Node 24: CI path-selection fixture, static production-smoke positive /
+negative / HTTP-error fixtures, and static ES module graph (183 parsed reachable
+modules) passed. Both workflow YAML files parsed. With checkout main
+`85293893d037008bab2ed2e92a9cf0f1f872c544`, live Vercel alias returned matching
+SHA-256 bytes for index.html, js/main.js, assets/manifest.json and sw.js.
+Hosted Actions run 52136087426 passed static setup, deterministic Tier 1
+**56/56** in 89.311s, and Chromium installation on original CI candidate tree `02c2fd5c86d97874bbde6d17990411413da654cc`.
+Browser Tier 2 completed **21/29**, eight repeated failures (no runner timeouts,
+no baseline update; 32m38s; artifact 17988607014). Phone heap 326.2 MB
+(limit 260), desktop 347.1–368.1 MB (limit 245); Stillwater exceeded draw ceilings
+(227/210 phone, 245/225 desktop). The Chromium memory reading was constant across
+scenes; diagnose precise memory accounting separately, without relaxing ceilings.
+Live desktop/phone SwiftShader loops failed throughput and frame/real-input checks.
+Opening-choice-torn failed to reach/interact with Marsh, then timed out on the
+dialogue; metro received a correct lift prompt but did not move after E. These
+remain unclassified, not waived. Prologue-phone and prologue-phone-wide completed
+the main tutorial but failed final skip: touchbot drops Escape/KeyP rather than
+dispatching the existing touch Menu; both keys now map to that button with a
+passing DOM-fixture regression. Full browser retest not executed for this fix.
+Main advanced to c0f8e825c81b59a38740a8f251100480ac460494; this exact candidate
+must be validated separately. See [CI/CD](docs/CI_CD.md) for activation follow-up.
+### Browser-budget remediation: rig clone retention and ambient traffic
+
+Based on `c0f8e825c81b59a38740a8f251100480ac460494`. GitHub Actions #108 baseline `8529389`, run 52136087426, artifact 17988607014 reported failed phone/desktop browser budgets on SwiftShader (software), including fixed cached heap measurements and Stillwater draw counts above unchanged limits. Software frame times are not physical-device evidence; current browser budget failures are unresolved until a candidate is rendered.
+
+- Reproduced a concrete CPU heap bug using the exact vendored Three.js in Node: each `makePerson` clone JSON-serialized Kit's `userData.lit/glow` mesh pointers, embedding geometry attributes as plain JS arrays in live joint metadata. 100 retained identical rigs after forced GC consumed **52.10 MiB** incremental heap before and **6.30 MiB** after removing only those builder pointers (0 MiB backing ArrayBuffers delta in both runs). The actual child geometries, materials, per-figure joint transforms and animation remain shared/unchanged where intended.
+- `node --expose-gc tests/city-cache.mjs --profile` passed: same 8 seeded city/collision/facade hashes; 81,844 base rows, 0 mobile detail rows, 11.03 MiB retained city-cache growth; separate 100-rig inline fixture 6.58 MiB retained heap in this combined test. Verified shared child geometry/material, independent joints and animation, and exact 600/1500/600 round-robin traffic submissions (phone/desktop/phone) instead of sending full 1,600-instance capacity with zero-scale unused slots.
+- `node tests/deeplevels.mjs` passed, including no retained tile builder, all existing geometry, puzzle, collision and service checks. Changed module syntax and `git diff --check` passed.
+- No limits, fixture sampling, gameplay, collision, save or baseline changes. Ambient instance count fix removes needless vertex work but does not certify draw-count or CPU frame-rate ceilings. An offline exact frustum probe of city batches at the budget Stillwater eye found only 5 completely out-of-frustum batches per quality (of 26 phone/28 desktop), not enough to account for the previously observed 17/20 excess draws. Do not hide scenery or remove required draws just to pass the fixture. Browser work remains: measure both budget jobs on the exact candidate, repeat with precise heap sampling on a hardware-backed Chromium when available, inspect actual draw breakdown in Stillwater, and fix any remaining real failures. No Chromium installation retry; no browser or hardware pass claimed.

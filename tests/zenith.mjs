@@ -144,18 +144,20 @@ const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.g
 // Await actual model attachment instead of assuming 40ms of CPU/IO time.
 const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
 const ids=new Set(manifest.map(a=>a.id));
-for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
-  dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
-}
 const {EXHIBITS,nearestExhibit}=await import('../js/zenith-exhibits.js');
-assert.equal(EXHIBITS.length,18);
-assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,18);
+for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console']){const m=COMMERCIAL_MODELS.find(m=>m.preferred===id);assert.ok(m&&m.preferredAt[1]===m.at[1]&&m.preferredScale<=.6);}
+for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
+  dresser.update(pt,true);const expected=nearestExhibit(pt)?1:COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
+}
+for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console'])assert.ok(used.has(id),'native desk model not mounted '+id);
+assert.equal(EXHIBITS.length,33);
+assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,33);
 for(const e of EXHIBITS){
-  const approach=V3(e.side*34,60,e.z);
+  const approach=V3(e.side*34,e.y,e.z);
   assert.equal(nearestExhibit(approach).m,e);
   assert.equal(nearestExhibit(V3(approach.x,12,approach.z)),null);
   assert.ok(ids.has(e.id));
-  const q=V3(ZENITH_POS[0]+approach.x,ZENITH_POS[1]+60,ZENITH_POS[2]+e.z);
+  const q=V3(ZENITH_POS[0]+approach.x,ZENITH_POS[1]+e.y,ZENITH_POS[2]+e.z);
   assert.equal(groundAt(q.x,q.y+.5,q.z,.1),q.y);
   assert.equal(solid(q.x,q.y+1,q.z,.4,.8).length,0);
   assert.equal(groundAt(ZENITH_POS[0]+e.x,q.y+1.4,q.z,.1),q.y+.85);
@@ -163,7 +165,7 @@ for(const e of EXHIBITS){
   await settle(()=>visualRoot.children.length===1&&used.has(e.id));
   assert.ok(drawBudget<=12&&dresser.count()===1);
   const b=new THREE.Box3().setFromObject(visualRoot.children[0]);
-  assert.ok(b.min.x>=e.x-1.81&&b.max.x<=e.x+1.81&&b.min.z>=e.z-1.81&&b.max.z<=e.z+1.81&&b.min.y>=60.84&&b.max.y<=63.66,JSON.stringify({id:e.id,min:b.min,max:b.max}));
+  assert.ok(b.min.x>=e.x-1.81&&b.max.x<=e.x+1.81&&b.min.z>=e.z-1.81&&b.max.z<=e.z+1.81&&b.min.y>=e.y+.84&&b.max.y<=e.y+3.66,JSON.stringify({id:e.id,min:b.min,max:b.max}));
 }
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 if(manifest.some(a=>a.id==='zenith-retail-counter'))for(const id of ['zenith-retail-counter','zenith-restaurant-bar','zenith-dining-booth','zenith-berth-suite','zenith-game-console','zenith-gallery-gate','zenith-concourse-barrier'])assert.ok(used.has(id),'preferred GLB not loaded '+id);

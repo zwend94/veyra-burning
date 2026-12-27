@@ -381,3 +381,15 @@ Independent `feature/first-time-player-overhaul`, from main 8529389 (Dominion Qu
 
 ## Sentry production activation staged
 Real browser gate passed on exact merged `fc91fbf`; controlled development event confirmed, disposable key deactivated. Owner-authorized Production-only settings verified names-only; live static artifact unchanged until one ordinary next deployment becomes possible after Vercel quota. Do not force production test exceptions, and ensure actual public READY SHA, generated configuration and organic telemetry are checked. [Evidence and next checks](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
+
+### Permanent CI/CD workstream
+
+Independent CI workflow and static orchestration checks, no game changes.
+See [CI/CD](docs/CI_CD.md) for synthetic-merge validation, selection, manual Tier 3,
+Vercel byte smoke and rollback. GitHub Actions run 52136087426 passed static
+checks, deterministic checks and software Chromium installation, then failed
+8/29 browser checks. The browser gate remains red; see QA_REPORT for the exact
+failures. Corrected the touch harness's missing Pause mapping; browser rerun
+required. Branch-protection enforcement remains outstanding.
+### Isolated browser-budget regression fix
+The rig clone metadata memory defect was independently reproduced and repaired, and deterministic tests confirmed unchanged shared rig resources and correct ambient traffic instance counts. See the final `QA_REPORT.md` browser-budget remediation entry for exact Node measurements and unresolved Stillwater/browser budget requirements. The failed hosted browser budgets are not cleared by the Node evidence. Release coordinator owns integration and hosted rerun.

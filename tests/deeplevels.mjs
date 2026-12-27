@@ -55,6 +55,7 @@ const fake = (id, cx, cz, y) => { const x = (cx + .5) * 320, z = (cz + .5) * 320
 G.places.push(fake('halden', 0, 0, 0), fake('sump', -4, 4, -480), fake('keelside', -7, 6, -360));
 const silt = buildSilt(), deeps = buildDeeps(); G.places.push(silt, deeps); silt.spots.stair = V3(-536, -850, 820);
 const tiles = D.buildDeepLevels(); G.places.push(...tiles); D.initDeepLevels();
+if (tiles.some(tile => Object.hasOwn(tile, 'B'))) throw new Error('Built deep tile retains temporary geometry builder');
 const T = Object.fromEntries(tiles.map(t => [t.id, t])), w = (id, x, z) => [T[id].x + x, T[id].z + z];
 
 // ---- placement

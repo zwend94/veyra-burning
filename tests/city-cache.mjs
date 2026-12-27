@@ -64,4 +64,41 @@ assert.ok(C.cityCacheStats().base>0);
 C.releaseCityChunks(); G.quality=2; C.streamCity(V3(1000,100,1200),true);
 assert.ok(C.cityCacheStats().detail>0 && C.cityCacheStats().detail<=C.cityCacheStats().detailLimit);
 C.releaseCityChunks(); assert.equal(C.cityCacheStats().base,0);
-console.log('ok    seeded geometry/collision parity, bounded caches, mobile rebuild and unload');
+// A mobile or restored desktop traffic batch must submit only occupied model
+// slots. Leave collision, simulation and vehicle conversion slot IDs unchanged.
+const models = [...new Set(C.traffic.map(c => c.m))];
+for (const [quality,limit] of [[0,600],[2,1500],[0,600]]) {
+  G.quality=quality; C.updateTraffic(V3(-243,-848,1302),1/30);
+  assert.equal(models.reduce((n,m)=>n+m.L.count,0),limit);
+  for(const m of models) {
+    assert.equal(m.L.count,m.E.count);
+    assert.ok(m.L.count<=m.n);
+  }
+  assert.ok(C.traffic.slice(0,limit).every(c=>c.k<c.m.L.count));
+  assert.ok(C.traffic.slice(limit).every(c=>c.k>=c.m.L.count));
+}
+
+// Three.js serializes Object3D.userData when cloning. A template's Kit metadata
+// must never duplicate complete geometry into every live joint; actual shared
+// geometry, independent transforms and local animation still work.
+const { makePerson, LOOKS, animatePerson } = await import('../js/people.js');
+const rig = makePerson(LOOKS.rebel), other = makePerson(LOOKS.rebel);
+for (const [name,j] of Object.entries(rig.userData.j)) {
+  assert.equal(j.userData.lit,undefined,name+' must not contain serialized lit mesh');
+  assert.equal(j.userData.glow,undefined,name+' must not contain serialized glow mesh');
+  assert.notEqual(j,other.userData.j[name]);
+  for (const [i,mesh] of j.children.entries()) {
+    if(mesh.isMesh) {
+      assert.equal(mesh.geometry,other.userData.j[name].children[i].geometry);
+      assert.equal(mesh.material,other.userData.j[name].children[i].material);
+    }
+  }
+}
+assert.doesNotThrow(()=>animatePerson(rig,{speed:1,talk:true},1/30));
+if (process.argv.includes('--profile')) {
+  globalThis.gc?.();const before=process.memoryUsage();
+  const rigs=Array.from({length:100},()=>makePerson(LOOKS.rebel));
+  globalThis.gc?.();const after=process.memoryUsage();
+  console.log(JSON.stringify({rigs:rigs.length,rigHeapDeltaMB:+((after.heapUsed-before.heapUsed)/1048576).toFixed(2),rigBufferDeltaMB:+((after.arrayBuffers-before.arrayBuffers)/1048576).toFixed(2)}));
+}
+console.log('ok    seeded geometry/collision parity, bounded caches, mobile rebuild/unload, traffic slots and shared rig geometry');

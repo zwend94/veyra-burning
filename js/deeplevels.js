@@ -329,7 +329,7 @@ function poseHall(dt) {
 function build(def) {
   const B = builder(def); ({ sumpward, cross, stillwater })[def.id](B);
   const extra = def.id === 'stillwater' ? hallParts(B) : def.id === 'cross' ? floodPart(B) : null;
-  const pl = B.done(); pl.B = B;
+  const pl = B.done(); // Keep the finished tile, not its builder and duplicate Kit buffers.
   if (def.id === 'stillwater') hall = extra; if (def.id === 'cross') water = extra;
   return pl;
 }
