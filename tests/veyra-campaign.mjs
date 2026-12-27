@@ -7,15 +7,16 @@ const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => (k
 Object.assign(globalThis, { document: any(), window: globalThis, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, matchMedia: () => ({ matches: false, addEventListener: noop }), requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
 
 const { G, V3 } = await import('../js/core.js'), { missions: M } = await import('../js/missions.js'), { ui } = await import('../js/ui.js');
-const R = await import('../js/rpg.js'), { upgrade } = await import('../js/saves.js');
+const R = await import('../js/rpg.js'), { upgrade, stow, unstow } = await import('../js/saves.js');
 const rel = await import('../js/relations.js');
 const { campaignEndingOptions } = await import('../js/veyra-campaign-state.js');
 
-let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom;
+let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom, valechIntro, keystoneGrants;
 const me = V3(0, 0, 0), player = { pos: me, camYaw: 0, pushCd: 0, pullCd: 0, focus: 100, alive: true };
 const by = new Map(), names = new Map(), np = new Map();
 const home = { odessa: 'halden', vane: 'tether', hessel: 'stillwater', hale: 'court', tamsin: 'halden', deke: 'patience', moth: 'sump',
   vessa: 'silt', tallant: 'silt', sprat: 'silt', lusk: 'deeps', dessa: 'footings', saffi: 'sumpward', tarrow: 'stillwater', mabry: 'footings' };
+const keystones = () => [...R.rpgState().inventory, ...(G.flags.locker?.gear || [])].filter(g => g.id === 'tether_key').length;
 const key = p => p.toArray().map(Math.round).join(',');
 function site(id) {
   if (!by.has(id)) {
@@ -53,7 +54,7 @@ const api = {
 };
 G.api = new Proxy(api, { get(t, k) { return Object.hasOwn(t, k) ? t[k] : () => null; } });
 function reset(flags = {}) {
-  dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set();
+  dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
   Object.assign(G, { ents: [], vehicles: [], handles: [], npcs: {}, player, story: 8, flags: { won: true, hush: true, blade: true, hushQ: 2, ...flags }, zone: 'city', mode: 'foot', time: 8,
     credits: 1800, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', owned: ['kestrel'] });
   R.rpgLoad(undefined);
@@ -66,7 +67,13 @@ function chooseTop(patterns) {
   const buttons = o.opts.filter(p => !p.off);
   const pick = patterns.map(x => buttons.find(b => x.test(b.t))).find(Boolean) || buttons[0];
   assert.ok(pick && !/^Leave$|^Not yet$/.test(pick.t), `No playable option in ${o.text}: ${buttons.map(q=>q.t)}`);
-  pick.f?.(); return pick.t;
+  const prior = G.flags.granted?.veyra_second_keystone, before = keystones();
+  pick.f?.();
+  if (!prior && G.flags.granted?.veyra_second_keystone) {
+    assert.equal(keystones(), before + 1, 'exactly one keystone granted by the workstone; normal chapter loot can award separate gear');
+    keystoneGrants++;
+  }
+  return pick.t;
 }
 function open(id, option) {
   dialog = null; G.zone = id === 'deke' ? 'space' : 'city'; me.copy(npcPos(id)); here = home[id];
@@ -74,15 +81,22 @@ function open(id, option) {
   assert.match(chooseTop([option]), option);
 }
 function snapshot() {
-  return upgrade(JSON.parse(JSON.stringify({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState() })), { kestrel: {} });
+  return upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: G.story, flags: G.flags, credits: G.credits, step: M.step(), job: M.jobState(), rpgx: { rpg: R.rpgSave() } }))), { kestrel: {} });
 }
 function reload() {
-  const save = snapshot();
+  const save = unstow(snapshot(), R.CAP, e => R.def(e?.id)?.kind !== 'quest');
   G.flags = save.flags; G.credits = save.credits;
+  R.rpgLoad(save.rpgx.rpg);
   M.start(save.step, save); dialog = null;
 }
 function tick(kind, opts) {
-  if (dialog) { chooseTop(opts); return; }
+  if (dialog) {
+    if (dialog.name === 'Commander Edrin Valech, live') {
+      assert.match(dialog.text, G.flags.arc?.valech?.receipt ? /kept the receiver’s copy/ : /I signed the convoy allocation/);
+      valechIntro = true;
+    }
+    chooseTop(opts); return;
+  }
   const o = kind === 'story' ? M.objective() : M.jobObjective();
   if (!o) return;
   const mark = M.markers().find(m => m.kind === kind);
@@ -174,31 +188,44 @@ chooseTop([/Keep a copy/]);
 assert.deepEqual(snapshot().flags.arc, { prologue: { beacon: 1 }, valech: { receipt: 1 } });
 assert.equal(G.story, 3, 'Act I receipt neither unlocks nor advances a chapter');
 
-for (const [ending, reply, custody, settle] of [
-  ['charter', /The Open Charter/, 'meter', /Grant Meter custody/],
-  ['council', /Every Name Counted/, 'witness', /Let witnesses keep/],
-  ['continuity', /The Water Keeps Running/, 'public', /Publish totals/],
+for (const [ending, reply] of [
+  ['charter', /The Open Charter/], ['council', /Every Name Counted/], ['continuity', /The Water Keeps Running/],
+]) for (const [custody, settle, expected] of [
+  ['meter', /Grant Meter custody/, /scheduled audit/],
+  ['witness', /Let witnesses keep/, /named witness/],
+  ['public', /Publish totals/, /Household names/],
+  ['declined', /Defer custody/, /next sitting/],
 ]) {
-  reset(); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
+  const receipt = custody === 'public' || custody === 'declined';
+  reset(receipt ? { arc: { prologue: { beacon: 1 }, valech: { receipt: 1 } } } : {}); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
   R.addStanding('traders', 35); R.addStanding('kindling', 60);
   open('odessa', /After the Fire/);
   const seen = drive('story', [reply, settle, /Teach the safe cuts/, /Make the first cut/]);
   assert.equal(G.story, 15);
+  assert.ok(valechIntro, 'the actual live Act II relay displayed the correct introduction');
   assert.ok(resumedRoom.has('counterhall'), 'actually tested an indoor Continue at Counterweight');
   assert.equal(G.flags.veyraCampaign.ending, ending);
   for (const f of ['hollow', 'stillwater', 'counterPush', 'counterPull', 'keystone', 'truth']) assert.equal(G.flags.veyraCampaign[f], 1, f);
   assert.equal(Object.keys(G.flags.posts).length, 6);
   assert.ok(seen.size >= 23);
-  assert.equal(R.rpgState().inventory.filter(g => g.id === 'tether_key').length, 1);
-  const credit = G.credits; reload(); M.update(.5);
+  assert.equal(keystoneGrants, 1);
+  const count = keystones(); assert.ok(count >= 1);
+  const credit = G.credits, rpg = R.rpgState(), xp = rpg.xp, align = rpg.align, standing = { ...rpg.standing }; reload(); M.update(.5);
+  assert.deepEqual({ xp: R.rpgState().xp, align: R.rpgState().align, standing: R.rpgState().standing }, { xp, align, standing }, 'RPG progression and standings persist');
+  assert.equal(keystones(), count, 'earned keystone persists in actual Format 2 RPG storage');
+  assert.equal(keystoneGrants, 1);
   assert.equal(G.credits, credit, 'no repeat completion reward or keystone on Continue');
   assert.equal(snapshot().flags.veyraCampaign.ending, ending);
-  assert.deepEqual(snapshot().flags.arc.valech, { contact: 1, custody });
+  assert.deepEqual(snapshot().flags.arc.valech, { ...(receipt ? { receipt: 1 } : {}), contact: 1, custody });
+  if (receipt) assert.deepEqual(snapshot().flags.arc.prologue, { beacon: 1 });
+  const earlier = snapshot();
+  const roundTrip = upgrade(JSON.parse(JSON.stringify(earlier)), { kestrel: {} });
+  assert.deepEqual(roundTrip.flags, earlier.flags, 'Format-2 repeated migration is stable');
   G.zone = 'city'; dialog = null;
   open('hale', /How is the receipt settlement working/);
-  assert.match(dialog.text, custody === 'meter' ? /scheduled audit/ : custody === 'witness' ? /named witness/ : /Household names/);
+  assert.match(dialog.text, expected);
   dialog = null;
-  console.log(`ok   After the Fire / The Quiet War ending ${ending}; ${seen.size} distinct objectives, save/reload and one keystone`);
+  console.log(`ok   After the Fire / The Quiet War ending ${ending}, custody ${custody}, receipt ${receipt}; ${seen.size} distinct objectives, save/reload and one keystone`);
 }
 const contacts = { 2: 'vessa', 3: 'tallant', 4: 'lusk', 5: 'dessa', 6: 'lusk', 7: 'hessel', 8: 'dessa', 9: 'vessa', 10: 'mabry', 11: 'hessel', 12: 'vessa' };
 for (const [ending, reply, ingress, path] of [

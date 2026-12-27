@@ -1,6 +1,6 @@
 # Veyra Burning: the canon index
 
-The entry point to the universe bible. Written 2026-12-25 on `feature/universe-bible` from `main` at `fccc287`. **Proposed, not yet approved**: nothing here is permanent canon until the user says so.
+The entry point to the universe bible. Written 2026-12-25 on `feature/universe-bible` from `main` at `fccc287`. **Originally proposed**: individual decisions become canon on owner approval. The Edrin Valech character bible was approved separately by the owner; its future mission proposals are not thereby completed gameplay.
 
 This directory holds what the universe *is*. It does not hold what is built (`HANDOFF.md`), what is planned (`ROADMAP.md`), what passed a test (`QA_REPORT.md`), what shipped (`CHANGELOG.md`), how the code is shaped (`CLAUDE.md`, `CONTRACT.md`), or how a region and its missions are to be constructed (`docs/KHARUUN.md`, `docs/UNDERGROUND_CAMPAIGN.md`). Those documents keep their authority. Where this bible touches them it cites them and does not restate them.
 
@@ -10,6 +10,7 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | `HISTORY.md` | Seven eras, seventeen events, the dating convention |
 | `FACTIONS.md` | Six powers, their contradictions, the relationship matrix |
 | `CHARACTERS.md` | Biographies, the cast web, companions |
+| [VALECH.md](VALECH.md) | Owner-approved original flagship commander; approved identity and narrative boundaries, with bounded campaign integration and later proposed continuity |
 | `VEYRA.md` | The vertical city: districts, institutions, daily life, culture |
 | `KHARUUN.md` | The frontier world: culture, water politics, the Reach |
 | `THE_HUSH.md` | What it is, what it is believed to be, its rules and limits |
