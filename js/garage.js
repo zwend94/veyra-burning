@@ -9,6 +9,16 @@ export const PLATES = 150, RESPRAY = 60, MODELS = 5, BAYS = [2, 6]; // fewest, m
 const SALE = [160, 140, 220, 200, 320]; // by model: sedan, van, bus, truck, coupe
 export const bayPrice = () => 400 * (garage().bays - BAYS[0] + 1);
 export const salePrice = car => SALE[car.m];
+export const carBuyPrice = model => Number.isInteger(model)&&model>=0&&model<MODELS?SALE[model]+650:null;
+// Explicit-state new vehicle purchase: no spawning into an orbital hangar.
+// The same kept-car record is recalled normally from a city bay.
+export function purchaseCar(state,model,color=0x792ce8){
+  const g=state.flags?.garage,price=carBuyPrice(model);
+  if(!price||!Number.isInteger(color)||color<0||color>0xffffff||!Array.isArray(g?.cars)||!Number.isInteger(g.bays)||g.bays<BAYS[0]||g.bays>BAYS[1]||g.cars.length>=g.bays||!Number.isFinite(state.credits)||state.credits<price||state.heat>=1)return false;
+  state.credits-=price;g.cars.push({m:model,c:color});return true;
+}
+export function buyCar(model,color){garage();return purchaseCar(G,model,color);}
+
 export const carName = car => carSpec(car.m).name;
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 

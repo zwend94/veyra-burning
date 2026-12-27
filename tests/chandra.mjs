@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+import {readFile} from 'node:fs/promises';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{fetch:async url=>new Response(await readFile(url)),document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+const {G,V3}=await import('../js/core.js');
+const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
+const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
+const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
+const {buildChandraScene}=await import('../js/chandra-scene.js');
+const {createChandraCampaign}=await import('../js/chandra-campaign.js');
+const {ui}=await import('../js/ui.js');
+const {merchant}=await import('../js/merchants.js');
+const {createSaves}=await import('../js/saves.js');
+const {rpgLoad,rpgSave}=await import('../js/rpg.js');
+await import('../js/chandra.js');
+const p=surfaceFor(ZONE),o=orbitFor(ORBIT);
+assert.ok(p&&o);assert.equal(p.orbit,ORBIT);
+registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-other',p).zone,ORBIT);
+assert.equal(descentTarget(ORBIT,p.center),p);
+assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
+assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
+const places=p.regions(),pl=places[0];G.places.push(...places);assert.equal(places.length,3);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
+assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
+const scene=buildChandraScene();let triangles=0,draws=0;
+scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
+assert.ok(triangles<65000&&draws<10,{triangles,draws});
+for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),'clear approach '+k);}
+scene.dispose();
+let player,dialog,handles=new Set(),shop;
+ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
+G.api={interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);return h;},playerPos:()=>player,save:noop,shop:id=>shop=id,heal:noop,radio:noop,removeEnts:noop,dockedAt:()=>STATION};
+G.zone=ZONE;G.mode='foot';G.player={alive:true};G.flags={unrelated:{safe:true}};G.credits=1000;rpgLoad({});
+let story=createChandraCampaign();
+const press=(name,site)=>{player=V3(SITES[site][0],height(...SITES[site]),SITES[site][1]);const h=[...handles].find(h=>h.label===name);assert.ok(h,name);h.f();};
+const choose=(name)=>{const o=dialog.opts.find(o=>o.t===name);assert.ok(o,name);dialog=null;o.f?.();};
+const actions=[
+ ['Talk to Clerk Mara Vei','assembly','Take the public commission'],
+ ['Talk to Auditor Senn Rake','ministry','Record the two receipts'],
+ ['Talk to Ione Kelt','archive','Certify the copy'],
+ ['Talk to Professor Neris Aven','university','Publish the record'],
+ ['Talk to Envoy Pel Orrun','embassy','Record the delegation’s terms'],
+ ['Talk to Keeper Essa Fenn','garden','Compare the watershed account'],
+ ['Talk to Clerk Mara Vei','assembly','Recommend independent review'],
+ ['Talk to Witness Ren Sova','civic','Witness the proposed reform'],
+ ['Talk to Clerk Mara Vei','assembly','Ratify the recommendation'],
+];
+for(let i=0;i<actions.length;i++){
+ assert.equal(state(G.flags).step,i);
+ assert.equal(story.objective().title,STEPS[i][0]);
+ const [name,site,a]=actions[i];press(name,site);choose(a);
+}
+assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
+const alternate={};for(const [site,choice] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','mediate'],['embassy','listen'],['garden','compare'],['assembly','sunset'],['civic','witness'],['assembly','ratify']])assert.ok(advance(alternate,site,choice));
+assert.equal(alternate.chandra.response,'mediate');assert.equal(alternate.chandra.reform,'sunset');assert.equal(advance(alternate,'assembly','ratify'),false);
+assert.equal(G.credits,2400);
+press('Talk to Ione Kelt','archive');choose('Witness the independent review docket');assert.equal(G.flags.chandra.accountability,'review');assert.equal(G.credits,2570);
+press('Talk to Envoy Pel Orrun','embassy');choose('Carry two diplomatic copies');press('Talk to Delegate Sallin Tor','lakecrest');choose('Hand over the public reform copy');press('Talk to Researcher Yven Mell','orchard');choose('Hand over the public reform copy');press('Talk to Envoy Pel Orrun','embassy');choose('Submit the two acknowledged copies');assert.equal(G.flags.chandra.liaison,'done');assert.equal(G.credits,2950);
+press('Talk to Rill Venn','market');choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));
+press('Visit Votive residence','residence');choose('Buy apartment (900)');assert.equal(G.credits,2050);assert.equal(G.flags.chandra.residence,true);
+press('File a public service note','service');assert.equal(G.flags.chandra.service,'assigned');
+press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'sampled');press('File a public service note','service');assert.equal(G.flags.chandra.services,1);const paid=G.credits;
+press('File a public service note','service');assert.equal(G.credits,paid);assert.equal(G.flags.chandra.service,'assigned');
+const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.set(k,v)},ships:{kestrel:1}});
+assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
+story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective().title,'Public Service');story.dispose();
+// Actual zone registration mounts terrain collision, interactions, and a
+// save-compatible carriage. Walk to the assembly and market through entrances.
+G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
+const before=roots[ZONE].children.length;
+for(let i=0;i<200&&roots[ZONE].children.length<before+4;i++)await new Promise(r=>setTimeout(r,15));
+assert.equal(roots[ZONE].children.length,before+4,'all four actual shared GLB leases mounted');
+const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
+function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
+walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
+walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
+for(const road of REGIONAL_ROADS){
+  body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
+}
+for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
+p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
+o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);
+G.zone=ORBIT;G.mode='foot';G.player={alive:true};G.credits=1000;o.load();
+const desk=[...handles].find(h=>h.label==='Parallax public manifest desk');
+assert.equal(groundAt(desk.pos.x,desk.pos.y+1,desk.pos.z),desk.pos.y);
+assert.equal(solid(desk.pos.x,desk.pos.y+1,desk.pos.z,.4,.7).length,0);
+let orbitTriangles=0,orbitDraws=0;dock.cap.group.traverse(m=>{if(m.isMesh){orbitDraws++;orbitTriangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
+assert.ok(orbitTriangles<120000&&orbitDraws<25);
+
+player=desk.pos.clone();desk.f();G.mode='fly';const witness=[...handles].find(h=>h.label==='Read transit witness');
+G.veh={zone:ORBIT,D:{space:true},pos:witness.pos.clone(),vel:V3()};witness.f();
+G.mode='foot';player=desk.pos.clone();desk.f();assert.equal(G.credits,1410);desk.f();assert.equal(G.credits,1410);o.unload();assert.equal(handles.size,0);
+console.log('ok    Chandra registration, civic geometry, campaign, property, commerce, repeatable survey, scoped save, and orbital dock',JSON.stringify({triangles,draws,orbitTriangles,orbitDraws}));

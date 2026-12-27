@@ -21,7 +21,24 @@ export const HOUSES = [
   { id: 'anchorage', name: 'Bonded Locker 9', price: 1900, blurb: 'Officially it holds rope. The rope is a very good sport about it.' },
   { id: 'canopy', name: 'Potting Shed', price: 2600, blurb: 'Two rooms, one roof, and a vine that has started paying rent.' },
   { id: 'glass', name: 'Mirror Garret', price: 3800, blurb: 'Every wall is a window. Every window is somebody else\'s sign.' },
-];
+ ];
+const ORBITAL_HOMES=[{ id:'zenith',zone:'space',name:'Zenith Crown Suite',price:6200,blurb:'A quiet private residence overlooking Veyra, with the shared wardrobe and secure stash.' }];
+const ALL_HOMES=[...HOUSES,...ORBITAL_HOMES];
+// A registered destination can author its own room and interaction handle.
+// The shared ownership/stash/wardrobe UI is the same as existing residences;
+// non-city rooms do not offer back-door transport.
+export function registerResidence(def) {
+  if (!def || !/^[a-z][a-z0-9_-]{0,63}$/.test(def.id) || typeof def.zone !== 'string' || !def.zone ||
+      typeof def.name !== 'string' || !def.name || typeof def.blurb !== 'string' ||
+      !Number.isSafeInteger(def.price) || def.price <= 0 || ALL_HOMES.some(h=>h.id===def.id)) return false;
+  ALL_HOMES.push(Object.freeze({...def}));return true;
+}
+export function visitRegisteredResidence(id,pl,front) {
+  const h=ALL_HOMES.find(h=>h.id===id&&h.zone===pl?.zone);
+  if(!h||G.zone!==pl.zone||G.mode!=='foot'||!G.player?.alive||!front||G.player.pos.distanceTo(front)>4.2)return false;
+  visit({...h,pl,front,ox:0,oz:1,sale:{visible:true}});return true;
+}
+
 // need: what unlocks a coat, as [test, words]; outfits with buy set are sold in boutiques and owned in G.flags.looks
 const NEED = { joined: [() => G.joined, 'Join the Kindling'], hush: [() => !!G.flags.hush, 'Find what the noise hides'], freed: [() => TOWNS.some(isFree), 'Free a district'], won: [() => !!G.flags.won, 'Bring down the Meridian'] };
 const COATS = OUTFITS.map(c => ({ ...c, need: c.buy ? [() => !!G.flags.looks?.[c.id], 'Sold in boutiques'] : NEED[c.need] }));
@@ -32,7 +49,7 @@ const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 let checked = null;
 export function homes() {
   const h = plain(G.flags.homes) ? G.flags.homes : (G.flags.homes = {}); if (checked === h) return h;
-  h.own = (Array.isArray(h.own) ? h.own : []).filter((id, i, a) => HOUSES.some(q => q.id === id) && a.indexOf(id) === i);
+  h.own = (Array.isArray(h.own) ? h.own : []).filter((id, i, a) => ALL_HOMES.some(q => q.id === id) && a.indexOf(id) === i);
   h.gear = (Array.isArray(h.gear) ? h.gear : []).map(R.cleanGear).filter(Boolean).slice(0, STASH); for (const g of h.gear) g.uid = R.rpgState().uid++; // saves keep no uid for stored gear
   const bag = []; for (const e of Array.isArray(h.bag) ? h.bag : []) { const d = plain(e) && B.def(e.id); if (d && stackable(d) && Number.isFinite(e.n) && e.n >= 1) put(bag, d.id, Math.min(9999, Math.floor(e.n))); }
   h.bag = bag; if (!COATS.some(c => c.id === h.coat)) h.coat = 'rust';
@@ -88,18 +105,32 @@ function model(w) {
 }
 export function initSafehouses() {
   if (built) return; built = true;
-  for (const h of HOUSES) {
+  for (const h of HOUSES.filter(h=>!h.zone||h.zone==='city')) {
     const pl = G.places.find(p => p.id === h.id), w = pl && wallNear(pl); if (!w) continue;
     const m = model(w), q = { ...h, pl, ...w, ...m }; roots.city.add(m.g); pl.group?.userData.far?.push(m.g); doors.push(q);
     G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: w.front, r: 2.4, get label() { return owned(h.id) ? `Go into the ${h.name}` : `${h.name}, for sale`; }, f: () => visit(q), remove() { } });
   }
+}
+// A physically authored orbital residence uses the same ownership, stash,
+ // wardrobe and trophy systems. Cross-zone back-door teleport is deliberately
+ // unavailable; leave through the actual cabin or hangar.
+export function registerOrbitalResidence(pl,front){
+  const h=ORBITAL_HOMES.find(h=>h.id===pl.id&&h.zone===pl.zone);if(!h||doors.some(q=>q.id===h.id))return false;
+  const q={...h,pl,front,ox:0,oz:1,sale:{visible:true}};doors.push(q);
+  G.api.interact({zone:pl.zone,pos:front,footOnly:true,r:3,label:'Zenith Crown Suite • ownership and amenities',f:()=>visit(q)});
+  return true;
+}
+export function buyResidence(id){
+  const q=ALL_HOMES.find(h=>h.id===id);
+  if(!q||owned(id)||G.heat>=1||G.credits<q.price)return false;
+  G.credits-=q.price;homes().own.push(id);return true;
 }
 export const doorList = () => doors.map(q => ({ id: q.id, price: q.price, front: q.front.toArray(), out: [q.ox, q.oz], owned: owned(q.id) }));
 // One line for the map's description of a district
 export const homeStatus = id => { const q = doors.find(k => k.id === id); return !q ? '' : owned(id) ? `Your ${q.name} is here.` : `A room is for sale here: ${q.name}, ${q.price} cr.`; };
 export function homeMarkers() {
   if (G.mode !== 'foot' || G.zone !== 'city') return [];
-  return doors.filter(q => owned(q.id) && q.front.distanceTo(P.pos) < 170 && q.front.distanceTo(P.pos) > 6).map(q => ({ pos: q.front, label: q.name, kind: 'way' }));
+  return doors.filter(q => q.pl.zone===G.zone&&owned(q.id) && q.front.distanceTo(P.pos) < 170 && q.front.distanceTo(P.pos) > 6).map(q => ({ pos: q.front, label: q.name, kind: 'way' }));
 }
 let looked = 0;
 export function updateSafehouses(dt) { if ((looked -= dt) > 0) return; looked = 1; for (const q of doors) q.sale.visible = !owned(q.id); }
@@ -109,7 +140,7 @@ function visit(q) {
   if (owned(q.id)) return openHouse(q);
   ui.choose({ name: q.name, sub: `${q.price} cr. You have ${G.credits}`, text: `${q.blurb} One stash is shared between all your rooms, and there is a bed.`, opts: [
     { t: `Buy it (${q.price} cr)`, off: G.credits < q.price, f: () => {
-      if (G.credits < q.price) return; G.credits -= q.price; homes().own.push(q.id); q.sale.visible = false; audio.sfx('buy'); bump('homes'); note(`Bought the ${q.name}`);
+      if (!buyResidence(q.id)) return; q.sale.visible = false; audio.sfx('buy'); bump('homes'); note(`Bought the ${q.name}`);
       ui.toast(`The ${q.name} is yours`, 'good'); G.api.save(); setTimeout(() => openHouse(q), 40);
     } }, { t: 'Leave' }] });
 }
@@ -121,7 +152,7 @@ export function goto(q) {
 }
 export function openHouse(q, tab = 'room') {
   if (G.mode !== 'foot') return;
-  const sh = openSheet({ title: q.name, tabs: TABS, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
+  const sh = openSheet({ title: q.name, tabs: q.pl.zone==='city'?TABS:{room:TABS.room,stash:TABS.stash,wardrobe:TABS.wardrobe,trophies:TABS.trophies}, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
   const main = $('div', 'main', sh.box), side = $('div', 'side', main), body = $('div', 'body', main), h = homes();
   const card = (p, title, right, text) => { const c = $('div', 'card', p), b = $('b', '', c); $('span', '', b, title); $('span', '', b, right || ''); if (text) $('small', '', c, text); return c; };
   const acted = ok => { audio.sfx(ok ? 'pickup' : 'deny'); draw(); };
@@ -161,13 +192,13 @@ export function openHouse(q, tab = 'room') {
       const got = ACHIEVEMENTS.filter(t => achieved(t.id)), free = TOWNS.filter(isFree);
       $('h3', '', side, 'The wall'); $('p', 'note', side, `${got.length} of ${ACHIEVEMENTS.length} achievements, ${free.length} of ${TOWNS.length} district flags.`);
       if (G.flags.won) card(side, 'Meridian hull plate', 'Hung', 'Still warm, if you ask it nicely.');
-      for (const t of free) card(side, `${G.api.place(t).name} flag`, 'Free', 'Violet on the back, amber on the front.');
+      for (const t of free) card(side, `${(G.api.place(t)?.name||G.places.find(p=>p.id===t&&p.zone==='city')?.name||t)} flag`, 'Free', 'Violet on the back, amber on the front.');
       const list = $('div', 'list', body); for (const t of [...got, ...ACHIEVEMENTS.filter(k => !got.includes(k))]) { const has = got.includes(t), c = card(list, has ? t.name : 'Empty hook', has ? 'Hung' : '', t.desc); if (has) c.classList.add('on'); }
     },
     travel() {
       $('h3', '', side, 'Back doors'); $('p', 'note', side, 'Every landlady knows a driver who asks nothing. Between your own rooms the ride is free. Your ship stays where it is: call it when you arrive.');
       const list = $('div', 'list', body);
-      for (const k of doors) { const own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`), b = button(c, k === q ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => { sh.close(); goto(k); }); b.disabled = k === q || !own; }
+      for (const k of doors.filter(k=>k.pl.zone===q.pl.zone)) { const own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`), b = button(c, k === q ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => { sh.close(); goto(k); }); b.disabled = k === q || !own; }
     },
   };
   const draw = () => { const t = [side.scrollTop, body.scrollTop]; side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; };

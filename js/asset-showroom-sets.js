@@ -96,6 +96,63 @@ export const SETS={
       ['table-set',[2.1,0,.2],.3,1,[2.2,3,2]],['dockhand',[.55,0,-.35],-.5,1,[.65,1.75,.5],'Work']],
     blocks:[[-3.2,1.2,-3.3,-1.05],[1,3.2,-.8,1.3],[.2,.9,-.7,0]]
   },
+  zenithRetail:{
+    name:'Zenith / luxury retail and restaurant',camera:[0,7,0,-.04],room:[-12,12,-10,10],sky:'studio',
+    assets:[['zenith-retail-counter',[-5,0,-5],0,1,[9,4,3.01]],['zenith-restaurant-bar',[5,0,-5],0,1,[5.64,2.82,2.62]],
+      ['zenith-dining-booth',[7,0,1],-.2,1,[4,2.5,2.22]],['zenith-gallery-gate',[0,0,-.8],0,1,[8,5,1.61]]],
+    blocks:[[-9.5,-.5,-6.95,-6.25],[-8.2,-5.6,-4.8,-4],[-4.4,-1.8,-4.8,-4],
+       [2.15,7.85,-6.4,-3.63],[5,9,-.7,1.65],[-4,-2.92,-1.55,-.05],[2.92,4,-1.55,-.05]]
+  },
+  zenithLeisure:{
+    name:'Zenith / suite, games and concourse',camera:[0,6.3,0,-.08],room:[-11,11,-10,10],sky:'studio',
+    assets:[['zenith-berth-suite',[-5.5,0,-4.5],0,1,[7.03,2.5,5]],['zenith-game-console',[3.5,0,-2],0,1,[2.5,2,1.6]],
+      ['zenith-concourse-barrier',[3.5,0,-6],0,1,[8,3,.5]]],
+    blocks:[[-8.75,-5.1,-7,-4.08],[-4,-2,-6.95,-5.9],[-4.2,-2,-4.45,-3.7],[-9,-6.3,-3.4,-2], [2.25,4.75,-2.8,-1.2],[-.5,7.5,-6.25,-5.75]]
+  },
+  metroAmenities:{
+    name:'Veyra / civic arcade and transit amenities',camera:[0,10,0,-.04],room:[-13,13,-10,13],sky:'veyra',
+    assets:[['metro-corner-storefront',[-7,0,-4],0,1,[8.03,5,8.03]],['metro-civic-colonnade',[3.5,0,-7.8],0,1,[12,5.76,3.74]],
+      ['metro-transit-platform',[4,0,-1],0,1,[12,4.19,5.02]],['metro-sidewalk-service',[-4,0,4],0,1,[4.37,1.75,1.52]]],
+    blocks:[[-11,-10.7,-8,0],[-11,-3,-8,-7.7],[-10.85,-7.8,-.55,.05],[-2.95,-2.65,-7.8,-4.7],
+      [-2.5,-1.7,-9.7,-8.9],[3.17,3.83,-9.7,-8.9],[8.63,9.37,-9.7,-8.9],[-2,10,-3.5,-2.95],[-6.4,-4.35,3.3,4.05],[-3.8,-2,3.25,4.05]]
+  },
+  government:{
+    name:'Veyra / Dominion civic landmarks',camera:[0,30,0,.08],room:[-34,34,-26,34],sky:'veyra',
+    assets:[['dominion-assembly-front',[0,0,-9],0,1,[28,20.6,10]],['dominion-admin-block',[-24,0,-4],.35,1,[12,17.9,9]],
+      ['dominion-envoy-residence',[23,0,-2],-.35,1,[14,8,11]],['civic-monument',[-8,0,8],0,1,[6.8,10,6.8]],
+      ['civic-plaza-pool',[9,0,10],0,1,[14,2.8,14]]],
+    blocks:[[-13.4,-4,-12,-6.5],[4,13.4,-12,-6.5],[-30,-18,-10,2],[16,30,-8,4],[-11.4,-4.6,4.6,11.4],[3.8,14.2,4.8,15.2]]
+  },
+  assembly:{
+    name:'Veyra / assembly chamber',camera:[0,19,0,-.05],eye:4,floor:false,room:[-14,14,-12,21],sky:'studio',
+    assets:[['dominion-assembly-chamber',[0,0,0],0,1,[22.8,7.8,22.8]]],
+    blocks:[[-11.4,11.4,-11.4,-3]]
+  },
+  temple:{
+    name:'Listener / temple gate and tower',camera:[0,32,0,.14],room:[-30,30,-28,36],sky:'veyra',
+    assets:[['listener-gate',[0,0,0],0,1,[20,19.5,6]],['listener-tower',[-19,0,-12],0,1,[12,36,12]],
+      ['listener-tower',[19,0,-12],0,1,[12,36,12]],['listener-chime',[-5,0,9],0,1,[1.7,2.9,1.7]],['listener-chime',[5,0,9],0,1,[1.7,2.9,1.7]]],
+    blocks:[[-9.7,-3.2,-1.2,1.2],[3.2,9.7,-1.2,1.2],[-25,-13,-18,-6],[13,25,-18,-6],[-5.9,-4.1,8.1,9.9],[4.1,5.9,8.1,9.9]]
+  },
+  sanctum:{
+    name:'Listener / hall, archive and chambers',camera:[0,22,0,-.04],eye:3,room:[-22,22,-18,25],sky:'studio',
+    assets:[['listener-hall',[0,0,-2],0,1,[13.3,9,18]],['listener-archive',[0,0,-14],0,1,[9,5.9,3.7]],
+      ['listener-cell',[-14,0,2],0,1,[10,4.1,10]],['listener-practice',[14,0,2],0,1,[12,3.2,12]]],
+    blocks:[[-6.7,-5.1,-11,7],[5.1,6.7,-11,7],[-4.5,4.5,-16,-12.3],[-19,-9,-3,7],[8,20,-4,8]]
+  },
+  transit:{
+    name:'Veyra / transport pieces',camera:[0,30,0,.06],room:[-30,30,-16,34],sky:'veyra',
+    assets:[['monorail-span',[-16,0,-6],0,1,[16,7.1,2.4]],['monorail-span',[0,0,-6],0,1,[16,7.1,2.4]],
+      ['monorail-car',[-6,7.12,-6],0,1,[10.5,2.95,2.4]],['transit-lift',[13,0,-6],0,1,[5,10.3,8]],
+      ['skyport-pad',[-7,0,9],0,1,[18.6,4,16]]],
+    blocks:[[-17.2,-14.8,-7.2,-4.8],[-1.2,1.2,-7.2,-4.8],[10.6,15.4,-8.4,-3.6],[-15,1,1,17]]
+  },
+  homes:{
+    name:'Veyra / homes and street trade',camera:[0,20,0,.08],room:[-22,22,-14,24],sky:'veyra',
+    assets:[['residence-stack',[-10,0,-4],.2,1,[11,17,8]],['market-arcade',[4,0,0],0,1,[12,4.6,4.4]],
+      ['residence-stack',[18,0,-7],-.3,1,[11,17,8]]],
+    blocks:[[-16,-4,-9,1],[-2,10,-2.4,1.2],[12,22,-12,-2]]
+  },
   station:{
     name:'Free station / hub, ring and docking arm',camera:[0,9,0,-.3],eye:6,floor:false,room:[-12,12,-4,14],sky:'orbit',
     // Four of the ring's eight segments, to show the join and the open side.

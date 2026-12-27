@@ -104,3 +104,5 @@ Held in `SECRETS.md`, listed here so no job spends one by accident:
 - Who built before the Listeners, on Veyra and on Kharuun (§4) — **[open]**.
 - Whether a Silencer can be turned (`FACTIONS.md` §5) — **[open]**.
 - What answers in an empty hall. "Nobody comes here. Something still does the listening." (`js/journal.js:43`) **[canon]** — **[open]**, and must stay that way.
+
+The new planetary scope keeps all eight sections and mystery limits intact. The proposed Open Measure on Elyndra is an independent civic/scientific philosophical practice, not a Listener history, a source of powers or an explanation of the Hush. Neither Chandra nor Habes requires or confirms Hush knowledge; no Convergence ending resolves it. See [five-world narrative architecture](../GALACTIC_CAMPAIGNS.md).

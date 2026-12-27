@@ -14,6 +14,9 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
   ['kharuun-orbit', 'dry-measure', .36, [480, 145, 690], [0, 0, 0]],
   ['copper-ledger-orbit', 'copper-ledger', .36, [480, 145, 690], [0, 0, 0]],
+  ['habes-orbit', 'marrowlight-exchange', .36, [480, 145, 690], [0,0,0]],
+  ['habes-surface', 'glassmere', .06, [210, 130, 175], [0, 2, -35]],
+  ['sundial-orbit', 'sundial-works', .36, [480, 145, 690], [0, 0, 0]],
   ['spindle', 'cinder', .4, [-1000, 760, 3990], [-1000, 720, 3590]], // the market row on the Spindle's +z side; offsets are from Cinder Dock
 ];
 const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
@@ -31,6 +34,15 @@ const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at
   return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; // null: this browser reports no heap
 }, [place, t, off, at, fly]);
 
+const zenithView=(p,point)=>p.evaluate(async point=>{
+  const {G,P,cam,renderer}=VB;VB.spawnAt('zenith','space');
+  const {zenithPoint}=await import('/js/zenith.js'),{placePlayer}=await import('/js/player.js'),pos=zenithPoint(point);
+  placePlayer(pos.x,pos.y,pos.z,0);
+  for(let i=0;i<15;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
+  const assets=VB.caps.zenith.group.children.filter(c=>c.name==='assetNode_0').length;
+  cam.position.set(pos.x+4,pos.y+3,pos.z+6);cam.lookAt(pos.x,pos.y+2,pos.z-8);cam.updateMatrixWorld();VB.draw();
+  return {assets,draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
+},point);
 async function pass([name, o, q]) {
   const [b, p] = await open(o), rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
@@ -43,7 +55,15 @@ async function pass([name, o, q]) {
     for (const id of ids) rows.push([`street:${id}`, await view(p, id, STREET.t, STREET.off, STREET.at, false)]);
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
+    rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);
+    rows.push(['habes-palace', await view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false)]);
+    rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
+    rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
+    for(const point of ['hangar','dining','market0','market5']){
+      const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);
+      ok(r.assets>0&&r.assets<=4,'Zenith '+point+' loaded bounded actual GLB dressing');
+    }
     for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
     const L = LIMITS[name];
     for (const [s, r] of rows) {

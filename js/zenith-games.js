@@ -26,7 +26,7 @@ export function dialMove(s,pick,roll=Math.random){
 // Reward path is explicitly injected only for canonical games; a bench session
 // cannot invoke it even if a winning outcome is supplied.
 export function settleWin(game,win,sandbox,grant,save){
-  if(!win||sandbox||!['garden','dials'].includes(game))return '';
+  if(!win||sandbox||!['garden','dials','flight','racing','targets'].includes(game))return '';
   const r=grant({credits:60},'zenith-'+game);
   if(r.ok){save();return ' First-win reward: 60 cr.';}
   return ' First-win reward already claimed.';

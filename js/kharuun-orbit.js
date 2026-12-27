@@ -12,7 +12,10 @@ import { KPOS, KR } from './khland.js';
 import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { operationStage, advanceOperation } from './orbital-ledger.js';
+import { orbitDressing } from './orbit-dressing.js';
+import { KHARUUN_ORBIT_PLACES } from './khdressing.js';
 import { note } from './journal.js';
+import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
 
 export const KHARUUN_ORBIT = 'kharuun-orbit';
@@ -26,6 +29,12 @@ const copper = { blurb: 'Independent orbital exchange. Copper radiators shelter 
 registerMerchant({ id: 'copper_ledger_stores', who: 'copper_ledger_stores', name: 'Copper Ledger Stores', spec: 'orbital', place: COPPER_STATION,
   zone: KHARUUN_ORBIT, world: 'kharuun', spot: COUNTER.toArray(), faction: 'traders', mul: 1.03,
   purse: 1600, buys: ['material', 'component', 'salvage', 'utility'], stock: [['repair_kit', 5], ['shield_cell', 3], ['boost_charge', 4], ['circuit', 6], ['dock_resin', 5]], services: ['repair', 'craft'] });
+const SUNDIAL=V3(...at(7550,1150,12500));
+const sundial={blurb:'Public ore and water transfer works. A spindle station with a shipyard, supply counter and independent witness service.'};
+registerMerchant({ id:'sundial_supply',who:'sundial_supply',name:'Sundial Supply',spec:'orbital',place:REFINERY,zone:KHARUUN_ORBIT,world:'kharuun',
+  spot:[SUNDIAL.x-9,SUNDIAL.y-160,SUNDIAL.z+20-87],faction:'traders',mul:1.01,purse:1200,
+  buys:['material','component','salvage','utility'], stock:[['repair_kit',4],['shield_cell',4],['boost_charge',3],['circuit',4]],services:['repair','craft'] });
+const witnesses=createWitnessRoute(KHARUUN_ORBIT,at);
 const wreck = { blurb: 'Disabled ore lighter. Its dark service bay is still pressurized; the cargo lockbox is inside.', noHangar: true };
 const dry = { blurb: 'Free Traders water tender. Public hangar, independent contracts and local prospecting charts.',
   shipyard: { heron: { factor: .88, operation: [KHARUUN_ORBIT, 'water-manifest'] } } };
@@ -113,15 +122,17 @@ const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', titl
 export function registerKharuunOrbit(globe, options = {}) {
   const assets = {}, root = zoneRoot(KHARUUN_ORBIT);
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
+  const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES);
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
     facility('dry-measure', 'Dry Measure', 'tender', P, dry, 205, 0x86dacc);
     facility('red-lintel', 'Red Lintel', 'lighter', V3(...at(4250, 740, 9500)), wreck, 150, 0xb89469);
     facility(COPPER_STATION, 'Copper Ledger Station', 'tender', COPPER, copper, 240, 0x90e2d2);
+    facility(REFINERY,'Sundial Works','station',SUNDIAL,sundial,520,0xe9bd84);
 
     function facility(id, name, type, pos, data, radius, lampColor) {
       const b = buildCapital(type), group = new THREE.Group();
-      group.position.copy(pos); group.add(b.fore, b.aft); root.add(group);
+      group.position.copy(pos); group.add(b.fore, b.aft); if(b.spin)group.add(b.spin); root.add(group);
       group.traverse(o => { o.castShadow = false; });
       const boxes = b.boxes.map(q => ({ ...q, x0:q.x0+pos.x, x1:q.x1+pos.x, y0:q.y0+pos.y, y1:q.y1+pos.y, z0:q.z0+pos.z, z1:q.z1+pos.z }));
       const [mx, , mz] = b.dock.mouth, fy = b.dock.floorY;
@@ -129,14 +140,23 @@ export function registerKharuunOrbit(globe, options = {}) {
       const field = new THREE.Mesh(new THREE.PlaneGeometry(89, 26), new THREE.MeshBasicMaterial({ color: lampColor, transparent: true, opacity: .11, side: THREE.DoubleSide, depthWrite: false }));
       field.position.set(mx, fy + 13, mz); group.add(field);
       if (id === COPPER_STATION) copperExterior(group, boxes);
+      if (id === REFINERY) {
+        // The shared station's visual ring has no model boxes. Supply bounded
+        // local collision coverage, well above the public docking approach.
+        for(let i=0;i<48;i++){
+          const a=i*Math.PI/24,x=pos.x+215*Math.cos(a),z=pos.z+215*Math.sin(a);
+          boxes.push({x0:x-17,x1:x+17,y0:pos.y+20,y1:pos.y+60,z0:z-17,z1:z+17});
+        }
+      }
       const c = assets[id] = { id, name, type, faction: 'civil', group, pos, r: radius, boxes, fore: b.fore, aft: b.aft, dock: b.dock, defs: [], subs: [], alive: true, dying: 0 };
-      const place = makeDockPlace(KHARUUN_ORBIT, id, c, data, { folk: id === COPPER_STATION ? 10 : 0, lampColor });
+      const place = makeDockPlace(KHARUUN_ORBIT, id, c, data, { folk: id === COPPER_STATION ? 10 : id===REFINERY ? 12 : 0, lampColor });
       place.links = linkNodes ? linkNodes(place.nodes, boxes, 90) : place.nodes.map(() => []);
-      if(id === COPPER_STATION && linkNodes) options.populate?.(place);
+      if(id===REFINERY)place.npcs=[]; // generic station IDs belong to Veyra
+      if(place.folk && linkNodes) options.populate?.(place);
       G.places.push(place);
       // Static registered dock; available during boot's terminal placement.
       addProvider(KHARUUN_ORBIT, (x, z, r, out) => {
-        if (Math.abs(x - pos.x) < 220 + r && Math.abs(z - pos.z) < 250 + r) out.push(...boxes);
+        if (Math.abs(x - pos.x) < Math.max(220,radius) + r && Math.abs(z - pos.z) < Math.max(250,radius) + r) out.push(...boxes);
       });
     }
   }
@@ -149,7 +169,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     ring.position.copy(CENTER); ring.rotation.set(-Math.PI / 2, .35, .17); root.add(ring);
     field = industrialField(); root.add(field.group);
     removeField = addProvider(KHARUUN_ORBIT, (x,z,r,out) => { for (const box of field.boxes) if(box.x0<x+r && box.x1>x-r && box.z0<z+r && box.z1>z-r) out.push(box); });
-    ops.load(); copperOps.load();
+    ops.load(); copperOps.load(); witnesses.load(); dressing.load();
     const dock = () => !G.prologueActive && G.zone === KHARUUN_ORBIT && G.mode === 'foot' && G.api.dockedAt() === COPPER_STATION;
     extraHandles = [
       G.api.interact({zone:KHARUUN_ORBIT, footOnly:true,pos:COUNTER,r:3.3,label:'Browse Copper Ledger Stores',f:()=>{if(dock() && G.player?.alive && G.player.pos.distanceTo(COUNTER)<3.6)G.api.shop('copper_ledger_stores');}}),
@@ -165,7 +185,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     boarding.load();
   }
   function unload() {
-    boarding.unload(); copperOps.unload(); ops.unload();
+    boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload(); dressing.unload();
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
@@ -173,18 +193,19 @@ export function registerKharuunOrbit(globe, options = {}) {
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {
-    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), ...ops.chart(), ...copperOps.chart()].filter(Boolean),
+    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart()].filter(Boolean),
       geo: { lanes: [
         [at(-1550,420,6300),at(-900,100,5750),at(0,0,4200)],
         [at(-5300,1000,4900),at(-4900,900,6500),at(-1550,420,6300)],
-        [at(-5300,1000,4900),at(-5800,500,7400),at(-6000,500,8300)]
+        [at(-5300,1000,4900),at(-5800,500,7400),at(-6000,500,8300)],
+        [at(4250,740,10100),at(7550,1150,13100)], [at(7100,1050,3500),at(7800,650,6900),at(7550,1150,13100)]
       ].map(lane=>lane.map(([x,,z])=>[x,z])) } };
   }
   function ambient(p, civ) {
     if (G.prologueActive) return;
     traffic = traffic.filter(e => e.alive && (!G.ents || G.ents.includes(e)) && !e.arrived);
     if (civ.length >= 5 || traffic.length >= 5) return;
-    const anchors = [P,COPPER,V3(...at(-6000,500,8300)),V3(...at(4250,740,9500))];
+    const anchors = [P,COPPER,SUNDIAL,V3(...at(-6000,500,8300)),V3(...at(4250,740,9500))];
     const nearby = anchors.find(a => p.distanceToSquared(a) < 3300 ** 2);
     if (!nearby) return;
     const types=['freighter','barge','shuttle','finch','freighter'], names=['Water freighter','Copper ore barge','Ledger shuttle','Survey patrol','Charter freighter'], i=laneNext++%types.length;
@@ -197,11 +218,11 @@ export function registerKharuunOrbit(globe, options = {}) {
     init, load, unload, update(_dt, cam) {
       if (cam) for (const c of Object.values(assets)) c.group.visible = cam.distanceToSquared(c.pos) < 4200 ** 2;
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;
-      ops.update(); copperOps.update(); boarding.update();
+      ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam);
     }, refresh() { ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
     chart, ambient, capitals: () => assets, operations: { marker: () => {
       const board=boarding.marker();if(board)return board;
-      const marks=[ops.marker(),copperOps.marker()].filter(Boolean),p=G.player?.pos;
+      const marks=[ops.marker(),copperOps.marker(),witnesses.marker()].filter(Boolean),p=G.player?.pos;
       if(p)marks.sort((a,b)=>a.pos.distanceToSquared(p)-b.pos.distanceToSquared(p));
       return marks[0] || null;
     } } });

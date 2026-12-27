@@ -41,3 +41,7 @@ Transparent pricing and evidence that players get value, before anything ships.
 - The repository is licensed Apache 2.0 (`LICENSE`), which lets anyone copy and sell the code. Whether the commercial plan needs different terms for code or content is undecided; the originality rules in `CONTRACT.md` constrain what can be sold.
 - Saves are editable by players, so nothing competitive or paid may trust them (`ROADMAP.md`, cloud sync).
 - Purchases need a backend and a payment provider; `ROADMAP.md` records no backend exists.
+
+### Five-world release scope
+
+The [owner amendment](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) expands the starting gameplay universe, not commercial terms. Distinguish a playable local vertical slice from a complete planet, an integrated release from production deployment, and deterministic tests from ordinary browser/physical-device evidence. Commercial launch still requires all local story and travel/ownership continuity, multiple post-Convergence resolutions, accessibility, original IP and licensed assets, performance and release verification per current [roadmap](../ROADMAP.md#master-development-sequence).

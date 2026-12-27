@@ -31,3 +31,7 @@ Keep both changes when subsequently reconciling Living RPG/urban/prologue work; 
 ### Release isolation
 
 This branch reconciles merged #62, #64 and #61 from main but deliberately does not merge the independent urban or prologue branches. Before release integration, keep one untouched exported pre-Act-I/Act-I-complete slot and a separate copied post-Act-II/Act-III slot; verify format-2 import, independent slots, death recovery at each new room, and planetary return. Do not open an advanced campaign slot in an old production build and overwrite the only export: the original eight chapters do not contain these new chapter indices. Do not deploy or promote this PR without ordinary-control browser and physical mobile evidence.
+
+## Five-world continuity (design only)
+
+The [galactic campaign outline](GALACTIC_CAMPAIGNS.md#campaign-1-veyra--who-gets-counted) preserves all three Veyra acts and City Beneath. Later campaign design may read government mandate, underground ending, disposition, authorized receipt custody and relationship outcomes independently; do not replace or require a particular ending. Unplayed/unfinished local story uses present public witnesses rather than invented past knowledge. The Hush revelation matrix and approved Valech character boundaries are unchanged. Premium Phase II (#80) is now merged on main f9e8b50; browser and hardware acceptance remain open.

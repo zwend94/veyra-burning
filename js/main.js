@@ -10,7 +10,7 @@ import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
 import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
-import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges } from './input.js';
+import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
 import { missions } from './missions.js';
@@ -31,10 +31,10 @@ import { updateTrials } from './trials.js';
 import { callCar } from './garage.js';
 import { openShop, SPECS } from './shop.js';
 import { initStorefronts, updateStorefronts, merchantSpot } from './storefronts.js';
-import { initOrbitMarket, updateOrbitMarket } from './orbitmarket.js';
+import { initOrbitMarket, updateOrbitMarket, openBoard, layout as spindleMarketLayout } from './orbitmarket.js';
 import { merchants } from './merchants.js';
 import * as commerce from './commerce.js';
-import { initSafehouses, updateSafehouses, goto, applyCoat, homeStatus, homeMarkers } from './safehouse.js';
+import { initSafehouses, registerOrbitalResidence, updateSafehouses, goto, applyCoat, homeStatus, homeMarkers } from './safehouse.js';
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
 import { openCharacter, rpgToSave, rpgFromSave, effect } from './rpgui.js';
 import { quickTick } from './invui.js';
@@ -52,10 +52,14 @@ import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, ap
 import { buildMetroPlaces, setMetroCourt, updateMetro, releaseMetro, metroRide, metroMap, metroRoadMap, metroDirections } from './metro.js';
 import './veyra.js';
 import './kharuun.js';
+import './elyndra.js';
+import './chandra.js';
+import './habes.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
-import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode } from './zenith.js';
-import { openZenithGames } from './zenith-ui.js';
+import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint } from './zenith.js';
+import { createCommercialDressing, MARKET_X } from './zenith-commercial.js';
+import { openZenithGames, openZenithDirectory } from './zenith-ui.js';
 import { INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -67,6 +71,7 @@ import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
+import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
@@ -76,14 +81,14 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load: veyraOperations.load, unload: veyraOperations.unload,
+  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{zenithDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
     armCaps();
     veyraOperations.refresh();
   },
-  update(dt, cam) { updateSpace(dt); updateOrbitMarket(dt, cam); veyraOperations.update(); },
+  update(dt, cam) { updateSpace(dt); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
   chart: orbitChart, chartTitle: 'Space above Veyra', ambient: veyraOrbitAmbient,
 });
 
@@ -143,8 +148,19 @@ function buildVeyraOrbit() {
       uniform: id === 'patience' ? [0xb7a58a, 0xc4562a, 0x8a6a48] : null,
     });
     if (!pl) continue;
-    if (id === ZENITH_ID) { pl.contains=zenithContains; pl.folk=14; pl.spots.spawn=zenithPoint('arrival'); }
-    pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl); G.places.push(pl); addNamed(pl);
+    if (id === ZENITH_ID) {
+      pl.contains=zenithContains; pl.flightPath=zenithFlightPath; pl.folk=20; pl.spots.spawn=zenithPoint('arrival');
+      for(const x of MARKET_X)pl.lamps.push([c.pos.x+x,c.pos.y+7,c.pos.z+212,0xb66cff]);
+      for(const z of [25,85,145,205])pl.lamps.push([c.pos.x+125,c.pos.y+6,c.pos.z+z,0x35d9ef]);
+      for(const x of [-12,12])for(const z of [-60,-40,-13])pl.nodes.push([c.pos.x+x,c.pos.y+12,c.pos.z+z]);
+      for(const x of [-25,25])pl.lamps.push([c.pos.x+x,c.pos.y+17,c.pos.z-24,0xb66cff]);
+    }
+    pl.links = linkNodes(pl.nodes, pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl);
+    if(id===ZENITH_ID)ZENITH_SHOPS.forEach((shop,i)=>{
+      const q=pl.people[i],p=zenithKeeperPoint(shop);if(!q)return;
+      Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),merchant:shop.id,name:shop.keeper,job:'shop attendant',yaw:0,wait:0});
+    });
+    G.places.push(pl); addNamed(pl);
   }
 }
 const place = id => findPlace(G.places, id, G.zone);
@@ -181,7 +197,7 @@ G.api = {
   footing(q) { for (let i = 0; i < 9; i++) { const a = i * .785, d = i ? 1.6 : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = groundAt(x, q.y + .4, z); if (Math.abs(g - q.y + 1.1) < 2 && !solid(x, g + 1, z, .35, .8).length) return true; } return false; },
   placeAtPoint: (x, y, z) => placePlayer(x, y, z, P.yaw),
   playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
-  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
+  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); if(q.merchant)return G.api.shop(q.merchant); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
   descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
   skipped() { denT = 0; },
   arriveOrbit(v, target) {
@@ -231,6 +247,7 @@ const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.lis
 const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
+  if (changed) campaignFilm.cancel();
   if (changed) {
     if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); }
     clearZone();
@@ -252,11 +269,41 @@ function setZone(z) {
   audio.ambience(z);
 }
 function spawnAt(id, savedZone) {
+  campaignFilm.cancel();
   G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
 const reduceSceneMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const campaignFilm = createCampaignCinematics({
+  flags: () => G.flags, zone: () => G.zone, camera: () => cam, save,
+  canPlay: () => playing && P.alive && !G.frozen && !ui.isOpen() && !G.skip && !G.crossing && !prologue.active && ['foot','fly','drive'].includes(G.mode),
+  suspend() {
+    const state = { zone:G.zone, mode:G.mode, flags:G.flags, anchor:P.pos.clone(), frozen:G.frozen, safe:G.safe, locked:document.pointerLockElement === cv };
+    G.frozen = true; G.safe = true; releaseAll(); audio.pause(true); releaseCinematicPointer();
+    return state;
+  },
+  valid: s => playing && P.alive && G.zone === s.zone && G.mode === s.mode && G.flags === s.flags && !G.skip && !G.crossing && !prologue.active,
+  restore(s, reason) {
+    G.frozen = s.frozen; G.safe = s.safe;
+    releaseAll(); clearEdges(); audio.pause(false); wasOpen = false;
+    returnCinematicPointer((reason==='completed'||reason==='skipped') && s.locked && !ui.isOpen() && P.alive && G.zone===s.zone && G.mode===s.mode);
+  },
+  acceptRail(spec,s) {
+    // A first-person cockpit carries meshes on the gameplay camera. Keep
+    // the actual camera for that view as well as any unverified local rail.
+    if (!spec || (s.mode==='fly' && cam.near < .1)) return false;
+    const radius=s.mode==='foot'?180:s.mode==='drive'?260:orbitFor(s.zone)?850:450;
+    const from=V3(...spec.from),to=V3(...spec.to);
+    if (!allowedCinematicRail(spec,s.anchor,radius,(p,q)=>!solid(p.x,p.y,p.z,.35).length&&lineClear(p,q))) return false;
+    return lineClear(from,to);
+  },
+  show: config => ui.cinematic(config),
+});
+G.api.cinematic = {
+  register:campaignFilm.register, play:campaignFilm.play, seen:campaignFilm.seen, cancel:campaignFilm.cancel,
+  get activeId(){return campaignFilm.activeId;},
+};
 const updatePreludeFilm = dt => preludeFilm?.update(dt, cam.aspect, reduceSceneMotion.matches);
 const prologue = createPrologue({
   film(config) {
@@ -264,8 +311,13 @@ const prologue = createPrologue({
     G.mode = 'cine';
     G.frozen = false; // the film renders while ordinary scene simulation is paused
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
-    const cut = preludeFilm = makeBridgeFilm({ loadExterior: config.skipLabel === 'Skip briefing' ? acquireAsset : null });
-    const close = ui.cinematic({ ...config, onCue(page) { cut.cue(page); updatePreludeFilm(0); } });
+    const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
+    audio.music('off');
+    const close = ui.cinematic({ ...config, onCue(page) {
+      cut.cue(page); updatePreludeFilm(0);
+      // Original existing non-musical ambience, no score or added audio asset.
+      audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
+    } });
     return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {
@@ -353,9 +405,16 @@ function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart'
 
 // The Spindle cabin is a registered foot transit, not the flight crossing API.
 // An active craft travels as tether freight; condition is preserved and no reward is granted.
+let zenithDressing=null, zenithDetailTick=0;
+function updateZenithDressing(dt){
+  if(!zenithDressing)return;
+  if(G.mode!=='foot'||G.zone!=='space'||!zenithContains(P.pos)){zenithDressing.clear();return;}
+  if((zenithDetailTick-=dt)>0)return;zenithDetailTick=.35;zenithDressing.update(P.pos.clone().sub(caps.zenith.pos),true);
+}
 function initZenith() {
   const hub=place(ZENITH_ID), base=place('anchorage');
   if(!hub||!base)return;
+  zenithDressing=createCommercialDressing(hub.cap.group);
   const near=chooseZenithSurfaceNode(base,reachable(base),G.handles.filter(h=>h.zone==='city').map(h=>h.pos),p=>solid(p.x,p.y+1,p.z,.8,.9).length>0);
   if(!near) return;
   const lower=V3(...near);base.spots.zenith=lower;
@@ -376,10 +435,18 @@ function initZenith() {
   });
   lift('lowerLift','upperLift','Gallery lift: upper lounge');
   lift('upperLift','lowerLift','Gallery lift: lower promenade');
+  const boardRows=spindleMarketLayout().stalls;
+  for(const [i,x] of MARKET_X.entries())handle(V3(x,0,0).add(hub.cap.pos).add(V3(12,0,212)),'Read Spindle commodity prices',()=>openBoard(boardRows[i].who));
+  handle(zenithPoint('marketDirectory'),'Zenith directory and concourse routes',()=>openZenithDirectory());
+  handle(zenithPoint('galleryDirectory'),'Zenith directory and amenities',()=>openZenithDirectory());
+  handle(zenithPoint('fitting'),'Ship fitting, paint and shipyard',()=>G.api.hangar('paint'));
+  handle(zenithPoint('atelier').clone().add(V3(-7,0,0)),'Wardrobe and character equipment',()=>openChar({tab:'gear'}));
+  handle(zenithPoint('market4').clone().add(V3(-12,0,0)),'Vehicle ownership and respray registry',()=>G.api.hangar('garage'));
   for(const shop of ZENITH_SHOPS)handle(zenithPoint(shop.point),'Browse '+shop.name,()=>G.api.shop(shop.id));
   handle(zenithPoint('games'),'Circuit Garden and Twin Dials',()=>openZenithGames());
   handle(zenithPoint('dining').clone().add(V3(0,0,8)),'Play Undertow with the steward',()=>G.api.cards('zenith_steward',{name:'Zenith steward',skill:1}));
   handle(zenithPoint('sandbox'),'Development bench (isolated fixture)',()=>openZenithGames(true));
+  registerOrbitalResidence(hub,zenithPoint('suite').clone().add(V3(0,0,7)));
   handle(zenithPoint('suite'),'Rest in a private berth (70 cr)',()=>{
     if(P.hp>=P.maxHp)return ui.toast('You are already rested','info');
     if(!commerce.spend(70))return ui.toast('You need 70 credits','info');
@@ -475,6 +542,9 @@ function openMap() {
     : sp ? [...(chart?.places ?? []), ...destinations.map(d => { const jump = orbitJump(G.zone, d), at = (jump && d.celestial?.position) || d.point; return { id: d.id, name: d.name, x: at.x, z: at.z, y: at.y, layer: 'orbit', blurb: d.blurb, kind: 'place', p: at, skipRadius: d.skipRadius, heading: jump?.heading ?? d.heading, arrival: jump?.arrival, transferPlanet: jump ? d : undefined }; })]
     : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const far = prologue.active ? prologue.stage === 'chart' && sp && G.mode === 'fly' : surfaceChart ? false : sp ? G.mode === 'fly' : G.mode === 'foot' && !pl?.under && !pl?.floor; // no taxi comes down the stair
+  if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const [point,name] of [['marketGate','Spindle concourse entrance'],['marketCorner','Concourse east bend'],['marketTurn','Spindle Market promenade'],['galleryDirectory','Zenith gallery amenities'],['arrival','Spindle passenger cabin'],['lowerLift','Gallery lift'],['upperLift','Lower promenade lift'],['games','Entertainment lounge'],['sandbox','Development bench'],['suite','Private berth']]){
+    const p=zenithPoint(point);ps.push({id:'zenith:'+point,name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to this station amenity.'});
+  }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
     const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
   }
@@ -585,6 +655,7 @@ function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.l
 function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
 let wasOpen = false;
 export function step(dt) {
+  if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
   G.time += dt; G.dt = dt;
   if (preludeFilm) { updatePreludeFilm(dt); return; }
   const title = G.mode === 'title';
@@ -595,21 +666,23 @@ export function step(dt) {
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it; if (hit('act') && it?.f) { audio.sfx('ui'); const k = nearKind(it); if (k && !prologue.active) coachDid(k); it.f(); }
+    if (campaignFilm.active) return;
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     if (!prologue.active) updateDeadWeight(dt);
     updateCombat(dt);
     if (prologue.active) prologue.update(dt);
-    else { missions.update(dt); updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
+    else { missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
+  if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
   updateWeather(cam, P.vel, dt); updateFx(dt); farTick();
   const f = P.pos; lights.sun.target.position.set(Math.round(f.x), Math.round(f.y), Math.round(f.z)); relight(title ? 0 : dt);
-  for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on; }); } }
+  for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title) { hud(dt); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
 }
 // Sky, fog, exposure and the sun for the camera and the hour as they are now; photo mode calls it while the world is frozen
@@ -624,6 +697,10 @@ function relight(dt = 0) {
 }
 const sunC = new THREE.Color();
 function draw() { renderer.info.reset();
+  if (campaignFilm.active) {
+    const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);
+    if (shot) { renderer.render(scene,shot); return; }
+  }
   if (preludeFilm) {
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
     const exposure = renderer.toneMappingExposure;
@@ -636,11 +713,12 @@ function draw() { renderer.info.reset();
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
-  requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden) return;
-  if (!G.frozen) step(dt); draw();
-  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
+  requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden || ui.covered()) return; // the workbench is opaque and draws its own scene
+  if (!G.frozen || campaignFilm.active) step(dt); draw();
+  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6 && !campaignFilm.active) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
 }
 function begin(fresh, n, withPrologue = false) {
+  campaignFilm.cancel();
   releaseApronTransit();
   slot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
   disk.setLast(slot); disk.keep(slot);

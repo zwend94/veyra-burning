@@ -10,7 +10,7 @@ import { icon } from './icons.js';
 import * as R from './rpg.js';
 import * as E from './economy.js';
 import * as C from './commerce.js';
-import { merchant } from './merchants.js';
+import { merchantRecipes, merchant } from './merchants.js';
 
 export const SPECS = { general: 'General store', outfitter: 'Outfitter', medical: 'Medical supplies', food: 'Food and drink', blade: 'Stillblade parts', workshop: 'Workshop', salvage: 'Salvage dealer', commodity: 'Commodity exchange', mechanic: 'Ship mechanic', dealer: 'Ship dealer', boutique: 'Boutique', artifact: 'Artifacts', underground: 'Back-room trade', orbital: 'Orbital outlet' };
 const FACTION = { kindling: 'Kindling', dominion: 'Dominion', syndicate: 'Syndicate', traders: 'Free traders' };
@@ -42,7 +42,7 @@ export function openShop(mid, tab) {
   const m = merchant(mid); if (!m) return null;
   if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
-  const goods = !!m.goods, bench = () => Object.values(R.RECIPES).filter(r => r.at === m.who), serves = k => m.services?.includes(k);
+  const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
   const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
   const v = { sel: null, n: 1, filter: 'all', msg: '', bad: false };
   let sh = null;

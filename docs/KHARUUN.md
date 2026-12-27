@@ -2,7 +2,7 @@
 
 A desert frontier world, reached from Veyra through the existing skip-drive/orbit mechanic. Inspired by the environmental atmosphere of Tatooine, the wilderness exploration of Red Dead Redemption 2, the faction-driven storytelling of Fallout: New Vegas and the planetary discovery of No Man's Sky — nothing copied, all names and places original. Unlike Veyra, Kharuun is a horizontally expansive, predominantly ground-based open world: no stacked districts, no underground level network.
 
-This document is the planetary design for all six regions and the five-act campaign. Ashwater with Act 1 and Verdant Wells with Act 2 are on main. The independent Forgotten Reach checkpoint adds the third playable region and Act 3, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
+This document is the planetary design for all six regions and the five-act campaign. Ashwater with Act 1 and Verdant Wells with Act 2 are on main. Forgotten Reach and Act 3 are merged in #66, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
 
 ## The six regions (provisional names)
 
@@ -25,7 +25,7 @@ A planet defined by water scarcity, caught between Dominion metering, Verdant We
 4. **Irongrave's ledger.** The scrapyard town holds the real accounting of who has been shorted and by how much; a reckoning, not necessarily a fight, with whoever has been skimming.
 5. **The Thirsting World.** The planet-wide consequence of every earlier choice: whether Kharuun's water is metered, brokered, or freed, and what that does to its standing with the Dominion and the Hush both — mirroring, at planetary scale, the standing/alignment systems Veyra's campaign already uses.
 
-Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`), and Act 3 is implemented in `khact3.js` on `feature/kharuun-regional-expansion`. Acts 4 and 5 are future work; do not claim that the desert sketch is a completed Glass Expanse or that a region outside the current terrain is built.
+Acts 1 and 2 have mission code (`khstory.js`, `khact2.js`), and Act 3 is implemented in `khact3.js` and merged with #66. Acts 4 and 5 are future work; do not claim that the desert sketch is a completed Glass Expanse or that a region outside the current terrain is built.
 
 ### Act 3 — What the Reach Remembers
 
@@ -57,3 +57,9 @@ In the playable local URL, use ordinary controls with a copied save after Act 2.
 ### Orbital follow-up: Copper Ledger
 
 The distinct orbital station and optional water-witness record connect Ashwater's closed account to an ordinary commercial ledger without modifying Act I–III progression. Two independent dispatches, public commerce, a sparse ore field and the merged #73 shared sky use the shared architecture. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station). Future Acts IV–V lore remains unchanged.
+
+Sundial Works extends the independent orbital economy with an ordered two-site civilian witness contract and a separate optional transit copy after Act III. It never changes the Reach's custody choice or evidence. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works).
+
+### Five-world campaign links (proposed, no implementation)
+
+The [galactic campaign design](GALACTIC_CAMPAIGNS.md#campaign-2-kharuun--who-controls-access-to-water) preserves the five-act sequence and provides the Act 4–5 outline and downstream consequences. Do not turn the Reach into a prerequisite for another world. Water settlement, consent and trade receipts can later seed a local delegation in The Convergence even if Valech is absent. No other world gains ownership of a water right through a copied record. #81 Sundial Works/Three Witnesses is merged on main `f9e8b50`; ordinary browser/device acceptance remains outstanding. The orbital receipt is optional evidence, not a replacement for regional Act 4–5.

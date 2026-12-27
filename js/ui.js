@@ -659,8 +659,18 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
+  button(nav, 'Cast and models', 'btn', models);
   button(nav, 'Credits', 'btn', credits);
   focusFirst(nav);
+}
+
+// The asset workbench over the title screen. It is a page of its own, so it never reads or writes a campaign save.
+function models() {
+  const s = sub('models', { label: 'Cast and models' });
+  s.back = () => remove(s);
+  const back = button(s.el, 'Back to the game', 'btn primary', () => s.back()); // before the frame, so Tab moves into it
+  const view = $('iframe', '', s.el); view.title = 'Cast and models'; view.src = 'asset-showroom.html?scene=cast';
+  back.focus({ preventScroll: true });
 }
 
 function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
@@ -686,7 +696,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
 
 // User-paced subtitles and dispatch actions: one control path for touch, keys
 // and gamepad, no waits or mandatory cinematic time.
-function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
+function cinematic({ title, intro, script, onCue, onEnd, skipLabel, onDismiss, escSkip = false }) {
   const s = open('cinematic', { label: title });
   const top = $('div', 'film-head', s.el);
   $('strong', '', top, title); $('span', '', top, intro);
@@ -694,10 +704,12 @@ function cinematic({ title, intro, script, onCue, onEnd, skipLabel }) {
   speech.setAttribute('aria-live', 'polite');
   const who = $('b', '', speech), line = $('p', '', speech);
   const controls = $('div', 'film-controls', box);
-  let index = 0;
-  const done = () => { if (remove(s)) onEnd(); };
-  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done(); else paint(); });
-  const skip = button(controls, skipLabel, 'btn small', done);
+  let index = 0, ending = false;
+  const done = reason => { ending = true; if (remove(s)) onEnd(reason); };
+  const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done('completed'); else paint(); });
+  const skip = button(controls, skipLabel, 'btn small', () => done('skipped'));
+  if (escSkip) s.back = () => done('skipped');
+  if (onDismiss) s.dispose = () => { if (!ending) onDismiss(); };
   s.advance = () => { if (document.activeElement !== skip) { next.click(); return true; } return false; };
   function paint() {
     const page = script[index];
@@ -764,4 +776,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), toast, bundle, radio, banner, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };

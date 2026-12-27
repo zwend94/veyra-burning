@@ -74,6 +74,9 @@ const { open } = require('./lib.cjs');
       const copper = G.places.find(p => p.zone === kharuun.orbit && p.id === 'copper-ledger');
       const chart = orbitFor(kharuun.orbit).chart().places;
       if (!copper?.pads.length || !chart.some(p=>p.id===copper.id&&p.arrival) || !chart.some(p=>p.id==='silent-hauler')) throw Error('Expanded Kharuun orbit is not registered');
+      const sundial=G.places.find(p=>p.zone===kharuun.orbit&&p.id==='sundial-works');
+      if(!sundial?.pads.length || !chart.some(p=>p.id===sundial.id&&p.arrival) ||
+         !['dustward-beacon','pale-derrick'].every(id=>chart.some(p=>p.id===id&&p.arrival&&p.heading)))throw Error('Sundial route is not registered');
       step(1/60);
       if (!VB.scene.getObjectByName('celestial:veyra')?.visible) throw Error('Shared sky did not show Veyra');
       G.veh.pos.copy(kharuun.center);

@@ -49,7 +49,7 @@ export function layout() {
 }
 
 // ---------------------------------------------------------------- in the game
-const F = { flat: true }, HULL = 0x8a8278, DARK = 0x3e3a38;
+const F = { flat: true }, HULL = 0x39354c, DARK = 0x151222;
 const box = (k, x, y, z, w, h, d, c, glow) => k.box(x, y, z, w, h, d, c, glow ? { glow } : F);
 let group = null, stock = null, sheetTex = null, canvas = null, shown = '', tick = 0;
 export const state = () => ({ shown, visible: !!group?.visible, signs: group ? group.userData.signs : [] });
@@ -60,7 +60,7 @@ function frame(L) {
   const deck = (x, y, z) => {
     solid(x, y - 2, z, 64, 4, 30, HULL); solid(x, y + 12, z - 14, 60, 24, 2, DARK);
     for (const sx of [-30, 30]) box(k, x + sx, y + 12, z + 13, 1.2, 24, 1.2, DARK);
-    box(k, x, y + 25, z, 66, 2, 32, 0x6a4432); box(k, x, y + 23.6, z + 16, 66, .8, .8, 0xffb060, 2); box(k, x, y + .2, z + 15, 64, .4, .6, 0x40c8d0, 2);
+    box(k, x, y + 25, z, 66, 2, 32, 0x242135); box(k, x, y + 23.6, z + 16, 66, .8, .8, 0xb66cff, 2); box(k, x, y + .2, z + 15, 64, .4, .6, 0x40c8d0, 2);
   };
   for (const s of L.stalls) deck(s.x, s.y, s.z);
   deck(L.daily.x, L.daily.y, L.daily.z);
@@ -106,8 +106,8 @@ function signMesh(L) {
 function paint(all) {
   const x = canvas.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
   all.forEach((lines, i) => {
-    const y = i * ROW; x.fillStyle = '#171018'; x.fillRect(0, y, WIDE, ROW); x.strokeStyle = '#ffb347'; x.lineWidth = 6; x.strokeRect(6, y + 6, WIDE - 12, ROW - 12);
-    lines.forEach((t, j) => { x.font = `600 ${j ? 38 : 54}px Saira Condensed, sans-serif`; x.fillStyle = j ? '#ffe9cf' : '#ffb347'; x.fillText(t, WIDE / 2, y + 46 + j * 54, WIDE - 40); });
+    const y = i * ROW; x.fillStyle = '#171018'; x.fillRect(0, y, WIDE, ROW); x.strokeStyle = '#b66cff'; x.lineWidth = 6; x.strokeRect(6, y + 6, WIDE - 12, ROW - 12);
+    lines.forEach((t, j) => { x.font = `600 ${j ? 38 : 54}px Saira Condensed, sans-serif`; x.fillStyle = j ? '#edeaf7' : '#b66cff'; x.fillText(t, WIDE / 2, y + 46 + j * 54, WIDE - 40); });
   });
   sheetTex.needsUpdate = true;
 }
@@ -120,13 +120,13 @@ function redraw() {
   const all = [...rows.map(signLines), ['Today\'s stock', E.GOODS[today.good].name, 'Changes at midnight UTC']];
   group.userData.signs = all; paint(all);
 }
-async function openBoard(who) {
+export async function openBoard(who) {
   const { $, openSheet } = await import('./sheet.js');
   const sh = openSheet({ title: 'Spindle market board', show: () => draw() }); if (!sh) return;
   const body = $('div', 'body', sh.box); body.style.flex = '1';
   function draw() {
     sh.redraw(body, () => {
-      sh.sub.textContent = 'Today\'s prices, buy / sell. Trade at the market itself.';
+      sh.sub.textContent = 'Today\'s prices, buy / sell. Trade commodities at the original markets. Zenith retail shops have separate stock.';
       $('p', 'note', body, `Today on display: ${E.GOODS[daily(dayKey()).good].name}.`);
       const list = $('div', 'list', body);
       for (const r of board(G.flags).sort((a, b) => (b.who === who) - (a.who === who))) {

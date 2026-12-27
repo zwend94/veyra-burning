@@ -1,6 +1,7 @@
 // Real authored meshes, dock / map registry, merchant transactions, local game
 // rules and save compatibility. Browser walking/input remains an acceptance gate.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const noop=()=>{};
@@ -8,12 +9,12 @@ const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3}=await import('../js/core.js');
-const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed}=await import('../js/zenith.js');
+const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed,zenithFlightPath,zenithKeeperPoint}=await import('../js/zenith.js');
 const {caps,CAPS,buildSpace}=await import('../js/space.js');
-const {groundAt,solid,lineClear,addProvider}=await import('../js/world.js');
+const {groundAt,solid,lineClear,addProvider,moveBody}=await import('../js/world.js');
 const {registerOrbit,savedPlace}=await import('../js/universe.js');
 const {makeDockPlace,dockDecision,chartFacility}=await import('../js/orbit-facilities.js');
-const {merchant}=await import('../js/merchants.js');
+const {merchant,merchantRecipes}=await import('../js/merchants.js');
 const {newGarden,gardenAI,gardenMove,newDials,dialMove,settleWin}=await import('../js/zenith-games.js');
 const {newSandbox,sandboxAction,sandboxView,simulatorMove}=await import('../js/zenith-sandbox.js');
 const {newGame,turn,legalMoves,view,aiMove,play}=await import('../js/cards.js');
@@ -32,8 +33,19 @@ let draws=0,tris=0;authored.fore.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geom
 assert.ok(draws<=8&&tris<=12000,JSON.stringify({draws,tris}));
 console.log(JSON.stringify({zenithLocalDraws:draws,zenithLocalTriangles:tris,colliders:authored.boxes.length}));
 buildSpace();
+const {initOrbitMarket,layout}=await import('../js/orbitmarket.js');G.handles=[];initOrbitMarket();
+const {MARKET_PATH,MARKET_X,MARKET_SHOPS,COMMERCIAL_MODELS,createCommercialDressing}=await import('../js/zenith-commercial.js');
 const z=caps.zenith,pl=makeDockPlace('space','zenith',z,CAPS.zenith);
 assert.ok(z.alive&&pl.pads.length>=2&&dockDecision(pl,{zone:'space'}).ok);
+// Actual stock player autopilot uses a centripetal Catmull-Rom curve.
+const {THREE:TH}=await import('../js/core.js');
+for(const depart of [true,false]){
+  const v={pos:depart?pl.pads[0].clone().add(V3(0,2,0)):V3(ZENITH_POS[0]+30,ZENITH_POS[1]+13,ZENITH_POS[2]+418),D:{rest:2}};
+  const cv=new TH.CatmullRomCurve3(zenithFlightPath(v,pl,depart),false,'centripetal');
+  for(let i=0;i<=400;i++){const p=cv.getPoint(i/400);if(p.z>ZENITH_POS[2]+165&&p.z<ZENITH_POS[2]+235){
+    assert.ok(p.y>ZENITH_POS[1]+34,JSON.stringify({depart,p}));assert.equal(solid(p.x,p.y,p.z,4).length,0);
+  }}
+}
 assert.ok(chartFacility('zenith',z,CAPS.zenith).arrival.z>pl.mouth.z);
 assert.equal(savedPlace([pl],'zenith','space'),pl);assert.equal(savedPlace([pl],'zenith','city'),undefined);
 const route=(points,y)=>{for(let i=0;i<points.length;i++){
@@ -43,6 +55,14 @@ const route=(points,y)=>{for(let i=0;i<points.length;i++){
   assert.equal(solid(q.x,q.y+1,q.z,.4,.8).length,0,JSON.stringify(q));
   if(i) {const a=points[i-1],p=V3(ZENITH_POS[0]+a[0],q.y+1,ZENITH_POS[2]+a[1]);assert.ok(lineClear(p,q.clone().add(V3(0,1,0))),JSON.stringify([p,q]));}
 }};
+route([[0,-70],[0,-17],[39,-17]],0);
+route(MARKET_PATH,0);
+// Drive the actual collision controller over the entire concourse in both directions.
+function walk(path){const w=(n)=>V3(ZENITH_POS[0]+n[0],ZENITH_POS[1],ZENITH_POS[2]+n[1]);const body={p:w(path[0]),v:V3(),w:.35,h:1.8,ground:true}; for(const n of path.slice(1)){const target=w(n);for(let step=0;body.p.distanceTo(target)>.15&&step<1800;step++){const d=target.clone().sub(body.p);body.v.copy(d).normalize().multiplyScalar(Math.min(5,d.length()/.05));body.v.y=-.2;moveBody(body,.05);assert.ok(Math.abs(body.p.y-target.y)<.02,'walk fell or climbed');}assert.ok(body.p.distanceTo(target)<.16,JSON.stringify({n,at:body.p}));}}
+walk(MARKET_PATH);walk([...MARKET_PATH].reverse());
+for(const [i,x] of MARKET_X.entries()){const s=layout().stalls[i];assert.equal(s.x,ZENITH_POS[0]+x);assert.equal(s.y,ZENITH_POS[1]);assert.equal(s.z,ZENITH_POS[2]+190);route([[x,215],[x,212],[x+12,212],[x+12,190]],0);}
+// Edge barriers prevent falls at the exposed concourse.
+for(const [x,z] of [[134,55],[-420,215],[0,224],[40,205],[-355.5,190]])assert.ok(solid(ZENITH_POS[0]+x,ZENITH_POS[1]+1.4,ZENITH_POS[2]+z,.4,.7).length,JSON.stringify({x,z}));
 route([[0,54],[0,30],[0,10],[0,-10],[0,-65],[0,-70]],0);
 route([[0,-65],[35,-65]],0);
 route([[35,-65],[12,-65],[0,-65],[0,-55],[-12,-55],[-12,-40],[-30,-40]],12);
@@ -73,3 +93,69 @@ const beforeBuy=G.credits,line=C.listing('s_zenith_provisions').find(q=>q.id==='
 assert.ok(line.ok&&C.buy('s_zenith_provisions',line.key).ok);assert.equal(G.credits,beforeBuy-line.price);
 const save=upgrade({v:2,story:8,credits:G.credits,flags:G.flags,last:'zenith',lastZone:'space'},VEH);assert.equal(save.flags.granted['zenith-garden'],1);assert.equal(save.last,'zenith');assert.equal(save.lastZone,'space');
 console.log('Zenith geometry, scoped docking and saves, walking route supports, shops, original games and fixture isolation passed');
+
+const {createAssetLibrary}=await import('../js/asset-library.js');
+const {THREE}=await import('../js/core.js');
+const lib=createAssetLibrary({...(process.env.VB_ZENITH_ASSET_ROOT?{root:new URL(process.env.VB_ZENITH_ASSET_ROOT)}:{}),fetcher:async url=>{const b=await readFile(url);return {ok:true,text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};}});
+const manifest=await lib.listing();assert.ok(COMMERCIAL_MODELS.every(m=>!m.id||manifest.some(a=>a.id===m.id)));
+let acquired=0,released=0,drawBudget=0;const used=new Set();const visualRoot=new THREE.Group();
+const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.get(id);acquired++;used.add(id);drawBudget+=l.draws;return {...l,release(){released++;drawBudget-=l.draws;l.release();}};});
+// Await actual model attachment instead of assuming 40ms of CPU/IO time.
+const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
+const ids=new Set(manifest.map(a=>a.id));
+for(const pt of [V3(31,13,-17),V3(-31,13,-17),V3(MARKET_X[0],0,212),V3(MARKET_X[5],0,212),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
+  dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
+}
+dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
+if(manifest.some(a=>a.id==='zenith-retail-counter'))for(const id of ['zenith-retail-counter','zenith-restaurant-bar','zenith-dining-booth','zenith-berth-suite','zenith-game-console','zenith-gallery-gate','zenith-concourse-barrier'])assert.ok(used.has(id),'preferred GLB not loaded '+id);
+let resolve;const lateRoot=new THREE.Group();const late=createCommercialDressing(lateRoot,()=>new Promise(r=>resolve=r));
+late.update(V3(MARKET_X[0],0,212),true);await Promise.resolve();late.clear();
+let dropped=0;resolve({scene:new THREE.Group(),release:()=>dropped++});await settle(()=>dropped===1);assert.equal(dropped,1);assert.equal(lateRoot.children.length,0);
+for(const m of MARKET_SHOPS){const d=merchant(m.id);assert.equal(d.place,'zenith');assert.ok(C.listing(m.id).every(q=>q.key));}
+console.log(JSON.stringify({connectedShops:MARKET_SHOPS.length,realAssetLeases:acquired,released}));
+
+const H=await import('../js/safehouse.js');
+G.credits=7000;G.heat=0;const oldHomes=H.homes().own.slice();
+assert.ok(H.buyResidence('zenith'));assert.ok(H.owned('zenith'));assert.equal(G.credits,800);
+assert.equal(H.buyResidence('zenith'),false);assert.equal(G.credits,800);
+assert.deepEqual(H.homes().own,[...oldHomes,'zenith']);
+const propertySave=upgrade({v:2,story:8,credits:G.credits,flags:G.flags,last:'zenith',lastZone:'space'},VEH);
+assert.ok(propertySave.flags.homes.own.includes('zenith'));assert.equal(propertySave.last,'zenith');
+
+const {newSim,simStep,recordSim,SIM_COURSES,cleanSimRecords}=await import('../js/zenith-sim.js');
+const records={},practice={};for(const kind of Object.keys(SIM_COURSES)){
+  const run=newSim(kind);const gates=SIM_COURSES[kind].gates;
+  while(!run.done){const [x,y]=gates[run.at];simStep(run,.05,{steer:Math.max(-1,Math.min(1,(x-run.x)*10)),pitch:Math.max(-1,Math.min(1,(y-run.y)*10))});}
+  assert.equal(run.hits,8);assert.ok(recordSim(records,run));assert.equal(recordSim(records,run),false);assert.ok(recordSim(practice,run));
+}
+assert.deepEqual(records,practice);assert.notEqual(records.zenithSim,practice.zenithSim);
+assert.equal(cleanSimRecords({flight:{score:0,hits:8}}).flight,undefined);
+G.flags.zenithSim=records.zenithSim;
+const simSave=upgrade({v:2,story:8,credits:G.credits,flags:G.flags,last:'zenith',lastZone:'space'},VEH);
+assert.deepEqual(simSave.flags.zenithSim,records.zenithSim);
+
+const {newTargetDrill,targetTick,targetPress}=await import('../js/zenith-sim.js');
+const trial=newTargetDrill(99);trial.started=true;
+for(const key of trial.order){targetTick(trial,.15);assert.ok(targetPress(trial,key));}
+assert.ok(trial.done&&trial.hits===10&&recordSim(practice,trial));assert.equal(records.zenithSim.targets,undefined);
+assert.equal(settleWin('targets',true,true,()=>{throw Error('sandbox grant')},()=>{throw Error('sandbox save')}),'');
+let simPay=0;assert.match(settleWin('flight',true,false,C.grant,()=>simPay++),/60 cr/);assert.equal(simPay,1);
+assert.match(settleWin('flight',true,false,C.grant,()=>simPay++),/already/);assert.equal(simPay,1);
+
+const {craft}=await import('../js/rpg.js');
+const workshop=merchant('s_zenith_market_workshop');assert.ok(merchantRecipes(workshop).some(r=>r.id==='press_plate'));
+G.cargo.scrap=4;const beforeCraft=G.credits;assert.ok(craft('press_plate',workshop.mul).ok);
+assert.equal(G.cargo.scrap,undefined);assert.equal(G.cargo.plating,1);assert.equal(G.credits,beforeCraft-Math.ceil(20*workshop.mul));
+assert.equal(sandboxView(a).relationship,'ally');assert.equal(sandboxView(a).companionFixture,'kept');assert.equal(sandboxView(b).companionFixture,null);
+
+assert.equal(groundAt(ZENITH_POS[0],ZENITH_POS[1]+12.5,ZENITH_POS[2],.1),ZENITH_POS[1]);
+assert.ok(solid(ZENITH_POS[0]+8,ZENITH_POS[1]+13.5,ZENITH_POS[2],.3,.6).length);
+
+for(const shop of ZENITH_SHOPS){const p=zenithKeeperPoint(shop);assert.equal(groundAt(p.x,p.y+.5,p.z,.2),p.y);assert.equal(solid(p.x,p.y+1,p.z,.4,.8).length,0,'keeper '+shop.id);}
+
+const Cars=await import('../js/garage.js');G.credits=5000;G.heat=0;
+const price=Cars.carBuyPrice(0);assert.ok(Cars.buyCar(0));assert.equal(G.credits,5000-price);
+assert.ok(Cars.buyCar(1));const cash=G.credits;assert.equal(Cars.buyCar(2),false);assert.equal(G.credits,cash);
+const carSave=upgrade({v:2,story:8,credits:G.credits,flags:G.flags,last:'zenith',lastZone:'space'},VEH);assert.equal(carSave.flags.garage.cars.length,2);
+assert.equal(Cars.callCar(),false,'no vehicle recall into orbit');
+assert.ok(sandboxAction(a,'vehicle'));assert.equal(sandboxView(a).cars,1);assert.equal(sandboxView(b).cars,0);

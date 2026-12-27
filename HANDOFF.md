@@ -1,5 +1,61 @@
 # Veyra release and development handoff
 
+## Mobile flight controls: taller throttle, Roll and Flip on the right
+
+Branch `fix/mobile-flight-throttle-right-maneuvers` from main `0d1215b`, own PR, no merge or deploy without the owner's word. CSS only. Browser job `tests/mobile-flight-layout.cjs` extended but not run here (no browser); see `QA_REPORT.md`.
+
+## Conditional external asset integration
+
+Owner approved external PRs only when ready. #89 original landmark library and #88 Kharuun/orbit dressing independently verified in combined five-world runtime 53/53; final integration recorded in QA, no hardware pass. #78 Dominion Quarter explicitly remains WIP with asset slots not matching #89's IDs and outstanding test/reconciliation; no merge. Hourly branch #91 must reconcile latest main before Hour 2. Vercel rate-limited; do not deploy intermediate revisions.
+
+## Five-world narrative integration and overnight program
+
+Owner-approved #90 earned optional mission cues integrated after #87; all five worlds, existing shared systems and Format-2 save preserved. 52/52 combined deterministic checks, exact evidence in QA. Separate overnight branch `overnight/five-planet-immersion` will maintain `docs/OVERNIGHT_IMMERSION_LEDGER.md`, with one primary worker/cycle and 12-hour stop condition. External #78 metropolitan and #88/#89 asset branches remain separately owned and unmerged; avoid overlapping them. No Convergence runtime implementation, no browser/hardware pass or production deployment implied.
+
+## Five actual planetary registrations and optional cinematics
+
+Owner-approved #83, #86, #84 and #85 integrated in order, #87 approved for the combined release. All five worlds' existing local campaign and shared travel registrations now coexist; 50/50 deterministic suite passed and added 20 directed jump route/Format-2 tests. Cinematic core is independent from mission advancement; the narrative cue content worker remains separate until tested against this exact main. #78 external Dominion Quarter remains draft and conflicted; do not duplicate its geometry. See QA for unverified physical/browser/device gates. Production remains subject to Vercel rate limit, not equivalent to main.
+
+## Galactic narrative and earned campaign scenes
+
+Independent `feature/galactic-mission-narrative`, stacked onto exact cinematic infrastructure #87 head `748b8f6` (based on merged Chandra `07cf3e0`). [Master narrative audit and scene matrix](docs/GALACTIC_NARRATIVE_CINEMATICS.md) documents three movements, the approved Valech continuity, original musical direction, existing Veyra/City Beneath/faction/companion/orbit and Kharuun Acts I–III scenes, plus implementation-ready future campaign links. **69 earned optional cues** are wired to actual safe NPC and settled dispatch dialogs. Access is local, validated by existing committed choices; play/skip is presentation only. Two Veyra–Kharuun comparison scenes require actual existing local receipts and protect private material. No new campaign state, reward, mandatory cutscene or Convergence code. Full combined deterministic 49/49 on `99d6a46` tree, source flags and earnings checked, physical/browser acceptance remains outstanding. Retarget/reconcile after foundation merges and after any other concurrent planet integrations; do not duplicate #87 or weaken tests. No merge/deploy by this branch.
+
+## Campaign cinematic infrastructure
+
+Separate branch feature/campaign-cinematic-infrastructure: reusable opt-in cue registry, native captions/skip, bounded safe live-zone camera, motion/accessibility and checkpoint/input restoration. Optional format-2 presentation history only. Narrative lead independently owns cue content and mission hooks. [API and exact verification](docs/CAMPAIGN_CINEMATICS.md). Historical prologue untouched. Frozen #87 is reconciled to main `07cf3e0`; final 47/47 Tier 1 passed (78.886s), including asynchronous pointer capture recovery. The remaining browser/device and authored cue checks are documented; root owns reconciliation with later parallel branches. No merge/deploy.
+
+## Five-world galactic narrative and roadmap integration
+
+Owner-approved independent `feature/galactic-campaign-integration`, based on merged `f9e8b50`. **Documentation only**, no game changes, merges or deployment authorized by this workstream. [Preserved owner amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) authorizes milestone 10A/B/C parallel local planets; [galactic lore](docs/lore/GALACTIC.md) and [six-campaign outlines/matrix](docs/GALACTIC_CAMPAIGNS.md) distinguish established Veyra/Kharuun facts, worker proposals and future cross-campaign contract. The Convergence has a proposed five-act design, five durable political resolutions and explicit neutral/withheld/old-save fallbacks, **no implementation**. Keep each local campaign independent and every open Hush mystery open. No release acceptance implied. The following release and workstream checkpoints are historical; production last verified at `939ac7d`, later rate-limited. Dedicated local workers `feature/elyndra-development`, `feature/chandra-development`, `feature/habes-development` must reconcile precise IDs, local choice/completion keys, proposed names, shared imports and save tests with this plan; they can continue independently and merge only when authorized. Prioritize local playable vertical slices, Kharuun Acts 4–5/remaining regions, shared travel and state validation, then full planetary completion and finally authorized Convergence implementation.
+
+## Chandra civic planet
+
+Owner-authorized independent fourth-planet branch `feature/chandra-development`, reconciled with main `f9e8b50`. Playable Votive Capital, independent political acts, shared transport/commerce/save interfaces, Parallax diplomatic orbit. [Chandra design, evidence and open scope](docs/CHANDRA.md). Canon reconciliation remains with parallel lead; no Hush reveal, merge, or deploy. Browser and physical budgets are pending.
+
+## Elyndra development (milestone 10, parallel owner authorization)
+
+`feature/elyndra-development`, reconciled to `f9e8b50` (merged #79–82). Six registered, physically built locations, two dockable orbit facilities, compact four-act charter and six distinct field studies, peaceful orbital research, public ferry, dry ground vehicle, merchants, daily surveys, residence and optional field companion. [Scope, state, lore and remaining gates](docs/ELYNDRA.md). Prior world campaigns unchanged; no merge/deploy permission. Shared changes: one main registration import, optional generic landing restriction and peaceful orbital-operation configuration, Elyndra format-2 cleanup and suite registration. Hush mysteries preserved.
+
+## Library models in Kharuun and both orbits
+
+Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
+
+## Approved four-PR release checkpoint (#79–#82)
+
+Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.
+
+## Cinematic Phase II
+
+Separate branch `feature/cinematic-prologue-phase-2`, reconciled to main `efb7078` (changelog-only after verified code `329573b5`). Actual Measured Horizon capital, bridge shell/dressing, both animated cast and private return assets are wired into the opening/closing render-only scenes, with atomic fallback and lease teardown. New orbital reveal, camera rails, evidence close-ups and Kharuun flagship arrival preserve the eased gameplay tutorial, single Begin story entry, mobile controls and save checkpoints. [Cinematic handoff](docs/PROLOGUE_HANDOFF.md) and QA_REPORT.md contain observed evidence and browser/device gaps. No merge or deploy.
+
+## Kharuun orbit completion follow-up
+
+Independent owner-directed branch `feature/kharuun-orbital-completion` from `d2f7a7c`, reconciled with `329573b` (#77 asset loader; also includes #70/#74/#75/#76). New public Sundial Works facility, real merchant, two mapped civilian survey beacons, ordered persistent Three Witnesses contract, optional closed Act III transit copy, and three existing shared asset IDs with native fallbacks. No shared engine or ground campaign changes and no merge/deploy authorization. See [orbit content](docs/FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works) and QA_REPORT.md; hardware/browser acceptance and additional bespoke environments remain open.
+
+## Zenith Crown of Commerce continuation
+
+Owner-authorized `feature/zenith-exchange-commercial-interiors` from main d2f7a7c, reconciled with efb7078 (#77 asset budget and changelog), preserving merged #75 and asset library #70. The existing six canopy decks at the Spindle are physically connected to Zenith, with real merchant counters, commodity information boards, covered retail route, original atrium/crown, distinct interior furnishings and shared asset-loader reuse. Added real property and city-aircar dealership ownership, arcade simulators and reflex drill, eleven actual merchant keepers, explicit-state sandbox adapters and station-specific flight clearance. Optional #79 modular visuals validated against its exact asset tree with #70 fallback. Final combined deterministic suite 45/45 passed. See [activity matrix and exact acceptance](docs/ZENITH_EXCHANGE.md). This branch is not authorized to merge/deploy.
+
 ## Asset load budget verification (#77)
 
 Separate draft reconciled with main `d2f7a7c`. Loader budgets and fallback behavior unchanged from the PR, final reconciled deterministic suite 45/45; renderless reproduction isolates the prologue escort retry/pointer-lock timing path without hiding the original assertion. Browser repeats and hardware remain outstanding. See [QA_REPORT.md](QA_REPORT.md#asset-load-budget-77-integration-2026-12-27). Station and metropolis model supply must use separate registry modules and branches; no merge/deploy without owner approval.
@@ -14,7 +70,7 @@ Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit);
 
 ## Zenith Exchange independent foundation
 
-Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, draft-only, no merge/deploy permission. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
+Owner-requested canonical Spindle destination and reusable RPG sandbox. Branch `feature/zenith-exchange` from `fc660f0`, reconciled to main `8db5359`, merged in #75 at ec84548; historical foundation. [Location, playable features, isolation contract and remaining scope](docs/ZENITH_EXCHANGE.md). Preserve the old Spindle's price board/traffic, normal saves and all other release work; do not merge Galactic Noir or Kharuun expansion here. Browser/hardware acceptance and unfinished station amenities remain explicit.
 ## Kharuun orbital expansion release (#74)
 
 Owner approved #74 and #72; combined main `939ac7d`, Vercel production `dpl_B9uw2sY6rPcjFJAV1cguzeEXWbrh` READY with HTTP 200. Earlier branch statuses are historical. Browser and hardware acceptance remain outstanding.
@@ -186,3 +242,17 @@ After the gate, create `tests/ground.cjs` using ordinary driving/walking input: 
 ### Mobile UX refinement checkpoint (separate branch)
 
 `fix/mobile-ux-refinement` from `fd85fee` contains UI/input/settings and test-harness changes only. No campaign-system, rendering asset or graphics-pipeline changes. See the mobile UX entry in [QA_REPORT.md](QA_REPORT.md) for the 40/40 deterministic result and exact remaining browser/hardware checks. The old direct New game button is intentionally removed; tests that need Halden use the real Begin story then explicit skip path. The cinematic Phase II worker is independent; preserve the sole entry and pause/skip/checkpoint contracts when integrating. No merge or deployment authorized.
+
+## Independent modular asset supply (Zenith and metro)
+
+Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merged #77 plus the owner’s changelog-only update). Eleven actual original GLBs with compact profile, sources, measured bounds and credits; three isolated walkable showroom demonstrations and deterministic tests. [Exact IDs, dimensions, collision and integration examples](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md). Zenith/urban gameplay remains under its respective workers; adopt these IDs after merging or stacking the asset dependency, retain fallbacks, keep scene collision and release logic unchanged. No merge/deploy authorized. Browser/hardware acceptance outstanding.
+
+## Independent Habes checkpoint
+
+Branch `feature/habes-development` from efb7078, reconciled f9e8b50 (#79–82). See [Habes handoff](docs/HABES.md) for five landing places, public bypass, three-act political campaign, civic consequences and shared residence registration API. Core dependency is the existing registry; `registerResidence` and `visitRegisteredResidence` are additive shared hooks coordinated with peer planetary workers; no save format increment. Browser/device acceptance remains outstanding. No merge or deployment authorized.
+
+Habes continuation: the original #85 checkpoint gained independent service-trust mediation, separate persistent liaison choice, daily public dispatch, additional staffed interior/property services and the Amber Sill public manifest activity. See the second checkpoint in docs/HABES.md. The original Crown ending and shared Format-2 fields remain compatible; browser/device gates still outstanding.
+
+## Metropolitan landmark kit
+
+Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
