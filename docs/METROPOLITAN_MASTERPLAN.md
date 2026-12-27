@@ -75,3 +75,22 @@ The actual current road proposal lengths sum to 9,622 m, excluding the 2,485 m C
 The existing Glassway Terrace is now authored relative to its published (1920, 48, 0) anchor in `js/glassway-layout.js`. The roadway and navigation, collision boxes, facade placement, hatch, two supper lamps, parking, merchant map registration and all map paths consume that anchor or the existing surveyed road endpoints. The existing merchant's distinct legacy marker altitude is retained (no navigation behavior change). The surveyed north/south segment is still explicitly keyed to its existing ±640 m limits; a proposed shorter compact segment, rotation, Exchange neighborhood, district anchor registry, transport portals/parked poses and Footings migration remain separate work. **No geometry has moved.**
 
 `node tests/metro-anchor-equivalence.mjs` compared the original 22ab763 source with the refactor: exact matching SHA-256 of all collision boxes, navigation/map metadata, merchant spot, ramp, road points and half-widths, five player paths and 5,661 sampled support/ramp/near positions; byte-identical mesh attributes for all four unstarted/ready/docks/market appearances. The existing focused surface/network/map/save suite passed; no baseline was overwritten. This proves the old layout is preserved, not that compact parcels have been cleared or a relocated city accepted. Proceed only with a separately surveyed and verified neighboring pair; rendered before/after views and actual old-save migration still gate relocation.
+
+### Second implementation checkpoint — preserve the skyline; survey vertical links
+
+The procedural city previously reserved whole cells directly from live `DISTRICTS` coordinates. Moving a district would therefore silently remove all new-cell seeded towers and regenerate old-cell towers. The runtime now reads 17 explicit **legacy** reservations in `js/city-reservations.js` (12 district anchors, Silt/Deeps and three Dominion cells). All 17 remain excluded exactly as before. Newly proposed parcels remain unreserved and untouched until individual collision/flight/footprint approval. Existing city cache, geometry/collision/facade/ad/hologram descriptor hashes, mobile rebuild and unloading pass unchanged; the reconciled #115 static-buffer, adaptation, title stream and GPU-fence checks also pass. No old reservation is released and no new one added.
+
+The survey now quantifies the nominal 240 m parcel seam (not a surveyed vehicle path) against the existing road generator's 15% maximum grade:
+
+| Proposed link | Nominal rise / edge gap | Minimum horizontal run |
+|---|---:|---:|
+| Halden–Court | 180 / 80 m | 1,200 m |
+| Halden–Collegium | 120 / 408 m | 800 m |
+| Anchorage–Glass | 30 / 80 m | 200 m |
+| Collegium–Anchorage | 90 / 408 m | 600 m |
+| Foundry–Court | 420 / 113 m | 2,800 m |
+| Glass–Concord | 120 / 80 m | 800 m |
+| Collegium–Concord | 60 / 80 m | 400 m |
+| Anchorage–Legation | 150 / 80 m | 1,000 m |
+
+All eight direct seams exceed the accepted grade. Start with the **Anchorage–Glass** close-height pair: a grade-controlled inhabited boulevard extending at least 200 m into the two parcels, plus level pedestrian frontage and existing parking. Larger altitude differences require switchbacks inside inhabited blocks, lift/tram interchange, and verified ground routes; a straight steep bridge is not an accepted replacement. Before relocating a district, reserve or precisely clear only surveyed footprints, preserve its existing low/high landing approaches, and test the old-save/parking/mission transforms. The actual Court top is y261, Dominion plan envelope y307, and surrounding retained seeded rooftops reach y455. A visually dominant civic crown/sightline requires a separate confirmed flight corridor/LOD survey; **no crown or relocated geometry has been built**.

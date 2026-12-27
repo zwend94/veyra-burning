@@ -6,8 +6,9 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const noop=()=>{};
 const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
-const {DISTRICTS}=await import('../js/districts.js');
-const {BLOCK,METRO_CELLS,DECK}=await import('../js/metro-plan.js');
+const {DISTRICTS,buildDistrict}=await import('../js/districts.js');
+const {BLOCK,METRO_CELLS,DECK,METRO_PLACES,parts}=await import('../js/metro-plan.js');
+const {CITY_RESERVED_CELLS,cityCellReserved}=await import('../js/city-reservations.js');
 const {SURFACE_ROAD_PROPOSALS}=await import('../js/surface-road-plan.js');
 const {chunk,releaseCityChunks}=await import('../js/city.js');
 const target=Object.freeze({
@@ -39,5 +40,18 @@ const ring=[];for(let x=-9;x<=-2;x++)for(let z=-8;z<=-1;z++){
 ring.sort((a,b)=>b.maxRoof-a.maxRoof);
 const occupied=[...new Set(cells.filter(r=>r.nominalEnvelopeIntersections).map(r=>r.proposed.join(',')))];
 const relations=[['halden','court'],['halden','collegium'],['anchorage','glass'],['collegium','anchorage'],['foundry','court']].map(([a,b])=>({a,b,old:distance(a,b,k=>current.get(k)),proposed:distance(a,b,k=>target[k])}));
-console.log(JSON.stringify({scope:'survey only; no geometry moved',central:{BLOCK,DECK},principalBbox:{old:bbox(k=>current.get(k)),proposed:bbox(k=>target[k])},existingProposedRoadMetres:SURFACE_ROAD_PROPOSALS.reduce((n,r)=>n+r.length,0),relations,cells,occupiedNominalEnvelopes:occupied,highestSurroundingSeededRoofs:ring.slice(0,8)},null,2));
+// The accepted road generator caps grade at 15%. Nominal edge gaps
+// expose why a centre-distance-only compact map cannot be built as direct
+// vehicle bridges. No protected portal, collider or skyline is changed.
+const proposed=new Map(cells.map(c=>[c.id,{x:c.center[0],z:c.center[1],y:c.y}]));
+for(const p of METRO_PLACES)proposed.set(p.id,{x:p.cx,z:p.cz,y:DECK});
+const routePairs=[['halden','court'],['halden','collegium'],['anchorage','glass'],['collegium','anchorage'],['foundry','court'],['glass','concord'],['collegium','concord'],['anchorage','legation']];
+const gradeSurvey=routePairs.map(([a,b])=>{
+ const A=proposed.get(a),B=proposed.get(b),dx=Math.abs(A.x-B.x),dz=Math.abs(A.z-B.z),dy=Math.abs(A.y-B.y),center=Math.hypot(dx,dz),gap=Math.hypot(Math.max(0,dx-240),Math.max(0,dz-240));
+ return {a,b,rise:dy,centerDistance:Math.round(center),nominalEdgeGap:Math.round(gap),edgeGradePct:gap?+(100*dy/gap).toFixed(1):null,minRunAt15Pct:Math.ceil(dy/.15),ordinaryRunAt8Pct:Math.ceil(dy/.08),requiresTerraceOrLift:dy>gap*.15};
+});
+const court=buildDistrict(DISTRICTS.find(d=>d.id==='court'));
+const skyline={actualCourtRoof:Math.round(Math.max(...court.boxes.map(b=>b.y1))),actualQuarterRoof:Math.round(Math.max(...parts.map(p=>Number.isFinite(p.h)?p.y+p.h:p.y).filter(Number.isFinite))),highestSurroundingSeededRoof:ring[0].maxRoof};
+const reservationAudit={currentCells:CITY_RESERVED_CELLS.length,proposedUnreserved:cells.filter(c=>!cityCellReserved(...c.proposed)).map(c=>c.id)};
+console.log(JSON.stringify({scope:'survey only; no geometry moved',central:{BLOCK,DECK,skyline},gradeSurvey,reservationAudit,principalBbox:{old:bbox(k=>current.get(k)),proposed:bbox(k=>target[k])},existingProposedRoadMetres:SURFACE_ROAD_PROPOSALS.reduce((n,r)=>n+r.length,0),relations,cells,occupiedNominalEnvelopes:occupied,highestSurroundingSeededRoofs:ring.slice(0,8)},null,2));
 releaseCityChunks();

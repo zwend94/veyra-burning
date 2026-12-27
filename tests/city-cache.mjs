@@ -23,6 +23,18 @@ for (const zone of ['space','kharuun-orbit']) {
 G.zone='city'; C.env.t=0; C.updateSky(lights,V3(30,800,70),0,1700);
 assert.equal(C.env.night.value,0,'atmospheric lighting restored on return');
 
+// The current procedural exclusion must remain explicit even before the
+// first approved relocation. No newly targeted cell is cleared by this refactor.
+const {CITY_RESERVED_CELLS,LEGACY_DISTRICT_CELLS,cityCellReserved}=await import('../js/city-reservations.js');
+const {METRO_CELLS}=await import('../js/metro-plan.js'),{DISTRICTS}=await import('../js/districts.js');
+assert.deepEqual(LEGACY_DISTRICT_CELLS,DISTRICTS.map(({id,cx,cz})=>({id,cx,cz})));
+const legacyReservedKeys=[...DISTRICTS,{cx:-2,cz:2},{cx:-2,cz:3},...METRO_CELLS].map(({cx,cz})=>cx+','+cz).sort();
+assert.deepEqual(CITY_RESERVED_CELLS.map(({cx,cz})=>cx+','+cz).sort(),legacyReservedKeys);
+assert.equal(new Set(legacyReservedKeys).size,17);
+for(const {cx,cz} of CITY_RESERVED_CELLS){
+ assert.ok(cityCellReserved(cx,cz));const c=C.chunk(cx,cz,true);assert.deepEqual([c.i.length,c.boxes.length,c.ads.length,c.d.length,c.h.length],[0,0,0,0,0]);
+}
+assert.ok(!cityCellReserved(-7,-5)&&C.chunk(-7,-5,false).boxes.length>0,'proposed Halden cell remains untouched until surveyed approval');
 const hex = c => createHash('sha256').update(JSON.stringify(c)).digest('hex');
 const locations = [[-4,4],[-3,4],[-2,3],[-2,4],[0,0],[13,-19],[25,14],[-35,-12]];
 const serial = c => ({ i:c.i,boxes:c.boxes,ads:c.ads,d:c.d,h:c.h });

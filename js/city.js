@@ -7,7 +7,8 @@ import { LOOKS } from './looks.js';
 import { urbanU } from './urban.js';
 import { orbitFor } from './universe.js';
 import { STAR } from './celestial.js';
-import { METRO_CELLS, liftLane } from './metro-plan.js';
+import { liftLane } from './metro-plan.js';
+import { cityCellReserved } from './city-reservations.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -98,8 +99,8 @@ const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
 });
 
 // ------------------------------------------------------------ chunk generation
-// The extra entries clear the blocks over the Silt, the Undercroft and the Dominion Quarter (js/silt.js, js/deeps.js, js/metro-plan.js), which are not in DISTRICTS
-const cache = new Map(), detailCache = new Map(), BASE_CACHE_LIMIT = 1024, DETAIL_CACHE_LIMIT = 48, dset = new Map([...DISTRICTS, { cx: -2, cz: 2 }, { cx: -2, cz: 3 }, ...METRO_CELLS].map(d => [d.cx + ',' + d.cz, d]));
+// Authored skyline reservations are explicit; see city-reservations.js.
+const cache = new Map(), detailCache = new Map(), BASE_CACHE_LIMIT = 1024, DETAIL_CACHE_LIMIT = 48;
 const PAL = [0x8c8078, 0x6f7a80, 0x9a7f6a, 0x5c6470, 0x7d6a6a, 0xa89a88, 0x4f5a5e, 0x86705e];
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash2(a, b) / 4294967296; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); }
 // Render detail is only used in the closest 21 cells at quality 2, and never
@@ -119,7 +120,7 @@ export function chunk(ix, iz, detail = false) {
 function generateChunk(ix, iz, detail) {
   const c = { i: [], boxes: [], ads: [], d: [], h: [] };
   const r = rng(hash2(ix, iz)), X = (ix + 0.5) * CH, Z = (iz + 0.5) * CH;
-  if (dset.has(ix + ',' + iz)) return c;
+  if (cityCellReserved(ix, iz)) return c;
   const add = (s, x, y, z, w, h, d, col, solidf = 1) => {
     c.i.push([s, x, y, z, w, h, d, col]);
     if (solidf) { const k = s === 'box' ? 0.5 : s === 'cone' ? 0.22 : 0.44; c.boxes.push({ x0: x - w * k, x1: x + w * k, y0: y, y1: y + h, z0: z - d * k, z1: z + d * k }); }
