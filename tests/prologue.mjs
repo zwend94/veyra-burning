@@ -17,7 +17,7 @@ const { G, V3, THREE, rng } = await import('../js/core.js');
 Math.random = rng(512);
 const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
 const { initInput, pollInput, inp, releaseAll } = await import('../js/input.js');
-const { spawnShips, spawnTroops, removeEnts, updateCombat, clearZone } = await import('../js/combat.js');
+const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { registerOrbit } = await import('../js/universe.js');
 const { height } = await import('../js/khland.js');
@@ -26,12 +26,15 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
+const { caps } = await import('../js/space.js');
+const { bolt } = await import('../js/fx.js');
 const { VEH } = await import('../js/ships.js');
 const { audio } = await import('../js/audio.js');
 for (const k of ['sfx', 'engine']) audio[k] = noop;
 for (const k of ['banner', 'toast', 'damage']) ui[k] = noop;
 ui.isOpen = () => false;
-let dialog;
+let dialog, death;
+ui.dead = o => { death = o; };
 ui.choose = o => { dialog = o; };
 
 const make = (flags, fields = {}) => ({ v: 2, story: 0, step: 0, last: 'halden', lastZone: 'city', credits: 250, ship: 'kestrel', flags, ...fields });
@@ -84,7 +87,7 @@ const prelude = createPrologue({
     v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(at, facing, V3(0, 1, 0)));
   },
   ground(at) { clean(); G.zone = 'kharuun'; placePlayer(at.x, at.y, at.z, Math.PI); },
-  destination: () => V3(26000, 1800, -9000), destinationOrbit: () => 'space',
+  destination: () => V3(26000, 1800, -9000), destinationOrbit: () => 'space', arrivalRadius: () => 3100,
   finish() { clean(); G.zone = 'city'; G.flags = {}; finish++; G.api.save(); },
 });
 let seconds = 0;
@@ -120,6 +123,24 @@ assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
 assert.equal(prelude.markers().length, 2);
 prelude.retry();
 assert.equal(prelude.markers().length, 2, 'checkpoint retry replaces, not duplicates, enemies');
+const scheduled = [], timer = globalThis.setTimeout;
+try {
+  globalThis.setTimeout = fn => { scheduled.push(fn); };
+  P.hit(9999); assert.equal(P.alive, false);
+  prelude.retry(); assert.equal(P.alive, true);
+  scheduled.shift()();
+  assert.equal(death, undefined, 'old death callback cannot reclaim a restarted pilot');
+  P.hit(9999); scheduled.shift()();
+  assert.match(death.text, /No recovery fee/);
+  prelude.retry();
+} finally { globalThis.setTimeout = timer; }
+const shuttle = G.ents.find(e => e.name === 'Ashwater relay shuttle');
+assert.ok(G.ents.some(e => e.target === shuttle), 'the escort is a real opponent target');
+shuttle.hit(9999, G.ents.find(e => e.faction === 'pirate')); // named negative fixture, not the playthrough
+frame();
+assert.equal(prelude.stage, 'battle', 'a lost shuttle rewinds instead of allowing an empty victory');
+assert.equal(G.ents.filter(e => e.name === shuttle.name && e.alive).length, 1);
+assert.equal(prelude.markers().length, 2);
 until(() => prelude.stage === 'chart', () => {
   const e = G.ents.filter(e => e.alive && e.faction === 'pirate').sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0];
   // Use the real lead prediction threshold/bolts. Keep the sight on the crossing target.
@@ -130,6 +151,31 @@ assert.equal(prologueCheckpoint(disk.read(1)), 'chart');
 assert.equal(prelude.permits('space', 'city'), false);
 assert.equal(prelude.permits('space', 'kharuun'), true);
 assert.equal(prelude.arrived(), false, 'arrival can only complete in the registered surface zone');
+// Simulate a future orbital registry that already mounted a subsystem before
+// this prologue entered. Neither direct damage nor normal projectiles may touch it.
+const hull = { alive: true, dying: 0, faction: 'dominion', type: 'station', name: 'Isolation fixture',
+  pos: P.pos.clone().add(V3(0, 0, -65)), defs: [{ kind: 'core', name: 'core', p: [0, 0, 0], hull: 45, r: 3 }] };
+caps.isolationFixture = hull;
+G.prologueActive = false; armCaps(); G.prologueActive = true;
+const core = hull.subs[0];
+assert.equal(hostile(P, core), false);
+core.hit(9999, P);
+bolt(P.pos.clone(), V3(0, 0, -1), 480, { own: P, fac: 'player', dmg: 9999, life: 1, col: 0xffffff, w: .2, len: 3 });
+updateBolts(.2);
+bolt(core.pos.clone(), V3(0, 0, -1), 0, { own: P, fac: 'player', dmg: 9999, boom: 10, life: .05, col: 0xffffff, w: .4, len: 3 });
+updateBolts(.1);
+assert.equal(core.hull, 45, 'future station remains undamaged by impacts and blast splash');
+assert.equal(hull.dying, 0);
+armCaps();
+assert.ok(!G.ents.some(e => e.kind === 'sub'), 'capital subs do not arm during the prelude');
+delete caps.isolationFixture;
+const resetAt = G.veh.pos.clone();
+P.pos.add(V3(4300, 0, 0)); prelude.update(.03);
+assert.ok(P.pos.distanceTo(resetAt) < 2000, 'chart cannot wander away along Veyra orbit');
+G.skip = { name: 'Kharuun', done: true };
+P.pos.set(26000, 1800, -4650); prelude.update(.03);
+G.skip = null; prelude.update(.03);
+assert.ok(P.pos.distanceTo(V3(26000, 1800, -4650)) < 1, 'registered Kharuun skip gets its descent envelope');
 // The real asynchronous skip + crossing is browser acceptance, not this fixture.
 G.zone = 'kharuun';
 assert.equal(prelude.arrived(), true);
@@ -173,4 +219,4 @@ assert.equal(prologueCheckpoint(disk.read(1)), null);
 assert.equal(disk.read(1).credits, 250);
 assert.equal(disk.read(2).credits, 812, 'alternate slot untouched');
 removeBoxes(); kharuun.dispose();
-console.log('ok    bounded format-2 prologue, real flight and ground shooting, checkpoint retry, relay interaction and cleanup; travel/UI fixtures only');
+console.log('ok    bounded format-2 prologue, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; travel/UI fixtures only');

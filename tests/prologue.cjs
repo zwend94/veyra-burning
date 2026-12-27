@@ -73,6 +73,13 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'battle');
     assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 2);
     assert.equal((await local()).credits, 250);
+    await p.evaluate(() => {
+      const shuttle = VB.G.ents.find(e => e.name === 'Ashwater relay shuttle');
+      shuttle.hit(9999, VB.G.ents.find(e => /^Rake /.test(e.name)));
+      B.sim(.06);
+    });
+    assert.equal(await stage(), 'battle', 'the loss of the escort rewinds the interception');
+    assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && e.name === 'Ashwater relay shuttle').length), 1);
     await shot('dogfight');
     const dogfight = await runUntil('dogfight', ['battle'], 84);
     assert.equal(dogfight.stage, 'chart', JSON.stringify(dogfight));

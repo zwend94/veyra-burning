@@ -26,10 +26,10 @@ const TEXT = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false;
   const dispose = () => {
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
-    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false;
+    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false;
     removeCollision?.(); removeCollision = null;
     if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
     if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
@@ -54,24 +54,28 @@ export function createPrologue(engine) {
   }
   const radio = (speaker, line) => G.api.radio(speaker, line);
   const checkpoint = () => { G.flags.prologue = stage; G.api.save(); };
+  function shuttleAt(at, length) {
+    const dest = at.clone().add(V3(0, -25, -length));
+    const [shuttle] = G.api.spawnShips('shuttle', 'player', 1, at, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
+    // Same hostility team as the pilot; it is civilian cargo in the story.
+    // It can genuinely go down, but the beginner has time to intercept.
+    shuttle.prologue = true; shuttle.hull = shuttle.hullMax = 320;
+    ships = [shuttle];
+  }
   function beat() {
     if (stage === 'flight') {
       rings = G.api.ringSet(GATES.map(q => V3(...q)));
-      const p = V3(...GATES[0]).add(V3(-75, 6, -115)), dest = V3(...GATES[1]).add(V3(-75, 0, -1800));
-      ships = G.api.spawnShips('shuttle', 'civil', 1, p, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
+      shuttleAt(V3(...GATES[0]).add(V3(-75, 6, -115)), 2050);
       ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run');
       radio(GUIDE, 'Ivo, you’re on the uncounted run. Ashwater needs the receipt before dawn. Take the short line through the amber rings.');
     } else if (stage === 'battle') {
-      if (!ships.length) {
-        const p = V3(...GATES[1]).add(V3(-74, 8, -160)), dest = p.clone().add(V3(0, -40, -2200));
-        ships = G.api.spawnShips('shuttle', 'civil', 1, p, { name: 'Ashwater relay shuttle', spread: 0, dest, face: dest, passive: true });
-      }
+      if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
       const v = G.veh;
       targets = [-1, 1].flatMap((side, i) => {
         const at = V3(side * (14 + i * 5), i * 7, -205 - i * 72).applyQuaternion(v.q).add(v.pos);
-        return G.api.spawnShips('scrapper', 'pirate', 1, at, { name: i ? 'Rake Two' : 'Rake One', spread: 0, skill: .15, target: P, face: P.pos });
+        return G.api.spawnShips('scrapper', 'pirate', 1, at, { name: i ? 'Rake Two' : 'Rake One', spread: 0, skill: .15, target: i ? P : ships[0], face: P.pos });
       });
-      for (const e of targets) { e.shield = e.shieldMax = 0; e.hull = e.hullMax = 38; }
+      for (const e of targets) { e.prologue = true; e.shield = e.shieldMax = 0; e.hull = e.hullMax = 38; }
       radio(GUIDE, 'Two contacts, no call signs. They’re between us and the drop. Get them off our shuttle.');
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
@@ -82,7 +86,7 @@ export function createPrologue(engine) {
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops('wisp', 'pirate', points, { alert: true });
-      for (const e of targets) { e.hull = e.hullMax = 28; e.cd = 1.7; }
+      for (const e of targets) { e.prologue = true; e.hull = e.hullMax = 28; e.cd = 1.7; }
       radio(GUIDE, 'Gun drones. Get clear of the relay and put them out of the air. I can’t send a thing through that noise.');
     } else if (stage === 'listen') {
       radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
@@ -142,14 +146,23 @@ export function createPrologue(engine) {
       if (operator) animatePerson(operator, { talk: promptOpen ? 1 : 0 }, dt);
       if (!stage || !P.alive || G.safe || G.crossing) return;
       if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
+      if (stage === 'battle' && ships.some(s => !s.alive)) {
+        ui.toast('The relay shuttle was lost. Back to the interception.', 'bad');
+        start('battle');
+        return;
+      }
       if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
       if (stage === 'walk' && P.pos.distanceTo(ground(RENDEZVOUS)) < 4) return check('atRelay');
       if (stage === 'defend' && defeated(targets)) {
         targets = []; return check('drones');
       }
-      // No open-world progress can be made inside the session. Recover if
-      // someone flies far out of the lesson or walks away from the relay.
-      if (stage !== 'chart' && origin && P.pos.distanceTo(origin) > (G.zone === 'space' ? 3800 : 140)) {
+      // Bound the chart too: only the ordinary Kharuun skip may move the
+      // leash, from the interception to the destination's descent envelope.
+      const jump = stage === 'chart' && G.skip?.name === 'Kharuun';
+      if (jump && G.skip.done) outbound = true;
+      const anchor = outbound ? engine.destination() : origin;
+      const range = outbound ? engine.arrivalRadius() + 3500 : G.zone === 'space' ? 3800 : 140;
+      if (!jump && anchor && P.pos.distanceTo(anchor) > range) {
         ui.toast('Back to the prologue checkpoint', 'info');
         start(stage);
       }
