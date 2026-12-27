@@ -1,0 +1,39 @@
+name: Independent memory-retention subset evidence (review only)
+on:
+  push:
+    branches: [audit/verified-memory-subset]
+permissions:
+  contents: read
+jobs:
+  budget:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [phone, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H, tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Unchanged strict resource ceilings
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -o pipefail
+          node tests/budget.cjs "$DEVICE" 2>&1 | tee /tmp/budget.log
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: memory-subset-${{ matrix.device }}
+          path: /tmp/budget.log
+          if-no-files-found: ignore
+          retention-days: 7
