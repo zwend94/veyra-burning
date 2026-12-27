@@ -25,7 +25,7 @@ export const POINTS={
  council:[-35,-47], aulrenPaper:[-409,-261], tessivarPaper:[409,244], silverfallPaper:[369,-341],
  salon:[-326,324], resortShop:[-326,333], archive:[-29,-49], dispatch:[-6,82],
  aulrenDispatch:[-403,-245], tessivarDispatch:[405,260], quietLiaison:[-333,329],
- silverResidence:[321,-334], quayResidence:[361,251], aulrenMarket:[-433,-236]
+ silverResidence:[321,-334], quayResidence:[361,251], aulrenMarket:[-433,-236], aulrenGame:[-429,-231]
 };
 const smooth=t=>{const s=Math.max(0,Math.min(1,t));return s*s*(3-2*s);};
 export function roadDistance(x,z){

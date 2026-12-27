@@ -122,6 +122,11 @@ export function buildHabesScene(){
        box(hx+side*6,2.05,hz-4,3.4,.12,4.2,C.grass,false);
        for(let j=0;j<3;j++)K.sph(hx+side*6-1+j,2.5,hz-4,.85,.8,.85,0x6d9c66,o);
      }
+     // Public strategy table in the open greenhouse, separate from the
+     // provisions desk and aisle. Same garden rules as the Quiet Isle venue.
+     box(hx+4,.85,hz+2,3,.22,2.5,C.trim);
+     for(const sx of [-.95,.95])box(hx+4+sx,.42,hz+2,.35,.84,1.6,C.stone);
+     for(let j=0;j<4;j++)for(let i=0;i<4;i++)box(hx+3.1+i*.6,1.01,hz+1.1+j*.6,.52,.06,.52,(i+j)%2?C.jade:C.stone,false);
      box(hx,5.3,hz,23,.6,21,C.trim);K.taper(hx,6.4,hz,22,1.6,20,.72,.8,C.roof,o);
      for(const zz of [hz+16,hz+25])for(const s of [-1,1]){
        const xx=hx+s*6;box(xx,.35,zz,8,.7,6,C.stone);box(xx,.76,zz,6,.12,5,C.grass,false);

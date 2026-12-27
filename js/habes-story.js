@@ -176,6 +176,7 @@ export function createHabesStory(){
  person('market','Ivo Dask','cobb',0x505d67,()=>G.api.shop(SHOP));
  handle(point('tessivar').add(V3(0,0,8)),'Browse Tessivar Passenger Stores',()=>G.api.shop(QUAY));
  handle(point('aulrenMarket'),'Browse Aulren Public Garden Supply',()=>G.api.shop('habes-aulren-garden'));
+ handle(point('aulrenGame'),'Play Aulren garden table',()=>openHabesGarden('Aulren Terrace'));
  handle(point('house'),'Visit Glassmere garden residence',visitHouse);
  handle(point('yard').add(V3(4,0,0)),'Glassmere transport office',yard);
  for(let i=0;i<TALK.length;i++){const [k,n,line]=TALK[i];const ready=()=>{const s=state();return s.step===(i<2?1:3)&&!(s.evidence&1<<i);};handle(point(k),n,()=>talk('Public record',title(state().step),line,[{t:'Copy the evidence',f:()=>{if(write('read',i))note(line);}}]),ready);}
