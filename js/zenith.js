@@ -2,7 +2,7 @@
 // Unit metres, local to a registered civil facility. Its tether and price board remain intact.
 import { THREE, V3, Kit, mats } from './core.js';
 import { SPINDLE } from './orbittraffic.js';
-import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, MARKET_X } from './zenith-commercial.js';
+import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, RETAIL_BAYS } from './zenith-commercial.js';
 export const ZENITH_ID = 'zenith';
 export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
 export const ZENITH = {
@@ -12,8 +12,7 @@ export const ZENITH = {
 const METAL=0x242135, FLOOR=0x39354c, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef, CREAM=0xedeaf7;
 export const ZENITH_POINTS=Object.freeze({
   ...COMMERCIAL_POINTS, arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
-  provisions:[-31,0,2], outfitter:[-31,0,-25], salvage:[31,0,2],
-  atelier:[31,12,-40], dining:[-30,12,-40], games:[0,12,-45],
+  games:[0,12,-45],
   sandbox:[0,12,-70], suite:[-34,12,-71], hangar:[-20,0,30],
 });
 export const zenithPoint = name => V3(...ZENITH_POINTS[name]).add(V3(...ZENITH_POS));
@@ -28,9 +27,10 @@ export const ZENITH_SHOPS=Object.freeze([
 ]);
 export function zenithKeeperPoint(d){
   const p=zenithPoint(d.point);
-  if(d.point.startsWith('market'))return p.add(V3(6,0,-2));
-  return p.add(V3(p.x<ZENITH_POS[0]?5:-5,0,0));
+  const bay=RETAIL_BAYS.find(b=>b.point===d.point);
+  return p.add(V3(bay.side*3,0,-2));
 }
+export const zenithKeeperYaw=d=>-RETAIL_BAYS.find(b=>b.point===d.point).side*Math.PI/2;
 export const zenithMerchant = d => ({...d, who:d.id, zone:'space',place:ZENITH_ID,world:'veyra',mul:1.15,purse:900,spot:zenithPoint(d.point).toArray(),stall:true});
 // No duplicate world meshes: one shared lit mesh and one shared glow mesh, plus a few fixed panes.
 export function buildZenith() {
@@ -80,9 +80,6 @@ export function buildZenith() {
   for(const x of [-5,5]){glow(x,24,0,.4,.35,16,VIOLET);glow(x,22,0,.5,.3,12,CYAN);}
 
   box(0,12.5,18,92,1,2,METAL);
-  for(const x of [-31,31]) for(const z of [-2,-30]) {
-    box(x,1,z,18,2,4,TRIM); glow(x,2.05,z,.3,.1,3,VIOLET);
-  }
   for(const x of [-30,30]) {
     box(x,13,-44,18,2,4,TRIM); glow(x,14.05,-44,16,.1,.4,VIOLET);
   }
@@ -109,7 +106,7 @@ export function buildZenith() {
 
   // Foot-only bay field prevents an accidental walk into vacuum without blocking ships.
   boxes.push({x0:-46,x1:46,y0:0,y1:25,z0:88,z1:89,foot:true});
-  const nodes=[[-32,45],[-15,38],[0,35],[18,35],[32,46],[0,12],[0,-5],[0,-25],[0,-48],[0,-65],[20,-60],[-20,-60],[-20,0],[20,0],[20,-17],[39,-17],[80,-17],[125,-17],...[25,65,105,145,185,215].map(z=>[125,z]),...Array.from({length:14},(_,i)=>[110-i*38,215])];
+  const nodes=[...RETAIL_BAYS.map(({side,z})=>[side*24,z]),[-32,45],[-15,38],[0,35],[18,35],[32,46],[0,12],[0,-5],[0,-25],[0,-48],[0,-65],[20,-60],[-20,-60],[-20,0],[20,0],[20,-17],[39,-17],[80,-17],[125,-17],...[25,65,105,145,185,215].map(z=>[125,z]),...Array.from({length:14},(_,i)=>[110-i*38,215])];
   return {fore,aft,boxes,r:480,length:176,subs:[],dock:{mouth:[0,12,88],floorY:0,pads:[[0,0,54],[-23,0,54]],spots:{},nodes}};
 }
 // A station-owned transit link moves the player's active hull with them as freight;

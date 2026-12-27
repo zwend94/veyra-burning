@@ -1,3 +1,4 @@
+import { orbitDressing } from './orbit-dressing.js';
 // Elyndra's independent orbit uses the common facility, chart and orbit operation interfaces.
 import { G, THREE, V3, Kit } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
@@ -14,6 +15,7 @@ for(const d of defs)registerMerchant({id:d.id+'-supply',name:d.name+' Supply',sp
 const survey=createOrbitalOperations({zone:EORBIT,dock:defs[0].id,desk:defs[0].name,counter:p=>V3(p.pos.x-6,p.y,p.pos.z-59),peaceful:true,contract:{id:'ocean-drift',title:'Ocean Drift',name:'Released sensor canister',p:at(-3700,700,9800)},sites:[{id:'cloud-reading',name:'Cloud Reading',p:at(2500,750,7800),verb:'Read the Cloud Reading',xp:45,discovery:'Wind records from the most recent passage; one instrument is out of calibration.'},{id:'reef-lens',name:'Reef Lens',p:at(-1800,-800,11400),verb:'Read the Reef Lens',xp:45,discovery:'Seafloor charts, published with vulnerable habitat coordinates withheld.'}],reward:{credits:540,xp:90,faction:'traders',standing:2},briefing:'A sensor canister drifted off the survey lane. Return its reading, not an interpretation.'});
 export function registerElyndraOrbit(globe){
  let mounted=false,handles=[],traffic=[],next=0;
+ const dressing=orbitDressing(EORBIT,[{id:'relief-shuttle',at:[CENTER[0]-2650,CENTER[2]+6650],y:CENTER[1]+960,turn:1,range:2100},{id:'cargo-tug',at:[CENTER[0]+4850,CENTER[2]+8250],y:CENTER[1]-240,turn:3,range:2100}]);
  function init({linkNodes}={}){if(Object.keys(assets).length)return;
  for(const d of defs){const b=buildCapital(d.type),pos=V3(...d.p),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);root.add(g);
  const k=new Kit();for(const s of [-1,1]){k.box(s*126,18,-55,5,58,116,0x728b86);for(let j=0;j<5;j++)k.box(s*126,20+j*8,-55,6,1,118,0x77c9c2);}
@@ -23,8 +25,8 @@ export function registerElyndraOrbit(globe){
  const pl=makeDockPlace(EORBIT,d.id,c,d,{folk:0,lampColor:0x8ae3d5}); pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):[];G.places.push(pl);details[d.id]=pl;
  addProvider(EORBIT,(x,z,r,out)=>{if(Math.abs(x-pos.x)<220+r&&Math.abs(z-pos.z)<250+r)out.push(...boxes);});
  }}
- function load(){if(mounted)return;mounted=true;root.add(globe);survey.load();for(const d of defs){const pl=details[d.id],p=V3(pl.pos.x+8,pl.y,pl.pos.z-59);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{if(G.api.dockedAt()===d.id)G.api.shop(d.id+'-supply');}}));}}
- function unload(){if(!mounted)return;mounted=false;globe.removeFromParent();survey.unload();handles.forEach(h=>h.remove());handles=[];if(traffic.length)G.api.removeEnts(traffic);traffic=[];next=0;}
+ function load(){if(mounted)return;mounted=true;root.add(globe);survey.load();dressing.load();for(const d of defs){const pl=details[d.id],p=V3(pl.pos.x+8,pl.y,pl.pos.z-59);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{if(G.api.dockedAt()===d.id)G.api.shop(d.id+'-supply');}}));}}
+ function unload(){if(!mounted)return;mounted=false;globe.removeFromParent();survey.unload();dressing.unload();handles.forEach(h=>h.remove());handles=[];if(traffic.length)G.api.removeEnts(traffic);traffic=[];next=0;}
  function ambient(p,civ){if(G.prologueActive||civ.length>=4)return;traffic=traffic.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);if(traffic.length>=4)return;const d=defs.find(q=>p.distanceToSquared(V3(...q.p))<2700**2);if(!d)return;const i=next++%2,source=V3(...d.p).add(V3(i?2100:-2100,450,830)),target=V3(...d.p).add(V3(i?-2300:2300,450,830));traffic.push(...G.api.spawnShips(i?'shuttle':'freighter','civil',1,source,{spread:0,dest:target,passive:true,name:i?'Survey shuttle':'Oceanographic tender',face:target}));}
- registerOrbit({zone:EORBIT,name:'Elyndra orbit',chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();if(traffic.length)G.api.removeEnts(traffic);traffic=[];},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
+ registerOrbit({zone:EORBIT,name:'Elyndra orbit',chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();if(traffic.length)G.api.removeEnts(traffic);traffic=[];},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
 }
