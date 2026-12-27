@@ -68,3 +68,7 @@ The glass, canyon and scrapyard public receipt stations remain visitable after r
 ### Metropolitan checkpoint — explicit skyline footprint protection
 
 The 17 existing procedural exclusions are now explicit legacy reservations independent of future district movement. The original descriptor hashes, collision, cache and reconciled #115 rendering/resource lifecycle tests pass. The grade survey confirms no direct compact seam meets existing 15% road grade; a first Anchorage–Glass inhabited boulevard needs at least 200 m of accepted run over a nominal 80 m gap. Actual Court/Dominion y261/307 versus surrounding y455 confirms that a separate skyline/flight survey is required. See the [masterplan](METROPOLITAN_MASTERPLAN.md). No seeded towers removed, new cells reserved or district geometry relocated.
+
+### Metropolitan checkpoint — first measured relocation corridor
+
+The read-only Anchorage–Glass candidate uses existing translated rail openings and a real 334 m grade-controlled road strip (83.1% shorter than the old 1,980 m route), 12.5% maximum grade and clear swept road/landing-pad envelopes. No construction or teleport; the two new parcel envelopes still contain seeded towers, and Glassway's straight 200 m occupied plaza must be independently fitted. See the [masterplan](METROPOLITAN_MASTERPLAN.md).
