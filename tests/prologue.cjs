@@ -115,6 +115,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     const kh = p.locator('.map .places li').filter({ has: p.locator('b', { hasText: /^Kharuun$/ }) });
     await shot('chart');
     await click(kh.getByRole('button', { name: /skip drive/i }));
+    assert.equal(await p.evaluate(() => VB.G.skip?.name), 'Kharuun', 'the chart action starts the skip drive');
     await p.evaluate(async () => {
       for (let i = 0; i < 300 && VB.G.skip; i++) { B.sim(.05); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
     });
