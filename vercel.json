@@ -13,7 +13,8 @@
       "feature/sentry-release-stamping": false,
       "docs/sentry-browser-evidence": false,
       "feature/permanent-ci-cd": false,
-      "audit/permanent-ci-source-checkpoint": false
+      "audit/permanent-ci-source-checkpoint": false,
+      "audit/functional-live-policy": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",
