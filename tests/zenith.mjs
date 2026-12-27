@@ -147,6 +147,24 @@ const ids=new Set(manifest.map(a=>a.id));
 for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
   dresser.update(pt,true);const expected=COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
 }
+const {EXHIBITS,nearestExhibit}=await import('../js/zenith-exhibits.js');
+assert.equal(EXHIBITS.length,18);
+assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,18);
+for(const e of EXHIBITS){
+  const approach=V3(e.side*34,60,e.z);
+  assert.equal(nearestExhibit(approach).m,e);
+  assert.equal(nearestExhibit(V3(approach.x,12,approach.z)),null);
+  assert.ok(ids.has(e.id));
+  const q=V3(ZENITH_POS[0]+approach.x,ZENITH_POS[1]+60,ZENITH_POS[2]+e.z);
+  assert.equal(groundAt(q.x,q.y+.5,q.z,.1),q.y);
+  assert.equal(solid(q.x,q.y+1,q.z,.4,.8).length,0);
+  assert.equal(groundAt(ZENITH_POS[0]+e.x,q.y+1.4,q.z,.1),q.y+.85);
+  dresser.update(approach,true);
+  await settle(()=>visualRoot.children.length===1&&used.has(e.id));
+  assert.ok(drawBudget<=12&&dresser.count()===1);
+  const b=new THREE.Box3().setFromObject(visualRoot.children[0]);
+  assert.ok(b.min.x>=e.x-1.81&&b.max.x<=e.x+1.81&&b.min.z>=e.z-1.81&&b.max.z<=e.z+1.81&&b.min.y>=60.84&&b.max.y<=63.66,JSON.stringify({id:e.id,min:b.min,max:b.max}));
+}
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 if(manifest.some(a=>a.id==='zenith-retail-counter'))for(const id of ['zenith-retail-counter','zenith-restaurant-bar','zenith-dining-booth','zenith-berth-suite','zenith-game-console','zenith-gallery-gate','zenith-concourse-barrier'])assert.ok(used.has(id),'preferred GLB not loaded '+id);
 let resolve;const lateRoot=new THREE.Group();const late=createCommercialDressing(lateRoot,()=>new Promise(r=>resolve=r));
