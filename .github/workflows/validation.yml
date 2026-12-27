@@ -1,4 +1,4 @@
-name: Review-only exact capital heap evidence
+name: Review-only exact live and Zenith acceptance
 on:
   pull_request:
     branches: [main]
@@ -6,17 +6,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: capital-heap-evidence-${{ github.event.pull_request.number }}
+  group: remaining-live-evidence-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  budget:
-    name: Unchanged strict budget (${{ matrix.device }})
+  check:
+    name: Unchanged browser check (${{ matrix.check }})
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        device: [phone, desktop]
+        check: [live-desktop, live-phone, zenith-desktop, underground]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,41 +25,54 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact candidate identity and unchanged budget
+      - name: Verify exact candidate runtime and original acceptance scripts
         run: |
           git log -1 --format='commit %H, tree %T'
-          git diff --exit-code HEAD^1 HEAD -- tests/budget.cjs tests/baseline.json
-          node tests/orbit-facilities.mjs
-          node tests/city-cache.mjs
+          git diff --exit-code HEAD^1 HEAD -- tests/live.cjs tests/liveness.cjs tests/zenith-commercial.cjs tests/baseline.json
+          node tests/ci-plan.cjs
       - name: Install pinned software browser
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Existing strict budget without forced GC or replacement metric
+      - name: Execute unchanged acceptance and compare main only on liveness failure
         env:
-          DEVICE: ${{ matrix.device }}
+          CHECK: ${{ matrix.check }}
         run: |
+          set +e
           set -o pipefail
-          node tests/budget.cjs "$DEVICE" | tee budget.log
-      - name: Compare one actual desktop render against the earlier candidate
-        if: always() && matrix.device == 'desktop'
-        run: |
-          set -eu
-          git worktree add --detach "$RUNNER_TEMP/vb-before" 342963e19f092622d946d63756149c434cf5f467
-          ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-before/node_modules"
-          mkdir -p visual-comparison/before visual-comparison/after
-          (cd "$RUNNER_TEMP/vb-before" && node tests/gfx.cjs halden-dusk)
-          cp "$RUNNER_TEMP/vb-before/tests/shots/gfx-halden-dusk.png" "$RUNNER_TEMP/vb-before/tests/shots/gfx.json" visual-comparison/before/
-          node tests/gfx.cjs halden-dusk
-          cp tests/shots/gfx-halden-dusk.png tests/shots/gfx.json visual-comparison/after/
+          case "$CHECK" in
+            live-desktop|live-phone)
+              device="${CHECK#live-}"
+              node tests/live.cjs "$device" | tee candidate.log
+              rc=${PIPESTATUS[0]}
+              if [ "$rc" -ne 0 ]; then
+                git worktree add --detach "$RUNNER_TEMP/vb-main" 586a4cfa3680c26de3afdaebe13371c846f849da || exit "$rc"
+                ln -s "$PWD/node_modules" "$RUNNER_TEMP/vb-main/node_modules" || exit "$rc"
+                (cd "$RUNNER_TEMP/vb-main" && node tests/live.cjs "$device") | tee baseline.log
+                echo "Baseline exit: ${PIPESTATUS[0]}; candidate exit: $rc"
+              fi
+              ;;
+            zenith-desktop)
+              node tests/zenith-commercial.cjs | tee candidate.log
+              rc=${PIPESTATUS[0]}
+              ;;
+            underground)
+              node tests/footings.cjs | tee candidate.log
+              a=${PIPESTATUS[0]}
+              node tests/deeplevels.cjs | tee -a candidate.log
+              b=${PIPESTATUS[0]}
+              rc=$((a || b))
+              ;;
+          esac
+          exit "$rc"
       - name: Preserve actual verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: capital-budget-${{ matrix.device }}-${{ github.run_id }}
+          name: remaining-${{ matrix.check }}-${{ github.run_id }}
           path: |
-            budget.log
-            tests/shots/budget-*.json
-            visual-comparison/
+            candidate.log
+            baseline.log
+            tests/shots/*.png
           if-no-files-found: ignore
           retention-days: 7
