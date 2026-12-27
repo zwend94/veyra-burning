@@ -1,0 +1,36 @@
+name: Sentry isolated browser receipt
+on:
+  push:
+    branches: [verify/sentry-browser-once]
+permissions:
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify exact main source in disposable browser
+        run: |
+          set -eu
+          sha=fc91fbfd3e03802f555276285901fc68f4f925ff
+          dsn=$(cat .github/sentry-test/temporary-client-dsn.txt)
+          echo "::add-mask::$dsn"
+          mkdir game
+          git archive "$sha" | tar -x -C game
+          echo "served commit $sha; tree $(git rev-parse "$sha^{tree}")"
+          cd game
+          SENTRY_DSN="$dsn" SENTRY_TEST=1 VERCEL_GIT_COMMIT_SHA="$sha" node tools/sentry-config.cjs
+          node tests/sentry-config.cjs
+          node tests/telemetry.cjs
+          node ../.github/sentry-test/browser.cjs
