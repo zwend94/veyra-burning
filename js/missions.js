@@ -12,6 +12,9 @@ import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
 import { createDeepLife } from './deeplife.js';
 import { createUnderground } from './underground.js';
+import { ACT_I_END } from './veyra-campaign-state.js';
+import { createVeyraCampaign } from './veyra-campaign.js';
+import { createVeyraUnderground } from './veyra-underground.js';
 import { createQuests } from './quests.js';
 import { createTrade } from './trade.js';
 import { createTrials, COURSES } from './trials.js';
@@ -447,7 +450,7 @@ function advance(q, dt) {
   return null;
 }
 function beginStory(at) {
-  const def = STORY[G.story];
+  const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   story = def ? run(def, at) : null;
   if (story) { ui.banner(def.title, `Chapter ${G.story + 1}`); toast(cur(story).text); }
 }
@@ -620,6 +623,17 @@ const foot = createFoot({ step, kill, worth, posOf, converse }); Object.assign(J
 // The underground campaign, chapter 1 (js/underground.js, docs/UNDERGROUND_CAMPAIGN.md). npcName reads the table above,
 // already merged with the names the Silt and Undercroft modules add.
 const ug = createUnderground({ banner: (a, b) => ui.banner(a, b), step, worth, posOf, toast, converse, choose, sway, stands, npcName: id => NPC[id]?.[0] || id }); Object.assign(JOBS, ug.jobs); Object.assign(JOB_DEEDS, ug.deeds);
+const campaignHelpers = { step, kill, choose, converse, toast, sway, stands, banner: (a, b) => ui.banner(a, b), uiOpen: () => ui.isOpen(), talkNpc: talk,
+  talkNpcChoice: (id, text, closed, done, apply) => step(text, { cp: true, talk: id, marker: () => npcMark(id),
+    tick: () => !!done(), onTalk: s => {
+      if (s.done) return;
+      choose(NPC[id][0], text, 'I counted pilots until I could say the number without saying any names. You brought both back.',
+        [{ t: 'Keep their confidence and ask for help', f: () => { apply('kept'); s.done = true; closed(); } },
+          { t: 'Let Deke decide who hears the roll', f: () => { apply('released'); s.done = true; closed(); } }, leave]);
+    } }),
+};
+const veyra = createVeyraCampaign(campaignHelpers), below = createVeyraUnderground(campaignHelpers);
+STORY.push(...veyra.chapters); Object.assign(JOBS, veyra.jobs, below.jobs);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b) }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
@@ -660,7 +674,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1024,8 +1038,17 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
-    choose(n[0], n[1], line, [...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, leave]);
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
+    const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
+      if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
+      if (veyra.start()) { beginStory(); G.api.save(); }
+    }) }] : [];
+    const namedCampaign = [nextBelow, personal].filter(Boolean).map(k => {
+      const j = makeJob(k);
+      return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
+    });
+    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

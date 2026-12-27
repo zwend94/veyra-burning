@@ -3,6 +3,8 @@
 import { cleanMods, cleanFleet } from './fleet.js';
 import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } from './vehicle-state.js';
 import { prologueCheckpoint } from './prologue-state.js';
+import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campaign-state.js';
+import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps } from './orbital-ledger.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
@@ -79,6 +81,17 @@ export function upgrade(o, ships) {
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
+  if (s.flags && 'veyraCampaign' in s.flags) {
+    const campaign = cleanVeyraCampaign(s.flags.veyraCampaign);
+    if (s.story >= 8 && s.flags.won && campaign) s.flags.veyraCampaign = campaign;
+    else delete s.flags.veyraCampaign;
+  }
+  if (plain(s.flags?.arc) && 'valech' in s.flags.arc) {
+    s.flags.arc = { ...s.flags.arc };
+    const valech = cleanValech(s.flags.arc.valech);
+    if (valech) s.flags.arc.valech = valech; else delete s.flags.arc.valech;
+  }
+  if (plain(s.flags?.ug)) s.flags.ug = cleanUndergroundContinuation(s.flags.ug);
   if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.

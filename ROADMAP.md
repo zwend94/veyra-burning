@@ -17,6 +17,8 @@ Keep everything the game has today and grow it into a full open-world RPG in the
 
 ## Status
 
+The owner approved staged release of Exchange Phase I (#59), The Uncounted Run (#60), and Veyra Acts II–III and The City Beneath (#63). #59 and #60 merged at `708e71c` and `e4d32fb` respectively. Hardware acceptance was removed as a gate for these three PRs. The next development milestone is Kharuun.
+
 The master sequence below sets priority. PRs #57/#58/#61/#62/#64 are owner-merged and deployed; main `47215c4` includes the surface network, fleet/orbital slice and asset library, with deterministic tests passed but hardware/browser acceptance still outstanding. Active Phase I work is on `feature/urban-densification`; no Phase I release until acceptance; independent milestone 5 and 7 development was later authorized. [HANDOFF.md](HANDOFF.md) tracks implementation and the next task. [QA_REPORT.md](QA_REPORT.md) records verification, and [CHANGELOG.md](CHANGELOG.md) records what landed on `main`. The phase descriptions retain approved requirements even when some parts are already in the game.
 
 ## The original fantasy (working names, all open to change)
@@ -75,9 +77,11 @@ Stop here and play it. If the blade and powers are not fun, fix that before any 
 - **Act I (existing, kept):** chapters 1-8, with short Hush moments threaded in as optional lines, not new steps.
 - **Act II, "After the Fire":** the Dominion sends Silencers. Find three Listener halls, a surviving teacher, and build a second keystone. Each hall is a traversal-and-puzzle space built on powers.
 - **Act III, "The Quiet War":** free the districts one by one, choose who governs Veyra afterwards, confront the Silencer captain. Three endings from alignment and faction standing.
-- **Recurring political character (proposal; design checkpoint only):** [Edrin Valech](docs/lore/VALECH.md), a nonhuman commander of the prologue flagship, present indirectly in Act I, in direct contact with Carnivorous in Act II and central to the public count in Act III. Preserve the three governance endings; keep later campaign appearances optional, gated by their own milestones.
+- **Recurring political character (owner-approved canon; bounded Act I–III implementation on PR #63):** [Edrin Valech](docs/lore/VALECH.md), a nonhuman commander of the prologue flagship, present indirectly in Act I, in direct contact with Carnivorous in Act II and central to the public count in Act III. Preserve the three governance endings; keep later campaign appearances optional, gated by their own milestones.
 - **Companions:** Tamsin, Deke, Moth and one new Listener character, each with a three-part personal quest and a follow-and-fight mode.
 - **Side stories:** ten multi-step stranger stories in the Red Dead manner, found in the street, not on a board.
+
+**Milestone 7 implementation checkpoint (2026-12-27):** [Veyra campaign handoff](docs/VEYRA_CAMPAIGN.md). Acts II–III, their three collectives/mandates, four personal quests, Edrin Valech’s optional Act I receipt and Act II/III allocation choices, and City Beneath chapters 2–12 are implemented on `feature/veyra-campaign-completion`, pending browser/hardware acceptance and review. Act I and its existing saved checkpoint remain unchanged. This authorized parallel implementation does not reprioritize the revised master sequence or accept milestones 4–6. Remaining ambient companion behavior and underground repeatables are tracked in the campaign documents.
 
 ### Phase 4: A denser Veyra
 

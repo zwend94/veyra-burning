@@ -27,10 +27,11 @@ const lays = mapLayers;
 export function layerOf(zone, y) { const L = lays(zone); return (L.find(l => y >= l.lo && y < l.hi) || L[L.length - 1]).id; }
 export const layerIndex = (zone, id) => lays(zone).findIndex(l => l.id === id);
 export const layerName = (zone, id) => lays(zone).find(l => l.id === id)?.name || '';
+const interiorEntry = (room, places) => room.door?.pl || places.find(p => p.id === (room.def?.entry || room.home));
 // The layer a place belongs to: its deck height; an interior goes by the district its door opens on
 export function placeLayer(zone, pl, places = []) {
   if (zone !== 'city') return lays(zone)[0].id;
-  if (pl.under && pl.y > INDOORS) { const h = places.find(p => p.id === pl.home); return h ? layerOf(zone, h.y) : 'street'; }
+  if (pl.under && pl.y > INDOORS) return layerOf(zone, pl.door?.front?.y ?? interiorEntry(pl, places)?.y ?? 0);
   return layerOf(zone, pl.y);
 }
 // Where a target is, seen from the player: another layer up or down, or on this one but well above or below
@@ -42,7 +43,7 @@ export function relation(zone, from, to) {
 // The player as the map shows them: indoors, at the door of the room they are in
 export function standing(zone, pos, here, places = []) {
   if (zone === 'city' && here?.under && here.y > INDOORS) {
-    const home = places.find(p => p.id === here.home), d = here.door?.front, y = home ? home.y : 0;
+    const home = interiorEntry(here, places), d = here.door?.front, y = d?.y ?? home?.y ?? 0;
     return { x: d ? d.x : home ? home.x : pos.x, z: d ? d.z : home ? home.z : pos.z, y, layer: layerOf(zone, y), indoors: here.name, place: home || null, room: here };
   }
   return { x: pos.x, z: pos.z, y: pos.y, layer: zone === 'city' && here && !here.cap ? placeLayer(zone, here, places) : layerOf(zone, pos.y), place: here || null };

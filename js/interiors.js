@@ -15,6 +15,7 @@ import { LINES } from './lines.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as life from './interiorlife.js';
+import { CAMPAIGN_ROOMS } from './veyra-campaign-rooms.js';
 
 export const ALT = 6000;
 const PI = Math.PI, H2 = PI / 2, f = (o = {}) => ({ ...o, flat: true });
@@ -456,7 +457,7 @@ let rooms = [], cur = null, inited = false;
 const houseOf = id => { const h = HOUSES.find(q => q.id === id), rm = rooms.find(r => r.def.house === id), d = rm?.door; return { ...h, pl: G.places.find(p => p.id === id) || rm, front: d?.front || rm?.spots.exit, ox: d?.ox || 0, oz: d?.oz || 1 }; };
 // world positions: over the district (from the districts' own table, so this needs no built place)
 export function layout(centres) {
-  const n = {}; return DEFS.map(def => { const c = centres[def.town]; if (!c) return null; const k = n[def.town] = (n[def.town] || 0) + 1, s = SLOTS[(k - 1) % SLOTS.length]; return { ...def, x: c[0] + s[0], z: c[1] + s[1] }; }).filter(Boolean);
+  const n = {}; return [...DEFS, ...CAMPAIGN_ROOMS].map(def => { const c = centres[def.town]; if (!c) return null; const k = n[def.town] = (n[def.town] || 0) + 1, s = SLOTS[(k - 1) % SLOTS.length]; return { ...def, x: c[0] + s[0], z: c[1] + s[1] }; }).filter(Boolean);
 }
 export function buildInteriors(centres) {
   if (rooms.length) return rooms;
@@ -467,7 +468,7 @@ export function buildInteriors(centres) {
     rooms.push(pl);
   }
   // only while the player is up here: nothing else is, and every other query skips these boxes
-  addProvider('city', (x, z, r, o) => { const me = G.player?.pos; if (!me || me.y < ALT - 60) return; for (const pl of rooms) { if (Math.abs(x - pl.x) > r + pl.ext || Math.abs(z - pl.z) > r + pl.ext) continue; for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); } });
+  addProvider('city', (x, z, r, o) => { const me = G.player?.pos; if (!me || me.y < ALT - 60) return; for (const pl of rooms) { if (Math.abs(x - pl.x) > r + pl.ext || Math.abs(z - pl.z) > r + pl.ext) continue; for (const k of pl.boxes) if (!k.off && k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); } });
   for (const pl of rooms) if (pl.kind !== 'home') CODEX[pl.id] = { id: pl.id, cat: 'places', title: pl.name, text: pl.def.codex || pl.blurb };
   Object.assign(LINES, life.LINES);
   return rooms;
@@ -511,24 +512,31 @@ export function initInteriors() {
   if (inited) return; inited = true;
   const used = [];
   for (const rm of rooms) {
-    const pl = G.places.find(p => p.id === rm.home); if (!pl) continue;
+    const pl = G.places.find(p => p.id === (rm.def.entry || rm.home)); if (!pl) continue;
     if (rm.kind === 'home') {
       // the safehouse's own door: owned, it opens on this room instead of the sheet
       const dq = doorList().find(q => q.id === rm.def.house), h = dq && G.handles.find(k => k.pos && k.pos.distanceTo(V3(...dq.front)) < .01);
       if (!h) continue; rm.door = { pl, front: V3(...dq.front), ox: dq.out[0], oz: dq.out[1] };
       const was = h.f; h.f = () => (owned(rm.def.house) && G.heat < 1 ? knock(rm) : was()); continue;
     }
-    const w = wallFor(pl, used); if (!w) continue; used.push(w.front);
-    const m = doorModel(rm, w); roots.city.add(m); pl.group?.userData.far?.push(m);
-    rm.door = { pl, front: w.front, ox: w.ox, oz: w.oz, mesh: m };
-    G.handles.push(handle(w.front, 2.4, () => life.doorLabel(rm), () => knock(rm)));
+    const w = wallFor(pl, used);
+    if (!w && rm.kind !== 'campaign') continue;
+    // Some deep-level rooms have no qualifying exterior facade. Their lift
+    // is a real mapped interact point on the existing walk graph.
+    const n = !w && reachable(pl).find(([x, y, z]) => G.handles.every(h => !h.pos || h.pos.distanceTo(a.set(x, y, z)) >= 6));
+    const front = w?.front || (n && V3(...n));
+    if (!front) continue; used.push(front);
+    const m = w ? doorModel(rm, w) : null;
+    if (m) { roots.city.add(m); pl.group?.userData.far?.push(m); }
+    rm.door = { pl, front, ox: w?.ox || 0, oz: w?.oz ?? 1, mesh: m };
+    G.handles.push(handle(front, 2.4, () => life.doorLabel(rm), () => knock(rm), rm.def.open));
   }
   for (const rm of rooms) for (const u of rm.uses) G.handles.push(handle(u.pos, u.r, u.label, () => u.act(rm), u.on && (() => u.on(rm))));
 }
 
 // ---------------------------------------------------------------- in and out
 function knock(rm) {
-  if (G.mode !== 'foot') return;
+  if (G.mode !== 'foot' || (rm.def.open && !rm.def.open())) return;
   if (rm.kind !== 'garrison' && G.heat >= 1) { audio.sfx('deny'); return ui.toast('The door stays shut while a patrol is looking for you. Lose them first.', 'bad'); }
   if (rm.kind === 'garrison' && !life.cleared(rm)) return ui.choose({ name: rm.name, sub: 'Dominion garrison', text: 'Violet light under the door and boots on the other side. Going in starts a fight, and they will not be asking for papers.', opts: [
     { t: 'Go in', note: 'Hostile inside', f: () => enter(rm) }, { t: 'Not now' }] });
@@ -557,7 +565,7 @@ export function updateInteriors(dt) {
   if (now !== cur) { const was = cur; cur = now; if (was) life.leave(was); veil(!!now); if (now) { life.enter(now); audio.ambience('interior'); } else audio.ambience(G.zone); }
   if (cur) for (const o of veiled) o.visible = false;
   for (const r of rooms) r.group.visible = !!c && G.zone === 'city' && Math.abs(c.y - ALT) < 80 && Math.abs(c.x - r.x) < r.ext + 30 && Math.abs(c.z - r.z) < r.ext + 30;
-  if (cur) life.tick(cur, dt);
+  if (cur) { if (cur.def.update?.(cur)) cur.links = linkNodes(cur.nodes, cur.boxes.filter(k => !k.off)); life.tick(cur, dt); }
 }
 
 // ---------------------------------------------------------------- indoor light, for main.js (see HOOKS-inter.md)

@@ -178,6 +178,7 @@ export function spawnTroops(looks, faction, at, o = {}) {
     const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard', silencer: 'Silencer' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
+    if (o.escort && faction === 'kindling') { e.escort = true; e.name = look === 'rebel' ? 'Kindling escort' : look[0].toUpperCase() + look.slice(1); }
     if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
@@ -319,6 +320,20 @@ function troopAI(e, dt) {
       } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
     }
   } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
+  if (!t && e.escort && p.alive && G.mode === 'foot' && Math.abs(p.pos.y - b.p.y) < 3 && p.pos.distanceTo(e.pos) < 52) {
+    const d = Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z);
+    if (d > 4) {
+      e.followTime = (e.followTime || 0) - dt;
+      if (e.followTime <= 0) { e.followTime = .8; e.followPath = route(b.p, p.pos); }
+      const next = e.followPath?.[0], x = next?.[0] ?? p.pos.x, z = next?.[2] ?? p.pos.z;
+      const dx = x - b.p.x, dz = z - b.p.z, l = Math.hypot(dx, dz);
+      if (next && l < 1.1) e.followPath.shift();
+      if (l > .01 && walkable(b.p, b.p.x + dx / l * .7, b.p.z + dz / l * .7)) {
+        b.v.x = damp(b.v.x, dx / l * 5.2, 8, dt); b.v.z = damp(b.v.z, dz / l * 5.2, 8, dt);
+        e.yaw += angDelta(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 7);
+      }
+    }
+  }
   b.v.y -= 22 * dt; moveBody(b, dt); if (b.p.y < e.home.y - 60) { e.hull = 0; e.alive = false; e.dead = 2; }
   e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0, ...(e.duel && Hunter.pose(e)) }, dt); if (e.type === 'baton') batonPose(e);
 }

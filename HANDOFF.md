@@ -1,6 +1,12 @@
-# Urban Densification Phase I development handoff
+# Veyra release and development handoff
 
-Active branch `feature/urban-densification` originally from main `df426cfebf7a052853bc0861356a6e475211ffd6`, reconciled with current main `47215c49fb203c485930f9938ed028a736401171` (#62 [Valech bible](docs/lore/VALECH.md), #64 asset library, #61 fleet/orbit). [Owner revised master roadmap](docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md), [Phase I design](docs/URBAN_DENSIFICATION.md). Build and verify one real Orrery Collegium–Anchorage neighborhood before expanding. Do not start prologue, move districts without dependency survey, merge or deploy. Preserve existing surface network, buildings, missions, navigation and format 2. New construction authorized within measured footprint; prior unapproved Footings geometry remains deferred.
+## Release sequence
+
+The owner approved squash integration of [Exchange Phase I (#59)](https://github.com/zwend94/veyra-burning/pull/59), [The Uncounted Run (#60)](https://github.com/zwend94/veyra-burning/pull/60), and [Acts II–III and The City Beneath (#63)](https://github.com/zwend94/veyra-burning/pull/63), in that order. #59 merged at `708e71c` and #60 at `e4d32fb`. Hardware acceptance was removed as a merge requirement for these PRs. Hardware measurements remain outstanding.
+
+Exchange walking, driving and parking passed on desktop and emulated touch. The full desktop prologue passed through escort, Kharuun descent, the relay, both skip paths and save/resume. The campaign fixtures covered the mandate and custody combinations and the underground endings. Chromium restored a copied Act III and underground ending save at Dry Measure with the orbital fitting and an independent save slot intact. See [QA evidence](QA_REPORT.md), [campaign routes](docs/VEYRA_CAMPAIGN.md) and the [Kharuun development milestone](ROADMAP.md#master-development-sequence).
+
+The sections below retain earlier branch checkpoints.
 
 ## Merged fleet and asset checkpoints
 
@@ -9,6 +15,11 @@ Owner merged #64 (asset library, `105053e`) and #61 (fleet/orbit, `47215c4`). Ve
 ## Phase I implementation checkpoint
 
 PR #59 mounts the Exchange neighborhood on the existing Collegium–Anchorage road. Six street buildings, two sheltered counters (one real commerce shop), widened boulevard, cross street, plaza, protected walk-only upper promenade with fixed open-west-end route (full deterministic ascent and return), and collision-aware map destinations/footprints. No district relocation or tower removal. Existing runabout drives off the through-road into the side street. All prior deterministic road/parking paths pass, plus neighborhood controller, walking/clearance, route and cleanup regressions. [Exact remaining browser/capture commands](docs/URBAN_DENSIFICATION.md#acceptance-on-hardware-ready-checkout); Actual cloud preview displayed the new map routes and Anchorage taxi/walking input; hardware and full neighborhood visual acceptance remain blocked. Continue with actual comparative screenshot and hardware acceptance; do not widen the footprint until accepted. The owner subsequently authorized separate, independent prologue, fleet/orbit and campaign workers; do not change their branches or treat parallel development as a release authorization.
+## Retained Connected World handoff
+
+Historical pre-merge evidence for [PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
+
+Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
 
 ## Release readiness and required environment
 
