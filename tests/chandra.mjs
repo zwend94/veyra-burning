@@ -24,7 +24,7 @@ assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
 const places=p.regions(),pl=places[0];G.places.push(...places);assert.equal(places.length,3);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
-const scene=buildChandraScene();let triangles=0,draws=0;
+const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
 assert.ok(triangles<65000&&draws<10,{triangles,draws});
 for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),'clear approach '+k);}
@@ -81,7 +81,7 @@ G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
 async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
 await waitModels(8,'capital leases and original fixtures mounted');
-p.campaign.update(0,V3(-330,0,185));await waitModels(7,'orchard loaded and capital released');
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');
 p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');
 p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');
 const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
@@ -103,7 +103,7 @@ denyPool=true;p.load();
 for(let i=0;i<200&&!deniedPool;i++)await new Promise(r=>setTimeout(r,15));
 assert.equal(deniedPool,1,'fresh capital pool request actually refused');
 await waitModels(4,'failed capital kit retains original fixtures and fallback');
-p.campaign.update(0,V3(-330,0,185));await waitModels(7,'capital refusal does not suppress Orchard');
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'capital refusal does not suppress Orchard');
 p.unload();denyPool=false;
 p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
 o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);

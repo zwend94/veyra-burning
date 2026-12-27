@@ -138,7 +138,7 @@ export function buildChandraScene(){
     block(ax+s*7,0,az+10,6,4.8,1,C.ivory);
     for(let j=0;j<3;j++){
       const z=az-6+j*6;block(ax+s*6,0,z,2,1.15,3,C.bronze);
-      K.box(ax+s*6,1.22,z,1.7,.14,2.65,C.teal,flat);
+      if(!(s===1&&j===1))K.box(ax+s*6,1.22,z,1.7,.14,2.65,C.teal,flat); // center instrument is the leased witness-terminal
       K.box(ax+s*9,3.7,z,.05,2.4,4,C.glass,flat);
     }
     K.box(ax+s*6,5.9,az,10,.6,21,C.teal,flat);
@@ -187,7 +187,7 @@ export function buildChandraScene(){
   const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(315,-3,45);group.add(water);privateMats.push(waterMat);
   const visualSlots=[],kits={votive:new Kit(),orchard:new Kit(),lakecrest:new Kit()};
   for(const a of CIVIC_ASSETS){
-    const y=height(a.x,a.z),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
+    const y=height(a.x,a.z)+(a.lift||0),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
     if(a.kind==='stop'){
       // Match source-model footprint: open front, two rear posts, glass
       // panel and bench, an overhead roof; no solid whole-shelter box.

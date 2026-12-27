@@ -37,6 +37,7 @@ export const CIVIC_ASSETS=[
  {id:'listener-archive',x:-301,z:185,scale:1,box:[9,5.85,3.75],kind:'archive'},
  {id:'listener-tower',x:-350,z:175,scale:.68,box:[7.9,24.45,7.9],kind:'tower'},
  {id:'listener-chime',x:-337,z:164,scale:1,box:[1.65,2.86,1.65],kind:'chime'},
+ {id:'witness-terminal',x:-370,z:215,scale:1.2,lift:1.15,box:[.78,1.149,.663],kind:'terminal'},
  {id:'street-tree',x:339,z:-235,scale:1.35,box:[3.3,6.3,3.2],kind:'tree'},
  {id:'metro-civic-colonnade',x:325,z:-258,scale:1,kind:'arcade'}
 ];
