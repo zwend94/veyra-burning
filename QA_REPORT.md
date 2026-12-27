@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — Lakecrest market
+
+Final selected runtime/test `551d0dc60fd9db9bd394293c1320219d2adb5147` tree `a9b6df644ea891ad03cc4904832d7cc656fb6096`: `node tests/chandra.mjs` pass, 54,120 static tris/9 draws, orbit 35,756/12. Initial intermediate `2addf01` failed at registered merchant validation (`unknown spec`), fixed in `f47377e` using established food specialization rather than weakening validation. Actual map, collision walking, merchant prompt, ordinary purchase/stock decrement and prior scoped campaign/property/route/asset/disposal checks passed. Existing ceilings unchanged. No rendered or physical device acceptance.
+
 ## Parity draft #114 — conservation and public waterfront terraces
 
 Elyndra `c63b330ecf2a2d3be5a0022119167f5d2f966a80` tree `74c1c56a4d23f5d317e23a0f65fb6681ad044a9a` syntax and `node tests/elyndra.mjs` passed: 11 minimum static draws, 90,554 peak static tris, 389 colliders. Ordinary simulated walk through cleared blind and read actual register through existing dialogue; chart, existing missions, economy, persistence/orbit regression pass. Habes `8f97faa1e74955407392b9f2073b77fdffbeecdd` tree `852e9e0bc476457884bb512c5bfe906410375587`: syntax and `node tests/habes.mjs` passed 25 static shell draws, 56,964 static tris, 447 colliders, dry waterfall approach, no remaining tested route collision, shared station/property/campaign and unload checks. Results on targeted unmerged commits, no physical or rendered verification. [Parity implementation ledger](docs/PLANETARY_PARITY.md).
