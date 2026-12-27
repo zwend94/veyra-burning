@@ -51,6 +51,18 @@ const N=await imp('surface-network.js'),{driveGround,makeGround,validGroundParki
 const {BAYS}=await imp('apron-transit.js'),{savedPlace}=await imp('universe.js');
 const {ui}=await imp('ui.js'),{liftDistrict}=await imp('liftmarks.js');
 const report={};
+const {LANDMARKS,landmarkModel,fitTransform}=await imp('metro-landmarks.js');
+const {readFileSync}=await import('node:fs');
+const {inspectLibraryGLB}=await imp('asset-library.js');
+const assets=JSON.parse(readFileSync(new URL('assets/manifest.json',root))).assets;
+for(const [slot,spec] of Object.entries(LANDMARKS)){
+  const entry=assets.find(a=>a.id===landmarkModel(slot));assert.ok(entry,slot+' has registered source');
+  const bytes=readFileSync(new URL(entry.path,root));inspectLibraryGLB(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+  const anchors=P.parts.filter(p=>p.slot===slot&&p.at);assert.ok(anchors.length,slot+' has placements');
+  for(const p of anchors){const t=fitTransform(slot,p,entry.boundsM);assert.ok(t.scale.every(n=>n>0&&Number.isFinite(n)));assert.ok(t.offset.every(Number.isFinite));}
+}
+report.landmarks={registered:Object.keys(LANDMARKS).length,compatible:Object.values(LANDMARKS).filter(s=>!s.keepProcedural).length};
+
 
 // ---------------- the plan: clear streets, clear pads, level seams, usable ends
 const inStreet=(b,s)=>b.y0<P.DECK+3.4&&b.y1>P.DECK+.55&&b.x0<s.x1&&b.x1>s.x0&&b.z0<s.z1&&b.z1>s.z0;
@@ -133,6 +145,9 @@ const lifts=G.handles.filter(h=>h.kind==='lift');assert.equal(lifts.length,P.LIF
 for(const h of lifts){G.mode='foot';h.f();await Promise.resolve();await Promise.resolve();
   const p=G.player.body.p;assert.ok(p.distanceTo(h.peer)<.01,'lift arrives: '+h.label);
   assert.ok(Math.abs(W.groundAt(p.x,p.y+.3,p.z)-p.y)<.1,'and there is a floor: '+h.label+' '+W.groundAt(p.x,p.y+.3,p.z));}
+
+// Interrupted asynchronous lift must not move a player after leaving the scene.
+{let finish;ui.fade=on=>on?new Promise(r=>finish=r):Promise.resolve();G.mode='foot';G.zone='city';const h=lifts[0];h.f();const before=G.player.body.p.clone();G.zone='space';finish();await Promise.resolve();await Promise.resolve();assert.ok(G.player.body.p.distanceTo(before)<.01);G.zone='city';ui.fade=()=>Promise.resolve();}
 
 // ---------------- sealed doors, before and after the Hush
 for(const s of P.SEALS){

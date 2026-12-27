@@ -14,7 +14,7 @@ const inRect = (r, x, z, m = 0) => x >= r.x0 - m && x <= r.x1 + m && z >= r.z0 -
 
 export const METRO_PLACES = [
   { id: 'concord', name: 'Concord of Measures', cx: -1440, cz: -1440, folk: 34, seed: 3101, blurb: 'The Dominion seat of government: the Assembly of Measures, the Plaza of the Count and the ministries round them.' },
-  { id: 'tacet', name: 'The Tacet House', cx: -1760, cz: -1120, folk: 14, seed: 3109, blurb: 'The upper house of the Listeners, taken in the Burning and opened again as a public lesson. It is very quiet.' },
+  { id: 'tacet', name: 'The Tacet House', cx: -1760, cz: -1120, folk: 14, seed: 3109, blurb: 'A public hall with quiet chambers and an archive of tuned stones.' },
   { id: 'legation', name: 'Legation Terraces', cx: -1440, cz: -1120, folk: 46, seed: 3119, blurb: 'Envoys, residences and the best-lit shops in the quarter, with the Tally Walk underneath.' },
 ];
 export const METRO_CELLS = [{ cx: -5, cz: -5 }, { cx: -6, cz: -4 }, { cx: -5, cz: -4 }];
@@ -189,8 +189,9 @@ const glow = (d, x, y, z, w, h, dz, c, g = 1.2, o = {}) => add(d, x, y, z, w, h,
 const hidden = (d, x, y, z, w, h, dz, o = {}) => add(d, x, y, z, w, h, dz, 0, { solid: true, draw: false, ...o });
 // A closed building: occupied core, plinth, cornice, lit slot windows on four faces, a door to the street, roof gear
 function building(d, x, z, w, dz, h, c, o = {}) {
+  const start=parts.length;
   const lit = o.lit ?? C.warm, accent = o.accent ?? C.violet;
-  solid(d, x, DECK, z, w, h, dz, c, { far: true });
+  const core=solid(d, x, DECK, z, w, h, dz, c, { far: true });
   add(d, x, DECK, z, w + .5, 1.2, dz + .5, C.dark);
   add(d, x, DECK + h - .7, z, w + 1.1, .9, dz + 1.1, C.brass, { far: true });
   glow(d, x, DECK + h - 1.9, z, w + .3, .35, dz + .3, accent, 1.5, { far: true });
@@ -209,6 +210,10 @@ function building(d, x, z, w, dz, h, c, o = {}) {
   if (!o.flatRoof) {
     add(d, x - w * .18, DECK + h, z - dz * .14, w * .28, 2.6, dz * .3, C.slate, { far: true });
     add(d, x + w * .22, DECK + h, z + dz * .2, w * .18, 1.6, dz * .22, C.hull, { far: true });
+  }
+  if(o.model){
+    for(const row of parts.slice(start))row.slot=o.model;
+    core.at=[x,DECK,z];
   }
 }
 // ---------------- library pieces. A part with `slot` and no `at` is the placeholder shown until the model is in;
@@ -348,7 +353,7 @@ export const CHAMBER = { x: -1440, z: -1440, r: 46, h: 18 };
   }
   for (const px of [-1574, -1530]) for (const e of [-1, 1]) lamp(d, px, z + e * 44);
   // ministries: north row, south row, and the Ministry tower with its public deck
-  building(d, -1562, -1537, 40, 24, 34, C.hull);
+  building(d, -1562, -1537, 40, 24, 34, C.hull,{model:'dom-admin'});
   building(d, -1475, -1537, 46, 24, 26, C.slate, { accent: C.cyan });
   building(d, -1411, -1537, 52, 24, 40, C.hull, { accent: C.crimson });
   building(d, -1340, -1537, 24, 24, 22, C.slate);
@@ -492,7 +497,7 @@ export const COUNTERS = [
   towerStack(d, -1298, -1165);
   towerStack(d, -1298, -1020);
   building(d, -1553, -1007, 42, 56, 30, C.slate, { accent: C.crimson });
-  building(d, -1481, -1007, 34, 56, 18, C.hull);
+  building(d, -1481, -1007, 34, 56, 18, C.hull,{model:'legation-residence'});
   building(d, -1553, -1232, 40, 56, 16, C.hull, { accent: C.cyan });
   building(d, -1483, -1228, 14, 30, 12, C.slate);
   building(d, -1405, -1222, 46, 34, 17, C.hull, { accent: C.crimson });
@@ -893,8 +898,8 @@ export function metroRoute(from, to) {
 export const MARKERS = [
   { id: 'metro:assembly', name: 'Assembly of Measures', p: [-1440, DECK, -1452], blurb: 'The circular chamber where the Dominion takes its votes.' },
   { id: 'metro:plaza', name: 'Plaza of the Count', p: [-1545, DECK, -1440], blurb: 'The ceremonial avenue from the Court to the Assembly.' },
-  { id: 'metro:temple', name: 'Tacet House great hall', p: [-1760, DECK, -1132], blurb: 'The Listeners’ upper house: the hall, the sounding bowl and the doors beyond.' },
-  { id: 'metro:archive', name: 'Tacet archive', p: [-1716, DECK, -1117], blurb: 'Sluice tallies and hymn sheets: what the Listeners did write down.' },
+  { id: 'metro:temple', name: 'Tacet House great hall', p: [-1760, DECK, -1132], blurb: 'The hall, the sounding bowl and the doors beyond.' },
+  { id: 'metro:archive', name: 'Tacet archive', p: [-1716, DECK, -1117], blurb: 'Tuned stones and alloy rods; no written records.' },
   { id: 'metro:meditation', name: 'Tacet meditation cells', p: [-1803, DECK, -1122], blurb: 'Behind a door that opens only for someone who has heard the Hush.' },
   { id: 'metro:training', name: 'Tacet training court', p: [-1760, DECK, -1073], blurb: 'Behind a door that opens only for someone who has heard the Hush.' },
   { id: 'metro:market', name: 'Legation shop street', p: [-1430, DECK, -1120], blurb: 'Walk-in shops, two places to eat and the passage office.' },

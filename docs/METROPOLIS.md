@@ -15,7 +15,7 @@ There was no district called Dominion Quarter. The Dominion's only district is S
 
 **The Court was not moved.** Its coordinates are in saves, the campaign, patrols and map data, and moving it would buy nothing. The only change to it is eight openings in its east and south rails so its own streets run on.
 
-**Separation from the rest of the city is not reduced.** The block is about 2.5 km from Halden Terrace and has no ground road to the older surface network; the way there is by air or sky-taxi. Joining it by road is the next step, not part of this one.
+**Concord Road** connects Legation to Halden and the older surface network. The existing 2,485 m surveyed road and Halden rail opening are verified by the driving and seeded tower clearance fixture in both directions; browser/device traversal is still outstanding.
 
 ## Levels and getting around
 
@@ -33,9 +33,9 @@ The map keeps its five height layers; the quarter's levels appear as named place
 
 ## Life and story
 
-Townsfolk, four named people (Registrar Anwe, Speaker Sarrow, Keeper Ilse, Envoy Quellan), six counters that trade through the existing commerce registry, codex entries and district chatter. No campaign mission, faction rule or save field was changed or added. The meditation cells and training court open only to a character who has heard the Hush (`G.flags.hush`).
+Townsfolk, four named people (Registrar Anwe, Speaker Sarrow, Keeper Ilse, Envoy Quellan), five counters that trade through the existing commerce registry, codex entries and district chatter. No campaign mission, faction rule or save field was changed or added. The meditation cells and training court open only to a character who has heard the Hush (`G.flags.hush`).
 
-**Proposed canon** (not yet owner-approved): the Tacet House was the Listeners' upper house, seized in the Burning and reopened by the Dominion as a public lesson. See `lore/VEYRA.md`.
+**Proposed canon** (not yet owner-approved): the Tacet House as the Listeners’ upper house and its history after the Burning remains a proposal in `lore/VEYRA.md`; runtime descriptions are deliberately neutral. The archive displays tuned stones and alloy rods, not Listener writing. No new Hush revelation.
 
 ## How it is built
 
@@ -47,7 +47,9 @@ Detail is built one district group a frame within 950 m (700 m at low quality) a
 
 ## Library models
 
-The 3D asset work is separate. These ids are placeholders here and are swapped for a library model, instanced, when the manifest lists one: `dom-colonnade-column`, `dom-assembly-wall-bay`, `dom-assembly-entrance`, `dom-statue`, `dom-standard`, `tacet-tower-tier`, `tacet-tower-crown`, `tacet-gate`, `tacet-archive-shelf`, `tacet-lamp`, `tacet-training-post`. Collision always comes from the plan, so a model cannot change where the player can walk. No model with these ids exists yet, so every one is a placeholder today.
+`js/metro-landmarks.js` resolves all eleven named slot IDs to already-registered original model families. Eight are enabled as footprint-fitted near-only instances: structural pylon/column, administration wall bay, civic monument, Listener tower tiers/crown, archive, chime lamps and chime posts. Two additional whole solid building placements use the admin block and envoy residence model within their surveyed envelope. Existing shelter, transit, storefront and tower models continue to use their existing registry IDs. No assets regenerated.
+
+Three deliberately retain surveyed procedural visuals: assembly entrance and Listener gate because the full portal meshes do not match existing walkable apertures, and Dominion standard because the lamp substitute is not an appropriate banner. This is registered, documented fallback, not a claim that these three have approved rendered replacements. A purpose-fit visual or independently verified opening alignment is still required for those three. All collision remains plan-owned, and no route, pad or save coordinates changed. Local model admission is bounded to 45k triangle instances per slot and 45k/90k in medium/high; quality 0 retains procedural geometry; shared asset budgets are unchanged. Actual GPU verification remains outstanding.
 
 ## Before and after
 

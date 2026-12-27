@@ -812,3 +812,9 @@ Habes second checkpoint: `node tests/habes.mjs` passes actual shared moveBody tr
 ## "Cast and models" button on the title screen (2026-12-27 UTC)
 
 Branch `feature/cast-and-models-button`, from main `13e6c06`. The title menu opens `asset-showroom.html?scene=cast` in a frame over the title; "Back to the game" or Escape removes it, and the game's frame loop pauses while it is open. `node tests/title-models.cjs` and `node tests/title-models.cjs phone` (software WebGL, 960x540 and 375x553) passed: the cast set loads with no fallback and is drawn, the game clock stays still while covered, closing returns to the title, no page errors. `node tests/onboarding.cjs phone` passed. `node tests/suite.cjs --tier=1 node- --json` 53/53. The full browser suite and a physical phone were not run. Not deployed.
+
+## Dominion Quarter completion checkpoint (2026-12-27)
+
+- Isolated `#78` based on `8d4d3b8` (main `488d555`). Existing 2,485 m Concord Road, eight Court cuts, Halden connection and 13 streets/3 roads retain the existing physical plan.
+- `node tests/metro.mjs` **passed**: 16 markers, 111 walked waypoints, eight lift legs, 663 tram frames, 9,704 traffic metres, 23,781 driving frames, all three roads both directions, 2,485 m tower-clear Concord Road, shop and recovery fixtures, sealed doors, parking. Added interrupted lift regression and 13 manifest/GLB profile/fit checks (10 compatible model slots including two whole building placements; three aperture/banner placeholders retained). Renderless near triangle count 62,794, far 20,984; not hardware acceptance.
+- The existing browser artifact screenshots belong to earlier branch work; no fresh rendered acceptance here (Chromium target binary absent and hosted dev site is main-only, browser timeout reported). Actual loading/visual aperture fit, physical GPU/mobile budgets and ordinary-input acceptance outstanding. Final combined integration awaits core checkpoint #95/#96/#94/#91. No deployment or merge.

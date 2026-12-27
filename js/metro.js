@@ -10,6 +10,7 @@ import { unlock } from './journal.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
+import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
 const CENTRE = V3((P.BLOCK.x0 + P.BLOCK.x1) / 2, P.DECK, (P.BLOCK.z0 + P.BLOCK.z1) / 2);
@@ -126,21 +127,24 @@ function unloadDistrict(d) {
 
 // ---------------- library models
 let listed = null;
-const manifestIds = () => listed ??= assetManifest().then(a => new Set(a.map(e => e.id))).catch(() => new Set());
+const manifestIds = () => listed ??= assetManifest().then(a => new Map(a.map(e => [e.id,e]))).catch(() => new Map());
 function swapOut(s) {
   const had = !!s.inst;
   if (s.inst) { s.inst.removeFromParent(); s.inst.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); s.inst = null; }
-  s.lease?.release(); s.lease = null; s.pending = false; s.epoch = (s.epoch || 0) + 1;
+  s.lease?.release(); s.lease = null; s.pending = false; s.cost=0; s.epoch = (s.epoch || 0) + 1;
   if (had) buildPlaceholders();
 }
 // Each primitive of the model becomes one instanced mesh over all of that slot's anchors
-function instances(scene, anchors) {
-  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), one = V3(1, 1, 1);
+function instances(scene, anchors, slot, entry) {
+  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0);
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
     if (!o.isMesh) return;
     const inst = new THREE.InstancedMesh(o.geometry, o.material, anchors.length);
-    anchors.forEach((p, i) => { m.compose(V3(...p.at), q.setFromAxisAngle(up, p.ry || 0), one).multiply(o.matrixWorld); inst.setMatrixAt(i, m); });
+    anchors.forEach((p, i) => {
+      const {scale,offset}=fitTransform(slot,p,entry.boundsM); q.setFromAxisAngle(up,p.ry||0);
+      m.compose(V3(...p.at).add(V3(...offset).applyQuaternion(q)),q,V3(...scale)).multiply(o.matrixWorld); inst.setMatrixAt(i,m);
+    });
     inst.computeBoundingSphere(); group.add(inst);
   });
   return group;
@@ -148,20 +152,29 @@ function instances(scene, anchors) {
 // How close the nearest copy must be before a model is fetched; small pieces wait longer
 const RANGE = { 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
 function tickSlots(eye, quality) {
+  let cost=[...slots.values()].reduce((n,s)=>n+(s.cost||0),0);
+  if(quality===1 && cost>45000)for(const s of [...slots.values()].reverse()){if(cost<=45000)break;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
   for (const [id, s] of slots) {
     const anchors = s.anchors;
     const d = Math.min(...anchors.map(p => Math.hypot(p.at[0] - eye.x, p.at[2] - eye.z, p.at[1] - eye.y)));
     const range = RANGE[id] || 300;
     if (quality === 0 || d > range + 120) { if (s.lease || s.pending) swapOut(s); continue; }
-    if (d > range || s.lease || s.pending || s.failed || !anchors.length || typeof location === 'undefined') continue;
+    if (LANDMARKS[id]?.keepProcedural || d > range || s.lease || s.pending || s.failed || !anchors.length || typeof location === 'undefined') continue;
     s.pending = true; const epoch = s.epoch || 0;
-    manifestIds().then(ids => ids.has(id) ? acquireAsset(id) : null).then(lease => {
+    let entry, deferred=false;
+    manifestIds().then(ids => {
+      if(epoch!==(s.epoch||0))return null;
+      entry=ids.get(landmarkModel(id)); if(!entry)return null;
+      const cost=(entry.triangles||0)*anchors.length, cap=quality===1?45000:90000;
+      if(cost>45000 || [...slots.values()].reduce((n,v)=>n+(v.cost||0),0)+cost>cap){deferred=true;return null;}
+      s.cost=cost; return acquireAsset(entry.id);
+    }).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
       s.pending = false;
-      if (!lease) { s.failed = true; return; }
-      s.lease = lease; s.inst = instances(lease.scene, anchors); root.add(s.inst);
+      if (!lease) { s.cost=0; s.failed = !deferred; return; }
+      s.lease=lease; s.inst = instances(lease.scene, anchors, id, entry); root.add(s.inst);
       buildPlaceholders();
-    }).catch(() => { if (epoch === (s.epoch || 0)) { s.pending = false; s.failed = true; } });
+    }).catch(() => { if (epoch === (s.epoch || 0)) { swapOut(s); s.failed = true; } });
   }
 }
 
@@ -326,10 +339,16 @@ function handle(pos, r, label, f, extra = {}) {
   h.remove = () => { const i = G.handles.indexOf(h); if (i >= 0) G.handles.splice(i, 1); };
   G.handles.push(h); handles.push(h); return h;
 }
+let liftEpoch=0;
 function lift(to) {
-  if (G.mode !== 'foot') return;
+  if (G.mode !== 'foot' || G.zone !== 'city') return;
+  const epoch=++liftEpoch, body=G.player.body, from=body.p.clone();
   audio.sfx('dock');
-  ui.fade(true, .25).then(() => { G.api.placeAtPoint(...to); ui.fade(false, .4); });
+  ui.fade(true, .25).then(() => {
+    if(epoch!==liftEpoch)return;
+    if(G.mode==='foot' && G.zone==='city' && G.player.body===body && body.p.distanceTo(from)<3) G.api.placeAtPoint(...to);
+    ui.fade(false,.4);
+  });
 }
 function lines(who, pages) { ui.choose({ name: who, sub: '', text: pages, opts: [{ t: 'Leave it there', f: () => ui.close() }] }); }
 export function meditate() {
@@ -358,13 +377,14 @@ function initHandles() {
     () => lines('Sealed door', 'There is no handle on this side. It was built to open for one of their own. You have not heard enough yet.'), { when: sealed });
   handle([-1815, P.DECK, -1122], 3, 'Sit and listen', meditate, { when: () => !sealed() });
   handle([-1760, P.DECK, -1073], 4, 'Stand in the training ring', () => { unlock('tacet_house'); lines('Training ring', 'Eight posts, worn bright at shoulder height. Whoever trained here struck them ten thousand times and never once hard enough to mark the floor.'); }, { when: () => !sealed() });
-  handle([-1717.8, P.DECK, -1122], 2.5, 'Read the sluice records', () => { unlock('tacet_house'); lines('Archive desk', ['Pages of pressures and water levels, one line a bell, in forty hands. The last entry is dated the night of the Burning and stops half way through a number.', 'A Dominion card beside it says the records show an order preoccupied with plumbing.']); });
+  handle([-1717.8, P.DECK, -1122], 2.5, 'Examine the archive stones', () => { unlock('tacet_house'); lines('Archive desk', ['Rows of tuned stones and alloy rods sit in niches. No inscription tells you what they mean.', 'A visitor has left a handwritten note: the stones sound different when the room grows quiet.']); });
   handle([-1760, P.DECK, -1117], 3, 'The sounding bowl', () => { unlock('tacet_house'); audio.sfx('ring'); lines('Sounding bowl', 'You touch the rim. It rings for longer than the size of the hall should allow.'); });
   handle([-1440, P.DECK + 1, -1447], 3, 'Read the roll of votes', () => lines('Assembly lectern', 'The Sovereign Act is at the top of the roll. In favour, four hundred and six. Against, none recorded. Absent, one hundred and ninety, with no reason given.'));
   for (const s of P.COUNTERS) handle(s.at, 2.6, `Browse ${s.name}`, () => G.api.shop(s.merchant));
 }
 
 export function releaseMetro() {
+  liftEpoch++;
   for (const d of [...near.keys()]) unloadDistrict(d);
   for (const s of slots.values()) swapOut(s);
   dropCar(); parkTraffic();
@@ -382,7 +402,7 @@ export function updateMetro(eye, dt, quality = G.quality) {
   else if (d > reach + 250 && near.size) for (const k of [...near.keys()]) unloadDistrict(k);
   if (stand.near) stand.near.visible = d < 1100;
   if (d < 900) { tickDoors(); if ((slotTick -= dt) <= 0) { slotTick = .5; tickSlots(eye, quality); } }
-  if (d < 900) tickTraffic(dt, quality); else parkTraffic();
+  if (d < 900) tickTraffic(dt, quality); else { parkTraffic(); for(const s of slots.values()) if(s.lease||s.pending) swapOut(s); }
   tram ||= tramCar();
   tram.visible = d < 2500;
   if (tram.visible) { const { q } = seat(); tram.position.set(q.x, P.TRANSIT, q.z); tram.rotation.y = Math.atan2(q.dx, q.dz); }
