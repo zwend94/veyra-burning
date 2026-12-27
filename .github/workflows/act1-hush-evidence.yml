@@ -1,17 +1,13 @@
-name: Act I integrated current-main acceptance
+name: Act I earned consequences and optional memory scenes
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  acceptance:
+  consequences:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [fresh, touch, visual, desktop-budget, phone-budget]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,45 +19,25 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 1a57d243cb1e5bf5120d09c706959677e6546c63 -- js assets css index.html tests
+          git diff --exit-code 1cb1a6f959db26d2d93e2738da9e2d3e3caf09d7 -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Full revised Act I from one fresh Halden start and Continue
-        if: matrix.group == 'fresh' && steps.install.outcome == 'success'
-        run: node tests/act1-full.cjs 900
-      - name: First Blade actual touch stick, look, cut, guard and tone
-        if: matrix.group == 'touch' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs blade touch
-      - name: Sanctuary actual touch stick, look, casts and choice
-        if: always() && matrix.group == 'touch' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs sanctuary touch
-      - name: Malek actual touch stick, look, portrait, skip and choice
-        if: always() && matrix.group == 'touch' && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs malek touch
-      - name: Six real forms desktop input with supplemental inspection cameras
-        if: matrix.group == 'visual' && steps.install.outcome == 'success'
-        run: node tests/stillblade-forms.cjs
-      - name: Malek desktop framing, portrait and ordinary interaction
-        if: always() && matrix.group == 'visual' && steps.install.outcome == 'success'
+      - name: Moth witness actual choice and existing standing
+        run: node tests/act1-chapters.cjs mentor
+      - name: Malek actual conversation and standing
+        if: always() && steps.install.outcome == 'success'
         run: node tests/act1-chapters.cjs malek
-      - name: Unchanged desktop resource gates
-        if: matrix.group == 'desktop-budget' && steps.install.outcome == 'success'
-        run: node tests/budget.cjs desktop
-      - name: Unchanged mobile resource gates
-        if: matrix.group == 'phone-budget' && steps.install.outcome == 'success'
-        run: node tests/budget.cjs phone
+      - name: Real earned Veyra and Kharuun callbacks, no bonus reward
+        if: always() && steps.install.outcome == 'success'
+        run: node tests/act1-chapters.cjs memories
       - name: Evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-integrated-${{ matrix.group }}
-          path: |
-            tests/shots/act1-*.png
-            tests/shots/act1-full.json
-            tests/shots/blade-form-*-inspection-desktop.png
-            tests/shots/budget*.json
+          name: act1-earned-memories
+          path: tests/shots/act1-*.png
           if-no-files-found: ignore
           retention-days: 7
