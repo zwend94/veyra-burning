@@ -69,7 +69,7 @@ This historical sequence lists each chapter’s core play, decision and persiste
 
 **Act III: The Gathering**
 
-(Renamed from "The convergence" on 2026-12-26 by the owner, subject to lore consistency: "The Convergence" is reserved for the fourth overarching campaign, `ROADMAP.md`, "Universe scope".)
+(Renamed from "The convergence" on 2026-12-26 by the owner, subject to lore consistency: "The Convergence" is reserved for the overarching campaign (original fourth, now sixth under the [owner scope amendment](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md)), `ROADMAP.md`, "Universe scope".)
 
 7. **Hear the Door.** Stillwater and the Listener hall (reuses the push, pull and leap puzzle). Hessel translates what the hall says. *Decision:* what to do with a way of hearing: keep, share, sell.
 8. **Ground Truth.** The Footings pillar. The damper's second heart is round the foot of the pillar; the Floor stands or leaves. *Decision:* hold the pillar yourself or give it to a faction.

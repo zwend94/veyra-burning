@@ -78,3 +78,7 @@ The Sump clinic will "wipe Dominion attention for a week, for a fee" (`js/lines.
 ## 8. Equipment progression, in-world
 
 Gear tiers are **[canon]** (`js/rpg.js:148,184`) and the fiction behind them is unglamorous: **Patched, Tuned, Masterwork, Hallowed** are not grades of manufacture, they are grades of *attention paid by whoever last had it*. A Hallowed item is one somebody kept. This is the same value as *keeping* in `VEYRA.md` §4, expressed as loot, and it is why the best objects in the game have histories rather than statistics: "Confiscated, sold, confiscated, sold" (`js/catalog.js:95`) **[canon]**; "Somebody else's hull, now yours" (`js/rpg.js:175`) **[canon]**; "It opened a door once. People still move aside" (`js/catalog.js:78`) **[canon]**.
+
+## Five-world routes (proposed)
+
+The [passage network](GALACTIC.md#passage-and-routes) extends the existing registered anchor concept. Each new surface/orbit has an ordinary public arrival; use the same mapped skips, registered physical approach and landing/departure, not a separate movement engine. No universal authority or instantaneous interplanetary message, and no mandatory Zenith transit. Planet-specific vehicles and exploration gear must use existing ownership/lifecycle and keep a public viable alternative.
