@@ -1,3 +1,7 @@
+import { paintDesert as orbitalPaint } from './planet-art.js';
+import { createLocalGlobe } from './celestial-view.js';
+import { FRONTIER } from './khfrontier-data.js';
+import { createAct45 } from './khact45.js';
 // Kharuun, the desert frontier world: the one thing main.js imports to use it. Builds the ground scene and its story
 // lazily on arrival, tears both down on departure, and answers the handful of questions the engine needs about it.
 import * as THREE from 'three';
@@ -16,18 +20,16 @@ import { ROVER_HOME } from './khrover.js';
 import { registerPlanet } from './universe.js';
 import { placeAssets } from './asset-places.js';
 import { KHARUUN_PLACES } from './khdressing.js';
-import { STAR, smoothstep } from './celestial.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
 import { populate } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
-let boxes = [], scene = null, story = null, act2 = null, act3 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
+let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor, models = null;
 
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
-const SAND = new THREE.Color(0xc98a52), PALE = new THREE.Color(0xe6c08c), ROCK = new THREE.Color(0x7c3f2a);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
   center, entryRadius: KR + 500, point: center, skipRadius: KR + 900,
@@ -54,23 +56,8 @@ registerPlanet({
 });
 // The planet's surface, banded sand and dark basins: it colours the globe in its own orbit and the disc seen from
 // other worlds, both lit by the one star. Returns the little night light of a few frontier settlements.
-function paintKharuun(x, y, z, c) {
-  const land = noise(x * 3 + y * 2, z * 3 - y * 2), band = noise(y * 9 + x, z * 1.5);
-  c.copy(SAND).lerp(PALE, Math.max(0, Math.min(1, (band - .35) * 2))).lerp(ROCK, Math.max(0, Math.min(1, (land - .55) * 3)));
-  return smoothstep(.9, .97, noise(x * 11 + y * 5, z * 11 - y * 7)) * .4;
-}
-function globe() {
-  const geo = new THREE.IcosahedronGeometry(KR, 24), p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const day = STAR.dir;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) / KR, y = p.getY(i) / KR, z = p.getZ(i) / KR;
-    paintKharuun(x, y, z, c);
-    c.multiplyScalar(.12 + .88 * Math.max(0, x * day.x + y * day.y + z * day.z)).toArray(col, i * 3);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true }));
-  m.position.copy(center); return m;
-}
+function paintKharuun(x,y,z,c){return orbitalPaint(x,y,z,c);}
+function globe(){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]});}
 const orbitalGlobe = globe();
 // Borrow the local planet appearance for a render-only film; the shared
 // celestial system and registered orbit retain ownership of the original.
@@ -83,7 +70,7 @@ export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
 
 function chart() {
-  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap], ['reach','Forgotten Reach','The Wind Ledger and its ancient stone courts.', REACH.square]].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
+  const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap], ['reach','Forgotten Reach','The Wind Ledger and its ancient stone courts.', REACH.square], ...FRONTIER.map(r=>[r.id,r.name,r.blurb,r.square])].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
   return { places, geo: { ground: kharuunGround(), roads: ROADS, mesas: MESAS.map(m => ({ x: m.x, z: m.z, r: m.tiers[0][0] })) } };
@@ -101,6 +88,7 @@ function regions() {
       V3(SITES.wells.x, 0, SITES.wells.z), V3(SITES.wpad.x, 0, SITES.wpad.z), V3(SITES.wspawn.x, 0, SITES.wspawn.z), 910),
     place('reach', 'Forgotten Reach', 'Wind Ledger keepers, survey records and old stone under the dunes.',
       V3(REACH.square.x,0,REACH.square.z),V3(REACH.pad.x,0,REACH.pad.z),V3(REACH.spawn.x,0,REACH.spawn.z),911),
+    ...FRONTIER.map((r,i)=>place(r.id,r.name,r.blurb,V3(r.x,0,r.z),V3(r.pad.x,0,r.pad.z),V3(r.spawn.x,0,r.spawn.z),912+i)),
   ];
 }
 
@@ -133,27 +121,27 @@ export function ensureBuilt() {
   });
   removeFloor = setFloor('kharuun', height);
   models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
-  act2 = createAct2(); act3 = createAct3(); story = createStory({ hadda: () => act3?.hadda() || act2?.hadda() });
+  act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
   const F = G.flags.kharuun ||= { step: 0 };
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
   removeBoxes(); removeFloor(); models?.dispose(); models = null;
-  story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; scene?.dispose(); scene = null; boxes = [];
+  story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
   if (!built) return;
   models.update(dt, cam); scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-  story.update(dt); act2.update(dt); act3.update(dt);
+  story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);
   const F = G.flags.kharuun;
   if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
   syncRoverPrompts();
 }
 // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
 export function relight(env, lights, scene3, low) { return built ? scene.light(env, lights, scene3, low) : 1; }
-export function objective() { return built ? story.objective() || act2.objective() || act3.objective() : null; }
-export function marker() { return built ? story.marker() || act2.marker() || act3.marker() : null; }
+export function objective() { return built ? story.objective() || act2.objective() || act45.objective() || act3.objective() : null; }
+export function marker() { return built ? story.marker() || act2.marker() || act45.marker() || act3.marker() : null; }
 export function lamps() { return scene ? scene.lamps : []; }

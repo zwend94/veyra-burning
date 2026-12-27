@@ -128,3 +128,6 @@ Five-world development uses this one library. Existing #77 finite load and scene
 ## Independent placement verification
 
 [Asset lifetime and browser findings](INDEPENDENT_AUDIT_FINDINGS.md#defect-register)
+
+## Production asset fits
+[Production backlog and precise envelopes](ASSET_PRODUCTION_BACKLOG.md) contains the latest optional geometry for surveyed Dominion portals/standards and Zenith hub fittings. Acquire via stable registry ID; keep plan-owned collision, near-only leases and fallback. These are not automatic gameplay placements.

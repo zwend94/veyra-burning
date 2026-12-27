@@ -673,3 +673,32 @@ body.touch[data-mode="fly"] .flight-markers .mk :is(b, small) { max-width: 100%;
     width: calc(100vw - var(--flight-left-reserve) - var(--flight-right-reserve)); max-width: none; min-width: 0;
   }
 }
+
+/* Routine messages use the right lane, below utilities and above the action deck. */
+body.touch .toasts, body.touch.hero .toasts {
+  top: calc(145px + var(--safe-t)); right: calc(5px + env(safe-area-inset-right, 0px));
+  width: 38vw; max-width: 38vw; max-height: max(28px, calc(100dvh - 145px - 198px - var(--safe-t) - var(--safe-b)));
+  overflow: hidden; gap: 3px;
+}
+body.touch .toast { box-sizing: border-box; max-width: 100%; flex-shrink: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.2; }
+body.touch[data-mode="fly"] .toasts { max-height: max(28px, calc(100dvh - 145px - 204px - var(--safe-t) - var(--safe-b))); }
+body.touch[data-mode="foot"][data-secondary="open"] .toasts { max-height: max(28px, calc(100dvh - 145px - 249px - var(--safe-t) - var(--safe-b))); }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .toasts, body.touch.hero .toasts, body.touch[data-mode="fly"] .toasts, body.touch[data-mode="foot"][data-secondary="open"] .toasts {
+    top: calc(95px + var(--safe-t)); max-height: max(28px, calc(100dvh - 95px - 190px - var(--safe-t) - var(--safe-b)));
+  }
+  body.touch[data-mode="foot"][data-secondary="open"] .toasts { max-height: max(28px, calc(100dvh - 95px - 249px - var(--safe-t) - var(--safe-b))); }
+}
+/* Important banners are centered above the crosshair, never capture input. */
+body.touch .banner.subtitle, body.touch[data-mode="fly"] .banner.subtitle, body.touch[data-secondary="open"] .banner.subtitle {
+  left: 50%; transform: translateX(-50%); top: calc(145px + var(--safe-t)); bottom: auto;
+  width: min(520px, calc(100vw - 20px)); max-width: none; min-width: 0;
+  pointer-events: none; z-index: 1;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .banner.subtitle, body.touch[data-mode="fly"] .banner.subtitle, body.touch[data-secondary="open"] .banner.subtitle {
+    top: calc(54px + var(--safe-t)); width: min(520px, calc(100vw - 160px));
+  }
+}
+
+body.touch .toasts:has(.toast:only-child) .toast { flex-shrink: 1; min-height: 0; overflow-y: auto; pointer-events: auto; }

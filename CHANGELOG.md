@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27: downstream stabilization, production assets and milestone 8/9 implementation
+
+- #98 optional privacy-bounded Sentry monitoring (shipped disabled); #99 routine mobile notifications compact; #100 Zenith's eleven inward-facing shop bays and walkable pad routes; #101 five distinctive orbital visual identities. Combined corrected runtime 58/58, no browser/device acceptance claimed.
+- #102 and incremental #106 add fourteen original optimized GLBs for surveyed Dominion/Zenith fittings, frontier/civic props, civilian animation and research craft (107 manifest records; native placement pending where not yet consumed).
+- #105 five real Zenith decks with existing systems coverage and #109 eighteen bounded local cultural/transport scale exhibits; modular reuse, physical fixture paths, 91 lease/release events tested.
+- #103 six Kharuun settlements and Acts IV–V with persistent outcomes; #104 contextual first-hour onboarding, retained opening/first-choice progression and rewards. Independent local campaigns preserved.
+- #107 documentation reconciliation; final combined 59/59 deterministic plus ten focused jobs; explicit owner-deferred environment-only browser and hardware gates remain unperformed. No Convergence implementation or third-generation scope expansion.
+
 ## 2026-12-27: core stabilization, immersion and Dominion Quarter (#95, #96, #94, #91, #78)
 
 - #95 `c55c71d`: concurrent-session save protection, cancel-safe transitions, graphics disposal and bounded asset streaming. #96 `97d6d06`: incremental independent audit documentation.

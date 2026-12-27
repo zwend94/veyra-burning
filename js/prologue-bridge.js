@@ -18,7 +18,7 @@ export const BRIDGE_ASSETS = Object.freeze({
 });
 const OFFICER = 'Officer Neri Quill';
 const both = Object.freeze([
-  { shot: 'reveal', who: 'Veyra · High orbit', line: 'The Measured Horizon waits above the city while a civilian water convoy prepares to leave.', action: 'Enter the command deck' },
+  { shot: 'reveal', who: 'Veyra · High orbit', line: 'The Measured Horizon waits above Veyra. Ashwater’s civilian water convoy must leave before dawn; someone still has to confirm it arrives.', action: 'Enter the command deck' },
   { shot: 'wide', who: OFFICER, line: 'Ashwater’s relay is ready. Let me close the count while the patrol can still hold the lane. If we wait, our relief crews lose their escort.', action: 'Hear Mara’s report' },
   { shot: 'desk', who: 'Mara Tesk · Shuttle comms', line: 'I can read you the relay notice, Commander: ready to receive. The water transfer itself is still blank.', action: 'Hear Valech' },
   { shot: 'vale', who: VALECH, line: 'I can certify a launch. I cannot certify a delivery. The commission can call it a delay; log my name, not Serrat’s. Keep the count open.', action: 'Read the dispatch' },
@@ -31,7 +31,7 @@ const stinger = Object.freeze([
   { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They signed all the names. Do I attach their receipt to the earlier reports?', action: 'Look at the returns' },
   { shot: 'reports', who: VALECH, line: 'File the water delivery. This earlier Veyran return was pressed by a lift crew. The other is from Ashwater, copied onto a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
   { shot: 'last', who: VALECH, line: 'The same nine seconds are missing, both received before the pilot launched. It could be the recorders, the copying, or something we have not measured. Do not file an answer yet.', action: 'Watch the relief convoy arrive' },
-  { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open.', action: 'Continue to Halden Terrace' },
+  { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open. Years later, another pilot will begin on Halden Terrace.', action: 'Continue to Halden Terrace' },
 ].map(Object.freeze));
 export const bridgeScript = phase => phase === 'briefing' ? both : phase === 'debrief' ? stinger : null;
 

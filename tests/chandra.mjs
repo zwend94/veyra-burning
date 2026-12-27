@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
-let denyPool=false;
+let denyPool=false,deniedPool=0;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
-Object.assign(globalThis,{fetch:async url=>denyPool&&String(url).includes("civic-plaza-pool.glb")?new Response(null,{status:404}):new Response(await readFile(url)),document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3}=await import('../js/core.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
 const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
@@ -89,10 +89,16 @@ for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,
 body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
 body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
 p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
-p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
-denyPool=true;p.load();await waitModels(4,'failed capital kit retains original fixtures and fallback');
+// Test a fresh load refusal before the separate late-load cancellation case:
+// an immediately unloaded earlier load can still hold an in-flight model in
+// the shared cache, making a subsequent mocked 404 nondeterministic.
+denyPool=true;p.load();
+for(let i=0;i<200&&!deniedPool;i++)await new Promise(r=>setTimeout(r,15));
+assert.equal(deniedPool,1,'fresh capital pool request actually refused');
+await waitModels(4,'failed capital kit retains original fixtures and fallback');
 p.campaign.update(0,V3(-330,0,185));await waitModels(7,'capital refusal does not suppress Orchard');
 p.unload();denyPool=false;
+p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
 o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);
 G.zone=ORBIT;G.mode='foot';G.player={alive:true};G.credits=1000;o.load();
 const desk=[...handles].find(h=>h.label==='Parallax public manifest desk');
