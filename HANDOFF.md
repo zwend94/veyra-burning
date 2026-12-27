@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Galactic narrative and earned campaign scenes
+
+Independent `feature/galactic-mission-narrative`, stacked onto exact cinematic infrastructure #87 head `748b8f6` (based on merged Chandra `07cf3e0`). [Master narrative audit and scene matrix](docs/GALACTIC_NARRATIVE_CINEMATICS.md) documents three movements, the approved Valech continuity, original musical direction, existing Veyra/City Beneath/faction/companion/orbit and Kharuun Acts I–III scenes, plus implementation-ready future campaign links. **69 earned optional cues** are wired to actual safe NPC and settled dispatch dialogs. Access is local, validated by existing committed choices; play/skip is presentation only. Two Veyra–Kharuun comparison scenes require actual existing local receipts and protect private material. No new campaign state, reward, mandatory cutscene or Convergence code. Full combined deterministic 49/49 on `99d6a46` tree, source flags and earnings checked, physical/browser acceptance remains outstanding. Retarget/reconcile after foundation merges and after any other concurrent planet integrations; do not duplicate #87 or weaken tests. No merge/deploy by this branch.
+
 ## Campaign cinematic infrastructure
 
 Separate branch feature/campaign-cinematic-infrastructure: reusable opt-in cue registry, native captions/skip, bounded safe live-zone camera, motion/accessibility and checkpoint/input restoration. Optional format-2 presentation history only. Narrative lead independently owns cue content and mission hooks. [API and exact verification](docs/CAMPAIGN_CINEMATICS.md). Historical prologue untouched. Frozen #87 is reconciled to main `07cf3e0`; final 47/47 Tier 1 passed (78.886s), including asynchronous pointer capture recovery. The remaining browser/device and authored cue checks are documented; root owns reconciliation with later parallel branches. No merge/deploy.

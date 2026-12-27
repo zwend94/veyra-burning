@@ -105,3 +105,7 @@ What the player may learn, when, and who already knows. Nothing in the right-han
 ## 10. Threads left running
 
 For expansions, deliberately unfinished: the Reach's builders and Veyra's (`SECRETS.md` §4); whether a damper works without an aquifer (`KHARUUN.md` §5); what answers in an empty hall; H; Hessel; the three remaining Kharuuni regions; and the plainest one — if the Meridian falls and the Meter survives, somebody still owns the Spindle. The three new worlds address consent through civic practice, research and aristocratic duties, without explaining those old open threads. See [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) for all five independent acts and the gated overarching design.
+
+## Cinematic scene placement
+
+[Galactic narrative and cinematic master](../GALACTIC_NARRATIVE_CINEMATICS.md) now maps actual local mission decisions to earned opt-in scenes. Every cue preserves this revelation timeline and should be reviewed against the actual registered story state. Existing accepted narrative gates are unchanged; no cinematic is a new source of secret or gameplay state.

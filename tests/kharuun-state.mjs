@@ -109,6 +109,14 @@ for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   assert.equal(G.credits, prior + 350);
   assert.equal(story.objective(), null); assert.equal(act2.objective(), null);
   assert.equal(state().rover, true); assert.equal(G.flags.unrelated.safe, true);
+  G.zone='kharuun';G.mode='foot';
+  const recorded=[],seen=new Set(),sceneFlags=JSON.stringify(G.flags),sceneCredits=G.credits;
+  G.api.cinematic={register:def=>{recorded.push(def);return true;},play:id=>{seen.add(id);return true;},seen:id=>seen.has(id)};
+  talk('Hadda');const cue=dialog.opts.find(o=>o.note==='Optional cinematic');assert(cue);dialog=null;cue.f();await Promise.resolve();
+  assert.equal(recorded[0].id,'kharuun.act2.weir.'+weir);
+  talk('Hadda');const priorCue=dialog.opts.find(o=>o.note==='Optional cinematic');assert(priorCue);dialog=null;priorCue.f();await Promise.resolve();
+  assert.equal(recorded[1].id,'kharuun.act1.receipt.'+meter);assert.equal(JSON.stringify(G.flags),sceneFlags);assert.equal(G.credits,sceneCredits);
+  delete G.api.cinematic;
   unmount();
   console.log('ok    ' + meter + '/' + weir + ' campaigns, recovery, persistence and one-time rewards');
 }
