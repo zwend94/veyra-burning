@@ -1,6 +1,47 @@
-# Development handoff
+# Connected World development handoff
 
-Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `codex/consolidated-development`. It was cut from `origin/main` at `1acd733`. The reward checkpoint is `ff57443`, campaign and orbit registration is `cdca586`, planetary save recovery is `7129423`, Court guard recovery is `4d1a1a0`, and registered docking is `35f692e`. Fetch the branch and check its current head before editing. This is the frozen stabilization milestone: use this branch only for outstanding acceptance and demonstrated release-critical fixes. New Connected World feature work starts from this checkpoint on `feature/connected-world`, targeting PR #57 until it merges, then retargeting to main. Read [AGENTS.md](AGENTS.md) and use the [session-continuity and testing rules](AGENT_WORKFLOW.md#session-continuity).
+Active [draft PR #58](https://github.com/zwend94/veyra-burning/pull/58), branch `feature/connected-world`, retargeted to `main` after owner merged PR #57 at `c95b92d985f67827438650146d46c32591b91945`. The prior #58 head was `553b860`; reconciliation verified main's tree is exactly the frozen #57 tree plus the release-checkpoint document, and preserved all 29 intended Connected World changed files. The owner authorizes #58 merge and deploy only after mandatory acceptance. No prologue work. [Release and rollback checkpoints](docs/RELEASE_CHECKPOINTS.md).
+
+Owner priority (2026-12-26): build one playable road/ground vehicle prototype, then connect Halden Terrace, Glass Market, Anchorage, Orrery Collegium, Lantern Pier, Quiet Ward and Canopy Gardens using simplest feasible links. Defer Footings/underground expansion until substantial surface connectivity. Continue independently wherever clearance and approval permit; no new tower or wall cuts without scoped clearance/approval, and no release until browser/hardware gates pass.
+
+## Release readiness and required environment
+
+**Production #57:** verified main `c95b92d`, Vercel production deployment `dpl_EbGpJiNjvbuRkbZ8Ry59MxNNSEG8` READY with production alias and real HTTP 200 game HTML. This is the #58 rollback target, not a claim that the owner-merged #57 passed its previously outstanding browser/hardware gates. After reconciling main, 33/33 Tier 1 deterministic jobs passed in 40.2 s; a copied-format-2 parser/write rehearsal with exact main and #58 modules preserved Kharuun campaign/rover, runabout parking and an independent slot. Full game downgrade and ordinary input remain unverified. Dot cloud Chromium executable remains absent and there is no GPU device; previous live preview interaction was too slow. Do not repeat failed installs. A browser-capable hardware environment is still required.
+
+On the now-live #57 revision (isolated checkout, not a feature branch), reuse the existing Quiet Exit checkpoint, verify the complete Kindling path and then run remaining integrated acceptance:
+
+```sh
+git worktree add --detach ../veyra-release57 c95b92d985f67827438650146d46c32591b91945
+cd ../veyra-release57
+VB_HARDWARE=1 node tests/kindling.cjs --from-sump --quiet-exit-only
+VB_HARDWARE=1 node tests/kindling.cjs --from-sump
+VB_HARDWARE=1 node tests/kindling.cjs
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 factions planet-travel orbitrespawn orbital hangar saves primary-fire kharuun kharuun2 --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+```
+
+Then return to the primary checkout and run #58 (combined integration):
+
+```sh
+git switch feature/connected-world
+git pull --ff-only
+VB_HARDWARE=1 node tests/apron.cjs
+VB_HARDWARE=1 node tests/suite.cjs --tier=2 surface- map saves garage hijack flight footings --json
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+VB_HARDWARE=1 node tests/suite.cjs --tier=3 --json
+```
+
+The surface jobs capture route screenshots and verify keyboard/touch arrival, map and parking; manually confirm all portal rail joins, drive both ways, steer/boost/reverse/dismount via desktop and mobile, use the Pier pedestrian spur without blocking the landing pad, verify safe edges and lifts, and inspect screenshot/heap reports. The Node combined continuous drive and parking restoration passed, but none of these browser paths can be declared passed here. Follow the unchanged budgets and baseline rules below; a successful Vercel build or Node suite is insufficient.
+
+**Merge sequence:** #57 was merged by the owner and its production deployment is verified READY. #58 is now based on main, with the intended Connected World-only diff; the owner has supplied conditional merge/production authorization. Finish the hardware-backed browser acceptance and final comprehensive regression suite, verify rollback rehearsal with actual game save imports/Continue, and fix only demonstrated blockers. Only after every mandatory gate passes, merge #58 alone, verify the resulting production domain and core gameplay; roll back to the recorded #57 deployment if serious regression occurs. No cinematic prologue. #58 is not yet release-ready.
+
+## Active PR #58 checkpoint
+
+The Anchorage service apron has a marked 185 m local lane and a claimable ground-only runabout using the existing model/controller. Map endpoints, parking, recall and format-2 Veyra ownership are wired into actual gameplay; Node tests with actual deck geometry pass. Owner-approved six-link surface network is mounted, all ten local rail openings are implemented, and all five through-road paths drive both ways and walk end-to-end in deterministic tests. At Lantern Pier use the 2 m pedestrian spur from its road junction beside the existing landing pad, not through it. No tower removal ([surface network](docs/SURFACE_NETWORK.md)). Run `node tests/surface-transport.mjs`; browser acceptance: `VB_HARDWARE=1 node tests/apron.cjs`, then touch/gamepad ordinary play and both unchanged budgets. Continue on the surface network, not underground expansion. Existing PR #57 acceptance requirements below remain release gates.
+
+Updated #58 browser acceptance jobs: `VB_HARDWARE=1 node tests/apron.cjs` and `VB_HARDWARE=1 node tests/suite.cjs --tier=2 surface- --json` (five road routes, Pier pedestrian checkpoint, and touch). These fixtures seed a named start, then dispatch actual keyboard or touch events, capture screenshots, and check arrival/parking; road fixtures reload through Continue. Run both unchanged phone and desktop budgets, map/flight/save/campaign focused tests, and one final comprehensive suite after fixing demonstrated defects. Authenticated browser smoke was subsequently verified: title on #57, new game/map/route/taxi on #58; no full browser path or hardware verdict. The merged network uses one streamed render mesh for up to 39 spatial batches; deterministic Node heap count is not a hardware budget verdict.
 
 ## Current status
 
@@ -8,7 +49,7 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 |---|---|
 | Living RPG | Factions, progression, the Kindling arc and Tamsin relationship prototype are integrated on `main` through PR #47. PR #57 preserves the accepted reward and independent bonus eligibility in optional format 2 fields. Deterministic coverage passed. The isolated Chromium faction fixture passed through payout, promotion, reload and resignation. Broader browser acceptance remains open. |
 | Extensible universe architecture | Partially integrated in PR #57. Veyra and Kharuun register destinations, boundaries and transitions. Kharuun supplies settlements, map data and the active local campaign. The existing orbit uses the orbital registry for lifecycle and presentation. Browser fixtures covered round-trip travel, a temporary second orbit and orbital respawns. Kharuun Acts 1–2 deterministic state, recovery and payouts now pass; full browser gameplay remains outstanding. Shared ground/ship roster, scoped save destinations and orbital facility/travel interfaces are implemented and deterministically checked. |
-| Connected World | Surveyed. The Dustrunner and Footings lifts are available in the existing game. The shared Dustrunner ground factory/controller and isolated bounded-surface Node checks are implemented; Kharuun ownership/parking restoration, map marker and yard recall have deterministic coverage. Playable roads, new vehicle content and browser/performance acceptance are outstanding. The owner approved studying Footings–Undercroft. The [preferred alignment](docs/GROUND_TRANSPORT.md#detailed-alignment) is surveyed. The precise portal/turnaround/span survey and unmounted road component checks pass; owner opening/geometry approval and browser/performance gates remain open. The unchanged comparison revision failed phone heap and timed out on desktop. A targeted city cache fix removes unused facade descriptors and clears them on unload; Node allocation evidence passed, but browser budget acceptance remains open. |
+| Connected World | Surveyed. The Dustrunner and Footings lifts are available in the existing game. The shared Dustrunner ground factory/controller and isolated bounded-surface Node checks are implemented; Kharuun ownership/parking restoration, map marker and yard recall have deterministic coverage. PR #58 mounts the surface road network and runabout; actual browser and hardware performance acceptance remain outstanding. The owner approved studying Footings–Undercroft. The [preferred alignment](docs/GROUND_TRANSPORT.md#detailed-alignment) is surveyed. The precise portal/turnaround/span survey and unmounted road component checks pass; owner opening/geometry approval and browser/performance gates remain open. The unchanged comparison revision failed phone heap and timed out on desktop. A targeted city cache fix removes unused facade descriptors and clears them on unload; Node allocation evidence passed, but browser budget acceptance remains open. |
 | Reusable fleet and orbit | The existing fleet fittings, hangars, orbit, docks and traffic provide starting systems. Shared vehicle-state roster now reuses existing ship/aircar records and optional planetary ground records; shared orbital facility/dock/chart and offer/access interfaces are implemented and deterministically checked ([specification](docs/FLEET_ORBIT.md)). A playable faction-linked prototype and dedicated Kharuun orbit remain outstanding. |
 | Veyra | Act I and underground chapter 1 are implemented. Veyra Acts II and III and the rest of the underground campaign remain outstanding. |
 | Kharuun | Ashwater, Verdant Wells and Acts 1–2 are implemented. Four regions, Acts 3–5 and a dedicated orbital environment remain outstanding. |
@@ -16,7 +57,7 @@ Resume [draft PR #57](https://github.com/zwend94/veyra-burning/pull/57) on `code
 
 [ROADMAP.md](ROADMAP.md#master-development-sequence) owns priority and dependencies. [QA_REPORT.md](QA_REPORT.md#consolidated-development-pr-57) owns test verdicts and limits. [CHANGELOG.md](CHANGELOG.md) owns release history. [CONTRACT.md](CONTRACT.md) owns shared interfaces. Project design specs own the remaining feature requirements.
 
-## Resume here
+## Inherited PR #57 acceptance (not a prerequisite for independent feature work)
 
 1. **Finish Living RPG browser acceptance.** Reuse the passing faction fixture. On a browser-capable checkout, run `node tests/kindling.cjs --from-sump --quiet-exit-only` to exercise the explicitly named Sump checkpoint through the report. Then run `node tests/kindling.cjs --from-sump` for the remaining arc; the unmodified default path still tests the entire arc. See [Dot takeover evidence](QA_REPORT.md#dot-takeover-sump-checkpoint-fixture-pr-57); only syntax and mission logic passed because the local browser executable was missing and the protected preview required sign-in. Use hardware-backed Chromium for the remaining [browser acceptance paths](docs/BROWSER_VERIFICATION.md).
 2. **Verify architecture through normal play.** Reuse the passing registration and respawn smoke results and [deterministic campaign/registry verification](QA_REPORT.md#deterministic-kharuun-and-universe-verification-pr-57). Run `tests/kharuun.cjs` and `tests/kharuun2.cjs` through the actual skip-drive approach, local activities, save and return. Keep format 2 readable and shared zones keyed through `js/universe.js`.

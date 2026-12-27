@@ -113,7 +113,7 @@ export function resetAircraftForSpawn() {
 export function makeRover(pos, yaw) { const v = makeGround('rover', 'kharuun', pos, yaw); v.rover = true; return v; }
 export function enterRover(v) {
   if (G.mode !== 'foot' || !v?.ground || !v.parked || v.zone !== G.zone) return;
-  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; G.mode = 'drive'; camS.q.copy(cam.quaternion);
+  G.veh = v; v.parked = false; v.vel.set(0, 0, 0); v.thr = 0; inp.thr=null; G.mode = 'drive'; camS.q.copy(cam.quaternion);
   v.group.add(rig); rig.position.set(0, v.D.seatY - .55, .3); rig.rotation.set(0, Math.PI, 0); rig.visible = true;
   audio.sfx('dock'); audio.engine(true, 0, 'car');
 }
@@ -140,9 +140,12 @@ export function exitRover() {
   const parked = recordGroundParking(v);
   const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl); else if (parked) G.api.save?.();
 }
+// Touch stick overrides the forward slider while reversing or feathering
+// speed; a new boarding clears a previous aircraft/vehicle's slider.
+export const groundThrottle = i => i.touch && i.thr != null && Math.abs(i.ty || 0)<.15 ? i.thr : i.y;
 function driveRover(dt) {
   const v = G.veh, D = v.D;
-  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: inp.touch && inp.thr != null ? inp.thr : inp.y, boost: down('boost') });
+  const speed = driveGround(v, dt, { steer: inp.x || 0, throttle: groundThrottle(inp), boost: down('boost') });
   audio.engine(true, clamp(Math.abs(speed) / D.boost, .08, 1), 'car');
 }
 
@@ -327,7 +330,7 @@ export function camera(dt) {
 export function interaction() {
   if (G.mode === 'drive') return G.veh ? { t: 'Get out', f: exitRover } : null;
   if (G.mode === 'fly') {
-    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
+    const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (!h.footOnly && h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
     if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) { const decision = dockDecision(pl, G); return decision.ok ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: decision.why, no: 1 } : null; } return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;

@@ -5,7 +5,7 @@ export const roots = Object.create(null);
 export const zoneRoot = zone => roots[zone] ??= new THREE.Group();
 for (const zone of ['city', 'space', 'kharuun']) zoneRoot(zone);
 
-const providers = new Map(), floors = new Map(), globalProviders = [];
+const providers = new Map(), floors = new Map(), decks = new Map(), globalProviders = [];
 export function addProvider(zone, fn) {
   let list = providers.get(zone);
   if (!list) providers.set(zone, list = []);
@@ -21,6 +21,18 @@ export function setFloor(zone, fn) {
   const entry = { height: fn };
   floors.set(zone, entry);
   return () => { if (floors.get(zone) === entry) floors.delete(zone); };
+}
+// Elevated, bounded decks are independent of a planet's terrain floor.
+export function addDeck(zone, deck) {
+  if(!deck||typeof deck.support!=='function'||typeof deck.rayHit!=='function'||typeof deck.sphereContact!=='function'||!(Number.isFinite(deck.thickness)&&deck.thickness>0))throw new Error('Invalid deck collider');
+  let list=decks.get(zone);if(!list)decks.set(zone,list=[]);
+  list.push(deck);
+  return ()=>{const i=list.indexOf(deck);if(i>=0)list.splice(i,1);if(decks.get(zone)===list&&!list.length)decks.delete(zone);};
+}
+const EMPTY=[];
+const activeDecks=()=>decks.get(G.zone)||EMPTY;
+function deckHeight(x,z,ceiling){
+  let h=-Infinity;for(const deck of activeDecks())if(deck.walkable!==false)h=Math.max(h,deck.support(x,z,ceiling));return h;
 }
 const zoneFloor = () => floors.get(G.zone)?.height;
 
@@ -57,7 +69,8 @@ export function rayBoxes(o, d, max, boxes) {
 const _d = V3();
 export function raycast(o, d, max) {
   const h = max / 2 + 1;
-  const hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
+  let hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
+  for(const deck of activeDecks())hit=Math.min(hit,deck.rayHit(o,d,Math.min(hit,max)));
   const floor = zoneFloor();
   return floor ? Math.min(hit, rayFloor(floor, o, d, Math.min(max, hit), hit)) : hit;
 }
@@ -78,6 +91,7 @@ export function lineClear(a, b) {
 // Highest surface at or below y
 export function groundAt(x, y, z, r = 0.3) {
   const s = solid(x, y - 1000, z, r, 1000.6), f = zoneFloor(); let g = f ? f(x, z) : G.zone === 'city' ? -900 : -Infinity;
+  g=Math.max(g,deckHeight(x,z,y+.6));
   for (const b of s) if (b.y1 <= y + 0.6 && b.y1 > g && !b.foot && !b.noland) g = b.y1;
   return g;
 }
@@ -88,8 +102,19 @@ export function moveBody(b, dt) {
   const wasGround = b.ground; b.ground = false; b.wall = false;
   const boxes = solid(b.p.x, b.p.y + b.h / 2, b.p.z, 4 + b.v.length() * dt).slice();
   for (let s = 0; s < steps; s++) {
+    const prevY=b.p.y, grounded=b.ground||wasGround;
     for (const ax of ['x', 'z']) {
+      const prior=b.p[ax];
       b.p[ax] += b.v[ax] * h;
+      // Don't walk laterally into the vertical edge/underside of a raised
+      // slab that cannot be stepped onto. Small grades remain walkable.
+      for(const deck of activeDecks()){
+        const top=deck.support(b.p.x,b.p.z);
+        if(Number.isFinite(top)&&top-b.p.y>.55&&top-deck.thickness<b.p.y+b.h){
+          const before=deck.support(ax==='x'?prior:b.p.x,ax==='z'?prior:b.p.z);
+          if(!Number.isFinite(before)){b.p[ax]=prior;b.v[ax]=0;b.wall=true;break;}
+        }
+      }
       const lo = ax + '0', hi = ax + '1';
       for (const k of boxes) {
         if (!over(b, k)) continue;
@@ -107,6 +132,16 @@ export function moveBody(b, dt) {
     }
     const floor = zoneFloor();
     if (floor) { const y = floor(b.p.x, b.p.z); if (b.p.y <= y) { b.p.y = y; if (b.v.y <= 0) { b.land = Math.max(b.land || 0, -b.v.y); b.v.y = 0; b.ground = true; } } }
+    if(b.v.y<=0){
+      const y=deckHeight(b.p.x,b.p.z,prevY+(grounded ? .55 : .001));
+      if(Number.isFinite(y)&&(!b.ground||y>=b.p.y)&&headroom(b,y,boxes)&&(b.p.y<=y||(grounded&&b.p.y-y<.55))){
+        b.p.y=y;b.land=Math.max(b.land||0,-b.v.y);b.v.y=0;b.ground=true;
+      }
+    }else for(const deck of activeDecks()){
+      const top=deck.support(b.p.x,b.p.z),bottom=top-deck.thickness;
+      if(Number.isFinite(bottom)&&prevY+b.h<=bottom+.001&&b.p.y+b.h>=bottom){b.p.y=bottom-b.h-.001;b.v.y=0;}
+    }
+
   }
   if (!b.ground && wasGround && b.v.y <= 0) {   // stick to small steps going down
     const floor = zoneFloor();
@@ -119,10 +154,10 @@ function headroom(b, y, boxes) { for (const k of boxes) if (b.p.x + b.w > k.x0 &
 
 // Sphere (vehicle) vs world. Moves p out, returns {depth, n} of the deepest contact
 const _n = V3(), _hit = { depth: 0, n: V3() };
-export function pushOut(p, r) {
+export function pushOut(p, r, {ground=false,groundFloor=-Infinity,maxRise=.55}={}) {
   _hit.depth = 0;
   for (let it = 0; it < 2; it++) for (const b of solid(p.x, p.y, p.z, r)) {
-    if (b.foot) continue;
+    if (b.foot || ground && b.y1<=groundFloor+maxRise+.01 && b.y0<groundFloor) continue;
     const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cy = Math.max(b.y0, Math.min(p.y, b.y1)), cz = Math.max(b.z0, Math.min(p.z, b.z1));
     _n.set(p.x - cx, p.y - cy, p.z - cz); let d = _n.length(), dep;
     if (d < 1e-4) {      // centre is inside: leave by the nearest face
@@ -132,6 +167,7 @@ export function pushOut(p, r) {
     if (dep <= 0) continue;
     p.addScaledVector(_n, dep); if (dep > _hit.depth) { _hit.depth = dep; _hit.n.copy(_n); }
   }
+  for(const deck of activeDecks()){if(ground&&deck.walkable!==false&&Number.isFinite(deck.support(p.x,p.z,p.y+1.4)))continue;const hit=deck.sphereContact(p,r);if(hit&&!(ground&&deck.walkable!==false&&hit.point?.y<=groundFloor+maxRise+.01)){p.addScaledVector(hit.n,hit.depth);if(hit.depth>_hit.depth){_hit.depth=hit.depth;_hit.n.copy(hit.n);}}}
   const floor = zoneFloor();
   if (floor) { const dep = floor(p.x, p.z) - (p.y - r); if (dep > 0) { p.y += dep; if (dep > _hit.depth) { _hit.depth = dep; _hit.n.set(0, 1, 0); } } }
   return _hit.depth > 0 ? _hit : null;

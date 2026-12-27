@@ -18,7 +18,7 @@ Object.assign(globalThis, {
 });
 const { G, THREE, V3, mats } = await import('../js/core.js');
 await import('../js/khrover.js'); // Kharuun content registration, normally loaded by kharuun.js
-const { P, initPlayer, makeRover, enter, enterRover, exitRover, removeVehicle, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
+const { P, initPlayer, makeRover, enter, enterRover, exitRover, removeVehicle, hardFoot, resetAircraftForSpawn, groundThrottle } = await import('../js/player.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { driveGround, registerGround, groundFor, groundTypes, makeGround } = await import('../js/ground.js');
 const { ui } = await import('../js/ui.js');
@@ -33,6 +33,9 @@ setFloor(G.zone, () => 0);
 let walls = [];
 addProvider(G.zone, (x, z, r, out) => out.push(...walls));
 
+assert.equal(groundThrottle({touch:true,thr:.8,ty:.7,y:-.7}),-.7,'touch stick can reverse over forward slider');
+assert.equal(groundThrottle({touch:true,thr:.8,ty:0,y:0}),.8);
+assert.equal(groundThrottle({touch:false,thr:.8,y:-1}),-1);
 const rover = makeRover(V3(0, .74, 0), 0);
 // The generic boarding path must never turn a registered ground vehicle into an aircraft.
 enter(rover);
