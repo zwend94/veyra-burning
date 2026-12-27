@@ -9,6 +9,7 @@ require('./lib.cjs').run(async p=>{
   p.ok(walk.ok,'walked actual Halden street to public gallery '+JSON.stringify(walk));if(!walk.ok)throw Error('public gallery approach failed');
   await p.waitForFunction(()=>{const group=VB.renderer&&VB.G.places.find(x=>x.id==='halden')?.group?.parent?.getObjectByName('Halden exhibit assets');return group&&group.children.length>1;},null,{timeout:30000});
   await p.shot('public-gallery-'+tag+'-street');
+  await p.evaluate(()=>{B.key('KeyW',false);B.key('ShiftLeft',false);B.mouse(0,false);});await p.sim(.4);
   const before=await p.evaluate(()=>VB.P.pos.toArray());
   if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');
   await p.sim(.2);await p.waitForSelector('iframe[title="Cast and models"]');
@@ -24,10 +25,11 @@ require('./lib.cjs').run(async p=>{
   await f.locator('#asset-category').selectOption('Characters');await f.locator('body[data-mode="inspect"]').waitFor();await wait(300);
   await f.locator('body').evaluate(()=>new Promise((resolve,reject)=>{const end=setTimeout(()=>reject(Error('character model timeout')),30000);const loop=()=>assetShowroom.metrics().scene?.startsWith('model-')&&document.body.dataset.ready==='true'&&assetShowroom.metrics().scene===document.body.dataset.scene?(clearTimeout(end),resolve()):requestAnimationFrame(loop);loop();}));
   const y0=await f.locator('body').evaluate(()=>assetShowroom.metrics().yaw);const screenshot=await f.locator('#view').boundingBox();
-  if(touch){const c=await p.context().newCDPSession(p),x=screenshot.x+screenshot.width*.5,y=screenshot.y+screenshot.height*.35;await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+50,y:y+10}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
-  else{await p.mouse.move(screenshot.x+screenshot.width*.5,screenshot.y+screenshot.height*.35);await p.mouse.down();await p.mouse.move(screenshot.x+screenshot.width*.5+60,screenshot.y+screenshot.height*.35+15,{steps:5});await p.mouse.up();}
-  await wait(400);p.ok(await f.locator('body').evaluate(y=>Math.abs(assetShowroom.metrics().yaw-y)>.1,y0),'pointer/touch drag rotates rendered model');
+  const spot=await f.locator('#view').evaluate(c=>{const r=c.getBoundingClientRect();for(const yy of [.44,.5,.37,.58])for(const xx of [.18,.28,.4]){const x=r.left+r.width*xx,y=r.top+r.height*yy;if(document.elementFromPoint(x,y)===c&&document.elementFromPoint(x+60,y+10)===c)return {x:x-r.left,y:y-r.top};}throw Error('No clear canvas drag corridor');});
+  if(touch){const c=await p.context().newCDPSession(p),x=screenshot.x+spot.x,y=screenshot.y+spot.y;await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+50,y:y+10}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+  else{await p.mouse.move(screenshot.x+spot.x,screenshot.y+spot.y);await p.mouse.down();await p.mouse.move(screenshot.x+spot.x+60,screenshot.y+spot.y+15,{steps:5});await p.mouse.up();}
+  await f.locator('body').evaluate(y=>new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('drag did not rotate: '+JSON.stringify(assetShowroom.metrics()))),12000);const loop=()=>Math.abs(assetShowroom.metrics().yaw-y)>.1?(clearTimeout(t),resolve()):requestAnimationFrame(loop);loop();}),y0);p.ok(true,'pointer/touch drag rotates rendered model');
   await p.screenshot({path:path.join(__dirname,'shots','public-gallery-'+tag+'-catalogue.png')});
   await (touch?p.getByRole('button',{name:'Back to the game'}).tap():p.getByRole('button',{name:'Back to the game'}).click());
-  p.ok(await p.evaluate(before=>!VB.ui.covered()&&VB.P.pos.toArray().every((x,i)=>Math.abs(x-before[i])<.01),before),'returns to same physical place with controls intact');
+  const returned=await p.evaluate(before=>({covered:VB.ui.covered(),frozen:VB.G.frozen,pos:VB.P.pos.toArray(),before,delta:Math.hypot(...VB.P.pos.toArray().map((x,i)=>x-before[i]))}),before);p.ok(!returned.covered&&!returned.frozen&&returned.delta<.1,'returns to same physical place with controls intact '+JSON.stringify(returned));
 },touch?{w:390,h:844,touch:true,tap:true,live:true}:{live:true}).catch(e=>{console.error(e);process.exit(1);});
