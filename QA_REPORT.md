@@ -2,6 +2,13 @@
 
 This file records observed test results and measurements. Results apply to the revisions and environments named in each entry. Earlier branch snapshots are retained as evidence. Software-rendered runs do not establish hardware performance.
 
+## Authenticated preview browser smoke (2026-12-26, supersedes access blocker only)
+
+- Verified Vercel deployment metadata resolves PR #57 to `0267ce8` and PR #58 to `515612f`, both READY previews. Connector returned HTTP 200 and actual Veyra Burning HTML for both. Owner explicitly authorized temporary preview links solely for testing; no production deployment/promotion, protection setting change or access-link value recorded.
+- #57: actual cloud Chrome opened protected title, boot finished, screenshot showed rendered city/title screen, Settings displayed. New game and low quality activation were not verified because the browser's input/protocol calls timed out, and settings continued to show High. This is a real preview startup smoke, not Kindling or RPG acceptance.
+- #58: branch-alias link initially redirected to login; an authorized link for the exact immutable deployment loaded the actual game. Keyboard Enter started a new game normally on Halden Terrace (250 cr, health 100, 'Collect your Kestrel from Odessa'). M opened the real map; selecting Orrery Collegium showed 'Follow the surface bridge to Orrery Collegium' and a drawn bridge path. Selecting Anchorage showed two ordered surface links through Collegium, and ordinary taxi travel arrived at Anchorage with 210 cr (exact 40-cr fare). Selected Anchorage runabout bay, displayed the walk route and activated waypoint at 173 m. A five-second keyboard movement input advanced the distance readout to 172 m. Captured title, gameplay, map/route and arrival screenshots through browser. Paused the preview after another graphics-settings input timed out.
+- **Still blocked:** remote Chrome interaction/rendering was extremely slow, with repeated protocol timeouts; no hardware GPU/heap verification and no complete drive, Kindling, save/return, or release suite. Do not count these smoke checks as full gameplay or performance passes. Browser-auth access now works; a browser that can execute the ordinary test harness at hardware speed is still required. No baseline update.
+
 ## Combined release readiness check (2026-12-26)
 
 - PR #57 head `0267ce8` targets main `1acd733`; PR #58 mounted checkpoint `3ffce93` targets #57 at exactly `0267ce8`. GitHub reported both draft/open and mergeable; Vercel preview statuses success, no GitHub Actions workflow runs or gameplay check results. Preview build success is not gameplay verification.
