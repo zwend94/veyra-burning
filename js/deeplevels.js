@@ -117,8 +117,10 @@ function builder(def) {
 // A small moving part: its own mesh in the tile's group, and one box that follows it
 function part(B, make, w, h, d) {
   const K = new Kit(); make(K); const m = K.build({ cast: false }); B.group.add(m);
-  const k = { x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0, on: true };
-  return { m, k, set(x, y, z) { m.position.set(x, y, z); Object.assign(k, { x0: B.X + x - w / 2, x1: B.X + x + w / 2, y0: Y + y, y1: Y + y + h, z0: B.Z + z - d / 2, z1: B.Z + z + d / 2 }); } };
+  // Keep only the fixed tile origin in the moving part closure. Capturing B
+  // would retain the full Stillwater construction buffers for the entire run.
+  const { X, Z } = B, k = { x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0, on: true };
+  return { m, k, set(x, y, z) { m.position.set(x, y, z); Object.assign(k, { x0: X + x - w / 2, x1: X + x + w / 2, y0: Y + y, y1: Y + y + h, z0: Z + z - d / 2, z1: Z + z + d / 2 }); } };
 }
 
 // ------------------------------------------------------------ Sumpward Reach (west)
