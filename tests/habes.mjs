@@ -11,7 +11,9 @@ const {surfaceFor,orbitFor,orbitJump,registerOrbit,planetTransit,savedPlace}=awa
 const {merchant}=await import('../js/merchants.js');
 const {ui}=await import('../js/ui.js');
 const {buyResidence,owned,homes,registerResidence}=await import('../js/safehouse.js');
-const {rpgLoad}=await import('../js/rpg.js');
+const {rpgLoad,rpgSave,XP}=await import('../js/rpg.js');
+const {journalLoad,journalSave,unlocked}=await import('../js/journal.js');
+const {HABES_LANDMARKS}=await import('../js/habes-landmarks.js');
 const {upgrade}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
 const {createHabesDressing}=await import('../js/habes.js');
@@ -44,6 +46,42 @@ for(const [x,a,b] of [[-35,-35,-47],[-409,-252,-261],[409,254,244],[369,-331,-34
 }
 for(let z=95;z>=-51;z-=1){assert.equal(groundAt(0,1,z),0);assert.equal(solid(0,1,z,.32,.8).length,0,'palace central avenue');}
 function click(label,choice){const h=handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos);opts=[];h.f();if(choice!==undefined){const q=opts[choice];assert.ok(q?.f,label+' choice');q.f();}}
+// Existing accessible landmarks: walk the real surface collision from
+// each district's public ground, including the passenger room's door.
+const discoveryPaths=[
+ [[-385,-245],[-385,-277]],
+ [[385,260],[385,276],[361,276],[361,249],[366,249],[366,240],[359,240]],
+ [[345,-325],[345,-346]]
+];
+const originalRpg=rpgSave(),originalJournal=journalSave(),originalFlags=JSON.parse(JSON.stringify(G.flags)),originalCredits=G.credits;
+const walkTo=(body,[x,z])=>{
+ for(let n=0;n<3000;n++){
+  const delta=V3(x-body.p.x,0,z-body.p.z),d=delta.length();if(d<.1)return;
+  body.v.copy(delta.setLength(Math.min(2.5,d*60)));moveBody(body,1/60);
+ }
+ assert.fail('blocked discovery path to '+x+','+z);
+};
+for(const [i,d] of HABES_LANDMARKS.entries()){
+ const [x,z]=d.point,h=handles.find(h=>h.label===d.label);assert.ok(h,d.label);
+ assert.equal(solid(x,height(x,z)+1,z,.36,.8).length,0,d.label+' clear');
+ const [start,...route]=discoveryPaths[i],body={p:V3(start[0],height(...start),start[1]),v:V3(),w:.32,h:1.75,ground:true};
+ for(const target of route)walkTo(body,target);
+ G.player.pos.copy(body.p);assert.ok(G.player.pos.distanceTo(h.pos)<.2);
+ const xp=rpgSave().xp;G.zone='city';h.f();assert.equal(unlocked(d.id),false);
+ G.zone=HZONE;G.player.alive=false;h.f();assert.equal(unlocked(d.id),false);
+ G.player.alive=true;G.player.pos.x+=50;h.f();assert.equal(unlocked(d.id),false);
+ G.player.pos.copy(body.p);h.f();assert.ok(unlocked(d.id));assert.equal(rpgSave().xp,xp+XP.discovery);
+ const saved=JSON.parse(JSON.stringify({journal:journalSave(),rpg:rpgSave()}));
+ journalLoad(saved.journal);rpgLoad(saved.rpg);h.f();assert.equal(rpgSave().xp,xp+XP.discovery);
+ for(const choice of Object.keys(CHOICES)){
+  G.flags.habes={step:7,evidence:15,choice};h.f();assert.ok(line.endsWith(d.after[choice]));
+  assert.equal(rpgSave().xp,xp+XP.discovery);assert.equal(G.flags.habes.choice,choice);
+ }
+ G.flags=JSON.parse(JSON.stringify(originalFlags));
+}
+assert.equal(G.credits,originalCredits);assert.equal(journalSave().codex.filter(id=>HABES_LANDMARKS.some(d=>d.id===id)).length,3);
+rpgLoad(originalRpg);journalLoad(originalJournal);G.flags=originalFlags;
+console.log('Three accessible Habes cultural discoveries: physical approach, one-time XP, persisted journal, three outcome callbacks; no credits or campaign alterations.');
 click('Talk to Regent Mirren Ashvale',0);click('The succession register',0);click('The public witness',0);
 assert.equal(G.flags.habes.step,2);click('Talk to Regent Mirren Ashvale',0);
 click('Aulren maintenance account',0);click('Tessivar passenger manifest',0);click('Talk to Regent Mirren Ashvale',0);click('Talk to Archivist Sena Rell',0);const before=G.credits;click('Talk to Regent Mirren Ashvale',0);
