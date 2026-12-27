@@ -26,6 +26,20 @@ Status: first playable slice implemented and owner-merged via PR #61 at `47215c4
 - `planetTransit(from, planet, direction)` resolves only a registered surface and its connected orbit; shared crossing retains vessel identity and does not permit unrelated destinations. Format 2 remains unchanged in version; optional `lastZone` scopes the saved recovery destination, with legacy globally unique `last` IDs still readable. A missing scoped facility cannot redirect recovery into a different orbit.
 - Future local state belongs to its planet/orbit content, never an unscoped new global flag. Do not duplicate ship ownership when a faction or planet offers a ship.
 
+## Shared sky
+
+Every planet hangs in every other planet's orbit, from one registry. `js/celestial.js` holds the pure rules, `js/celestial-view.js` the drawing; neither names a planet. Acceptance is [ROADMAP step 6](../ROADMAP.md#step-6-acceptance-shared-celestial-rendering).
+
+- **Registry.** A planet's `registerPlanet` entry carries `celestial: { position, radius, air, dusk, glow, paint }`. `position` is in system coordinates, which are the same numbers an orbit zone uses, so Veyra sits at the origin and Kharuun at `KPOS`. `radius` sets only how large the world looks from elsewhere (Veyra 4400, Kharuun 2600: about 18 and 11 degrees across from each other). `air` and `dusk` are the atmosphere's day and terminator colours, `glow` the night-light colour, and `paint(x, y, z, color)` colours a point on the unit sphere and returns its night light.
+- **One star.** `STAR` in `celestial.js` lights every orbit, the sky's sun disc, every distant planet and Kharuun's local globe. The star's colour in orbit no longer follows the city's clock. The starfield is the existing shared sky.
+- **Placement.** A distant planet is a fixed point in an orbit's sky: the direction is taken between the two worlds, so flying around never slides it or reaches it. It is one quad (two triangles, one draw) that shades a sphere and its air, with a surface map painted on first sight (256×128, or 128×64 on quality 0) and kept. It draws over the stars and under every local object. Kharuun's local globe now belongs to its own orbit only.
+- **Markers.** The chart plots a remote world at its registry position, and HUD, radar, waypoint and prologue markers aimed there are drawn on the line to the planet as it appears (`apparentPoint`).
+- **Skip drive.** A jump to another world noses at that planet, which swells as the drive spools; the ship arrives facing it, with the world just left shrinking behind. Jumps within one orbit are unchanged.
+
+**Adding a planet.** Register its orbit, then its planet with the usual travel fields and a `celestial` entry; place its orbit's local scene around `position`. It then appears on the other worlds' charts and skies and sees them from its own. Choose a position that is not hidden below another world's horizon (at Veyra that means not far below the orbit plane). A moon that shares its planet's orbit is part of that orbit's local scene and is not drawn as a distant world there. `node tests/celestial.mjs` registers a stand-in third world to hold this.
+
+**Not covered.** Planets show only in orbit, not from a surface sky. A distant world does not turn, and its surface is an approximation of the close-up one (Kharuun shares its exact colour function; Veyra's is a lower-detail repaint of the orbit shader). Markers for a world behind the planet below are not hidden.
+
 ## Acceptance and remaining scope
 
 - Run `node tests/suite.cjs --tier=1 node-fleet node-hangar node-orbit node-saves node-universe node-kharuun-state node-mapdata node-city-cache node-commerce --json`. The new expansion test checks real tender and derelict geometry, distinct descent/skip routes, scope-aware restore, gated/public areas, repeat recovery and payout, cargo limits and ship fitting. The city test checks lighting in both registered orbits and through return to atmosphere. It is **not** a rendered playthrough.

@@ -2,11 +2,15 @@
 
 ## Galactic Noir interface workstream (draft, no release authorization)
 
-Theme-only branch from main `fc660f0` (#71 tutorial ease integrated). The owner-approved [Galactic Noir direction](docs/ART_BIBLE.md#13-interface-and-hud--galactic-noir) centralizes CSS and Canvas palettes, restyles the HUD, title, menus, dialogue, commerce, maps, mobile controls, cinematic overlays and application chrome without changing campaign, models, saves, or input behaviour. Existing cinematic and asset branches remain independent; preserve the theme CSS and presentation imports on reconciliation. Actual regression evidence and remaining visual acceptance: [QA_REPORT.md](QA_REPORT.md#galactic-noir-ui-theme).
+Theme-only branch originally from main `fc660f0` (#71 tutorial ease integrated), reconciled with `8db5359` (#73 shared celestial rendering). The combined deterministic suite passed; no celestial changes are part of the PR diff. The owner-approved [Galactic Noir direction](docs/ART_BIBLE.md#13-interface-and-hud--galactic-noir) centralizes CSS and Canvas palettes, restyles the HUD, title, menus, dialogue, commerce, maps, mobile controls, cinematic overlays and application chrome without changing campaign, models, saves, or input behaviour. Existing cinematic and asset branches remain independent; preserve the theme CSS and presentation imports on reconciliation. Actual regression evidence and remaining visual acceptance: [QA_REPORT.md](QA_REPORT.md#galactic-noir-ui-theme).
 
 ## Introductory tutorial difficulty (owner-approved scoped release)
 
 Based on main `be7a144`. One introductory fighter and one ground raider plus one airborne drone, slower movement, less frequent/less damaging actions and six-second grace. Only tagged historical tutorial opponents are affected; both ground opponents must still be cleared. Preserve the updated encounter and regression contracts when reconciling the independent cinematic Phase II staging branch. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#owner-approved-introductory-difficulty-adjustment). No Phase II work is included.
+
+## Shared celestial rendering (branch `feature/celestial-rendering`)
+
+Owner request, part of master step 6: Veyra and Kharuun visible from each other's orbit, from one registry that takes further planets by registration. Implemented from main `fc660f0` (after #71); deterministic tests pass. **Next:** actual desktop and phone play and pictures in a browser (see [QA_REPORT.md](QA_REPORT.md#shared-celestial-rendering-featurecelestial-rendering)), then owner review. No merge or deploy is authorized. Design: [the shared sky](docs/FLEET_ORBIT.md#shared-sky). The asset branch (PR #70), the theme branch (PR #72) and the prologue files are untouched.
 
 ## Owner-authorized five-PR release integration (2026-12-27 UTC)
 

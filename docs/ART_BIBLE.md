@@ -196,6 +196,7 @@ Cloud decks (code): 1650 (heavy, city glow from below), 3000, 4400 (thin streaks
 
 | Place | Identity |
 |---|---|
+| Other worlds in the sky | Every registered planet hangs in the others' orbits, lit by the one star: Veyra cloud-wrapped with lit night side and teal-to-ember rim, Kharuun banded sand with a dusty rim and few lights (`docs/FLEET_ORBIT.md`, "Shared sky") |
 | Veyra from above | A lit planet-city: warm street light on the night side, teal-to-ember rim. Lights should read as districts and arteries, not a regular net |
 | Cinder Dock | Free station, warm windows, traffic queue; the friendliest shape in the sky |
 | Long Patience | Kindling carrier: cream and rust, patched, amber bay |
