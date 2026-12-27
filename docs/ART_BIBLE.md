@@ -262,11 +262,26 @@ Ships face -Z; fighters stay under 6k triangles; origin and collision radius do 
 - Follow camera field of view is 62 degrees; speed widens it gently and boost more.
 - Flight composes against the horizon until the crossing, then against the nearest large body.
 
-## 13. Interface and HUD
+## 13. Interface and HUD — Galactic Noir
 
-Faces are Saira and Saira Condensed. Colours (code, `style.css`): ink `#160a0e`, oxblood `#4a1820`, cream `#ffe9cf`, dim `#d3bba8`, ember `#ff7a3c`, amber `#ffb347`, teal `#5fd0c8`, violet `#b78aff`. Plates with two cut corners are the house shape.
+**Owner direction, 26 December 2026:** the game interface uses a premium dark galactic cyberpunk identity rather than the old orange and oxblood display skin. Saira and Saira Condensed, two-cut-corner plates, existing icons, input paths and information hierarchy remain the house language. Do not reproduce any franchise glyph, logo, prop or screen arrangement.
 
-The HUD fades what is not changing, never covers the centre, keeps body text at 13 px or more and touch targets at 44 px, keeps 4.5:1 text contrast over bright sky, and never relies on colour alone. In-world screens use the same family so the interface belongs to the city.
+| Role | Exact token |
+|---|---|
+| Primary background | `#080810` |
+| Secondary panels | `#151222` |
+| Action accent | `#792CE8` |
+| Highlight / story selection | `#B66CFF` |
+| Hostile / Dominion indicators | `#D92345` |
+| Navigation / friendly technology | `#35D9EF` |
+| Primary text | `#EDEAF7` |
+| Secondary text | `#A5A1B8` |
+
+The UI token source is `css/theme.css`; the equivalent Canvas colours in `js/ui-theme.js` are checked against it by `tests/galactic-noir.mjs`. Use the brighter semantic danger text for red labels; the approved red is for warnings, borders and shapes. Keep warm gold only where it explicitly conveys warning, high rarity or an established faction artefact. Objective, route, friendly and hostile shapes and labels remain distinct; never rely on colour alone. Use white text on the purple primary action and dark text on the lighter purple or cyan highlight. Prefer the existing dark plate over the world instead of broad glow; a restrained one-pixel keyline and small accent suffice.
+
+Keep the existing compact mobile peripheral HUD, collapsible objectives and secondary touch controls, subtitle lane and 44 px touch targets. No new centre obstruction is permitted. Preserve reduced-motion, focus, normal and intro controls, and 4.5:1 text contrast on authored opaque/translucent panels. For bright backgrounds, use the dark plate behind small labels and text; verify with actual desktop and mobile captures at all quality levels.
+
+**For cinematic and asset workers:** use the above vocabulary for overlay UI, captions, menu surfaces and newly designed neutral technological displays. The interface is not a blanket material recolour. Existing models, planetary geology, environment lighting, Kindling's cream/rust/amber livery, Dominion's charcoal/violet world livery and established Hush effects keep their canon and gameplay readability. Red hostile *display* accents do not change allegiances or 3D materials. New original screen/prop design can use restrained violet and cyan illumination where it fits its faction, local material identity and the source-light/bloom rules above. Do not replace cinematic gameplay, camera staging or asset geometry to apply the UI theme.
 
 ## 14. Graphics tiers
 
