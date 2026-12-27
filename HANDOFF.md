@@ -2,7 +2,7 @@
 
 ## Current release and active work (2026-12-27)
 
-Snapshot at 21:50 UTC / 15:50 CST. Main `586a4cfa3680c26de3afdaebe13371c846f849da` (#113). Last verified Vercel READY production `57ea0f49fce08025960f2270c478bc1410d9b3cf`, deployment `dpl_3JYVGJDGzZtK3k5JrxzbjUvd5HAW`; production lags main. The private [development Site](https://veyra-burning-development.glowingnylon128.chatgpt.site) separately confirmed exact main at 20:55 UTC, all four critical assets HTTP 200; owner reports smooth manual play. See [QA](QA_REPORT.md) for what was and was not actually tested.
+Snapshot at 22:03 UTC / 16:03 CST. Main `586a4cfa3680c26de3afdaebe13371c846f849da` (#113). Last verified Vercel READY production `57ea0f49fce08025960f2270c478bc1410d9b3cf`, deployment `dpl_3JYVGJDGzZtK3k5JrxzbjUvd5HAW`; production lags main. The private [development Site](https://veyra-burning-development.glowingnylon128.chatgpt.site) separately confirmed exact main at 20:55 UTC, all four critical assets HTTP 200; owner reports smooth manual play. See [QA](QA_REPORT.md) for what was and was not actually tested.
 
 **Release blocker:** combined source candidate with #108/#111/#114/#115 passed earlier 59/59 deterministic and both 69-scene strict resource tests; latest natural real-time checks on the software GPU failed. See [QA](QA_REPORT.md#current-release-blockers). Vercel quota also blocks deployment. No review-only tree is eligible for merge. Preserve the checkpoint and do not repeat unchanged failed tests.
 
@@ -14,11 +14,13 @@ Snapshot at 21:50 UTC / 15:50 CST. Main `586a4cfa3680c26de3afdaebe13371c846f849d
 | #111 asset utilization | Open `2ef5b61`, adds 15 more Zenith exhibits and native Dominion/Kharuun fittings. Exact combined evidence in QA; not main. |
 | #114 planetary parity | Draft `d5242b6`, regional/visual/gameplay expansion; offworld notice leak fixed on branch; full parity and natural acceptance not established. |
 | #115 performance | Draft `ce69945`; exact rendered-comparison shader patch transferred from review-only #123, earlier exact final live gate failed; no latest natural live pass. |
-| #122 flagship immersion | Draft `22ab763`; Astra Glassway supper + native lightweight mobile storefront, Chandra court-access choice, Elyndra 18 charter reactions. Glassway/Chandra input and final desktop facade detachment plus #114 compatibility verified. Owner-directed [compact metropolitan masterplan](https://github.com/zwend94/veyra-burning/blob/22ab763762aa6a9459eb6222439f088db31fe706/docs/METROPOLITAN_MASTERPLAN.md) and read-only seeded survey committed separately; no relocation yet. |
+| #122 flagship immersion | Draft `26007ee`; Astra Glassway supper + native lightweight mobile storefront, Chandra court-access choice, Elyndra 18 charter reactions. Glassway/Chandra input and final desktop facade detachment plus #114 compatibility verified. Owner-directed [compact metropolitan masterplan](https://github.com/zwend94/veyra-burning/blob/22ab763762aa6a9459eb6222439f088db31fe706/docs/METROPOLITAN_MASTERPLAN.md) and read-only seeded survey committed separately; no relocation yet. Shared legacy Glassway anchor checkpoint verifies identical geometry and routing, 5/5 focused checks. |
 | #123 renderer diagnosis | Review-only `54c551e`; tested shader optimization is transferable separately, never merge the stacked evidence branch. |
 | #124 Kharuun descent/HUD | Owner-observed open-world landing bypass and duplicate indicators; Both corrections verified desktop/phone on source; #124 ready at `9f533e9` (fixture-only final correction), 59/59 scoped rehearsal and full desktop, phone and phone-wide prologue plus phone descent passed (52175108149/52175752348). Earlier fixture failure preserved. No fix on main claimed. |
 | #126 mobile HUD layout | Ready `4c6030f`, all six viewport orientations and applicable modes passed with objective/telemetry/credit/banner/feed separation; physical FPS separate. |
 | #97/#112/#118/#119/#120/#121 | Review-only evidence, never directly merge. #97 superseded; preserve unique evidence. |
+
+**Combined review-only tree:** `c1a375c0fdbeec21d0f6464e2c285c719b195bb5` (tree `9bf08d6`), strict 69/69 phone + 69/69 desktop, 242.2 MB each, no page errors. Latest geometry-preserving anchor candidate `5d84fe5b103b41ed6c70b273039c09604bc05db3` (tree `7df788ab`) is running the complete original Tier 3 suite on the review branch ([52178130744](https://github.com/zwend94/veyra-burning/actions/runs/52178130744)). Never merge the review ref. Original #108 standalone failed gates and prior software live failures remain evidence; no production or physical GPU acceptance claimed.
 
 ## Next steps
 
