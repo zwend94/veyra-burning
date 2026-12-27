@@ -3,7 +3,7 @@
 ## Taller mobile flight throttle, Roll and Flip on the right (branch fix/mobile-flight-throttle-right-maneuvers, 2026-12-27)
 
 - Owner request: taller flying throttle on phones, and the two buttons above the left side (Roll and Flip, shown under More or when a lesson names Roll) moved back to the right. CSS only (`css/style.css`, flight rules). Portrait: Speed slider 70px to 128px; Roll and Flip in a row above Land; the marker lane's bottom reserve is 272px in all portrait states (was 208px closed, 266px expanded). Landscape: Speed slider 104px to 150px; Roll and Flip above Land, inside the existing right reserve, so the left reserve no longer widens when More opens.
-- Run: JS syntax check of every module (clean); `node tests/flight-hud.mjs` passed. Control rectangles for 390x844, 320x568, 844x390 and 568x320 were computed from the CSS values (no overlaps, all inside the viewport and outside the marker lane), not measured in a browser.
+- Run: JS syntax check of every module (clean); `node tests/flight-hud.mjs` passed. Before merge, on this branch's tree: `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json` **53/53 passed** (60.1s), no failures, timeouts or baseline update. Control rectangles for 390x844, 320x568, 844x390 and 568x320 were computed from the CSS values (no overlaps, all inside the viewport and outside the marker lane), not measured in a browser.
 - Not run: `tests/mobile-flight-layout.cjs` (extended with right-side Roll/Flip and slider height checks) and every other browser job: Playwright cannot download a browser in this environment. Not tried on a physical phone.
 
 ## External asset work integration (#89, #88, 2026-12-27 UTC)
