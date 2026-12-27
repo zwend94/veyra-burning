@@ -7,6 +7,7 @@ import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme
 import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
+import { flightMarkerPosition } from './flight-hud.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -155,7 +156,7 @@ function buildHud() {
   const h = hudEl, o = {};
   o.vig = $('div', 'vig', h);
   o.arcs = [0, 1, 2, 3].map(() => $('div', 'arc', h)); o.arcI = 0;
-  o.marks = $('div', 'layer', h); o.pool = [];
+  o.marks = $('div', 'layer flight-markers', h); o.pool = [];
   o.lead = $('div', 'lead', h);
   o.tgt = $('div', 'tgt', h); o.tbox = $('div', 'tbox', o.tgt); o.tinfo = $('div', 'tinfo', o.tgt);
   o.tname = $('b', '', o.tinfo); o.tdist = $('span', '', o.tinfo);
@@ -362,6 +363,16 @@ function hud(s) {
     txt(o.lockt, lk >= 1 ? 'Locked' : lk > 0 ? 'Locking' : '');
   }
 
+  // Read the CSS-reserved marker lane only when its layout changes.
+  const mobileFlight = mode === 'fly' && document.body.classList.contains('touch');
+  if (o.flightControls) show(o.flightControls.missile, mode !== 'fly' || s.missiles != null);
+  let lane = null;
+  if (mobileFlight) {
+    const key = [W, Ht, document.body.dataset.secondary, document.body.dataset.coach?.split(' ').includes('roll')].join(':');
+    if (o.flightLaneKey !== key) { o.flightLaneKey = key; o.flightLane = o.marks.getBoundingClientRect(); }
+    lane = o.flightLane;
+  } else o.flightLaneKey = null;
+
   const ms = s.markers || [];
   for (let i = 0; i < ms.length; i++) {
     const m = ms[i], e = marker(i);
@@ -369,9 +380,11 @@ function hud(s) {
     if (e._k !== m.kind) { e._k = m.kind; e.className = 'mk k-' + m.kind; e._c = null; e._s && delete e._s.transform; }
     const col = m.color != null ? '#' + m.color.toString(16).padStart(6, '0') : null;
     if (e._col !== col) { e._col = col; if (col) e.style.setProperty('--c', col); else e.style.removeProperty('--c'); }
-    const x = clamp(m.x, 28, W - 28), y = clamp(m.y, 28, Ht - 28);
-    move(e, x, y); cls(e, 'off', !m.on); cls(e, 'left', x > W - 130);
-    if (!m.on) sty(e.ar, 'transform', `rotate(${(m.angle || 0).toFixed(2)}rad)`);
+    const p = lane ? flightMarkerPosition(m, lane) : null;
+    const x = p ? p.x : clamp(m.x, 28, W - 28), y = p ? p.y : clamp(m.y, 28, Ht - 28);
+    const off = p ? p.off : !m.on;
+    move(e, x, y); cls(e, 'off', off); cls(e, 'left', !p && x > W - 130);
+    if (off) sty(e.ar, 'transform', `rotate(${(p ? p.angle : m.angle || 0).toFixed(2)}rad)`);
     const quiet = !m.on && (m.kind === 'enemy' || m.kind === 'ally');
     txt(e.nm, quiet || !m.on && m.kind === 'place' ? '' : m.label); txt(e.ds, quiet ? '' : fmtDist(m.dist));
   }
@@ -716,7 +729,8 @@ function buildTouch() {
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip' };
   const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
-  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; }
+  H.flightControls = {};
+  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }

@@ -1,5 +1,10 @@
 # Veyra release and development handoff
 
+## Mobile flight layout
+
+Dedicated branch `fix/mobile-flight-layout`; scoped to flight HUD CSS and marker presentation. Existing input event wiring, Galactic Noir and gameplay preserved. See QA_REPORT.md for deterministic evidence, exact browser command, screenshot names (`tests/shots/flight-layout-*.png`) and physical-device checks. Browser executable absent locally. Do not merge or deploy without owner authorization.
+
+
 ## Asset roadmap release integration (#70, pending owner approval)
 
 Reconciled with main `ec845483` (Zenith Exchange, Galactic Noir, Kharuun orbit); prior live checkpoint `939ac7d` is Vercel READY. Corrected the 64-entry registry bottleneck using a finite 256-entry cap, bounded manifest bytes, resident models and clone leases, and reference-counted disposal. [Asset integration](docs/ASSET_INTEGRATION.md) describes capacity and lifecycle. The asset PR is pending owner release approval; cinematic Phase II and mobile flight-layout workstreams excluded.
