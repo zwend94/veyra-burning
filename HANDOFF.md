@@ -206,3 +206,7 @@ After the gate, create `tests/ground.cjs` using ordinary driving/walking input: 
 ## Independent modular asset supply (Zenith and metro)
 
 Branch `feature/modular-zenith-metropolis-assets`, based on main `efb7078` (merged #77 plus the owner’s changelog-only update). Eleven actual original GLBs with compact profile, sources, measured bounds and credits; three isolated walkable showroom demonstrations and deterministic tests. [Exact IDs, dimensions, collision and integration examples](docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md). Zenith/urban gameplay remains under its respective workers; adopt these IDs after merging or stacking the asset dependency, retain fallbacks, keep scene collision and release logic unchanged. No merge/deploy authorized. Browser/hardware acceptance outstanding.
+
+## Independent Habes checkpoint
+
+Branch `feature/habes-development` from efb7078, reconciled f9e8b50 (#79–82). See [Habes handoff](docs/HABES.md) for five landing places, public bypass, three-act political campaign, civic consequences and shared residence registration API. Core dependency is the existing registry; `registerResidence` and `visitRegisteredResidence` are additive shared hooks coordinated with peer planetary workers; no save format increment. Browser/device acceptance remains outstanding. No merge or deployment authorized.

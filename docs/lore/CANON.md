@@ -97,3 +97,7 @@ Approving this bible is not approving an originality clearance. `CONTRACT.md`'s 
 **Calm and Fury are coded as morality and written as tempo.** `THE_HUSH.md` §4 argues they are tempo; `js/rpg.js:114-117` gives Calm the healing and the de-escalation and Fury the damage. The fiction is better than the mechanic and currently contradicts it. `THE_HUSH.md` §4 now states this openly and proposes the smallest fix.
 
 **Kharuun's water politics run close to one famous desert novel.** The structural defence is real and is the best idea in the bible — on Veyra the state's power is knowing who you are, on Kharuun it is owning the only thing you drink — but surface detail can undo a structural distinction. One earlier draft had a spice grown on the desert world for the capital's kitchens; it has been removed (`ECONOMY.md` §3). Keep removing that kind of thing: Kharuun's customs should be **bureaucratic and improvised**, not sacramental (`KHARUUN.md` §4).
+
+## Parallel planetary expansion (owner direction, 2026-12-27 UTC)
+
+The owner authorized five initial major planets, including provisional names Chandra and Habes, and parallel implementation ahead of prior milestone order. See [Habes design and implemented local slice](../HABES.md) for the charter monarchy, public witness campaign and exact consequence fields; those names and proposed cross-world relationships remain provisional until canon integration. No new explanation of the Hush is authorized. Existing historical anchors and independent campaign boundaries remain in force.

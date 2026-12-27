@@ -1,0 +1,121 @@
+// Original royal surface architecture, grouped batched geometry and exact
+// collision. Every habitable entrance is physically open and floor-supported.
+import {THREE,V3,Kit,rng,sign} from './core.js';
+import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './habes-data.js';
+const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
+export function buildHabesScene(){
+ const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
+ const box=(x,y,z,w,h,d,c,solid=true)=>{
+   K.box(x,y,z,w,h,d,c,o);
+   if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});
+ };
+ const pavement=(x,z,w,d,c=C.pave)=>box(x,-.06,z,w,.12,d,c,false);
+ const wall=(x,z,w,d,h,c=C.stone)=>box(x,h/2,z,w,h,d,c);
+ function column(x,z,h=6){
+   K.cyl(x,h/2,z,.72,.92,h,C.stone,{seg:10,flat:true});box(x,.22,z,1.9,.44,1.9,C.trim);
+   box(x,h-.25,z,1.8,.5,1.8,C.trim);
+   boxes.push({x0:x-.8,x1:x+.8,y0:0,y1:h,z0:z-.8,z1:z+.8});
+ }
+ function pavilion(x,z,w,d,h){
+   // Door in south face; narrow colonnade carries the roof, and rear/side walls are real.
+   wall(x-w/2,z,.9,d,h);wall(x+w/2,z,.9,d,h);wall(x,z-d/2,w,.9,h);
+   wall(x-(w/2+3)/2,z+d/2,w/2-3,.9,h);wall(x+(w/2+3)/2,z+d/2,w/2-3,.9,h);
+   box(x,h+.4,z,w+3,.8,d+3,C.trim);
+   K.taper(x,h+2,z,w+2,2.6,d+2,.65,.65,C.roof,o);
+   for(const s of [-1,1])for(let j=0;j<3;j++)box(x+s*(w/2+.49),h*.58,z-d/3+j*d/3,.06,h*.35,2.2,C.jade,false);
+ }
+ function planter(x,z,r){
+  box(x,.35,z,r*2,.7,r*2,C.stone);
+  K.box(x,.73,z,r*1.8,.12,r*1.8,C.grass,o);
+  K.cyl(x,2,z,.15,.23,2.5,0x795a3c,{seg:7,flat:true});
+  K.sph(x,4,z,r*2,4,r*2,0x547a4e,o);
+ }
+ // Grand avenue, landing plaza and palace with a true open public colonnade.
+ pavement(0,20,38,177);pavement(0,-27,125,56);pavement(0,103,34,34,C.night);
+ for(const s of [-1,1]){
+   for(let z=-35;z<=-5;z+=6)column(s*12,z,8);
+   box(s*14,8.4,-20,5,.8,39,C.trim);
+   pavilion(s*35,-49,26,24,10);
+ }
+ wall(0,-70,54,1.4,13);wall(-27,-58,1.4,24,13);wall(27,-58,1.4,24,13);
+ box(0,13,-57,58,1,30,C.trim);K.cyl(0,18,-57,9,16,9,C.roof,{seg:24,flat:true});K.sph(0,22,-57,16,7,16,C.jade,o);
+ // Broad public entrance and lit dais; center remains open to Regent.
+ for(const s of [-1,1]){column(s*9,-42,8);box(s*18,4,-43,12,8,1,C.stone);}
+ box(0,8.5,-43,23,1.1,2,C.trim);
+ box(0,.2,-63,9,.4,4,C.trim);
+ for(const s of [-1,1]){
+  // reflecting pools and planted promenade; collision prevents stepping in the pools.
+  box(s*25,.12,16,17,.24,22,C.water);
+  for(const a of [-1,1]) {box(s*25+a*8.5,.35,16,.45,.7,22,C.stone);box(s*25,.35,16+a*11,17,.7,.45,C.stone);}
+  for(let i=0;i<3;i++)planter(s*38,2+i*12,2.5);
+  pavilion(s*56,48,20,18,7);
+ }
+ pavement(0,103,24,24,C.trim);pavement(0,103,22,22,C.night);
+ K.tor(0,.04,103,9,.2,0xe3cb7d,{rx:Math.PI/2,seg:32,rs:5,glow:1.15});
+ for(const s of [-1,1])for(const t of [-1,1])box(s*14,.5,103+t*14,.8,1,.8,C.trim,false);
+ // Houses/retreats/quay and independent island lodge get distinct open rooms,
+ // landing pads and physically connected roads, not remote menu shortcuts.
+ for(const d of DISTRICTS.slice(1)){
+   const {x,z}=d;pavement(x,z,72,60);pavement(x,z+51,27,27,C.night);
+   K.tor(x,.05,z+51,9,.15,0xe3cb7d,{rx:Math.PI/2,seg:24,rs:5,glow:1.2});
+   pavilion(x-24,z-18,22,18,7);pavilion(x+24,z-18,21,17,8);
+   for(const s of [-1,1])planter(x+s*28,z+20,3);
+   if(d.id==='silverfall') {
+     wall(x,z-37,42,6,13,C.stone);
+     K.box(x,7,z-32,15,12,.25,C.water,o);box(x,.12,z-28,17,.24,8,C.water);
+   } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});}
+   else {for(const s of [-1,1])column(x+s*8,z-18,6);box(x,6.4,z-18,20,.8,7,C.trim);}
+ }
+ // Furnish the physically open garden residence, with its doorway facing
+ // the public avenue. The separate shared property sheet handles ownership.
+
+ box(-60,.65,49,1.8,1.3,2.1,C.jade);
+ box(-51,.78,48,.9,1.56,3.1,C.trim);
+ // The exact asset envelope is solid in both fallback and loaded variants.
+ // Fallbacks remain visually furnished and are replaced (not layered) on lease.
+ for(const m of HABES_MODELS){
+  const [a,b]=m.bounds.map(v=>v.map((n,i)=>m.at[i]+n*m.scale));
+  boxes.push({x0:a[0],x1:b[0],y0:a[1],y1:b[1],z0:a[2],z1:b[2]});
+  const f=new Kit(),x=(a[0]+b[0])/2,z=(a[2]+b[2])/2,w=b[0]-a[0],d=b[2]-a[2],h=Math.min(1.05,b[1]-a[1]);
+  f.box(x,h/2,z,w,h,d,m.color,o);f.box(x,h+.04,z,w,.08,d,C.trim,o);
+  const g=f.build({cast:false});group.add(g);fallbacks.set(m.id,g);
+ }
+ // Street-scale orientation signs rendered by the existing sign helper.
+ const labels=[['KEPT CROWN',0,8.8,-41,12],['PUBLIC REGISTRY',-31,3.5,-20,7],['GLASSMERE ATELIER',56,4.2,59,8],['GARDEN RESIDENCE',-56,4.2,59,8],
+   ...DISTRICTS.slice(1).map(d=>[d.name.toUpperCase(),d.x,5,d.z-12,11])];
+ for(const [name,x,y,z,w] of labels){const m=sign(name,w,'#f4e5c5',{bg:'#213f3d',ratio:5});m.position.set(x,y,z);group.add(m);ownedMaterials.push(m.material);}
+ // Terrain visual is sampled from the collision floor. Roads are lifted by
+ // millimetres only, so drive support is continuous.
+ const ground=new THREE.PlaneGeometry(EDGE*2+80,EDGE*2+80,100,100);ground.rotateX(-Math.PI/2);
+ const a=ground.attributes.position,colors=new Float32Array(a.count*3),c=new THREE.Color();
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i),z=a.getZ(i),y=height(x,z);a.setY(i,y);
+  c.set(roadDistance(x,z)<12?C.pave:C.grass).multiplyScalar(.86+.14*Math.cos(x*.031+z*.022));c.toArray(colors,i*3);
+ }
+ ground.setAttribute('color',new THREE.BufferAttribute(colors,3));ground.computeVertexNormals();
+ const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+ const groundMesh=new THREE.Mesh(ground,groundMat);groundMesh.receiveShadow=true;group.add(groundMesh);
+ // Ocean boundary and distant mountain rims make the coastal capital read
+ // as a landscaped world rather than another desert. Ocean remains scenic,
+ // not a swimming simulation; the playable ground fence ends at the coast.
+ const seaGeo=new THREE.PlaneGeometry(5200,5200),seaMat=new THREE.MeshStandardMaterial({color:0x387f92,roughness:.42,metalness:.14});
+ const sea=new THREE.Mesh(seaGeo,seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=-18;group.add(sea);ownedMaterials.push(seaMat);
+ const hills=new Kit();for(let i=0;i<15;i++){const a=i*Math.PI*2/15,d=1040+(i%3)*65;
+   if(Math.cos(a)>.45&&Math.sin(a)>.05)continue;hills.sph(Math.cos(a)*d,34,Math.sin(a)*d,230+(i%3)*45,140+(i%4)*30,250+(i%2)*45,0x66836e,{flat:true});
+ }group.add(hills.build({cast:false}));
+ const roadK=new Kit();
+ for(const line of ROADS)for(let j=1;j<line.length;j++){
+  const [x,z]=line[j-1],[a,b]=line[j],len=Math.hypot(a-x,b-z),ang=Math.atan2(a-x,b-z);
+  roadK.box((x+a)/2,.035,(z+b)/2,14,.07,len+1,C.pave,{ry:ang,flat:true});
+  roadK.box((x+a)/2,.075,(z+b)/2,.13,.025,len,0x8c8b7a,{ry:ang,flat:true});
+ }
+ group.add(roadK.build({cast:false}));
+ const rr=rng(7791);for(let i=0;i<135;i++){
+  const x=(rr()-.5)*1550,z=(rr()-.5)*1550;
+  if(Math.hypot(x,z)>805||DISTRICTS.some(d=>Math.hypot(x-d.x,z-d.z)<115)||roadDistance(x,z)<24)continue;
+  const y=height(x,z),r=2+rr()*3;K.cyl(x,y+2,z,.22,.35,4,0x76523b,{seg:6,flat:true});K.sph(x,y+5,z,r*2,r*2.5,r*2,0x527d53,o);
+  boxes.push({x0:x-.35,x1:x+.35,y0:y,y1:y+4,z0:z-.35,z1:z+.35});
+ }
+ group.add(K.build({compact:true,cast:false}));
+ return {group,boxes,fallbacks,dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());groundMat.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
+}
