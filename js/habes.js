@@ -42,7 +42,7 @@ export function load(){
  removeBoxes=addProvider(HZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
  removeFloor=setFloor(HZONE,height);story=createHabesStory();dressing=createHabesDressing(root,acquireAsset,scene.fallbacks);
  for(const p of G.places.filter(q=>q.zone===HZONE)){
-  const nodes=[];for(let x=-24;x<=24;x+=12)for(let z=-18;z<=36;z+=12){const a=p.x+x,b=p.z+z,y=height(a,b);if(!scene.boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}
+  const glass=p.id==='glassmere',nodes=[];for(let x=glass?-72:-24;x<=(glass?72:24);x+=12)for(let z=glass?-42:-18;z<=36;z+=12){const a=p.x+x,b=p.z+z,y=height(a,b);if(!scene.boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}
   p.nodes=nodes;p.links=linkNodes(nodes,scene.boxes,19);p.folk=p.id==='glassmere'?8:3;populate(p);
  }
 }
@@ -52,7 +52,7 @@ const regions=()=>DISTRICTS.map((d,i)=>{
  const p=pos(d.x,d.z),pad=i?pos(d.x,d.z+51):pos(...POINTS.pad),spawn=i?pos(d.x+10,d.z+40):pos(...POINTS.spawn);
  return {...d,zone:HZONE,y:p.y,pos:p,pads:[pad],spots:{spawn},nodes:[],links:[],boxes:[],npcs:[],lamps:[],seed:779+i,ext:145};
 });
-function chart(){return {places:regions().map(d=>({...d,p:d.pos,layer:'surface',kind:'place'})),geo:{roads:ROADS,mesas:[]}};}
+function chart(){return {places:[...regions().map(d=>({...d,p:d.pos,layer:'surface',kind:'place'})),{id:'glassmere-court-gallery',name:'Public Court Gallery',x:72,y:0,z:-34,p:V3(72,0,-34),layer:'surface',kind:'place',noTaxi:true,blurb:'A public pavilion beneath layered jade eaves.'},{id:'glassmere-garden-arcade',name:'Garden Arcade',x:-72,y:0,z:-34,p:V3(-72,0,-34),layer:'surface',kind:'place',noTaxi:true,blurb:'An ornamental garden and public shaded benches.'}],geo:{roads:ROADS,mesas:[]}};}
 function relight(env,lights,scene3){
  const elapsed=G.habesClock||0;G.habesClock=0;updateSky(lights,G.cam?.position||V3(),elapsed,G.cam?.position.y||0);
  const night=env.night.value,day=1-night;

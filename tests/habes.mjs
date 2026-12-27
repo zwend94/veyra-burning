@@ -43,6 +43,8 @@ for(const [x,a,b] of [[-35,-35,-47],[-409,-252,-261],[409,254,244],[369,-331,-34
  assert.ok(Math.abs(walker.p.z-b)<.12,'walked through actual open room doorway '+x);
 }
 for(let z=95;z>=-51;z-=1){assert.equal(groundAt(0,1,z),0);assert.equal(solid(0,1,z,.32,.8).length,0,'palace central avenue');}
+for(const x of [-72,72]){const walker={p:V3(x,0,0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<720;i++){walker.v.set(0,0,-2.5);moveBody(walker,1/60);}assert.ok(walker.p.z<-29,'Walk into public gallery '+x);}
+assert.ok(p.chart().places.some(q=>q.id==='glassmere-court-gallery'));assert.ok(G.places[0].nodes.some(n=>Math.abs(n[0])>=60),'Glassmere walk graph extends beyond royal avenue');
 function click(label,choice){const h=handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos);opts=[];h.f();if(choice!==undefined){const q=opts[choice];assert.ok(q?.f,label+' choice');q.f();}}
 click('Talk to Regent Mirren Ashvale',0);click('The succession register',0);click('The public witness',0);
 assert.equal(G.flags.habes.step,2);click('Talk to Regent Mirren Ashvale',0);

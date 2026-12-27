@@ -51,6 +51,30 @@ export function buildHabesScene(){
   for(let i=0;i<3;i++)planter(s*38,2+i*12,2.5);
   pavilion(s*56,48,20,18,7);
  }
+ // Public court garden arcades flank the palace without closing the existing
+ // petition routes or changing the landing / road system. Stepped jade roof,
+ // pierced facade and ivory/brass colonnades distinguish these royal rooms.
+ for(const s of [-1,1]){
+   const x=s*72;
+   pavement(s*40,-2,80,8,C.pave,.08);pavement(x,-34,34,48,C.stone,.08);
+   wall(x-15,-34,1,28,6.5);wall(x+15,-34,1,28,6.5);wall(x,-47.5,30,1,6.5);
+   for(const f of [-1,1]){
+     wall(x+f*10,-20.5,10,1,6.5,C.jade);
+     for(const z of [-43,-34,-25])column(x+f*12,z,6);
+     for(let j=0;j<3;j++)box(x+f*10-3+j*3,4.2,-19.95,.65,2.8,.12,C.trim,false);
+   }
+   box(x,6.8,-34,34,.6,31,C.trim);
+   K.taper(x,8,-34,32,2.2,29,.76,.76,C.roof,o);
+   K.taper(x,9.8,-34,24,1.6,20,.72,.72,C.jade,o);
+   box(x,10.75,-34,18,.32,15,C.trim);
+   for(const f of [-1,1]){
+     box(x+f*7,.45,-31,5,.9,1.4,C.trim);
+     box(x+f*7,1.3,-31,5,.8,.14,C.jade);
+     planter(x+f*8,-9,2);
+   }
+   box(x,.5,-44,13,1,2,C.trim);
+   K.tor(x,2,-44,1,.14,0x9ccac1,{seg:16,rs:5,flat:true});
+ }
  pavement(0,103,24,24,C.trim,.12);pavement(0,103,22,22,C.night,.18);
  K.tor(0,.24,103,9,.2,0xe3cb7d,{rx:Math.PI/2,seg:32,rs:5,glow:1.15});
  for(const s of [-1,1])for(const t of [-1,1])box(s*14,.5,103+t*14,.8,1,.8,C.trim,false);
@@ -116,7 +140,7 @@ export function buildHabesScene(){
  const labels=[['KEPT CROWN',0,8.8,-41,12],['PUBLIC REGISTRY',-31,3.5,-20,7],['GLASSMERE ATELIER',56,4.2,59,8],['GARDEN RESIDENCE',-56,4.2,59,8],
    ...DISTRICTS.slice(1).map(d=>[d.name.toUpperCase(),d.x,5,d.z-12,11]),
    ['COUNCIL',-35,6,-36,6],['STEWARD’S REGISTRY',-409,4,-254,7],['PASSENGER OFFICE',409,4,252,7],
-   ['WATERFALL OBSERVATORY',369,4,-333,8],['RESORT SALON',-326,4,333,7]];
+   ['WATERFALL OBSERVATORY',369,4,-333,8],['RESORT SALON',-326,4,333,7],['PUBLIC COURT GALLERY',72,5.3,-19.8,11],['GARDEN ARCADE',-72,5.3,-19.8,11]];
  for(const [name,x,y,z,w] of labels){const m=sign(name,w,'#f4e5c5',{bg:'#213f3d',ratio:5});m.position.set(x,y,z);group.add(m);ownedMaterials.push(m.material);}
  // Terrain visual is sampled from the collision floor. Roads are lifted by
  // millimetres only, so drive support is continuous.
