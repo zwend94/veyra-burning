@@ -99,13 +99,29 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'battle');
     assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 1);
     assert.equal((await local()).credits, 250);
-    await p.evaluate(() => {
-      const shuttle = VB.G.ents.find(e => e.name === 'Ashwater relay shuttle');
-      shuttle.hit(9999, VB.G.ents.find(e => /^Rake /.test(e.name)));
-      B.sim(.06);
+    const lostEscortId=await p.evaluate(() => {
+      const shuttle = VB.G.ents.find(e => e.alive && e.name === 'Ashwater relay shuttle');
+      if(!shuttle)throw Error('missing living escort before the loss fixture');
+      shuttle.hit(9999, VB.G.ents.find(e => e.alive && /^Rake /.test(e.name)));
+      return shuttle.id;
     });
-    assert.equal(await stage(), 'battle', 'the loss of the escort rewinds the interception');
-    assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && e.name === 'Ashwater relay shuttle').length), 1);
+    // RAF is intentionally paused in this browser fixture. A delayed pointer-lock
+    // exit after Get back up can open the real pause menu on the first step;
+    // B.sim silently skips frozen frames. Resume via the actual UI and then
+    // bound the wait for a *different* living escort, never force a checkpoint.
+    let recovered;
+    for(let i=0;i<30;i++){
+      if(await btn('Resume').isVisible()){await p.waitForTimeout(220);await click(btn('Resume'));}
+      await p.evaluate(()=>B.sim(.06));
+      recovered=await p.evaluate(()=>({stage:VB.prologue.stage,frozen:!!VB.G.frozen,safe:!!VB.G.safe,open:VB.ui.isOpen(),
+        alive:VB.P.alive,escorts:VB.G.ents.filter(e=>e.alive&&e.name==='Ashwater relay shuttle').map(e=>e.id),
+        fighters:VB.G.ents.filter(e=>e.alive&&/^Rake /.test(e.name)).length}));
+      if(recovered.stage==='battle'&&recovered.escorts.length===1&&recovered.escorts[0]!==lostEscortId&&!recovered.frozen&&!recovered.open)break;
+      await p.waitForTimeout(25);
+    }
+    assert.equal(recovered.stage,'battle','the loss of the escort rewinds the interception');
+    assert.deepEqual([recovered.alive,recovered.frozen,recovered.open,recovered.escorts.length,recovered.fighters],[true,false,false,1,1],JSON.stringify(recovered));
+    assert.notEqual(recovered.escorts[0],lostEscortId,'actual recovery must replace the lost escort');
     await shot('dogfight');
     const dogfight = await runUntil('dogfight', ['battle'], 84);
     assert.equal(dogfight.stage, 'chart', JSON.stringify(dogfight));

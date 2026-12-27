@@ -5,7 +5,15 @@ import * as T from './vendor/three/build/three.module.min.js';
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
 // A larger manifest is metadata only. Models remain lazy and ref-counted;
 // cap both resident distinct models and clone leases (including in-flight loads).
-export const ASSET_LIMITS=Object.freeze({registry:256,manifestBytes:1024*1024,resident:64,leases:256});
+export const ASSET_LIMITS=Object.freeze({registry:256,manifestBytes:1024*1024,resident:64,leases:256,concurrentLoads:4,loadTimeoutMs:30000});
+const MiB=1024*1024;
+// Tighter than the resident count alone on phones and low-memory devices. Counts
+// the file bytes and triangles of distinct models; instances share geometry.
+export function memoryBudget(){
+  const small=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||
+    (typeof navigator!=='undefined'&&navigator.deviceMemory<=4);
+  return small?{bytes:8*MiB,triangles:150000}:{bytes:24*MiB,triangles:400000};
+}
 async function readManifest(r){
   const advertised=Number(r.headers?.get('content-length')||0);
   ok(!advertised||advertised<=ASSET_LIMITS.manifestBytes,'manifest byte limit');
@@ -142,9 +150,16 @@ export function decodeLibraryGLB(buffer) {
   return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of made.values())m.dispose();}};
 }
 
-export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
-  const entries=new Map();
-  let manifest,leases=0;
+export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget()}={}) {
+  const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
+  let manifest,leases=0,loading=0;
+  // A few downloads and decodes at a time; the rest wait their turn.
+  async function inTurn(work){
+    if(loading>=ASSET_LIMITS.concurrentLoads)await new Promise(go=>waiting.push(go));
+    else loading++;
+    try{return await work();}
+    finally{const next=waiting.shift();if(next)next();else loading--;}
+  }
   async function listing() {
     manifest??=(async()=>{
       const r=await fetcher(new URL('assets/manifest.json',root));ok(r.ok,'manifest unavailable');
@@ -161,21 +176,28 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
     let entry=entries.get(id);
     if(!entry){
       ok(entries.size<ASSET_LIMITS.resident,'resident asset limit');
-      entry={refs:0,promise:(async()=>{
+      entry={refs:0};entry.promise=(async()=>{
         const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
-        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&int(info.bytes,32,CAP),'unknown model or path');
-        const r=await fetcher(new URL(info.path,root));ok(r.ok,'model unavailable');
-        const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
-        const decoded=decodeLibraryGLB(b);
-        if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
-        return decoded;
-      })()};
+        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&int(info.bytes,32,CAP)&&int(info.triangles,0,6000),'unknown model or path');
+        ok(held.bytes+info.bytes<=budget.bytes&&held.triangles+info.triangles<=budget.triangles,'asset memory budget');
+        held.bytes+=info.bytes;held.triangles+=info.triangles;entry.held=info;
+        return inTurn(async()=>{
+          const r=await fetcher(new URL(info.path,root),{signal:AbortSignal.timeout?.(ASSET_LIMITS.loadTimeoutMs)});ok(r.ok,'model unavailable');
+          const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
+          const decoded=decodeLibraryGLB(b);
+          if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
+          return decoded;
+        });
+      })();
       entries.set(id,entry);
     }
     entry.refs++;leases++;
     function remove(decoded){
       leases--;
-      if(--entry.refs===0){entries.delete(id);decoded?.dispose();}
+      if(--entry.refs===0){
+        entries.delete(id);decoded?.dispose();
+        if(entry.held){held.bytes-=entry.held.bytes;held.triangles-=entry.held.triangles;}
+      }
     }
     let decoded;try{decoded=await entry.promise;}catch(e){remove();throw e;}
     let scene;try{scene=decoded.scene.clone(true);}catch(e){remove(decoded);throw e;}
@@ -183,7 +205,7 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT}={}) {
     return {scene,animations:decoded.animations,triangles:decoded.triangles,draws:decoded.draws,
       release(){if(released)return;released=true;scene.removeFromParent();remove(decoded);}};
   }
-  return {get,listing};
+  return {get,listing,usage:()=>({...held,loading,queued:waiting.length})};
 }
 const library=createAssetLibrary();
 export const acquireAsset=id=>library.get(id);

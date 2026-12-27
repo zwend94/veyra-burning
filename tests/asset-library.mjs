@@ -117,6 +117,38 @@ await assert.rejects(fixture(oversized).listing(),/manifest version or count/);
 await assert.rejects(fixture([extended[0],extended[0]]).listing(),/manifest asset id/);
 const overBytes=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async()=>new Response(' '.repeat(ASSET_LIMITS.manifestBytes+1))});
 await assert.rejects(overBytes.listing(),/manifest byte limit/);
+// Memory budget by bytes and triangles, a bounded number of loads in flight,
+// and reservations handed back on release and on failure.
+{
+  const served={peak:0,now:0,fail:false};
+  const make=budget=>createAssetLibrary({budget,root:new URL('https://fixture.invalid/'),fetcher:async url=>{
+    if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:extended}));
+    served.now++;served.peak=Math.max(served.peak,served.now);
+    await new Promise(r=>setTimeout(r,2));served.now--;
+    return served.fail?new Response('',{status:404}):new Response(payload);
+  }});
+  const roomy={bytes:64*1024*1024,triangles:1e6};
+  const many=make(roomy),held=await Promise.all(extended.slice(0,20).map(a=>many.get(a.id)));
+  assert.ok(served.peak===ASSET_LIMITS.concurrentLoads,'loads run a few at a time: '+served.peak);
+  held.forEach(a=>a.release());
+  assert.deepEqual(many.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+  for(const budget of [{...roomy,bytes:template.bytes*3},{...roomy,triangles:template.triangles*3}]){
+    const tight=make(budget),three=await Promise.all(extended.slice(0,3).map(a=>tight.get(a.id)));
+    await assert.rejects(tight.get(extended[3].id),/asset memory budget/);
+    (await tight.get(extended[0].id)).release();
+    three.shift().release();
+    (await tight.get(extended[3].id)).release();three.forEach(a=>a.release());
+    assert.equal(tight.usage().bytes,0);
+  }
+  const broken=make({...roomy,bytes:template.bytes});
+  served.fail=true;await assert.rejects(broken.get(extended[0].id),/unavailable/);
+  assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
+  served.fail=false;(await broken.get(extended[1].id)).release();
+  const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+  const models=list.filter(a=>a.format==='glb');
+  assert.ok(models.length<=ASSET_LIMITS.resident);
+  (await Promise.all(models.map(a=>shipped.get(a.id)))).forEach(a=>a.release());
+}
 console.log('ok   expanded asset registry: 80 actual loads, finite resident/lease/manifest bounds and disposal');
 
 const budgets={};

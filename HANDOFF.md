@@ -1,5 +1,8 @@
 # Veyra release and development handoff
 
+## Asset load budget verification (#77)
+
+Separate draft reconciled with main `d2f7a7c`. Loader budgets and fallback behavior unchanged from the PR, final reconciled deterministic suite 45/45; renderless reproduction isolates the prologue escort retry/pointer-lock timing path without hiding the original assertion. Browser repeats and hardware remain outstanding. See [QA_REPORT.md](QA_REPORT.md#asset-load-budget-77-integration-2026-12-27). Station and metropolis model supply must use separate registry modules and branches; no merge/deploy without owner approval.
 ## Mobile flight layout
 
 Dedicated branch `fix/mobile-flight-layout`; scoped to flight HUD CSS and marker presentation. Existing input event wiring, Galactic Noir and gameplay preserved. See QA_REPORT.md for deterministic evidence, exact browser command, screenshot names (`tests/shots/flight-layout-*.png`) and physical-device checks. Browser executable absent locally. Do not merge or deploy without owner authorization.

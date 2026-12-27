@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
 import {decodeLibraryGLB} from '../js/asset-library.js';
@@ -37,8 +37,18 @@ const assets=rows.map(({id,path})=>{
   r.collision={type:'box',min:r.boundsM[0],max:r.boundsM[1]};
   a.dispose();return r;
 });
-// Phase 2 collection: compact profile, one registry row each.
-for(const [id,row] of Object.entries(collection.added)){
+// Phase 2 collection: compact profile, one registry row each. Another
+// workstream adds its own file, tools/registry/<name>.mjs, exporting `rows` in
+// the same shape, so parallel branches do not edit the same lines.
+const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Object.keys(added)]);
+const own=new URL('./registry/',import.meta.url);
+for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs')).sort():[]){
+  for(const [id,row] of Object.entries((await import(new URL(file,own))).rows)){
+    if(taken.has(id))throw Error('asset id registered twice: '+id+' ('+file+')');
+    taken.add(id);added[id]=row;
+  }
+}
+for(const [id,row] of Object.entries(added)){
   const path='assets/'+row.path+'.glb',b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
   const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
   const min=round(bounds.min),max=round(bounds.max);

@@ -11,13 +11,20 @@ const any = () => new Proxy(function () {}, {
 const listeners = new Map();
 const add = (k, f) => listeners.set(k, [...(listeners.get(k) || []), f]);
 const send = (k, e) => { for (const f of listeners.get(k) || []) f({ preventDefault: noop, ...e }); };
-Object.assign(globalThis, { document: any(), window: globalThis, innerWidth: 960, innerHeight: 540, addEventListener: add,
+const docEvents = new Map(), inputCanvas = { addEventListener: noop };
+let pointerLockElement = null;
+const doc = new Proxy(any(), {get(target,k) {
+  if(k==='pointerLockElement')return pointerLockElement;
+  if(k==='addEventListener')return (name,fn)=>docEvents.set(name,[...(docEvents.get(name)||[]),fn]);
+  return Reflect.get(target,k);
+}});
+Object.assign(globalThis, { document: doc, window: globalThis, innerWidth: 960, innerHeight: 540, addEventListener: add,
   matchMedia: () => ({ matches: false, addEventListener: noop }) });
 
 const { G, V3, THREE, rng } = await import('../js/core.js');
 Math.random = rng(512);
 const { P, aimDir, camera: updateCamera, enter, initPlayer, makeVehicle, skipTo, updatePlayer, placePlayer, hardFoot, resetAircraftForSpawn } = await import('../js/player.js');
-const { initInput, pollInput, inp, releaseAll } = await import('../js/input.js');
+const { initInput, pollInput, inp, releaseAll, hit } = await import('../js/input.js');
 const { armCaps, hostile, spawnShips, spawnTroops, removeEnts, updateCombat, updateBolts, clearZone } = await import('../js/combat.js');
 const { roots, addProvider, setFloor, solid } = await import('../js/world.js');
 const { registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump, descentTarget } = await import('../js/universe.js');
@@ -68,7 +75,7 @@ G.sceneAdd = o => G.sceneRoot.add(o);
 const camera = new THREE.PerspectiveCamera();
 G.cam = camera;
 initPlayer(camera, G.sceneRoot);
-initInput({ addEventListener: noop }, () => true);
+initInput(inputCanvas, () => true);
 registerOrbit({ zone: 'space', name: 'Veyra orbit', capitals: () => caps });
 await import('../js/kharuun.js'); // actual registered planet + distinct orbit
 const planet = surfaceFor('kharuun'), destination = planet.center, destinationOrbit = planet.orbit;
@@ -211,10 +218,23 @@ try {
 } finally { globalThis.setTimeout = timer; }
 const shuttle = G.ents.find(e => e.name === 'Ashwater relay shuttle');
 assert.ok(G.ents.some(e => e.target === shuttle), 'the escort is a real opponent target');
+// Independently reproduce the browser fixture's race using the real pointer-lock
+// handler: an exit notification after the retry queues the ordinary pause action.
+// main.step consumes that edge before reaching prologue.update; the paused modal
+// leaves the stage at battle but suppresses escort recreation.
+const lockEvent=()=>{for(const fn of docEvents.get('pointerlockchange')||[])fn();};
+pointerLockElement=inputCanvas;lockEvent();
+pointerLockElement=null;lockEvent();
+assert.ok(hit('menu'),'late pointer-lock exit queues the pause action after retry');
 shuttle.hit(9999, G.ents.find(e => e.faction === 'pirate')); // named negative fixture, not the playthrough
-frame();
+G.safe=true;frame(); // actual prologue guard while the modal is open
+assert.equal(prelude.stage,'battle');
+assert.equal(G.ents.filter(e=>e.name===shuttle.name&&e.alive).length,0,'reproduces old single-step browser assertion while paused');
+G.safe=false;frame();
 assert.equal(prelude.stage, 'battle', 'a lost shuttle rewinds instead of allowing an empty victory');
-assert.equal(G.ents.filter(e => e.name === shuttle.name && e.alive).length, 1);
+const replacement=G.ents.filter(e => e.name === shuttle.name && e.alive);
+assert.equal(replacement.length,1);
+assert.notEqual(replacement[0].id,shuttle.id,'normal unpaused update creates a new escort, not the dead instance');
 assert.equal(prelude.markers().length, 1);
 assert.equal(liveTutorial().length, 1);
 const openingFoe = liveTutorial()[0], time0 = seconds;
