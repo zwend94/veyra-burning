@@ -26,7 +26,7 @@ LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','
 LIST.push(['node-five-worlds','five-worlds.mjs']);
 LIST.push(['node-habes','habes.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
-LIST.push(['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
+LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
@@ -74,7 +74,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
