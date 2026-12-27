@@ -1,6 +1,6 @@
 // Live Three.js hero silhouette driven by the same rig/appearance resolver.
 // Only one secondary context, rendered on the Gear tab; disposed on exit.
-import {THREE} from './core.js';
+import {THREE,G} from './core.js';
 import {makePerson,animatePerson,LOOKS,setHeroBlade,disposeHeroBlade} from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import {P} from './player.js';
@@ -42,7 +42,7 @@ export function createEquipmentPreview(){
   canvas.dataset.equipment=Object.keys(hero.userData.equipment||{}).join(',');
   canvas.dataset.yaw=yaw.toFixed(3);canvas.dataset.frames=String((+canvas.dataset.frames||0)+1);
  }
- const GatedBlade=()=>!!R.equippedItem('frame')||!!R.equippedItem('blade');
+ const GatedBlade=()=>!!G.flags.blade&&(!!R.equippedItem('frame')||!!R.equippedItem('blade'));
  sync();raf=requestAnimationFrame(loop);
  return {element:box,sync,dispose(){if(closed)return;closed=true;cancelAnimationFrame(raf);disposeEquipment(hero);disposeHeroBlade(hero);if(hero.userData.cloth)hero.userData.j.hips.children[0].geometry.dispose();hero.removeFromParent();renderer.dispose();renderer.forceContextLoss();box.remove();}};
 }

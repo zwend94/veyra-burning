@@ -12,3 +12,9 @@ Owner approved 2026-12-27; base main c548b474, stacked on verified Act I #131 C 
 
 ## Next
 Populate functional world-manufacturer equipment families with rarity/quality metadata and existing merchant stock; preserve level, faction and Hush gates. Add bounded transactional quality improvement/dismantling, saved loadouts and set bonuses through existing RPG stats. Actual desktop/touch inventory, gameplay, save/respawn, animation and strict budgets before any eligible merge. No duplicated inventory/storage/economy engine. Source stacked and draft until #131 dependency and acceptance gates pass.
+
+## RPG systems checkpoint (27 Dec 2026)
+- 130 added definitions (115 functional gear and 15 consumables), 292 total in the stacked Act I checkpoint (162 before this batch). Stable IDs, real effect keys, distinct five-world family and vendor metadata; not a claim of 480 items. Shop-only gear stays out of randomized loot. Existing merchant counters own the stock; no new NPCs.
+- Quality is independent of rarity. Existing items default to standard, and quality of individual items survives saves. Workshop quotes validate credits/cargo/ownership, reject unique/legendary/frame alterations, require unequipping before dismantling, and consume an actual piece for one scrap. No economic or content target inflation.
+- Gear screen offers eight persisted named loadouts (all-or-nothing on missing items) and modest three-piece set bonuses through the current stat path. Ship bays remain logically distinguished.
+- Tests: `node tests/rpg-systems.mjs`, `node tests/catalog.mjs`, `node tests/commerce.mjs`, `node tests/equipment-appearance.mjs`. Five-world merchant registration and rendered input/preview/workshop acceptance still pending. Final mesh, authored icon, condition, attunement, appraisal and per-ship storage coverage are not complete.

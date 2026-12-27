@@ -43,7 +43,7 @@ export function openShop(mid, tab) {
   if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
-  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
+  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
   const v = { sel: null, n: 1, filter: 'all', msg: '', bad: false };
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
@@ -133,6 +133,24 @@ export function openShop(mid, tab) {
     button($('div', 'acts', side), `Make it for ${R.craftCost(r.id, mul)} cr`, 'btn primary', 'do-craft', () => commit(R.craft(r.id, mul), x => { if (x.upgrade) G.api.setShip(G.ship); return `${r.name}: done${x.item ? `. ${x.item.name}` : ''}`; })).setAttribute('aria-disabled', !c.ok);
   }
 
+  function equipmentTab(side,body) {
+    $('p','note',body,'Improve an owned piece using credits and scrap, or recover scrap from unequipped equipment. Unique equipment is protected.');
+    const list=R.rpgState().inventory;
+    for(const it of list){
+      const q=R.equipmentQuote(it.uid,'upgrade');
+      row(body,'equipment-'+it.uid,it.name,R.itemQuality(it),q.ok?q.cost+' cr':'',it.rarity,true,'upgrade-equipment');
+    }
+    const it=list.find(i=>'equipment-'+i.uid===v.sel);
+    if(!it)return $('p','note',side,'Select an owned piece.');
+    $('h3','',side,it.name);$('p','',side,'Quality: '+R.itemQuality(it));
+    const up=R.equipmentQuote(it.uid,'upgrade'),down=R.equipmentQuote(it.uid,'dismantle');
+    $('p','',side,up.ok?'Improve to '+up.quality+' for '+up.scrap+' scrap and '+up.cost+' cr.':up.why);
+    button(side,'Improve','btn primary','upgrade-equipment',()=>commit(R.equipmentWorkshop(it.uid,'upgrade'),x=>'Improved to '+x.quality)).setAttribute('aria-disabled',!up.ok);
+    $('p','',side,down.ok?'Recover one scrap. The selected piece is consumed.':down.why);
+    let armed=false;const confirm=button(side,'Dismantle…','btn','dismantle-equipment',()=>{if(!down.ok)return;if(!armed){armed=true;confirm.textContent='Confirm dismantling';return;}gone(R.equipmentWorkshop(it.uid,'dismantle'),()=>true,()=>it.name+' dismantled');});
+    confirm.setAttribute('aria-disabled',!down.ok);
+  }
+
   function serveTab(side, body) {
     const s = myShip();
     if (serves('repair')) {
@@ -155,7 +173,7 @@ export function openShop(mid, tab) {
     if (rows.length < 2) $('p', 'note', body, 'Visit other markets to compare. Prices are noted as you go.');
   }
 
-  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, serve: serveTab, prices: pricesTab };
+  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab };
   let side = null, body = null, msg = null;
   function draw() {
     const mul = R.priceMul(m.faction), off = Math.round((1 - mul) * 100);

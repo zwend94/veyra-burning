@@ -79,6 +79,7 @@ const CSS = `
  .char .paper-doll { display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1.35fr) minmax(0,1fr);gap:8px;align-items:start; }
 .char .doll-slots { display:grid;gap:5px;min-width:0; }
 .char .doll-center { min-width:0;position:sticky;top:0; }
+.char .doll-slot .btn {min-width:0;max-width:100%;white-space:normal;}
 .char .doll-slot { min-width:0;padding:6px;gap:3px; }
 .char .slot-select { display:flex;align-items:center;text-align:left;gap:5px;min-width:0!important;width:100%;min-height:44px;padding:5px; }
 .char .slot-select span { min-width:0;overflow-wrap:anywhere; }
@@ -201,7 +202,7 @@ function gear(body, redraw,view) {
     b.setAttribute('aria-pressed',view.slot===k);b.setAttribute('aria-label',SLOT[k]+': '+(it?.name||'Empty'));
     if(it)b.appendChild(icon(R.def(it.id)));else $('span','empty-slot',b,'◇');
     const a=$('span','',b);$('small','',a,SLOT[k]);$('strong','',a,it?.name||'Empty');
-    if(it){$('small','',card,cap(R.RARITY[it.rarity]));button(card,'Unequip','btn small','off-'+k,()=>{R.unequip(k);changed();});}
+    if(it){$('small','',card,cap(R.RARITY[it.rarity])+' · '+R.itemQuality(it));button(card,'Unequip','btn small','off-'+k,()=>{R.unequip(k);changed();});}
   };
   for(const k of ['head','visor','neck','coat','hands','legs','boots'])showSlot(left,k);
   if(!view.preview)view.preview=createEquipmentPreview();center.appendChild(view.preview.element);view.preview.sync();
@@ -211,6 +212,17 @@ function gear(body, redraw,view) {
   $('h3','',body,'Ship fittings');const fits=$('div','list',body);
   for(const k of ['rig','ship1','ship2'])showSlot(fits,k);
   if(view.slot){const row=$('div','row',body);$('b','',row,'Compatible items: '+SLOT[view.slot]);button(row,'Show all','btn small','clear-slot',()=>{view.slot=null;redraw();});}
+
+  $('h3','',body,'Loadouts');
+  const panel=$('div','card',body),label=$('label','',panel,'Save a named configuration');
+  const input=$('input','',label);input.maxLength=32;input.placeholder='My loadout';input.setAttribute('aria-label','Loadout name');
+  const msg=$('p','note',panel,view.loadoutMsg||'');
+  button(panel,'Save configuration','btn','save-loadout',()=>{const q=R.saveLoadout(input.value);view.loadoutMsg=q.ok?'Configuration saved':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+  for(const v of s.loadouts){const row=$('div','row',panel);$('b','',row,v.name);
+    button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok)changed();else msg.textContent=q.why;});
+    button(row,'Remove','btn small','remove-loadout-'+v.name,()=>{R.removeLoadout(v.name);changed();});
+  }
+  for(const set of R.equipmentSets())$('small','',panel,set.family.replaceAll('_',' ')+' · '+set.count+'/3 · '+(set.active?'active':'potential')+' · '+Object.entries(set.fx).map(([k,v])=>effect(k,v)).join(', '));
 
   if (G.flags.blade) {
     const form = R.currentBladeForm();
@@ -236,7 +248,7 @@ function gear(body, redraw,view) {
   for (const it of s.inventory.filter(it=>!view.slot||it.slot===view.slot||it.slot==='ship'&&['ship1','ship2'].includes(view.slot))) {
     const card = $('div', `card r${it.rarity}`, list), on = R.SLOTS.find(k => s.equipped[k] === it.uid);
     $('b', '', card, it.name);
-    $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
+    $('small', '', card, `${cap(R.RARITY[it.rarity])} · ${R.itemQuality(it)} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
     compare(card,it,effect,!!on);
     if (it.desc) $('small', '', card, it.desc);
     const acts = $('div', 'acts', card);

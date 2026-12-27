@@ -1,3 +1,4 @@
+import { EXPANDED_GEAR, EXPANDED_CONSUMABLES } from './item-families.js';
 import { BLADE_FORMS, FRAME_ID } from './stillblade-forms.js';
 // Item content beyond the first set: data only, no imports. inventory.js registers the pack items, trade goods and
 // outfits, rpg.js the gear, and commerce.js decides who sells what from the tags. Effects use rpg.js STATS keys only.
@@ -140,3 +141,6 @@ export const OUTFITS = [
   O('orchid', 'Orchid silk', { coat: 0x7a4a78, coat2: 0xd8c8d8, collar: 0x633a62, scarf: 0x7ad8c0, trousers: 0x383044 }, { buy: true, rarity: 2, value: 1100, desc: 'Canopy silk, dyed once and never washed.' }),
   O('ash', 'Ash working set', { coat: 0x8a8478, coat2: 0x4a463e, collar: 0x6a655a, scarf: 0x2b2b35, trousers: 0x34322e }, { buy: true, rarity: 0, value: 160, desc: 'Nobody looks twice. That is the feature.' }),
 ];
+
+CONSUMABLES.push(...EXPANDED_CONSUMABLES);
+GEAR.push(...EXPANDED_GEAR);

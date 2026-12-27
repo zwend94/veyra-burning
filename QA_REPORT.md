@@ -42,3 +42,6 @@ Exact implementation candidate `501bd56eb7c2b99e18f76ea0ba0530b4a59dcda1` (tree 
 
 ### Equipment source checkpoint (isolated, stacked on #131 C)
 Actual C registry actual node catalogue 162 definitions. New anatomical additive slots, existing stats, shared player/preview resolver (25 component meshes in focused test disposed), dress/reload and original commerce/catalogue node checks pass. Full rendered menu/gameplay acceptance and resource budget pending; no merge/deploy. No additional item entries yet.
+
+### Equipment/RPG expansion candidate (#136)
+Local focused deterministic checks: 130 new items, 292 stacked catalogue definitions; legacy catalogue, commerce and articulated rig tests passed. New systems checks cover real stats, additive save fields, bounded quality upgrade, unequipped-item dismantling, transaction precondition, set bonus and all-or-nothing loadout. Actual rendered desktop/mobile inventory, workshop and five-world acquisition remain pending; no release or deployment claim.

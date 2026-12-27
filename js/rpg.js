@@ -2,6 +2,8 @@
 import { G, clamp, rng } from './core.js';
 import * as B from './inventory.js';
 import { CAP, unmet } from './inventory.js';
+import { QUALITIES, QUALITY } from './item-families.js';
+export { QUALITIES, QUALITY };
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
 import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
@@ -174,6 +176,7 @@ export const SLOTS = ['blade', 'grip', 'frame', 'gun', 'visor', 'coat', 'boots',
 let equipRev=0;
 export const equipmentRevision=()=>equipRev;
 const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
+export const itemQuality = it => QUALITIES.includes(it?.quality) ? it.quality : ITEMS[it?.id]?.quality || 'standard';
 export const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
 export const ITEMS = Object.fromEntries([
@@ -235,7 +238,7 @@ export function rollItem(slot, seed, tier = 0) {
 export const FACTIONS = ['kindling', 'dominion', 'syndicate', 'traders'];
 const fresh = () => ({
   xp: 0, level: 1, points: 0, skills: {}, align: 0, standing: { kindling: 0, dominion: 0, syndicate: 0, traders: 0 },
-  inventory: [], bag: [{ id: 'medkit', n: 2 }], equipped: Object.fromEntries(SLOTS.map(k => [k, null])), buffs: [], quick: ['', '', ''], stats: {}, uid: 1,
+  inventory: [], bag: [{ id: 'medkit', n: 2 }], equipped: Object.fromEntries(SLOTS.map(k => [k, null])), buffs: [], quick: ['', '', ''], stats: {}, uid: 1, loadouts: [],
 });
 export function rpgState() { return G.rpg || (G.rpg = fresh()); }
 export const rpgSave = () => JSON.parse(JSON.stringify(rpgState()));
@@ -248,7 +251,7 @@ export function cleanGear(it) {
   const base = Object.hasOwn(ITEMS, it.id) ? ITEMS[it.id] : {}, fx = {};
   if(base.slot&&base.slot!==it.slot)return null;
   for (const [k, v] of Object.entries(obj(it.fx || base.fx))) if (Object.hasOwn(STATS, k) && Number.isFinite(v)) fx[k] = v;
-  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(it.desc || base.desc || '') };
+  return { id: String(it.id), slot: it.slot, name: String(it.name || base.name || it.id), rarity: base.rarity === 4 ? 4 : clamp(num(it.rarity) | 0, 0, 4), fx, desc: String(it.desc || base.desc || ''), ...((it.quality || base.quality) && {quality:itemQuality(it)}) };
 }
 export function rpgLoad(saved) {
   const o = obj(saved), s = fresh();
@@ -275,6 +278,7 @@ export function rpgLoad(saved) {
   for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); if (it && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
   for (const b of Array.isArray(o.buffs) ? o.buffs : []) { const d = b && typeof b.id === 'string' && B.def(b.id); if (d?.fx?.buff && b.t > 0 && s.buffs.length < B.MAXBUFFS && !s.buffs.some(q => q.id === d.id)) s.buffs.push({ id: d.id, t: Math.min(b.t, d.fx.buff.secs) }); }
   if (Array.isArray(o.quick)) s.quick = s.quick.map((_, i) => (B.def(o.quick[i])?.use ? o.quick[i] : ''));
+  s.loadouts=(Array.isArray(o.loadouts)?o.loadouts:[]).filter(v=>v&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=32).slice(0,8).map(v=>({name:v.name,equipped:Object.fromEntries(SLOTS.map(k=>[k,Number.isInteger(v.equipped?.[k])?v.equipped[k]:null]))}));
   equipRev++;return (G.rpg = s);
 }
 
@@ -397,6 +401,33 @@ export function unequip(slot) {
   const s = rpgState(), u = s.equipped[slot]; if (u == null) return false;
   s.equipped[slot] = null; equipRev++;return true;
 }
+export function saveLoadout(name) {
+  const s=rpgState(), n=String(name||'').trim().slice(0,32);
+  if(!n)return {ok:false,why:'Name the loadout'};
+  const i=s.loadouts.findIndex(v=>v.name===n);
+  if(i<0&&s.loadouts.length>=8)return {ok:false,why:'Eight loadouts are the limit'};
+  const row={name:n,equipped:{...s.equipped}};
+  if(i>=0)s.loadouts[i]=row;else s.loadouts.push(row);
+  return {ok:true};
+}
+export function applyLoadout(name){
+  const s=rpgState(),v=s.loadouts.find(v=>v.name===name);
+  if(!v)return {ok:false,why:'No such loadout'};
+  const uids=new Set(),next={};
+  for(const k of SLOTS){const uid=v.equipped[k];if(uid==null){next[k]=null;continue;}
+    const it=find(uid);if(!it||it.slot!==kind(k)||uids.has(uid)||unmet(ITEMS[it.id]?.req))return {ok:false,why:'Missing or unavailable '+k+' equipment'};
+    uids.add(uid);next[k]=uid;
+  }
+  s.equipped=next;equipRev++;return {ok:true};
+}
+export function removeLoadout(name){const s=rpgState(),i=s.loadouts.findIndex(v=>v.name===name);if(i<0)return false;s.loadouts.splice(i,1);return true;}
+const SET_BONUSES={work:{hpMax:4},field:{dashCooldown:-.035},formal:{hpRegen:1},hush:{focusMax:3}};
+export function equipmentSets(){
+  const counts={};for(const slot of SLOTS){const it=equippedItem(slot),family=ITEMS[it?.id]?.family;if(family)counts[family]=(counts[family]||0)+1;}
+  return Object.entries(counts).map(([family,count])=>({family,count,active:count>=3,fx:SET_BONUSES[family.split('_').at(-1)]||{}}));
+}
+let setRev=-1,setState=null,setEffects={};
+extraBonus.push(key=>{if(setRev!==equipRev||setState!==G.rpg){setRev=equipRev;setState=G.rpg;setEffects={};for(const row of equipmentSets().filter(x=>x.active))for(const [k,v] of Object.entries(row.fx))setEffects[k]=(setEffects[k]||0)+v;}return setEffects[key]||0;});
 // a named piece sold in shops carries its own worth; rolled gear is priced by rarity and how much it does
 export const sellValue = item => (item ? ITEMS[item.id]?.value ?? [60, 180, 500, 1400, 3200][item.rarity] + 25 * Object.keys(item.fx).length : 0);
 export function remove(uid) {
@@ -412,7 +443,43 @@ export function sell(uid, mul = 1) {
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
 const SUB = { blade: 'stillblade', grip: 'stillblade', frame: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
-for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
+for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, ...Object.fromEntries(['quality','origin','family','manufacturer','visual','acquisition','vendor'].filter(k=>it[k]!==undefined).map(k=>[k,it[k]])), tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
+
+// Workshop transactions operate on an owned individual piece and existing hold materials.
+// Quotes do not mutate; upgrade and dismantle revalidate immediately before the transaction.
+const failed = why => ({ok:false,why});
+const workshopItem = uid => find(uid);
+export function equipmentQuote(uid, action) {
+  const it=workshopItem(uid), s=rpgState(), base=ITEMS[it?.id];
+  if(!it || !base || base.rarity===4 || base.earned || base.unique || base.slot==='frame')return failed('This piece cannot be altered');
+  if(action==='dismantle'){
+    if(SLOTS.some(k=>s.equipped[k]===uid))return failed('Unequip it first');
+    if(cargoRoom()<1)return failed('Hold is full');
+    // One scrap, never more than the cost of a stocked common item; nothing is created from quest/unique equipment.
+    if(sellValue(it)<55)return failed('Too little recoverable material');
+    return {ok:true,material:'scrap',quantity:1,cost:0};
+  }
+  if(action!=='upgrade')return failed('Unknown workshop action');
+  const q=QUALITIES.indexOf(itemQuality(it));
+  if(q>=QUALITIES.length-1)return failed('Already masterwork');
+  if(unmet(base.req))return failed(unmet(base.req));
+  const scrap=2+q,cost=80+q*70+Math.ceil(sellValue(it)*.25);
+  if((G.cargo.scrap||0)<scrap)return failed('Needs '+scrap+' scrap');
+  if(G.credits<cost)return failed('Not enough credits');
+  return {ok:true,quality:QUALITIES[q+1],scrap,cost};
+}
+export function equipmentWorkshop(uid, action){
+  const q=equipmentQuote(uid,action);if(!q.ok)return q;
+  const it=workshopItem(uid);
+  if(action==='dismantle'){if(!remove(uid))return failed('Item disappeared');G.cargo.scrap=(G.cargo.scrap||0)+q.quantity;return q;}
+  const ratio=QUALITY[q.quality].improvement/QUALITY[itemQuality(it)].improvement;
+  const fx={};for(const [k,v] of Object.entries(it.fx)){
+    // Never modify unlock thresholds or boolean-like statistics. Retain each original penalty.
+    const d=STATS[k], benefit=(['dmgTaken','dashCooldown','focusCost','heavyCharge','lockTime','rollCooldown','skipCharge','gunSpread','shipHeat'].includes(k)?v<0:v>0);
+    fx[k]=benefit&&d&&Math.abs(v)!==1?round(v*ratio):v;
+  }
+  G.credits-=q.cost;G.cargo.scrap-=q.scrap;it.fx=fx;it.quality=q.quality;equipRev++;return q;
+}
 
 // ---------------------------------------------------------------- the pack: stacks of consumables, valuables and quest items (js/inventory.js)
 export const packUsed = () => B.used(rpgState());

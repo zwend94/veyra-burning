@@ -1,5 +1,6 @@
 // Every merchant, as data. commerce.js is the only thing that trades with them; a new world is more entries here, with
 // its items and markets. Ids in economy.js GOODS are never stock: merchants with goods: true trade them as commodities.
+import { REGIONAL_STOCK } from './item-families.js';
 import * as R from './rpg.js';
 import { GOODS } from './economy.js';
 import { ZENITH_SHOPS, zenithMerchant } from './zenith.js';
@@ -27,6 +28,7 @@ export function registerMerchant(def) {
   if (!Number.isFinite(m.purse) || m.purse < 0) bad('bad purse');
   if (m.recipes && (!m.services.includes('craft') || !Array.isArray(m.recipes) || new Set(m.recipes).size !== m.recipes.length || m.recipes.some(id => !Object.hasOwn(R.RECIPES,id)))) bad('unknown recipe or service');
   if (m.services.some(s => !SERVICES.includes(s))) bad('unknown service');
+  m.stock = [...m.stock, ...(REGIONAL_STOCK.get(m.id)||[])];
   const seen = new Set();
   for (const [id, qty] of m.stock) {
     const d = R.def(id);

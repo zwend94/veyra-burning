@@ -37,3 +37,5 @@ Current design/technical pointers: [roadmap](ROADMAP.md), [index](docs/DOCUMENTA
 Act I dependency: verified source checkpoint 0d690c5 retained as parent; worker #131 continues independently.
 
 Character equipment/RPG overhaul uses feature/character-equipment-overhaul stacked on verified #131 C. See [Character equipment](docs/CHARACTER_EQUIPMENT.md). Actual additive slot and player rig mount/removal tests passed, live paper-doll UI code implemented, browser pending; catalogue expansion and transactions next. Do not merge this stacked branch before #131.
+
+* #136 stacked on Act I checkpoint: anatomical rig/menu and RPG catalogue/quality/workshop/loadout implementation. Run `node tests/rpg-systems.mjs`, catalogue, commerce and appearance tests; then ordinary desktop/mobile Gear and workshop. Reconcile to #131 once its final source is eligible; do not duplicate Hush equipment or merge this stacked draft prematurely.
