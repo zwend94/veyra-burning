@@ -264,6 +264,18 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       const g = frame0(F, 0, 0, f * H);
       for (const [y0, y1, fw, fd] of [[6, low - 1.5, w, d], [low + 1.5, h - 1.5, w2, d2]]) {
         const fwid = f & 1 ? fd : fw, out = (f & 1 ? fw : fd) / 2 + 0.06, n = Math.floor((fwid - 2) / 3.6), pitch = (fwid - 2) / n;
+        if (id === 'halden' && y1 > y0 + 3) {
+          // Setback piers line up with the real window pitch on both tiers.
+          for (const i of [0, Math.floor(n / 2), n]) {
+            const x = -fwid / 2 + 1 + pitch * i;
+            g.b(x, out + .26, .72, .6, y0 - 1, y1 + 1, 0x563931, sf('masonry'));
+            g.b(x, out + .62, .26, .17, y0 - 1, y1 + 1, 0xcd9161, sf('metal'));
+          }
+          for (let y = y0 + 2.6; y < y1; y += floor * 3) {
+            g.b(0, out + .34, fwid, .83, y, y + .23, 0x344551, sf('metal'));
+            g.b(0, out + .79, fwid, .13, y + .18, y + .32, 0xc79469);
+          }
+        }
         if (id === 'court') {
           for (let i = 0; i < n; i += 1) {
             const x = -fwid / 2 + 1 + pitch * (i + 0.5);
@@ -312,6 +324,58 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     F.cyl(mx, y + mh / 2, d * 0.3, 0.06, 0.12, mh, 0x55555c, { seg: 5 }); F.add(gem, 0xff4a3a, mx, y + mh + 0.2, d * 0.3, 0.45, 0.45, 0.45, { glow: 2 });
   }
 
+  // Halden's old tram workshops were bricked in one bay at a time.
+  // All fittings use the existing hull batches. Keep the layout RNG untouched.
+  function workshopSide(g, z, width, top, enamel) {
+    const steel = 0x34353b, brass = 0xce9358, lip = 0x94745d;
+    const metal = sf('metal'), paint = sf('masonry');
+    // A deep fascia with tile insets and a slotted vent above each awning.
+    g.b(0, z + .14, width, .29, top - 2, top - .22, steel, metal);
+    g.b(0, z + .38, width + .35, .78, top - .25, top, lip, metal);
+    g.b(0, z + .25, width, .54, top - 2.16, top - 2, brass, metal);
+    for (const x of [-8, 0, 8]) {
+      g.b(x, z + .32, 7.7, .12, top - 1.84, top - .38, enamel, paint);
+      g.b(x, z + .42, 4.6, .12, top - 1.66, top - .56, 0x201e27);
+      for (let j = 0; j < 4; j++) {
+        const y = top - 1.51 + j * .25;
+        g.b(x, z + .52, 4.45, .24, y, y + .09, lip, metal);
+      }
+      for (const e of [-1, 1]) {
+        g.b(x + e * 3.1, z + .41, .14, .15, top - 1.57, top - .62, 0xffcc79, { glow: 1.15 });
+        g.b(x + e * 1.35, z + .09, .075, .13, 1.8, 3.57, steel);
+      }
+      g.b(x, z + .11, 3, .12, 3.02, 3.11, steel);
+    }
+    for (const e of [-1, 1]) {
+      const x = e * (width / 2 - .54);
+      g.b(x, z + .19, .8, .4, .3, top, steel, metal);
+      g.b(x, z + .45, .28, .26, .45, top - .25, brass, metal);
+      for (const y of [.6, 2.2, 4.1, top - .7]) g.b(x, z + .47, .48, .34, y, y + .15, steel);
+    }
+  }
+
+  function loft(F, width, top) {
+    const y = (7.6 + top) / 2, metal = sf('metal');
+    for (const e of [-1, 1]) {
+      const side = frame0(F, -2, -3, e * H), z = width / 2;
+      side.b(0, z + .12, 16.9, .25, y - 1, y + 1, 0x2c2932);
+      for (let j = -3; j <= 3; j++) {
+        const x = j * 2.26;
+        side.win(x, y, z + .26, 1.93, 1.56, (j + e) % 3 ? 0xf0ad68 : 0x33525a, 0, { glow: .82 });
+        side.b(x, z + .32, .085, .1, y - .8, y + .8, 0x423737);
+      }
+      side.b(0, z + .38, 17, .8, y - 1.06, y - .9, 0xa27856, metal);
+      side.b(0, z + .36, 17, .8, y + .83, y + 1, 0x2b6e73, metal);
+      // Copper exhaust stacks, rain caps and retaining bands.
+      const x = -2 + e * (width / 2 - 2), h = top + (e > 0 ? 4 : 2.6);
+      F.cyl(x, (top + h) / 2, -8, .57, .76, h - top, 0x995138, metal);
+      for (const a of [top + .65, h - .6, h]) F.cyl(x, a, -8, .84, .84, .18, 0x473735, metal);
+    }
+    F.b(-2, 5.87, width, .76, y - 1.08, y - .88, 0xb58766, metal);
+    for (let x = -2 - width / 2 + 2; x < -2 + width / 2 - 1; x += 3.4)
+      F.b(x, 6, 2.8, 1, y + .84, y + 1.01, 0x32737a, metal);
+  }
+
   // Walk-in hall, 30 x 26 x 7 with a 6 x 5 doorway on +z
   function hall(F, name, color, o = {}) {
     const wall = o.wall ?? pk(S.walls), inner = o.inner ?? 0x8a7a6c, trim = S.trim;
@@ -344,6 +408,22 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       const top = between(10.5, 14), tw = between(17, 24);
       F.b(-2, -3, tw, 17, 7.6, top, wall); F.b(-2, -3, tw + 0.8, 17.8, top, top + 0.4, trim);
       for (let x = -2 - tw / 2 + 2; x < -2 + tw / 2 - 1; x += 3.4) F.win(x, (7.6 + top) / 2, 5.55, 1.8, 1.6, R() < 0.7 ? pk(S.win) : 0x1b222c, 0, { glow: 0.9 });
+      if (id === 'halden') {
+        loft(F, tw, top);
+        for (const e of [-1, 1]) {
+          workshopSide(frame0(F, 0, 0, e * H), 15, 26, 7.4, 0x2b6264);
+          for (let j = -4; j <= 4; j++) {
+            const x = 9 * e + j * 1.19;
+            F.b(x, 14.44, 1.15, .19, j % 2 ? 4 : 3.86, 4.62, j % 2 ? 0xead5a6 : 0x9f452c, sf('cloth'));
+          }
+          F.b(9 * e, 13.15, 10.4, .25, 5.16, 6.94, 0x352c31);
+          for (let j = -3; j <= 3; j++) {
+            const x = 9 * e + j * 1.45;
+            F.win(x, 6.05, 13.31, 1.24, 1.23, j % 3 ? 0xffc574 : 0x38626a, 0, { glow: .94 });
+            F.b(x, 13.4, 1.28, .16, 6.19, 6.27, 0x412f29);
+          }
+        }
+      }
       roofClutter(F, tw * 0.7, 12, top + 0.4);
       if (U) U.rooftop(frame0(F, -2, -3, 0), tw + 0.8, 17.8, top + 0.4, trim);
     }
@@ -409,6 +489,19 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       F.b(0, -1, 28.6, 25.6, 6, 6.5, 0x4a3a36); F.col(0, -1, 28.6, 25.6, 6, 6.5); F.b(0, 11.8, 28, 0.4, 5, 6, 0xc4562a);
       for (const x of [-7, 0, 7]) F.b(x, 0, 0.45, 18, 5.85, 6, 0xffe0b0, { glow: 1.4 });
       for (const e of [-1, 1]) { F.b(e * 14.04, 0, 0.1, 24, 4.2, 4.45, 0xffa53d, { glow: 1 }); for (const z of [-7, 0, 7]) F.win(e * 14.02, 2.6, z, 3, 1.8, pk(S.win), e * H, { glow: 0.8 }); }
+      if (id === 'halden') {
+        for (const e of [-1, 1]) {
+          workshopSide(frame0(F, 0, 0, e * H), 14, 24, 6.5, 0xb14e2a);
+          F.b(10 * e, 12, 7.4, .8, 6.2, 7.25, 0x30333b);
+          for (let j = 0; j < 8; j++) F.b(e * (6.9 + .89 * j), 12.44, .56, .12, 6.42, 7.05,
+            j < 5 ? 0xffb856 : 0x43898c, { glow: 1.3 });
+          for (let j = 0; j < 6; j++) F.b(13.4 * e, 12.09, .8, .1, .45 + j * .72, .75 + j * .72, 0xe7ae47);
+          for (const z of [-7, 0, 7]) {
+            F.b(e * 14.25, z, .6, 3.9, 3.6, 3.83, 0x734335);
+            F.b(e * 14.22, z, .46, 3.8, 1.42, 1.61, 0xd39b68);
+          }
+        }
+      }
       F.sign("ODESSA'S REPAIR BAY", 12, '#ffa53d', 0, 7.6, 11.9);
       F.b(0, 11.6, 12.4, 0.3, 6, 9.2, 0x2a2226);
       mockCar(F, -6, -3, 0xc4562a, 1.2); for (const e of [-1, 1]) F.b(-6 + e * 1.9, -3, 0.3, 0.4, 0, 3.4, 0xd9a441);
