@@ -14,6 +14,7 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0]],
   ['kharuun-orbit', 'dry-measure', .36, [480, 145, 690], [0, 0, 0]],
   ['copper-ledger-orbit', 'copper-ledger', .36, [480, 145, 690], [0, 0, 0]],
+  ['sundial-orbit', 'sundial-works', .36, [480, 145, 690], [0, 0, 0]],
   ['spindle', 'cinder', .4, [-1000, 760, 3990], [-1000, 720, 3590]], // the market row on the Spindle's +z side; offsets are from Cinder Dock
 ];
 const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
@@ -43,6 +44,7 @@ async function pass([name, o, q]) {
     for (const id of ids) rows.push([`street:${id}`, await view(p, id, STREET.t, STREET.off, STREET.at, false)]);
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
+    rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
     for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
     const L = LIMITS[name];
