@@ -118,6 +118,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.evaluate(async () => {
       for (let i = 0; i < 300 && VB.G.skip; i++) { B.sim(.05); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); }
     });
+    assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun-orbit', 'the registered orbital transfer completes before descent');
     const landed = await runUntil('descend', ['chart'], 42);
     assert.equal(landed.stage, 'walk', JSON.stringify(landed));
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');

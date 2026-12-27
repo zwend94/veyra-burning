@@ -162,7 +162,7 @@ function live() {
 function e2e() {
   console.log('-- the real suite on a disposable copy');
   const R = path.join(__dirname, '..'), C = path.join(TMP, 'copy');
-  for (const d of ['index.html', 'css', 'js', 'assets', 'tests']) fs.cpSync(path.join(R, d), path.join(C, d), { recursive: true, filter: f => !/[\\/]shots([\\/]|$)/.test(f) });
+  for (const d of ['index.html', 'asset-showroom.html', 'css', 'js', 'assets', 'tests']) fs.cpSync(path.join(R, d), path.join(C, d), { recursive: true, filter: f => !/[\\/]shots([\\/]|$)/.test(f) });
   const base = path.join(C, 'tests', 'baseline.json'), before = fs.readFileSync(base, 'utf8');
   const sh = (args, env = {}) => spawnSync(process.execPath, [path.join(C, 'tests', 'suite.cjs'), ...args], { encoding: 'utf8', timeout: 240000, env: { ...process.env, ...env } });
   let r = sh(['node-fleet', 'node-items']); ok(r.status === 0, `healthy jobs pass through the real suite (exit ${r.status})`);

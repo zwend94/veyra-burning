@@ -67,7 +67,8 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const files = needsBrowser ? ['index.html', 'css', 'js', 'assets', 'tests'] : ['js', 'tests'];
+    const needsAssets = selected.some(([name]) => name === 'node-asset-library' || name === 'node-prologue');
+    const files = needsBrowser ? ['index.html', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
     fs.mkdirSync(SHOTS, { recursive: true });
     ({ code, summary } = await runSuite({
