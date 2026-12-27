@@ -13,7 +13,7 @@ import {state,advance,STEPS,SITES,ZONE,CAPITAL,height} from './chandra-data.js';
 const stock=(id,name,spec,stock,site,services=[])=>registerMerchant({id,who:id,name,spec,stock,place:CAPITAL,zone:ZONE,world:ZONE,spot:[...SITES[site].slice(0,1),0,SITES[site][1]],faction:'traders',mul:1,purse:900,buys:['utility','material','medical','food'],services});
 stock('chandra-ceramics','Ceramic Exchange','general',[['medkit',4],['repair_kit',5],['boost_charge',4],['circuit',8],['weave_fibre',7]],'market',['repair','craft']);
 stock('chandra-garden-store','Garden Museum Shop','food',[['sunfruit',6],['bitterleaf',4],['quiet_salts',3],['steam_bun',5]],'garden',['food']);
-registerMerchant({id:'chandra-lakecrest-market',who:'lakecrest-market',name:'Lakecrest Public Market',spec:'civilian provisions',stock:[['sunfruit',9],['steam_bun',6],['medkit',3],['repair_kit',2]],place:'chandra-lakecrest',zone:ZONE,world:ZONE,spot:[372,0,-199],faction:'traders',mul:1,purse:750,buys:['utility','food','medical'],services:['food']});
+registerMerchant({id:'chandra-lakecrest-market',who:'lakecrest-market',name:'Lakecrest Public Market',spec:'food',stock:[['sunfruit',9],['steam_bun',6],['medkit',3],['repair_kit',2]],place:'chandra-lakecrest',zone:ZONE,world:ZONE,spot:[372,0,-199],faction:'traders',mul:1,purse:750,buys:['utility','food','medical'],services:['food']});
 const CAST={
   assembly:['Clerk Mara Vei','Assembly clerk',0x56797f],
   ministry:['Auditor Senn Rake','Independent accounts office',0x83866c],
