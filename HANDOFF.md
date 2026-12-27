@@ -32,6 +32,8 @@ Snapshot at 22:22 UTC / 16:22 CST. Main `586a4cfa3680c26de3afdaebe13371c846f849d
 
 Current design/technical pointers: [roadmap](ROADMAP.md), [index](docs/DOCUMENTATION_INDEX.md), [asset ledger](docs/ASSET_UTILIZATION.md), [release and rollback history](docs/RELEASE_CHECKPOINTS.md), [browser procedure](docs/BROWSER_VERIFICATION.md), [Sentry](docs/SENTRY_RUNTIME.md). Full former dated handoffs and unique evidence are retained in [historical handoff](docs/archive/HANDOFF_2026-12-27_pre-consolidation.md); do not resume obsolete branches or apply old release instructions.
 
+**#111 release acceptance:** current-main tree 501bd56 (runtime evidence 3704634) passed asset/metro/Zenith deterministic and all five hosted acceptance jobs, including strict 69-scene budgets on both device viewports. Eligible source only; review-only branch must never merge. Creative owner may continue additional utilization on separate source PR.
+
 ## Independent Act I overhaul (source draft checkpoint A)
 
 The remote branch inventory showed no separate Astra Act I/Hush/Malek ref. Flagship immersion source `732fd01` remains independently owned by release coordination. This branch begins from main `8e023bc` and adds nine real learned Hush disciplines to the existing progression/controls (20 usable action techniques plus passive Deep Breath). [Hush Bible implementation index](docs/HUSH_BIBLE.md) documents boundaries, skill costs, Zenith exception and next playable checkpoints. Focused Tier 1: 5/5; browser cases prepared, not yet run. Remain isolated; preserve existing mission IDs and save format, do not merge/deploy.
