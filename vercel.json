@@ -10,7 +10,8 @@
       "feature/asset-production-batch-b": false,
       "feature/zenith-gameplay-hub": false,
       "feature/first-time-player-overhaul": false,
-      "feature/sentry-release-stamping": false
+      "feature/sentry-release-stamping": false,
+      "docs/sentry-browser-evidence": false
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",

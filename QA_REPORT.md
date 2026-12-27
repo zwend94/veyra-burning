@@ -978,3 +978,7 @@ Follow-up: expanded `node tests/kharuun-frontier.mjs` passed the three local fav
 
 ## Sentry release-stamping preparation
 Separate review branch from main `57ea0f4`. Standalone `node tests/sentry-config.cjs` and `node tests/telemetry.cjs` both passed; exact configuration build fixture only, no new telemetry sent, no hosting mutation or actual deploy. Build-generated static config validates the existing project public DSN and exact SHA, defaults disabled and requires a separate explicit production opt-in. Host build/actual browser volume and physical hardware acceptance remain open. See [configuration and activation gates](docs/SENTRY_RUNTIME.md).
+
+
+## Sentry actual browser and production activation gate
+Exact merged main `fc91fbf` (tree `104d37c`) served from Git archive in [isolated GitHub Actions run 52146789638](https://github.com/zwend94/veyra-burning/actions/runs/52146789638), job 161248195821: software Chromium actual WebGL/title/Begin story/Skip briefing and 5 seconds live opening, no page errors, one controlled envelope and privacy allowlist passed, actual event `6963f0a6d021420f8fb2ca434a74fc5a` confirmed with matching development release. Temporary limited key deactivated. Vercel quota 402 prevented preview; owner-authorized production variables staged, no deployment. See [activation status](docs/SENTRY_RUNTIME.md#isolated-real-browser-receipt-2026-12-27).
