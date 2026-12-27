@@ -9,7 +9,8 @@ export function buildHabesScene(){
    K.box(x,y,z,w,h,d,c,o);
    if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});
  };
- const pavement=(x,z,w,d,c=C.pave)=>box(x,-.06,z,w,.12,d,c,false);
+ // Decorative slab tops must not share the terrain plane; separate nested landing bands by visible elevation. Collision floor remains the surveyed y=0 plane.
+ const pavement=(x,z,w,d,c=C.pave,top=.04)=>box(x,top-.06,z,w,.12,d,c,false);
  const wall=(x,z,w,d,h,c=C.stone)=>box(x,h/2,z,w,h,d,c);
  function column(x,z,h=6){
    K.cyl(x,h/2,z,.72,.92,h,C.stone,{seg:10,flat:true});box(x,.22,z,1.9,.44,1.9,C.trim);
@@ -31,7 +32,7 @@ export function buildHabesScene(){
   K.sph(x,4,z,r*2,4,r*2,0x547a4e,o);
  }
  // Grand avenue, landing plaza and palace with a true open public colonnade.
- pavement(0,20,38,177);pavement(0,-27,125,56);pavement(0,103,34,34,C.night);
+ pavement(0,20,38,177);pavement(0,-27,125,56);pavement(0,103,34,34,C.night,.10);
  for(const s of [-1,1]){
    for(let z=-35;z<=-5;z+=6)column(s*12,z,8);
    box(s*14,8.4,-20,5,.8,39,C.trim);
@@ -50,8 +51,8 @@ export function buildHabesScene(){
   for(let i=0;i<3;i++)planter(s*38,2+i*12,2.5);
   pavilion(s*56,48,20,18,7);
  }
- pavement(0,103,24,24,C.trim);pavement(0,103,22,22,C.night);
- K.tor(0,.04,103,9,.2,0xe3cb7d,{rx:Math.PI/2,seg:32,rs:5,glow:1.15});
+ pavement(0,103,24,24,C.trim,.12);pavement(0,103,22,22,C.night,.18);
+ K.tor(0,.24,103,9,.2,0xe3cb7d,{rx:Math.PI/2,seg:32,rs:5,glow:1.15});
  for(const s of [-1,1])for(const t of [-1,1])box(s*14,.5,103+t*14,.8,1,.8,C.trim,false);
  // Houses/retreats/quay and independent island lodge get distinct open rooms,
  // landing pads and physically connected roads, not remote menu shortcuts.
