@@ -11,11 +11,14 @@ export const DISTRICTS=[
  {id:'quiet-isle',name:'Quiet Isle',x:-350,z:340,blurb:'The island resort and its independent petition lodge.'}
 ];
 // A public bypass around the palace avoids pools, walls and landing pads.
+// Public road between the outer terraces, without a return to the Crown.
+export const NORTH_PROMENADE=[[-330,-207],[-295,-313],[-130,-390],[0,-412],[155,-370],[285,-287]];
 export const ROADS=[
  [[0,130],[-110,130],[-110,-115],[-330,-207],[-385,-207],[-385,-245]],
  [[0,130],[110,130],[325,298],[385,298],[385,260]],
  [[0,130],[110,130],[110,-115],[285,-287],[345,-287],[345,-325]],
- [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]]
+ [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]],
+ NORTH_PROMENADE
 ];
 export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],

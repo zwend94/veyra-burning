@@ -1,7 +1,8 @@
 // Original royal surface architecture, grouped batched geometry and exact
 // collision. Every habitable entrance is physically open and floor-supported.
 import {THREE,V3,Kit,rng,sign} from './core.js';
-import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './habes-data.js';
+import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,NORTH_PROMENADE,HABES_MODELS} from './habes-data.js';
+import {roadPlan,roadMeshBuffers} from './road.js';
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
@@ -233,13 +234,22 @@ export function buildHabesScene(){
  for(let i=0;i<15;i++){const a=i*Math.PI*2/15,d=1040+(i%3)*65;
    if(Math.cos(a)>.45&&Math.sin(a)>.05)continue;K.sph(Math.cos(a)*d,34,Math.sin(a)*d,230+(i%3)*45,140+(i%4)*30,250+(i%2)*45,0x66836e,{flat:true});
  }
- const roadK=new Kit();
- for(const line of ROADS)for(let j=1;j<line.length;j++){
+ const roadK=new Kit(),seen=new Set();
+ for(const line of ROADS)if(line!==NORTH_PROMENADE)for(let j=1;j<line.length;j++){
+  const key=[line[j-1].join(','),line[j].join(',')].sort().join('/');if(seen.has(key))continue;seen.add(key);
   const [x,z]=line[j-1],[a,b]=line[j],len=Math.hypot(a-x,b-z),ang=Math.atan2(a-x,b-z);
   roadK.box((x+a)/2,.035,(z+b)/2,14,.07,len+1,C.pave,{ry:ang,flat:true});
   roadK.box((x+a)/2,.075,(z+b)/2,.13,.025,len,0x8c8b7a,{ry:ang,flat:true});
  }
- group.add(roadK.build({cast:false}));
+ // New continuous strip, with shared mitered vertices; the two existing
+ // junctions retain their original road, and the slight visual elevation
+ // avoids coplanar branches without introducing a collision step. Merge into
+ // the existing single road batch rather than adding a new draw group.
+ for(const [halfWidth,y,c] of [[7,.12,C.pave],[.065,.15,0x8c8b7a]]){
+  const plan=roadPlan(NORTH_PROMENADE.map(([x,z])=>[x,y,z]),{halfWidth,maxStep:12}),{positions,indices}=roadMeshBuffers(plan),g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(positions,3));g.setIndex(new THREE.BufferAttribute(indices,1));roadK.add(g,c,0,0,0,1,1,1,{flat:true});g.dispose();
+ }
+ const roadGroup=roadK.build({cast:false});roadGroup.name='Habes public road network';group.add(roadGroup);
  const rr=rng(7791);for(let i=0;i<135;i++){
   const x=(rr()-.5)*1550,z=(rr()-.5)*1550;
   if(Math.hypot(x,z)>805||DISTRICTS.some(d=>Math.hypot(x-d.x,z-d.z)<115)||roadDistance(x,z)<24)continue;
