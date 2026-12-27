@@ -2,7 +2,7 @@
 import { THREE, G, V3, clamp, damp, rand, pick, angDelta } from './core.js';
 import { roots, solid, raycast, lineClear, moveBody, groundAt } from './world.js';
 import { VEH, buildShip } from './ships.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
 import { bolts, bolt, clearBolts, explode, sparks, flash, particle, smoke, debris } from './fx.js';
 import { traffic, env } from './city.js';
 import { caps, killCap, reviveCap } from './space.js';
@@ -80,7 +80,8 @@ function killed(e, own) {
   if (e.kind === 'ship' && Math.random() < .3 && G.zone === 'space') ui.radio(pick(['Finch two', 'Deke', 'Finch four']), pick(G.joined ? RADIO.kill : RADIO.traffic));
 }
 // removed marks a target taken away while still standing (a zone change, a death, a despawn), so it is not read as beaten
-export function removeEnts(list) { for (const e of list) { if (e.alive) e.removed = true; e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
+const releaseAct1Rig=e=>{if(!e.act1Role||e.act1Released)return;e.act1Released=true;disposeHeroBlade(e.group);if(e.group?.userData.cloth)e.group.userData.j.hips.children[0]?.geometry?.dispose();};
+export function removeEnts(list) { for (const e of list) { releaseAct1Rig(e); if (e.alive) e.removed = true; e.alive = false; e.group?.removeFromParent(); const i = G.ents.indexOf(e); if (i >= 0) G.ents.splice(i, 1); } }
 export function clearZone() { report = null; removeEnts(G.ents.filter(e => e.kind !== 'sub' || true)); clearBolts(); }
 
 // At most two fighters press an attack on the player at once
@@ -183,11 +184,14 @@ export function spawnTroops(looks, faction, at, o = {}) {
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (o.escort && faction === 'kindling') { e.escort = true; e.name = look === 'rebel' ? 'Kindling escort' : look[0].toUpperCase() + look.slice(1); }
-    if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; if (look==='duelist' && named) { Object.assign(e.duel, {col:named.col,dmg:named.dmg,guard:named.guard,slow:named.slow}); e.name=named.name; } }
+    if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; if (look==='duelist' && named) { Object.assign(e.duel, {col:named.col,dmg:named.dmg,guard:named.guard,slow:named.slow}); e.name=named.name; e.act1Role=o.act1Role; } }
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
       if (e.duel) dmg = Hunter.parry(e, dmg, own, dir);
+      // The authored apprentice must live to demonstrate the second stance.
+      // This only limits the first phase at its explicit halfway checkpoint.
+      if(named?.second && e.act1Phase!==2) dmg=Math.min(dmg,Math.max(0,e.hull-e.hullMax*.5));
       e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } if (e.swayed) e.faction = e.swayed.faction; killed(e, own); } };
     g.position.copy(e.b.p); roots[G.zone].add(g); G.ents.push(e); return e;
   });
@@ -394,7 +398,7 @@ export function updateCombat(real) {
   for (let i = G.ents.length - 1; i >= 0; i--) {
     const e = G.ents[i];
     if (!inEncounter(e)) continue;
-    if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
+    if (!e.alive) { if (e.kind === 'troop') { e.dead += dt; if (e.dead < 7) { if (e.thrown > 0) { e.thrown -= dt; slide(e, dt); } animatePerson(e.group, { speed: 0, dead: Math.min(1, e.dead * 1.6) }, dt); continue; } } releaseAct1Rig(e); e.group?.removeFromParent(); G.ents.splice(i, 1); continue; }
     if (e.kind === 'ship') { shipAI(e, dt); if (!e.keep && e.pos.distanceTo(G.player.pos) > (G.zone === 'space' ? 7000 : 4200) && !e.mission) removeEnts([e]); } else if (e.kind === 'sub') subAI(e, dt); else if (e.kind === 'beast') e.update(e, dt); else if (e.type === 'wisp') wispAI(e, dt); else troopAI(e, dt);
   }
   updateBolts(real); heatTick(real); reportTick(real); G.hitT = Math.max(0, (G.hitT || 0) - real);

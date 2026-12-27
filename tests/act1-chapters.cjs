@@ -1,0 +1,96 @@
+// Revised Act I checkpoint fixtures. Each setup stages the preceding legacy
+// checkpoint; all new encounters, travel within the local area, decisions,
+// casts and cinematic controls below use ordinary game input.
+const path=require('node:path'), mode=process.argv[2]||'sanctuary',touch=process.argv.includes('touch');
+require('./lib.cjs').run(async p=>{
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  const stage=async(n,step,inner,place)=> {
+    await p.evaluate(async ({n,step,inner,place})=>{
+      const {G,P}=VB,R=await import('/js/rpg.js');
+      VB.ui.close();G.api.clearHeat();G.story=n;G.joined=true;G.flags={flown:1,hush:1,blade:1,hushQ:1,act1:{route:1,awake:1,firstPush:1,mentor:'listen',...inner}};
+      G.flags.coreOpen=n>=6;G.flags.breached=n>=7;R.rpgLoad({xp:R.xpFor(8)});VB.spawnAt(place);VB.missions.start(step,{step});
+      // Fixture equipment represents a normal earned Chapter 3 loadout.
+      P.hp=P.maxHp;P.focus=P.focusMax;
+    },{n,step,inner,place});
+    await p.sim(.25);
+  };
+  const state=()=>p.evaluate(()=>({story:VB.G.story,pos:VB.P.pos.toArray(),obj:B.obj(),prompt:B.prompt(),zone:VB.G.zone,at:VB.G.api.dockedAt(),hp:VB.P.hp,focus:VB.P.focus,act1:VB.G.flags.act1,mark:B.mk()?.pos.toArray(),film:VB.G.api.cinematic.activeId}));
+  const say=async(re,max=10)=>{
+    for(let i=0;i<max;i++){
+      await p.waitForTimeout(180);
+      const next=p.locator('.talk button.next:visible');if(await next.count()){await next.click();continue;}
+      const opt=p.locator('.talk button.opt:visible');if(!await opt.count())break;
+      let b=re&&opt.filter({hasText:re});if(b&&await b.count()){await b.first().click();break;}await opt.first().click();
+    }
+    await p.sim(.2);
+  };
+  // Walking through the actual collision and route graph; use ordinary E
+  // or the same mobile touch action button as the live HUD.
+  const walk=async(re,dist=3,max=80)=>{
+    return p.evaluate(async({re,dist,max})=>{
+      const pilot=await PILOT,m=B.mk(),rx=re?new RegExp(re,'i'):null;
+      return !!m&&await pilot.walk(()=>m.pos,()=>Math.hypot(VB.P.pos.x-m.pos.x,VB.P.pos.z-m.pos.z)<dist&&(!rx||rx.test(B.prompt())),max);
+    },{re:re?re.source:null,dist,max});
+  };
+  const requireWalk=async(re,dist,max)=>{if(!await walk(re,dist,max))throw Error('ordinary walking did not reach '+re+': '+JSON.stringify(await state()));};
+  async function action(key,act){
+    if(!touch){await p.evaluate(k=>{B.tap(k);B.sim(.12);},key);return;}
+    const e=p.locator('[data-act="'+act+'"]:visible');if(!await e.count())await p.locator('.touch-more').click();
+    await p.evaluate(act=>{
+      const el=document.querySelector('[data-act="'+act+'"]'),r=el.getBoundingClientRect(),t=new Touch({identifier:8,target:el,clientX:r.x+r.width/2,clientY:r.y+r.height/2});
+      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));B.sim(.08);
+      el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));B.sim(.1);
+    },act);
+  }
+  const face=()=>p.evaluate(()=>{const {G,P}=VB,m=B.mk();for(let i=0;i<12;i++){const x=m.pos.x-P.pos.x,z=m.pos.z-P.pos.z,a=Math.atan2(-x,-z),d=Math.atan2(Math.sin(a-P.camYaw),Math.cos(a-P.camYaw));B.look(-d/(.0022*G.sens),0);B.sim(.08);if(Math.abs(d)<.09)break;}});
+  if(mode==='sanctuary'){
+    await stage(4,4,{sanctuaryStep:1},'tacet');await requireWalk(/Talk to Keeper Ilse/,3.3);await action('KeyE','act');await say();
+    p.ok((await state()).act1.sanctuaryStep===2,'Ilse’s original interaction advances the actual revised sanctuary');
+    await requireWalk(null,7,100);await face();await action('KeyF','push');await p.sim(.25);
+    p.ok((await state()).act1.sanctuaryPush===1,'ordinary aim and Push rings the physical training post');
+    await p.shot('act1-sanctuary-training-'+(touch?'touch':'desktop'));
+    await requireWalk(null,7,100);await face();await action('KeyR','pull');await p.sim(.25);
+    p.ok((await state()).act1.sanctuaryPull===1,'ordinary aim and Pull resonates at the sounding bowl');
+    await requireWalk(/Decide/,3.4,100);await action('KeyE','act');await say(/Share both readings/);
+    const s=await state();console.log('SANCTUARY',JSON.stringify(s));p.ok(s.story===5&&s.act1.sanctuary==='shared','archive choice completes the chapter and preserves selected history');
+    await p.shot('act1-sanctuary-archive-'+(touch?'touch':'desktop'));
+  } else if(mode==='malek'){
+    await stage(7,0,{malekStep:1,evidence:'witnesses'},'patience');await requireWalk(/Answer private transmission/,3.9,100);
+    const before=await p.evaluate(()=>{const {G}=VB,obj=G.sceneRoot.getObjectByName('act1-malek-projection');return {one:!!obj,rig:obj?.getObjectByName('lord-malek')?.userData.bladeForm,npcs:Object.keys(G.npcs).filter(k=>/Act1/.test(k))};});
+    p.ok(before.one&&before.rig==='bolster'&&before.npcs.length===0,'one original projected actor, no accidental anchor NPCs');
+    await action('KeyE','act');await p.getByRole('button',{name:'Skip cinematic',exact:true}).waitFor({timeout:5000});
+    await p.sim(.5);await p.shot('act1-malek-audience-'+(touch?'touch':'desktop'));
+    await p.getByRole('button',{name:'Skip cinematic',exact:true}).click();await p.waitForTimeout(250);
+    p.ok((await state()).act1.malek===undefined,'skip does not decide the story choice');
+    await say(/Who gets to audit/);
+    const s=await state();console.log('MALEK',JSON.stringify(s));
+    p.ok(s.act1.malek==='question'&&s.act1.malekEncounter===1&&/Dominion screen/i.test(s.obj)&&!s.film,'choosing after cinematic releases controls and advances to the original fleet finale');
+    p.ok(await p.evaluate(()=>!VB.G.sceneRoot.getObjectByName('act1-malek-projection')),'projection removed at checkpoint');
+  } else if(mode==='duels'){
+    for(const c of [{n:3,step:2,inner:{hunterStep:1},place:'patience',role:'examiner'},{n:6,step:2,inner:{apprenticeStep:1},place:'meridian',role:'apprentice'}]){
+      await stage(c.n,c.step,c.inner,c.place);
+      // Walk to the encounter using the actual local dock and collision graph;
+      // pilot supplies ordinary aim/fire/strafe/guard to defeat it.
+      const got=await p.evaluate(async role=>{
+        const pilot=await PILOT,m=B.mk();pilot.T.careful=true;
+        const approach=await pilot.walk(()=>m.pos,()=>!!VB.G.ents.find(e=>e.act1Role===role),95);
+        const e=VB.G.ents.find(e=>e.act1Role===role);
+        return {approach,role,e:e?{h:e.hull,hp:e.hullMax,alive:e.alive,at:e.pos.toArray()}:null,pos:VB.P.pos.toArray(),dock:VB.G.api.dockedAt(),stalls:pilot.T.stalls?.slice(-4)};
+      },c.role);
+      console.log('DUEL APPROACH',JSON.stringify(got));p.ok(got.approach&&got.e?.alive,'the named '+c.role+' spawns only after ordinary approach');
+      if(!got.approach)continue;
+      await p.shot('act1-'+c.role+'-approach');
+      const won=await p.evaluate(async({role,chapter})=>{
+        const pilot=await PILOT,m=B.mk(),G=VB.G;let phase=false;
+        const r=await pilot.walk(()=>m.pos,()=>{const e=G.ents.find(e=>e.act1Role===role);if(e?.act1Phase===2)phase=true;return role==='examiner'?G.story>chapter:!!G.flags.act1.apprentice;},130);
+        return {won:r,phase,story:G.story,hp:VB.P.hp,alive:VB.P.alive,objective:B.obj(),stalls:pilot.T.stalls?.slice(-4)};
+      },{role:c.role,chapter:c.n});
+      console.log('DUEL RESULT',JSON.stringify(won));p.ok(won.won&&won.alive&&(c.role!=='apprentice'||won.phase),'ordinary input defeats '+c.role+(c.role==='apprentice'?' through both stances':''));
+    }
+  }else if(mode==='mentor'){
+    await stage(2,2,{mentorStep:1,mentor:undefined},'patience');await requireWalk(/Talk to.*Varro/,3.4,100);await action('KeyE','act');await say(/Listen until/);
+    p.ok((await state()).story===3&&(await state()).act1.mentor==='listen','mentor choice uses real NPC and advances original chapter');
+    await stage(5,2,{forbiddenStep:1,evidence:undefined},'sump');await requireWalk(/Talk to Moth/,3.4,100);await action('KeyE','act');await say(/Give the witnesses/);
+    p.ok((await state()).story===6&&(await state()).act1.evidence==='witnesses','Moth’s witness choice uses real NPC and advances original chapter');
+  }else throw Error('unknown Act I fixture '+mode);
+},touch?{touch:true,w:844,h:390}:{w:960,h:540}).catch(e=>{console.log(e);process.exit(1);});

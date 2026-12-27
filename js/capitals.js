@@ -224,7 +224,7 @@ function buildDock(S, fy, oz, P, kind) {
     S.col(0, fy + 7.3, oz - 95, 7.6, 11.4, 7.6);
     S.cyl(0, fy + 13.4, oz - 95, 5, 3.5, 1.2, P.c, { seg: 16 });
     for (const s of [-1, 1]) for (const z of [-108, -82]) { console_(s * 15, z, 4, 2); S.bar([s * 15, fy + 0.13, oz + z], [s * 4, fy + 0.13, oz - 95 + Math.sign(z + 95) * 4], 0.22, P.c); }
-    spot('reactor', 0, -95, 0); spot('act1Apprentice', 9, -80, 0);
+    spot('reactor', 0, -95, 0); spot('guardAct1Apprentice', 9, -80, 0);
     [[-12, 26], [12, 26], [-33, -6], [33, -6], [-9, -28], [9, -28], [0, -56], [-13, -88], [13, -88], [0, -108]].forEach(([x, z], i) => spot('guard' + (i + 1), x, z, z < -75 ? Math.atan2(-x, -95 - z) : 0));
   } else if (kind === 'patience') {
     // briefing table with a hologram of the city, quartermaster counter, bunks
@@ -235,7 +235,7 @@ function buildDock(S, fy, oz, P, kind) {
     for (const z of [-104, -92, -84]) shelf(20, z, 2, 6, CARGO);
     for (const z of [-106, -98, -90]) for (const y of [0, 2]) { solid(-22, -18, y + 0.5, y + 0.9, z - 1.6, z + 1.6, dk); vis(-20, y + 1.02, z, 3.6, 0.24, 2.8, pick([C.teal, C.oxblood, C.sand], r)); vis(-21.3, y + 1.3, z, 0.8, 0.3, 2.2, C.cream); }
     for (const s of [-1, 1]) for (const x of [-3, 0, 3]) figures(x, -96 + s * 6.2, C.kinTrim);
-    spot('varro', 0, -104, 0); spot('deke', -12, -84, HALF); spot('quartermaster', 16, -87, -HALF); spot('brief', 0, -86, Math.PI); spot('act1Examiner', -12, -20, 0); spot('act1MalekRelay', -7, -86, 0); spot('act1MalekProjection', 0, -96, 0);
+    spot('varro', 0, -104, 0); spot('deke', -12, -84, HALF); spot('quartermaster', 16, -87, -HALF); spot('brief', 0, -86, Math.PI); spot('guardAct1Examiner', -12, -20, 0); spot('briefAct1MalekRelay', -7, -86, 0); spot('briefAct1MalekProjection', 0, -96, 0);
   } else if (kind === 'tender' || kind === 'lighter') {
     // Plain working cargo room: tanks, bench and stripped-out control panels,
     // with the central lane clear from the hangar to the blast doors.

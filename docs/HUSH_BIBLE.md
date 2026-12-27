@@ -57,7 +57,7 @@ The 27 December owner directive supersedes the earlier optional-lines-only direc
 | The First Blade | The Broken Compass | Existing recruitment, patrol and Tamsin's route. Main story waits for the **original full** Tollo/Hollow calling, including echoes, blade and return. A single story marker redirects to the calling and suppresses duplicate HUD objective. Existing independent quest rewards are not paid twice. |
 | The Mentor | Break Atmosphere | Existing flight, dock and Varro briefing. Listen or act: Tollo's recorded lesson grants one bounded starter skill rank via existing learning (or a skill point if already mastered), remembers relationship and philosophical tempo. |
 
-Further five revised chapters remain planned until implemented. New first-time tutorial points mobile players to the existing More touch tray. The original progression is retained for saved campaigns; existing legacy automation remains explicitly run as legacy, while revised-route tests cover new substeps and actual input. No Hush origin, ancient builder, Silencer identity or protected secret is disclosed.
+Further chapters are described in checkpoints D–E below. New first-time tutorial points mobile players to the existing More touch tray. The original progression is retained for saved campaigns; existing legacy automation remains explicitly run as legacy, while revised-route tests cover new substeps and actual input. No Hush origin, ancient builder, Silencer identity or protected secret is disclosed.
 
 ## Next checkpoints
 
@@ -67,10 +67,22 @@ Further five revised chapters remain planned until implemented. New first-time t
 4. Reconcile the eight existing Act I chapters to owner-approved Awakening, First Blade, Mentor, Dominion Hunter, Lost Sanctuary, Forbidden Knowledge, Apprentice and Lord Malek objectives. Preserve IDs, old checkpoints, credits and branch continuity; no forced rewrite of later acts.
 5. Integrate mission training, philosophical choices, companion reactions, discovery locations and return progression. Verify the entire eight-chapter fresh save and older compatible slots before release.
 
-**Current status:** branch source implementation checkpoints A–C; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.
+**Current status:** branch source implementation checkpoints A–E; deterministic evidence and remaining browser/hardware gates in [QA](../QA_REPORT.md). No merge or deployment.
 
 ## Checkpoint D: The Dominion Hunter and The Lost Sanctuary
 
 Act I chapter 4 follows the original refugee convoy and Deke debrief with a local, named Examiner Renn duel aboard the existing Long Patience. Departing/despawn cannot advance it. Chapter 5 keeps the three relay objectives and Varro debrief, then returns the player to Tacet House: talk to Ilse, use actual facing/range-gated Push at a training post and Pull at the sounding bowl, and choose custody or sharing of contradictory archive observations. Existing route, rewards, step IDs and save compatibility are retained. [Malek and the Vow](lore/MALEK.md) records the owner-approved leadership amendment, ordinary institutional continuity and protected mysteries. No direct Valech encounter, no answers to the Hush's origins. Named anchor coordinates reuse the existing deck and metro geometry, pending any parent masterplan adjustments.
 
 Verification: exact C hosted [run 52187441319](https://github.com/zwend94/veyra-burning/actions/runs/52187441319) passed legacy and new Hush desktop/gamepad and mobile, both ordinary-input revised Awakening branches with walking, aim, Push and Continue, no page errors. D deterministic route 7/7; focused Tier 1 6/6 (syntax, relations, saves, Veyra campaign, Veyra geometry, Act I route). D rendered encounter and sanctuary acceptance pending.
+
+## Checkpoint E: Forbidden Knowledge, The Apprentice and Lord Malek
+
+| Revised chapter | Existing chapter | Player-facing additions |
+|---|---|---|
+| Forbidden Knowledge | Black Cargo | Moth offers three distinct custody/learning choices after the original Court codes, pursuit and return. A saved decision affects alignment and relationship; one point goes through the existing prerequisites for Long Second, Mend or Crush, with no forced skill bypass. |
+| The Apprentice | Belly of the Beast | Named original practitioner Fen is encountered on the actual Meridian deck after the original guards. At halfway resolve he changes from guarded, slower cadence to more open, quicker cadence; only the first phase is bounded at half resolve. Departing restores the encounter and cannot count as victory. |
+| Lord Malek | Meridian Falls | Actual local briefing-table in-engine projection uses the existing procedural rig, original bracket ribbon, bounded materials/resources and cinematic director (subtitles, skip, reduced motion, checkpoint). Three responses are saved independently of cinematic presentation. Original fleet battle and reactor remain; final Varro callback remembers Malek and the earlier witness choice. Malek is not permanently defeated. |
+
+All eight revised chapters are now implemented under the original IDs for fresh games. Exact old saves do not infer new history. Supported narrative routes still require actual original objectives. Mutually exclusive added choices and each local checkpoint are sanitized in Format 2. Unresolved Hush origins, Silencer origin and Valech's first direct Act II encounter remain unchanged. Canon and character authority: [Malek](lore/MALEK.md). The five added chapters' ordinary-input browser acceptance and full fresh campaign traversal are still pending; implementation does not imply acceptance. Procedural actor and blade models are not externally generated GLBs; original licensed procedural assets are reused where external services were unavailable/unapproved.
+
+Verification: route fixtures 11/11, focused Tier 1 6/6 (syntax, save, Veyra campaign, Veyra geometry, cinematic core, Act I route). New hosted targeted fixture script exercises ordinary walking, NPC interactions, actual cast buttons, both named encounters, Malek's skipped cinematic and independent choice. Actual browser jobs must pass separately before claiming those results.
