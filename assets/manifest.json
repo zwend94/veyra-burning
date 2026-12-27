@@ -3010,6 +3010,894 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "dominion-assembly-front",
+      "path": "assets/buildings/dominion-assembly-front.glb",
+      "format": "glb",
+      "title": "Dominion assembly front",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Legislative complex exterior: stepped approach, open central portal, finned wings. Collide the wings and portal piers, not the whole bounds.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 24172,
+      "sha256": "f94d8e091fe349aa8a43fa2a74eda1b294269c3df89f337c81a603981273c9e8",
+      "triangles": 1292,
+      "draws": 2,
+      "dimensionsM": [
+        28,
+        20.6,
+        9.5
+      ],
+      "boundsM": [
+        [
+          -14,
+          0,
+          -4.3
+        ],
+        [
+          14,
+          20.6,
+          5.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "dominion-assembly-chamber",
+      "path": "assets/interiors/dominion-assembly-chamber.glb",
+      "format": "glb",
+      "title": "Dominion assembly chamber",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Circular chamber: three seat tiers open to +Z, speaker dais, rear piers. Visual room; consumer owns floor and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 49844,
+      "sha256": "a6a55b85477da8d71d516cb717b0103f4cc536f6d4cc16ec60984f67099215f1",
+      "triangles": 3530,
+      "draws": 2,
+      "dimensionsM": [
+        22.208,
+        7.8,
+        22.504
+      ],
+      "boundsM": [
+        [
+          -11.104,
+          0,
+          -11.4
+        ],
+        [
+          11.104,
+          7.8,
+          11.104
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "dominion-admin-block",
+      "path": "assets/buildings/dominion-admin-block.glb",
+      "format": "glb",
+      "title": "Dominion administration block",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Government office slab with fins and violet slots; solid building.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 20740,
+      "sha256": "65f7c0ef00669bbd6fd3a195252a5bb50311d630f7a1c21ee206d17c4654ea54",
+      "triangles": 1064,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        17.9,
+        9.6
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -4.5
+        ],
+        [
+          6,
+          17.9,
+          5.1
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -6,
+          0,
+          -4.5
+        ],
+        "max": [
+          6,
+          17.9,
+          5.1
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "dominion-envoy-residence",
+      "path": "assets/buildings/dominion-envoy-residence.glb",
+      "format": "glb",
+      "title": "Diplomatic residence",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Two-storey envoy house with colonnade and roof terrace; solid building.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 16580,
+      "sha256": "22490cb26bb02df8582edd3322211ed110c694ad4b5cf7da370a5e8201446b23",
+      "triangles": 828,
+      "draws": 3,
+      "dimensionsM": [
+        14,
+        8,
+        11
+      ],
+      "boundsM": [
+        [
+          -7,
+          0,
+          -5.5
+        ],
+        [
+          7,
+          8,
+          5.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -7,
+          0,
+          -5.5
+        ],
+        "max": [
+          7,
+          8,
+          5.5
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "civic-monument",
+      "path": "assets/environments/civic-monument.glb",
+      "format": "glb",
+      "title": "Civic monument",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Unarmed robed figure holding an open ring on a stepped plinth, for plazas.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 14416,
+      "sha256": "eefb5f6c703f02f3123862beab679f9209e0b774df53a7993b26bdb31b29afc0",
+      "triangles": 790,
+      "draws": 2,
+      "dimensionsM": [
+        6.568,
+        10.05,
+        6.568
+      ],
+      "boundsM": [
+        [
+          -3.284,
+          0,
+          -3.284
+        ],
+        [
+          3.284,
+          10.05,
+          3.284
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.284,
+          0,
+          -3.284
+        ],
+        "max": [
+          3.284,
+          10.05,
+          3.284
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "civic-plaza-pool",
+      "path": "assets/environments/civic-plaza-pool.glb",
+      "format": "glb",
+      "title": "Plaza pool",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Low octagonal pool with stepped centrepiece and four benches.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 14264,
+      "sha256": "00b3f5ca84ff4a481812cefb62bea74b8fe3ac5f5a18d8cd2241d1a8d8d9c9e8",
+      "triangles": 790,
+      "draws": 3,
+      "dimensionsM": [
+        13.9,
+        2.78,
+        13.9
+      ],
+      "boundsM": [
+        [
+          -6.95,
+          0,
+          -6.95
+        ],
+        [
+          6.95,
+          2.78,
+          6.95
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -6.95,
+          0,
+          -6.95
+        ],
+        "max": [
+          6.95,
+          2.78,
+          6.95
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-gate",
+      "path": "assets/buildings/listener-gate.glb",
+      "format": "glb",
+      "title": "Listener temple gate",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Tall pointed arch under concentric hearing rings between two spires; 6 m clear doorway. Collide spires and piers only.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 39324,
+      "sha256": "e3479027dfe803075683778bd57899b63c02da382dfed4628f3989e28920f846",
+      "triangles": 2516,
+      "draws": 3,
+      "dimensionsM": [
+        20,
+        19.1,
+        6
+      ],
+      "boundsM": [
+        [
+          -10,
+          0,
+          -2.6
+        ],
+        [
+          10,
+          19.1,
+          3.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-tower",
+      "path": "assets/buildings/listener-tower.glb",
+      "format": "glb",
+      "title": "Listener temple tower",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Ringing-stone tower about 36 m with teal slots and an alloy ring crown.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 37044,
+      "sha256": "2f8e9f7a147a88d5a64c9b91331950ba836a4aba32184df872991816df5e517d",
+      "triangles": 2330,
+      "draws": 3,
+      "dimensionsM": [
+        11.591,
+        35.95,
+        11.591
+      ],
+      "boundsM": [
+        [
+          -5.796,
+          0,
+          -5.796
+        ],
+        [
+          5.796,
+          35.95,
+          5.796
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5.796,
+          0,
+          -5.796
+        ],
+        "max": [
+          5.796,
+          35.95,
+          5.796
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-hall",
+      "path": "assets/interiors/listener-hall.glb",
+      "format": "glb",
+      "title": "Listener entrance hall",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Three pointed arches, pillar rows and teal floor channels; 18 m long, open ends.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 23532,
+      "sha256": "d9d6e15b05bf7985316073c09fca51557a34510e6545e43c515ea4c3400e77f8",
+      "triangles": 1356,
+      "draws": 2,
+      "dimensionsM": [
+        14,
+        11.095,
+        18
+      ],
+      "boundsM": [
+        [
+          -7,
+          0,
+          -9
+        ],
+        [
+          7,
+          11.095,
+          9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-archive",
+      "path": "assets/interiors/listener-archive.glb",
+      "format": "glb",
+      "title": "Listener archive stack",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Tuned stones and alloy rods in niches, with a listening table. The order left no writing.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 36832,
+      "sha256": "cdbd289961958b61ad3b748b77923ac96a8b24d28b2e467f465d535b3d3ad8be",
+      "triangles": 1980,
+      "draws": 3,
+      "dimensionsM": [
+        9,
+        5.85,
+        3.75
+      ],
+      "boundsM": [
+        [
+          -4.5,
+          0,
+          -1.9
+        ],
+        [
+          4.5,
+          5.85,
+          1.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -4.5,
+          0,
+          -1.9
+        ],
+        "max": [
+          4.5,
+          5.85,
+          1.85
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-cell",
+      "path": "assets/interiors/listener-cell.glb",
+      "format": "glb",
+      "title": "Listener meditation chamber",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Low dais, six standing stones, an alloy ring overhead and five seats.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 25548,
+      "sha256": "6210a54c95587798830c79a16a29375bd757fd6fb323caef76431004d3c43394",
+      "triangles": 1490,
+      "draws": 3,
+      "dimensionsM": [
+        9.808,
+        4.1,
+        9.808
+      ],
+      "boundsM": [
+        [
+          -4.904,
+          0,
+          -4.904
+        ],
+        [
+          4.904,
+          4.1,
+          4.904
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-practice",
+      "path": "assets/interiors/listener-practice.glb",
+      "format": "glb",
+      "title": "Listener training floor",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Ringed channels, balance posts and two chime frames for listening drills.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 29224,
+      "sha256": "9f876e40323b2e123a1c6fc40dcff498d84f09078fb2cf37def0c3fba47af034",
+      "triangles": 1840,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        3.16,
+        12
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -6
+        ],
+        [
+          6,
+          3.16,
+          6
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "listener-chime",
+      "path": "assets/props/listener-chime.glb",
+      "format": "glb",
+      "title": "Listener chime stand",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Temple ornament: hanging alloy ring on a stone foot.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 12092,
+      "sha256": "d1ee9a5a4b2f8cf853b05a6b6430d7ccd8ad15d899b117a70febe72857a94b19",
+      "triangles": 670,
+      "draws": 3,
+      "dimensionsM": [
+        1.642,
+        2.86,
+        1.642
+      ],
+      "boundsM": [
+        [
+          -0.821,
+          0,
+          -0.821
+        ],
+        [
+          0.821,
+          2.86,
+          0.821
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.821,
+          0,
+          -0.821
+        ],
+        "max": [
+          0.821,
+          2.86,
+          0.821
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "monorail-span",
+      "path": "assets/environments/monorail-span.glb",
+      "format": "glb",
+      "title": "Monorail span",
+      "family": "metro-transport",
+      "facing": "+Z",
+      "use": "16 m track with pylon; repeat along X, deck top at 7 m.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 8076,
+      "sha256": "36e41bd1a32159beb272edf84a3d85943219b70c2ea0ccb375e1b9a0c94c9761",
+      "triangles": 322,
+      "draws": 3,
+      "dimensionsM": [
+        16,
+        7.12,
+        2.4
+      ],
+      "boundsM": [
+        [
+          -8,
+          0,
+          -1.2
+        ],
+        [
+          8,
+          7.12,
+          1.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "monorail-car",
+      "path": "assets/vehicles/monorail-car.glb",
+      "format": "glb",
+      "title": "Monorail passenger car",
+      "family": "metro-transport",
+      "facing": "+Z",
+      "use": "Civil passenger car, length along X. No movement, seating or collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 10900,
+      "sha256": "4cb67ec46ba5172d7fcb3fb1d28ad9e0b00b592c0de9a0b5e934865e4b183c71",
+      "triangles": 488,
+      "draws": 3,
+      "dimensionsM": [
+        10.46,
+        2.95,
+        2.35
+      ],
+      "boundsM": [
+        [
+          -5.23,
+          0,
+          -1.175
+        ],
+        [
+          5.23,
+          2.95,
+          1.175
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5.23,
+          0,
+          -1.175
+        ],
+        "max": [
+          5.23,
+          2.95,
+          1.175
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "skyport-pad",
+      "path": "assets/environments/skyport-pad.glb",
+      "format": "glb",
+      "title": "Skyport landing pad",
+      "family": "metro-transport",
+      "facing": "+Z",
+      "use": "16 m civil landing deck, top at 1.1 m, edge lamps and a service post.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 14616,
+      "sha256": "d9db9b069d77dbc14f99fce0c58841b733bd5090f93189e098a4272cba8bda6d",
+      "triangles": 784,
+      "draws": 3,
+      "dimensionsM": [
+        18.596,
+        3.95,
+        15.693
+      ],
+      "boundsM": [
+        [
+          -7.846,
+          0,
+          -7.846
+        ],
+        [
+          10.75,
+          3.95,
+          7.846
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "transit-lift",
+      "path": "assets/buildings/transit-lift.glb",
+      "format": "glb",
+      "title": "Transit lift entrance",
+      "family": "metro-transport",
+      "facing": "+Z",
+      "use": "Glazed lift shaft and boarding bridge up to an elevated line. No working lift.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 15508,
+      "sha256": "4a2257eaa693a8106f6e3671f8c06b726709c3ab70ae321f17f45cc293c54442",
+      "triangles": 772,
+      "draws": 3,
+      "dimensionsM": [
+        5,
+        10.3,
+        7.5
+      ],
+      "boundsM": [
+        [
+          -2.5,
+          0,
+          -2.5
+        ],
+        [
+          2.5,
+          10.3,
+          5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "residence-stack",
+      "path": "assets/buildings/residence-stack.glb",
+      "format": "glb",
+      "title": "Residential stack",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Five storeys of homes with balconies and lit windows; solid building.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 29868,
+      "sha256": "c81ba6a7e7dde2e63c50286a0a5d25df355f3d512b0790ad3d831e96ed8d30e8",
+      "triangles": 1604,
+      "draws": 3,
+      "dimensionsM": [
+        11,
+        16.9,
+        8.2
+      ],
+      "boundsM": [
+        [
+          -5.5,
+          0,
+          -4
+        ],
+        [
+          5.5,
+          16.9,
+          4.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5.5,
+          0,
+          -4
+        ],
+        "max": [
+          5.5,
+          16.9,
+          4.2
+        ]
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
+      "id": "market-arcade",
+      "path": "assets/buildings/market-arcade.glb",
+      "format": "glb",
+      "title": "Market arcade",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Three open stalls under one roof; repeat every 12 m along X. Collide counters and back wall.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/metropolis-landmarks/tools/build-landmark-assets.mjs",
+      "bytes": 21592,
+      "sha256": "afe0510a645df22412e3e6db31ab2abdd5cdf02235bd8ddb42729e793b955d70",
+      "triangles": 1100,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        4.6,
+        4.55
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -2.5
+        ],
+        [
+          6,
+          4.6,
+          2.05
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; place near-only and instance repeats.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Generated original GLB; software-rendered in the workbench; physical-device acceptance pending"
+    },
+    {
       "id": "zenith-retail-counter",
       "path": "assets/interiors/zenith-retail-counter.glb",
       "format": "glb",
