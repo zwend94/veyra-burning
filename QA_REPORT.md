@@ -1,5 +1,9 @@
 # QA report
 
+## Overnight Hour 7 — scenic flight presentation (draft #91)
+
+Four focused Node jobs (`flight-hud`, `five-worlds`, `universe`, `input-aim`) individually passed. Bounded nearest two public region labels on local campaign surfaces exclude mission/waypoint duplicates, other zones and current/underground regions; five-world datum telemetry hides in orbit or nonflight modes. Module syntax, `node --check tests/mobile-flight-layout.cjs` and diff clean. Browser fixture now asserts Veyra surface vs orbit altitude visibility, not executed. Natural desktop/mobile acceptance: fly normally through each world, approach two public regions, set a waypoint, confirm no duplicate and objective retained, then ascend/descend and confirm datum readout and existing controls at four mobile viewports; run `node tests/mobile-flight-layout.cjs` and existing hardware budgets. No rendered, device or full suite claim.
+
 ## Overnight Hour 6 — Habes, The Open Invitation (draft #91)
 
 Four focused Node jobs (`habes`, `saves`, `five-worlds`, `relations`) passed, including two liaison paths/outcomes, actual envoy/Dara dialogue callbacks, objective progression, deferred/off-range/stale callback rejection, once-only relationship effects, Format-2 round trip and malformed optional state. All three Crown endings, service trust and reward paths preserved. Existing static geometry fixture 22 draws, 52,648 triangles, 348 colliders; no hardware claim. Syntax and diff checks clean. No browser, physical device or full-suite acceptance. Natural-input route in [Habes](docs/HABES.md); no performance ceiling modified.

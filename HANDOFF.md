@@ -1,5 +1,9 @@
 # Veyra release and development handoff
 
+## Overnight immersion Hour 7 (draft #91)
+
+Atmospheric sightseeing gains two bounded public destination labels on four non-Veyra surfaces and datum height on all five. Four focused Node jobs passed; rendered/device checks pending. Next Hour 8 shared RPG/companions/persistence; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
+
 ## Overnight immersion Hour 6 (draft #91)
 
 Habes optional Open Invitation uses existing Dara and house envoys for a persistent cultural decision after mediation and liaison. Four focused Node jobs passed; rendered and device QA outstanding. Next Hour 7 fictional arcade flight; see [overnight ledger](docs/OVERNIGHT_IMMERSION_LEDGER.md). No merge/deploy.
