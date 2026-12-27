@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — Votive public political forum
+
+`2fcc83a300304628e5eff14a661d41172b338b21` tree `414b78433f141bbce5199e47d765b52b3461aba7`: `node tests/chandra.mjs` pass (9 static draws / 54,444 tris; orbit 12 / 35,756). Ordinary collision walk to civic forum, local map and actual dialogue based on pre-hearing, independent-review and sunset outcomes, all previous purchase/route/cinematic-state/campaign/save and asset refusal/unload checks pass. No actual rendered/hardware verification. Current coherent checkpoint ready for one consolidated deterministic suite, not for release; wider implementation incompleteness remains in [parity ledger](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — proven terrain seam and Habes house-level markets
 
 Elyndra `2cdd9972e0853be8235cd35404d5b57eda57cb56` tree `233be8a85ebea08528d5d4cafb83ef88335292ef`: original sampled fine/coarse patch boundaries had maximum 0.1090474239 m gap over 190 points; new mesh border check <0.001 m, preserved actual submerged corridor, new dry shelter walk/notice. Syntax and `node tests/elyndra.mjs` pass, 11 minimum static draws/90,578 peak tris/415 colliders. Habes `7bff27687c8b0b69b35462039236a2572455286e` tree `a5f0f1b8b1424f7ee9ae2ddef770825ad63bb6d4`: `node tests/habes.mjs` pass 25 static draws/58,668 tris/459 colliders, new greenhouse walk and merchant callback, all original routes and witness sites. Initial `ae1492b` covered Tessivar receipt; corrected counter geometry and unchanged acceptance retry passed. Source/numeric evidence only; no renderer or physical console claims. [Parity continuation](docs/PLANETARY_PARITY.md).
