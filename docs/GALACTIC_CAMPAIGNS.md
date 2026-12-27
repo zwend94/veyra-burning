@@ -1,13 +1,13 @@
 # Galactic campaign architecture and implementation briefs
 
-**Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestone 8 and 9 are assigned, and The Convergence remains design only. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
+**Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestones 8 and 9 have merged implementation checkpoints (#103 and #104), with natural gameplay and unfamiliar-player acceptance remaining. The Convergence remains design only. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
 
 
 **Owner-approved scope, proposed design.** The five-world [decision record](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) permits parallel development and this design now, not production release or Convergence implementation. Existing missions, title strings, branch choices, saved flags, canon and approved reveal rules win over provisional additions. [Galactic worldbook](lore/GALACTIC.md) supplies the institutions, trade relationships and cultural context. [STORY](lore/STORY.md) and [SECRETS](lore/SECRETS.md) govern revelation. No player is required to know another campaign or swear to a faction to play an independent world. Every act must have a public alternative to expensive property, ship or rank gates. The overriding thematic approach is sweeping original space opera with political institutions, intimate recurring characters, layered history and unresolved ancient mysteries. Do not reproduce protected plots, names, designs, dialogue or sound from thematic references.
 
 ## Snapshot and responsibility
 
-Initial design reference: main `efb7078`, updated after #79–82 at `f9e8b50`. The implementation snapshot below reflects main `488d555` on 2026-12-27 UTC. Current browser, hardware and production evidence is in the [independent QA record](../QA_REPORT.md#independent-corrective-integration-audit-2026-12-27).
+Initial design reference: main `efb7078`, updated after #79–82 at `f9e8b50`. The implementation snapshot below reflects main `488d555` on 2026-12-27 UTC. Current browser, hardware and production evidence is in the [independent QA record](archive/QA_REPORT_2026-12-27_pre-consolidation.md#independent-corrective-integration-audit-2026-12-27).
 
 | Track | Existing evidence as of audit | Independent next work | Owner release gate |
 |---|---|---|---|

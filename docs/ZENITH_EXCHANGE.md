@@ -1,8 +1,8 @@
 # The Zenith Exchange — Crown of Commerce
 
-## Assigned five-level hub continuation
+## Implemented five-level hub
 
-Separate workstream after the #100 storefront fix, not yet implemented/accepted in this observed main. The owner specifies five connected levels: The Undercurrent, The Meridian, The Exchange, The Crown and The Grand Concourse. Map compatible existing mechanics to their district using the registered services; retain Spindle links and property/save identity, exclude planet-exclusive narratives and unimplemented roadmap systems. The Grand Concourse is modular expansion space. The forthcoming mechanic/source/district/prerequisite/status/test coverage registry and assessment requirement belong in the hub PR; this note does not claim that registry or architecture already exists.
+Merged #105 after #100 implements five connected levels: The Undercurrent, The Meridian, The Exchange, The Crown and The Grand Concourse. `js/zenith-hub.js` owns HUB_COVERAGE, adjacent lifts and desk fixtures. #109 adds 18 bounded exhibits; #111 proposes 15 more and native fits, still separate. The future coverage contract maps compatible mechanics to shared services with safe fixture/external exceptions; retain Spindle/property/save identity and unchanged mobile budgets. Actual rendered/device acceptance remains separate.
 
 
 **Status:** #75 foundation was merged at ec84548. The commercial-interiors expansion (#82) merged as part of the four-PR release; its Spindle market row, local merchants, games, services and sandbox are playable slices. #100 is a separate inward-facing eleven-storefront correction in release reconciliation; do not confuse it with the deployed #82 layout or verified rendered acceptance. The owner designated Zenith a premier canonical destination and permanent reusable RPG test hub. Preserve original IP; thematic inspiration is adaptive reuse of a former orbital shipyard, not a reproduction of any licensed station, vessel or character.
