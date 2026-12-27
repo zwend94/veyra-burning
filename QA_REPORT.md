@@ -1,5 +1,9 @@
 # Mobile notification priority checkpoint
 
+## Parity draft #114 — proven terrain seam and Habes house-level markets
+
+Elyndra `2cdd9972e0853be8235cd35404d5b57eda57cb56` tree `233be8a85ebea08528d5d4cafb83ef88335292ef`: original sampled fine/coarse patch boundaries had maximum 0.1090474239 m gap over 190 points; new mesh border check <0.001 m, preserved actual submerged corridor, new dry shelter walk/notice. Syntax and `node tests/elyndra.mjs` pass, 11 minimum static draws/90,578 peak tris/415 colliders. Habes `7bff27687c8b0b69b35462039236a2572455286e` tree `a5f0f1b8b1424f7ee9ae2ddef770825ad63bb6d4`: `node tests/habes.mjs` pass 25 static draws/58,668 tris/459 colliders, new greenhouse walk and merchant callback, all original routes and witness sites. Initial `ae1492b` covered Tessivar receipt; corrected counter geometry and unchanged acceptance retry passed. Source/numeric evidence only; no renderer or physical console claims. [Parity continuation](docs/PLANETARY_PARITY.md).
+
 ## Parity draft #114 — Redscar and Elyndra highland / archaeological rooms
 
 Kharuun `affa1d87dd6912ba4680778b133a18caa50a7fcc` tree `bc73bb6023a9552998a7175f6fea0facc8884c35`: `node tests/kharuun-frontier.mjs` passes local notice, all three frontier populations' actual load/unload, six directed road paths, earlier quests/choices and actual body movement into shelter. Elyndra `5461c9a96e88a28fc71a2fc508b18531e15f191b` tree `e8e83da51131ac4ac98554b26cd9599f03c8789d`: syntax and `node tests/elyndra.mjs` passed two open interiors, actual context notices, existing gallery, campaign/persistence, static ceilings and lifecycle; 11 minimum static draws/90,566 peak tris/407 colliders. No browser or device acceptance. [Continuity and next implementation task](docs/PLANETARY_PARITY.md).
