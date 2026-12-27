@@ -36,7 +36,7 @@ const touch=process.argv[2]==='touch';
     B.face(d.point[0],height(...d.point)+.9,d.point[1],.5);B.sim(.12);
     return {leg,n:route.length,frames,prompt:B.prompt(),pos:VB.P.pos.toArray()};
    },d);
-   console.log('WALK',d.id,JSON.stringify(walk));assert.equal(walk.leg,walk.n);assert.equal(walk.prompt,d.label);
+   console.log('WALK',d.id,JSON.stringify(walk));assert.equal(walk.leg,walk.n);assert.equal(walk.prompt,touch?d.label:'E '+d.label);
    await p.evaluate(()=>{B.tap('KeyE');B.sim(.16);});
    await p.getByRole('heading',{name:d.title,exact:true}).waitFor({timeout:5000});
    const after=await p.evaluate(id=>({credits:VB.G.credits,xp:VB.G.rpg.xp,story:VB.G.story,found:VB.G.journal.codex.includes(id),saved:Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).some(k=>JSON.parse(localStorage.getItem(k))?.rpgx?.journal?.codex?.includes(id))}),d.id);
