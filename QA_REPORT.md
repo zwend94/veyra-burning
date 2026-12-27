@@ -917,3 +917,14 @@ Focused Node passes: `tests/veyra-campaign.mjs`, `tests/saves.mjs`, `tests/relat
 - `VB_JOBS=2 node tests/suite.cjs --tier=1 node- --json`: **56/56 passed** in 249.537 seconds, zero failed/flaky/uncompleted/timeouts, no baseline update. Focused additional metro passed, including cancelled fade false result preserving position and newer fade.
 - Reconciled actual core main `8fb89f636b9e46f0dc37f7526dac07bbab9995b9`: runtime, tests and assets byte-identical to the tested candidate. Only documentation and Vercel preview config differ; the original disabled preview rules and active main production config are preserved. No new deployment.
 - Three surveyed fallback visuals remain safe and intentionally procedural until purpose-fit models can be verified. No new owner-unapproved canon. Owner permits browser/hardware deferral for release; this is not an executed browser or physical-device pass. Run `node tests/metro.cjs` on the exact hosted revision after release and existing mobile/physical GPU budget checks when available.
+
+### Permanent CI/CD checkpoint (pre-integration)
+
+Local Node 24: CI path-selection fixture, static production-smoke positive /
+negative / HTTP-error fixtures, and static ES module graph (183 parsed reachable
+modules) passed. Both workflow YAML files parsed. With checkout main
+`85293893d037008bab2ed2e92a9cf0f1f872c544`, live Vercel alias returned matching
+SHA-256 bytes for index.html, js/main.js, assets/manifest.json and sw.js.
+These are static checks only; no new gameplay, hosted Actions, hardware,
+or browser pass claimed. Existing verified gameplay results remain unchanged.
+See [CI/CD](docs/CI_CD.md) for required ruleset and event-delivery follow-up.

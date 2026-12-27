@@ -322,3 +322,10 @@ PR #78 independent changes: verified Concord Road and transport fixture, origina
 ### Final integration validation
 
 Core main `8fb89f6` was reconciled into the existing #78 without changing candidate runtime, test, or asset files from `3973c7fca27c79f6395d6f5b77599d650388519c` (56/56 deterministic). Chandra orbital mount fixture waits for every expected model, preserving assertions; first combined run reported one flake, then three direct fixture passes and a full clean run. The existing production config is preserved; only the existing metropolis preview-disable rule is retained. No worker merged or deployed this PR.
+
+### Permanent CI/CD workstream
+
+Independent CI workflow and static orchestration checks, no game changes.
+See [CI/CD](docs/CI_CD.md) for synthetic-merge validation, selection, manual Tier 3,
+Vercel byte smoke and rollback. Actual Actions execution and branch-protection
+enforcement require verification; do not claim an operational merge gate yet.
