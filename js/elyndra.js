@@ -26,7 +26,7 @@ const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
 const paint=orbitalPaint;
 function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.4,.78,.91],dusk:[.32,.64,.66],glow:[.5,.9,1.1]});}
 registerElyndraOrbit(makeGlobe());
-let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,record,rover=null,companion=null,assetEpoch=0,assetLease=null,assetKey=null;
+let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,record,rover=null,companion=null,dressing=null;
 export function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
 const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,r=4)=>G.mode==='foot'&&G.zone===ELYNDRA&&G.player?.alive&&G.player.pos.distanceTo(V3(...p))<r;
 const LOCAL_STOCK={salvage:[['medkit',4],['repair_kit',5],['boost_charge',2],['circuit',8],['scrap',12]]};
@@ -111,7 +111,7 @@ function reportStudy(r){const f=flags(),study=studyFor(r);dialogue(r.person,stud
 function residence(){const f=flags();if(!near([55,8,-10]))return;if(!f.residence)return dialogue('Crownwater lodging','A one-room lease on the public quay, payable once. The bed restores health and the residence remains yours on return.',[{t:'Lease this residence — 900 cr',f:()=>{if(!f.residence&&spend(900)){f.residence=true;save();ui.toast('Residence leased.','good');}else ui.toast('Insufficient credits.','bad');}}]);dialogue('Your Crownwater residence','A bed, a view of the ocean, and no obligation to attend the academy.',[{t:'Rest and save',f:()=>{G.api.heal(9999);save();}},{t:'Store one medkit in your shared stash',f:()=>{if(storeItem('medkit',1)){save();ui.toast('Stored one medkit.','good');}else ui.toast('No medkit or no storage room.','info');}},{t:'Retrieve one medkit from your shared stash',f:()=>{if(takeStored('medkit',1)){save();ui.toast('Retrieved one medkit.','good');}else ui.toast('None stored or pack full.','info');}}]);}
 function transit(r){if(!near([r.x-15,r.y,r.z+10]))return;dialogue('Public ferry desk','Civilian electric ferries connect the six quays. Your owned craft stays parked; call it from any dry pad after arrival.',REGIONS.filter(q=>q!==r).map(q=>({t:q.name+' — 30 cr',f:()=>{if(!near([r.x-15,r.y,r.z+10]))return;if(!spend(30)){ui.toast('Need 30 credits.','bad');return;}const p=spawnPoint(q);placePlayer(...p,0);const pl=G.places.find(x=>x.zone===ELYNDRA&&x.id===q.id);if(pl)G.api.arrive(pl);save();}})));}
 function addHandle(pos,label,f){handles.push(G.api.interact({zone:ELYNDRA,footOnly:true,pos:V3(...pos),r:3.1,label,f}));}
-function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);removeFloor=setFloor(ELYNDRA,groundHeight);removeBoxes=addProvider(ELYNDRA,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});flags();
+function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);dressing=createElyndraDressing(root,scene);removeFloor=setFloor(ELYNDRA,groundHeight);removeBoxes=addProvider(ELYNDRA,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});flags();
  for(const r of REGIONS){const p=npcPoint(r),person=makePerson({...LOOKS.hero,coat:0xb1bcaa,coat2:0x4d797c,trousers:0x344c4a});person.position.set(...p);root.add(person);cast.push({person,r});addHandle(p,'Talk to '+r.person,()=>talk(r));addHandle([r.x+17,r.y,r.z-10],'Browse '+r.name+' Stores',()=>G.api.shop(r.id+'-stores'));addHandle(researchPoint(r),r.task,()=>research(r));addHandle([r.x-15,r.y,r.z+10],'Take a public ferry',()=>transit(r));addHandle(sidePoint(r),'Study: '+studyFor(r).title,()=>inspectStudy(r));}
  addHandle([55,8,-10],'Crownwater residence',residence);
  const blind=[-622,16,-414];addHandle(blind,'Read the conservation blind register',()=>{if(!near(blind))return;dialogue('Verdant Reach field register','Wait until the flock passes before entering its count. Young birds are recorded separately, and private nesting locations do not belong on public reports. The ranger at the court checks each census against its source.',[]);});
@@ -128,9 +128,26 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
 
 }
 function removePerson(g){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}
-export const props=[{id:'metro-transit-platform',p:[-10,8,39]},{id:'witness-terminal',p:[-670+18,16,-460-32]},{id:'zenith-retail-counter',p:[670+44,6,-440-36]},{id:'pump-skid',p:[-12,90,-1000+43]},{id:'witness-terminal',p:[-730+72,18,570-26]},{id:'pump-skid',p:[700-7,6,575+43]}];
-function releaseAsset(){assetEpoch++;assetKey=null;if(assetLease){assetLease.scene.removeFromParent();assetLease.release();assetLease=null;}}
-function unload(){if(!scene)return;for(const p of G.places.filter(q=>q.zone===ELYNDRA)){p.people=[];p.nodes=[];p.links=[];}releaseAsset();for(const h of handles)h.remove();handles=[];for(const n of cast)removePerson(n.person);cast=[];if(companion)removePerson(companion);companion=null;removeBoxes();removeFloor();scene.dispose();scene=null;if(rover){removeVehicle(rover);rover=null;}}
+export const props=[{id:'metro-transit-platform',p:[-10,8,39]},{id:'witness-terminal',p:[-670+18,16,-460-32]},{id:'zenith-retail-counter',p:[670+44,6,-440-36]},{id:'pump-skid',p:[-12,90,-1000+43]},{id:'witness-terminal',p:[-730+72,18,570-26]},{id:'pump-skid',p:[700-7,6,575+43]},{id:'table-set',p:[-6,8,-48],fallback:'crownwater-study-table'}];
+// Select the nearest local prop rather than the first region in registration
+// order. One lease maximum, 100m activation / 150m release and small hysteresis.
+export function createElyndraDressing(parent,scene,acquire=acquireAsset){
+ let key=null,lease=null,epoch=0,dead=false;
+ const distance=(cam,p)=>Math.hypot(cam.x-p[0],cam.y-p[1],cam.z-p[2]);
+ function release(){epoch++;if(key!=null&&props[key].fallback){const f=scene.fallbacks.get(props[key].fallback);if(f)f.visible=true;}key=null;if(lease){lease.scene.removeFromParent();lease.release();lease=null;}}
+ function update(cam){
+  if(dead||!cam)return;let nearest=null,dist=100;
+  props.forEach((s,i)=>{const d=distance(cam,s.p);if(d<dist){nearest=i;dist=d;}});
+  const current=key==null?Infinity:distance(cam,props[key].p);
+  if(current<150&&(nearest==null||nearest===key||current<=dist+12))return;
+  if(nearest===key)return;
+  release();if(nearest==null)return;
+  key=nearest;const ticket=epoch,spec=props[key];
+  Promise.resolve().then(()=>acquire(spec.id)).then(l=>{if(!l)return;if(dead||ticket!==epoch){l.release();return;}lease=l;l.scene.position.set(...spec.p);parent.add(l.scene);if(spec.fallback){const f=scene.fallbacks.get(spec.fallback);if(f)f.visible=false;}}).catch(()=>{});
+ }
+ return {update,dispose(){dead=true;release();}};
+}
+function unload(){if(!scene)return;for(const p of G.places.filter(q=>q.zone===ELYNDRA)){p.people=[];p.nodes=[];p.links=[];}dressing?.dispose();dressing=null;for(const h of handles)h.remove();handles=[];for(const n of cast)removePerson(n.person);cast=[];if(companion)removePerson(companion);companion=null;removeBoxes();removeFloor();scene.dispose();scene=null;if(rover){removeVehicle(rover);rover=null;}}
 function update(dt,cam){if(!scene)return;scene.update(cam,G.time);const f=flags();if(!G.prologueActive&&groundRecord(G.flags,ELYNDRA,OWNER.id)?.type==='tide-runner'&&(!rover||!G.vehicles.includes(rover)))rover=makeOwnedGround('tide-runner',ELYNDRA,OWNER,HOME);
  for(const n of cast){n.person.visible=!cam||n.person.position.distanceToSquared(cam)<170**2;if(n.person.visible)animatePerson(n.person,{},dt);}
  if(f.companion&&!companion){companion=makePerson({...LOOKS.hero,coat:0x597c64,coat2:0xa8bfa8});root.add(companion);companion.position.copy(G.player.pos);}
@@ -138,7 +155,7 @@ function update(dt,cam){if(!scene)return;scene.update(cam,G.time);const f=flags(
  if(companion){const p=G.player.pos,desired=p.clone().add(V3(2,-1.1,2));desired.y=groundHeight(desired.x,desired.z);companion.visible=G.mode==='foot'&&desired.y>0&&!solid(desired.x,desired.y+1,desired.z,.45,.8).length;if(companion.visible){const dist=companion.position.distanceTo(desired);if(dist>30)companion.position.copy(desired);else if(dist>1&&lineClear(companion.position.clone().add(V3(0,1,0)),desired.clone().add(V3(0,1,0))))companion.position.lerp(desired,Math.min(1,dt*2));animatePerson(companion,{speed:dist>1?1:0},dt);}}
  // One local optional catalog prop, acquired via shared budgets and released before
  // changing regions; the native merchant and survey geometry remains functional.
- const active=cam&&props.findIndex(o=>cam.distanceToSquared(V3(...o.p))<100**2);if(Number.isInteger(active)&&active>=0&&active!==assetKey){releaseAsset();assetKey=active;const epoch=assetEpoch,spec=props[active];acquireAsset(spec.id).then(lease=>{if(!lease)return;if(epoch!==assetEpoch||!scene){lease.release();return;}assetLease=lease;lease.scene.position.set(...spec.p);root.add(lease.scene);}).catch(()=>{});}else if(cam&&assetKey!==null&&cam.distanceToSquared(V3(...props[assetKey].p))>150**2)releaseAsset();
+ dressing?.update(cam);
 }
 function regions(){return REGIONS.map(r=>({id:r.id,name:r.name,blurb:r.blurb,zone:ELYNDRA,x:r.x,y:r.y,z:r.z,pos:V3(r.x,r.y,r.z),pads:[V3(...padPoint(r))],spots:{spawn:V3(...spawnPoint(r))},nodes:[],links:[],boxes:[],npcs:[],lamps:[],seed:200+r.act,...(r.id==='crownwater'?{contains:p=>p.y>0&&p.y<45&&((Math.abs(p.x)<150&&Math.abs(p.z)<150)||(p.x>80&&p.x<246&&Math.abs(p.z)<22))}:{})}));}
 let map;

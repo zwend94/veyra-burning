@@ -6,7 +6,7 @@ import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
 const color=(h,x,z)=>h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
 export function buildElyndraScene(){
- const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),C=new THREE.Color();
+ const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
  // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
  const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColor=new Float32Array(skyPos.count*3),horizon=new THREE.Color(0xc5e1db),zenith=new THREE.Color(0x5c9db2);
  for(let i=0;i<skyPos.count;i++)C.copy(horizon).lerp(zenith,Math.max(0,skyPos.getY(i)/4200)).toArray(skyColor,i*3);
@@ -73,6 +73,12 @@ export function buildElyndraScene(){
      for(let i=0;i<5;i++){const px=bx+gx-5+i*2.5;k.cyl(px,y+1.6,bz+46,.15,.3,1.8,wood,{seg:5});k.sph(px,y+2.7,bz+46,2.4,2.4,2.4,0x54846b,{flat:true});}
      box(gx,y+.44,36,8,.88,1.1,trim);
    }
+   // Small study-table GLB fits this same physical envelope; fallback remains
+   // a meaningful furniture group when the optional asset lease is refused.
+   const smallTable=new Kit();smallTable.box(bx-6,y+.75,bz-48,2.3,.2,1.8,wood,{flat:true});smallTable.box(bx-6,y+.35,bz-48,.4,.7,.4,trim,{flat:true});
+   smallTable.box(bx-7,y+.35,bz-48,.45,.7,.45,stone,{flat:true});smallTable.box(bx-5,y+.35,bz-48,.45,.7,.45,stone,{flat:true});
+   const tableFallback=smallTable.build({cast:false,receive:true});local.add(tableFallback);fallbacks.set('crownwater-study-table',tableFallback);
+   boxes.push({x0:bx-7.192,x1:bx-4.888,y0:y,y1:y+1.0,z0:bz-48.662,z1:bz-46.828});
    // Coastal floating observatory: supported accessible deck and railings cross the waterline.
    box(142,y-.5,0,108,1,12,stone);box(219,y-.6,0,48,1.2,40,stone);
    for(const s of [-1,1]){box(145,y+.65,s*6,100,1.3,.3,trim);box(219,y+.65,s*20,48,1.3,.3,trim);for(const x of [202,230]){k.cyl(x,2,s*12,4,5,12,trim,{seg:10});box(x,y+4,s*12,1.5,8,1.5,stone);}}
@@ -181,5 +187,5 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
  }
  function update(camera,time=0){for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
- return {group,boxes,regions,update,dispose};
+ return {group,boxes,regions,fallbacks,update,dispose};
 }
