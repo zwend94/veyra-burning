@@ -44,6 +44,10 @@ Owner-authorized independent fourth-planet branch `feature/chandra-development`,
 
 Branch `feature/asset-integration`, from main `f9e8b50`. Places existing library models in Ashwater, the Forgotten Reach and the Kharuun wilds, adds a waystation and working craft to both orbits, and lets the asset workbench's set list swipe on phones. No mission, economy or save change. See `docs/ASSET_INTEGRATION.md` and `QA_REPORT.md`. Not played on a physical device; frame cost on a phone is not measured. The prologue already uses the library bridge, cast and flagship (#80).
 
+## Independent corrective integration audit
+
+Draft [#95](https://github.com/zwend94/veyra-burning/pull/95) on `audit/independent-integration-repairs`, based on main `488d555`. Save conflict protection, atmospheric and taxi recovery, graphics pass disposal and proximity-based asset leasing are verified in the [independent QA record](QA_REPORT.md#independent-corrective-integration-audit-2026-12-27). The branch disables its automatic Vercel preview. #78, #91 and #94 retain separate ownership and acceptance. Production was verified at `939ac7d` during the audit.
+
 ## Approved four-PR release checkpoint (#79–#82)
 
 Owner authorized the ordered integration of modular asset kit, cinematic Phase II, Sundial Works and Zenith Crown of Commerce. Combined deterministic suite passed 45/45 on tree `c2d4cb8`; final release metadata only is added on #82. [Combined QA](QA_REPORT.md#four-pr-release-integration-2026-12-27) records outstanding browser/device verification. Distinguish main integration from confirmed Vercel production; prior public checkpoint `939ac7d`, Vercel cooldown pending. Follow actual production state before reporting live. Parallel planet branches Elyndra, Chandra and Habes plus galactic canon integration are owner-authorized and independent; preserve existing architecture and Hush revelation boundaries.
@@ -260,3 +264,7 @@ Habes continuation: the original #85 checkpoint gained independent service-trust
 ## Metropolitan landmark kit
 
 Branch `feature/metropolis-landmarks`, from main `f9e8b50`. 19 original government, Listener temple, transport and street models with workbench sets; see `docs/LANDMARK_KIT.md`. Library only: city placement is left to the metropolis work. Not seen on a physical device.
+
+## Audit review packet
+
+[Detailed audit findings](docs/INDEPENDENT_AUDIT_FINDINGS.md)

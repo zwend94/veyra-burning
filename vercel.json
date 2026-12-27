@@ -1,0 +1,8 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "audit/independent-integration-repairs": false,
+      "audit/documentation-findings": false
+    }
+  }
+}

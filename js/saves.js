@@ -145,7 +145,7 @@ export function upgrade(o, ships) {
 
 // ls: a localStorage; ships: the table of known hulls; title: chapter number to name
 export function createSaves({ ls, ships, title = () => null, now = Date.now }) {
-  const wrote = {};
+  const observed = new Map();
   const raw = k => { try { return ls.getItem(k); } catch { return null; } };
   const put = (k, text) => { try { ls.setItem(k, text); return true; } catch { return false; } };
   const parse = text => { try { return JSON.parse(text); } catch { return null; } };
@@ -165,14 +165,20 @@ export function createSaves({ ls, ships, title = () => null, now = Date.now }) {
     recent() { const l = api.last(); return api.list().filter(s => s.used).sort((a, b) => b.at - a.at || (b.n === l) - (a.n === l) || a.n - b.n)[0]?.n || 0; },
     // Where a new game goes when the player was not asked: an empty slot, never a broken one while another will do
     free() { const l = api.list(); return l.find(s => !s.used && !s.broken)?.n || 0; },
-    // False when the browser would not store it
-    write(n, o) { const at = now(), ok = put(key(n), JSON.stringify({ ...o, at })); if (ok) wrote[n] = at; return ok; },
-    // Another tab has saved to this slot since this one did
-    stale: n => wrote[n] != null && (parse(raw(key(n)))?.at || 0) > wrote[n],
+    // A session can save only over the revision it opened or wrote. Raw
+    // comparison also detects same-millisecond writes and restored backups.
+    write(n, o) {
+      if (api.stale(n)) return false;
+      const text = JSON.stringify({ ...o, at: now() });
+      if (!put(key(n), text)) return false;
+      observed.set(n, text);
+      return true;
+    },
+    stale: n => observed.has(n) && raw(key(n)) !== observed.get(n),
     // Called before a slot is played or replaced: what is readable becomes the backup, what is not is set aside
     keep(n) {
-      const text = raw(key(n)); if (text == null) return;
-      const s = api.read(n); wrote[n] = s?.at || 0; put(s ? bak(n) : hurt(n), text);
+      const text = raw(key(n)); observed.set(n, text);
+      if (text != null) put(check(parse(text)) ? bak(n) : hurt(n), text);
     },
     restore(n) { const text = raw(bak(n)); if (!check(parse(text))) return false; const was = raw(key(n)); if (was != null && !api.read(n)) put(hurt(n), was); return put(key(n), text); },
     // The single save from before slots existed goes to slot 1, if nothing at all is there
