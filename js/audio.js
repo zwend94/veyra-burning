@@ -198,6 +198,11 @@ const SFX = {
     }
   },
   win(V) { [523, 659, 784, 1047].forEach((f, i) => tone(V, { t: i * 0.11, f, type: 'triangle', d: 0.35, amp: 0.12, atk: 0.003 })); },
+  receiver(V) {
+    nz(V, { d: .27, amp: .11, filt: { type: "bandpass", f: 1550, q: 2 } });
+    tone(V, { f: 410, to: 1080, sw: .13, d: .16, amp: .09, atk: .008 });
+    tone(V, { t: .21, f: 1080, d: .08, amp: .09, atk: .005 });
+  },
   ring(V) {
     tone(V, { f: 1200, d: 1.2, amp: 0.15, atk: 0.003 });
     tone(V, { f: 1200 * 2.76, d: 0.5, amp: 0.05, atk: 0.002 });

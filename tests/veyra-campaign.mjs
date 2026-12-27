@@ -314,3 +314,37 @@ assert.deepEqual(malformed.flags.ug, { ch: 5, holder: 'floor' });
 assert.equal(malformed.flags.hullFlag, 1);
 assert.deepEqual(malformed.flags.arc, { prologue: { beacon: 1 }, valech: { contact: 1 } });
 console.log('ok   malformed optional data is discarded without mutating other format-2 progress');
+
+// First Watch exercises real numeric checkpoint and format-2 storage.
+{
+  reset(); G.flags = {}; G.story = 2; G.zone = 'space'; G.mode = 'fly';
+  api.vehicle = () => ({});
+  M.start(0); M.update(.1);
+  assert.match(M.objective().text, /first distress/);
+  me.copy(M.markers()[0].pos); M.update(1); M.update(.6);
+  assert.equal(G.flags.watchBearing, 1);
+  reload(); assert.match(M.objective().text, /second distress/);
+  me.copy(M.markers()[0].pos); M.update(1); M.update(.6);
+  assert.match(M.objective().text, /Dock/);
+  here = 'patience'; G.mode = 'foot'; M.update(.1);
+  assert.equal(G.flags.watchBearing, undefined);
+  G.story = 3; M.start(0);
+  open('deke', /reserve/); M.update(.1); reload();
+  assert.equal(G.flags.watchCover, 'wing');
+  assert.match(M.objective().text, /convoy/);
+  for (const covered of [false, true]) {
+    G.story = 5; G.zone = 'city'; G.heat = 0; here = 'court';
+    G.flags.watchCopy1 = G.flags.watchCopy3 = covered;
+    api.addHeat = n => { G.heat += n; };
+    M.start(0);
+    const h = handles.findLast(h => h.label === 'Copy the access codes');
+    h.f(); const stale = dialog.opts[1];
+    chooseTop([/Warn/]); M.update(.1); stale.f();
+    assert.equal(G.heat, covered ? 2 : 4);
+    assert.ok(h.dead && G.flags.watchAlert);
+    G.heat = 0; M.update(.1); reload();
+    assert.equal(G.flags.watchAlert, true);
+    assert.match(M.objective().text, /Moth/);
+  }
+  console.log('ok   First Watch echoes, escort choice, terminal cover, stale action and saves');
+}

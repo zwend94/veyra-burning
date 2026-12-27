@@ -138,3 +138,10 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `buildings/chandra-garden-arcade.glb` | Chandra garden arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `buildings/habes-reception-terrace.glb` | Habes reception terrace | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `ships/elyndra-monitoring-skiff.glb` | Elyndra monitoring skiff | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+
+### First Watch • owner-authorized generated artwork
+
+Original prompted illustrations generated in the owner's Magnific account (Auto, free plan), resized to 480 px WebP. No external reference material. Generated assets are a separate owner-authorized source from public stock above. Retain attribution and check plan terms before commercial release.
+
+- `assets/first-watch/0.webp` • orbital freight • Magnific creation mEMBFlwhJQ • [Designed with Freepik](https://www.freepik.com/)
+- `assets/first-watch/1.webp` • nursery tender • Magnific creation yijUZoFPW9 • [Designed with Freepik](https://www.freepik.com/)

@@ -103,7 +103,7 @@ const toast = (t, k) => ui.toast(t, k);
 function converse(pages, done, i = 0) {
   const [who, text, reply, key] = pages[i], on = () => (i + 1 < pages.length ? converse(pages, done, i + 1) : done?.());
   const chosen = (G.flags.chose ||= {}), more = key && !chosen[key] ? CHOICES[key] : [];
-  choose(who, '', text, [{ t: reply || 'Go on', f: later(on) }, ...more.map(([t, n, cost = 0, need]) => ({
+  choose(who, '', typeof text === 'function' ? text() : text, [{ t: reply || 'Go on', f: later(on) }, ...more.map(([t, n, cost = 0, need]) => ({
     t: cost ? `${t} (${cost} cr)` : t, note: need ? `[${Checks.tag(need)}]` : n > 0 ? 'Calm' : 'Fury', off: G.credits < cost || !Checks.met(need),
     f: later(() => { chosen[key] = 1; G.credits -= cost; sway(n); note(t); on(); }) }))]);
 }
@@ -226,6 +226,60 @@ const terminalPos = () => spot('terminal', posOf('court'));
 const reactorPos = () => spot('reactor', posOf('meridian'));
 const corePos = () => (cap('meridian')?.subs || []).find(e => /core/i.test(`${e.type} ${e.sub} ${e.name}`))?.pos || posOf('meridian');
 
+// First Watch. Each decision belongs to the existing step and is committed
+// at its normal checkpoint. Old saves without a dispatch fly the normal route.
+function dispatch(s, name, sub, print, text, choices) {
+  ui.choose({ name, sub, print, text, opts: choices.map(([t, detail, apply]) => ({
+    t, note: detail, f: () => {
+      if (!story || cur(story) !== s || s.done) return;
+      apply(); s.done = true; audio.sfx('receiver');
+    },
+  })) });
+}
+
+// Triangulate the emergency channel from two sides of the approach.
+// Keep the dock at index 1. A route filed at Zenith skips the first fix.
+const bearings = [[1460, 320, 540], [780, -120, 980]];
+function fix(i) {
+  const at = () => off(posOf('patience'), ...bearings[i]);
+  return step(i ? 'Trace the second distress echo' : 'Catch the first distress echo', {
+    marker: () => ({ zone: 'space', pos: at(), label: 'Echo ' + (i + 1) }),
+    start: s => { s.d.lock = 0; },
+    tick(s, b, dt) {
+      if (!i && G.flags.watchChart === true) return true;
+      if (G.zone !== 'space' || !flying()) return false;
+      const d = G.api.playerPos().distanceTo(at());
+      if (d > 210) return false;
+      if (!s.d.lock) audio.sfx('receiver');
+      s.d.lock += dt;
+      if (s.d.lock < 1.5) return false;
+      G.api.radio('Lift Nine', i ? 'Three ships. A hundred bunks each. Tell Varro our children are aboard.' : 'This is a passenger run. Why does the manifest say empty?');
+      return true;
+    },
+    sub: s => `Stay within 210 m • ${Math.floor(s.d.lock / 1.5 * 100)}% • ${i + 1}/2`,
+  });
+}
+
+const copies = () => [1, 2, 3].filter(n => G.flags['watchCopy' + n] === true).length;
+function relayWatch(n, objective) {
+  const key = 'watchCopy' + n, tick = objective.tick, remaining = objective.sub;
+  objective.tick = dt => {
+    const done = tick(dt), d = objective.d;
+    if (!done && d.foes && G.flags[key] !== true && G.zone === 'space' && flying() &&
+        G.api.playerPos().distanceTo(posOf('relay' + n)) < 850) {
+      d.read = (d.read || 0) + dt;
+      if (d.read >= 6) {
+        G.flags[key] = true; audio.sfx('receiver');
+        G.api.radio('Moth', ['The berth numbers. Look at the gaps.', 'Names! They called these people ballast.', 'The signature is a Court seal. Keep that copy.'][n - 1]);
+      }
+    }
+    return done;
+  };
+  objective.sub = () => G.flags[key] === true ? `List recovered • ${remaining()}` :
+    `Optional • within 850 m for ${Math.ceil(6 - (objective.d.read || 0))}s • ${Math.min(2, copies())}/2`;
+  return objective;
+}
+
 const STORY = [
   { title: 'Grease and Gravity', reward: 400, steps: () => [
     talk('odessa', 'Collect your Kestrel from Odessa', [
@@ -256,17 +310,20 @@ const STORY = [
   ], done: () => { G.joined = true; } },
   { title: 'Break Atmosphere', reward: 500, steps: () => [
     goTo('Take a ship up to orbit', () => ({ zone: 'city', pos: off(posOf('halden'), 0, 1600, 0), label: 'Orbit' }), () => G.zone === 'space'),
-    goTo('Dock at the Long Patience', () => ({ zone: 'space', pos: posOf('patience'), label: 'Long Patience' }), () => G.api.dockedAt() === 'patience'),
+    stages([fix(0), fix(1), goTo('Dock at the Long Patience', () => ({ zone: 'space', pos: posOf('patience'), label: 'Long Patience' }), () => G.api.dockedAt() === 'patience')], 'watchBearing'),
     talk('varro', 'Report to Commander Varro', [
-      ['Varro', 'Tamsin sends me a pilot who smells of fried dough.', 'It was a long climb.'],
-      ['Varro', 'We are one carrier, a few dozen fighters and a great deal of stubbornness. The Dominion has the sky.', 'Do you have a kitchen?'],
-      ['Varro', 'We have rations.', 'Then the sky is not all they took.'],
+      ['Varro', 'You heard Lift Nine? The Court wrote those families out of the ledger at dawn.', 'I heard a child counting bunks.'],
+      ['Varro', 'Our orders say to turn away empty ships. I signed those orders.', 'Then you can tear them up.'],
+      ['Varro', 'I did. We have room for three hundred if we sleep on the deck.', 'I have slept on worse.'],
       ['Varro', 'Help me take it back. Start by seeing Deke. Try not to like him; he finds it encouraging.', 'Aye, Commander.']]),
   ] },
   { title: 'First Blood', reward: 900, steps: () => [
-    talk('deke', 'Join Deke on the flight deck', [
-      ['Deke', 'Refugee haulers, three of them, limping in from the Sump lift. Lancets have noticed.', 'How many lancets?'],
-      ['Deke', 'Enough. You get three finches and my good wishes. The finches are better.', 'Keep lunch warm.']]),
+    step('Join Deke on the flight deck', { talk: 'deke', marker: () => npcMark('deke'),
+      onTalk: s => dispatch(s, 'Deke', 'Lift Nine • convoy duty', 0,
+        'A little voice keeps asking if we have stairs. Her dad uses a chair. I promised her a ramp. We have three Finches and one spare power cell. Where does it go?', [
+          ['Feed the haulers.', 'Reinforce civilian shields', () => { G.flags.watchCover = 'shield'; }],
+          ['Wake the reserve pilot.', 'One extra Finch', () => { G.flags.watchCover = 'wing'; }],
+        ]) }),
     step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
       tick: (s, b, dt) => {
@@ -274,14 +331,23 @@ const STORY = [
         if (!d.convoy) {
           if (G.zone !== 'space' || !flying()) return false;
           d.convoy = b.ships('freighter', 'civil', 3, at, { spread: 90, name: 'Refugee hauler' });
-          b.ships('finch', 'kindling', 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' });
+          if (G.flags.watchCover === 'shield') for (const ship of d.convoy) {
+            ship.shieldMax += 80; ship.shield = ship.shieldMax;
+          }
+          const wing = G.flags.watchCover === 'wing' ? 4 : 3;
+          b.ships('finch', 'kindling', wing, off(at, 40, 20, 60), { spread: 40, name: 'Finch' });
           d.wave = 0; d.foes = []; d.gap = 6;
           G.api.radio('Deke', 'Haulers in sight. Stay close and stay rude.');
           return false;
         }
+        if (d.convoy.some(e => e.removed)) { s.failed = 'Convoy contact lost. Regroup at the carrier.'; return false; }
         if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
         if (!gone(d.foes)) { d.gap = 4; return false; }
-        if (d.wave === 2) return true;
+        if (d.wave === 2) {
+          G.flags.watchSaved = d.convoy.filter(e => e.alive).length;
+          note(`Lift Nine • ${G.flags.watchSaved} of 3 haulers reached the deck`);
+          return true;
+        }
         if ((d.gap -= dt) > 0) return false;
         d.wave++;
         d.foes = b.ships('lancet', 'dominion', d.wave === 1 ? 4 : 6, off(at, d.wave === 1 ? 900 : -900, 100, -500), { spread: 120, target: d.convoy.find(e => e.alive) });
@@ -290,16 +356,16 @@ const STORY = [
       },
       sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
-      ['Deke', 'Three hundred people are asleep on my hangar floor because of you.', 'Did any of them bring food?', 'haulers'],
-      ['Deke', 'One gave me a jar of pickles. It is for you. I ate two.', 'Traitor.']]),
+      ['Deke', () => G.flags.watchSaved === 3 ? 'All three made it. She ran down my ramp twice just to show her dad how.' : `${G.flags.watchSaved} of three made it. I keep the ramp down. I know what the instruments say.`, 'I’ll sit with you.', 'haulers'],
+      ['Deke', 'Someone left a jar of pickles on the step. They used to pack those for the night shift.', 'Pass it over.']], { cp: true }),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
     talk('varro', 'Get your orders from Varro', [
       ['Varro', 'Three relay masts. They are how the Meridian sees. Break the dishes and the Dominion squints.', 'And the guards?'],
-      ['Varro', 'They will object. Object back.', 'My specialty.']]),
-    ...[1, 2, 3].map(n => kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
+      ['Varro', 'Fly within 850 m for six seconds before the last dish goes. Each relay carries a piece of the passenger list. Two pieces and Moth can cover you at Court.', 'Get close. Stay there. Then cut the signal.']]),
+    ...[1, 2, 3].map(n => relayWatch(n, kill(`Destroy the dishes of relay ${n} of 3`, { cp: true, zone: 'space', range: 1400, label: `Relay ${n}`,
       at: () => posOf('relay' + n),
-      spawn: b => { open('relay' + n); b.ships('lancet', 'dominion', 1 + n, off(posOf('relay' + n), 0, 120, 0), { spread: 150 }); return subs('relay' + n, 'dish'); } })),
+      spawn: b => { open('relay' + n); b.ships('lancet', 'dominion', 1 + n, off(posOf('relay' + n), 0, 120, 0), { spread: 150 }); return subs('relay' + n, 'dish'); } }))),
     talk('varro', 'Report to Varro', [
       ['Varro', 'The Meridian is half blind. She is furious. Good.', 'Ships can be furious?'],
       ['Varro', 'Hers can. Eat something. You have the look.', 'What look?'],
@@ -309,7 +375,20 @@ const STORY = [
     step('Break the Meridian codes out of the Court terminal', { cp: true, hot: true,
       marker: () => ({ zone: 'city', pos: terminalPos(), label: 'Terminal' }),
       start: (s, b) => {
-        s.d.h = b.interact({ zone: 'city', pos: terminalPos(), label: 'Copy the access codes', r: 3, f: () => { s.d.h.remove(); audio.sfx('heat'); G.api.addHeat(3); G.api.radio('Dominion', 'Court terminal breach. All units converge.'); s.done = true; } });
+        s.d.h = b.interact({ zone: 'city', pos: terminalPos(), label: 'Copy the access codes', r: 3, f() {
+          const covered = copies() >= 2;
+          const extract = broadcast => {
+            s.d.h.remove(); G.flags.watchAlert = broadcast;
+            G.api.addHeat((broadcast ? 4 : 3) - (covered ? 2 : 0));
+            G.api.radio(broadcast ? 'Lift Nine' : 'Moth', broadcast ?
+              'The maintenance shift heard your warning. We’ll get them out.' : 'Keys received. The night crew still thinks it’s a drill.');
+          };
+          dispatch(s, 'Court registry', covered ? 'Moth • partial cover' : 'Live terminal', 0,
+            'The same clerk marked Lift Nine empty and signed the Meridian night shift aboard. Their families are still waiting. Send a warning with the stolen keys?', [
+              ['Copy the keys in silence.', covered ? '1 heat' : '3 heat', () => extract(false)],
+              ['Warn the night shift.', covered ? '2 heat • help inside' : '4 heat • help inside', () => extract(true)],
+            ]);
+        } });
       },
       tick: (s, b) => {
         if (!s.d.guards && G.zone === 'city' && G.api.playerPos().distanceTo(terminalPos()) < 220)
@@ -334,8 +413,10 @@ const STORY = [
       tick: (s, b) => {
         if (!s.d.foes) {
           if (G.api.dockedAt() !== 'meridian') return false;
-          const r = reactorPos();
-          s.d.foes = b.troops(['trooper', 'trooper', 'bulwark', 'trooper', 'wisp', 'marksman'], 'dominion', around(r, 10, 12).map((p, i) => spot('guard' + (i + 1), p)));
+          const r = reactorPos(), warned = G.flags.watchAlert === true;
+          if (warned) G.api.radio('Night shift', 'We called two guards to the freight lift. The last crew is still by the reactor.');
+          const guards = ['trooper', 'trooper', 'bulwark', 'trooper', 'wisp', 'marksman'];
+          s.d.foes = b.troops(guards, 'dominion', around(r, warned ? 8 : 10, 12).map((p, i) => spot('guard' + (i + 1), p)));
           return false;
         }
         return G.api.playerPos().distanceTo(reactorPos()) < 14;

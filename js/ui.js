@@ -503,7 +503,7 @@ function fade(on, seconds = 0.5) {
 
 // ------------------------------------------------------------- conversation / shop
 let talk = null;
-function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
+function choose({ name, sub: subtitle, text, opts = [], onClose, wide, print }) {
   if (talk) remove(talk);
   const pages = (Array.isArray(text) ? text : [text || '']).map(String);
   let page = 0, n = 0, full = false, raf = 0, last = 0;
@@ -512,6 +512,10 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
   const head = $('header', '', box); $('h2', '', head, name || ''); if (subtitle) $('span', '', head, subtitle);
   button(head, 'Leave', 'btn small', () => s.back());
   const body = $('p', 'say', box); body.tabIndex = -1; body.setAttribute('aria-live', 'off');
+  if (print === 0 || print === 1) {
+    const art = $("img", "dispatch-print", body); art.alt = "";
+    art.src = `./assets/first-watch/${print}.webp`;
+  }
   const seen = $('span', '', body), rest = $('span', 'ghost', body);
   const list = $('div', 'opts', box);
   const next = button(box, 'Next', 'btn next', () => advance());
