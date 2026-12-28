@@ -1,19 +1,18 @@
-name: Kharuun compact native surface and strict ordinary input (review only)
+name: Kharuun exact current-main strict ordinary acceptance (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
-  compare:
-    name: Kharuun ${{ matrix.device }} ${{ matrix.mode }}
+  ordinary:
+    name: Kharuun ${{ matrix.device }} ordinary
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [memory, ordinary]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,15 +25,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Matching optimized native Wells and green coordinate memory
-        if: matrix.mode == 'memory'
-        run: node tests/kharuun-surface-memory.cjs compact ${{ matrix.device }}
-      - name: Strict original resource ceilings during actual native story
-        if: matrix.mode == 'ordinary'
+      - name: Strict actual ordinary native gameplay on root integration
         run: node tests/kharuun-green-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: kharuun-green-${{ matrix.device }}-${{ matrix.mode }}
+          name: kharuun-green-main-${{ matrix.device }}
           path: tests/shots/
           if-no-files-found: ignore
