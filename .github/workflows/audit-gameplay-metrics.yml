@@ -4,6 +4,9 @@ on:
     branches: [audit/gameplay-metrics-browser-173]
 permissions:
   contents: read
+concurrency:
+  group: gameplay-metrics-isolated-browser
+  cancel-in-progress: true
 jobs:
   browser:
     runs-on: ubuntu-24.04
@@ -21,7 +24,7 @@ jobs:
         with:
           node-version: '24'
       - name: Assert exact source equivalence
-        run: git diff --exit-code 09d8e21fb9dccdea04ae3794c38eb3a2dbd4fcda -- js api assets css index.html tests
+        run: git diff --exit-code 6778dd759996acc55f18493428ef7f1f32640932 -- js api assets css index.html tests
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node tests/gameplay-metrics-browser.cjs ${{ matrix.device }}

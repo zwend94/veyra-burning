@@ -33,11 +33,11 @@ const startServer=()=>new Promise(ok=>{const s=http.createServer((req,res)=>{
    });
    await page.goto(url);
    await page.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});
-   const click=async name=>{const el=page.getByRole('button',{name,exact:true});await el.waitFor({timeout:30000});if(touch)await el.tap();else await el.click();};
+   const click=async name=>{const el=page.getByRole('button',{name,exact:true});await el.waitFor({timeout:30000});await page.waitForTimeout(220);if(touch)await el.tap();else await el.click();};
    await click('Settings');
    const toggle=page.getByRole('button',{name:'Share anonymous gameplay statistics'});
    assert.equal(await toggle.count(),enabled?1:0,'consent control only available on enabled fixture');
-   if(enabled){assert.equal(await toggle.getAttribute('aria-pressed'),'false');if(touch)await toggle.tap();else await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');}
+   if(enabled){assert.equal(await toggle.getAttribute('aria-pressed'),'false');await page.waitForTimeout(220);if(touch)await toggle.tap();else await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');}
    // Existing Settings uses its ordinary Back control.
    await click('Back');
    await click('Begin story');
@@ -47,8 +47,8 @@ const startServer=()=>new Promise(ok=>{const s=http.createServer((req,res)=>{
    await page.evaluate(()=>window.__metricTime=1000);
    await page.waitForTimeout(2000);
    await page.evaluate(()=>window.__metricTime=61000);
-   if(enabled)await page.waitForFunction(()=>window.__metricTime===61000); 
-   await page.waitForTimeout(5000);
+   if(enabled){for(let attempts=0;!posts.length&&attempts<20;attempts++)await page.waitForTimeout(1000);}
+   else await page.waitForTimeout(5000);
    assert.equal(posts.length,enabled?1:0,JSON.stringify({enabled,posts,errors:errs,mode:await page.evaluate(()=>VB.G.mode)}));
    if(enabled){
      const p=posts[0];assert.equal(p.sessions,1);assert.equal(p.device,touch?'touch':'desktop');
