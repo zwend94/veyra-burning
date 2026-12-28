@@ -5,6 +5,7 @@ import * as R from './rpg.js';
 import * as B from './inventory.js';
 import * as E from './economy.js';
 import { merchant, stockedSomewhere } from './merchants.js';
+import { atLeast } from './relations.js';
 
 export const RESTOCK = 900; // seconds of play (flags.econ.clock)
 export const STASH_CAP = 160;
@@ -89,7 +90,10 @@ function arcFactor(m) {
   if (k.end === 'accord' && m.faction === 'traders') f *= .93;
   return f;
 }
-const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1) * arcFactor(m)
+// People and places outside the four factions add their own terms here: each hook gets the merchant and returns a factor (bonds.js, local-work.js)
+export const priceHooks = [];
+const localTerms = m => Math.max(.85, Math.min(1.15, priceHooks.reduce((f, h) => f * (h(m) || 1), 1)));
+const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1) * arcFactor(m) * localTerms(m)
   * (hostileTo(m) && essential(m) ? 1.25 : 1)
   * (rankIn('traders') >= 3 ? .92 : rankIn('traders') >= 2 ? .95 : 1);
 const gearAsk = (m, item) => R.buyPrice(item, Math.max(.72, factor(m)));
@@ -121,6 +125,7 @@ function locked(m, c) {
   if (c.freed && !freed(m)) return 'Once this district is free';
   if (c.story && !(G.story >= c.story)) return 'Not yet';
   if (c.rep && !standing(c.rep)) return `Needs standing ${c.rep[1]} with the ${c.rep[0]}`;
+  if (c.bond && !atLeast(c.bond[0], c.bond[1])) return `Kept back for friends of ${c.bond[2]}`;
   if (c.member && rankIn(c.member[0]) < c.member[1]) return `For ${c.member[0]} members of rank ${c.member[1]}`;
   return '';
 }
