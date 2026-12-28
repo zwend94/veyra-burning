@@ -24,7 +24,7 @@ import { placeAssets } from './asset-places.js';
 import { KHARUUN_PLACES } from './khdressing.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
-import { populate } from './crowd.js';
+import { populate,linkNodes } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
@@ -75,6 +75,9 @@ export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
 
 function chart() {
   const places = [['ashwater', 'Ashwater', 'The spaceport, the well and the people.', SITES.well], ['wreck', 'The Broken Back', 'A hauler that came down in two pieces.', SITES.wreck], ['mast', 'Condenser Mast', 'A water tower with a Dominion meter on it.', SITES.mast], ['needle', 'The Needle', 'A rock spire with a listening dish.', SITES.needle], ['wells', 'Verdant Wells', 'Terraces, flumes and a steward who counts every drop.', SITES.wells], ['tap', 'The North Weir', 'The end of the north canal, where the water goes missing.', SITES.tap], ['reach','Forgotten Reach','The Wind Ledger and its ancient stone courts.', REACH.square], ...FRONTIER.map(r=>[r.id,r.name,r.blurb,r.square])].map(([id, name, blurb, q]) => { const y = height(q.x, q.z); return { id, name, x: q.x, z: q.z, y, layer: 'surface', blurb, kind: 'place', p: V3(q.x, y, q.z) }; });
+  const ir=FRONTIER.find(r=>r.id==='irongrave'),x=ir.x-24,z=ir.z+40,y=height(x,z);places.push({id:'irongrave-reclamation',name:'Public Reclamation Hall',blurb:'The yard stores sorted fittings for public maintenance.',x,y,z,layer:'surface',kind:'place',noTaxi:true,p:V3(x,y,z)});
+  const gl=FRONTIER.find(r=>r.id==='glass'),gx=gl.x+42,gz=gl.z+39,gy=height(gx,gz);places.push({id:'glass-sorting-shelter',name:'Salvage Sorting Shelter',blurb:'Returned fragments are sorted and recorded before collection.',x:gx,y:gy,z:gz,layer:'surface',kind:'place',noTaxi:true,p:V3(gx,gy,gz)});
+  const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
   places.push(...tierGroundMap());
@@ -127,12 +130,14 @@ export function ensureBuilt() {
   removeFloor = setFloor('kharuun', height);
   models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
   act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
+  for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
   const F = G.flags.kharuun ||= { step: 0 };
   tierGroundDealer=createTierGroundDealer();tierGroundDealer.update();
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
 }
 export function teardown() {
   if (!built) return; built = false;
+  for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];}
   tierGroundDealer?.dispose();tierGroundDealer=null;
   removeBoxes(); removeFloor(); models?.dispose(); models = null;
   story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
