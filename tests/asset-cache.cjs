@@ -1,14 +1,14 @@
 // Real Chromium service worker / exact manifest models; counts actual server
 // requests rather than assuming a cache hit from a successful render.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),records=JSON.parse(fs.readFileSync(path.join(root,'assets/manifest.json'))).assets;
 const model=records.find(a=>a.id==='witness-terminal'),body=fs.readFileSync(path.join(root,model.path));
 const layout=process.argv[2]||'desktop',phone=layout==='phone';
-let requests=0,bad=false;const server=http.createServer((req,res)=>{
+let requests=0,bad=false,served=body;const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/probe.html'){res.writeHead(200,{'content-type':'text/html'});return res.end('<!doctype html><body></body>');}
   const f=path.join(root,url.pathname);
-  if(url.pathname==='/'+model.path){requests++;const bytes=Buffer.from(body);if(bad)bytes[bytes.length-1]^=1;res.writeHead(200,{'content-type':'model/gltf-binary','cache-control':'no-store'});return res.end(bytes);}
+  if(url.pathname==='/'+model.path){requests++;const bytes=Buffer.from(served);if(bad)bytes[bytes.length-1]^=1;res.writeHead(200,{'content-type':'model/gltf-binary','cache-control':'no-store'});return res.end(bytes);}
   try{const bytes=fs.readFileSync(f);res.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'application/octet-stream','cache-control':'no-store'});res.end(bytes);}catch{res.writeHead(404);res.end();}
 });
 (async()=>{
@@ -49,6 +49,17 @@ let requests=0,bad=false;const server=http.createServer((req,res)=>{
   // Upgrade from a prior service worker that cached the unversioned URL.
   await p.evaluate(async href=>{const c=await caches.open('veyra-glb-sha256-v1'),r=await c.match(href),old=await caches.open('veyra-v1');await old.put(href.split('?')[0],r);await c.delete(href);},href);
   await context.setOffline(true);assert.equal(await fetchModel('default'),200,'verified legacy offline bytes promoted');await context.setOffline(false);assert.equal(requests,4);
+  // Keep an open previous release's exact hash usable offline after updating.
+  served=Buffer.from(body);served[served.length-1]^=2;
+  const updated=href.split('?')[0]+'?sha256='+createHash('sha256').update(served).digest('hex');
+  const requestURL=url=>p.evaluate(async url=>(await fetch(url)).status,url);
+  assert.equal(await requestURL(updated),200);assert.equal(requests,5);
+  await context.setOffline(true);assert.equal(await requestURL(href),200);assert.equal(await requestURL(updated),200);await context.setOffline(false);
+  assert.equal(requests,5);
+  // Warming an initial pre-control resource uses a verified versioned cache.
+  await p.evaluate(async url=>{await (await caches.open('veyra-glb-sha256-v1')).delete(url);navigator.serviceWorker.controller.postMessage({keep:[url]});},updated);
+  await p.waitForFunction(async url=>!!await (await caches.open('veyra-glb-sha256-v1')).match(url),updated);
+  assert.equal(requests,6);assert.equal(await requestURL(updated),200);assert.equal(requests,6);
   assert.equal(errors.length,0);
   console.log(JSON.stringify({layout,first,second,firstNetworkRequests:1,repeatNetworkRequests:0,offlineAndCorruptRecovery:true,requests}));
  }finally{await browser?.close();server.close();}

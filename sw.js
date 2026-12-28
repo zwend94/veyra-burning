@@ -30,9 +30,21 @@ self.addEventListener('fetch', (e) => {
 // The page sends the files it loaded before this worker took control, so offline play works after a single visit
 self.addEventListener('message', (e) => {
   if (!Array.isArray(e.data?.keep)) return;
+  let warm=Promise.resolve(),warmCount=0;
   e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(e.data.keep.map(async (u) => {
     const url = new URL(u, self.location.href);
-    if (url.origin === self.location.origin && !MONITOR_CONFIG.test(url.pathname) && !GLB_PATH.test(url.pathname) && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
+    if(url.origin!==self.location.origin||MONITOR_CONFIG.test(url.pathname))return;
+    if(GLB_PATH.test(url.pathname)){
+      // Pre-control resource entries are warmed through the same exact digest
+      // gate; the ordinary legacy cache never receives unchecked new GLBs.
+      const version=url.search.match(GLB_QUERY);
+      if(version&&warmCount++<GLB_MAX){
+        warm=warm.then(()=>versionedGLB(new Request(url.href),url,version[1])).catch(()=>{});
+        await warm;
+      }
+      return;
+    }
+    if(!(await cache.match(url.href)))await cache.add(url.href).catch(()=>{});
   }))));
 });
 
@@ -104,10 +116,12 @@ async function versionedGLB(req,url,hash){
   if(cache&&req.cache!=='no-store'){
     const copy=res.clone();
     const write=glbWrites.then(async()=>{
-      // One version per pathname, bounded FIFO (at most 64 MiB of model bytes).
+      // Keep the current and one prior verified version per pathname, bounded
+      // FIFO overall (at most 64 MiB of model bytes), for open older tabs.
       // Remove obsolete versions only after a new version is verified.
       const keys=await cache.keys();
-      for(const key of keys)if(new URL(key.url).pathname===url.pathname&&key.url!==url.href)await cache.delete(key);
+      const same=keys.filter(k=>new URL(k.url).pathname===url.pathname&&k.url!==url.href);
+      for(const key of same.slice(0,Math.max(0,same.length-1)))await cache.delete(key);
       const remaining=await cache.keys();
       const others=remaining.filter(k=>k.url!==url.href);
       for(const key of others.slice(0,Math.max(0,others.length-GLB_MAX+1)))await cache.delete(key);
