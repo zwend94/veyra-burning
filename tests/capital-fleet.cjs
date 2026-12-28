@@ -18,9 +18,11 @@ require('./lib.cjs').run(async p=>{
   },[goal,re]);
   await p.evaluate(()=>{
     const {G}=VB;G.story=99;G.flags.orbit=1;G.flags.flown=1;G.credits=200000;VB.missions.start();
-    G.quality=0;VB.remake();VB.spawnAt('cinder','space');
+    VB.spawnAt('cinder','space');
   });
   await run(.5);
+  const quality=await p.evaluate(()=>VB.G.quality);p.ok(quality===(touch?0:2),'device default quality maintained for owned berth');
+  const measure=async scene=>{const m=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return {draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});const limits=touch?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};p.ok(Object.keys(limits).every(k=>m[k]!=null&&m[k]<=limits[k]),'native capital resource ceiling '+scene+' '+JSON.stringify(m));};
   const terminal=await p.evaluate(()=>VB.G.api.terminalAt('cinder').toArray());
   p.ok(await walk(terminal,'Open the hangar'),'walked to Cinder hangar');
   await act();p.ok(await p.locator('.sheeted h2').textContent()==='Hangar','hangar opened from Act');
@@ -42,17 +44,17 @@ require('./lib.cjs').run(async p=>{
   });
   await run(.18);
   p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&!VB.G.skip&&/Dock at Sentinel/.test(B.prompt())),'chart skip arrived at actual owned dock approach');
-  await p.shot(tag+'-exterior');
+  await p.shot(tag+'-exterior');await measure('exterior');
   await act();await run(7);
   p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'Act docking computer landed and disembarked on own corvette');
-  await p.shot(tag+'-hangar');
+  await p.shot(tag+'-hangar');await measure('hangar');
   const points=await p.evaluate(()=>{const p=VB.caps['owned-capital-berth'].pos;return [[0,0,15],[0,0,-5],[0,0,-30],[0,0,-48],[-9.2,0,-65]].map(a=>[p.x+a[0],p.y+a[1],p.z+a[2]]);});
   for(const point of points)p.ok(await walk(point),'walked connected deck point '+point.join(','));
   p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'),'bridge remains in owned facility');
-  await p.shot(tag+'-bridge');
+  await p.shot(tag+'-bridge');await measure('bridge');
   await p.evaluate(()=>VB.G.api.save());await p.reload();
   await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
-  const continueButton=p.getByRole('button',{name:/continue/i}).first();await continueButton.click();await pause(350);await run(.5);
+  const continueButton=p.getByRole('button',{name:/continue/i}).first();await(touch?continueButton.tap():continueButton.click());await pause(350);await run(.5);
   const loaded=await p.evaluate(()=>({mode:VB.G.mode,dock:VB.G.api.dockedAt(),credit:VB.G.credits,capital:VB.G.flags.capitalFleet?.active,count:VB.G.vehicles.filter(v=>v.owned).length}));
   p.ok(loaded.mode==='foot'&&loaded.dock==='owned-capital-berth'&&loaded.credit===50000&&loaded.capital==='sentinel'&&loaded.count===1,'Continue restores the private berth and one small craft '+JSON.stringify(loaded));
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
