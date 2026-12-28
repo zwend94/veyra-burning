@@ -30,7 +30,7 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 | 10B | Chandra: civic regions, orbit and independent campaign | M/T three-act civic campaign, #94 academy/Parallax/Commonwater; polished native assets, regional depth and natural acceptance remain. #114 pending. [Chandra](docs/CHANDRA.md) |
 | 10C | Habes: royal regions, orbit and independent campaign | M/T royal charter and five-region slice, orbital destinations and optional political/relationship content; full inhabited royal civilization and acceptance remain. #114 pending. [Habes](docs/HABES.md) |
 | 11 | Remaining core gameplay and advanced metropolitan features | M partial, I/P ongoing. Reuse current systems horizontally and integrate existing production-approved assets; Zenith is the permanent compatibility hub. No duplicate engines or speculative unfinished mechanics. |
-| 12 | The Convergence (first campaign after the tutorial, by owner override 2026-12-28) | I on draft PR #254, not merged; awaiting owner review and acceptance ([status](docs/CONVERGENCE.md#status-and-evidence)). [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only) |
+| 12 | The Convergence (first campaign after the tutorial, by owner override 2026-12-28) | Merged to main via #254 on 2026-12-28; awaiting owner review and acceptance ([status](docs/CONVERGENCE.md#status-and-evidence)). [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only) |
 | 13 | Commercial polish, performance, accessibility, release verification | In progress. Exact mandatory natural gameplay test failure blocks current combined candidate; physical-device acceptance, visual parity, Sentry production receipt and CI/CD required-check enforcement remain. [Commercial strategy](docs/COMMERCIAL_STRATEGY.md), [QA](QA_REPORT.md) |
 
 ## Parallel support tracks
@@ -47,7 +47,7 @@ The full prior roadmap is retained in [ROADMAP_REQUIREMENTS.md](docs/ROADMAP_REQ
 
 ### Owner release acceptance correction (2026-12-27 16:44 CST)
 
-SwiftShader absolute FPS/frame time is diagnostic, not an independent commercial release blocker. Deterministic behavior, crashes, memory/resource limits, gameplay, mission/save/navigation and functional input/state progression remain mandatory; actual accelerated desktop/mobile play is separately evidenced. The original live rate tests and historic failures remain intact. See [browser verification](docs/BROWSER_VERIFICATION.md#owner-acceptance-policy-2026-12-27-1644-cst).
+SwiftShader absolute FPS/frame time is diagnostic, not an independent commercial release blocker. Deterministic behavior, crashes, memory/resource limits, gameplay, mission/save/navigation and functional input/state progression remain mandatory; actual accelerated desktop/mobile play is separately evidenced. The original live rate tests and historic failures remain intact. See [browser verification](docs/BROWSER_VERIFICATION.md#owner-acceptance-policy-updated-2026-12-27-2333-cst).
 
 **Dec 27 integration checkpoint:** #115 performance and #132 existing civilian depth prepared together with #108 main-only CI/CD; exact combined QA pending. Scope remains existing worlds and current roadmap; comprehensive architecture/remediation scheduled later by owner. #135 external selective asset intake and #134 player-intelligence UX merged in `ef98fcf` main; deployment independent.
 

@@ -244,6 +244,15 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .map .filters.types { flex: 1 1 100%; overflow-x: auto; min-width: 0; }
 .map .filters.types .btn { flex: none; }
 .map .filters.types[hidden] { display: none; }
+.map .filters.planets { flex: 1 1 100%; overflow-x: auto; min-width: 0; }
+.map .filters.planets .btn { flex: none; }
+.map .filters.planets .btn.me { box-shadow: inset 0 -3px 0 var(--noir-navigation); }
+.map .filters.planets[hidden] { display: none; }
+.map .viewing { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 14px; color: var(--noir-muted); }
+.map .viewing[hidden] { display: none; }
+.map .viewing .you { font: 700 12px var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--noir-background); background: var(--noir-highlight); padding: 1px 8px; border-radius: 9px; flex: none; }
+.map .viewing strong { color: var(--noir-text); font-size: 17px; flex: none; }
+.map .viewing .btn { margin-left: auto; }
 .map .stage { position: relative; min-height: 0; overflow: hidden; clip-path: var(--cut); }
 .chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 .chart:active { cursor: grabbing; }

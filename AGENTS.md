@@ -17,7 +17,15 @@ Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) 
 - Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
 - Inspect CI results asynchronously, and investigate failures before integration.
 - Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
-- Never merge to main autonomously. Merges require explicit approval from the user.
+- Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
+
+## Documentation rules
+
+- One authoritative source per subject, routed by the [documentation index](docs/DOCUMENTATION_INDEX.md). Update that document in place; do not create amendments, a second roadmap or session reports.
+- Historical records (superseded handoffs, reconciliations, per-PR evidence) go to `docs/archive/` or stay in Git history. Archives are evidence, not instructions.
+- A new authoritative document needs a justification in its PR body and an index entry in the same change.
+- Handoffs are compact and current: one live handoff per workstream, not a growing status log.
+- Before merging a documentation change, run `node tools/check-doc-links.cjs BASE HEAD`. Check heading anchors by hand when a link targets a section, because the checker does not verify anchors.
 
 ## Mandatory plugin-first workflow
 
