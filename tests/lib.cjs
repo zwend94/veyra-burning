@@ -39,6 +39,13 @@ exports.open = async (o = {}) => {
   }
   p.sim = (s, dt = 1 / 60) => p.evaluate(([s, dt]) => { for (let i = 0, n = Math.round(s / dt); i < n; i++) VB.step(dt); }, [s, dt]);
   p.shot = async n => { await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); };
+  // Recovery/transition fixtures stop RAF. A draw immediately after spawn can
+  // otherwise use the previous camera/HUD, or capture an opaque fade. This
+  // explicit capture helper does not alter production transitions or inputs.
+  p.settleScene = async () => {
+    await p.waitForFunction(() => !VB.G.crossing && Number(getComputedStyle(document.querySelector('.fade')).opacity)<.02, null, {polling:50,timeout:8000});
+    if(!o.live)await p.sim(.35);
+  };
   p.skipStory = async () => {
     await p.getByRole('button', { name:'Skip briefing', exact:true }).waitFor({timeout:15000});
     await p.waitForTimeout(220);
