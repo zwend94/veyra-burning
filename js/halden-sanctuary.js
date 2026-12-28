@@ -1,6 +1,7 @@
 // The Listening Court: physically attached public Listener learning court.
 // Existing collision, animated named rigs, dialogue, map and asset leases.
 import {G,THREE,Kit,V3,sign} from './core.js';
+import {dressListeningCourt} from './listening-court-art.js';
 import {addProvider,roots} from './world.js';
 import {placedBoxes,placeAssets} from './asset-places.js';
 import {addNamed} from './crowd.js';
@@ -26,8 +27,9 @@ export function buildSanctuaryGeometry(){
  for(const x of [225,239])for(const z of [12,25])strip(x,9,z,.35,3,.4,teal,1.2);
  for(const x of [230,234])strip(x,.035,34,.12,.04,10,teal,1.1);
  for(const x of [201,271])for(const z of [12,34])solid(x-1.4,0,z-.5,x+1.4,.65,z+.5,dark);
- group.add(k.build({cast:false,receive:true,staticBuffers:true}));
- const title=sign('THE LISTENING COURT',13,'#b8eee0',{ratio:5});title.position.set(232,5.3,29);group.add(title);
+ dressListeningCourt(k,boxes);
+ group.add(k.build({compact:true,cast:false,receive:true,staticBuffers:true}));
+ const title=sign('THE LISTENING COURT',6.6,'#b8eee0',{ratio:5});title.position.set(232,6.6,29.06);group.add(title);
  const fallbacks=[];for(const row of SANCTUARY_MODELS){const local=placedBoxes(row.boxes,[row.at[0],row.y,row.at[1]],0);boxes.push(...local);const f=new Kit();for(const b of local)f.box((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2,b.x1-b.x0,b.y1-b.y0,b.z1-b.z0,b.y1-b.y0>8?stone:dark,{flat:true});const mesh=f.build({cast:false,receive:true,staticBuffers:true});group.add(mesh);fallbacks.push({row,mesh});}
  return {group,boxes,fallbacks};
 }

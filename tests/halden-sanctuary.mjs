@@ -4,8 +4,24 @@ import {readFile} from 'node:fs/promises';
 import {imp} from './node-dom.mjs';
 const P=await imp('halden-sanctuary-plan.js'),{buildSanctuaryGeometry}=await imp('halden-sanctuary.js'),{buildDistrict,DISTRICTS}=await imp('districts.js'),{chunk}=await imp('city.js'),{THREE}=await imp('core.js'),{createAssetLibrary}=await imp('asset-library.js'),{placeAssets}=await imp('asset-places.js');
 const original=buildDistrict(DISTRICTS[0],{surfaceRoads:false}),halden=buildDistrict(DISTRICTS[0],{surfaceRoads:true}),court=buildSanctuaryGeometry();
+const shell=court.group.children[0].children;
+assert.equal(shell.length,2,'art stays in original lit and emissive batches');
+const triangles=shell.reduce((n,m)=>n+m.geometry.index.count/3,0);
+const buffers=shell.reduce((n,m)=>n+m.geometry.index.array.byteLength+Object.values(m.geometry.attributes).reduce((b,a)=>b+a.array.byteLength,0),0);
+assert.ok(triangles<=22000&&buffers<=1024*1024,'court shell stays within 22k triangles and 1 MiB');
+console.log('Court shell',triangles,'triangles',buffers,'bytes');
 const hit=(boxes,x,z,r=.45)=>boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<1.85&&b.y1>.25);
 assert.ok(hit(original.boxes,232,40,.5),'original surveyed north barrier');assert.ok(!hit(halden.boxes,232,40,.5),'new gate is an actual rail opening');assert.ok(hit(halden.boxes,220,40,.5),'neighboring rail preserved');
+assert.ok(hit(court.boxes,222.96,25.52,.15),'west wall lamp has a solid return');
+// Sweep across the plane of each doorway. Inside the nave two existing
+// columns flank the side routes, so walk around them on either side.
+for(const s of [-1,1]){
+  for(let i=-26;i<=26;i++){
+    assert.ok(!hit(court.boxes,232+i/10,19+s*9),'front and rear width');
+    assert.ok(!hit(court.boxes,232+s*8,19+i/10),'side door width');
+  }
+  for(const z of [17,21])for(let d=0;d<=10;d+=.1)assert.ok(!hit(court.boxes,232+s*d,z),'walk past side columns');
+}
 const world=[...halden.boxes,...court.boxes];assert.equal(chunk(0,0).boxes.length,0,'existing reserved Halden cell');
 const points=[[232,88],[232,43.5],[232,31],[207,31],[207,30.9],[232,30.5],[232,8],[236,7.1],[244,7],[246,12],[250,11.1],[246,13],[245,30],[245,34]];
 for(let i=1;i<points.length;i++){const [a,z]=points[i-1],[b,d]=points[i];for(let t=0;t<=1;t+=.01){const x=a+(b-a)*t,y=z+(d-z)*t;assert.ok(!hit(world,x,y),`route collision ${i} at ${x.toFixed(2)},${y.toFixed(2)}`);assert.ok(world.some(q=>x>q.x0&&x<q.x1&&y>q.z0&&y<q.z1&&Math.abs(q.y1)<.001)||Math.abs(y-40)<.01,`route lacks ground ${x},${y}`);}}
