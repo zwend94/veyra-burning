@@ -11,6 +11,14 @@ Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIF
 
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
 
+## Verification and integration
+
+- Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
+- Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
+- Inspect CI results asynchronously, and investigate failures before integration.
+- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
+
 ## Documentation rules
 
 - One authoritative source per subject, routed by the [documentation index](docs/DOCUMENTATION_INDEX.md). Update that document in place; do not create amendments, a second roadmap or session reports.
