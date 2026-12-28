@@ -271,3 +271,8 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+wildlifeRow.replace('300'
 const fauna=plan(['js/planetary-wildlife.js','js/wildlife.js','tools/build-wildlife-assets.mjs']);
 assert.equal(fauna.risk,'targeted');
 assert.ok(fauna.browser.includes('planetary-wildlife-')&&fauna.deterministic.includes('node-planetary-wildlife'));
+
+const rhythmRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-wildlife-rhythms'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow.replace('300','30')));
+assert.ok(plan(['tests/wildlife-rhythms.mjs']).deterministic.includes('node-wildlife-rhythms'));

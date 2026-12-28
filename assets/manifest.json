@@ -5707,6 +5707,188 @@
       "status": "Native source consumer; rendered acceptance pending"
     },
     {
+      "id": "fauna-duneraker",
+      "path": "assets/environments/fauna-duneraker.glb",
+      "format": "glb",
+      "title": "Dune raker",
+      "family": "wildlife",
+      "facing": "+Z",
+      "use": "Native kharuun Southwest Ashwater dry dunes encounter, articulated motion and creature codex observation; js/planetary-wildlife.js.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-wildlife-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-habitat-rhythms/tools/build-wildlife-assets.mjs",
+      "bytes": 43960,
+      "sha256": "5c1971f43642dab9bf4549097badc4f5a17f7acd7a341e4acc3b0add0d5144ff",
+      "triangles": 1496,
+      "draws": 7,
+      "dimensionsM": [
+        1.475,
+        1.83,
+        3.624
+      ],
+      "boundsM": [
+        [
+          -0.737,
+          -0.056,
+          -2.001
+        ],
+        [
+          0.737,
+          1.775,
+          1.623
+        ]
+      ],
+      "animations": [
+        "Walk",
+        "Idle",
+        "Alert"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity activation, at most 3 leases; reduced-rate animation at distance",
+      "optimization": "Original organic lofts, indexed smooth normals, 16-bit vertex colour, articulated rigid parts, no texture allocation.",
+      "status": "Native source consumer; rendered acceptance pending"
+    },
+    {
+      "id": "fauna-terracesieve",
+      "path": "assets/environments/fauna-terracesieve.glb",
+      "format": "glb",
+      "title": "Terrace sieve",
+      "family": "wildlife",
+      "facing": "+Z",
+      "use": "Native habes Southern garden hillside encounter, articulated motion and creature codex observation; js/planetary-wildlife.js.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-wildlife-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-habitat-rhythms/tools/build-wildlife-assets.mjs",
+      "bytes": 43240,
+      "sha256": "3c4a223488e997dd3516bba84982ca9099eed62eabd7d780bda8e850811c0f7e",
+      "triangles": 1500,
+      "draws": 6,
+      "dimensionsM": [
+        3.301,
+        0.5,
+        2.456
+      ],
+      "boundsM": [
+        [
+          -1.65,
+          -0.19,
+          -1.36
+        ],
+        [
+          1.65,
+          0.31,
+          1.096
+        ]
+      ],
+      "animations": [
+        "Fly",
+        "Idle"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity activation, at most 3 leases; reduced-rate animation at distance",
+      "optimization": "Original organic lofts, indexed smooth normals, 16-bit vertex colour, articulated rigid parts, no texture allocation.",
+      "status": "Native source consumer; rendered acceptance pending"
+    },
+    {
+      "id": "fauna-reefcomb",
+      "path": "assets/environments/fauna-reefcomb.glb",
+      "format": "glb",
+      "title": "Reef comb",
+      "family": "wildlife",
+      "facing": "+Z",
+      "use": "Native elyndra Shattered eastern reef shelf encounter, articulated motion and creature codex observation; js/planetary-wildlife.js.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-wildlife-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-habitat-rhythms/tools/build-wildlife-assets.mjs",
+      "bytes": 44372,
+      "sha256": "aa46bfd8fdc95d908ef499d7b7a9d35e275a55a6f436da7ce14f59f27508f146",
+      "triangles": 1648,
+      "draws": 5,
+      "dimensionsM": [
+        3.147,
+        2.148,
+        3.769
+      ],
+      "boundsM": [
+        [
+          -1.573,
+          -0.57,
+          -2.462
+        ],
+        [
+          1.573,
+          1.578,
+          1.307
+        ]
+      ],
+      "animations": [
+        "Swim",
+        "Idle"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity activation, at most 3 leases; reduced-rate animation at distance",
+      "optimization": "Original organic lofts, indexed smooth normals, 16-bit vertex colour, articulated rigid parts, no texture allocation.",
+      "status": "Native source consumer; rendered acceptance pending"
+    },
+    {
+      "id": "fauna-mineralcrawler",
+      "path": "assets/environments/fauna-mineralcrawler.glb",
+      "format": "glb",
+      "title": "Mineral shell crawler",
+      "family": "wildlife",
+      "facing": "+Z",
+      "use": "Native chandra Western Fold mineral woodland encounter, articulated motion and creature codex observation; js/planetary-wildlife.js.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-wildlife-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-habitat-rhythms/tools/build-wildlife-assets.mjs",
+      "bytes": 54992,
+      "sha256": "caf0f6687e62cdadd7bb18a07ec8f48456cc6b53d927ec5bfc8701d72251b6bd",
+      "triangles": 1992,
+      "draws": 7,
+      "dimensionsM": [
+        2.396,
+        1.225,
+        2.684
+      ],
+      "boundsM": [
+        [
+          -1.199,
+          -0.005,
+          -1.306
+        ],
+        [
+          1.197,
+          1.22,
+          1.377
+        ]
+      ],
+      "animations": [
+        "Walk",
+        "Idle",
+        "Alert"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity activation, at most 3 leases; reduced-rate animation at distance",
+      "optimization": "Original organic lofts, indexed smooth normals, 16-bit vertex colour, articulated rigid parts, no texture allocation.",
+      "status": "Native source consumer; rendered acceptance pending"
+    },
+    {
       "id": "zenith-retail-counter",
       "path": "assets/interiors/zenith-retail-counter.glb",
       "format": "glb",

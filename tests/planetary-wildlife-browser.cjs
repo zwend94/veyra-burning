@@ -3,13 +3,14 @@
 // wilderness approach to avoid redoing full interplanetary travel; no wildlife
 // state, position, score, save, handle or reward is directly manufactured.
 const path=require('node:path'),assert=require('node:assert/strict');
-const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
+const phone=process.argv.includes('phone'),expansion=process.argv.includes('expansion'),tag=(phone?'phone':'desktop')+(expansion?'-expansion':'');
 const {run}=require('./lib.cjs');
 run(async p=>{
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
  const settle=()=>p.sim(.2,1/30),wait=ms=>p.waitForTimeout(ms);
- const species=await p.evaluate(()=>import('/js/planetary-wildlife-data.js').then(m=>m.SPECIES));
- const worlds={saltback:'ashwater',sedgecrest:'aureate-terrace',veilgrazer:'silverfall',ribbonkite:'tessivar-quay',glasswake:'shattered-coast',cinderfunnel:'silent-basin',slatehopper:'chandra-orchard',ambergait:'chandra-orchard'};
+ const species=await p.evaluate(exp=>import('/js/planetary-wildlife-data.js').then(m=>m.SPECIES.filter(s=>exp!==m.ORIGINAL_SPECIES_IDS.includes(s.id))),expansion),expected=expansion?4:8;
+ assert.equal(species.length,expected);
+ const worlds={saltback:'ashwater',sedgecrest:'aureate-terrace',veilgrazer:'silverfall',ribbonkite:'tessivar-quay',glasswake:'shattered-coast',cinderfunnel:'silent-basin',slatehopper:'chandra-orchard',ambergait:'chandra-orchard',duneraker:'ashwater',terracesieve:'quiet-isle',reefcomb:'shattered-coast',mineralcrawler:'chandra-orchard'};
  const status=()=>p.evaluate(()=>import('/js/planetary-wildlife.js').then(m=>m.planetaryWildlifeStatus()));
  const score=()=>p.evaluate(async()=>{const J=await import('/js/journal.js');return {observed:J.journalState().codex.filter(x=>x.startsWith('fauna-')),xp:VB.G.rpg.stats['xp.wildlife']||0,count:J.journalState().stats.wildlifeObservations||0};});
  const cdp=await p.context().newCDPSession(p);
@@ -26,7 +27,7 @@ run(async p=>{
    const valid=(x,z)=>{const h=terrain(x,z);return Number.isFinite(h)&&(!(s.zone==='elyndra'||s.zone==='chandra')||h>0)&&!W.solid(x,h+.9,z,.55,.9).length&&Math.max(Math.abs(terrain(x+1,z)-terrain(x-1,z)),Math.abs(terrain(x,z+1)-terrain(x,z-1)))<.8;};
    let options=[];
    for(let i=0;i<32;i++){
-    const a=i*Math.PI/16,outer=s.id==='glasswake'?47:36,inner=s.id==='glasswake'?36:11;
+    const a=i*Math.PI/16,outer=s.locomotion==='swim'?47:36,inner=s.locomotion==='swim'?36:11;
     const samples=Array.from({length:Math.ceil(outer-inner)+1},(_,j)=>{const r=inner+j*(outer-inner)/Math.ceil(outer-inner);return [s.center[0]+Math.cos(a)*r,s.center[1]+Math.sin(a)*r];});
     if(!samples.every(([x,z])=>valid(x,z)))continue;
     const [g,b]=samples[0],[x,z]=samples.at(-1),targetY=s.locomotion==='fly'?Math.max(0,terrain(...s.center))+5:s.locomotion==='swim'?.3:terrain(...s.center)+s.body[1]*s.scale*.65;
@@ -51,7 +52,7 @@ run(async p=>{
   p.ok(move.success&&move.distance>5,s.id+' ordinary traversal to observation path '+JSON.stringify(move));assert.ok(move.success);
   // Touch uses the visible control for observation; also exercise actual touch
   // thumbstick moving within the first natural habitat (then settle normally).
-  if(phone&&s.id==='saltback'){
+  if(phone&&s.id===species[0].id){
    const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-28}]});await p.sim(.35);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
    p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.12,old),'ordinary mobile touch movement in native habitat');
@@ -78,13 +79,13 @@ run(async p=>{
   await heap(s.id+'-departed');
  }
  await cdp.detach();
- const entire=await score();p.ok(entire.observed.length===prior.observed.length+8&&entire.count===prior.count+8,'all eight native observations, no new city creatures');
+ const entire=await score();p.ok(entire.observed.length===prior.observed.length+expected&&entire.count===prior.count+expected&&entire.xp-prior.xp===(expansion?58:106),'all expected native observations, no new city creatures');
  // Inspect actual written slot then use actual normal Continue reload, not a
  // constructed upgrade sample. Every native discovery must survive.
  const persisted=await p.evaluate(()=>JSON.parse(localStorage.getItem('veyra-burning-2-slot1'))?.rpgx?.journal?.codex?.filter(x=>x.startsWith('fauna-')));
- p.ok(persisted?.length===8,'all eight written to existing save slot');
+ p.ok(persisted?.length===expected,'all native observations written to existing save slot');
  await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await wait(220);
  const next=p.getByRole('button',{name:'Continue',exact:true});if(phone)await next.tap();else await next.click();
  await p.waitForFunction(()=>VB.G.mode==='foot',null,{timeout:10000,polling:100});
- const restored=await score();p.ok(restored.observed.length===8&&restored.xp===entire.xp&&restored.count===entire.count,'actual Continue restores all wildlife journal and XP');
+ const restored=await score();p.ok(restored.observed.length===expected&&restored.xp===entire.xp&&restored.count===entire.count,'actual Continue restores all wildlife journal and XP');
 },{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1);});
