@@ -48,6 +48,18 @@ require('./lib.cjs').run(async p=>{
   await act();await run(7);
   p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'Act docking computer landed and disembarked on own corvette');
   await p.shot(tag+'-hangar');await measure('hangar');
+  if(touch){
+    // Actual touchscreen joystick events: move a short safe distance within the
+    // hangar, then release. The route pilot remains useful for longer corridors.
+    const box=await p.locator('#tl-stick').boundingBox(),cx=box.x+box.width*.5,cy=box.y+box.height*.55;
+    const before=await p.evaluate(()=>VB.P.pos.toArray());const cdp=await p.context().newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx,y:cy-55}]});
+    await run(.8);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+    const moved=await p.evaluate(before=>Math.hypot(VB.P.pos.x-before[0],VB.P.pos.z-before[2]),before);
+    p.ok(moved>.5&&moved<12,'native phone joystick walks in the owned hangar: '+moved.toFixed(2)+' m');
+    await run(.3);
+  }
   const points=await p.evaluate(()=>{const p=VB.caps['owned-capital-berth'].pos;return [[0,0,15],[0,0,-5],[0,0,-30],[0,0,-48],[-9.2,0,-65]].map(a=>[p.x+a[0],p.y+a[1],p.z+a[2]]);});
   for(const point of points)p.ok(await walk(point),'walked connected deck point '+point.join(','));
   p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'),'bridge remains in owned facility');
