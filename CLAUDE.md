@@ -19,6 +19,14 @@ Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, 
 
 Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitted agents, ownership, model selection, testing tiers and session continuity. No duplicated investigations. At most three agents per milestone/at once unless owner authorizes otherwise; no nested delegation. Lead alone owns shared integration, merge and deployment.
 
+## Verification and integration
+
+- Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
+- Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
+- Inspect CI results asynchronously, and investigate failures before integration.
+- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Never merge to main autonomously. Merges require explicit approval from the user.
+
 ## Commands
 
 There is nothing to install or build, and no `package.json`. Browser tests need `playwright` with Chromium.

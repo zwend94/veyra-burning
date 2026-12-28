@@ -11,6 +11,14 @@ Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIF
 
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
 
+## Verification and integration
+
+- Delegate routine browser regression testing to GitHub Actions. Do not duplicate CI browser suites locally.
+- Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
+- Inspect CI results asynchronously, and investigate failures before integration.
+- Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
+- Never merge to main autonomously. Merges require explicit approval from the user.
+
 ## Mandatory plugin-first workflow
 
 Applies to every future session, resumed session, coordinator, automation and delegated worker in this repository. Before implementation, discover the current task's relevant installed plugins, MCP tools and skills; read their applicable instructions and check [capabilities and invocation evidence](docs/PLUGIN_CAPABILITIES.md). The [inventory snapshot](docs/PLUGIN_INVENTORY.md) is a discovery aid, never proof of current availability or authentication. Use live discovery; if it is unavailable, record the limitation. Do not probe unrelated private services.
