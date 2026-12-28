@@ -36,3 +36,8 @@ Temporary files outside repo: `/workspace/scratch/convergence-edit.py` applied s
 `missions.beginStory` starts Veyra chapters and `finishStory` immediately starts the next after saving. Gate both fresh start and saved resume consistently, then restart the unchanged chapter when Convergence resolves. `main.js` already prefers `missions.away()` for local HUD/map objectives; radar separately reads the local marker and needs consistent priority. Do not disable `localCampaignFor(zone).update`: Kharuun, Chandra, Elyndra and Habes combine scenery/NPC updates with story. Gate story interactions/progression inside local controllers, retaining merchants, services, free exploration and older progress. Existing `resumeJob` rebuilds any known job kind without checking campaign completion; inspect completed-job stale snapshots before exactly-once reward acceptance.
 
 Additional temporary logs: `/workspace/scratch/convergence-suite.log` (3/3 focused suite), `convergence-tier1.log` (syntax only: command without node- selector does not select all node jobs), `convergence-all-node.log` (full node-selected suite). GitHub create_pull_request created #253; Codex Tasks create_attachment succeeded. Costs not reported. First pushed checkpoint `422b22e6ddacb9a7ff1f95bc8eedf70bcb0be322` was verified against ls-remote.
+
+
+## Superseded, 2026-12-28
+
+This checkpoint was merged into `feature/convergence-narrative` (PR #254), where the jobs, routing and playthrough tests now live. Current status: [The Convergence](CONVERGENCE.md#status-and-evidence). The rest of this page is history.

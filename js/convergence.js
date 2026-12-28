@@ -14,11 +14,23 @@ import { zenithPoint } from './zenith.js';
 import { SITES } from './khland.js';
 import * as C from './convergence-state.js';
 import * as T from './convergence-script.js';
+import { nudge, registerContact } from './relations.js';
 
 for (const r of T.CODEX_ROWS) CODEX[r.id] = r;
 const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra: 450, cv_habes: 550, cv_margin: 700, cv_table: 500, cv_lane: 1200 };
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
+// The people of this campaign, kept with every other contact. Each remembers one decision, once; nobody is lost for good over it
+for (const [id, name, world] of [['cv-ines', 'Ines Cade', 'Veyra'], ['cv-brume', 'Captain Ro Brume', 'Patient Margin'], ['cv-jorren', 'Jorren Bly', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Ansel Tove', 'Elyndra'], ['cv-maren', 'Clerk Maren Dool', 'Chandra'], ['cv-aster', 'Halme Aster', 'Habes'], ['cv-varrow', 'Lio Varrow', 'Habes']]) registerContact(id, name, world);
+const BONDS = {
+  witness: { public: [['cv-ines', 30]], limited: [['cv-ines', 15]], hidden: [['cv-ines', 5]] },
+  kharuun: { families: [['cv-jorren', 30], ['cv-hadda', 12]], cistern: [['cv-hadda', 30], ['cv-jorren', -10]] },
+  elyndra: { sealed: [['cv-tove', 30], ['cv-brume', 10]], open: [['cv-tove', 15], ['cv-brume', -5]] },
+  chandra: { voices: [['cv-maren', 30]], count: [['cv-maren', 12]] }, habes: { crest: [['cv-aster', 30]], plain: [['cv-aster', 15], ['cv-brume', 10]] },
+  varrow: { spared: [['cv-varrow', 30]], driven: [['cv-varrow', -15]] }, rescue: { berth: [['cv-brume', 30]], hold: [['cv-brume', 30]] },
+};
+const settle = (key, value) => { if (!C.pick(G.flags, key, value)) return false; for (const [id, n] of BONDS[key]?.[value] || []) nudge(id, n, 'convergence-' + key); return true; };
+const letters = () => Object.entries(T.LETTERS).map(([k, l]) => l[picks()[k]]).filter(Boolean);
 const picks = () => C.readConvergence(G.flags).picks;
 // Notices and the table share their shapes and materials for the whole session; nothing here is made twice
 const kept = {}, keep = (k, make) => (kept[k] ||= make());
@@ -97,7 +109,7 @@ export function createConvergence(H) {
   const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => converse(pages, next) });
   // A scripted choice [speaker, question, [[value, words, note, pages]]]: writes the pick, then plays its answer
   const decide = (key, [who, text, list], next) => choose(who, 'Your answer stays with this campaign', text, [
-    ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => { if (!C.pick(G.flags, key, value)) return; save(); if (pages) converse(pages, next); else next(); }) })),
+    ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => { if (!settle(key, value)) return; save(); if (pages) converse(pages, next); else next(); }) })),
     { t: 'Not yet', f: later() }]);
   const talkCity = (id, text, run) => step(text, { cp: true, talk: id, marker: () => npcMark(id), onTalk: s => run(() => { s.done = true; }) });
 
@@ -204,7 +216,7 @@ export function createConvergence(H) {
           return false;
         }
         if (e.removed) { b.clear(); s.d = {}; return false; }
-        if (!e.alive) { C.pick(G.flags, 'varrow', 'driven'); G.api.radio(...T.HABES.dead); return (d.out = true); }
+        if (!e.alive) { settle('varrow', 'driven'); G.api.radio(...T.HABES.dead); return (d.out = true); }
         if (!d.yield && e.hull < e.hullMax * .4) { d.yield = true; e.faction = 'civil'; e.passive = true; e.target = null; e.dest = V3().copy(e.pos); G.api.radio(...T.HABES.low); d.wait = G.time + 1.5; }
         if (d.yield && !uiOpen() && G.time > d.wait) {
           d.wait = G.time + 3; document.exitPointerLock?.();
@@ -242,7 +254,7 @@ export function createConvergence(H) {
       const menu = () => {
         const [who, text, list] = T.MARGIN.choice, spare = R.itemCount('medkit') > 0 && !gifted;
         choose(who, 'Your answer stays with this campaign', text, [
-          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { C.pick(G.flags, 'rescue', v); save(); converse(pages, next); }) })),
+          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { settle('rescue', v); save(); converse(pages, next); }) })),
           ...(spare ? [{ t: T.MARGIN.medkit, note: `You have ${R.itemCount('medkit')}`, f: later(() => { if (R.takeItem('medkit')) { gifted = true; R.lean(3, 'mercy'); } converse([[...T.MARGIN.gift, 'Tell her I believe it.']], menu); }) }] : []),
           { t: 'Give me a moment', f: later() }]);
       };
@@ -331,7 +343,7 @@ export function createConvergence(H) {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
       choose(who, 'This is the ending of the campaign', text, [
         ...C.RESOLUTIONS.map(id => ({ t: T.LANE.endings[id][0], note: can.includes(id) ? T.LANE.endings[id][1] : 'The terms signed at Zenith will not carry it', off: !can.includes(id),
-          f: later(() => converse([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.last], () => { named = id; next(); })) })),
+          f: later(() => converse([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.last, ...letters()], () => { named = id; next(); })) })),
         { t: 'Let me think', f: later() }]);
     })]),
   ];

@@ -1,6 +1,6 @@
-## Convergence integration — 2026-12-28
+## The Convergence, 2026-12-28
 
-Save infrastructure checkpoint on `feature/convergence-integration`, based on main `bf82afb` including #252 and Claude state contract `5941e94`. New persistence checks and existing save tests pass; playable narrative, routing and browser acceptance pending. [Exact scope, ownership, evidence and next steps](docs/CONVERGENCE_INTEGRATION.md). No merge or deployment.
+PR #254, software rendering only. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
 
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 

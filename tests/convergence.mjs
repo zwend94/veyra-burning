@@ -45,3 +45,10 @@ const save = flags => upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: 3, c
 assert.equal(save({ hush: 1 }).convergence, undefined); assert.deepEqual(save({ ...f, hush: 1 }).convergence, f.convergence);
 const hurt = save({ convergence: 'x', hush: 1, kharuun: { step: 2 } }); assert.equal(hurt.convergence, undefined); assert.equal(hurt.hush, 1); assert.equal(hurt.kharuun.step, 2);
 console.log(`ok convergence: ${count} combinations, ${reached.size} endings, signatories ${[...sizes].sort()}`);
+for (const [k, l] of Object.entries(T.LETTERS)) assert.deepEqual(Object.keys(l).sort(), [...C.PICKS[k]].sort(), 'a letter for every answer to ' + k);
+{ // first campaign: held only for a player whose tutorial ended with it, released by its last chapter, untouched for older saves
+  const g = {}; assert.ok(!C.holds(g)); assert.ok(C.lead(g) && C.holds(g) && !C.lead(g)); assert.ok(C.afterwards(g, { t: 'x' }).off); assert.ok(C.holds(save(g)), 'kept by a save');
+  for (const k of C.KINDS) { assert.ok(C.holds(g)); C.finish(g, k); } assert.ok(!C.holds(g) && !C.afterwards(g, { t: 'x' }).off);
+  const old = { convergence: { v: 1, heard: true, done: ['cv_arrivals'], picks: {} } }; assert.ok(!C.lead(old) && !C.holds(old), 'a player already part way in is not held');
+}
+console.log('ok convergence: comes first for new players only, and every decision has its letter');

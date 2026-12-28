@@ -1,6 +1,10 @@
-## Convergence integration — 2026-12-28
+## The Convergence, 2026-12-28
 
-Save infrastructure checkpoint on `feature/convergence-integration`, based on main `bf82afb` including #252 and Claude state contract `5941e94`. New persistence checks and existing save tests pass; playable narrative, routing and browser acceptance pending. [Exact scope, ownership, evidence and next steps](docs/CONVERGENCE_INTEGRATION.md). No merge or deployment.
+Branch `feature/convergence-narrative`, draft PR #254, base main `bf82afb`; it includes PR #253 at `1426946`. **Not merged, not deployed.** The first campaign after the tutorial is playable from start to finish, with routing, saves, five endings and a hand-over to Veyra chapter 2. [Contract, routing and evidence](docs/CONVERGENCE.md#status-and-evidence).
+
+- **Resume here:** read that page, then PR #254's CI result. #253 needs no further work; close it once the owner agrees.
+- **Owner decisions open:** approve the new canon names; accept that the local campaigns' openings wait for new players; merge and deploy.
+- **Still to verify:** physical phone, a human player (difficulty and pacing), three of the five endings by natural play.
 
 # Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
 

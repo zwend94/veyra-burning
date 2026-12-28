@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: The Convergence
+
+- A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.
+- Veyra chapter 2 and the opening of each planet's own campaign wait until it ends. Older saves past the tutorial keep everything they had open.
+- Saves stay Format 2; the campaign is one optional record.
+
 ## Unreleased: lighter streets
 - Halden and the Undercroft draw fewer objects on phones; the phone resource budget passes with limits unchanged.
 

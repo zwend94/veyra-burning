@@ -2,15 +2,7 @@
 
 Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergence is the **first major campaign** after the prologue and the essential tutorial. The independent planetary campaigns follow it. This supersedes the "design only / after the five local campaigns" gate in [Galactic campaigns](GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); that section's politics, clauses, five resolutions and revelation limits remain the design source.
 
-Branch `feature/convergence-narrative`, base main `bf82afb`. Status and evidence: [bottom of this page](#status-and-evidence).
-
-## Ownership
-
-| Area | Owner |
-|---|---|
-| `js/convergence*.js`, `tests/convergence*`, this page: story, missions, dialogue, characters | Convergence narrative worker (Claude) |
-| Campaign routing (which campaign holds the player first), shared systems, persistence infrastructure, progression, end-to-end QA | GPT-6 Astra |
-| Shared files touched here: `js/missions.js` (one registration block and hooks), `js/saves.js` (one table and one clean call), `tests/suite.cjs` (test registration) | Additive lines only; Astra may move them |
+Branch `feature/convergence-narrative`, draft PR #254, base main `bf82afb`. It contains the persistence and contract work of PR #253 (checkpoint `1426946`, merged in unchanged). One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
 
 ## Stable identifiers
 
@@ -41,29 +33,51 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
            varrow: spared|driven,      rescue: berth|hold,
            passage: standing|temporary, custody: copies|local,
            oversight: rotating|house },
+  first: true,                                  // only on saves whose tutorial ended with this campaign present
   resolution: charter|tables|service|stewards|open | null }
 ```
 
 Absent, damaged or unknown values read as undecided. `resolution` is only valid once `cv_lane` is in `done`. Nothing in this campaign writes to a local campaign's flags (`kharuun`, `elyndra`, `chandra`, `habes*`, `veyraCampaign`, `ug`, `courtStudy`, `fracturedRoutes`).
 
-## Interface for Astra
+## Routing: first campaign, then the others
 
-From `js/convergence-state.js` (pure; no engine imports):
-
-| Export | Meaning |
+| Moment | What happens |
 |---|---|
-| `KINDS` | the eight identifiers in order |
-| `cleanConvergence(raw)` | validated copy, or `null` when there is nothing to keep |
-| `readConvergence(flags)` | never null; safe to call from any screen |
-| `openKinds(flags, story)` | job kinds that can start now |
-| `convergenceStatus(flags, story)` | `locked`, `available`, `active` or `complete` |
-| `leads(flags)` | after completion: one `{ world, who, line }` per independent campaign |
+| The tutorial chapter ends (`G.story` 0 to 1) | `lead(flags)` sets `convergence.first`. The objective is Odessa's workshop, and she calls on the radio |
+| While `holds(flags)` is true (first, and `cv_lane` not done) | Veyra chapter 2, the Hush calling chapters, Odessa's journey hail and the opening offer of each local campaign wait. Travel, shops, jobs, homes, orbits, services and discoveries stay open |
+| Between chapters | A dialog asks where to go next, once per world. Closed, it leaves an objective and a marker back to Odessa, on every planet's HUD, map and radar |
+| `cv_lane` done | Chapter 2 starts by itself, the local openings unlock, and Odessa offers five leads |
+| A save from before this campaign, past the tutorial | Never gets `first`. Nothing it had is closed. Odessa offers the Convergence beside its own campaign |
 
-Requests to Astra: (1) decide whether Veyra chapter 2 ("Meet Brannik") should wait, or stay as a parallel story marker, while `convergenceStatus` is `available` or `active`. This branch does **not** gate it, so old saves and existing campaign tests are unaffected. (2) Local planet campaigns keep their own HUD unless a roaming job is running; no change is needed there. (3) End-to-end QA of the route from a new game.
+`js/convergence-state.js` is pure and safe to import anywhere: `KINDS`, `cleanConvergence`, `readConvergence`, `openKinds`, `convergenceStatus`, `lead`, `holds`, `afterwards(flags, option)` (closes a later campaign's opening option while the Convergence holds), `leads`. A saved chapter that is already finished is not resumed, so its reward cannot be paid twice.
 
 ## Rules kept
 
 - No purchase, property, faction, companion, Hush power or fleet is required. Each is at most an optional extra line or shortcut, always beside a free one.
 - No permanent stat, power or ship is granted; rewards are credits, experience and existing consumables, each paid once.
 - The Hush is never explained. At most a character notices something and does not know what it was.
+- Eight of its people are kept as contacts (`flags.rel`, existing system) and each remembers one decision, once. After the ending, five to six letters say what each decision came to.
 - New names and institutions (the *Patient Margin*, the Settling House, Comptroller Sohl, Lio Varrow, Wick Tamble, Ines Cade, Captain Brume) are **[proposed]** canon until the owner approves the PR.
+
+## Status and evidence
+
+2026-12-28, software rendering, this branch. "Input" means keys, mouse or thumbs, the map's own buttons and visible dialogue buttons only.
+
+| Check | Result |
+|---|---|
+| `convergence-play.cjs phone b` | **Pass.** One uninterrupted game by touch, 844 × 390: tutorial (254 s of game time), then all eight chapters (1251 s), 0 deaths, every fork answered the second way, ending *Unratified, but Open*. Veyra chapter 2 then opened and Continue restored the record |
+| `convergence-play.cjs` (desktop) | **Pass, in segments.** One save from a new game to *The Common Passage Charter*, 0 deaths, exported and imported unchanged between runs. The stops were faults in the test pilot's landing and dialogue handling, fixed as they were found, not in the game |
+| `convergence-play.cjs from=... until=cv_lane`, desktop and phone | **Pass.** Final landing, Wick, the naming and the letters on the finished code, then chapter 2 |
+| `convergence.cjs`, both routes | **Pass.** All chapters by direct placement, reload mid-chapter, no other campaign's flags changed, no Hush granted |
+| `convergence-recover.cjs` | **Pass.** Death in a fight, loss of the *Patient Margin*, a dialogue closed half way, a finished chapter in a save, new player held, older save not held |
+| `convergence.mjs`, `campaign-persistence.mjs`, `onboarding.mjs` | **Pass.** 3072 combinations of answers, five endings reachable, never a dead end |
+
+`onboarding.mjs` and `act1-full.cjs` were changed because the owner's order puts this campaign between Veyra chapters 1 and 2. `onboarding.mjs` now also checks that chapter 2 waits and then opens. `act1-full.cjs` records the Convergence as over at that point and says so in its output; it was not re-run in full here.
+
+The pilot flies and aims better than most people, so difficulty is **not** established: the Act III fight took it 27 s and the final crossing 81 s with the hull intact at the end.
+
+**Not covered:** physical phones and hardware GPUs (all runs use software rendering and synthetic touch events), unfamiliar human players, controller input, and natural play of the three endings other than the charter and the open passage. Those three are covered by the logic test only.
+
+**Zenith coverage:** Act IV is played natively in the Zenith arrival hall, so no separate fixture is needed. **Assets:** none added. People, ships and materials are existing ones; the reading stands and the table are small shared shapes built in `js/convergence.js`. No plugin output, purchase or paid service was used.
+
+**Files outside the repository:** screenshots and exported saves go to `tests/shots/` (ignored by git); session logs and probe scripts sit in the session scratchpad and are not needed by anything here.

@@ -57,6 +57,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
+- [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
 - [docs/HABES.md](HABES.md)

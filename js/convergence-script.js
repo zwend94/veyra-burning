@@ -224,3 +224,25 @@ export const AFTER = {
   quellan: 'My appointment has been brought forward. Four years to the day. I shall need a new grievance.',
   anwe: 'Form one has been used again. I have had to print more. I cannot describe how it feels.',
 };
+
+// After the ending: what each decision came to, in the words of whoever had to live with it. One letter per decision
+export const LETTERS = {
+  rescue: {
+    berth: ['Captain Ro Brume', 'The thirty are mending. The nurse on Chandra has their names pinned up by the kettle, all thirty, spelled right. I went to see. I had thought I would have to argue for that.', 'Give them my best.'],
+    hold: ['Captain Ro Brume', 'We lost nobody. I have written that sentence four times to see whether it changes. Thirty people were ill on my ship because they voted to be, and they would like you to know they would vote again.', 'I believe it.'] },
+  kharuun: {
+    families: ['Jorren Bly', 'Hadda Roun entered us in the well book. Not as guests. There is a column for people who carry water, and we are in it, because we do.', 'Good column.'],
+    cistern: ['Warden Hadda Roun', 'The cistern runs clear. Bly’s people drink from it like everybody else, one cup behind everybody else. I notice it every morning. I am working on the cup.', 'Keep noticing.'] },
+  elyndra: {
+    sealed: ['Observer Ansel Tove', 'I published the correction, and beside it a line saying what I had left out and why. Two colleagues have resigned over it. Nine have asked how to do the same.', 'Nine is a start.'],
+    open: ['Observer Ansel Tove', 'Every figure is public. Somebody used one to find her, and you were there. I have not decided whether that makes me right or only lucky. I have published that too.', 'Of course you have.'] },
+  chandra: {
+    voices: ['Clerk Maren Dool', 'The ward voted again, with no count to lean on. It took nine hours, and an old man fell asleep on the bell. They voted for the beds by eleven. Nobody was borrowed.', 'Nine hours well spent.'],
+    count: ['Clerk Maren Dool', 'The beds are open. The minute beneath the vote says who was counted and never asked. Schoolchildren copy it out for handwriting. I did not plan that part.', 'I like that part.'] },
+  habes: {
+    crest: ['Dock-steward Halme Aster', 'The House has hung a picture of its launch in the lane. It is a flattering picture. I had the painter put your Kestrel in the corner. He charged extra, and this time I read the bill.', 'Frame it.'],
+    plain: ['Dock-steward Halme Aster', 'A lady asked me who sent the bread. I said I could not say. She said that she had heard it was good bread. In this town, that is very nearly a revolution.', 'Nearly.'] },
+  varrow: {
+    spared: ['Lio Varrow', 'Got the seal looked at. Turns out I like flying toward people. Pays terribly. If you ever hear something behind you and it is me, wave.', 'I will wave.'],
+    driven: ['Lio Varrow', 'You put a burst across my nose. I have been telling everyone it was four ships. I am off salvage for a while. Do not read anything into it.', 'Four ships. Understood.'] },
+};

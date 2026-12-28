@@ -1,4 +1,4 @@
-**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, before independent planetary campaigns. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation and outstanding acceptance: [integration checkpoint](docs/CONVERGENCE_INTEGRATION.md).
+**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, before independent planetary campaigns. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](docs/CONVERGENCE.md).
 
 ## Latest owner priorities — 2026-12-27 19:27 CST
 
@@ -30,7 +30,7 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 | 10B | Chandra: civic regions, orbit and independent campaign | M/T three-act civic campaign, #94 academy/Parallax/Commonwater; polished native assets, regional depth and natural acceptance remain. #114 pending. [Chandra](docs/CHANDRA.md) |
 | 10C | Habes: royal regions, orbit and independent campaign | M/T royal charter and five-region slice, orbital destinations and optional political/relationship content; full inhabited royal civilization and acceptance remain. #114 pending. [Habes](docs/HABES.md) |
 | 11 | Remaining core gameplay and advanced metropolitan features | M partial, I/P ongoing. Reuse current systems horizontally and integrate existing production-approved assets; Zenith is the permanent compatibility hub. No duplicate engines or speculative unfinished mechanics. |
-| 12 | The Convergence (five independent campaigns) | P design approved, implementation gated on local campaigns, consequences, tested prerequisites and owner direction. [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only) |
+| 12 | The Convergence (first campaign after the tutorial, by owner override 2026-12-28) | I on draft PR #254, not merged; awaiting owner review and acceptance ([status](docs/CONVERGENCE.md#status-and-evidence)). [Galactic campaigns](docs/GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only) |
 | 13 | Commercial polish, performance, accessibility, release verification | In progress. Exact mandatory natural gameplay test failure blocks current combined candidate; physical-device acceptance, visual parity, Sentry production receipt and CI/CD required-check enforcement remain. [Commercial strategy](docs/COMMERCIAL_STRATEGY.md), [QA](QA_REPORT.md) |
 
 ## Parallel support tracks
