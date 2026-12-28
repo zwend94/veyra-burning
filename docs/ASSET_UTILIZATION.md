@@ -37,13 +37,13 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-cistern` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `redscar-spire` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `glass-outcrop` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `station-hub` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `station-hub` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `station-ring` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
 | `docking-arm` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
 | `hangar-bay` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
-| `cargo-tug` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding) |
-| `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding) |
-| `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `cargo-tug` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
+| `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
+| `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `market-vendor` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `table-set` | Mounted | chandra-data.js, khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
@@ -111,7 +111,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `fleet-sensor-mast` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `fleet-dish` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `fleet-armour-bay` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
-| `fleet-radiator` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
+| `fleet-radiator` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `fleet-drive-cowl` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `fleet-gantry` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `fleet-dome` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
