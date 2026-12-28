@@ -1,3 +1,13 @@
+import { audio } from './audio.js';
+
+const exteriorShots = new Set(['reveal', 'launch', 'approach', 'arrival']);
+
+function openingSoundscape(shot) {
+  if (shot === 'launch') return { zone: 'space', phase: 'launch' };
+  if (exteriorShots.has(shot) || shot.startsWith('battle-')) return { zone: 'space', vessel: 'capital', mode: 'fly' };
+  return { zone: 'space', room: 'command' };
+}
+
 // Stage approved exterior leases before the first visible cut of each film;
 // captions and Skip remain independent of loading.
 export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTimeout, cancel=clearTimeout}={}) {
@@ -7,7 +17,7 @@ export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTim
     const done=()=>{if(battleFinish!==done)return;battleFinish=null;if(battleTimer!=null)cancel(battleTimer);battleTimer=null;resolve();};
     battleFinish=done;battleTimer=schedule(done,timeout);Promise.resolve(cut.prepareBattle?.()).then(done,done);
   });
-  const exterior=shot=>['reveal','launch','approach','arrival'].includes(shot);
+  const exterior=shot=>exteriorShots.has(shot);
   function staging() {
     if(wait)return wait;
     wait=new Promise(resolve=>{
@@ -22,6 +32,12 @@ export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTim
   }
   function cue(page) {
     const token=++version, outside=exterior(page.shot);
+    // The host selects a basic zone bed when it paints the page. Resolve the
+    // staged room after that synchronous hook, and discard late/cancelled pages.
+    queueMicrotask(() => {
+      if (closed || token !== version) return;
+      try { audio.environment?.(openingSoundscape(page.shot)); } catch { /* optional audio */ }
+    });
     const apply=()=>{
       if(closed||token!==version)return false;
       cut.cue(page);update();

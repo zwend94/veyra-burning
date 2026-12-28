@@ -7,6 +7,9 @@ import { buildShip } from './ships.js';
 import { BATTLE_SCRIPT, mountOpeningBattle } from './prologue-orbital-battle.js';
 import { loadHero } from './hero-model.js';
 import { createPerformance } from './hero-performance.js';
+import { audio } from './audio.js';
+import { createOpeningTimeline, sampleTrack, smoothCue, quillBlocking, REVEAL_RAIL, REVEAL_AIM,
+  CUTTER_TRACK, CUTTER_CAMERA_AT, CUTTER_CAMERA, OPENING_CUES } from './prologue-timeline.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
@@ -58,7 +61,6 @@ const CAM = {
   last: { travel: 6, fov: 31, from: [.22, 1.68, -.58], to: [-.10, 1.66, -.94], at: [-.815, 1.50, -2.26] },
   arrival: { space: true, kharuun: true, travel: 6.3, fov: 45, from: [-260, 86, -240], to: [-117, 53, -205], at: [0, 2, 2], endAt: [-12, 5, -8] },
 };
-const smoothCue = n => n*n*(3-2*n);
 const exteriorShot = name => !!CAM[name]?.space;
 
 
@@ -218,7 +220,19 @@ function captainLights(bridge) {
   return { key, rim, eye, contact,
     dispose() { key.shadow?.map?.dispose(); texture.dispose(); contact.geometry.dispose(); contact.material.dispose(); } };
 }
-export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loadHero } = {}) {
+const playOpeningCue = ({ name, volume, channel }) => audio.cue?.(name, { volume, channel });
+
+export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loadHero, onCue = playOpeningCue } = {}) {
+  const stops = [];
+  const timeline = createOpeningTimeline(event => {
+    const stop = onCue(event);
+    if (typeof stop === 'function') stops.push(stop);
+  });
+  function stopCues() {
+    for (const stop of stops.splice(0)) {
+      try { stop(); } catch { /* Continue scene cleanup after audio interruption. */ }
+    }
+  }
   const bridge = new THREE.Scene(), outside = new THREE.Scene();
   for (const world of [bridge, outside]) {
     world.background = new THREE.Color(0x070d16);
@@ -232,6 +246,14 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   bridge.add(room); outside.add(fleet); fleet.name = 'relief-convoy';
   hull.name = 'measured-horizon-fallback'; fleet.add(hull);
   for (const q of formation) fleet.add(q.craft);
+  const cutter = buildShip('finch');
+  cutter.name = 'launch-finch'; cutter.scale.setScalar(1.1); cutter.visible = false;
+  cutter.traverse(o => { o.castShadow = false; });
+  outside.add(cutter);
+  const indicator = new THREE.Mesh(new THREE.BoxGeometry(.28, .013, .04),
+    new THREE.MeshBasicMaterial({ color: 0x78e3cd }));
+  indicator.name = 'bridge-receive-indicator'; indicator.visible = false;
+  bridge.add(indicator);
   const dispatch = receipt('dispatch'), veyraReturn = receipt('lift'), wellReturn = receipt('well');
   dispatch.position.set(-.25, 1.071, -.82);
   veyraReturn.position.set(-.58, 1.071, -.83); veyraReturn.rotation.y = -.045;
@@ -272,7 +294,8 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   const quill = makePerson({ skin: 0x613d34, hair: 0x163537, hairStyle: 2, coat: 0x62665b, coat2: 0xc1a775, height: 1.77, trousers: 0x443734, build: .96 });
   quill.name = 'quill'; quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
   bridge.add(vale, quill);
-  const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600), from = V3(), to = V3(), aim = V3(), aimTo = V3();
+  const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600);
+  const from = V3(), to = V3(), aim = V3(), aimTo = V3(), quillMark = V3();
   let battle = null;
   const portrait = captainLights(bridge), skyLight = bridge.getObjectByName('bridge-sky'), warmLight = bridge.getObjectByName('bridge-warm'), edgeLight = bridge.getObjectByName('bridge-edge');
   const floorY = 0, officerAt = V3(1.23, 1.6, -2.57);
@@ -299,7 +322,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     bridge.add(hero.scene); acting = createPerformance(hero);
     actors[0].model.visible = false; portrait.contact.visible = true; heroMounted = true;
   }
-  let shot, speaker, t = 0, disposed = false, exteriorLease = null, exteriorMounted = false, privateScene = false;
+  let shot, speaker, disposed = false, exteriorLease = null, exteriorMounted = false, privateScene = false;
   let interiorLeases = null, interiorMounted = false, actors = [], catalogReturns = null;
   // The approved exterior shares the ship's origin and camera scale. Only
   // mount it at the launch cut, never switch assets halfway through a shot.
@@ -340,19 +363,32 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       model.position.fromArray(q.p); model.rotation.y = q.yaw;
       const mixer = new THREE.AnimationMixer(model);
       const clips = Object.fromEntries(lease.animations.map(c=>[c.name,c]));
-      return { mixer, model, clips, action:null, duration:0 };
+      return { mixer, model, clips, actions: [] };
     });
     catalogReturns = interiorLeases.returns.scene; catalogReturns.position.set(-.285,.921,-.80);
     dispatch.position.y = .921;
     room.visible = vale.visible = quill.visible = false;
     interiorMounted = true;
   }
-  function poseActor(actor, clip) {
+  function poseActor(actor, ...clips) {
     actor.mixer.stopAllAction();
-    const c = actor.clips[clip] || actor.clips.Idle || Object.values(actor.clips)[0];
-    if (!c) return;
-    actor.action = actor.mixer.clipAction(c).reset();
-    actor.action.play(); actor.duration = c.duration;
+    actor.actions = [];
+    for (const clip of clips) {
+      const c = actor.clips[clip] || actor.clips.Idle || Object.values(actor.clips)[0];
+      if (c && !actor.actions.some(({ action }) => action.getClip() === c)) {
+        const action = actor.mixer.clipAction(c).reset().play();
+        actor.actions.push({ action, duration: c.duration });
+      }
+    }
+  }
+  function sampleActor(actor, seconds, walk, blend, still) {
+    const walking = walk && actor.actions.length > 1;
+    for (const [i, { action, duration }] of actor.actions.entries()) {
+      action.time = still ? Math.min(.8, duration * .45) : walking && i === 0
+        ? walk.cycleTime % duration : Math.min(walking ? Math.max(0, seconds - 2.25) : seconds, Math.max(0, duration - .001));
+      action.setEffectiveWeight(walking ? i === 0 ? 1 - blend : blend : 1);
+    }
+    actor.mixer.update(0);
   }
   const scene = () => exteriorShot(shot) ? outside : bridge;
   return {
@@ -360,7 +396,9 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     get captainMounted() { return heroMounted; }, get captainLoaded() { return !!hero; },
     prepareBattle(){if(disposed)return Promise.resolve(false);if(!battle)battle=mountOpeningBattle({loadExterior});return battle.ready;},
     get battleFittings(){return battle?.fitted??0;},
-    get shot() { return shot; }, get escortCount(){return formation.filter(q=>q.craft!==q.fallback).length;},
+    get shot() { return shot; }, get elapsed() { return timeline.seconds; },
+    pause(value) { timeline.pause(value); if (value) stopCues(); },
+    get escortCount(){return formation.filter(q=>q.craft!==q.fallback).length;},
     get camera() { return camera; },
     get scene() { return scene(); },
     cue(page) {
@@ -375,11 +413,22 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       }
       if (exteriorShot(page.shot))mountEscorts();
       if (!exteriorShot(page.shot)) { mountInterior(); mountCaptain(); }
-      shot = page.shot; speaker = page.who; t = 0; acting?.reset();
+      shot = page.shot; speaker = page.who;
+      stopCues(); timeline.cut(OPENING_CUES[shot] ?? []);
+      acting?.reset(); cutter.visible = shot === 'launch';
+      indicator.visible = shot === 'desk' || shot === 'late';
+      dispatch.position.x = -.25;
+      if (!exteriorShot(shot)) {
+        quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
+        if (interiorMounted) {
+          actors[1].model.position.set(1.23, 0, -2.57); actors[1].model.rotation.y = -.36;
+        }
+      }
       if (interiorMounted && !exteriorShot(shot)) {
         const offer = shot === 'dispatch' || shot === 'reports';
         poseActor(actors[0], speaker === VALECH ? (offer?'Offer':'Consult') : 'Idle');
-        poseActor(actors[1], speaker === OFFICER ? 'Consult' : 'Idle');
+        if (shot === 'wide') poseActor(actors[1], 'Walk', 'Consult');
+        else poseActor(actors[1], 'Idle');
       }
       const lit = heroMounted && PORTRAIT[shot];
       portrait.key.intensity = lit ? lit.key : 0; portrait.rim.intensity = lit ? lit.rim : 0; portrait.eye.intensity = lit ? lit.eye : 0;
@@ -395,10 +444,26 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     },
     update(dt, aspect, reduceMotion = false) {
       if (!shot || disposed || !(aspect > 0)) return false;
-      t += Math.max(0, dt);
+      const previous = timeline.seconds, t = timeline.step(dt);
       const spec = CAM[shot], progress = reduceMotion ? 1 : smoothCue(Math.min(1, t / spec.travel));
+      const walk = shot === 'wide' ? quillBlocking(reduceMotion ? Infinity : t, quillMark) : null;
+      const tracked = shot === 'launch' && !reduceMotion && t >= CUTTER_CAMERA_AT;
       from.fromArray(spec.from); to.fromArray(spec.to); from.lerp(to, progress);
       aim.fromArray(spec.at); aimTo.fromArray(spec.endAt ?? spec.at); aim.lerp(aimTo, progress);
+      if (shot === 'reveal' && !reduceMotion) {
+        sampleTrack(REVEAL_RAIL, t, from);
+        sampleTrack(REVEAL_AIM, t, aim);
+      }
+      if (walk && !walk.arrived) aim.x += .48 * (1 - progress);
+      if (shot === 'launch') {
+        sampleTrack(CUTTER_TRACK, reduceMotion ? Infinity : t, cutter.position);
+        cutter.rotation.y = reduceMotion ? 0 : .9 * (1 - smoothCue(Math.min(1, t / 4)));
+        cutter.rotation.z = reduceMotion ? 0 : -.17 * Math.sin(Math.PI * Math.min(1, t / 4.9));
+      }
+      if (tracked) {
+        sampleTrack(CUTTER_CAMERA, t - CUTTER_CAMERA_AT, from).add(cutter.position);
+        aim.copy(cutter.position).add(aimTo.set(0, .6, -5.6));
+      }
       // A vertical phone uses more camera distance, not a cropped subject.
       const narrow = Math.max(1, Math.min(shot === 'reports' ? 2.5 : spec.space ? 2 : shot === 'wide' || shot === 'two' ? 1.7 : 1.28, (shot === 'reports' ? 1.14 : .88) / aspect));
       camera.position.copy(from).sub(aim).multiplyScalar(narrow).add(aim);
@@ -408,7 +473,8 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
         camera.position.y = Math.max(.3,Math.min(4.34,camera.position.y));
         camera.position.z = Math.max(-7.45,Math.min(7.45,camera.position.z));
       }
-      const fov = spec.fov + (aspect < .75 && shot === 'reports' ? 14 : aspect < .75 && shot === 'dispatch' ? 8 : 0);
+      camera.userData.openingShot = tracked ? 'launch-tracking' : shot;
+      const fov = (tracked ? 39 : spec.fov) + (aspect < .75 && shot === 'reports' ? 14 : aspect < .75 && shot === 'dispatch' ? 8 : 0);
       camera.lookAt(aim);
       if (camera.aspect !== aspect || camera.fov !== fov) { camera.aspect = aspect; camera.fov = fov; camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld();
@@ -422,7 +488,22 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
           q.craft.position.y += reduceMotion ? 0 : Math.sin(t*.7+q.phase)*1.8;
           q.craft.position.z += 12*(1-progress);
         }
-      } else if (interiorMounted) {
+      } else {
+        if (indicator.visible) {
+          const level = reduceMotion ? 1 : smoothCue(Math.min(1, t / .86));
+          indicator.position.set(-.25, interiorMounted ? .929 : 1.086, -.56);
+          indicator.scale.set(.14 + .86 * level, 1, 1);
+        }
+        if (shot === 'dispatch') dispatch.position.x = -.25 + .18 * smoothCue(Math.min(1, Math.max(0, (t - .63) / 1.24)));
+        if (interiorMounted) {
+          if (walk) {
+            actors[1].model.position.copy(quillMark); actors[1].model.rotation.y = walk.yaw;
+            officerAt.set(quillMark.x, 1.6, quillMark.z);
+          } else officerAt.set(1.23, 1.6, -2.57);
+          const blend = reduceMotion ? 1 : smoothCue(Math.min(1, Math.max(0, (t - 2.25) / .55)));
+          sampleActor(actors[0], t, null, 0, reduceMotion);
+          sampleActor(actors[1], t, walk, blend, reduceMotion);
+        }
         if (heroMounted) {
           // He speaks to the room in his own shots and watches whoever else has the floor.
           const mine = speaker === VALECH, offering = shot === 'dispatch' || shot === 'reports';
@@ -430,16 +511,14 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
             gesture: mine ? (offering ? 'offer' : t > .6 && t < 5 ? 'consult' : 'rest') : 'rest',
             look: speaker === OFFICER || shot === 'two' ? officerAt : camera.position });
         }
-        for (const actor of actors) if (actor.action) {
-          const elapsed = reduceMotion ? Math.min(.8, actor.duration*.45) : Math.min(t, Math.max(0,actor.duration-.001));
-          actor.mixer.setTime(elapsed);
-        }
-      } else {
+        if (interiorMounted) return true;
+        if (walk) { quill.position.copy(quillMark); quill.position.y = .105; quill.rotation.y = walk.yaw; }
         const reveal = privateScene && (shot === 'reports' || shot === 'last'), gesture = shot === 'dispatch' || reveal;
         const blend = reduceMotion ? 1 : smoothCue(Math.min(1, t / 1.8));
         const talking = speaker === VALECH && t < 4.2, officerTalking = speaker === OFFICER && t < 3.7;
-        animatePerson(vale, { talk: talking, pitch: gesture ? -.18 : 0 }, reduceMotion ? 0 : dt);
-        animatePerson(quill, { talk: officerTalking }, reduceMotion ? 0 : dt);
+        if (reduceMotion) for (const actor of [vale, quill]) actor.userData.a.first = true;
+        animatePerson(vale, { talk: talking && !reduceMotion, pitch: gesture ? -.18 : 0 }, reduceMotion ? 0 : t - previous);
+        animatePerson(quill, { speed: walk?.speed ?? 0, talk: officerTalking && !reduceMotion && (!walk || walk.arrived) }, reduceMotion ? 0 : t - previous);
         const j = vale.userData.j, q = quill.userData.j;
         // Deliberate human-scale performance: look down at the same desk, open
         // hand, track the officer, then return to the listener. No action gate.
@@ -458,7 +537,8 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     },
     dispose() {
       if (disposed) return;
-      disposed = true;
+      disposed = true; stopCues();
+      indicator.geometry.dispose(); indicator.material.dispose();
       exteriorLease?.release(); exteriorLease = null; exteriorMounted = false;
       hero?.dispose(); hero = acting = null; heroMounted = false; portrait.dispose();
       for(const q of formation){q.lease?.release();q.lease=null;}

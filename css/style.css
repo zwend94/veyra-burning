@@ -222,6 +222,10 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .row input { width: 100%; height: 44px; accent-color: var(--noir-highlight); }
 .row output { text-align: right; }
 .row .btn.seg { justify-self: start; }
+.row.mix-row { grid-template-columns: minmax(0, 1fr) auto; }
+.mix-row label { display: grid; grid-template-columns: minmax(0, 1fr) 3em; align-items: center; column-gap: 8px; }
+.mix-row label > span { grid-column: 1 / -1; }
+.row.mix-row .btn.seg { grid-column: auto; }
 .segs { grid-column: 2 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
 .btn.seg { font-size: 17px; min-height: 44px; padding: 6px 14px; }
 .btn.seg[aria-pressed="true"] { background: var(--noir-text); color: var(--noir-background); }

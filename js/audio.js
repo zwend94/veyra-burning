@@ -1,26 +1,59 @@
-// Procedural WebAudio only: every sound is synthesised here, no assets.
+// Existing procedural Web Audio mixer. Optional approved dialogue shares its master and lifecycle.
+import { SOUND_PROFILES, ambienceProfile, environmentProfile } from './audio-profiles.js';
+import { AUDIO_CHANNELS, audioPosition, readAudioMix, spatialSound, unit, writeAudioMix } from './audio-mix.js';
+import { createDialogueAudio } from './audio-dialogue.js';
 const MAX_VOICES = 24, THROTTLE = 0.035, MUSIC_FADE = 1.5, PLACE_FADE = 3.5;
 const MAX_MUSIC = 40; // music has its own budget; a whole bar is queued at once, so most of these are not sounding yet
 const AMB_GAIN = 0.7, ENG_GAIN = 0.6;
+const MAX_BEDS = 3, MAX_EMITTERS = 12, MAX_TRACKS = 3;
+const INTERFACE_CUES = new Set(['ui','uiopen','buy','deny']);
+const CHANNEL_TRIM = { music: .8, ambience: 1, dialogue: 1, interface: 1, effects: 1 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pickOf = arr => arr[(Math.random() * arr.length) | 0];
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 const hidden = () => typeof document !== 'undefined' && document.hidden;
 
-let ctx = null, noiseBuf = null, master = null, sfxBus = null, musBus = null, ambBus = null, engBus = null, verbIn = null;
+let ctx = null, noiseBuf = null, master = null, ambBus = null, engBus = null;
 let musDuck = null, musLp = null, musPause = null, stingBus = null, tensBus = null, bladeBus = null;
-let vol = 0.7, active = 0, timer = null, nextHorn = 0, bedKind = 'off';
-let musLive = 0, tension = 0, nextPulse = 0, paused = false, duckUntil = 0;
-const lastPlay = {}, engines = {}, beds = {}, tracks = [];
+let vol = .7, timer = null, nextAccent = 0, bedKind = 'off', lastAccent;
+let listener = null, listenerRight = null, activeEngine = null, dialogue = null;
+let gestureCleanup = null, resuming = null, musicRequest = { name:'off' }, mix;
+const channelNodes = {}, reverbs = {}, emitters = new Set();
+const effectVoices = new Set(), musicVoices = new Set();
+const beds = new Map(), engines = new Map(), tracks = [];
+const storage = () => { try { return globalThis.localStorage; } catch { return null; } };
+const settings = () => mix ??= readAudioMix(storage());
+let tension = 0, nextPulse = 0, paused = false, duckUntil = 0;
+const lastPlay = {};
 
 // ---------------------------------------------------------------- voices
 // A voice is a bag of nodes that is disconnected once its last source has ended.
-function open(dst) { return { dst, nodes: [], live: 0, t0: 0, f: 1, v: 1, send: null, onDone: null }; }
+function open(dst) { return { dst, nodes: [], sources: [], live: 0, t0: 0, f: 1, v: 1, send: null, onDone: null }; }
+
+function runVoice(V, voices, recipe) {
+  const cancel = () => {
+    if (!voices.delete(cancel)) return;
+    for (const source of V.sources) {
+      source.onended = null;
+      try { source.stop(); } catch {}
+    }
+    for (const node of V.nodes) node.disconnect();
+  };
+  V.onDone = () => { voices.delete(cancel); };
+  voices.add(cancel);
+  try {
+    recipe(V);
+    if (V.live) return cancel;
+  } catch {}
+  cancel();
+  return null;
+}
 
 function src(V, s, at, end, off = 0) {
   V.live++;
   V.nodes.push(s);
+  V.sources.push(s);
   s.onended = () => {
     if (--V.live > 0) return;
     V.nodes.forEach(n => n.disconnect());
@@ -111,7 +144,7 @@ const SFX = {
     nz(V, { d: 0.03, amp: 0.4, atk: 0.001, filt: { type: 'highpass', f: 2500 } });
   },
   bigexplode(V) {
-    V.send.gain.value = 0.5;
+    if (V.send) V.send.gain.value = .5;
     nz(V, { d: 1.6, amp: 0.6, atk: 0.002, filt: { type: 'lowpass', f: 1500, to: 120, sw: 1.4, q: 0.8 } });
     tone(V, { f: 60, to: 30, sw: 1.2, d: 1.4, amp: 0.7, atk: 0.003 });
     tone(V, { f: 48, d: 3, amp: 0.6, atk: 0.01 }); // 3 s sub-bass tail
@@ -170,6 +203,58 @@ const SFX = {
     tone(V, { f: 1318, d: 0.3, amp: 0.1, atk: 0.002 });
     tone(V, { t: 0.07, f: 1976, d: 0.3, amp: 0.08, atk: 0.002 });
   },
+  deckChime(V) {
+    for (const [t,f] of [[0,520],[.19,705]]) tone(V,{t,f,d:.34,amp:.10,atk:.02,rel:.23,type:'triangle'});
+  },
+  drivePass(V) {
+    tone(V,{f:127,to:43,sw:1.15,d:1.4,amp:.19,atk:.27,rel:.7,type:'triangle'});
+    nz(V,{d:1.55,amp:.17,atk:.31,rel:.83,filt:{type:'lowpass',f:1050,to:220,sw:1.2}});
+  },
+  descentAir(V) {
+    tone(V,{f:42,to:62,sw:1.6,d:2.8,amp:.19,atk:.8,rel:1,type:'triangle'});
+    nz(V,{d:2.9,amp:.23,atk:.67,rel:1.2,filt:{type:'bandpass',f:245,to:1300,sw:1.75,q:.55}});
+  },
+  transitPass(V) {
+    tone(V,{f:180,to:116,sw:.75,d:1.15,amp:.13,atk:.27,rel:.58,type:'triangle'});
+    nz(V,{d:.95,amp:.12,atk:.24,rel:.58,filt:{type:'bandpass',f:1200,to:520,sw:.75,q:1.4}});
+  },
+  servoShift(V) {
+    nz(V,{d:.41,amp:.12,atk:.04,rel:.15,filt:{type:'bandpass',f:660,to:920,sw:.26,q:4}});
+    tone(V,{f:115,to:180,sw:.20,d:.32,amp:.075,atk:.055,rel:.1,type:'triangle'});
+    nz(V,{t:.32,d:.11,amp:.1,filt:{type:'lowpass',f:340}});
+  },
+  streetSignal(V) {
+    tone(V,{f:330,d:.22,amp:.10,atk:.018,type:'triangle'});
+    tone(V,{t:.16,f:410,d:.23,amp:.065,atk:.02});
+  },
+  yardStrike(V) {
+    glass(V,370,.76,.13);
+    nz(V,{d:.10,amp:.13,filt:{type:'bandpass',f:420,q:1.6}});
+  },
+  dustGust(V) {
+    nz(V,{d:2.8,amp:.26,atk:.7,rel:1.5,filt:{type:'bandpass',f:560,to:1130,sw:1.4,q:.55}});
+  },
+  shoreBreak(V) {
+    nz(V,{d:2.5,amp:.27,atk:.73,rel:1.25,filt:{type:'bandpass',f:360,to:840,sw:1.1,q:.66}});
+    nz(V,{t:.71,d:1.2,amp:.085,atk:.21,rel:.7,filt:{type:'highpass',f:2100}});
+  },
+  beaconPing(V) {
+    tone(V,{f:715,d:.30,amp:.075,atk:.022});
+    tone(V,{t:.32,f:748,d:.28,amp:.048,atk:.025});
+  },
+  rockThermal(V) {
+    tone(V,{f:64,to:38,sw:1.1,d:1.55,amp:.14,atk:.25,rel:.9});
+    nz(V,{d:1.35,amp:.22,atk:.26,rel:.85,filt:{type:'lowpass',f:390,to:145,sw:1.1}});
+  },
+  fieldCall(V) {
+    tone(V,{f:2200,to:2700,sw:.08,d:.12,amp:.035,atk:.018});
+    tone(V,{t:.21,f:2500,to:1740,sw:.13,d:.21,amp:.039,atk:.012});
+  },
+  civicWater(V) {
+    nz(V,{d:1.3,amp:.12,atk:.2,rel:.8,filt:{type:'bandpass',f:1510,q:1.4}});
+    for (const [t,f] of [[.04,1450],[.4,985],[.71,1260]]) tone(V,{t,f,to:f*.58,d:.13,amp:.033,atk:.003});
+  },
+  ceremonyBell(V) { glass(V,304,2.25,.09); },
   deny(V) {
     for (const t of [0, 0.14]) tone(V, { t, f: 140, type: 'square', d: 0.12, amp: 0.1, atk: 0.003, filt: { type: 'lowpass', f: 800 } });
   },
@@ -338,64 +423,79 @@ function engRig(k) {
   bp.type = 'bandpass'; bp.frequency.value = k.nz; bp.Q.value = 0.9;
   ng.gain.value = 0.5; ns.connect(bp); bp.connect(ng); ng.connect(out);
   o1.start(); o2.start(); ns.start(0, Math.random());
-  return { ...k, out, lp, o1, o2 };
+  return { ...k, out, lp, o1, o2, sources:[o1,o2,ns], nodes:[out,lp,o1,o2,g2,ns,bp,ng], releaseAt:Infinity };
 }
 
-// ---------------------------------------------------------------- ambience beds
-const BEDS = { city: 0.5, space: 0.55, interior: 0.45, kharuun: 0.4, underworld: 0.5 };
-
-function buildBeds() {
-  const c = ctx;
-  const bed = name => { const g = c.createGain(); g.gain.value = 0; g.connect(ambBus); beds[name] = g; return g; };
-  const osc = (f, dst, amp) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = amp; o.connect(g); g.connect(dst); o.start(); };
-  const lfo = (rate, depth, param) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); };
-  const noise = dst => { const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.connect(dst); s.start(0, Math.random()); };
-  const filt = (type, f, q, dst) => { const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; fl.connect(dst); return fl; };
-  const gain = (v, dst) => { const g = c.createGain(); g.gain.value = v; g.connect(dst); return g; };
-
-  const city = bed('city'), cityLp = filt('lowpass', 260, 0.7, city);
-  osc(52, cityLp, 0.25);
-  osc(78.5, cityLp, 0.08);
-  const wind = gain(0.12, city);
-  lfo(0.09, 0.07, wind.gain);
-  noise(filt('bandpass', 650, 0.5, wind));
-
-  const space = bed('space'), spaceLp = filt('lowpass', 380, 0.8, space);
-  osc(36, spaceLp, 0.3);
-  osc(54.2, spaceLp, 0.14);
-  osc(72.6, spaceLp, 0.08);
-  lfo(0.03, 120, spaceLp.frequency);
-  noise(filt('highpass', 5000, 0.7, gain(0.008, space)));
-
-  const inter = bed('interior');
-  osc(110, inter, 0.16);
-  osc(220.5, inter, 0.05);
-  const vent = gain(0.12, inter);
-  lfo(0.15, 0.06, vent.gain);
-  noise(filt('bandpass', 320, 2.5, vent));
-
-  const dust = bed('kharuun'), dustGain = gain(0.22, dust);   // a dry, gusting wind, no city hum under it
-  lfo(0.045, 0.1, dustGain.gain);
-  noise(filt('bandpass', 420, 0.6, dustGain));
-  noise(filt('highpass', 2400, 0.5, gain(0.02, dust)));
-
-  // the underworld: no sky, so no wind. A low pump-hum under water seeping through stone, and slow pipe-creak
-  const under = bed('underworld'), humLp = filt('lowpass', 150, 0.9, under);
-  osc(41, humLp, 0.34); osc(61.7, humLp, 0.16); osc(82.4, humLp, 0.07);
-  lfo(0.05, 40, humLp.frequency);
-  const seep = gain(0.1, under); lfo(0.11, 0.05, seep.gain); noise(filt('bandpass', 1900, 1.6, seep));
-  const creak = gain(0.012, under); lfo(0.07, 0.01, creak.gain); noise(filt('bandpass', 310, 9, creak));
+// Beds share the generated noise buffer and allocate their graph only on entry.
+function makeBed(name) {
+  const c = ctx, spec = SOUND_PROFILES[name], out = c.createGain(), nodes = [out], sources = [];
+  out.gain.value = 0;
+  out.connect(ambBus);
+  const oscillator = (f, amp, dest) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = f; g.gain.value = amp;
+    o.connect(g); g.connect(dest); o.start();
+    nodes.push(o,g); sources.push(o);
+  };
+  for (const [f,amp] of spec.tones) oscillator(f,amp,out);
+  for (const [f,q,amp,rate,depth] of spec.noise) {
+    const noise = c.createBufferSource(), filter = c.createBiquadFilter(), level = c.createGain();
+    noise.buffer = noiseBuf; noise.loop = true;
+    filter.type = 'bandpass'; filter.frequency.value = f; filter.Q.value = q;
+    level.gain.value = amp;
+    if (rate) oscillator(rate,depth,level.gain);
+    noise.connect(filter); filter.connect(level); level.connect(out); noise.start(0,Math.random());
+    nodes.push(noise,filter,level); sources.push(noise);
+  }
+  return {out,nodes,sources,releaseAt:Infinity};
 }
 
-function horn(t) {
-  const c = ctx, o = c.createGain(), s = c.createGain(), V = open(o);
-  s.gain.value = 0.6;
-  o.connect(ambBus); o.connect(s); s.connect(verbIn);
-  V.nodes.push(o, s);
-  V.t0 = t; V.v = rnd(0.5, 0.9);
-  const f = pickOf([174.6, 146.8, 220]);
-  tone(V, { f, type: 'sawtooth', d: 2.8, amp: 0.05, atk: 0.5, rel: 1.8, det: 5, filt: { type: 'lowpass', f: 700, q: 2 } });
-  tone(V, { f: f * 1.5, type: 'sawtooth', d: 2.2, amp: 0.025, atk: 0.6, rel: 1.4, filt: { type: 'lowpass', f: 900, q: 2 } });
+function disposeRig(rig) {
+  for (const source of rig.sources) {
+    try { source.stop(); } catch {}
+  }
+  for (const node of rig.nodes) node.disconnect();
+}
+
+function crossfade(param, target, now, duration) {
+  if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+  else { param.cancelScheduledValues(now); param.setValueAtTime(param.value,now); }
+  param.linearRampToValueAtTime(target,now + duration);
+}
+
+function changeBed(kind) {
+  if (!ctx || (kind !== 'off' && beds.get(kind)?.releaseAt === Infinity)) return;
+  const now = ctx.currentTime, fade = 1.65;
+  for (const rig of beds.values()) {
+    if (rig.releaseAt !== Infinity) continue;
+    rig.releaseAt = now + fade;
+    crossfade(rig.out.gain,0,now,fade);
+  }
+  if (kind === 'off') return;
+  let rig = beds.get(kind);
+  if (!rig) {
+    if (beds.size >= MAX_BEDS) {
+      const [oldest,oldRig] = [...beds].sort(([,a],[,b]) => a.releaseAt - b.releaseAt)[0];
+      disposeRig(oldRig);
+      beds.delete(oldest);
+    }
+    rig = makeBed(kind);
+    beds.set(kind,rig);
+  }
+  rig.releaseAt = Infinity;
+  crossfade(rig.out.gain,SOUND_PROFILES[kind].level,now,fade);
+  nextAccent = now + rnd(5,10);
+  lastAccent = undefined;
+}
+
+function selectAccent(now) {
+  const spec = SOUND_PROFILES[bedKind];
+  if (!spec?.accents.length || now < nextAccent) return;
+  const choices = spec.accents.filter(cue => cue !== lastAccent);
+  const cue = pickOf(choices.length ? choices : spec.accents);
+  lastAccent = cue;
+  nextAccent = now + rnd(...spec.every);
+  playEffect(cue,{channel:'ambience',pan:rnd(-.55,.55),volume:rnd(.14,.32)});
 }
 
 // ---------------------------------------------------------------- music
@@ -409,11 +509,9 @@ const HUSH = [[0, 76], [0.75, 83], [1.5, 82], [3, 71]];
 
 // One voice of the score or a sting; dropped when the budget is spent unless forced.
 function play(dst, t, fn, force) {
-  if (!force && musLive >= MAX_MUSIC) return;
+  if (musicVoices.size >= MAX_MUSIC + (force ? 8 : 0)) return;
   const V = open(dst); V.t0 = t;
-  musLive++;
-  V.onDone = () => { musLive--; };
-  fn(V);
+  runVoice(V,musicVoices,fn);
 }
 
 function hush(dst, t, beat, amp, force) {
@@ -534,20 +632,20 @@ function startTrack(name, theme, fade) {
   out.gain.linearRampToValueAtTime(SCORE[name].gain, now + fade);
   out.connect(musDuck);
   const bpm = SCORE[name].bpm || THEMES[theme].bpm;
-  tracks.push({ name, theme, bpm, out, next: now + 0.1, bar: 0, deg: 3, dead: false });
+  if (tracks.length >= MAX_TRACKS) removeTrack(tracks.find(T => T.dead) ?? tracks[0]);
+  tracks.push({ name, theme, bpm, out, next: now + 0.1, bar: 0, deg: 3, dead: false, releaseAt: Infinity });
+}
+
+function removeTrack(T) {
+  T.out.disconnect();
+  tracks.splice(tracks.indexOf(T),1);
 }
 
 function stopTrack(T, fade) {
   const now = ctx.currentTime;
   T.dead = true;
-  T.out.gain.cancelScheduledValues(now);
-  T.out.gain.setValueAtTime(T.out.gain.value, now);
-  T.out.gain.linearRampToValueAtTime(0, now + fade);
-  setTimeout(() => {
-    T.out.disconnect();
-    const i = tracks.indexOf(T);
-    if (i >= 0) tracks.splice(i, 1);
-  }, fade * 1000 + 200);
+  T.releaseAt = now + fade;
+  crossfade(T.out.gain,0,now,fade);
 }
 
 // ---------------------------------------------------------------- tension
@@ -587,106 +685,268 @@ const lastSting = {};
 function pump() {
   if (!ctx || ctx.state !== 'running' || hidden()) return;
   const now = ctx.currentTime;
+  for (const [name,rig] of beds) {
+    if (rig.releaseAt <= now) { disposeRig(rig); beds.delete(name); }
+  }
+  for (const [name,rig] of engines) {
+    if (rig.releaseAt <= now) { disposeRig(rig); engines.delete(name); }
+  }
+  for (let i = tracks.length - 1; i >= 0; i--) {
+    if (tracks[i].releaseAt <= now) removeTrack(tracks[i]);
+  }
   for (const T of tracks) {
     if (T.dead) continue;
     const b = 240 / T.bpm;
     if (T.next < now) T.next = now + 0.05;
     while (T.next < now + 0.4) { SCORE[T.name].bar(T, T.next, T.bar++, b); T.next += b; }
   }
-  if (tension > 0.05 && !paused) pulse(now);
-  if (bedKind === 'city' && !paused && now > nextHorn) { horn(now + 0.05); nextHorn = now + rnd(7, 16); }
+  if (tension > .05 && !paused) pulse(now);
+  if (!paused) {
+    if (!settings().ambience.muted) selectAccent(now);
+    for (const emitter of emitters) {
+      if (emitter.next > now) continue;
+      emitter.next = now + emitter.interval;
+      if (!listener) continue;
+      try {
+        const position = audioPosition(typeof emitter.position === 'function' ? emitter.position() : emitter.position);
+        if (position) playEffect(emitter.cue,{...emitter,position});
+      } catch {}
+    }
+  }
+}
+
+function playEffect(name, {channel,position,range,pan,pitch,volume,vol,throttle = false} = {}) {
+  const recipe = Object.hasOwn(SFX,name) ? SFX[name] : null;
+  if (!ctx || ctx.state !== 'running' || !recipe || effectVoices.size >= MAX_VOICES || hidden()) return null;
+  const bus = Object.hasOwn(channelNodes,channel) ? channel : INTERFACE_CUES.has(name) ? 'interface' : 'effects';
+  const config = settings()[bus];
+  if (config.muted || !config.volume) return null;
+  const spatial = spatialSound(audioPosition(position),listener,listenerRight,range);
+  const gain = spatial.gain * unit(volume ?? vol);
+  if (gain <= 0) return null;
+  const now = ctx.currentTime;
+  if (throttle && lastPlay[name] !== undefined && now - lastPlay[name] < THROTTLE) return null;
+  if (throttle) lastPlay[name] = now;
+
+  const c = ctx, stereo = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), V = open(stereo);
+  if (stereo.pan) stereo.pan.value = Number.isFinite(pan) ? clamp(pan,-1,1) : spatial.pan;
+  stereo.connect(bus === 'ambience' ? ambBus : channelNodes[bus]);
+  V.nodes.push(stereo);
+  const input = (bus === 'ambience' || bus === 'effects') ? reverbs[bus] : null;
+  if (input) {
+    const send = c.createGain();
+    send.gain.value = .12;
+    stereo.connect(send); send.connect(input);
+    V.nodes.push(send);
+    V.send = send;
+  }
+  V.t0 = now + .005;
+  V.f = (Number.isFinite(pitch) && pitch > 0 ? pitch : 1) * (1 + rnd(-.03,.03));
+  V.v = gain;
+  return runVoice(V,effectVoices,recipe);
+}
+
+function applyChannel(name, immediate = false) {
+  const node = channelNodes[name];
+  if (!node) return;
+  const config = settings()[name];
+  const gain = config.muted ? 0 : config.volume * CHANNEL_TRIM[name];
+  if (immediate) node.gain.value = gain;
+  else node.gain.setTargetAtTime(gain,ctx.currentTime,.035);
+}
+
+function resumeContext() {
+  if (!ctx || hidden() || ctx.state === 'running' || ctx.state === 'closed' || resuming) return;
+  const current = ctx;
+  try {
+    resuming = Promise.resolve(current.resume()).catch(() => {}).finally(() => {
+      if (ctx === current) resuming = null;
+    });
+  } catch {}
+}
+
+function watchContext() {
+  if (typeof document === 'undefined') return;
+  const recover = event => { if (event.isTrusted !== false) resumeContext(); };
+  const visibility = () => {
+    if (hidden() && ctx) {
+      try { Promise.resolve(ctx.suspend()).catch(() => {}); } catch {}
+      return;
+    }
+    resumeContext();
+  };
+  document.addEventListener('visibilitychange',visibility);
+  document.addEventListener('pointerdown',recover,true);
+  document.addEventListener('keydown',recover,true);
+  globalThis.addEventListener?.('pageshow',recover);
+  globalThis.addEventListener?.('focus',recover);
+  gestureCleanup = () => {
+    document.removeEventListener('visibilitychange',visibility);
+    document.removeEventListener('pointerdown',recover,true);
+    document.removeEventListener('keydown',recover,true);
+    globalThis.removeEventListener?.('pageshow',recover);
+    globalThis.removeEventListener?.('focus',recover);
+  };
+}
+
+function retireEngine() {
+  const rig = engines.get(activeEngine);
+  if (!rig) return;
+  const now = ctx.currentTime;
+  rig.releaseAt = now + .85;
+  crossfade(rig.out.gain,0,now,.65);
+  activeEngine = null;
 }
 
 // ---------------------------------------------------------------- public API
 export const audio = {
   init() {
-    if (ctx) { if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {}); return; }
+    if (ctx && ctx.state !== 'closed') { resumeContext(); return; }
+    if (ctx) audio.dispose();
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) return;
     try {
-      const c = new AC();
+      const c = ctx = new AC();
       noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
       const nd = noiseBuf.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
       master = c.createGain(); master.gain.value = vol;
       const comp = c.createDynamicsCompressor();
-      comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
+      comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
       master.connect(comp); comp.connect(c.destination);
+      for (const name of AUDIO_CHANNELS) {
+        channelNodes[name] = c.createGain();
+        channelNodes[name].connect(master);
+        applyChannel(name,true);
+      }
+      bladeBus = c.createGain(); bladeBus.connect(channelNodes.effects);
+      ambBus = c.createGain(); ambBus.gain.value = AMB_GAIN; ambBus.connect(channelNodes.ambience);
+      engBus = c.createGain(); engBus.gain.value = ENG_GAIN; engBus.connect(channelNodes.effects);
 
-      sfxBus = c.createGain(); sfxBus.connect(master);
-      bladeBus = c.createGain(); bladeBus.connect(sfxBus);
-      musBus = c.createGain(); musBus.gain.value = 0.8; musBus.connect(master);
-      ambBus = c.createGain(); ambBus.gain.value = AMB_GAIN; ambBus.connect(master);
-      engBus = c.createGain(); engBus.gain.value = ENG_GAIN; engBus.connect(master);
+      // Separate sends let each channel control its own wet and dry signal.
+      const impulse = irBuffer(c);
+      for (const name of ['music','ambience','effects']) {
+        const input = c.createGain(), conv = c.createConvolver(), wet = c.createGain();
+        conv.buffer = impulse; wet.gain.value = .5;
+        input.connect(conv); conv.connect(wet); wet.connect(name === 'ambience' ? ambBus : channelNodes[name]);
+        reverbs[name] = input;
+      }
 
-      verbIn = c.createGain();
-      const conv = c.createConvolver(), verbOut = c.createGain();
-      conv.buffer = irBuffer(c); verbOut.gain.value = 0.5;
-      verbIn.connect(conv); conv.connect(verbOut); verbOut.connect(master);
-
-      // music: tracks and pulse -> duck (stings) -> muffle and level (menus) -> bus; reverb is fed after both
       musDuck = c.createGain();
       musLp = c.createBiquadFilter(); musLp.type = 'lowpass'; musLp.Q.value = 0; musLp.frequency.value = 18000;
       musPause = c.createGain();
-      const musSend = c.createGain(); musSend.gain.value = 0.2;
-      musDuck.connect(musLp); musLp.connect(musPause); musPause.connect(musBus); musPause.connect(musSend); musSend.connect(verbIn);
+      const musSend = c.createGain(); musSend.gain.value = .2;
+      musDuck.connect(musLp); musLp.connect(musPause); musPause.connect(channelNodes.music);
+      musPause.connect(musSend); musSend.connect(reverbs.music);
       tensBus = c.createGain(); tensBus.gain.value = 0; tensBus.connect(musDuck);
-      stingBus = c.createGain(); stingBus.gain.value = 0.8; stingBus.connect(master);
-      const stingSend = c.createGain(); stingSend.gain.value = 0.35;
-      stingBus.connect(stingSend); stingSend.connect(verbIn);
+      stingBus = c.createGain(); stingBus.gain.value = .8; stingBus.connect(channelNodes.music);
+      const stingSend = c.createGain(); stingSend.gain.value = .35;
+      stingBus.connect(stingSend); stingSend.connect(reverbs.music);
 
-      ctx = c;
-      timer = setInterval(pump, 80);
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
-        });
+      dialogue = createDialogueAudio(c,channelNodes.dialogue);
+      audio.pause(paused);
+      audio.tension(tension);
+      changeBed(bedKind);
+      audio.music(musicRequest.name,musicRequest);
+      watchContext();
+      timer = setInterval(pump,80);
+      resumeContext();
+    } catch {
+      audio.dispose();
+    }
+  },
+
+  dispose() {
+    clearInterval(timer);
+    timer = null;
+    gestureCleanup?.();
+    gestureCleanup = null;
+    dialogue?.clear();
+    dialogue = null;
+    for (const cancel of effectVoices) cancel();
+    for (const cancel of musicVoices) cancel();
+    for (const rig of beds.values()) disposeRig(rig);
+    for (const rig of engines.values()) disposeRig(rig);
+    if (bladeRig) {
+      for (const oscillator of bladeRig.oscs) {
+        try { oscillator.stop(); } catch {}
       }
-      if (!hidden()) c.resume().catch(() => {});
-    } catch (e) {
-      ctx = null;
+      bladeRig = null;
+    }
+    for (const track of tracks) track.out.disconnect();
+    beds.clear(); engines.clear(); emitters.clear(); tracks.length = 0;
+    activeEngine = null; listener = null; listenerRight = null;
+    const c = ctx;
+    ctx = noiseBuf = master = ambBus = engBus = musDuck = musLp = musPause = stingBus = tensBus = bladeBus = null;
+    resuming = null;
+    duckUntil = 0; nextPulse = 0;
+    for (const record of [lastPlay,lastSting,channelNodes,reverbs]) {
+      for (const k in record) delete record[k];
+    }
+    if (c && c.state !== 'closed') {
+      try { Promise.resolve(c.close()).catch(() => {}); } catch {}
     }
   },
 
   setVolume(v) {
-    vol = clamp(+v || 0, 0, 1);
-    if (master) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
+    vol = clamp(+v || 0,0,1);
+    if (master) master.gain.setTargetAtTime(vol,ctx.currentTime,.05);
   },
 
-  sfx(name, o = {}) {
-    const R = SFX[name];
-    if (!ctx || ctx.state !== 'running' || !R || active >= MAX_VOICES) return;
-    const now = ctx.currentTime;
-    if (lastPlay[name] !== undefined && now - lastPlay[name] < THROTTLE) return;
-    lastPlay[name] = now;
+  channels() {
+    return Object.fromEntries(AUDIO_CHANNELS.map(name => [name,{...settings()[name]}]));
+  },
 
-    const c = ctx, pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), send = c.createGain();
-    if (pan.pan) pan.pan.value = clamp(o.pan || 0, -1, 1);
-    send.gain.value = 0.12;
-    pan.connect(sfxBus); pan.connect(send); send.connect(verbIn);
+  setChannel(name, {volume,muted} = {}) {
+    if (!AUDIO_CHANNELS.includes(name)) return false;
+    const config = settings()[name];
+    config.volume = unit(volume,config.volume);
+    if (typeof muted === 'boolean') config.muted = muted;
+    applyChannel(name);
+    writeAudioMix(storage(),settings());
+    return true;
+  },
 
-    const V = open(pan);
-    V.nodes.push(pan, send);
-    V.send = send;
-    V.t0 = now + 0.005;
-    V.f = (o.pitch || 1) * (1 + rnd(-0.03, 0.03));
-    V.v = o.vol ?? 1;
-    V.onDone = () => { active--; };
-    active++;
-    R(V);
-    if (V.live === 0) { active--; V.nodes.forEach(n => n.disconnect()); }
+  setListener(position, right) {
+    listener = audioPosition(position);
+    const axis = audioPosition(right), length = axis && Math.hypot(...axis);
+    listenerRight = length ? axis.map(x => x / length) : null;
+  },
+
+  registerEmitter(emitter) {
+    if (!emitter || !Object.hasOwn(SFX,emitter.cue) || emitters.size >= MAX_EMITTERS ||
+      (!audioPosition(emitter.position) && typeof emitter.position !== 'function')) return null;
+    const interval = Number.isFinite(emitter.interval) ? clamp(emitter.interval,.5,120) : 8;
+    const entry = { ...emitter, interval, next:(ctx?.currentTime ?? 0) + interval };
+    emitters.add(entry);
+    return () => emitters.delete(entry);
+  },
+
+  sfx(name,o = {}) { playEffect(name,{...o,throttle:true}); },
+  cue(name,o) { return playEffect(name,o); },
+
+  dialogue(path,{position,range,volume} = {}) {
+    const config = settings().dialogue;
+    if (!dialogue || config.muted || !config.volume || hidden()) return null;
+    const spatial = spatialSound(audioPosition(position),listener,listenerRight,range);
+    return dialogue.play(path,{gain:spatial.gain * unit(volume),pan:spatial.pan});
   },
 
   engine(on, throttle = 0, kind = 'ship') {
     if (!ctx) return;
-    const k = ENG[kind] ? kind : 'ship';
-    if (!engines[k]) { if (!on) return; engines[k] = engRig(ENG[k]); }
-    const e = engines[k], t = ctx.currentTime, x = on ? clamp(throttle, 0, 1) : 0;
-    e.o1.frequency.setTargetAtTime(e.f * (1 + 1.1 * x), t, 0.1);
-    e.o2.frequency.setTargetAtTime(e.f * 2.01 * (1 + 1.1 * x), t, 0.1);
-    e.lp.frequency.setTargetAtTime(e.cut * (0.5 + 2 * x), t, 0.2);
-    e.out.gain.setTargetAtTime(on ? 0.04 + 0.12 * x : 0, t, on ? 0.25 : 0.2);
+    if (!on) return retireEngine();
+    const k = Object.hasOwn(ENG,kind) ? kind : 'ship';
+    if (activeEngine !== k) { retireEngine(); activeEngine = k; }
+    let e = engines.get(k);
+    if (!e) { e = engRig(ENG[k]); engines.set(k,e); }
+    e.releaseAt = Infinity;
+    const t = ctx.currentTime, x = clamp(throttle,0,1);
+    e.o1.frequency.setTargetAtTime(e.f * (1 + 1.1 * x),t,.1);
+    e.o2.frequency.setTargetAtTime(e.f * 2.01 * (1 + 1.1 * x),t,.1);
+    e.lp.frequency.setTargetAtTime(e.cut * (.5 + 2 * x),t,.2);
+    e.out.gain.cancelScheduledValues(t);
+    e.out.gain.setTargetAtTime(.04 + .12 * x,t,.25);
   },
 
   blade(on, speed = 0) {
@@ -703,22 +963,24 @@ export const audio = {
   },
 
   ambience(kind = 'off') {
-    if (!ctx) return;
-    if (!beds.city) buildBeds();
-    bedKind = kind in BEDS ? kind : 'off';
-    const t = ctx.currentTime;
-    for (const k in beds) beds[k].gain.setTargetAtTime(k === bedKind ? BEDS[k] : 0, t, 1.2);
+    bedKind = ambienceProfile(kind);
+    changeBed(bedKind);
   },
 
-  // name: 'title' | 'calm' | 'combat' | 'off'. place is a district id and picks the calm theme.
+  environment(config) {
+    audio.ambience(environmentProfile(config));
+  },
+
+  // name: 'title' | 'calm' | 'combat' | 'off'. place picks a calm theme.
   music(name = 'off', { place } = {}) {
+    musicRequest = { name,place };
     if (!ctx) return;
-    const want = SCORE[name] ? name : null, theme = want === 'calm' ? themeId(place) : '_';
+    const want = Object.hasOwn(SCORE,name) ? name : null, theme = want === 'calm' ? themeId(place) : '_';
     const live = tracks.filter(T => !T.dead);
     if (live.length === 1 && live[0].name === want && live[0].theme === theme) return;
     const fade = live[0]?.name === want ? PLACE_FADE : MUSIC_FADE;
-    live.forEach(T => stopTrack(T, fade));
-    if (want) startTrack(want, theme, fade);
+    live.forEach(T => stopTrack(T,fade));
+    if (want) startTrack(want,theme,fade);
   },
 
   // One-shot 'hush' | 'level' | 'chapter' over briefly ducked music.
@@ -734,15 +996,15 @@ export const audio = {
   },
 
   tension(k = 0) {
-    if (!ctx) return;
     tension = clamp(+k || 0, 0, 1);
+    if (!ctx) return;
     tensBus.gain.setTargetAtTime(tension > 0.05 ? 0.35 + 0.65 * tension : 0, ctx.currentTime, 0.6);
   },
 
   // Menus: music low and muffled, ambience low, engines and the stillblade silent.
   pause(on) {
-    if (!ctx) return;
     paused = !!on;
+    if (!ctx) return;
     const t = ctx.currentTime, set = (p, v) => p.setTargetAtTime(v, t, 0.08);
     set(musPause.gain, paused ? 0.35 : 1);
     set(musLp.frequency, paused ? 500 : 18000);
