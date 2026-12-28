@@ -5,8 +5,8 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 let denyPool=false,deniedPool=0;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
-const {G,V3}=await import('../js/core.js');
-const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT}=await import('../js/chandra-northern-data.js');
+const {G,V3,THREE}=await import('../js/core.js');
+const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,northernWeight}=await import('../js/chandra-northern-data.js');
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
 const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
@@ -32,6 +32,19 @@ scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.coun
 assert.ok(triangles<65000&&draws<10,{triangles,draws});
 for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),'clear approach '+k);}
 for(const [k,[x,z]] of Object.entries(WILD_SITES)){const y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),"clear western approach "+k);}
+// Sample actual terrain triangles using production raycasting, not the
+// same floor helper twice. New high-country walking never sinks into the mesh.
+scene.group.updateMatrixWorld(true);
+const groundMesh=scene.group.children[0],ray=new THREE.Raycaster();
+for(let i=1;i<NORTHERN_ROAD.length;i++){
+ const [ax,az]=NORTHERN_ROAD[i-1],[bx,bz]=NORTHERN_ROAD[i];
+ for(let j=0;j<=12;j++){
+  const x=ax+(bx-ax)*j/12,z=az+(bz-az)*j/12;
+  if(northernWeight(x,z)<.25)continue;
+  ray.set(V3(x,500,z),V3(0,-1,0));const [hit]=ray.intersectObject(groundMesh);
+  assert.ok(hit&&Math.abs(hit.point.y-height(x,z))<.02,'actual terrain contact '+x+','+z);
+ }
+}
 scene.dispose();
 let player,dialog,handles=new Set(),shop;
 ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
@@ -142,7 +155,20 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  // Walk the full northern circuit through the same production body solver.
  body.p.set(NORTHERN_ROAD[0][0],height(...NORTHERN_ROAD[0]),NORTHERN_ROAD[0][1]);
  for(const q of NORTHERN_ROAD.slice(1))walk(...q);
- for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
+ // Native wilderness interactions, exact one-time rewards and disk state.
+ for(const [k,label,option] of [['ridge','Inspect Amethyst Ridge','Record this field observation'],['shelter','Inspect Slate Hollow','Record this field observation'],['village','Talk to Mira Solen','Publish observations; protect the fragile site']]){
+  const q=NORTHERN_SITES[k];player=V3(q[0],height(...q),q[1]);const h=[...handles].find(h=>h.label===label);
+  assert.ok(h,label);const prior=G.credits;h.f();choose(option);assert.equal(G.credits,prior+45);h.f();
+  assert.ok(!dialog.opts.some(o=>o.t===option));assert.equal(G.credits,prior+45);
+  p.campaign.update(.02,player);const placed=roots[ZONE].children.find(g=>g.name==='placed models');
+  const id={ridge:'ruin-stela',shelter:'listener-chime',village:'cargo-crate'}[k];
+  for(let i=0;i<200&&!placed.children.some(g=>g.userData.placementId===id);i++)await new Promise(r=>setTimeout(r,15));
+  assert.ok(placed.children.some(g=>g.userData.placementId===id),id+' native lease');
+ }
+ assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');choose('Browse refuge supplies');assert.equal(shop,'chandra-watershed-provisions');
+ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+ assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});
+  for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
  p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in

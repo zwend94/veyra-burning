@@ -137,10 +137,13 @@ export function violetTerrainMaterial(){
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;varying vec3 vSlope;').replace('#include <color_fragment>',`#include <color_fragment>
   float grain=sin(vLand.x*.67+sin(vLand.z*.38))*sin(vLand.z*.61);
   float band=sin(vLand.y*2.7+vLand.x*.025+sin(vLand.z*.018)*2.5);
-  float western=smoothstep(345.,425.,-vLand.x)*(1.-smoothstep(84.,145.,vLand.z));
+  float northern=(1.-smoothstep(-590.,-300.,vLand.z))*smoothstep(475.,670.,length(vLand.xz));
+  float western=max(northern,smoothstep(345.,425.,-vLand.x)*(1.-smoothstep(84.,145.,vLand.z)));
   float slope=1.-clamp(normalize(vSlope).y,0.,1.);
   float veining=sin(vLand.y*.93+sin(vLand.x*.047)*2.+sin(vLand.z*.033)*1.7);
   diffuseColor.rgb*=.91+.12*grain+.06*band;
+  float patches=sin(vLand.x*.06+sin(vLand.z*.026)*2.)*cos(vLand.z*.074);
+  diffuseColor.rgb*=1.-northern*.30*smoothstep(.02,.7,patches);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.08,.125)*(.72+.28*veining),western*smoothstep(.25,.67,slope)*.6);`);
- };m.customProgramCacheKey=()=> 'chandra-land-vein-v2';return m;
+ };m.customProgramCacheKey=()=> 'chandra-land-vein-v3';return m;
 }

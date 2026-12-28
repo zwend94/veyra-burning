@@ -1,4 +1,4 @@
-import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_CHART,northernHeight} from './chandra-northern-data.js';
+import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_CHART,northernHeight,northernWeight,gridSurface} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS,WILD_PLAZAS,WILD_CHART,wildHeight} from './chandra-wilds-data.js';
 // Chandra: civic institutions, not a franchise analogue. Metres, x east, z south.
 export const ZONE='chandra', ORBIT='chandra-orbit', TOP=1050, RADIUS=3300;
@@ -45,14 +45,19 @@ export const CIVIC_ASSETS=[
 ];
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
+const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD].flatMap(line=>line.slice(1).map(([x,z],i)=>{
+ const [a,b]=line[i],dx=x-a,dz=z-b;return [a,b,dx,dz,1/(dx*dx+dz*dz)];
+}));
 export function roadDist(x,z){
-  let best=Infinity;for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD])for(let i=1;i<line.length;i++){
-    const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
-    best=Math.min(best,Math.hypot(x-a-dx*t,z-b-dz*t));
-  }return best;
+ let best=Infinity;
+ for(const [a,b,dx,dz,inv] of roadSegments){
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)*inv)),ox=x-a-dx*t,oz=z-b-dz*t;
+  best=Math.min(best,ox*ox+oz*oz);
+ }
+ return Math.sqrt(best);
 }
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-export function height(x,z) {
+export function rawHeight(x,z) {
   // Civic streets/pads are level; hills rise gradually outside the district.
   const edge=ease((Math.max(Math.abs(x),Math.abs(z))-163)/125);
   const hills=12+11*Math.sin(x*.018)*Math.cos(z*.016)+8*Math.cos((x-z)*.009);
@@ -60,15 +65,24 @@ export function height(x,z) {
   let h=edge*(hills-lake);
   for(const p of REMOTE)h*=ease((Math.hypot(x-p.x,z-p.z)-53)/55);
   // The town road cut blends gradual terrain across a 30m shoulder.
-  if(roadDist(x,z)<30)h*=.58+.42*ease((roadDist(x,z)-8)/22);
+  const road=roadDist(x,z);if(road<30)h*=.58+.42*ease((road-8)/22);
   // Preserve existing civic and low-land topography. Only the far western uplands
   // gain new terrain and a new graded road.
-  if(x< -340&&z<145)h=wildHeight(x,z,h,roadDist(x,z));
+  if(x< -340&&z<145)h=wildHeight(x,z,h,road);
   // Raise the visible outer lake rim to the dry shore before the water
   // polygon ends. This avoids the original dropped cylinder edge.
   const waterRadius=Math.hypot(x-315,z-45);
   if(waterRadius>65&&waterRadius<112&&h< -2)h+=( -2-h)*ease((waterRadius-65)/27)*(1-ease((waterRadius-103)/9));
-  return northernHeight(x,z,h,roadDist(x,z));
+  return northernHeight(x,z,h,road);
+}
+// Match the actual indexed rendered triangles in the expanded wilds; retain
+// old civic/western recovery floors. Blend only in the existing outer shoulder.
+export function height(x,z){
+ const w=northernWeight(x,z);
+ if(w<=.04)return rawHeight(x,z);
+ const sampled=gridSurface(x,z,rawHeight);
+ if(w>=.25)return sampled;
+ const original=rawHeight(x,z);return original+(sampled-original)*ease((w-.04)/.21);
 }
 export const waterAt=(x,z)=>Math.hypot(x-315,z-45)<100&&height(x,z)<-3;
 export function fence(p){const d=Math.hypot(p.x,p.z);if(d>LIMIT){p.x*=LIMIT/d;p.z*=LIMIT/d;}}

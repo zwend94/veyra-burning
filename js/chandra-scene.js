@@ -1,8 +1,9 @@
-import {NORTHERN_ROAD,northernGrid,northernWeight} from './chandra-northern-data.js';
+import {northernArchitecture} from './chandra-northern-scene.js';
+import {NORTHERN_ROAD,northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
-import {height,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
+import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
 export function buildChandraScene(){
@@ -12,9 +13,9 @@ export function buildChandraScene(){
     K.box(x,y+h/2,z,w,h,d,c,o);if(collide)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});
   };
   // Shared deterministic terrain height; one indexed mesh, no per-hill draw.
-  const n=128, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
+  const n=TERRAIN_SEGMENTS, size=TERRAIN_SIZE, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
-  for(let i=0;i<pos.count;i++){const x=northernGrid(pos.getX(i)),z=northernGrid(pos.getZ(i)),h=height(x,z);pos.setXYZ(i,x,h,z);
+  for(let i=0;i<pos.count;i++){const x=northernGrid(pos.getX(i)),z=northernGrid(pos.getZ(i)),h=rawHeight(x,z);pos.setXYZ(i,x,h,z);
     colour.set(roadDist(x,z)<12?0x776a83:northernWeight(x,z)>.4?(h>100?0x615870:0x333041):h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
   geo.computeVertexNormals();
   // Existing vertex-indexed terrain retains positions/faces; normalized
@@ -28,11 +29,11 @@ export function buildChandraScene(){
   for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.12,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.21,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
   // Draped regional road ribbons give the route an actual paved surface
   // and a bright centre stripe, using the same height function as the engine.
-  function ribbon(line,half,offset,color){
+  function ribbon(line,half,offset,color,spacing=4){
     const verts=[];
     for(let i=1;i<line.length;i++){
       const [ax,az]=line[i-1],[bx,bz]=line[i],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
-      const n=Math.max(1,Math.ceil(length/4)),nx=-dz/length*half,nz=dx/length*half;
+      const n=Math.max(1,Math.ceil(length/spacing)),nx=-dz/length*half,nz=dx/length*half;
       const v=(t,s)=>{const x=ax+dx*t+nx*s,z=az+dz*t+nz*s;return [x,height(x,z)+offset,z];};
       for(let j=0;j<n;j++){const a=v(j/n,-1),b=v(j/n,1),c=v((j+1)/n,-1),d=v((j+1)/n,1);verts.push(...a,...b,...c,...b,...d,...c);}
     }
@@ -40,7 +41,7 @@ export function buildChandraScene(){
     K.add(g,color,0,0,0,1,1,1,flat);g.dispose();
   }
   for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS]){ribbon(line,5.5,.24,C.road);ribbon(line,.13,.27,C.rim);}
-  ribbon(NORTHERN_ROAD,3.8,.24,0x544957);
+  ribbon(NORTHERN_ROAD,3.8,.24,0x544957,7);
   // Clear flat travel lanes and pad.
   block(0,0,147,24,.1,24,C.road,false);
   K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});
@@ -288,7 +289,7 @@ export function buildChandraScene(){
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   crown.dispose();
-  wildArchitecture(K,boxes,r);
+  wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);
   const civicMat=mats.lit.clone();civicMat.roughness=.80;civicMat.metalness=.09;
   civicMat.onBeforeCompile=s=>{
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStone;varying vec3 vSurf;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStone=position;vSurf=objectNormal;');
@@ -306,7 +307,7 @@ export function buildChandraScene(){
   const uplandHemi=new THREE.Color(0xaea1d2),uplandGround=new THREE.Color(0x534761),uplandFog=new THREE.Color(0x887aaf);
   function update(cam){if(cam)sky.position.copy(cam);}
   function light(env,lights,scene){
-    lights.dir.set(.56,.81,-.2).normalize();const wild=smooth(340,440,-sky.position.x)*(1-smooth(95,150,sky.position.z));
+    lights.dir.set(.56,.81,-.2).normalize();const wild=Math.max(northernWeight(sky.position.x,sky.position.z),smooth(340,440,-sky.position.x)*(1-smooth(95,150,sky.position.z)));
     lights.sun.color.set(0xffeed7);lights.sun.intensity=2.22-.28*wild;
     lights.hemi.color.set(0xd9d2e9).lerp(uplandHemi,wild);lights.hemi.groundColor.set(0x746f72).lerp(uplandGround,wild);lights.hemi.intensity=.90+.06*wild;
     scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;

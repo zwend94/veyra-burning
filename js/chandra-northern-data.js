@@ -33,3 +33,16 @@ export function northernHeight(x,z,h,road){
 export function northernGrid(v){
  const a=Math.abs(v);return Math.sign(v)*(a<=600?a:600+(a-600)*2.8);
 }
+
+export const TERRAIN_SEGMENTS=128, TERRAIN_SIZE=1500;
+const step=TERRAIN_SIZE/TERRAIN_SEGMENTS,half=TERRAIN_SIZE/2;
+const axis=Array.from({length:TERRAIN_SEGMENTS+1},(_,i)=>northernGrid(i*step-half));
+const rawAxis=v=>Math.sign(v)*(Math.abs(v)<=600?Math.abs(v):600+(Math.abs(v)-600)/2.8);
+export function gridSurface(x,z,sample){
+ const i=Math.max(0,Math.min(TERRAIN_SEGMENTS-1,Math.floor((rawAxis(x)+half)/step)));
+ const j=Math.max(0,Math.min(TERRAIN_SEGMENTS-1,Math.floor((rawAxis(z)+half)/step)));
+ const u=(x-axis[i])/(axis[i+1]-axis[i]),v=(z-axis[j])/(axis[j+1]-axis[j]);
+ const a=sample(axis[i],axis[j]),b=sample(axis[i+1],axis[j]),c=sample(axis[i],axis[j+1]),d=sample(axis[i+1],axis[j+1]);
+ // PlaneGeometry's two triangles meet along the NE/SW diagonal.
+ return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+}
