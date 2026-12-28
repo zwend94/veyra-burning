@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {READABILITY_KEY,normalizeReadability,loadReadability,saveReadability,applyReadability,uiMotionReduced} from '../js/readability.js';
+const def={largeText:false,solidSubtitles:false,reduceUiMotion:false};
+assert.deepEqual(normalizeReadability(null),def);
+assert.deepEqual(normalizeReadability({largeText:true,solidSubtitles:'yes',reduceUiMotion:1,secret:true}),{...def,largeText:true});
+const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+assert.deepEqual(loadReadability(storage),def);
+const now={largeText:true,solidSubtitles:true,reduceUiMotion:true};
+assert.deepEqual(saveReadability(storage,now),now);assert.deepEqual(loadReadability(storage),now);
+assert.deepEqual([...data.keys()],[READABILITY_KEY]);
+data.set(READABILITY_KEY,'bad');assert.deepEqual(loadReadability(storage),def);
+const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('quota')}};
+assert.deepEqual(saveReadability(blocked,now),now);assert.deepEqual(loadReadability(blocked),def);
+const classes=new Set(['touch','modal']);const body={classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)}};
+applyReadability(body,now);assert.deepEqual([...classes].sort(),['a11y-largeText','a11y-reduceUiMotion','a11y-solidSubtitles','modal','touch']);
+applyReadability(body,def);assert.deepEqual([...classes].sort(),['modal','touch']);
+assert.equal(uiMotionReduced(true,def),true);assert.equal(uiMotionReduced(false,now),true);assert.equal(uiMotionReduced(false,def),false);
+console.log('ok client readability preference defaults, storage round-trip/fail-open, opt-in CSS classes and OS reduction');

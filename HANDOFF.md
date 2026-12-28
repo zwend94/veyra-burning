@@ -31,3 +31,7 @@ Snapshot at 22:22 UTC / 16:22 CST. Main `586a4cfa3680c26de3afdaebe13371c846f849d
 5. Finish Kharuun milestone 8 and first-hour milestone 9 natural/device acceptance; five-world parity and commercial readiness remain open, regardless of counts.
 
 Current design/technical pointers: [roadmap](ROADMAP.md), [index](docs/DOCUMENTATION_INDEX.md), [asset ledger](docs/ASSET_UTILIZATION.md), [release and rollback history](docs/RELEASE_CHECKPOINTS.md), [browser procedure](docs/BROWSER_VERIFICATION.md), [Sentry](docs/SENTRY_RUNTIME.md). Full former dated handoffs and unique evidence are retained in [historical handoff](docs/archive/HANDOFF_2026-12-27_pre-consolidation.md); do not resume obsolete branches or apply old release instructions.
+
+**#111 release acceptance:** current-main tree 501bd56 (runtime evidence 3704634) passed asset/metro/Zenith deterministic and all five hosted acceptance jobs, including strict 69-scene budgets on both device viewports. Eligible source only; review-only branch must never merge. Creative owner may continue additional utilization on separate source PR.
+
+**External asset intake:** independent feature/external-asset-library: pinned selective fetch/import conversion workflow, registry and two individually creator-license-verified KayKit models in isolated workbench. See [External asset library](docs/EXTERNAL_ASSET_LIBRARY.md) for exact commands, provenance, placement candidates and acceptance. 107 previous manifest records unchanged; no native production placement yet.

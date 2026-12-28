@@ -25,7 +25,8 @@ const read = async url => {
 const library = createAssetLibrary({ fetcher: read, root: new URL('https://fixture.invalid/'), budget: { bytes: 8 * 1024 * 1024, triangles: 150000 } });
 const manifest = await library.listing();
 
-const built = [...buildScene().boxes, ...buildReach().boxes];
+const {buildFrontier}=await import('../js/khfrontier-geometry.js');
+const built = [...buildScene().boxes, ...buildReach().boxes, ...buildFrontier().boxes];
 const prompts = [[12.2, -1.6, 3.3], [19, -24.4, 3.3], [4, 19.3, 3.3], [22, -24, 3.3], [SITES.spawn.x, SITES.spawn.z, 4],
   [ROVER_HOME.pos[0], ROVER_HOME.pos[2], 4], [SITES.pad.x, SITES.pad.z, 11], ...Object.values(REACH_SITES).map(q => [q.x, q.z, 3.5]),...FRONTIER.flatMap(r=>[[r.pad.x,r.pad.z,11],[r.spawn.x,r.spawn.z,3.5],[r.contact.x,r.contact.z,3.5],[r.receipt.x,r.receipt.z,3.5],[r.market.x,r.market.z,3.5]])];
 const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
@@ -56,7 +57,7 @@ for (let i = 1; i < REACH_TRAIL.length; i++) for (let t = 0; t <= 1; t += .02) {
 const parent = new THREE.Group(), providers = new Set();
 const provide = (zone, fn) => { assert.equal(zone, 'kharuun'); providers.add(fn); return () => providers.delete(fn); };
 const walls = (x, z) => { const out = []; for (const fn of providers) fn(x, z, 3, out); return out.length; };
-const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire: library.get, manifest: library.listing });
+const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire: async id=>{const lease=await library.get(id);lease.scene.name=id;return lease;}, manifest: library.listing });
 assert.equal(walls(-46, -18), 0, 'no wall before the model is there');
 assert.equal(await placed.ready, 0, 'entering a zone alone does not load distant geometry');
 placed.update(.1, { x: -40, z: -10 });
@@ -76,6 +77,7 @@ for(const r of FRONTIER){
  placed.update(.1,{x:r.x,z:r.z});await placed.ready;
  const expected=FRONTIER_PLACES.filter(p=>Math.hypot(p.at[0]-r.x,p.at[1]-r.z)<p.range);
  assert.ok(placed.mounted>=expected.length,'frontier model leases');
+ for(const p of expected)assert.ok(shown().some(o=>o.name===p.id),'frontier specific asset not mounted '+p.id);
  assert.ok(library.usage().bytes>0,'frontier library loaded');
 }
 placed.update(.1, { x: 2000, z: 2000 });

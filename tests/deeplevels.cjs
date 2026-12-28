@@ -35,7 +35,7 @@ require('./lib.cjs').run(async p => {
 
   const world = await p.evaluate(() => D.DEEP_IDS.map(id => {
     const pl = H.tile(id), seen = new Set([0]); for (const i of seen) for (const j of pl.links[i]) seen.add(j);
-    let tris = 0, meshes = 0, signs = 0; pl.group.traverse(m => { if (!m.isMesh) return; tris += m.geometry.attributes.position.count / 3; m.material.map ? signs++ : meshes++; });
+    let tris = 0, meshes = 0, signs = 0; pl.group.traverse(m => { if (!m.isMesh) return; tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; m.material.map ? signs++ : meshes++; });
     return { id, nodes: pl.nodes.length, reached: seen.size, tris: Math.round(tris), meshes, signs, lamps: pl.lamps.length, folk: pl.people.length, low: Math.min(...pl.boxes.map(b => b.y0)), high: Math.max(...pl.boxes.map(b => b.y1)) };
   }));
   for (const w of world) {

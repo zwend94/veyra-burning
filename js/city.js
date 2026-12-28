@@ -250,7 +250,7 @@ const _col = new THREE.Color();
 const LANE_Y = [-300, -170, -75, 105, 170, 250, 360], CARS = 1500, CS = 1.3, cars = [], carM = [];
 {
   const r = rng(99), cols = [0xe8dcc0, 0xc4562a, 0x2b6e73, 0x9aa4ae, 0xd9a441, 0x5a3b4a, 0x6f8f9a, 0xb8b0a0];
-  trafficGeos().forEach(g => { const L = new THREE.InstancedMesh(g.lit, mats.lit, 320), E = new THREE.InstancedMesh(g.glow, mats.glow, 320); L.frustumCulled = E.frustumCulled = false; root.add(L, E); carM.push({ L, E, n: 0 }); });
+  trafficGeos().forEach(g => { const L = new THREE.InstancedMesh(g.lit, mats.lit, 320), E = new THREE.InstancedMesh(g.glow, mats.glow, 320); L.frustumCulled = E.frustumCulled = false; L.count = E.count = 0; root.add(L, E); carM.push({ L, E, n: 0 }); });
   for (let i = 0; i < CARS; i++) {
     const t = i % carM.length, m = carM[t], ax = r() < .5, dir = r() < .5 ? 1 : -1, lv = Math.floor(r() * LANE_Y.length);
     cars.push({ m, k: m.n, ax, dir, a: Math.floor(r() * 5) - 2, off: dir * (9 + Math.floor(r() * 2) * 9) * (ax ? 1 : -1), y: LANE_Y[lv] + (ax ? 22 : 0) + (r() - .5) * 5, s: r() * 2000, v: 32 + r() * 26, p: V3(), dead: 0 });
@@ -288,7 +288,14 @@ export function updateTraffic(p, dt) {
     e.fill(0, o, o + 16); e[o] = cs * CS; e[o + 2] = -sn * CS; e[o + 5] = CS; e[o + 8] = sn * CS; e[o + 10] = cs * CS; e[o + 12] = c.p.x; e[o + 13] = c.p.y; e[o + 14] = c.p.z; e[o + 15] = 1;
     for (let j = 0; j < 16; j++) g[o + j] = e[o + j];
   }
-  for (const m of carM) { m.L.instanceMatrix.needsUpdate = true; m.E.instanceMatrix.needsUpdate = true; }
+  // The first `limit` cars use fixed, round-robin model slots; submitting the
+  // unused capacity still invokes the vertex shader for each zero-scale car.
+  // Keep the backing slots (including dead cars) stable for collision and return.
+  for (let i = 0; i < carM.length; i++) {
+    const m = carM[i], count = Math.max(0, Math.min(m.n, Math.ceil((limit - i) / carM.length)));
+    m.L.count = m.E.count = count;
+    m.L.instanceMatrix.needsUpdate = true; m.E.instanceMatrix.needsUpdate = true;
+  }
   updateTrails(p);
 }
 
