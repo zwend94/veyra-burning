@@ -1,5 +1,7 @@
 import { paintDesert as orbitalPaint } from './planet-art.js';
 import { createLocalGlobe } from './celestial-view.js';
+import {GREEN} from './khgreen-data.js';
+import {createGreenCampaign} from './khgreen-campaign.js';
 import { FRONTIER } from './khfrontier-data.js';
 import { createAct45 } from './khact45.js';
 // Kharuun, the desert frontier world: the one thing main.js imports to use it. Builds the ground scene and its story
@@ -27,7 +29,7 @@ import { ui } from './ui.js';
 import { populate,linkNodes } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
-let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, built = false, rover = null, boardHandle = null, recallHandle = null;
+let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, greenCampaign=null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor, models = null;
 
@@ -60,7 +62,18 @@ registerPlanet({
 });
 // The planet's surface, banded sand and dark basins: it colours the globe in its own orbit and the disc seen from
 // other worlds, both lit by the one star. Returns the little night light of a few frontier settlements.
-function paintKharuun(x,y,z,c){return orbitalPaint(x,y,z,c);}
+const greenDark=new THREE.Color(0x536b43),greenLight=new THREE.Color(0x8d9c5a),greenColor=new THREE.Color();
+function paintKharuun(x,y,z,c){
+ const light=orbitalPaint(x,y,z,c);
+ // The existing ochre desert remains the world identity. A narrow,
+ // unmistakably spring-fed green watershed follows one original local
+ // geological bowl rather than importing an Earth continent.
+ const a=x*.69+y*.49+z*.53,b=x*.24-y*.85+z*.47;
+ const creek=(1-Math.min(1,Math.abs(b*.81+Math.sin(a*13)*.055)*11));
+ const gate=Math.max(0,Math.min(1,(a-.88)*11)),g=creek*gate;
+ if(g>.01){const t=.65+.35*Math.sin(x*91+z*73+y*45);c.lerp(greenColor.copy(greenDark).lerp(greenLight,t),g*.88);}
+ return light+g*.12;
+}
 function globe(){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]});}
 const orbitalGlobe = globe();
 // Borrow the local planet appearance for a render-only film; the shared
@@ -78,6 +91,7 @@ function chart() {
   const ir=FRONTIER.find(r=>r.id==='irongrave'),x=ir.x-24,z=ir.z+40,y=height(x,z);places.push({id:'irongrave-reclamation',name:'Public Reclamation Hall',blurb:'The yard stores sorted fittings for public maintenance.',x,y,z,layer:'surface',kind:'place',noTaxi:true,p:V3(x,y,z)});
   const gl=FRONTIER.find(r=>r.id==='glass'),gx=gl.x+42,gz=gl.z+39,gy=height(gx,gz);places.push({id:'glass-sorting-shelter',name:'Salvage Sorting Shelter',blurb:'Returned fragments are sorted and recorded before collection.',x:gx,y:gy,z:gz,layer:'surface',kind:'place',noTaxi:true,p:V3(gx,gy,gz)});
   const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
+  for(const q of GREEN){const p=V3(q.x,q.y,q.z);places.push({id:q.id,name:q.name,blurb:q.blurb,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true});}
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
   places.push(...tierGroundMap());
@@ -97,6 +111,7 @@ function regions() {
     place('reach', 'Forgotten Reach', 'Wind Ledger keepers, survey records and old stone under the dunes.',
       V3(REACH.square.x,0,REACH.square.z),V3(REACH.pad.x,0,REACH.pad.z),V3(REACH.spawn.x,0,REACH.spawn.z),911),
     ...FRONTIER.map((r,i)=>place(r.id,r.name,r.blurb,V3(r.x,0,r.z),V3(r.pad.x,0,r.pad.z),V3(r.spawn.x,0,r.spawn.z),912+i)),
+    ...GREEN.map((r,i)=>({...place(r.id,r.name,r.blurb,V3(r.x,r.y,r.z),V3(r.pad.x,r.y,r.pad.z),V3(r.spawn.x,r.y,r.spawn.z),920+i),reach:68})),
   ];
 }
 
@@ -129,8 +144,10 @@ export function ensureBuilt() {
   });
   removeFloor = setFloor('kharuun', height);
   models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
+  greenCampaign=createGreenCampaign();
   act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
   for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
+  for(const r of GREEN){const t=G.places.find(q=>q.id===r.id&&q.zone==='kharuun');if(!t)continue;const nodes=[];for(let x=-18;x<=18;x+=6)for(let z=-8;z<=25;z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.85&&a<=q.x1+.85&&b>=q.z0-.85&&b<=q.z1+.85&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}t.nodes=nodes;t.links=linkNodes(nodes,boxes,13);t.folk=3;populate(t);}
   const F = G.flags.kharuun ||= { step: 0 };
   tierGroundDealer=createTierGroundDealer();tierGroundDealer.update();
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
@@ -140,6 +157,7 @@ export function teardown() {
   for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];}
   tierGroundDealer?.dispose();tierGroundDealer=null;
   removeBoxes(); removeFloor(); models?.dispose(); models = null;
+  greenCampaign?.dispose();greenCampaign=null;
   story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
@@ -148,13 +166,13 @@ export function update(dt, cam) {
   models.update(dt, cam); scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   tierGroundDealer?.update();
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-  story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);
+  story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign?.update(dt,cam);
   const F = G.flags.kharuun;
   if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
   syncRoverPrompts();
 }
 // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
 export function relight(env, lights, scene3, low) { return built ? scene.light(env, lights, scene3, low) : 1; }
-export function objective() { return built ? story.objective() || act2.objective() || act45.objective() || act3.objective() : null; }
-export function marker() { return built ? story.marker() || act2.marker() || act45.marker() || act3.marker() : null; }
+export function objective() { return built ? story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign?.objective() : null; }
+export function marker() { return built ? story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign?.marker() : null; }
 export function lamps() { return scene ? scene.lamps : []; }

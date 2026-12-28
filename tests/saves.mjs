@@ -1,6 +1,8 @@
 // Node check for the save slots (no browser): damaged, newer and old saves, backups, a full disk, two tabs.
 // node tests/saves.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
 import { createSaves, upgrade, SLOT, OLD } from '../js/saves.js';
+import { savedPlace } from '../js/universe.js';
+import { FRONTIER } from '../js/khfrontier-data.js';
 let bad = 0, t = 1000; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 const ships = { kestrel: 1, heron: 1 }, box = o => { const m = new Map(Object.entries(o || {})); return { m, full: false, getItem: k => m.has(k) ? m.get(k) : null, setItem(k, v) { if (this.full) throw new Error('full'); m.set(k, String(v)); } }; };
 const make = ls => createSaves({ ls, ships, title: n => 'T' + n, now: () => ++t }), S = o => JSON.stringify({ v: 2, story: 1, credits: 5, at: 10, ...o });
@@ -15,6 +17,23 @@ ok(d.restore(1) && d.read(1).credits === 5 && ls.m.get(SLOT + '1-damaged') === '
 
 const old = JSON.stringify({ story: 3, credits: 7 }); ls = box({ [OLD]: old }); d = make(ls); d.migrate(); ok(d.read(1).story === 3 && d.read(1).v === 2, 'the save from before slots moves to slot 1');
 ls = box({ [OLD]: old, [SLOT + 1]: 'junk' }); d = make(ls); d.migrate(); ok(ls.m.get(SLOT + 1) === 'junk', 'but never over something unreadable');
+// Glass was historically Veyra's market; the later same-ID Kharuun region
+// must not steal a pre-slot recovery anchor. Use real frontier registration.
+const oldGlass={story:3,credits:777,joined:true,last:'glass',flags:{flown:1}};
+const cityGlass={id:'glass',name:'Glass Market',zone:'city'}, desertGlass={...FRONTIER.find(p=>p.id==='glass'),zone:'kharuun'};
+const glassPlaces=[desertGlass,cityGlass];
+ls=box({[OLD]:JSON.stringify(oldGlass)});d=make(ls);d.migrate();
+const migratedGlass=d.read(1);
+ok(migratedGlass.v===2 && migratedGlass.last==='glass' && migratedGlass.lastZone==='city' &&
+  migratedGlass.credits===777 && migratedGlass.joined && migratedGlass.flags.flown &&
+  savedPlace(glassPlaces,migratedGlass.last,migratedGlass.lastZone)===cityGlass &&
+  JSON.parse(ls.m.get(SLOT+1)).lastZone==='city','format-1 Glass migration persists the original Veyra recovery scope despite the later duplicate');
+ok(ls.m.get(OLD)===JSON.stringify(oldGlass)&&JSON.stringify(upgrade(migratedGlass,ships))===JSON.stringify(migratedGlass),'legacy source remains untouched and migration is idempotent');
+const scopedGlass=upgrade({v:2,story:3,last:'glass',lastZone:'kharuun'},ships);
+ok(scopedGlass.lastZone==='kharuun'&&savedPlace(glassPlaces,scopedGlass.last,scopedGlass.lastZone)===desertGlass,'explicit modern Kharuun Glass remains its own recovery destination');
+const unknownGlass=upgrade({v:2,story:3,last:'glass'},ships);
+ok(!('lastZone' in unknownGlass)&&savedPlace(glassPlaces,unknownGlass.last,unknownGlass.lastZone)===undefined,'unscoped modern ambiguity is not guessed');
+
 
 ls = box({ [SLOT + 1]: S() }); d = make(ls); d.keep(1); ok(!d.stale(1), 'a slot just opened is not stale');
 const secondTab = createSaves({ ls, ships, now: () => 10 });

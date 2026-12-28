@@ -1,3 +1,4 @@
+import {inGreenReserve} from './khgreen-data.js';
 // Verdant Wells: the spring-fed terrace country east of Ashwater. Pure drawing data: the caller turns the kits into meshes.
 // Round limewashed houses with clay caps, a stepped flume down the terraces, windpumps, date palms, crop rows. Nothing here
 // shares a rng stream with Ashwater, and nothing is placed until buildScene asks.
@@ -198,7 +199,7 @@ export function wells(boxes, lamps, rr) {
   { const r = mulberry(7311), cut = (x, z) => { for (const p of CANAL) if (Math.hypot(x - p[0], z - p[1]) < 14) return true; return false; };
     for (let x = Cx + 62; x < SPRING.x + 300 && fields.length < 3300; x += 3.1) for (let z = SPRING.z - 330; z < SPRING.z + 330 && fields.length < 3300; z += 3.7) {
       const px = x + (r() - .5) * 1.2, pz = z + (r() - .5) * 1.4, g = greenness(px, pz);
-      if (g < .52 || Math.floor((px - Cx) / 3.1) % 3 === 2 || r() < .12) continue;
+      if (inGreenReserve(px,pz,3) || g < .52 || Math.floor((px - Cx) / 3.1) % 3 === 2 || r() < .12) continue;
       if (Math.hypot(px - SPRING.x, pz - SPRING.z) < 24 || Math.abs(pz - flumeZ(px)) < 5 && px < FLUME.x0 && px > FLUME.x1 || roadDist(px, pz) < 5 || cut(px, pz)) continue;
       const h = gy(px, pz); if (Math.abs(gy(px + 1.6, pz) - h) > .3 || Math.abs(gy(px, pz + 1.6) - h) > .3) continue;
       const grain = noise(px / 50, pz / 50) > -.05, c = grain ? new THREE.Color(0xb0b24a).lerp(new THREE.Color(WC.wheat), r() * .8) : new THREE.Color(0x3f7a3a).lerp(new THREE.Color(0x5e9a40), r());
