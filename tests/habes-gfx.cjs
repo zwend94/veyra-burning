@@ -1,0 +1,80 @@
+// Fixed Habes views for visual review: the five regions, the palace interior,
+// the descent, the orbital station, the ceremonial yacht and the royal fleet.
+// node tests/habes-gfx.cjs [tag] [phone] [name filter]
+// Images: tests/shots/habes-gfx-<tag>-<view>.png; numbers: tests/shots/habes-gfx-<tag>.json
+// Numbers are the same measures as tests/gfx.cjs (draws, ktris, lum, con, sat, det, dark, hot).
+// Passing numbers are not visual acceptance: look at the pictures.
+const fs = require('fs'), path = require('path');
+const tag = process.argv[2] || 'now', phone = process.argv[3] === 'phone', only = process.argv[4] || '';
+// name, zone ('s' surface, 'o' orbit), time of day, eye, look (surface: local metres; orbit: offsets from HPOS)
+const V = [
+  ['descent', 'd', .07, null, null],
+  ['glassmere-avenue', 's', .07, [0, 9, 150], [0, 10, -55]],
+  ['glassmere-aerial', 's', .2, [150, 95, 190], [0, 4, -25]],
+  ['palace-interior', 's', .07, [0, 2.2, -45], [0, 5, -66]],
+  ['aulren-terrace', 's', .07, [-385 + 70, 24, -245 + 95], [-385, 4, -245 - 10]],
+  ['tessivar-quay', 's', .2, [385 - 70, 22, 260 + 95], [385, 4, 260 - 10]],
+  ['silverfall', 's', .07, [345 - 30, 20, -325 + 90], [345, 8, -325 - 35]],
+  ['quiet-isle', 's', .22, [-350 + 75, 18, 340 + 85], [-350, 3, 340 - 15]],
+  ['approach', 'o', .07, [0, 400, 2900 + 1550], [0, 0, 0]],
+  ['station', 'o', .07, [-900 + 520, 550 + 180, 5900 + 720], [-900, 550, 5900]],
+  ['yacht', 'o', .07, [3700 + 330, 1000 + 120, 8100 + 430], [3700, 1000, 8100]],
+  ['fleet', 'o', .07, [600, 900, 7600], [-1200, 600, 6200]]
+];
+(async () => {
+  const shots = path.join(__dirname, 'shots'); fs.mkdirSync(shots, { recursive: true });
+  const [b, p] = await require('./lib.cjs').open(phone ? { w: 844, h: 390, touch: true } : { w: 960, h: 540 });
+  await p.startHalden(); await p.waitForTimeout(400);
+  // Ordinary registered route: owned ship, orbit, chart skip to Habes orbit.
+  await p.evaluate(async () => {
+    const { G, enter, step } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
+    const settle = async () => { for (let i = 0; i < 300 && G.crossing; i++) await wait(20); if (G.crossing) throw Error('transition did not settle'); };
+    const craft = G.vehicles.find(v => v.owned); enter(craft); G.api.toSpace(); await settle(); G.api.openMap(); await wait(250);
+    const row = [...document.querySelectorAll('.places li')].find(li => li.querySelector('b')?.textContent === 'Habes');
+    const btn = [...(row?.querySelectorAll('button') || [])].find(x => /skip drive/i.test(x.textContent)); if (!btn) throw Error('missing Habes chart offer'); btn.click(); await wait(300);
+    for (let i = 0; i < 900 && G.skip; i++) { step(1 / 60); if (i % 30 === 0) await wait(0); }
+    if (G.zone !== 'habes-orbit') throw Error('orbit skip failed: ' + G.zone);
+  });
+  const measure = () => p.evaluate(() => {
+    const { renderer } = VB; for (const e of document.querySelectorAll('.toast,.banner,.radio,.hud,.hint')) e.style.display = 'none';
+    VB.draw(); const info = { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000) };
+    const cv = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, 320, 180); const d = x.getImageData(0, 0, 320, 180).data, L = []; let sat = 0, dark = 0, hot = 0, det = 0;
+    for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, u = d[i + 2] / 255, l = .2126 * r + .7152 * g + .0722 * u, mx = Math.max(r, g, u); L.push(l); sat += mx ? (mx - Math.min(r, g, u)) / mx : 0; dark += l < .02; hot += l > .98; }
+    for (let i = 1; i < L.length; i++) if (i % 320) det += Math.abs(L[i] - L[i - 1]); const n = L.length, m = L.reduce((a, q) => a + q) / n, f = q => +q.toFixed(3);
+    return { ...info, lum: f(m), con: f(Math.sqrt(L.reduce((a, q) => a + (q - m) ** 2, 0) / n)), sat: f(sat / n), det: f(det / n), dark: f(dark / n), hot: f(hot / n) };
+  });
+  const out = {};
+  const order = [...V.filter(v => v[1] === 'o'), ...V.filter(v => v[1] === 'd'), ...V.filter(v => v[1] === 's')];
+  for (const [name, kind, t, eye, look] of order) {
+    if (only && !name.includes(only)) continue;
+    const ok = await p.evaluate(async ([name, kind, t, eye, look]) => {
+      const { G, cam, env, step } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
+      const { HPOS, height } = await import('/js/habes-data.js'), { surfaceFor } = await import('/js/universe.js'), habes = surfaceFor('habes');
+      const settle = async () => { for (let i = 0; i < 300 && G.crossing; i++) await wait(20); };
+      env.t = t;
+      if (kind === 'o') {
+        if (G.zone !== 'habes-orbit') return 'not in orbit';
+        const V3 = cam.position.constructor, e = new V3(HPOS[0] + eye[0], HPOS[1] + eye[1], HPOS[2] + eye[2]), l = new V3(HPOS[0] + look[0], HPOS[1] + look[1], HPOS[2] + look[2]);
+        G.veh.pos.copy(e).add(new V3(0, -30, 0)); G.veh.vel.set(0, 0, 0); for (let i = 0; i < 40; i++) { step(1 / 30); G.veh.pos.copy(e).add(new V3(0, -30, 0)); G.veh.vel.set(0, 0, 0); }
+        env.t = t; step(1 / 60); cam.position.copy(e); cam.lookAt(l); cam.updateMatrixWorld(); return 'ok';
+      }
+      if (kind === 'd') {
+        if (G.zone !== 'habes') { G.veh.pos.copy(habes.center); G.veh.pos.z += habes.entryRadius - 10; G.veh.vel.set(0, 0, 0); for (let i = 0; i < 3 && !G.crossing; i++) step(1 / 60); await settle(); }
+        if (G.zone !== 'habes') return 'descent failed';
+        for (let i = 0; i < 45; i++) step(1 / 30); env.t = t; step(1 / 60); return 'ok';
+      }
+      if (G.zone !== 'habes') return 'not on surface';
+      if (G.mode !== 'foot') VB.spawnAt('glassmere', 'habes');
+      const V3 = cam.position.constructor, e = new V3(eye[0], height(eye[0], eye[2]) + eye[1], eye[2]), l = new V3(look[0], height(look[0], look[2]) + look[1], look[2]);
+      G.player.pos.set(e.x, height(e.x, e.z), e.z); for (let i = 0; i < 30; i++) step(1 / 30);
+      env.t = t; step(1 / 60); cam.position.copy(e); cam.lookAt(l); cam.updateMatrixWorld();
+      const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V3(), .1); return 'ok';
+    }, [name, kind, t, eye, look]);
+    if (ok !== 'ok') { console.log('FAIL  ' + name + ': ' + ok); process.exitCode = 1; continue; }
+    out[name] = await measure();
+    await p.screenshot({ path: path.join(shots, `habes-gfx-${tag}${phone ? '-phone' : ''}-${name}.png`) });
+    console.log(name.padEnd(18), JSON.stringify(out[name]));
+  }
+  fs.writeFileSync(path.join(shots, `habes-gfx-${tag}${phone ? '-phone' : ''}.json`), JSON.stringify(out, null, 1));
+  console.log((p.errs.length ? 'FAIL  ' : 'ok    ') + 'no page errors'); await b.close(); if (p.errs.length) process.exitCode = 1;
+})().catch(e => { console.log(e); process.exit(1); });
