@@ -794,22 +794,22 @@ function hud(dt) {
   Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const markedEntities = new Set();
-  const mk = (p, label, kind, color, entity) => {
-    if (claimEntityMarker(markedEntities, entity, G.zone)) ms.push(proj(apparentPoint(G.zone, p, cam.position, seenAt), { label, kind, dist: p.distanceTo(P.pos), color }));
+  const mk = (p, label, kind, color, entity, importance) => {
+    if (claimEntityMarker(markedEntities, entity, G.zone)) ms.push(proj(apparentPoint(G.zone, p, cam.position, seenAt), { label, kind, dist: p.distanceTo(P.pos), color, entity, importance }));
   };
   beacon.visible = false;
   let localObjective = null;
-  if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story', undefined, m.entity); } }
-  else if (local) { const m = local.marker?.(); if (m) { localObjective = m.pos; S.dist = m.pos.distanceTo(P.pos); mk(v3.set(m.pos.x, m.pos.y + (G.mode === 'foot' ? 2.2 : 0), m.pos.z).clone(), m.label, 'job'); } }
-  else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind)); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind)); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind)); }
-  if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy');
+  if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story', undefined, m.entity, 'objective'); } }
+  else if (local) { const m = local.marker?.(); if (m) { localObjective = m.pos; S.dist = m.pos.distanceTo(P.pos); mk(v3.set(m.pos.x, m.pos.y + (G.mode === 'foot' ? 2.2 : 0), m.pos.z).clone(), m.label, 'job', undefined, undefined, 'objective'); } }
+  else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind), undefined, m.entity?.alive&&!m.entity.removed&&m.entity.zone===G.zone?m.entity:undefined, 'objective'); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind), undefined, undefined, 'objective'); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind), undefined, undefined, 'objective'); }
+  if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy', undefined, undefined, 'objective');
   for (const m of prologue.active ? [] : [...postMarkers(), ...homeMarkers(), ...workMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) {
     const local=pl?.id===ZENITH_ID&&G.mode==='foot'&&zenithContains(G.waypoint.pos);
     const route=local&&hubRoutePoint(P.pos.y-pl.cap.pos.y,G.waypoint.pos.y-pl.cap.pos.y);
-    if(route)mk(zenithPoint(route.point),route.label,'way');
+    if(route)mk(zenithPoint(route.point),route.label,'way',undefined,undefined,'waypoint');
     else if(G.waypoint.pos.distanceTo(P.pos)<(local?3:150))G.waypoint=null;
-    else mk(G.waypoint.pos,G.waypoint.label,'way');
+    else mk(G.waypoint.pos,G.waypoint.label,'way',undefined,undefined,'waypoint');
   }
   if (G.mode === 'fly' && !local && !prologue.active) { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const c of Object.values(orbitFor(G.zone)?.capitals?.() || {})) { if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'fly' && local && surfaceFor(G.zone) && !prologue.active) {
@@ -821,12 +821,11 @@ function hud(dt) {
   const op = !prologue.active && orbitFor(G.zone)?.operations?.marker();
   if (!prologue.active && op) {
     if (!S.job) S.job = { title: op.title, text: op.label };
-    mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job');
+    mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job', undefined, undefined, 'objective');
   }
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }
-  const T = G.target; if (T && (!T.alive || T.removed || T.zone !== G.zone || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on && claimEntityMarker(markedEntities, T, G.zone)) ms.push({ ...q, label: T.name, dist: S.target.dist, kind: 'enemy' }); } else S.target = S.lead = null;
-  for (let i = 1; i < ms.length; i++) for (let j = 0; j < i; j++) { const a = ms[i], b = ms[j]; if (a.label && b.label && Math.abs(a.x - b.x) < 95 && Math.abs(a.y - b.y) < 36) a.y = b.y + (b.y > H * .7 ? -38 : 38); }
+  const T = G.target; if (T && (!T.alive || T.removed || T.zone !== G.zone || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) { const existing=ms.find(m=>m.entity===T); if(existing){existing.importance='target';existing.label=T.name;} else if(claimEntityMarker(markedEntities,T,G.zone))ms.push({...q,label:T.name,dist:S.target.dist,kind:hostile(T,P)?'enemy':'ally',importance:'target'}); } } else S.target = S.lead = null;
   const coached = tips(dt); S.tip = prologue.active ? prologue.tip() : coached;
   if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
 }

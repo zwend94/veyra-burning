@@ -8,7 +8,7 @@ const V=[
  ['chart-assembly','o',[4880,-100,9420],[4200,-400,8500]],
  ['descent','d',null,null],
  ['crownwater-capital','s',[135,83,160],[35,10,10]],['crownwater-waterfront','s',[53,4,43],[98,10,68]],
- ['crownwater-hall','s',[98,2.4,54],[98,5,81]],['coastal-frontage','s',[164,65,195],[94,14,114]],['coastal-public-workroom','s',[116,2.4,123],[116,5,144]],['crownwater-quay','s',[177,7,-16],[226,7,15]],
+ ['crownwater-hall','s',[98,2.4,54],[98,5,81]],['coastal-frontage','s',[164,65,195],[94,14,114]],['coastal-public-workroom','s',[116,2.4,123],[116,5,144]],['coastal-specimen-lab','s',[59,2.4,120],[59,3.2,131]],['coastal-packing-room','s',[63,2.4,142],[63,3.2,154]],['coastal-crew-court','s',[131,2.4,154],[131,3.2,166]],['coastal-reef-shelf','s',[202,35,187],[156,2,169]],['crownwater-quay','s',[177,7,-16],[226,7,15]],
  ['verdant-reach','s',[-583,18,-370],[-670,6,-460]],['shattered-coast','s',[747,22,-355],[670,7,-440]],
  ['skyroot','s',[92,39,-927],[0,30,-1000]],['silent-basin','s',[-630,26,635],[-730,7,570]],
  ['volcanic-ridge','s',[-615,95,810],[-825,40,745]],['volcano-crater','s',[-815,140,845],[-875,73,792]],['cinder-steps','s',[-700,2.8,637],[-700,7,702]],

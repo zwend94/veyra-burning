@@ -45,11 +45,11 @@ check('all native merchant IDs and stock rows are valid',new Set(allWorlds.map(m
 check('at least 30 merchants', all.length >= 30, `${all.length}`);
 const places = {}; for (const m of all) (places[m.place] ||= []).push(m.id);
 console.log(`     ${all.length} merchants: ` + Object.entries(places).map(([p, l]) => `${p} ${l.length}`).join(', '));
-const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith concord tacet legation'.split(' ');
+const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith concord tacet legation crown-ledger'.split(' ');
 check('every accessible district has one, and no place is made up', DISTRICTS.every(p => places[p]) && Object.keys(places).every(p => DISTRICTS.includes(p)), DISTRICTS.filter(p => !places[p]).join());
 const shelvesOf = all.map(m => m.stock.map(e => e[0]).sort().join());
 check('every merchant has its own assortment', new Set(shelvesOf).size === all.length && all.every(m => m.stock.length >= 3));
-check('space merchants are marked as such', all.every(m => m.zone === (['cinder', 'patience', 'zenith'].includes(m.place) ? 'space' : 'city')));
+check('space merchants are marked as such', all.every(m => m.zone === (['cinder', 'patience', 'zenith', 'crown-ledger'].includes(m.place) ? 'space' : 'city')));
 check('new stalls carry a keeper and an s_ id', all.filter(m => m.stall).length >= 8 && all.every(m => m.stall === m.id.startsWith('s_') && m.who === m.id && (!m.stall || m.keeper)));
 // This was originally Veyra-only. Regional #142 expands the same economy;
 // retain the exact original six identities AND require a bijection across
@@ -61,6 +61,18 @@ for(const world of ['elyndra','chandra','habes','kharuun']){
  const markets=E.worldMarkets(world);
  check(world+' commodity markets retain scoped native merchant identities',markets.length>=2&&markets.every(m=>K.merchant(m.who)?.world===world&&K.merchant(m.who)?.zone===m.zone&&E.marketAt(m.place,m.zone)?.who===m.who));
 }
+// Crownwater contains two actual shops. A district lookup is singular;
+ // the walkable Pelagic Exchange must use its native chart locus without
+ // changing its parent recovery, trader ID, goods or transaction path.
+{ const crownMarket=E.marketAt('crownwater','elyndra'),pelagicMarket=E.marketAt('elyndra-pelagic-exchange','elyndra');
+const crownMerchant=K.merchant('crownwater-stores'),pelagicMerchant=K.merchant('elyndra-pelagic-outfitters');
+const {surfaceFor}=await import('../js/universe.js'),ely=surfaceFor('elyndra');
+check('Elyndra stores and Pelagic retain separate registered market loci',crownMarket?.who===crownMerchant?.id&&pelagicMarket?.who===pelagicMerchant?.id&&crownMerchant.place==='crownwater'&&pelagicMerchant.place==='crownwater'&&pelagicMerchant.marketPlace===pelagicMarket.place&&ely.chart().places.some(p=>p.id===pelagicMarket.place&&p.noTaxi)&&ely.regions().some(p=>p.id==='crownwater')&&new Set(E.worldMarkets('elyndra').map(m=>m.zone+':'+m.place)).size===E.worldMarkets('elyndra').length);
+const oldZone=G.zone;G.zone='elyndra';reset();const c0=line(crownMerchant.id,'medgel'),p0=line(pelagicMerchant.id,'medgel');
+check('both actual Elyndra counters quote their own separately routed commodity price',c0?.price===E.buyPrice(G.flags,crownMerchant.who,'medgel',R.priceMul('traders'))&&p0?.price===E.buyPrice(G.flags,pelagicMerchant.who,'medgel',R.priceMul('traders'))&&c0.price!==p0.price);
+const cr=G.credits,paid=C.buy(pelagicMerchant.id,'medgel',1);
+check('buying at Pelagic uses its actual price, cargo and only its own drift',paid.ok&&paid.total===p0.price&&G.credits===cr-paid.total&&G.cargo.medgel===1&&G.flags.drift?.[pelagicMerchant.who+'medgel']>0&&!G.flags.drift?.[crownMerchant.who+'medgel']&&line(crownMerchant.id,'medgel')?.price===c0.price);
+reset();G.zone=oldZone; }
 const base = { id: 'x_test', name: 'T', spec: 'general', place: 'halden', faction: 'traders', mul: 1, purse: 1, stock: [['medkit', 1]] };
 const throws = def => { try { K.registerMerchant(def); return false; } catch { return !K.merchant('x_test'); } };
 check('a duplicate id is rejected', (() => { const was = K.merchant('odessa'); try { K.registerMerchant({ ...base, id: 'odessa' }); return false; } catch { return K.merchant('odessa') === was; } })());

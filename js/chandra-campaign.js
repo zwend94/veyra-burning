@@ -1,3 +1,4 @@
+import {createFold} from './chandra-fold.js';
 import {G,V3} from './core.js';
 import {zoneRoot} from './world.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
@@ -60,7 +61,7 @@ export function applyChandraMarketTerms(flags,f){
  lasting(flags,'chandra-public-reform','chandra-lakecrest-market','medgel',f.reform==='review'?.97:.92);
 }
 export function createChandraCampaign(hooks={}){
-  const root=zoneRoot(ZONE), cast=[], handles=[];applyChandraMarketTerms(G.flags,state(G.flags));
+  const root=zoneRoot(ZONE), cast=[], handles=[],fold=createFold(root);applyChandraMarketTerms(G.flags,state(G.flags));
   const near=(pos)=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&G.api.playerPos().distanceTo(pos)<4.2;
   const interact=(site,label,fn)=>{
     const pos=point(site);
@@ -197,9 +198,9 @@ export function createChandraCampaign(hooks={}){
   });
   function optionalMarker(f){const q=narrativeObjective(f,SITES);return q?{pos:point(q.site),label:q.title}:null;}
   return {
-    update(dt){for(const g of cast)animatePerson(g,{talk:0},dt);},
-    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?serviceDuty(f).task:'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:narrativeObjective(f,SITES);},
-    marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?serviceDuty(f).site:'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:optionalMarker(f);},
-    dispose(){for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
+    update(dt){const me=G.api.playerPos?.();for(const g of cast){g.visible=!!me&&g.position.distanceToSquared(me)<165**2;if(g.visible)animatePerson(g,{talk:0},dt);}fold.update(dt);},
+    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?serviceDuty(f).task:'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:narrativeObjective(f,SITES)||fold.objective();},
+    marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?serviceDuty(f).site:'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:optionalMarker(f)||fold.marker();},
+    dispose(){fold.dispose();for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
   };
 }

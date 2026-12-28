@@ -6,6 +6,8 @@ let denyPool=false,deniedPool=0;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3}=await import('../js/core.js');
+const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
+const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
 const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
 const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
@@ -28,6 +30,7 @@ const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
 assert.ok(triangles<65000&&draws<10,{triangles,draws});
 for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),'clear approach '+k);}
+for(const [k,[x,z]] of Object.entries(WILD_SITES)){const y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),"clear western approach "+k);}
 scene.dispose();
 let player,dialog,handles=new Set(),shop;
 ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
@@ -76,7 +79,32 @@ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
 story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective().title,'Public Service');story.dispose();
-// Actual zone registration mounts terrain collision, interactions, and a
+// Ordinary local content callbacks, all three decisions, two observed secrets,
+ // recurrence, actual shared merchant and fully scoped persistence.
+ G.flags={chandra:{step:9,response:'mediate',reform:'sunset'},unrelated:{safe:true}};G.credits=1000;story=createChandraCampaign();
+ const wildPress=(label,k)=>{const [x,z]=WILD_SITES[k];player=V3(x,height(x,z),z);const h=[...handles].find(x=>x.label===label);assert.ok(h,label);h.f();};
+ wildPress('Talk to Archivist Isha Drenn','reader');choose('Open The Unwritten Margin');assert.equal(story.objective().title,'The Unwritten Margin · I');
+ wildPress('Talk to Surveyor Vel Tern','recorder');choose('Record the indistinguishable grooves and conflicting dates');
+ wildPress('Talk to Archivist Isha Drenn','reader');choose('Seal workers’ identities, retain public measurements');
+ wildPress('Inspect the contemporary path markers','sanctuary');choose('Trace the modern markers');
+ wildPress('Talk to Keeper Lor Harin','keeper');assert.ok(!dialog.opts.some(x=>x.t.includes('Choose a silent')));
+ choose('Observe the eastern light through the ribs');wildPress('Talk to Keeper Lor Harin','keeper');choose('Compare the empty place where a marker once stood');
+ wildPress('Talk to Keeper Lor Harin','keeper');choose('Choose a silent practice of attention');assert.equal(story.objective().title,'The Unwritten Margin · III');
+ wildPress('Talk to Archivist Isha Drenn','reader');choose('Open scheduled supervised visits');assert.equal(G.credits,1690);assert.equal(G.flags.chandra.fold.access,'supervised');assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.chandra.reform,'sunset');assert.equal(G.flags.unrelated.safe,true);
+ wildPress('Talk to Archivist Isha Drenn','reader');assert.match(dialog.text,/supervised/);choose('Invite Isha as your recurring field adviser');
+ wildPress('Read the weathered field cache','cache');choose('Record this unmarked observation');
+ wildPress('Read the unmarked edge rubbing','rubbing');choose('Record this unmarked observation');
+ wildPress('Talk to Keeper Lor Harin','keeper');choose('Complete a daily reflection at the hall');assert.equal(G.credits,1880);wildPress('Talk to Keeper Lor Harin','keeper');assert.ok(!dialog.opts.some(x=>x.t.includes('daily reflection')));
+ wildPress('Browse Margin Refuge Provisions','market');assert.equal(shop,'chandra-margin-exchange');assert.ok(merchant(shop));
+ assert.ok(G.flags.rel['chandra-isha'].seen['fold-resolution']);assert.equal(G.flags.chandra.fold.seen,3);
+ assert.ok(disk.write(2,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+ const reloaded=disk.read(2);assert.equal(reloaded.flags.chandra.fold.access,'supervised');assert.equal(reloaded.flags.chandra.fold.adviser,true);assert.equal(reloaded.flags.chandra.fold.seen,3);
+ for(const testimony of ['public','protected'])for(const practice of ['silence','count'])for(const access of ['commons','supervised','deferred']){
+  let f;for(const [a,b] of [['start',null],['observe',null],['testimony',testimony],['trace',null],['reflect',1],['reflect',2],['practice',practice],['access',access]]){f=foldAct(f,a,b,9);assert.ok(f,a);}assert.equal(f.step,6);assert.equal(f.access,access);assert.equal(foldAct(f,'access',access,9),null);
+ }
+ assert.equal(foldAct({},'start',null,8),null);assert.equal(foldState({step:6}).step,2);
+ story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+ // Actual zone registration mounts terrain collision, interactions, and a
 // save-compatible carriage. Walk to the assembly and market through entrances.
 G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
@@ -96,7 +124,15 @@ for(const road of REGIONAL_ROADS){
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
 body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
 body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
-p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+// Native western approach sampled by the same physical collision provider.
+ body.p.set(-336,height(-336,255),255);for(const q of [[-336,245],[-319,245],[-310,223],[-310,205],[-309,171],[-320,160],[-330,160]])walk(...q);for(const q of WILD_ROAD.slice(1))walk(...q);
+ walk(-445,-265);walk(-445,-248);walk(-440,-231);walk(-421,-190);walk(-415,-166);walk(-432,-174);walk(-415,-166);walk(-410,-158);walk(-410,-142);
+ p.campaign.update(.02,V3(-410,14,-142));
+ const wildGroup=roots[ZONE].children.find(g=>g.name==='placed models');assert.ok(wildGroup);
+ for(let i=0;i<200&&wildGroup.children.length<3;i++)await new Promise(r=>setTimeout(r,15));
+ assert.equal(wildGroup.children.length,3,'three approved native western furnishing leases actually mounted');
+ body.p.set(-410,height(-410,-145),-145);for(const q of WILD_SPURS[0].slice(1)){walk(...q);}walk(...WILD_SITES.lodge);
+ p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in
 // the shared cache, making a subsequent mocked 404 nondeterministic.

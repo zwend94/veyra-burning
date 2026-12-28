@@ -116,7 +116,7 @@ export function createAct2() {
       return null;
     },
     update(dt) {
-      for (const n of cast) animatePerson(n.group, { talk: performance.now() - (n.lastTalk || 0) < 2000 ? 1 : 0 }, dt);
+      const me=G.api.playerPos();for(const n of cast){n.group.visible=!!me&&Math.hypot(n.pos.x-me.x,n.pos.z-me.z)<165;if(n.group.visible)animatePerson(n.group,{talk:performance.now()-(n.lastTalk||0)<2000?1:0},dt);}
       if (A.step === 3) {
         const p = G.api.playerPos(), d = Math.hypot(p.x - tap.x, p.z - tap.z), fight = spawned.filter(e => e.khTag === 'tap');
         if (!A.choice) { if (d > 40) offered = false; else if (d < 22 && !offered && !ui.isOpen()) { offered = true; weirChoice(); } }

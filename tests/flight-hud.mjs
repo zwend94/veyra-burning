@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { flightMarkerPosition as project, scenicRegions, surfaceFlightAltitude } from '../js/flight-hud.js';
 import fs from 'node:fs';
+import { layoutHudMarkers, targetHudPosition } from '../js/hud-markers.js';
 const lanes = [
   {left:10, top:146, width:300, height:156}, // small portrait, More expanded
   {left:10, top:146, width:373, height:490},
@@ -25,8 +26,8 @@ assert.match(css,/--flight-fire: clamp\(62px, 19vw, 76px\)/);
 assert.match(css,/\.flight-markers \{\s*inset:[^;]+;\s*overflow: hidden;/);
 assert.match(css,/--flight-edge-l: calc\(10px \+ env\(safe-area-inset-left, 0px\)\)/);
 assert.match(css,/--flight-edge-r: calc\(10px \+ env\(safe-area-inset-right, 0px\)\)/);
-// The compact objective style must be confined to touch flight and leave
-// hostile/reconnaissance markers, their lane margins and desktop untouched.
+// Retain the earlier mobile flight compact objective rule and distinct
+// hostile triangle while intentionally extending compact styling to all modes.
 const objectiveRule = suffix => {
   const selector = `body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) ${suffix}`;
   const at = css.indexOf(selector);
@@ -38,10 +39,10 @@ assert.match(objectiveRule('.ar'), /left: -8px; top: -8px; width: 16px; height: 
 assert.match(objectiveRule('span'), /width: max-content; max-width: 76px/);
 assert.match(objectiveRule('b'), /font-size: 12px/);
 assert.match(objectiveRule('small'), /font-size: 11px/);
-assert.match(css,/\.mk \.ic \{[^}]*width: 12px; height: 12px/);
+assert.match(css,/\.mk \.ic \{[^}]*width: 10px; height: 10px/);
 assert.match(css,/\.mk\.k-enemy \.ic \{[^}]*clip-path: polygon/);
-assert.match(css,/\.mk b \{ font-size: 15px/);
-console.log('ok    compact mission-only touch flight diamond, arrow and readable label; desktop/enemy styles preserved');
+assert.match(css,/\.mk b \{ font-size: 13px/);
+console.log('ok    compact touch flight diamond, arrow and label; shared desktop/enemy compaction, distinct hostile silhouette preserved');
 console.log('ok    mobile flight marker projection, clipped lane and safe-area rules');
 
 const v=(x,y=0,z=0)=>({x,y,z});
@@ -60,3 +61,24 @@ for(const id of ['veyra','kharuun','elyndra','chandra','habes']) {
 assert.equal(surfaceFlightAltitude(null,'fly',1000),null);
 assert.equal(surfaceFlightAltitude({id:'elyndra'},'fly',NaN),null);
 console.log('ok    bounded local public scenic labels, mission exclusion and five-world datum display');
+
+// Shared marker presentation: 4 optional navigation labels, all critical icons,
+// and independent threat awareness. Cross-world destinations/maps are untouched.
+const hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+const make=(label,importance,x=150,y=100,extra={})=>({label,importance,x,y,dist:300,on:true,kind:importance==='target'?'enemy':importance==='waypoint'?'way':'story',...extra});
+for(const [width,height,touch,mobileFlight] of [[1280,800,false,false],[370,408,true,true],[300,156,true,true],[390,844,true,false],[172,252,true,true],[844,390,true,false]]){
+  const required=[make('Active objective','objective',width/2,height/2),make('Selected destination','waypoint',width/2,height/2),make('Locked target','target',width/2,height/2,{on:false,off:true,angle:1.4})];
+  const optional=Array.from({length:9},(_,i)=>make('Nearby '+i,undefined,width*(.1+.08*i),height*.7,{kind:'place',dist:50+i*80}));
+  const generic=make('',undefined,width/2,height/2,{kind:'enemy'});
+  const target=targetHudPosition({on:true,x:width*.7,y:height*.55},{left:0,top:0,width,height},touch);
+  const layout=layoutHudMarkers([...optional.reverse(),...required,generic],{width,height,touch,mobileFlight,target:target.rect});
+  assert.deepEqual(new Set(layout.filter(x=>x.importance).map(x=>x.label)),new Set(required.map(x=>x.label)));
+  assert.ok(layout.filter(x=>!x.importance&&x.label).length<=4,'at most 4 optional navigation markers');
+  assert.ok(layout.some(x=>!x.label&&!x.labelVisible),'generic threat remains icon-only');
+  assert.ok(layout.find(x=>x.importance==='target').labelVisible,'locked target retains its label');
+  const rects=[target.rect,...layout.filter(x=>x.labelVisible).map(x=>x.rect)];
+  for(let i=0;i<rects.length;i++){assert.ok(rects[i].left>=0&&rects[i].right<=width+.5);for(let j=0;j<i;j++)assert.ok(!hit(rects[i],rects[j]),'visible labels never overlap');}
+}
+const spaced=Array.from({length:8},(_,i)=>make('Destination '+i,undefined,65+i*145,240,{kind:'place',dist:10+i*100})).reverse();
+assert.deepEqual(layoutHudMarkers(spaced,{width:1300,height:750}).map(x=>x.label),['Destination 0','Destination 1','Destination 2','Destination 3']);
+console.log('ok    4 secondary destinations prioritized by relevance/proximity, critical icons/locked target retained, non-overlapping shared label bounds');
