@@ -47,3 +47,16 @@ first.keep(1); ls.setItem(SLOT + 1, '{broken');
 assert.equal(first.restore(1), true);
 assert.deepEqual(first.read(1).flags.convergence, flags.convergence);
 console.log('ok stale session cannot erase campaign progress and backup recovery retains the ending');
+
+for (const [ending, choices] of Object.entries({
+  charter: { oversight: 'rotating', passage: 'temporary', custody: 'copies' },
+  tables: {}, service: { passage: 'temporary' },
+  stewards: { oversight: 'house', passage: 'standing' }, open: {},
+})) {
+  const state = {};
+  for (const kind of KINDS) finish(state, kind);
+  for (const [key, value] of Object.entries(choices)) pick(state, key, value);
+  assert.equal(resolve(state, ending), true, ending);
+  assert.equal(check({ ...base, flags: state }).flags.convergence.resolution, ending);
+}
+console.log('ok all five eligible endings survive load without changing their identity');
