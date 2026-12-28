@@ -1,3 +1,19 @@
+## Final integration pass, 2026-12-28 (main `f59c17f`)
+
+Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.
+
+| Check | Where | Result |
+|---|---|---|
+| Link checker | #259 (`docs/consolidation-v2`) | Pass: 14 documents, 24 references, none missing |
+| Link checker | #258 after merge with main (`df90ee9`) | Pass: 2 documents, 0 references checked |
+| Syntax, `js/quests.js` and `js/quest-lines.js` | #260 (`bd04081`) | Pass |
+| `tests/quests.cjs` | #260 | One failure, "the giver does not offer it again". Same failure on `origin/main` at `92d63b7`, so it predates #260. Not weakened, not accepted as clean. |
+| `tests/map-planets.cjs desktop` | #256 (`ee38769`) | All checks ok, no page errors |
+| `tests/suite.cjs --tier=1 node-five-worlds` | #256 | ok |
+| `tests/campaign-persistence.mjs`, `tests/convergence.mjs`, `tests/saves.mjs` | `main` at `92d63b7` | ok (not re-run on `f59c17f`) |
+
+Merges by the owner while CI was still running: #256 (`f59c17f`), #258 (`9caee91`, Plan check queued) and #260 (`4fbb6c8`, browser shards running). Not verified in this pass: the final CI results for those three, production deployment of current main, and any physical device. #253 was closed without merging after parity review (see [handoff](HANDOFF.md)).
+
 ## The Convergence, 2026-12-28
 
 PR #254, software rendering only. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
