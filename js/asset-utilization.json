@@ -412,20 +412,20 @@
     "locations": "zenith-commercial.js (source consumer; rendered verification outstanding)"
   },
   "metro-sidewalk-service": {
-    "status": "Exhibit",
-    "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending."
+    "status": "Mounted",
+    "locations": "Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js"
   },
   "metro-transit-platform": {
     "status": "Mounted",
-    "locations": "elyndra.js (source consumer; rendered verification outstanding)"
+    "locations": "elyndra.js; Dominion Quarter tram platforms (metro-plan.js)"
   },
   "metro-corner-storefront": {
-    "status": "Exhibit",
-    "locations": "Grand Concourse — zenith-exhibits.js; Native reuse assessed separately."
+    "status": "Mounted",
+    "locations": "Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js"
   },
   "metro-civic-colonnade": {
     "status": "Mounted",
-    "locations": "chandra.js (source consumer; rendered verification outstanding); Halden Concord Road approach exhibit"
+    "locations": "chandra.js; Dominion Quarter arcades (metro-plan.js); Halden Concord Road approach exhibit"
   },
   "relay-brushed-panels": {
     "status": "Material",
