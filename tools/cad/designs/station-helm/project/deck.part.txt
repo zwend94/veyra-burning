@@ -1,8 +1,0 @@
-partdown 3
-part "Helm station deck" {
-  material "ABS"
-  made by machine
-  sketch f6_plan on yz(-740 mm) { outline = polygon([[-350 mm, 830 mm], [50 mm, 980 mm], [250 mm, 980 mm], [250 mm, 935 mm], [55 mm, 935 mm], [-350 mm, 785 mm]]) }
-  f6 = extrude(f6_plan, 1480 mm)
-  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
-}

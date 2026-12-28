@@ -1,8 +1,0 @@
-partdown 3
-part "Cargo crate keys" {
-  material "ABS"
-  made by machine
-  sketch f8_plan on xy(560 mm) { outline = polygon([[-90 mm, -396 mm], [90 mm, -396 mm], [90 mm, -370 mm], [-90 mm, -370 mm]]) }
-  f8 = extrude(f8_plan, 80 mm)
-  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
-}
