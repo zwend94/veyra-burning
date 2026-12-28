@@ -33,7 +33,7 @@ function build(id,dir,fn){
     }
   };
   fn({p,box,light,cyl,taper,ring,arch});
-  writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
+  if(process.argv.includes('--quality-variants')===/listener-(gate|hall)-(medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
 }
 
 // ---------------------------------------------------------------- government
@@ -104,7 +104,7 @@ build('civic-plaza-pool','environments',({box,light,cyl,ring})=>{
 });
 
 // ------------------------------------------------------------ Listener temple
-build('listener-gate','buildings',({box,light,taper,ring,arch,cyl})=>{
+function listenerGate({box,light,taper,ring,arch,cyl},tier=0){
   box(0,0,.4,20,.35,6,P.stoneDark,.08);
   arch(0,0,3.2,7,1.3,2.2,P.stone);
   arch(0,-1.3,4.6,7.6,.9,.6,P.stoneDark);
@@ -118,7 +118,35 @@ build('listener-gate','buildings',({box,light,taper,ring,arch,cyl})=>{
     box(s*5.9,.35,0,1.2,5.4,1.6,P.stoneDark,.14);
   }
   for(const x of [-1.6,1.6])light(x,.36,1.8,.18,.03,3.2,P.teal);
-});
+  if(tier>0){
+    // Recessed carved stone and restrained alloy joints follow the original
+    // pointed arch. Their inner edge never enters the original six metre
+    // opening, and the spire/cladding has the same existing outer envelope.
+    for(const z of [-1.16,1.16])arch(0,z,3.28,7.02,.28,.16,P.stonePale,9);
+    for(const s of [-1,1]){
+      for(const y of [1.1,2.05,3.0,3.95,4.9,5.85,6.8])
+        box(s*3.96,y,1.24,.83,.10,.12,P.stoneDark,.025);
+      for(const [y,r] of [[2.3,1.69],[6.9,1.28],[11.0,.91]])ring('y',s*8,0,r-.12,r+.07,y,.18,P.alloy,{n:8,m:METAL});
+      box(s*5.9,.5,.85,1.12,.22,.12,P.stonePale,.025);
+      box(s*5.9,5.34,.85,1.12,.19,.12,P.stonePale,.025);
+    }
+    if(tier>1){
+      // Above-head secondary arch and alternating faceted relief voussoirs,
+      // never a flat textured door or altered story symbol.
+      arch(0,1.34,3.53,7.12,.18,.10,P.stoneDark,7);
+      for(const s of [-1,1]){
+        for(const y of [1.45,2.85,4.25,5.65]){
+          box(s*4.28,y,1.18,.26,.6,.13,P.stonePale);
+          box(s*3.8,y+.20,1.18,.34,.13,.14,P.alloy,0,METAL);
+        }
+        for(const y of [2.7,3.65,4.6])for(const x of [s*5.58,s*6.2])box(x,y,.88,.15,.46,.12,P.stonePale);
+        for(const y of [8,10,12])box(s*5.7,y,.6,.35,.72,.14,P.alloy,0,METAL);
+      }
+    }
+  }
+}
+build('listener-gate','buildings',g=>listenerGate(g));
+for(const [tier,label] of [[1,'medium'],[2,'high']])build('listener-gate-'+label,'buildings',g=>listenerGate(g,tier));
 build('listener-tower','buildings',({box,light,cyl,taper,ring})=>{
   cyl(0,0,0,6,.6,P.stoneDark,12);
   taper(0,.6,0,4.2,2.3,26,P.stone,9,8);
@@ -130,14 +158,42 @@ build('listener-tower','buildings',({box,light,cyl,taper,ring})=>{
   ring('z',0,33.6,2.0,2.35,-.15,.3,P.alloy,{n:28,m:METAL});
   taper(0,31.1,0,.5,.08,4.8,P.stonePale,5,6);light(0,33.2,0,.5,.8,.5,P.teal);
 });
-build('listener-hall','interiors',({box,light,arch,cyl})=>{
+function listenerHall({box,light,arch,cyl,ring},tier=0){
   box(0,0,0,14,.2,18,P.stoneDark,.05);
   for(const z of [-6.5,0,6.5]){
     arch(0,z,3.4,4.6,.7,.8,P.stone,6);
     for(const s of [-1,1]){cyl(s*5.9,.2,z,.55,6.4,P.stone,8);box(s*5.9,6.6,z,1.5,.45,1.5,P.stonePale,.1);light(s*5.9,2,z+.56,.14,3.2,.06,P.teal);}
   }
   for(const s of [-1,1]){light(s*1.5,.2,0,.16,.03,17,P.teal);box(s*5.9,7.05,0,.8,.6,14.4,P.stoneDark,.08);}
-});
+  if(tier>0){
+    for(const z of [-6.5,0,6.5]){
+      arch(0,z+.46,3.51,4.64,.22,.12,P.stonePale,7);
+      for(const s of [-1,1]){
+        // Footing, shaft and capital fit the existing .76m half-width
+        // column collision; the entire nave and door opening stay clear.
+        cyl(s*5.9,.22,z,.7,.18,P.stonePale,8);
+        cyl(s*5.9,1.15,z,.60,.11,P.alloy,8);
+        cyl(s*5.9,6.1,z,.65,.30,P.stonePale,8);
+        box(s*5.9,2.02,z+.60,.23,3.13,.12,P.alloy,.035);
+        if(tier>1){
+          for(const y of [2.0,3.15,4.3,5.45])cyl(s*5.9,y,z,.60,.075,P.stonePale,8);
+          for(const x of [s*5.5,s*6.3])box(x,1.4,z+.35,.12,4.7,.10,P.stoneDark,0);
+          for(const y of [1.3,2.55,3.75])box(s*3.95,y,z+.47,.36,.16,.1,P.stoneDark,0);
+        }
+      }
+    }
+    if(tier>1){
+      // Carved architectural rail panels are floor flush and only on the
+      // outer walking edges, not raised obstacles across the nave.
+      for(const s of [-1,1])for(let z=-8.2;z<8.2;z+=2.2){
+        box(s*4.7,.201,z,.6,.018,.92,P.stonePale,0);
+        box(s*5.9,7.06,z,.75,.17,.84,P.alloy,0);
+      }
+    }
+  }
+}
+build('listener-hall','interiors',g=>listenerHall(g));
+for(const [tier,label] of [[1,'medium'],[2,'high']])build('listener-hall-'+label,'interiors',g=>listenerHall(g,tier));
 build('listener-archive','interiors',({box,light,cyl,ring})=>{
   // The order left no writing: records are tuned stones and alloy rods in niches.
   box(0,0,-.7,9,.25,2.4,P.stoneDark,.05);box(0,.25,-1.6,8.6,5.6,.3,P.stoneDark,.05);
