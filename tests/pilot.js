@@ -5,7 +5,7 @@ window.PILOT = (async () => {
   const KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft'];
   const free = () => { for (const k of KEYS) B.key(k, false); B.mouse(0, false); B.mouse(2, false); };
   let fireOn = false, aimOn = false; const fire = on => { if (on !== fireOn) B.mouse(0, fireOn = on); }, aim = on => { if (on !== aimOn) B.mouse(2, aimOn = on); };
-  const tick = async (s = .1) => { for (let i = 0; i < Math.max(1, Math.round(s * 30)); i++) if (!G.frozen) { VB.step(1 / 30); T.t += 1 / 30; } await wait(0); };
+  const tick = async (s = .1) => { for (let i = 0; i < Math.max(1, Math.round(s * 30)); i++) if (!G.frozen || G.api.cinematic?.activeId) { VB.step(1 / 30); T.t += 1 / 30; } await wait(0); };
   const press = async k => { B.tap(k); await tick(.07); };
   const click = b => { b.click(); };
   const buttons = () => [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
@@ -13,7 +13,7 @@ window.PILOT = (async () => {
   // ---- menus and talk
   async function menus() {
     fire(false); aim(false); free(); let n = 0;
-    while (ui.isOpen() && n++ < 90) { const again = buttons().find(b => /get back up|respawn|continue|try again|wake/i.test(b.innerText)); if (again && !P.alive) click(again); else B.tap('KeyE'); await wait(195); await tick(.1); }
+    while (ui.isOpen() && n++ < 90) { const again = buttons().find(b => /get back up|respawn|continue|try again|wake/i.test(b.innerText)); const film=buttons().find(b=>b.closest('.cinematic .film-controls')&&b.classList.contains('primary')); const other=buttons().find(b=>!b.closest('.talk')&&/^(resume|close)$/i.test(b.innerText.trim())); if (again && !P.alive) click(again); else if(film) click(film); else if(other)click(other); else B.tap('KeyE'); await wait(195); await tick(.1); }
   }
   async function travel(name) {
     free(); await press('KeyM'); await wait(200); const li = [...document.querySelectorAll('.places li')].find(l => l.querySelector('b')?.innerText.trim().toLowerCase() === name.toLowerCase()), b = li && [...li.querySelectorAll('button')].find(b => /taxi|skip/i.test(b.innerText));
@@ -175,8 +175,18 @@ window.PILOT = (async () => {
   return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
     T.deadline=end;
-    while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
+    // Observe freeze ownership, not gameplay. A held cinematic is stepped
+    // exactly as in the production loop; orphaned freezes remain failures.
+    let frozen=G.frozen, orphanAt=0; const freezeLog=[];
+    const before=Object.getOwnPropertyDescriptor(G,'frozen');
+    Object.defineProperty(G,'frozen',{configurable:true,enumerable:before?.enumerable??true,get:()=>frozen,set(v){if(v!==frozen&&freezeLog.length<80)freezeLog.push({v,t:Math.round(T.t),obj:B.obj(),ui:ui.isOpen(),film:G.api.cinematic?.activeId??null,stack:new Error().stack?.split('\n').slice(1,7)});frozen=v;}});
+    try {
+      while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act();
+        if(G.frozen&&!ui.isOpen()&&!G.api.cinematic?.activeId){orphanAt ||= performance.now();if(performance.now()-orphanAt>2200)break;}else orphanAt=0;
+      }
+    } finally {Object.defineProperty(G,'frozen',{...(before||{configurable:true,enumerable:true,writable:true}),value:frozen});}
+    if(freezeLog.length)T.freezeLog=freezeLog;
     delete T.deadline;free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
-    return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen } };
+    return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen, cinematic:G.api.cinematic?.activeId??null, screen:[...document.querySelectorAll('.screen')].filter(e=>!e.hidden).map(e=>e.getAttribute('aria-label')) } };
   } };
 })();
