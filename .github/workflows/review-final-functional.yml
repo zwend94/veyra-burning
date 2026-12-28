@@ -1,0 +1,29 @@
+name: Final combined normal gameplay (review-only)
+on:
+  push:
+    branches: [audit/final-combined-functional]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1 && npx playwright install --with-deps chromium
+      - run: node tests/live-functional.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: combined-functional-${{ matrix.device }}
+          path: tests/shots/
+          if-no-files-found: warn
