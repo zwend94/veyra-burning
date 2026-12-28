@@ -14,7 +14,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `terrace-runabout` | Partial | Main source: js/metro.js; verify actual mount on combined tree. |
 | `kharuun-wind-ledge` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js — Copper Ledger water-witness desk (actual hosted desktop/phone mounts verified #175) |
-| `valech-command` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `valech-command` | Mounted | prologue-bridge.js (source consumer; stands in when valech-hero cannot load) |
+| `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `measured-horizon-capital` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |

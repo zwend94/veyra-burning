@@ -8,11 +8,20 @@ try {
   await p.getByRole('dialog',{name:'Measured Horizon'}).waitFor({timeout:15000});
   await p.evaluate(()=>VB.prologue.start('debrief'));
   await p.getByText('Private log · After receipt',{exact:true}).waitFor({timeout:15000});
+  // The historical battle now precedes the existing approach. Traverse all
+  // three actual authored controls rather than jumping to the old first cut.
+  await act('Watch the confrontation');await act('Follow the receipt');await act('Watch the relief approach');
   // lib.cjs deliberately disables requestAnimationFrame; use clock polling
   // for the asynchronous closing cue, preserving every asset assertion.
   try{await p.waitForFunction(()=>VB.preludeVisual?.shot==='approach'&&VB.preludeVisual.exteriorMounted&&VB.preludeVisual.escortCount===4,null,{polling:100,timeout:12000});}
   catch(e){console.error('Closing visual state',await p.evaluate(()=>VB.preludeVisual));throw e;}
   await p.sim(2.5);await p.shot('closing-'+device+'-detailed-approach');
+  await act('Open the private channel');
+  await p.waitForFunction(()=>VB.preludeVisual?.captainLoaded,null,{polling:100,timeout:12000});
+  await act('Look at the returns');await act('Inspect the earlier records');await p.sim(1.1);
+  assert.equal(await p.evaluate(()=>VB.preludeVisual?.shot),'last');
+  assert.equal(await p.evaluate(()=>VB.preludeVisual?.captainMounted),true,'actual skinned captain mounted in fresh closing film');
+  await p.shot('closing-'+device+'-valech-portrait');
   await act('Skip closing scene');await p.sim(.5);
   assert.equal(await p.evaluate(()=>VB.prologue.active),false);
   assert.equal(await p.evaluate(()=>VB.preludeVisual),null);

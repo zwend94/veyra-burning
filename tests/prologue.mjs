@@ -341,6 +341,51 @@ assert.equal(partial.interiorMounted,false);
 partial.dispose(); assert.equal(leases,0,'exterior also released on skip');
 
 
+// A real skinned commander replaces only the catalog actor on an interior cut.
+// The fallback test above remains untouched; all existing cinematic caps apply.
+const {decodeHeroGLB}=await import('../js/hero-model.js');
+const heroBytes=await readFile(new URL('assets/characters/valech-hero.glb',root));
+const makeHero=()=>decodeHeroGLB(heroBytes.buffer.slice(heroBytes.byteOffset,heroBytes.byteOffset+heroBytes.byteLength));
+const hero=makeHero(),heroFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>hero});
+let disposedHeroMeshes=0;for(const m of hero.meshes)m.geometry.addEventListener('dispose',()=>disposedHeroMeshes++);
+assert.equal(await heroFilm.captainReady,true);assert.equal(await heroFilm.interiorReady,true);
+assert.equal(await heroFilm.ready,true);await heroFilm.escortReady;
+heroFilm.cue(bridge[0]);assert.equal(heroFilm.captainMounted,false,'no hero on exterior shot');
+heroFilm.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroFilm.captainMounted,true);
+assert.equal(heroFilm.scene.getObjectByName('valech-hero'),hero.scene);
+assert.equal(heroFilm.scene.getObjectByName('catalog-commander').visible,false);
+heroFilm.update(5,1.6);
+heroFilm.cue(bridge.find(p=>p.shot==='dispatch'));heroFilm.update(0,1.6);heroFilm.update(1,1.6);
+assert.ok(hero.bones['forearm.R'].quaternion.angleTo(new THREE.Quaternion())>.8,'new shot offer begins promptly even after a long preceding cut');
+heroFilm.update(.1,1.6,true);const stillHero=pose(hero.scene);heroFilm.update(8,1.6,true);assert.deepEqual(pose(hero.scene),stillHero);
+let heroDraws=0,heroTriangles=0;
+for(const [w,h] of lens)for(const page of [...bridge,...stinger]){
+  heroFilm.cue(page);heroFilm.update(.1,w/h,true);
+  let draws=0,tris=0;heroFilm.scene.traverseVisible(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+  heroDraws=Math.max(heroDraws,draws);heroTriangles=Math.max(heroTriangles,tris);
+  assert.ok(draws<49&&tris<58000,JSON.stringify({shot:page.shot,aspect:w/h,draws,tris}));
+}
+heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);
+const heroOffline=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>{throw Error('offline hero');}});
+assert.equal(await heroOffline.captainReady,false);assert.equal(await heroOffline.interiorReady,true);
+heroOffline.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroOffline.captainMounted,false);
+assert.equal(heroOffline.scene.getObjectByName('catalog-commander').visible,true);heroOffline.dispose();
+const pendingHero=makeHero();let lateHeroDone,lateHeroDisposals=0;
+for(const m of pendingHero.meshes)m.geometry.addEventListener('dispose',()=>lateHeroDisposals++);
+const heroLateFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:()=>new Promise(r=>{lateHeroDone=r;})});
+assert.equal(await heroLateFilm.interiorReady,true);heroLateFilm.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroLateFilm.captainMounted,false);
+lateHeroDone(pendingHero);assert.equal(await heroLateFilm.captainReady,true);
+heroLateFilm.update(5,1.6);assert.equal(heroLateFilm.captainMounted,false,'late model cannot replace a shot already playing');
+heroLateFilm.cue(bridge.find(p=>p.shot==='dispatch'));assert.equal(heroLateFilm.captainMounted,true);
+heroLateFilm.dispose();assert.equal(lateHeroDisposals,pendingHero.meshes.length);
+const closedHero=makeHero();let closedHeroDone,closedHeroDisposals=0;
+for(const m of closedHero.meshes)m.geometry.addEventListener('dispose',()=>closedHeroDisposals++);
+const heroClosedFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:()=>new Promise(r=>{closedHeroDone=r;})});
+await Promise.resolve();heroClosedFilm.dispose();closedHeroDone(closedHero);
+assert.equal(await heroClosedFilm.captainReady,false);assert.equal(closedHeroDisposals,closedHero.meshes.length);
+console.log(JSON.stringify({skinnedMaxDraws:heroDraws,skinnedMaxTriangles:heroTriangles,heroFallbackAndLateDisposal:true}));
+
+
 
 assert.ok(prelude.start('briefing'));
 assert.equal(prologueCheckpoint(disk.read(1)), 'briefing');

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: a new flagship captain
+
+- Commander Valech is a skinned character aboard the Measured Horizon: detailed face and eyes, articulated hands, a tailored slate coat with copper command clasp and rank bars, his three crests, silver-grey violet skin and amber eyes. He breathes, blinks, turns toward whoever he addresses and holds out his hand with the dispatch.
+- Portrait lighting, self-shadowing on desktop and a closer camera for his shots. The earlier figure stands in if the model cannot load. No save format change.
+
 ## Unreleased: the opening landing hands you the stillblade and the Hush
 
 - On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.

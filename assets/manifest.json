@@ -423,7 +423,7 @@
       "source": "tools/build-cast-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
       "bytes": 135220,
-      "sha256": "85aebe7f4d123e44fca2956b4e937c8d7d6255202afdc6d6fa9aa6b74b9bcdea",
+      "sha256": "2f9a1fd777550a878e9578efc87d068c1c08067b2553bc6fd64e81fdbb627c77",
       "triangles": 4212,
       "draws": 9,
       "dimensionsM": [
@@ -5255,6 +5255,32 @@
       "lod": "Compact static visual; retain procedural blockout, use near-only placement/instancing.",
       "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
       "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
+    },
+    {
+      "id": "valech-hero",
+      "path": "assets/characters/valech-hero.glb",
+      "format": "skinned-glb",
+      "title": "Commander Edrin Valech, close-up",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Commander on the Measured Horizon bridge. Skinned; acting is procedural (js/hero-performance.js). valech-command is the fallback.",
+      "creator": "Veyra Burning contributors; body base by the MakeHuman team",
+      "license": "Apache-2.0",
+      "attribution": "Body base, morph targets and rig weights: MakeHuman, CC0 1.0 (no credit required). Garments, crests, colours and pose are original to Veyra Burning.",
+      "source": "tools/build-valech-hero.mjs",
+      "sourceUrl": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
+      "bytes": 564816,
+      "sha256": "c20dd67a08ea430679708535fe41de3acbf6806f193badf01fb3a16b83d89c40",
+      "triangles": 25784,
+      "draws": 6,
+      "bones": 54,
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "LOD0; valech-command is the fallback",
+      "optimization": "Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, no textures; loaded only for the opening scene.",
+      "status": "mounted in the opening cinematic; rendered with software WebGL, physical-device acceptance pending"
     },
     {
       "id": "relay-brushed-panels",

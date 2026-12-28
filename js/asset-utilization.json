@@ -33,7 +33,7 @@
   },
   "valech-command": {
     "status": "Mounted",
-    "locations": "prologue-bridge.js (source consumer; rendered verification outstanding)"
+    "locations": "prologue-bridge.js (source consumer; stands in when valech-hero cannot load)"
   },
   "officer-quill": {
     "status": "Mounted",
@@ -438,6 +438,10 @@
   "metro-civic-colonnade": {
     "status": "Mounted",
     "locations": "chandra.js; Dominion Quarter arcades (metro-plan.js); Halden Concord Road approach exhibit"
+  },
+  "valech-hero": {
+    "status": "Mounted",
+    "locations": "prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL"
   },
   "relay-brushed-panels": {
     "status": "Material",

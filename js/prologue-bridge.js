@@ -5,6 +5,8 @@ import { makeVeyraBackdrop } from './space.js';
 import { makeKharuunBackdrop } from './kharuun.js';
 import { buildShip } from './ships.js';
 import { BATTLE_SCRIPT, mountOpeningBattle } from './prologue-orbital-battle.js';
+import { loadHero } from './hero-model.js';
+import { createPerformance } from './hero-performance.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
@@ -46,14 +48,14 @@ const CAM = {
   reveal: { space: true, travel: 5.8, fov: 43, from: [280, 98, -222], to: [132, 54, -204], at: [-5, 5, 14], endAt: [-6, 6, -5] },
   wide: { travel: 4.5, fov: 47, from: [.75, 2.32, 5.2], to: [-.22, 2.06, 3.76], at: [-.15, 1.63, -1.8] },
   desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
-  vale: { travel: 3.8, fov: 36, from: [-.05, 1.84, .19], to: [-.33, 1.83, -.38], at: [-.80, 1.66, -2.32] },
+  vale: { travel: 6.5, fov: 28, from: [-.26, 1.64, -.50], to: [-.45, 1.62, -.86], at: [-.815, 1.50, -2.27] },
   dispatch: { travel: 3.8, fov: 33, from: [-.99, 2.52, .18], to: [-.33, 2.27, -.10], at: [-.26, 1.09, -.78] },
   two: { travel: 4.2, fov: 40, from: [2.3, 1.92, 2.52], to: [1.33, 1.83, 1.73], at: [.03, 1.56, -2.35] },
   launch: { space: true, travel: 5.0, fov: 41, from: [-163, 59, -195], to: [-132, 37, -220], at: [-4, 2, -10] },
   approach: { space: true, kharuun: true, travel: 5.0, fov: 44, from: [240,70,-210], to: [165,48,-230], at: [0,4,8] },
   late: { travel: 4.0, fov: 39, from: [1.21, 2.02, 2.08], to: [.56, 1.94, 1.35], at: [-.52, 1.56, -2.15] },
   reports: { travel: 4.8, fov: 35, from: [.08, 2.74, .36], to: [.05, 2.13, -.06], at: [-.25, 1.10, -.85] },
-  last: { travel: 4.5, fov: 35, from: [.75, 1.78, -.11], to: [.28, 1.81, -.55], at: [-.82, 1.70, -2.23] },
+  last: { travel: 6, fov: 31, from: [.22, 1.68, -.58], to: [-.10, 1.66, -.94], at: [-.815, 1.50, -2.26] },
   arrival: { space: true, kharuun: true, travel: 6.3, fov: 45, from: [-260, 86, -240], to: [-117, 53, -205], at: [0, 2, 2], endAt: [-12, 5, -8] },
 };
 const smoothCue = n => n*n*(3-2*n);
@@ -181,13 +183,49 @@ function stars() {
   return new THREE.Points(g, new THREE.PointsMaterial({ color: 0x7c9ba7, size: 2, sizeAttenuation: false }));
 }
 const amber = 0xf0b87e;
-export function makeBridgeFilm({ loadExterior } = {}) {
+
+// Where the commander stands, and how each shot lights him: a warm key high on
+// one side, a cold edge from the viewport side and less flat fill, so the face
+// models instead of washing out.
+const MARK = Object.freeze({ p: [-.82, 0, -2.27], yaw: .29 });
+const PORTRAIT = Object.freeze({
+  vale: { key: 17, rim: 8, eye: .3, sky: .22, warm: .12, edge: .5, desk: 2.5 },
+  last: { key: 15, rim: 10, eye: .22, sky: .18, warm: .1, edge: .45, desk: 2.5 },
+  two: { key: 9, rim: 4, eye: .2, sky: .72, warm: 1.1, edge: 1.7, desk: 11 },
+  wide: { key: 8, rim: 4, eye: .2, sky: .85, warm: 1.5, edge: 2, desk: 14 },
+  dispatch: { key: 8, rim: 4, eye: .2, sky: .9, warm: 1.6, edge: 2.3, desk: 16 },
+  late: { key: 9, rim: 5, eye: .2, sky: .6, warm: .9, edge: 1.4, desk: 9 },
+});
+function captainLights(bridge) {
+  const coarse = globalThis.matchMedia?.('(pointer:coarse)').matches;
+  const key = new THREE.SpotLight(0xffe6d6, 0, 7, .42, .75, 2);
+  key.position.set(-2.45, 2.75, -1.35); key.target.position.set(-.82, 1.45, -2.27);
+  if (!coarse) { key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = .6; key.shadow.camera.far = 5; key.shadow.bias = -.0002; key.shadow.normalBias = .014; key.shadow.radius = 3; }
+  const rim = new THREE.SpotLight(0xd9ccf6, 0, 6, .5, .8, 2);
+  rim.position.set(.25, 2.6, -3.75); rim.target.position.set(-.82, 1.5, -2.27);
+  const eye = new THREE.PointLight(0xfff1e0, 0, 2.2, 2);
+  eye.position.set(-.45, 1.66, -1.55);
+  // A soft pool of contact shadow where his boots meet the deck.
+  const size = 48, pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = Math.hypot(x / (size - 1) - .5, y / (size - 1) - .5) * 2;
+    pixels[(y * size + x) * 4 + 3] = Math.round(190 * Math.max(0, 1 - d) ** 1.6);
+  }
+  const texture = new THREE.DataTexture(pixels, size, size); texture.needsUpdate = true; texture.magFilter = THREE.LinearFilter;
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(.95, .72), new THREE.MeshBasicMaterial({ color: 0, map: texture, transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2; contact.position.set(MARK.p[0], .006, MARK.p[2] + .03); contact.visible = false;
+  bridge.add(key, key.target, rim, rim.target, eye, contact);
+  return { key, rim, eye, contact,
+    dispose() { key.shadow?.map?.dispose(); texture.dispose(); contact.geometry.dispose(); contact.material.dispose(); } };
+}
+export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loadHero } = {}) {
   const bridge = new THREE.Scene(), outside = new THREE.Scene();
   for (const world of [bridge, outside]) {
     world.background = new THREE.Color(0x070d16);
     world.add(new THREE.HemisphereLight(0xc9e2e6, 0x4b596c, world===outside ? .62 : 1.05));
     light(world, 0xd7ecff, world===outside ? 3.0 : 2.3, [3, 6, -8]);
     light(world, 0xffc899, world===outside ? 1.15 : 2.2, [-3, 2, 4]);
+    if(world===bridge){world.children.at(-1).name='bridge-warm';world.children.at(-2).name='bridge-edge';world.children.at(-3).name='bridge-sky';}
     if(world===outside)light(world,0x79c0e8,1.75,[-6,1,-2]);
   }
   const room = makeBridge(), hull = makeHorizon(), fleet = new THREE.Group(), formation = convoy();
@@ -206,7 +244,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   wallVeyra.scale.setScalar(.004); wallVeyra.position.set(-18, 100, -265);
   orbitVeyra.scale.setScalar(.021); orbitVeyra.position.set(-330, -440, 1100);
   // Clone only film-specific materials; never mutate the real orbital planet.
-  const backdropMaterials=[];
+  const backdropMaterials=[], windowGeometries=[];
   for(const group of [wallVeyra,orbitVeyra])group.traverse(o=>{if(!o.isMesh||!o.material?.fragmentShader)return;const m=o.material.clone();
     m.fragmentShader=m.fragmentShader.replace('a1*.14*(1.-.7*sink)+a2*.2+a3*.34','a1*.085*(1.-.7*sink)+a2*.12+a3*.18').replace(')*g*1.25',')*g*.78').replace('vec3(1.,.36,.18),vec3(.35,.68,.8)','vec3(.65,.38,.24),vec3(.30,.60,.82)').replace('vec3(1.,.4,.2),vec3(.4,.74,.9)','vec3(.68,.40,.26),vec3(.34,.65,.92)');
     o.material=m;backdropMaterials.push(m);
@@ -223,7 +261,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   const rim = new THREE.PointLight(0x98d6e1, 9, 7, 2);
   rim.position.set(-1.9, 2.02, -3.7); bridge.add(rim);
   const consoleFill=new THREE.PointLight(0x55d9d7,5,4,2);consoleFill.position.set(0,1.7,-4.4);bridge.add(consoleFill);
-  const vale = makePerson({ species: 'crested', skin: 0x9b6b46, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
+  const vale = makePerson({ species: 'crested', skin: 0x97919f, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
     coat: 0x20373b, coat2: 0x7d8b79, trousers: 0x263238, height: 1.83, build: .94, scarf: 0x857c62, sash: amber });
   vale.name = 'valech'; vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
   // Disposable costume accents on the shared joints, not an extra actor rig.
@@ -236,6 +274,31 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   bridge.add(vale, quill);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600), from = V3(), to = V3(), aim = V3(), aimTo = V3();
   let battle = null;
+  const portrait = captainLights(bridge), skyLight = bridge.getObjectByName('bridge-sky'), warmLight = bridge.getObjectByName('bridge-warm'), edgeLight = bridge.getObjectByName('bridge-edge');
+  const floorY = 0, officerAt = V3(1.23, 1.6, -2.57);
+  let hero = null, acting = null, heroMounted = false;
+  // The close-up model loads beside the set. It takes the commander's mark at a
+  // cut; if it is late or fails, the catalogued figure plays the shot.
+  const captainReady = loadCaptain ? Promise.resolve().then(() => loadCaptain()).then(model => {
+    if (disposed) { model.dispose(); return false; }
+    hero = model; return true;
+  }).catch(() => false) : Promise.resolve(false);
+  function mountCaptain() {
+    if (heroMounted || !hero || !interiorMounted) return;
+    hero.scene.position.set(MARK.p[0], floorY, MARK.p[2]); hero.scene.rotation.y = MARK.yaw;
+    for (const m of hero.meshes) { m.castShadow = true; m.receiveShadow = true; }
+    // Only the bridge-window backdrop needs a lower tessellation with the
+    // detailed actor. Keep the same sphere radius, shaders and shared world
+    // globe; the exterior shots still use their original meshes.
+    wallVeyra.traverse(m=>{
+      if(!m.isMesh||m.geometry?.type!=='SphereGeometry')return;
+      const p=m.geometry.parameters, shell=m.material.side===THREE.BackSide;
+      m.geometry=new THREE.SphereGeometry(p.radius,shell?64:96,shell?48:64,p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);
+      windowGeometries.push(m.geometry);
+    });
+    bridge.add(hero.scene); acting = createPerformance(hero);
+    actors[0].model.visible = false; portrait.contact.visible = true; heroMounted = true;
+  }
   let shot, speaker, t = 0, disposed = false, exteriorLease = null, exteriorMounted = false, privateScene = false;
   let interiorLeases = null, interiorMounted = false, actors = [], catalogReturns = null;
   // The approved exterior shares the ship's origin and camera scale. Only
@@ -293,7 +356,8 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   }
   const scene = () => exteriorShot(shot) ? outside : bridge;
   return {
-    ready, escortReady, interiorReady, get interiorMounted() { return interiorMounted; }, get exteriorMounted() { return exteriorMounted; },
+    ready, escortReady, interiorReady, captainReady, get interiorMounted() { return interiorMounted; }, get exteriorMounted() { return exteriorMounted; },
+    get captainMounted() { return heroMounted; }, get captainLoaded() { return !!hero; },
     get shot() { return shot; }, get escortCount(){return formation.filter(q=>q.craft!==q.fallback).length;},
     get camera() { return camera; },
     get scene() { return scene(); },
@@ -308,13 +372,19 @@ export function makeBridgeFilm({ loadExterior } = {}) {
         hull.visible = false; exteriorLease.scene.name = 'measured-horizon-catalog'; fleet.add(exteriorLease.scene); exteriorMounted = true;
       }
       if (exteriorShot(page.shot))mountEscorts();
-      if (!exteriorShot(page.shot)) mountInterior();
-      shot = page.shot; speaker = page.who; t = 0;
+      if (!exteriorShot(page.shot)) { mountInterior(); mountCaptain(); }
+      shot = page.shot; speaker = page.who; t = 0; acting?.reset();
       if (interiorMounted && !exteriorShot(shot)) {
         const offer = shot === 'dispatch' || shot === 'reports';
         poseActor(actors[0], speaker === VALECH ? (offer?'Offer':'Consult') : 'Idle');
         poseActor(actors[1], speaker === OFFICER ? 'Consult' : 'Idle');
       }
+      const lit = heroMounted && PORTRAIT[shot];
+      portrait.key.intensity = lit ? lit.key : 0; portrait.rim.intensity = lit ? lit.rim : 0; portrait.eye.intensity = lit ? lit.eye : 0;
+      if (skyLight) skyLight.intensity = lit ? lit.sky : 1.05;
+      if (warmLight) warmLight.intensity = lit ? lit.warm : 2.2;
+      if (edgeLight) edgeLight.intensity = lit ? lit.edge : 2.3;
+      practical.intensity = lit ? lit.desk : 18; // the desk lamp would otherwise fill his face flat
       orbitVeyra.visible = !privateScene; orbitKharuun.visible = privateScene;
       wallVeyra.visible = !privateScene; wallKharuun.visible = privateScene;
       dispatch.visible = !privateScene;
@@ -351,6 +421,13 @@ export function makeBridgeFilm({ loadExterior } = {}) {
           q.craft.position.z += 12*(1-progress);
         }
       } else if (interiorMounted) {
+        if (heroMounted) {
+          // He speaks to the room in his own shots and watches whoever else has the floor.
+          const mine = speaker === VALECH, offering = shot === 'dispatch' || shot === 'reports';
+          acting.update(reduceMotion ? .8 : t, { still: reduceMotion, speaking: mine && t < 5.2,
+            gesture: mine ? (offering ? 'offer' : t > .6 && t < 5 ? 'consult' : 'rest') : 'rest',
+            look: speaker === OFFICER || shot === 'two' ? officerAt : camera.position });
+        }
         for (const actor of actors) if (actor.action) {
           const elapsed = reduceMotion ? Math.min(.8, actor.duration*.45) : Math.min(t, Math.max(0,actor.duration-.001));
           actor.mixer.setTime(elapsed);
@@ -381,8 +458,10 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       if (disposed) return;
       disposed = true;
       exteriorLease?.release(); exteriorLease = null; exteriorMounted = false;
+      hero?.dispose(); hero = acting = null; heroMounted = false; portrait.dispose();
       for(const q of formation){q.lease?.release();q.lease=null;}
       for(const m of backdropMaterials)m.dispose();
+      for(const g of windowGeometries)g.dispose();
       for (const actor of actors) { actor.mixer.stopAllAction(); actor.mixer.uncacheRoot(actor.model); }
       for (const l of Object.values(interiorLeases ?? {})) l.release();
       interiorLeases = null; actors = []; catalogReturns = null; interiorMounted = false;
