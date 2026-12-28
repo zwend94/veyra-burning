@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
-  travel: ['planet-travel', 'zenith-commercial', 'chandra-travel', 'elyndra-desktop', 'habes-browser'],
+  travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'elyndra-desktop', 'habes-browser'],
   city: ['metro', 'surface-urban', 'urban-walk','footings'],
   civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-desktop', 'opening-choice-torn', 'onboarding'],

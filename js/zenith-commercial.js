@@ -172,7 +172,7 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side,width,height],i)=>{
