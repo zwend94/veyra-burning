@@ -1,19 +1,18 @@
-name: Chandra second native visual refinement review only
+name: Chandra exact current-main native ordinary acceptance (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
-  compare:
-    name: Chandra ${{ matrix.device }} ${{ matrix.mode }}
+  ordinary:
+    name: Chandra ${{ matrix.device }} ordinary
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [fixed, ordinary]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,15 +26,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Fixed matching refined candidate (original baseline already captured)
-        if: matrix.mode == 'fixed'
-        run: node tests/chandra-gfx.cjs refined ${{ matrix.device }}
-      - name: Ordinary complete native gameplay and save
-        if: matrix.mode == 'ordinary'
+      - name: Reconciled ordinary route and strict actual resource ceilings
         run: node tests/chandra-fold-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: chandra-${{ matrix.device }}-${{ matrix.mode }}
+          name: chandra-main-${{ matrix.device }}
           path: tests/shots/
           if-no-files-found: ignore
