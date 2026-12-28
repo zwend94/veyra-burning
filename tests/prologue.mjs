@@ -181,6 +181,11 @@ for (const [w, h] of lens) for (const page of [...bridge, ...stinger]) {
     assert.ok(Math.abs(p.x) < maxX && Math.abs(p.y) < maxY && Math.abs(p.z) <= 1,
       JSON.stringify({ shot: page.shot, aspect: w/h, name, projected:p.toArray() }));
   };
+  if (page.shot.startsWith('battle-')) {
+    inFrame('kharuun-opening-confrontation',.9,.9);
+    assert.equal(render.scene.getObjectByName('relief-convoy').visible,false);
+    assert.ok(render.scene.getObjectByName('exterior-kharuun').visible);
+  }
   if (['reveal','launch','approach','arrival'].includes(page.shot)) inFrame('measured-horizon-fallback', .55, .55);
   if (page.shot === 'dispatch') inFrame('dispatch-evidence');
   if (page.shot === 'reports') { inFrame('veyra-return'); inFrame('kharuun-return'); }

@@ -4,7 +4,7 @@ import { roots, addProvider } from './world.js';
 import { height } from './khland.js';
 import { P } from './player.js';
 import { ui } from './ui.js';
-import { makePerson, animatePerson } from './people.js';
+import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { device } from './hints.js';
 import { BLADE_SLOT, swinging } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
@@ -37,7 +37,7 @@ const TEXT = {
 
 export function createPrologue(engine) {
   let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null;
-  const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
+  const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
     clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
@@ -61,6 +61,7 @@ export function createPrologue(engine) {
     K.box(p.x, y + 1.12, p.z - .58, .57, .055, .22, 0x8de6ce, { glow: 1.4 });
     K.cyl(p.x + .5, y + 1.74, p.z - .88, .038, .064, 1.74, 0x69685b, { seg: 8 });
     K.box(p.x + .5, y + 2.63, p.z - .88, .11, .18, .11, 0xffbd66, { glow: 1.7 });
+    const tallyBox = {x0:tally.x-.55,x1:tally.x+.55,y0:tally.y-.04,y1:tally.y+.81,z0:tally.z-1.03,z1:tally.z-.27};
     const box = { x0: p.x - .775, x1: p.x + .775, y0: y - .04, y1: y + 1.1, z0: p.z - 1.12, z1: p.z - .32 };
     relay = K.build({ cast: false }); roots.kharuun.add(relay);
     const at = ground([25, 85]);
@@ -68,7 +69,7 @@ export function createPrologue(engine) {
       trousers: 0x453c34, scarf: 0xd0a05b, height: 1.72, build: .94, pouches: true });
     operator.position.copy(at); operator.rotation.y = -.32; roots.kharuun.add(operator);
     removeCollision = addProvider('kharuun', (x, z, r, out) => {
-      if (x + r > box.x0 && x - r < box.x1 && z + r > box.z0 && z - r < box.z1) out.push(box);
+      for(const b of [box,tallyBox])if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) out.push(b);
     });
   }
   const radio = (speaker, line) => G.api.radio(speaker, line);

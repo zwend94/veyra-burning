@@ -61,7 +61,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
         if (['relay','survey','confront'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
         if (q) { const err = B.face(q.pos.x, q.pos.y + 1.2, q.pos.z, .7); B.key('KeyW', err < .24); }
       } else if(which==='duel') {
-        if(VB.P.weapon!==3)B.tap('Digit4');
+        if(VB.P.weapon!==3){if(B.inp.touch){if(Math.round(t/.06)%6===0)B.tap('KeyQ');}else B.tap('Digit4');}
         if(q){const err=B.face(q.pos.x,q.pos.y,q.pos.z,.75);B.key('KeyW',err<.25 && VB.P.pos.distanceTo(q.pos)>2.1);B.mouse(0,err<.25 && Math.floor(t/ .4)%2===0);}
       } else if (which === 'drones') {
         const e = VB.G.ents.filter(e => e.alive && e.prologue && e.faction === 'pirate' && e.kind === 'troop').sort((a,b)=>a.pos.distanceTo(VB.P.pos)-b.pos.distanceTo(VB.P.pos))[0];
