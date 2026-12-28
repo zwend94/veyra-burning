@@ -228,7 +228,7 @@ export function openHangar(tab = 'fleet') {
       button(card, `Keep it (${Cars.PLATES} cr)`, 'btn small', 'keep', () => done(Cars.keepCar(v), `The ${name.toLowerCase()} is yours`)).disabled = !!why || G.credits < Cars.PLATES;
     }
     if(here()?.id==='zenith'){
-      $('h3','','body','Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
+      $('h3','',body,'Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
       for(let model=0;model<Cars.MODELS;model++){
         const price=Cars.carBuyPrice(model),card=$('div','card',body);
         $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+(d.tier===2?'II · Professional':'III · Elite')+' · '+d.kind+' · '+d.desc);
