@@ -1,5 +1,8 @@
 ## Latest owner priorities — 2026-12-27 19:27 CST
 
+Latest: Zenith #149 implemented/tested deterministically, browser/budgets pending; opening source sprint scheduled 19:40–19:55 CST. See current handoff.
+
+
 [Release and Duet takeover](docs/DUET_TAKEOVER_2026-12-27.md) is the current status source. Opening: all fleet ships, command deck, orbital and ground first impression; temporary stillblade/Hush in prologue ground mission, lost after opening and regained in Act I. Zenith exterior and arrival transformation, distinct five decks, efficient bounded leasing and navigation. These are planned/under development, not verified deployed. Preserve 392-item freeze, metropolitan masterplan and connected exhibitions. Sync ChatGPT Site after every release.
 
 # Veyra Burning — master development roadmap
