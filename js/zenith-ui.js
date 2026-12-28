@@ -1,6 +1,7 @@
 import { ZENITH_LANDMARKS } from './zenith-furnishings.js';
 import { assetManifest } from './asset-library.js';
 import { EXHIBITS } from './zenith-exhibits.js';
+import { census } from './first-watch.js';
 import { G } from './core.js';
 import { $,button,openSheet } from './sheet.js';
 import { grant } from './commerce.js';
@@ -16,6 +17,20 @@ export function openZenithDirectory(){
   const sh=openSheet({title:'The Zenith Exchange • visitor directory',show:draw});if(!sh)return;const body=$('div','body',sh.box);
   function draw(){sh.redraw(body,()=>{
     const h=(t)=>$('h3','',body,t),p=t=>$('p','note',body,t);
+    if (G.flags.watchSlip === true && !G.flags.granted?.watchManifest) {
+      h('Lift Nine • passenger correction');
+      if (G.flags.watchChart === true) p('Chart filed. Bring the record to Sallow at Cinder Dock.');
+      else {
+        p('Three ships reported empty. Enter the occupied bunk total from the Halden slip.');
+        const feedback = $('p','note',body);
+        feedback.setAttribute('aria-live','polite');
+        for (const n of [100, 300, 3]) button(body, n + ' passengers', ROW, 'count-'+n, () => {
+          const warning = census(n);
+          if (warning) feedback.textContent = warning;
+          else draw();
+        });
+      }
+    }
     h('Interior commercial promenade');p('Disembark and walk straight through the hangar doorway. All eleven merchants face the continuous lower concourse; the six original external commodity price boards remain separate flight destinations.');
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
