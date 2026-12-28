@@ -86,7 +86,7 @@ export function createEncounters(H) {
   });
   const fight = (text, c, label, look, faction, n, r) => kill(text, {
     zone: 'city', range: 40, at: () => c, label,
-    spawn: b => b.troops(look, faction, around(c, n, r), { mix: faction === 'pirate' }),
+    spawn: b => b.troops(look, faction, around(c, n, r)),
   });
 
   // Walk up, hear the case, pick. The point stays until an option is taken, so leaving the talk costs nothing.
