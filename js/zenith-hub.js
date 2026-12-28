@@ -1,13 +1,14 @@
 import { exhibitGeometry } from './zenith-exhibits.js';
+import { ZENITH_DECK_STYLE } from './zenith-visuals.js';
 // Zenith gameplay hub: point, geometry, lift and coverage data are authored once.
 // No gameplay simulation is copied; every live station invokes an existing API.
 // The five bands are local to the single registered Zenith orbital facility.
 export const HUB_DISTRICTS=Object.freeze([
-  {id:'undercurrent',name:'The Undercurrent',y:-24,color:0x35d9ef,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
-  {id:'meridian',name:'The Meridian',y:-12,color:0x86779b,blurb:'Public contracts, affiliations and the galactic journal.'},
-  {id:'exchange',name:'The Exchange',y:0,color:0x792ce8,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
-  {id:'crown',name:'The Crown',y:12,color:0xb66cff,blurb:'Leisure, simulators, private berth and Crown Suite.'},
-  {id:'grand',name:'The Grand Concourse',y:60,color:0x35d9ef,blurb:'Public observation gallery and extensible integration desks.'},
+  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
+  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Public contracts, affiliations and the galactic journal.'},
+  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
+  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Leisure, simulators, private berth and Crown Suite.'},
+  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Public observation gallery and extensible integration desks.'},
 ]);
 const district=id=>HUB_DISTRICTS.find(d=>d.id===id);
 export const HUB_DESKS=Object.freeze([
@@ -27,7 +28,7 @@ export const HUB_DESKS=Object.freeze([
 ]);
 export const HUB_POINTS=Object.freeze(Object.fromEntries([
   ...HUB_DESKS.flatMap(d=>[['hub-'+d.id,[d.x,district(d.district).y,d.z]],['hub-'+d.id+'-approach',[10,district(d.district).y,d.z]]]),
-  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
+  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-directory',[12,d.y,-72]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
 ]));
 // Opposite doors form adjacent pairs, not global teleport links.
 export const HUB_LIFTS=Object.freeze(HUB_DISTRICTS.slice(0,-1).flatMap((d,i)=>{
@@ -37,6 +38,18 @@ export const HUB_LIFTS=Object.freeze(HUB_DISTRICTS.slice(0,-1).flatMap((d,i)=>{
 export function hubLiftAllowed(from,{zone,mode,alive,frozen,busy,point}){
   const at=HUB_POINTS[from];
   return !!at&&zone==='space'&&mode==='foot'&&alive&&!frozen&&!busy&&Array.isArray(point)&&Math.hypot(...at.map((v,i)=>v-point[i]))<=3.8&&HUB_LIFTS.some(l=>l.from===from);
+}
+// The express lift uses the same station, registered floors and existing
+// physical hangar. It moves only the player; parked ships never move or clone.
+export const HUB_EXPRESS_TARGETS=Object.freeze([
+  ...HUB_DISTRICTS.map(d=>Object.freeze({id:d.id,label:d.name,point:HUB_POINTS['hub-'+d.id+'-directory']})),
+  Object.freeze({id:'hangar',label:'Hangar — proceed to your ship',point:Object.freeze([0,0,30])})
+]);
+export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point}){
+  const at=HUB_POINTS['hub-'+from+'-directory'];
+  if(!at||zone!=='space'||mode!=='foot'||!alive||frozen||busy||!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||Math.hypot(...at.map((v,i)=>v-point[i]))>3.8)return null;
+  if(from===to)return null;
+  return HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
 }
 export const hubDistrictAt=y=>HUB_DISTRICTS.find(d=>Math.abs(d.y-y)<5)||null;
 export function hubRoutePoint(fromY,toY){
@@ -50,7 +63,7 @@ export const hubContains=(x,y,z)=>Math.abs(x)<44&&z>-86&&z<14&&[-24,-12,60].some
 export function hubGeometry(box,glow,glass){
   const dark=0x242135,trim=0x86779b,floor=0x39354c;
   for(const d of HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y))){
-    const y=d.y;box(0,y-1,-36,88,2,100,floor);
+    const y=d.y,style=ZENITH_DECK_STYLE[d.id];box(0,y-1,-36,88,2,100,style.floor);
     for(const x of [-44,44])if(y===60){
       box(x,y+1,-36,2,2,100,dark);box(x,y+9.5,-36,2,3,100,dark);
       for(const z of [-85,-60,-35,-10,13])box(x,y+5,z,2,6,1.2,trim);
@@ -69,6 +82,9 @@ export function hubGeometry(box,glow,glass){
   // ship pad or old cabin interaction is cut to mount this extension.
   box(0,18,-84,20,84,6,dark);
   for(const d of HUB_DISTRICTS){
+    // Express directory: a small illuminated terminal alongside the lift bank.
+    box(12,d.y+1.05,-75.2,1.7,2.1,.45,dark);
+    glow(12,d.y+1.5,-74.94,1.4,.8,.05,d.color);
     for(const x of [-5,5]){
       box(x,d.y+2.2,-80.8,4,4.4,.4,trim);glow(x,d.y+3.7,-80.5,3,.4,.1,d.color);
     }

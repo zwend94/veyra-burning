@@ -75,3 +75,25 @@ Run:
 ### Five-world design boundary
 
 The merged Zenith Crown (#82) remains a **Veyran public commercial destination**, not the only way to move between worlds or the galaxy’s capital. The future proposed [Convergence](GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only) may convene a public meeting at Zenith or another registered ordinary terminal; no new hall, global-state write or quest hook is authorized now. Existing standalone commerce, residence and arcade activities must continue independently. Explicit sandbox state and rewards never count as local campaign or conference evidence.
+
+
+## Express deck access and return to the actual parked ship
+
+Source branch stacked on #150. A compact illuminated directory sits beside the
+rear lift bank on every registered deck. Ordinary interaction opens the
+destination selection: any of the other four decks, or the public Exchange
+hangar. The hangar exits at a clear passenger walkway, not inside a craft.
+The parked ship is never summoned, copied, repaired, switched, repositioned
+or charged for the ride; the pilot walks to the real craft and uses the
+existing Board interaction and normal departure spline. Adjacent lift doors
+and the original Gallery/Spindle lifts remain unchanged. Invalid or stale
+callbacks, wrong zone/deck, dead/flying/frozen player, active transition and
+occupied destinations are rejected. Save format unmodified.
+
+Focused deterministic test: `node tests/zenith.mjs` (actual five deck floor
+support, routes, all allowed destinations and invalid-state guards, 7 shell
+draws / 10,802 triangles and unchanged model lease limits). Browser acceptance:
+`node tests/zenith-express.cjs desktop` and `node tests/zenith-express.cjs phone`.
+The browser test uses ordinary destination selection, native mobile stick
+motion, actual parked ship identity/damage/credits and real boarding/departure.
+Bounded route fixtures and hardware limits remain explicitly separate.
