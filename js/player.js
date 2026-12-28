@@ -22,6 +22,7 @@ import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedIte
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf } from './fleet.js';
+import { emit } from './combat-events.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -52,7 +53,7 @@ P.hit = (dmg, own, dir) => {
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
   if (G.mode === 'fly') { const v = G.veh; if (v.shield > 0) { v.shield -= dmg; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield; v.shield = 0; } } else { v.hull -= dmg; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
-  else { P.hp -= dmg; audio.sfx('hurt'); if (P.hp <= 0) die(false); }
+  else { P.hp -= dmg; audio.sfx('hurt'); if (!G.prologueActive) emit('hurt', { dmg, own }); if (P.hp <= 0) die(false); }
 };
 // Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
 export function refreshEquipmentAppearance(){
@@ -301,7 +302,7 @@ function foot(dt) {
   const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : (run ? 8.6 : 5) * hushFootPace()) * (swinging() ? .45 : 1), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
   updateMelee(dt, B, bladed);
   P.dodge = Math.max(0, (P.dodge || 0) - dt); P.dcd = Math.max(0, (P.dcd || 0) - dt);
-  if (hit('down') && P.dcd <= 0) { P.dcd = stat('dashCooldown', 1.1); P.dodge = .32; P.dodged = false; if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
+  if (hit('down') && P.dcd <= 0) { P.dcd = stat('dashCooldown', 1.1); P.dodge = .32; P.dodged = false; if (!G.prologueActive) emit('dash'); if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
   if (P.dodge > 0 && P.dv) { B.v.x = P.dv[0] * 19; B.v.z = P.dv[1] * 19; }
   P.coyote = B.ground ? .12 : P.coyote - dt; const jumped = hit('jump'); if (jumped) P.buf = .14; else P.buf -= dt;
   if (P.buf > 0 && P.coyote > 0) { B.v.y = 8; P.buf = P.coyote = 0; B.ground = false; P.jt = 0; audio.sfx('jump'); } P.jt = (P.jt || 0) + dt;
@@ -323,7 +324,7 @@ function foot(dt) {
   const shot = P.weapon !== BLADE_SLOT && down('fire'); if (shot) P.shootT = .9;
   if (shot && P.cd <= 0 && P.aim > .4) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
-      const W = WEAPONS[P.weapon], spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) P.hot = true; cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
+      const W = WEAPONS[P.weapon], spread = stat('gunSpread', W.spread); P.cd = W.cd; P.energy += W.heat / stat('heatCap', 1); if (P.energy >= 1) { if (!P.hot && !G.prologueActive) emit('overheat', { weapon: P.weapon }); P.hot = true; } cam.getWorldDirection(d); const o = c.copy(cam.position), max = 140; let L = Math.min(max, raycast(o, d, max));
       for (const e of G.ents) { if (!e.alive || !(hostile(e, P) || e.faction !== 'kindling')) continue; a.copy(e.pos).sub(o); const t = a.dot(d); if (t < 1.5 || t > L) continue; const off = a.addScaledVector(d, -t).length(); if (off < e.r + t * .02) { L = t; d.copy(e.pos).sub(o).normalize(); break; } }
       const who = personOnRay(o, d, L, 0, camS.d + .7); if (who) L = who.t;
       b.copy(o).addScaledVector(d, L); a.set(B.p.x, B.p.y + 1.42, B.p.z); const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); a.x += fx * .7 - fz * .2; a.z += fz * .7 + fx * .2; b.sub(a).normalize(); for (let i = 0; i < W.n; i++) { c.copy(b); if (spread) { c.x += rand(-spread, spread); c.y += rand(-spread, spread); c.z += rand(-spread, spread); c.normalize(); } bolt(a, c, W.speed, { dmg: stat(['sidearmDmg', 'scatterDmg', 'longboltDmg'][P.weapon], W.dmg * (1 + .35 * u.blaster)), own: P, fac: 'player', col: COL.player, w: W.w, len: W.len, life: W.life }); } particle(a.x, a.y, a.z, 0, 0, 0, 0x9fffe8, .7, .07); audio.sfx('blaster', { vol: .7, pitch: W.pitch }); P.camPitch += W.kick; scare(P.pos);

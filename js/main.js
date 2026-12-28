@@ -14,6 +14,8 @@ import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, 
 import { createCapitalFacility } from './capital-facility.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
+import { updateSignatures } from './signatures.js';
+import { updateCompanions } from './companions.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
@@ -874,7 +876,7 @@ export function step(dt) {
     if (!prologue.active) updateDeadWeight(dt);
     updateCombat(dt);
     if (prologue.active) prologue.update(dt);
-    else { missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
+    else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
   }

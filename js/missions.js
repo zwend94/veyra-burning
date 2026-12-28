@@ -37,6 +37,8 @@ import { createFactionLife } from './factionlife.js';
 import { createKindlingArc } from './kindling.js';
 import { createTamsin } from './tamsin.js';
 import { createTierJobs } from './tierjobs.js';
+import { createCompanions } from './companions.js';
+import { createOrbitBattles } from './orbit-battles.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -677,6 +679,11 @@ Object.assign(JOBS, arc.jobs); Object.assign(JOB_DEEDS, arc.deeds);
 // Tamsin as a person, and "Three Names" (js/tamsin.js)
 const tamsin = createTamsin({ step, landAt, converse, choose, toast, later, worth, posOf, off, npcMark, makeJob, offerJob: (...a) => offerJob(...a), running: () => job?.kind });
 Object.assign(JOBS, tamsin.jobs); Object.assign(JOB_DEEDS, tamsin.deeds);
+// Friends who come along on foot (js/companions.js), and the battles over the city (js/orbit-battles.js)
+const crew = createCompanions({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, crew.jobs); Object.assign(JOB_DEEDS, crew.deeds);
+const sky = createOrbitBattles({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, sky.jobs); Object.assign(JOB_DEEDS, sky.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
@@ -690,7 +697,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1059,7 +1066,7 @@ export const missions = {
   update(dt) {
     if (localCampaignFor(G.zone)) return;   // The main campaign waits while a local campaign owns the zone.
     trade.update(dt);
-    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
+    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1110,7 +1117,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1120,7 +1127,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -1135,7 +1142,7 @@ export const missions = {
         { t: 'Go on, then. Tell them', f: later() }]);
     }
     const local=localCrowdProfile(G.zone,person.place,G.flags);
-    const pool = local?.lines || [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const pool = local?.lines || [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...sky.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, local ? pick(local.lines) : trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },
