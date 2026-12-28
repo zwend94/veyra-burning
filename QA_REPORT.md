@@ -1,3 +1,11 @@
+# Current QA snapshot — 2026-12-27 22:03 CST
+
+[Exact release and ownership ledger](docs/RELEASE_RECONCILIATION_2026-12-27.md) records current main `eaf475e5c1266a0b762a1ff818479cfca56b5597`, READY deployment, Site v20 and run URLs. Latest observed scoped natural browser passes: Saltwind desktop/phone, Cinder crew 2/2, Listening Court 2/2, exact #176 prologue 3/3, #185 exterior A/B plus final lifecycle 2/2. #185 phone 256.5MB <260, desktop 227.9MB <245, zero page errors and exact disposal. **#187 candidate phone heap 272.8MB exceeds unchanged 260MB limit**, despite improved draws; no release. #188 actual character-render audit and #189/#191 rendered desktop/phone acceptance outstanding; #184 scripted fallback passed 2/2, but live inference/cost cap not verified. Physical hardware and sustained FPS are not established by software-rendered evidence. Historical QA entries below remain intact, not current test results.
+
+---
+
+## Historical snapshot(s) — not current status
+
 # Current QA snapshot — 2026-12-27 19:27 CST
 ## 7:35 PM CST checkpoint — late owner corrections
 - Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.

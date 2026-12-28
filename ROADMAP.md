@@ -1,3 +1,11 @@
+# Latest owner priorities — 2026-12-27 22:03 CST
+
+The [current release and ownership ledger](docs/RELEASE_RECONCILIATION_2026-12-27.md) supersedes older status lines below; milestone requirements and historical amendments are preserved. Main `eaf475e5` is deployed. Milestone 4 has released Dominion/Glassway, native metropolitan models and Listening Court slices; #187 spacing/heap remains gated. Milestone 5 historical confrontation is released; detailed Valech and intentional loss/ambush revision are active, not deployed. Milestone 6 has three purchasable corvettes, cross-world bridges, original fleet fittings and verified GLB caching; ordinary hardware acceptance remains. Milestone 8 regional/campaign slices and Saltwind are playable; further native-region expansion remains. 10A #189 Elyndra art is pending rendered acceptance; 10B #191 Chandra art/Unwritten Margin deterministic pass, rendered pending; Kharuun art is a planned follow-up, and #151 Habes is the established art benchmark. Milestone 11 includes live Braxton golf, local roles/relationships, residence storage, market furnishings and Zenith deck access; comprehensive commercial/interior richness and asset utilization are still open. Do not mistake slice completion for milestone acceptance or change the master sequence without an explicit owner amendment.
+
+---
+
+## Historical snapshot(s) — not current status
+
 ## Latest owner priorities — 2026-12-27 19:27 CST
 
 Latest: Zenith #149 implemented/tested deterministically, browser/budgets pending; opening source sprint scheduled 19:40–19:55 CST. See current handoff.

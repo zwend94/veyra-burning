@@ -1,3 +1,11 @@
+# Current handoff — 2026-12-27 22:03 CST
+
+Exact released main `eaf475e5c1266a0b762a1ff818479cfca56b5597`; Vercel READY and GPT development Site v20 exact fallback. **Begin with the [authoritative release/active ownership ledger](docs/RELEASE_RECONCILIATION_2026-12-27.md)**. #180 racing, #182 Cinder crew, #183 Listening Court, #176 historical confrontation and #185 fleet fittings are released with scoped real browser evidence. #187 remains blocked by phone heap 272.8MB >260; #188 Valech, new prologue loss/ambush, #184 optional NPC AI and #189 planetary art are active/unmerged. See ownership boundaries before editing. The previous snapshots below retain historical evidence only, not current branch states.
+
+---
+
+## Historical snapshot(s) — not current status
+
 # Current handoff — 2026-12-27 19:27 CST
 ## 7:35 PM CST checkpoint — late owner corrections
 - Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.

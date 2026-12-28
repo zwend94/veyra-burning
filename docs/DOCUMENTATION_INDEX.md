@@ -1,3 +1,16 @@
+# Current release and coordination index
+
+- [Authoritative exact release and work ownership ledger](RELEASE_RECONCILIATION_2026-12-27.md) (22:03 CST)
+- [Current cross-agent coordination](DEVELOPMENT_COORDINATION.md)
+- [Risk-based verification](BROWSER_VERIFICATION.md)
+- [Current QA](../QA_REPORT.md)
+
+120 tracked Markdown files at the exact 22:03 CST baseline. Historical inventory counts below describe earlier checkpoints.
+
+---
+
+## Historical snapshot(s) — not current status
+
 ## Current takeover and technical assessment
 
 - [Duet takeover and exact evidence](DUET_TAKEOVER_2026-12-27.md)

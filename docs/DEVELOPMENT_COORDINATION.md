@@ -1,3 +1,11 @@
+# Current cross-agent coordination — 2026-12-27 22:03 CST
+
+**Dot is sole release coordinator.** Read the [authoritative release/ownership ledger](RELEASE_RECONCILIATION_2026-12-27.md) before editing. Active ownership: #187 crowd/shadow + minimal main seam; #188 Valech model/bridge; new Kharuun/prologue loss/ambush worker separate battle module; #184 optional bar UI/AI; #189 planetary modules (Elyndra then Chandra/Kharuun), Dot integration/release. Claude Code Zenith-specific work is a proposed independent assignment only, pending owner confirmation. Do not duplicate or overwrite these seams. The old Duet roster below is preserved as historical evidence, not active authority.
+
+---
+
+## Historical snapshot(s) — not current status
+
 # Engineering / creative coordination — owner directive 2026-12-27
 
 The owner assigns **Dot as Engineering Director and Release Manager; Claude Duet as creative direction and gameplay implementation lead**. Duet handoff is prepared; receipt/acceptance is not yet confirmed. Existing Act I worker stays productive and owns that isolated work until coordinated handoff; do not duplicate or terminate it. GitHub is authoritative across Dot, Duet, Codex and Claude Code. Deadline for this release program: 2026-12-27 19:30 CST.

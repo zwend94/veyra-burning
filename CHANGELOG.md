@@ -1,15 +1,22 @@
 # Changelog
 
-## Unreleased: the opening landing hands you the stillblade and the Hush
+## 2026-12-27 22:03 CST — verified production `eaf475e5`
+
+- #180 playable Saltwind canyon racing, #182 Cinder Dock courier/crew, #183 Listening Court sanctuary, #176 playable historical Malek confrontation and #185 native fleet/Zenith exterior fittings are released. Exact browser and deployment evidence: [release ledger](docs/RELEASE_RECONCILIATION_2026-12-27.md).
+- #187, #188, #184, #189 and the revised loss/ambush are not deployed.
+
+Historical release entries follow; old status claims preserve the date-specific record.
+
+## Released (#171): the opening landing hands you the stillblade and the Hush
 
 - On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.
 - Push and Pull are on the touch screen without opening More, a short on-screen lesson names Swap, Push and Pull, and a Pull with no one in reach still shows an answer. Nothing carries into the campaign; no save format change.
 
-## Unreleased: exterior fittings for capital ships and Zenith Station
+## Released (#185): exterior fittings for capital ships and Zenith Station
 
 - Iron Meridian, the two picket frigates, Long Patience, the private Sentinel corvette and Zenith Station gain 3D exterior fittings (command towers, masts, dishes, armour bays, radiators, drive cowls, domes, spire, wings and keel). Built only near the camera; no collision, combat or save change. [Details](docs/FLEET_DETAIL.md).
 
-## Unreleased: metropolis kit in the Dominion Quarter
+## Released (#152): metropolis kit in the Dominion Quarter
 
 - Tram platform pavilions, sidewalk amenity islands, civic arcades and corner shelters, with their own 18,000-triangle model allowance. No save format change.
 
