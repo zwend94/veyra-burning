@@ -46,6 +46,10 @@ require('./lib.cjs').run(async p => {
   o = await at('glassmere', 'habes', 'table'); good(o, 'the season table');
   await p.evaluate(async () => { const L = await import('/js/local-work.js'), R = await import('/js/rpg.js'); for (const k of ['steam_bun', 'dock_stout', 'coag_spray', 'circuit', 'liner_brass', 'yard_patch']) R.addItem(k, 1); });
   t = await use('table'); await view('court'); const first = await p.evaluate(() => document.querySelector('.sheeted [data-k^="give-"]')?.dataset.k); t = first && await press(first); p.ok(/is pleased/.test(t || ''), 'a house takes its gift: ' + first); await press('close'); await look('table'); await view('table');
+  // the contracts screen lists all five and marks the one on this world
+  await p.evaluate(async () => { VB.G.waypoint = null; VB.G.api.contracts(); await new Promise(r => setTimeout(r, 500)); });
+  t = await p.evaluate(() => document.querySelector('.sheeted')?.innerText || ''); p.ok(/Local work/.test(t) && /water round/i.test(t) && /court season/i.test(t), 'the contracts screen lists local work'); await press('mark-court');
+  p.ok(await p.evaluate(() => VB.G.waypoint?.label === 'The court season' && !document.querySelector('[data-k="mark-reef"]')), 'and marks the one on this world only'); await press('close');
 
   }
   if (does('city')) { // the people screen, from the character screen's own button
