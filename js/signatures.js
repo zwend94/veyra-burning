@@ -68,7 +68,7 @@ function detonate(e) {
   const big = tier('afterring') > 1, P = G.player;
   flash(e.pos, big ? 4 : 3, VIOLET, .3, true); audio.sfx('clash', { pitch: 1.5 });
   hurtAll(foes(e.pos, big ? 4.5 : 3.5), big ? 45 : 30, 'hush');
-  if (G.flags.hush) P.focus = Math.min(stat('focusMax', 60), P.focus + (big ? 12 : 8));
+  if (G.flags.hush) P.focus = Math.max(P.focus, Math.min(stat('focusMax', 60), P.focus + (big ? 12 : 8)));
 }
 
 // ---------------------------------------------------------------- Red Line
@@ -156,6 +156,8 @@ export function updateSignatures(dt) {
   if (G.zone !== zone || G.rpg !== state || !P?.alive) { resetSignatures(); zone = G.zone; state = G.rpg; }
   if (!live()) return show('');
   clock += dt;
+  // Red Line: a held trigger sheds little heat, or no gun would ever come near the limit. Only a shot can overheat.
+  if (P.weapon < 3 && !P.hot && P.shootT > .85 && P.energy < .999 && tier('redline')) P.energy = Math.min(.999, P.energy + dt * stat('heatCool', .42) * .8);
   if (beats && clock - beatAt > LAPSE) beats = 0;
   if (ward && clock >= wardUntil) { if (P.wardMax === ward) P.ward = 0; ward = 0; }
   if (clock < dashUntil) for (let i = 0; i < G.ents.length; i++) {

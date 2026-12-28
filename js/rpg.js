@@ -171,7 +171,7 @@ export const hasSpec = t => treePoints(t) >= SPECIALIST;
 // What a specialisation lets the hero do, beyond numbers. js/signatures.js plays these; the character screen explains them.
 const TECHNIQUES = [
   ['cadence', 'Cadence', 'blade', 'Land cuts without pause to build five beats, then land a heavy cut to strike everything around you.'],
-  ['redline', 'Red Line', 'gunhand', 'Keep the gun hot for harder hits, and overheat just after a hit to stagger whoever is close.'],
+  ['redline', 'Red Line', 'gunhand', 'Hold the trigger and the heat stays in the gun: hotter hits harder, and overheating just after a hit staggers whoever is close.'],
   ['afterring', 'Afterring', 'hush', 'Cast a power, then strike or shoot someone it left ringing to set them off and win back focus.'],
 ];
 export function techniques() {

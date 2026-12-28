@@ -809,7 +809,9 @@ body.touch.memory-kit[data-mode="foot"][data-secondary="closed"] .tb[data-act="p
 body.touch #hud .tip[data-id="memory-kit"] .hint { font-size: 13px; }
 
 /* signatures: the technique chip (js/signatures.js), above the hero's health panel */
-.sigchip { position: absolute; left: 16px; bottom: calc(132px + var(--safe-b, 0px)); max-width: 280px; padding: 4px 10px; font: 600 14px/1.35 var(--cond); white-space: pre-line; color: var(--noir-text); background: color-mix(in srgb, var(--noir-surface) 82%, transparent); border-left: 3px solid var(--noir-highlight); pointer-events: none; }
+.sigchip { position: absolute; left: 16px; bottom: calc(172px + var(--safe-b, 0px)); max-width: 280px; padding: 4px 10px; font: 600 14px/1.35 var(--cond); white-space: pre-line; color: var(--noir-text); background: color-mix(in srgb, var(--noir-surface) 82%, transparent); border-left: 3px solid var(--noir-highlight); pointer-events: none; }
 .sigchip[hidden] { display: none; }
 body:not([data-mode="foot"]) .sigchip { display: none; }
 body.touch .sigchip { left: 10px; bottom: auto; top: calc(92px + var(--safe-t, 0px)); max-width: min(230px, calc(100vw - 160px)); font-size: 12px; padding: 3px 8px; }
+/* a phone on its side has no room under the health panel: the floor between the stick and the buttons is clear */
+@media (max-height: 560px) { body.touch .sigchip { left: 50%; transform: translateX(-50%); top: auto; bottom: calc(8px + var(--safe-b, 0px)); width: max-content; max-width: 220px; } }
