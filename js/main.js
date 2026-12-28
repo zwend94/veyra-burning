@@ -482,18 +482,35 @@ async function travelOwnedCapital(target) {
     placeAt(P.pos)?.id!==CAPITAL_BERTH||!v?.owned||!v.parked||v.zone!==from||
     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2))
     {ui.toast('Capital passage requires your parked spacecraft and a clear shipboard checkpoint.','info');return false;}
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,last:G.last,lastZone:G.lastZone,
+    craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
+    feet:P.body.p.clone(),yaw:P.camYaw};
   G.crossing=true;const frozen=G.frozen,safe=G.safe;G.frozen=true;G.safe=true;releaseAll();
-  let faded=false;
+  let faded=false,relocated=false;
   try {
     faded=await ui.fade(true,.35);
-    if(!faded||!P.alive||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
+    if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
-    setZone(target);
+    relocated=true;setZone(target);
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.briefCapitalNav;
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
     ui.banner(orbitFor(target).name,'Private corvette passage complete');return true;
+  }catch(error){
+    if(relocated&&G.flags===origin.flags){
+      // A destination lifecycle failure must not strand the player, ship or
+      // ownership ledger half-way through a passage. Save only after success.
+      G.flags.capitalFleet=origin.ledger;
+      const unchanged=G.zone===from;setZone(from);
+      if(unchanged)zoneFor(from)?.load?.();
+      if(ownedCapital.berth?.pl.zone!==from)throw error;
+      v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
+      zoneRoot(from).add(v.group);sync(v);setBox(v);
+      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;
+    }
+    window.VBTelemetry?.capture('capital-passage',error);
+    ui.toast('Capital passage cancelled. The previous checkpoint remains available.','bad');return false;
   }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }

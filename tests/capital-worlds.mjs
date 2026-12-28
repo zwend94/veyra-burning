@@ -13,7 +13,7 @@ const {createCapitalFacility}=await import('../js/capital-facility.js');
 const {CAPITAL_BERTH,CAPITAL_ZONES,capitalLocation,capitalYard}=await import('../js/capital-state.js');
 const {findOrbitalCapital,dockDecision}=await import('../js/orbit-facilities.js');
 G.places=[];G.handles=[];G.flags={capitalFleet:{owned:{sentinel:{owned:true}},active:'sentinel'}};
-G.zone='space';G.mode='foot';G.api={dockedAt:()=>CAPITAL_BERTH};
+G.zone='space';G.mode='foot';G.api={dockedAt:()=>CAPITAL_BERTH,interact:()=>({remove(){}}),removeEnts(){}};
 registerOrbit({zone:'space',name:'Veyra orbit',capitals:()=>caps});
 for(const name of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+name+'.js');
 assert.equal([...allOrbits()].length,5);
@@ -36,6 +36,9 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+1800);
   if(zone!=='space')assert.equal(facility.chart(zone).id,CAPITAL_BERTH);
   if(zone!=='space')assert.ok(G.places.some(q=>capitalYard(q)&&q.zone===zone),'actual public yard exists in '+zone);
+  // Chandra native civic dressing must not assume a dynamic owned hull has
+  // authored facility fixtures. Exercise actual load/unload with the hull mounted.
+  if(zone==='chandra-orbit'){const orbit=orbitFor(zone);orbit.load();orbit.unload();assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);}
 }
 facility.clear();assert.equal(G.handles.length,0);assert.equal(G.places.length,initialCount);
 for(const orbit of allOrbits())assert.equal(orbit.capitals()?.[CAPITAL_BERTH],undefined);
