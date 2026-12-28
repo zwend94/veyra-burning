@@ -7,7 +7,7 @@ import { audio } from './audio.js';
 import * as R from './rpg.js';
 import { grant } from './commerce.js';
 import { note, unlock, CODEX } from './journal.js';
-import { groundAt, zoneRoot } from './world.js';
+import { groundAt, zoneRoot, addProvider } from './world.js';
 import { surfaceFor, orbitFor, destinationsFrom } from './universe.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { zenithPoint } from './zenith.js';
@@ -20,8 +20,15 @@ const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra:
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
 const picks = () => C.readConvergence(G.flags).picks;
-const paper = { g: null, m: null };   // the posted papers share one shape and one material
-const sheet = () => new THREE.Mesh(paper.g ||= new THREE.BoxGeometry(.7, .95, .06), paper.m ||= new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0x7a5a28, emissiveIntensity: .5, roughness: .8 }));
+// Notices and the table share their shapes and materials for the whole session; nothing here is made twice
+const kept = {}, keep = (k, make) => (kept[k] ||= make());
+const slab = (w, h, d, mat, y, tilt = 0) => { const m = new THREE.Mesh(keep(`g${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), mat); m.position.y = y; m.rotation.x = tilt; return m; };
+const wood = () => keep('wood', () => new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: .75, metalness: .1 }));
+const page = () => keep('page', () => new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0x6a4a20, emissiveIntensity: .35, roughness: .8 }));
+// a reading stand, waist high, with one sheet on it
+const stand = () => { const g = new THREE.Group(); g.add(slab(.1, 1.02, .1, wood(), .51), slab(.5, .06, .4, wood(), .03), slab(.72, .05, .52, wood(), 1.06, .5), slab(.58, .02, .42, page(), 1.095, .5)); return g; };
+const roundTable = () => { const g = new THREE.Group(), top = new THREE.Mesh(keep('top', () => new THREE.CylinderGeometry(2.7, 2.6, .14, 28)), wood()), foot = new THREE.Mesh(keep('foot', () => new THREE.CylinderGeometry(.7, 1.3, .86, 14)), wood());
+  top.position.y = .93; foot.position.y = .43; g.add(top, foot); for (let i = 0; i < 5; i++) { const s = slab(.42, .015, .3, page(), 1.01), a = -.2 + i * .885; s.position.x = Math.cos(a) * 2; s.position.z = Math.sin(a) * 2; g.add(s); } return g; };
 
 export function createConvergence(H) {
   const { step, kill, converse, choose, toast, later, npcMark, makeJob, startJob, uiOpen, running, off } = H;
@@ -53,8 +60,8 @@ export function createConvergence(H) {
     b.mount({ remove() { g.removeFromParent(); } });
     return g;
   }
-  const faceHero = (g, dt) => { const p = G.player.pos; if (p.distanceTo(g.position) > 60) return; g.rotation.y = Math.atan2(g.position.x - p.x, g.position.z - p.z); animatePerson(g, {}, dt); };
-  const paperAt = (b, zone, pos) => { const m = sheet(); m.position.copy(pos); m.position.y += 1.35; zoneRoot(zone).add(m); b.mount({ remove() { m.removeFromParent(); } }); };
+  const faceHero = (g, dt) => { const p = G.player.pos; if (p.distanceTo(g.position) > 60) return; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); animatePerson(g, {}, dt); };
+  const paperAt = (b, zone, pos, face = 0) => { const m = stand(); m.position.copy(pos); m.rotation.y = face; zoneRoot(zone).add(m); b.mount({ remove() { m.removeFromParent(); } }); };
   // One or more things to use in one zone, in any order. use(i, next) calls next once it has been dealt with.
   // `extra` people only stand there. Leaving the zone puts everything away; coming back sets it out again
   function gather(text, zone, items, o = {}) {
@@ -70,7 +77,7 @@ export function createConvergence(H) {
           d.on = [];
           items.forEach((it, i) => {
             const pos = it.at();
-            if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat)); else if (it.paper) paperAt(b, zone, pos);
+            if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat)); else if (it.paper) paperAt(b, zone, pos, it.face);
             if (d.got[i]) return;
             const h = b.interact({ zone, pos, r: 3.6, label: it.use, footOnly: true, f: () => {
               if (uiOpen() || G.mode !== 'foot') return;
@@ -78,6 +85,7 @@ export function createConvergence(H) {
               it.run(() => { d.got[i] = true; h.remove(); audio.sfx('pickup'); if (left(s) < 0) s.done = true; });
             } });
           });
+          o.set?.(b);
           for (const e of o.extra || []) d.on.push(actor(b, zone, e.at(), e.look, e.coat));
         }
         for (const g of d.on) faceHero(g, dt);
@@ -121,7 +129,7 @@ export function createConvergence(H) {
 
   // ================================================================ Act I
   const desk = (dx, dz) => () => off(npcMark('odessa').pos, dx, 0, dz);
-  const inesAt = desk(-9, 5);
+  const inesAt = desk(9, 5);
   const ines = run => person('Ines Cade', inesAt, 'tamsin', 0x39576a, run);
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
@@ -246,6 +254,13 @@ export function createConvergence(H) {
   const hall = (x, z) => () => { const p = zenithPoint('arrival'); return V3(p.x + x, p.y, p.z + z); };
   const SEATS = { veyra: hall(-8, 14), kharuun: hall(-5, 20), elyndra: hall(0, 24), chandra: hall(5, 20), habes: hall(8, 14) }, HEAD = hall(0, 10);
   const seated = Object.entries(T.TABLE.seats).map(([w, [, look, coat]]) => ({ at: SEATS[w], look, coat }));
+  // The table is solid while it is set out
+  const setTable = b => {
+    const c = hall(0, 16.5)(), g = roundTable(), box = { x0: c.x - 2.3, x1: c.x + 2.3, y0: c.y, y1: c.y + 1, z0: c.z - 2.3, z1: c.z + 2.3 };
+    g.position.copy(c); zoneRoot('space').add(g);
+    const off = addProvider('space', (x, z, r, out) => { if (box.x1 > x - r && box.x0 < x + r && box.z1 > z - r && box.z0 < z + r) out.push(box); });
+    b.mount({ remove() { g.removeFromParent(); off(); } });
+  };
   // The three clauses in turn, as one conversation. They can be gone through again as often as the player likes
   const clauses = (next, i = 0) => {
     if (i >= T.TABLE.clauses.length) return next();
@@ -263,9 +278,9 @@ export function createConvergence(H) {
   const table = () => [
     step('Dock at the Zenith Exchange and walk into the arrival hall', { cp: true, marker: () => way('space', HEAD(), 'Zenith Exchange'), sub: () => route('space'),
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
-    gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, hello, want] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => converse([[name, hello, 'What would you sign?'], [name, want, 'I will remember.']], next)); })),
-    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => converse([[...T.TABLE.open, 'Then let us start.']], () => clauses(() => verdict(next))) }], { extra: seated }),
-    gather('Comptroller Sohl has asked to be heard', 'space', [person('Comptroller Sohl', hall(0, 6), 'hale', 0x3d4046, next => converse([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: seated }),
+    gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, hello, want] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => converse([[name, hello, 'What would you sign?'], [name, want, 'I will remember.']], next)); }), { set: setTable }),
+    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => converse([[...T.TABLE.open, 'Then let us start.']], () => clauses(() => verdict(next))) }], { extra: seated, set: setTable }),
+    gather('Comptroller Sohl has asked to be heard', 'space', [person('Comptroller Sohl', hall(0, 6), 'hale', 0x3d4046, next => converse([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: seated, set: setTable }),
   ];
 
   // ================================================================ Act V
@@ -311,7 +326,7 @@ export function createConvergence(H) {
   let named = null;
   const lane = () => [
     crossing(),
-    gather('Land at Halden and meet the ship', 'city', [person('Wick Tamble', desk(4, 4), 'jinx', 0xc4702d, next => converse(T.LANE.wick, next))], { extra: [{ at: desk(9, 5), look: 'deke', coat: 0x5a6a72 }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Land at Halden and meet the ship', 'city', [person('Wick Tamble', desk(4, 4), 'jinx', 0xc4702d, next => converse(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'deke', coat: 0x5a6a72 }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
     gather('Name what the five worlds have agreed', 'city', [ines(next => {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
       choose(who, 'This is the ending of the campaign', text, [
