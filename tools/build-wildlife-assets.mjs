@@ -134,4 +134,62 @@ function flyer(id){
  clip(m,'Idle',[swing(wings[0],.12,2),swing(wings[1],-.12,2),swing(tail,.05,1)],3);
  return m.encode();
 }
-for(const s of SPECIES){const b=['fly','swim'].includes(s.locomotion)?flyer(s.id):grazer(s.id);writeFileSync('assets/environments/fauna-'+s.id+'.glb',b);console.log(s.id,b.length);}
+function newCreature(id){
+ const m=make(id,{shortColour:true}),root=m.group(id),body=m.group('trunk',[0,0,0],root),joints=[],tail=m.group('tail',[0,0,-.7],body);
+ const parts=[], addLeg=(name,loc,shape,P)=>{const n=m.group(name,loc,body);loft(m,n,shape,P,10);parts.push(n);return n;};
+ if(id==='duneraker'){
+  const P=skin(0xb87943,0xdec193,0x4b3d36,8),chest=skin(0x976a43,0xdeba78,0x493d39,11);
+  loft(m,body,[[0,.88,-1.28,.04,.05],[0,.99,-.97,.45,.48],[0,1.23,-.68,.62,.55],[0,1.12,-.05,.57,.46],[0,.99,.55,.53,.43],[0,.84,.83,.31,.29],[0,.81,.95,.12,.12]],P,16);
+  const h=m.group('sifting-head',[0,.86,.67],body);
+  loft(m,h,[[0,0,0,.23,.22],[0,.03,.26,.29,.27],[0,-.12,.52,.36,.20],[0,-.22,.78,.43,.12],[0,-.27,.94,.17,.045]],chest,14);
+  for(const x of [-1,1]){eye(m,h,x*.28,.1,.42,.075,0x86b6ac);leaf(m,h,[x*.12,.12,.27],[x*.51,.57,.30],[x*.19,.36,.59],0xc7c195,.075);for(let i=0;i<3;i++)leaf(m,h,[x*(.12+i*.05),-.12,.65],[x*(.35+i*.04),-.19,.82],[x*(.22+i*.05),-.20,.93],0x55473b,.023);}
+  for(const x of [-1,1])for(const z of [-.7,.55])addLeg('sifting-limb-'+parts.length,[x*.40,.88,z],[[0,0,0,.17,.22],[x*.05,-.34,.05,.16,.18],[x*.07,-.61,.10,.14,.12],[x*.10,-.82,.20,.24,.15],[x*.12,-.85,.43,.19,.035]],P);
+  loft(m,tail,[[0,.93,-.25,.18,.15],[0,.76,-.74,.13,.10],[0,.63,-1.11,.05,.04],[0,.65,-1.30,.014,.014]],P,10);
+  for(let i=0;i<5;i++)loft(m,body,[[0,1.51,-.75+i*.24,.28,.07],[0,1.62,-.68+i*.24,.38,.11],[0,1.48,-.56+i*.24,.26,.06]],chest,10);
+  clip(m,'Walk',[...parts.map((n,i)=>swing(n,.43,0,i%2?Math.PI:0)),swing(h,.10),swing(tail,.19,1)],1.5);
+  clip(m,'Idle',[swing(h,.24,0),swing(tail,.08,1)],3.2);clip(m,'Alert',[swing(h,.14,1),swing(tail,.25,1)],1.5);
+ }else if(id==='terracesieve'){
+  const P=skin(0x774d92,0xd0c3a8,0x302c45,9),W=skin(0x4a8e91,0xd6d9ae,0x394779,13);
+  loft(m,body,[[0,0,-.93,.04,.07],[0,.04,-.63,.18,.22],[0,.07,-.20,.33,.23],[0,.06,.32,.32,.25],[0,.05,.61,.20,.17],[0,.03,.76,.06,.06]],P,16);
+  for(const x of [-1,1]){eye(m,body,x*.19,.15,.53,.075,0xe3cf78);
+   for(let j=0;j<4;j++)loft(m,body,[[x*.07,.02,.61,.045,.045],[x*(.11+j*.035),-.03,.78+j*.04,.035,.029],[x*(.19+j*.04),-.10,.94+j*.05,.012,.012]],0xe1bd6b,8);
+   for(const [k,z,span] of [[0,.26,1.43],[1,-.36,1.08]]){
+    const n=m.group('membrane-'+parts.length,[x*.21,.06,z],body);parts.push(n);
+    loft(m,n,[[0,0,0,.24,.04],[x*span*.28,.03,.03,.46,.085],[x*span*.63,-.04,.04,.36,.06],[x*span*.89,-.02,-.12,.22,.038],[x*span,.06,-.27,.015,.012]],W,12);
+    leaf(m,n,[x*.25,.01,.07],[x*span*.65,.01,-.55],[x*span*.87,.02,-.18],0x937eb0,.04);
+    for(const sign of [-1,1])loft(m,n,[[x*.13,.08,0,.026,.018],[x*span*.35,.105,sign*.14,.022,.014],[x*span*.63,.072,sign*.19,.016,.012],[x*span*.87,.04,-.06+sign*.15,.006,.006]],0x4e526e,6);
+   }
+  }
+  loft(m,tail,[[0,0,.14,.14,.09],[0,-.03,-.3,.08,.05],[0,-.03,-.66,.013,.013]],P,10);
+  clip(m,'Fly',[...parts.map((n,i)=>swing(n,i%2?.52:.72,2,i<2?0:Math.PI)),swing(tail,.13,1)],1.0);
+  clip(m,'Idle',[...parts.map((n,i)=>swing(n,.08,2,i<2?0:Math.PI)),swing(tail,.04,1)],2.7);
+ }else if(id==='reefcomb'){
+  const P=skin(0x3a9993,0xb1dac0,0x264959,9),F=skin(0xda815e,0xf3c58b,0x934b65,8);
+  loft(m,body,[[0,0,-1.72,.04,.05],[0,.02,-1.39,.40,.35],[0,.12,-.82,.75,.59],[0,.15,-.18,.91,.72],[0,.12,.50,.79,.62],[0,.04,1.06,.60,.44],[0,.02,1.29,.27,.20]],P,16);
+  const crown=m.group('filter-crown',[0,.53,.76],body);
+  for(const x of [-1,1]){eye(m,body,x*.50,.37,.74,.09,0xd8f4dd);
+   for(let i=0;i<3;i++){const v=x*(.17+i*.19);loft(m,crown,[[v,0,0,.13,.1],[v*1.35,.31,.10,.17,.12],[v*1.63,.64,.23,.16,.1],[v*1.76,.91,.14,.08,.05],[v*1.72,1.04,.06,.016,.016]],F,9);loft(m,crown,[[v*1.35,.35,.10,.07,.05],[v*1.55,.48,.34,.075,.055],[v*1.72,.68,.43,.052,.036],[v*1.80,.80,.42,.012,.012]],F,7);}
+   const n=m.group('flutter-fins-'+parts.length,[x*.68,.03,-.25],body);parts.push(n);
+   for(let i=0;i<3;i++)loft(m,n,[[0,0,.57-i*.55,.18,.055],[x*.43,-.08,.59-i*.55,.29,.075],[x*.69,-.11,.42-i*.55,.18,.042],[x*.88,-.03,.25-i*.55,.02,.016]],P,10);
+  }
+  loft(m,tail,[[0,-.02,-.5,.20,.15],[0,.04,-1.06,.15,.14],[0,.13,-1.47,.05,.055]],P,10);
+  for(const x of [-1,1])leaf(m,tail,[0,.06,-1.11],[x*.56,.24,-1.49],[x*.24,.05,-1.76],0x8ec7bf,.06);
+  clip(m,'Swim',[swing(parts[0],.32,2),swing(parts[1],-.32,2),swing(crown,.15),swing(tail,.18,1)],2.6);clip(m,'Idle',[swing(crown,.07),swing(tail,.08,1)],3);
+ }else{
+  const P=skin(0x5f6479,0xbb9d81,0x354c52,10),S=skin(0x4f496b,0xb2a5a4,0x2f414d,12);
+  loft(m,body,[[0,.48,-1.03,.04,.04],[0,.59,-.83,.53,.32],[0,.63,-.44,.83,.49],[0,.64,.08,.86,.50],[0,.60,.60,.69,.41],[0,.49,.82,.39,.25],[0,.44,1.01,.18,.13]],P,16);
+  for(let i=0;i<6;i++){const z=-.76+i*.28;loft(m,body,[[0,.94,z-.13,.53,.08],[0,1.11,z,.72,.11],[0,.93,z+.13,.53,.07]],i%2?S:skin(0x69516f,0x9ba3a4,0x384550,14),12);}
+  const h=m.group('sensory-shield',[0,.49,.73],body);loft(m,h,[[0,0,0,.30,.20],[0,.02,.29,.41,.21],[0,-.05,.53,.26,.13],[0,-.08,.63,.08,.06]],P,12);
+  for(const x of [-.27,0,.27])eye(m,h,x,.12,.32,.075,0xffbc60);
+  for(const x of [-1,1])for(const z of [-.53,.40]){
+   const n=m.group('paired-side-limbs-'+parts.length,[x*.58,.51,z],body);parts.push(n);
+   for(const dz of [-.17,.17])loft(m,n,[[0,0,dz,.14,.13],[x*.22,.07,dz,.17,.15],[x*.40,-.16,dz+.03,.12,.10],[x*.51,-.39,dz+.08,.09,.10],[x*.57,-.48,dz+.18,.055,.045]],P,9);
+  }
+  loft(m,tail,[[0,.48,-.13,.19,.12],[0,.37,-.47,.10,.08],[0,.32,-.60,.018,.018]],P,8);
+  clip(m,'Walk',[...parts.map((n,i)=>swing(n,.28,0,(i%2)^(i>1)?Math.PI:0)),swing(h,.06)],1.7);
+  clip(m,'Idle',[swing(h,.075,1),swing(tail,.10,1)],3.2);clip(m,'Alert',[swing(h,.20),swing(tail,.19,1)],1.5);
+ }
+ return m.encode();
+}
+const newIds=new Set(['duneraker','terracesieve','reefcomb','mineralcrawler']);
+for(const s of SPECIES){const b=newIds.has(s.id)?newCreature(s.id):['fly','swim'].includes(s.locomotion)?flyer(s.id):grazer(s.id);writeFileSync('assets/environments/fauna-'+s.id+'.glb',b);console.log(s.id,b.length);}

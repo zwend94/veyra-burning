@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {SPECIES,byZone,WILDLIFE_ZONES,habitatY,withinHabitat,decision,phaseSeed,MAX_ACTIVE,OBSERVE_SECONDS} from '../js/planetary-wildlife-data.js';
+import {SPECIES,ORIGINAL_SPECIES_IDS,byZone,WILDLIFE_ZONES,habitatY,withinHabitat,decision,phaseSeed,MAX_ACTIVE,OBSERVE_SECONDS} from '../js/planetary-wildlife-data.js';
 import {height as kh,roadDist as kr} from '../js/khland.js';
 import {height as hb,roadDistance as hr} from '../js/habes-data.js';
 import {height as ch,roadDist as cr} from '../js/chandra-data.js';
@@ -11,11 +11,11 @@ import {decodeLibraryGLB} from '../js/asset-library.js';
 import {AnimationMixer,Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
 const manifest=JSON.parse(await readFile(new URL('../assets/manifest.json',import.meta.url),'utf8')).assets;
 const terrain={kharuun:kh,habes:hb,elyndra:el,chandra:ch};
-assert.equal(SPECIES.length,8);assert.equal(new Set(SPECIES.map(s=>s.id)).size,8);
+assert.equal(ORIGINAL_SPECIES_IDS.length,8);assert.equal(SPECIES.filter(s=>ORIGINAL_SPECIES_IDS.includes(s.id)).length,8);assert.equal(SPECIES.length,12);assert.equal(new Set(SPECIES.map(s=>s.id)).size,12);
 assert.equal(byZone('city').length,0);assert.equal(byZone('space').length,0);
-for(const z of WILDLIFE_ZONES)assert.equal(byZone(z).length,2);
+for(const z of WILDLIFE_ZONES){assert.equal(byZone(z).filter(s=>ORIGINAL_SPECIES_IDS.includes(s.id)).length,2);assert.equal(byZone(z).length,3);}
 assert.ok(MAX_ACTIVE<=3&&OBSERVE_SECONDS>=2);
-let triangles=0,bytes=0;
+let triangles=0,bytes=0,newTriangles=0,newBytes=0;
 for(const s of SPECIES){
  const f=terrain[s.zone],points=[];
  for(let i=0;i<48;i++){const a=i*2.399963,R=s.radius*.8*Math.sqrt(i/48),x=s.center[0]+Math.cos(a)*R,z=s.center[1]+Math.sin(a)*R;if(withinHabitat(s,x,z,f))points.push([x,z]);}
@@ -40,10 +40,11 @@ for(const s of SPECIES){
  assert.ok(animated.quaternion.angleTo(animated.quaternion.clone().identity())>.02,s.id+' articulated motion');
  let freed=0;model.scene.traverse(o=>{if(o.isMesh)o.geometry.addEventListener('dispose',()=>freed++);});
  mixer.stopAllAction();mixer.uncacheRoot(model.scene);model.dispose();model.dispose();assert.equal(freed,model.draws,'each owned geometry disposed exactly once');
- assert.equal(phaseSeed(s.id,1),phaseSeed(s.id,1));assert.notEqual(phaseSeed(s.id,1),phaseSeed(s.id,2));triangles+=model.triangles;bytes+=buf.length;
+ assert.equal(phaseSeed(s.id,1),phaseSeed(s.id,1));assert.notEqual(phaseSeed(s.id,1),phaseSeed(s.id,2));if(ORIGINAL_SPECIES_IDS.includes(s.id)){triangles+=model.triangles;bytes+=buf.length;}else{newTriangles+=model.triangles;newBytes+=buf.length;}
  if(s.temper==='shy')assert.equal(decision(s,3,true,'wander',12),'flee');
  else if(s.temper==='territorial')assert.equal(decision(s,3,true,'wander',12),'warn');
  console.log('PASS',s.id,points.length+' valid terrain samples',model.draws+' draws',model.triangles+' tris',buf.length+' bytes');
 }
-assert.ok(bytes<360000&&triangles<12500);
-console.log('PASS eight distinct original species across four native planets, habitat clearance and indexed animation '+bytes+' bytes / '+triangles+' triangles; no new Veyra wildlife.');
+assert.ok(bytes<360000&&triangles<12500); // unchanged initial eight asset ceiling
+assert.ok(newBytes<240000&&newTriangles<8800); // same per-model ceilings for four new assets
+console.log('PASS original eight '+bytes+' bytes / '+triangles+' triangles; additional four '+newBytes+' bytes / '+newTriangles+' triangles; legal native habitat and articulated animation; no new Veyra wildlife.');
