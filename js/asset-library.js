@@ -35,6 +35,12 @@ async function readManifest(r){
   }finally{reader.releaseLock();}
 }
 const ROOT=new URL('../',import.meta.url);
+const HASH=/^[a-f0-9]{64}$/;
+export async function matchesAssetHash(buffer,hash){
+  if(!globalThis.crypto?.subtle||!HASH.test(hash))return false;
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+  return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')===hash;
+}
 const err=m=>{throw new Error('Asset profile: '+m);};
 const ok=(cond,m)=>{if(!cond)err(m);};
 const arr=(value,max,name)=>{ok(Array.isArray(value)&&value.length<=max,name);return value;};
@@ -178,12 +184,28 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
       ok(entries.size<ASSET_LIMITS.resident,'resident asset limit');
       entry={refs:0};entry.promise=(async()=>{
         const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
-        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&int(info.bytes,32,CAP)&&int(info.triangles,0,6000),'unknown model or path');
+        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&HASH.test(info.sha256)&&int(info.bytes,32,CAP)&&int(info.triangles,0,6000),'unknown model or path');
         ok(held.bytes+info.bytes<=budget.bytes&&held.triangles+info.triangles<=budget.triangles,'asset memory budget');
         held.bytes+=info.bytes;held.triangles+=info.triangles;entry.held=info;
         return inTurn(async()=>{
-          const r=await fetcher(new URL(info.path,root),{signal:AbortSignal.timeout?.(ASSET_LIMITS.loadTimeoutMs)});ok(r.ok,'model unavailable');
-          const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
+          const legacy=new URL(info.path,root),url=new URL(legacy);
+          url.searchParams.set('sha256',info.sha256);
+          const signal=AbortSignal.timeout?.(ASSET_LIMITS.loadTimeoutMs);
+          async function checked(address,cache){
+            const r=await fetcher(address,{signal,...(cache?{cache}:{})});ok(r.ok,'model unavailable');
+            const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
+            ok(await matchesAssetHash(b,info.sha256),'manifest digest mismatch');
+            return b;
+          }
+          let b;
+          try{b=await checked(url);}
+          catch(failure){
+            // A pre-upgrade offline worker may only have the unversioned copy.
+            // Accept it solely after the current manifest's exact digest check.
+            if(typeof navigator!=='undefined'&&navigator.onLine===false)b=await checked(legacy);
+            else if(/manifest (?:digest|size) mismatch/.test(failure.message))b=await checked(url,'reload');
+            else throw failure;
+          }
           const decoded=decodeLibraryGLB(b);
           if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
           return decoded;
