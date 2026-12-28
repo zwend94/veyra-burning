@@ -25,6 +25,23 @@ assert.match(css,/--flight-fire: clamp\(62px, 19vw, 76px\)/);
 assert.match(css,/\.flight-markers \{\s*inset:[^;]+;\s*overflow: hidden;/);
 assert.match(css,/--flight-edge-l: calc\(10px \+ env\(safe-area-inset-left, 0px\)\)/);
 assert.match(css,/--flight-edge-r: calc\(10px \+ env\(safe-area-inset-right, 0px\)\)/);
+// The compact objective style must be confined to touch flight and leave
+// hostile/reconnaissance markers, their lane margins and desktop untouched.
+const objectiveRule = suffix => {
+  const selector = `body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) ${suffix}`;
+  const at = css.indexOf(selector);
+  assert.ok(at >= 0, selector + ' rule exists');
+  return css.slice(at + selector.length, css.indexOf('}', at));
+};
+assert.match(objectiveRule('.ic'), /left: -4px; top: -4px; width: 8px; height: 8px; border-width: 1px/);
+assert.match(objectiveRule('.ar'), /left: -8px; top: -8px; width: 16px; height: 16px/);
+assert.match(objectiveRule('span'), /width: max-content; max-width: 76px/);
+assert.match(objectiveRule('b'), /font-size: 12px/);
+assert.match(objectiveRule('small'), /font-size: 11px/);
+assert.match(css,/\.mk \.ic \{[^}]*width: 12px; height: 12px/);
+assert.match(css,/\.mk\.k-enemy \.ic \{[^}]*clip-path: polygon/);
+assert.match(css,/\.mk b \{ font-size: 15px/);
+console.log('ok    compact mission-only touch flight diamond, arrow and readable label; desktop/enemy styles preserved');
 console.log('ok    mobile flight marker projection, clipped lane and safe-area rules');
 
 const v=(x,y=0,z=0)=>({x,y,z});
