@@ -311,6 +311,9 @@ function localAir(p, lights) {
   const n = env.night.value;
   air.density = lerp(1, a.density, k); air.reflect = lerp(1, a.reflect, k); // dry streets mirror less than the city default
   env.fogCol.lerp(_a.set(a.fogDay).lerp(_b.set(a.fogNight), n), a.tint * k);
+  // optional colour of the sun and the sky fill: without it every district is lit the same orange
+  if (a.sun) lights.sun.color.lerp(_a.set(a.sun), .7 * k * (1 - n));
+  if (a.fill) { lights.hemi.color.lerp(_a.set(a.fill), .65 * k); lights.hemi.groundColor.lerp(_a, .25 * k); }
   lights.sun.intensity *= lerp(1, a.sunDay, k * (1 - n)); lights.hemi.intensity *= lerp(1, lerp(a.hemiDay, a.hemiNight, n), k);
   return lerp(1, a.exposure, k);
 }

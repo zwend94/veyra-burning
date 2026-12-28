@@ -8,11 +8,12 @@ const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => k 
 Object.assign(globalThis, { document: any(), addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop } });
 const { createAssetLibrary } = await import('../js/asset-library.js');
 const { placeAssets, placedBoxes, restHeight, footprint } = await import('../js/asset-places.js');
-const { KHARUUN_PLACES, REACH_PLACES, FRONTIER_PLACES } = await import('../js/khdressing.js');
+const { KHARUUN_PLACES, REACH_PLACES, FRONTIER_PLACES, GREEN_PLACES } = await import('../js/khdressing.js');
 const { buildScene } = await import('../js/khscene.js');
 const { buildReach } = await import('../js/khreach-geometry.js');
 const { height, roadDist, SITES } = await import('../js/khland.js');
 const { FRONTIER }=await import('../js/khfrontier-data.js');
+const {GREEN}=await import('../js/khgreen-data.js');
 const { REACH_SITES, REACH_TRAIL } = await import('../js/khreach-data.js');
 const { ROVER_HOME } = await import('../js/khrover.js');
 const { THREE } = await import('../js/core.js');
@@ -28,7 +29,7 @@ const manifest = await library.listing();
 const {buildFrontier}=await import('../js/khfrontier-geometry.js');
 const built = [...buildScene().boxes, ...buildReach().boxes, ...buildFrontier().boxes];
 const prompts = [[12.2, -1.6, 3.3], [19, -24.4, 3.3], [4, 19.3, 3.3], [22, -24, 3.3], [SITES.spawn.x, SITES.spawn.z, 4],
-  [ROVER_HOME.pos[0], ROVER_HOME.pos[2], 4], [SITES.pad.x, SITES.pad.z, 11], ...Object.values(REACH_SITES).map(q => [q.x, q.z, 3.5]),...FRONTIER.flatMap(r=>[[r.pad.x,r.pad.z,11],[r.spawn.x,r.spawn.z,3.5],[r.contact.x,r.contact.z,3.5],[r.receipt.x,r.receipt.z,3.5],[r.market.x,r.market.z,3.5]])];
+  [ROVER_HOME.pos[0], ROVER_HOME.pos[2], 4], [SITES.pad.x, SITES.pad.z, 11], ...Object.values(REACH_SITES).map(q => [q.x, q.z, 3.5]),...FRONTIER.flatMap(r=>[[r.pad.x,r.pad.z,11],[r.spawn.x,r.spawn.z,3.5],[r.contact.x,r.contact.z,3.5],[r.receipt.x,r.receipt.z,3.5],[r.market.x,r.market.z,3.5]]),...GREEN.flatMap(r=>['pad','spawn','contact','record','market','home','secret'].map(k=>[r[k].x,r[k].z,k==='pad'?11:3.5]))];
 const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
 const taken = [];
 for (const row of KHARUUN_PLACES) {
@@ -79,6 +80,10 @@ for(const r of FRONTIER){
  assert.ok(placed.mounted>=expected.length,'frontier model leases');
  for(const p of expected)assert.ok(shown().some(o=>o.name===p.id),'frontier specific asset not mounted '+p.id);
  assert.ok(library.usage().bytes>0,'frontier library loaded');
+}
+for(const r of GREEN){
+ placed.update(.1,{x:r.x,y:r.y,z:r.z});await placed.ready;const expected=GREEN_PLACES.filter(p=>Math.hypot(p.at[0]-r.x,p.at[1]-r.z)<p.range);
+ assert.ok(placed.mounted>=expected.length,'green district actual lease count');for(const q of expected)assert.ok(shown().some(o=>o.name===q.id),'green actual model not mounted '+q.id);
 }
 placed.update(.1, { x: 2000, z: 2000 });
 assert.equal(placed.mounted, 0);

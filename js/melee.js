@@ -13,6 +13,7 @@ import { swingSpec, bladeArcContains, bladeForm, bladeColor } from './stillblade
 import { memoryKit } from './prologue-state.js';
 import { setHeroBlade } from './people.js';
 import { bump } from './journal.js';
+import { emit, damageFactor } from './combat-events.js';
 
 export const BLADE_SLOT = 3;
 const HOLD = .35, CHAIN = .45, DEFLECT = .25, a = V3(), b = V3();
@@ -80,7 +81,8 @@ function strike() {
     // riposte answers a deflect; the finisher takes an enemy still reeling from something bigger than a cut
     const bonus = Math.max(swing.riposte ? stat('riposteDmg', 1.6) * form.profile.riposte : 1, stat('finisher', 0) > 0 && e.stag > .3 ? stat('finisherDmg', 2.2) : 1);
     if (kind === 'heavy' && e.guard > 0) breakGuard(e);
-    const guard = e.guard; e.hit(stat('bladeDmg', S.dmg) * (typeof kind === 'number' && kind > 0 ? stat('chainDmg', 1) : 1) * bonus, P, a.clone()); n++; G.hitT = .12;
+    const finisher = bonus > 1 && !swing.riposte && e.stag > .3, dealt = stat('bladeDmg', S.dmg) * (typeof kind === 'number' && kind > 0 ? stat('chainDmg', 1) : 1) * bonus * (G.prologueActive ? 1 : damageFactor('blade', e));
+    const guard = e.guard; G.strikeBy = 'blade'; e.hit(dealt, P, a.clone()); G.strikeBy = null; if (!G.prologueActive) emit('bladeHit', { e, kind, dmg: dealt, riposte: swing.riposte, finisher }); n++; G.hitT = .12;
     if (guard > 0 && e.guard < guard) { sparks(b, 14, 0xfff0c0, 10, .16, .3); audio.sfx('clash'); continue; }
     sparks(b, 12, col, 9, .2, .35); flash(b, .8, col, .12); audio.sfx('hit', { vol: .6 }); addFocus(6);
     if (kind === 'heavy' && e.type !== 'wisp') fling(e, a.x * 6, 3, a.z * 6, .7, 6, 0);
@@ -131,7 +133,7 @@ export function guardStrike(d) {
   const P = G.player; if (!P.blocking || !P.alive || G.safe || G.mode !== 'foot') return null;
   const form = activeForm(), col = activeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return null;
   const timed = G.time - blockAt <= stat('deflectWindow', DEFLECT) * form.profile.deflect; a.copy(P.pos).addScaledVector(d, -.8); a.y += .2;
-  if (timed) { parried = G.time; if (!G.prologueActive) { bump('deflects'); addXp(XP.deflect, 'deflect'); } addFocus(18); flash(a, 1.2, col, .14); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
+  if (timed) { parried = G.time; if (!G.prologueActive) { bump('deflects'); addXp(XP.deflect, 'deflect'); } addFocus(18); if (!G.prologueActive) emit('deflect', { own: null, melee: true }); flash(a, 1.2, col, .14); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
   sparks(a, timed ? 16 : 8, col, timed ? 12 : 7, .2, .35); audio.sfx(timed ? 'deflect' : 'clash'); shake.v = Math.min(1, shake.v + .08);
   return timed ? 'deflect' : 'block';
 }
@@ -141,7 +143,7 @@ export function guardBolt(bt, d) {
   const form = activeForm(), col = activeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return false;
   if (G.time - blockAt <= stat('deflectWindow', DEFLECT) * form.profile.deflect) {
     parried = G.time; if (!G.prologueActive) { bump('deflects'); addXp(XP.deflect, 'deflect'); }
-    const o = bt.own; if (o?.alive && o.pos) a.copy(o.pos).sub(bt.p).normalize(); else a.copy(d).negate();
+    const o = bt.own; if (!G.prologueActive) emit('deflect', { own: o, melee: false }); if (o?.alive && o.pos) a.copy(o.pos).sub(bt.p).normalize(); else a.copy(d).negate();
     bt.v.copy(a).multiplyScalar(Math.max(90, bt.v.length())); bt.own = P; bt.fac = 'player'; bt.col.set(COL.player).multiplyScalar(3.2); bt.dmg = Math.max(30, bt.dmg * 3) * (stat('deflectAim', 0) > 0 ? 1.5 : 1); bt.l = 1.6; bt.t = 0; bt.home = null;
     sparks(bt.p, 14, col, 12, .2, .35); flash(bt.p, 1.2, col, .14); audio.sfx('deflect'); addFocus(18); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good');
   } else { bt.on = false; sparks(bt.p, 7, col, 7, .16, .3); audio.sfx('clash', { vol: .7 }); shake.v = Math.min(1, shake.v + .05); }

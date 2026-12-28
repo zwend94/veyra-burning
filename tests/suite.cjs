@@ -23,6 +23,9 @@ const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campai
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
+// Living Galaxy work (docs/LIVING_GALAXY.md)
+LIST.push(['node-district-looks','district-looks.mjs'],['node-open-road','open-road.mjs'],['open-road-desktop','open-road.cjs'],['node-signatures','signatures.mjs'],['signatures-desktop','signatures.cjs'],['node-companions','companions.mjs'],['companions-desktop','companions.cjs'],['node-orbit-battles','orbit-battles.mjs'],['orbit-battles-desktop','orbit-battles.cjs']);
 LIST.push(['node-concord-rows', 'concord-rows.mjs'], ['node-drain-road', 'drain-road.mjs'], ['node-bonds', 'bonds.mjs'], ['node-local-work', 'local-work.mjs'],['local-work-dialogue-desktop','local-work-dialogue.cjs','desktop'],['local-work-dialogue-phone','local-work-dialogue.cjs','phone'], ...['city', 'kharuun', 'worlds'].map(k => ['local-work-' + k, 'local-work.cjs', k, '300']));
 LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=>['fleet-detail-'+n,'fleet-detail-browser.cjs',n]));
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
@@ -102,7 +105,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
     const needsAssets = selected.some(([name]) => name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');
+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
