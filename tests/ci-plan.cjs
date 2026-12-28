@@ -169,15 +169,12 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   assert.equal(manualReleaseAttempt(job([release,'failure'])),true);
   assert.equal(manualReleaseAttempt(job([release,'skipped'])),false,'ordinary manual/diagnostic run is not a release');
   assert.deepEqual(candidates([record(1,a),record(2,b,'schedule','cancelled'),record(3,b,'pull_request'),record(4,c),record(5,c)],'5').map(r=>r.id),[4,1]);
-  const base={runs:[record(1,a)],current:'99',head:b,tip:b,changed:(from,to)=>from!==to,isManualRelease:async()=>false,isScheduledBaseline:async()=>true,hasActivePR:async()=>false};
+  const base={runs:[record(1,a)],current:'99',head:b,tip:b,changed:(from,to)=>from!==to,isManualRelease:async()=>false,isScheduledBaseline:async()=>true};
   assert.equal((await decide(base)).active,true,'changed runtime requires comprehensive check');
   assert.equal((await decide({...base,changed:()=>false})).active,false,'docs-only revision skips');
   const same=await decide({...base,head:a,tip:a,runs:[record(1,a,'schedule','failure')]});
   assert.equal(same.active,false);assert.match(same.reason,/failure/);assert.match(same.reason,/not a new pass/);
   assert.equal((await decide({...base,runs:[]})).active,true,'bootstrap a single baseline');
-  let consulted=false;
-  const activePR=await decide({...base,hasActivePR:async()=>true,isScheduledBaseline:async()=>{consulted=true;return true;}});
-  assert.equal(activePR.active,false);assert.equal(activePR.deferred,true);assert.equal(consulted,false);
   const stale=await decide({...base,tip:c});assert.equal(stale.active,false);assert.equal(stale.deferred,true);
   const deferredHistory=await decide({...base,runs:[record(1,a),record(2,b)],isScheduledBaseline:async id=>id===1});
   assert.equal(deferredHistory.active,true,'later idle cadence reconsiders deferred exact head');
@@ -216,20 +213,20 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
     const cli=()=>execFileSync(process.execPath,['--require',mock,join(root,'tools/ci-schedule.cjs')],{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe'],env:{...process.env,GH_TOKEN:'fixture-read-token',GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'99',GITHUB_OUTPUT:output,GITHUB_STEP_SUMMARY:summary}});
     cli();assert.equal(fs.readFileSync(output,'utf8'),'active=false\ndeferred=false\n');assert.match(fs.readFileSync(summary,'utf8'),/failure.*not a new pass/);
     fs.unlinkSync(output);process.env.FIXTURE_PR='1';
-    try{cli();assert.equal(fs.readFileSync(output,'utf8'),'active=false\ndeferred=true\n');}finally{delete process.env.FIXTURE_PR;}
+    try{cli();assert.equal(fs.readFileSync(output,'utf8'),'active=false\ndeferred=false\n','an open PR run never defers the scheduled release');}finally{delete process.env.FIXTURE_PR;}
     fs.unlinkSync(output);process.env.FIXTURE_DENY='1';
     try{assert.throws(cli,/Workflow history unavailable/);assert.ok(!fs.existsSync(output),'unavailable history cannot trigger comprehensive work');}finally{delete process.env.FIXTURE_DENY;}
   }finally{process.chdir(cwd);fs.rmSync(dir,{recursive:true,force:true});}
 
   const workflow=fs.readFileSync(require('node:path').join(root,'.github/workflows/validation.yml'),'utf8');
-  assert.match(workflow,/cron: "17,47 \* \* \* \*"/);
+  assert.match(workflow,/cron: "17 5 \* \* \*"/);assert.doesNotMatch(workflow,/17,47/);
   assert.match(workflow,/github.event_name == 'schedule' \|\| inputs.release\) && 'veyra-comprehensive-release'/);
   assert.match(workflow,/cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
   assert.match(workflow,/if \[ "\$GITHUB_EVENT_NAME" = schedule \]; then\s+node tools\/ci-schedule.cjs\s+else\s+echo "active=true"/);
   assert.match(workflow,/name: Scheduled validation deferred\n\s+if: steps.activity.outputs.deferred == 'true'/);
   assert.equal(plan(['.github/workflows/validation.yml','tools/ci-schedule.cjs','tools/ci-plan.cjs','tests/ci-plan.cjs','docs/CI_CD.md']).mode,'policy');
   assert.equal(plan(['tools/unknown-schedule.cjs']).risk,'broad');
-  console.log('30-minute schedule: exact revision, PR defer, prior failure, manual release, stale tree, live Git diff and policy wiring all passed');
+  console.log('nightly schedule: exact revision, no PR deferral, prior failure, manual release, stale tree, live Git diff and policy wiring all passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
 // Workflow policy: software-only browser evidence is a separate real verdict,
@@ -238,16 +235,26 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
   const root=path.join(__dirname,'..');
   const wf=fs.readFileSync(path.join(root,'.github/workflows/validation.yml'),'utf8');
-  const required=wf.slice(wf.indexOf('  verify:'),wf.indexOf('  hosted_browser:'));
-  const advisory=wf.slice(wf.indexOf('  hosted_browser:'),wf.lastIndexOf('  software_diagnostics:'));
+  const section=(a,b)=>wf.slice(wf.indexOf('\n  '+a+':\n'),wf.indexOf('\n  '+b+':\n'));
+  const required=section('verify','browser'), browserJob=section('browser','acceptance'), accept=section('acceptance','software_diagnostics');
   assert.match(required,/name: Integration validation/);
-  assert.match(required,/--tier=1 node- --json/);
+  assert.match(required,/--tier=1 \$NODE_JOBS --json/);
   assert.doesNotMatch(required,/playwright install|--tier=2|--tier=3/);
-  assert.match(advisory,/name: Hosted software browser evidence \(advisory\)/);
-  assert.match(advisory,/needs: verify/);
-  assert.match(advisory,/--software-release --software-browser-only --json/);
-  assert.match(advisory,/--tier=2 \$BROWSER_JOBS --json/);
-  assert.doesNotMatch(advisory,/continue-on-error/);
+  // Browser evidence is mandatory and independent: no advisory label, no continue-on-error, no dependence on verify success.
+  assert.doesNotMatch(browserJob,/advisory|continue-on-error|needs: verify|needs.verify.result/);
+  assert.match(browserJob,/needs: plan/);
+  assert.match(browserJob,/fail-fast: false/);
+  assert.match(browserJob,/--software-release --software-browser-only --json/);
+  assert.match(browserJob,/--tier=2 \$BROWSER_JOBS --json/);
+  assert.match(browserJob,/actions\/cache@/);
+  // Result summaries are copied even when the suite fails, so failures keep their explicit per-test outcomes.
+  assert.match(browserJob,/\|\| rc=\$\?/);assert.match(required,/\|\| rc=\$\?/);
+  // One stable aggregate gate that runs always and evaluates actual outcomes.
+  assert.match(accept,/name: Acceptance/);assert.match(accept,/needs: \[plan, verify, browser\]/);
+  assert.match(accept,/if: always\(\)/);assert.match(accept,/tools\/ci-verdict.cjs/);
+  assert.doesNotMatch(accept,/continue-on-error/);
+  // Every job tests the same immutable commit.
+  assert.equal((wf.match(/ref: \$\{\{ github.sha \}\}/g)||[]).length>=4,true);
   const src=fs.readFileSync(path.join(root,'tests/suite.cjs'),'utf8');
   const registry=vm.runInNewContext(src.slice(src.indexOf('const LIST ='),src.indexOf('const softwareRelease=')).replace(/^const env = .*;$/m,'')+';LIST');
   const code=src.slice(src.indexOf('const eligible ='),src.indexOf('const errors ='));

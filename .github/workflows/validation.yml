@@ -3,15 +3,22 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    # Every main merge is validated against its own diff (targeted plan), so no polling cadence is needed.
+    branches: [main]
   schedule:
-    # Check main every 30 minutes; skip unchanged or superseded runtime/test trees.
-    - cron: "17,47 * * * *"
+    # One nightly comprehensive regression; skipped (reported NOT_APPLICABLE) when no runtime/test tree changed.
+    - cron: "17 5 * * *"
   workflow_dispatch:
     inputs:
       release:
         description: Run full deterministic acceptance and separate hosted browser evidence
         type: boolean
         default: false
+      browser_jobs:
+        description: Run exactly these software-browser job-name prefixes (space separated, e.g. "mini-golf-desktop mini-golf-phone"); mandatory and verdict-checked, for explicit targeted manual runs
+        type: string
+        default: ''
       software_diagnostics:
         description: Run original real-time SwiftShader FPS diagnostic tests (non-required check)
         type: boolean
@@ -19,27 +26,30 @@ on:
 permissions:
   contents: read
 concurrency:
-  # Scheduled and explicit comprehensive releases serialize; PR checks retain
-  # their existing per-PR supersession/cancellation behavior.
+  # Comprehensive releases serialize and are never cancelled by newer runs. A superseded PR run is
+  # cancelled (its result is obsolete); main pushes queue so every merged diff gets a verdict.
   group: ${{ (github.event_name == 'schedule' || inputs.release) && 'veyra-comprehensive-release' || format('veyra-validation-{0}-{1}', github.workflow, github.event.pull_request.number || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify:
-    name: Integration validation
+  plan:
+    name: Plan and selection
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 15
     outputs:
+      active: ${{ steps.activity.outputs.active }}
+      deferred: ${{ steps.activity.outputs.deferred }}
       mode: ${{ steps.plan.outputs.mode }}
-      browser: ${{ steps.plan.outputs.browser }}
+      deterministic: ${{ steps.plan.outputs.deterministic }}
+      shards: ${{ steps.plan.outputs.shards }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     permissions:
       contents: read
       actions: read
-    env:
-      VB_JOBS: '1'
     steps:
-      # Pull requests run on GitHub's synthetic merge commit, never pull_request_target.
+      # Every job checks out the same immutable SHA (the PR's synthetic merge commit), never pull_request_target.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -64,26 +74,66 @@ jobs:
         id: plan
         env:
           RELEASE: ${{ github.event_name == 'schedule' || inputs.release }}
+          MANUAL_BROWSER: ${{ inputs.browser_jobs }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          CI_PLAN_FILE: ci-results/plan.json
         run: |
           set -eu
+          mkdir -p ci-results
           git log -1 --format='commit %H, tree %T'
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
             base=$(git rev-parse HEAD^1)
+          elif [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            base=$PUSH_BEFORE   # whole pushed range, not just the last commit
           else
             base=$(git rev-parse HEAD^)
           fi
           git diff --check "$base" HEAD
           if [ "$RELEASE" = true ]; then
             node tools/ci-plan.cjs "$base" HEAD --release
+          elif [ -n "$MANUAL_BROWSER" ]; then
+            # Value is regex-validated inside the planner; it is never interpolated into a shell command.
+            node tools/ci-plan.cjs "$base" HEAD "--browser=$MANUAL_BROWSER"
           else
             node tools/ci-plan.cjs "$base" HEAD
           fi
           node tools/check-doc-links.cjs "$base" HEAD
+      - name: Record a deferred plan
+        if: steps.activity.outputs.deferred == 'true' || steps.activity.outputs.active == 'false'
+        run: |
+          mkdir -p ci-results
+          printf '{"mode":"deferred","risk":"deferred","deferred":true,"sha":"%s","rationale":"scheduled run found no new runtime/test content since the last baseline; not a test pass","shards":[],"deterministic":[],"browser":[],"files":[]}\n' "$GITHUB_SHA" > ci-results/plan.json
+      - name: Upload plan
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-plan-${{ github.run_attempt }}
+          path: ci-results/plan.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify:
+    name: Integration validation
+    needs: plan
+    if: needs.plan.outputs.mode != '' && needs.plan.outputs.mode != 'deferred'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
       - name: Required static and CI orchestration checks
-        if: steps.plan.outputs.mode != '' && steps.plan.outputs.mode != 'documentation'
+        if: needs.plan.outputs.mode != 'documentation'
         run: |
           node tests/ci-plan.cjs
+          node tests/ci-verdict.cjs
           node tests/doc-links.cjs
           node tests/production-smoke.cjs
           node tests/deployment-policy.cjs
@@ -94,87 +144,145 @@ jobs:
           node tests/telemetry.cjs
           node --experimental-vm-modules tools/check-modules.cjs
       - name: Deterministic syntax, save, gameplay and asset checks
-        if: steps.plan.outputs.mode == 'runtime'
+        if: needs.plan.outputs.mode == 'release' || (needs.plan.outputs.mode == 'runtime' && needs.plan.outputs.deterministic != '')
         env:
-          NODE_JOBS: ${{ steps.plan.outputs.deterministic }}
+          NODE_JOBS: ${{ needs.plan.outputs.mode == 'release' && 'node-' || needs.plan.outputs.deterministic }}
         run: |
           test -n "$NODE_JOBS"
-          node tests/suite.cjs --tier=1 $NODE_JOBS --json
           mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier1.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Consolidated release checks
-        if: steps.plan.outputs.mode == 'release'
-        run: |
-          node tests/suite.cjs --tier=1 node- --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier1.json
-          git diff --exit-code -- tests/baseline.json
+          rc=0
+          # Names originate in the checked-in selector, not an event payload. The summary is kept even on failure.
+          node tests/suite.cjs --tier=1 $NODE_JOBS --json || rc=$?
+          cp tests/shots/summary.json ci-results/tier1.json || true
+          git diff --exit-code -- tests/baseline.json || rc=1
+          exit $rc
       - name: Upload actual verdicts and failed-attempt diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: validation-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ci-verify-${{ github.run_attempt }}
           path: |
             ci-results/
-            tests/shots/summary.json
             tests/shots/suite.json
             tests/shots/logs/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Verification limits
-        if: always()
-        run: echo 'Required deterministic validation; hosted browser diagnostics are a separate advisory check.' >> "$GITHUB_STEP_SUMMARY"
 
-  hosted_browser:
-    name: Hosted software browser evidence (advisory)
-    needs: verify
-    if: needs.verify.result == 'success' && (needs.verify.outputs.mode == 'release' || needs.verify.outputs.browser != '')
+  browser:
+    name: Software browser
+    # Mandatory when the plan selects browser tests. Independent of Integration validation: both always run,
+    # so one push reports every failure instead of hiding browser results behind an earlier red job.
+    needs: plan
+    if: needs.plan.outputs.shards != '' && needs.plan.outputs.shards != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       VB_JOBS: '1'
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
       - name: Install pinned browser test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Selected software browser checks
-        if: needs.verify.outputs.mode == 'runtime' && needs.verify.outputs.browser != ''
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Run selected software browser checks
         env:
-          BROWSER_JOBS: ${{ needs.verify.outputs.browser }}
+          BROWSER_JOBS: ${{ matrix.jobs }}
+          RELEASE_SHARD: ${{ matrix.release }}
+          SHARD: ${{ matrix.id }}
         run: |
-          # Names originate in the checked-in selector, not an event payload.
-          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
           mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier2.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Consolidated hosted browser evidence
-        if: needs.verify.outputs.mode == 'release'
-        run: |
-          node tests/suite.cjs --tier=3 --software-release --software-browser-only --json
-          git diff --exit-code -- tests/baseline.json
-      - name: Upload hosted browser evidence including failures
+          rc=0
+          # Names originate in the checked-in selector, not an event payload. The summary is kept even on failure.
+          if [ "$RELEASE_SHARD" = true ]; then
+            node tests/suite.cjs --tier=3 --software-release --software-browser-only --json || rc=$?
+            cp tests/shots/summary.json ci-results/tier3.json || true
+          else
+            node tests/suite.cjs --tier=2 $BROWSER_JOBS --json || rc=$?
+            cp tests/shots/summary.json "ci-results/tier2-$SHARD.json" || true
+          fi
+          cp tests/shots/budget-*.json ci-results/ 2>/dev/null || true
+          git diff --exit-code -- tests/baseline.json || rc=1
+          exit $rc
+      - name: Upload browser evidence including failures
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: hosted-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ci-browser-${{ matrix.id }}-${{ github.run_attempt }}
           path: |
             ci-results/
-            tests/shots/summary.json
             tests/shots/suite.json
             tests/shots/logs/
           if-no-files-found: ignore
           retention-days: 7
       - name: Verification limits
         if: always()
-        run: echo 'Advisory software WebGL evidence; real defects still require correction. No hardware acceptance implied.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Software WebGL (SwiftShader) evidence on a hosted runner. Mandatory for selected tests; no physical-device or hardware-GPU acceptance is implied.' >> "$GITHUB_STEP_SUMMARY"
+
+  acceptance:
+    # The single stable check for branch protection. Evaluates actual per-test outcomes, not workflow completion.
+    name: Acceptance
+    needs: [plan, verify, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Collect results from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          mkdir -p collected
+          # Artifacts may legitimately be absent (cancelled or never-run jobs); the verdict then records that.
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "ci-*-$ATTEMPT" --dir collected || echo 'no result artifacts downloaded'
+          find collected -type f | sort
+      - name: Evaluate acceptance
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          node tools/ci-verdict.cjs --sha "$GITHUB_SHA" --collected collected \
+            --jobs "plan=$PLAN_RESULT,verify=$VERIFY_RESULT,browser=$BROWSER_RESULT" \
+            --out ci-results/verdict.json --markdown "$GITHUB_STEP_SUMMARY"
+      - name: Upload machine-readable verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: acceptance-verdict-${{ github.run_attempt }}
+          path: ci-results/verdict.json
+          if-no-files-found: ignore
+          retention-days: 30
 
   software_diagnostics:
     name: Software rendering diagnostics (not a required merge check)

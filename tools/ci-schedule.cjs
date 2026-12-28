@@ -21,12 +21,9 @@ function scheduledBaseline(jobs) {
   return jobs.some(j=>j.name==='Integration validation'&&j.steps?.some(s=>s.name==='Avoid idle scheduled comprehensive runs'&&s.conclusion==='success')&&
     !j.steps.some(s=>s.name==='Scheduled validation deferred'&&s.conclusion==='success'));
 }
-async function decide({runs,current,head,tip,changed,isManualRelease,isScheduledBaseline,hasActivePR}) {
+async function decide({runs,current,head,tip,changed,isManualRelease,isScheduledBaseline}) {
   if(!sha(head)||tip&&!sha(tip))throw Error('Invalid scheduled revision');
   if(tip&&tip!==head&&changed(head,tip))return {active:false,deferred:true,reason:'Scheduled snapshot is superseded by newer main runtime/test changes; allow the next cadence to check current main.'};
-  // Check only the existing validation workflow. A queued/running PR has
-  // priority; the next cadence can validate the latest combined main.
-  if(await hasActivePR())return {active:false,deferred:true,reason:'PR validation is queued or running; scheduled comprehensive validation deferred to the next idle cadence.'};
   for(const prior of candidates(runs,current)){
     if(prior.event==='workflow_dispatch'&&!await isManualRelease(prior.id))continue;
     if(prior.event==='schedule'&&!await isScheduledBaseline(prior.id))continue;
@@ -56,12 +53,7 @@ async function main() {
   try{tip=execFileSync('git',['rev-parse','--verify','refs/remotes/origin/main^{commit}'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{/* checkout may not expose the remote ref */}
   const history=await api('workflows/validation.yml/runs?branch=main&status=completed&per_page=50');
   const jobs=async id=>(await api('runs/'+id+'/jobs?filter=latest&per_page=100')).jobs;
-  const hasActivePR=async()=>{
-    const rows=await Promise.all(['in_progress','queued','pending'].map(status=>api('workflows/validation.yml/runs?event=pull_request&status='+status+'&per_page=1')));
-    if(rows.some(r=>!Array.isArray(r.workflow_runs)))throw Error('Invalid active PR history');
-    return rows.some(r=>r.workflow_runs.length>0);
-  };
-  const result=await decide({runs:history.workflow_runs,current,head,tip,changed,hasActivePR,
+  const result=await decide({runs:history.workflow_runs,current,head,tip,changed,
     isManualRelease:async id=>manualReleaseAttempt(await jobs(id)),isScheduledBaseline:async id=>scheduledBaseline(await jobs(id))});
   console.log(result.reason);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,result.reason+'\n');
