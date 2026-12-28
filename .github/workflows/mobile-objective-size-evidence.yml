@@ -25,10 +25,10 @@ jobs:
             const b=await chromium.launch({args:['--no-sandbox']});
             try{
               const p=await b.newPage();
-              const html='<html><head><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/style.css"></head><body class="touch" data-mode="fly"><div id="hud"><div class="flight-markers"></div></div></body></html>';
+              const html='<html><head><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/style.css"></head><body class="touch" data-mode="fly"><div id="hud"><div class="layer flight-markers"></div></div></body></html>';
               fs.writeFileSync('marker-evidence.html',html);
               await p.goto('file://'+process.cwd()+'/marker-evidence.html');
-              await p.evaluate(()=>document.fonts.ready);
+              await p.evaluate(async()=>{await document.fonts.load('600 12px "Saira Condensed"');await document.fonts.load('400 11px Saira');await document.fonts.ready;});
               for(const [w,h] of [[390,844],[320,568],[844,390],[568,320]]){
                 await p.setViewportSize({width:w,height:h});
                 const result=await p.evaluate(()=>{
@@ -41,7 +41,7 @@ jobs:
                   };
                   const story=m('story'),job=m('job'),arrow=m('story',true),enemy=m('enemy');document.body.classList.remove('touch');const desktop=m('story');document.body.classList.add('touch');document.body.dataset.mode='foot';const foot=m('story');document.body.dataset.mode='fly';return{story,job,arrow,enemy,desktop,foot};
                 });
-                for(const q of [result.story,result.job]){assert.equal(q.icon,8);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);assert.ok(q.full&&q.inside);assert.equal(q.distance,'259 m');assert.ok(q.label<=76&&q.label<result.enemy.label);}
+                console.log(JSON.stringify({w,h,result}));for(const q of [result.story,result.job]){assert.equal(q.icon,8);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);assert.ok(q.full&&q.inside);assert.equal(q.distance,'259 m');assert.ok(q.label<=76&&q.label<result.enemy.label);}
                 assert.equal(result.arrow.icon,16);for(const q of [result.desktop,result.foot,result.enemy]){assert.equal(q.icon,12);assert.equal(q.nameSize,15);assert.equal(q.distSize,13);}assert.notEqual(result.story.color,result.enemy.color);
                 console.log(JSON.stringify({w,h,result}));
               }
