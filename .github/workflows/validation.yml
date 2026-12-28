@@ -1,4 +1,4 @@
-name: Kharuun green guesthouse egress correction (review only)
+name: Kharuun close owned residence sheet correction (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
