@@ -33,7 +33,7 @@ LIST.push(['node-civilian-depth','civilian-depth.mjs'],['node-local-counter-cont
 LIST.push(['node-capital-fleet','capital-fleet.mjs'],['capital-fleet-desktop','capital-fleet.cjs','desktop'],['capital-fleet-phone','capital-fleet.cjs','phone']);
 LIST.push(['node-vehicle-tiers','vehicle-tiers.mjs'],['vehicle-tiers-desktop','vehicle-tiers-browser.cjs','desktop'],['vehicle-tiers-phone','vehicle-tiers-browser.cjs','phone']);
 LIST.push(['node-asset-index','asset-index.mjs'],['node-public-exhibitions','public-exhibitions.mjs'],['public-exhibition-desktop','public-exhibition-browser.cjs','desktop'],['public-exhibition-phone','public-exhibition-browser.cjs','phone']);
-LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone']);
+LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);
