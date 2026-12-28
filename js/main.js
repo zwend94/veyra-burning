@@ -74,6 +74,7 @@ import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
+import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -346,20 +347,13 @@ const prologue = createPrologue({
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
-    let cueVersion=0, closed=false;
+    const cues=createPreludeCueGate(cut,()=>updatePreludeFilm(0));
     const close = ui.cinematic({ ...config, onCue(page) {
-      const version=++cueVersion;
-      const apply=()=>{if(closed||version!==cueVersion)return;cut.cue(page);updatePreludeFilm(0);};
-      // Keep the original cinematic text/Skip controls immediately available.
-      // Before the first visible exterior frame, give the already-approved hull
-      // and escorts a bounded preload; never swap geometry halfway through a shot.
-      if(version===1&&['reveal','approach'].includes(page.shot)){
-        let timer;Promise.race([Promise.allSettled([cut.ready,cut.escortReady]),new Promise(r=>{timer=setTimeout(r,2400);})]).then(()=>{clearTimeout(timer);apply();});
-      }else apply();
+      cues.cue(page);
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
     } });
-    return () => { closed=true;cueVersion++;close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+    return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
