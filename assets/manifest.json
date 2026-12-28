@@ -3010,6 +3010,148 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "crooked-lantern",
+      "path": "assets/ships/crooked-lantern.glb",
+      "format": "glb",
+      "title": "Crooked Lantern",
+      "family": "civilian-freighter",
+      "facing": "-Z",
+      "use": "Original compact asymmetric cargo courier, privately owned NPC vessel at Cinder Dock side servicing area; not a player ship or landing pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cinder-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cinder-cast.mjs",
+      "bytes": 27200,
+      "sha256": "11d93e21506b4d1504b3f1c1ee34d8c2d283e06afcf1bf5df8cb332c410b98cb",
+      "triangles": 1380,
+      "draws": 3,
+      "dimensionsM": [
+        8.5,
+        4.56,
+        13.55
+      ],
+      "boundsM": [
+        [
+          -4.15,
+          0,
+          -6.7
+        ],
+        [
+          4.35,
+          4.56,
+          6.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -4.15,
+          0,
+          -6.7
+        ],
+        "max": [
+          4.35,
+          4.56,
+          6.85
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Native Cinder Dock service recess; software and physical verification tracked separately"
+    },
+    {
+      "id": "sefna-arel",
+      "path": "assets/characters/sefna-arel.glb",
+      "format": "glb",
+      "title": "Sefna Arel — dock mechanic",
+      "family": "independent-crew",
+      "facing": "+Z",
+      "use": "Original shaggy alien dock mechanic; native stationary speaking encounter at Cinder Dock. Idle and Consult clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cinder-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cinder-cast.mjs",
+      "bytes": 93936,
+      "sha256": "5693e65fdd379c0993172c2efd0edfb37af1d84328d8625fc451984d61b9b7df",
+      "triangles": 2742,
+      "draws": 5,
+      "dimensionsM": [
+        0.737,
+        1.698,
+        0.369
+      ],
+      "boundsM": [
+        [
+          -0.368,
+          0,
+          -0.148
+        ],
+        [
+          0.368,
+          1.698,
+          0.221
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Consult"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Native Cinder Dock service recess; software and physical verification tracked separately"
+    },
+    {
+      "id": "ilan-oss",
+      "path": "assets/characters/ilan-oss.glb",
+      "format": "glb",
+      "title": "Ilan Oss — courier pilot",
+      "family": "independent-crew",
+      "facing": "+Z",
+      "use": "Original human independent pilot; native stationary speaking encounter at Cinder Dock. Idle and Consult clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cinder-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cinder-cast.mjs",
+      "bytes": 91472,
+      "sha256": "72d312272ef30efe94da71057992bef6d47d1951c8f25245a287e4a883021230",
+      "triangles": 3004,
+      "draws": 5,
+      "dimensionsM": [
+        0.712,
+        1.638,
+        0.369
+      ],
+      "boundsM": [
+        [
+          -0.356,
+          0,
+          -0.148
+        ],
+        [
+          0.356,
+          1.638,
+          0.221
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Consult"
+      ],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Native Cinder Dock service recess; software and physical verification tracked separately"
+    },
+    {
       "id": "external-kaykit-cargo-a",
       "path": "assets/props/external-kaykit-cargo-a.glb",
       "format": "glb",

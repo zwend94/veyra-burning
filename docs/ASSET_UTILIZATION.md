@@ -111,6 +111,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `metro-transit-platform` | Mounted | elyndra.js; Dominion Quarter tram platforms (metro-plan.js) |
 | `metro-corner-storefront` | Mounted | Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js |
 | `metro-civic-colonnade` | Mounted | chandra.js; Dominion Quarter arcades (metro-plan.js) |
+| `crooked-lantern` | Mounted | Cinder Dock service recess, original native GLB (cinder-crew.js); privately owned stationary courier. |
+| `sefna-arel` | Mounted | Cinder Dock mechanic interaction, original native animated GLB (cinder-crew.js). |
+| `ilan-oss` | Mounted | Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js). |
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 

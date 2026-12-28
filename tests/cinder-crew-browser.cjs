@@ -1,0 +1,56 @@
+// Registered Cinder start checkpoint, then actual player movement/dialogue,
+// model streaming and boarding. Desktop and touch-sized ordinary controls.
+const path=require('node:path'),phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
+require('./lib.cjs').run(async p=>{
+ await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+ const wait=ms=>p.waitForTimeout(ms),run=s=>p.sim(s,1/30);
+ const walk=async(goal,re='')=>p.evaluate(async([goal,re])=>{
+  const q=await PILOT,at=new VB.P.pos.constructor(...goal),stop=()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<(re?2.9:1.75)&&(!re||new RegExp(re).test(B.prompt()));
+  const ok=await q.walk(()=>at,stop,100);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;
+ },[goal,re]);
+ const acts=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.2);await wait(300);};
+ const press=async text=>{
+  const click=async el=>{await el.waitFor({timeout:5000});await wait(220);if(phone)await el.tap();else await el.click();await run(.1);await wait(220);};
+  if(text==='Leave')return click(p.locator('.talk header button').filter({hasText:'Leave'}));
+  const next=p.locator('.talk .next');if(await next.isVisible())await click(next);
+  return click(p.locator('.talk .opts button').filter({hasText:text}));
+ };
+ await p.evaluate(async()=>{VB.G.story=99;VB.G.flags.orbit=1;VB.G.flags.flown=1;VB.missions.start();VB.spawnAt('cinder','space');window.Crew=await import('/js/cinder-crew.js');window.World=await import('/js/world.js');});
+ await run(.5);
+ const before=await p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,flags:JSON.stringify(VB.G.flags)}));
+ if(phone){
+  const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});await run(.7);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+  p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.35,old),'native phone joystick moves on Cinder deck');
+ }
+ const g=await p.evaluate(()=>{const q=VB.G.places.find(x=>x.id==='cinder'),z=q.cap.pos.z+q.cap.dock.mouth[2]-35;return {path:[[8,24],[8,-1],[-12,-1],[-15,-10]].map(([x,a])=>[q.cap.pos.x+x,q.y,z+a]),actors:Crew.cinderCrewRows(q).slice(1).map(x=>[x.at[0],x.y,x.at[1]])};});
+ for(const pt of g.path.slice(0,-1))p.ok(await walk(pt),'walk clear service approach '+pt.join(','));
+ const mounts=()=>p.evaluate(()=>{const a=[];World.zoneRoot('space').traverse(o=>{if(['crooked-lantern','sefna-arel','ilan-oss'].includes(o.userData.placementId))a.push(o.userData.placementId)});return a.sort();});
+ for(let i=0;i<30&&(await mounts()).length!==3;i++){await wait(200);await run(.15);}
+ p.ok((await mounts()).length===3,'all three native GLBs loaded '+JSON.stringify(await mounts()));
+ p.ok(await walk(g.actors[1],'Talk to Ilan Oss'),'ordinary pilot prompt');
+ await p.shot('cinder-crew-pilot-'+tag);await acts();
+ p.ok(await p.getByText('Ilan Oss',{exact:true}).count()>0,'original pilot dialogue opens');
+ await press('Tell me about the Crooked Lantern.');
+ p.ok(await p.locator('.talk .say').textContent().then(t=>/stubborn radiator/.test(t)),'player receives authored freighter story');
+ await press('Leave');
+ p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary mechanic prompt');
+ await p.shot('cinder-crew-mechanic-'+tag);await acts();
+ p.ok(await p.getByText('Sefna Arel',{exact:true}).count()>0,'original mechanic dialogue opens');
+ await press('Why is the ship built like that?');
+ p.ok(await p.locator('.talk .say').textContent().then(t=>/cargo boxes are not twins/.test(t)),'mechanic explains original asymmetric craft');
+ await press('Leave');
+ const after=await p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,flags:JSON.stringify(VB.G.flags)}));
+ p.ok(before.credits===after.credits&&before.ship===after.ship&&before.flags===after.flags,'optional encounter changes no ownership, credits or save flags');
+ // Aim view from natural player position toward the parked model and capture.
+ await p.evaluate(()=>{const target=Crew.cinderCrewRows(VB.G.places.find(x=>x.id==='cinder'))[0],at=new VB.P.pos.constructor(target.at[0],target.y+2,target.at[1]);for(let i=0;i<12;i++){B.face(at.x,at.y,at.z);VB.step(1/30);}});
+ await run(.45);await p.shot('cinder-lantern-'+tag);
+ const stats=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
+ const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
+ p.ok(Object.keys(limits).every(k=>stats[k]!=null&&stats[k]<=limits[k]),'unchanged strict resources '+JSON.stringify(stats));
+ for(const pt of [g.path[2],g.path[1],g.path[0]])p.ok(await walk(pt),'return to public landing');
+ const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
+ p.ok(await walk(pad,'Board'),'ordinary ship boarding stays available');await acts();await run(5);
+ p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'departure works');
+ p.ok(!(await mounts()).includes('ilan-oss')&&!(await mounts()).includes('sefna-arel'),'native cast leases released on departure');
+},{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1)});
