@@ -1,0 +1,30 @@
+// Render-only asset choices. The canonical asset ID remains the sole placement,
+// collision, interaction and save identity. Only these approved near-field
+// families carry optional authored geometry; all other GLBs keep their existing
+// resolver and budget. Quality 0 never requests a detail variant.
+export const ASSET_QUALITY=Object.freeze({
+  'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high'}),
+  'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high'}),
+  'crooked-lantern':Object.freeze({range:30,medium:'crooked-lantern-medium',high:'crooked-lantern-high'}),
+});
+export function qualityAssetId(id,quality,distance,previous=id) {
+  const family=ASSET_QUALITY[id];
+  if(!family||!(quality===1||quality===2)||!(distance>=0))return id;
+  // A loaded or pending detail asset gets a small exit margin to prevent
+  // repeated fetches at a single boundary, not a wider initial load radius.
+  const radius=family.range*(previous===family.medium||previous===family.high?1.18:1);
+  return distance<radius?(quality===2?family.high:family.medium):id;
+}
+// Never substitute an unrelated model or silently adopt another collision
+// footprint, animation contract, facing, or render draw count at a quality
+// switch. The manifest's existing digest/profile checks still govern each GLB.
+export function compatibleQualityAsset(base,variant) {
+  if(!base||!variant)return false;
+  const family=ASSET_QUALITY[base.id],tier=variant.qualityTier;
+  if(!family||!(tier===1||tier===2)||variant.id!==(tier===1?family.medium:family.high))return false;
+  if(base.format!=='glb'||variant.format!=='glb'||variant.variantOf!==base.id||
+      base.facing!==variant.facing||base.draws!==variant.draws||variant.triangles<=base.triangles)return false;
+  const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  return exact(base.boundsM,variant.boundsM)&&exact(base.dimensionsM,variant.dimensionsM)&&
+    exact(base.collision,variant.collision)&&exact(base.animations,variant.animations);
+}

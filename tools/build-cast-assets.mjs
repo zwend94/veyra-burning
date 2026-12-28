@@ -18,7 +18,7 @@ const shade=(low,high,y0,y1,grain=.035)=>(x,y,z)=>{
   return new T.Color(low).lerp(new T.Color(high),t).multiplyScalar(g);
 };
 
-function figure(id,title,look) {
+function figure(id,title,look,tier=0) {
   const m=make(title,{shortColour:true});
   const root=m.group(id);                                  // 0
   const hips=m.group('hips',[0,.87,0],root);               // 1
@@ -77,8 +77,9 @@ function figure(id,title,look) {
 
   // Head.
   add(head,tube(.058,.064,12),[0,-.045,-.004],[1,.12,.96],skin);
-  add(head,HEAD,[0,.082,.012],[.206,.238,.222],skin);
-  add(head,HEAD,[0,.022,.034],[.172,.13,.17],skin);                               // jaw
+  const headGeo=tier>1?ball(20,15):HEAD;
+  add(head,headGeo,[0,.082,.012],[.206,.238,.222],skin);
+  add(head,headGeo,[0,.022,.034],[.172,.13,.17],skin);                               // jaw
   add(head,BALL,[0,.12,.092],[.17,.05,.07],skin);                                 // brow
   add(head,tube(.011,.021,8),[0,.066,.124],[1,.075,.9],skin,{rx:-.3});            // nose
   add(head,SMALL,[0,.033,.133],[.052,.03,.032],skin);
@@ -93,6 +94,40 @@ function figure(id,title,look) {
   add(head,block,[0,-.008,.116],[.054,.0075,.012],C.lip);
   add(head,BALL,[0,-.02,.107],[.05,.014,.022],look.lower);
   look.head(add,head);
+  if(tier>0){
+    // Original dockhand workwear: add readable construction and fastening
+    // details to the same moving rigid nodes. No rig, clip, actor marks,
+    // identity, facial palette or collision changes.
+    for(const [,side] of sides){
+      const k=side<0?'R':'L';
+      add(hips,block,[side*.112,.19,.129],[.084,.092,.024],0x786047,{rz:-side*.12});
+      add(hips,block,[side*.112,.236,.143],[.09,.021,.018],0xa3865e,{rz:-side*.12});
+      add(hips,block,[side*.097,.385,.142],[.038,.052,.012],0x5d6868);
+      add(leg[k],block,[0,-.285,.077],[.079,.13,.019],0x576570);
+      add(leg[k],block,[0,-.75,.079],[.074,.037,.016],0x798276);
+      add(fore[k],block,[0,-.13,.048],[.072,.048,.015],0x8a6137);
+      add(head,block,[side*.086,.139,.105],[.048,.027,.032],0xc99333,{rz:-side*.18});
+    }
+    add(hips,block,[0,.22,-.254],[.198,.065,.013],0x3e493f);
+    add(head,block,[0,.15,.142],[.064,.012,.011],0x6c5736);
+    if(tier>1){
+      // Sewn hems, segmented pack straps, small relief buckles and cloth
+      // folds; smoother head loft keeps the identical original face shape.
+      for(const [,side] of sides){
+        const k=side<0?'R':'L';
+        for(let j=0;j<4;j++)add(hips,block,[side*.103,.295+j*.03,.148],[.056,.008,.009],j%2?0xb8a478:0x615646);
+        for(const y of [.11,.15,.19])add(hips,block,[side*.12,y,.146],[.045,.008,.009],0xc4a779,{rz:-side*.1});
+        for(let j=0;j<3;j++)add(leg[k],block,[0,-.28+j*.027,.087],[.066,.007,.009],0x383f42);
+        add(upper[k],block,[0,-.095,.058],[.082,.026,.014],0xc2a073);
+        add(fore[k],block,[0,-.224,.043],[.067,.02,.009],0xb39c75);
+        add(head,SMALL,[side*.045,.075,.116],[.034,.013,.013],0x9c6e53);
+        // Shallow cap strap, seam blocks and visible metal buckle.
+        add(head,block,[side*.088,.16,.104],[.024,.012,.032],0x8c622a,{rz:side*.1});
+      }
+      for(const x of [-.075,0,.075])add(hips,block,[x,.285,-.25],[.025,.19,.018],0xa89362);
+      for(const y of [.19,.235,.28,.325])add(hips,block,[.012,y,.137],[.025,.011,.009],0x493a28,{rz:.04});
+    }
+  }
 
   const rest=(n,y)=>[[0,y,0],[0,y+n,0],[0,y,0]];
   const tilt=(z)=>[[0,0,z],[0,0,z*1.25],[0,0,z]];
@@ -194,10 +229,11 @@ const vendor={coat:0x7d4a55,coatLow:0x58343d,collar:0xd8c9a6,seam:0x40262c,strap
     add(head,SMALL,[.07,.19,-.09],[.09,.1,.09],0x2f8f8a);
   }};
 
-const out=(path,bytes)=>writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);
+const out=(path,bytes)=>{if(process.argv.includes('--quality-variants')===/dockhand-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);};
 out('characters/valech-command.glb',figure('valech-command','Commander Edrin Valech, shipboard',valech));
 out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
 out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('characters/dockhand-'+label+'.glb',figure('dockhand','Dockhand',dockhand,tier));
 out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));
 
 // Regional civilian on the established rig, not a named story character.
