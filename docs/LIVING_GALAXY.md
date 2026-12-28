@@ -28,9 +28,14 @@ Left alone because others hold them: the prologue and Malek (#192), the Valech m
 - "Galactic Convergence" in the directive is described as the *introductory* campaign, with the opening duel. `docs/GALACTIC_CAMPAIGNS.md` reserves The Convergence for the sixth, final campaign and gates it. The work here is on the opening Veyra arc; the final campaign is untouched.
 - The directive's four to six agents replaces the usual limit of three for this work.
 
-## Known before this work
+## Zenith coverage
 
-`node-surface-play` and `node-civilian-depth` fail on main `eaf475e` (checked in a clean worktree). #187 is about them.
+Techniques and named gear are live on the station's character and gear screens. Companions, orbital battles and Water Under Seal are listed as native exceptions with reasons in `js/zenith-hub.js`. Nothing writes to a normal save from the sandbox.
+
+## Watch when merging
+
+- #197 rebuilds part of Kharuun: Water Under Seal ends 5 m west and 4 m south of `SITES.well`.
+- #187, #188, #191, #192 and #199 also change `js/main.js`; the change here is two lines (`missions.away()`) and the two update calls.
 
 ## Status
 
@@ -42,3 +47,5 @@ Left alone because others hold them: the prologue and Malek (#192), the Valech m
 | Orbital battles | merged; node and browser tests pass |
 | District identities | merged; layout unchanged, at most +4 draws and +6% triangles; Court and Foundry still dark at dusk |
 | Contested districts, new ground enemies | in progress in agent worktrees |
+
+Next: integrate contested districts, new ground enemies, street-level visuals and the opening arc's second chapter from their worktrees; then an independent review and the broad checks.
