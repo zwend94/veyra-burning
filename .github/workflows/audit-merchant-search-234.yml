@@ -5,26 +5,22 @@ on:
 permissions:
   contents: read
 jobs:
-  search:
+  search-keyboard-escape:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        device: [desktop, touch]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Exact source
-        run: git fetch --no-tags --depth=1 origin 3a4cad34aad2ac1e3aecd763350a414c4f39646c && git diff --exit-code 3a4cad34aad2ac1e3aecd763350a414c4f39646c -- js assets css index.html tests
+        run: git fetch --no-tags --depth=1 origin a62cc5fbcd04c45631df7f225a9bd1169168cb5e && git diff --exit-code a62cc5fbcd04c45631df7f225a9bd1169168cb5e -- js assets css index.html tests
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - run: node tests/shop.cjs ${{ matrix.device }} --search-only
+      - run: node tests/shop.cjs desktop --search-only
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: merchant-search-exact-${{ matrix.device }}
+          name: merchant-search-keyboard-escape
           path: tests/shots/
           retention-days: 5

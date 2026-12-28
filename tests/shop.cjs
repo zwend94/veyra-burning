@@ -61,7 +61,7 @@ require('./lib.cjs').run(async p => {
     await key('do-buy');const a=await state();p.ok(a.medkit===beforeSearch.medkit+2&&a.cr<beforeSearch.cr,'filtered purchase buys selected two only');
     await key('tab-sell');await edit('MEDKIT');await key('row-medkit');await key('do-sell');const b=await state();p.ok(b.medkit===a.medkit-1&&b.cr>a.cr,'filtered sell uses exact selected item');
     await key('tab-back');await edit('medkit');await key('row-b0');await key('do-back');const c=await state();p.ok(c.medkit===a.medkit&&c.cr===a.cr,'filtered buyback uses exact entry/index');
-    await shut();p.ok(await p.evaluate(()=>!VB.G.frozen),'physical input restored after modal closes');return;
+    await press(search);await p.keyboard.press('Escape');await run(.2);p.ok(await p.evaluate(()=>!VB.G.frozen&&!document.querySelector('.sheeted.shop')),'Escape from focused search closes modal and restores physical input');return;
   }
   // Original long route starts from unfiltered first quantity.
   await key('shop-clear');await key('row-bitterleaf');
