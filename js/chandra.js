@@ -1,3 +1,4 @@
+import {placeAssets} from './asset-places.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {paintChandraHighlands as orbitalPaint} from './chandra-orbital-art.js';
 import { createLocalGlobe } from './celestial-view.js';
@@ -20,7 +21,8 @@ const center=V3(...CENTER),root=zoneRoot(ZONE);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>Math.hypot(x,z)<=LIMIT&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
-let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,token=0,leases=[];
+let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,token=0,leases=[];
+export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},{id:'command-console',at:[-438,-171],range:82},{id:'cargo-crate',at:[-468,-147],range:75}];
 function claim(){claimGround(G.flags,owner.planet,owner.id,'civic-carriage');}
 function mountCarriage(){
   if(carriage||groundRecord(G.flags,ZONE,owner.id)?.type!=='civic-carriage')return;
@@ -54,7 +56,7 @@ function syncCivicAssets(cam){
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
-  removeFloor=setFloor(ZONE,height);campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:WILD_PROP_ROWS,ground:height});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
@@ -69,13 +71,13 @@ function load(){
   }).catch(()=>{});
 }
 function unload(){
-  token++;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
+  token++;wildProps?.dispose();wildProps=null;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
   board?.remove();recall?.remove();board=recall=null;
   if(carriage)removeVehicle(carriage);carriage=null;
   campaign?.dispose();campaign=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
 }
 function update(dt,cam){
-  if(!scene)return;scene.update(cam);syncCivicAssets(cam);campaign?.update(dt);
+  if(!scene)return;scene.update(cam);syncCivicAssets(cam);wildProps?.update(dt,cam);campaign?.update(dt);
   if(carriage&&!G.vehicles.includes(carriage)){board?.remove();recall?.remove();carriage=board=recall=null;}
   mountCarriage();
   if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
