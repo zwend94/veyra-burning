@@ -61,13 +61,34 @@ require('./lib.cjs').run(async p => {
     return out;
   });
   p.ok(!loop.length, 'gear always sells for less than it costs ' + loop.slice(0, 3));
-  for (const [v, drift] of [[100, 0], [100, -0.4], [100, 0.4], [-100, 0]]) {
+  for (const [v, drift] of [[100, 0], [100, -0.4], [100, 0.4], [-49, 0]]) {
     await p.evaluate(([v, drift]) => { const G = VB.G; G.rpg.standing.traders = v; G.cargo = {}; G.flags.drift = {}; for (const g of ['saltroot', 'coolant', 'lumen', 'medgel']) G.flags.drift['ngozi' + g] = drift; G.credits = 5000; }, [v, drift]);
-    await talk('canopy', 'ngozi'); await pick('Browse wares');
+    await talk('glass', 'ngozi'); await pick('Browse wares');
     for (const g of ['saltroot', 'coolant', 'lumen', 'medgel']) { await press('tab-buy'); await press('row-' + g); await press('do-buy'); await press('tab-sell'); await press('row-c' + g); await press('do-sell'); }
     const after = await state(); await shut();
     p.ok(after.credits < 5000 && !Object.values(after.cargo).some(n => n), `buying and selling back at standing ${v}, drift ${drift} lost ${Math.round(5000 - after.credits)} cr`);
   }
+  // -100 is deliberately denied by this nonessential trader. Retain the
+  // extreme-standing anti-arbitrage check above (-49 is the last legal
+  // integer); here prove both UI operations and the transaction functions
+  // refuse every attempted trade without moving stock, money or prices.
+  await p.evaluate(() => { const G=VB.G;G.rpg.standing.traders=-100;G.cargo={saltroot:1,coolant:1,lumen:1,medgel:1};G.flags.drift={};G.credits=5000; });
+  await talk('glass','ngozi');await pick('Browse wares');
+  const hostileState=()=>p.evaluate(()=>JSON.stringify({credits:VB.G.credits,cargo:VB.G.cargo,drift:VB.G.flags.drift,econ:VB.G.flags.econ,merch:VB.G.flags.merch}));
+  const hostileBefore=await hostileState();
+  for(const g of ['saltroot','coolant','lumen','medgel']){
+    await press('tab-buy');await press('row-'+g);
+    const buy=await p.locator('.sheeted [data-k="do-buy"]').getAttribute('aria-disabled');
+    p.ok(buy==='true'&&/call an enemy/i.test(await p.locator('.sheeted .why').first().textContent()),'hostile trader explicitly refuses buying '+g);
+    await p.focus('.sheeted [data-k="do-buy"]');await p.keyboard.press('Enter');await settle();
+    await press('tab-sell');await press('row-c'+g);
+    const sell=await p.locator('.sheeted [data-k="do-sell"]').getAttribute('aria-disabled');
+    p.ok(sell==='true'&&/call an enemy/i.test(await p.locator('.sheeted .why').first().textContent()),'hostile trader explicitly refuses selling '+g);
+    await p.focus('.sheeted [data-k="do-sell"]');await p.keyboard.press('Enter');await settle();
+    const rejected=await p.evaluate(async g=>{const C=await import('/js/commerce.js');return [C.buy('ngozi',g),C.sell('ngozi',{cargo:g})].every(r=>r.ok===false&&/call an enemy/i.test(r.why));},g);
+    p.ok(rejected&&await hostileState()===hostileBefore,'hostile direct/keyboard trade leaves prices and holdings untouched: '+g);
+  }
+  await shut();
   await p.evaluate(() => { const G = VB.G; for (const f of R.FACTIONS) G.rpg.standing[f] = 0; G.flags.drift = {}; G.cargo = {}; G.credits = 5000; });
 
   // ---- prices follow standing

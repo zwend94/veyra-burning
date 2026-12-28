@@ -12,6 +12,10 @@ Source baseline exact hosted artifact [52405081105 / shard 4](https://github.com
 - Exact Iron Meridian artifact: both desktop attempts were terminated by runner at 170 seconds during the first approach evaluation; phone passed actual four-generator ordinary docking, intact mission, save/Continue and successful return. Timeout source remains under review; no gate, timer or assertion changed.
 
 
+### Economy baseline investigation
+
+Exact #254 hosted [52380520676](https://github.com/zwend94/veyra-burning/actions/runs/52380520676) failed both economy attempts when the test tried clicking a disabled Buy button at -100 Traders standing. Commerce, shop and economy test source are identical to the current main across that interval. Nonessential Ngozi intentionally refuses trade at <=-50; the previously tested three positive-standing price loops passed. Preserve extreme-standing anti-arbitrage and actual legal buy/sell losses at -49, then test every commodity's hostile disabled reason, rejected keyboard/API buy/sell and exact money/cargo/drift/merchant state retention. Deterministic `commerce.mjs` passed all new and previous checks combined with corvette lockers; browser fixture not yet executed, no claim of clean hosted acceptance. Separate `shop` / `shop-touch` failures reached Glass Market by taxi but failed to reach Cassius; actual authored district graph has reachable approach nodes and clear interaction ground. Exact player-route diagnosis still needed, no speculative relocation.
+
 ### Combined source checkpoint (integration rehearsal)
 
 - Exact combined tree `0a5f8030327ca9eb4731089601248e903c269a72` includes the five worker PRs #268/#269/#270/#271/#272 plus #274. 15/15 selected Tier 1 checks passed, including syntax, commerce, saves, Kharuun state/reach/frontier, asset library/places/index, campaign persistence, territory, Convergence, Habes/Habes court, Elyndra. CI path planner and doc links passed (12 changed documents, 24 references). Selectors and model collision tests preserved both sides. Source acceptance and integration acceptance are distinct; no main merge.
