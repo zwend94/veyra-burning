@@ -1,0 +1,33 @@
+name: Exact Valech mounted portrait evidence
+on:
+  push:
+    branches: [audit/valech-mounted-portrait]
+concurrency:
+  group: valech-mounted-portrait
+  cancel-in-progress: true
+jobs:
+  portrait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: git diff --exit-code 55b1a6a5cc7704884321b0781411c986339a6a63 -- js assets css index.html tests
+      - run: npm install --no-save playwright@1.55.1 && npx playwright install --with-deps chromium
+      - name: Actual opening and closing model and visual proof
+        run: |
+          node tests/opening-visual.cjs ${{ matrix.device }}
+          node tests/closing-visual.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: valech-actual-${{ matrix.device }}
+          path: tests/shots/*.png
