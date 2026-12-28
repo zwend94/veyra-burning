@@ -168,6 +168,18 @@ export function specialisation() {
 }
 const cap1 = s => s[0].toUpperCase() + s.slice(1);
 export const hasSpec = t => treePoints(t) >= SPECIALIST;
+// What a specialisation lets the hero do, beyond numbers. js/signatures.js plays these; the character screen explains them.
+const TECHNIQUES = [
+  ['cadence', 'Cadence', 'blade', 'Land cuts without pause to build five beats, then land a heavy cut to strike everything around you.'],
+  ['redline', 'Red Line', 'gunhand', 'Keep the gun hot for harder hits, and overheat just after a hit to stagger whoever is close.'],
+  ['afterring', 'Afterring', 'hush', 'Cast a power, then strike or shoot someone it left ringing to set them off and win back focus.'],
+];
+export function techniques() {
+  const list = TECHNIQUES.filter(t => treePoints(t[2]) >= SPECIALIST).map(([id, name, tree, how]) => ({ id, name, how, tier: treePoints(tree) >= MASTER ? 2 : 1 }));
+  const sp = specialisation();
+  if (sp.hybrid) list.push({ id: 'exchange', name: 'Exchange', how: 'Change between blade, gun and Hush within three seconds: each change makes the next blow harder, and repeating one starts over.', tier: sp.tier === 2 ? 2 : 1 });
+  return list;
+}
 // the level at which hazard (hz) and elite (el) work open on the job board
 export const TIER_LEVEL = { hz: 6, el: 12 };
 export const UNLOCKS = [[6, 'Hazard work on the job board; faction rank three'], [12, 'Elite work on the job board; faction rank four']];
@@ -180,6 +192,16 @@ const KIND_OF = new Set(SLOTS.map(s => s.replace(/\d$/, '')));
 export const itemQuality = it => QUALITIES.includes(it?.quality) ? it.quality : ITEMS[it?.id]?.quality || 'standard';
 export const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const I = (id, slot, rarity, name, fx, desc) => ({ id, slot, name, rarity, fx, desc });
+// Named pieces that change what the hero does, not only what the numbers say. Never rolled; see grantSignature and the recipes.
+const SIG = (id, slot, name, fx, desc, signature) => ({ ...I(id, slot, 4, name, fx, desc), drop: false, value: 500, signature });
+export const SIGNATURE_ITEMS = [
+  SIG('tolling_key', 'blade', 'Tolling Keystone', { deflectWindow: .02 }, 'Send it back and it stays sent.', 'A turned bolt leaves whoever it hits ringing. Hit them again to set it off.'),
+  SIG('rebate_grip', 'grip', 'Rebate Grip', { chainDmg: .08 }, 'Money back on a clean finish.', 'After a finisher, your next heavy cut within five seconds charges almost at once.'),
+  SIG('auger_lens', 'gun', 'Auger Lens', { heatCool: .1 }, 'Looks at one thing until it gives way.', 'The third shot in a row on one shield trooper breaks the plate.'),
+  SIG('turnstile_coat', 'coat', 'Turnstile Coat', { hpMax: 8, dashCooldown: -.05 }, 'Goes through people. Apologises after.', 'Dashing through an enemy staggers them.'),
+  SIG('tally_visor', 'visor', 'Tally Visor', { gunSpread: -.08 }, 'Counts, so you do not have to.', 'When only one of a group is still standing, it is marked.'),
+  SIG('margin_token', 'charm', 'Thin Margin Token', { hpMax: 8 }, 'Pays out when you are nearly out.', 'A kill made under 30% health gives a small ward for five seconds.'),
+];
 export const ITEMS = Object.fromEntries([
   I('plain_key', 'blade', 0, 'Quarry Keystone', { bladeDmg: .05 }, 'A dull stone that holds the ribbon taut. No complaints.'),
   I('heavy_key', 'blade', 1, 'Ballast Keystone', { bladeDmg: .25, heavyCharge: .25, lungeRange: -1 }, 'Slow to draw back. Ends discussions.'),
@@ -212,6 +234,7 @@ export const ITEMS = Object.fromEntries([
   I('seeker_mod', 'ship', 2, 'Silencer Seeker', { lockTime: -.3, missileDmg: .15 }, 'It was built to hunt. It is not fussy what.'),
   I('choir_mod', 'ship', 4, 'Choir Drive', { skipCharge: -.4, boostTime: .3, shipRegen: .3 }, 'Hums in four parts while it spools.'),
   ...GEAR,
+  ...SIGNATURE_ITEMS,
 ].map(i => [i.id, i]));
 
 const REGIONAL_DROPS=new Map();
@@ -531,6 +554,8 @@ export const RECIPES = Object.fromEntries([
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
   ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
+  { ...R('sig_tolling', 'Tune a tolling stone', 'odessa', { lumen: 6, ore: 2 }, 700, { item: 'tolling_key' }, 'Odessa strikes it, waits, and strikes it again.'), req: { level: 8 } },
+  { ...R('sig_auger', 'Grind an auger lens', 'quill', { lumen: 5, plating: 2 }, 700, { item: 'auger_lens' }, 'Quill grinds it and does not look up.'), req: { level: 10 } },
   R('up_shield', 'Rework the shield', 'odessa', { plating: 5, coolant: 3 }, 500, { upgrade: 'shield' }, 'One shield tier.'),
   R('up_engine', 'Rebore the engines', 'odessa', { ore: 5, coolant: 4 }, 600, { upgrade: 'engine' }, 'One engine tier.'),
   R('up_pack', 'Refill the boost pack', 'quill', { scrap: 4, coolant: 3 }, 300, { upgrade: 'pack' }, 'One boost pack tier.'),
@@ -548,6 +573,7 @@ export function canCraft(id, mul = 1) {
   const short = Object.entries(r.needs).find(([k, n]) => (G.cargo[k] || 0) < n);
   if (short) return no(`Needs ${short[1]} ${MATERIALS[short[0]].toLowerCase()}`);
   if (G.credits < craftCost(id, mul)) return no('Not enough credits');
+  if (ITEMS[r.gives.item]?.signature && ownsGear(r.gives.item)) return no('You already have one');
   if (r.gives.upgrade && G.upgrades[r.gives.upgrade] >= 3) return no('Nothing better exists');
   if ((r.gives.item || r.gives.roll) && packRoom() < 1) return no('Pack full');
   if (r.gives.bag && itemFits(r.gives.bag[0]) < r.gives.bag[1]) return no('Pack full');
@@ -650,6 +676,27 @@ function find1(row, random, mul = 1) {
   return addItem(id, 1) ? B.DEFS[id].name : full('Pack full');
 }
 const join = (...l) => l.filter(Boolean).join(', ');
+// ---------------------------------------------------------------- signature pieces
+export function signatureState() {
+  const f = G.flags || (G.flags = {});
+  let o = f.signatures; if (!o || typeof o !== 'object' || Array.isArray(o)) o = f.signatures = {};
+  if (!Number.isInteger(o.n) || o.n < 0) o.n = 0;
+  if (!o.seen || typeof o.seen !== 'object' || Array.isArray(o.seen)) o.seen = {};
+  return o;
+}
+// worn, carried, or put away in the locker or at home
+export const ownsGear = id => rpgState().inventory.some(i => i.id === id) || [G.flags?.locker, G.flags?.homes].some(b => Array.isArray(b?.gear) && b.gear.some(g => g?.id === id));
+const SIG_KILL = { silencer: .35, officer: .05, bulwark: .03, marksman: .03, baton: .03 };
+const SIG_JOB = kind => (kind.startsWith('el_') ? .25 : kind.startsWith('hz_') ? .1 : 0);
+// A second stream, seeded from a saved count, so the game's own rolls come out as they always did
+function grantSignature(chance) {
+  if (!(chance > 0)) return '';
+  const o = signatureState(), r = rng((Math.imul(++o.n, 0x9E3779B1) ^ (rpgState().xp | 0) ^ 0x5169) >>> 0);
+  if (r() >= chance) return '';
+  const left = SIGNATURE_ITEMS.filter(i => !ownsGear(i.id)); if (!left.length) return '';
+  return give(left[Math.floor(r() * left.length)].id)?.name || '';
+}
+
 // Salvage from an enemy the hero destroyed. Returns a short list of what was picked up, or ''.
 export function lootKill(e, random = Math.random) {
   const d = DROPS[e.kind === 'sub' ? 'sub' : e.type]; if (!d) return '';
@@ -657,7 +704,7 @@ export function lootKill(e, random = Math.random) {
   const n = (Math.floor(expect) + (random() < expect % 1)) * many, mats = n ? { [kinds[Math.floor(random() * kinds.length)]]: n } : {};
   let slot = null;
   if (random() < gear * mul) { const s = gearSlots(); slot = e.kind === 'sub' || SHIPS.includes(e.type) ? 'ship' : s[Math.floor(random() * s.length)]; }
-  return join(collect(mats, slot, tier, random), find1(FINDS[e.kind === 'sub' ? 'sub' : e.type], random, stat('lootMul', 1)));
+  return join(collect(mats, slot, tier, random), find1(FINDS[e.kind === 'sub' ? 'sub' : e.type], random, stat('lootMul', 1)), grantSignature(SIG_KILL[e.type]));
 }
 // Pay in kind for a finished job or chapter. Chapters always bring a piece of gear.
 export function lootJob(kind, random = Math.random) {
@@ -666,7 +713,7 @@ export function lootJob(kind, random = Math.random) {
   const sure = kind === 'chapter' || kind === 'hush', s = [...gearSlots(), 'ship'];
   const origin=G.zone==='city'||G.zone==='space'?'veyra':String(G.zone).replace(/-orbit$/,'');
   const got = collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random,sure?null:{origin,activity:'job',level:rpgState().level,flags:G.flags});
-  return join(got, find1(JOBFINDS[kind], random, sure ? 1 : mul));
+  return join(got, find1(JOBFINDS[kind], random, sure ? 1 : mul), grantSignature(SIG_JOB(String(kind))));
 }
 
 // ---------------------------------------------------------------- vendors
