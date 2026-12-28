@@ -53,7 +53,14 @@ P.hit = (dmg, own, dir) => {
   if (dir) { a.copy(dir).negate().applyQuaternion(q1.copy(cam.quaternion).invert()); ang = Math.atan2(a.x, -a.z); }
   ui.damage(ang); shake.v = Math.min(1, shake.v + .18);
   if (G.mode === 'fly') { const v = G.veh; if (v.shield > 0) { v.shield -= dmg; audio.sfx('shield'); if (v.shield < 0) { v.hull += v.shield; v.shield = 0; } } else { v.hull -= dmg; audio.sfx('hurt'); } if (v.hull <= 0) die(true); }
-  else { P.hp -= dmg; audio.sfx('hurt'); if (!G.prologueActive) emit('hurt', { dmg, own }); if (P.hp <= 0) die(false); }
+  else {
+    // The historical duel ends in a witnessed defeat, not a death/retry.
+    // Only the authored Malek actor can impose this floor; falls, pirates,
+    // other checkpoints and every present-day opponent retain normal damage.
+    const memoryDefeat = G.prologueActive && G.flags.prologue === 'duel' && own?.prologue === true && own.act1Role === 'memoryMalek';
+    P.hp = memoryDefeat ? Math.min(P.hp, Math.max(P.maxHp*.34, P.hp-dmg)) : P.hp-dmg;
+    audio.sfx('hurt'); if (!G.prologueActive) emit('hurt', { dmg, own }); if (P.hp <= 0) die(false);
+  }
 };
 // Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
 export function refreshEquipmentAppearance(){

@@ -1,4 +1,6 @@
-import { paintChandra as orbitalPaint } from './planet-art.js';
+import {placeAssets} from './asset-places.js';
+import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
+import {paintChandraHighlands as orbitalPaint} from './chandra-orbital-art.js';
 import { createLocalGlobe } from './celestial-view.js';
 // Content registration only. Chandra uses the existing travel, map, player,
 // commerce, recovery and save interfaces. No engine or combat forks.
@@ -19,7 +21,8 @@ const center=V3(...CENTER),root=zoneRoot(ZONE);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>Math.hypot(x,z)<=LIMIT&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
-let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,token=0,leases=[];
+let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,token=0,leases=[];
+export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},{id:'command-console',at:[-438,-171],range:82},{id:'cargo-crate',at:[-468,-147],range:75}];
 function claim(){claimGround(G.flags,owner.planet,owner.id,'civic-carriage');}
 function mountCarriage(){
   if(carriage||groundRecord(G.flags,ZONE,owner.id)?.type!=='civic-carriage')return;
@@ -53,7 +56,7 @@ function syncCivicAssets(cam){
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
-  removeFloor=setFloor(ZONE,height);campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:WILD_PROP_ROWS,ground:height});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
@@ -68,18 +71,18 @@ function load(){
   }).catch(()=>{});
 }
 function unload(){
-  token++;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
+  token++;wildProps?.dispose();wildProps=null;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
   board?.remove();recall?.remove();board=recall=null;
   if(carriage)removeVehicle(carriage);carriage=null;
   campaign?.dispose();campaign=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
 }
 function update(dt,cam){
-  if(!scene)return;scene.update(cam);syncCivicAssets(cam);campaign?.update(dt);
+  if(!scene)return;scene.update(cam);syncCivicAssets(cam);wildProps?.update(dt,cam);campaign?.update(dt);
   if(carriage&&!G.vehicles.includes(carriage)){board?.remove();recall?.remove();carriage=board=recall=null;}
   mountCarriage();
   if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
 }
-const chart=()=>({places:CHART.map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS]}});
+const chart=()=>({places:CHART.map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS]}});
 const CIVIC_NODES=[[0,0,100],[0,0,84],[0,0,64],[0,0,12],[-90,0,12],[-90,0,84],[90,0,12],[90,0,84],[-40,0,84],[40,0,84],[-125,0,12],[-142,0,12],[-142,0,-7],[-142,0,-24]];
 function regions(){
   const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival)},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5,10],[4,8],[3,7],[6,9],[5,1],[1,7],[4,11],[10,12],[11,13],[12]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
@@ -88,11 +91,11 @@ function regions(){
   return [pl,...nearby];
 }
 const paint=orbitalPaint;
-function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.45,.79,.76],dusk:[.94,.54,.31],glow:[.76,1.05,.9]});}
+function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67]});}
 registerPlanet({
   id:ZONE,name:'Chandra',zone:ZONE,orbit:ORBIT,top:TOP,terrain:height,landable:(x,z)=>!waterAt(x,z),fence(p){fence(p);if(G.mode==='foot'&&waterAt(p.x,p.z)){const q=point(SITES.shore);p.copy(q);}},localSky:true,flightHandles:false,
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),
-  body:{x:center.x,z:center.z,r:RADIUS,color:'rgba(105,170,158,.42)'},celestial:{position:center,radius:RADIUS,air:[.45,.79,.76],dusk:[.94,.54,.31],glow:[.76,1.05,.9],paint},
+  body:{x:center.x,z:center.z,r:RADIUS,color:'rgba(147,106,184,.42)'},celestial:{position:center,radius:RADIUS,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67],paint},
   blurb:'A republic of records, public gardens and negotiated obligations.',
   load,unload,regions,chart,campaign:{update,objective:()=>campaign?.objective(),marker:()=>campaign?.marker()},relight:(env,lights,s)=>scene?.light(env,lights,s)??1,
   arrive({v,e,changeZone,banner}){changeZone(ZONE);v.pos.set(0,TOP-250,450);e.x=-.4;G.last=CAPITAL;G.lastZone=ZONE;banner('Chandra','Votive Capital, on the bank of Commonwater');},

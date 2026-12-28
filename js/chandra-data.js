@@ -1,3 +1,4 @@
+import {WILD_ROAD,WILD_SPURS,WILD_PLAZAS,WILD_CHART,wildHeight} from './chandra-wilds-data.js';
 // Chandra: civic institutions, not a franchise analogue. Metres, x east, z south.
 export const ZONE='chandra', ORBIT='chandra-orbit', TOP=1050, RADIUS=3300;
 export const CENTER=[-30000,3800,18000], LIMIT=600;
@@ -44,7 +45,7 @@ export const CIVIC_ASSETS=[
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
 export function roadDist(x,z){
-  let best=Infinity;for(const line of REGIONAL_ROADS)for(let i=1;i<line.length;i++){
+  let best=Infinity;for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS])for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
     best=Math.min(best,Math.hypot(x-a-dx*t,z-b-dz*t));
   }return best;
@@ -59,6 +60,9 @@ export function height(x,z) {
   for(const p of REMOTE)h*=ease((Math.hypot(x-p.x,z-p.z)-53)/55);
   // The town road cut blends gradual terrain across a 30m shoulder.
   if(roadDist(x,z)<30)h*=.58+.42*ease((roadDist(x,z)-8)/22);
+  // Preserve existing civic and low-land topography. Only the far western uplands
+  // gain new terrain and a new graded road.
+  if(x< -340&&z<145)h=wildHeight(x,z,h,roadDist(x,z));
   // Raise the visible outer lake rim to the dry shore before the water
   // polygon ends. This avoids the original dropped cylinder edge.
   const waterRadius=Math.hypot(x-315,z-45);
@@ -86,6 +90,7 @@ export const CHART=[
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
  ['chandra-lakecrest-market','Lakecrest public market','Passenger provisions and publicly listed goods.',SITES.lakecrestMarket],
   ...REMOTE.map(p=>[p.id,p.name,p.blurb,p.spawn]),
+  ...WILD_CHART,
 ];
 // Idempotent optional local state; preserves shared ground records and unknown future keys.
 export function state(flags){
