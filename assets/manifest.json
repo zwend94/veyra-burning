@@ -423,7 +423,7 @@
       "source": "tools/build-cast-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
       "bytes": 135220,
-      "sha256": "85aebe7f4d123e44fca2956b4e937c8d7d6255202afdc6d6fa9aa6b74b9bcdea",
+      "sha256": "2f9a1fd777550a878e9578efc87d068c1c08067b2553bc6fd64e81fdbb627c77",
       "triangles": 4212,
       "draws": 9,
       "dimensionsM": [
@@ -5128,7 +5128,7 @@
       "source": "tools/build-valech-hero.mjs",
       "sourceUrl": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
       "bytes": 564816,
-      "sha256": "8093adedf65b2172b00d2f5e067ae7f2507bc5143ac0614bed8772aa05419fd3",
+      "sha256": "c20dd67a08ea430679708535fe41de3acbf6806f193badf01fb3a16b83d89c40",
       "triangles": 25784,
       "draws": 6,
       "bones": 54,

@@ -193,10 +193,10 @@ const PORTRAIT = Object.freeze({
 });
 function captainLights(bridge) {
   const coarse = globalThis.matchMedia?.('(pointer:coarse)').matches;
-  const key = new THREE.SpotLight(0xffd2a6, 0, 7, .42, .75, 2);
+  const key = new THREE.SpotLight(0xffe6d6, 0, 7, .42, .75, 2);
   key.position.set(-2.45, 2.75, -1.35); key.target.position.set(-.82, 1.45, -2.27);
   if (!coarse) { key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = .6; key.shadow.camera.far = 5; key.shadow.bias = -.0002; key.shadow.normalBias = .014; key.shadow.radius = 3; }
-  const rim = new THREE.SpotLight(0x8fd4f2, 0, 6, .5, .8, 2);
+  const rim = new THREE.SpotLight(0xd9ccf6, 0, 6, .5, .8, 2);
   rim.position.set(.25, 2.6, -3.75); rim.target.position.set(-.82, 1.5, -2.27);
   const eye = new THREE.PointLight(0xfff1e0, 0, 2.2, 2);
   eye.position.set(-.45, 1.66, -1.55);
@@ -256,7 +256,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   const rim = new THREE.PointLight(0x98d6e1, 9, 7, 2);
   rim.position.set(-1.9, 2.02, -3.7); bridge.add(rim);
   const consoleFill=new THREE.PointLight(0x55d9d7,5,4,2);consoleFill.position.set(0,1.7,-4.4);bridge.add(consoleFill);
-  const vale = makePerson({ species: 'crested', skin: 0x9b6b46, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
+  const vale = makePerson({ species: 'crested', skin: 0x97919f, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
     coat: 0x20373b, coat2: 0x7d8b79, trousers: 0x263238, height: 1.83, build: .94, scarf: 0x857c62, sash: amber });
   vale.name = 'valech'; vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
   // Disposable costume accents on the shared joints, not an extra actor rig.

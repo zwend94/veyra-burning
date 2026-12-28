@@ -127,8 +127,9 @@ function noise(p,size){
   return L(L(L(h(0,0,0),h(1,0,0),u),L(h(0,1,0),h(1,1,0),u),v),L(L(h(0,0,1),h(1,0,1),u),L(h(0,1,1),h(1,1,1),u),v),w);
 }
 const grain=(c,p,size,amount)=>{const g=1+(noise(p,size)-.5)*2*amount;return c.map(x=>x*g);};
-const SKIN=col(0x87603f),SKIN_DEEP=col(0x634330),LIP=col(0x6e3b34),BONE_LOW=col(0x86603c),BONE=col(0xd0a66c);
-const TUNIC=col(0x243540),TUNIC_HIGH=col(0x2d414c),SLEEVE=col(0x44565f),TROUSER=col(0x1e242a),LEATHER=col(0x19120e),SOLE=col(0x0b0a09),
+// Silver-grey skin with a violet cast (the owner's choice).
+const SKIN=col(0x9c97ab),SKIN_DEEP=col(0x6e6486),LIP=col(0x76566f),BONE_LOW=col(0x80706a),BONE=col(0xcdbb98);
+const TUNIC=col(0x253244),TUNIC_HIGH=col(0x2f3f54),SLEEVE=col(0x44565f),TROUSER=col(0x1e242a),LEATHER=col(0x19120e),SOLE=col(0x0b0a09),
   BELT=col(0x1f1712),OCHRE=col(0x956b2f),OCHRE_DARK=col(0x6d4b21),COPPER=col(0xc07c48),DULL=col(0x8d938c),FLAP=col(0x1b272f);
 
 const eyeY=eyeInfo.L.centre.y,faceZ=eyeInfo.L.centre.z;
@@ -145,9 +146,9 @@ function skinColour(i){
   if(lip>.35&&Math.abs(p.y-(eyeY-.072))<.024&&p.z>faceZ-.004&&Math.abs(p.x)<.034)c=mix(c,LIP,(lip-.3)*1.5);
   const lid=rawWeight(i,/^(orbicularis|oculi)/);
   if(lid>.3)c=mix(c,SKIN_DEEP,(lid-.3)*.8);
-  // Pale bone showing through along the heavy brow.
+  // A darker ridge along the heavy brow.
   const brow=1-Math.abs(p.y-(eyeY+.026))/.012;
-  if(brow>0&&Math.abs(p.x)>.008&&Math.abs(p.x)<.062&&p.z>faceZ)c=mix(c,BONE_LOW,brow*.5);
+  if(brow>0&&Math.abs(p.x)>.008&&Math.abs(p.x)<.062&&p.z>faceZ)c=mix(c,SKIN_DEEP,brow*.55);
   return c;
 }
 
@@ -487,7 +488,7 @@ for(const [s] of SIDES){
     const bulge=a<.45?R*.055*(1-(a/.45)**2):0;
     rows.push(Array.from({length:around},(_,k)=>{const b=k/around*Math.PI*2;return v3(Math.sin(a)*Math.cos(b)*R,Math.sin(a)*Math.sin(b)*R,Math.cos(a)*(R+bulge)).add(centre);}));
   }
-  const iris=col(0x4a2812),irisIn=col(0x2a1509),limbal=col(0x140a06),sclera=col(0xb9aa9b),scleraEdge=col(0x8e6e60),pupil=col(0x050303);
+  const iris=col(0xd8961f),irisIn=col(0xa9620c),limbal=col(0x4a2a06),sclera=col(0xb9b3b4),scleraEdge=col(0x8a7688),pupil=col(0x050303);
   const eye=loft(rows,(p,j,i)=>{const a=rings[j];if(a<=.15)return pupil.slice();if(a<.405)return grain(mix(irisIn,iris,(a-.165)/.2),v3(i,j,0),.7,.3);if(a<=.45)return limbal.slice();return mix(sclera,scleraEdge,(a-.55)/.9);},()=>solidWeights('eye.'+s));
   outward(eye,()=>centre);append(eyes,eye);
 }
@@ -541,7 +542,7 @@ solve();
 
 // ---------- assemble, pose, shade ----------
 const materials=[
-  {name:'skin',roughness:.6,metalness:0,mesh:append(append(emptyMesh(),skin),hands)},
+  {name:'skin',roughness:.52,metalness:0,mesh:append(append(emptyMesh(),skin),hands)},
   {name:'cloth',roughness:.84,metalness:0,mesh:[tunic,trousers,fabric].reduce(append,emptyMesh())},
   {name:'leather',roughness:.44,metalness:.05,mesh:leather},
   {name:'metal',roughness:.34,metalness:.82,mesh:metal},
