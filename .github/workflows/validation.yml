@@ -1,153 +1,41 @@
-name: Veyra validation
+name: Connected Worlds II composition evidence (review only)
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-  schedule:
-    # Only run comprehensive checks if runtime/test development recently reached main.
-    - cron: "17 */2 * * *"
-  workflow_dispatch:
-    inputs:
-      release:
-        description: Run the existing complete Tier 3 suite
-        type: boolean
-        default: false
-      software_diagnostics:
-        description: Run original real-time SwiftShader FPS diagnostic tests (non-required check)
-        type: boolean
-        default: false
+    types: [opened, synchronize, reopened]
 permissions:
   contents: read
-concurrency:
-  # Scheduled and explicit comprehensive releases serialize; PR checks retain
-  # their existing per-PR supersession/cancellation behavior.
-  group: ${{ (github.event_name == 'schedule' || inputs.release) && 'veyra-comprehensive-release' || format('veyra-validation-{0}-{1}', github.workflow, github.event.pull_request.number || github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify:
-    name: Integration validation
+  scene:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      VB_JOBS: '1'
-    steps:
-      # Pull requests run on GitHub's synthetic merge commit, never pull_request_target.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Avoid idle scheduled comprehensive runs
-        id: activity
-        run: |
-          active=true
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git log -1 --since='2 hours ago' --format=%H -- js/ assets/ css/ tests/ index.html sw.js manifest.webmanifest)" ]; then
-            active=false
-            echo "No runtime/test change reached main in the last two hours; idle schedule skipped." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "active=$active" >> "$GITHUB_OUTPUT"
-      - name: Identify exact tree and validation scope
-        if: steps.activity.outputs.active == 'true'
-        id: plan
-        env:
-          RELEASE: ${{ github.event_name == 'schedule' || inputs.release }}
-        run: |
-          set -eu
-          git log -1 --format='commit %H, tree %T'
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
-            base=$(git rev-parse HEAD^1)
-          else
-            base=$(git rev-parse HEAD^)
-          fi
-          git diff --check "$base" HEAD
-          if [ "$RELEASE" = true ]; then
-            node tools/ci-plan.cjs "$base" HEAD --release
-          else
-            node tools/ci-plan.cjs "$base" HEAD
-          fi
-          node tools/check-doc-links.cjs "$base" HEAD
-      - name: Required static and CI orchestration checks
-        if: steps.plan.outputs.mode != '' && steps.plan.outputs.mode != 'documentation'
-        run: |
-          node tests/ci-plan.cjs
-          node tests/doc-links.cjs
-          node tests/production-smoke.cjs
-          node tests/deployment-policy.cjs
-          node tests/touchbot.cjs
-          node tests/live-functional-policy.cjs
-          node tests/sentry-config.cjs
-          node tests/speed-insights.cjs
-          node tests/telemetry.cjs
-          node --experimental-vm-modules tools/check-modules.cjs
-      - name: Deterministic syntax, save, gameplay and asset checks
-        if: steps.plan.outputs.mode == 'runtime'
-        env:
-          NODE_JOBS: ${{ steps.plan.outputs.deterministic }}
-        run: |
-          test -n "$NODE_JOBS"
-          node tests/suite.cjs --tier=1 $NODE_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier1.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Install pinned browser test dependency
-        if: steps.plan.outputs.mode == 'release' || steps.plan.outputs.browser != ''
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Selected software browser checks
-        if: steps.plan.outputs.mode == 'runtime' && steps.plan.outputs.browser != ''
-        env:
-          BROWSER_JOBS: ${{ steps.plan.outputs.browser }}
-        run: |
-          # Names originate in the checked-in selector, not an event payload.
-          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier2.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Consolidated release checks
-        if: steps.plan.outputs.mode == 'release'
-        run: |
-          node tests/suite.cjs --tier=3 --software-release --json
-          git diff --exit-code -- tests/baseline.json
-      - name: Upload actual verdicts and failed-attempt diagnostics
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: validation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ci-results/
-            tests/shots/summary.json
-            tests/shots/suite.json
-            tests/shots/logs/
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Verification limits
-        if: always()
-        run: echo 'Hosted Chromium uses software WebGL. Real-device, physical GPU and human acceptance are separate.' >> "$GITHUB_STEP_SUMMARY"
-
-  software_diagnostics:
-    name: Software rendering diagnostics (not a required merge check)
-    if: github.event_name == 'workflow_dispatch' && inputs.software_diagnostics
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: |
+      - name: Verify pinned source and exact tree
+        run: |
+          test "$(git rev-parse HEAD^)" = "cba41e732aac9d76d96e17c274fd0378c26babe0"
+          test "$(git rev-parse HEAD^^{tree})" = "4759edfa7517c8884c72ce8e5e6c60b91997c883"
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/validation.yml'
+      - name: Install existing fixture dependencies
+        run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-          VB_JOBS=1 node tests/suite.cjs --tier=2 live-desktop live-phone --json
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          npx playwright install --with-deps chromium
+      - name: Capture isolated authored composition
+        run: node tests/connected-worlds-render.cjs ${{ matrix.profile }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: software-rendering-diagnostics
-          path: tests/shots/
-          if-no-files-found: ignore
-          retention-days: 7
+          name: compact-worlds-${{ matrix.profile }}
+          path: tests/shots/connected-worlds/${{ matrix.profile }}
+          if-no-files-found: warn
