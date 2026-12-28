@@ -31,13 +31,13 @@ export function northernHeight(x,z,h,road){
 // Preserve the existing approximately 12m central terrain samples, extend
 // only the outer ring to cover the larger traversal boundary.
 export function northernGrid(v){
- const a=Math.abs(v);return Math.sign(v)*(a<=600?a:600+(a-600)*2.8);
+ const a=Math.abs(v);return Math.sign(v)*(a<=600?a:600+(a-600)*3.4);
 }
 
-export const TERRAIN_SEGMENTS=128, TERRAIN_SIZE=1500;
+export const TERRAIN_SEGMENTS=124, TERRAIN_SIZE=1453.125;
 const step=TERRAIN_SIZE/TERRAIN_SEGMENTS,half=TERRAIN_SIZE/2;
 const axis=Array.from({length:TERRAIN_SEGMENTS+1},(_,i)=>northernGrid(i*step-half));
-const rawAxis=v=>Math.sign(v)*(Math.abs(v)<=600?Math.abs(v):600+(Math.abs(v)-600)/2.8);
+const rawAxis=v=>Math.sign(v)*(Math.abs(v)<=600?Math.abs(v):600+(Math.abs(v)-600)/3.4);
 export function gridSurface(x,z,sample){
  const i=Math.max(0,Math.min(TERRAIN_SEGMENTS-1,Math.floor((rawAxis(x)+half)/step)));
  const j=Math.max(0,Math.min(TERRAIN_SEGMENTS-1,Math.floor((rawAxis(z)+half)/step)));

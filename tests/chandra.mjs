@@ -12,6 +12,7 @@ const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
 const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
 const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
+const {makeNorthernRoadMask}=await import('../js/chandra-northern-scene.js');
 const {buildChandraScene}=await import('../js/chandra-scene.js');
 const {createChandraCampaign}=await import('../js/chandra-campaign.js');
 const {ui}=await import('../js/ui.js');
@@ -34,6 +35,14 @@ for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.
 for(const [k,[x,z]] of Object.entries(WILD_SITES)){const y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),"clear western approach "+k);}
 // Sample actual terrain triangles using production raycasting, not the
 // same floor helper twice. New high-country walking never sinks into the mesh.
+const mask=makeNorthernRoadMask(),pixels=mask.image.data;
+for(let i=1;i<NORTHERN_ROAD.length;i++){
+ const [ax,az]=NORTHERN_ROAD[i-1],[bx,bz]=NORTHERN_ROAD[i];
+ for(let j=0;j<=20;j++){
+  const x=ax+(bx-ax)*j/20,z=az+(bz-az)*j/20,ix=Math.floor((x+1030)*512/2060),iz=Math.floor((z+1030)*512/2060);
+  assert.ok(pixels[iz*512+ix]>=135,'continuous trail mask '+x+','+z);
+ }
+}mask.dispose();
 scene.group.updateMatrixWorld(true);
 const groundMesh=scene.group.children[0],ray=new THREE.Raycaster();
 for(let i=1;i<NORTHERN_ROAD.length;i++){

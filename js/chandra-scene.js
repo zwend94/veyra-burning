@@ -1,4 +1,4 @@
-import {northernArchitecture} from './chandra-northern-scene.js';
+import {northernArchitecture,makeNorthernRoadMask} from './chandra-northern-scene.js';
 import {NORTHERN_ROAD,northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
@@ -22,7 +22,7 @@ export function buildChandraScene(){
   // high-precision attributes reduce actual retained surface buffers.
   const nr=geo.attributes.normal.array,normals=new Int16Array(nr.length),colors=new Uint16Array(col.length);
   for(let i=0;i<nr.length;i++){normals[i]=Math.round(nr[i]*32767);colors[i]=Math.round(Math.min(1,col[i])*65535);}
-  geo.setAttribute('normal',new THREE.BufferAttribute(normals,3,true));geo.setAttribute('color',new THREE.BufferAttribute(colors,3,true));const tm=violetTerrainMaterial();privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
+  geo.setAttribute('normal',new THREE.BufferAttribute(normals,3,true));geo.setAttribute('color',new THREE.BufferAttribute(colors,3,true));const roadMask=makeNorthernRoadMask();const tm=violetTerrainMaterial(roadMask);privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
   // The district is a walk-through civic campus. Every frontage has an open doorway.
   // The campus apron and road bed formerly differed by 5 mm, making their overlapping flat surfaces unstable at distance. Keep visual separation below a footstep.
   block(0,0,14,43,.06,120,C.ivory,false);
@@ -312,6 +312,6 @@ export function buildChandraScene(){
     lights.hemi.color.set(0xd9d2e9).lerp(uplandHemi,wild);lights.hemi.groundColor.set(0x746f72).lerp(uplandGround,wild);lights.hemi.intensity=.90+.06*wild;
     scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
   }
-  function dispose(){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();}
+  function dispose(){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
   return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
 }

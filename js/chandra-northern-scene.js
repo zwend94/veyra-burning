@@ -1,16 +1,16 @@
 import {THREE,rng} from './core.js';
 import {height,roadDist} from './chandra-data.js';
-import {NORTHERN_SITES as S,NORTHERN_LIMIT} from './chandra-northern-data.js';
+import {NORTHERN_SITES as S,NORTHERN_LIMIT,NORTHERN_ROAD} from './chandra-northern-data.js';
 // The silhouette is an irregular, asymmetric crown. Two lobes break the
 // geometry at the taller trees; a dark woodland palette and understory
 // texture continue across the terrain between the actual collidable trunks.
-const flat={flat:true},stone=0x4d415e,slate=0x726380,basalt=0x282535;
+const flat={flat:true},stone=0x64536f,slate=0x81708e,basalt=0x40374e;
 export function northernArchitecture(K,boxes){
  const random=rng(42785);
  const block=(x,y,z,w,h,d,c,solid=true)=>{K.box(x,y+h/2,z,w,h,d,c,flat);if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});};
  const crown=(()=>{
-  const v=[],p=[[1.02,.37,0],[0,.53,1.1],[-.84,.31,.12],[.13,.43,-.69]],top=[.11,1,.12],bottom=[-.13,.03,-.12];
-  for(let i=0;i<4;i++){const a=p[i],b=p[(i+1)%4];v.push(...a,...top,...b,...a,...b,...bottom);}
+  const v=[],p=[[1.02,.34,0],[.51,.52,.91],[-.56,.41,1.1],[-.86,.30,.09],[-.48,.52,-.8],[.50,.40,-.66]],top=[.11,1,.12],bottom=[-.13,.03,-.12];
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];v.push(...a,...top,...b,...a,...b,...bottom);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;
  })();
  const trunks=(()=>{
@@ -19,15 +19,15 @@ export function northernArchitecture(K,boxes){
  })();
  // Groves have different size/density, with clearings and the actual public
  // road kept free; no random flora in settlement routes or cave access.
- for(const [gx,gz,count,radius] of [[-648,-477,23,52],[-562,-531,26,50],[-486,-607,21,43],[-361,-657,19,52],[-243,-685,17,48],[-100,-720,15,42],[120,-665,21,55],[325,-579,16,42],[475,-425,15,54]]){
+ for(const [gx,gz,count,radius] of [[-648,-477,25,52],[-562,-531,28,50],[-486,-607,23,43],[-361,-657,21,52],[-243,-685,19,48],[-100,-720,17,42],[120,-665,23,55],[325,-579,18,42],[475,-425,17,54],[-542,-582,15,27],[-586,-635,14,25],[-206,-749,10,20],[414,-615,10,24]]){
   for(let i=0;i<count;i++){
    const a=i*2.399963,dist=radius*Math.sqrt(random()),x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
-   if(Math.hypot(x,z)>NORTHERN_LIMIT-12||roadDist(x,z)<15||Object.values(S).some(([sx,sz])=>Math.hypot(x-sx,z-sz)<26))continue;
-   const y=height(x,z),h=10+random()*15,w=4+random()*5;
+   if(Math.hypot(x,z)>NORTHERN_LIMIT-12||roadDist(x,z)<9||Object.values(S).some(([sx,sz])=>Math.hypot(x-sx,z-sz)<12))continue;
+   const y=height(x,z),h=9+random()*14,w=4.3+random()*5.6;
    K.add(trunks,basalt,x,y,z,1.6,h*.72,1.6,{ry:a,...flat});
-   const c=[0x2a213c,0x39314f,0x473754,0x302e45][i%4];
+   const c=[0x524367,0x655378,0x705b83,0x4d4b68][i%4];
    K.add(crown,c,x,y+h*.36,z,w,h*.64,w*.88,{ry:a,...flat});
-   if(i%4===0)K.add(crown,c,x+w*.36,y+h*.43,z-w*.2,w*.63,h*.40,w*.6,{ry:a+1,...flat});
+   if(i%3===0)K.add(crown,c,x+w*.36,y+h*.43,z-w*.2,w*.63,h*.40,w*.6,{ry:a+1,...flat});
    boxes.push({x0:x-.34,x1:x+.34,y0:y,y1:y+h*.72,z0:z-.34,z1:z+.34});
   }
  }
@@ -52,7 +52,27 @@ export function northernArchitecture(K,boxes){
  for(const x of [vx-12,vx+12]){
   block(x,vy,vz+13,9,4.2,1.0,stone);
   block(x-4,vy,vz+9,1,4.2,8,slate);block(x+4,vy,vz+9,1,4.2,8,slate);
-  block(x,vy+4.2,vz+9,9,.55,9,basalt);
+  for(const side of [-1,1])K.box(x+side*2.25,vy+4.95,vz+9,5,.52,9.2,stone,{rz:side*.27,...flat});
+  block(x-3.8,vy,vz+5,1,4,1.1,slate);block(x+3.8,vy,vz+5,1,4,1.1,slate);
   block(x,vy,vz+11.6,5,.65,1.4,stone);
  }
+}
+
+// Compact R8 texture, written only near the trail. The exact segment distance
+// yields continuous feathered edges at corners and no geometric z-fighting.
+export function makeNorthernRoadMask(){
+ const n=512,span=2060,min=-span/2,texel=span/n,data=new Uint8Array(n*n);
+ for(let i=1;i<NORTHERN_ROAD.length;i++){
+  const [ax,az]=NORTHERN_ROAD[i-1],[bx,bz]=NORTHERN_ROAD[i],dx=bx-ax,dz=bz-az,inv=1/(dx*dx+dz*dz);
+  const loX=Math.max(0,Math.floor((Math.min(ax,bx)-10-min)/texel)),hiX=Math.min(n-1,Math.ceil((Math.max(ax,bx)+10-min)/texel));
+  const loZ=Math.max(0,Math.floor((Math.min(az,bz)-10-min)/texel)),hiZ=Math.min(n-1,Math.ceil((Math.max(az,bz)+10-min)/texel));
+  for(let z=loZ;z<=hiZ;z++)for(let x=loX;x<=hiX;x++){
+   const px=min+(x+.5)*texel,pz=min+(z+.5)*texel,t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)*inv));
+   const d=Math.hypot(px-ax-dx*t,pz-az-dz*t),alpha=Math.round(255*Math.max(0,Math.min(1,(7.2-d)/3.0)));
+   data[z*n+x]=Math.max(data[z*n+x],alpha);
+  }
+ }
+ const mask=new THREE.DataTexture(data,n,n,THREE.RedFormat,THREE.UnsignedByteType);
+ mask.minFilter=THREE.LinearFilter;mask.magFilter=THREE.LinearFilter;mask.needsUpdate=true;
+ return mask;
 }
