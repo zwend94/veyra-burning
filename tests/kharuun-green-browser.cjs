@@ -14,6 +14,7 @@ require('./lib.cjs').run(async p=>{
  const stats=async n=>{
   await p.shot('kharuun-green-'+tag+'-'+n);
   const s=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
+  const session=await p.context().newCDPSession(p),heap=await session.send('Runtime.getHeapUsage');await session.detach();console.log('PRECISE',n,JSON.stringify(heap));
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>s[k]!=null&&s[k]<=lim[k]),'unchanged strict '+n+' '+JSON.stringify(s));
  };

@@ -65,26 +65,26 @@ function cloth() {
 // ---------------------------------------------------------------- terrain: a quadtree of 32x32 tiles
 const ROOT = 6400, RX = -1800, RZ = -3200, N = 32, COL = { green: new THREE.Color(0x7c9a40), field: new THREE.Color(0x58782e), loam: new THREE.Color(0x8a5a38), sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
 function tileGeo(x0, z0, size) {
-  const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Float32Array((V + edge) * 3), col = new Float32Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = new Uint16Array(N*N*6+edge*6);let ii=0;
+  const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Int16Array((V + edge) * 3), col = new Uint16Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = new Uint16Array(N*N*6+edge*6);let ii=0;
   const G = new Float32Array((N + 3) * (N + 3));
   for (let j = -1; j <= N + 1; j++) for (let i = -1; i <= N + 1; i++) G[(j + 1) * (N + 3) + i + 1] = height(x0 + i * step, z0 + j * step);
   const at = (i, j) => G[(j + 1) * (N + 3) + i + 1];
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
     const k = j * (N + 1) + i, x = x0 + i * step, z = z0 + j * step, h = at(i, j);
     const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * step), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * step), L = Math.hypot(dx, 1, dz);
-    const off=k*3;pos[off]=x;pos[off+1]=h;pos[off+2]=z;nor[off]=-dx/L;nor[off+1]=1/L;nor[off+2]=-dz/L;
+    const off=k*3;pos[off]=x;pos[off+1]=h;pos[off+2]=z;nor[off]=Math.round(-dx/L*32767);nor[off+1]=Math.round(32767/L);nor[off+2]=Math.round(-dz/L*32767);
     const road = 1 - smooth(3, 8, roadDist(x, z)), loose = sandiness(x, z) * (1 - road), steep = smooth(.22, .55, Math.hypot(dx, dz));
     _c.copy(COL.pan).lerp(COL.dust, noise(x / 47, z / 47)).lerp(COL.sand, loose).lerp(COL.pale, loose * smooth(.45, .8, noise(x / 31 + 5, z / 31))).lerp(COL.rock, steep * (1 - loose * .7)).lerp(COL.road, road * (.75 + .25 * noise(x / 3, z / 3)));
     const town = 1 - smooth(52, 84, Math.hypot(x, z)); _c.lerp(COL.road, town * .45 * (1 - road));
     const gr = greenness(x, z) * (1 - road) * (1 - steep * .8); if (gr > 0) _c.lerp(COL.loam, gr * .5 * smooth(.4, .8, noise(x / 9, z / 9))).lerp(_landTint.copy(COL.field).lerp(COL.green, noise(x / 23 + 4, z / 23)), gr * .8);
     const sq = 1 - smooth(20, 52, Math.hypot(x - WELLS.x, z - WELLS.z)); if (sq > 0) _c.lerp(COL.pan, sq * .85).lerp(COL.road, sq * .35 * (1 - road));
-    col[off]=_c.r;col[off+1]=_c.g;col[off+2]=_c.b; aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
+    col[off]=Math.round(Math.min(1,_c.r)*65535);col[off+1]=Math.round(Math.min(1,_c.g)*65535);col[off+2]=Math.round(Math.min(1,_c.b)*65535); aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
     if(i<N&&j<N){idx[ii++]=k;idx[ii++]=k+N+1;idx[ii++]=k+1;idx[ii++]=k+1;idx[ii++]=k+N+1;idx[ii++]=k+N+2;}
   }
   const rim = [];   // the outline, for a skirt that hides cracks between detail levels
   for (let i = 0; i < N; i++) rim.push(i); for (let j = 0; j < N; j++) rim.push(j * (N + 1) + N); for (let i = N; i > 0; i--) rim.push(N * (N + 1) + i); for (let j = N; j > 0; j--) rim.push(j * (N + 1));
   rim.forEach((k, n) => { const v = V + n; pos.set([pos[k * 3], pos[k * 3 + 1] - step * .8 - .5, pos[k * 3 + 2]], v * 3); nor.set(nor.subarray(k * 3, k * 3 + 3), v * 3); col.set(col.subarray(k * 3, k * 3 + 3), v * 3); aS[v] = aS[k]; const k2 = rim[(n + 1) % rim.length], v2 = V + (n + 1) % rim.length; idx[ii++]=k;idx[ii++]=k2;idx[ii++]=v;idx[ii++]=k2;idx[ii++]=v2;idx[ii++]=v; });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3,true));g.setAttribute('color',new THREE.BufferAttribute(col,3,true)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
 }
 function terrain(group, mat) {
   const tiles = new Map(); let frame = 0;
@@ -107,7 +107,7 @@ function terrain(group, mat) {
         show(tile(x0, z0, size, true));
       };
       walk(RX, RZ, ROOT);
-      if (tiles.size > 90) for (const [k, t] of tiles) if (frame - t.used > 120 && tiles.size > 70) { t.m.removeFromParent(); t.m.geometry.dispose(); tiles.delete(k); }
+      if (tiles.size > 72) for (const [k, t] of tiles) if (frame - t.used > 80 && tiles.size > 58) { t.m.removeFromParent(); t.m.geometry.dispose(); tiles.delete(k); }
     },
     count: () => tiles.size,
   };
@@ -364,10 +364,10 @@ export function buildScene() {
   const group = new THREE.Group(), own = [], boxes = [], lamps = [], rr = rng(20261);
   const M = { sand: sand(), rock: stone(1, 0), wall: stone(.16, .7), cloth: cloth(), night: new THREE.MeshBasicMaterial({ vertexColors: true }), leaf: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }), water: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .1, metalness: .45 }), crop: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }) };
   own.push(...Object.values(M));
-  // Existing shared exact indexing preserves original complete attributes
-  // byte-for-byte while reducing retained static vertex memory. Clear the
+  // Existing shared exact indexing preserves triangle order; compact normalized
+  // colors/normals reduce the GPU buffer footprint without moving surfaces. Clear the
   // transient Kit arrays immediately once their immutable batches are made.
-  const finish=(k,glow=false)=>{const geo=indexStaticBatch(glow?k.glowGeo():k.litGeo());if(glow)k.g.length=0;else k.l.length=0;return geo;};
+  const finish=(k,glow=false)=>{const geo=indexStaticBatch(glow?Kit.merge(k.g,false,false):Kit.merge(k.l,true));if(glow)k.g.length=0;else k.l.length=0;return geo;};
   const add = (m, cast = true) => { m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
   const ground = terrain(group, M.sand);
 
@@ -427,7 +427,7 @@ export function buildScene() {
     update(dt, cam, time) {
       ground.update(cam, 2); frontier.update(cam);green.update(cam);
       reach.group.visible = Math.hypot(cam.x - REACH.x, cam.z - REACH.z) < 850;
-      const near = Math.hypot(cam.x-WELLS.x,cam.z-WELLS.z)<1500; wg.visible=near;
+      const near=Math.hypot(cam.x-WELLS.x,cam.z-WELLS.z)<1500;wg.visible=near;
       if(near){for(const m of spinners){m.visible=Math.hypot(m.position.x-cam.x,m.position.z-cam.z)<200;if(m.visible)m.rotation.x+=dt*m.userData.spin*(.8+.5*Math.sin(time*.31));}
         for(const s of wellSigns)s.visible=Math.hypot(s.position.x-cam.x,s.position.z-cam.z)<165;}
 
