@@ -505,6 +505,8 @@ body.touch .prompt { bottom: calc(135px + var(--safe-b)); max-width: calc(100vw 
 body.touch .toasts { top: calc(145px + var(--safe-t)); right: 5px; max-width: min(140px, 38vw); gap: 3px; }
 body.touch .toast { font-size: 11px; padding: 4px 6px; }
 body.touch .talk .panel { width: min(640px, 100%); max-height: min(50dvh, 19rem); gap: 5px; padding: 8px 10px; }
+body.touch .talk .panel.wide { max-height: min(64dvh, 24rem); }
+body.touch .talk .panel.wide .opts { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 body.touch .talk .panel h2 { font-size: 18px; }
 body.touch .talk .say { font-size: 14px; line-height: 1.35; }
 body.touch .talk .panel button { min-height: 44px; }

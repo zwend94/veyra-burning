@@ -75,10 +75,18 @@ export function escorts(picks) {
 export const salvors = picks => 3 + (picks.elyndra === 'open' ? 1 : 0) - (picks.varrow === 'spared' ? 1 : 0);
 
 const LEADS = [
-  { world: 'Veyra', who: 'Brannik', line: 'There is a table at the back of the Broken Compass and somebody at it who counts landings for a living. She asked for you.' },
-  { world: 'Kharuun', who: 'Warden Hadda Roun', line: 'The well is still short, and now I know who to ask about it. Come when you like. Bring a hat.' },
-  { world: 'Elyndra', who: 'Keeper Sere Iral', line: 'Crownwater keeps an open charter for outside observers. You have shown you can look at a thing without owning it.' },
-  { world: 'Chandra', who: 'the Liaison Court', line: 'Votive Capital has a hearing without a witness. Visitors may attend. Visitors may even speak.' },
-  { world: 'Habes', who: 'Archivist Sena Rell', line: 'The register at Glassmere has a petition in it that two houses have agreed not to notice. I would like it noticed.' },
+  { world: 'Veyra', who: 'Brannik', line: 'There is a table at the back of the Broken Compass and somebody at it who counts landings for a living. She asked for you.', reply: 'What does she want with a pilot?' },
+  { world: 'Kharuun', who: 'Warden Hadda Roun', line: 'The well is still short, and now I know who to ask about it. Come when you like. Bring a hat.', reply: 'I will bring a hat.' },
+  { world: 'Elyndra', who: 'Keeper Sere Iral', line: 'Crownwater keeps an open charter for outside observers. You have shown you can look at a thing without owning it.', reply: 'I can look without owning.' },
+  { world: 'Chandra', who: 'the Liaison Court', line: 'Votive Capital has a hearing without a witness. Visitors may attend. Visitors may even speak.', reply: 'I may have something to say.' },
+  { world: 'Habes', who: 'Archivist Sena Rell', line: 'The register at Glassmere has a petition in it that two houses have agreed not to notice. I would like it noticed.', reply: 'Then I will notice it.' },
 ];
 export const leads = flags => (readConvergence(flags).resolution ? LEADS.map(l => ({ ...l })) : []);
+
+// Whether a line belongs in this playthrough. `when` names only things the save already records: any of the picks above, `done` (a finished
+// chapter), `signs` (a world that will sign), `ending`, `member` (a faction joined), `hush` (its first lesson learned), and `not` for the reverse
+const has = (v, list) => [].concat(v).some(x => list.includes(x));
+export const fits = (when, c) => !when || Object.entries(when).every(([k, v]) => (k === 'not' ? !fits(v, c) : k === 'done' ? has(v, c.done) : k === 'signs' ? has(v, signatories(c.picks)) : k === 'ending' ? has(v, [c.resolution])
+  : k === 'member' ? has(v, c.member || []) : k === 'hush' ? !!c.hush === v : has(v, [c.picks[k]])));
+// The first of several [text, when] that belongs; plain text always does
+export const said = (list, c) => (typeof list === 'string' ? list : list?.find(l => fits(l[1], c))?.[0]);

@@ -15,6 +15,7 @@ import { SITES } from './khland.js';
 import * as C from './convergence-state.js';
 import * as T from './convergence-script.js';
 import { nudge, registerContact } from './relations.js';
+import { members } from './factions.js';
 
 for (const r of T.CODEX_ROWS) CODEX[r.id] = r;
 const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra: 450, cv_habes: 550, cv_margin: 700, cv_table: 500, cv_lane: 1200 };
@@ -46,6 +47,15 @@ export function createConvergence(H) {
   const { step, kill, converse, choose, toast, later, npcMark, makeJob, startJob, uiOpen, running, off } = H;
   const flying = () => G.mode === 'fly' && !G.skip && !!G.veh;
   const save = () => G.api.save();
+  // What this playthrough has settled, for lines that depend on it
+  const known = () => { const s = C.readConvergence(G.flags); return { picks: s.picks, done: s.done, resolution: s.resolution, hush: !!G.flags.hush, member: members() }; };
+  // Pages of [speaker, line, reply, when]. A reply is one button, or several [words, their answer, what closes it], each answered in its own way
+  function speak(pages, done, i = 0, list = pages.filter(p => C.fits(p[3], known()))) {
+    if (i >= list.length) return done?.();
+    const [who, line, reply] = list[i], on = () => speak(pages, done, i + 1, list);
+    if (!Array.isArray(reply)) return converse([[who, line, reply]], on);
+    choose(who, '', line, reply.map(([t, answer, close]) => ({ t, f: later(() => (answer ? converse([[who, answer, close || 'Go on.']], on) : on())) })), document.body.classList.contains('touch')); // on a phone, side by side
+  }
 
   // ---------------------------------------------------------------- finding the way between worlds
   const planetOf = zone => surfaceFor(zone) || destinationsFrom(zone)[0];
@@ -98,7 +108,11 @@ export function createConvergence(H) {
             } });
           });
           o.set?.(b);
-          for (const e of o.extra || []) d.on.push(actor(b, zone, e.at(), e.look, e.coat));
+          for (const e of o.extra || []) {
+            const at = e.at(); d.on.push(actor(b, zone, at, e.look, e.coat));
+            // somebody with something to say, whom nobody has to talk to
+            if (e.pages) b.interact({ zone, pos: at, r: 3.2, label: `Talk to ${e.name}`, footOnly: true, f: () => { if (uiOpen() || G.mode !== 'foot') return; document.exitPointerLock?.(); speak(e.pages); } });
+          }
         }
         for (const g of d.on) faceHero(g, dt);
         return false;
@@ -106,10 +120,10 @@ export function createConvergence(H) {
     });
   }
   const person = (name, at, look, coat, run) => ({ label: name, use: `Talk to ${name}`, at, look, coat, run });
-  const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => converse(pages, next) });
+  const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => speak(pages, next) });
   // A scripted choice [speaker, question, [[value, words, note, pages]]]: writes the pick, then plays its answer
   const decide = (key, [who, text, list], next) => choose(who, 'Your answer stays with this campaign', text, [
-    ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => { if (!settle(key, value)) return; save(); if (pages) converse(pages, next); else next(); }) })),
+    ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => { if (!settle(key, value)) return; save(); speak(pages || [], next); }) })),
     { t: 'Not yet', f: later() }]);
   const talkCity = (id, text, run) => step(text, { cp: true, talk: id, marker: () => npcMark(id), onTalk: s => run(() => { s.done = true; }) });
 
@@ -125,7 +139,7 @@ export function createConvergence(H) {
       s.d.hold = near ? (s.d.hold || 0) + dt : 0;
       if (s.d.hold < o.hold) return false;
       if (!o.pages) return true;
-      s.d.said = true; document.exitPointerLock?.(); converse(o.pages(), () => { s.done = true; });
+      s.d.said = true; document.exitPointerLock?.(); speak(o.pages(), () => { s.done = true; });
       return false;
     } });
   // A dialogue closed half way is asked again, so an ordinary Escape never strands a chapter
@@ -145,14 +159,14 @@ export function createConvergence(H) {
   const ines = run => person('Wedge Antlers', inesAt, 'tamsin', 0x39576a, run);
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
-    gather('Ask at the arrivals desk, by Odessa’s workshop', 'city', [ines(next => converse(T.ARRIVALS.ines, next))]),
+    gather('Ask at the arrivals desk, by Odessa’s workshop', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
     gather('Read the three posted copies', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
-    gather('Tell Wedge Antlers what you read', 'city', [ines(next => converse(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
+    gather('Tell Wedge Antlers what you read', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
     kill('Drive the salvors off the ship’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
       spawn: b => { still(b, 'shuttle', TENDER, 'New Hope’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
     flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
     talkCity('odessa', 'Tell Odessa what the recorder said', next => decide('route', T.ARRIVALS.route, next)),
-    fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => converse(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => converse(T.ARRIVALS.joint, next)))),
+    fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => speak(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => speak(T.ARRIVALS.joint, next)))),
   ];
   // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
   function fork(make) {
@@ -167,12 +181,12 @@ export function createConvergence(H) {
   const hadda = run => ({ label: 'Warden Hadda Roun', use: 'Talk to Warden Hadda Roun', at: WELL, run });
   const kharuun = () => [
     reachZone('Take the question to Kharuun', 'kharuun'),
-    gather('Ask Warden Roun at the Ashwater well', 'kharuun', [hadda(next => converse(T.KHARUUN.hadda, next))]),
+    gather('Ask Warden Roun at the Ashwater well', 'kharuun', [hadda(next => speak(T.KHARUUN.hadda, next))]),
     kill('See who is picking at the fallen pod, by the wreck east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
       spawn: b => { G.api.radio(...T.KHARUUN.picker); const p = POD(); return b.troops('thug', 'pirate', [off(p, 7, 0, -5), off(p, -6, 0, -8), off(p, 2, 0, -12)]); } }),
     gather('Open the pod', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
-    gather('Hear the families camped under the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => converse(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a }] }),
-    gather('Decide with Warden Roun who gets the filters', 'kharuun', [hadda(next => decide('kharuun', T.KHARUUN.choice, () => converse(T.KHARUUN.after, next)))]),
+    gather('Hear the families camped under the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => speak(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a, name: 'Jayna’s girl', pages: T.KHARUUN.girl }] }),
+    gather('Decide with Warden Roun who gets the filters', 'kharuun', [hadda(next => speak(T.KHARUUN.weigh, () => decide('kharuun', T.KHARUUN.choice, () => speak(T.KHARUUN.after, next))))]),
   ];
 
   const toveAt = ground('elyndra', 14, 2), BUOY = V3(430, 70, 330);
@@ -180,7 +194,7 @@ export function createConvergence(H) {
   const tove = run => person('Observer Andorstra Thumb', toveAt, 'ilse', 0x4b8d86, run);
   const elyndra = () => [
     reachZone('Cross to Elyndra', 'elyndra'),
-    gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => converse(T.ELYNDRA.tove, next))]),
+    gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => speak(T.ELYNDRA.tove, next))]),
     step('Fly the tide marks out to the buoy, in order', { cp: true, sub: s => route('elyndra') || `${s.d?.r?.next || 0} of ${MARKS.length}`,
       marker: s => { const m = MARKS[Math.min(MARKS.length - 1, s.d?.r?.next || 0)]; return way('elyndra', V3(...m), 'Tide mark'); },
       tick: (s, b) => {
@@ -189,15 +203,15 @@ export function createConvergence(H) {
         return s.d.r.done;
       } }),
     flyTo('Hold by the buoy while it passes its tape', 'elyndra', () => BUOY, { label: 'Tide buoy', r: 190, hold: 1.5, pages: () => [...T.ELYNDRA.buoy, ['The tape', G.flags.hush ? T.ELYNDRA.hushYes : T.ELYNDRA.hushNo, 'Take it back to the tower.']] }),
-    gather('Bring the tape to Observer Thumb', 'elyndra', [tove(next => decide('elyndra', T.ELYNDRA.choice, () => converse(T.ELYNDRA.after, next)))]),
+    gather('Bring the tape to Observer Thumb', 'elyndra', [tove(next => speak(T.ELYNDRA.weigh, () => decide('elyndra', T.ELYNDRA.choice, () => speak(T.ELYNDRA.after, next))))]),
   ];
 
   const maren = (at, run) => person('Clerk Maulgus Dark', at, 'anwe', 0x7a5a8c, run), voicesAt = [[-46, -6], [16, 8], [52, -6]];
   const chandra = () => [
     reachZone('Cross to Chandra', 'chandra'),
-    gather('Meet the ward clerk by the arrivals stair', 'chandra', [maren(ground('chandra', 6, 106), next => converse(T.CHANDRA.maren, next))]),
-    gather('Ask the three people who live on that vote', 'chandra', T.CHANDRA.voices.map(([name, look, coat, pages], i) => person(name, ground('chandra', ...voicesAt[i]), look, coat, next => converse(pages, next)))),
-    gather('Answer Clerk Dark at the steps of the Assembly', 'chandra', [maren(ground('chandra', 8, -46), next => decide('chandra', T.CHANDRA.choice, () => converse(T.CHANDRA.after, next)))]),
+    gather('Meet the ward clerk by the arrivals stair', 'chandra', [maren(ground('chandra', 6, 106), next => speak(T.CHANDRA.maren, next))]),
+    gather('Ask the three people who live on that vote', 'chandra', T.CHANDRA.voices.map(([name, look, coat, pages], i) => person(name, ground('chandra', ...voicesAt[i]), look, coat, next => speak(pages, next)))),
+    gather('Answer Clerk Dark at the steps of the Assembly', 'chandra', [maren(ground('chandra', 8, -46), next => speak(T.CHANDRA.weigh, () => decide('chandra', T.CHANDRA.choice, () => speak(T.CHANDRA.after, next))))]),
   ];
 
   const HO = (x, y, z) => { const c = surfaceFor('habes').center; return V3(c.x + x, c.y + y, c.z + z); };
@@ -220,7 +234,7 @@ export function createConvergence(H) {
         if (!d.yield && e.hull < e.hullMax * .4) { d.yield = true; e.faction = 'civil'; e.passive = true; e.target = null; e.dest = V3().copy(e.pos); G.api.radio(...T.HABES.low); d.wait = G.time + 1.5; }
         if (d.yield && !uiOpen() && G.time > d.wait) {
           d.wait = G.time + 3; document.exitPointerLock?.();
-          converse(T.HABES.yield, () => decide('varrow', T.HABES.spare, () => { R.lean(picks().varrow === 'spared' ? 4 : -4, picks().varrow === 'spared' ? 'mercy' : 'cruelty'); d.out = true; }));
+          speak(T.HABES.yield, () => decide('varrow', T.HABES.spare, () => { R.lean(picks().varrow === 'spared' ? 4 : -4, picks().varrow === 'spared' ? 'mercy' : 'cruelty'); d.out = true; }));
         }
         return false;
       } });
@@ -231,9 +245,9 @@ export function createConvergence(H) {
     reachZone('Cross to Habes', 'habes-orbit'),
     duel(),
     reachZone('Descend to Glassmere', 'habes'),
-    gather('Present yourself to the dock-steward', 'habes', [aster(next => converse(T.HABES.aster, next))]),
+    gather('Present yourself to the dock-steward', 'habes', [aster(next => speak(T.HABES.aster, next))]),
     gather('Read the reception book and the painter’s bill', 'habes', T.HABES.papers.map(([label, pages], i) => doc(label, ground('habes', ...[[-14, 60], [40, 64]][i]), pages))),
-    gather('Give Hal Horne your answer', 'habes', [aster(next => decide('habes', T.HABES.choice, () => converse(T.HABES.after, next)))]),
+    gather('Give Hal Horne your answer', 'habes', [aster(next => speak(T.HABES.weigh, () => decide('habes', T.HABES.choice, () => speak(T.HABES.after, next))))]),
   ];
 
   // ================================================================ Act III
@@ -254,11 +268,11 @@ export function createConvergence(H) {
       const menu = () => {
         const [who, text, list] = T.MARGIN.choice, spare = R.itemCount('medkit') > 0 && !gifted;
         choose(who, 'Your answer stays with this campaign', text, [
-          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { settle('rescue', v); save(); converse(pages, next); }) })),
-          ...(spare ? [{ t: T.MARGIN.medkit, note: `You have ${R.itemCount('medkit')}`, f: later(() => { if (R.takeItem('medkit')) { gifted = true; R.lean(3, 'mercy'); } converse([[...T.MARGIN.gift, 'Tell her I believe it.']], menu); }) }] : []),
+          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { settle('rescue', v); save(); speak(pages, next); }) })),
+          ...(spare ? [{ t: T.MARGIN.medkit, note: `You have ${R.itemCount('medkit')}`, f: later(() => { if (R.takeItem('medkit')) { gifted = true; R.lean(3, 'mercy'); } speak([T.MARGIN.gift], menu); }) }] : []),
           { t: 'Give me a moment', f: later() }]);
       };
-      let gifted = false; converse(T.MARGIN.after, menu);
+      let gifted = false; speak(T.MARGIN.after, menu);
     }, () => way('habes-orbit', HIDE(), 'New Hope')),
   ];
 
@@ -266,6 +280,8 @@ export function createConvergence(H) {
   const hall = (x, z) => () => { const p = zenithPoint('arrival'); return V3(p.x + x, p.y, p.z + z); };
   const SEATS = { veyra: hall(-8, 14), kharuun: hall(-5, 20), elyndra: hall(0, 24), chandra: hall(5, 20), habes: hall(8, 14) }, HEAD = hall(0, 10);
   const seated = Object.entries(T.TABLE.seats).map(([w, [, look, coat]]) => ({ at: SEATS[w], look, coat }));
+  // Two orders with an opinion and no vote. They stand apart from the table, and from each other
+  const visitors = T.TABLE.visitors.map(([name, look, coat, x, z, pages]) => ({ name, at: hall(x, z), look, coat, pages }));
   // The table is solid while it is set out
   const setTable = b => {
     const c = hall(0, 16.5)(), g = roundTable(), box = { x0: c.x - 2.3, x1: c.x + 2.3, y0: c.y, y1: c.y + 1, z0: c.z - 2.3, z1: c.z + 2.3 };
@@ -277,11 +293,11 @@ export function createConvergence(H) {
   const clauses = (next, i = 0) => {
     if (i >= T.TABLE.clauses.length) return next();
     const [key, title, text, list] = T.TABLE.clauses[i];
-    choose('The table', title, text, [...list.map(([v, t, n]) => ({ t, note: n, f: later(() => { C.pick(G.flags, key, v); clauses(next, i + 1); }) })), { t: 'Adjourn', f: later() }]);
+    choose('The table', title, text, [...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { C.pick(G.flags, key, v); speak(pages, () => clauses(next, i + 1)); }) })), { t: 'Adjourn', f: later() }]);
   };
   const verdict = next => {
     const k = picks(), yes = C.signatories(k);
-    converse([...C.WORLDS.map(w => [T.TABLE.seats[w][0], (yes.includes(w) ? T.TABLE.yes : T.TABLE.no)[w], yes.includes(w) ? 'Signed.' : 'Heard.'])], () => choose('The table', `${yes.length} of 5 will sign`,
+    speak([...C.WORLDS.map(w => [T.TABLE.seats[w][0], C.said((yes.includes(w) ? T.TABLE.yes : T.TABLE.no)[w], known()), yes.includes(w) ? 'Signed.' : 'Then it is written down.'])], () => choose('The table', `${yes.length} of 5 will sign`,
       yes.length ? 'Those are the terms as they stand. A refusal is written down with its reason, and costs that world nothing. You may close the sitting, or open the clauses again.' : 'Nobody will sign this. That is allowed too. You may close the sitting, or open the clauses again.', [
         { t: 'Close the sitting on these terms', f: later(() => { save(); next(); }) },
         { t: 'Reopen the three clauses', f: later(() => clauses(() => verdict(next))) },
@@ -290,9 +306,9 @@ export function createConvergence(H) {
   const table = () => [
     step('Dock at the Zenith Exchange and walk into the arrival hall', { cp: true, marker: () => way('space', HEAD(), 'Zenith Exchange'), sub: () => route('space'),
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
-    gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, hello, want] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => converse([[name, hello, 'What would you sign?'], [name, want, 'I will remember.']], next)); }), { set: setTable }),
-    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => converse([[...T.TABLE.open, 'Then let us start.']], () => clauses(() => verdict(next))) }], { extra: seated, set: setTable }),
-    gather('Comptroller Solo has asked to be heard', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => converse([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: seated, set: setTable }),
+    gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, pages] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => speak(pages, next)); }), { extra: visitors, set: setTable }),
+    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => speak(T.TABLE.open, () => clauses(() => verdict(next))) }], { extra: [...seated, ...visitors], set: setTable }),
+    gather('Comptroller Solo has asked to be heard', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: [...seated, ...visitors], set: setTable }),
   ];
 
   // ================================================================ Act V
@@ -318,7 +334,7 @@ export function createConvergence(H) {
         if (!d.m.alive) { G.api.radio(...T.LANE.lost); return reset(); }
         d.t += dt;
         // the roll of who came, one voice at a time
-        if (d.call < d.crew.length && d.t > 5 + d.call * 4) { const e = d.crew[d.call++]; if (e && T.LANE.roll[e.name]) G.api.radio(e.name, T.LANE.roll[e.name]); }
+        if (d.call < d.crew.length && d.t > 5 + d.call * 4) { const e = d.crew[d.call++], line = e && C.said(T.LANE.roll[e.name], known()); if (line) G.api.radio(e.name, line); }
         const leftTo = steer(d.m, GOAL, 26), gone = 1 - leftTo / d.full;
         const raid = (n, extra, line) => {
           d.wave++; G.api.radio(...line); const low = G.quality === 0, at = off(d.m.pos, d.wave % 2 ? 520 : -480, 110, -420);
@@ -338,13 +354,13 @@ export function createConvergence(H) {
   let named = null;
   const lane = () => [
     crossing(),
-    gather('Land at Halden and meet the ship', 'city', [person('Kip Vaylen', desk(4, 4), 'jinx', 0xc4702d, next => converse(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'deke', coat: 0x5a6a72 }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Land at Halden and meet the ship', 'city', [person('Kip Vaylen', desk(4, 4), 'jinx', 0xc4702d, next => speak(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'mirel', coat: 0x5a6a72, name: 'Sela Annick', pages: T.LANE.annick }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
     gather('Name what the five worlds have agreed', 'city', [ines(next => {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
-      choose(who, 'This is the ending of the campaign', text, [
+      speak(T.LANE.before, () => choose(who, 'This is the ending of the campaign', text, [
         ...C.RESOLUTIONS.map(id => ({ t: T.LANE.endings[id][0], note: can.includes(id) ? T.LANE.endings[id][1] : 'The terms signed at Zenith will not carry it', off: !can.includes(id),
-          f: later(() => converse([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.last, ...letters()], () => { named = id; next(); })) })),
-        { t: 'Let me think', f: later() }]);
+          f: later(() => speak([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.close[id], ...T.LANE.last, ...letters()], () => { named = id; next(); })) })),
+        { t: 'Let me think', f: later() }]));
     })]),
   ];
 
@@ -363,9 +379,9 @@ export function createConvergence(H) {
   // ---------------------------------------------------------------- offers
   const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
   const where = k => (WORLD[k] ? `${WORLD[k]}. ${T.TITLE[k][2]}` : T.TITLE[k][2]);
-  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? 'Three desks left. Go in whatever order you like.' : T.TITLE[l[0]][2], [
+  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} desks left. Go in whatever order you like.` : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
-  const showLeads = () => converse(C.leads(G.flags).map(l => [l.who, l.line, `${l.world}, then. Some day.`]));
+  const showLeads = () => speak(C.leads(G.flags).map(l => [l.who, l.line, l.reply]));
   let calm = 0, asked = '';
   // Between chapters the campaign still says where it is waiting, for a player it came first for
   const waiting = () => {
@@ -384,9 +400,9 @@ export function createConvergence(H) {
       if (id !== 'odessa') return [];
       if (C.readConvergence(G.flags).resolution) return [{ t: 'Who is asking for me now?', note: 'The Convergence: five leads', f: later(showLeads) }];
       const l = open(); if (!l.length) return [];
-      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: busy ? 'After your current job' : 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : converse(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: busy ? 'After your current job' : 'The Convergence', off: busy, f: later(nextStop) }];
+      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: busy ? 'After your current job' : 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : speak(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: busy ? 'After your current job' : 'The Convergence', off: busy, f: later(nextStop) }];
     },
-    greet: id => (C.readConvergence(G.flags).resolution ? T.AFTER[id] : undefined),
+    greet: id => (C.readConvergence(G.flags).resolution ? C.said(T.AFTER[id], known()) : undefined),
     // Odessa's one call, and after each chapter one question about where to go next, on whatever world the player is
     update(dt, quiet) {
       const s = C.readConvergence(G.flags), n = s.done.length;

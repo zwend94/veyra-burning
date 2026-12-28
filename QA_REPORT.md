@@ -18,6 +18,12 @@ Merges by the owner while CI was still running: #256 (`f59c17f`), #258 (`9caee91
 
 PR #254, merged as `5943ffb`. Software rendering only. All five Convergence jobs passed in the hosted run for that commit; the run as a whole was rejected for failures that predate it ([handoff](HANDOFF.md)). The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
 
+### Convergence dialogue rewrite, 2026-12-28 (branch `claude/convergence-dialogue`)
+
+Counted from the script before and after. Speakers, documents included: 35 to 39. Distinct spoken lines: 188 to 447, of which 104 are unchanged (documents, radio calls, short signatures, ending texts and some key scenes). Distinct player replies: 115 to 353. Pages where the player picks between replies: 0 to 105, with 202 separate answers. Lines shown only in some playthroughs: 0 to 29. The 11 recorded decisions, their values and results are the same.
+
+Passed, software rendering: `convergence.mjs`, `onboarding.mjs`, `campaign-persistence.mjs`, `saves.mjs`, `convergence.cjs` on both routes, `convergence-recover.cjs`, and the last chapter by ordinary touch input from an exported save (`convergence-play.cjs phone from=`). All 113 reply lists were laid out at 1280x720, 844x390 and 390x844. On the 844x390 phone 85 first ran below the panel; after the layout change none does, with larger text either. In portrait with larger text 8 still scroll, by 13 px at most. The full run from a new game by ordinary input was not repeated here; hosted CI runs it. No physical device was used.
+
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
 **Wrap-up:** `halden-sanctuary.cjs phone` (f759720 test plus a temporary DIAG line) exits 1: the touch Map button's parent container is `display:none` after the UI Continue reload. Not run: desktop budget, desktop crowd test, heap gates, `deeplevels.cjs`, visual review, GitHub Actions results. Logs: `wip/handoff-2026-12-28/logs/`.
