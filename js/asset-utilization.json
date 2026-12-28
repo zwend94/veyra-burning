@@ -263,6 +263,50 @@
     "status": "Exhibit",
     "locations": "Cast & Models cargo and energy display; native placement pending; Halden public gallery"
   },
+  "fleet-bridge-tower": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-sensor-mast": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-dish": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-armour-bay": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-radiator": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-drive-cowl": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-gantry": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "fleet-dome": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "zenith-crown-spire": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "zenith-wing": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "zenith-keel": {
+    "status": "Mounted",
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
   "dominion-assembly-front": {
     "status": "Exhibit",
     "locations": "Grand Concourse — zenith-exhibits.js; Legacy full facade cannot fit authored aperture; scale exhibit only."

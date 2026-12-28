@@ -11,6 +11,7 @@
 // colour, one primitive per material, no textures. Metres, floor at y=0, faces +Z.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {VALECH_SKIN_FACTOR} from './hero/palette.mjs';
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {v3,emptyMesh,addVertex,append,smooth,inflate,compact,decimate,rayTree,bakeOcclusion,vertexNormals,split,weld,boundaryVertices} from './hero/geometry.mjs';
 
@@ -127,7 +128,8 @@ function noise(p,size){
   return L(L(L(h(0,0,0),h(1,0,0),u),L(h(0,1,0),h(1,1,0),u),v),L(L(h(0,0,1),h(1,0,1),u),L(h(0,1,1),h(1,1,1),u),v),w);
 }
 const grain=(c,p,size,amount)=>{const g=1+(noise(p,size)-.5)*2*amount;return c.map(x=>x*g);};
-// Silver-grey skin with a violet cast (the owner's choice).
+// Baked neutral tonal detail; final cobalt/slate skin uses the linear PBR
+// factor at export, preserving this original shading and amber iris geometry.
 const SKIN=col(0x9c97ab),SKIN_DEEP=col(0x6e6486),LIP=col(0x76566f),BONE_LOW=col(0x80706a),BONE=col(0xcdbb98);
 const TUNIC=col(0x253244),TUNIC_HIGH=col(0x2f3f54),SLEEVE=col(0x44565f),TROUSER=col(0x1e242a),LEATHER=col(0x19120e),SOLE=col(0x0b0a09),
   BELT=col(0x1f1712),OCHRE=col(0x956b2f),OCHRE_DARK=col(0x6d4b21),COPPER=col(0xc07c48),DULL=col(0x8d938c),FLAP=col(0x1b272f);
@@ -607,7 +609,7 @@ nodes.push({name:'valech',mesh:0,skin:0});
 const json={asset:{version:'2.0',generator:'tools/build-valech-hero.mjs',copyright:'Body base: MakeHuman (CC0 1.0). Design: Veyra Burning contributors (Apache-2.0).'},
   scene:0,scenes:[{nodes:[0,count]}],nodes,
   meshes:[{primitives}],skins:[{joints:bones.map((_,i)=>i),inverseBindMatrices:inverseAccessor,skeleton:0}],
-  materials:materials.map(m=>({name:m.name,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],roughnessFactor:m.roughness,metallicFactor:m.metalness}})),
+  materials:materials.map(m=>({name:m.name,pbrMetallicRoughness:{baseColorFactor:m.name==='skin'?[...VALECH_SKIN_FACTOR]:[1,1,1,1],roughnessFactor:m.roughness,metallicFactor:m.metalness}})),
   buffers:[{byteLength:offset}],bufferViews:views,accessors};
 let head=Buffer.from(JSON.stringify(json));head=Buffer.concat([head,Buffer.alloc((4-head.length%4)%4,32)]);
 const bin=Buffer.concat(chunks),header=Buffer.alloc(12),jsonHead=Buffer.alloc(8),binHead=Buffer.alloc(8);

@@ -79,8 +79,8 @@ for(const [id,row] of Object.entries(added)){
     attribution:'Body base, morph targets and rig weights: MakeHuman, CC0 1.0 (no credit required). Garments, crests, colours and pose are original to Veyra Burning.',
     source:'tools/build-valech-hero.mjs',sourceUrl:'https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data',
     bytes:h.length,sha256:hash(h),triangles:m.triangles,draws:m.draws,bones:Object.keys(m.bones).length,animations:[],collision:{type:'none'},lod:'LOD0; valech-command is the fallback',
-    optimization:'Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, no textures; loaded only for the opening scene.',
-    status:'mounted in the opening cinematic; rendered with software WebGL, physical-device acceptance pending'});
+    optimization:'Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, skin-only cobalt/slate PBR factor, no textures; loaded only for the opening and closing scenes.',
+    status:'mounted in the opening and closing cinematics; physical-device acceptance pending'});
   m.dispose();
 }
 const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);

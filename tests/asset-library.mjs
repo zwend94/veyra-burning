@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {Box3,Vector3,Quaternion,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
 import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
+import {VALECH_SKIN_FACTOR} from '../tools/hero/palette.mjs';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
@@ -27,6 +28,10 @@ for(const a of list){
     const hero=decodeHeroGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
     assert.equal(a.id,'valech-hero');assert.equal(a.path,HERO_PATH);
     assert.equal(hero.triangles,a.triangles);assert.equal(hero.draws,a.draws);assert.equal(Object.keys(hero.bones).length,a.bones);
+    const skin=hero.meshes.find(m=>m.name==='hero-skin');
+    assert.deepEqual(skin.material.color.toArray(),VALECH_SKIN_FACTOR.slice(0,3),'skin-only PBR blue tint');
+    for(const m of hero.meshes.filter(m=>m!==skin))assert.deepEqual(m.material.color.toArray(),[1,1,1],'iris/crest/uniform material unchanged');
+
     assert.ok(a.bytes<=HERO_LIMITS.bytes&&hero.triangles<=HERO_LIMITS.triangles&&hero.draws<=HERO_LIMITS.draws);
     const box=new Box3();for(const m of hero.meshes){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);
       const w=m.geometry.attributes.skinWeight;for(let i=0;i<w.count;i++)assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,'skin weights sum to one');}

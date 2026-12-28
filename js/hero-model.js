@@ -61,7 +61,9 @@ export function decodeHeroGLB(buffer) {
     ok(position.every(Number.isFinite) && index.every(i => i < count) && skinIndex.every(i => i < joints.length), 'attribute range');
     triangles += index.length / 3;
     const material = j.materials?.[p.material]?.pbrMetallicRoughness; ok(material, 'material');
-    return { position, colour, skinIndex, skinWeight, index, material, name: j.materials[p.material].name };
+    const base=material.baseColorFactor??[1,1,1,1];
+    ok(Array.isArray(base)&&base.length===4&&base.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&base[3]===1,'opaque base color factor');
+    return { position, colour, skinIndex, skinWeight, index, material, base, name: j.materials[p.material].name };
   });
   ok(triangles <= HERO_LIMITS.triangles, 'triangle budget');
 
@@ -77,6 +79,7 @@ export function decodeHeroGLB(buffer) {
     geometry.setIndex(new T.BufferAttribute(p.index, 1));
     geometry.computeVertexNormals();
     const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: p.material.roughnessFactor, metalness: p.material.metallicFactor });
+    material.color.setRGB(p.base[0],p.base[1],p.base[2]);
     const mesh = new T.SkinnedMesh(geometry, material);
     mesh.name = 'hero-' + p.name; mesh.frustumCulled = false;
     mesh.bind(skeleton, new T.Matrix4());

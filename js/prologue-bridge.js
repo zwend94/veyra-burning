@@ -261,7 +261,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   const rim = new THREE.PointLight(0x98d6e1, 9, 7, 2);
   rim.position.set(-1.9, 2.02, -3.7); bridge.add(rim);
   const consoleFill=new THREE.PointLight(0x55d9d7,5,4,2);consoleFill.position.set(0,1.7,-4.4);bridge.add(consoleFill);
-  const vale = makePerson({ species: 'crested', skin: 0x97919f, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
+  const vale = makePerson({ species: 'crested', skin: 0x527bb5, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
     coat: 0x20373b, coat2: 0x7d8b79, trousers: 0x263238, height: 1.83, build: .94, scarf: 0x857c62, sash: amber });
   vale.name = 'valech'; vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
   // Disposable costume accents on the shared joints, not an extra actor rig.

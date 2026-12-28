@@ -1,4 +1,4 @@
-name: Exact Valech mounted closing portrait evidence
+name: Exact blue Valech opening and closing visual acceptance
 on:
   push:
     branches: [audit/valech-mounted-portrait]
@@ -6,9 +6,9 @@ concurrency:
   group: valech-mounted-portrait
   cancel-in-progress: true
 jobs:
-  closing:
+  portrait:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -20,14 +20,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - run: |
-          git diff --exit-code 55b1a6a5cc7704884321b0781411c986339a6a63 -- js assets css index.html
-          test "$(git rev-parse HEAD:tests/closing-visual.cjs)" = "36a5059bf55c56a81e29d8596a51871b119b9007"
+      - run: git diff --exit-code c2bbb789f26126f7499ee68736e89604cf57fe7f -- js assets css index.html tests
       - run: npm install --no-save playwright@1.55.1 && ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Actual closing battle controls and mounted original Valech
-        run: node tests/closing-visual.cjs ${{ matrix.device }}
+      - name: Actual opening and closing blue original model portraits
+        run: |
+          node tests/opening-visual.cjs ${{ matrix.device }}
+          node tests/closing-visual.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: valech-closing-${{ matrix.device }}
+          name: valech-blue-${{ matrix.device }}
           path: tests/shots/*.png

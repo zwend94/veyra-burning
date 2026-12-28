@@ -423,7 +423,7 @@
       "source": "tools/build-cast-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-cast-assets.mjs",
       "bytes": 135220,
-      "sha256": "2f9a1fd777550a878e9578efc87d068c1c08067b2553bc6fd64e81fdbb627c77",
+      "sha256": "13345e0c8aa4a1e84482e63d9142e1b207d0474d2f7fde9aea35c7552b09200b",
       "triangles": 4212,
       "draws": 9,
       "dimensionsM": [
@@ -3314,6 +3314,468 @@
       "status": "Isolated external asset validation showroom; no permanent native placement or physical-device acceptance claimed."
     },
     {
+      "id": "fleet-bridge-tower",
+      "path": "assets/ships/fleet-bridge-tower.glb",
+      "format": "glb",
+      "title": "Fleet command tower",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Stepped bridge tower with lit head for capital hulls.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 12260,
+      "sha256": "c34497f9dcf1f1e12d81961f2e53da56d1bcd275adf7173db5fc99e3084cb22b",
+      "triangles": 482,
+      "draws": 2,
+      "dimensionsM": [
+        28,
+        39,
+        34.4
+      ],
+      "boundsM": [
+        [
+          -14,
+          0,
+          -17.2
+        ],
+        [
+          14,
+          39,
+          17.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-sensor-mast",
+      "path": "assets/ships/fleet-sensor-mast.glb",
+      "format": "glb",
+      "title": "Fleet sensor mast",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Lattice mast with two array panels and beacons.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 11076,
+      "sha256": "b61aba3e94c9288c0a66a57fb1f60c2c3fc3908ae91b2072910b97361dc83687",
+      "triangles": 424,
+      "draws": 2,
+      "dimensionsM": [
+        18.9,
+        52.4,
+        12
+      ],
+      "boundsM": [
+        [
+          -9.45,
+          0.8,
+          -6
+        ],
+        [
+          9.45,
+          53.2,
+          6
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-dish",
+      "path": "assets/ships/fleet-dish.glb",
+      "format": "glb",
+      "title": "Fleet long-range dish",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Tilted dish on a yoke for hulls and stations.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 8456,
+      "sha256": "a2b7e576568f8325fe72fe0442163e1ab04d35dd01177eda2de3a7579bdbc11f",
+      "triangles": 374,
+      "draws": 2,
+      "dimensionsM": [
+        22.8,
+        25.428,
+        15.795
+      ],
+      "boundsM": [
+        [
+          -11.4,
+          0,
+          -9.795
+        ],
+        [
+          11.4,
+          25.428,
+          6
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-armour-bay",
+      "path": "assets/ships/fleet-armour-bay.glb",
+      "format": "glb",
+      "title": "Fleet armour bay",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Raised armour module with window gallery; tiles along a hull face.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 8340,
+      "sha256": "0638dbb74114595fe2764e026c86391296a304daf4d0b6ccb398c887b837c8a0",
+      "triangles": 314,
+      "draws": 2,
+      "dimensionsM": [
+        18,
+        5.8,
+        32
+      ],
+      "boundsM": [
+        [
+          -9,
+          0,
+          -16
+        ],
+        [
+          9,
+          5.8,
+          16
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-radiator",
+      "path": "assets/ships/fleet-radiator.glb",
+      "format": "glb",
+      "title": "Fleet radiator bank",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Finned heat bank for hull tops, sides and keels.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 8784,
+      "sha256": "74669f872f94dce2c14a7966b06cb8d952ec25772f0beba89f356f9748029b95",
+      "triangles": 358,
+      "draws": 2,
+      "dimensionsM": [
+        16.5,
+        12.25,
+        38
+      ],
+      "boundsM": [
+        [
+          -8.25,
+          1,
+          -19
+        ],
+        [
+          8.25,
+          13.25,
+          19
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-drive-cowl",
+      "path": "assets/ships/fleet-drive-cowl.glb",
+      "format": "glb",
+      "title": "Fleet drive cowl",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Petal cowl for a 20 m radius drive bell, axis +Z.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 8056,
+      "sha256": "73203b176bfbde39b749d88ab5a1d7327acdcdf2e69d77a4a13cb1f489aa24c0",
+      "triangles": 240,
+      "draws": 2,
+      "dimensionsM": [
+        51.935,
+        51.935,
+        34
+      ],
+      "boundsM": [
+        [
+          -25.968,
+          -25.968,
+          -7
+        ],
+        [
+          25.968,
+          25.968,
+          27
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-gantry",
+      "path": "assets/ships/fleet-gantry.glb",
+      "format": "glb",
+      "title": "Fleet guidance gantry",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Lamp gantry standing out from a hull face.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 6812,
+      "sha256": "b6230cb347d6d92bee561e56723523762b1cc820bdc31b06b6d93ccef0f74e37",
+      "triangles": 252,
+      "draws": 2,
+      "dimensionsM": [
+        8,
+        30.3,
+        7
+      ],
+      "boundsM": [
+        [
+          -4,
+          0.6,
+          -3.5
+        ],
+        [
+          4,
+          30.9,
+          3.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "fleet-dome",
+      "path": "assets/ships/fleet-dome.glb",
+      "format": "glb",
+      "title": "Observation dome",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Ribbed lit dome for hull crowns and station roofs.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 13156,
+      "sha256": "f052b27566515a35f1c481a67d1f325a33d4c9d9def141219ee9614a34e70644",
+      "triangles": 662,
+      "draws": 2,
+      "dimensionsM": [
+        27.6,
+        18,
+        27.6
+      ],
+      "boundsM": [
+        [
+          -13.8,
+          0,
+          -13.8
+        ],
+        [
+          13.8,
+          18,
+          13.8
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-crown-spire",
+      "path": "assets/ships/zenith-crown-spire.glb",
+      "format": "glb",
+      "title": "Zenith crown spire",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Beacon spire and gallery for the Zenith crown.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 7088,
+      "sha256": "8fca3b9befa440f861d48f9f636d368fbcf255d1dd5831dfa02511bb933d7048",
+      "triangles": 272,
+      "draws": 2,
+      "dimensionsM": [
+        26.848,
+        59.751,
+        26.848
+      ],
+      "boundsM": [
+        [
+          -13.424,
+          -0.151,
+          -13.424
+        ],
+        [
+          13.424,
+          59.6,
+          13.424
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-wing",
+      "path": "assets/ships/zenith-wing.glb",
+      "format": "glb",
+      "title": "Zenith collector wing",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Outboard collector and radiator wing.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 8464,
+      "sha256": "9edb070f89f43e3026b6569d72e828b6aa8563602250a33b71029467d9c9475f",
+      "triangles": 320,
+      "draws": 2,
+      "dimensionsM": [
+        6,
+        36.8,
+        24.6
+      ],
+      "boundsM": [
+        [
+          -3,
+          0.6,
+          -12.3
+        ],
+        [
+          3,
+          37.4,
+          12.3
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-keel",
+      "path": "assets/ships/zenith-keel.glb",
+      "format": "glb",
+      "title": "Zenith service keel",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Hanging service drum and tether antenna under a station.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/capital-zenith-detail/tools/build-fleet-assets.mjs",
+      "bytes": 9340,
+      "sha256": "4d0f3a5b4123ef2824c33fa4508174c65cd49ddc6f6091fc6322c26b5b102b5c",
+      "triangles": 362,
+      "draws": 2,
+      "dimensionsM": [
+        32.853,
+        45.6,
+        32.841
+      ],
+      "boundsM": [
+        [
+          -16.427,
+          0,
+          -16.421
+        ],
+        [
+          16.427,
+          45.6,
+          16.421
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Single compact level; merged per hull and only built within range of it.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
+    },
+    {
       "id": "dominion-assembly-front",
       "path": "assets/buildings/dominion-assembly-front.glb",
       "format": "glb",
@@ -5269,8 +5731,8 @@
       "attribution": "Body base, morph targets and rig weights: MakeHuman, CC0 1.0 (no credit required). Garments, crests, colours and pose are original to Veyra Burning.",
       "source": "tools/build-valech-hero.mjs",
       "sourceUrl": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-      "bytes": 564816,
-      "sha256": "c20dd67a08ea430679708535fe41de3acbf6806f193badf01fb3a16b83d89c40",
+      "bytes": 564820,
+      "sha256": "8478fbff6712ef356bd46cb7ec431752b1955a834e1bbfbfade918c6569e4f2f",
       "triangles": 25784,
       "draws": 6,
       "bones": 54,
@@ -5279,8 +5741,8 @@
         "type": "none"
       },
       "lod": "LOD0; valech-command is the fallback",
-      "optimization": "Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, no textures; loaded only for the opening scene.",
-      "status": "mounted in the opening cinematic; rendered with software WebGL, physical-device acceptance pending"
+      "optimization": "Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, skin-only cobalt/slate PBR factor, no textures; loaded only for the opening and closing scenes.",
+      "status": "mounted and rendered before owner palette amendment; updated blue-skin render acceptance pending"
     },
     {
       "id": "relay-brushed-panels",
