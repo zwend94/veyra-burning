@@ -35,11 +35,10 @@ const covers = (selector, name) => name.startsWith(selector);
 function resolve({ group, selectors, summary, gate, shard, implicit = [] }) {
   const entries = [];
   const jobs = summary && Array.isArray(summary.jobs) ? summary.jobs : [];
-  const seen = new Set();
   for (const rec of jobs) {
-    if (seen.has(rec.name)) continue;
-    seen.add(rec.name);
     const c = classifyJob(rec);
+    const prior = entries.find(e => e.name === rec.name);
+    if (prior) { if (c.outcome !== 'PASS' && prior.outcome === 'PASS') { prior.outcome = c.outcome; prior.reasons = c.reasons; } continue; }
     entries.push({ name: rec.name, group, shard, outcome: c.outcome, durationMs: duration(rec), reasons: c.reasons });
   }
   const whole = [];
@@ -108,11 +107,12 @@ function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, 
   } else {
     // Tier 1 (deterministic). Release mode selects every node- job; runtime mode selects the plan's names.
     const detSelectors = plan.mode === 'release' ? ['node-'] : (plan.deterministic || []);
-    const t1 = resolve({ group: 'deterministic', selectors: detSelectors, summary: summaries.tier1, gate: gates.verify, implicit: ['syntax'] });
+    const t1 = resolve({ group: 'deterministic', selectors: detSelectors, summary: summaries.tier1, gate: gates.verify, implicit: detSelectors.length ? ['syntax'] : [] });
     tests.push(...t1.entries);
-    for (const w of t1.whole) tests.push({ name: 'tier1:suite', group: 'deterministic', outcome: 'FAIL', durationMs: 0, reasons: [w] });
+    if (detSelectors.length) for (const w of t1.whole) tests.push({ name: 'tier1:suite', group: 'deterministic', outcome: 'FAIL', durationMs: 0, reasons: [w] });
     // Tier 2 shards, or the Tier 3 software-browser release.
     const shards = plan.shards || [];
+    if (shards.length) tests.push({ name: 'gate:software-browser', group: 'gate', outcome: JOB_OUTCOME[gates.browser] || 'SKIPPED', durationMs: 0, reasons: gates.browser === 'success' ? [] : ['software browser job(s) ' + (gates.browser || 'missing')] });
     if (!shards.length && (plan.browser || []).length) tests.push({ name: 'browser:shards', group: 'browser', outcome: 'SKIPPED', durationMs: 0, reasons: ['browser tests selected but the plan defines no shard to run them'] });
     for (const sh of shards) {
       if (sh.release) {
@@ -128,7 +128,6 @@ function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, 
     }
   }
 
-  // A pass in any summary must also carry a zero exit code for its tier, or it is not accepted.
   verdict.measurements = { browserBudget: budgetMeasurements(budgets) };
   return finish(verdict);
 

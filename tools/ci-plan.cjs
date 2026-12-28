@@ -213,6 +213,7 @@ function rationale(p) {
   if (p.mode === 'release') return 'comprehensive release: every deterministic job plus the full software-browser Tier 3 run';
   if (p.mode === 'documentation') return 'documentation-only change: link and whitespace validation only; no gameplay or browser tests apply';
   if (p.mode === 'policy') return 'CI/policy-only change: static checks and orchestration fixtures only; game not replayed';
+  if (p.manual) return 'explicit manual browser selection (' + p.browser.join(', ') + '): exactly these software-browser jobs, no deterministic selection';
   if (p.risk === 'broad') return 'ambiguous or shared foundational change (' + (p.reasons || []).slice(0, 6).join(', ') + '): broad deterministic coverage plus all browser smoke areas';
   if (p.risk === 'data') return 'reviewed data-only edit: affected deterministic checks; no browser area implicated';
   return 'targeted change affecting ' + (p.affected || []).join(', ') + ': mapped deterministic checks plus ' + p.browser.length + ' browser selector(s)';
@@ -223,7 +224,9 @@ function changed(base, head) {
 }
 if (require.main === module) {
   const [base, head, mode] = process.argv.slice(2);
-  if (!base || !head || (mode && mode !== '--release')) throw Error('usage: node tools/ci-plan.cjs BASE HEAD [--release]');
+  // --browser=NAME[ NAME...]: explicit manual browser selection (checked-in job-name prefixes only).
+  const manual = /^--browser=([A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*)$/.exec(mode || '');
+  if (!base || !head || (mode && mode !== '--release' && !manual)) throw Error('usage: node tools/ci-plan.cjs BASE HEAD [--release | --browser="job-prefix ..."]');
   const files=changed(base,head);
   const registryOnly=files.includes('tests/suite.cjs') && registrationOnly(execFileSync('git',['diff','--unified=0',base,head,'--','tests/suite.cjs'],{encoding:'utf8'}));
   const dataOnlyPaths=files.filter(f=>{
@@ -234,7 +237,7 @@ if (require.main === module) {
     }catch{return false;} // missing or ambiguous revisions fail closed
   });
   const read=(which,path)=>{try{return execFileSync('git',['show',(which==='base'?base:head)+':'+path],{encoding:'utf8',stdio:['ignore','pipe','ignore']});}catch{return null;}};
-  const p = plan(files, mode === '--release', {registryOnly,dataOnlyPaths,infrastructureOnly:infrastructureOnly(files,read)});
+  const p = manual ? { mode:'runtime', risk:'manual', deterministic:[], browser:unique(manual[1].split(' ')), files, manual:true } : plan(files, mode === '--release', {registryOnly,dataOnlyPaths,infrastructureOnly:infrastructureOnly(files,read)});
   const sha = execFileSync('git', ['rev-parse', head], { encoding: 'utf8' }).trim();
   const shards = p.mode === 'release' ? [{ id: 'release', jobs: [], release: true }] : p.mode === 'runtime' ? shard(p.browser) : [];
   const out = { ...p, sha, rationale: rationale(p), shards, deferred: false };

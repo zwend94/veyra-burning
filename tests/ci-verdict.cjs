@@ -51,6 +51,19 @@ assert.equal(foundational.risk, 'broad'); assert.ok(foundational.browser.length 
 assert.ok(foundational.browser.includes('live-functional-desktop') && foundational.browser.includes('live-functional-phone'));
 assert.equal(planFor(['js/totally-unknown-module.js']).risk, 'broad', 'unknown paths escalate, never silently narrow');
 
+// Explicit manual browser selection: exactly the named jobs, validated, no deterministic selection.
+{
+  const { execFileSync } = require('node:child_process');
+  const run = a => JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '../tools/ci-plan.cjs'), 'HEAD', 'HEAD', a], { encoding: 'utf8' }));
+  const m = run('--browser=mini-golf-desktop mini-golf-phone');
+  assert.deepEqual(m.browser, ['mini-golf-desktop', 'mini-golf-phone']); assert.deepEqual(m.deterministic, []); assert.equal(m.shards.length, 1); assert.match(m.rationale, /manual/);
+  assert.throws(() => run('--browser=x; rm -rf /'), /usage/);
+  const mp = { ...m, sha: SHA };
+  const sm = { 'tier2-1': summary(2, [job('mini-golf-desktop'), job('mini-golf-phone')]) };
+  assert.equal(verdictFor(mp, ok, sm).acceptance, 'ACCEPTED');
+  assert.equal(verdictFor(mp, ok, { 'tier2-1': summary(2, [job('mini-golf-desktop')]) }).acceptance, 'REJECTED');
+}
+
 // Release selects everything via the dedicated Tier 3 shard.
 const release = planFor([], true); assert.equal(release.mode, 'release'); assert.equal(release.shards.length, 1); assert.equal(release.shards[0].release, true);
 
@@ -91,7 +104,7 @@ assert.ok(v.selection.rationale && v.selection.shards.length === 1);
 // Gameplay change where a browser test fails: rejected even though the workflow "completed".
 s = allPass(gameplay); const fs2 = s['tier2-1']; fs2.jobs[0] = job(fs2.jobs[0].name, 'fail'); fs2.exitCode = 1;
 v = verdictFor(gameplay, { ...ok, browser: 'failure' }, s);
-assert.equal(v.acceptance, 'REJECTED'); assert.equal(v.counts.FAIL, 1); assert.equal(v.failures[0].outcome, 'FAIL'); assert.match(v.failures[0].reasons[0], /fail/);
+assert.equal(v.acceptance, 'REJECTED'); assert.equal(v.counts.FAIL, 2, 'the failed test plus the failed browser gate'); assert.ok(v.failures.some(f => f.outcome === 'FAIL' && /fail/.test(f.reasons[0])));
 // Even if the GitHub job conclusion were (wrongly) success, the per-test outcome still rejects.
 assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
 
@@ -131,6 +144,13 @@ assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
 s = allPass(gameplay); s.tier2 = undefined; s['tier2-1'].error = 'git diff baseline changed';
 assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
 
+// Reviewer finding: a failed browser job (e.g. baseline drift, late step failure) must reject even if every recorded test passed.
+assert.equal(verdictFor(gameplay, { ...ok, browser: 'failure' }, allPass(gameplay)).acceptance, 'REJECTED');
+assert.equal(verdictFor(gameplay, { ...ok, browser: 'cancelled' }, allPass(gameplay)).acceptance, 'REJECTED');
+// Duplicate records for one job name: any non-pass wins.
+s = allPass(gameplay); s['tier2-1'].jobs.push(job(s['tier2-1'].jobs[0].name, 'fail'));
+assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
+
 // Plan failure / wrong commit / missing plan.
 assert.equal(verdictFor(gameplay, { ...ok, plan: 'failure' }, {}).acceptance, 'REJECTED');
 assert.equal(buildVerdict({ sha: SHA, plan: null, jobs: ok, summaries: {} }).acceptance, 'REJECTED');
@@ -162,7 +182,7 @@ try {
   const { spawnSync } = require('node:child_process');
   const run = jobs => spawnSync(process.execPath, [path.join(__dirname, '../tools/ci-verdict.cjs'), '--sha', SHA, '--collected', dir, '--jobs', jobs, '--out', path.join(dir, 'v.json')], { encoding: 'utf8' });
   assert.equal(run('plan=success,verify=success,browser=success').status, 0);
-  assert.equal(run('plan=success,verify=success,browser=failure').status, 0, 'per-test results decide, and all selected tests passed');
+  assert.equal(run('plan=success,verify=success,browser=failure').status, 1, 'a failed browser job rejects even when every recorded test passed');
   fs.writeFileSync(path.join(dir, 'ci-browser-1-1', 'tier2-1.json'), JSON.stringify({ ...sm['tier2-1'], jobs: [job(sm['tier2-1'].jobs[0].name, 'fail'), ...sm['tier2-1'].jobs.slice(1)], exitCode: 1 }));
   const bad = run('plan=success,verify=success,browser=failure');
   assert.equal(bad.status, 1); assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'v.json'), 'utf8')).acceptance, 'REJECTED');
