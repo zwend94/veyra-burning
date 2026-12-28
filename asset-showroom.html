@@ -10,7 +10,7 @@
 :root{color-scheme:dark;background:#10191f;color:#f4e8d2;font:16px system-ui;--cream:#f4e8d2;--deep:#15262b}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 main{height:100dvh;overflow:hidden;position:relative}header{position:absolute;inset:0 0 auto;z-index:1;padding:.65rem max(1rem,env(safe-area-inset-left));background:linear-gradient(#0d171cee,#0d171c66,transparent);pointer-events:none}
-.title{margin:0;font:600 1.25rem Saira,system-ui;letter-spacing:.07em} .sub{margin:.1rem 0 .45rem;color:#c6d1ce;font-size:.85rem}nav{display:flex;flex-wrap:wrap;gap:.35rem;pointer-events:auto}
+.title{margin:0;font:600 1.25rem Saira,system-ui;letter-spacing:.07em} .sub{margin:.1rem 0 .45rem;color:#c6d1ce;font-size:.85rem}nav{display:flex;flex-wrap:nowrap;gap:.35rem;pointer-events:auto;overflow-x:auto;scrollbar-width:thin}nav button{flex:0 0 auto}
 button{min-height:42px;padding:.4rem .7rem;background:#23363b;color:var(--cream);border:1px solid #748883;border-radius:.3rem;font:inherit;touch-action:none}
 button[aria-pressed=true]{background:#70543d;border-color:#e8b777}
 button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ffd289;outline-offset:2px}
