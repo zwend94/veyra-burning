@@ -27,6 +27,13 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 - Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
 - Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
 
+## Documentation synchronization
+
+- Every PR merging to main updates the documentation its change affects in the same PR. Deferring documentation to a follow-up is not allowed.
+- Documentation impact is a required completion criterion: name the affected documents (for example ROADMAP.md milestone status, HANDOFF.md current state, QA_REPORT.md verification evidence, README.md controls, or a relevant specification), or state in one sentence why no update is necessary.
+- Reconcile implementation, roadmap, verification and deployment statuses with actual source, CI and production evidence. Do not mark a milestone implemented, integrated, verified or deployed beyond what that evidence shows.
+- Update the authoritative document in place, keep the change minimal, and do not duplicate content across documents. Historical records stay in `docs/archive/` or Git history.
+
 ## Commands
 
 There is nothing to install or build, and no `package.json`. Browser tests need `playwright` with Chromium.

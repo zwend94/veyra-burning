@@ -27,6 +27,13 @@ Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) 
 - Handoffs are compact and current: one live handoff per workstream, not a growing status log.
 - Before merging a documentation change, run `node tools/check-doc-links.cjs BASE HEAD`. Check heading anchors by hand when a link targets a section, because the checker does not verify anchors.
 
+## Documentation synchronization
+
+- Every PR merging to main updates the documentation its change affects in the same PR. Deferring documentation to a follow-up is not allowed.
+- Documentation impact is a required completion criterion: name the affected documents (for example ROADMAP.md milestone status, HANDOFF.md current state, QA_REPORT.md verification evidence, README.md controls, or a relevant specification), or state in one sentence why no update is necessary.
+- Reconcile implementation, roadmap, verification and deployment statuses with actual source, CI and production evidence. Do not mark a milestone implemented, integrated, verified or deployed beyond what that evidence shows.
+- Update the authoritative document in place, keep the change minimal, and do not duplicate content across documents. Historical records stay in `docs/archive/` or Git history.
+
 ## Mandatory plugin-first workflow
 
 Applies to every future session, resumed session, coordinator, automation and delegated worker in this repository. Before implementation, discover the current task's relevant installed plugins, MCP tools and skills; read their applicable instructions and check [capabilities and invocation evidence](docs/PLUGIN_CAPABILITIES.md). The [inventory snapshot](docs/PLUGIN_INVENTORY.md) is a discovery aid, never proof of current availability or authentication. Use live discovery; if it is unavailable, record the limitation. Do not probe unrelated private services.
