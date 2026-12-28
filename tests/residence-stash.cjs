@@ -54,9 +54,11 @@ require('./lib.cjs').run(async p=>{
   p.ok(await p.evaluate(()=>document.querySelector('.sheeted .residence-stash').scrollTop<20),'back to pack returns to the filter and inventory capacity');
  }
  await key('close');await p.sim(.2);
- const before=await p.evaluate(()=>({own:S.owned('halden'),stored:S.homes().bag.find(e=>e.id==='chit')?.n,pack:R.itemCount('chit'),credits:VB.G.credits,alive:VB.P.alive,frozen:VB.G.frozen}));
- p.ok(!before.frozen&&before.alive,'closing restored ordinary controls');
+ const before=await p.evaluate(()=>({own:S.owned('halden'),stored:S.homes().bag.find(e=>e.id==='chit')?.n,pack:R.itemCount('chit'),credits:VB.G.credits,alive:VB.P.alive,frozen:!!VB.G.frozen,mode:VB.G.mode,modal:VB.ui.isOpen()}));
+ p.ok(!before.frozen&&before.alive&&before.mode==='foot'&&!before.modal,'closing restored ordinary controls');
  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await press('button:has-text("Continue")');await wait(500);
- const after=await p.evaluate(async()=>{const S=await import('/js/safehouse.js'),R=await import('/js/rpg.js');return {own:S.owned('halden'),stored:S.homes().bag.find(e=>e.id==='chit')?.n,pack:R.itemCount('chit'),credits:VB.G.credits,alive:VB.P.alive,frozen:VB.G.frozen};});
- p.ok(JSON.stringify(after)===JSON.stringify(before),'normal close/save/Continue restores exact ownership, counts, wallet '+JSON.stringify({before,after}));
+ // The engine intentionally uses truthiness for the optional frozen flag;
+ // a newly restored session starts undefined, the closed sheet assigns false.
+ const after=await p.evaluate(async()=>{const S=await import('/js/safehouse.js'),R=await import('/js/rpg.js');return {own:S.owned('halden'),stored:S.homes().bag.find(e=>e.id==='chit')?.n,pack:R.itemCount('chit'),credits:VB.G.credits,alive:VB.P.alive,frozen:!!VB.G.frozen,mode:VB.G.mode,modal:VB.ui.isOpen()};});
+ p.ok(JSON.stringify(after)===JSON.stringify(before)&&!after.frozen&&after.mode==='foot'&&!after.modal,'normal close/save/Continue restores exact ownership, counts, wallet and playable state '+JSON.stringify({before,after}));
 },{w:touch?390:960,h:touch?844:540,touch,tap:touch}).catch(e=>{console.error(e);process.exit(1)});
