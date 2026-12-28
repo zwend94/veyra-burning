@@ -1,4 +1,3 @@
-import { cleanConvergence } from './convergence-state.js';
 import { cleanRaceRecord } from './pod-race-record.js';
 import { cleanGolfRecord } from './mini-golf.js';
 import { cleanCapitalFleet } from './capital-state.js';
@@ -11,6 +10,7 @@ import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } 
 import { prologueCheckpoint } from './prologue-state.js';
 import { cleanCinematicSeen } from './cinematic-state.js';
 import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campaign-state.js';
+import { cleanConvergence } from './convergence-state.js';
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps } from './orbital-ledger.js';

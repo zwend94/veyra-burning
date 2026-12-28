@@ -16,7 +16,7 @@ export const TITLE = {
 export const CALL = [O, 'You flew my crate and you brought my ship back with the wings on. I have a harder one. It is not a delivery. It is the opposite of a delivery. Come and see me.'];
 export const OFFER = [
   [O, 'I had an apprentice. Wick Tamble. Nineteen, all elbows, best hands for a coupling I ever saw. He went out on the Patient Margin with two hundred and eleven other people and a hold full of water filters.', 'Went out where?'],
-  [O, 'Round. Five worlds, one relief run, everybody chips in, everybody gets a stop. She was due here nine days ago. And the board downstairs says she arrived.', 'So where is he?'],
+  [O, 'Round. Five worlds, one relief run, everybody chips in, everybody gets a stop. She was due here five weeks ago. And the board downstairs says she arrived.', 'So where is he?'],
   [O, 'That is what I asked the desk. The desk said, madam, he has arrived. I have looked at the pad. I have looked under the pad. I would like you to go and look at the paper.', 'I will look at the paper.']];
 
 // ---------------------------------------------------------------- Act I
@@ -190,7 +190,7 @@ export const LANE = {
   won: [B, 'Halden, I can see your lamps. I can see people. There are a great many people. Is that for us?'],
   wick: [
     [W, 'You are the pilot. You are shorter than on the radio. I am Wick. I have been holding this spanner since Elyndra, I do not think I can put it down.', 'There is somebody here who will take it off you.'],
-    [O, 'You are thin. You are late. You are nine days and a month late. Did you really do the number two the slow way?', 'He did. I saw it.'],
+    [O, 'You are thin. You are late. You are five weeks late. Did you really do the number two the slow way?', 'He did. I saw it.'],
     [W, 'I kept thinking you would check.', '…'],
     [O, 'I am checking. It is holding. Come and eat something, you daft boy.', 'I will leave you to it.']],
   ask: ['Ines Cade', 'They are nearly all off. I have been writing them in one at a time, as they come through the door. It takes ages. It is wonderful.\n\nThe table wants one last thing from you, since you are the only one who went to all five. What do we call what we have got?'],
