@@ -1,3 +1,4 @@
+import {reefVillageHeight} from './elyndra-reef-village-data.js';
 // Analytic native geography, in metres. Legacy settlements remain at their
 // established datum; these elongated headlands, chains, reefs and calderas
 // occupy the once-empty ocean. The same heights drive every ground query.
@@ -98,7 +99,7 @@ export function archipelagoHeight(x,z,old){
   result=mix(result,t.height,t.blend*(1-routeKeep));
  }
  for(const q of GEOGRAPHIC_SITES){const d=Math.hypot(x-q.x,z-q.z);if(d<28)result=mix(result,q.y,1-smooth((d-10)/18));}
- return result;
+ return reefVillageHeight(x,z,result,t.distance);
 }
 export function archipelagoVolcanic(x,z){
  const d=Math.hypot(x-ARCH_CALDERA.x,z-ARCH_CALDERA.z);

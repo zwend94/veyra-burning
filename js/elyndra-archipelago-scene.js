@@ -1,3 +1,5 @@
+import {buildReefVillage,VILLAGE_PROPS} from './elyndra-reef-village-scene.js';
+import {VILLAGE_ROUTE,villageFootprint} from './elyndra-reef-village-data.js';
 // Bounded landscape dressing: terrain is the actual authored archipelago,
 // these native trails, shelters, woodlands and water-side platforms provide
 // physical access and a coherent regional visual language.
@@ -12,11 +14,11 @@ export const ARCHIPELAGO_PROPS=Object.freeze(GEOGRAPHIC_SITES.flatMap(q=>{
  const terminal=q.kind==='reef'?'zenith-hub-observatory-console':q.kind==='forest'?'witness-terminal':q.kind==='salvage'?'glass-expanse-salvage':'pump-skid';
  return [{id:'elyndra-field-canopy',at:[x,z],y:sy,solid:false,range:42},
  {id:terminal,at:[x,z-.6],y:sy+(q.kind==='forest'?1.02:0),solid:false,range:32}];
-}).concat([{id:'elyndra-monitoring-skiff',at:[338,116],y:.44,solid:false,range:115}]));
+}).concat([{id:'elyndra-monitoring-skiff',at:[338,116],y:.44,solid:false,range:115}],VILLAGE_PROPS));
 function trailGeometry(renderedHeight){
  const g=new THREE.BufferGeometry(),a=[],uv=[],colors=[],c=new THREE.Color();
  const push=(p,u,v,col)=>{a.push(...p);uv.push(u,v);c.set(col);colors.push(c.r,c.g,c.b);};
- for(const r of GEOGRAPHIC_TRAILS){const dark=r.id.startsWith('cinder'),forest=r.id.startsWith('verdant');let along=0;
+ for(const r of [...GEOGRAPHIC_TRAILS,VILLAGE_ROUTE]){const dark=r.id.startsWith('cinder'),forest=r.id.startsWith('verdant');let along=0;
   for(let i=1;i<r.points.length;i++){
    const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len,n=Math.ceil(len/2.1);
    const at=(t,s)=>{const x=ax+dx*t,z=az+dz*t,w=2.0+.65*Math.sin((x+z)*.08);const X=x+nx*w*s,Z=z+nz*w*s;return [X,renderedHeight(X,Z)+.045,Z];};
@@ -53,7 +55,7 @@ function forestGroup(boxes,matsOwned,far=false){
  group.add(trunks,crowns);return group;
 }
 export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundHeight){
- const group=new THREE.Group(),siteMeshes=[],matsOwned=[];
+ const group=new THREE.Group(),siteMeshes=[],matsOwned=[];const village=buildReefVillage(mineral,boxes);group.add(village.group);
  const trailMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});matsOwned.push(trailMat);
  trailMat.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 trailUv;').replace('#include <uv_vertex>','#include <uv_vertex>\ntrailUv=uv;');
@@ -98,7 +100,7 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
   // Low native visible weathered rocks follow coastline shoulders outside
   // the surveyed trail; larger rocks receive actual collision.
   const rr=rng(300+Math.round(q.x));
-  for(let i=0;i<22;i++){const angle=i*2.39996,d=22+rr()*36,rx=x+Math.cos(angle)*d,rz=z+Math.sin(angle)*d,h=groundHeight(rx,rz);if(h<2||geographicTrail(rx,rz).distance<11)continue;const w=1.1+rr()*2.9,t=1+rr()*2.8;box(k,rx,h+t*.35,rz,w,t*.7,w*.72,dark?C.basalt:C.stone);k.taper(rx,h+t*.75,rz,w*.94,t*.70,w*.65,.24,.48,dark?C.ash:C.stone,{ry:angle,flat:true});}
+  for(let i=0;i<22;i++){const angle=i*2.39996,d=22+rr()*36,rx=x+Math.cos(angle)*d,rz=z+Math.sin(angle)*d,h=groundHeight(rx,rz);if(h<2||geographicTrail(rx,rz).distance<11||villageFootprint(rx,rz))continue;const w=1.1+rr()*2.9,t=1+rr()*2.8;box(k,rx,h+t*.35,rz,w,t*.7,w*.72,dark?C.basalt:C.stone);k.taper(rx,h+t*.75,rz,w*.94,t*.70,w*.65,.24,.48,dark?C.ash:C.stone,{ry:angle,flat:true});}
   const local=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true});local.name=q.name+' field shelter';group.add(local);siteMeshes.push({q,local});
  }
  // A physical offshore deck and graded plank segments float over the
@@ -144,6 +146,6 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
  const cloudMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;uniform float clock;void main(){vec2 a=abs(q-.5)*2.;float w=1.-smoothstep(.45,1.,max(a.x,a.y));float n=.46+.28*sin(q.x*16.+q.y*9.+clock*.018)+.16*sin(q.x*35.-q.y*28.);gl_FragColor=vec4(.87,.91,.9,.22*w*smoothstep(.12,.65,n));\n#include <colorspace_fragment>\n}'});
  const cloud=new THREE.Mesh(cloudGeo,cloudMat);cloud.name='Elyndra high ocean cloud bands';cloud.renderOrder=2;group.add(cloud);matsOwned.push(cloudMat);
  for(const m of matsOwned)owned.add(m);
- function update(cam,time=0){const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;const d=at(-1010,-602);nearForest.visible=d<470;farForest.visible=d>=470&&d<1000;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
- return {group,update,siteMeshes,deck,nearForest,farForest};
+ function update(cam,time=0){village.update(cam);const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;const d=at(-1010,-602);nearForest.visible=d<470;farForest.visible=d>=470&&d<1000;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
+ return {group,update,siteMeshes,deck,nearForest,farForest,village};
 }
