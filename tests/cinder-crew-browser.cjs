@@ -27,7 +27,18 @@ require('./lib.cjs').run(async p=>{
  p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&!VB.G.skip&&/Dock at Cinder Dock/.test(B.prompt())),'normal chart arrival at Cinder docking approach');
  await acts();await run(7);
  p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='cinder'),'actual docking at Cinder Dock through normal controls');
- const before=await p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,flags:JSON.stringify(VB.G.flags)}));
+ const snapshot=()=>p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,owned:[...VB.G.owned].sort(),story:VB.G.story,flags:JSON.parse(JSON.stringify(VB.G.flags))}));
+ const stable=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):Array.isArray(v)?v.map(stable):v;
+ const equal=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
+ const changed=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!equal(a[k],b[k]));
+ const verifyDialogue=(before,after,label)=>{
+   const a=structuredClone(before),b=structuredClone(after),old=a.flags.tips?.talk,now=b.flags.tips?.talk;
+   // Existing normal Talk action marks this tutorial bit done before calling
+   // any NPC/handle. It is the only legitimate dialogue-side save change.
+   const coach=old===now||now==='done';if(old!==now&&coach){a.flags.tips??={};a.flags.tips.talk='done';}
+   p.ok(coach&&equal(a,b),label+' preserves all state except ordinary tutorial talk completion '+JSON.stringify({flagsChanged:changed(a.flags,b.flags),coachBefore:old,coachAfter:now}));
+ };
+ const before=await snapshot();
  if(phone){
   const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});await run(.7);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
@@ -39,19 +50,23 @@ require('./lib.cjs').run(async p=>{
  for(let i=0;i<30&&(await mounts()).length!==3;i++){await wait(200);await run(.15);}
  p.ok((await mounts()).length===3,'all three native GLBs loaded '+JSON.stringify(await mounts()));
  p.ok(await walk(g.actors[1],'Talk to Ilan Oss'),'ordinary pilot prompt');
- await p.shot('cinder-crew-pilot-'+tag);await acts();
+ const pilotBefore=await snapshot();await p.shot('cinder-crew-pilot-'+tag);await acts();
  p.ok(await p.getByText('Ilan Oss',{exact:true}).count()>0,'original pilot dialogue opens');
  await press('Tell me about the Crooked Lantern.');
  p.ok(await p.locator('.talk .say').textContent().then(t=>/stubborn radiator/.test(t)),'player receives authored freighter story');
- await press('Leave');
+ await press('Leave');verifyDialogue(pilotBefore,await snapshot(),'pilot conversation');
  p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary mechanic prompt');
- await p.shot('cinder-crew-mechanic-'+tag);await acts();
+ const mechanicBefore=await snapshot();await p.shot('cinder-crew-mechanic-'+tag);await acts();
  p.ok(await p.getByText('Sefna Arel',{exact:true}).count()>0,'original mechanic dialogue opens');
  await press('Why is the ship built like that?');
  p.ok(await p.locator('.talk .say').textContent().then(t=>/cargo boxes are not twins/.test(t)),'mechanic explains original asymmetric craft');
- await press('Leave');
- const after=await p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,flags:JSON.stringify(VB.G.flags)}));
- p.ok(before.credits===after.credits&&before.ship===after.ship&&before.flags===after.flags,'optional encounter changes no ownership, credits or save flags');
+ await press('Leave');verifyDialogue(mechanicBefore,await snapshot(),'mechanic conversation');
+ const after=await snapshot();
+ p.ok(before.credits===after.credits&&before.ship===after.ship&&equal(before.owned,after.owned)&&before.story===after.story,
+   'whole walk/encounter preserves ownership/credits/story; ordinary route changed flags '+JSON.stringify(changed(before.flags,after.flags)));
+ // Reposition by ordinary walking to see the original non-symmetric cabin and bow.
+ const front=await p.evaluate(()=>{const q=VB.G.places.find(x=>x.id==='cinder'),z=q.cap.pos.z+q.cap.dock.mouth[2]-35;return[q.cap.pos.x-20,q.y,z-28];});
+ p.ok(await walk(front),'ordinary walk to safe forward viewing angle');
  // Aim view from natural player position toward the parked model and capture.
  await p.evaluate(()=>{const target=Crew.cinderCrewRows(VB.G.places.find(x=>x.id==='cinder'))[0],at=new VB.P.pos.constructor(target.at[0],target.y+2,target.at[1]);for(let i=0;i<12;i++){B.face(at.x,at.y,at.z);VB.step(1/30);}});
  await run(.45);await p.shot('cinder-lantern-'+tag);
@@ -62,5 +77,5 @@ require('./lib.cjs').run(async p=>{
  const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
  p.ok(await walk(pad,'Board'),'ordinary ship boarding stays available');await acts();await run(5);
  p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'departure works');
- p.ok(!(await mounts()).includes('ilan-oss')&&!(await mounts()).includes('sefna-arel'),'native cast leases released on departure');
+ p.ok((await mounts()).length===0,'all three native GLB leases evicted on ordinary departure');
 },{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1)});
