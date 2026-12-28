@@ -41,7 +41,19 @@ require('./lib.cjs').run(async p=>{
  await key('stash-filter-all');
  const transfer=await p.evaluate(()=>({pack:R.itemCount('chit'),stored:S.homes().bag.find(e=>e.id==='chit')?.n}));
  p.ok(transfer.pack===1&&transfer.stored===6,'withdrawal conserved total');
- await p.shot(tag+'-stash-all');await key('close');await p.sim(.2);
+ await p.shot(tag+'-stash-all');
+ if(touch){
+  const layout=await p.evaluate(()=>{
+   const q=document.querySelector('.sheeted .residence-stash'),s=q.querySelector('.side'),b=q.querySelector('.body');
+   return {packBottom:s.getBoundingClientRect().bottom,stashTop:b.getBoundingClientRect().top,scrollHeight:q.scrollHeight,clientHeight:q.clientHeight,jump:q.querySelector('[data-k="stash-jump"]').offsetParent!==null};
+  });
+  p.ok(layout.stashTop>=layout.packBottom&&layout.scrollHeight>layout.clientHeight&&layout.jump,'one mobile scroll column, no card overlap '+JSON.stringify(layout));
+  await key('stash-jump');
+  p.ok(await p.evaluate(()=>{const q=document.querySelector('.sheeted .residence-stash'),b=q.querySelector('.body'),r=q.getBoundingClientRect(),br=b.getBoundingClientRect();return q.scrollTop>0&&br.top<r.bottom&&br.bottom>r.top;}),'jump to stash scrolls to usable locker');
+  await p.shot(tag+'-stash-scrolled');await key('stash-back-pack');
+  p.ok(await p.evaluate(()=>document.querySelector('.sheeted .residence-stash').scrollTop<20),'back to pack returns to the filter and inventory capacity');
+ }
+ await key('close');await p.sim(.2);
  const before=await p.evaluate(()=>({own:S.owned('halden'),stored:S.homes().bag.find(e=>e.id==='chit')?.n,pack:R.itemCount('chit'),credits:VB.G.credits,alive:VB.P.alive,frozen:VB.G.frozen}));
  p.ok(!before.frozen&&before.alive,'closing restored ordinary controls');
  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await press('button:has-text("Continue")');await wait(500);

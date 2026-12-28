@@ -165,6 +165,17 @@ export function openHouse(q, tab = 'room') {
   if (G.mode !== 'foot') return;
   const sh = openSheet({ title: q.name, tabs: q.pl.zone==='city'?TABS:{room:TABS.room,stash:TABS.stash,wardrobe:TABS.wardrobe,trophies:TABS.trophies}, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
   const main = $('div', 'main', sh.box), side = $('div', 'side', main), body = $('div', 'body', main), h = homes();
+  // The common sheet uses two fixed grid rows on narrow screens. A large
+  // stash needs ordinary document flow inside the scrolling main region,
+  // otherwise the pack's overflow paints through the locker below it.
+  $('style', '', sh.box, `
+    .sheeted .residence-stash .stash-jump { display:none; }
+    @media (max-width:760px) {
+      .sheeted .main.residence-stash { display:flex; flex-direction:column; overflow-y:auto; gap:14px; }
+      .sheeted .residence-stash > .side, .sheeted .residence-stash > .body { flex:none; min-height:auto; overflow:visible; }
+      .sheeted .residence-stash .stash-jump { display:block; align-self:flex-start; }
+    }
+  `);
   const card = (p, title, right, text) => { const c = $('div', 'card', p), b = $('b', '', c); $('span', '', b, title); $('span', '', b, right || ''); if (text) $('small', '', c, text); return c; };
   let filter = 'all', feedback = '';
   const matches = kind => filter === 'all' || filter === kind;
@@ -194,6 +205,7 @@ export function openHouse(q, tab = 'room') {
       }
       const status = $('p', 'note', side, feedback || (stashUsed() >= STASH ? 'Stash full: existing stored item kinds can still be topped up.' : 'Choose a category to view the same items in pack and stash.'));
       status.setAttribute('role', 'status');
+      button(side, 'Jump to stash ↓', 'btn small stash-jump', 'stash-jump', () => body.scrollIntoView({block:'start'}));
       button($('div', 'sw', side), 'Store everything not worn (all categories)', 'btn small', 'all', () => {
         let gear = 0, units = 0, requested = 0;
         for (const it of [...s.inventory]) if (!on.includes(it.uid)) { requested++; gear += storeGear(it.uid); }
@@ -217,6 +229,7 @@ export function openHouse(q, tab = 'room') {
       }
       if (!packShown) $('p', 'note', side, 'No items in this category.');
       $('h3', '', body, `Stash ${stashUsed()} of ${STASH}`);
+      button(body, 'Back to pack ↑', 'btn small stash-jump', 'stash-back-pack', () => side.scrollIntoView({block:'start'}));
       if (matches('gear')) for (const {it, i} of h.gear.map((it, i) => ({it, i})).sort((a,b) => byName(a.it,b.it))) {
         storedShown++; const fit = R.packRoom() > 0;
         button(card(body, it.name, R.RARITY[it.rarity], fx(it)), fit ? 'Take' : 'Pack full', 'btn small', 'G' + i, () => moved(takeGear(i) ? 1 : 0, 1, 'Took', it.name)).disabled = !fit;
@@ -252,6 +265,6 @@ export function openHouse(q, tab = 'room') {
       for (const k of doors.filter(k=>k.pl.zone===q.pl.zone)) { const own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`), b = button(c, k === q ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => { sh.close(); goto(k); }); b.disabled = k === q || !own; }
     },
   };
-  const draw = () => { const t = [side.scrollTop, body.scrollTop], active = document.activeElement?.dataset?.k; side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; if (active) (sh.find(active)?.disabled ? sh.find('tab-' + sh.tab) : sh.find(active) || sh.find('tab-' + sh.tab))?.focus({preventScroll:true}); };
+  const draw = () => { const t = [side.scrollTop, body.scrollTop], active = document.activeElement?.dataset?.k; main.classList.toggle('residence-stash',sh.tab==='stash'); side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; if (active) (sh.find(active)?.disabled ? sh.find('tab-' + sh.tab) : sh.find(active) || sh.find('tab-' + sh.tab))?.focus({preventScroll:true}); };
   sh.start();
 }
