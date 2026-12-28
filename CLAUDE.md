@@ -19,7 +19,7 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 
 ## Commands
 
-Read [engine guide — commands and test traps](docs/ENGINE_GUIDE.md#commands) for task-specific commands; [workflow testing tiers](AGENT_WORKFLOW.md#testing-tiers) for release gates. Run syntax, focused checks and natural-input play where applicable. Tier 3 release checks and physical GPU budgets remain unchanged; only explicit owner environment-unavailability exceptions apply. A failed actual mandatory test is not an unavailable test. Owner policy distinguishes SwiftShader absolute FPS/frame-time diagnostics from functional/resource gates and exact hardware acceptance; see [testing tiers](AGENT_WORKFLOW.md#testing-tiers). Never weaken a check, accept a baseline from failure, or report retry/flaky as clean. Use [QA](QA_REPORT.md) for evidence.
+Read the authoritative [risk-based testing and release policy](docs/BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy) and [engine guide commands](docs/ENGINE_GUIDE.md#commands). Routine checks follow changed systems/dependencies; reuse valid unchanged evidence instead of replaying campaigns or requiring redundant screenshots/agents. Comprehensive checkpoints and major release verification preserve all strict checks, software/physical distinction and explicit owner exceptions. Never weaken a check, accept a baseline from failure, report retry/flaky as clean, or claim unperformed verification. Use [QA](QA_REPORT.md) for evidence.
 
 ## Architecture
 

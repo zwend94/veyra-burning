@@ -1,7 +1,7 @@
 import { orbitDressing } from './orbit-dressing.js';
 // Civilian orbital palace: shared capital docking, collision, shopping and
 // chart navigation. No combat encounter or allegiance gate.
-import {G,THREE,V3,Kit,rng} from './core.js';
+import {G,THREE,V3,Kit,rng,mats} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
 import {buildCapital} from './capitals.js';
 import {makeDockPlace,chartFacility} from './orbit-facilities.js';
@@ -13,9 +13,12 @@ import {addXp,addStanding} from './rpg.js';
 import {note} from './journal.js';
 import {ui} from './ui.js';
 import {HORBIT,HPOS,HR} from './habes-data.js';
+import {royalHull,buildRoyalFleet} from './habes-fleet.js';
+import {buildHabesMists,tickHabesMists} from './habes-mists.js';
+import {tickHabesGlobe} from './habes-globe.js';
 const at=(x,y,z)=>V3(HPOS[0]+x,HPOS[1]+y,HPOS[2]+z);
 export const PALACE='marrowlight-exchange',YACHT='habes-ceremonial-yacht';
-const P=at(-900,550,5900),Y=at(3700,1000,8100),F=at(-3500,500,8500);
+const P=at(-900,550,5900),Y=at(3700,1000,8100),F=at(-3500,500,8500),FLEET=at(1500,700,5600);
 const STORE='marrowlight-passenger-stores';
 const SPOT=V3(P.x+8,P.y-49,P.z-59),DESK=V3(P.x-8,P.y-49,P.z-59),YACHT_LEDGER=V3(Y.x,Y.y-35,Y.z-82),TRANSFER=V3(P.x,P.y-49,P.z-74);
 const desc={blurb:'Open passenger terminal with independent commerce and a public orbital witness desk.'};
@@ -23,7 +26,7 @@ const yachtDesc={blurb:'An independently chartered ceremonial vessel. Its public
 registerMerchant({id:STORE,who:STORE,name:'Marrowlight Passenger Stores',spec:'orbital',place:PALACE,zone:HORBIT,world:'habes',spot:SPOT.toArray(),faction:'traders',mul:1.06,purse:1800,buys:['utility','material','component','food','drink'],stock:[['repair_kit',4],['boost_charge',4],['night_coffee',6],['dock_resin',7]],services:['repair','craft']});
 const dispose=g=>{g?.removeFromParent();g?.traverse(o=>o.geometry?.dispose());};
 export function registerHabesOrbit(globeFactory,{populate}={}){
- const root=zoneRoot(HORBIT),assets={};let globe=null,handles=[],beacon=null,traffic=[],serial=0;
+ const root=zoneRoot(HORBIT),assets={},royal=royalHull(true);let globe=null,handles=[],beacon=null,traffic=[],serial=0,mists=null,fleet=null,dropFleet=null;
  const dressing=orbitDressing(HORBIT,[{id:'relief-shuttle',at:[P.x-650,P.z-250],y:P.y+180,turn:1,range:2100},{id:'relief-shuttle',at:[Y.x+650,Y.z-250],y:Y.y+180,turn:3,range:2100}]);
  function facility(id,name,type,pos,data,r){
   const b=buildCapital(type),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);
@@ -32,13 +35,25 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
   boxes.push({x0:pos.x+mx-44,x1:pos.x+mx+44,y0:pos.y+fy-1,y1:pos.y+fy+27,z0:pos.z+mz,z1:pos.z+mz+1.4,foot:true});
   // Original exterior ornament, safely clear of the proven hangar geometry.
   const K=new Kit(),o={flat:true};
-  if(id===PALACE){for(const s of [-1,1]){
-    K.box(s*125,65,-65,10,104,145,0xe4d5b1,o);
-    for(let i=0;i<7;i++)K.box(s*131,25+i*12,-65,2,1.8,138,0x819b84,o);
-    K.cyl(s*125,126,-65,7,22,26,0x2b5c57,{seg:16,flat:true});
-    boxes.push({x0:pos.x+s*125-6,x1:pos.x+s*125+6,y0:pos.y+13,y1:pos.y+140,z0:pos.z-138,z1:pos.z+8});
-  }} else {
-    K.box(0,66,-80,64,14,118,0xd3c49e,o);K.box(0,75,-80,58,2,108,0x538875,o);
+  // Royal architecture grows out of the hull, never beside it: a terraced
+  // crown on the spine, flanking galleries and towers, brass ring bands.
+  const add=(x,y,z,w,h,d,c)=>{K.box(x,y,z,w,h,d,c,o);boxes.push({x0:pos.x+x-w/2,x1:pos.x+x+w/2,y0:pos.y+y-h/2,y1:pos.y+y+h/2,z0:pos.z+z-d/2,z1:pos.z+z+d/2});};
+  const IV=0xe6dcc4,BR=0xc39a4e,JD=0x2c6e62,JL=0x86e8cc;
+  if(id===PALACE){
+    add(0,62,-60,96,18,150,IV);K.box(0,71.6,-60,100,1.4,154,BR,o);add(0,80,-70,60,18,90,IV);K.box(0,89.6,-70,64,1.4,94,BR,o);
+    for(let k=-4;k<=4;k++){K.box(k*10.5,62,15.3,7,7,.4,JL,{glow:1.4});K.box(k*6.5,80,-24.7,4.5,6,.4,JL,{glow:1.4});}
+    K.cyl(0,118,-70,9,12,58,IV,{seg:16,flat:true});K.cyl(0,152,-70,.6,11,12,JD,{seg:16,flat:true});K.cyl(0,166,-70,.2,.9,16,BR,{seg:6,flat:true});
+    boxes.push({x0:pos.x-12,x1:pos.x+12,y0:pos.y+89,y1:pos.y+158,z0:pos.z-82,z1:pos.z-58});
+    for(const s of [-1,1]){
+      add(s*87,0,-50,16,34,190,IV);K.box(s*95.3,0,-50,.4,8,170,JL,{glow:1.3});K.box(s*87,17.6,-50,18,1.2,192,BR,o);
+      for(const z of [-140,40]){K.cyl(s*87,48,z,7,8,62,IV,{seg:12,flat:true});K.cyl(s*87,84,z,.4,8,12,JD,{seg:12,flat:true});for(const y of [30,50,66])K.cyl(s*87,y,z,8.4,8.4,1.2,BR,{seg:12,flat:true});
+        boxes.push({x0:pos.x+s*87-8,x1:pos.x+s*87+8,y0:pos.y+17,y1:pos.y+90,z0:pos.z+z-8,z1:pos.z+z+8});}
+    }
+  } else {
+    add(0,31,-80,62,14,118,IV);K.box(0,38.6,-80,66,1.2,122,BR,o);K.sph(0,40,-96,26,14,34,0xa9e2d6,{glow:1.05});
+    K.plate([[0,-50],[0,40],[46,10]],38,2,BR,{x:0,z:-70,rz:Math.PI/2,flat:true});
+    for(let k=-5;k<=5;k++)K.box(k*5.2,31,-21,3.2,5,.4,JL,{glow:1.4});
+    for(const s of [-1,1]){add(s*64,-8,-40,12,22,120,IV);K.box(s*70.3,-8,-40,.4,6,110,JL,{glow:1.3});}
     // Civilian ceremonial gallery in the public aft room. Clear center
     // aisle remains walkable to the manifest point and the departure hatch.
     for(const x of [-8,8]){
@@ -49,7 +64,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     }
     K.box(0,fy+.035,-90,4,.07,18,0xb29a62,o);
   }
-  g.add(K.build({cast:false}));g.traverse(o=>{o.castShadow=false;});root.add(g);
+  g.add(K.build({cast:false}));g.traverse(o=>{o.castShadow=false;if(o.isMesh&&o.material===mats.hull)o.material=royal;});root.add(g);
   const c=assets[id]={id,name,type,faction:'civil',group:g,pos,r,boxes,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
   const place=makeDockPlace(HORBIT,id,c,data,{folk:id===PALACE?8:3,lampColor:0xf2d69c,seed:id===PALACE?783:784});
   G.places.push(place);addProvider(HORBIT,(x,z,r,out)=>{if(Math.abs(x-pos.x)<r+260&&Math.abs(z-pos.z)<r+250)out.push(...boxes);});
@@ -65,6 +80,8 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
  const stage=()=>operationStage(G.flags,HORBIT,'marrowlight-review');
  function load(){
   if(globe)return;globe=globeFactory();root.add(globe);dressing.load();
+  mists=buildHabesMists(V3(...HPOS));root.add(mists);fleet=buildRoyalFleet(FLEET);root.add(fleet.group);
+  dropFleet=addProvider(HORBIT,(x,z,r,out)=>{for(const b of fleet.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
   const K=new Kit();K.tor(F.x,F.y,F.z,22,.9,0xd3bf76,{seg:24,rs:5,glow:1.3,flat:true});K.tor(F.x,F.y,F.z,22,.9,0x76bcb5,{ry:Math.PI/2,seg:20,rs:5,glow:1.5,flat:true});
   beacon=K.build({cast:false});root.add(beacon);
   handles=[
@@ -87,8 +104,8 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     G.api.interact({zone:HORBIT,pos:F,r:90,label:'Read passenger clock',f:()=>{if(G.zone!==HORBIT||G.mode!=='fly'||G.prologueActive||!G.player?.alive||G.veh?.zone!==HORBIT||!G.veh.D.space||G.veh.pos.distanceTo(F)>=90||G.veh.vel.length()>48)return;if(advanceOperation(G.flags,HORBIT,'passenger-clock','collect')){note('Marrowlight clock: an ordinary passenger transit receipt.');G.api.save();ui.banner('Clock read','Return to the witness desk');}}})
   ];
  }
- function unload(){dressing.unload();handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}if(traffic.length)G.api.removeEnts(traffic);traffic=[];}
+ function unload(){dropFleet?.();dropFleet=null;fleet?.dispose();fleet=null;if(mists){mists.removeFromParent();mists.userData.dispose();mists=null;}if(globe?.userData.dispose){globe.removeFromParent();globe.userData.dispose();globe=null;}dressing.unload();handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}if(traffic.length)G.api.removeEnts(traffic);traffic=[];}
  const chart=()=>({places:[chartFacility(PALACE,assets[PALACE],desc),chartFacility(YACHT,assets[YACHT],yachtDesc),{id:'habes-passenger-clock',name:'Passenger Clock',x:F.x,y:F.y,z:F.z,p:F,layer:'orbit',kind:'place',ship:true,blurb:'Public approach timing beacon.',arrival:F.clone().add(V3(0,0,260)),skipRadius:260}].filter(Boolean),geo:{lanes:[[P,F,Y].map(p=>[p.x,p.z])]}});
  function ambient(p,civ){if(G.prologueActive)return;traffic=traffic.filter(e=>e.alive&&!e.arrived&&G.ents.includes(e));if(civ.length>=4||traffic.length>=4||p.distanceTo(P)>3200)return;const i=serial++%3,s=i%2?1:-1,src=P.clone().add(V3(s*1450,620+i*125,900)),dst=P.clone().add(V3(-s*1800,620+i*125,900));traffic.push(...G.api.spawnShips(['shuttle','freighter','finch'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Garden shuttle','House freighter','Charter courier'][i],face:dst}));}
- registerOrbit({zone:HORBIT,name:'Habes orbit',clearHeat:true,chartTitle:'Space above Habes',init,load,unload,chart,ambient,capitals:()=>assets,update(_dt,cam){dressing.update(_dt,cam);if(cam)for(const c of Object.values(assets))c.group.visible=cam.distanceToSquared(c.pos)<4600**2;},refresh(){if(traffic.length)G.api.removeEnts(traffic);traffic=[];},operations:{marker:()=>null}});
+ registerOrbit({zone:HORBIT,name:'Habes orbit',clearHeat:true,chartTitle:'Space above Habes',init,load,unload,chart,ambient,capitals:()=>assets,update(_dt,cam){if(_dt>0){tickHabesMists(_dt);tickHabesGlobe(_dt);}dressing.update(_dt,cam);if(fleet&&cam)fleet.group.visible=cam.distanceToSquared(FLEET)<9000**2;if(cam)for(const c of Object.values(assets))c.group.visible=cam.distanceToSquared(c.pos)<4600**2;},refresh(){if(traffic.length)G.api.removeEnts(traffic);traffic=[];},operations:{marker:()=>null}});
 }

@@ -4,6 +4,8 @@ The lead rules are in [CLAUDE.md](../CLAUDE.md), interface shapes in [CONTRACT.m
 
 ## Commands
 
+Select commands by the [authoritative risk-based policy](BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy); this is a command reference, not a required full replay for routine changes.
+
 ```bash
 # Serve (modules do not load from file://), then open http://localhost:8000
 python3 -m http.server 8000
@@ -11,10 +13,11 @@ python3 -m http.server 8000
 # Syntax check every module; prints nothing when clean
 for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done
 
-# Everything, three at a time, on a snapshot, compared with tests/baseline.json
+# Select affected checks on a snapshot, compared with tests/baseline.json
+node tools/ci-plan.cjs BASE HEAD                # exact-tree risk/Node/browser plan
 node tests/suite.cjs --tier=1 node-rover --json  # syntax and selected Node jobs
 node tests/suite.cjs --tier=2 primary-fire      # selected browser jobs
-node tests/suite.cjs --tier=3                   # full release suite, compare with baseline
+node tests/suite.cjs --tier=3                   # comprehensive/major release, compare with baseline
 node tests/infra.cjs            # the suite's own machinery against hung, killed, flaky and malformed fixtures; no browser; add --e2e for the real suite on a copy
 
 # Playtests (need `playwright` with Chromium; each takes up to about a minute, prints ok/FAIL, exits 1 on failure)
@@ -46,7 +49,7 @@ node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap ag
 
 Do not use `node --check js/foo.js`: with no package.json it exits 0 even on broken modules.
 
-There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop (`open({ live: true })` keeps it, for `tests/live.cjs`), and fails any process whose page raised an uncaught error; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite (`tests/runner.cjs`) bounds every job, reruns a failed job once to show whether it is intermittent and reports a pass on the retry as FLAKY, which fails the suite; time, death and stuck regressions fail too. Every attempt's log is in `tests/shots/logs/`. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random, so rerun a combat failure before trusting it.
+There is no linter. The tests drive the real game through `window.VB`, the debug handle set at the end of `js/main.js` (`G`, `P`, `step(dt)`, `draw()`, `missions`, `spawnAt(placeId)`, `enter(vehicle)`, `ui`, ...). `tests/lib.cjs` serves the project itself and stops the live frame loop (`open({ live: true })` keeps it, for `tests/live.cjs`), and fails any process whose page raised an uncaught error; `tests/bot.js` is an in-page player that acts only through DOM input events. Screenshots go to `tests/shots/`. `tests/pilot.js` builds on it to walk, travel, fly, dock and fight its way through missions. Three browsers at once is safe; four ran out of memory. The suite (`tests/runner.cjs`) bounds every job, reruns a failed job once to show whether it is intermittent and reports a pass on the retry as FLAKY, which fails the suite; time, death and stuck regressions fail too. Every attempt's log is in `tests/shots/logs/`. The suite tests a snapshot, but a test run on its own serves the working tree, so do not edit `js/` while one is running. Fights are random; rerun a combat failure once to diagnose, but a retry pass remains FLAKY/non-passing.
 
 Traps when writing more of these, each of which has produced a wrong conclusion before:
 
@@ -133,12 +136,12 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
 
-**Improving the game.** Iterate with the jobs that cover the changed gameplay. Follow the release tier when verifying a release. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
+**Improving the game.** Iterate with the jobs that cover the changed gameplay. Follow the risk-based policy; reserve comprehensive tier for consolidated checkpoints and major release verification. When a mission fails, find out whether the pilot or the game is at fault before changing the game; most first failures were the pilot's.
 
 **Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
 
 ## Publishing
 
-**Pushing to `main` requests a production deployment**, https://veyra-burning.vercel.app (static, no build). Run the suite first and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.
+**Pushing to `main` requests a production deployment**, https://veyra-burning.vercel.app (static, no build). Run the applicable policy checks and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.
 
 The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. When an artifact update is explicitly authorized, use that artifact and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.

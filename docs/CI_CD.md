@@ -9,18 +9,9 @@ because a PR is mechanically mergeable.
 
 `Veyra validation / Integration validation` runs on GitHub's synthetic merge
 commit against current main (not untrusted code under `pull_request_target`).
-The workflow records commit/tree and checks whitespace, static ES module
-resolution, and CI orchestration fixtures, including the mandatory standalone Sentry release stamping fixture. Markdown-only changes outside
-`assets/` avoid browser and deterministic gameplay runs; asset credits changes
-are not exempt. All runtime and unknown paths run the complete Tier 1 Node
-suite (syntax, saves, asset profiles/license metadata, gameplay) and selected
-software Chromium Tier 2 jobs from `tools/ci-plan.cjs`. Shared or unknown changes
-select every smoke area, not just a guessed subset; desktop/phone live-loop
-smokes always run. Rendering/asset work includes the unchanged budget jobs.
-No baseline acceptance flag, timeout inflation or failing-attempt suppression
-is used. Concurrent obsolete runs for the same PR are canceled; one browser/job
-at a time inside each suite. Failed first attempts remain failures even when
-retry succeeds. Artifacts retain compact summaries and attempt logs for seven days.
+The workflow records commit/tree, checks whitespace and changed local Markdown link references. The [authoritative risk-based policy](BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy) governs scope. Documentation-only changes avoid gameplay and browser runs; known policy-only changes run static and CI orchestration fixtures, including the mandatory standalone Sentry configuration. Only proven data/dialogue/catalogue/economy literal edits within existing reviewed records, with unchanged structure and every other source line identical, select affected deterministic checks alone. A mixed executable module change, new or ambiguous data shape, pricing function or registration/generator logic selects appropriate runtime groups; asset credits retain licence/registry fixtures. Runtime changes select dependency-aware Tier 1 and Tier 2 prefixes from `tools/ci-plan.cjs`; unknown, major shared or ambiguous paths conservatively select full Node and established broad browser areas. Affected shared inputs/UI/rendering cover mobile and desktop; rendering/asset work retains unchanged resource-budget jobs. Shared input/rendering, broad and release selections retain functional live-loop checks on both profiles; sharply scoped visuals/UI/features use their affected browser fixtures instead of repeating both live-loop tests automatically. No baseline acceptance flag, timeout inflation or failure suppression. The required Integration validation job name is unchanged. Obsolete runs for the same PR are canceled; serial tests within each suite. Artifacts retain compact verdicts and attempt logs for seven days.
+
+Every two hours a scheduled main workflow runs the comprehensive software-release suite only if runtime/test changes reached main in the preceding two hours. Idle schedules skip with an explicit notice, not a passed gameplay verdict. Scheduled and manual release runs serialize under one concurrency group; normal PR selection remains independent. GitHub schedules may be delayed, and the coordinator should dispatch a major release or active consolidated checkpoint when needed without duplicating exact-tree evidence.
 
 Manually dispatch `Veyra validation` with `release=true` for the complete mandatory software suite (Tier 3 with the explicit software-release selector). Set `software_diagnostics=true` only when original raw FPS diagnostics are needed; the separate check retains original failures and is not the mandatory Integration validation check. Default unqualified Tier 3 remains available for hardware acceptance. Do not infer human,
 real phone, hardware GPU, or live-host acceptance from software rendering. Those
