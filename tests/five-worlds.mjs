@@ -56,6 +56,12 @@ for(const p of planets){view.update(p.orbit,null);assert.equal(view.group.childr
 const kept=view.group.children.map(m=>m.material.uniforms.uMap.value);
 for(let i=0;i<8;i++)for(const p of planets)view.update(p.orbit,null);
 assert.equal(view.group.children.length,5);assert.deepEqual(view.group.children.map(m=>m.material.uniforms.uMap.value),kept);
+const chandra=planets.find(p=>p.id==='chandra'),rings=chandra.celestial.paint.orbitalArt.ring;
+const remote=view.group.children.find(m=>m.name==='celestial:chandra').material.uniforms;
+assert.deepEqual(remote.uRing.value.toArray(),[rings.inner,rings.outer]);
+assert.ok(remote.uRingNormal.value.distanceTo(new THREE.Vector3(...rings.normal).normalize())<1e-8);
+assert.ok(remote.uExtent.value>=rings.outer,'remote ring remains inside its existing single quad');
+for(const m of view.group.children.filter(m=>m.name!=='celestial:chandra'))assert.deepEqual(m.material.uniforms.uRing.value.toArray(),[0,0]);
 const p=planets.find(p=>p.id==='habes'),globe=createLocalGlobe(p.celestial.radius,p.center,p.celestial);
 // Local art has an explicit native resolution; comparing a fixed 256px
 // expectation to a 384px texture made Node attempt huge typed-array diffs.
