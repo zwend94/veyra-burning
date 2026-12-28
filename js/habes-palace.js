@@ -17,10 +17,11 @@ export function buildGlassmere(H,height){
  for(const s of [-1,1]){
    tower(s*49,0,-102,5,40,HC.jade);tower(s*49,0,-76,4,30,HC.roof);
    // Ceremonial wings flank the forecourt; their arcades face the gardens.
-   block(s*65,0,-68,22,1,58,HC.shade);block(s*65,1,-68,20,14,54,HC.ivory);box(s*65,15.4,-68,22,.8,56,HC.brass,false);
-   K.taper(s*65,17.6,-68,21,3.6,55,.5,.7,HC.roof,o);
-   for(let z=-92;z<=-44;z+=6){column(s*54.2,1,z,10,.45);K.box(s*55.05,6,z+3,.1,5,1.6,HC.lamp,{glow:1.1});}
-   tower(s*65,0,-37,4.2,30,HC.jade);
+   // Kept north of z -60 so the court garden arcades proposed in PR 150
+   // (x 55..89, z -58..-10) have their ground to themselves.
+   block(s*65,0,-82,22,1,40,HC.shade);block(s*65,1,-82,20,14,36,HC.ivory);box(s*65,15.4,-82,22,.8,38,HC.brass,false);
+   K.taper(s*65,17.6,-82,21,3.6,37,.5,.7,HC.roof,o);
+   for(let z=-98;z<=-68;z+=6){column(s*54.2,1,z,10,.45);K.box(s*55.05,6,z+3,.1,5,1.6,HC.lamp,{glow:1.1});}
  }
  // Audience dome lantern, ribs and spire above the existing drum and dome.
  for(let i=0;i<12;i++){const a=i*Math.PI/6;K.box(Math.cos(a)*6.4,23,-57+Math.sin(a)*6.4,.35,4.8,.35,HC.brass,{ry:-a,rx:Math.sin(a)*.55,rz:-Math.cos(a)*.55,flat:true});}
@@ -51,14 +52,14 @@ export function buildGlassmere(H,height){
  for(const s of [-1,1]){
    for(let z=36;z<=80;z+=11)bed(s*37,0,z,8,7,z%2?HC.bloom:0xd8b44e);
    fountain(s*46,0,-18,3.4);
-   for(const z of [-28,-8])for(const x of [52,59])hedge(s*x,0,z,5,5,1);
-   for(let z=-30;z<=-6;z+=12)bed(s*55.5,0,z+2,2.6,2.6,HC.blossom);
+   for(const z of [-28,-8])hedge(s*52,0,z,5,5,1);
+   for(const z of [-28,-6])bed(s*45,0,z,2.6,2.6,HC.blossom);
  }
  // Wealthy residential gardens between the forecourt and the ring road,
  // and estates beyond it on the rising ground.
  for(const s of [-1,1]){
-   for(const z of [-22,6,34,62,88])villa(s*86,0,z,14,12,8,1,z%2?HC.roof:HC.jadeDeep);
-   for(const z of [-8,20,48,76])tree(s*79,0,z,'bloom',.9);
+   for(const z of [8,34,62,88])villa(s*88,0,z,14,12,8,1,z%4?HC.roof:HC.jadeDeep);
+   for(const z of [21,48,76])tree(s*80,0,z,'bloom',.9);
    for(const z of [-60,-25,10,45,80]){const x=s*140,g=Math.min(height(x-8,z-7),height(x+8,z+7),height(x,z));villa(x,g,z,16,12,9,1);tree(x+s*14,height(x+s*14,z+9),z+9,'broad',1.1);}
  }
  for(let x=-36;x<=36;x+=12)tree(x,0,-118,'cypress',1.3);

@@ -22,7 +22,7 @@ export function buildRegions(H,height){
  {const {x,z}=at('aulren-terrace');
   villa(x-58,0,z-58,34,20,12);for(const s of [-1,1])tower(x-58+s*19,0,z-58,3.2,19,HC.roof);
   for(let i=-2;i<=2;i++)column(x-58+i*5,.8,z-46.6,8,.4);box(x-58,9.2,z-46.6,26,.8,3,HC.brass,false);
-  for(const [gx,gz] of [[x+56,z-52],[x+56,z-30]]){
+  for(const [gx,gz] of [[x+47,z-52],[x+47,z-30]]){
     K.cyl(gx,0,gz,6,6,22,HC.glass,{rz:Math.PI/2,seg:16,glow:1.02});for(let t=-10;t<=10;t+=4)K.tor(gx+t,0,gz,6.05,.12,HC.brass,{ry:Math.PI/2,seg:20,rs:4,arc:Math.PI,flat:true});
     block(gx,0,gz,23,.5,13,HC.shade);solid(gx-11,gx+11,0,6,gz-6,gz+6);
     for(let t=-8;t<=8;t+=4)N.sph(gx+t,1.2,gz,2.2,1.8,2.2,t%8?HC.bloom:HC.leaf,o);
