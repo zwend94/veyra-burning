@@ -384,7 +384,7 @@ export function createConvergence(H) {
       if (id !== 'odessa') return [];
       if (C.readConvergence(G.flags).resolution) return [{ t: 'Who is asking for me now?', note: 'The Convergence: five leads', f: later(showLeads) }];
       const l = open(); if (!l.length) return [];
-      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : converse(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: 'The Convergence', off: busy, f: later(nextStop) }];
+      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: busy ? 'After your current job' : 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : converse(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: busy ? 'After your current job' : 'The Convergence', off: busy, f: later(nextStop) }];
     },
     greet: id => (C.readConvergence(G.flags).resolution ? T.AFTER[id] : undefined),
     // Odessa's one call, and after each chapter one question about where to go next, on whatever world the player is

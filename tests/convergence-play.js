@@ -31,8 +31,8 @@ window.CVPLAY = (async () => {
     const v = G.veh, pads = G.places.filter(q => q.zone === G.zone && q.pads?.length).flatMap(q => q.pads.map(d => new V(d.x, d.y, d.z))).filter(d => flat(d, at) < 260 && Math.abs(d.y - at.y) < 40).sort((x, y) => flat(x, at) - flat(y, at));
     if (G.zone === 'city' && pads[0]) return L.land(pads[0]); if (pads[0]) at = pads[0]; const hz = flat(v.pos, at);
     if (pads[0] && hz < 40 && v.pos.y - at.y > 30) { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 12); B.key('KeyC', true); return L.tick(.1); }
-    if (/Land|Set down/.test(B.prompt()) && hz < 75 && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); if (G.mode === 'fly') T.miss = (T.miss || 0) + 1; else T.miss = 0; return; }
     if (T.miss && !pads[0]) at = at.clone().add(new V(Math.cos(T.miss * 2.4), 0, Math.sin(T.miss * 2.4)).multiplyScalar(10 + 7 * T.miss)); // told it is uneven or wet: try beside it
+    if (/Land|Set down/.test(B.prompt()) && (T.miss ? flat(v.pos, at) < 10 : hz < 75) && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); if (G.mode === 'fly') T.miss = (T.miss || 0) + 1; else T.miss = 0; return; }
     if (flat(v.pos, at) > (T.miss ? 8 : 45)) { B.key('KeyC', false); B.key('ShiftLeft', hz > 1800); B.flyTo(new V(at.x, Math.max(at.y, groundAt(v.pos.x, v.pos.y, v.pos.z)) + Math.min(260, 45 + hz * .4), at.z), hz > 400 ? .8 : hz > 150 ? .25 : .12); }
     else { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 3); B.key('KeyC', true); }
     await L.tick(.1);
@@ -45,6 +45,7 @@ window.CVPLAY = (async () => {
     if (document.querySelector('.talk')?.offsetParent) return talk(want);
     if (ui.isOpen()) return L.menus();
     if (G.frozen || G.crossing || G.skip || G.mode === 'auto') { L.free(); L.fire(false); await wait(40); return L.tick(.1); }
+    const other = !cv() && missions.jobTitle?.(); if (other && other !== T.other) { T.other = other; log.push('   said: (another job is running) ' + JSON.stringify([other, missions.jobObjective()])); }
     const m = target(), txt = obj()?.text || '', here = m && m.zone === G.zone;
     if (!m) { L.fire(false); return L.tick(.3); }
     if (G.mode === 'foot') {

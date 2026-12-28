@@ -1,11 +1,12 @@
 // The Convergence played from a new game with ordinary input: the tutorial chapter, then all eight chapters, on one save.
-// node tests/convergence-play.cjs [phone] [b] [until=cv_kharuun] [from=save.json] [secs=900]
+// node tests/convergence-play.cjs [phone] [b] [until=cv_kharuun] [ending=stewards] [from=save.json] [secs=900]
 // `b` makes the other choice at every fork. A bounded run exports its real save; `from` imports that file unchanged through Settings.
 const path = require('node:path'), fs = require('node:fs'), { open } = require('./lib.cjs');
 const arg = k => process.argv.find(a => a.startsWith(k + '='))?.slice(k.length + 1), has = k => process.argv.includes(k);
-const phone = has('phone'), b = has('b'), until = arg('until') || 'cv_lane', from = arg('from'), secs = +(arg('secs') || 900), tag = `cvplay${phone ? '-phone' : ''}${b ? '-b' : ''}`;
+const phone = has('phone'), b = has('b'), until = arg('until') || 'cv_lane', from = arg('from'), secs = +(arg('secs') || 900), tag = `cvplay${phone ? '-phone' : ''}${b ? '-b' : ''}${arg('ending') ? '-' + arg('ending') : ''}`;
 const WANT = b ? { witness: 'hidden', route: 'joint', kharuun: 'cistern', elyndra: 'open', chandra: 'count', habes: 'plain', varrow: 'driven', rescue: 'berth', passage: 'standing', custody: 'local', oversight: 'house', ending: 'open' }
   : { witness: 'public', route: 'hearing', kharuun: 'families', elyndra: 'sealed', chandra: 'voices', habes: 'crest', varrow: 'spared', rescue: 'hold', passage: 'temporary', custody: 'copies', oversight: 'rotating', ending: 'charter' };
+if (arg('ending')) WANT.ending = arg('ending');
 (async () => {
   const [browser, p] = await open(phone ? { w: 844, h: 390, touch: true, init: [() => localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }))] } : {}); let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
