@@ -22,3 +22,10 @@ assert.ok(plan(['js/city.js']).browser.includes('footings'));
 assert.ok(plan(['js/capital-facility.js']).browser.includes('capital-fleet-phone'));
 assert.ok(plan(['js/vehicle-tier-ground.js']).browser.includes('vehicle-tiers-phone'));
 assert.ok(plan(['js/public-exhibitions.js']).browser.includes('public-exhibition-phone'));
+
+// A gallery merge once dropped the readability settings and map typing guard.
+for (const path of ['js/ui.js','js/mapui.js','js/readability.js','js/destination-search.js']) {
+  const {browser}=plan([path]);
+  for (const profile of ['desktop','phone'])
+    assert.ok(browser.includes('player-intelligence-'+profile),path+' '+profile);
+}
