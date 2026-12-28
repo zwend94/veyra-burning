@@ -112,10 +112,13 @@ export function commercialModelSlots(p){
   const ex=nearestExhibit(p);
   if(ex)return [{m:ex.m,i:COMMERCIAL_MODELS.length+ex.i}];
   const nearby=COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d);
-  const first=nearby.find(q=>q.m.preferred==='zenith-retail-counter');
+  // The broad concourse is 80m wide; the old 38m radius hid every
+  // storefront from its central aisle. Only the existing Exchange deck
+  // may activate the grouped retail visual, capped at a 65m first-bay range.
+  const first=Math.abs(p.y)<5?RETAIL_MODELS.map(m=>({m,d:p.distanceTo(V3(...m.at))})).filter(q=>q.d<65).sort((a,b)=>a.d-b.d)[0]:null;
   const unique=nearby.filter(q=>q.m.preferred!=='zenith-retail-counter');
-  if(first)unique.push({i:RETAIL_GROUP_ID,d:first.d,m:{...first.m,batch:RETAIL_MODELS}});
-  return unique.sort((a,b)=>a.d-b.d).slice(0,4);
+  if(first)return [{i:RETAIL_GROUP_ID,d:first.d,m:{...first.m,batch:RETAIL_MODELS}},...unique.slice(0,3)];
+  return unique.slice(0,4);
 }
 function retailInstances(scene,models){
   scene.updateMatrixWorld(true);

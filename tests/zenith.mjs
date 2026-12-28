@@ -151,7 +151,7 @@ for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31
 }
 // One licensed retail asset renders every existing bay with at most three
 // draw calls. Validate actual instance transforms, lease limits and teardown.
-dresser.clear();dresser.update(V3(-31,0,-6),true);
+dresser.clear();dresser.update(V3(0,0,-17),true);
 await settle(()=>visualRoot.children.some(c=>c.name==='Zenith retail batched displays'));
 const retail=visualRoot.children.find(c=>c.name==='Zenith retail batched displays');
 assert.ok(retail.children.length>0&&retail.children.length<=3);
