@@ -85,7 +85,10 @@ greenPress('Read Highwater Court maintenance record',1,'record');choose('Record 
 greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('File the checked Green Delivery Register');
 assert.equal(G.credits,4945);assert.equal(G.flags.kharuun.green.visits,1);greenPress('Talk to Merchant representative Vela Norr',0,'contact');assert.ok(!dialog.opts.some(x=>x.t.includes('Accept the daily')));
 for(let i=0;i<2;i++){const {id,name}=GREEN[i];greenPress('Browse '+name+' Provisions',i,'market');assert.equal(shop,id+'-supply');assert.equal(merchant(shop).place,id);assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id===id));}
-const savedGreen=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,credits:G.credits,owned:['kestrel']})),{kestrel:1});assert.equal(savedGreen.flags.kharuun.green.term,'cooperative');assert.equal(savedGreen.flags.kharuun.green.seen,3);assert.equal(savedGreen.flags.kharuun.green.adviser,true);assert.equal(savedGreen.flags.kharuun.act5.choice,'brokered');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Reserve the alcove for cooperatively posted supplies');
+greenPress('Talk to Civic Custodian Oren Vale',1,'contact');choose('Set up a public engineering study bench');
+assert.equal(G.flags.kharuun.green.alcove,'supplies');assert.equal(G.flags.kharuun.green.court,'study');assert.equal(greenAct(G.flags.kharuun.green,'alcove','seats',4),null);assert.equal(greenAct({},'court','study',4),null);
+const savedGreen=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,credits:G.credits,owned:['kestrel']})),{kestrel:1});assert.equal(savedGreen.flags.kharuun.green.alcove,'supplies');assert.equal(savedGreen.flags.kharuun.green.court,'study');assert.equal(savedGreen.flags.kharuun.green.term,'cooperative');assert.equal(savedGreen.flags.kharuun.green.seen,3);assert.equal(savedGreen.flags.kharuun.green.adviser,true);assert.equal(savedGreen.flags.kharuun.act5.choice,'brokered');
 for(const a of ['local','shared'])for(const b of ['essential','work'])for(const c of ['cooperative','civic','review']){let f;for(const [k,v] of [['start',null],['read1',null],['account',a],['read2',null],['allocation',b],['term',c]]){f=greenAct(f,k,v,4);assert.ok(f,k);}assert.equal(f.step,6);assert.equal(f.term,c);assert.equal(greenAct(f,'term',c,4),null);}
 assert.equal(greenAct({},'start',null,3),null);assert.equal(greenState({step:6}).step,2);
 workGreen.dispose();assert.equal(handles.size,0);
@@ -95,6 +98,7 @@ for(const q of GREEN){
  for(const k of ['pad','spawn','contact','record','market','home','secret']){const {x,z}=q[k],y=height(x,z),r=k==='pad'?8:.4;assert.ok(axisDist(x,z)<EDGE-60);assert.ok(Math.abs(y-q.y)<.5,k+' uneven '+q.id);assert.ok(!greenBoxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+1.6&&b.y1>y+.12),'green obstacle '+q.id+' '+k);}
 }
 builtGreen.update(V3(1640,20,545));assert.equal(builtGreen.groups.filter(q=>q.fixed.visible).length,1);assert.ok(builtGreen.groups.every(q=>q.fixed.visible!==q.silhouette.visible));
+assert.equal(builtGreen.groups[0].variants[1].visible,true);assert.equal(builtGreen.groups[0].variants[0].visible,false);builtGreen.update(V3(1940,20,565));assert.equal(builtGreen.groups[1].variants[1].visible,true);assert.equal(builtGreen.groups[1].variants[0].visible,false);G.flags.kharuun.green.court='garden';builtGreen.update(V3(1940,20,565));assert.equal(builtGreen.groups[1].variants[0].visible,true);G.flags.kharuun.green.court='study';
 builtGreen.update(V3(0,900,0));assert.ok(builtGreen.groups.every(q=>q.silhouette.visible&&!q.fixed.visible));
 const floorGreen=W.setFloor('kharuun',height),boxGreen=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of greenBoxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
 for(const road of GREEN_ROADS)for(const route of [road,[...road].reverse()]){
