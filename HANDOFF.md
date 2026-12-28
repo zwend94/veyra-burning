@@ -1,6 +1,6 @@
 # Current handoff — 2026-12-28 (final integration pass)
 
-**Main:** `4fbb6c8` (#260, quest dialogue tables moved to `js/quest-lines.js`). Earlier this day, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 (`4fbb6c8`), each merged by the owner. Before those: #259 documentation consolidation (`5339152`), #257 dialogue (`92d63b7`), #254 The Convergence (`5943ffb`), #252 recovery (`bf82afb`).
+**Main:** the tip of `main` on GitHub is the current state; `git log origin/main -1` shows it. This file does not record a SHA, because a commit cannot name its own hash and any SHA written here would be behind the moment it merged. Recent merges, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 quest dialogue (`4fbb6c8`), #261 documentation consolidation and synchronization rule (`f8f8c32`). Before those: #259 (`5339152`), #257 (`92d63b7`), #254 The Convergence (`5943ffb`), #252 (`bf82afb`).
 
 **Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass. The owner merged #256, #258 and #260 while their browser shards were still running; their final results are not reviewed here.
 
