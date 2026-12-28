@@ -85,6 +85,10 @@ for(const r of GREEN){
  placed.update(.1,{x:r.x,y:r.y,z:r.z});await placed.ready;const expected=GREEN_PLACES.filter(p=>Math.hypot(p.at[0]-r.x,p.at[1]-r.z)<p.range);
  assert.ok(placed.mounted>=expected.length,'green district actual lease count');for(const q of expected)assert.ok(shown().some(o=>o.name===q.id),'green actual model not mounted '+q.id);
 }
+// Highwater ceremonial garden: five approved local leases at Highwater Court
+placed.update(.1,{x:1940,y:20,z:610});await placed.ready;
+const garden=shown().filter(o=>['chandra-garden-arcade','civic-plaza-pool','table-set','street-tree'].includes(o.name));
+assert.deepEqual(garden.map(o=>o.name).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
 placed.update(.1, { x: 2000, z: 2000 });
 assert.equal(placed.mounted, 0);
 assert.equal(library.usage().bytes, 0, 'moving out of range releases model leases');
