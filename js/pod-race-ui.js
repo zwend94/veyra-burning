@@ -35,12 +35,19 @@ export function openPodRace(){if(opening)return;opening=true;setTimeout(async()=
 },0);}
 function raceSheet(){
  let state=null,select=R.RACERS[0].id,view,frame=0,last=0,lastDraw=0,lastStatus=0,closed=false,result=null,transition=false;
- const held=new Map(),keys={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'boost',ShiftLeft:'boost',ShiftRight:'boost'};
+ const held=new Map(),racePointers=new Set();let retryAfter=0;
+ const keys={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'boost',ShiftLeft:'boost',ShiftRight:'boost'};
  const active=()=>state&&state.phase!=='complete'&&!transition;
  function key(e,down){if(!active()||!keys[e.code]||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();down?held.set(e.code,keys[e.code]):held.delete(e.code);}
  const onDown=e=>key(e,true),onUp=e=>key(e,false),clear=()=>{held.clear();last=0;};
- addEventListener('keydown',onDown,true);addEventListener('keyup',onUp,true);addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
- function cleanup(){if(closed)return;closed=true;cancelAnimationFrame(frame);removeEventListener('keydown',onDown,true);removeEventListener('keyup',onUp,true);removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);clear();view?.dispose();}
+ // Keep the physical control under an active touch through the finish. Moving
+ // a retry button into its release target can turn a held accelerator into
+ // an unintended new race on mobile.
+ const endPointer=e=>{if(racePointers.delete(e.pointerId)){held.delete('p'+e.pointerId);if(result)retryAfter=performance.now()+250;}};
+ const cancelAll=()=>{clear();if(racePointers.size&&result)retryAfter=performance.now()+250;racePointers.clear();};
+ addEventListener('pointerup',endPointer,true);addEventListener('pointercancel',endPointer,true);
+ addEventListener('keydown',onDown,true);addEventListener('keyup',onUp,true);addEventListener('blur',cancelAll);document.addEventListener('visibilitychange',cancelAll);
+ function cleanup(){if(closed)return;closed=true;cancelAnimationFrame(frame);removeEventListener('keydown',onDown,true);removeEventListener('keyup',onUp,true);removeEventListener('blur',cancelAll);document.removeEventListener('visibilitychange',cancelAll);removeEventListener('pointerup',endPointer,true);removeEventListener('pointercancel',endPointer,true);cancelAll();view?.dispose();}
  const sh=openSheet({title:'Saltwind Circuit',show:()=>{},onClose:()=>{cleanup();ui.fade(true,0);ui.fade(false,duration());}});
  if(!sh){cleanup();return false;}
  sh.el.classList.add('race-sheet');sh.find('close').textContent='Return to Compass';
@@ -54,7 +61,7 @@ function raceSheet(){
  const pad=$('div','race-pad',side);const controls={};
  for(const [id,label] of [['left','◀ Left'],['brake','Brake'],['right','Right ▶'],['gas','Accelerate'],['boost','Boost']]){
   const b=controls[id]=button(pad,label,'btn '+(id==='gas'?'primary':''),id,()=>{});
-  b.addEventListener('pointerdown',e=>{if(!active()||e.button!==0)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);held.set('p'+e.pointerId,id);});
+  b.addEventListener('pointerdown',e=>{if(!active()||e.button!==0)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);racePointers.add(e.pointerId);held.set('p'+e.pointerId,id);});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>held.delete('p'+e.pointerId));
  }
  const tele=$('div','race-telemetry',sh.box),boost=$('div','race-boost',sh.box),fill=$('i','',boost);
@@ -64,7 +71,9 @@ function raceSheet(){
   if(closed)return;
   const r=R.RACERS.find(x=>x.id===select),running=!!state&&!result;
   canvas.dataset.phase=transition?'transfer':state?.phase||'selection';
-  choices.hidden=!!state;launch.hidden=running||!!result;pad.hidden=!running||transition;retry.hidden=!result;boost.hidden=!running;
+  const finishingTouch=!!result&&(racePointers.size>0||performance.now()<retryAfter);
+  choices.hidden=!!state;launch.hidden=running||!!result;pad.hidden=transition||(!running&&!finishingTouch);retry.hidden=!result||finishingTouch;boost.hidden=!running;
+  for(const b of Object.values(controls))b.setAttribute('aria-disabled',String(!running));
   for(const [id,b] of choiceButtons)b.setAttribute('aria-pressed',String(id===select));
   sh.sub.textContent=transition?'Charter shuttle · Halden to Kharuun':!state?'Broken Compass racing club':result?'Kharuun · Finish':state.phase==='countdown'?'Kharuun · Starting grid':'Kharuun · Saltwind Canyon';
   if(!state){const best=R.cleanRaceRecord(G.flags.ressaRace).best[select];note.textContent=r.desc+'. Max '+r.max+' m/s. '+(best?'Personal best '+(best/1000).toFixed(2)+'s. ':'')+'Free charter. Two laps, clean finish prize 180 cr once. W / arrows, Space boost, S brake; or hold touch controls.';tele.textContent='5 original twin-drive racers · closed canyon circuit';}
