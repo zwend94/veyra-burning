@@ -76,3 +76,13 @@ export const KHARUUN_ORBIT_PLACES = Object.freeze([
   craft('relief-shuttle', at(-5100, 1030, 4340), 0),
   craft('relief-shuttle', at(-5500, 990, 4330), 0),
 ]);
+
+// Copper Ledger's existing public shop and water-witness desk get real working
+// furnishings in the rear room, not clutter in the pad/corridor. Coordinates
+// are relative to the authored tender floor; the orbital lease is local.
+export const COPPER_INTERIOR_PLACES = Object.freeze([
+  p('kharuun-stall', KPOS.x-5300+8, KPOS.z+4300-65.5, 0, {y:KPOS.y+1000-49,range:65}),
+  p('witness-terminal', KPOS.x-5300-5, KPOS.z+4300-71.6, 0, {y:KPOS.y+1000-49,range:65}),
+  p('cargo-crate', KPOS.x-5300+10, KPOS.z+4300-78, 1, {y:KPOS.y+1000-49,range:65}),
+  p('pump-skid', KPOS.x-5300-9, KPOS.z+4300-78, 0, {y:KPOS.y+1000-49,range:65}),
+]);
