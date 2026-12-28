@@ -5,7 +5,7 @@
 import { G } from './core.js';
 import * as R from './rpg.js';
 import * as Rel from './relations.js';
-import { grant, priceHooks } from './commerce.js';
+import { grant, priceHooks, spend } from './commerce.js';
 import { merchant } from './merchants.js';
 
 export const GIFT_CAP = 34;        // gifts alone make a friend, never a confidant
@@ -35,7 +35,7 @@ export const BONDS = [
   B('glass_clerk', 'Salvage clerk Lio Venn', 'Kharuun', ['salvage', 'circuit', 'utility'], ['food'], { holdCap: 2 }, ['glass_supply'], {
     favor: { name: 'Ask Lio for sorted parts', gives: { items: [['circuit', 2], ['dock_resin', 1]] }, line: 'Condition noted, owner noted, released to you. Sign here.' },
     thanks: ['Entered under gifts. That page was blank until today.', 'It even has its original marks.'], cool: 'I cannot shelve that.' }),
-  B('redscar_witness', 'Route witness Ressa Darr', 'Kharuun', ['repair_kit', 'food', 'night_coffee'], ['trinket'], { dashCooldown: -.02 }, ['redscar_supply', 'reach_market'], {
+  B('redscar_witness', 'Route witness Ressa Darr', 'Kharuun', ['repair_kit', 'food', 'night_coffee'], ['collectible'], { dashCooldown: -.02 }, ['redscar_supply', 'reach_market'], {
     favor: { name: 'Ask Ressa for a road kit', gives: { items: [['repair_kit', 1], ['cool_gel', 1]] }, line: 'I keep two. One is for whoever comes round the bend.' },
     thanks: ['I will date it and drink it.', 'The canyon is quieter with something hot.'], cool: 'I would only lose it in the wash.' }),
   B('elyndra-sere', 'Keeper Sere Iral', 'Elyndra', ['botanicals', 'quiet_salts', 'sky_chart', 'artifact'], ['weapon'], { focusRegen: .2 }, ['crownwater-stores', 'skyroot-highlands-stores'], {
@@ -60,6 +60,8 @@ export const BONDS = [
 for (const b of BONDS) Rel.registerContact(b.id, b.name, b.world); // people their own campaign already registers are left as they are
 export const bondOf = id => BONDS.find(b => b.id === id) || null;
 
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const box = () => { const f = G.flags; if (!plain(f.bonds)) f.bonds = {}; for (const k of ['gifts', 'favor']) if (!plain(f.bonds[k])) f.bonds[k] = {}; return f.bonds; }; // a damaged save starts afresh
 // ---------------------------------------------------------------- gifts
 const describe = d => [d.id, d.kind, d.sub, d.slot, ...(d.tags || [])];
 export function taste(id, item) {
@@ -69,7 +71,7 @@ export function taste(id, item) {
   return (b.likes.some(w => words.includes(w)) ? 5 + Math.min(4, d.rarity || 0) : 1) + (away ? 1 : 0);
 }
 export const giftsGiven = id => { let n = 0; for (const k of Object.keys(G.flags.rel?.[id]?.seen || {})) if (k.startsWith('gift:')) n++; return n; };
-const giftTotal = id => G.flags.bonds?.gifts?.[id] || 0;
+const giftTotal = id => { const n = G.flags.bonds?.gifts?.[id]; return Number.isFinite(n) ? Math.max(0, n) : 0; };
 const giftable = d => d && !d.earned && d.kind !== 'quest' && d.kind !== 'trade' && !d.unique;
 // everything in the pack that could be given, what they would think of it, and whether they have had one before
 export function giftList(id) {
@@ -79,14 +81,19 @@ export function giftList(id) {
   for (const it of s.inventory) if (!worn.includes(it.uid) && giftable(R.def(it.id) || it) && !out.has(it.id)) out.set(it.id, { ref: { gear: it.uid }, id: it.id, name: it.name, have: 1 });
   return [...out.values()].map(e => ({ ...e, taste: taste(id, e.id), had: Rel.seen(id, 'gift:' + e.id) })).sort((a, b) => a.had - b.had || b.taste - a.taste || a.name.localeCompare(b.name));
 }
+// handed over on their own world, sent by courier from any other
+export const COURIER = 40;
+export const courier = id => { const w = bondOf(id)?.world.toLowerCase(), z = String(G.zone || ''), here = ['kharuun', 'elyndra', 'chandra', 'habes'].find(n => z.startsWith(n)) || 'veyra'; return !w || w === here ? 0 : COURIER; };
 export function give(id, ref) {
   const b = bondOf(id), e = giftList(id).find(g => ref?.item ? g.ref.item === ref.item : ref?.gear != null && g.ref.gear === ref.gear);
   if (!b || !e) return { ok: false, why: 'You do not have that' };
   if (e.had) return { ok: false, why: 'They have had one of those from you' };
   const room = GIFT_CAP - giftTotal(id), n = e.taste > 0 ? Math.min(e.taste, room) : e.taste;
   if (e.taste > 0 && room <= 0) return { ok: false, why: 'They want your company now, not another parcel' };
+  const fee = courier(id); if (G.credits < fee) return { ok: false, why: `The courier wants ${fee} cr` };
   if (e.ref.item ? R.takeItem(e.id, 1) !== 1 : !R.remove(e.ref.gear)) return { ok: false, why: 'You do not have that' };
-  const before = Rel.value(id), moved = Rel.nudge(id, n, 'gift:' + e.id), box = (G.flags.bonds ||= {}); (box.gifts ||= {})[id] = giftTotal(id) + Math.max(0, n);
+  if (fee) spend(fee);
+  const before = Rel.value(id), moved = Rel.nudge(id, n, 'gift:' + e.id); box().gifts[id] = giftTotal(id) + Math.max(0, n);
   return { ok: true, n: Rel.value(id) - before, stage: moved, line: e.taste < 0 ? b.cool : b.thanks[giftsGiven(id) % b.thanks.length], name: e.name };
 }
 
@@ -111,7 +118,7 @@ export function askFavor(id) {
   if (g.heat) { if (!(G.heat > 0)) return { ok: false, why: 'Nobody is looking for you' }; if (!G.api.lowerHeat(g.heat)) return { ok: false, why: 'Not in the middle of this' }; }
   if (g.repair) G.api.repair();
   if (g.items || g.credits) { const r = grant({ credits: g.credits || 0, items: g.items || [] }); if (!r.ok) return r; }
-  ((G.flags.bonds ||= {}).favor ||= {})[id] = clock();
+  box().favor[id] = clock();
   return { ok: true, line: f.line };
 }
 export const perkText = id => { const b = bondOf(id); return Object.entries(b.perk).map(([k, n]) => `${R.STATS[k].desc || k}: ${n > 0 ? '+' : ''}${R.STATS[k].mode === 'mul' ? `${Math.round(n * 100)}%` : n}`).join(', '); };
