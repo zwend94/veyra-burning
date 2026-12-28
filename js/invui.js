@@ -109,6 +109,7 @@ export function inventory(body, redraw, view, { effect }) {
       const it = r.it, on = r.on, why = R.unmet(R.ITEMS[it.id]?.req);
       $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}. Worth about ${R.sellValue(it)} cr`);
       compare(card, it, effect, !!on);
+      if (R.ITEMS[it.id]?.signature) $('small', '', card, 'Signature: ' + R.ITEMS[it.id].signature);
       if (it.desc) $('small', '', card, it.desc);
       if (why && !on) $('small', 'why', card, why);
       const a = acts(card);

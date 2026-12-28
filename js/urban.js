@@ -13,11 +13,14 @@ export function urbanMaterial(look) {
   if (cache.has(look)) return cache.get(look);
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 }), s = look.surface;
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uWet: urbanU.uWet, uGrime: { value: s.grime }, uBrick: { value: new THREE.Vector2(...s.brick) }, uPave: { value: s.paving }, uPuddle: { value: s.puddles } });
+    Object.assign(sh.uniforms, { uWet: urbanU.uWet, uGrime: { value: s.grime }, uBrick: { value: new THREE.Vector2(...s.brick) }, uPave: { value: s.paving }, uPuddle: { value: s.puddles },
+      // optional per district: standing damp, floor gloss, plate floor, glazed walls, wall panels and growth or patching
+      uDamp: { value: s.damp || 0 }, uGloss: { value: s.gloss || 0 }, uPlate: { value: s.plate || 0 }, uGlaze: { value: s.glaze || 0 }, uPanel: { value: new THREE.Vector3(...(s.panel || [1, 1, 0])) },
+      uMoss: { value: new THREE.Color(s.moss?.[0] ?? 0) }, uMossK: { value: s.moss?.[1] || 0 } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float surf; varying vec3 vOP; varying vec3 vON; flat varying float vS;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP=position; vON=normal; vS=surf;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uWet,uGrime,uPave,uPuddle; uniform vec2 uBrick; varying vec3 vOP; varying vec3 vON; flat varying float vS;
+uniform float uWet,uGrime,uPave,uPuddle,uDamp,uGloss,uPlate,uGlaze,uMossK; uniform vec3 uPanel,uMoss; uniform vec2 uBrick; varying vec3 vOP; varying vec3 vON; flat varying float vS;
 float uRough=.8, uMetal=.05, uH=0.;
 float uh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+1.),f.x),f.y);}
@@ -35,14 +38,15 @@ if(fam==6){ // paving: staggered stones in 6 m bays, dark joints, patches and dr
   vec2 bay=abs(fract(u/9.)-.5); float kerb=smoothstep(.465,.49,max(bay.x,bay.y))*near;
   c*=(.78+.34*tile)*(.82+.36*big)*(1.-.45*j)*(1.+.2*(fine-.5)); c=mix(c,c*vec3(1.35,1.25,1.1),kerb*.6);
   float patch_=step(.83,uh(floor(u/4.5)+7.)); c*=1.-patch_*.22; c*=1.-.35*smoothstep(.62,.86,mid)*uGrime;
-  uRough=.82-.1*tile; uH=-j*.9+tile*.25; }
+  uRough=mix(.82-.1*tile,.16+.3*j,uGloss); uH=(-j*.9+tile*.25)*(1.-.7*uGloss);
+  if(uPlate>0.){ float tread=step(.62,un(u*9.))*near; uRough=.46+.3*big; uMetal=.45; uH+=tread*.35; c*=1.+.18*tread; } }
 else if(fam==9){ // asphalt: aggregate, soft stains and tar repairs
   float tar=smoothstep(.55,.8,un(u*vec2(.21,.13)+3.)*.8+un(u*1.7)*.2); float stain=smoothstep(.5,.85,un(u*.6+4.));
   c*=1.22*(.84+.32*big)*(1.+.4*(fine-.5))*(1.-.1*tar)*(1.-.12*stain); uRough=.9-.15*tar; uH=fine*.3; }
 else if(fam==1){ // masonry: courses, mortar, per-brick tint
   if(!flatUp){vec2 g=u/uBrick; g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,.06,fade); float b=mix(.5,uh(floor(g)),fade);
     c*=(.8+.4*b)*(1.-.3*j); uH=(1.-j)*.55*fade; }
-  c*=.86+.28*big; uRough=.93; }
+  c*=.86+.28*big; uRough=mix(.93,.24,uGlaze); uMetal=.2*uGlaze; }
 else if(fam==2){ vec2 g=u/vec2(2.4,1.6); float j=ujoint(g,.012,fade); float chip=smoothstep(.72,.8,un(u*3.1+9.))*near;
   c*=(.9+.2*mix(.5,uh(floor(g)),fade))*(1.-.4*j); c=mix(c,vec3(.16,.08,.05),chip*.7*uGrime); uRough=.48+.35*chip; uMetal=.3-.2*chip; uH=-j; }
 else if(fam==3){ float brush=mix(.5,un(vec2(u.x*1.5,u.y*34.)),near); float rust=smoothstep(.52,.78,big*.6+mid*.4);
@@ -51,12 +55,14 @@ else if(fam==4){ float j=ujoint(u/vec2(1.2,2.),.03,fade); c=mix(c*.7,vec3(.05),j
 else if(fam==5){ float fold=sin(u.x*9.+un(u*1.7)*4.); float weave=mix(.5,un(u*38.),near); c*=(.9+.1*fold)*(.9+.2*weave)*(.9+.2*mid); uRough=.96; uMetal=0.; uH=fold*.25; }
 else if(fam==7){ float leaf=mix(.5,un((u+vOP.y)*9.),near); c*=(.7+.6*leaf)*(.8+.4*mid); uRough=.85; uMetal=0.; }
 else if(fam==8){ vec2 g=vec2(u.x/1.7,u.y/.22); float j=ujoint(g,.04,fade); float grain=mix(.5,un(vec2(u.x*2.,u.y*26.)),near); c*=(.8+.4*grain)*(1.-.35*j); uRough=.78; uH=-j*.6; }
-else { c*=(.86+.28*big)*(1.+.16*(fine-.5)); uRough=flatUp?.88:.72; uMetal=.08; }
+else { c*=(.86+.28*big)*(1.+.16*(fine-.5)); uRough=flatUp?.88:.72; uMetal=.08;
+  if(!flatUp && uPanel.z>0.){ vec2 g=u/uPanel.xy; g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,.018,fade); c*=(.88+.24*mix(.5,uh(floor(g)),fade))*(1.-uPanel.z*j); uH=-j; } }
+if(uMossK>0. && fam!=4 && fam!=5){ float m=smoothstep(.56,.72,un(u*.34+51.)*.72+un(u*1.9)*.28)*uMossK; c=mix(c,uMoss*(.75+.5*fine),m); uRough=mix(uRough,.95,m); uMetal*=1.-m; }
 if(!flatUp){ // weather: dirt climbing from the street, streaks running down
   float base=1.-smoothstep(.1,2.6+mid*1.5,vOP.y); float streak=smoothstep(.58,.9,un(vec2(u.x*2.3,u.y*.11)))*step(.5,vOP.y);
   c*=1.-uGrime*(.3*base*step(-.5,vOP.y)+.2*streak*(fam==3?.3:1.)); }
-if(up && vOP.y<.7 && (fam==6||fam==9)){ float pud=smoothstep(.6,.7,un(u*.16+31.)*.75+un(u*.8)*.25)*uPuddle*uWet;
-  c*=1.-.45*uWet*.5-.3*pud; uRough=mix(uRough*(1.-.45*uWet),.06,pud); uH*=1.-pud; }
+if(up && vOP.y<.7 && (fam==6||fam==9)){ float wet=max(uWet,uDamp); float pud=smoothstep(.6,.7,un(u*.16+31.)*.75+un(u*.8)*.25)*uPuddle*wet;
+  c*=1.-.45*wet*.5-.3*pud; uRough=mix(uRough*(1.-.45*wet),.06,pud); uH*=1.-pud; }
 diffuseColor.rgb=c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=uRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=uMetal;')
@@ -105,7 +111,7 @@ export function createKit(look) {
 
   const dim = hex => new THREE.Color(hex).multiplyScalar(between(0.45, 1)).getHex();
   const pool = (g, x, z, rx, rz, col, y = 0.09) => { const [u, v] = g.at(x, z); pools.push({ x: u, y, z: v, rx, rz, yaw: g.yaw, col }); };
-  const sign = (g, x, y, z, w, turn = 0) => { const [u, v] = g.at(x, z); signs.push({ cell: Math.floor(R() * look.signs.length), x: u, y, z: v, yaw: g.yaw + turn, w, h: w / 4 }); };
+  const sign = (g, x, y, z, w, turn = 0) => { if (!look.signs.length) return; const [u, v] = g.at(x, z); signs.push({ cell: Math.floor(R() * look.signs.length), x: u, y, z: v, yaw: g.yaw + turn, w, h: w / 4 }); };
 
   // a tower face: storey frames, sills and hoods low down, pipes, air units, balconies, conduit
   function facade(g, fw, out, low, trim) {
@@ -199,16 +205,18 @@ export function createKit(look) {
   return { facade, shopfront, blade, rooftop, repair, pool, sign, signs, pools, R, pk, between };
 }
 
-// a crown of small leaf cards in place of a solid facet ball: cheap, and reads as foliage up close
+// A crown of many small folded leaves round a small heart. Each leaf is wound to face outward (the merge takes
+// normals from the winding), so the clump shades as one rounded mass and each leaf costs only two triangles.
 const leafGeo = (() => {
-  const r = rng(77), pos = [];
-  for (let i = 0; i < 18; i++) {
-    const u = r() * 2 - 1, a = r() * Math.PI * 2, q = Math.sqrt(1 - u * u), k = 0.55 + 0.45 * Math.cbrt(r()), c = [Math.cos(a) * q * k * 0.5, u * k * 0.5, Math.sin(a) * q * k * 0.5];
-    const t = r() * 6.28, s = 0.17 + r() * 0.11, e1 = [Math.cos(t) * s, (r() - 0.5) * s, Math.sin(t) * s], e2 = [-Math.sin(t) * s * 0.5, s * 0.6, Math.cos(t) * s * 0.5];
-    const v = (x, y) => [c[0] + e1[0] * x + e2[0] * y, c[1] + e1[1] * x + e2[1] * y, c[2] + e1[2] * x + e2[2] * y];
-    const A = v(-1, 0), B = v(0, -0.6), D = v(1, 0), E = v(0, 0.6);
-    for (const tri of [[A, B, D], [A, D, E], [A, D, B], [A, E, D]]) for (const p of tri) pos.push(...p); // both faces
+  const r = rng(77), pos = [], N = 56, d = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (let i = 0; i < N; i++) {
+    const y = 1 - 2 * (i + 0.5) / N, a = i * 2.39996, q = Math.sqrt(1 - y * y), k = 0.34 + 0.16 * r(), s = 0.075 + r() * 0.035;
+    d.set(Math.cos(a) * q, y, Math.sin(a) * q); e1.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(); e2.crossVectors(d, e1);
+    const v = (x, z, lift) => [0, 1, 2].map(j => d.getComponent(j) * (k + lift * s) + e1.getComponent(j) * x * s + e2.getComponent(j) * z * s * 0.62);
+    const A = v(-1.3, 0, -0.2), B = v(0, -1, 0.08), C = v(1.3, 0, -0.2), E = v(0, 1, 0.08); // barely folded: a hard fold sparkles
+    for (const p of [A, B, E, B, C, E]) pos.push(...p);
   }
+  pos.push(...new THREE.IcosahedronGeometry(0.28, 0).toNonIndexed().attributes.position.array); // closes the gaps
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); return g;
 })();
 export const LEAVES = leafGeo;

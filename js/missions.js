@@ -36,7 +36,11 @@ import * as factions from './factions.js';
 import { createFactionLife } from './factionlife.js';
 import { createKindlingArc } from './kindling.js';
 import { createTamsin } from './tamsin.js';
+import { createOpenRoad } from './open-road.js';
+import { createTerritory } from './territory.js';
 import { createTierJobs } from './tierjobs.js';
+import { createCompanions } from './companions.js';
+import { createOrbitBattles } from './orbit-battles.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -498,6 +502,13 @@ function endJob(ok, why) {
     ui.missionNotice(`${q.title} done. +${q.reward + extra + tip} credits`, 'good', 'mission-completed'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
   } else { audio.sfx('deny'); ui.missionNotice(why || `${q.title} failed.`, 'bad', 'mission-failed'); G.api.save(); }
 }
+function tickJob(dt) {
+  if (!job) return;
+  const i = job.i, r = advance(job, dt);
+  if (job.keep && job.i !== i) { G.flags.trip.at = job.i; audio.sfx('ui'); toast(cur(job).text); G.api.save(); }
+  else if (job.i !== i && cur(job).cp) G.api.save();
+  if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
+}
 // Work that can be made again from its kind and seed. Street one-offs have no seed, and the pit is a wager that ends when you leave it
 const remade = j => Number.isFinite(j.seed) && Object.hasOwn(JOBS, j.kind) && !j.kind.startsWith('act_pit');
 // What a save needs to bring the running job back; null for the kept errand (G.flags.trip holds it) or a job that cannot be remade
@@ -677,6 +688,17 @@ Object.assign(JOBS, arc.jobs); Object.assign(JOB_DEEDS, arc.deeds);
 // Tamsin as a person, and "Three Names" (js/tamsin.js)
 const tamsin = createTamsin({ step, landAt, converse, choose, toast, later, worth, posOf, off, npcMark, makeJob, offerJob: (...a) => offerJob(...a), running: () => job?.kind });
 Object.assign(JOBS, tamsin.jobs); Object.assign(JOB_DEEDS, tamsin.deeds);
+// Friends who come along on foot (js/companions.js), and the battles over the city (js/orbit-battles.js)
+const crew = createCompanions({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, crew.jobs); Object.assign(JOB_DEEDS, crew.deeds);
+const sky = createOrbitBattles({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, sky.jobs); Object.assign(JOB_DEEDS, sky.deeds);
+// The first job off Veyra (js/open-road.js)
+const openRoad = createOpenRoad({ step, kill: held, landAt, loseHeat, worth, gone, running: () => job?.kind, converse, choose, toast, later, posOf, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen() });
+Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
+// Freed districts that the Dominion tries to take back (js/territory.js)
+const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
@@ -690,7 +712,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -698,7 +720,7 @@ function jobBoard() {
   fillBoard();
   choose('Ledger', 'Job board', job ? `You are on the clock: ${job.title}.` : NPC.ledger[3 + stage()], [
     ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
-    ...tierRows(),
+    ...sky.services('ledger', !!job), ...tierRows(),
     ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; tierOffers = {}; jobBoard(); }) }]),
     { t: 'Daily and weekly contracts', f: later(() => G.api.contracts?.()) },
     { t: 'Bounty warrants and the pit', f: later(() => activities.board()) },
@@ -1057,21 +1079,16 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    if (localCampaignFor(G.zone)) return;   // The main campaign waits while a local campaign owns the zone.
+    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
-    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
+    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
     }
     // faction work ends with the membership: leaving or expulsion drops it unpaid, and a storyline step is offered again on rejoining
     if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);
-    if (job) {
-      const i = job.i, r = advance(job, dt);
-      if (job.keep && job.i !== i) { G.flags.trip.at = job.i; audio.sfx('ui'); toast(cur(job).text); G.api.save(); }
-      else if (job.i !== i && cur(job).cp) G.api.save();
-      if (r === 'fail') endJob(false, cur(job).failed); else if (r === 'done') endJob(true);
-    }
+    tickJob(dt);
     hush(dt);
     if (tripOpen() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
     events(dt);
@@ -1088,10 +1105,13 @@ export const missions = {
     const out = [];
     for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
+    const sighted = sky.marker(); if (sighted) out.push(sighted);
     return out;
   },
   objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
+  // A job that crosses worlds, seen from a zone whose own campaign has the HUD; same shape as that campaign
+  away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : null),
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() && !(story && cur(story).tag==='act1-blade-gate') ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
   // Testing: start the street encounter with this id just ahead of the player
@@ -1110,7 +1130,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1120,7 +1140,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -1135,7 +1155,7 @@ export const missions = {
         { t: 'Go on, then. Tell them', f: later() }]);
     }
     const local=localCrowdProfile(G.zone,person.place,G.flags);
-    const pool = local?.lines || [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const pool = local?.lines || [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...sky.talk(person.place), ...openRoad.talk(person.place), ...turf.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
       { t: 'What is the talk?', f: later(() => converse([[who, local ? pick(local.lines) : trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },
