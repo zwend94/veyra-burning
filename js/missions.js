@@ -561,7 +561,7 @@ const JOBS = {
   thugs(r) {
     const a = pick(CITY, r), n = 3 + Math.floor(r() * 3);
     return { title: 'Foot bounty', reward: worth(150 + n * 40, 800), desc: `${n} thugs are shaking down stalls in ${PNAME[a]}.`,
-      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops(['thug', 'thug', 'wisp'], 'pirate', around(posOf(a), n, 8)) })] };
+      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops(['thug', 'thug', 'wisp'], 'pirate', around(posOf(a), n, 8), { mix: true }) })] };
   },
   scrappers(r) {
     const id = pick(['belt', 'sorrow', 'cinder'], r), n = 3 + Math.floor(r() * 3);
@@ -858,7 +858,7 @@ function newEvent() {
     const enc = encounters.roll(p, a);
     if (enc) { event = enc; toast(enc.shout); return; }
     event = { zone: 'city', pos: at(a), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
-      steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
+      steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3), { mix: true }) })] }) };
     toast('A shout nearby: someone is being mugged.');
   } else {
     const pos = off(p, Math.cos(a) * 800, rand(-80, 80), Math.sin(a) * 800);

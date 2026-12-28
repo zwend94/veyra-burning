@@ -74,7 +74,7 @@ export function createDeepLife(H) {
         kill('Deal with whoever turns up', { hot: true, zone: 'city', range: 60, at: () => spotOf(key), label: 'Debt crew', spawn: b => {
           if (!fight) return [];
           G.api.radio(name, 'They are with me. Mostly against you.');
-          return b.troops(['thug', 'baton', 'thug'], 'pirate', [0, 1, 2].map(i => spotOf(gang + i)));
+          return b.troops(['thug', 'baton', 'thug'], 'pirate', [0, 1, 2].map(i => spotOf(gang + i)), { mix: true });
         } }),
         reach('Take the money to Tarrow', () => npcOf('tarrow'), 'Settle up with Tarrow', 'Tarrow', settle)]; };
       j.bonus = () => (leaned ? Math.round(j.reward * .3) : 0);
@@ -101,7 +101,7 @@ export function createDeepLife(H) {
       const rat = kill('Drain rats rode in on the water', { hot: true, zone: 'city', range: 80, at: () => spotOf('pump2'), label: 'Drain rats', spawn: bag => {
         if (!rats) return [];
         G.api.radio('Yarrow Pike', 'Company. They strip the copper off the pumps. Do not let them.');
-        return bag.troops(['thug', 'thug', 'thug'], 'pirate', [0, 1, 2].map(i => spotOf('rat' + i)));
+        return bag.troops(['thug', 'thug', 'thug'], 'pirate', [0, 1, 2].map(i => spotOf('rat' + i)), { mix: true });
       } });
       return { title: 'The Drowned Gallery', reward: worth(180, 1400), desc: `The gallery off Culvert Cross has taken water again. Yarrow needs the three pumps cranked in the right order. ${clue}`,
         steps: () => [land(), prime, rat, reach('Tell Yarrow it is dry', () => npcOf('yarrow'), 'Report to Yarrow', 'Yarrow', ok => { ok(); converse([['Yarrow Pike', rats ? 'Dry, and the copper still on. You are hired. You were already hired. Hired harder.' : 'Dry. For now. The city will flush again; it always does.', 'Any time.']]); })],
