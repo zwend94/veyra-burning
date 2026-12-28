@@ -15,6 +15,20 @@ const dispose = g => {
   g?.removeFromParent();
   g?.traverse(o => o.geometry?.dispose());
 };
+const RECOVERY_HINT = 'Hold within 90 m at 48 m/s or less, then use the interaction prompt.';
+function prospectPresentation(site, n) {
+  if (n === 4) return { what: site.material ? 'Salvage collected' : 'Survey recorded',
+    blurb: `${site.discovery} Record complete. You can revisit this location; its original reward cannot be collected again.` };
+  if (n) return { what:'Record unavailable', blurb:'This site is already marked in your records; no additional reward is available.' };
+  return { what:site.material ? 'Uncollected prospect' : 'Unrecorded prospect',
+    blurb: `${site.material ? `Leave ${site.units} free cargo units before approaching.` : 'Visit this instrument to discover its local record.'} ${RECOVERY_HINT}` };
+}
+function manifestPresentation(n, peaceful, desk) {
+  if (n === 1) return { what:'Dispatch active', blurb: peaceful ? 'Approach the mapped instrument to acquire its beacon.' : 'The recovery lane must be cleared before the manifest can be collected.' };
+  if (n === 2) return { what:'Recovery ready', blurb: `The beacon is ready. ${RECOVERY_HINT}` };
+  if (n === 3) return { what:'Manifest recovered', blurb:`The record is aboard. Dock at ${desk} and return to its dispatch counter.` };
+  return { what:'Manifest settled', blurb:`The manifest was returned to ${desk}. The location stays charted, but the dispatch reward has been settled.` };
+}
 
 export function createOrbitalOperations({ zone, dock, counter, desk, contract, sites, access, wing, peaceful = false, reward, briefing }) {
   const salvage = { ...contract, pos: V3(...contract.p) };
@@ -26,12 +40,23 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   const slowAt = site => activeFlight() && near(G.veh.pos, site.pos, 90) && G.veh.vel.length() <= 48;
   const message = text => ui.toast(text, 'info');
   const checkpoint = (action, id = contract.id) => advanceOperation(G.flags, zone, id, action);
+  const recorded = () => prospects.filter(s => stage(s.id) === 4);
+  function archive() {
+    if (!standAt() || stage() !== 4) return;
+    const pages = recorded(), remaining = prospects.length - pages.length;
+    return ui.choose({name:desk,sub:'Survey archive',
+      text:[`${pages.length} of ${prospects.length} local prospects recorded. ${remaining ? 'The unrecorded locations remain open to independent pilots; their findings are yours to discover.' : 'Every local finding is in your archive, and every site remains charted.'}`,
+        ...pages.map(s => `${s.name}: ${s.discovery}`)],
+      opts:[{t:'Back to dispatch',f:contact},{t:'Leave'}]});
+  }
   function contact() {
     if (!standAt()) return;
     const n = stage();
     if (n === 4) {
       const options=missionCueOption('orbit:'+contract.id,G);
-      return options.length?ui.choose({name:desk,sub:'Manifest settled',text:'The other marked sites are open to independents.',opts:[...options,{t:'Leave'}]}):message('Manifest settled. The other marked sites are open to independents.');
+      const count = recorded().length;
+      return ui.choose({name:desk,sub:'Manifest settled',text:`Your dispatch is settled. ${count} of ${prospects.length} local prospects recorded. The marked sites remain open to independent pilots.`,
+        opts:[...options,{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
     }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
@@ -160,7 +185,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   function chart() {
     return [salvage, ...prospects].filter(s => s !== salvage || stage()).map(s => ({
       id: s.id, name: s.name, x: s.pos.x, y: s.pos.y, z: s.pos.z, p: s.pos, layer: 'orbit', kind: 'place',
-      blurb: s === salvage ? peaceful?'Approach the instrument and recover its record.':'Recover the dispatch manifest after the interceptors are clear.' : s.discovery,
+      ...(s === salvage ? manifestPresentation(stage(), peaceful, desk) : prospectPresentation(s, stage(s.id))),
       skipRadius: 150, arrival: s.pos.clone().add(V3(0, 18, 570)), heading: s.pos,
     }));
   }
