@@ -130,17 +130,27 @@ export function wildArchitecture(K,boxes,random){
  // Two discoverable stones remain unmarked, at ends of narrow side trails.
  for(const site of ['cache','rubbing']){const [x,z]=S[site],sy=height(x,z);slab(x,sy,z-2.9,4,1.5,1.3,C.old);K.box(x,sy+1.6,z-2.9,3.5,.16,1.5,C.pale,flat);for(const s of [-1,1])post(x+s*3,z-2,2.6,1,C.basalt);}
 }
-export function violetTerrainMaterial(){
+export function violetTerrainMaterial(northRoadMask){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});
  m.onBeforeCompile=s=>{
+  s.uniforms.northRoadMask={value:northRoadMask};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;varying vec3 vSlope;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLand=position;vSlope=objectNormal;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;varying vec3 vSlope;').replace('#include <color_fragment>',`#include <color_fragment>
-  float grain=sin(vLand.x*.67+sin(vLand.z*.38))*sin(vLand.z*.61);
-  float band=sin(vLand.y*2.7+vLand.x*.025+sin(vLand.z*.018)*2.5);
-  float western=smoothstep(345.,425.,-vLand.x)*(1.-smoothstep(84.,145.,vLand.z));
-  float slope=1.-clamp(normalize(vSlope).y,0.,1.);
-  float veining=sin(vLand.y*.93+sin(vLand.x*.047)*2.+sin(vLand.z*.033)*1.7);
-  diffuseColor.rgb*=.91+.12*grain+.06*band;
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.08,.125)*(.72+.28*veining),western*smoothstep(.25,.67,slope)*.6);`);
- };m.customProgramCacheKey=()=> 'chandra-land-vein-v2';return m;
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+   varying vec3 vLand;varying vec3 vSlope;uniform sampler2D northRoadMask;
+   float vnHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float vnNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vnHash(i),vnHash(i+vec2(1.,0.)),f.x),mix(vnHash(i+vec2(0.,1.)),vnHash(i+vec2(1.,1.)),f.x),f.y);}
+  `).replace('#include <color_fragment>',`#include <color_fragment>
+   float nlow=vnNoise(vLand.xz*.029),nmid=vnNoise(vLand.xz*.091),nfine=vnNoise(vLand.xz*.23);
+   float northern=(1.-smoothstep(-590.,-300.,vLand.z))*smoothstep(475.,670.,length(vLand.xz));
+   float western=max(northern,smoothstep(345.,425.,-vLand.x)*(1.-smoothstep(84.,145.,vLand.z)));
+   float slope=1.-clamp(normalize(vSlope).y,0.,1.);
+   float veining=sin(vLand.y*.42+2.5*nlow+1.8*nmid);
+   diffuseColor.rgb*=.85+.20*nmid+.13*nfine;
+   vec3 soil=mix(vec3(.065,.046,.094),vec3(.19,.15,.22),smoothstep(.17,.83,nlow*.65+nmid*.35));
+   diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.83+.25*nfine),northern*.8);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.105,.17)*(.82+.18*veining),western*smoothstep(.24,.66,slope)*.74);
+   float path=texture2D(northRoadMask,(vLand.xz+vec2(1030.))/2060.).r;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.255,.265)*(.84+.21*nmid+.12*nfine),path*.95);
+  `);
+ };m.customProgramCacheKey=()=> 'chandra-land-vein-v5';return m;
 }

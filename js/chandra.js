@@ -1,3 +1,5 @@
+import {createNorthernActivities} from './chandra-northern-activities.js';
+import {NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_CIRCLE,NORTHERN_SITES} from './chandra-northern-data.js';
 import {placeAssets} from './asset-places.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {paintChandraHighlands as orbitalPaint} from './chandra-orbital-art.js';
@@ -21,13 +23,19 @@ const center=V3(...CENTER),root=zoneRoot(ZONE);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>Math.hypot(x,z)<=LIMIT&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
-let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,token=0,leases=[];
+let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,northern,token=0,leases=[];
 export const CERAMIC_PROP_ROWS=[
  {id:'chandra-garden-arcade',at:[42,56.8],range:42,solid:false},
  {id:'chandra-garden-arcade',at:[62,56.8],range:42,solid:false},
  {id:'table-set',at:[45.2,44],range:28,solid:false},
  {id:'table-set',at:[58.8,44],range:28,solid:false},
  {id:'market-arcade',at:[52,24.8],range:28,solid:false}
+];
+export const NORTH_PROP_ROWS=[
+ {id:'ruin-stela',at:[-560,-611],range:58},
+ {id:'listener-chime',at:[-170,-773],range:45},
+ {id:'cargo-crate',at:[388,-580],range:42},
+ {id:'listener-cell',at:NORTHERN_CIRCLE,range:44,boxes:Array.from({length:6},(_,i)=>{const a=i*Math.PI/3+Math.PI/6,x=Math.cos(a)*4.3,z=Math.sin(a)*4.3;return [x-.32,.2,z-.32,x+.32,3.8,z+.32];})}
 ];
 export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},{id:'command-console',at:[-438,-171],range:82},{id:'cargo-crate',at:[-468,-147],range:75}];
 function claim(){claimGround(G.flags,owner.planet,owner.id,'civic-carriage');}
@@ -63,7 +71,7 @@ function syncCivicAssets(cam){
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
-  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS],ground:height});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS],ground:height});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
@@ -81,21 +89,23 @@ function unload(){
   token++;wildProps?.dispose();wildProps=null;for(const region of [...civicSets.keys()])releaseCivic(region);for(const l of leases)l.release();leases=[];
   board?.remove();recall?.remove();board=recall=null;
   if(carriage)removeVehicle(carriage);carriage=null;
-  campaign?.dispose();campaign=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
+  campaign?.dispose();campaign=null;northern?.dispose();northern=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
 }
 function update(dt,cam){
-  if(!scene)return;scene.update(cam);syncCivicAssets(cam);wildProps?.update(dt,cam);campaign?.update(dt);
+  if(!scene)return;scene.update(cam);syncCivicAssets(cam);wildProps?.update(dt,cam);campaign?.update(dt);northern?.update(dt);
   if(carriage&&!G.vehicles.includes(carriage)){board?.remove();recall?.remove();carriage=board=recall=null;}
   mountCarriage();
   if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
 }
-const chart=()=>({places:CHART.map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS]}});
+const chart=()=>({places:CHART.map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...NORTHERN_SPURS]}});
 const CIVIC_NODES=[[0,0,100],[0,0,84],[0,0,64],[0,0,12],[-90,0,12],[-90,0,84],[90,0,12],[90,0,84],[-40,0,84],[40,0,84],[-125,0,12],[-142,0,12],[-142,0,-7],[-142,0,-24]];
 function regions(){
   const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival)},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5,10],[4,8],[3,7],[6,9],[5,1],[1,7],[4,11],[10,12],[11,13],[12]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
   populate(pl);
   const nearby=REMOTE.map(q=>{const pos=point([q.x,q.z]),pl={id:q.id,name:q.name,blurb:q.blurb,zone:ZONE,x:pos.x,y:pos.y,z:pos.z,pos,pads:[point(q.pad)],spots:{spawn:point(q.spawn)},boxes:[],nodes:[[q.x,0,q.z+6],[q.x,0,q.z+18],[q.x+8,0,q.z+18],[q.x-8,0,q.z+18]],links:[[1],[0,2,3],[1],[1]],npcs:[],lamps:[],folk:3,seed:8422+q.x,contains:p=>Math.abs(p.x-q.x)<62&&Math.abs(p.z-q.z)<62&&Math.abs(p.y)<35};populate(pl);return pl;});
-  return [pl,...nearby];
+  const v=point(NORTHERN_SITES.village),spawn=point(NORTHERN_SPAWN),pad=point(NORTHERN_PAD);
+  const refuge={id:'chandra-watershed-hamlet',name:'Watershed Hamlet',blurb:'Public refuge and high-country landing clearing.',zone:ZONE,x:v.x,y:v.y,z:v.z,pos:v,pads:[pad],spots:{spawn},boxes:[],nodes:[[spawn.x,spawn.y,spawn.z],[v.x,v.y,v.z]],links:[[1],[0]],npcs:[],lamps:[],folk:0,seed:8428,contains:p=>Math.hypot(p.x-v.x,p.z-v.z)<66&&Math.abs(p.y-v.y)<55};
+  populate(refuge);return [pl,...nearby,refuge];
 }
 const paint=orbitalPaint;
 function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67]});}
