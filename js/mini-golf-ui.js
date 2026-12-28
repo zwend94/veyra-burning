@@ -72,7 +72,7 @@ function course(){
  function setPower(d){if(s.phase==='ready'&&held===null){power=Math.max(.08,Math.min(1,power+d));dirty=true;}}
  function aim(d){if(s.phase==='ready'&&held===null){s.angle+=d;dirty=true;}}
  function start(id){if(s.phase!=='ready'||held!==null)return;held=id;chargeAt=performance.now();power=.08;dirty=true;}
- function release(id){if(held!==id)return;power=Math.min(1,.08+(performance.now()-chargeAt)/1050);cancel();fire(power);}
+ function release(id){if(held!==id)return;power=Math.max(power,Math.min(1,.08+(performance.now()-chargeAt)/1050));cancel();fire(power);}
  function fire(p){if(M.putt(s,s.angle,p)){audio.sfx('ui');dirty=true;refresh();}}
  function refresh(){
   const hole=M.HOLES[s.hole],done=s.phase==='complete',holed=s.phase==='holed',ready=s.phase==='ready';
@@ -99,7 +99,7 @@ function course(){
   ctx.setTransform(1,0,0,1,0,0);
  }
  function tick(now){if(closed)return;const dt=last?(now-last)/1000:0;last=now;
-  if(chargeAt!==null){power=Math.min(1,.08+(now-chargeAt)/1050);dirty=true;}
+  if(chargeAt!==null){power=Math.max(power,Math.min(1,.08+(performance.now()-chargeAt)/1050));dirty=true;}
   if(s.phase==='moving'){const prev=s.phase;M.advance(s,dt);dirty=true;if(prev!==s.phase){if(s.phase==='holed')audio.sfx('ring');refresh();}}
   if(dirty){dirty=false;fill.style.width=`${Math.round(power*100)}%`;plabel.textContent=`Power ${Math.round(power*100)}%`;meter.setAttribute('aria-valuenow',String(Math.round(power*100)));paint();}
   frame=requestAnimationFrame(tick);

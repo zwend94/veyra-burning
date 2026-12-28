@@ -18,6 +18,9 @@ require('./lib.cjs').run(async p=>{
  await p.waitForFunction(()=>[...document.querySelectorAll('.talk button.opt')].some(e=>e.textContent.includes('Play nine holes')),null,{timeout:10000});}
  catch(e){console.log('dialogue diagnostic',await p.evaluate(()=>({body:document.querySelector('.talk')?.innerText,prompt:document.querySelector('.prompt')?.innerText,position:VB.P.pos.toArray(),npc:VB.G.npcs.braxton?.pos.toArray(),used:B.used,blocked:B.blocked,open:VB.ui.isOpen(),frozen:VB.G.frozen,heat:VB.G.heat})));await p.shot('mini-golf-'+tag+'-dialogue-failure');throw e;}
  p.ok(await p.locator('.talk button.opt').filter({hasText:'Personal best'}).count()===1&&await p.locator('.talk button.opt').filter({hasText:'Rules'}).count()===1,'dialogue exposes Play, Rules and Personal best');
+ // Verify the registered GLB is actually mounted in the physical booth and has stable collision.
+ await p.waitForFunction(()=>VB.G.api.place('footings')?.group?.getObjectByName('placed models')?.children.some(x=>x.userData.placementId==='holo-table'),null,{timeout:20000,polling:100});
+ p.ok(await p.evaluate(async()=>{const pl=VB.G.api.place('footings'),W=await import('/js/world.js');return W.solid(pl.x+26,pl.y+1,pl.z+39,.3).length>0;}),'native registered holo-table is mounted at a solid plinth');
  const before=await p.evaluate(()=>({pos:VB.P.pos.toArray(),cr:VB.G.credits,zone:VB.G.zone,mode:VB.G.mode,story:VB.G.story}));
  await p.shot('mini-golf-'+tag+'-booth');
  const opt=p.locator('.talk button.opt').filter({hasText:'Play nine holes'});await(touch?opt.tap():opt.click());
@@ -40,4 +43,5 @@ require('./lib.cjs').run(async p=>{
  const close=p.locator('.golf-sheet [data-k="close"]');await(touch?close.tap():close.click());await wait(650);
  const after=await p.evaluate(()=>({pos:VB.P.pos.toArray(),cr:VB.G.credits,zone:VB.G.zone,mode:VB.G.mode,story:VB.G.story,frozen:VB.G.frozen,modal:document.body.classList.contains('modal'),record:VB.G.flags.braxtonGolf||null}));
  p.ok(!after.frozen&&!after.modal&&after.zone===before.zone&&after.mode===before.mode&&after.story===before.story&&after.cr===before.cr&&!after.record&&Math.hypot(...after.pos.map((x,i)=>x-before.pos[i]))<.1,'leave returns to exact booth with original player/campaign state; incomplete rounds do not pay');
+ await p.evaluate(()=>{VB.spawnAt('halden');H.run(.5);});p.ok(await p.evaluate(()=>!VB.G.api.place('footings').group.getObjectByName('placed models').children.length),'registered kiosk lease releases at distance after leaving Footings');
 },touch?{w:390,h:844,touch:true,tap:true}:undefined).catch(e=>{console.error(e);process.exit(1)});
