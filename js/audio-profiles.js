@@ -1,3 +1,5 @@
+import { orbitFor } from './universe.js';
+
 // Level, tonal partials [Hz, gain], filtered noise [Hz, Q, gain, LFO Hz, depth],
 // and occasional procedural detail. These are mix targets, independent of player settings.
 export const SOUND_PROFILES = {
@@ -40,16 +42,20 @@ const PLACES = {
   chandra: { 'chandra-votive': 'academy', 'chandra-lakecrest': 'chandra' },
   habes: { glassmere: 'palace', silverfall: 'waterfall', 'tessivar-quay': 'market' },
 };
-const ORBITAL_PLACES = { zenith: 'station', spindle: 'station', meridian: 'capital', patience: 'freighter' };
+const ORBITAL_PLACES = {
+  zenith: 'station', spindle: 'station', cinder: 'station',
+  meridian: 'capital', patience: 'capital', vigil: 'capital', censure: 'capital',
+};
 const ROOMS = new Set(['command','hangar','engineering','quarters','station','docking','interior']);
 const VESSELS = new Set(['capital','freighter','small']);
 const own = (obj, id) => obj && Object.hasOwn(obj, id) ? obj[id] : undefined;
+const zoneBed = zone => own(ZONES,zone) ?? (orbitFor(zone) ? 'space' : undefined);
 
 export function environmentProfile({ zone, place, mode, room, vessel, phase, underground } = {}) {
   if (ROOMS.has(room)) return room;
   if (phase === 'descent' || phase === 'launch') return 'descent';
   if (underground) return 'underworld';
-  const base = own(ZONES, zone);
+  const base = zoneBed(zone);
   if (base === 'space') {
     if (mode === 'foot') return own(ORBITAL_PLACES, place) ?? (VESSELS.has(vessel) ? vessel : 'space');
     return VESSELS.has(vessel) ? vessel : 'space';
@@ -59,5 +65,5 @@ export function environmentProfile({ zone, place, mode, room, vessel, phase, und
 }
 
 export function ambienceProfile(kind) {
-  return own(ZONES, kind) ?? (Object.hasOwn(SOUND_PROFILES, kind) ? kind : 'off');
+  return zoneBed(kind) ?? (Object.hasOwn(SOUND_PROFILES, kind) ? kind : 'off');
 }

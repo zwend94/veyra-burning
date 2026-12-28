@@ -770,7 +770,12 @@ function watchContext() {
   const recover = event => { if (event.isTrusted !== false) resumeContext(); };
   const visibility = () => {
     if (hidden() && ctx) {
-      try { Promise.resolve(ctx.suspend()).catch(() => {}); } catch {}
+      const current = ctx;
+      try {
+        Promise.resolve(current.suspend()).then(() => {
+          if (ctx === current && !hidden()) resumeContext();
+        }).catch(() => {});
+      } catch {}
       return;
     }
     resumeContext();

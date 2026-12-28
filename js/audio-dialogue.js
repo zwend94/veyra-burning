@@ -2,6 +2,7 @@ const MAX_ENCODED_BYTES = 2 * 1024 * 1024;
 const MAX_CACHE_BYTES = 8 * 1024 * 1024;
 const MAX_CACHE_ENTRIES = 8;
 const MAX_PLAYBACKS = 2;
+const LOAD_TIMEOUT_MS = 8000;
 
 function localAudioUrl(path) {
   try {
@@ -76,14 +77,22 @@ export function createDialogueAudio(context, destination) {
     if (existing) return existing.pending;
     if (loading.size >= MAX_PLAYBACKS) return Promise.resolve(null);
     const controller = new AbortController();
-    const pending = loadClip(url,controller).then(clip => {
+    let timer;
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => {
+        controller.abort();
+        resolve(null);
+      },LOAD_TIMEOUT_MS);
+    });
+    const pending = Promise.race([loadClip(url,controller),timeout]).then(clip => {
+      clearTimeout(timer);
       if (loading.get(url)?.controller === controller) {
         loading.delete(url);
-        if (!controller.signal.aborted) remember(url,clip);
+        remember(url,clip);
       }
       return clip;
     });
-    loading.set(url,{controller,pending});
+    loading.set(url,{controller,pending,timer});
     return pending;
   }
 
@@ -125,7 +134,10 @@ export function createDialogueAudio(context, destination) {
     play,
     clear() {
       for (const stop of voices) stop();
-      for (const {controller} of loading.values()) controller.abort();
+      for (const {controller,timer} of loading.values()) {
+        clearTimeout(timer);
+        controller.abort();
+      }
       loading.clear();
       cache.clear();
       bytes = 0;

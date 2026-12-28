@@ -24,7 +24,7 @@ export function createImmersionPresentation(audio, announce) {
     const vessel = mode === 'fly' ? (freightTypes.has(type) ? 'freighter' : 'small') : undefined;
     const room = stationPlaces.has(id) ? 'station' : undefined;
     const verticalSpeed = game.veh?.vel?.y;
-    const phase = mode === 'fly' && hud.alt > 1450 && verticalSpeed < -22 ? 'descent' : undefined;
+    const phase = mode === 'fly' && hud.alt > (zone === 'city' ? 1450 : 650) && verticalSpeed < -22 ? 'descent' : undefined;
     const underground = !!(place?.under || place?.floor);
     audio.environment?.({ zone, place: id, mode, room, vessel, phase, underground });
 

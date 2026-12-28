@@ -12,7 +12,7 @@ function openingSoundscape(shot) {
 // captions and Skip remain independent of loading.
 export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTimeout, cancel=clearTimeout}={}) {
   let version=0, closed=false, firstExterior=false, wait=null, timer=null, finish=null;
-  let battleWait=null,battleTimer=null,battleFinish=null;
+  let battleWait=null,battleTimer=null,battleFinish=null, scored=false;
   const prepBattle=()=>battleWait ||= new Promise(resolve=>{
     const done=()=>{if(battleFinish!==done)return;battleFinish=null;if(battleTimer!=null)cancel(battleTimer);battleTimer=null;resolve();};
     battleFinish=done;battleTimer=schedule(done,timeout);Promise.resolve(cut.prepareBattle?.()).then(done,done);
@@ -41,6 +41,12 @@ export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTim
     const apply=()=>{
       if(closed||token!==version)return false;
       cut.cue(page);update();
+      const scorePlace = page.shot === 'reveal' ? 'anchorage' : page.shot === 'arrival' ? 'hollow' : null;
+      try {
+        if (scorePlace) audio.music('calm', { place: scorePlace });
+        else if (scored) audio.music('off');
+        scored = !!scorePlace;
+      } catch { /* optional score */ }
       if(outside)firstExterior=true;
       return true;
     };
@@ -49,5 +55,14 @@ export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTim
     if(page.shot.startsWith('battle-')&&cut.prepareBattle)return prepBattle().then(apply);
     return outside&&!firstExterior?staging().then(apply):Promise.resolve(apply());
   }
-  return {cue,close(){closed=true;version++;finish?.();battleFinish?.();}};
+  return {
+    cue,
+    close() {
+      closed = true; version++; finish?.(); battleFinish?.();
+      if (scored) {
+        try { audio.music('off'); } catch { /* optional score */ }
+        scored = false;
+      }
+    },
+  };
 }
