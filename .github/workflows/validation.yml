@@ -1,4 +1,4 @@
-name: Kharuun native surface memory and ordinary input (review only)
+name: Kharuun compact native surface and strict ordinary input (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -8,7 +8,7 @@ jobs:
   compare:
     name: Kharuun ${{ matrix.device }} ${{ matrix.mode }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +18,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -27,17 +26,10 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Same original native Wells checkpoint and matching coordinates
+      - name: Matching optimized native Wells and green coordinate memory
         if: matrix.mode == 'memory'
-        run: |
-          git worktree add --detach /tmp/kharuun-before eaf475e5c1266a0b762a1ff818479cfca56b5597
-          cp tests/kharuun-surface-memory.cjs /tmp/kharuun-before/tests/
-          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/kharuun-before/node_modules
-          (cd /tmp/kharuun-before && node tests/kharuun-surface-memory.cjs before ${{ matrix.device }})
-      - name: Matching optimized native Wells and green coordinates
-        if: matrix.mode == 'memory'
-        run: node tests/kharuun-surface-memory.cjs after ${{ matrix.device }}
-      - name: Ordinary complete native quest and strict original budget gate
+        run: node tests/kharuun-surface-memory.cjs compact ${{ matrix.device }}
+      - name: Strict original resource ceilings during actual native story
         if: matrix.mode == 'ordinary'
         run: node tests/kharuun-green-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
