@@ -1,0 +1,50 @@
+name: Mobile mission-marker focused CSS evidence
+on:
+  push:
+    branches: [audit/mobile-objective-size-evidence]
+permissions:
+  contents: read
+jobs:
+  marker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: git diff --exit-code 54d4d4b6f1cd97aa3d80cc64174199bc297ea251 -- css js tests assets index.html
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual computed CSS across touch/desktop viewports
+        run: |
+          node --input-type=commonjs - <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert');
+          (async()=>{
+            const b=await chromium.launch({args:['--no-sandbox']});
+            try{
+              const p=await b.newPage();
+              const html='<html><head><link rel="stylesheet" href="css/style.css"></head><body class="touch" data-mode="fly"><div id="hud"><div class="flight-markers"></div></div></body></html>';
+              fs.writeFileSync('marker-evidence.html',html);
+              await p.goto('file://'+process.cwd()+'/marker-evidence.html');
+              await p.evaluate(()=>document.fonts.ready);
+              for(const [w,h] of [[390,844],[320,568],[844,390],[568,320]]){
+                await p.setViewportSize({width:w,height:h});
+                const result=await p.evaluate(()=>{
+                  const host=document.querySelector('.flight-markers');
+                  const m=(kind,off=false)=>{
+                    const e=document.createElement('div');e.className='mk k-'+kind+(off?' off':'');e.style.left=host.clientWidth/2+'px';e.style.top=host.clientHeight/2+'px';
+                    e.innerHTML='<i class="ic"></i><i class="ar"></i><span><b>Landing flats</b><small>259 m</small></span>';host.append(e);
+                    const name=e.querySelector('b'),d=e.querySelector('small'),l=e.querySelector('span'),i=e.querySelector(off?'.ar':'.ic'),box=l.getBoundingClientRect(),lane=host.getBoundingClientRect();
+                    const data={icon:i.offsetWidth,label:l.offsetWidth,nameSize:parseFloat(getComputedStyle(name).fontSize),distSize:parseFloat(getComputedStyle(d).fontSize),full:name.scrollWidth<=name.clientWidth+1&&d.scrollWidth<=d.clientWidth+1,inside:box.left>=lane.left-.5&&box.right<=lane.right+.5,distance:d.textContent,color:getComputedStyle(i).backgroundColor};e.remove();return data;
+                  };
+                  const story=m('story'),job=m('job'),arrow=m('story',true),enemy=m('enemy');document.body.classList.remove('touch');const desktop=m('story');document.body.classList.add('touch');document.body.dataset.mode='foot';const foot=m('story');document.body.dataset.mode='fly';return{story,job,arrow,enemy,desktop,foot};
+                });
+                for(const q of [result.story,result.job]){assert.equal(q.icon,8);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);assert.ok(q.full&&q.inside);assert.equal(q.distance,'259 m');assert.ok(q.label<=76&&q.label<result.enemy.label);}
+                assert.equal(result.arrow.icon,16);for(const q of [result.desktop,result.foot,result.enemy]){assert.equal(q.icon,12);assert.equal(q.nameSize,15);assert.equal(q.distSize,13);}assert.notEqual(result.story.color,result.enemy.color);
+                console.log(JSON.stringify({w,h,result}));
+              }
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
