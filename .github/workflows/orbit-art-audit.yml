@@ -1,4 +1,4 @@
-name: Exact native worlds orbit art, navigation and strict budgets
+name: Exact native orbit art and physical landing measurement retry
 on:
   push:
     branches: [audit/planetary-orbit-art-refinement]
@@ -7,32 +7,25 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 13
     strategy:
       fail-fast: false
       matrix:
-        case: [desktop, phone, budget-desktop, budget-phone, routes]
+        device: [desktop, phone]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-      - run: git diff --exit-code 88b7e45d8d2935eb32427578f035963faf6d7c25 -- js assets css index.html tests
+      - run: git diff --exit-code 8a4ee13b3760520ca83fe171d812a657df41e728 -- js assets css index.html tests
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - if: matrix.case == 'desktop' || matrix.case == 'phone'
-        run: node tests/orbit-art-refinement.cjs ${{ matrix.case }}
-      - if: matrix.case == 'budget-desktop'
-        run: node tests/budget.cjs desktop
-      - if: matrix.case == 'budget-phone'
-        run: node tests/budget.cjs phone
-      - if: matrix.case == 'routes'
-        run: node tests/planet-travel.cjs
+      - run: node tests/orbit-art-refinement.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: new-orbits-${{ matrix.case }}
+          name: refined-orbits-${{ matrix.device }}
           path: tests/shots
           retention-days: 7

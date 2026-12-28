@@ -31,7 +31,7 @@ run(async p=>{
      if(!globe)throw Error('local orbit globe not mounted '+name);
      const ring=globe.getObjectByName('local-original-ring');
      window.artCamera={p:cam.position.clone(),q:cam.quaternion.clone(),fov:cam.fov,near:cam.near,far:cam.far};
-     cam.position.copy(world.center).add(new V(1.1,.7,2.35).normalize().multiplyScalar(radius*(phone?5.5:3.75)));
+     cam.position.copy(world.center).add(new V(1.1,.7,2.35).normalize().multiplyScalar(radius*(phone?8.5:3.75)));
      cam.lookAt(world.center);cam.near=1;cam.far=130000;cam.fov=55;cam.updateProjectionMatrix();cam.updateMatrixWorld();
      VB.draw();
      return {world:name,ring:!!ring,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures};
@@ -57,9 +57,16 @@ run(async p=>{
  const landing=await p.evaluate(async()=>{
    const {G,P}=VB,V=P.pos.constructor,{groundAt}=await import('/js/world.js'),wait=ms=>new Promise(r=>setTimeout(r,ms));
    const pad=G.places.find(q=>q.zone==='chandra'&&q.id==='chandra-votive').pads[0];
+   let preLandingGround=null;
    for(let i=0;i<2400&&G.mode==='fly'&&P.alive;i++){
      const v=G.veh,d=Math.hypot(v.pos.x-pad.x,v.pos.z-pad.z),y=v.pos.y-pad.y;
-     if(/\bLand\b/.test(B.prompt())&&d<75){B.key('KeyW',false);B.key('KeyS',false);B.key('KeyC',false);B.tap('KeyE');B.sim(.12);}
+     if(/\bLand\b/.test(B.prompt())&&d<75){
+       // Read the exact ground used by tryLand before its parked ship box
+       // exists. Measuring afterwards would hit the ship's own roof.
+       const ground=groundAt(v.pos.x,v.pos.y+1,v.pos.z);
+       B.key('KeyW',false);B.key('KeyS',false);B.key('KeyC',false);B.tap('KeyE');B.sim(.12);
+       if(G.mode==='auto'||G.mode==='foot')preLandingGround=ground;
+     }
      else {
        if(d<28&&y<260){B.flyTo(new V(pad.x,pad.y+20,pad.z),.03);B.key('KeyS',true);B.key('KeyC',true);}
        else{B.key('KeyC',false);B.flyTo(new V(pad.x,pad.y+(d>180?75:24),pad.z),Math.min(.7,Math.max(.055,Math.hypot(d,y)/300)));}
@@ -70,10 +77,10 @@ run(async p=>{
    for(let i=0;i<180&&G.mode==='auto';i++){B.sim(.06);if(!(i%15))await wait(0);}
    B.key('KeyW',false);B.key('KeyS',false);B.key('KeyC',false);
    const ship=orbitArtCraft;
-   return {zone:G.zone,mode:G.mode,alive:P.alive,parked:ship.parked,remaining:G.veh===null,pos:ship.pos.toArray(),gap:ship.pos.y-groundAt(ship.pos.x,ship.pos.y+1,ship.pos.z)-ship.D.rest,used:B.used,blocked:B.blocked};
+   return {zone:G.zone,mode:G.mode,alive:P.alive,parked:ship.parked,remaining:G.veh===null,pos:ship.pos.toArray(),ground:preLandingGround,gap:preLandingGround===null?null:ship.pos.y-preLandingGround-ship.D.rest,used:B.used,blocked:B.blocked};
  });
  console.log('LANDING',JSON.stringify(landing));
- p.ok(landing.zone==='chandra'&&landing.mode==='foot'&&landing.parked&&landing.remaining&&landing.alive&&Math.abs(landing.gap)<.12,'ordinary physical land, disembark and same owned craft retained');
+ p.ok(landing.zone==='chandra'&&landing.mode==='foot'&&landing.parked&&landing.remaining&&landing.alive&&landing.ground!==null&&Math.abs(landing.gap)<.12,'ordinary physical land, disembark and same owned craft retained');
  if(phone)p.ok(!!landing.used?.thr&&!!landing.used?.stick&&!!landing.used?.act,'actual touch throttle, steer and Land controls used');
  await p.shot('orbital-'+device+'-chandra-physical-land');
 },{w:phone?390:1280,h:phone?844:800,touch:phone,tap:phone,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]}).catch(e=>{console.error(e);process.exitCode=1});
