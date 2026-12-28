@@ -1,5 +1,5 @@
 import { paintHabes as orbitalPaint } from './planet-art.js';
-import { createLocalGlobe } from './celestial-view.js';
+import {buildHabesGlobe} from './habes-globe.js';
 // Habes's surface owns all local geometry, story handles, and vehicle leases.
 // The engine discovers it and its independent orbit through the shared registry.
 import {G,THREE,V3,clamp} from './core.js';
@@ -19,7 +19,8 @@ import {tickHabesLook} from './habes-look.js';
 
 const center=V3(...HPOS),root=zoneRoot(HZONE);
 export const paintHabes=orbitalPaint;
-function globe(){return createLocalGlobe(HR,center,{paint:paintHabes,air:[.52,.78,.76],dusk:[.75,.53,.32],glow:[.7,1,.88]});}
+// The local globe is Habes's own shader planet; other orbits keep the shared painter.
+function globe(){return buildHabesGlobe(HR,center);}
 registerHabesOrbit(globe,{populate});
 registerGround(HZONE,'rover',{spec:{...ROVER,name:'Glassmere Runabout'},build:()=>buildRover(0x547d75),continuous:true,support:(x,z)=>Math.hypot(x,z)<=EDGE?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 // The centralized luxury kits are instances only when nearby. Failed or

@@ -19,7 +19,7 @@ const V = [
   ['approach', 'o', .07, [0, 400, 2900 + 1550], [0, 0, 0]],
   ['station', 'o', .07, [-900 + 520, 550 + 180, 5900 + 720], [-900, 550, 5900]],
   ['yacht', 'o', .07, [3700 + 330, 1000 + 120, 8100 + 430], [3700, 1000, 8100]],
-  ['fleet', 'o', .07, [600, 900, 7600], [-1200, 600, 6200]]
+  ['fleet', 'o', .07, [2350, 860, 6450], [1300, 690, 5500]]
 ];
 (async () => {
   const shots = path.join(__dirname, 'shots'); fs.mkdirSync(shots, { recursive: true });
@@ -46,7 +46,7 @@ const V = [
   const out = {};
   const order = [...V.filter(v => v[1] === 'o'), ...V.filter(v => v[1] === 'd'), ...V.filter(v => v[1] === 's')];
   for (const [name, kind, t, eye, look] of order) {
-    if (only && !name.includes(only)) continue;
+    if (only === 'orbit' ? kind !== 'o' : only === 'surface' ? kind === 'o' : only && !name.includes(only)) continue;
     const ok = await p.evaluate(async ([name, kind, t, eye, look]) => {
       const { G, cam, env, step } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
       const { HPOS, height } = await import('/js/habes-data.js'), { surfaceFor } = await import('/js/universe.js'), habes = surfaceFor('habes');
