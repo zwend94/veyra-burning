@@ -1,5 +1,7 @@
 # Forensic audit summary, 2026-12-28
 
+> **Update 2026-12-28, after the audit:** the owner approved recovering Hookman, Fractured Routes and First Watch (optional parts) and closing #207 and #193. Both PRs are closed, branches kept. The three recoveries are on PR #248; see `HANDOFF.md`. The text below is the audit as written before that.
+
 Snapshot 17:20 UTC, main `2d43b3b`. Audit only: no game source, tests, workflows or other branches were changed.
 
 ## Result

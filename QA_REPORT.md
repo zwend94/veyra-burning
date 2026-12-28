@@ -1,3 +1,15 @@
+# Current QA snapshot — 2026-12-28, recovered content (PR #248)
+
+Software rendering (SwiftShader) in a cloud container; no physical device.
+
+- Module syntax check: clean. 45 browserless `.mjs` tests run directly, three at a time: no failures.
+- Browser, run directly, passed: `foes.cjs`, `fractured-routes.cjs`, `first-watch.cjs` (keyboard and touch).
+- `encounters.cjs`: **unresolved**. Failed twice inside `tests/suite.cjs --tier=2 shop halden-sanctuary saves encounters` while other browser tests were loading the machine. A direct run printed no failing line (exit code not captured). The suite rerun was skipped at the owner's request. The first suite run reported no other failure.
+- `budget.cjs phone`: **FAIL, as on main**. `street:halden` 233 draws, `street:deeps` 213, limit 210 (main measured 230–233 and 213).
+- Not run: the broad browser set `tools/ci-plan.cjs` selects for this change; desktop budget; screenshots or visual review of the fountain tabs.
+
+---
+
 # Current QA snapshot — 2026-12-27 19:27 CST
 
 ## Zenith comprehensive overhaul checkpoint 1 (f825514)

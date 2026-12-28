@@ -1,5 +1,7 @@
 # Recovery roadmap
 
+> **Update 2026-12-28, after the audit:** the owner approved recovering Hookman, Fractured Routes and First Watch (optional parts) and closing #207 and #193. Both PRs are closed, branches kept. The three recoveries are on PR #248; see `HANDOFF.md`. The text below is the audit as written before that.
+
 Work from the latest main, one group per branch. **Copy the named files; do not merge the old branches**, except #187. Their stale bases conflict in shared files. Order puts live defects first, then the most finished gameplay. Complexity: S under a session, M about one, L several.
 
 | Order | Work | Source | Complexity | Blocked by |

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: hooks, schools and a missing manifest
+
+- Street gangs can field a hookman from level 4: a tether thrown from a distance, answered by blocking, shooting, pushing, dashing or walking in.
+- After the Court's public filing, four worlds set passage terms at their own shop counters, and Keeper Neret files them.
+- Two Listener schools at the Court, a permanent choice once the Hush has woken and the three chimes are heard.
+- Lift Nine: an optional trail from a Halden fountain through the Zenith directory to Sallow at Cinder Dock.
+- Saves stay Format 2; new state is optional and no chapter step moved.
+
 ## Unreleased: a living galaxy
 
 - Water Under Seal, the first job that leaves Veyra: three ways to free a shipment, a night to hide it, the flight to Kharuun and a last choice that changes prices and what people say.

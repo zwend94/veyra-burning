@@ -1,5 +1,7 @@
 # Prompt for the next session
 
+> **Update 2026-12-28, after the audit:** the owner approved recovering Hookman, Fractured Routes and First Watch (optional parts) and closing #207 and #193. Both PRs are closed, branches kept. The three recoveries are on PR #248; see `HANDOFF.md`. The text below is the audit as written before that.
+
 ```text
 Veyra Burning: recover audited work, starting with the phone draw budget.
 
@@ -21,5 +23,5 @@ Task 3: on a new branch from main, port contested districts by copying files, no
 One draft pull request per task. Commit and push after each verified step. Do not merge to main or deploy without my
 approval. Stop and report after each task.
 
-Questions for me, not to be decided by you: Fractured Routes schools, First Watch, the hookman, PR #207, closing PR #193.
+Already decided and done: Fractured Routes, First Watch (optional parts), the hookman, closing #207 and #193. Do not redo them.
 ```
