@@ -10,7 +10,7 @@ const areas = {
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-desktop', 'opening-choice-torn', 'onboarding'],
   capital: ['capital-fleet-desktop','capital-fleet-phone'],
   vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone'],
-  golf: ['mini-golf-desktop','mini-golf-phone'],
+  golf: ['mini-golf-desktop','mini-golf-phone','mini-golf-round-desktop','mini-golf-round-phone'],
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };

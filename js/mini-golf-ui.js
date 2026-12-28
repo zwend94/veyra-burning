@@ -38,10 +38,10 @@ export function openGolf(){if(opening)return;opening=true;setTimeout(async()=>{
   }finally{opening=false;}
 },0);}
 function course(){
- const s=M.newRound();let frame=0,last=0,chargeAt=null,power=.48,closed=false,held=null,result=null,dirty=true;
+ const s=M.newRound();let frame=0,last=0,chargeAt=null,power=.48,preset=.48,charging=false,closed=false,held=null,result=null,dirty=true;
  const keydown=e=>{if(closed||e.ctrlKey||e.metaKey||e.altKey||e.code!=='Space')return;if(document.activeElement!==canvas&&document.activeElement!==putter)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)start('keyboard');};
  const keyup=e=>{if(e.code==='Space'&&held==='keyboard'){e.preventDefault();e.stopImmediatePropagation();release('keyboard');}};
- const cancel=()=>{chargeAt=null;held=null;dirty=true;};
+ const cancel=()=>{chargeAt=null;held=null;charging=false;dirty=true;};
  // Register the hold key before the sheet's generic click-on-keydown handler.
  addEventListener('keydown',keydown,true);addEventListener('keyup',keyup,true);
  const cleanup=()=>{closed=true;cancelAnimationFrame(frame);removeEventListener('keydown',keydown,true);removeEventListener('keyup',keyup,true);removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',cancel);cancel();};
@@ -59,7 +59,7 @@ function course(){
  const plabel=$('label','',powerRow,'Power 48%');plabel.setAttribute('aria-live','off');
  const more=button(powerRow,'+','btn','power-more',()=>setPower(.08));less.setAttribute('aria-label','Decrease preset power');more.setAttribute('aria-label','Increase preset power');
  meter.setAttribute('role','meter');meter.setAttribute('aria-label','Putt power');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');
- const putter=button(controls,'Hold & release Putt','btn primary','putt',()=>{if(!held&&!suppressClick)fire(power);});
+ const putter=button(controls,'Tap or hold Putt','btn primary','putt',()=>{if(!held&&!suppressClick)fire(power);});
  const recover=button(controls,'Recover (+1 stroke)','btn','recover',()=>{if(M.recover(s)){cancel();dirty=true;refresh();}});
  const next=button(controls,'Next hole','btn primary','next',()=>{if(M.nextHole(s)){cancel();if(s.phase==='complete'){result=M.finishRound(G,s);if(result){G.api.save();audio.sfx('win');}}dirty=true;refresh();}});
  const scores=$('div','golf-score',sh.box);let suppressClick=false;
@@ -69,15 +69,15 @@ function course(){
  putter.addEventListener('lostpointercapture',()=>{if(held!==null&&held!=='keyboard')cancel();});
  canvas.addEventListener('pointerdown',e=>{if(s.phase!=='ready'||held!==null)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/M.WIDTH,r.height/M.HEIGHT),x=(e.clientX-r.left-(r.width-M.WIDTH*k)/2)/k,y=(e.clientY-r.top-(r.height-M.HEIGHT*k)/2)/k;s.angle=Math.atan2(y-s.y,x-s.x);dirty=true;canvas.focus({preventScroll:true});});
  addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);
- function setPower(d){if(s.phase==='ready'&&held===null){power=Math.max(.08,Math.min(1,power+d));dirty=true;}}
+ function setPower(d){if(s.phase==='ready'&&held===null){power=Math.max(.08,Math.min(1,Math.round(power/.08)*.08+d));dirty=true;}}
  function aim(d){if(s.phase==='ready'&&held===null){s.angle+=d;dirty=true;}}
- function start(id){if(s.phase!=='ready'||held!==null)return;held=id;chargeAt=performance.now();power=.08;dirty=true;}
- function release(id){if(held!==id)return;power=Math.max(power,Math.min(1,.08+(performance.now()-chargeAt)/1050));cancel();fire(power);}
+ function start(id){if(s.phase!=='ready'||held!==null)return;held=id;chargeAt=performance.now();preset=power;charging=false;dirty=true;}
+ function release(id){if(held!==id)return;const elapsed=performance.now()-chargeAt;power=elapsed<140?preset:Math.max(charging?power:.08,Math.min(1,.08+(elapsed-140)/1050));cancel();fire(power);}
  function fire(p){if(M.putt(s,s.angle,p)){audio.sfx('ui');dirty=true;refresh();}}
  function refresh(){
   const hole=M.HOLES[s.hole],done=s.phase==='complete',holed=s.phase==='holed',ready=s.phase==='ready';
   sh.sub.textContent=done?`Round complete · ${M.total(s)} strokes · Par ${M.PAR}`:`Hole ${s.hole+1}/9 · ${hole.name} · Par ${hole.par}`;
-  status.textContent=done?`${result?.best?'Personal best! ':''}${result?.reward?`First round award: ${result.reward} cr.`:'Round recorded. Replay any time.'}`:s.message||(s.hole===0?'Tutorial: tap toward the flag or use Aim. Hold Putt to build power, then release. Try 55–65% power. The power buttons set a preset for controller or keyboard Enter.':'Tap toward the flag. Bounce off rails; rough slows the ball, drains cost a stroke.');
+  status.textContent=done?`${result?.best?'Personal best! ':''}${result?.reward?`First round award: ${result.reward} cr.`:'Round recorded. Replay any time.'}`:s.message||(s.hole===0?'Tutorial: tap toward the flag or use Aim. Hold Putt to build power, then release. Try 55–65% power. Set a preset with the power buttons; a quick tap or Enter uses it.':'Tap toward the flag. Bounce off rails; rough slows the ball, drains cost a stroke.');
   putter.disabled=!ready;left.disabled=right.disabled=less.disabled=more.disabled=!ready;canvas.setAttribute('aria-label',`Hole ${s.hole+1}: ${hole.name}. Ball ${s.x.toFixed(1)}, ${s.y.toFixed(1)}. Flag ${hole.cup.join(', ')}. Tap to aim, hold Space or Putt to charge; power buttons also support a preset putt.`);recover.disabled=done||holed;next.hidden=!(holed||done);next.textContent=done?'Play again':s.hole===8?'Finish round':'Next hole';
   if(done){next.onclick=()=>{Object.assign(s,M.newRound());delete s.recorded;delete s.previous;result=null;next.onclick=advanceHole;dirty=true;refresh();};}
   const advanceHole=()=>{if(M.nextHole(s)){cancel();if(s.phase==='complete'){result=M.finishRound(G,s);if(result){G.api.save();audio.sfx('win');}}dirty=true;refresh();}};
@@ -99,7 +99,7 @@ function course(){
   ctx.setTransform(1,0,0,1,0,0);
  }
  function tick(now){if(closed)return;const dt=last?(now-last)/1000:0;last=now;
-  if(chargeAt!==null){power=Math.max(power,Math.min(1,.08+(performance.now()-chargeAt)/1050));dirty=true;}
+  if(chargeAt!==null){const elapsed=performance.now()-chargeAt;if(elapsed>=140){power=Math.max(charging?power:.08,Math.min(1,.08+(elapsed-140)/1050));charging=true;dirty=true;}}
   if(s.phase==='moving'){const prev=s.phase;M.advance(s,dt);dirty=true;if(prev!==s.phase){if(s.phase==='holed')audio.sfx('ring');refresh();}}
   if(dirty){dirty=false;fill.style.width=`${Math.round(power*100)}%`;plabel.textContent=`Power ${Math.round(power*100)}%`;meter.setAttribute('aria-valuenow',String(Math.round(power*100)));paint();}
   frame=requestAnimationFrame(tick);
