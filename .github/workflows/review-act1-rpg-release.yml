@@ -1,0 +1,67 @@
+name: Act I and frozen RPG combined acceptance (review-only)
+on:
+  push:
+    branches: [audit/act1-rpg-release]
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          node tests/ci-plan.cjs
+          node --experimental-vm-modules tools/check-modules.cjs
+          node tests/suite.cjs --tier=1 node- --json
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-rpg-deterministic
+          path: tests/shots/summary.json
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {test: rpg-systems-browser, device: desktop}
+          - {test: rpg-systems-browser, device: phone}
+          - {test: budget, device: desktop}
+          - {test: budget, device: phone}
+          - {test: capital-fleet, device: desktop}
+          - {test: capital-fleet, device: phone}
+          - {test: act1-chapters, device: sanctuary, extra: '300 resume'}
+          - {test: act1-chapters, device: malek, extra: '300 resume'}
+          - {test: act1-chapters, device: duels, extra: '300'}
+          - {test: stillblade-forms, device: touch}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          TEST: ${{ matrix.test }}
+          DEVICE: ${{ matrix.device }}
+          EXTRA: ${{ matrix.extra }}
+        run: node "tests/$TEST.cjs" "$DEVICE" $EXTRA
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-rpg-${{ matrix.test }}-${{ matrix.device }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
