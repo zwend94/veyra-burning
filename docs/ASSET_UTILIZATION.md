@@ -126,6 +126,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `crooked-lantern` | Mounted | Cinder Dock service recess, original native GLB (cinder-crew.js); privately owned stationary courier. |
 | `sefna-arel` | Mounted | Cinder Dock mechanic interaction, original native animated GLB (cinder-crew.js). |
 | `ilan-oss` | Mounted | Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js). |
+| `compact-port-upper` | Partial | Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator. |
+| `compact-market-upper` | Partial | Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator. |
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 

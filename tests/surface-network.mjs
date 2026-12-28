@@ -43,7 +43,7 @@ globalThis.document = doc; globalThis.window = globalThis; const keys = []; glob
 globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
 const imp = p => import(new URL('js/' + p, root));
-const C=await imp('city.js'),{DISTRICTS,buildDistrict}=await imp('districts.js');
+const C=await imp('city.js'),{LEGACY_DISTRICTS:DISTRICTS,buildDistrict}=await imp('districts.js');
 const {roadPlan,roadHeight,roadEnvelope,roadCells,overlapBox}=await imp('road.js');
 const ids=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 const decks=new Map(DISTRICTS.filter(d=>ids.includes(d.id)).map(d=>[d.id,{...d,...buildDistrict(d),x:(d.cx+.5)*320,z:(d.cz+.5)*320}]));
@@ -96,7 +96,7 @@ const result=pairs.map(([a,b])=>{const r=survey(a,b,6);return r.blocked?survey(a
 assert.ok(result.every(r=>!r.blocked));
 // Freeze the selected alignment rather than rerouting on every render. Verify
 // full-width swept clearance at 1 m spacing on all actual district/tower boxes.
-const {SURFACE_ROAD_PROPOSALS}=await imp('surface-road-plan.js');
+const {LEGACY_SURFACE_ROAD_PROPOSALS:SURFACE_ROAD_PROPOSALS}=await imp('surface-road-plan.js');
 const otherDecks=DISTRICTS.filter(d=>!ids.includes(d.id)).map(d=>({...d,...buildDistrict(d)}));
 const actual=[...decks.values(),...otherDecks].flatMap(p=>p.boxes.map(b=>({place:p.id,b})));
 const cutPieces=({wall,axis,lo,hi})=>{

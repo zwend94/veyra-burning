@@ -7,6 +7,7 @@ import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
 import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
+import {applyCompactCityLOD} from './compact-city-lod.js';
 import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
@@ -902,7 +903,11 @@ function relight(dt = 0) {
   const L = lights.sun; L.position.copy(L.target.position).addScaledVector(lights.dir, 210); L.target.updateMatrixWorld(); footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
 }
 const sunC = new THREE.Color();
-function draw() { renderer.info.reset();
+function draw() {
+  // Compact city LOD is tied to the actual render camera, including aerial
+  // and cinematic views; do not change simulation or original hulls.
+  if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
+  renderer.info.reset();
   if (campaignFilm.active) {
     const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);
     if (shot) { renderer.render(scene,shot); return; }

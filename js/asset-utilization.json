@@ -255,6 +255,14 @@
     "status": "Mounted",
     "locations": "Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js)."
   },
+  "compact-port-upper": {
+    "status": "Partial",
+    "locations": "Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator."
+  },
+  "compact-market-upper": {
+    "status": "Partial",
+    "locations": "Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator."
+  },
   "external-kaykit-cargo-a": {
     "status": "Exhibit",
     "locations": "Cast & Models cargo and energy display; native placement pending; Halden Concord Road approach exhibit"

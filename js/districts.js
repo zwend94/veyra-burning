@@ -2,7 +2,9 @@
 import { vents } from './fx.js';
 import { G, THREE, Kit, mats, sign, rng } from './core.js';
 
-export const DISTRICTS = [
+import {compactDistrict,COMPACT_LAYOUT,ALL_COMPACT_PARCELS} from './connected-worlds-plan.js';
+import {buildCompactSignBatches} from './compact-signs.js';
+export const LEGACY_DISTRICTS = [
   { id: 'halden', name: 'Halden Terrace', cx: 0, cz: 0, y: 0, blurb: 'Home port. Warm brick, loud cantinas, honest grease.' },
   { id: 'glass', name: 'Glass Market', cx: 5, cz: -3, y: 60, blurb: 'Awnings in every colour. Everything has a price.' },
   { id: 'court', name: 'Sovereign Court', cx: -6, cz: -5, y: 180, blurb: 'Dominion garrison. Violet banners, quiet boots.' },
@@ -16,6 +18,7 @@ export const DISTRICTS = [
   { id: 'ward', name: 'The Quiet Ward', cx: 7, cz: -8, y: 150, blurb: 'Dominion detention. Visiting hours are posted: there are none.' },
   { id: 'keelside', name: 'Keelside', cx: -7, cz: 6, y: -360, blurb: 'A liner came down here and never left. Now it has tenants.' },
 ];
+export const DISTRICTS=COMPACT_LAYOUT?LEGACY_DISTRICTS.map(compactDistrict):LEGACY_DISTRICTS;
 
 import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 
@@ -65,13 +68,14 @@ const LAYOUT = {
   sump: ['T F T T T', 'T x0 M K T', 'F T C M T', 'T M u2 T F', 'T T F T T'],
 };
 
-export function buildDistrict(def,{surfaceRoads=false}={}) {
+export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const id = def.id, S = STYLE[id], R = rng(9000 + DISTRICTS.findIndex(d => d.id === id) * 131);
   const ox = (def.cx + 0.5) * 320, oy = def.y, oz = (def.cz + 0.5) * 320;
-  const openings=surfaceRoads?surfaceCuts(id):[];
+  const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[];
+  const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
   // the urban kit, for districts that have a look; sf() tags a surface family only there
@@ -121,7 +125,9 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       lamp(x, y, z, col = S.lamp) { const [a, b] = tx(x, z); if (lamps.length < 14) lamps.push([ox + a, oy + y, oz + b, col]);
         if (U && look.pool.under) U.pool(F, x, z, look.pool.under, look.pool.under, look.pool.lamp); },
       sign(text, w, color, x, y, z, ry = 0, o) {
-        const m = sign(text, w, color, o), [a, b] = tx(x, z);
+        const [a,b]=tx(x,z);
+        if(atlasSigns){signSpecs.push({text,w,color,x:a,y,z:b,yaw:yaw+ry,options:o});return;}
+        const m=sign(text,w,color,o);
         m.material.side = THREE.FrontSide; m.position.set(a, y, b); m.rotation.y = yaw + ry; group.add(m); signs.push(m);
       },
     };
@@ -130,6 +136,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const W = frame(0, 0);
   // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
   function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3, staticBuffers: true }); group.add(b); group.userData.detail = b.userData.detail;
+    if(atlasSigns){const batched=buildCompactSignBatches(signSpecs);for(const m of batched){group.add(m);signs.push(m);}group.userData.signAtlas={labels:signSpecs.length,meshes:batched.length};}
     if (U) for (const m of [U.signs.length && signMesh(look, U.signs), U.pools.length && poolMesh(look, U.pools)]) if (m) { group.add(m); signs.push(m); }
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 
