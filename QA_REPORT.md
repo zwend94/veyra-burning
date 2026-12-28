@@ -1,5 +1,7 @@
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
+**Wrap-up:** `halden-sanctuary.cjs phone` (f759720 test plus a temporary DIAG line) exits 1: the touch Map button's parent container is `display:none` after the UI Continue reload. Not run: desktop budget, desktop crowd test, heap gates, `deeplevels.cjs`, visual review, GitHub Actions results. Logs: `wip/handoff-2026-12-28/logs/`.
+
 Software rendering (SwiftShader). Thresholds unchanged.
 - `budget.cjs phone` with the #187 diff on main `6c0c4f9`: `street:halden` **209** draws (was 233, limit 210), heap 242.2 MB; `street:deeps` 213 until the Undercroft change below.
 - `halden-crowd-crossing.cjs phone`: all pass, exit 0.

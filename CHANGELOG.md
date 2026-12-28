@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: lighter streets
+- Halden and the Undercroft draw fewer objects on phones; the phone resource budget passes with limits unchanged.
+
 ## Unreleased: hooks, schools and a missing manifest
 
 - Street gangs can field a hookman from level 4: a tether thrown from a distance, answered by blocking, shooting, pushing, dashing or walking in.
