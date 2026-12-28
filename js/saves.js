@@ -10,6 +10,7 @@ import { cleanGroundRecords, claimGround, groundRecord, ownedShips, grantShip } 
 import { prologueCheckpoint } from './prologue-state.js';
 import { cleanCinematicSeen } from './cinematic-state.js';
 import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campaign-state.js';
+import { cleanConvergence } from './convergence-state.js';
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps } from './orbital-ledger.js';
@@ -19,7 +20,7 @@ import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
@@ -101,6 +102,7 @@ export function upgrade(o, ships) {
   if (s.flags && Object.hasOwn(s.flags,'braxtonGolf')) s.flags.braxtonGolf=cleanGolfRecord(s.flags.braxtonGolf);
   if (plain(s.flags?.zenithSim)) s.flags.zenithSim=cleanSimRecords(s.flags.zenithSim);
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
+  if (s.flags && Object.hasOwn(s.flags, 'convergence')) { const c = cleanConvergence(s.flags.convergence); if (c) s.flags.convergence = c; else delete s.flags.convergence; }
   if (s.flags && Object.hasOwn(s.flags,'cinematicSeen')) { const seen=cleanCinematicSeen(s.flags.cinematicSeen); if(seen.length) s.flags.cinematicSeen=seen; else delete s.flags.cinematicSeen; }
   if (s.flags && Object.hasOwn(s.flags,'act1')) { const act = cleanAct1(s.flags.act1); if (act) { if (!s.flags.hush && s.story === 0) { delete act.awake; delete act.firstPush; if (act.awakeningStep === 2) act.awakeningStep = 1; } s.flags.act1 = act; } else delete s.flags.act1; }
   if (s.flags && 'veyraCampaign' in s.flags) {

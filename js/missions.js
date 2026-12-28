@@ -42,6 +42,7 @@ import { createTerritory } from './territory.js';
 import { createTierJobs } from './tierjobs.js';
 import { createCompanions } from './companions.js';
 import { createOrbitBattles } from './orbit-battles.js';
+import { createConvergence } from './convergence.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -700,6 +701,9 @@ Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 // Freed districts that the Dominion tries to take back (js/territory.js)
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
+// The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
+const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
@@ -713,7 +717,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1080,9 +1084,9 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
+    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
-    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
+    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1131,7 +1135,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1141,7 +1145,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...cv.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
