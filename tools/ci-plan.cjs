@@ -126,7 +126,7 @@ const sharedLive=/^js\/(input|city|space|crowd|post|weather)\.js$/;
 // Policy-only edits still run the required Integration validation job and
 // orchestration fixtures, but cannot justify replaying the game. No wildcard
 // exemption for CI or tools: unknown CI files escalate.
-const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
+const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tools/ci-schedule.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
 const all = Object.keys(areas);
 const critical = /^(index\.html|manifest\.webmanifest|sw\.js|vercel\.json|js\/(main|core|player|saves|missions|universe|world)\.js$|js\/vendor\/|tests\/(suite|runner|lib|baseline)|\.github\/)/;
 const docs = f => /\.md$/i.test(f) && !f.startsWith('assets/');
@@ -136,10 +136,13 @@ const unique = x => [...new Set(x)];
 // any other removal, assertion, runner/import change or ambiguous patch stays broad.
 const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-desktop','residence-stash.cjs','desktop'],['residence-stash-phone','residence-stash.cjs','phone'],['orbital-discovery-depth-desktop','orbital-discovery-depth.cjs','desktop'],['orbital-discovery-depth-phone','orbital-discovery-depth.cjs','phone']);";
 const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);","-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');","+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');"]);
+// Exact owner-approved hosted-browser scheduler partition; no assertions or fixture edits.
+const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && changed[0]==='+'+registeredCheckpoint)||
-    (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]));
+    (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
+    (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }
 // One bounded observability/deployment checkpoint. For this exact scoped
 // infrastructure migration, prove the game HTML and service worker are unchanged

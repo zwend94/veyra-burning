@@ -28,7 +28,7 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium
       - if: matrix.mode == 'fixed'
         run: |
-          git worktree add --detach /tmp/cinder-before ebda01a17cd4ad0a1390549c74ba860f90860020
+          git worktree add --detach /tmp/cinder-before 345ae3a4b4fbb8621e7af429888fef050b99fa0e
           cp tests/elyndra-gfx.cjs /tmp/cinder-before/tests/
           ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/cinder-before/node_modules
           (cd /tmp/cinder-before && node tests/elyndra-gfx.cjs before ${{ matrix.device }} cinder)
