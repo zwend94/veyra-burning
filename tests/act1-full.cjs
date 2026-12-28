@@ -20,7 +20,7 @@ require('./lib.cjs').run(async p=>{
     await p.reload();await boot();await button('Settings');
     const [fc]=await Promise.all([p.waitForEvent('filechooser'),button('Import save')]);await fc.setFiles({name:'act1-continuation.json',mimeType:'application/json',buffer:Buffer.from(raw)});
     await p.waitForTimeout(500);await p.reload();await boot();await button('Continue');await p.waitForTimeout(500);await p.sim(.2);
-    await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
+    await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
   }
   const initial=await p.evaluate(()=>({story:VB.G.story,route:VB.G.flags.act1?.route,zone:VB.G.zone,mode:VB.G.mode,credits:VB.G.credits,flags:VB.G.flags.act1}));
   console.log(resume?'CONTINUED ACT I':'FRESH ACT I',JSON.stringify(initial));
