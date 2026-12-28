@@ -508,6 +508,27 @@ prelude.start(prologueCheckpoint(disk.read(1)));
 assert.equal(prelude.markers().length, 2);
 assert.deepEqual(liveTutorial().map(e => e.type).sort(), ['thug', 'wisp']);
 assert.ok(liveTutorial().every(e => e.tutorialEase && e.cd >= 5 && !e.alert));
+const aimFoot = p => {
+  const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
+  const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  send('mousemove', { clientX: 480, clientY: 270, movementX: -delta(P.camYaw, Math.atan2(-dx, -dz)) / .0022,
+    movementY: -delta(P.camPitch, Math.atan2(p.y - P.pos.y, Math.hypot(dx, dz))) / .0022 });
+};
+// Genuine temporary Hush effect on an eligible tutorial actor, using only
+// the engine's ordinary aim/key path. Retry restores the normal lesson.
+const loanTarget=liveTutorial().find(e=>e.type==='thug');assert.ok(loanTarget);
+const savedFocus=P.focus, savedHull=loanTarget.hull;
+for(let i=0;i<6;i++){aimFoot(loanTarget.pos); frame();}
+set('KeyR',true); frame(); set('KeyR',false); frame();
+assert.ok(P.pullCd>0&&P.focus<savedFocus,'ground memory Pull affects actual raider and spends focus');
+assert.ok(loanTarget.fl?.length()>0||loanTarget.stag>0,'actual foe responds to Pull');
+for(let i=0;i<6;i++){aimFoot(loanTarget.pos); frame();}
+set('KeyF',true); frame(); set('KeyF',false); frame();
+assert.ok(P.pushCd>0&&loanTarget.hull<savedHull,'ground memory Push affects actual raider');
+assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+prelude.retry();
+assert.equal(P.focus,P.focusMax);
+assert.equal(liveTutorial().length,2);
 const groundActive = liveTutorial(), groundTime = seconds;
 while(seconds - groundTime < 3) frame();
 assert.equal(prelude.stage, 'defend');
@@ -526,12 +547,7 @@ const authored = prelude.markers();
 assert.deepEqual(authored.map(m=>m.entity),liveTutorial());
 assert.equal([...authored.map(m=>m.entity),...liveTutorial()].filter(e=>claimEntityMarker(seen,e,G.zone)).length,2);
 
-const aimFoot = p => {
-  const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
-  const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  send('mousemove', { clientX: 480, clientY: 270, movementX: -delta(P.camYaw, Math.atan2(-dx, -dz)) / .0022,
-    movementY: -delta(P.camPitch, Math.atan2(p.y - P.pos.y, Math.hypot(dx, dz))) / .0022 });
-};
+
 set('ControlLeft', true);
 until(() => liveTutorial().length === 1, () => {
   const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
