@@ -47,6 +47,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
 - [docs/DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md)
 - [docs/ELYNDRA.md](ELYNDRA.md)
+- [docs/EXTERNAL_ASSET_LIBRARY.md](EXTERNAL_ASSET_LIBRARY.md)
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
@@ -105,6 +106,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/lore/FACTIONS.md](lore/FACTIONS.md)
 - [docs/lore/GALACTIC.md](lore/GALACTIC.md)
 - [docs/lore/HISTORY.md](lore/HISTORY.md)
+- [docs/lore/MALEK.md](lore/MALEK.md)
 - [docs/lore/KHARUUN.md](lore/KHARUUN.md)
 - [docs/lore/SECRETS.md](lore/SECRETS.md)
 - [docs/lore/STORY.md](lore/STORY.md)
@@ -121,3 +123,5 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - Root daily-read set (AGENTS, CLAUDE, HANDOFF, QA, ROADMAP) shrinks from 369,440 to 27,386 bytes (92.6% less context); active documents excluding archive shrink by about 22%. Total storage increases modestly because archival material is preserved; this is intentional, not an increase in required reading.
 - Outstanding contradictions are now explicit, not silently resolved: main vs Vercel deployed SHA, positive owner main play vs failed software-rendered exact candidate live tests, local planetary slice vs full regional parity, draft source PR vs actual integrated/deployed state, pending Sentry Production evidence and unavailable physical-device acceptance. Review-only candidates never merge. Provisional names and protected Hush lore remain governed by canon.
 - Documentation-only validation: internal relative paths and Markdown heading anchors checked recursively, before/after document counts and sizes measured, diff whitespace checked, original roadmap milestones and all historic snapshot content retained. No new gameplay, visual, CI or deployment test claim.
+- [docs/PLAYER_INTELLIGENCE.md](PLAYER_INTELLIGENCE.md)
+- [docs/CHARACTER_EQUIPMENT.md](CHARACTER_EQUIPMENT.md)

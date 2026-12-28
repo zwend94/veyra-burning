@@ -8,6 +8,7 @@ import { createEncounters } from './encounters.js';
 import { createActivities } from './activities.js';
 import { createAloft } from './aloftjobs.js';
 import { RANKS } from './silencer.js';
+import { BLADE_SLOT, swingPose } from './melee.js';
 import { createFoot } from './footlife.js';
 import { createSilt } from './siltlife.js';
 import { createDeeps } from './deepslife.js';
@@ -144,6 +145,7 @@ function bag() {
   return {
     ships(...a) { const l = G.api.spawnShips(...a) || []; ents.push(...l); return l; },
     troops(look, faction, pts, o) { const l = G.api.spawnTroops(look, faction, pts, { alert: true, ...o }) || []; for (const e of l) e.angry = e.missionAngry = e.faction !== 'kindling'; ents.push(...l); return l; },
+    mount(t) { if(t)things.push(t); return t; },
     rings(pts) { const r = G.api.ringSet(pts); things.push(r); return r; },
     interact(o) { const h = G.api.interact(o); things.push(h); return h; },
     clear() { if (ents.length) G.api.removeEnts(ents); for (const t of things) t.remove(); ents = []; things = []; },
@@ -906,10 +908,55 @@ function echoStep() {
 }
 function takeBlade() {
   return reach('Take what is on the plinth', { cp: true, at: () => spotIn('hollow', 'keystone'), label: 'Take the stillblade', mark: 'The plinth', r: 3.5, use: s => {
-    G.flags.blade = 1; G.flags.hush = 1; audio.sfx('win'); ui.banner('The stillblade', 'A ribbon of light, strung taut');
+    G.flags.blade = 1; G.flags.hush = 1;
+    if(revisedAct1(G.flags) && !G.flags.act1.commonFrame){
+      const old=R.rpgState().inventory.find(i=>i.id==='blade_frame_standard'),frame=old||R.give('blade_frame_standard');
+      if(frame){if(!R.equippedItem('frame'))R.equip(frame.uid);G.flags.act1.commonFrame=1;}
+      else toast('Your pack is full. The Common Ribbon frame is available at the Sump outfitter.','info');
+    }
+    audio.sfx('win'); ui.banner('The stillblade', 'A ribbon of light, strung taut');
     for (const t of G.api.touch() ? HUSH_LINES.bladeTouch : HUSH_LINES.bladeToasts) toast(t);
     s.done = true;
   } });
+}
+// New games receive a real draw/cut/guard lesson on the same Hollow
+// checkpoint. No extra travel, artificial dummy enemy or forced equipment UI.
+function firstBladeLesson() {
+  const original=takeBlade();
+  if(!revisedAct1(G.flags))return original;
+  const ready=()=>G.zone==='city'&&G.api.onFoot()&&G.player?.alive&&!ui.isOpen()&&G.api.playerPos().distanceTo(spotIn('hollow','keystone'))<14&&G.player.weapon===BLADE_SLOT&&G.player.bladeK>.9;
+  const marker=()=>({zone:'city',pos:spotIn('hollow','keystone'),label:'Stillblade lesson'});
+  const cut=step('Draw the ribbon and make one light cut', {cp:true,marker,
+    tick:()=>{
+      if(G.flags.act1.bladeCut)return true;
+      const sw=swingPose();
+      if(!ready()||!sw||sw.kind==='heavy'||sw.t<.35)return false;
+      G.flags.act1.bladeCut=1;note('The first stillblade cut was practised at the Hollow plinth.');toast('Now hold the guard. Do not rush the next movement.','info');return true;
+    }});
+  const guard=step('Hold Aim to practise guarding with the stillblade',{cp:true,marker,
+    tick:()=>{
+      if(G.flags.act1.bladeGuard)return true;
+      if(!ready()||!G.player.blocking||G.player.block<.65)return false;
+      G.flags.act1.bladeGuard=1;note('Practised the stillblade’s guarded stance. Use Gear to select frames, fittings and ribbon tone.');toast('Gear: frames, fittings, mastery and ribbon tone.','good');return true;
+    }});
+  return stages([original,cut,guard],'bladeTrialStep',{state:()=>G.flags.act1});
+}
+function firstBladeReturn() {
+  const original=tollo('Return to Tollo at the edge of the Sump',HUSH_LINES.home);
+  if(!revisedAct1(G.flags))return original;
+  const tone=reach('Ask Tollo about the ribbon’s tone',{cp:true,at:sumpEdge,label:'Ask about the ribbon',mark:'Tollo',use:s=>{
+    if(G.flags.act1.bladeTone){s.done=true;return;}
+    const set=(id,index)=>{
+      if(G.flags.act1.bladeTone||index!=null&&!R.selectBladeColor(index))return;
+      G.flags.act1.bladeTone=id;note('Tollo explained that a ribbon’s tone does not declare its bearer’s philosophy.');s.done=true;G.api.save();
+    };
+    choose('Tollo','The first ribbon','A frame changes how the ribbon answers. Its tone does not make you good or cruel. My old one was teal; the Foundry favours amber. Choose your own, if you wish.',
+      [{t:'Keep Foundry amber',f:()=>set('amber',0)},{t:'Try Listener teal',f:()=>set('teal',1)},{t:'Keep my current tone',f:()=>set('keep',null)},{t:'Not yet'}]);
+  }});
+  // reach owns its interaction tick; a restored already-selected choice
+  // advances the checkpoint without granting anything again.
+  const tick=tone.tick;tone.tick=dt=>!!G.flags.act1.bladeTone||tick(dt);
+  return stages([original,tone],'bladeToneStep',{state:()=>G.flags.act1});
 }
 function salvage() {
   const k = stay(kill('A Dominion salvage team followed you down', { cp: true, hot: true, zone: 'city', range: 90, at: () => spotIn('hollow', 'keystone'), label: 'Salvage team', spawn: b => {
@@ -932,9 +979,9 @@ const HUSH = [
       tollo('Find who is speaking', HUSH_LINES.tollo),
       goTo('Take your ship down to the Hollow', () => ({ zone: 'city', pos: posOf('hollow'), label: 'The Hollow' }), () => G.api.dockedAt() === 'hollow', { cp: true }),
       echoStep(),
-      takeBlade(),
+      firstBladeLesson(),
       salvage(),
-      tollo('Return to Tollo at the edge of the Sump', HUSH_LINES.home),
+      firstBladeReturn(),
     ] },
   { title: 'Three Quiet Rooms', reward: 1200, ready: () => G.story >= 4 && !!G.api.place('anchorage') && !!G.api.place('sorrow'),
     hail: () => { ui.banner('Three Quiet Rooms', 'The Hush'); G.api.radio(...HUSH_LINES.call); toast('Tollo is calling from the edge of the Sump.'); },

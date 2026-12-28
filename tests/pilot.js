@@ -51,7 +51,7 @@ window.PILOT = (async () => {
   }
   const enemiesFoot = () => G.ents.filter(e => e.alive && e.kind === 'troop' && e.faction !== 'kindling' && e.faction !== 'civil' && (e.angry || G.heat > 0 || e.faction === 'pirate') && e.pos.distanceTo(P.pos) < 55 && Math.abs(e.pos.y - P.pos.y) < 9 && lineClear(cam.position, e.pos)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos));
   let strafe = 0, dashAt = 0;
-  async function shoot(e) { const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); if (T.careful) await guard(e); await tick(.1); T.fight += .1; }
+  async function shoot(e) { if (P.weapon===3) { B.tap('Digit1'); await tick(.1); } const er = B.face(e.pos.x, e.pos.y + .2, e.pos.z, .6); aim(true); fire(er < .06); strafe += .1; B.key('KeyW', false); B.key('ShiftLeft', false); B.key('KeyD', strafe % 2.6 < 1.3); B.key('KeyA', strafe % 2.6 >= 1.3); if (T.careful) await guard(e); await tick(.1); T.fight += .1; }
   // What a player does besides shooting, by the same keys: give ground to whoever closes, dash (C) from a baton, take a medkit (B) when hurt.
   async function guard(e) {
     const near = G.ents.filter(q => q.alive && q.kind === 'troop' && q.faction === e.faction && Math.abs(q.pos.y - P.pos.y) < 3).reduce((d, q) => Math.min(d, q.pos.distanceTo(P.pos) - (q.type === 'baton' ? 3 : 0)), 1e9);
@@ -61,7 +61,8 @@ window.PILOT = (async () => {
   // Walk until `stop()`; fights what it sees on the way. Resolves true when stop() is met.
   async function walk(goal, stop, max = 60) {
     let path = null, best = 1e9, still = 0, t0 = T.t, hop = 0;
-    while (T.t - t0 < max && !stop()) {
+    const wallEnd=Math.min(T.deadline||Infinity,performance.now()+Math.max(45,max*3)*1000);
+    while (T.t - t0 < max && performance.now()<wallEnd && !stop()) {
       if (ui.isOpen() || !P.alive || G.mode !== 'foot') return false;
       const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false); B.key('KeyS', false);
       const g = goal(); if (!path) { path = clear(feet(), g) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
@@ -70,7 +71,7 @@ window.PILOT = (async () => {
       if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; noteStall(g, path); const up = P.pos.y - g.y > 2.6; if (up) { const n = route(P.pos, P.pos)?.[0]; if (n) B.face(n.x, n.y, n.z); } B.key(hop % 2 ? 'KeyA' : 'KeyD', !up); B.key('Space', !up && hop % 4 === 3); hop++; await tick(up ? 1.5 : .7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
       await tick(.1); T.walk += .1;
     }
-    free(); return !!stop();
+    free(); if(performance.now()>=wallEnd&&!stop())noteStall(goal(),path);return !!stop();
   }
   const use = async re => { if (!re.test(B.prompt())) return false; free(); await press('KeyE'); return true; };
   async function board() {
@@ -110,7 +111,30 @@ window.PILOT = (async () => {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
       const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
-      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
+      // New authored Hush puzzles route through the real doorway, then
+      // use the same relative aim and cast input as an ordinary player.
+      if(same && /^(Face the bowl.*Push|Sound a Tacet training post|Face the sounding bowl)/i.test(txt)){
+        fire(false);aim(false);free();
+        if(/Enter the training court|Return through the training door/i.test(m.label)){
+          await walk(()=>m.pos,()=>flat(P.pos,m.pos)<1.5,45);return;
+        }
+        if(flat(P.pos,m.pos)>9)await walk(()=>m.pos,()=>flat(P.pos,m.pos)<8,45);
+        if(flat(P.pos,m.pos)<1.3){B.key('KeyS',true);await tick(.45);B.key('KeyS',false);return;}
+        const dx=m.pos.x-P.pos.x,dz=m.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),d=B.ang(P.camYaw,target);
+        B.look(-d/(.0022*G.sens),0); await tick(.1);
+        if(P.focus>=30)await press(/Face the sounding bowl/i.test(txt)?'KeyR':'KeyF');
+        else await tick(.7);return;
+      }
+      if(same && /Enter the archive wing/i.test(m.label)){
+        fire(false);aim(false);free();await walk(()=>m.pos,()=>flat(P.pos,m.pos)<1.5,45);return;
+      }
+      if(same && /^(Draw the ribbon|Hold Aim to practise)/i.test(txt)){
+        fire(false);aim(false);free();if(flat(P.pos,m.pos)>10)await walk(()=>m.pos,()=>flat(P.pos,m.pos)<9,30);
+        if(P.weapon!==3){await press('Digit4');await tick(.35);return;}
+        if(/Draw the ribbon/i.test(txt)){B.mouse(0,true);await tick(.04);B.mouse(0,false);await tick(.6);}
+        else{B.mouse(2,true);await tick(.6);B.mouse(2,false);await tick(.08);}return;
+      }
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab|Ask|Decide|Answer/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
         await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
       if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|Second Helping|jammed clamps|traffic lanes|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
@@ -150,8 +174,9 @@ window.PILOT = (async () => {
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
   return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
+    T.deadline=end;
     while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
-    free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
+    delete T.deadline;free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
     return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen } };
   } };
 })();

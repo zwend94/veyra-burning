@@ -10,6 +10,7 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | `HISTORY.md` | Seven eras, seventeen events, the dating convention |
 | `FACTIONS.md` | Six powers, their contradictions, the relationship matrix |
 | `CHARACTERS.md` | Biographies, the cast web, companions |
+| [MALEK.md](MALEK.md) | Owner-approved supreme Dominion authority and Vow; implemented witness accounts, provisional future direction and unchanged mystery boundaries |
 | [VALECH.md](VALECH.md) | Owner-approved original flagship commander; approved identity and narrative boundaries, with bounded campaign integration and later proposed continuity |
 | `VEYRA.md` | The vertical city: districts, institutions, daily life, culture |
 | `KHARUUN.md` | The frontier world: culture, water politics, the Reach |
