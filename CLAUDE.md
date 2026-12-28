@@ -25,7 +25,7 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 - Run targeted browser tests locally only for debugging, visual inspection, or functionality CI does not cover.
 - Inspect CI results asynchronously, and investigate failures before integration.
 - Do not bypass acceptance gates unless you are confident the bypass will not cause issues; request approval first.
-- Never merge to main autonomously. Merges require explicit approval from the user.
+- Merges to main require explicit user approval, unless an assignment explicitly authorizes integrating named, independently verified changes within its scope.
 
 ## Commands
 
