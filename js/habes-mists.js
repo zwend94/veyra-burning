@@ -18,7 +18,8 @@ void main(){vec3 d=normalize(vD);vec3 q=d*${scale.toFixed(2)}+vec3(${seed.toFixe
  float w=fb(q+fb(q*1.7)*1.4);float band=exp(-pow((d.y+.18*sin(d.x*2.5+d.z*1.5))*2.4,2.));
  float veil=smoothstep(.45,.85,w)*band;float fil=smoothstep(.7,.9,fb(q*3.2))*band;
  vec3 c=mix(vec3(.05,.42,.34),vec3(.34,.16,.48),smoothstep(.4,.8,fb(q*.7+5.)));c=mix(c,vec3(.95,.72,.32),fil*.7);
- gl_FragColor=vec4(c*(veil*.8+fil*.5)*${gain.toFixed(2)},1.);
+ float arc=pow(smoothstep(.9,.985,1.-abs(2.*fb(q*2.6+vec3(0.,t*.02,0.))-1.)),4.)*veil*(.6+.4*sin(t*1.7+q.x*20.));c+=vec3(.55,.95,1.)*arc*.3;
+ gl_FragColor=vec4(c*(veil*.8+fil*.5+arc*.25)*${gain.toFixed(2)},1.);
  #include <colorspace_fragment>
 }`});
  const g=new THREE.Group();g.position.copy(center);
