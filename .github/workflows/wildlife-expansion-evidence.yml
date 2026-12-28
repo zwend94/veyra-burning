@@ -1,4 +1,4 @@
-name: Wildlife four new species native acceptance
+name: Wildlife four new species refined native shallows acceptance
 on:
   pull_request:
     branches: [feature/wildlife-habitat-rhythms]
@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '11991a0873bf7556ac1730c00231e3da014e742c'
+          ref: 'cf2b4092e9e5dd75668de46ffd693544109686d7'
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Check exact source
-        run: test "$(git rev-parse HEAD)" = "11991a0873bf7556ac1730c00231e3da014e742c"
+        run: test "$(git rev-parse HEAD)" = "cf2b4092e9e5dd75668de46ffd693544109686d7"
       - name: Install pinned browser runner
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
