@@ -8,6 +8,7 @@ Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs
 - Hosted run 52204759484: deterministic 61/61; browser 6/6 (`metro`, `surface-urban` and touch, `urban-walk`, live functional desktop and phone).
 - Local software-rendered Chromium: `metro` pass. `budget-phone` pass, highest heap 242.2 MB of 260. `budget-desktop` FAIL, heap 256.5 MB over 245, and the same 256.5 MB on unchanged main `00b9246`, so it is not from this change and remains open.
 - `tests/metro.mjs` mounts each of the four at medium quality and checks both allowances; its earlier 90,000 assertion now excludes the kit allowance.
+- Merged main `d6c5074` (#140) with no conflicts: deterministic 69/69 locally. The browser and budget runs above predate that merge.
 - Limits: default phone graphics (low) loads no models, so the phone run does not load the kit. No real phone, hardware GPU or frame rate was measured.
 
 ## Current evidence
