@@ -1,8 +1,8 @@
 # Current handoff — 2026-12-28 (final integration pass)
 
-**Main:** `f59c17f` (#256, Planets tab browses other registered worlds without travel), merged by the owner at 20:52 UTC. Previous integrations this day: #259 documentation consolidation (`5339152`), #257 dialogue (`92d63b7`), #254 The Convergence (`5943ffb`), #252 recovery (`bf82afb`).
+**Main:** `4fbb6c8` (#260, quest dialogue tables moved to `js/quest-lines.js`). Earlier this day, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 (`4fbb6c8`), each merged by the owner. Before those: #259 documentation consolidation (`5339152`), #257 dialogue (`92d63b7`), #254 The Convergence (`5943ffb`), #252 recovery (`bf82afb`).
 
-**Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass.
+**Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass. The owner merged #256, #258 and #260 while their browser shards were still running; their final results are not reviewed here.
 
 ## Pull request dispositions
 
@@ -10,8 +10,8 @@
 |---|---|
 | #256 Planets tab, cross-planet map browsing | **Merged** by the owner as `f59c17f`. Its browser shards (head `ee38769`) were still running when it merged; final shard results were not reviewed in this pass. Local `map-planets.cjs desktop` passed with no page errors. |
 | #259 documentation consolidation | **Merged** as `5339152`. Link checker: 14 documents, 24 references, none missing. |
-| #258 verification and integration rules | Main merged into the branch (conflict resolved, both sections kept) and the autonomous-merge rule reworded: merges need explicit user approval unless an assignment explicitly authorizes named, verified changes. Head `df90ee9`; awaiting green CI, then merge. |
-| #260 quest dialogue extraction (`js/quests.js` → `js/quest-lines.js`) | Draft. Pure move of `NPC`, `AFTER`, `OFFER`, `RIVAL`. Syntax checks pass. `tests/quests.cjs` has one failure, "the giver does not offer it again", which reproduces identically on `origin/main` at `92d63b7` (baseline, not introduced). Awaiting CI, then ready-for-review and merge. |
+| #258 verification and integration rules | **Merged** by the owner as `9caee91`, with its Plan check still queued. Conflict with #259 resolved (both sections kept); the autonomous-merge rule reworded to require explicit user approval unless an assignment authorizes named, verified changes. |
+| #260 quest dialogue extraction (`js/quests.js` → `js/quest-lines.js`) | **Merged** by the owner as `4fbb6c8`, with its browser shards still running. Pure move of `NPC`, `AFTER`, `OFFER`, `RIVAL`. `tests/quests.cjs` has one failure, "the giver does not offer it again", which reproduces identically on `origin/main` at `92d63b7` (baseline, not introduced). Codex review failed to run (not a findings report). |
 | #253 Convergence integration checkpoint | **Closed, superseded by #254.** Its base predates #254 and it would revert main's `first`, `lead`, `setAside` and `cleanConvergence` changes. Its checkpoint doc was not recovered; its open audit items are below. |
 
 ## Open verification gaps
@@ -25,7 +25,7 @@
 
 ## Next five priorities
 
-1. **Close the open PRs cleanly:** let #258 and #260 finish CI, then merge (#260 after `ready_for_review`). Confirm `f59c17f`'s post-merge checks and production READY status and SHA.
+1. **Confirm post-merge state:** check CI for `9caee91`, `f59c17f` and `4fbb6c8`, and production READY status and SHA for current main.
 2. **Convergence acceptance:** confirm the #253 audit items on main with executable coverage (exactly-once resume rewards, local controller gating, advanced-save routing). Schedule a human playtest and a physical phone run.
 3. **Clear known baselines:** fix or formally document `quests.cjs`, `deeps.cjs`, `encounters.cjs`. No weakened assertions and no baseline accepted from failure.
 4. **Milestone 11 gameplay integration:** remaining capital fleet designs (14 of 15), each with Zenith coverage and an isolated fixture rather than live saves.

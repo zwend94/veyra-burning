@@ -12,7 +12,7 @@ Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regressi
 | `tests/suite.cjs --tier=1 node-five-worlds` | #256 | ok |
 | `tests/campaign-persistence.mjs`, `tests/convergence.mjs`, `tests/saves.mjs` | `main` at `92d63b7` | ok (not re-run on `f59c17f`) |
 
-Not verified in this pass: CI shard results for #256 (merged by the owner while its browser shards were still running), CI for #258 and #260 at this writing, production deployment of `f59c17f`, and any physical device. #253 was closed without merging after parity review (see [handoff](HANDOFF.md)).
+Merges by the owner while CI was still running: #256 (`f59c17f`), #258 (`9caee91`, Plan check queued) and #260 (`4fbb6c8`, browser shards running). Not verified in this pass: the final CI results for those three, production deployment of current main, and any physical device. #253 was closed without merging after parity review (see [handoff](HANDOFF.md)).
 
 ## The Convergence, 2026-12-28
 
