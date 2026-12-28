@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict');
 const {plan}=require('../tools/ci-plan.cjs');
 assert.equal(plan(['docs/KHARUUN.md','README.md']).mode,'documentation');
-assert.equal(plan(['assets/CREDITS.md']).mode,'runtime');
+assert.equal(plan(['assets/CREDITS.md']).risk,'data');
+assert.deepEqual(plan(['assets/CREDITS.md']).browser,[]);
 for (const f of ['js/main.js','js/mystery-new.js','tests/suite.cjs','.github/workflows/pr.yml','vercel.json','foo']) {
-  const p=plan([f]); assert.equal(p.deterministic,'node-'); assert.ok(p.browser.includes('budget-phone') && p.browser.includes('metro') && p.browser.includes('planet-travel') && p.browser.includes('prologue-phone'));
+  const p=plan([f]); assert.deepEqual(p.deterministic,['node-']); assert.ok(p.browser.includes('budget-phone') && p.browser.includes('metro') && p.browser.includes('planet-travel') && p.browser.includes('prologue-phone'));
 }
 assert.ok(plan(['css/style.css']).browser.includes('mobile-flight-layout'));
 assert.ok(plan(['css/style.css']).browser.includes('live-functional-desktop'));
@@ -14,7 +15,7 @@ assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
-console.log('CI path plan checks passed');
+
 
 assert.ok(plan(['js/civilian-routines.js']).browser.includes('local-crowd-phone'));
 assert.ok(plan(['js/city.js']).browser.includes('footings'));
@@ -32,3 +33,37 @@ for (const path of ['js/ui.js','js/mapui.js','js/readability.js','js/destination
 
 assert.ok(plan(['js/act1-campaign.js']).browser.includes('act1-sanctuary-save'));
 assert.ok(plan(['js/rpg.js']).browser.includes('rpg-systems-phone'));
+
+for (const path of ['js/lines.js','js/catalog.js','js/item-families.js','js/economy.js','js/merchants.js']) {
+  const p=plan([path]); assert.equal(p.risk,'data',path); assert.ok(p.deterministic.length,path);
+  assert.ok(!p.deterministic.includes('node-'),path); assert.deepEqual(p.browser,[],path);
+}
+const policy=plan(['.github/workflows/validation.yml','tools/ci-plan.cjs','tests/ci-plan.cjs','docs/BROWSER_VERIFICATION.md']);
+assert.equal(policy.mode,'policy'); assert.deepEqual(policy.browser,[]);
+const mixed=plan(['js/catalog.js','js/ui.js']); assert.equal(mixed.risk,'targeted'); assert.ok(mixed.deterministic.includes('node-catalog')); assert.ok(mixed.browser.includes('mobile-ux-'));
+for (const path of ['js/saves.js','js/missions.js','js/world.js','js/universe.js','tools/unknown.cjs','tests/unknown.cjs']) assert.equal(plan([path]).risk,'broad',path);
+const visuals=plan(['js/planet-art.js']); assert.ok(visuals.browser.includes('native-orbital-flight-phone')); assert.ok(visuals.browser.includes('budget-phone')); assert.ok(visuals.browser.includes('budget-desktop'));
+const controls=plan(['js/input.js']); assert.ok(controls.browser.includes('mobile-flight-layout')); assert.ok(controls.browser.includes('live-functional-phone')); assert.ok(controls.deterministic.includes('node-input-aim'));
+assert.ok(!plan(['docs/KHARUUN.md','js/saves.js']).browser.includes('live-phone'));
+assert.equal(plan(['js/saves.js'],true).mode,'release');
+// Read the checked-in runner's declarative list without executing any tests.
+// Every configured prefix must select a real job of the proper tier; unknown
+// paths cannot silently yield an empty selection.
+const fs=require('node:fs'), vm=require('node:vm'), source=fs.readFileSync(require('node:path').join(__dirname,'suite.cjs'),'utf8');
+const registry=vm.runInNewContext(source.slice(source.indexOf('const LIST ='),source.indexOf('const softwareRelease=')).replace(/^const env = .*;$/m,'')+';LIST');
+for (const p of [plan(['js/main.js']), ...fs.readdirSync(require('node:path').join(__dirname,'../js')).filter(f=>f.endsWith('.js')).map(f=>plan(['js/'+f]))]) {
+  for (const n of p.deterministic) assert.ok(registry.some(([name])=>name.startsWith('node-')&&name.startsWith(n)), 'missing Node prefix '+n);
+  for (const n of p.browser) assert.ok(registry.some(([name,file])=>file?.endsWith('.cjs')&&!name.startsWith('node-')&&name.startsWith(n)), 'missing browser prefix '+n);
+}
+console.log('CI path plan checks passed; configured prefixes resolve to real jobs');
+const {registrationOnly}=require('../tools/ci-plan.cjs');
+const added=source.split('\n').find(l=>l.startsWith("LIST.push(['node-residence-stash'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+added));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n-'+added+'\n+'+added));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+added+'\n+const ignored = true;'));
+assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:true}).mode,'policy');
+assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs']).risk,'broad');
+assert.ok(plan(['js/safehouse.js']).deterministic.includes('node-residence-stash'));
+assert.ok(plan(['js/safehouse.js']).browser.includes('residence-stash-'));
+assert.ok(plan(['js/orbital-activities.js']).deterministic.includes('node-orbital-expansion'));
+assert.ok(plan(['js/orbital-activities.js']).browser.includes('orbital-discovery-depth-'));

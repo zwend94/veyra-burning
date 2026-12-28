@@ -3,12 +3,34 @@
 **Current procedure:** Prefer the [private GPT development site](https://veyra-burning-development.glowingnylon128.chatgpt.site) for hosted browser gameplay; it resolves latest main on a new launch, so confirm the served SHA before attributing a test. Unmerged features require isolated exact-branch testing. Earlier sign-in handoffs reset, but the Site status endpoint verified exact main 586a4cf at 20:55 UTC with four critical resources HTTP 200; owner then reported smooth gameplay. This is owner manual main evidence, not exact candidate or device-suite acceptance. Local Chromium wrapper has no target binary; hosted software browser is available but the unchanged candidate live test failed. Do not repeat failed installs or the same login attempt. One reasonable recovery, then available deterministic and static evidence; record rendered/device limitations without treating them as passes. See [HANDOFF](../HANDOFF.md#current-release-and-active-work-2026-12-27) for the owner-approved release exception. Preserve test save exports and never write a real player's slots.
 
 
-This is the gameplay verification procedure. [HANDOFF.md](../HANDOFF.md) names the active branch and next check. [QA_REPORT.md](archive/QA_REPORT_2026-12-27_pre-consolidation.md#consolidated-development-pr-57) records what already passed and where runs stopped. [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers) defines the tiers and baseline rules.
+## Authoritative risk-based testing and release policy
+
+Owner-approved permanent policy: select tests by actual changed behavior and dependencies, not by the size of the request. This governs routine development, PR integration, periodic checkpoints and releases; narrower commands elsewhere are examples of how to exercise a feature, not blanket requirements. [QA_REPORT.md](../QA_REPORT.md) owns evidence; [HANDOFF.md](../HANDOFF.md) owns the active branch and next action.
+
+| Change and risk | Required scope |
+|---|---|
+| Documentation only (not asset licence metadata) | Review diff, local links/references and canon/dependency consistency; no gameplay replay. |
+| Data, dialogue, item catalogue, merchant and economy values | Focused syntax and deterministic data/contract, progression/reward or persistence tests appropriate to the affected records. No browser by default for data-only edits; escalate if presentation, runtime behavior, or cross-system logic changes. |
+| Visuals, layouts and assets | Focused rendered verification of the affected scenes and qualities, relevant asset/geometry/strict resource budgets and lifecycle. Capture only useful evidence; mobile is mandatory when shared rendering, responsiveness, or mobile presentation is affected. |
+| Gameplay mechanics, input, or UI | Focused deterministic and ordinary-input browser checks for affected mechanics, associated persistence and recovery; desktop and mobile wherever input, shared engine/UI/rendering, or touch behavior changes. |
+| Major architecture, save schema/protection, campaign progression, planetary transition or cross-system integration | Broader deterministic and browser regression covering dependency/integration boundaries; include both input/device profiles as applicable. Unknown/ambiguous scope escalates conservatively. |
+| Verification policy/orchestration only | Check the policy diff, representative path selection, actual registered test resolution, workflow syntax, relevant static/fixture regressions and unchanged test/baseline protections; no unrelated gameplay audit. |
+| Major release or periodic consolidated checkpoint | Complete existing Tier 3, using the explicitly approved software-release selector only on confirmed software-rendered CI; record separate physical hardware acceptance. |
+
+Use existing registered Tier 1/2 jobs and direct fixtures that are not yet registered. Residence storage changes select `node-residence-stash` and `residence-stash-` along with safehouse and save/RPG checks; orbital discoveries select `node-orbital-expansion` and `orbital-discovery-depth-` in the travel group. The existing verified residence and orbital-discovery fixtures are registered in the full suite, unchanged. Inspect the actual source scope; filenames are a conservative hint, never authority to skip a required dependency. `tools/ci-plan.cjs BASE HEAD` returns machine-readable risk, Node prefixes and browser prefixes for the exact integration tree; the plan fixtures validate all names against the actual suite registry.
+
+### Evidence reuse and escalation
+
+Reuse prior valid evidence when the tested relevant code, dependencies, fixtures, configuration and integration boundaries are unchanged. Record the prior exact commit/tree, affected files and evidence pointer, and why each boundary is unchanged; do not reuse a green result across an affected boundary, outdated baseline, or actual failed/flaky check. Run targeted changed-system regressions, then broader tests only when risk warrants. For a genuine unresolved failure, preserve its reproduction, classification and exact verdict; independent QA or visual review is selective for risk, conflicting evidence or difficult acceptance, not required for routine work. A full campaign replay, screenshot collection or second independent agent is not a routine test gate. Retain every existing test assertion, resource ceiling, save protection, baseline and failure classification; no test suppression or threshold weakening. Missing/unavailable, flaky/retry, timed-out and failed results are never clean passes.
+
+### Checkpoints and release
+
+During active development, consolidate a comprehensive regression roughly every two hours and at major releases, not on every small PR. The GitHub validation workflow schedules a two-hour UTC cadence on main and skips idle windows with no runtime/test changes merged in the prior two hours. Scheduled and explicit release runs share a non-overlap group; ordinary PR runs cancel only superseded work for that PR. The coordinator may also explicitly dispatch a release run on a candidate when its risk requires it; avoid duplicating valid exact-tree evidence. Idle schedule skip is not a test pass. Keep Integration validation as the ordinary PR status, and preserve main-only Vercel deployment. The existing release suite, strict gates and hardware requirements are unchanged. Plan roughly 80% implementation, 10% focused QA, 10% planning/integration/documentation; these are planning targets, not hard time or acceptance limits.
 
 ## 0. Start
 
 - Resume the active branch and PR named in the handoff, using immutable merged checkpoints for inherited tests. Use hardware-backed Chromium for live performance and when software rendering prevents a verdict.
-- Start at the outstanding checks named in the handoff. Dead Drops collection, the exact payout and the service increment have browser evidence. Reuse that evidence while finishing the remaining faction and Kindling acceptance paths.
+- Start at the affected outstanding checks named in the handoff. Reuse valid exact-scope evidence rather than returning to old acceptance work unrelated to the change.
 - Build checks around actual input and name fixture shortcuts. Keep the test verdict tied to the commit tested.
 
 ## 1. Setup
@@ -26,14 +48,14 @@ Sort every failure into one of these before calling anything a defect:
 | Real defect | Fails the same way on rerun; the log shows wrong game state | Reproduce, then fix on the branch, with a test |
 | Timeout | The runner reports `timeout` or the job's own limit | Rerun alone; compare its time with `tests/baseline.json` |
 | Software rendering | `live-desktop`, `live-phone`, frame-rate or picture checks; SwiftShader runs under 2 frames a second here | Record as an environment limit, not a pass |
-| Random fight | Combat job failed once (the pilot can die, dice) | Rerun once; only a repeat failure counts |
+| Intermittent/random fight | Combat job failed once (the pilot can die, dice) | Rerun once to diagnose; a retry pass is FLAKY and remains non-passing |
 | Known before this branch | Already recorded for the comparison revision in QA_REPORT.md | Compare, do not attribute to the branch |
 
 ## 3. Open integration and release checks
 
 1. Run the outstanding Living RPG fixtures through input. Use `node tests/factions.cjs`, `node tests/kindling.cjs` and `node tests/saves.cjs` for isolated diagnosis. A save run that passes migration or RPG persistence and then stops is a partial result. Keep the remaining checks in sections 4 and 5 open until exercised.
 2. Verify gameplay across planetary travel with `tests/kharuun.cjs` and `tests/kharuun2.cjs`. `tests/planet-travel.cjs` is a registration and lifecycle smoke test with a boundary positioning shortcut. Use it when changing travel registration. Check mission recovery with targeted jobs that exercise the changed paths, such as `tests/jobsave.cjs`, rivalry, heist and orbit retry.
-3. For milestone acceptance, run the targeted desktop and touch fixtures and relevant regressions. Record screenshots wherever required by the milestone. Reuse existing evidence from unchanged code. At the release gate, use the full Tier 3 suite and the baseline rules in [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md#testing-tiers).
+3. For milestone acceptance, run the targeted desktop and touch fixtures and relevant regressions. Record screenshots wherever required by the milestone. Reuse existing evidence from unchanged code. At major release or periodic checkpoints, use the full Tier 3 suite and the unchanged baseline rules below; routine milestones use the risk table.
 4. Hardware-backed checks include `tests/live.cjs` and `tests/budget.cjs` at desktop and phone sizes. For the live harness, the desktop negative controls are `VB_LIVE_FAULT=noloop`, `noinput`, `norender` and `pageerror`. Each must exit 1. Consult the prior desktop heap and Stillwater draw evidence in [QA_REPORT.md](../QA_REPORT.md).
 
 ## 4. Outstanding Living RPG browser coverage
@@ -84,9 +106,9 @@ The earlier opening and objective tracker are already integrated in part. Reuse 
 
 ## 9. Urban Densification Phase I and later cinematic prologue
 
-Phase I: verify the representative corridor by ordinary walk, drive and flight inputs, sidewalks, side streets, crossings, accessible shopfronts, alternate elevation, edges/collision, existing district mission and pad accesses, map guidance, parking and format-2 Continue. Capture matched before/after street and aerial frames at all qualities, desktop and phone; pass existing budget ceilings and integrated suite. See [Phase I](URBAN_DENSIFICATION.md). No expansion or milestone 5 before acceptance.
+Phase I: verify the representative corridor by ordinary walk, drive and flight inputs, sidewalks, side streets, crossings, accessible shopfronts, alternate elevation, edges/collision, existing district mission and pad accesses, map guidance, parking and format-2 Continue. When validating this visual milestone, capture representative before/after street and aerial frames on affected qualities, desktop and phone; pass existing budget ceilings and applicable integration tests. See [Phase I](URBAN_DENSIFICATION.md). No expansion or milestone 5 before acceptance.
 
-Prologue (step 5, not started): when separately in scope, test the complete opening sequence with contextual flight, movement and combat input, both control schemes, skip/retry, checkpoint reload and handoff to existing campaign, without revealing future story facts. Step 9 remains independent unfamiliar-player refinement.
+Prologue (step 5, historical acceptance checklist): when separately in scope, test the complete opening sequence with contextual flight, movement and combat input, both control schemes, skip/retry, checkpoint reload and handoff to existing campaign, without revealing future story facts. Step 9 remains independent unfamiliar-player refinement.
 
 ## Latest independent browser evidence
 
