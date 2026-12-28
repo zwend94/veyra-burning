@@ -40,6 +40,10 @@ require('./lib.cjs').run(async p=>{
  await go([[a.x,a.z]]);await interact(xy(a.market),'Browse Aureate Terrace Provisions');await p.waitForSelector('.sheeted.shop');const cr=await p.evaluate(()=>VB.G.credits);
  await tap(p.locator('[data-k="row-medkit"]'));await tap(p.locator('[data-k="do-buy"]'));p.ok(await p.evaluate(cr=>VB.G.credits<cr,cr),'ordinary shared merchant purchase');await p.shot('kharuun-green-'+tag+'-market');await tap(p.locator('[data-k="close"]'));
  await go([[a.x,a.z],[a.home.x,a.home.z-9]]);await speak(xy(a.home),'Visit Aureate Terrace Guesthouse','Buy it (1350 cr)');p.ok(await p.evaluate(()=>VB.G.flags.homes.own.includes('aureate-terrace-home')),'registered residence purchase');await p.shot('kharuun-green-'+tag+'-guesthouse');
+ // Purchase deliberately opens the shared residence interface 40ms later.
+ // Observe the actual owned room and close it using its real input before
+ // checking physical egress; do not walk while a modal freezes gameplay.
+ await p.waitForSelector('.sheeted');p.ok(await p.locator('.sheeted').getByText('Aureate Terrace Guesthouse',{exact:true}).first().isVisible(),'actual purchased residence sheet opens');await tap(p.locator('.sheeted [data-k="close"]'));p.ok(await p.locator('.sheeted').count()===0,'ordinary residence close returns input');
  // Exit the house through the exact narrow central door via ordinary
  // movement keys; the general city pilot can incorrectly steer to
  // the old outdoor node when the purchase dialogue ends.
