@@ -28,7 +28,9 @@ window.CVPLAY = (async () => {
   async function skip(name) { L.free(); T.skips = (T.skips || 0) + 1; const ok = await L.travel(name); if (!ok) T.noskip = (T.noskip || 0) + 1; for (let i = 0; i < 400 && (G.skip || i < 5); i++) await L.tick(.1); return ok; }
   // Come down beside a spot on open ground, the way any pilot does: over it, slow, sink, E
   async function setDown(at) {
-    const v = G.veh, hz = flat(v.pos, at);
+    const v = G.veh, pads = G.places.filter(q => q.zone === G.zone && q.pads?.length).flatMap(q => q.pads.map(d => new V(d.x, d.y, d.z))).filter(d => flat(d, at) < 260 && Math.abs(d.y - at.y) < 40).sort((x, y) => flat(x, at) - flat(y, at));
+    if (pads[0]) at = pads[0]; const hz = flat(v.pos, at);
+    if (pads[0] && hz < 40 && v.pos.y - at.y > 30) { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 12); B.key('KeyC', true); return L.tick(.1); }
     if (/Land|Set down/.test(B.prompt()) && hz < 75 && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); return; }
     if (hz > 45) { B.key('KeyC', false); B.key('ShiftLeft', hz > 1800); B.flyTo(new V(at.x, Math.max(at.y, groundAt(v.pos.x, v.pos.y, v.pos.z)) + Math.min(260, 45 + hz * .4), at.z), hz > 400 ? .8 : hz > 150 ? .25 : .12); }
     else { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 3); B.key('KeyC', true); }
