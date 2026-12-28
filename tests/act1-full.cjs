@@ -13,7 +13,7 @@ require('./lib.cjs').run(async p=>{
   const button=async t=>{await p.waitForTimeout(240);await p.getByRole('button',{name:t,exact:true}).click();};
   let expected=0,incoming=null;
   if(resume){
-    const raw=fs.readFileSync(resume,'utf8'),s=JSON.parse(raw);if(s.v!==2||s.flags?.act1?.route!==1||!Number.isInteger(s.story)||s.story<=0||s.story>=stop)throw Error('not an authentic prior revised Act I checkpoint in range');
+    const raw=fs.readFileSync(resume,'utf8'),s=JSON.parse(raw);if(s.v!==2||s.flags?.act1?.route!==1||!Number.isInteger(s.story)||s.story<0||s.story>=stop||(s.story===0&&!s.step&&!s.flags.act1.awakeningStep))throw Error('not an authentic prior revised Act I checkpoint in range');
     expected=s.story;incoming=s;console.log('IMPORT AUTHENTIC CHECKPOINT',JSON.stringify({sha256:hash(raw),story:s.story,step:s.step,credits:s.credits}));
     // Title import is the same supported transfer as a player moving a save
     // between browsers. The starter page created by lib.run is throwaway.
@@ -39,7 +39,7 @@ require('./lib.cjs').run(async p=>{
   },{seconds,stop});
   for(const l of r.log)console.log('ACT I',l.s+'s',l.step,'HP',l.hp,'hull',l.hull,'deaths',l.deaths);
   for(const c of r.chapters)console.log('CHAPTER',JSON.stringify(c));
-  if(!r.done){for(const stall of r.stalls?.slice(-15)||[])console.log('STUCK',JSON.stringify(stall));console.log('STOPPED AT',JSON.stringify(r.now));}
+  if(!r.done){for(const lock of r.freezeLog||[])console.log('FREEZE OWNER',JSON.stringify(lock));for(const stall of r.stalls?.slice(-15)||[])console.log('STUCK',JSON.stringify(stall));console.log('STOPPED AT',JSON.stringify(r.now));}
   console.log('ACT I FINAL',JSON.stringify(r.final));
   fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,'act1-full-'+expected+'-'+stop+'.json'),JSON.stringify(r));
   const f=r.final.flags||{},requiredByChapter=[['awake','firstPush'],['bladeCut','bladeGuard','commonFrame','bladeTone'],['mentor'],['hunter'],['sanctuaryPush','sanctuaryPull','sanctuary'],['evidence'],['apprentice'],['malek','malekEncounter','aftermath']],required=requiredByChapter.slice(0,stop).flat();

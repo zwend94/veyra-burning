@@ -5,15 +5,19 @@ window.PILOT = (async () => {
   const KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyC', 'Space', 'ShiftLeft'];
   const free = () => { for (const k of KEYS) B.key(k, false); B.mouse(0, false); B.mouse(2, false); };
   let fireOn = false, aimOn = false; const fire = on => { if (on !== fireOn) B.mouse(0, fireOn = on); }, aim = on => { if (on !== aimOn) B.mouse(2, aimOn = on); };
-  const tick = async (s = .1) => { for (let i = 0; i < Math.max(1, Math.round(s * 30)); i++) if (!G.frozen) { VB.step(1 / 30); T.t += 1 / 30; } await wait(0); };
+  const tick = async (s = .1) => { for (let i = 0; i < Math.max(1, Math.round(s * 30)); i++) if (!G.frozen || G.api.cinematic?.activeId) { VB.step(1 / 30); T.t += 1 / 30; } await wait(0); };
   const press = async k => { B.tap(k); await tick(.07); };
   const click = b => { b.click(); };
   const buttons = () => [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
+  // Sheets (shops, hangars) and photo mode have their own modal owners
+  // outside ui.isOpen(). Close via visible controls, just as a player would.
+  const surfaces=()=>[...document.querySelectorAll('.screen,.photo')].filter(e=>!e.hidden&&e.offsetParent);
+  const modal=()=>ui.isOpen()||surfaces().some(e=>e.matches('.sheeted,.photo'));
 
   // ---- menus and talk
   async function menus() {
     fire(false); aim(false); free(); let n = 0;
-    while (ui.isOpen() && n++ < 90) { const again = buttons().find(b => /get back up|respawn|continue|try again|wake/i.test(b.innerText)); if (again && !P.alive) click(again); else B.tap('KeyE'); await wait(195); await tick(.1); }
+    while (modal() && n++ < 90) { const standalone=buttons().find(b=>b.matches('.sheeted [data-k=close]')||b.closest('.photo')&&b.innerText.trim()==='Done'); const again = buttons().find(b => /get back up|respawn|continue|try again|wake/i.test(b.innerText)); const film=buttons().find(b=>b.closest('.cinematic .film-controls')&&b.classList.contains('primary')); const other=buttons().find(b=>!b.closest('.talk')&&/^(resume|close)$/i.test(b.innerText.trim())); if(standalone)click(standalone); else if (again && !P.alive) click(again); else if(film) click(film); else if(other)click(other); else B.tap('KeyE'); await wait(195); await tick(.1); }
   }
   async function travel(name) {
     free(); await press('KeyM'); await wait(200); const li = [...document.querySelectorAll('.places li')].find(l => l.querySelector('b')?.innerText.trim().toLowerCase() === name.toLowerCase()), b = li && [...li.querySelectorAll('button')].find(b => /taxi|skip/i.test(b.innerText));
@@ -104,13 +108,13 @@ window.PILOT = (async () => {
   let lastT = -1;
   async function act() {
     if (T.t === lastT) await tick(.1); lastT = T.t; // never spin without the world moving
-    if (ui.isOpen() || !P.alive) { if (!P.alive) { T.deaths++; fire(false); free(); for (let i = 0; i < 30 && !ui.isOpen(); i++) { await wait(100); await tick(.1); } } return menus(); }
+    if (modal() || !P.alive) { if (!P.alive) { T.deaths++; fire(false); free(); for (let i = 0; i < 30 && !ui.isOpen(); i++) { await wait(100); await tick(.1); } } return menus(); }
     if (G.frozen || G.crossing || G.mode === 'auto' || G.skip) { fire(false); free(); if (G.frozen || G.crossing) await wait(60); return tick(.1); }
     const m = B.mk(), txt = B.obj();
     if (G.mode === 'foot') {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
-      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
+      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), local = here && here===there || there && G.last===there.id && G.lastZone===G.zone && flat(m.pos,P.pos)<140, same = m.zone === G.zone && local && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
       // New authored Hush puzzles route through the real doorway, then
       // use the same relative aim and cast input as an ordinary player.
       if(same && /^(Face the bowl.*Push|Sound a Tacet training post|Face the sounding bowl)/i.test(txt)){
@@ -134,8 +138,10 @@ window.PILOT = (async () => {
         if(/Draw the ribbon/i.test(txt)){B.mouse(0,true);await tick(.04);B.mouse(0,false);await tick(.6);}
         else{B.mouse(2,true);await tick(.6);B.mouse(2,false);await tick(.08);}return;
       }
-      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab|Ask|Decide|Answer/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
-        await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1));
+        const bowl=G.flags.act1?.route===1&&/^Listen at the Glasshouse water bowl/i.test(txt), exact=()=>typeof m.label==='string'&&B.prompt().replace(/^E\s+/i,'').trim().toLowerCase()===m.label.trim().toLowerCase();
+        const ok=()=>modal()||B.obj().split('[')[0]!==txt.split('[')[0]||(bowl?exact()&&flat(P.pos,m.pos)<5:((exact()||/Copy|Plant|Board|Speak|Listen|Linger|Take|Open|Grab|Ask|Decide|Answer/i.test(B.prompt()))&&flat(P.pos,m.pos)<5)||who&&B.prompt().includes(who));
+        await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !modal() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
       if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|Second Helping|jammed clamps|traffic lanes|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
     }
@@ -175,8 +181,18 @@ window.PILOT = (async () => {
   return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
     T.deadline=end;
-    while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
+    // Observe freeze ownership, not gameplay. A held cinematic is stepped
+    // exactly as in the production loop; orphaned freezes remain failures.
+    let frozen=G.frozen, orphanAt=0; const freezeLog=[];
+    const before=Object.getOwnPropertyDescriptor(G,'frozen');
+    Object.defineProperty(G,'frozen',{configurable:true,enumerable:before?.enumerable??true,get:()=>frozen,set(v){if(v!==frozen&&freezeLog.length<80)freezeLog.push({v,t:Math.round(T.t),obj:B.obj(),ui:ui.isOpen(),film:G.api.cinematic?.activeId??null,stack:new Error().stack?.split('\n').slice(1,7)});frozen=v;}});
+    try {
+      while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act();
+        if(G.frozen&&!modal()&&!G.api.cinematic?.activeId){orphanAt ||= performance.now();if(performance.now()-orphanAt>2200)break;}else orphanAt=0;
+      }
+    } finally {Object.defineProperty(G,'frozen',{...(before||{configurable:true,enumerable:true,writable:true}),value:frozen});}
+    if(freezeLog.length)T.freezeLog=freezeLog;
     delete T.deadline;free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
-    return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen } };
+    return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen, cinematic:G.api.cinematic?.activeId??null, screen:surfaces().map(e=>e.getAttribute('aria-label')) } };
   } };
 })();
