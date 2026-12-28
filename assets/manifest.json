@@ -5742,7 +5742,7 @@
       },
       "lod": "LOD0; valech-command is the fallback",
       "optimization": "Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, skin-only cobalt/slate PBR factor, no textures; loaded only for the opening and closing scenes.",
-      "status": "mounted and rendered before owner palette amendment; updated blue-skin render acceptance pending"
+      "status": "mounted in opening and closing; blue skin rendered desktop/phone software WebGL, physical-device acceptance pending"
     },
     {
       "id": "relay-brushed-panels",

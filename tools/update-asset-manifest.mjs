@@ -80,7 +80,7 @@ for(const [id,row] of Object.entries(added)){
     source:'tools/build-valech-hero.mjs',sourceUrl:'https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data',
     bytes:h.length,sha256:hash(h),triangles:m.triangles,draws:m.draws,bones:Object.keys(m.bones).length,animations:[],collision:{type:'none'},lod:'LOD0; valech-command is the fallback',
     optimization:'Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, skin-only cobalt/slate PBR factor, no textures; loaded only for the opening and closing scenes.',
-    status:'mounted in the opening and closing cinematics; physical-device acceptance pending'});
+    status:'mounted in opening and closing; blue skin rendered desktop/phone software WebGL, physical-device acceptance pending'});
   m.dispose();
 }
 const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);
