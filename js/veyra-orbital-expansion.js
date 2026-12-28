@@ -113,7 +113,7 @@ export const YARD_MODELS=Object.freeze([
 // actual hulls. These authored modules sit on distinct dorsal structures;
 // each box follows its actual manifest bounds, clear of the display approach.
 export const FLEET_DETAIL_ROWS=Object.freeze(ORBIT_FORMS.filter(r=>r[1]).flatMap(([id,,x,y,z])=>{
- const row=(asset,dx,dy,dz,boxes)=>Object.freeze({id:asset,at:[x+dx,z+dz],y:y+dy,range:1150,turn:0,boxes:[boxes]});
+ const row=(asset,dx,dy,dz,boxes)=>Object.freeze({id:asset,at:[x+dx,z+dz],y:y+dy,range:1500,turn:0,boxes:[boxes]});
  if(id==='spine')return [row('fleet-sensor-mast',0,63,29,[-9.45,.8,-6,9.45,53.2,6]),row('fleet-armour-bay',48,24,-110,[-9,0,-16,9,5.8,16])];
  if(id==='frame')return [row('fleet-radiator',-79,31,-20,[-8.25,1,-19,8.25,13.25,19]),row('fleet-gantry',79,31,60,[-4,.6,-3.5,4,30.9,3.5])];
  return [row('fleet-dome',0,95.5,84,[-13.8,0,-13.8,13.8,18,13.8]),row('fleet-armour-bay',51,24,-85,[-9,0,-16,9,5.8,16])];
