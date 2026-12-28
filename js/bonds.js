@@ -121,4 +121,4 @@ export function askFavor(id) {
   box().favor[id] = clock();
   return { ok: true, line: f.line };
 }
-export const perkText = id => { const b = bondOf(id); return Object.entries(b.perk).map(([k, n]) => `${R.STATS[k].desc || k}: ${n > 0 ? '+' : ''}${R.STATS[k].mode === 'mul' ? `${Math.round(n * 100)}%` : n}`).join(', '); };
+export const perkText = id => { const b = bondOf(id); return Object.entries(b.perk).map(([k, n]) => `${(R.STATS[k].desc || k).replace(/^Multiplier on (.)/, (_, c) => c.toUpperCase())}: ${n > 0 ? '+' : ''}${R.STATS[k].mode === 'mul' ? `${Math.round(n * 100)}%` : n}`).join(', '); };

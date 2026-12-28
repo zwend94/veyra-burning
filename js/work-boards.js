@@ -51,10 +51,11 @@ function dress(s) { // the part that shows the state
   if (s.kind === 'bed') { const k = new Kit(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .16 + i * .09; k.cyl(Math.sin(a) * r, .3 + (i % 3) * .06, Math.cos(a) * r, .03, .11, .7 + (i % 4) * .16, [0xff8f7a, 0xf6c177, 0xc58af0, 0x6fe0c2][i % 4], { rx: Math.cos(a) * .28, rz: -Math.sin(a) * .28, seg: 6 }); } s.live = k.build(); s.live.position.y = .55; }
   if (s.live) s.group.add(s.live);
 }
+const town = id => W.TOWNS[id][0].replace(/^the/, 'The');
 const label = {
   stop: s => (round ? '' : `Take the Concord round from ${named(s.id)}`),
   pump: () => { const n = W.load(); return n >= W.LOAD - 5 ? 'Your water tank is full' : n ? `Top up the water tank (${n} of ${W.LOAD})` : 'Fill a water tank to carry'; },
-  tank: s => { const n = W.load(), v = W.tank(s.id); return `${W.TOWNS[s.id][0]}: tank ${W.tankWord(v)}, ${Math.round(v)} of ${W.LOAD}${n ? `. Pour some of your ${n}` : ''}`; },
+  tank: s => { const n = W.load(), v = W.tank(s.id); return `${town(s.id)}: tank ${W.tankWord(v)}, ${Math.round(v)} of ${W.LOAD}${n ? `. Pour some of your ${n}` : ''}`; },
   bed: s => { const b = W.bed(s.id); return `${W.BEDS[s.id]}: ${b.grow >= W.RIPE ? 'ready to cut' : b.day >= dayKey() ? 'tended today' : 'look it over'}`; },
   stand: () => (W.heard() >= dayKey() ? 'Petition stand: heard today' : 'Hear today\'s petition'),
   table: () => 'The season table: gifts for the two houses',
@@ -100,7 +101,7 @@ function tickRound(dt) {
 }
 export function workMarkers() {
   if (round) { const s = stopOf(round.left[0]); return s ? [{ pos: s.pos, label: `${named(s.id)}${round.hits ? ` ${clockText(round.t)}` : ''}`, kind: 'job' }] : []; }
-  if (G.zone === 'kharuun' && W.load() > 0) return sites.filter(s => s.kind === 'tank' && W.tank(s.id) < 45).map(s => ({ pos: s.pos, label: `${W.TOWNS[s.id][0]}, ${W.tankWord(W.tank(s.id))}`, kind: 'job' }));
+  if (G.zone === 'kharuun' && W.load() > 0) return sites.filter(s => s.kind === 'tank' && W.tank(s.id) < 45).map(s => ({ pos: s.pos, label: `${town(s.id)}, ${W.tankWord(W.tank(s.id))}`, kind: 'job' }));
   return [];
 }
 
@@ -118,17 +119,16 @@ const ACT = {
   stop: startRound,
   pump() {
     const r = W.fill(); audio.sfx(r.ok ? 'win' : 'deny'); if (!r.ok) return ui.toast(r.why, 'info'); G.api.save();
-    const dry = Object.keys(W.TOWNS).sort((a, b) => W.tank(a) - W.tank(b)), s = sites.find(q => q.kind === 'tank' && q.id === dry[0]);
-    if (s) G.waypoint = { zone: 'kharuun', pos: s.pos.clone(), label: W.TOWNS[dry[0]][0] };
-    ui.toast(`${W.LOAD} litres, and losing one every ${W.SEEP} seconds. ${W.TOWNS[dry[0]][0].replace(/^the/, 'The')} is lowest, at ${Math.round(W.tank(dry[0]))}.`, 'info');
+    const dry = Object.keys(W.TOWNS).sort((a, b) => W.tank(a) - W.tank(b));
+    ui.toast(`${W.LOAD} litres, and losing one every ${W.SEEP} seconds. ${W.TOWNS[dry[0]][0]} is lowest, at ${Math.round(W.tank(dry[0]))}.`, 'info');
   },
   tank(s) {
     if (!W.load()) return ui.toast(`Nothing to pour. The pump is at Ashwater, and there is another at Verdant Wells.`, 'info');
-    sheet(`${W.TOWNS[s.id][0].replace(/^the/, 'The')} water tank`, () => `You carry ${W.load()} litres`, (body, done) => {
+    sheet(`${town(s.id)} water tank`, () => `You carry ${W.load()} litres`, (body, done) => {
       const have = W.load(), c = card(body, `${W.tankWord(W.tank(s.id))}, ${Math.round(W.tank(s.id))} of ${W.LOAD}`, '', W.tank(s.id) >= 45);
       $('small', '', c, 'Up to 45 litres they pay three credits a litre, and one after that. A dry town charges more at its counter, a full one less.');
       for (const n of [20, 40, have]) if (n <= have && n > 0) button(c, n === have ? `Pour all ${n}` : `Pour ${n}`, 'btn small', 'pour-' + (n === have ? 'all' : n), () => { const r = W.pour(s.id, n); if (r.ok && r.litres >= 15) addXp(Math.round(r.litres / 4), 'The water round'); done(r, r.ok && `${r.litres} litres in, ${r.paid} cr. The tank stands at ${Math.round(r.level)}.`); });
-      const rest = $('div', 'list', body); for (const k in W.TOWNS) if (k !== s.id) $('small', '', card(rest, W.TOWNS[k][0].replace(/^the/, 'The'), String(Math.round(W.tank(k)))), W.tankWord(W.tank(k)));
+      const rest = $('div', 'list', body); for (const k in W.TOWNS) if (k !== s.id) $('small', '', card(rest, town(k), String(Math.round(W.tank(k)))), W.tankWord(W.tank(k)));
     });
   },
   bed(s) {

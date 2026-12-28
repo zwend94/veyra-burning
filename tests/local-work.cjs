@@ -50,6 +50,7 @@ require('./lib.cjs').run(async p => {
   }
   if (does('city')) { // the people screen, from the character screen's own button
   await p.evaluate(async () => { const Rel = await import('/js/relations.js'), R = await import('/js/rpg.js'); Rel.nudge('tamsin', 32, 'test'); Rel.nudge('habes-dara', 4, 'test'); R.addItem('night_coffee', 1); (await import('/js/rpgui.js')).openCharacter(() => { VB.G.frozen = false; }, { tab: 'factions' }); });
+  await p.waitForTimeout(250);
   await p.evaluate(async () => { document.querySelector('.char [data-k="contacts"]').click(); await new Promise(r => setTimeout(r, 400)); });
   t = await p.evaluate(() => document.querySelector('.sheeted')?.innerText || ''); p.ok(/Tamsin/.test(t) && /Friend/.test(t), 'the people screen opens on people met'); await view('people');
   await press('who-tamsin'); t = await p.evaluate(() => document.querySelector('.sheeted')?.innerText || ''); p.ok(/cell drop/.test(t) && /Give/.test(t), 'one person, their favor and gifts'); await view('person');
