@@ -2,6 +2,7 @@
 
 - [Duet takeover and exact evidence](DUET_TAKEOVER_2026-12-27.md)
 - [Architecture assessment](ARCHITECTURAL_ASSESSMENT_2026-12-27.md)
+- [Local life: Concord Rows, Long Drain Road, contacts and local work](LOCAL_LIFE.md)
 
 # Documentation index — read selectively
 

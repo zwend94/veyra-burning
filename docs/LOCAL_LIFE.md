@@ -1,7 +1,6 @@
 # Local life: the Concord Rows, the Long Drain Road, contacts and local work
 
-Added on `feature/duet-roadmap-sprint` from main, as new modules with small hooks. Shared records (HANDOFF, QA_REPORT, ROADMAP,
-CHANGELOG) are left to the release integration, which is editing them now; this page holds the evidence until then.
+Added on `feature/duet-roadmap-sprint` as new modules with small hooks. This page holds the design and the evidence.
 
 | Part | Rules and data | In the game | Checks |
 |---|---|---|---|
@@ -35,3 +34,8 @@ exceptions: each belongs to one place and changes that place.
 - Moving whole districts to the masterplan's positions. That overlaps the integration branch and needs a survey for each pair.
 - Capital ship and vehicle ownership, which the integration and capital passage branches own.
 - Physical phone and controller checks.
+
+## Evidence, 2026-12-27 (with main at `602fdb7` merged in)
+- `node tests/suite.cjs --tier=1 node-`: 83 of 83.
+- `node tests/local-work.cjs city`, `kharuun` and `worlds`: all pass in Chromium with software rendering. `worlds phone` passed before that merge.
+- `node tests/budget.cjs phone` and `desktop`: see the pull request for the last run.
