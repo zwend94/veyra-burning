@@ -17,7 +17,9 @@ const CSS=`
 .golf-controls .aim{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .golf-controls .meter{height:15px;border:1px solid #aaa;background:#171521;border-radius:3px;overflow:hidden}
 .golf-controls .meter i{display:block;height:100%;background:linear-gradient(90deg,#35d9ef,#b66cff)}
-.golf-controls label{font-size:13px;color:var(--noir-muted)}
+.golf-controls label{font-size:13px;color:var(--noir-muted);text-align:center}
+.golf-controls .power-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px}
+.golf-controls .power-row .btn{padding:4px;min-height:40px}
 .golf-note{font-size:13px;line-height:1.3;color:var(--noir-muted);min-height:2.6em}
 .golf-score{font:600 14px var(--cond);display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .golf-score span{padding:4px 6px;border:1px solid #51445e;border-radius:3px}
@@ -53,7 +55,10 @@ function course(){
  const aimRow=$('div','aim',controls);
  const left=button(aimRow,'◀ Aim','btn','aim-left',()=>aim(-Math.PI/24)),right=button(aimRow,'Aim ▶','btn','aim-right',()=>aim(Math.PI/24));
  const meter=$('div','meter',controls),fill=$('i','',meter);
- const plabel=$('label','',controls,'Power 48%');
+ const powerRow=$('div','power-row',controls),less=button(powerRow,'−','btn','power-less',()=>setPower(-.08));
+ const plabel=$('label','',powerRow,'Power 48%');plabel.setAttribute('aria-live','off');
+ const more=button(powerRow,'+','btn','power-more',()=>setPower(.08));less.setAttribute('aria-label','Decrease preset power');more.setAttribute('aria-label','Increase preset power');
+ meter.setAttribute('role','meter');meter.setAttribute('aria-label','Putt power');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');
  const putter=button(controls,'Hold & release Putt','btn primary','putt',()=>{if(!held&&!suppressClick)fire(power);});
  const recover=button(controls,'Recover (+1 stroke)','btn','recover',()=>{if(M.recover(s)){cancel();dirty=true;refresh();}});
  const next=button(controls,'Next hole','btn primary','next',()=>{if(M.nextHole(s)){cancel();if(s.phase==='complete'){result=M.finishRound(G,s);if(result){G.api.save();audio.sfx('win');}}dirty=true;refresh();}});
@@ -64,6 +69,7 @@ function course(){
  putter.addEventListener('lostpointercapture',()=>{if(held!==null&&held!=='keyboard')cancel();});
  canvas.addEventListener('pointerdown',e=>{if(s.phase!=='ready'||held!==null)return;const r=canvas.getBoundingClientRect(),k=Math.min(r.width/M.WIDTH,r.height/M.HEIGHT),x=(e.clientX-r.left-(r.width-M.WIDTH*k)/2)/k,y=(e.clientY-r.top-(r.height-M.HEIGHT*k)/2)/k;s.angle=Math.atan2(y-s.y,x-s.x);dirty=true;canvas.focus({preventScroll:true});});
  addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);
+ function setPower(d){if(s.phase==='ready'&&held===null){power=Math.max(.08,Math.min(1,power+d));dirty=true;}}
  function aim(d){if(s.phase==='ready'&&held===null){s.angle+=d;dirty=true;}}
  function start(id){if(s.phase!=='ready'||held!==null)return;held=id;chargeAt=performance.now();power=.08;dirty=true;}
  function release(id){if(held!==id)return;power=Math.min(1,.08+(performance.now()-chargeAt)/1050);cancel();fire(power);}
@@ -71,8 +77,8 @@ function course(){
  function refresh(){
   const hole=M.HOLES[s.hole],done=s.phase==='complete',holed=s.phase==='holed',ready=s.phase==='ready';
   sh.sub.textContent=done?`Round complete · ${M.total(s)} strokes · Par ${M.PAR}`:`Hole ${s.hole+1}/9 · ${hole.name} · Par ${hole.par}`;
-  status.textContent=done?`${result?.best?'Personal best! ':''}${result?.reward?`First round award: ${result.reward} cr.`:'Round recorded. Replay any time.'}`:s.message||(s.hole===0?'Tutorial: tap toward the flag or use Aim. Hold Putt to build power, then release. Use roughly half power for the first hole.':'Tap toward the flag. Bounce off rails; rough slows the ball, drains cost a stroke.');
-  putter.disabled=!ready;left.disabled=right.disabled=!ready;recover.disabled=done||holed;next.hidden=!(holed||done);next.textContent=done?'Play again':s.hole===8?'Finish round':'Next hole';
+  status.textContent=done?`${result?.best?'Personal best! ':''}${result?.reward?`First round award: ${result.reward} cr.`:'Round recorded. Replay any time.'}`:s.message||(s.hole===0?'Tutorial: tap toward the flag or use Aim. Hold Putt to build power, then release. Try 55–65% power. The power buttons set a preset for controller or keyboard Enter.':'Tap toward the flag. Bounce off rails; rough slows the ball, drains cost a stroke.');
+  putter.disabled=!ready;left.disabled=right.disabled=less.disabled=more.disabled=!ready;canvas.setAttribute('aria-label',`Hole ${s.hole+1}: ${hole.name}. Ball ${s.x.toFixed(1)}, ${s.y.toFixed(1)}. Flag ${hole.cup.join(', ')}. Tap to aim, hold Space or Putt to charge; power buttons also support a preset putt.`);recover.disabled=done||holed;next.hidden=!(holed||done);next.textContent=done?'Play again':s.hole===8?'Finish round':'Next hole';
   if(done){next.onclick=()=>{Object.assign(s,M.newRound());delete s.recorded;delete s.previous;result=null;next.onclick=advanceHole;dirty=true;refresh();};}
   const advanceHole=()=>{if(M.nextHole(s)){cancel();if(s.phase==='complete'){result=M.finishRound(G,s);if(result){G.api.save();audio.sfx('win');}}dirty=true;refresh();}};
   scores.textContent='';for(let i=0;i<M.HOLES.length;i++)$('span',!done&&i===s.hole?'current':'',scores,`${i+1}: ${s.scores[i]??(i===s.hole?s.strokes:'–')}`);
@@ -95,7 +101,7 @@ function course(){
  function tick(now){if(closed)return;const dt=last?(now-last)/1000:0;last=now;
   if(chargeAt!==null){power=Math.min(1,.08+(now-chargeAt)/1050);dirty=true;}
   if(s.phase==='moving'){const prev=s.phase;M.advance(s,dt);dirty=true;if(prev!==s.phase){if(s.phase==='holed')audio.sfx('ring');refresh();}}
-  if(dirty){dirty=false;fill.style.width=`${Math.round(power*100)}%`;plabel.textContent=`Power ${Math.round(power*100)}%`;paint();}
+  if(dirty){dirty=false;fill.style.width=`${Math.round(power*100)}%`;plabel.textContent=`Power ${Math.round(power*100)}%`;meter.setAttribute('aria-valuenow',String(Math.round(power*100)));paint();}
   frame=requestAnimationFrame(tick);
  }
  sh.start();frame=requestAnimationFrame(tick);return true;

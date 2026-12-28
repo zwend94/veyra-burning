@@ -28,9 +28,10 @@ require('./lib.cjs').run(async p=>{
  p.ok(layout.fits&&layout.pVisible&&layout.board[0]>210&&layout.putt[1]>=40,'course and essential putt control fit viewport '+JSON.stringify(layout));
  await p.screenshot({path:path.join(__dirname,'shots','mini-golf-'+tag+'-tutorial.png')});
  // Default orientation points at the first cup. Ordinary hold builds a little over half power.
- if(touch){const r=await putter.boundingBox(),cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});await wait(490);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
- else {await putter.focus();await p.keyboard.down('Space');await wait(490);await p.keyboard.up('Space');}
- await p.waitForFunction(()=>!document.querySelector('[data-k="next"]').hidden,null,{timeout:15000});
+ if(touch){const r=await putter.boundingBox(),cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});await p.waitForFunction(()=>+document.querySelector('.golf-game [role=meter]').getAttribute('aria-valuenow')>=57,null,{timeout:5000,polling:25});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+ else {await putter.focus();await p.keyboard.down('Space');await p.waitForFunction(()=>+document.querySelector('.golf-game [role=meter]').getAttribute('aria-valuenow')>=57,null,{timeout:5000,polling:25});await p.keyboard.up('Space');}
+ try{await p.waitForFunction(()=>!document.querySelector('[data-k="next"]').hidden,null,{timeout:15000});}
+ catch(e){console.log('putt diagnostic',await p.evaluate(()=>({status:document.querySelector('.golf-note')?.innerText,power:document.querySelector('.golf-game [role=meter]')?.getAttribute('aria-valuenow'),score:document.querySelector('.golf-score')?.innerText,board:document.querySelector('.golf-board')?.getAttribute('aria-label'),disabled:document.querySelector('[data-k=putt]')?.disabled})));await p.screenshot({path:path.join(__dirname,'shots','mini-golf-'+tag+'-putt-failure.png')});throw e;}
  p.ok(/Hole in one|Holed/.test(await p.locator('.golf-note').innerText()),'first hole completed from actual timed hold/release, not a fixture');
  await p.screenshot({path:path.join(__dirname,'shots','mini-golf-'+tag+'-holed.png')});
  const next=p.locator('[data-k="next"]');await(touch?next.tap():next.click());

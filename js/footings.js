@@ -149,7 +149,7 @@ function build(B) {
   for (const [cx, cz] of [[100, -96], [100, 96], [-100, 90]]) for (let x = -28; x <= 28; x += 9) for (let z = -24; z <= 24; z += 8) B.node(cx + x, cz + z);
 }
 
-let place = null, highWater = null, golfKiosk = null;
+let place = null, highWater = null, golfKiosk = null; const golfCam=V3();
 export const suspendFootGolf=()=>golfKiosk?.suspend();
 const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
 export function buildFootings() {
@@ -219,7 +219,7 @@ let gang = [], rest = 0;
 const hidden = new Set(), boards = [];
 export function updateFootings(cam, dt) {
   if (!place) return;
-  golfKiosk?.update(dt,V3(cam.x-place.x-26,cam.y-place.y,cam.z-place.z-39));
+  golfKiosk?.update(dt,golfCam.set(cam.x-place.x-26,cam.y-place.y,cam.z-place.z-39));
   highWater.visible = G.flags.ug?.ch === 12 && G.flags.ug.ending === 'bell';
   for (const b of boards) b.visible = b.position.distanceTo(cam) < 300;
   place.group.visible = cam.y < -640 && Math.hypot(cam.x - place.x, cam.z - place.z) < 600;
