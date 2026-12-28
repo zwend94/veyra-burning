@@ -8,7 +8,7 @@
 ## Done in #252
 | Commit | What |
 |---|---|
-| `eddaab2` | #187 Halden crowd draw reduction, applied to main by diff (`js/capitals.js`, `crowd.js`, `rig-shadow.js`, `main.js`, tests, `tests/suite.cjs`, `tools/ci-plan.cjs`). Copy of the diff: `187-halden-crowd-crossing.patch` in this folder. Conflicts in `QA_REPORT.md` and `tools/ci-plan.cjs` kept both sides. |
+| `eddaab2` | #187 Halden crowd draw reduction, applied to main by diff (`js/capitals.js`, `crowd.js`, `rig-shadow.js`, `main.js`, tests, `tests/suite.cjs`, `tools/ci-plan.cjs`). The diff is exactly `git show eddaab2` (source: `fix/halden-crowd-crossing` `8e7ac49`). Conflicts in `QA_REPORT.md` and `tools/ci-plan.cjs` kept both sides. |
 | `5c5b4ff` | Opt-in profile in `tests/budget.cjs`: `VB_BUDGET_PROFILE=<place> node tests/budget.cjs phone` prints which objects the draws at that view belong to. Normal runs unchanged. |
 | `e29fe96` | `js/deeps.js`: while the camera is inside the Undercroft (y below -820), the districts above are hidden and restored on leaving, as `js/deeplevels.js` already does. |
 Phone budget (`node tests/budget.cjs phone`, software rendering): `street:halden` 233 to **206**, `street:deeps` 213 to **170**, whole run **exit 0**. Limits unchanged. Evidence: `logs/budget-phone.txt`.
