@@ -1,0 +1,38 @@
+name: Chandra northern landing and final geography QA
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6ae71f5ffd1b7c2b0bc602fff616bd3df0e2f1ce
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = "1f18295d3669e26c79f32f6cafde09375a25b5ba"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: New registered actual landing and walking
+        run: node tests/chandra-north-landing.cjs ${{ matrix.device }}
+      - name: Ordinary full circuit, strict budgets and disposal
+        if: always()
+        run: node tests/chandra-north-browser.cjs ${{ matrix.device }}
+      - name: Matched fixed and ground-level captures
+        if: always()
+        run: node tests/chandra-north-gfx.cjs final ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: north-final-${{ matrix.device }}
+          path: tests/shots/
