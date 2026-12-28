@@ -35,7 +35,7 @@ const { open } = require('./lib.cjs');
       const layer=document.querySelector('.flight-markers');
       const mode=document.body.dataset.mode, wasTouch=document.body.classList.contains('touch');
       const measure=(kind,off=false)=>{
-        const e=document.createElement('div');e.className='mk k-'+kind+(off?' off':'');
+        const e=document.createElement('div');e.className='mk k-'+kind+(['story','job'].includes(kind)?' important':'')+(off?' off':'');
         e.innerHTML='<i class="ic"></i><i class="ar"></i><span><b>Landing flats</b><small>259 m</small></span>';
         e.style.left=layer.clientWidth/2+'px';e.style.top=layer.clientHeight/2+'px';layer.append(e);
         const r=q=>q.getBoundingClientRect(), name=e.querySelector('b'),dist=e.querySelector('small'),label=e.querySelector('span'),icon=e.querySelector(off?'.ar':'.ic');
@@ -52,12 +52,12 @@ const { open } = require('./lib.cjs');
     for(const q of [sample.story,sample.job]){
       assert.equal(q.iconWidth,8);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);
       assert.ok(q.nameFull&&q.distFull&&q.inside,'short marker label and distance readable in lane');
-      assert.equal(q.dist,'259 m');assert.ok(q.labelWidth<=76&&q.labelWidth<sample.enemy.labelWidth);
+      assert.equal(q.dist,'259 m');assert.ok(q.labelWidth<=76);
     }
     assert.equal(sample.arrow.iconWidth,16);
-    for(const q of [sample.desktop,sample.foot,sample.enemy]){
-      assert.equal(q.iconWidth,12);assert.equal(q.nameSize,15);assert.equal(q.distSize,13);
-    }
+    assert.equal(sample.desktop.iconWidth,10);assert.equal(sample.desktop.nameSize,13);assert.equal(sample.desktop.distSize,12);
+    for(const q of [sample.foot,sample.enemy]){assert.equal(q.iconWidth,10);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);}
+    assert.ok(sample.enemy.labelWidth<=60,'secondary touch marker fits compact 60px maximum, no 90px fixed width');
     assert.notEqual(sample.story.color,sample.enemy.color);
     if(expanded){
       assert.ok(c.roll&&c.flip,'secondary flight controls reachable');
