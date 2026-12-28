@@ -30,9 +30,9 @@ require('./lib.cjs').run(async p=>{
  p.ok(!!reached,'walk to Ashwater actual survey vehicle yard');if(!reached)throw Error('Cannot reach tier ground yard');
  const action=async()=>{if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(260);};
  for(const id of ['Nomad','Titan']){
-   await action();await press('button:has-text("Buy '+id+'")');await p.sim(.4);const own=await p.evaluate(async id=>{const V=await import('/js/vehicle-state.js');return !!V.groundRecord(VB.G.flags,'kharuun','tier-'+id.toLowerCase());},id);
+   await action();const dialog=p.getByRole('dialog',{name:'Ashwater Survey Vehicles'});await dialog.waitFor({timeout:12000});if(await dialog.getByRole('button',{name:'Next',exact:true}).isVisible())await press('.talk button.next');await press('button:has-text("Buy '+id+'")');await p.sim(.4);const own=await p.evaluate(async id=>{const V=await import('/js/vehicle-state.js');return !!V.groundRecord(VB.G.flags,'kharuun','tier-'+id.toLowerCase());},id);
    p.ok(own,id+' purchased through native ground yard');
    if(await p.evaluate(()=>VB.ui.isOpen()))await p.keyboard.press('Escape');await p.sim(.3);
  }
- await p.shot('tier-'+tag+'-ground-yard');
+ await p.shot('tier-'+tag+'-ground-yard');await p.evaluate(()=>VB.G.api.save());await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await press('button:has-text("Continue")');await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:100,timeout:30000});p.ok(await p.evaluate(async()=>{const V=await import('/js/vehicle-state.js');return ['nomad','titan'].every(id=>!!V.groundRecord(VB.G.flags,'kharuun','tier-'+id));}),'Continue preserves both native frontier rover records');
 },touch?{w:390,h:844,touch:true,tap:true}:undefined).catch(e=>{console.error(e);process.exit(1);});
