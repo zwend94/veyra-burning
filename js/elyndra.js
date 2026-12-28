@@ -133,6 +133,13 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
  // nearest town. Offsets stay on dry, even ground away from the landing pad.
  const clear=(x,z)=>Math.abs(groundHeight(x,z)-town.y)<.08&&solid(x,town.y+1,z,1.8,.75).length===0;
  for(let x=wide?-18:-12;x<=(wide?18:12);x+=6)for(let z=wide?-61:-6;z<=(wide?28:12);z+=6){const a=town.x+x,b=town.z+z;if(wide?solid(a,town.y+1,b,.9,.75).length===0:clear(a,b))nodes.push([a,town.y,b]);}
+ if(r.id==='crownwater'){
+  // Extend the shared pedestrian graph into real new working annexes.
+  // Keep author nodes on dry clear floor; linkNodes enforces collider
+  // clearance, so neither residents nor guidance cross the laboratory walls.
+  const routes=[[[18,25],[29,33],[56,38],[86,46],[98,44],[117,44],[117,115],[94,115],[59,115.5],[59,122]],[[94,115],[94,137],[75,137],[63,137],[63,146]],[[94,137],[94,149],[131,149],[131,158]],[[117,115],[116,132]],[[117,94],[126,94]]];
+  for(const line of routes)for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/6);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;if(solid(x,town.y+1,z,.62,.75).length===0&&!nodes.some(q=>Math.hypot(x-q[0],z-q[2])<1))nodes.push([x,town.y,z]);}}
+ }
  town.nodes=nodes;town.links=linkNodes(nodes,scene.boxes,wide?13:6.1);
  if(!wide)town.links=town.links.map((links,i)=>links.filter(j=>{const a=nodes[i],b=nodes[j];return clear((a[0]+b[0])/2,(a[2]+b[2])/2);}));
  town.folk=r.id==='crownwater'?4:r.id==='shattered-coast'?3:2;populate(town);}
@@ -143,9 +150,9 @@ function removePerson(g){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.ge
 // Three additional approved original fixtures sit on authored work counters.
  // The room's procedural furniture remains usable without a model lease.
 export const COASTAL_PROPS=[
- {id:'command-console',at:[53.8,130],y:9.24,solid:false,range:80},
- {id:'cargo-crate',at:[69.7,153],y:9.16,solid:false,range:80},
- {id:'zenith-game-console',at:[124.76,158],y:8.95,solid:false,range:80}
+ {id:'command-console',at:[53.8,130],y:9.24,solid:false,range:24},
+ {id:'cargo-crate',at:[69.7,153],y:9.16,solid:false,range:24},
+ {id:'zenith-game-console',at:[124.76,158],y:8.95,solid:false,range:24}
 ];
 export const props=[{id:'metro-transit-platform',p:[-10,8,39]},{id:'witness-terminal',p:[-670+18,16,-460-32]},{id:'zenith-retail-counter',p:[670+44,6,-440-36]},{id:'pump-skid',p:[-12,90,-1000+43]},{id:'witness-terminal',p:[-730+72,18,570-26]},{id:'pump-skid',p:[700-7,6,575+43]},{id:'table-set',p:[-6,8,-48],fallback:'crownwater-study-table'},{id:'zenith-hub-observatory-console',p:[89,9.7,57]},{id:'holo-table',p:[107,9.7,69]},{id:'command-console',p:[126,10,99]},{id:'listener-archive',p:[-714,18,695],fallback:'cinder-listener-archive'},{id:'cargo-crate',p:[-688,19.3,761]}];
 // Select the nearest local prop rather than the first region in registration
