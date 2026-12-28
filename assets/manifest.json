@@ -5269,23 +5269,23 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 55372,
-      "sha256": "9a6988defea8b2c0d666660adb92a2f05c5181265a2d9f913b5123254f1318f3",
-      "triangles": 1956,
+      "bytes": 53348,
+      "sha256": "0cb935091af541f4762fb439edd0d9b7b757be2925039940a33dc9fe0e294519",
+      "triangles": 1864,
       "draws": 8,
       "dimensionsM": [
-        1.792,
+        1.924,
         2.075,
         3.667
       ],
       "boundsM": [
         [
-          -0.88,
+          -0.962,
           -0.046,
           -1.815
         ],
         [
-          0.912,
+          0.962,
           2.029,
           1.852
         ]
@@ -5315,9 +5315,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 32900,
-      "sha256": "e3ee892f18b2db2021121ce0a280014342cb6a97f88d8db1dbf04518cc7924c2",
-      "triangles": 1164,
+      "bytes": 32728,
+      "sha256": "725ed2b605d6b4c8c2f7c63a55e2bc12c03623c162fda9dec198bf61581b575a",
+      "triangles": 1156,
       "draws": 4,
       "dimensionsM": [
         0.92,
@@ -5361,24 +5361,24 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 37296,
-      "sha256": "bf9ee8c03d8c592e85eaea35e51239511ef9ff1a9ff44cfc4b3cf59bb0fbfa2d",
-      "triangles": 1256,
+      "bytes": 39580,
+      "sha256": "629957612f0ff9d690a5648b0ad277d1ef0c54faff9c164a8485d3eaaf5da9e4",
+      "triangles": 1360,
       "draws": 6,
       "dimensionsM": [
-        1.08,
-        2.894,
+        1.14,
+        2.762,
         2.981
       ],
       "boundsM": [
         [
-          -0.54,
-          -0.014,
+          -0.57,
+          -0.03,
           -1.536
         ],
         [
-          0.54,
-          2.88,
+          0.57,
+          2.732,
           1.445
         ]
       ],
@@ -5407,24 +5407,24 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 30720,
-      "sha256": "2dbaf7d8f35f84246f68a42b1f7bd74f78319a4dcb88d591e7a5068bb549790a",
-      "triangles": 1076,
+      "bytes": 32312,
+      "sha256": "bac6bb1e01bb16b55f9d88af06dc865105e4f3569aa98d2617b239eddda8b0ee",
+      "triangles": 1148,
       "draws": 4,
       "dimensionsM": [
-        3.333,
-        0.493,
-        3.647
+        3.876,
+        0.5,
+        3.648
       ],
       "boundsM": [
         [
-          -1.666,
-          -0.176,
-          -2.32
+          -1.938,
+          -0.18,
+          -2.321
         ],
         [
-          1.666,
-          0.316,
+          1.938,
+          0.32,
           1.327
         ]
       ],
@@ -5452,24 +5452,24 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 49952,
-      "sha256": "ecc5becfa864836b33e45d5aa80d75673eb62ca5e0d047c0967a6e0195793de7",
-      "triangles": 1916,
+      "bytes": 49880,
+      "sha256": "955ac80c6fd30139e989313ec6f78d3087b4c880c23e17b86b915b868b53a8b1",
+      "triangles": 1924,
       "draws": 4,
       "dimensionsM": [
-        6.158,
-        0.894,
-        3.876
+        6.15,
+        1.237,
+        3.877
       ],
       "boundsM": [
         [
-          -3.079,
-          -0.153,
-          -2.32
+          -3.075,
+          -0.158,
+          -2.321
         ],
         [
-          3.079,
-          0.741,
+          3.075,
+          1.079,
           1.556
         ]
       ],
@@ -5497,13 +5497,13 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 52504,
-      "sha256": "56c82e7e976c2344ccf156ba2625237eb7e49a263badac473b88844c3e8c95b0",
-      "triangles": 1804,
+      "bytes": 54440,
+      "sha256": "13ff032ca91f25979a5c11098b15026f306ba49005496e4569889222e8fe9d9d",
+      "triangles": 1892,
       "draws": 8,
       "dimensionsM": [
         1.248,
-        1.795,
+        1.74,
         2.674
       ],
       "boundsM": [
@@ -5514,7 +5514,7 @@
         ],
         [
           0.665,
-          1.771,
+          1.716,
           1.329
         ]
       ],
@@ -5543,23 +5543,23 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 40632,
-      "sha256": "2024f35e9a057c850a3b87d24866d90d8a1995c9503a21c21d8d2c40398171c7",
-      "triangles": 1300,
+      "bytes": 41864,
+      "sha256": "28851368fb94898bc20e282e9915c94c1d5ae101a77b75b6da2cbda3f5e363d3",
+      "triangles": 1356,
       "draws": 8,
       "dimensionsM": [
-        1.02,
+        0.94,
         1.045,
         2.318
       ],
       "boundsM": [
         [
-          -0.51,
+          -0.47,
           -0.044,
           -1.141
         ],
         [
-          0.51,
+          0.47,
           1.001,
           1.176
         ]
@@ -5589,23 +5589,23 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-wildlife-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/wildlife-ecosystems/tools/build-wildlife-assets.mjs",
-      "bytes": 38312,
-      "sha256": "a42f2bc8a41dcdde5655aa45e3fc8a71cedf70c3190ee76e2787eff9b1a4a7fa",
-      "triangles": 1280,
+      "bytes": 41660,
+      "sha256": "5075ddbf68b0346dce60964114f6d2d42c9573b42362d660367b698859ee271c",
+      "triangles": 1432,
       "draws": 6,
       "dimensionsM": [
-        1.28,
+        1.389,
         2.187,
         3.072
       ],
       "boundsM": [
         [
-          -0.64,
+          -0.694,
           -0.064,
           -1.671
         ],
         [
-          0.64,
+          0.694,
           2.123,
           1.401
         ]
