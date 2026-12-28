@@ -1,13 +1,14 @@
 import { exhibitGeometry } from './zenith-exhibits.js';
+import { ZENITH_DECK_STYLE } from './zenith-visuals.js';
 // Zenith gameplay hub: point, geometry, lift and coverage data are authored once.
 // No gameplay simulation is copied; every live station invokes an existing API.
 // The five bands are local to the single registered Zenith orbital facility.
 export const HUB_DISTRICTS=Object.freeze([
-  {id:'undercurrent',name:'The Undercurrent',y:-24,color:0x35d9ef,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
-  {id:'meridian',name:'The Meridian',y:-12,color:0x86779b,blurb:'Public contracts, affiliations and the galactic journal.'},
-  {id:'exchange',name:'The Exchange',y:0,color:0x792ce8,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
-  {id:'crown',name:'The Crown',y:12,color:0xb66cff,blurb:'Leisure, simulators, private berth and Crown Suite.'},
-  {id:'grand',name:'The Grand Concourse',y:60,color:0x35d9ef,blurb:'Public observation gallery and extensible integration desks.'},
+  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
+  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Public contracts, affiliations and the galactic journal.'},
+  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
+  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Leisure, simulators, private berth and Crown Suite.'},
+  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Public observation gallery and extensible integration desks.'},
 ]);
 const district=id=>HUB_DISTRICTS.find(d=>d.id===id);
 export const HUB_DESKS=Object.freeze([
@@ -50,7 +51,7 @@ export const hubContains=(x,y,z)=>Math.abs(x)<44&&z>-86&&z<14&&[-24,-12,60].some
 export function hubGeometry(box,glow,glass){
   const dark=0x242135,trim=0x86779b,floor=0x39354c;
   for(const d of HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y))){
-    const y=d.y;box(0,y-1,-36,88,2,100,floor);
+    const y=d.y,style=ZENITH_DECK_STYLE[d.id];box(0,y-1,-36,88,2,100,style.floor);
     for(const x of [-44,44])if(y===60){
       box(x,y+1,-36,2,2,100,dark);box(x,y+9.5,-36,2,3,100,dark);
       for(const z of [-85,-60,-35,-10,13])box(x,y+5,z,2,6,1.2,trim);
