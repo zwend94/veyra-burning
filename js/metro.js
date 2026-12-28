@@ -150,10 +150,13 @@ function instances(scene, anchors, slot, entry) {
   return group;
 }
 // How close the nearest copy must be before a model is fetched; small pieces wait longer
-const RANGE = { 'dom-assembly-entrance': 180, 'tacet-gate': 180, 'dom-standard': 140, 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
+const RANGE = { 'metro-sidewalk-service': 150, 'dom-assembly-entrance': 180, 'tacet-gate': 180, 'dom-standard': 140, 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
+// The metropolis kit has its own triangle allowance on top of the other models', so neither crowds out the other
+const KIT = id => id.startsWith('metro-'), KIT_CAP = 18000;
+const spent = kit => [...slots].reduce((n,[id,s])=>n+(KIT(id)===kit?s.cost||0:0),0);
 function tickSlots(eye, quality) {
-  let cost=[...slots.values()].reduce((n,s)=>n+(s.cost||0),0);
-  if(quality===1 && cost>45000)for(const s of [...slots.values()].reverse()){if(cost<=45000)break;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
+  let cost=spent(false);
+  if(quality===1 && cost>45000)for(const [id,s] of [...slots].reverse()){if(cost<=45000)break;if(KIT(id))continue;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
   for (const [id, s] of slots) {
     const anchors = s.anchors;
     const d = Math.min(...anchors.map(p => Math.hypot(p.at[0] - eye.x, p.at[2] - eye.z, p.at[1] - eye.y)));
@@ -165,8 +168,8 @@ function tickSlots(eye, quality) {
     manifestIds().then(ids => {
       if(epoch!==(s.epoch||0))return null;
       entry=ids.get(landmarkModel(id)); if(!entry)return null;
-      const cost=(entry.triangles||0)*anchors.length, cap=quality===1?45000:90000;
-      if(cost>45000 || [...slots.values()].reduce((n,v)=>n+(v.cost||0),0)+cost>cap){deferred=true;return null;}
+      const cost=(entry.triangles||0)*anchors.length, kit=KIT(id), cap=kit?KIT_CAP:quality===1?45000:90000;
+      if(cost>45000 || spent(kit)+cost>cap){deferred=true;return null;}
       s.cost=cost; return acquireAsset(entry.id);
     }).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
@@ -412,7 +415,7 @@ export function updateMetro(eye, dt, quality = G.quality) {
 export const metroStats = () => ({
   near: near.size, skyline: !!skyline,
   assetSlots: [...slots].filter(([,s])=>s.inst).map(([id])=>id),
-  assetTriangles: [...slots.values()].reduce((n,s)=>n+(s.cost||0),0),
+  assetTriangles: spent(false)+spent(true), kitTriangles: spent(true),
   meshes: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n++; }); return n; })(),
   triangles: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); })(),
 });

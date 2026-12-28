@@ -51,6 +51,8 @@ Detail is built one district group a frame within 950 m (700 m at low quality) a
 
 Three deliberately retain surveyed procedural visuals: assembly entrance and Listener gate because the full portal meshes do not match existing walkable apertures, and Dominion standard because the lamp substitute is not an appropriate banner. This is registered, documented fallback, not a claim that these three have approved rendered replacements. A purpose-fit visual or independently verified opening alignment is still required for those three. All collision remains plan-owned, and no route, pad or save coordinates changed. Local model admission is bounded to 45k triangle instances per slot and 45k/90k in medium/high; quality 0 retains procedural geometry; shared asset budgets are unchanged. Actual GPU verification remains outstanding.
 
+The metropolis kit is placed too: `metro-transit-platform` on each tram platform, `metro-sidewalk-service` islands on the Legation and Measure sidewalks, and two `metro-civic-colonnade` arcades with one `metro-corner-storefront` shelter in each new district. These four have their own allowance of 18,000 model triangles, on top of 45,000 (medium) or 90,000 (high) for the rest. Low quality loads no models and shows the plan's plain shapes.
+
 ## Before and after
 
 Software-rendered Chromium at 1280 × 720, same camera, HUD hidden, rain off. Left is main, right is this branch.

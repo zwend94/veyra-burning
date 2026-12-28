@@ -131,9 +131,19 @@ for(const id of ['dom-assembly-entrance','tacet-gate','dom-standard']){
  const end=Date.now()+4000;
  do{M.updateMetro(eye,.6,2);await new Promise(r=>setTimeout(r,25));}while(!M.metroStats().assetSlots.includes(id)&&Date.now()<end);
  assert.ok(M.metroStats().assetSlots.includes(id),id+' real fitted model not mounted');
- assert.ok(M.metroStats().assetTriangles<=90000);
+ const used=M.metroStats();assert.ok(used.assetTriangles-used.kitTriangles<=90000&&used.kitTriangles<=18000);
  M.updateMetro(V3(20000,30,20000),1,2);
  assert.deepEqual(M.metroStats().assetSlots,[],'far eviction restores fallback');
+}
+// the four metropolis kit models mount at medium quality, inside their own allowance, without pushing the others over theirs
+for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-colonnade','metro-corner-storefront']){
+ const p=P.parts.find(p=>p.slot===id&&p.at), eye=V3(...p.at).add(V3(0,2,0));
+ const end=Date.now()+8000;
+ do{M.updateMetro(eye,.6,1);await new Promise(r=>setTimeout(r,25));}while(!M.metroStats().assetSlots.includes(id)&&Date.now()<end);
+ const used=M.metroStats();
+ assert.ok(used.assetSlots.includes(id),id+' not mounted at medium quality');
+ assert.ok(used.assetTriangles-used.kitTriangles<=45000&&used.kitTriangles<=18000,'over an allowance at '+id);
+ M.updateMetro(V3(20000,30,20000),1,2);
 }
 delete globalThis.location;
 report.landmarks.fittedMounted=3;

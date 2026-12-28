@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: metropolis kit in the Dominion Quarter
+
+- Tram platform pavilions, sidewalk amenity islands, civic arcades and corner shelters, with their own 18,000-triangle model allowance. No save format change.
+
 ## 2026-12-27 — independent fixes integrated (production pending)
 
 - #125 (`e88e89c`): authoritative documentation and preserved historical evidence.
