@@ -1,3 +1,7 @@
+## Compact-city navigation correction — 2026-12-28
+
+Source baseline exact hosted artifact [52405081105 / shard 4](https://github.com/zwend94/veyra-burning/actions/runs/52405081105): both metro attempts failed to show the Legation claim prompt, so no runabout could be boarded, parked or restored. Both urban-walk attempts opened Exchange Provisions, then crashed the fixture when the market return route was null. These were previously reported baseline failure families. Direct current-source reproduction: Anchorage home 348.3m from the Legation counter (inside the original 400m activation radius) and incorrectly selected first, while the actual Legation home is 14.2m away. At exact logged market position x=-1287.9807/z=-1364.4150, the only false pedestrian blocker was the overhead canopy between y67.07–67.32; the player has 1.8m height. Correct nearest counter selection and pedestrian clearance 2m including margin; vehicle headroom remains 3.4m, all collision/geometry unchanged. Native `surface-transport.mjs` and `surface-play.mjs` pass, including exact previously failing bay/position, actual grounded return walk, all four bay selections, original claim/drive/parking, elevated ramp and vehicle exclusion; link/diff checked. Ordinary hosted metro/urban-walk still pending. Zenith uses separate local lifts; no change to station transport or save schema.
+
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
 Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.

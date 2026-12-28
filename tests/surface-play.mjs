@@ -216,6 +216,14 @@ assert.ok(probe.pos.z<ramp.from[2],'vehicle cannot enter the pedestrian ramp foo
 const {validGroundParking,groundFor}=await imp('ground.js');
 assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[ramp.from[0],uy(ramp.from[2]+9)+.74,ramp.from[2]+9],yaw:Math.PI}),'cannot park or restore underneath the promenade');
 probe.group.removeFromParent();probe.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==probe);
+// Exact ordinary market approach from failed hosted urban-walk artifact:
+ // the awning is overhead, not in the pedestrian body's path. Preserve the
+ // vehicle exclusion while proving actual grounded return to the crossroads.
+ const marketFoot={x:-1287.9806713078133,z:-1364.4150374787753,y:65.09621910441396};
+ assert.ok(U.urbanClear(marketFoot.x,marketFoot.z,.45),'walking fits under the actual market canopy');
+ assert.ok(!U.urbanClear(marketFoot.x,marketFoot.z,2.75),'vehicle headroom/footprint remains blocked');
+ walker.p.set(marketFoot.x,uy(marketFoot.z),marketFoot.z);walker.ground=true;
+ walkPath(U.urbanExit(marketFoot));assert.ok(Math.hypot(walker.p.x-rgn.cx,walker.p.z-rgn.cz)<.5,'market customer has a supported return route');
 const candidates=[];for(let z=rgn.z0;z<=rgn.z1;z+=2)for(let x=rgn.x0;x<=rgn.x1;x+=2){if(!U.urbanClear(x,z))continue;const around=U.urbanExit({x,y:uy(z)+1.1,z});if(around?.length>2)candidates.push(around);}
 const around=candidates[0];assert.ok(around?.length>2,'detour from outside a street block avoids its collider');
 for(let i=1;i<around.length;i++){const a=around[i-1],b=around[i],L=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=0;j<=L;j++){const t=j/Math.max(L,1);assert.ok(U.urbanClear(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])),'detour stays on clear supported blocks');}}
