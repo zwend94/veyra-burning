@@ -55,7 +55,7 @@ export function applyHabesMarketTerms(flags,record){
 }
 let checked=null;
 const state=()=>{if(G.flags.habes!==checked||!checked)checked=G.flags.habes=cleanHabes(G.flags.habes);return checked;};
-function write(action,arg){const n=act(state(),action,arg);if(!n)return false;checked=G.flags.habes=n;applyHabesMarketTerms(G.flags,n);G.api.save();return true;}
+function write(action,arg){const n=act(state(),action,arg);if(!n)return false;checked=G.flags.habes=n;if(action==='accept')G.api.metricMission?.('start','habes-main-1');if(action==='hearing'){G.api.metricMission?.('complete','habes-main-1');G.api.metricMission?.('start','habes-main-2');}if(action==='compact'){G.api.metricMission?.('complete','habes-main-2');G.api.metricMission?.('start','habes-main-3');}if(action==='close')G.api.metricMission?.('complete','habes-main-3');applyHabesMarketTerms(G.flags,n);G.api.save();return true;}
 const CIVIC_PAPERS=[
  ['aulrenPaper','Read Aulren’s steward agreement','Aulren paid the gardeners’ wages. Its court office then entered the same contribution as a new fee, though the original charter did not permit it.'],
  ['tessivarPaper','Read Tessivar’s passenger petition','Twenty-seven passengers signed one account. The manifest counts twenty-six seats; the missing seat belongs to an infant, not a missing traveller.'],

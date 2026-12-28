@@ -134,7 +134,7 @@ export function createPrologue(engine) {
   function check(event) {
     const next = advancePrologue(stage, event);
     if (next === stage) return false;
-    if (next === 'done') finish(); else enterStage(next);
+    if (next === 'done') { G.api.metricMission?.('complete','prologue'); finish(); } else enterStage(next);
     return true;
   }
   return {

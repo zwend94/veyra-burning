@@ -130,8 +130,8 @@ export function createAct3() {
   return {
     hadda() {
       if(!ready())return null;
-      if(!step())return {text:'A survey permit arrived with a water claim in its margin. The Forgotten Reach lies north of the east road. Go speak to Maera; she will tell you whether they have a spring or a piece of paper.',opts:[{t:'Investigate the Forgotten Reach',f:()=>{if(step())return;G.flags.kharuun.act3={step:1};G.api.save();}}]};
-      if(step()===5)return {text:CHOICES[state().choice][1],opts:[{t:'Close the Reach account',f:()=>{if(step()!==5)return;if(grant({credits:620},'kharuun_reach_act3').ok){state().step=6;R.addXp(R.XP.job,'job');note('The Forgotten Reach’s water claim was corrected; its origins remain unresolved.');audio.sfx('win');G.api.save();}}}]};
+      if(!step())return {text:'A survey permit arrived with a water claim in its margin. The Forgotten Reach lies north of the east road. Go speak to Maera; she will tell you whether they have a spring or a piece of paper.',opts:[{t:'Investigate the Forgotten Reach',f:()=>{if(step())return;G.flags.kharuun.act3={step:1};G.api.metricMission?.('start','kharuun-main-3');G.api.save();}}]};
+      if(step()===5)return {text:CHOICES[state().choice][1],opts:[{t:'Close the Reach account',f:()=>{if(step()!==5)return;if(grant({credits:620},'kharuun_reach_act3').ok){state().step=6;G.api.metricMission?.('complete','kharuun-main-3');R.addXp(R.XP.job,'job');note('The Forgotten Reach’s water claim was corrected; its origins remain unresolved.');audio.sfx('win');G.api.save();}}}]};
       return {text:step()>=6?'The Reach’s account is entered. Nobody has earned the right to tell the stones what they are.'+(state().lampPlan==='drivers'?' Perr lends his spare strips now; our returning drivers have one less reason to guess at the weather.':state().lampPlan==='keepers'?' Maera kept the strips for the next storm. We read the last comparison at Perr’s market before sending a driver.':''):'Ask Maera for the missing page at the Forgotten Reach.',opts:[]};
     },
     objective,marker,

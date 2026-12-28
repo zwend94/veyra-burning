@@ -2,6 +2,7 @@
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
 //  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
+import { gameplayMetrics } from './gameplay-metrics.js';
 import { G, clamp } from './core.js';
 import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
@@ -642,6 +643,14 @@ function settings(arg) {
   const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
   const paintH = () => { const on = G.hints !== false; hb.textContent = on ? 'On' : 'Off'; hb.setAttribute('aria-pressed', on); };
   paintH();
+  if (gameplayMetrics.available) {
+    const mr=$('div','row',body); $('span','',mr,'Share anonymous gameplay statistics');
+    const mb=button(mr,'','btn seg',()=>{set('anonymousMetrics',G.anonymousMetrics!==true);paintMetrics();});
+    mb.setAttribute('aria-label','Share anonymous gameplay statistics');
+    const paintMetrics=()=>{const on=G.anonymousMetrics===true;mb.textContent=on?'On':'Off';mb.setAttribute('aria-pressed',String(on));};
+    paintMetrics();
+    $('p','note',body,'Optional. A 10% sample of consenting play sessions sends small aggregate mission counts, scene changes and performance timings; never save contents, names or identifiers. Takes effect next game start; turning off stops collection immediately.');
+  }
   $('h3','',body,'Accessibility');
   const readabilityToggle=(label,key,note)=>{
     const row=$('div','row',body); $('span','',row,label);
