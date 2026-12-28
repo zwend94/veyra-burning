@@ -1,0 +1,28 @@
+name: Native piloted travel fixture
+on:
+  push:
+    branches: [audit/native-orbit-touchdown]
+permissions:
+  contents: read
+jobs:
+  piloted:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/native-orbital-flight.cjs "${{ matrix.view }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: touchdown-${{ matrix.view }}
+          path: tests/artifacts/
+          if-no-files-found: ignore
