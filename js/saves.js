@@ -1,3 +1,4 @@
+import { cleanRaceRecord } from './pod-race-record.js';
 import { cleanGolfRecord } from './mini-golf.js';
 import { cleanCapitalFleet } from './capital-state.js';
 import { cleanSimRecords } from './zenith-sim.js';
@@ -90,6 +91,7 @@ export function upgrade(o, ships) {
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  if(s.flags&&Object.hasOwn(s.flags,'ressaRace'))s.flags.ressaRace=cleanRaceRecord(s.flags.ressaRace);
   if (s.flags && Object.hasOwn(s.flags,'braxtonGolf')) s.flags.braxtonGolf=cleanGolfRecord(s.flags.braxtonGolf);
   if (plain(s.flags?.zenithSim)) s.flags.zenithSim=cleanSimRecords(s.flags.zenithSim);
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
