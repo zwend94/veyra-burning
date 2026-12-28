@@ -8,7 +8,10 @@ const V=[
  ['ridge','s',[-535,110,-578],[-591,75,-624]],
  ['hollow','s',[-150,77,-768],[-170,65,-768]],
  ['hamlet','s',[400,79,-550],[400,46,-585]],
- ['lakecrest-return','s',[400,100,-250],[405,50,-570]]
+ ['lakecrest-return','s',[400,100,-250],[405,50,-570]],
+ ['ridge-ground','s',[-535,62.5,-598],[-560,62,-603]],
+ ['hollow-ground','s',[-150,50.1,-768],[-170,49.5,-768]],
+ ['hamlet-ground','s',[400,44.5,-575],[400,44,-590]]
 ];
 (async()=>{
  const shots=path.join(__dirname,'shots');fs.mkdirSync(shots,{recursive:true});
