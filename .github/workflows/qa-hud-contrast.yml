@@ -1,0 +1,66 @@
+# REVIEW-ONLY final opacity/contrast screenshot, never merge.
+name: Exact compact HUD contrast and final render
+on:
+  push:
+    branches: [qa/hud-contrast-06749d7]
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 06749d73f36ef46b37390688bcdbe3006d74dc3d
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source and actual shared contrast
+        run: |
+          test "$(git rev-parse HEAD)" = "06749d73f36ef46b37390688bcdbe3006d74dc3d"
+          test "$(git rev-parse HEAD^{tree})" = "fff85b40f191ec77874b6b3d833886a3413ee3ac"
+          node tests/galactic-noir.mjs
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual final rendered marker backing at three sizes
+        run: |
+          node - <<'JS'
+          const {open}=require('./tests/lib.cjs');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            for(const [device,w,h,touch] of [['desktop',1280,800,false],['portrait',390,844,true],['landscape',844,390,true]]){
+              const [b,p]=await open({w,h,touch,tap:touch,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+              try{
+                await p.startHalden();await p.evaluate(()=>VB.enter(VB.G.vehicles.find(v=>v.owned)));await p.sim(.25);await p.shot(device+'-actual-city-flight');
+                const result=await p.evaluate(touch=>{
+                  const lane=document.querySelector('.flight-markers').getBoundingClientRect();
+                  const mk=(label,importance,kind,fx,fy,dist=300)=>({label,importance,kind,x:lane.left+fx*lane.width,y:lane.top+fy*lane.height,on:true,dist});
+                  const markers=[mk('Landing flats','objective','story',.43,.42,259),mk('Selected destination','waypoint','way',.44,.45,450)];
+                  for(let i=0;i<10;i++)markers.push(mk(['Glass Market','Canopy Gardens','Long Patience','Cinder Dock','Zenith Station','Quiet Ward','Halden Terrace','Foundry Ridge','Harbor Thread','Lantern Pier'][i],undefined,'place',.38+(i%4)*.08,.39+Math.floor(i/4)*.12,300+i*100));
+                  markers.push(mk('',undefined,'enemy',.52,.39,600),mk('',undefined,'ally',.61,.36,610));
+                  const target={on:true,x:lane.left+.72*lane.width,y:lane.top+.35*lane.height,name:'Dominion patrol cruiser',dist:820,hostile:true,lock:1,shield:.65,hull:.83};
+                  VB.ui.hud({mode:'fly',touch,zoneName:'Veyra',health:90,healthMax:100,hull:100,hullMax:110,shield:55,shieldMax:80,credits:250,energy:.2,speed:110,alt:470,boost:.8,throttle:.65,missiles:4,vehName:'Finch',markers,target,reticle:{on:true,x:innerWidth/2,y:innerHeight/2},objective:{title:'The Uncounted Run',text:'Approach the landing flats',sub:'Follow the objective'},dist:259});
+                  const labels=[...document.querySelectorAll('.mk')].filter(m=>!m.hidden&&!m.querySelector('span').hidden).map(m=>({name:m.querySelector('b').textContent,primary:m.classList.contains('important'),width:m.querySelector('span').getBoundingClientRect().width,background:getComputedStyle(m.querySelector('span')).backgroundColor}));
+                  return {labels,target:getComputedStyle(document.querySelector('.tinfo')).backgroundColor,width:document.querySelector('.tinfo').getBoundingClientRect().width};
+                },touch);
+                await p.screenshot({path:'tests/shots/'+device+'-final-contrast.png'});
+                console.log(JSON.stringify({device,...result}));
+                assert.ok(result.labels.some(x=>x.primary&&x.name==='Landing flats'));
+                assert.ok(result.labels.some(x=>x.primary&&x.name==='Selected destination'));
+                assert.ok(result.labels.filter(x=>!x.primary).length<=4);
+                assert.ok(result.width<=(touch?78:92)+.5);
+                assert.equal(p.errs.length,0);
+              }finally{await b.close();}
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: final-hud-contrast
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
