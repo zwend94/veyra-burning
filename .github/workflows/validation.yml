@@ -1,4 +1,4 @@
-name: Chandra exact current-main native ordinary acceptance (review only)
+name: Chandra current-main compact strict ordinary acceptance (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -17,7 +17,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -26,11 +25,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Reconciled ordinary route and strict actual resource ceilings
+      - name: Actual native gameplay, unchanged resource ceilings, precise diagnostic
         run: node tests/chandra-fold-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: chandra-main-${{ matrix.device }}
+          name: chandra-compact-main-${{ matrix.device }}
           path: tests/shots/
           if-no-files-found: ignore
