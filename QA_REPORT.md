@@ -1,3 +1,10 @@
+## Unified roadmap baseline — 2026-12-28
+
+- Current #267 merged revision: exact [hosted push run 52394883984](https://github.com/zwend94/veyra-burning/actions/runs/52394883984). Integration validation pass. Acceptance failure: desktop Convergence first attempt failed chapter Kharuun timed completion, second passed (flaky); Iron Meridian desktop docking timed out. Selected onboarding, prologue, ordinary Convergence phone and remaining selected checks passed. This is not a clean release gate; neither a timeout nor flake proves a gameplay defect without investigation.
+- Vercel production READY and production alias matched #267; Site v51 source fallback refreshed to the same revision, four proxy tests/build passed, deployment succeeded. No fresh physical-device gameplay claim.
+- Local targeted Deeps reproduction could not start: configured Chrome missing, system Chromium wrapper lacks underlying executable, Playwright CDN install blocked. No test passed or failed on gameplay; hosted ordinary-input CI required.
+- Sentry read-only diagnosis found three historical unresolved error groups in prior 24h, latest 06:35 UTC. Readability error was stamped with older #185 production revision, no new current failure established.
+
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
 Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.

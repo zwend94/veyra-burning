@@ -1,8 +1,13 @@
-# Current handoff — 2026-12-28 (final integration pass)
+# Current handoff — 2026-12-28 (unified roadmap checkpoint)
 
-**Main:** the tip of `main` on GitHub is the current state; `git log origin/main -1` shows it. This file does not record a SHA, because a commit cannot name its own hash and any SHA written here would be behind the moment it merged. Recent merges, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 quest dialogue (`4fbb6c8`), #261 documentation consolidation and synchronization rule (`f8f8c32`). Before those: #259 (`5339152`), #257 (`92d63b7`), #254 The Convergence (`5943ffb`), #252 (`bf82afb`).
+**Main:** the tip of `main` on GitHub is the current state; `git log origin/main -1` shows it. This file does not record a SHA, because a commit cannot name its own hash and any SHA written here would be behind the moment it merged. Later merges: #263 documentation rule (773e3ec), #265 Chandra surface handle cleanup (659d60e), #264 Habes orbital palette (bb78a30), #266 Convergence acceptance record (ec8b4a0), #267 authored dialogue (23ffc9a). Earlier merges, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 quest dialogue (`4fbb6c8`), #261 documentation consolidation and synchronization rule (`f8f8c32`). Before those: #259 (`5339152`), #257 (`92d63b7`), #254 The Convergence (`5943ffb`), #252 (`bf82afb`).
 
-**Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass. The owner merged #256, #258 and #260 while their browser shards were still running; their final results are not reviewed here.
+**Production:** Vercel READY and production alias confirmed on the #267 merge revision; ChatGPT development Site v51 republished with that exact verified fallback (four proxy tests and build pass). This establishes deployed revision, not gameplay acceptance. Latest push workflow [52394883984](https://github.com/zwend94/veyra-burning/actions/runs/52394883984): integration validation passed, Acceptance failed; Convergence desktop flaky (first attempt Kharuun objective did not complete within test time; retry pass), Iron Meridian docking desktop timeout, other selected onboarding/prologue and Convergence phone checks passed. No assertion or limit changed. Local browser executable is unavailable; supported Playwright download was blocked. Hosted CI is the verification route.
+
+**Unified program:** isolated coordinator branch `feature/unified-roadmap-integration-20261228`; Systems A owns RPG/economy, territory recovery and scoped saves; Graphics B owns real asset-tier variants and visual streaming; World C owns Elyndra's local follow-up story. Lead owns integration, QA and regression evidence. Roadmap remains in original order; its table is the sole milestone matrix. No new deployment or integration claim until the applicable checks pass. Full remote inventory: 334 branches at kickoff. Reviewed 17 recently changed branch tips since the previous forensic audit; later dialogue/Convergence/selector differences are newer main work, not permission for wholesale old-branch merges. Territory (`dfad1f0`) still a stub despite #252's title, and Muster/Writ (`aad368b`) is absent; recover narrowly using the forensic ledger. Never merge `feature/perf-187-memory-reconcile` (placeholder capital source).
+
+**Sentry:** authorized read of Veyra's production project, last 24h: three historical unresolved issue groups, latest 06:35 UTC. Uncaught readability trace is from the older #185 build; no current reproduction. Do not treat historical telemetry as current failure or resolve without evidence.
+
 
 ## Pull request dispositions
 
@@ -21,7 +26,7 @@
 - **Hosted browser run for `5943ffb`:** 117 of 130 jobs passed, including all five Convergence jobs. Nine failed, and all nine also failed on `bf82afb` before it: `economy`, `chandra-touch`, `chandra-travel`, `shop`, `shop-touch`, `metro`, `connected-worlds-desktop`, `surface-collegium-anchorage`, `urban-walk`. Four were flaky, each only on the heap ceiling; the campaign adds 0.1 to 0.2 MB of heap after collection.
 - **Known baseline failures:** `tests/quests.cjs` "giver does not offer it again" (reproduced on main); `tests/deeps.cjs` one preexisting failure, "nothing to use inside but the stair…" (recorded at #252, not re-run on `f59c17f`); `tests/encounters.cjs` flaky on main (recorded at #252). A temporary DIAG line recorded in `tests/halden-sanctuary.cjs` at #252 was not found on main; re-verify before closing that item.
 - **Zenith:** each gameplay PR must still assess coverage against the [hub](docs/ZENITH_EXCHANGE.md).
-- **Capital fleet:** Sentinel fixed berth is the only playable capital design; 14 others remain commitments ([Capital ships](docs/CAPITAL_SHIPS.md)).
+- **Capital fleet:** The three #156 corvettes are playable; 12 larger designs remain commitments ([Capital ships](docs/CAPITAL_SHIPS.md)).
 - **Physical-device acceptance, visual parity and Sentry production receipt** remain open per the [roadmap](ROADMAP.md) milestone 13.
 
 ## Next five priorities
@@ -29,7 +34,7 @@
 1. **Confirm post-merge state:** check CI for `9caee91`, `f59c17f` and `4fbb6c8`, and production READY status and SHA for current main.
 2. **Convergence acceptance:** schedule a human playtest and a physical phone run.
 3. **Clear known baselines:** fix or formally document `quests.cjs`, `deeps.cjs`, `encounters.cjs`. No weakened assertions and no baseline accepted from failure.
-4. **Milestone 11 gameplay integration:** remaining capital fleet designs (14 of 15), each with Zenith coverage and an isolated fixture rather than live saves.
+4. **Milestone 11 gameplay integration:** remaining capital fleet designs (12 of 15), each with Zenith coverage and an isolated fixture rather than live saves.
 5. **Milestone 13 release readiness:** physical-device performance, required CI check enforcement, and Sentry production receipt, separately from software-rendered evidence.
 
 ## Where things are
