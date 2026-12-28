@@ -3,13 +3,14 @@
 // State is G.flags.garage = { cars: [{ m: model, c: colour }], bays, fav }, so saves keep it.
 import { G } from './core.js';
 import { carSpec } from './ships.js';
+import {TIER_AIRCARS,TIER_FLIGHT} from './vehicle-tiers.js';
 import { P, makeVehicle, removeVehicle } from './player.js';
 
-export const PLATES = 150, RESPRAY = 60, MODELS = 5, BAYS = [2, 6]; // fewest, most
+export const PLATES = 150, RESPRAY = 60, MODELS = 5 + TIER_AIRCARS.length, BAYS = [2, 6]; // fewest, most
 const SALE = [160, 140, 220, 200, 320]; // by model: sedan, van, bus, truck, coupe
 export const bayPrice = () => 400 * (garage().bays - BAYS[0] + 1);
-export const salePrice = car => SALE[car.m];
-export const carBuyPrice = model => Number.isInteger(model)&&model>=0&&model<MODELS?SALE[model]+650:null;
+export const salePrice = car => car.m<SALE.length?SALE[car.m]:Math.floor((TIER_FLIGHT[TIER_AIRCARS[car.m-SALE.length]]?.price||0)*.45);
+export const carBuyPrice = model => Number.isInteger(model)&&model>=0&&model<MODELS?model<SALE.length?SALE[model]+650:TIER_FLIGHT[TIER_AIRCARS[model-SALE.length]].price:null;
 // Explicit-state new vehicle purchase: no spawning into an orbital hangar.
 // The same kept-car record is recalled normally from a city bay.
 export function purchaseCar(state,model,color=0x792ce8){

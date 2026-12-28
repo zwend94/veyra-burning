@@ -106,3 +106,6 @@ A session record carries working context between agents and resumed sessions. It
 - **Handover.** Brief agents from it (item 2 of "The brief") and resume from it, after checking it against Git, so finished investigations are not repeated.
 - **Authority.** Source code is authoritative for implementation, `QA_REPORT.md` for test evidence, `HANDOFF.md` for development status and `ROADMAP.md` for planned work. Before a session ends, move lasting facts into the one document that owns them, and do not duplicate them elsewhere.
 - **No automatic sync.** Never assume an artifact synchronizes with GitHub or with other sessions. Another session sees only what was pushed or what it is handed. (This record is unrelated to the claude.ai game copy in `CLAUDE.md`, "Publishing".)
+
+
+Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md): progressively reconcile documentation and QA, commit/push, prepare handoff at 75/85/90/95% consumed; at 95% stop new work. Use the 15-minute meaningful checkpoint fallback when telemetry is unavailable.

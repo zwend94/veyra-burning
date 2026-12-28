@@ -39,3 +39,11 @@ The full prior roadmap is retained in [ROADMAP_REQUIREMENTS.md](docs/ROADMAP_REQ
 ### Owner release acceptance correction (2026-12-27 16:44 CST)
 
 SwiftShader absolute FPS/frame time is diagnostic, not an independent commercial release blocker. Deterministic behavior, crashes, memory/resource limits, gameplay, mission/save/navigation and functional input/state progression remain mandatory; actual accelerated desktop/mobile play is separately evidenced. The original live rate tests and historic failures remain intact. See [browser verification](docs/BROWSER_VERIFICATION.md#owner-acceptance-policy-2026-12-27-1644-cst).
+
+**Dec 27 integration checkpoint:** #115 performance and #132 existing civilian depth prepared together with #108 main-only CI/CD; exact combined QA pending. Scope remains existing worlds and current roadmap; comprehensive architecture/remediation scheduled later by owner. #135 external selective asset intake and #134 player-intelligence UX merged in `ef98fcf` main; deployment independent.
+
+Capital fleet checkpoint #128 remains first Sentinel fixed private Veyra berth only; other 14 designs remain commitments. See [Capital ships](docs/CAPITAL_SHIPS.md) for actual source and acceptance ledger.
+
+
+
+Latest independently verified slices: Sentinel fixed berth (one playable design), twelve vehicle tiers, Halden curated exhibitions. Combined candidate acceptance pending. Full capital fleet, metropolitan redesign, planetary parity, flagship/Act I and RPG expansion remain distinct tracked obligations.

@@ -1,6 +1,8 @@
 // Vehicles: stats, procedural hulls, traffic instances and the cockpit. All face -Z.
 import { THREE, Kit, C, mats, rng } from './core.js';
 import { PATTERNS } from './fleet.js';
+import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
+import {mountTierBuilders} from './vehicle-tier-models.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -47,6 +49,7 @@ export const VEH = {
     [], [[-7, -2, 35.6, 2.4], [7, -2, 35.6, 2.4], [-2.5, -2, 35.6, 1.6], [2.5, -2, 35.6, 1.6]], { desc: 'Ore barge.' }),
   shuttle: V('Shuttle', 10, 55, 100, 1.2, 0.9, 150, 60, 31, 3.4,
     [], [[-2.2, -0.2, 9.3, 0.8], [2.2, -0.2, 9.3, 0.8]], { desc: 'Civil passenger shuttle.' }),
+  ...TIER_FLIGHT,
 };
 
 export const PAINT = [
@@ -587,10 +590,12 @@ build.shuttle = (k) => {
   k.box(0, -2.2, 0, 2.6, 0.3, 8, D); k.box(0, -1.6, -8.2, 0.9, 0.3, 0.3, LAMP, { glow: 2 }); skid(k, 0, -1.4, -5.6, -3.4, 1.4);
 };
 
+mountTierBuilders(build,{hull,nozzle,skid,GL,BK,LAMP,C});
+
 // ---------------------------------------------------------------- build
 const cache = new Map();
 const BIG = { freighter: 1, barge: 1 };
-const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1 };
+const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1, ...Object.fromEntries(Object.keys(TIER_FLIGHT).map(k=>[k,1])) };
 
 // opt.paint picks a preset scheme; opt.colors ([primary, secondary, accent]) and opt.pattern (fleet.js PATTERNS) repaint it.
 // Custom schemes are cached too, the least recently used dropped past CUSTOM.
@@ -617,10 +622,12 @@ export function buildShip(type, opt = {}) {
 const CAR_SCALE = 1.3, carMats = {};
 const CARS = [['sedan', 2.0, 2.4, -.55, 70, 120, 60], ['van', 2.2, 2.7, -.75, 60, 100, 80], ['bus', 2.6, 4.8, -1.0, 45, 75, 140], ['truck', 2.4, 4.2, -.95, 50, 80, 120], ['coupe', 2.1, 2.5, -.45, 85, 145, 50]];
 export function carSpec(model) {
+  const tier=TIER_AIRCARS[model-CARS.length];if(tier)return {...VEH[tier]};
   const [name, w, half, floor, max, boost, hull] = CARS[model], l = half * CAR_SCALE, rest = -floor * CAR_SCALE + .1, x = w * .27 * CAR_SCALE;
   return { ...VEH.skycar, name: name[0].toUpperCase() + name.slice(1), r: Math.max(2.6, l), max, boost, hull, cam: 6 + l * 1.6, rest, half: [w * .55 * CAR_SCALE, l], engines: [[-x, -.1, l, .24], [x, -.1, l, .24]] };
 }
 export function buildCar(model, color) {
+  const tier=TIER_AIRCARS[model-CARS.length];if(tier)return buildShip(tier,{colors:[color,0x46505c,0xc7d5bd]});
   const g = new THREE.Group(), body = new THREE.Group(), geo = trafficGeos()[model];
   const mat = carMats[color] || (carMats[color] = mats.lit.clone()); mat.color.setHex(color);
   const lit = new THREE.Mesh(geo.lit, mat), glow = new THREE.Mesh(geo.glow, mats.glow); lit.castShadow = lit.receiveShadow = true;
