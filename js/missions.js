@@ -720,7 +720,7 @@ function jobBoard() {
   fillBoard();
   choose('Ledger', 'Job board', job ? `You are on the clock: ${job.title}.` : NPC.ledger[3 + stage()], [
     ...offers.map(j => ({ t: `${j.title} (${j.reward} cr)`, note: j.desc, off: !!job, f: later(() => { if (startJob(j)) offers.splice(offers.indexOf(j), 1); }) })),
-    ...tierRows(),
+    ...sky.services('ledger', !!job), ...tierRows(),
     ...(job ? [{ t: 'Drop the current job', f: later(() => { missions.abandonJob(); jobBoard(); }) }] : [{ t: 'Show me other work', f: later(() => { offers = []; tierOffers = {}; jobBoard(); }) }]),
     { t: 'Daily and weekly contracts', f: later(() => G.api.contracts?.()) },
     { t: 'Bounty warrants and the pit', f: later(() => activities.board()) },
@@ -1105,6 +1105,7 @@ export const missions = {
     const out = [];
     for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
+    const sighted = sky.marker(); if (sighted) out.push(sighted);
     return out;
   },
   objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },

@@ -13,7 +13,7 @@ require('./lib.cjs').run(async p => {
     o.lift = W.use(/Lift the seal/); W.run(2); await W.wait(200); o.room = await W.click(/own room/); W.run(.3); o.obj3 = W.obj(); o.credits = G.credits; G.api.save(); return o;
   });
   p.ok(/Moth/.test(got.obj1) && /Collect/.test(got.obj2) && got.mark === 'Seal crates' && got.lift && got.room && /cutter/i.test(got.obj3) && got.credits === 2750, `offered, forged, lifted and hidden ${JSON.stringify(got)}`);
-  await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { timeout: 180000 }); await boot();
+  await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); await boot();
   const kept = await p.evaluate(() => { W.run(.3); return { obj: W.obj(), road: VB.G.flags.road }; });
   p.ok(/cutter/i.test(kept.obj) && kept.road.kept === 'room' && kept.road.way === 'papers', `a reload keeps the job and its choices ${JSON.stringify(kept)}`);
   const up = await p.evaluate(async () => {

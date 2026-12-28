@@ -37,6 +37,7 @@ Left alone because others hold them: the prologue and Malek (#192), the Valech m
 | Part | State |
 |---|---|
 | Build signatures | merged; node and browser tests pass |
-| Water Under Seal (`road_seals`) | merged; node test passes, browser test queued |
+| Water Under Seal (`road_seals`) | merged; node test and full browser playthrough with reload pass |
 | Field companions | merged; node and browser tests pass |
-| District identities, orbital battles, contested districts | in progress in agent worktrees |
+| Orbital battles | merged; node and browser tests pass |
+| District identities, contested districts, new ground enemies | in progress in agent worktrees |
