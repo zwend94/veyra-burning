@@ -159,7 +159,7 @@ addEventListener('resize', size);
 // ------------------------------------------------------------ places
 const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
-const NAMES = { marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
+const NAMES = { 'ressa-race': 'Ressa Venn', marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
 let publicExhibition=null;
 function openPublicCatalogue(category){
   if(G.mode!=='foot'||ui.isOpen()||!P.alive)return;G.frozen=true;releaseAll();audio.pause(true);document.exitPointerLock?.();

@@ -922,6 +922,7 @@ export const LOOKS = {
   rebel: base({ grunt: true, skin: 0x9a6748, hairStyle: 4, coat: 0x7a6a52, coat2: 0x8a4a32, trousers: 0x4a453a, poncho: 0xb7a58a, lens: 0xffa53d, glove: 0x4b3527, gun: 'carbine', pouches: true, height: 1.77 }),
   thug: base({ grunt: true, skin: 0xb27855, hairStyle: -1, coat: 0x45423f, coat2: 0x6b1f24, vest: 0x2a2420, bare: true, sleeve: 0x45423f, trousers: 0x3b3730, hat: 'band', hatColor: 0x6b1f24, beard: true, stern: true, build: 1.16, jaw: 1.15, gun: true, height: 1.86, pad: 0x55565c }),
   odessa: base({ skin: 0x7a4a34, hair: 0xb9b2a8, hairStyle: 2, coat: 0x2b6e73, coat2: 0xe8dcc0, trousers: 0x2f333a, scarf: 0xc4562a, tails: true, height: 1.72, build: 0.94 }),
+  'ressa-race': base({species:'human',skin:0x966953,hair:0x252529,hairStyle:2,coat:0x526d6c,coat2:0xd99464,hat:'goggles',trousers:0x3c3534,height:1.71,build:.96}),
   brannik: base({ species: 'horned', skin: 0x9c5a44, coat: 0x5c4a36, coat2: 0x2f2b28, apron: 0x6e5a40, bare: true, trousers: 0x3c3830, build: 1.22, jaw: 1.2, height: 1.9, hairStyle: -1 }),
   tamsin: base({ skin: 0xe0ab85, hair: 0x9a3f22, hairStyle: 4, coat: 0x44606a, coat2: 0xd9a441, trousers: 0x2d2f38, hat: 'goggles', pouches: true, glove: 0x4b3527, height: 1.68, build: 0.92 }),
   fennimore: base({ species: 'crested', skin: 0x8d9478, coat: 0x4a2f48, coat2: 0xd9a441, robe: true, sash: 0xd9a441, trousers: 0x32253a, height: 1.86, build: 0.95 }),

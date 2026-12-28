@@ -27,16 +27,31 @@ require('./lib.cjs').run(async p=>{
  p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&!VB.G.skip&&/Dock at Cinder Dock/.test(B.prompt())),'normal chart arrival at Cinder docking approach');
  await acts();await run(7);
  p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='cinder'),'actual docking at Cinder Dock through normal controls');
- const snapshot=()=>p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,owned:[...VB.G.owned].sort(),story:VB.G.story,flags:JSON.parse(JSON.stringify(VB.G.flags))}));
+ const snapshot=()=>p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,owned:[...VB.G.owned].sort(),story:VB.G.story,inventory:JSON.parse(JSON.stringify([VB.G.rpg?.inventory,VB.G.rpg?.bag,VB.G.rpg?.equipped,VB.G.cargo])),time:VB.G.time,flags:JSON.parse(JSON.stringify(VB.G.flags))}));
  const stable=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):Array.isArray(v)?v.map(stable):v;
  const equal=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
  const changed=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!equal(a[k],b[k]));
- const verifyDialogue=(before,after,label)=>{
-   const a=structuredClone(before),b=structuredClone(after),old=a.flags.tips?.talk,now=b.flags.tips?.talk;
-   // Existing normal Talk action marks this tutorial bit done before calling
-   // any NPC/handle. It is the only legitimate dialogue-side save change.
+ // Economy time continues while talking. Predict the exact passive update
+ // using the existing pure simulation and measured elapsed game time; do not
+ // disregard the economy record or permit a fabricated reward/market change.
+ const approx=(a,b)=>{
+   if(typeof a==='number'&&typeof b==='number')return Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+   if(a&&b&&typeof a==='object'&&typeof b==='object')return Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&approx(a[k],b[k]));
+   return a===b;
+ };
+ const verifyDialogue=async(before,after,label)=>{
+   const a=structuredClone(before),b=structuredClone(after),old=a.flags.tips?.talk,now=b.flags.tips?.talk,elapsed=b.time-a.time;
    const coach=old===now||now==='done';if(old!==now&&coach){a.flags.tips??={};a.flags.tips.talk='done';}
-   p.ok(coach&&equal(a,b),label+' preserves all state except ordinary tutorial talk completion '+JSON.stringify({flagsChanged:changed(a.flags,b.flags),coachBefore:old,coachAfter:now}));
+   const expected=await p.evaluate(async({flags,elapsed})=>{
+      const E=await import('/js/economy.js');
+      // Test route is well within an existing market event window. Unexpected
+      // event creation is not ignored or normalized.
+      E.tick(flags,elapsed,()=>{throw new Error('Unexpected economy event boundary during this dialogue')});
+      return {econ:flags.econ,drift:flags.drift};
+   },{flags:a.flags,elapsed});
+   const passive=elapsed>=0&&approx(expected.econ,b.flags.econ)&&approx(expected.drift,b.flags.drift);
+   if(passive){a.flags.econ=b.flags.econ;a.flags.drift=b.flags.drift;a.time=b.time;}
+   p.ok(coach&&passive&&equal(a,b),label+' preserves all state except verified ordinary coach and passive economy timing '+JSON.stringify({flagsChanged:changed(a.flags,b.flags),coachBefore:old,coachAfter:now,passive,elapsed}));
  };
  const before=await snapshot();
  if(phone){
@@ -54,16 +69,16 @@ require('./lib.cjs').run(async p=>{
  p.ok(await p.getByText('Ilan Oss',{exact:true}).count()>0,'original pilot dialogue opens');
  await press('Tell me about the Crooked Lantern.');
  p.ok(await p.locator('.talk .say').textContent().then(t=>/stubborn radiator/.test(t)),'player receives authored freighter story');
- await press('Leave');verifyDialogue(pilotBefore,await snapshot(),'pilot conversation');
+ await press('Leave');await verifyDialogue(pilotBefore,await snapshot(),'pilot conversation');
  p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary mechanic prompt');
  const mechanicBefore=await snapshot();await p.shot('cinder-crew-mechanic-'+tag);await acts();
  p.ok(await p.getByText('Sefna Arel',{exact:true}).count()>0,'original mechanic dialogue opens');
  await press('Why is the ship built like that?');
  p.ok(await p.locator('.talk .say').textContent().then(t=>/cargo boxes are not twins/.test(t)),'mechanic explains original asymmetric craft');
- await press('Leave');verifyDialogue(mechanicBefore,await snapshot(),'mechanic conversation');
+ await press('Leave');await verifyDialogue(mechanicBefore,await snapshot(),'mechanic conversation');
  const after=await snapshot();
- p.ok(before.credits===after.credits&&before.ship===after.ship&&equal(before.owned,after.owned)&&before.story===after.story,
-   'whole walk/encounter preserves ownership/credits/story; ordinary route changed flags '+JSON.stringify(changed(before.flags,after.flags)));
+ p.ok(before.credits===after.credits&&before.ship===after.ship&&equal(before.owned,after.owned)&&before.story===after.story&&equal(before.inventory,after.inventory),
+   'whole walk/encounter preserves ownership/credits/story/inventory; ordinary route changed flags '+JSON.stringify(changed(before.flags,after.flags)));
  // Reposition by ordinary walking to see the original non-symmetric cabin and bow.
  const front=await p.evaluate(()=>{const q=VB.G.places.find(x=>x.id==='cinder'),z=q.cap.pos.z+q.cap.dock.mouth[2]-35;return[q.cap.pos.x-20,q.y,z-28];});
  p.ok(await walk(front),'ordinary walk to safe forward viewing angle');
