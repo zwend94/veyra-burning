@@ -55,10 +55,11 @@ export function createGreenCampaign(){
   ]);
   if(f.step===6){
    const choices=[offer(0,'contact','adviser',!f.adviser,f.adviser?'Release Vela as your local contact':'Invite Vela as your recurring local contact',()=>rel(0,4,'green-adviser'))];
+   if(!f.alcove)choices.push(...[['seats','Keep the shaded public seating alcove'],['supplies','Reserve the alcove for cooperatively posted supplies']].map(([v,t])=>offer(0,'contact','alcove',v,t,()=>{rel(0,4,'green-public-alcove');if(v==='supplies')lasting(G.flags,'green-common-alcove',GREEN[0].id+'-supply','medgel',.95);note('Aureate public alcove: '+t);})));
    const d=day();
    if(!f.service&&(f.day===null||d>f.day))choices.push(offer(0,'contact','serviceStart',d,'Accept the daily Green Delivery Register',()=>note('Compare the dated entry at the Highwater Court maintenance register.')));
    if(f.service==='read')choices.push(offer(0,'contact','serviceClose',d,'File the checked Green Delivery Register',()=>{grant({credits:95});addXp(20,'Green Delivery Register');note('The local registry recorded another dated maintenance entry.');}));
-   return reply(0,termText[f.term]+' '+(f.adviser?'Vela retains your local field notes.':'The local archive remains open.'),choices);
+   return reply(0,termText[f.term]+' '+(f.alcove==='supplies'?'The cooperative keeps a posted supply bench in the market. ':f.alcove==='seats'?'The market retains a shaded public seat. ':'')+(f.adviser?'Vela retains your local field notes.':'The local archive remains open.'),choices);
   }
   return reply(0,'The account still needs the marked public records, not a guess.');
  }
@@ -68,6 +69,7 @@ export function createGreenCampaign(){
    offer(1,'contact','allocation','essential','Prioritize the household reserve with maintenance protection',()=>{rel(1,15,'green-allocation');rel(0,6,'green-allocation');}),
    offer(1,'contact','allocation','work','Prioritize the repair lot with protected household reserve',()=>{rel(1,9,'green-allocation');rel(0,13,'green-allocation');})
   ]);
+  if(f.step===6)return reply(1,termText[f.term]+' '+(f.court==='study'?'The public study bench preserves the maintenance models.':f.court==='garden'?'The public garden remains a place to rest.':'The court can preserve its garden seat or fit a public engineering study bench.'),f.court?[]:[... [['garden','Retain a public garden seat'],['study','Set up a public engineering study bench']].map(([v,t])=>offer(1,'contact','court',v,t,()=>{rel(1,4,'green-public-court');if(v==='study')lasting(G.flags,'green-common-court',GREEN[1].id+'-supply','filters',.96);note('Highwater civic court: '+t);} ))]);
   return reply(1,f.step===6?termText[f.term]:'The civic court maintains an independent posting. Record the delivery receipt before asking it to certify a priority.');
  }
  for(let i=0;i<2;i++){
