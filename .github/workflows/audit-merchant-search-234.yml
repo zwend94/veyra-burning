@@ -1,0 +1,30 @@
+name: Merchant search focused review only
+on:
+  push:
+    branches: [audit/merchant-search-234]
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, touch]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source
+        run: git fetch --no-tags --depth=1 origin b78c4000251eec7720c2ff79b17a328a30b87fd9 && git diff --exit-code b78c4000251eec7720c2ff79b17a328a30b87fd9 -- js assets css index.html tests
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/shop.cjs ${{ matrix.device }} --search-only
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: merchant-search-${{ matrix.device }}
+          path: tests/shots/
+          retention-days: 5
