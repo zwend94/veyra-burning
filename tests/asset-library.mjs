@@ -286,3 +286,39 @@ const regionalCast=list.find(x=>x.id==='kharuun-field-surveyor');
 assert.deepEqual(regionalCast.animations,['Idle','Walk','Consult','Work']);
 assert.ok(regionalCast.bytes<=256*1024&&regionalCast.triangles<=5000&&regionalCast.draws<=10);
 console.log('ok   production batch B: regional prop fits, distinct research craft, animated civilian');
+
+// Native rigid finishes are explicitly selected and do not change the decoder,
+// geometry, material count or leased model lifecycle.
+const {finishProfile,canFinish,surfaceFinish}=await import('../js/surface-finish.js');
+const finishes={
+  'facade-bay-shop':'urban','dominion-assembly-portal-fit':'dominion','kharuun-hab':'sandstone',
+  'elyndra-field-canopy':'oceanic','chandra-garden-arcade':'civic','habes-reception-terrace':'royal',
+  'crooked-lantern':'hull','zenith-retail-counter':'station','metro-civic-colonnade':'civic','metro-transit-platform':'station'
+};
+for(const [id,profile] of Object.entries(finishes)){
+  const a=list.find(x=>x.id===id);assert.equal(finishProfile(a),profile,id);
+  const plain=decodeLibraryGLB(asBuffer(bytes.get(a.path))),detailed=decodeLibraryGLB(asBuffer(bytes.get(a.path)),profile);
+  assert.equal(plain.draws,detailed.draws);assert.equal(plain.triangles,detailed.triangles);
+  let positive=0;
+  detailed.scene.traverse(o=>{
+    if(!o.isMesh||!o.material.userData.rigidFinish)return;
+    positive++;assert.equal(o.material.userData.rigidFinish,profile);
+    const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>'};
+    o.material.onBeforeCompile(shader,null);
+    assert.equal(shader.uniforms.vFinishAmount,surfaceFinish.amount);
+    assert.match(shader.vertexShader,/vFinishP=transformed/);
+    assert.match(shader.fragmentShader,/smoothstep.*width/);
+    assert.match(shader.fragmentShader,/roughnessFactor=clamp/);
+  });
+  assert.ok(positive,id+' actually has a lit finish');plain.dispose();detailed.dispose();
+}
+for(const id of ['valech-command','kharuun-scrub','valech-hero'])assert.equal(finishProfile(list.find(x=>x.id===id)),null,id);
+const m={name:'glass',pbrMetallicRoughness:{roughnessFactor:.9}};
+assert.equal(canFinish('urban',m),false);
+assert.equal(canFinish('urban',{...m,name:'painted wall',extensions:{KHR_materials_unlit:{}}}),false);
+const pair=await Promise.all([lib.get('kharuun-hab'),lib.get('kharuun-hab')]);
+let mat;pair[0].scene.traverse(o=>{if(o.isMesh&&o.material.userData.rigidFinish)mat=o.material;});
+assert.ok(mat);let releasedFinish=0;mat.addEventListener('dispose',()=>releasedFinish++);
+pair[0].release();assert.equal(releasedFinish,0);
+pair[1].release();assert.equal(releasedFinish,1);
+console.log('ok   named native asset finishes: opt-in, same geometry/draws, shared material and final lease disposal');
