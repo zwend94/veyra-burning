@@ -7,7 +7,7 @@ require('./lib.cjs').run(async p=>{
  await p.evaluate(async()=>{window.R=await import('/js/rpg.js');const {G}=VB;G.story=99;VB.missions.start();G.credits=10000;G.cargo.scrap=8;R.addXp(5000,'fixture');G.flags.blade=G.flags.hush=1;for(const id of ['veyra_work_coat','veyra_work_head','veyra_work_hands'])R.give(id);});
  if(touch){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press('button:has-text("Character and pack")');}
  else{await p.keyboard.press('KeyI');await p.sim(.2);}
- await key('tab-gear');
+ await p.waitForSelector('.char');await p.waitForTimeout(260);await key('tab-gear');
  await p.waitForFunction(()=>+document.querySelector('.gear-preview canvas')?.dataset.frames>0,null,{timeout:30000});
  const uid=await p.evaluate(()=>R.rpgState().inventory.find(i=>i.id==='veyra_work_coat').uid);
  await p.shot('rpg-'+tag+'-before');
