@@ -1,3 +1,4 @@
+import {REFLECTION_POINTS} from './chandra-reflection.js';
 import {THREE,rng} from './core.js';
 import {height,roadDist} from './chandra-data.js';
 import {NORTHERN_SITES as S,NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_PAD,NORTHERN_CIRCLE} from './chandra-northern-data.js';
@@ -68,6 +69,16 @@ export function northernArchitecture(K,boxes){
  // ring. The approved model will add its own precise leased colliders.
  const [cx,cz]=NORTHERN_CIRCLE,cy=height(cx,cz);
  K.tor(cx,cy+.12,cz,4.8,.12,0xa99bba,{rx:Math.PI/2,seg:12,rs:3,...flat});
+ // Three shallow, distinctly shaped native inlays use the existing
+ // static batch; no additional render group or collider. Shapes, directions
+ // and ordinary interaction labels identify them without relying on colour.
+ const [gx,gz]=REFLECTION_POINTS.ground.at,gy=height(gx,gz);
+ for(const dz of [-.45,.45])K.box(gx,gy+.045,gz+dz,1.75,.065,.21,0xd9c9ac,flat);
+ const [sx,sz]=REFLECTION_POINTS.shade.at,sy=height(sx,sz);
+ K.plate([[sx,sz-.95],[sx+.92,sz+.70],[sx-.92,sz+.70]],sy+.045,.065,0xd9c9ac,flat);
+ const [ox,oz]=REFLECTION_POINTS.sky.at,oy=height(ox,oz);
+ K.tor(ox,oy+.07,oz,.85,.105,0xd9c9ac,{rx:Math.PI/2,seg:12,rs:3,...flat});
+
 
 }
 
