@@ -8,7 +8,10 @@ try {
   await p.getByRole('dialog',{name:'Measured Horizon'}).waitFor({timeout:15000});
   await p.evaluate(()=>VB.prologue.start('debrief'));
   await p.getByText('Private log · After receipt',{exact:true}).waitFor({timeout:15000});
-  await p.waitForFunction(()=>VB.preludeVisual?.shot==='approach'&&VB.preludeVisual.exteriorMounted&&VB.preludeVisual.escortCount===4,null,{timeout:12000});
+  // lib.cjs deliberately disables requestAnimationFrame; use clock polling
+  // for the asynchronous closing cue, preserving every asset assertion.
+  try{await p.waitForFunction(()=>VB.preludeVisual?.shot==='approach'&&VB.preludeVisual.exteriorMounted&&VB.preludeVisual.escortCount===4,null,{polling:100,timeout:12000});}
+  catch(e){console.error('Closing visual state',await p.evaluate(()=>VB.preludeVisual));throw e;}
   await p.sim(2.5);await p.shot('closing-'+device+'-detailed-approach');
   await act('Skip closing scene');await p.sim(.5);
   assert.equal(await p.evaluate(()=>VB.prologue.active),false);
