@@ -56,6 +56,7 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
 import { allPlanets, allOrbits, chartedPlanetsFrom, orbitJump, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit } from './universe.js';
+import { planetRegistry, remoteView } from './map-remote.js';
 import { apparentPoint } from './celestial.js';
 import { createCelestialView } from './celestial-view.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
@@ -720,7 +721,8 @@ function orbitChart() {
     geo: { ...orbitGeo(), belt: { x: BELT.p.x, z: BELT.p.z, r: BELT.r, w: 700 }, spindle: { x: SPINDLE.x, z: SPINDLE.z, y: SPINDLE.y } },
   };
 }
-function openMap() {
+function openMap(viewId) { // viewId: another registered planet to browse remotely; the player's own position is never changed
+  const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = placeAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
   const destinations = sp ? chartedPlanetsFrom(G.zone) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
@@ -787,7 +789,8 @@ function openMap() {
         arrive(destination);
       }
       ui.fade(false, .6);
-    }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); } });
+    }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); },
+    onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), ...(view || {}) });
 }
 function openChar(opts) { if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };

@@ -19,7 +19,7 @@ const MODES = { foot: 'On foot', fly: 'Flying', drive: 'Driving', auto: 'Autopil
 export function mapScreen(o, kit) {
   const { $, button, sub, remove, fmtDist, BLIP, stack } = kit;
   if (stack.some(s => s.kind === 'map')) return;
-  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route } = o;
+  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route, viewing, planets = [], onViewPlanet } = o;
   const s = sub('map', { label: 'Map' }), kind = M.mapKind(zone), space = kind === 'space', city = kind === 'city';
   const LAY = M.mapLayers(zone), multi = LAY.length > 1;
   const me = player ? { x: player.x, y: player.y ?? 0, z: player.z, layer: player.layer || M.layerOf(zone, player.y ?? 0) } : null;
@@ -33,13 +33,29 @@ export function mapScreen(o, kit) {
   const where = $('p', 'here', head);
   $('span', 'you', where, 'You are here'); $('strong', '', where, here.name || (space ? 'Veyra orbit' : 'Open air'));
   $('span', '', where, [here.indoors && `inside ${here.indoors}`, here.planet, multi && M.layerName(zone, me?.layer), here.alt, here.mode || MODES[here.modeId]].filter(Boolean).join(' · '));
+  const vstrip = $('p', 'viewing', head); vstrip.hidden = !viewing;
+  if (viewing) { $('span', 'you', vstrip, 'Viewing'); $('strong', '', vstrip, viewing.name); $('span', '', vstrip, `${viewing.orbit} \u00b7 remote chart, no travel, your position is unchanged`); button(vstrip, 'Back to my location', 'btn small primary', backHome); }
   const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };
   const fbox = $('div', 'filters', head), fbtn = {};
   for (const [k, label] of FILTERS) fbtn[k] = button(fbox, label, 'btn seg', () => { fl[k] = !fl[k]; onFilter?.({ ...fl }); apply(); });
+  let showPlanets = !!viewing;
+  const ptab = button(fbox, 'Planets', 'btn seg', () => { showPlanets = !showPlanets; apply(); });
+  ptab.title = 'Browse the planets without travelling';
   const groups = ['All', ...new Set(places.filter(p => p.kind === 'shop').map(p => p.group))], tbtn = {};
   let type = 'All';
   const tbox = $('div', 'filters types', head);
   for (const g of groups) tbtn[g] = button(tbox, g, 'btn seg', () => { type = g; apply(); });
+  const prow = $('div', 'filters planets', head), pbtn = new Map();
+  prow.setAttribute('role', 'group'); prow.setAttribute('aria-label', 'Planets');
+  for (const p of planets) { const b = pbtn.set(p.id, button(prow, p.name, 'btn seg', () => choosePlanet(p))).get(p.id); if (p.here) { b.classList.add('me'); b.title = 'You are on this world'; } }
+  if (!planets.length) prow.hidden = true;
+  // Selecting a planet reopens the map on its chart. Only the view changes: the player and their saved position stay put.
+  function choosePlanet(p) {
+    if (p.id === (viewing?.id ?? null) || (!viewing && p.here)) return;
+    if (p.here) return backHome();
+    if (remove(s)) onViewPlanet?.(p.id);
+  }
+  function backHome() { if (remove(s)) onViewPlanet?.(null); }
 
   // ---------------------------------------------------------- the stage: canvas, layer bar, zoom controls, panel
   const stage = $('div', 'stage', s.el), cv = $('canvas', 'chart', stage);
@@ -53,7 +69,7 @@ export function mapScreen(o, kit) {
   const zbar = $('div', 'zoom', stage);
   const zIn = button(zbar, '+', 'btn small', () => zoomBy(1.6)), zOut = button(zbar, '\u2212', 'btn small', () => zoomBy(1 / 1.6));
   zIn.setAttribute('aria-label', 'Zoom in'); zOut.setAttribute('aria-label', 'Zoom out');
-  const recBtn = button(zbar, 'Center on me', 'btn small primary', recenter); recBtn.title = 'Show where you are (C)';
+  const recBtn = button(zbar, 'Center on me', 'btn small primary', recenter); recBtn.title = 'Show where you are (C)'; recBtn.disabled = !!viewing;
   button(zbar, 'Fit all', 'btn small', fitAll);
   const panel = $('div', 'panel-list', stage);
   const handle = button(panel, '', 'btn grip', () => { sheet = sheet === 'open' ? 'shut' : sheet === 'peek' ? 'open' : 'peek'; layout(); });
@@ -75,14 +91,14 @@ export function mapScreen(o, kit) {
   // ---------------------------------------------------------- rows: name, distance, level, actions; details live in the card
   const rows = new Map();
   const rel = q => me && q.y != null ? M.relation(zone, me, { layer: q.layer || M.layerOf(zone, q.y), y: q.y }) : 'same';
-  const relText = q => { if (q.remote) return 'Interplanetary passage'; const r = rel(q), L = multi && q.layer && q.layer !== me?.layer ? ` (${M.layerName(zone, q.layer)})` : '', dy = me && q.y != null ? Math.abs(Math.round(q.y - me.y)) : 0; return r === 'same' ? 'Your level' : `${r === 'above' ? 'Above' : 'Below'} you${dy >= 20 ? `, ${fmtDist(dy)}` : ''}${L}`; };
+  const relText = q => { if (q.remote) return 'Interplanetary passage'; if (viewing) return q.viewed ? 'Viewing this world' : 'Charted in this orbit'; const r = rel(q), L = multi && q.layer && q.layer !== me?.layer ? ` (${M.layerName(zone, q.layer)})` : '', dy = me && q.y != null ? Math.abs(Math.round(q.y - me.y)) : 0; return r === 'same' ? 'Your level' : `${r === 'above' ? 'Above' : 'Below'} you${dy >= 20 ? `, ${fmtDist(dy)}` : ''}${L}`; };
   const ordered = [...places].sort((a, b) => (a.kind === 'shop') - (b.kind === 'shop') || (a.dist ?? 0) - (b.dist ?? 0));
   for (const p of ordered) {
     const li = $('li', '', list); rows.set(p, li); li.dataset.kind = p.kind; if (p.layer) li.dataset.layer = p.layer;
-    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, p.remote ? 'Other orbit' : fmtDist(p.dist));
+    const h = $('div', 'ph', li); $('b', '', h, p.name); $('em', '', h, p.remote ? 'Other orbit' : viewing ? 'Charted' : fmtDist(p.dist));
     const r = rel(p); $('span', 'lvl ' + r, li, relText(p));
     const a = $('div', 'acts', li);
-    if (!p.remote) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
+    if (!p.remote && onWaypoint) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(p.id); });
     if (travelLabel && p.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(p.id); });
     li.addEventListener('focusin', e => {
       // Showing the card resizes the list. Keep pointer targets in place
@@ -111,7 +127,7 @@ export function mapScreen(o, kit) {
       const plan = route?.(q); legs = plan?.legs || [];
       if (plan?.steps?.length) { const ol = $('ol', 'route', card); for (const st of plan.steps) $('li', '', ol, st); }
       const a = $('div', 'acts', card);
-      if (rows.has(q)) { if (!q.remote) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(q.id); }); if (travelLabel && q.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(q.id); }); }
+      if (rows.has(q)) { if (!q.remote && onWaypoint) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypoint?.(q.id); }); if (travelLabel && q.travel !== false) button(a, travelLabel, 'btn small primary', () => { done(); onTravel?.(q.id); }); }
       else if (onWaypointAt && q.x != null) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypointAt({ x: q.x, y: q.y ?? 0, z: q.z, label: q.name || q.label }); });
       button(a, 'Clear', 'btn small', () => pick(null));
       if (!fromList) rows.get(q)?.scrollIntoView?.({ block: 'nearest' });
@@ -127,6 +143,8 @@ export function mapScreen(o, kit) {
     if (sel && rows.has(sel) && !shownPlace(sel)) pick(null);
     for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
     for (const id in lbtn) lbtn[id].setAttribute('aria-pressed', id === layer);
+    ptab.setAttribute('aria-pressed', showPlanets); prow.hidden = !showPlanets || !planets.length;
+    for (const p of planets) pbtn.get(p.id)?.setAttribute('aria-pressed', viewing ? viewing.id === p.id : !!p.here);
     if (fl.shops) list.prepend(...[...rows].filter(([p]) => p.kind === 'shop').map(([, li]) => li)); else for (const [p, li] of rows) if (p.kind === 'shop') list.append(li);
     tbox.hidden = !fl.shops || groups.length < 2; for (const g of groups) tbtn[g].setAttribute('aria-pressed', g === type);
     const n = [...rows.keys()].filter(shownPlace).length; resetSearch.hidden=!query; empty.hidden=!query||n!==0; handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${n})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
