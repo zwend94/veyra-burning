@@ -47,7 +47,7 @@ const startServer=()=>new Promise(ok=>{const s=http.createServer((req,res)=>{
    await page.evaluate(()=>window.__metricTime=1000);
    await page.waitForTimeout(2000);
    await page.evaluate(()=>window.__metricTime=61000);
-   if(enabled)await page.waitForFunction(()=>window.__metricTime===61000); 
+   if(enabled)await page.waitForFunction(()=>window.__metricTime===61000);
    await page.waitForTimeout(5000);
    assert.equal(posts.length,enabled?1:0,JSON.stringify({enabled,posts,errors:errs,mode:await page.evaluate(()=>VB.G.mode)}));
    if(enabled){

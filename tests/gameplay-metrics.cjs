@@ -34,12 +34,12 @@ const root=path.join(__dirname,'..'),src=n=>fs.readFileSync(path.join(root,'js',
   m.consent(false);assert.equal(m.active,false);m.begin(true,10);assert.equal(m.active,false);
   t=240000;m.frame(16,true);assert.equal(sends.length,2);
   let requests=[];
-  const env={VERCEL_ENV:'production',GAMEPLAY_METRICS_FORWARD:'1',GAMEPLAY_METRICS_FORWARD_URL:'https://test-example.up.railway.app/internal/gameplay-metrics',GAMEPLAY_METRICS_INGEST_TOKEN:'a'.repeat(40)};
+  const env={VERCEL_ENV:'production',GAMEPLAY_METRICS_FORWARD:'1',GAMEPLAY_METRICS_FORWARD_URL:'https://veyra-command-center-production.up.railway.app/internal/gameplay-metrics',GAMEPLAY_METRICS_INGEST_TOKEN:'a'.repeat(40)};
   const handler=createHandler({env,now:()=>0,forward:async(url,o)=>{requests.push({url,o});return{ok:true};}});
   const req={method:'POST',headers:{host:'veyra-burning.vercel.app',origin:METRICS_ORIGIN,'sec-fetch-site':'same-origin','content-type':'application/json','x-forwarded-for':'private-ip',cookie:'private','user-agent':'private'},body:p};
   const call=async(h,r)=>{const res={setHeader(n,v){assert.equal(n,'Cache-Control');assert.equal(v,'no-store');},end(){}};await h(r,res);return res.statusCode;};
   assert.equal(await call(createHandler({env:{},forward:()=>assert.fail('disabled forwarding')}),req),404);
-  for(const bad of ['http://test-example.up.railway.app/internal/gameplay-metrics','https://evil.example/internal/gameplay-metrics','https://test-example.up.railway.app/internal/gameplay-metrics?secret=1','https://a:b@test-example.up.railway.app/internal/gameplay-metrics','https://test-example.up.railway.app:443/internal/gameplay-metrics']){
+  for(const bad of ['https://different.up.railway.app/internal/gameplay-metrics','http://veyra-command-center-production.up.railway.app/internal/gameplay-metrics','https://evil.example/internal/gameplay-metrics','https://veyra-command-center-production.up.railway.app/internal/gameplay-metrics?secret=1','https://a:b@veyra-command-center-production.up.railway.app/internal/gameplay-metrics','https://veyra-command-center-production.up.railway.app:443/internal/gameplay-metrics']){
     assert.equal(await call(createHandler({env:{...env,GAMEPLAY_METRICS_FORWARD_URL:bad},forward:()=>assert.fail('bad forwarding')}),req),404);
   }
   assert.equal(await call(handler,{...req,headers:{...req.headers,host:'preview.example'}}),404);

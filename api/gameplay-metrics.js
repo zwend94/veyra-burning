@@ -3,11 +3,12 @@
 const MAX_PER_MINUTE=120, MAX_PER_HOUR=2400;
 const GAME_HOST='veyra-burning.vercel.app';
 const GAME_ORIGIN='https://'+GAME_HOST;
+const FORWARD_HOST='veyra-command-center-production.up.railway.app';
 const MAX_BYTES=4096;
 function target(value){
   try{
     const u=new URL(value);
-    return value===u.href && u.protocol==='https:' && /^[a-z0-9][a-z0-9-]*\.up\.railway\.app$/.test(u.hostname) &&
+    return value===u.href && u.protocol==='https:' && u.hostname===FORWARD_HOST &&
       u.pathname==='/internal/gameplay-metrics' && !u.username&&!u.password&&!u.port&&!u.search&&!u.hash?u.href:null;
   }catch{return null;}
 }
