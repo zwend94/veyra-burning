@@ -43,10 +43,11 @@ const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a)
 
 export function roadDist(x, z) {
   let best = 1e9;
-  for (const road of ROADS) for (let i = 1; i < road.length; i++) {
+  for (const road of ROADS) { if(GREEN_ROADS.includes(road)&&(x<1330||x>2000||z<250||z>665))continue;
+   for (let i = 1; i < road.length; i++) {
     const [ax, az] = road[i - 1], dx = road[i][0] - ax, dz = road[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     const d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (d < best) best = d;
-  }
+  }}
   return best;
 }
 // 0..1: how much dune sand (rather than hard pan) lies here
@@ -68,7 +69,7 @@ export function height(x, z) {
   let h = base + ridge * 6.2 * sandiness(x, z) * (1 - road) + (noise(x / 23, z / 23) - .5) * .5 * (1 - road);
   const vw = valley(x, z); if (vw > 0) h += (terrace(hill(x, z)) - h) * vw;
   for (const p of FLATS) { const w = sstep(p.r + p.fade, p.r, Math.hypot(x - p.x, z - p.z)); if (w > 0) h += (p.y - h) * w; }
-  if(x>1360&&z>280){const r=greenRoadGrade(x,z);h+=(r.height-h)*r.blend;}
+  if(x>1360&&x<2000&&z>280&&z<665){const r=greenRoadGrade(x,z);h+=(r.height-h)*r.blend;}
   const d = axisDist(x, z); if (d > EDGE - 60) h += sstep(EDGE - 60, EDGE + 320, d) * (46 + noise(x / 90, z / 90) * 40); // the basin wall
   return h;
 }

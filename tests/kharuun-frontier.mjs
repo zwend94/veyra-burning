@@ -94,7 +94,7 @@ for(const q of GREEN){
  const p=surfaceFor('kharuun').regions().find(p=>p.id===q.id);assert.ok(p&&p.pads[0].y===q.y);
  for(const k of ['pad','spawn','contact','record','market','home','secret']){const {x,z}=q[k],y=height(x,z),r=k==='pad'?8:.4;assert.ok(axisDist(x,z)<EDGE-60);assert.ok(Math.abs(y-q.y)<.5,k+' uneven '+q.id);assert.ok(!greenBoxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+1.6&&b.y1>y+.12),'green obstacle '+q.id+' '+k);}
 }
-builtGreen.update(V3(1640,20,545));assert.equal(builtGreen.groups.filter(q=>q.fixed.visible).length,2);
+builtGreen.update(V3(1640,20,545));assert.equal(builtGreen.groups.filter(q=>q.fixed.visible).length,1);assert.ok(builtGreen.groups.every(q=>q.fixed.visible!==q.silhouette.visible));
 builtGreen.update(V3(0,900,0));assert.ok(builtGreen.groups.every(q=>q.silhouette.visible&&!q.fixed.visible));
 const floorGreen=W.setFloor('kharuun',height),boxGreen=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of greenBoxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
 for(const road of GREEN_ROADS)for(const route of [road,[...road].reverse()]){
