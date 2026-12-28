@@ -11,7 +11,7 @@ run(async p=>{
   });
   const walk=async(point,re='')=>p.evaluate(async([point,re])=>{
     const {zenithPoint}=await import('/js/zenith.js'),{boundedGroundPath}=await import('/js/surface-path.js'),{groundAt,solid}=await import('/js/world.js');
-    const at=zenithPoint(point),c=VB.caps.zenith.pos,start=VB.P.pos.clone().sub(c),end=at.clone().sub(c),y=at.y;
+    const c=VB.caps.zenith.pos,at=Array.isArray(point)?c.clone().add(c.clone().set(...point)):zenithPoint(point),start=VB.P.pos.clone().sub(c),end=at.clone().sub(c),y=at.y;
     const clear=(x,z)=>Math.abs(x)<43&&z>-85&&z<16&&groundAt(c.x+x,y+.5,c.z+z,.1)===y&&!solid(c.x+x,y+1,c.z+z,.45,.8).length;
     const route=boundedGroundPath([start.x,start.z],[end.x,end.z],{clear,center:[0,-36],step:2,extent:90});if(!route)return false;
     const q=await PILOT;
@@ -47,6 +47,11 @@ run(async p=>{
   await attraction('pavilion-suite-gallery','Browse Jade Salon','Jade Salon');await press('[data-k="close"]');
   await lift('crown','grand','The Grand Concourse');
   await attraction('pavilion-grand-reflex','Holographic reflex arena','Zenith entertainment lounge','targets');await press('[data-k="close"]');
+  const exhibit=await p.evaluate(async()=>{const {EXHIBITS,exhibitApproach}=await import('/js/zenith-exhibits.js'),e=EXHIBITS.find(e=>e.id==='listener-hall');return {title:e.title,point:exhibitApproach(e)};});
+  const before=await p.evaluate(()=>JSON.stringify([VB.G.flags.hush,VB.G.credits]));
+  p.ok(await walk(exhibit.point,'Inspect '+exhibit.title),'walked to actual Listener collection');await act();
+  const dialog=p.getByRole('dialog',{name:exhibit.title,exact:true});await dialog.waitFor({timeout:5000});await dialog.getByText('Registered identifier: listener-hall',{exact:true}).waitFor({timeout:5000});
+  p.ok(await p.evaluate(s=>s===JSON.stringify([VB.G.flags.hush,VB.G.credits]),before),'educational exhibit has no Hush or credit shortcut');await p.shot('zenith-listener-exhibit-'+(phone?'phone':'desktop'));await press('[data-k="close"]');
   await lift('grand','exchange','The Exchange');
   await attraction('pavilion-flight-bench','Flight trainer','Zenith entertainment lounge','flight');await press('[data-k="close"]');
 },{w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});

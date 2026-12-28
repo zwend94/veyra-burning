@@ -40,6 +40,9 @@ export const EXHIBITS=Object.freeze(rows.map(([id,title,side,z,scale,cx,cz,loY,y
   const x=side*38,rot=-side*Math.PI/2;
   return Object.freeze({id,title,side,x,y,z,at:[x-cz*Math.sin(rot)*scale-cx*Math.cos(rot)*scale,y+.85-loY*scale,z-cz*Math.cos(rot)*scale+cx*Math.sin(rot)*scale],scale,rot});
 }));
+// The same measured approach is used for gallery interaction and asset
+// stream selection. Public displays remain purely educational.
+export const exhibitApproach=e=>[e.side*34,e.y,e.z];
 export function nearestExhibit(p){
   let nearest=null,best=7;
   EXHIBITS.forEach((m,i)=>{if(Math.abs(p.y-m.y)>2)return;const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best){best=d;nearest={m,i};}});

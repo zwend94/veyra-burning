@@ -73,9 +73,10 @@ import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
+import { EXHIBITS, exhibitApproach } from './zenith-exhibits.js';
 import { ZENITH_PAVILIONS, ZENITH_HOSTS, zenithHostDestinations } from './zenith-pavilions.js';
 import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint, HUB_EXPRESS_TARGETS, hubExpressDestination } from './zenith-hub.js';
-import { openZenithGames, openZenithDirectory, openZenithCoverage } from './zenith-ui.js';
+import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -609,6 +610,7 @@ function initZenith() {
   handle(zenithPoint('fitting'),'Ship fitting, paint and shipyard',()=>G.api.hangar('paint'));
   handle(zenithPoint('atelier').clone().add(V3(-7,0,0)),'Wardrobe and character equipment',()=>openChar({tab:'gear'}));
   handle(zenithPoint('market4').clone().add(V3(-12,0,0)),'Vehicle ownership and respray registry',()=>G.api.hangar('garage'));
+  for(const e of EXHIBITS)handle(hub.cap.pos.clone().add(V3(...exhibitApproach(e))),'Inspect '+e.title,()=>{if(G.zone==='space'&&G.mode==='foot'&&placeAt(P.pos)?.id===ZENITH_ID)openZenithExhibit(e);});
   for(const shop of ZENITH_ALL_SHOPS)handle(zenithPoint(shop.point),'Browse '+shop.name,()=>G.api.shop(shop.id));
   handle(zenithPoint('games'),'Circuit Garden and Twin Dials',()=>openZenithGames());
   handle(zenithPoint('undertow'),'Play Undertow with the steward',()=>G.api.cards('zenith_steward',{name:'Zenith steward',skill:1}));
@@ -818,7 +820,7 @@ function hud(dt) {
   for (const m of prologue.active ? [] : [...postMarkers(), ...homeMarkers(), ...workMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) {
     const local=pl?.id===ZENITH_ID&&G.mode==='foot'&&zenithContains(G.waypoint.pos);
-    const route=local&&hubRoutePoint(P.pos.y-pl.cap.pos.y,G.waypoint.pos.y-pl.cap.pos.y);
+    const route=local&&hubRoutePoint(P.pos.y-pl.cap.pos.y,G.waypoint.pos.y-pl.cap.pos.y,P.pos.clone().sub(pl.cap.pos).toArray());
     if(route)mk(zenithPoint(route.point),route.label,'way');
     else if(G.waypoint.pos.distanceTo(P.pos)<(local?3:150))G.waypoint=null;
     else mk(G.waypoint.pos,G.waypoint.label,'way');

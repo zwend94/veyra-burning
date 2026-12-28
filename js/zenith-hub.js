@@ -5,11 +5,11 @@ import { ZENITH_DECK_STYLE } from './zenith-visuals.js';
 // No gameplay simulation is copied; every live station invokes an existing API.
 // The five bands are local to the single registered Zenith orbital facility.
 export const HUB_DISTRICTS=Object.freeze([
-  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
-  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Public contracts, affiliations and the galactic journal.'},
-  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
-  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Leisure, simulators, private berth and Crown Suite.'},
-  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Public observation gallery and extensible integration desks.'},
+  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Copper and amber market halls, real provisions, fabrication, loadout and safe practice.'},
+  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Electric arcade and entertainment rooms, public contracts, affiliations and journal.'},
+  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Silver technology concourse, eleven inward-facing merchants and workshop destinations, flight and real hangar access.'},
+  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Jade and ivory residential salons, luxury goods, leisure, private berth and Crown Suite.'},
+  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Royal-blue observation gallery, expedition contracts, cultural displays and extensible integration desks.'},
 ]);
 const district=id=>HUB_DISTRICTS.find(d=>d.id===id);
 export const HUB_DESKS=Object.freeze([
@@ -55,8 +55,12 @@ export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point
   return bank==='front'&&to!=='hangar'?HUB_POINTS['hub-'+to+'-front']||null:HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
 }
 export const hubDistrictAt=y=>HUB_DISTRICTS.find(d=>Math.abs(d.y-y)<5)||null;
-export function hubRoutePoint(fromY,toY){
+export function hubRoutePoint(fromY,toY,local=null){
   const a=hubDistrictAt(fromY),b=hubDistrictAt(toY);if(!a||!b||a===b)return null;
+  if(Array.isArray(local)&&local.length===3&&local.every(Number.isFinite)){
+    const bank=['front','directory'].map(suffix=>{const point='hub-'+a.id+'-'+suffix,p=HUB_POINTS[point];return {point,dist:Math.hypot(local[0]-p[0],local[2]-p[2])};}).sort((a,b)=>a.dist-b.dist)[0];
+    return {point:bank.point,label:'Express lift: '+b.name};
+  }
   const from='hub-'+a.id+(b.y>a.y?'-up':'-down'),link=HUB_LIFTS.find(l=>l.from===from);
   return link?{point:from,label:link.label}:null;
 }
@@ -98,7 +102,7 @@ export function hubGeometry(box,glow,glass){
     }
   }
 }
-export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-12,-50],[12,-50],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
+export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-14,-50],[14,-50],[-14,-46],[14,-46],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
 export const hubLamps=()=>HUB_DISTRICTS.flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.id==='meridian'?0x429dff:d.id==='crown'?0xffefd2:d.id==='grand'?0xe6e5ed:d.color]]);
 // Registry for production mechanics: live means an actual existing production
 // entry point; fixture is explicit-state practice only; external means location,
@@ -130,6 +134,8 @@ export const HUB_COVERAGE=Object.freeze([
   live('arcade-reflex','zenith-sim.js / zenith-sim-ui.js','crown','zenith.mjs'),
   live('save-and-recovery','saves.js / main.js','exchange','saves.mjs, zenith.mjs','existing Format-2 station ID'),
   live('photo-mode','photo.js / main.js','grand','photo.cjs','normal pause menu'),
+  live('public-exhibit-interpretation','zenith-exhibits.js / zenith-ui.js / asset-library.js','grand','zenith.mjs, zenith-pavilions.cjs','physical public model; no story unlock'),
+  external('nine-hole-minigolf','mini-golf.js / mini-golf-ui.js','meridian','Braxton and first-win reward belong to the Footings; use the native course','mini-golf.mjs'),
   live('asset-streaming','asset-library.js / zenith-commercial.js','exchange','zenith.mjs, asset-library.mjs'),
   fixture('fixture-commerce-and-progression','zenith-sandbox.js / inventory.js / rpg.js','undercurrent','zenith.mjs'),
   fixture('fixture-companions-and-affiliations','zenith-sandbox.js / relations.js / factions.js','undercurrent','zenith.mjs'),

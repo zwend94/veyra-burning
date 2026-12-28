@@ -87,6 +87,7 @@ const {HUB_DISTRICTS,HUB_DESKS,HUB_LIFTS,HUB_POINTS,HUB_COVERAGE,hubLiftAllowed,
 assert.equal(HUB_DISTRICTS.length,5);assert.equal(HUB_LIFTS.length,8);
 for(const a of HUB_DISTRICTS)for(const b of HUB_DISTRICTS){
   assert.equal(hubDistrictAt(a.y+1.1),a);let here=a,y=a.y+1.1,legs=0;
+  if(a!==b){assert.equal(hubRoutePoint(a.y+1.1,b.y,[15,a.y+1.1,10]).point,'hub-'+a.id+'-front');assert.equal(hubRoutePoint(a.y+1.1,b.y,[12,a.y+1.1,-72]).point,'hub-'+a.id+'-directory');}
   while(here!==b){const r=hubRoutePoint(y,b.y),l=HUB_LIFTS.find(q=>q.from===r?.point);assert.ok(l);y=HUB_POINTS[l.to][1];here=hubDistrictAt(y);assert.ok(++legs<=4);}
   assert.equal(hubRoutePoint(y,b.y),null);
 }
@@ -195,10 +196,21 @@ const dresser=createCommercialDressing(visualRoot,async id=>{const l=await lib.g
 // Await actual model attachment instead of assuming 40ms of CPU/IO time.
 const settle=async(check)=>{const end=Date.now()+2500;while(!check()&&Date.now()<end)await new Promise(r=>setTimeout(r,10));assert.ok(check(),"Zenith model attachment/disposal did not settle");};
 const ids=new Set(manifest.map(a=>a.id));
-const {EXHIBITS,nearestExhibit}=await import('../js/zenith-exhibits.js');
+const {EXHIBITS,nearestExhibit,exhibitApproach}=await import('../js/zenith-exhibits.js');
 for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console']){const m=COMMERCIAL_MODELS.find(m=>m.preferred===id);assert.ok(m&&m.preferredAt[1]===m.at[1]&&m.preferredScale<=.6);}
 for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
   dresser.update(pt,true);const expected=commercialModelSlots(pt).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
+}
+// New pavilion leases should be selected on the occupied floor, not on
+// an identical XZ coordinate one deck above. Every reused model fits the
+// authored counter envelope and is actually decoded by the shared loader.
+for(const a of ZENITH_PAVILIONS){
+ const p=V3(...PAVILION_POINTS['pavilion-'+a.id]),slots=commercialModelSlots(p);
+ assert.ok(slots.every(({m})=>Math.abs(m.at?.[1]-p.y)<6),'on-floor dressing');
+ const model=COMMERCIAL_MODELS.find(m=>m.at[0]===p.x&&m.at[1]===p.y+1.42&&m.at[2]===p.z-2.25);
+ assert.ok(model&&slots.some(({m})=>m===model),'near pavilion yields its real model');
+ const meta=manifest.find(m=>m.id===model.preferred);assert.ok(meta&&meta.dimensionsM[0]*model.preferredScale<=5.4&&meta.dimensionsM[2]*model.preferredScale<=1.95);
+ dresser.update(p,true);await settle(()=>visualRoot.children.length===slots.filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length);assert.ok(dresser.count()<=4&&drawBudget<=12);
 }
 // One licensed retail asset renders every existing bay with at most three
 // draw calls. Validate actual instance transforms, lease limits and teardown.
@@ -214,7 +226,7 @@ for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-consol
 assert.equal(EXHIBITS.length,33);
 assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,33);
 for(const e of EXHIBITS){
-  const approach=V3(e.side*34,e.y,e.z);
+  const approach=V3(...exhibitApproach(e));
   assert.equal(nearestExhibit(approach).m,e);
   assert.equal(nearestExhibit(V3(approach.x,12,approach.z)),null);
   assert.ok(ids.has(e.id));

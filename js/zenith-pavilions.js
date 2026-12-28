@@ -41,7 +41,7 @@ const palettes={
  crown:[0x496f58,0xe3debd,0xb5ead0],
  grand:[0x2b4272,0xdde3ed,0xd54a58]
 };
-// Five genuine open-entry rooms, with the attraction inside rather than on
+// Ten genuine open-entry rooms in both wings, with the attraction inside rather than on
 // an exterior bridge. Their side walls separate public circulation, the
 // rear wall encloses the staff side, and the open front is never blocked.
 export const ZENITH_ROOMS=Object.freeze([
@@ -49,22 +49,34 @@ export const ZENITH_ROOMS=Object.freeze([
   {pavilion:'arcade-table',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'stage'},
   {pavilion:'drive-bench',left:11.5,right:20.5,back:-31.4,front:-22.8,roof:'duct'},
   {pavilion:'crown-garden',left:-20.2,right:-9.1,back:-38.2,front:-29.8,roof:'garden'},
-  {pavilion:'grand-atlas',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'ceremonial'}
+  {pavilion:'grand-atlas',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'ceremonial'},
+  {pavilion:'trade-clerk',left:-20.2,right:-11.4,back:-57.3,front:-48.8,roof:'awning'},
+  {pavilion:'garden-table',left:-20.2,right:-11.4,back:-57.3,front:-48.8,roof:'stage'},
+  {pavilion:'fleet-bench',left:-20.5,right:-11.5,back:-16.5,front:-8.8,roof:'duct'},
+  {pavilion:'crown-codex',left:9.1,right:20.2,back:-38.2,front:-29.8,roof:'garden'},
+  {pavilion:'grand-contracts',left:-20.2,right:-11.4,back:-57.3,front:-48.8,roof:'ceremonial'}
 ]);
 function publicRooms(k,box,glow){
   for(const room of ZENITH_ROOMS){
     const p=ZENITH_PAVILIONS.find(a=>a.id===room.pavilion),y=floors[p.deck],[base,trim,light]=palettes[p.deck];
     const {left,right,back,front}=room,x=(left+right)/2,z=(back+front)/2,w=right-left,d=front-back;
-    // Real half-height side walls + full rear, room-sized open doorway.
-    for(const sx of [left,right])box(sx,y+1.35,z,.28,2.7,d,base);
-    box(x,y+1.8,back,w,3.6,.32,base);
-    box(x,y+3.95,front,w,.45,.45,trim);
-    glow(x,y+3.7,front+.25,w-.6,.10,.05,light);
-    if(room.roof==='awning')k.wedge(x,y+4.4,z,w+.35,1.0,d,.95,.45,trim,{flat:true});
-    else if(room.roof==='stage')k.taper(x,y+4.4,z,w+.2,.95,d,.68,.85,trim,{flat:true});
-    else if(room.roof==='duct')k.wedge(x,y+4.2,z,w+.35,.55,d,.7,.5,trim,{flat:true});
-    else if(room.roof==='garden')k.taper(x,y+4.4,z,w+.3,1,d,.70,.70,trim,{flat:true});
-    else k.taper(x,y+4.4,z,w+.3,.95,d,.82,.55,trim,{flat:true});
+    // Purpose-specific volumes, not the same hall with a changed tint:
+    // copper vendor stalls are low, arcade dividers open over waist height,
+    // workshops enclosed, garden salons are planter-height and the Grand
+    // rooms rise to a much taller ceremonial cornice.
+    const design={awning:[1.8,3.5,3.7],stage:[1.15,4,4.3],duct:[3.12,3.9,4.15],garden:[.94,2.8,3.6],ceremonial:[4.5,5.7,5.95]}[room.roof];
+    const [sideHeight,backHeight,header]=design;
+    for(const sx of [left,right])box(sx,y+sideHeight/2,z,room.roof==='garden'?.48:.28,sideHeight,d,room.roof==='garden'?0x729576:base);
+    box(x,y+backHeight/2,back,w,backHeight,.32,base);
+    box(x,y+header,front,w,room.roof==='ceremonial'?.82:.45,.45,trim);
+    if(room.roof==='stage'||room.roof==='ceremonial'){
+       for(const dx of [-1,1])glow(x+dx*(w/2-.22),y+header-.55,front+.25,.1,1.05,.05,light);
+    }else glow(x,y+header-.25,front+.25,w-.6,.10,.05,light);
+    if(room.roof==='awning')k.wedge(x,y+4.2,z,w+.65,1.0,d,.95,.45,trim,{flat:true});
+    else if(room.roof==='stage')k.taper(x,y+4.85,z,w+.5,.95,d,.52,.85,trim,{flat:true});
+    else if(room.roof==='duct')k.wedge(x,y+4.55,z,w+.35,.55,d,.7,.5,trim,{flat:true});
+    else if(room.roof==='garden')k.taper(x,y+4.2,z,w+.8,.65,d,.55,.55,trim,{flat:true});
+    else k.taper(x,y+6.45,z,w+.8,1.25,d,.92,.72,trim,{flat:true});
   }
 }
 // Each island's floor is public: its physical countertop/back wall is
@@ -81,6 +93,12 @@ export function pavilionGeometry(k,box,glow){
     box(x,y+.65,z-2.25,5.2,1.3,1.8,base);
     k.box(x,y+1.36,z-2.25,5.4,.12,1.95,trim,o);
     glow(x,y+1.42,z-1.29,4,.07,.06,light);
+    if(ZENITH_ROOMS.some(room=>room.pavilion===p.id)){
+      // Its actual room already supplies the roof/portal and collision.
+      // Retain a low decorative raised console case atop the counter.
+      k.taper(x,y+1.66,z-2.4,2.2,.48,.75,.72,.64,deck==='crown'?0x6d9767:trim,o);
+      continue;
+    }
     if(deck==='undercurrent'){
       // Copper market awnings on iron side posts; amber goods and fabric.
       k.wedge(x,y+4.4,z-.8,7,1.5,4.8,.95,.35,trim,o);
