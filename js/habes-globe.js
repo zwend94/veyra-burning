@@ -55,3 +55,15 @@ void main(){vec3 n=normalize(vN);float lat=n.y;
  g.add(body,halo,moons);g.userData.dispose=()=>{body.geometry.dispose();halo.geometry.dispose();surf.dispose();air.dispose();moonGeo.dispose();moonMat.dispose();moons=null;};
  return g;
 }
+
+// The same banded purple world for every other orbit's sky (the shared
+// celestial view paints a map from this). Returns night light, here none.
+export function paintHabesGiant(x,y,z,c){
+ const lon=Math.atan2(z,x),warp=.35*(.5+.5*Math.sin(lon*3+y*7)*Math.cos(lon*1.3-y*4));
+ const bands=Math.sin((y+warp*.25)*15)*.5+.5,polar=Math.min(1,Math.max(0,(Math.abs(y)-.2)/.7));
+ const mid=[.27,.11,.6],deep=[.12,.04,.32],pale=[.5,.33,.84],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ let col=mix(mid,deep,polar*.7);col=mix(col,mix(deep,pale,bands),.32);
+ const sd=Math.hypot(x-.55,(y+.32)*1.7,z-.77);if(sd<.22)col=mix(col,[.07,.03,.18],Math.min(1,(.22-sd)/.14)*.85);
+ c.setRGB(col[0],col[1],col[2]);return 0;
+}
+paintHabesGiant.orbitalArt=Object.freeze({width:384,rimPower:2.6,airDepth:.85,rimStrength:.82});
