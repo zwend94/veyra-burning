@@ -93,3 +93,13 @@ Prologue (step 5, not started): when separately in scope, test the complete open
 [Audit coverage and outstanding checks](INDEPENDENT_AUDIT_FINDINGS.md)
 
 For hosted testing, follow the [tool-specific environment and main synchronization protocol](archive/QA_REPORT_2026-12-27_pre-consolidation.md#hosted-development-test-protocol).
+
+## Owner acceptance policy (2026-12-27, 16:44 CST)
+
+| Evidence | Release disposition |
+|---|---|
+| Deterministic, mission/persistence/navigation, input, actual frame/clock/render progression, crash/uncaught errors and strict memory/resource budgets | **Mandatory**, no ceiling or baseline changes. Slow software still must demonstrate real functional advancement; missing, stopped or invalid functional results remain outstanding/blocking as appropriate. |
+| Original `tests/live.cjs` raw wall-clock/windowed FPS and frame-time under confirmed SwiftShader | **Diagnostic**, original tests and all failed results retained. Run intentionally, not on every unrelated PR. Never relabel a defect or hardware failure as a software limitation. |
+| Accelerated desktop/mobile natural gameplay, responsive camera/input, travel, combat, station use, sustained stability/performance | Separate actual acceptance on the relevant exact build. Owner reports smooth physical play of the production build; this is positive manual evidence of that build only. An unverified candidate must not be called hardware-accepted; provide a playable exact preview when required. |
+
+Software CI mandatory suite: `node tests/suite.cjs --tier=3 --software-release --json`. It excludes only the unchanged original absolute-rate diagnostic jobs and adds real-rAF functional tests that hold genuine desktop/touch input across sufficient **actual simulation time**, check movement and readable changing frames, pause/resume, context and errors. No synthetic frame advance and a finite dead-loop deadline. Default Tier 3 and explicit `node tests/suite.cjs --tier=2 live-desktop live-phone --json` retain original diagnostics; use the default Tier 3/real-device process for accelerated acceptance. The software-release flag cannot accept baselines. GitHub required check remains Integration validation; optional Software rendering diagnostics is a separate non-required check. No automatic FPS pass or hardware claim.

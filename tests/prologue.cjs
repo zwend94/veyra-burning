@@ -105,7 +105,10 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
 
     // A named negative-control fixture hits the ship; retry is the real UI button.
     await p.evaluate(() => VB.P.hit(9999));
+    await btn('Get back up').waitFor({timeout:15000});
+    await p.waitForTimeout(220); // real screen click-through guard, never bypass it
     await click(btn('Get back up'));
+    assert.equal(await p.evaluate(()=>VB.P.alive),true,'actual retry revives the pilot');
     assert.equal(await stage(), 'battle');
     assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 1);
     assert.equal((await local()).credits, 250);

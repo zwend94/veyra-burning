@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — independent fixes integrated (production pending)
+
+- #125 (`e88e89c`): authoritative documentation and preserved historical evidence.
+- #124 (`7d4e8ea`): player-controlled Kharuun tutorial descent/landing, reliable unique enemy HUD indicators.
+- #126 (`e2c1df7`): compact mobile notification/feed, credits and objective/telemetry separation.
+- Actual scoped checks passed. Vercel quota still blocks production; see [current QA](QA_REPORT.md).
+
+
 ## 2026-12-27: later integrated release-stamp and fixture corrections
 
 - #110 exact Sentry release/environment config and #117 activation evidence documentation; production activation staged, not verified deployed. #113 Marsh opening-choice fixture/canonical display name is latest observed main `586a4cf`. Verified READY production remains `57ea0f4`; do not conflate merges and deployment.
