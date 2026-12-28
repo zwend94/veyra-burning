@@ -37,8 +37,9 @@ for (const [k, d] of [['witness', T.ARRIVALS.witness], ['route', T.ARRIVALS.rout
 for (const [k, , , list] of T.TABLE.clauses) assert.deepEqual(values(list), C.PICKS[k], k);
 for (const w of C.WORLDS) assert.ok(T.TABLE.seats[w] && T.TABLE.yes[w] && T.TABLE.no[w]);
 for (const r of C.RESOLUTIONS) assert.equal(T.LANE.endings[r].length, 3); for (const k of C.KINDS) assert.ok(T.TITLE[k].length === 3 && T.LOG[k]);
-// No explanation of the Hush and no franchise words anywhere in the script
-assert.ok(!/the hush (is|was|means)|hyperspace|jedi|droid|the force/i.test(JSON.stringify(T)));
+// No explanation of the Hush and no franchise words, except the two orders the owner allowed, and those only from the two travellers at Zenith
+const franchise = /the hush (is|was|means)|hyperspace|lightsab|droid|the force|jedi|\bsith\b/i, home = structuredClone({ ...T }); home.TABLE.visitors = [];
+assert.ok(!franchise.test(JSON.stringify(home))); assert.ok(!/the hush|hyperspace|lightsab|droid|the force/i.test(JSON.stringify(T.TABLE.visitors)));
 
 // Format 2: optional, survives a round trip, a damaged table is dropped and nothing else is touched
 const save = flags => upgrade(JSON.parse(JSON.stringify(stow({ v: 2, story: 3, credits: 5, flags }))), { kestrel: 1 }).flags;
@@ -53,3 +54,30 @@ for (const [k, l] of Object.entries(T.LETTERS)) assert.deepEqual(Object.keys(l).
   const old = { convergence: { v: 1, heard: true, done: ['cv_arrivals'], picks: {}, aside: { cv_kharuun: 'x', cv_lane: -1, other: 2 } } }; assert.ok(!C.lead(old) && !C.guides(old), 'a player already part way in is not led'); assert.equal(C.readConvergence(old).aside, undefined);
 }
 console.log('ok convergence: leads new players only, locks nothing, and every decision has its letter');
+{ // The conversations. A page is [who, line, reply, when]; find every list of them, wherever it is
+  const plainObj = v => v && typeof v === 'object' && !Array.isArray(v), text = v => typeof v === 'string' && v.trim();
+  const page = p => Array.isArray(p) && (p.length === 3 || (p.length === 4 && plainObj(p[3]))) && text(p[0]) && text(p[1]) && (text(p[2]) || (Array.isArray(p[2]) && p[2].every(r => Array.isArray(r) && r.every(text))));
+  const talks = [], lists = [], walk = (v, at) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v) && v.length && v.every(page)) return talks.push([at, v]);
+    if (Array.isArray(v) && v.length && v.every(l => Array.isArray(l) && l.length <= 2 && text(l[0]) && (l.length === 1 || plainObj(l[1])))) return lists.push([at, v]); for (const [k, x] of Object.entries(v)) walk(x, at + '.' + k); };
+  for (const [k, v] of Object.entries(T)) if (typeof v === 'object') walk(v, k);
+  assert.ok(talks.length > 40, `${talks.length} conversations found`);
+  const KNOWN = { ...C.PICKS, done: C.KINDS, signs: C.WORLDS, ending: C.RESOLUTIONS, hush: [true, false] };
+  const check = (when, at) => { for (const [k, v] of Object.entries(when)) { if (k === 'not') { check(v, at); continue; } assert.ok(KNOWN[k], `${at}: nothing records ${k}`); for (const x of [].concat(v)) assert.ok(KNOWN[k].includes(x), `${at}: ${k} is never ${x}`); } };
+  // the chapters a conversation can count on, so nobody mentions an answer that has not been given yet
+  const EARLIER = { ARRIVALS: ['witness'], KHARUUN: ['witness', 'route'], ELYNDRA: ['witness', 'route', 'kharuun'], CHANDRA: ['witness', 'route', 'kharuun'], HABES: ['witness', 'route', 'kharuun'], MARGIN: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow'], TABLE: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow', 'rescue'] };
+  let branches = 0; const states = [];
+  (function all(i, p) { if (i === keys.length) return states.push({ picks: p, done: C.KINDS, resolution: 'open', hush: states.length % 2 > 0 }); for (const v of C.PICKS[keys[i]]) all(i + 1, { ...p, [keys[i]]: v }); })(0, {});
+  for (const [at, list] of talks) {
+    const met = new Set();
+    for (const [, line, reply, when] of list) {
+      if (when) { check(when, at); const e = EARLIER[at.split('.')[0]]; if (e && !/sohlYes/.test(at)) for (const k of Object.keys(when)) if (C.PICKS[k]) assert.ok(e.includes(k), `${at} speaks of ${k} too early`); }
+      if (Array.isArray(reply)) { branches += reply.length; assert.equal(new Set(reply.map(r => r[0])).size, reply.length, `${at}: the same words twice`); assert.ok(reply.length <= 4 && !reply.some(r => /^(leave|later|not yet|adjourn|reopen|goodbye)/i.test(r[0])), `${at}: ${line.slice(0, 40)}`);
+        const heard = reply.map(r => r[1]).filter(Boolean); assert.equal(new Set(heard).size, heard.length, `${at}: two replies, one answer`); }
+    }
+    for (const s of states) { const open = list.filter(p => C.fits(p[3], s)); assert.ok(open.length, `${at}: nothing to say`); open.forEach(p => met.add(p)); }
+    for (const p of list) assert.ok(met.has(p) || p[3].done || /not/.test(Object.keys(p[3])), `${at}: never heard: ${p[1].slice(0, 50)}`);
+  }
+  for (const [at, list] of lists) if (/yes|no|roll|AFTER/.test(at)) assert.ok(C.said(list, states[0]) && !list.at(-1)[1], `${at} needs a last line that is always true`);
+  assert.equal(C.said('x', {}), 'x'); assert.equal(C.said([['a', { witness: 'public' }], ['b']], { picks: {} }), 'b');
+  console.log(`ok convergence: ${talks.length} conversations, ${branches} player replies in branches, every conditional line valid and reachable`);
+}

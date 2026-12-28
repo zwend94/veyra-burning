@@ -13,7 +13,7 @@ Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, 
 - Asset files only in `assets/`, [credits](assets/CREDITS.md), registry, original/licensed provenance and bounded leases. Each new production asset needs meaningful native use or a bounded Zenith exhibit or documented exception; [asset placement ledger](docs/ASSET_UTILIZATION.md).
 - Every gameplay PR assesses [Zenith coverage](docs/ZENITH_EXCHANGE.md#permanent-gameplay-integration-hub): live shared API, isolated explicit-state fixture, or reasoned native/canon exception. No sandbox writes to normal saves, progression or economy.
 - Read the [master sequence](ROADMAP.md#master-development-sequence) and relevant detailed requirements. Five planets are approved; milestones 10A–C may proceed in parallel, The Convergence is the first campaign after the tutorial ([contract](docs/CONVERGENCE.md)).
-- No unasked extras, console logging, unapproved purchases or franchise imitation. Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
+- No unasked extras, console logging, unapproved purchases or franchise imitation (one narrow owner exception: `CONTRACT.md`). Commit/push small independently verified checkpoints; maintain compact task handoff, actual commands/results and next action.
 
 ## Delegation
 
