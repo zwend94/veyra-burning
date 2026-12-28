@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
 import {decodeLibraryGLB} from '../js/asset-library.js';
+import {decodeHeroGLB} from '../js/hero-model.js';
 import {collection} from './asset-registry.mjs';
 
 const modelUses={
@@ -67,6 +68,20 @@ for(const [id,row] of Object.entries(added)){
     optimization:row.optimization??'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
     status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'});
   a.dispose();
+}
+// The one skinned close-up character: its own loader (js/hero-model.js), outside
+// the rigid library profile and never listed by the workbench.
+{
+  const path='assets/characters/valech-hero.glb',h=readFileSync(path),m=decodeHeroGLB(h.buffer.slice(h.byteOffset,h.byteOffset+h.length));
+  assets.push({id:'valech-hero',path,format:'skinned-glb',title:'Commander Edrin Valech, close-up',family:'cast',facing:'+Z',
+    use:'Commander on the Measured Horizon bridge. Skinned; acting is procedural (js/hero-performance.js). valech-command is the fallback.',
+    creator:'Veyra Burning contributors; body base by the MakeHuman team',license:'Apache-2.0',
+    attribution:'Body base, morph targets and rig weights: MakeHuman, CC0 1.0 (no credit required). Garments, crests, colours and pose are original to Veyra Burning.',
+    source:'tools/build-valech-hero.mjs',sourceUrl:'https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data',
+    bytes:h.length,sha256:hash(h),triangles:m.triangles,draws:m.draws,bones:Object.keys(m.bones).length,animations:[],collision:{type:'none'},lod:'LOD0; valech-command is the fallback',
+    optimization:'Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, skin-only cobalt/slate PBR factor, no textures; loaded only for the opening and closing scenes.',
+    status:'mounted in opening and closing; blue skin rendered desktop/phone software WebGL, physical-device acceptance pending'});
+  m.dispose();
 }
 const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);
 assets.push({id:'relay-brushed-panels',path:texture,format:'webp',title:'Relay brushed panels',

@@ -235,6 +235,7 @@ Neighbouring districts differ by hue and value at noon, dusk and night. Violet s
 - **The hero** keeps the rust coat `#a63f27`, cream scarf `#d8c9a6` and pack, and is the warmest figure in any scene.
 - **Enemies:** troopers heavy-shouldered charcoal with violet lens line (never white armour); bulwark by its shield; marksman by long weapon and aim light; wisp by its hover glow.
 - **Crowd:** vary height, build, species, hat and load so that no two neighbours match.
+- **Valech:** visibly cool cobalt/slate-blue skin, warm amber irises, the original three sand-bone crests, understated slate coat and copper clasp. Preserve his original facial anatomy, crested silhouette and restrained civilian command styling; no franchise replica. Film lighting should make the blue readable on phone without recoloring his uniform or crest.
 
 ## 9. Ships and vehicles
 
