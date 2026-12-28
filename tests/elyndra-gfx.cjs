@@ -32,7 +32,7 @@ const V=[
    for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}if(G.zone!=='elyndra-orbit')throw Error('skip failed '+G.zone);
   });
   const out={};
-  for(const [name,kind,eye,look] of (process.argv.includes('village')?V.filter(q=>q[0].startsWith('village-')):process.argv.includes('geography')?V.filter(q=>q[0]==='descent'||q[0].startsWith('geo-')):process.argv.includes('cinder')?V.filter(q=>q[0]==='descent'||q[0].startsWith('cinder-')||q[0]==='volcanic-ridge'):V)){
+  for(const [name,kind,eye,look] of (process.argv.includes('village')?V.filter(q=>q[0]==='descent'||q[0].startsWith('village-')):process.argv.includes('geography')?V.filter(q=>q[0]==='descent'||q[0].startsWith('geo-')):process.argv.includes('cinder')?V.filter(q=>q[0]==='descent'||q[0].startsWith('cinder-')||q[0]==='volcanic-ridge'):V)){
    const ok=await p.evaluate(async([name,kind,eye,look])=>{
     const {G,cam,env,step}=VB,wait=ms=>new Promise(r=>setTimeout(r,ms));
     const {CENTER,groundHeight}=await import('/js/elyndra-data.js'),{surfaceFor}=await import('/js/universe.js'),planet=surfaceFor('elyndra'),V=cam.position.constructor;
