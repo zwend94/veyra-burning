@@ -69,7 +69,9 @@ require('./lib.cjs').run(async p=>{
     free();B.tap('KeyE');B.sim(.05);auto||=G.mode==='auto';
    }else{
     const target=new V(pad[0],targetY,pad[1]),d=ship.pos.distanceTo(target);
-    const thr=phase==='cruise'?Math.min(.48,Math.max(.18,d/1800)):Math.min(.23,Math.max(.045,d/390));
+    const thr=phase==='cruise'?Math.min(.48,Math.max(.18,d/1800)):Math.min(.23,Math.max(phone?.08:.045,d/390));
+    // Mobile lever deliberately snaps values below .06 to zero. The
+    // ordinary approach must command movement above that real detent.
     B.flyTo(target,thr);
    }
    min=Math.min(min,dist);
