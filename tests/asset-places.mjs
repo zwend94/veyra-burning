@@ -250,3 +250,18 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  }
  console.log('ok native quality switches, original collision, pose phase, distance/low eviction, failed and canceled upgrades, lifecycle');
 }
+
+// The actual Ashwater market stall's existing vendor (not a new interaction
+// or actor identity) gets distinct apparel/face variants on the same rig.
+{
+ const row=KHARUUN_PLACES.find(r=>r.id==='market-vendor');assert.ok(row);
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ let q=0;const view={x:row.at[0]+2,y:height(...row.at)+1.6,z:row.at[1]+1};
+ const native=placeAssets({parent,zone:'kharuun',rows:[row],ground:height,provide,quality:()=>q,acquire:qLibrary.get,manifest:qLibrary.listing});
+ const collider=()=>{const b=[];for(const f of providers)f(row.at[0],row.at[1],2,b);return b;};
+ const measure=()=>{let draws=0,triangles=0;const o=native.group.children[0];o.traverseVisible(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});return {id:o.userData.assetVariantId,draws,triangles,pose:o.getObjectByName('assetNode_1').position.toArray()};};
+ native.update(.1,view);await native.ready;native.update(.72,view);const initial=measure(),boxes=collider(),tiers=[initial];assert.equal(initial.id,row.id);assert.ok(boxes.length);
+ for(const tier of [1,2,0]){q=tier;native.update(0,view);await native.ready;const m=measure();assert.equal(m.id,row.id+(q===0?'':q===1?'-medium':'-high'));assert.equal(m.draws,initial.draws);assert.ok(m.pose.every((v,i)=>Math.abs(v-initial.pose[i])<1e-6));assert.deepEqual(collider(),boxes);assert.equal(native.group.children.length,1);tiers.push(m);}
+ assert.ok(tiers[0].triangles<tiers[1].triangles&&tiers[1].triangles<tiers[2].triangles&&tiers[3].triangles===tiers[0].triangles);
+ native.dispose();assert.equal(qLibrary.usage().bytes,0);assert.equal(providers.size,0);console.log('Actual Ashwater merchant native quality and unchanged pose/collision',JSON.stringify(tiers.map(t=>[t.id,t.draws,t.triangles])));
+}

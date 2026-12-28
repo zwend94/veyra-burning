@@ -5,6 +5,7 @@
 export const ASSET_QUALITY=Object.freeze({
   'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high'}),
   'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high'}),
+  'market-vendor':Object.freeze({range:12,medium:'market-vendor-medium',high:'market-vendor-high'}),
   'listener-gate':Object.freeze({range:48,medium:'listener-gate-medium',high:'listener-gate-high'}),
   'listener-hall':Object.freeze({range:34,medium:'listener-hall-medium',high:'listener-hall-high'}),
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),

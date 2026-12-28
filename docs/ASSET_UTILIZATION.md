@@ -148,6 +148,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-hab-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
 | `dockhand-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
 | `dockhand-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+| `market-vendor-medium` | Mounted | Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending. |
+| `market-vendor-high` | Mounted | Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending. |
 | `crooked-lantern-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
 | `crooked-lantern-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
 

@@ -463,6 +463,14 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
+  "market-vendor-medium": {
+    "status": "Mounted",
+    "locations": "Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending."
+  },
+  "market-vendor-high": {
+    "status": "Mounted",
+    "locations": "Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending."
+  },
   "listener-gate-medium": {
     "status": "Mounted",
     "locations": "Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical."

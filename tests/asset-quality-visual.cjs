@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const phone=process.argv.includes('phone'),baseline=process.argv.includes('--baseline'),tag=(baseline?'baseline-':'')+(phone?'phone':'desktop');
 const subject=process.argv.find(s=>s.startsWith('--single='))?.slice(9);
-const subjects=['kharuun-hab','dockhand','crooked-lantern','listener-gate','listener-hall','zenith-crown-spire'];
+const subjects=['kharuun-hab','dockhand','market-vendor','crooked-lantern','listener-gate','listener-hall','zenith-crown-spire'];
 if(!subject){
  const {spawnSync}=require('node:child_process');
  let bad=0;
@@ -82,9 +82,9 @@ require('./lib.cjs').run(async p=>{
      VB.spawnAt(place,zone);
      const rows=zone==='city'?(await import('/js/halden-sanctuary-plan.js')).SANCTUARY_MODELS:zone==='space'?(await import('/js/cinder-crew.js')).cinderCrewRows(G.places.find(p=>p.zone==='space'&&p.id==='cinder')):(await import('/js/khdressing.js')).KHARUUN_PLACES;
      const row=rows.find(r=>r.id===id),y=row.y??height(...row.at),target=V3(row.at[0],y,row.at[1]);
-     const offsets=id==='listener-gate'?[0,0,20]:id==='listener-hall'?[0,0,-7]:id==='kharuun-hab'?[9,0,6]:id==='dockhand'?[3,0,-1.2]:[8,0,7];
-     const eye=target.clone().add(V3(offsets[0],zone==='city'?1.85:id==='dockhand'?1.65:2.5,offsets[2]));
-     const aim=target.clone().add(V3(0,id==='listener-gate'?8:id==='listener-hall'?3.4:id==='dockhand'?1.03:id==='kharuun-hab'?1.9:2.05,id==='listener-hall'?4:0));
+     const offsets=id==='listener-gate'?[0,0,20]:id==='listener-hall'?[0,0,-7]:id==='kharuun-hab'?[9,0,6]:id==='dockhand'?[3,0,-1.2]:id==='market-vendor'?[2.8,0,-1.2]:[8,0,7];
+     const eye=target.clone().add(V3(offsets[0],zone==='city'?1.85:(id==='dockhand'||id==='market-vendor')?1.65:2.5,offsets[2]));
+     const aim=target.clone().add(V3(0,id==='listener-gate'?8:id==='listener-hall'?3.4:(id==='dockhand'||id==='market-vendor')?1.03:id==='kharuun-hab'?1.9:2.05,id==='listener-hall'?4:0));
      // A clear near-field starting position; the tested move is ordinary input,
      // while the authored comparison camera is intentionally deterministic.
      const radial=V3(offsets[0],0,offsets[2]).normalize(),start=target.clone().add(V3(offsets[0]+radial.x*1.9,0,offsets[2]+radial.z*1.9));
@@ -104,15 +104,15 @@ require('./lib.cjs').run(async p=>{
    await p.sim(.12);
    const walked=await p.evaluate(before=>({distance:Math.hypot(VB.P.pos.x-before[0],VB.P.pos.z-before[2]),mode:VB.G.mode,alive:VB.P.alive}),before);
    p.ok(walked.distance>.2&&walked.mode==='foot'&&walked.alive,id+' normal '+(phone?'touch joystick':'keyboard')+' move '+JSON.stringify(walked));
-   if(id==='dockhand'){
+   if(id==='dockhand'||id==='market-vendor'){
     // Pick an unobstructed real front-side eye under the identical Low base
     // geometry. Each sampled ray must hit the actual native actor first.
     const camera=await p.evaluate(async setup=>{
      const {scene}=VB,{THREE,V3}=await import('/js/core.js'),point=V3(...setup.target);
      scene.updateMatrixWorld(true);const meshes=[];scene.traverseVisible(o=>{if(o.isMesh)meshes.push(o);});
-     const isTarget=o=>{for(;o;o=o.parent)if(o.userData.placementId==='dockhand')return true;return false;};
+     const isTarget=o=>{for(;o;o=o.parent)if(o.userData.placementId===setup.id)return true;return false;};
      const attempts=[];
-     for(const [x,z] of [[3,-1.2],[3.6,-2.1],[3,-.55],[4.3,-.5],[2.8,-2.7],[3.7,0]]){
+     for(const [x,z] of (setup.id==='market-vendor'?[[2.8,-1.2],[-2.8,-1.2],[2.8,-.5],[-2.8,-.5],[3.4,-1.9],[-3.4,-1.9]]:[[3,-1.2],[3.6,-2.1],[3,-.55],[4.3,-.5],[2.8,-2.7],[3.7,0]])){
       const eye=point.clone().add(V3(x,1.62,z));let clear=0;
       for(const y of [1.5,1.15,.82]){
        const d=point.clone().add(V3(0,y,0)).sub(eye),ray=new THREE.Raycaster(eye,d.clone().normalize(),.01,d.length()+.23);
@@ -123,7 +123,7 @@ require('./lib.cjs').run(async p=>{
      }
      return {eye:null,clear:0,attempts};
     },setup);
-    p.ok(camera.clear===3,'unoccluded actual dockhand head/torso/leg rays '+JSON.stringify(camera));
+    p.ok(camera.clear===3,'unoccluded actual '+id+' head/torso/leg rays '+JSON.stringify(camera));
     assert.ok(camera.eye,'unobstructed matched camera');setup.eye=camera.eye;
    }
    let original=null;

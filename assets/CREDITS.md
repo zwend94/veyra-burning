@@ -169,3 +169,5 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 **Authored visual quality variants.** Kharuun dwelling, dockhand and Crooked Lantern Medium/High GLBs are original Apache-2.0 project assets produced from their existing native builders (`--quality-variants`), with unchanged canonical placement/collision and animation contracts. No external media, provider generation or additional license.
 
 **Listener and Zenith quality geometry.** The two Listener landmark and Zenith crown-spire tier pairs are original project Apache-2.0 geometry from the existing `tools/build-landmark-assets.mjs` and `tools/build-fleet-assets.mjs` builders, no imported mesh or texture.
+
+**Ashwater market vendor variants.** Original Medium/High authored cloth/head-wrap and face models from `tools/build-cast-assets.mjs`; project Apache-2.0 license, no additional imported mesh, material or texture.

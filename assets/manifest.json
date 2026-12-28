@@ -5567,6 +5567,124 @@
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
+      "id": "market-vendor-medium",
+      "path": "assets/characters/market-vendor-medium.glb",
+      "format": "glb",
+      "title": "Market vendor — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing Ashwater trader; original teal head-wrap, folded apron and berry cloth seams, closer face geometry and original clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 137244,
+      "sha256": "f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4",
+      "triangles": 4404,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "variantOf": "market-vendor",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original market-vendor remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "market-vendor-high",
+      "path": "assets/characters/market-vendor-high.glb",
+      "format": "glb",
+      "title": "Market vendor — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing Ashwater trader; original teal head-wrap, folded apron and berry cloth seams, closer face geometry and original clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 165904,
+      "sha256": "431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a",
+      "triangles": 5348,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "variantOf": "market-vendor",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original market-vendor remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "listener-gate-medium",
       "path": "assets/buildings/listener-gate-medium.glb",
       "format": "glb",
