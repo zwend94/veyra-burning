@@ -24,10 +24,12 @@ jobs:
         run: |
           git log -1 --format='commit %H, tree %T'
           git diff --name-only HEAD^ HEAD
-      - name: Existing pinned browser dependency
+      - name: Existing pinned Playwright with runner's installed Chrome fallback
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
+          google-chrome --version
+          # tests/lib.cjs already falls back to the installed Chrome channel.
+          # The pinned bundle installer does not support this runner's Ubuntu 26.04.
       - name: Native ambient fallback desktop and phone only
         run: |
           node tests/suite.cjs --tier=2 npc-ambient-desktop npc-ambient-phone --json
