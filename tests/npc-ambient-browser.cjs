@@ -11,8 +11,8 @@ require('./lib.cjs').run(async p=>{
    const {G,P}=VB,I=await import('/js/interiors.js');
    G.story=99;VB.missions.start();G.flags.flown=1;G.credits=5000;G.heat=0;
    const r=I.roomById('hawser');VB.spawnAt(r.home);H.run(.3);
-   const point=a=>({x:a[0],y:a[1],z:a[2]});
-   const door=await H.use(point(r.door.front),/Go into The Slack Hawser/,90);
+   // roomById exposes a live Vector3 (roomList alone serializes arrays).
+   const door=await H.use(r.door.front,/Go into The Slack Hawser/,90);
    await H.wait(900);H.run(.3);
    const inside=I.indoors()?.id==='hawser';if(!door||!inside)return {door,inside,pos:P.pos.toArray(),prompt:B.prompt()};
    const use=r.uses.find(x=>String(typeof x.label==='function'?x.label():x.label).includes('Ilse'));

@@ -2,6 +2,7 @@
 import { facilityAccess } from './access.js';
 import { G, V3 } from './core.js';
 import { createOrbitalOperations } from './orbital-activities.js';
+import { createCinderCrew } from './cinder-crew.js';
 import { orbitDressing, VEYRA_ORBIT_PLACES } from './orbit-dressing.js';
 
 export const patienceYard = { mule: { factor: .85, access: { faction: 'kindling', minRank: 2, minStanding: 20 } } };
@@ -20,10 +21,11 @@ const operations = createOrbitalOperations({
   briefing: 'A salvage crew took the wrong ledger off Old Sorrow. One of our pilots has the trail. Clear the lane and bring the canister to the carrier.',
 });
 const dressing = orbitDressing('space', VEYRA_ORBIT_PLACES);
+const cinderCrew = createCinderCrew();
 // The orbit's scenery comes and goes with its operations.
 export const veyraOperations = {
   ...operations,
-  load() { operations.load(); dressing.load(); },
-  unload() { dressing.unload(); operations.unload(); },
-  update() { operations.update(); dressing.update(0, G.cam?.position); },
+  load() { operations.load(); dressing.load(); cinderCrew.load(); },
+  unload() { cinderCrew.unload(); dressing.unload(); operations.unload(); },
+  update() { operations.update(); dressing.update(0, G.cam?.position); cinderCrew.update(G.dt, G.cam?.position); },
 };
