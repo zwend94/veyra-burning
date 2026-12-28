@@ -14,7 +14,9 @@ import { $, button, openSheet } from './sheet.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 
-const STASH = 160, TABS = { room: 'Room', stash: 'Stash', wardrobe: 'Wardrobe', trophies: 'Trophies', travel: 'Travel' };
+const STASH = 160, MAX_STASH_COUNT = 0x7fffffff, TABS = { room: 'Room', stash: 'Stash', wardrobe: 'Wardrobe', trophies: 'Trophies', travel: 'Travel' };
+const STASH_FILTERS = { all: 'All', gear: 'Equipment', use: 'Supplies', part: 'Parts', valuable: 'Valuables', quest: 'Mission items' };
+const quantity = n => Number.isSafeInteger(n) && n > 0;
 export const HOUSES = [
   { id: 'sump', name: 'Boiler Loft', price: 900, blurb: 'Warm all year. It has no choice; the boiler is under the bed.' },
   { id: 'halden', name: 'Room over the Bakery', price: 1400, blurb: 'Flour in the curtains and a landlady who sees nothing before noon.' },
@@ -51,25 +53,34 @@ export function homes() {
   const h = plain(G.flags.homes) ? G.flags.homes : (G.flags.homes = {}); if (checked === h) return h;
   h.own = (Array.isArray(h.own) ? h.own : []).filter((id, i, a) => ALL_HOMES.some(q => q.id === id) && a.indexOf(id) === i);
   h.gear = (Array.isArray(h.gear) ? h.gear : []).map(R.cleanGear).filter(Boolean).slice(0, STASH); for (const g of h.gear) g.uid = R.rpgState().uid++; // saves keep no uid for stored gear
-  const bag = []; for (const e of Array.isArray(h.bag) ? h.bag : []) { const d = plain(e) && B.def(e.id); if (d && stackable(d) && Number.isFinite(e.n) && e.n >= 1) put(bag, d.id, Math.min(9999, Math.floor(e.n))); }
+  const bag = []; for (const e of Array.isArray(h.bag) ? h.bag : []) { const d = plain(e) && B.def(e.id); if (d && stackable(d) && Number.isFinite(e.n) && e.n >= 1) put(bag, d.id, Math.min(MAX_STASH_COUNT, Math.floor(e.n))); }
   h.bag = bag; if (!COATS.some(c => c.id === h.coat)) h.coat = 'rust';
   return (checked = h);
 }
-const stackable = d => B.PACKED.includes(d.kind) && d.kind !== 'quest';
-// The stash does not count stacks: one line per item, however many
-const put = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n += n; else bag.push({ id, n }); };
+const stackable = d => !!d && B.PACKED.includes(d.kind) && d.kind !== 'quest';
+// One line per item kind. Preserve large legitimate stored totals across a
+// save/load; the bound matches the packed-inventory integer transfer API.
+const put = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n = Math.min(MAX_STASH_COUNT, e.n + n); else bag.push({ id, n }); };
 export const owned = id => homes().own.includes(id);
 export const stashUsed = () => homes().gear.length + homes().bag.length;
+export function stashFits(id) {
+  const d = B.def(id), h = homes();
+  if (!d || !stackable(d)) return 0;
+  const existing = h.bag.find(e => e.id === id);
+  return existing ? Math.max(0, MAX_STASH_COUNT - existing.n) : stashUsed() < STASH ? MAX_STASH_COUNT : 0;
+}
 export function storeGear(uid) {
   if (stashUsed() >= STASH || Object.values(R.rpgState().equipped).includes(uid)) return false;
   const it = R.remove(uid); if (!it) return false; homes().gear.push(it); return true;
 }
-export function takeGear(i) { const h = homes(), it = h.gear[i]; if (!it || !R.give(it)) return false; h.gear.splice(i, 1); return true; }
+export function takeGear(i) { const h = homes(), it = Number.isSafeInteger(i) && i >= 0 && h.gear[i]; if (!it || !R.give(it)) return false; h.gear.splice(i, 1); return true; }
 export function storeItem(id, n) {
-  const d = B.def(id), h = homes(); if (!d || !stackable(d) || (!h.bag.some(e => e.id === id) && stashUsed() >= STASH)) return 0;
-  const k = R.takeItem(id, n); if (k) put(h.bag, id, k); return k;
+  if (!quantity(n)) return 0;
+  const h = homes(), fit = stashFits(id); if (!fit) return 0;
+  const k = R.takeItem(id, Math.min(n, fit)); if (k) put(h.bag, id, k); return k;
 }
 export function takeStored(id, n) {
+  if (!quantity(n)) return 0;
   const h = homes(), e = h.bag.find(q => q.id === id); if (!e) return 0;
   const k = R.addItem(id, Math.min(n, e.n)); e.n -= k; if (e.n <= 0) h.bag.splice(h.bag.indexOf(e), 1); return k;
 }
@@ -154,8 +165,23 @@ export function openHouse(q, tab = 'room') {
   if (G.mode !== 'foot') return;
   const sh = openSheet({ title: q.name, tabs: q.pl.zone==='city'?TABS:{room:TABS.room,stash:TABS.stash,wardrobe:TABS.wardrobe,trophies:TABS.trophies}, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
   const main = $('div', 'main', sh.box), side = $('div', 'side', main), body = $('div', 'body', main), h = homes();
+  // The common sheet uses two fixed grid rows on narrow screens. A large
+  // stash needs ordinary document flow inside the scrolling main region,
+  // otherwise the pack's overflow paints through the locker below it.
+  $('style', '', sh.box, `
+    .sheeted .residence-stash .stash-jump { display:none; }
+    @media (max-width:760px) {
+      .sheeted .main.residence-stash { display:flex; flex-direction:column; overflow-y:auto; gap:14px; }
+      .sheeted .residence-stash > .side, .sheeted .residence-stash > .body { flex:none; min-height:auto; overflow:visible; }
+      .sheeted .residence-stash .stash-jump { display:block; align-self:flex-start; }
+    }
+  `);
   const card = (p, title, right, text) => { const c = $('div', 'card', p), b = $('b', '', c); $('span', '', b, title); $('span', '', b, right || ''); if (text) $('small', '', c, text); return c; };
-  const acted = ok => { audio.sfx(ok ? 'pickup' : 'deny'); draw(); };
+  let filter = 'all', feedback = '';
+  const matches = kind => filter === 'all' || filter === kind;
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const acted = (ok, message = '') => { if (message) feedback = message; audio.sfx(ok ? 'pickup' : 'deny'); draw(); };
+  const moved = (n, requested, action, name) => acted(n, n ? `${action} ${n} ${name}.${n < requested ? ' Remaining items stay where they were.' : ''}` : `No ${name} moved. Check available space.`);
   const fx = it => Object.entries(it.fx).map(([k, v]) => G.api.effect(k, v)).join(', ');
   const pages = {
     room() {
@@ -170,13 +196,51 @@ export function openHouse(q, tab = 'room') {
     },
     stash() {
       const s = R.rpgState(), on = Object.values(s.equipped);
-      $('h3', '', side, `Pack ${R.packUsed()} of ${R.CAP}`);
-      button($('div', 'sw', side), 'Store everything not worn', 'btn small', 'all', () => { let n = 0; for (const it of [...s.inventory]) if (!on.includes(it.uid)) n += storeGear(it.uid); for (const e of [...s.bag]) n += storeItem(e.id, e.n) > 0; acted(n); });
-      for (const it of s.inventory) { const c = card(side, it.name, R.RARITY[it.rarity], fx(it)), worn = on.includes(it.uid); button(c, worn ? 'Worn' : 'Store', 'btn small', 'g' + it.uid, () => acted(storeGear(it.uid))).disabled = worn; }
-      for (const id of new Set(s.bag.map(e => e.id))) { const D = B.def(id), n = R.itemCount(id), c = card(side, D.name, `${n}`, D.kind === 'quest' ? 'Better kept on you' : D.desc); if (stackable(D)) { const w = $('div', 'sw', c); button(w, 'Store', 'btn small', 'i' + id, () => acted(storeItem(id, 1))); if (n > 1) button(w, 'Store all', 'btn small', 'I' + id, () => acted(storeItem(id, n))); } }
-      $('h3', '', body, `Stash ${stashUsed()} of ${STASH}`); if (!stashUsed()) $('p', 'note', body, 'Empty shelves. They look hopeful.');
-      h.gear.forEach((it, i) => button(card(body, it.name, R.RARITY[it.rarity], fx(it)), 'Take', 'btn small', 'G' + i, () => acted(takeGear(i))));
-      for (const e of h.bag) { const w = $('div', 'sw', card(body, B.def(e.id).name, `${e.n}`, B.def(e.id).desc)); button(w, 'Take', 'btn small', 't' + e.id, () => acted(takeStored(e.id, 1))); if (e.n > 1) button(w, 'Take all', 'btn small', 'T' + e.id, () => acted(takeStored(e.id, e.n))); }
+      $('h3', '', side, `Pack ${R.packUsed()} of ${R.CAP} • Stash ${stashUsed()} of ${STASH}`);
+      $('p', 'note', side, 'Shared between your owned rooms. Equipped gear and mission items stay with you.');
+      const nav = $('div', 'sw', side);
+      for (const [kind, title] of Object.entries(STASH_FILTERS)) {
+        const btn = button(nav, title, 'btn small seg', 'stash-filter-' + kind, () => { filter = kind; feedback = ''; draw(); });
+        btn.setAttribute('aria-pressed', filter === kind);
+      }
+      const status = $('p', 'note', side, feedback || (stashUsed() >= STASH ? 'Stash full: existing stored item kinds can still be topped up.' : 'Choose a category to view the same items in pack and stash.'));
+      status.setAttribute('role', 'status');
+      button(side, 'Jump to stash ↓', 'btn small stash-jump', 'stash-jump', () => body.scrollIntoView({block:'start'}));
+      button($('div', 'sw', side), 'Store everything not worn (all categories)', 'btn small', 'all', () => {
+        let gear = 0, units = 0, requested = 0;
+        for (const it of [...s.inventory]) if (!on.includes(it.uid)) { requested++; gear += storeGear(it.uid); }
+        for (const id of new Set(s.bag.map(e => e.id))) if (stackable(B.def(id))) { const n = R.itemCount(id); requested += n; units += storeItem(id, n); }
+        const n = gear + units;
+        acted(n, `Stored ${gear} equipment, ${units} other items.${n < requested ? ' Some remain in the pack: check stash space.' : ''}`);
+      });
+      let packShown = 0, storedShown = 0;
+      if (matches('gear')) for (const it of [...s.inventory].sort(byName)) {
+        packShown++; const c = card(side, it.name, R.RARITY[it.rarity], fx(it)), worn = on.includes(it.uid), full = stashUsed() >= STASH;
+        button(c, worn ? 'Worn' : full ? 'Stash full' : 'Store', 'btn small', 'g' + it.uid, () => moved(storeGear(it.uid) ? 1 : 0, 1, 'Stored', it.name)).disabled = worn || full;
+      }
+      for (const D of [...new Set(s.bag.map(e => e.id))].map(B.def).filter(Boolean).sort(byName)) {
+        if (!matches(D.kind)) continue;
+        packShown++; const id = D.id, n = R.itemCount(id), c = card(side, D.name, `${n}`, D.kind === 'quest' ? 'Better kept on you' : D.desc);
+        if (stackable(D)) {
+          const w = $('div', 'sw', c), fit = stashFits(id);
+          button(w, fit ? 'Store' : 'Stash full', 'btn small', 'i' + id, () => moved(storeItem(id, 1), 1, 'Stored', D.name)).disabled = !fit;
+          if (n > 1 && fit) button(w, fit < n ? `Store ${fit}` : 'Store all', 'btn small', 'I' + id, () => moved(storeItem(id, n), n, 'Stored', D.name));
+        }
+      }
+      if (!packShown) $('p', 'note', side, 'No items in this category.');
+      $('h3', '', body, `Stash ${stashUsed()} of ${STASH}`);
+      button(body, 'Back to pack ↑', 'btn small stash-jump', 'stash-back-pack', () => side.scrollIntoView({block:'start'}));
+      if (matches('gear')) for (const {it, i} of h.gear.map((it, i) => ({it, i})).sort((a,b) => byName(a.it,b.it))) {
+        storedShown++; const fit = R.packRoom() > 0;
+        button(card(body, it.name, R.RARITY[it.rarity], fx(it)), fit ? 'Take' : 'Pack full', 'btn small', 'G' + i, () => moved(takeGear(i) ? 1 : 0, 1, 'Took', it.name)).disabled = !fit;
+      }
+      for (const e of [...h.bag].sort((a,b) => byName(B.def(a.id),B.def(b.id)))) {
+        const D = B.def(e.id); if (!matches(D.kind)) continue;
+        storedShown++; const n = e.n, w = $('div', 'sw', card(body, D.name, `${n}`, D.desc)), fit = R.itemFits(e.id);
+        button(w, fit ? 'Take' : 'Pack full', 'btn small', 't' + e.id, () => moved(takeStored(e.id, 1), 1, 'Took', D.name)).disabled = !fit;
+        if (n > 1 && fit) button(w, fit < n ? `Take ${fit}` : 'Take all', 'btn small', 'T' + e.id, () => moved(takeStored(e.id, n), n, 'Took', D.name));
+      }
+      if (!storedShown) $('p', 'note', body, stashUsed() ? 'No stored items in this category.' : 'Empty shelves. They look hopeful.');
     },
     wardrobe() {
       $('h3', '', side, 'Wardrobe'); $('p', 'note', side, 'Colours only. What a coat does for you still comes from the coat piece you wear.');
@@ -201,6 +265,6 @@ export function openHouse(q, tab = 'room') {
       for (const k of doors.filter(k=>k.pl.zone===q.pl.zone)) { const own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`), b = button(c, k === q ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => { sh.close(); goto(k); }); b.disabled = k === q || !own; }
     },
   };
-  const draw = () => { const t = [side.scrollTop, body.scrollTop]; side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; };
+  const draw = () => { const t = [side.scrollTop, body.scrollTop], active = document.activeElement?.dataset?.k; main.classList.toggle('residence-stash',sh.tab==='stash'); side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; if (active) (sh.find(active)?.disabled ? sh.find('tab-' + sh.tab) : sh.find(active) || sh.find('tab-' + sh.tab))?.focus({preventScroll:true}); };
   sh.start();
 }

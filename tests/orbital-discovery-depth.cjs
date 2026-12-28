@@ -1,0 +1,100 @@
+// Initial registered Elyndra dock checkpoint only; all further chart choices,
+// walking, boarding, skip-drive, final piloted approaches, survey, docking,
+// turn-in, archive and Continue use normal gameplay input. No combat route.
+const path=require('node:path'),phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
+require('./lib.cjs').run(async p=>{
+ const wait=ms=>p.waitForTimeout(ms), tap=async sel=>{await (phone?p.tap(sel):p.click(sel));await wait(170);};
+ await p.evaluate(async()=>{
+  VB.G.story=99;VB.G.flags.flown=1;VB.spawnAt('open-water-station','elyndra-orbit');
+  window.O=await import('/js/universe.js');window.L=await import('/js/orbital-ledger.js');window.R=await import('/js/rpg.js');
+  window.opState=id=>L.operationStage(VB.G.flags,'elyndra-orbit',id);
+ });
+ if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+ await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.sim(.5);
+ const map=async()=>{
+  await p.evaluate(()=>{B.tap('KeyM');B.sim(.2)});await wait(250);
+  await p.waitForSelector('.map',{timeout:7000});
+ };
+ const pick=async name=>{
+  let sel=`.map .places li:has(b:text-is("${name}")) .lvl`;
+  await tap(sel);
+  return p.evaluate(()=>document.querySelector('.map .pick')?.innerText.replace(/\s+/g,' '));
+ };
+ const closeMap=()=>tap('.map header .top button:text-is("Close")');
+ const start=await p.evaluate(()=>({credits:VB.G.credits,xp:R.rpgState().xp}));
+ await map();
+ const unknown=await pick('Cloud Reading');
+ p.ok(/Unrecorded prospect/.test(unknown)&&!/out of calibration/.test(unknown)&&/90 m.*48 m\/s/.test(unknown),'chart hints at undiscovered reading without revealing lore '+unknown);await p.shot(tag+'-orbit-unrecorded');
+ await closeMap();
+ const walk=async pattern=>p.evaluate(async pattern=>{
+  const {G,P}=VB, re=new RegExp(pattern), h=G.handles.find(h=>h.zone===G.zone&&re.test(h.label));
+  const craft=G.vehicles.find(v=>v.owned&&v.parked&&v.zone===G.zone);
+  const target=h?.pos || (pattern.includes('Board')&&craft?craft.pos.clone().setY(craft.pos.y-craft.D.rest):null);
+  if(!target)return {ok:false,prompt:B.prompt(),missing:pattern};
+  const q=await PILOT,ok=await q.walk(()=>target,()=>re.test(B.prompt()),95);
+  for(const k of ['KeyW','KeyS','KeyA','KeyD','ShiftLeft'])B.key(k,false);
+  return {ok,prompt:B.prompt(),distance:P.pos.distanceTo(target),used:B.used};
+ },pattern);
+ const act=async()=>{await p.evaluate(()=>{B.tap('KeyE');B.sim(.2)});await wait(300);};
+ let step=await walk('Read Open Water Observatory dispatch');p.ok(step.ok,'ordinary corridor walk to existing dispatch '+JSON.stringify(step));if(!step.ok)throw Error('dispatch inaccessible');
+ await act();p.ok(await p.evaluate(()=>opState('ocean-drift')===1),'normal station contact accepts the existing peaceful dispatch');
+ step=await walk('Board the Kestrel');p.ok(step.ok,'ordinary walk to parked ship '+JSON.stringify(step));if(!step.ok)throw Error('boarding inaccessible');await act();
+ await p.evaluate(async()=>{for(let i=0;i<400&&VB.G.mode!=='fly';i++){B.sim(.08);if(i%20===0)await new Promise(r=>setTimeout(r,5));}});await p.sim(.4);
+ p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&VB.G.veh?.owned&&VB.G.zone==='elyndra-orbit'),'normal ship boarding and automated dock departure');
+ const skip=async name=>{
+  await map();const text=await pick(name);await tap('.map .pick button:text-is("Skip drive")');
+  const r=await p.evaluate(async()=>{
+   let t=0,started=!!VB.G.skip;while(VB.G.skip&&t<12){B.sim(.08);t+=.08;if(Math.round(t/.08)%8===0)await new Promise(r=>setTimeout(r,8));}
+   for(let i=0;i<17;i++)B.sim(.08);
+   return {started,finished:!VB.G.skip,zone:VB.G.zone,mode:VB.G.mode,alive:VB.P.alive};
+  });
+  p.ok(r.started&&r.finished&&r.alive&&r.mode==='fly'&&r.zone==='elyndra-orbit','normal chart skip to '+name+' '+JSON.stringify(r));if(!r.started||!r.finished)throw Error('skip failed '+name);return text;
+ };
+ const approach=async(id,prompt)=>p.evaluate(async([id,prompt])=>{
+  const {G,P}=VB,re=new RegExp(prompt),site=O.orbitFor(G.zone).chart().places.find(x=>x.id===id),v=G.veh;
+  const target=site.p.clone();let t=0;
+  while(G.mode==='fly'&&P.alive&&t<50){
+   const d=v.pos.distanceTo(target),speed=v.vel.length();if(d<90&&speed<=48&&re.test(B.prompt()))break;
+   B.flyTo(target,Math.min(.45,Math.max(0,(d-25)/520)));B.sim(.08);t+=.08;
+   if(Math.round(t/.08)%10===0)await new Promise(r=>setTimeout(r,3));
+  }
+  for(const k of ['KeyW','KeyS','ShiftLeft'])B.key(k,false);
+  return {d:v.pos.distanceTo(target),speed:v.vel.length(),prompt:B.prompt(),ready:re.test(B.prompt()),alive:P.alive,used:B.used};
+ },[id,prompt]);
+ const beforeCloud=await skip('Cloud Reading');p.ok(/Unrecorded prospect/.test(beforeCloud),'uncollected site remains a real skip destination');
+ let a=await approach('cloud-reading','Read the Cloud Reading');p.ok(a.ready&&a.d<90&&a.speed<=48&&a.alive,'actual slow flight to observation '+JSON.stringify(a));if(!a.ready)throw Error('survey approach');await act();
+ p.ok(await p.evaluate(()=>opState('cloud-reading')===4&&R.rpgState().xp>=0),'actual interaction records discovery');
+ await map();const found=await pick('Cloud Reading'),still=await pick('Reef Lens');
+ p.ok(/Survey recorded/.test(found)&&/out of calibration/.test(found)&&!/vulnerable habitat coordinates/.test(still)&&/Unrecorded prospect/.test(still),'earned chart lore with other prospect still unspoiled '+JSON.stringify({found,still}));await p.shot(tag+'-orbit-unrecorded-other');await pick('Cloud Reading');await p.shot(tag+'-orbit-recorded');await closeMap();
+ await skip('Released sensor canister');
+ a=await approach('ocean-drift','Recover the manifest');p.ok(a.ready&&a.d<90&&a.speed<=48&&a.alive&&await p.evaluate(()=>opState('ocean-drift')===2),'real peaceful beacon acquisition and slow recovery '+JSON.stringify(a));if(!a.ready)throw Error('manifest approach');await act();
+ p.ok(await p.evaluate(()=>opState('ocean-drift')===3),'actual recovery marks manifest aboard');
+ await skip('Open Water Observatory');
+ const dock=await p.evaluate(async()=>{
+  const {G,P}=VB,pl=G.places.find(q=>q.id==='open-water-station'&&q.zone===G.zone),v=G.veh;let t=0;
+  while(G.mode==='fly'&&P.alive&&t<45&&!/Dock at Open Water Observatory/.test(B.prompt())){B.flyTo(pl.mouth,.2);B.sim(.08);t+=.08;if(Math.round(t/.08)%10===0)await new Promise(r=>setTimeout(r,5));}
+  return {ready:/Dock at Open Water Observatory/.test(B.prompt()),prompt:B.prompt(),d:v.pos.distanceTo(pl.mouth)};
+ });p.ok(dock.ready,'actual station docking prompt '+JSON.stringify(dock));if(!dock.ready)throw Error('dock prompt inaccessible');await act();
+ await p.evaluate(async()=>{for(let i=0;i<400&&VB.G.mode!=='foot';i++){B.sim(.08);if(i%20===0)await new Promise(r=>setTimeout(r,5));}});await p.sim(.2);
+ p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.recoveryPlace()?.id==='open-water-station'&&VB.P.alive),'ordinary dock and disembark to registered station');
+ step=await walk('Turn in the manifest');p.ok(step.ok,'physical approach to manifest counter '+JSON.stringify(step));if(!step.ok)throw Error('return counter inaccessible');await act();
+ p.ok(await p.evaluate(()=>opState('ocean-drift')===4),'existing dispatch turned in normally');
+ const earned=await p.evaluate(()=>({credits:VB.G.credits,xp:R.rpgState().xp,flags:JSON.stringify(VB.G.flags.orbitalOps),cargo:JSON.stringify(VB.G.cargo)}));
+ p.ok(earned.credits===start.credits+540,'exact existing dispatch payment, no new economy');
+ await p.sim(.3);await act();
+ const next=async()=>{for(let i=0;i<12;i++){const b=p.locator('.talk .next:visible');if(await b.count())await tap('.talk .next:visible');else return;}};
+ await next();const contact=await p.locator('.talk .panel').innerText();
+ p.ok(/Manifest settled/.test(contact)&&/1 of 2/.test(contact),'settled dispatch exposes earned survey archive '+contact);
+ await tap('.talk .opt:has-text("Review survey archive")');
+ let pages=[];for(let i=0;i<12;i++){pages.push(await p.locator('.talk .say').textContent());const b=p.locator('.talk .next:visible');if(!await b.count())break;await tap('.talk .next:visible');}
+ const archive=pages.join(' ');p.ok(/1 of 2/.test(archive)&&/out of calibration/.test(archive)&&!/vulnerable habitat coordinates/.test(archive),'archive shows only earned reading '+archive);await p.shot(tag+'-orbit-archive');
+ await tap('.talk .opt:has-text("Back to dispatch")');await next();
+ const returned=await p.locator('.talk .panel').innerText();
+ p.ok(/Manifest settled/.test(returned)&&/Review survey archive/.test(returned),'archive Back restores the settled dispatch menu '+returned);
+ await tap('.talk .panel header button:text-is("Leave")');await p.sim(.2);
+ const reread=await p.evaluate(()=>({credits:VB.G.credits,xp:R.rpgState().xp,flags:JSON.stringify(VB.G.flags.orbitalOps),cargo:JSON.stringify(VB.G.cargo)}));
+ p.ok(JSON.stringify(earned)===JSON.stringify(reread)&&await p.evaluate(()=>!VB.G.frozen&&VB.G.mode==='foot'&&VB.P.alive),'archive is read-only, no reward duplication and controls restored');
+ await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await tap('button:has-text("Continue")');await wait(500);
+ const restored=await p.evaluate(async()=>{const L=await import('/js/orbital-ledger.js'),O=await import('/js/universe.js'),R=await import('/js/rpg.js'),G=VB.G,rows=O.orbitFor('elyndra-orbit').chart().places;return {zone:G.zone,credits:G.credits,xp:R.rpgState().xp,manifest:L.operationStage(G.flags,'elyndra-orbit','ocean-drift'),cloud:rows.find(s=>s.id==='cloud-reading').what,reef:rows.find(s=>s.id==='reef-lens').what};});
+ p.ok(restored.zone==='elyndra-orbit'&&restored.manifest===4&&restored.cloud==='Survey recorded'&&restored.reef==='Unrecorded prospect'&&restored.credits===earned.credits&&restored.xp===earned.xp,'Continue preserves exact chart knowledge and reward '+JSON.stringify(restored));
+},{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1)});

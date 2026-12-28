@@ -46,6 +46,7 @@ assert.equal(planetTransit(KHARUUN_ORBIT, kh, 'arrive').zone, 'kharuun');
 let paid = 0;
 Object.assign(G, { zone: KHARUUN_ORBIT, mode: 'foot', flags: {}, ships: [], owned: ['kestrel'], credits: 30000, mods: [], cargo: {}, handles: [], places: [], player: { alive: true, pos: V3() } });
 ui.toast = ui.banner = () => {};
+const dialogs=[]; ui.choose=q=>dialogs.push(q); // no DOM in this deterministic state/collision fixture
 G.api = {
   save: () => paid++, radio: () => {}, dockedAt: () => G.docked,
   interact(o) { const h = { ...o, remove() { G.handles.splice(G.handles.indexOf(h), 1); } }; G.handles.push(h); return h; },
@@ -86,6 +87,12 @@ assert.equal(copper.folk,10);
 assert.ok(kn.chart().places.some(q=>q.id===copper.id && q.arrival));
 assert.equal(new Set(kn.chart().places.map(q=>q.id)).size,kn.chart().places.length);
 assert.ok(kn.chart().geo.lanes.length>=3);
+const chartRow=id=>kn.chart().places.find(q=>q.id===id);
+assert.ok(!chartRow('water-manifest'),'unaccepted dispatch stays off the chart');
+assert.equal(chartRow('talc-seam').what,'Uncollected prospect');
+assert.match(chartRow('talc-seam').blurb,/3 free cargo units.*90 m.*48 m\/s/);
+assert.ok(!chartRow('last-gauge').blurb.includes('still ticking without a receiver'),'unvisited chart does not disclose discovery');
+const originalProspectArrival=chartRow('last-gauge').arrival.toArray();
 for(let z=18;z>=-68;z--){
   assert.equal(groundAt(copper.x,copper.y+2,copper.pos.z+z),copper.y,'Copper Ledger corridor has continuous floor');
   assert.equal(solid(copper.x,copper.y+1,copper.pos.z+z,.32,.8).length,0,'Copper Ledger corridor is clear');
@@ -100,6 +107,7 @@ assert.equal(shipOffer(G, VEH, 'heron', place).price, VEH.heron.price, 'public y
 office.f(); office.f();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'water-manifest'), 1);
 assert.equal(kn.operations.marker().title, 'Water Manifest');
+assert.equal(chartRow('water-manifest').what,'Dispatch active');
 const salvage = kn.chart().places.find(p => p.id === 'water-manifest');
 G.mode = 'fly'; G.veh = { D: { space: true }, zone: KHARUUN_ORBIT, pos: salvage.p.clone(), vel: V3() };
 G.player.pos.copy(salvage.p);
@@ -121,6 +129,7 @@ assert.ok(!encounterCleared(wings[0]));
 wings[1].forEach(e => { e.alive = false; });
 kn.update(); kn.update();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'water-manifest'), 2);
+assert.equal(chartRow('water-manifest').what,'Recovery ready');
 const collect = G.handles[1];
 G.veh.vel.x = 49;
 collect.f();
@@ -128,11 +137,17 @@ assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'water-manifest'), 2, 'no hi
 G.veh.vel.x = 0;
 collect.f(); collect.f();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'water-manifest'), 3);
+assert.equal(chartRow('water-manifest').what,'Manifest recovered');
 assert.equal(G.credits, launchCredits, 'no payout before docking');
 G.mode = 'foot'; G.player.pos.copy(office.pos);
 assert.equal(solid(office.pos.x, office.pos.y + 1, office.pos.z, .32, .8).length, 0, 'dispatch counter approach is clear');
 office.f(); office.f();
 assert.equal(G.credits, launchCredits + 850, 'one payout');
+assert.equal(chartRow('water-manifest').what,'Manifest settled');
+assert.equal(dialogs.at(-1).sub,'Manifest settled');
+dialogs.at(-1).opts.find(o=>o.t==='Review survey archive').f();
+assert.match(dialogs.at(-1).text[0],/0 of 2/);
+assert.equal(dialogs.at(-1).text.length,1,'empty archive cannot reveal unearned observations');
 assert.deepEqual(G.mods, ['surveyCradle']);
 assert.equal(spec(VEH.kestrel, { mods: { utility:'surveyCradle' } }).hold, 4);
 assert.equal(shipOffer(G, VEH, 'heron', place).price, Math.floor(VEH.heron.price * .88));
@@ -151,6 +166,18 @@ const gauge = G.handles[3];
 G.veh.pos.copy(gauge.pos); gauge.f(); gauge.f();
 assert.equal(operationStage(G.flags, KHARUUN_ORBIT, 'last-gauge'), 4);
 assert.equal(paid, 6, 'each successful transition saves once');
+assert.equal(chartRow('talc-seam').what,'Salvage collected');
+assert.equal(chartRow('last-gauge').what,'Survey recorded');
+assert.match(chartRow('last-gauge').blurb,/still ticking without a receiver/);
+assert.deepEqual(chartRow('last-gauge').arrival.toArray(),originalProspectArrival,'collected site remains physically navigable');
+const afterProspects={credits:G.credits,paid,cargo:{...G.cargo},rpg:rpgSave()};
+G.mode='foot';G.player.pos.copy(office.pos);office.f();
+dialogs.at(-1).opts.find(o=>o.t==='Review survey archive').f();
+assert.match(dialogs.at(-1).text[0],/2 of 2/);
+assert.match(dialogs.at(-1).text[1],/bright mineral seam/);
+assert.match(dialogs.at(-1).text[2],/still ticking without a receiver/);
+dialogs.at(-1).opts.find(o=>o.t==='Back to dispatch').f();
+assert.deepEqual({credits:G.credits,paid,cargo:{...G.cargo},rpg:rpgSave()},afterProspects,'archive reading does not change rewards or progression');
 const old = upgrade({ v:2, flags:{}, story:0, owned:['kestrel'], ship:'kestrel', last:'cinder' }, VEH);
 assert.equal(old.last, 'cinder');
 assert.equal(old.flags.orbitalOps, undefined);
@@ -158,6 +185,10 @@ const save = upgrade(JSON.parse(JSON.stringify({ v:2, story:0, ship:'heron', own
 assert.equal(save.lastZone, KHARUUN_ORBIT);
 assert.equal(operationStage(save.flags, KHARUUN_ORBIT, 'water-manifest'), 4);
 assert.deepEqual(save.mods, ['surveyCradle']);
+const currentFlags=G.flags;G.flags=save.flags;
+assert.equal(chartRow('last-gauge').what,'Survey recorded');
+assert.equal(chartRow('water-manifest').what,'Manifest settled');
+G.flags=currentFlags;
 const rollback = upgrade({...save,mods:[],fleet:{}},VEH);
 assert.deepEqual(rollback.mods,['surveyCradle'],'restore earned licence after a prior build strips the unknown fitting');
 assert.equal(rollback.fleet.heron.mods.utility,'bay','do not change the currently fitted bay during recovery');
