@@ -1,0 +1,40 @@
+# REVIEW-ONLY evidence branch. Never merge; validates the exact released tree.
+name: Exact post-merge prologue desktop and phone
+on:
+  push:
+    branches: [qa/postmerge-prologue-cd998ec]
+permissions:
+  contents: read
+jobs:
+  exact-prologue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cd998ecd0d59aac66195abff059ca5d9bf5c0864
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove exact released SHA and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "cd998ecd0d59aac66195abff059ca5d9bf5c0864"
+          test "$(git rev-parse HEAD^{tree})" = "6ab27b6737e8c35847edbfd3527974979a8ad108"
+      - name: Use the existing pinned Chromium test harness
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual desktop and phone prologue input routes, both unchanged
+        run: |
+          node tests/suite.cjs --tier=2 prologue-desktop prologue-phone --json
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-cd998ec-opening
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
