@@ -11,6 +11,8 @@ const areas = {
   capital: ['capital-fleet-desktop','capital-fleet-phone'],
   vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone'],
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
+  act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
+  rpg: ['rpg-systems-desktop','rpg-systems-phone'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
@@ -22,6 +24,8 @@ const groups = {
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-fleet)/,
   vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/vehicle-tier)/,
   exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
+  act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
+  rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|player|saves)|tests\/(rpg|equipment|commerce))/,
   assets: /^(assets\/|tools\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|city|world|zenith|chandra|elyndra|habes|space|kharuun)|tests\/(asset|budget|gfx|quality|gpu-check))/,
 };
 const all = Object.keys(areas);

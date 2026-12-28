@@ -201,7 +201,7 @@ function buildHud() {
   o.big = big;
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
   o.blade = $('span', 'bld', o.gun.r); show(o.blade, false);
-  o.combo = $('span', 'combo', o.blade); o.cpips = [0, 1, 2].map(() => $('i', '', o.combo)); o.guard = $('b', '', o.blade, 'Block');
+  o.combo = $('span', 'combo', o.blade); o.cpips = [0, 1, 2, 3].map(() => $('i', '', o.combo)); o.guard = $('b', '', o.blade, 'Block');
   return o;
 }
 
@@ -335,7 +335,7 @@ function hud(s) {
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
   cls(o.gun.r, 'blade', bladed); show(o.blade, bladed);
   if (bladed) {
-    show(o.combo, P.combo > 0); o.cpips.forEach((p, i) => cls(p, 'lit', i < P.combo));
+    show(o.combo, P.combo > 0); o.cpips.forEach((p, i) => { show(p, i < (P.bladeChainCap || 3)); cls(p, 'lit', i < P.combo); });
     show(o.guard, P.block > 0.5);
   }
   powers(!fly && hush, P);

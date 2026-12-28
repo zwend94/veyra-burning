@@ -1,3 +1,5 @@
+import { EXPANDED_GEAR, EXPANDED_CONSUMABLES } from './item-families.js';
+import { BLADE_FORMS, FRAME_ID } from './stillblade-forms.js';
 // Item content beyond the first set: data only, no imports. inventory.js registers the pack items, trade goods and
 // outfits, rpg.js the gear, and commerce.js decides who sells what from the tags. Effects use rpg.js STATS keys only.
 
@@ -60,7 +62,9 @@ export const VALUABLES = [
 
 // ---------------------------------------------------------------- gear. drop: false pieces are bought, crafted or awarded, never rolled
 const G_ = (id, slot, rarity, value, name, fx, desc, tags, req) => ({ id, slot, rarity, value, name, fx, desc, tags, drop: false, ...(req && { req }) });
+const FRAME_STAT = { standard: { focusRegen: .15 }, duet: { chainDmg: .04 }, counterpoise: { heavyCharge: .05 }, bolster: { deflectWindow: .02 }, cant: { riposteDmg: .05 }, ballast: { bladeDmg: .025 } };
 export const GEAR = [
+  ...BLADE_FORMS.map(f => G_(FRAME_ID(f), 'frame', f.rarity, f.value, f.item, FRAME_STAT[f.id], f.desc, ['blade'], { flag: 'blade', level: f.level })),
   G_('dust_goggles', 'visor', 0, 70, 'Dust goggles', { gunSpread: -.1 }, 'Keeps the grit out and the sights where you left them.', ['outfitter', 'general']),
   G_('pilot_visor', 'visor', 1, 210, 'Lock-on visor', { lockTime: -.2, missileDmg: .08 }, 'Paints a box round whatever you are annoyed with.', ['outfitter', 'orbital']),
   G_('marks_lens', 'visor', 2, 560, 'Marksman lens', { longboltDmg: .2, gunSpread: -.15 }, 'Ground for someone who only fires once.', ['outfitter'], { level: 5 }),
@@ -137,3 +141,6 @@ export const OUTFITS = [
   O('orchid', 'Orchid silk', { coat: 0x7a4a78, coat2: 0xd8c8d8, collar: 0x633a62, scarf: 0x7ad8c0, trousers: 0x383044 }, { buy: true, rarity: 2, value: 1100, desc: 'Canopy silk, dyed once and never washed.' }),
   O('ash', 'Ash working set', { coat: 0x8a8478, coat2: 0x4a463e, collar: 0x6a655a, scarf: 0x2b2b35, trousers: 0x34322e }, { buy: true, rarity: 0, value: 160, desc: 'Nobody looks twice. That is the feature.' }),
 ];
+
+CONSUMABLES.push(...EXPANDED_CONSUMABLES);
+GEAR.push(...EXPANDED_GEAR);

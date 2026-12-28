@@ -7,7 +7,8 @@ import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
 import { dockDecision } from './orbit-facilities.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
+import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
@@ -15,8 +16,8 @@ import { scare, personOnRay, eachPerson } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
-import { tickPowers, updatePowers, tryLeap, soak } from './powers.js';
-import { stat, rpgState, addXp, XP, setHoldBonus } from './rpg.js';
+import { tickPowers, updatePowers, tryLeap, soak, hushFootPace, hushFallFloor } from './powers.js';
+import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, ITEMS } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf } from './fleet.js';
@@ -36,13 +37,13 @@ export const P = {
   focus: 0, focusMax: 100, ward: 0, sel: null, block: 0, combo: 0, pushCd: 0, pullCd: 0,
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
-let rig, cam, dash, cockpitOn = false; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
-export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
+let rig, cam, dash, cockpitOn = false, appearanceRev=-1; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
+export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; appearanceRev=-1; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
   const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
-  old.parent?.add(n); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n;
+  old.parent?.add(n); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
 }
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
@@ -53,7 +54,12 @@ P.hit = (dmg, own, dir) => {
   else { P.hp -= dmg; audio.sfx('hurt'); if (P.hp <= 0) die(false); }
 };
 // Ratings that skills and gear move. They only act on a change, so anything else that sets these values is left alone.
+export function refreshEquipmentAppearance(){
+  if(!rig||appearanceRev===equipmentRevision())return;
+  syncEquipmentAppearance(rig,equippedItem,id=>ITEMS[id]);appearanceRev=equipmentRevision();
+}
 export function applyStats(fill) {
+  refreshEquipmentAppearance();
   const hp = stat('hpMax', 100), focus = stat('focusMax', 100), n = stat('pulseCharges', 3);
   if (hp < P.maxHp) P.hp = Math.min(P.hp, hp);
   if (focus < P.focusMax) P.focus = Math.min(P.focus, focus);
@@ -291,7 +297,7 @@ function foot(dt) {
   const bladed = P.weapon === BLADE_SLOT;
   P.shootT -= dt; const aiming = !bladed && (down('aim') || P.shootT > 0); P.aim = damp(P.aim, aiming ? 1 : 0, 14, dt);
   const sy = Math.sin(P.camYaw), cy = Math.cos(P.camYaw); a.set(-sy * inp.y + cy * inp.x, 0, -cy * inp.y - sy * inp.x); const m = Math.min(1, a.length()); if (m > .01) a.normalize();
-  const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : run ? 8.6 : 5) * (swinging() ? .45 : 1), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
+  const run = down('boost') && !down('aim'), sp = m * (down('aim') ? 2.6 : (run ? 8.6 : 5) * hushFootPace()) * (swinging() ? .45 : 1), ac = B.ground ? 13 : 4; B.v.x = damp(B.v.x, a.x * sp, ac, dt); B.v.z = damp(B.v.z, a.z * sp, ac, dt);
   updateMelee(dt, B, bladed);
   P.dodge = Math.max(0, (P.dodge || 0) - dt); P.dcd = Math.max(0, (P.dcd || 0) - dt);
   if (hit('down') && P.dcd <= 0) { P.dcd = stat('dashCooldown', 1.1); P.dodge = .32; P.dodged = false; if (m < .01) a.set(-sy, 0, -cy); P.dv = [a.x, a.z]; audio.sfx('pack', { vol: .6 }); for (let i = 0; i < 6; i++) particle(B.p.x, B.p.y + .3 + i * .22, B.p.z, -a.x * 4, rand(-.5, 1), -a.z * 4, 0x7fdcff, .4, .3); }
@@ -303,7 +309,7 @@ function foot(dt) {
   const packing = down('jump') && !B.ground && P.jt > .22 && P.pack > 0 && !P.dry && !(P.leap && B.v.y > 0);
   if (packing) { P.pack -= dt / stat('packTime', 1.9 + .8 * u.pack); if (P.pack <= 0) P.dry = true; B.v.y = Math.min(stat('packClimb', 9 + u.pack), B.v.y + 46 * dt); if (m > .1) { B.v.x += a.x * 12 * dt; B.v.z += a.z * 12 * dt; } if (!(P.pt > 0)) { audio.sfx('pack', { vol: .5 }); P.pt = .16; } P.pt -= dt; for (const s of [-.14, .14]) particle(B.p.x + Math.cos(P.yaw) * s - Math.sin(P.yaw) * .28, B.p.y + 1.05, B.p.z - Math.sin(P.yaw) * s - Math.cos(P.yaw) * .28, rand(-1, 1), -8, rand(-1, 1), 0x7fdcff, .35, .3); }
   if (B.ground) { P.pack = Math.min(1, P.pack + dt * .7); if (P.pack > .15) P.dry = false; }
-  B.v.y -= 22 * dt; if (B.v.y < -48) B.v.y = -48; B.land = 0; const was = B.ground; moveBody(B, dt); if (B.ground || B.wall) P.leap = null;
+  B.v.y -= 22 * dt; B.v.y = Math.max(hushFallFloor(), B.v.y); B.land = 0; const was = B.ground; moveBody(B, dt); if (B.ground || B.wall) P.leap = null;
   if (!was && B.ground) { audio.sfx('land', { vol: clamp(B.land / 18, .2, 1) }); if (B.land > 21) P.hit((B.land - 19) * 3.2); if (!P.alive) return; }
   const v = Math.hypot(B.v.x, B.v.z); if (B.ground && v > 1) { bump('walked', v * dt); P.step += v * dt; if (P.step > (run ? 2.3 : 1.55)) { P.step = 0; audio.sfx('step', { vol: run ? .5 : .3 }); } }
   P.pos.copy(B.p).y += 1.1; P.vel.copy(B.v); P.r = .5;

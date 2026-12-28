@@ -1,6 +1,6 @@
 // The Hush: focus, push, pull, the long leap and the learned powers picked with next and thrown with cast. On foot only.
 import { THREE, G, V3 } from './core.js';
-import { lineClear, raycast } from './world.js';
+import { lineClear, raycast, groundAt } from './world.js';
 import { inp, hit } from './input.js';
 import { flash, particle, sparks, shake } from './fx.js';
 import { hostile, fling, breakGuard } from './combat.js';
@@ -9,6 +9,7 @@ import { tryLift, throwHeld, dropHeld } from './loose.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { stat, rank, active, skill } from './rpg.js';
+import { DISCIPLINES, prepareDiscipline, createDisciplineTimers, advanceDisciplineTimers, clearDisciplineTimers, strideFactor, descentFloor, unshieldedFactor } from './hush-disciplines.js';
 
 const RANGE = 14, CONE = Math.cos(Math.PI / 6), PUSH = { cost: 30, cd: 1.2, dmg: 20, slam: 35, speed: 15 }, PULL = { cost: 25, cd: 1.5 }, LEAP = { cost: 20, dist: 14, up: 6 };
 const COL = 0x8fe8ff, a = V3(), b = V3(), c = V3();
@@ -74,10 +75,10 @@ function pull() {
 }
 export function updatePowers() {
   const P = G.player; placeWard(); if (!G.flags.hush || G.safe) return;
-  if (!G.flags.met_hush) { G.flags.met_hush = 1; ui.toast(inp.padOn ? 'Y pushes, right stick click pulls. Tap jump twice to leap.' : inp.touch ? 'Tap jump twice to leap.' : 'F pushes, R pulls. Tap jump twice to leap.', 'info'); }
+  if (!G.flags.met_hush) { G.flags.met_hush = 1; ui.toast(inp.padOn ? 'Y pushes, right stick click pulls. Tap jump twice to leap.' : inp.touch ? 'Open More for Push and Pull. Tap Jump twice to leap.' : 'F pushes, R pulls. Tap jump twice to leap.', 'info'); }
   if (hit('push')) push(); if (hit('pull')) pull();
   const list = castable(), next = hit('power'), go = hit('cast'); if (!list.length) return;
-  if (!G.flags.met_cast) { G.flags.met_cast = 1; ui.toast(inp.padOn ? 'RB casts, D-pad right picks the power' : inp.touch ? 'Cast throws the chosen power, Next picks another' : 'T casts, Z picks the power', 'info'); }
+  if (!G.flags.met_cast) { G.flags.met_cast = 1; ui.toast(inp.padOn ? 'RB casts, D-pad right picks the power' : inp.touch ? 'Open More. Cast throws the chosen power, Next picks another' : 'T casts, Z picks the power', 'info'); }
   if (next && list.length > 1) { picked = list[(list.indexOf(picked) + 1) % list.length]; audio.sfx('ui'); ui.toast(skill(picked).name, 'info'); publish(list); }
   if (go) use(picked);
 }
@@ -85,6 +86,7 @@ export function updatePowers() {
 const CAST = {
   sense: { cost: 15, cd: 8, fn: sense }, slow: { cost: 35, cd: 12, fn: slow }, sway: { cost: 35, cd: 8, fn: sway }, ward: { cost: 30, cd: 14, fn: ward },
   mend: { cost: 30, cd: 8, fn: mend }, pacify: { cost: 40, cd: 15, fn: pacify }, crush: { cost: 30, cd: 4, fn: crush }, arc: { cost: 35, cd: 5, fn: arc },
+  ...Object.fromEntries(DISCIPLINES.map(d => [d.id, { cost: d.cost, cd: d.cd, sound: d.sound, fn: () => prepareAdditional(d.id) }])),
 };
 const SLOW = .3, WARD_TIME = 12, SENSE_TIME = 6, NEAR = 14, JUMP = 9;
 // how hard a mind each rank of sway can turn; a drone has none
@@ -92,6 +94,49 @@ const MINDS = [['trooper', 'thug', 'rebel'], ['officer'], ['marksman', 'bulwark'
 const cds = {}, held = new Set();   // held: troops swayed or pacified
 let picked = 'sense', slowT = 0, wardT = 0, senseT = 0, zone = null, bubble = null, ping = 0;
 G.slow = 1;
+const disciplineTimers = createDisciplineTimers();
+export function hushFootPace() { return disciplineTimers.quickstep > 0 ? strideFactor(disciplineTimers, rank('quickstep')) : 1; }
+export function hushFallFloor() { return disciplineTimers.drift > 0 ? descentFloor(disciplineTimers, rank('drift')) : -48; }
+
+function nearbyDiscipline(radius, predicate) {
+  const P = G.player, origin = a.copy(P.pos).setY(P.pos.y + .4);
+  return G.ents.filter(e => e.kind === 'troop' && e.alive && predicate(e) &&
+    e.pos.distanceTo(P.pos) <= radius && Math.abs(e.pos.y - P.pos.y) < 5 && lineClear(origin, e.pos));
+}
+function prepareAdditional(id) {
+  const P = G.player;
+  return prepareDiscipline(id, rank(id), {
+    player: P, timers: disciplineTimers, shellCost: stat('focusCost', CAST.ward.cost),
+    forward: targets, no,
+    nearHostiles: r => nearbyDiscipline(r, e => hostile(e, P)),
+    nearAllies: r => nearbyDiscipline(r, e => e.faction === 'kindling' && !e.swayed),
+    interrupt(e, duration) {
+      e.stag = Math.max(e.stag || 0, duration);
+      e.cd = Math.max(e.cd || 0, duration);
+      e.lockT = 0; e.wind = 0; e.follow = 0;
+      if (e.beam) e.beam.visible = false;
+      flash(e.pos, 1.6, 0x8ff0d0, .45, true);
+    },
+    makeRoom(e, force) {
+      let dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z;
+      const len = Math.hypot(dx, dz);
+      if (len < .001) { dx = -Math.sin(P.camYaw); dz = -Math.cos(P.camYaw); }
+      else { dx /= len; dz /= len; }
+      // Unlike Push this has no hit, slam damage, guard break or civilian target.
+      if (e.type === 'wisp') { e.fl.set(dx * 2 * force, .5, dz * 2 * force); e.stag = Math.max(e.stag || 0, .35); }
+      else {
+        const y = e.b.p.y; let footing = e.b.ground;
+        for (let d = .5; footing && d <= 3; d += .5) footing = Math.abs(groundAt(e.pos.x + dx * d, y + .35, e.pos.z + dz * d) - y) < .65;
+        if (footing) fling(e, dx * 2.5 * force, 1.4, dz * 2.5 * force, .35, 5, 0);
+        else e.stag = Math.max(e.stag || 0, .35);
+      }
+      flash(e.pos, 1.3, 0xffb347, .3, true);
+    },
+    releaseShell() { P.ward = wardT = 0; },
+    flashAt(e, col) { flash(e.pos, 1.4, col, .35, true); },
+    feedback(col, radius, label) { burst(col, radius); ui.toast(label, 'info'); },
+  });
+}
 
 const castable = () => G.flags.hush ? Object.keys(CAST).filter(active) : [];
 // what the HUD shows
@@ -105,7 +150,7 @@ function use(id) {
   const c = CAST[id]; if ((cds[id] || 0) > 0) return audio.sfx('empty', { vol: .25 });
   // each power looks for something to act on first, so nothing is charged for a miss
   const run = c.fn(); if (!run || !spend(c.cost)) return;
-  cds[id] = c.cd; audio.sfx(id); run(); publish(castable());
+  cds[id] = c.cd; audio.sfx(c.sound || id); run(); publish(castable());
 }
 const burst = (col, r) => { const P = G.player; P.castT = .35; flash(a.copy(P.pos), r, col, .45, true); sparks(a, 18, col, 7, .2, .5); };
 const no = why => { ui.toast(why, 'info'); return null; };
@@ -116,7 +161,7 @@ function ward() {
 }
 // Takes what the shell can of a hit and returns what gets through
 export function soak(dmg) {
-  const P = G.player; if (!(P.ward > 0)) return dmg;
+  const P = G.player; if (!(P.ward > 0)) return disciplineTimers.shelter > 0 ? dmg * unshieldedFactor(disciplineTimers, rank('shelter')) : dmg;
   const took = Math.min(P.ward, dmg); P.ward -= took; flash(a.copy(P.pos), 1.5, COL, .16);
   if (P.ward <= .001) { P.ward = wardT = 0; sparks(P.pos, 26, COL, 10, .2, .5); audio.sfx('wardBreak'); } else audio.sfx('shield', { vol: .7 });
   return dmg - took;
@@ -214,7 +259,7 @@ function arc() {
   };
 }
 
-function endSelf() { dropHeld(); const P = G.player; slowT = wardT = senseT = 0; P.ward = 0; G.slow = 1; if (bubble) bubble.visible = false; showSensed(); }
+function endSelf() { clearDisciplineTimers(disciplineTimers); dropHeld(); const P = G.player; slowT = wardT = senseT = 0; P.ward = 0; G.slow = 1; if (bubble) bubble.visible = false; showSensed(); }
 // Death, a mission rewinding, another zone, a load
 export function resetPowers() {
   const P = G.player; endSelf(); for (const e of [...held]) release(e); for (const k in cds) cds[k] = 0; P.pushCd = P.pullCd = P.castT = 0; publish(castable());
@@ -223,6 +268,7 @@ G.resetPowers = resetPowers;
 function tickCast(dt) {
   const P = G.player, foot = G.mode === 'foot';
   if (zone !== G.zone) { zone = G.zone; resetPowers(); }
+  advanceDisciplineTimers(disciplineTimers, dt, id => foot && P.alive && !!G.flags.hush && !G.safe && active(id));
   // a press made where powers do not work must not fire later
   if (!foot || !P.alive) { hit('cast'); hit('power'); if (slowT > 0 || wardT > 0 || senseT > 0) endSelf(); }
   if (!P.alive) { for (const e of [...held]) release(e); for (const k in cds) cds[k] = 0; }
