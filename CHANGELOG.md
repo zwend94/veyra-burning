@@ -5,6 +5,10 @@
 - On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.
 - Push and Pull are on the touch screen without opening More, a short on-screen lesson names Swap, Push and Pull, and a Pull with no one in reach still shows an answer. Nothing carries into the campaign; no save format change.
 
+## Unreleased: exterior fittings for capital ships and Zenith Station
+
+- Iron Meridian, the two picket frigates, Long Patience, the private Sentinel corvette and Zenith Station gain 3D exterior fittings (command towers, masts, dishes, armour bays, radiators, drive cowls, domes, spire, wings and keel). Built only near the camera; no collision, combat or save change. [Details](docs/FLEET_DETAIL.md).
+
 ## Unreleased: metropolis kit in the Dominion Quarter
 
 - Tram platform pavilions, sidewalk amenity islands, civic arcades and corner shelters, with their own 18,000-triangle model allowance. No save format change.

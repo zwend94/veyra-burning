@@ -9,7 +9,7 @@ import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
-import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR } from './space.js';
+import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
@@ -95,14 +95,14 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{zenithDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
     armCaps();
     veyraOperations.refresh();
   },
-  update(dt, cam) { updateSpace(dt); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
+  update(dt, cam) { updateSpace(dt, cam); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
   chart: orbitChart, chartTitle: 'Space above Veyra', ambient: veyraOrbitAmbient,
 });
 
@@ -218,7 +218,7 @@ const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
-const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation});
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onClear:cap=>fleetDetail.drop(cap)});
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
@@ -875,7 +875,7 @@ export function step(dt) {
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
+  if (G.zone === 'city') { publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
