@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   portrait:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 24
       - run: git diff --exit-code 55b1a6a5cc7704884321b0781411c986339a6a63 -- js assets css index.html tests
-      - run: npm install --no-save playwright@1.55.1 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1.55.1 && ./node_modules/.bin/playwright install --with-deps chromium
       - name: Actual opening and closing model and visual proof
         run: |
           node tests/opening-visual.cjs ${{ matrix.device }}
