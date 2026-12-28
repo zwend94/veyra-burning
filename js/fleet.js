@@ -70,7 +70,7 @@ export const look = c => ({ paint: c?.preset | 0, colors: c?.colors || null, pat
 
 // Flight and combat numbers of hull `base` (a VEH entry) with fitting c (or none, for stock)
 export function spec(base, c) {
-  const s = { ...base, gun: { ...GUN, n: base.twin || 1 }, boostTime: 6.5, regen: .11, roll: 1.6, lock: 1.3, lockRange: 2200, patch: .5, hold: base.hold || 0 };
+  const s = { ...base, gun: { ...GUN, n: base.twin || 1 }, boostTime: base.boostTime ?? 6.5, regen: base.regen ?? .11, roll: base.roll ?? 1.6, lock: base.lock ?? 1.3, lockRange: base.lockRange ?? 2200, patch: base.patch ?? .5, hold: base.hold || 0 };
   if (!c) return s;
   for (const slot in SLOTS) {
     const m = MODS[c.mods?.[slot]]; if (!m || m.slot !== slot) continue;

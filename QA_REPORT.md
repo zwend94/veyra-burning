@@ -76,3 +76,14 @@ Living Civilizations refined `d81aa185` [hosted exact evidence 52187769040](http
 
 ### Core candidate integration status (00:15 UTC Dec 28)
 Source #108 6ded0e2 (main-only Vercel, Sentry stamp, CI); #115 d37bef9 (prior exact desktop/phone 69/69 budgets and real-loop functional pass, Footings run 52191030788 candidate complete vs baseline no offer; exact named prompt correction); #132 ce3cca9 (worker handoff, actual Glass/Canopy central native input, local counters, cards/Tamsin/hospitality; earlier exact resource failures and later A/B passes retained above). Combined source candidate must pass deterministic, functional input/navigation, strict unchanged resource, Footings and representative living tests. No raw software FPS gate substitution; no deployment claim. Prior #108 52183655819 had 59/59 deterministic, 28/33 browser; timeouts and flaky modal/onboarding findings remain historical evidence; stage and click-through fixes transferred.
+
+#128 first Sentinel slice source 1d46606 hosted 52185416261 verified actual ordinary desktop and phone-sized control purchase, normal orbital docking, bridge access, small-craft restoration, Continue and unload; phone pilot walking used keyboard, native hardware not claimed. Current candidate defaults and measured resource thresholds pending; all other 14 designs remain registry-only, no release claim.
+
+
+
+### Independent exact source evidence — 00:51 UTC
+- #108 6ded0e2 / 52192554476: 196 static modules; 61/61 deterministic, 33/33 browser; merged 00b9246. No production claim.
+- #128 56f1c43 / 52197141668: actual desktop and phone ordinary purchase/docking/bridge/Continue/departure, native phone joystick 3.69 m, unchanged exterior/hangar/bridge resource ceilings (desktop 214.6MB; phone 227.9MB); 14 designs remain non-sellable. No full fleet/hardware claim.
+- #129 c351f23 / 52196890116: actual twelve purchases, all ten space/city purchases and both frontier rovers survived Continue; one active hull, Meridian recall, no page errors on either profile. Initial DOM parent failure fixed; subsequent dialogue fixture used actual Next, not forced state.
+- #137 e4dfa08 / 52195708822: both desktop/phone actual walk to Halden showcase, exhibit category, zoom, switch, provenance, pointer/touch rotation, close and return delta <0.1m, zero page errors. Earlier touch close failure fixed; broader distributed gallery remains partial.
+- #139 documented 50/75/85/90/95/100% consumption and 15-minute fallback. Combined runtime verification pending. These are true source revisions, not merged review-only refs.
