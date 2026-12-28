@@ -479,7 +479,7 @@ export const COUNTERS = [
     solid(d, s.x, DECK, back + out * 1.6, s.w - 8, 1.05, 1, 0x6a4432); add(d, s.x, DECK + 1.05, back + out * 1.6, s.w - 7.6, .1, 1.2, C.brass);
     for (let k = 0; k < 3; k++) glow(d, s.x, DECK + 1.4 + k * 1.2, back - out * 1.3, s.w - 5, .45, .25, [C.cyan, C.warm, C.violet][k], .6);
     glow(d, s.x, DECK + 5.9, (r.z0 + r.z1) / 2, s.w - 6, .15, .5, C.warm, 1.3);
-    add(d, s.x, DECK + 4.7, front + out * .9, s.w - 2, .25, 1.6, s.food ? C.crimson : C.deep);
+    add(d, s.x, DECK + 4.7, front + out * .9, Math.min(9, s.w - 2), .25, 1.6, s.food ? C.crimson : C.deep);
     parts.push({ d, shape: 'sign', text: s.name, color: s.color, x: s.x, y: DECK + 5.5, z: front + out * .06, w: Math.min(8, s.w - 6), ry: n ? 0 : Math.PI });
     if (s.food) for (const px of [-s.w / 4, s.w / 4]) {
       const pz = back + out * 7.5;
@@ -694,6 +694,52 @@ for (const st of STATIONS) {
   for (const e of [-3.1, 3.1]) solid(d, x + e, DECK, z + 1.1, .18, 2.6, .18, C.dark, { slot: 'transit-stop' });
   solid(d, x, DECK, z - .55, 4.4, .5, .6, C.pale, { slot: 'transit-stop' });
   anchor(d, 'transit-stop', x, DECK, z);
+}
+// ---------------- metropolis kit: tram pavilions, sidewalk amenity islands, arcades and corner shelters
+for (const st of STATIONS) {
+  const p = st.platform, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2, alongX = p.x1 - p.x0 > p.z1 - p.z0, d = placeOf(st.stop[0], st.stop[1]);
+  const ry = alongX ? (st.stop[1] > cz ? 0 : Math.PI) : (st.stop[0] > cx ? Math.PI / 2 : -Math.PI / 2);
+  anchor(d, 'metro-transit-platform', cx, TRANSIT, cz, ry);
+  // its three back posts, on the side away from the track
+  for (const e of [-5.63, 0, 5.63]) hidden(d, cx - Math.sin(ry) * 2.05 + Math.cos(ry) * e, TRANSIT, cz - Math.cos(ry) * 2.05 - Math.sin(ry) * e, .42, 3.8, .42);
+}
+{
+  const slot = 'metro-sidewalk-service'; let count = 0;
+  for (const [z, ry] of [[-1201.5, 0], [-1182.5, Math.PI], [-1057.5, 0], [-1038.5, Math.PI], [-1521.5, 0], [-1502.5, Math.PI], [-1377.5, 0], [-1358.5, Math.PI], [-1295, 0], [-1265, Math.PI]]) {
+    let here = 0;
+    for (let x = -1570; x <= -1300 && here < 2 && count < 14; x += 23) {
+      if (!roomFor(x, z, 4.4, 1.7, .2)) continue;
+      const d = placeOf(x, z), side = Math.cos(ry);
+      solid(d, x - .2 * side, DECK, z - .32 * side, 4.3, .55, .7, C.pale, { slot });
+      anchor(d, slot, x, DECK, z, ry); here++; count++; x += 46;
+    }
+  }
+}
+// two arcades and a corner shelter for each district, spread apart, rows nearest its middle first
+{
+  const put = [];
+  const spots = (d, want, w, dz, gap, place) => {
+    let count = 0;
+    for (let n = 0; n < 70 && count < want; n++) for (let x = -1908; x <= -1296 && count < want; x += 4) {
+      const z = -1280 + (d === 'concord' ? -1 : 1) * (40 + n * 4);
+      if (placeOf(x, z) !== d || near2(x, z, put, gap) || !roomFor(x, z, w, dz, .2)) continue;
+      place(x, z); put.push([x, z]); count++;
+    }
+  };
+  for (const d of ['concord', 'tacet', 'legation']) {
+    spots(d, 2, 3.9, 12.2, 60, (x, z) => {
+      const slot = 'metro-civic-colonnade', ry = STREETS.some(r => inRect(r, x + 9, z)) ? Math.PI / 2 : -Math.PI / 2, out = Math.sin(ry);
+      for (const e of [-5.5, 0, 5.5]) solid(d, x - 1.48 * out, DECK, z + e, .55, 4.85, .65, C.pale, { slot });
+      add(d, x, DECK + 4.85, z, 3.6, .9, 12, C.slate, { slot });
+      anchor(d, slot, x, DECK, z, ry);
+    });
+    spots(d, 1, 8.2, 8.2, 45, (x, z) => {
+      const slot = 'metro-corner-storefront';
+      solid(d, x - 3.85, DECK, z, .3, 5, 8, C.hull, { slot }); solid(d, x, DECK, z - 3.85, 8, 5, .3, C.hull, { slot });
+      add(d, x, DECK + 4.22, z, 8, .78, 8, C.slate, { slot });
+      anchor(d, slot, x, DECK, z);
+    });
+  }
 }
 // lamps along the upper walks, just inside the rails
 for (const [ax, az, bx, bz] of [[-1545, -1488, -1545, -1390], [-1535, -1380, -1488, -1380], [-1475, -1370, -1475, -1236], [-1440, -1212, -1440, -1100]]) {

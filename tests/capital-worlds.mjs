@@ -8,7 +8,7 @@ Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerH
 const {G}=await import('../js/core.js');
 const {buildSpace,caps,CAPS}=await import('../js/space.js');
 const {registerOrbit,orbitFor,allOrbits,destinationsFrom,chartedPlanetsFrom,orbitJump}=await import('../js/universe.js');
-const {groundAt,zoneRoot}=await import('../js/world.js');
+const {groundAt,zoneRoot,solid}=await import('../js/world.js');
 const {createCapitalFacility}=await import('../js/capital-facility.js');
 const {CAPITAL_BERTH,CAPITAL_ZONES,capitalLocation,capitalYard}=await import('../js/capital-state.js');
 const {findOrbitalCapital,dockDecision}=await import('../js/orbit-facilities.js');
@@ -38,7 +38,14 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   if(zone!=='space')assert.ok(G.places.some(q=>capitalYard(q)&&q.zone===zone),'actual public yard exists in '+zone);
   // Chandra native civic dressing must not assume a dynamic owned hull has
   // authored facility fixtures. Exercise actual load/unload with the hull mounted.
-  if(zone==='chandra-orbit'){const orbit=orbitFor(zone);orbit.load();orbit.unload();assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);}
+  if(['chandra-orbit','habes-orbit'].includes(zone)){
+    const orbit=orbitFor(zone);orbit.load();
+    // New native Habes ceremonial fleet, mist and other dressing are loaded;
+    // the private aft approach must remain unobstructed by native geometry.
+    for(let d=4;d<=180;d+=4)assert.ok(!solid(pl.mouth.x,pl.mouth.y,pl.mouth.z+d,3,3).some(b=>!b.foot),'clear native approach '+zone);
+    assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
+    orbit.unload();assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
+  }
 }
 facility.clear();assert.equal(G.handles.length,0);assert.equal(G.places.length,initialCount);
 for(const orbit of allOrbits())assert.equal(orbit.capitals()?.[CAPITAL_BERTH],undefined);
