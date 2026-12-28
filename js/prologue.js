@@ -27,12 +27,18 @@ const TEXT = {
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
   landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
-  walk: ['Cross the sand to the relay.', 'Mara lends you a stillblade. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   survey: ['Inspect the abandoned tally.', 'The missing names were not recorded as missing. Look at the well keeper’s slate.', 'Use', 'E', 'X', 'act'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
-  duel: ['Hold your ground against Malek.', 'Select the borrowed stillblade. Block and strike; force him to disengage, not die.', 'Swap, Aim, Fire', '4, keyboard aim / right mouse, Fire', 'Swap, LT, RT', 'aim fire'],
-  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire / Swap, More: Push or Pull', '4: ribbon, F/R: Push/Pull, Aim/Fire', 'Swap, Y / right stick click, LT / RT', 'aim fire down'],
+  duel: ['Hold your ground against Malek.', 'Block and strike with the borrowed stillblade; force him to disengage, not die.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
+  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
+};
+// The first minutes on foot: what is in your hand and what the two Hush controls do, per device.
+const KIT_TIP = {
+  touch: [['Swap', 'Stillblade or gun'], ['Push', 'Throws enemies back'], ['Pull', 'Draws one to you']],
+  keys: [['Q', 'Swap: stillblade or gun'], ['F', 'Push: throws enemies back'], ['R', 'Pull: draws one to you']],
+  pad: [['LB', 'Swap: stillblade or gun'], ['Y', 'Push: throws enemies back'], ['R3', 'Pull: draws one to you']],
 };
 
 export function createPrologue(engine) {
@@ -103,7 +109,7 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Take us down over the flats. Slow down for the marked landing spot and use Land when ready. The relay is just ahead.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
-      radio(GUIDE, 'We’re down. My loaned ribbon is in your kit. Try Push or Pull if the quiet answers; neither belongs to you yet.');
+      radio(GUIDE, 'We’re down. That’s my loaned ribbon in your hand. Try Push or Pull if the quiet answers; neither belongs to you yet.');
     } else if (stage === 'survey') {
       radio(GUIDE, 'The slate is still here. Ivo, look at what they left blank.');
     } else if (stage === 'defend') {
@@ -122,7 +128,7 @@ export function createPrologue(engine) {
       const hit = malek.hit; malek.hit = (damage, own, direction) => {
         if (own === P && P.weapon === BLADE_SLOT && swinging()) hit(damage, own, direction);
       };
-      targets = [malek]; P.focus = P.focusMax;
+      targets = [malek]; P.focus = P.focusMax; P.weapon = BLADE_SLOT;
       radio(GUIDE, 'Ivo, the ribbon. Hold him here. I have the civilian names.');
     } else if (stage === 'listen') {
       radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
@@ -140,7 +146,8 @@ export function createPrologue(engine) {
     // interactive launch cue. The relay completion similarly owns a closed cut.
     if (next === 'flight' || next === 'debrief') return start(next);
     stage = next; G.flags.prologue = stage; promptOpen = false;
-    if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; }
+    // Physical touchdown: the borrowed blade comes out with the pilot.
+    if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
     beat();
     checkpoint();
   }
@@ -154,7 +161,7 @@ export function createPrologue(engine) {
     origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
     else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
-    else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; } }
+    else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; } }
     beat(); checkpoint();
     return true;
   }
@@ -252,6 +259,10 @@ export function createPrologue(engine) {
         ui.toast('Back to the prologue checkpoint', 'info');
         start(stage);
       }
+    },
+    tip() {
+      if (!['walk','survey','defend','duel'].includes(stage) || G.hints === false || G.mode !== 'foot') return null;
+      return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];

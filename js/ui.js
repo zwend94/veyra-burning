@@ -11,7 +11,7 @@ import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
-import { bladeAvailable, hushAvailable } from './prologue-state.js';
+import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
 import { loadReadability, saveReadability, applyReadability, uiMotionReduced } from './readability.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -180,7 +180,7 @@ function buildHud() {
   o.trackObjective = objectiveTracker(tl, o.obj, 'Mission');
   o.trackJob = objectiveTracker(tl, o.job, 'Side objective');
   // a tip for a new player (coach.js); tapping or clicking it puts it away for good
-  o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { coachDismiss(); show(o.tip, false); });
+  o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { if (o.tip.dataset.id === 'memory-kit') o.tipDone = o.tip._k; else coachDismiss(); show(o.tip, false); });
   o.tipx.tabIndex = -1; o.tipx.setAttribute('aria-label', 'Hide this tip');
   o.zone = $('div', 'zone', h);
   const tr = $('div', 'tr', h);
@@ -288,6 +288,7 @@ function powers(on, P) {
 function touchHud(foot, bladed, hush) {
   const o = H, hero = hush || bladeAvailable(G);
   cls(document.body, 'hero', hero);
+  cls(document.body, 'memory-kit', memoryKit(G)); // the opening keeps Push and Pull out of More
   if (!o.tpow) return;
   txt(o.aimLabel, bladed ? 'Block' : 'Aim');
   for (const k of o.tpow) show(k.e, foot && hush);
@@ -311,7 +312,7 @@ function hud(s) {
   const ob = s.objective, jb = s.job;
   o.trackObjective(ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   o.trackJob(jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
-  const tp = s.tip; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
+  if (!s.tip) o.tipDone = null; const tp = s.tip && s.tip.id + s.tip.keys.join('|') !== o.tipDone ? s.tip : null; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
   if (tp) { const k = tp.id + tp.keys.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tip.dataset.id = tp.id; o.tipk.textContent = ''; for (const [key, what] of tp.keys) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
   txt(o.zone, s.zoneName);
   txt(o.credits, `${Math.floor(s.credits || 0).toLocaleString('en-US')} cr`);

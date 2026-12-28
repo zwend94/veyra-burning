@@ -480,6 +480,10 @@ function flyAndLand() {
   assert.equal(prelude.stage,'landing','landing cannot advance before touchdown');
   until(()=>prelude.stage==='walk', noop, 5);
   assert.equal(G.mode,'foot'); assert.equal(craft.parked,true); assert.equal(G.veh,null);
+  assert.equal(P.weapon,3,'touchdown draws the borrowed stillblade with no input');
+  assert.equal(memoryKit(G),true,'touchdown lends Push and Pull');
+  frame(); assert.equal(P.weapon,3); assert.ok(P.bladeK>0,'the drawn ribbon ignites');
+  assert.deepEqual(prelude.tip().keys.map(k=>k[0]),['Q','F','R'],'swap and Hush are explained on the ground');
   assert.ok(y > craft.pos.y);
   assert.ok(Math.abs(craft.pos.y-height(craft.pos.x,craft.pos.z)-craft.D.rest)<.1);
   assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
@@ -497,8 +501,12 @@ prelude.start('walk'); // older saves still restore their grounded checkpoint
 assert.equal(memoryKit(G),true);
 assert.equal(P.focus,P.focusMax);
 assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
-set('Digit4',true); frame(); set('Digit4',false); frame();
-assert.equal(P.weapon,3,'borrowed standard ribbon is selectable using ordinary input');
+assert.equal(P.weapon,3,'the stillblade is the default weapon out of the ship');
+const tap = code => { set(code,true); frame(); set(code,false); frame(); };
+tap('KeyQ'); assert.equal(P.weapon,0,'Swap goes from the stillblade to the gun');
+tap('KeyQ'); assert.equal(P.weapon,3,'Swap goes straight back to the stillblade');
+const emptyFocus=P.focus;
+tap('KeyR'); assert.ok(P.pullCd>0&&P.focus===emptyFocus,'Pull answers with nobody there, at no cost');
 const beforeMemoryCast=P.focus;
 set('KeyF',true); frame(); set('KeyF',false); frame();
 assert.ok(P.pushCd>0&&P.focus<beforeMemoryCast,'actual temporary Push spends focus');
@@ -541,6 +549,7 @@ assert.ok(P.pushCd>0&&loanTarget.hull<savedHull,'ground memory Push affects actu
 assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
 prelude.retry();
 assert.equal(P.focus,P.focusMax);
+assert.equal(P.weapon,3,'a retry draws the stillblade again');
 assert.equal(liveTutorial().length,2);
 const groundActive = liveTutorial(), groundTime = seconds;
 while(seconds - groundTime < 3) frame();
@@ -561,6 +570,8 @@ assert.deepEqual(authored.map(m=>m.entity),liveTutorial());
 assert.equal([...authored.map(m=>m.entity),...liveTutorial()].filter(e=>claimEntityMarker(seen,e,G.zone)).length,2);
 
 
+set('KeyQ',true); frame(); set('KeyQ',false); frame();
+assert.equal(P.weapon,0,'Swap to the gun for the ranged fight');
 set('ControlLeft', true);
 until(() => liveTutorial().length === 1, () => {
   const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
@@ -579,9 +590,10 @@ set('KeyW',true); until(()=>!!prelude.interaction(),()=>aimFoot(prelude.markers(
 prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);dialog.opts[0].f();dialog.onClose();
 assert.equal(prelude.stage,'duel');
 assert.equal(prologueCheckpoint(disk.read(1)),'duel');
-prelude.retry();const malek=prelude.markers()[0].entity;assert.equal(malek.name,'Lord Malek');
+prelude.retry();const malek=prelude.markers()[0].entity;assert.equal(malek.name,'Lord Malek');assert.equal(P.weapon,3,'retry redraws the blade for the duel');
+tap('KeyQ');assert.equal(P.weapon,0,'ordinary Swap to the gun');
 malek.hit(9999,P);assert.equal(malek.hull,malek.hullMax,'gun/nonblade cannot end duel');
-set('Digit4',true);frame();set('Digit4',false);frame();
+tap('KeyQ');assert.equal(P.weapon,3,'ordinary Swap returns to the blade');
 let turns=0;
 until(()=>prelude.stage==='listen',()=>{
   aimFoot(malek.pos);set('KeyW',P.pos.distanceTo(malek.pos)>2.1);
