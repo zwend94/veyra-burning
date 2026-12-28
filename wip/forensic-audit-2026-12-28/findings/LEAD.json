@@ -51,6 +51,7 @@
   ],
   "evidence": [
    "lead run x2 at aad368be: tests/open-muster.cjs FAILS at \"the drive goes and she is open to board\"",
+   "lead throwaway patch (count a subsystem as missing only if e.alive) on main overlay: both failures clear, 6 ok; next failure is \"beaten, not killed\": the Draw choice was not offered in the boarding confrontation (cause undiagnosed)",
    "cause: js/open-muster.js:285 restarts the fight when a destroyed subsystem has been culled from G.ents (js/combat.js:404)",
    "open-muster.mjs and open-road.mjs pass overlaid on main",
    "independent reviewer: MODIFIED: outstanding, with a must-fix defect",
@@ -189,6 +190,7 @@
    "indexStaticBatch helper exists (js/static-buffers.js), not applied to capital hulls"
   ],
   "evidence": [
+   "lead paired run, tests/budget.cjs phone: street:halden 230 draws on main (233 in an earlier run; limit 210, FAIL) vs 206 on main + #187 (pass); street:deeps 213 on both (still FAIL)",
    "merge with main: conflicts only in QA_REPORT.md and tools/ci-plan.cjs",
    "lead run: city-cache.mjs and fleet-detail.mjs pass at head and on the merged tree",
    "hosted check at 8e7ac497: Integration validation cancelled",
