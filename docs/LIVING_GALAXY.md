@@ -40,4 +40,5 @@ Left alone because others hold them: the prologue and Malek (#192), the Valech m
 | Water Under Seal (`road_seals`) | merged; node test and full browser playthrough with reload pass |
 | Field companions | merged; node and browser tests pass |
 | Orbital battles | merged; node and browser tests pass |
-| District identities, contested districts, new ground enemies | in progress in agent worktrees |
+| District identities | merged; layout unchanged, at most +4 draws and +6% triangles; Court and Foundry still dark at dusk |
+| Contested districts, new ground enemies | in progress in agent worktrees |
