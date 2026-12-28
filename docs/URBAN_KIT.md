@@ -2,7 +2,7 @@
 
 Reusable ground-level art systems, built for the Halden Terrace prototype (`ROADMAP.md`, Phase 6, prototype A). The look they serve is in `ART_BIBLE.md`; measurements are in `QA_REPORT.md`.
 
-The initial kit is integrated in Halden Terrace. Wider rollout begins with the representative Phase I neighborhood (step 4); see [Urban Densification](URBAN_DENSIFICATION.md). This kit is visual-only; new walkable blocks have explicit collision/support geometry and are not a visual retrofit.
+Halden Terrace has the whole kit. The other ten Veyra districts have a look that carries surface, air, light and palette, with the added geometry off (`kit: {}`, a few `blade` signs in Glass and Sump) to stay within triangle budgets. The Hollow has no look. Geometry rollout begins with the representative Phase I neighborhood (step 4); see [Urban Densification](URBAN_DENSIFICATION.md). This kit is visual-only; new walkable blocks have explicit collision/support geometry and are not a visual retrofit.
 
 ## Where things live
 
@@ -12,6 +12,20 @@ The initial kit is integrated in Halden Terrace. Wider rollout begins with the r
 | `js/urban.js` | Material, building parts, sign atlas, light pools | Improving every district that uses the kit |
 
 A district without a `looks.js` entry is drawn as before.
+
+## Look fields beyond the basics
+
+All optional; absent means Halden's behaviour.
+
+| Field | Effect |
+|---|---|
+| `kit` | Which parts to build: `facade`, `shop`, `roof`, `repair`, and `blade` (chance per tower face). Absent builds all |
+| `surface.damp`, `gloss` | Floor wet without rain; polished paving |
+| `surface.plate`, `glaze`, `panel` | Metal plate floor; glazed masonry; `[width, height, joint]` panels on untagged walls |
+| `surface.moss` | `[colour, amount]` blotches: growth, soot or patched paint |
+| `air.sun`, `air.fill` | Colour of sunlight and sky fill inside the district |
+| `pool.under` | Radius of a light pool on the ground below each district lamp |
+| `signs: []` | No signs built |
 
 ## Rules the kit keeps
 
