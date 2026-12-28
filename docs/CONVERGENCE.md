@@ -72,6 +72,8 @@ Absent, damaged or unknown values read as undecided. `resolution` is only valid 
 | `convergence-recover.cjs` | **Pass.** Death in a fight, loss of the *Patient Margin*, a dialogue closed half way, a finished chapter in a save, new player held, older save not held |
 | `convergence.mjs`, `campaign-persistence.mjs`, `onboarding.mjs` | **Pass.** 3072 combinations of answers, five endings reachable, never a dead end |
 
+Neighbouring checks run here and passed: phone and desktop budgets (limits unchanged), `saves.cjs`, `kharuun.cjs`, `elyndra.cjs`, `habes-browser.cjs`, `planet-travel.cjs`, `onboarding.cjs`, `opening-choice.cjs` and `campaign.cjs 2`. `chandra.cjs phone` **fails** ("Hear today's petition" is left behind on departure), and fails the same way on main `bf82afb`, so it predates this branch and is not fixed here.
+
 `onboarding.mjs` and `act1-full.cjs` were changed because the owner's order puts this campaign between Veyra chapters 1 and 2. `onboarding.mjs` now also checks that chapter 2 waits and then opens. `act1-full.cjs` records the Convergence as over at that point and says so in its output; it was not re-run in full here.
 
 The pilot flies and aims better than most people, so difficulty is **not** established: the Act III fight took it 27 s and the final crossing 81 s with the hull intact at the end.
