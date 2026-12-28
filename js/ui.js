@@ -10,6 +10,7 @@ import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
+import { bladeAvailable, hushAvailable } from './prologue-state.js';
 import { loadReadability, saveReadability, applyReadability, uiMotionReduced } from './readability.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -284,13 +285,13 @@ function powers(on, P) {
 }
 // Buttons that only exist once the blade or the Hush is unlocked
 function touchHud(foot, bladed, hush) {
-  const o = H, hero = hush || !!G.flags.blade;
+  const o = H, hero = hush || bladeAvailable(G);
   cls(document.body, 'hero', hero);
   if (!o.tpow) return;
   txt(o.aimLabel, bladed ? 'Block' : 'Aim');
   for (const k of o.tpow) show(k.e, foot && hush);
   const sel = foot && hush && G.player.sel; show(o.tcast.e, sel); show(o.tnext, sel && sel.n > 1);
-  show(o.hero, hero);
+  show(o.hero, hero && !G.prologueActive);
 }
 
 // The keys of the lesson the current step teaches, and the touch controls it lights up
@@ -331,7 +332,7 @@ function hud(s) {
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
     o.thr.set(s.throttle); o.bst.set(s.boost); if (o.lever) { const n = Math.round((s.throttle || 0) * 100); if (n !== o.leverV) { o.leverV = n; o.lever.style.setProperty('--v', n / 100); txt(o.leverN, n ? n + '%' : 'Stop'); } }
   } else o.pack.set(s.pack);
-  const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = !!G.flags.hush;
+  const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = hushAvailable(G);
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
   cls(o.gun.r, 'blade', bladed); show(o.blade, bladed);
   if (bladed) {
