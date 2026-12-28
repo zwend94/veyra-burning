@@ -11,6 +11,14 @@ Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIF
 
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
 
+## Documentation rules
+
+- One authoritative source per subject, routed by the [documentation index](docs/DOCUMENTATION_INDEX.md). Update that document in place; do not create amendments, a second roadmap or session reports.
+- Historical records (superseded handoffs, reconciliations, per-PR evidence) go to `docs/archive/` or stay in Git history. Archives are evidence, not instructions.
+- A new authoritative document needs a justification in its PR body and an index entry in the same change.
+- Handoffs are compact and current: one live handoff per workstream, not a growing status log.
+- Before merging a documentation change, run `node tools/check-doc-links.cjs BASE HEAD`. Check heading anchors by hand when a link targets a section, because the checker does not verify anchors.
+
 ## Mandatory plugin-first workflow
 
 Applies to every future session, resumed session, coordinator, automation and delegated worker in this repository. Before implementation, discover the current task's relevant installed plugins, MCP tools and skills; read their applicable instructions and check [capabilities and invocation evidence](docs/PLUGIN_CAPABILITIES.md). The [inventory snapshot](docs/PLUGIN_INVENTORY.md) is a discovery aid, never proof of current availability or authentication. Use live discovery; if it is unavailable, record the limitation. Do not probe unrelated private services.
