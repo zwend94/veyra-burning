@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -68,6 +68,17 @@ assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest
 
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
+for (const stage of STAGES) {
+  const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
+  const expected=['walk','defend','listen'].includes(stage);
+  assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
+  assert.equal(memoryKit({...state,mode:'fly'}),false);
+  assert.equal(memoryKit({...state,zone:'city'}),false);
+  assert.equal(hushAvailable({...state,prologueActive:false}),false);
+}
+assert.equal(hushAvailable({flags:{hush:1}}),true);
+assert.equal(bladeAvailable({flags:{blade:1}}),true);
+assert.equal(hushAvailable({prologueActive:true,zone:'space',mode:'foot',flags:{prologue:'briefing',hush:1}}),false);
 assert.equal(defeated([{ alive: false, removed: true, hull: 0 }]), false);
 assert.equal(defeated([]), false);
 
@@ -214,11 +225,39 @@ const library = createAssetLibrary({ root: new URL('https://fixture.invalid/'), 
   const f = await readFile(new URL(url.pathname.slice(1), root));
   return { ok: true, json: async () => JSON.parse(f.toString()), arrayBuffer: async () => f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength) };
 } });
+// Closing scene is a fresh film, not a reused opening asset. Its initial
+// Approach must mount the detailed hull and all four leases before painting.
+const {createPreludeCueGate}=await import('../js/prelude-cue-gate.js');
+const closing=makeBridgeFilm({loadExterior:library.get});
+let closingUpdates=0;
+const closingGate=createPreludeCueGate(closing,()=>{closingUpdates++;closing.update(0,1.6);});
+const firstClosing=closingGate.cue(stinger[0]);
+assert.equal(closing.shot,undefined,'no blocky frame before staging');
+assert.equal(await firstClosing,true);
+assert.equal(closing.shot,'approach');assert.equal(closing.exteriorMounted,true);
+assert.equal(closing.escortCount,4);assert.equal(closingUpdates,1);
+closingGate.close();closing.dispose();
+// Stale waiting cue cannot render after Skip and cancellation clears timeout.
+let resolveLate;const pending=new Promise(r=>{resolveLate=r;});
+let calls=0,cleared=0,deadline;
+const stalled={ready:pending,escortReady:pending,cue(){calls++;}};
+const gate=createPreludeCueGate(stalled,()=>{},{
+  schedule(fn){deadline=fn;return 123;},cancel(){cleared++;}
+});
+const skipped=gate.cue(stinger[0]);gate.close();assert.equal(await skipped,false);
+assert.equal(calls,0);assert.equal(cleared,1);resolveLate();await Promise.resolve();
+const slow={ready:new Promise(()=>{}),escortReady:new Promise(()=>{}),cue(){calls++;}};
+const timeoutGate=createPreludeCueGate(slow,()=>{},{
+  schedule(fn){deadline=fn;return 456;},cancel(){cleared++;}
+});
+const bounded=timeoutGate.cue(stinger[0]);deadline();assert.equal(await bounded,true);
+assert.equal(calls,1,'offline uses authored fallback after bounded wait');timeoutGate.close();
 const loaded = makeBridgeFilm({ loadExterior: library.get });
 loaded.cue(bridge[0]); // start the shot before the shared catalog has answered
 assert.equal(await loaded.ready, true);
 assert.equal(loaded.exteriorMounted, false, 'never swap the asset mid-shot');
 assert.equal(await loaded.interiorReady,true);
+assert.deepEqual(await loaded.escortReady,[true,true,true,true],'existing four escort leases load before next exterior cut');
 assert.equal(loaded.interiorMounted,false);
 loaded.cue(bridge.find(p=>p.shot==='wide')); loaded.update(2,1.6);
 assert.ok(loaded.interiorMounted);
@@ -230,7 +269,7 @@ assert.equal(loaded.scene.getObjectByName('dispatch-evidence').visible,false);
 const cbox = new THREE.Box3().setFromObject(loaded.scene.getObjectByName('catalog-returns'));
 assert.ok(cbox.getCenter(V3()).project(loaded.camera).x < .9);
 
-loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true);
+loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true); assert.equal(loaded.escortCount,4,'all actual catalog escorts mount at an authored cut');
 loaded.update(4, .48, true);
 assert.equal(loaded.scene.getObjectByName('measured-horizon-fallback').visible, false);
 assert.ok(loaded.scene.getObjectByName('measured-horizon-catalog'));
@@ -290,7 +329,8 @@ const partial=makeBridgeFilm({loadExterior:async id=>{
   return {...l,release(){if(!released){released=true;leases--;l.release();}}};
 }});
 assert.equal(await partial.ready,true); assert.equal(await partial.interiorReady,false);
-assert.equal(leases,1,'failed atomic interior releases every successfully acquired sibling');
+assert.deepEqual(await partial.escortReady,[true,true,true,true]);
+assert.equal(leases,5,'failed atomic interior releases every sibling; only one hull and four independently valid escort leases remain');
 partial.cue(bridge.find(p=>p.shot==='wide'));
 assert.equal(partial.interiorMounted,false);
 partial.dispose(); assert.equal(leases,0,'exterior also released on skip');
@@ -449,6 +489,16 @@ assert.equal(prelude.stage,'landing');
 assert.ok(G.veh === G.vehicles.find(v=>v.zone==='kharuun'&&!v.parked));
 flyAndLand();
 prelude.start('walk'); // older saves still restore their grounded checkpoint
+assert.equal(memoryKit(G),true);
+assert.equal(P.focus,P.focusMax);
+assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+set('Digit4',true); frame(); set('Digit4',false); frame();
+assert.equal(P.weapon,3,'borrowed standard ribbon is selectable using ordinary input');
+const beforeMemoryCast=P.focus;
+set('KeyF',true); frame(); set('KeyF',false); frame();
+assert.ok(P.pushCd>0&&P.focus<beforeMemoryCast,'actual temporary Push spends focus');
+assert.equal(P.sel,null,'no learned campaign cast becomes available');
+set('Digit1',true); frame(); set('Digit1',false); frame();
 set('KeyW', true);
 until(() => prelude.stage === 'defend', noop, 12);
 set('KeyW', false);
@@ -458,6 +508,27 @@ prelude.start(prologueCheckpoint(disk.read(1)));
 assert.equal(prelude.markers().length, 2);
 assert.deepEqual(liveTutorial().map(e => e.type).sort(), ['thug', 'wisp']);
 assert.ok(liveTutorial().every(e => e.tutorialEase && e.cd >= 5 && !e.alert));
+const aimFoot = p => {
+  const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
+  const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  send('mousemove', { clientX: 480, clientY: 270, movementX: -delta(P.camYaw, Math.atan2(-dx, -dz)) / .0022,
+    movementY: -delta(P.camPitch, Math.atan2(p.y - P.pos.y, Math.hypot(dx, dz))) / .0022 });
+};
+// Genuine temporary Hush effect on an eligible tutorial actor, using only
+// the engine's ordinary aim/key path. Retry restores the normal lesson.
+const loanTarget=liveTutorial().find(e=>e.type==='thug');assert.ok(loanTarget);
+const savedFocus=P.focus, savedHull=loanTarget.hull;
+for(let i=0;i<6;i++){aimFoot(loanTarget.pos); frame();}
+set('KeyR',true); frame(); set('KeyR',false); frame();
+assert.ok(P.pullCd>0&&P.focus<savedFocus,'ground memory Pull affects actual raider and spends focus');
+assert.ok(loanTarget.fl?.length()>0||loanTarget.stag>0,'actual foe responds to Pull');
+for(let i=0;i<6;i++){aimFoot(loanTarget.pos); frame();}
+set('KeyF',true); frame(); set('KeyF',false); frame();
+assert.ok(P.pushCd>0&&loanTarget.hull<savedHull,'ground memory Push affects actual raider');
+assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+prelude.retry();
+assert.equal(P.focus,P.focusMax);
+assert.equal(liveTutorial().length,2);
 const groundActive = liveTutorial(), groundTime = seconds;
 while(seconds - groundTime < 3) frame();
 assert.equal(prelude.stage, 'defend');
@@ -476,12 +547,7 @@ const authored = prelude.markers();
 assert.deepEqual(authored.map(m=>m.entity),liveTutorial());
 assert.equal([...authored.map(m=>m.entity),...liveTutorial()].filter(e=>claimEntityMarker(seen,e,G.zone)).length,2);
 
-const aimFoot = p => {
-  const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
-  const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  send('mousemove', { clientX: 480, clientY: 270, movementX: -delta(P.camYaw, Math.atan2(-dx, -dz)) / .0022,
-    movementY: -delta(P.camPitch, Math.atan2(p.y - P.pos.y, Math.hypot(dx, dz))) / .0022 });
-};
+
 set('ControlLeft', true);
 until(() => liveTutorial().length === 1, () => {
   const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
@@ -514,6 +580,7 @@ assert.equal(film.script[0].shot, 'approach', 'Continue resumes the closing beat
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);
+assert.equal(hushAvailable(G),false); assert.equal(bladeAvailable(G),false);
 assert.equal(roots.kharuun.children.length, 0, 'retry and completion release scene content and enemies');
 assert.equal(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).length, 0, 'relay collision unregisters');
 assert.equal(prologueCheckpoint(disk.read(1)), null);

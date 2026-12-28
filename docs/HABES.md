@@ -72,3 +72,11 @@ After The Two Keys and either of Dara’s liaison paths, Quiet Isle offers an op
 ### Overnight Hour 10: earned Quiet Isle reflections (draft #91)
 
 After The Open Invitation, Dara offers the matching optional scene, **The empty chair** (public gallery) or **Two invitations** (separate audiences). Each uses the shared cinematic director and existing seen-history gate; no scene changes the Crown, service settlement, reception, credits, XP or relationships. The conversations anticipate the future reception rather than simulate it. Deterministic invitation/skip/reload checks passed; rendered and device acceptance pending in QA_REPORT.md.
+
+### Northern Public Promenade (parity draft #114)
+
+A continuous, public north road directly connects Aulren and Silverfall through their existing regional junctions; the mapped 740 m route is 38% shorter than going through the Glassmere bypass (1194 m). It uses shared road-plan strip geometry, existing terrain and map data, collision floor and runabout controller. The map's named roadside waypoint does not offer teleport. Existing locations, landing pads and campaign/save identifiers stay unchanged. Draft checkpoint `19f7bfd` tested actual shared driving both directions and sampled walk lane clearance, `node tests/habes.mjs` + `node tests/asset-places.mjs` pass. 25 static surface draws, 68,640 triangles, 453 colliders; no rendering/hardware claim. Required browser acceptance is ordinary drive/walk in both directions with map waypoint, turns, arrival clearance and road surface/terrain inspection, plus the existing budget/device commands above.
+
+### Southern Public Promenade (parity draft #114)
+
+The new 634 m Tessivar–Quiet Isle route connects the original two provincial junctions directly without Glassmere (799 m previously, 21% shorter). Same shared route layer, existing map, clear floor and runabout controls. Both northern and southern roads now verified in both directions with actual controller movement, sampled walking clearance, and all existing route/landing/save/campaign assertions. `c090731`: focused Habes and asset-places passed, 25 static draws/68,248 triangles/450 colliders; retain existing hardware/browser test commands and add both direct roads to the rendered walk/drive checklist.

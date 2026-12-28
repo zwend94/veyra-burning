@@ -63,7 +63,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `station-helm` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-twin` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `holo-table` | Mounted | chandra-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `holo-table` | Mounted | chandra-data.js, zenith-commercial.js; Braxton’s Footings course preview kiosk (footings.js, lazy 45 m range; visual acceptance outstanding) |
 | `command-chair` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `cargo-crate` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `pump-skid` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js (source consumer; rendered verification outstanding) |

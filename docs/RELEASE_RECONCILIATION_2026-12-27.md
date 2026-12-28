@@ -1,0 +1,24 @@
+# Consolidated release ledger — current source staging
+
+Owner authorized eligible merges; no diagnostic-only branches. This candidate combines #140 core, #142 regional stories and #143 Act I/RPG only. Current main is 00b9246 at last observation. #140 mandatory run 52199417052 pending, #142 hosted nine jobs pass 52200030488, #143 10/11 plus exact corrected desktop 52200961471 pass separately. Combined mandatory verification is outstanding. Documentation conflicts preserve both source records, merchant Glassway anchor and regional crowd dialogue preserved alongside RPG stock and Act I cues. Further source integration of #145, #146, #147, #149, verified #144 and #148 is next. Do not merge until actual combined gates pass.
+
+## Consolidation checkpoint 19:41 CST
+| Source PR(s) | Exact source | Integration disposition |
+|---|---|---|
+| #140 (#138/#115, #128, #129, #132, #137, #139 and #141 correction) | 59a31ad0e8db5e25b950491cd6e42d8ffe4f1d2d | Source ancestor; required 52199417052 still in progress. |
+| #142 (#114/#122) | a940ca62c287b425f6fbbbc1b3015f1cd6a70360 | Integrated as source parent 0c29c0d; exact regional 9/9. |
+| #143 (#131/#136) | 491af5392e2c24112a6c92b788f0c1423c047071 | Integrated as source parent 0c29c0d; 10/11 plus corrected desktop pass; 392 items frozen. |
+| #145/#147 | 6f952eed9d399b1090502d71ec0e159545dee845, 9f0852be52a104667d73b5dd87af15250e3bc3f6 | Integrated together; source opening screenshots 4/4; closing deterministic; exact combined pending. |
+| #146 | 54d4d4b6f1cd97aa3d80cc64174199bc297ea251 | Mobile objective marker scoped correction integrated; CSS 4 viewports pass; exact runtime pending. |
+| #149 | f86b21445713f821b9a761f1b693c34831566b21 | Current Zenith source integrated, local geometry/lease pass; corrected hosted run 52203415155 pending. |
+| #148 | d0c2ce21412ea55e32acab47be02eee06c6c1d7d | Source documentation integrated; scoped source CI 52203470018 passed. |
+| #144 | 335e9f64bfc9d3ef87cd519d9d26bd96128f98b3 | Deferred awaiting source current hosted 52200313719; prior shader equivalence measured, not a final candidate pass. |
+| #112/#118/#119/#120/#121/#123 and audit branches | review evidence only | Excluded deliberately. Only independently verified source corrections may transfer. |
+| #122 metropolitan masterplan and Connected Worlds | in #142 | Preserved existing reservations, proposals and seeded geometry; no unapproved geometry relocation. Howden showroom in #137 source; ongoing native exhibitions incomplete. |
+| Unfinished opening temporary stillblade/Hush, new orbital art, complete Zenith/capital catalogue, mini golf | no verified source yet | Explicitly deferred per owner release-first instruction; no completed gameplay claim. |
+Production remains last verified 00b9246 until exact candidate gates succeed and main/Vercel/Site are synchronized. All source PRs are recoverable. No feature silently dropped. Source merges above auto-merged runtime with manual inspection of main cinematic cue, UI styling, regional merchant/crowd and Act I branches. Final combined tests are required.
+
+### Combined regression reconciliation at 19:43 CST
+First exact combined local run `VB_JOBS=4 node tests/suite.cjs --tier=1 node- --json`: 76/77 on source a927156e7300dd5e92595d5844c8ee4f02aad549; node-commerce failed twice because original Veyra-only merchant fixture compared to newly expanded all-world market registry. Corrected assertion preserves exact six original IDs and adds global one-to-one market/merchant registry and all four native world zone identities. Focused `node tests/commerce.mjs` now passed every assertion; no runtime change, no gate weakening. Subsequent combined run required.
+#149 fixed central aisle candidate browser both profiles pass, phone full resource pass, desktop strict resource failed heap 256.5MB >245 on standalone main base ([52203415155](https://github.com/zwend94/veyra-burning/actions/runs/52203415155)). The consolidated candidate includes independently verified #115 memory/rig fixes absent from standalone #149; test exact combined desktop/phone before release. Do not excuse genuine heap failure.
+Open PR inventory at 19:42: #150, #148, #149, #145, #146, #147, #143, #142, #144, #136, #140, #131, #138, #137, #129, #128, #122, #139, #115, #132, #123, #121, #114, #120, #118, #119, #112; all mapped above. 151 remote branch refs observed; no deletion. Braxton branch at e2c1df7 (existing #126 merge, no minigolf source); connected-exhibitions e4dfa08 and external-asset-library da8261d are exact candidate ancestors. Prior fleet branch be9c0f9 has old equivalents incl earned fitting fix ca2b35b; preserve rather than merge stale history. Modular asset source 29ce06b is patch-equivalent. Other old refs retained for explicit source/canon review; no claims all are eligible. Owner's new planetary art and temporary Hush requests are deferred from release-first work.

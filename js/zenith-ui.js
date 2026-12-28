@@ -16,7 +16,7 @@ export function openZenithDirectory(){
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
-    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the rear lift bank.');}
+    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the rear lift bank or express directory for any deck or the public hangar.');}
   });}sh.start();
 }
 

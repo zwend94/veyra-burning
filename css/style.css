@@ -649,6 +649,20 @@ body.touch[data-mode="fly"] #hud .flight-markers {
 body.touch[data-mode="fly"] .flight-markers .mk { position: absolute; }
 body.touch[data-mode="fly"] .flight-markers .mk span { width: 90px; }
 body.touch[data-mode="fly"] .flight-markers .mk :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Mission markers should locate the objective without masking the ship or
+   terrain. Preserve the existing marker lane and distinct hostile symbols. */
+body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) .ic {
+  left: -4px; top: -4px; width: 8px; height: 8px; border-width: 1px;
+}
+body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) .ar {
+  left: -8px; top: -8px; width: 16px; height: 16px;
+}
+body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) span {
+  top: 8px; width: max-content; max-width: 76px; padding: 1px 3px; line-height: 1.1;
+}
+body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) b { font-size: 12px; font-weight: 600; }
+body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) small { font-size: 11px; }
+
 @media (orientation: portrait) {
   body.touch[data-mode="fly"] .prompt { bottom: calc(var(--flight-deck) + var(--safe-b)); }
   body.touch[data-mode="fly"] :is(.radio.subtitle, .banner.subtitle) { bottom: calc(var(--flight-deck) + 48px + var(--safe-b)); }
