@@ -27,7 +27,8 @@ The following #70 catalog pieces are used by the actual film via the existing lo
 |---|---|
 | `measured-horizon-capital` | Original -Z-facing emergency civil relief flagship, existing hull envelope and origin. |
 | `horizon-bridge` + `bridge-dressing` | Same 20 × 16 m bridge shell and matching staged desks/chairs at origin. |
-| `valech-command` | `[-.82,0,-2.27]`, yaw .29; `Idle`, `Consult`, `Offer` selected by cue, one mixer. |
+| `valech-hero` | `[-.82,0,-2.27]`, yaw .29; skinned close-up with procedural breathing, blinks, gaze and two gestures, portrait lights per shot. Loads beside the set and takes the mark at a cut. |
+| `valech-command` | Stands in on the same mark when `valech-hero` is late or unavailable; `Idle`, `Consult`, `Offer` selected by cue, one mixer. |
 | `officer-quill` | `[1.23,0,-2.57]`, yaw -.36; same independent mixer/clip contract. |
 | `receipt-returns` | `[-.285,.921,-.80]`; private scene only. In the opening the distinct, procedural dispatch remains a receiver-blank tally, not the private returns. |
 

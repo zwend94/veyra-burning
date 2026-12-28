@@ -461,14 +461,15 @@ function advance(q, dt) {
   if (q === story) { audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
-function beginStory(at) {
+function beginStory(at, announceStart = true) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   const local = def && G.story < ACT_I_END && revisedAct1(G.flags) ? {...def,steps:()=>act1.wrap(G.story,def.steps())} : def;
   story = local ? run(local, at) : null;
-  if (story) { ui.banner(act1Label(G.story,def.title,G.flags), `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
+  if (story) { if (announceStart) G.api.metricMission?.('start','veyra-main-'+(G.story+1)); ui.banner(act1Label(G.story,def.title,G.flags), `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
 }
 function finishStory() {
   const q = story; story = null;
+  G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
   pay(q.reward); G.rep += 3; G.story++;
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
@@ -478,7 +479,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
+  job = run(j); G.api.metricMission?.('start','side'); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`, 'mission-assigned'); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -487,6 +488,7 @@ function endJob(ok, why) {
   if (q.keep && !ok) { toast(why || cur(q).failed || 'Back to the last safe point.', 'bad'); return restart(q); } // the errand is never lost, only set back
   halt(q); job = null;
   if (ok) {
+    G.api.metricMission?.('complete','side');
     // the free agent's share needs no membership from taking the job to finishing it, so resigning mid-job earns nothing
     const extra = (q.bonus?.() || 0) + (q.free ? factions.jobBonus(q.reward) : 0), tip = G.flags.tip ? Math.round(q.reward * 0.05) : 0;
     G.flags.tip = 0; G.rep++;
@@ -1025,11 +1027,12 @@ function hush(dt) {
   const q = calling, i = q.i, r = advance(q, dt);
   if (r === 'fail') { ui.missionNotice(cur(q).failed, 'bad', 'mission-failed'); restart(q); }
   else if (r === 'done') {
+    G.api.metricMission?.('complete','side');
     calling = null; pay(q.reward); G.flags.hushQ = n + 1; delete G.flags.hushIn;
     addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward); spoils('hush'); sway(3);
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed'); q.done?.(); G.api.save();
   } else if (q.i !== i) {
-    if (!i) { G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush', 'mission-assigned'); }
+    if (!i) { if (G.flags.hushIn !== n + 1) G.api.metricMission?.('start','side'); G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush', 'mission-assigned'); }
     audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save();
   }
 }
@@ -1041,7 +1044,7 @@ export const missions = {
     if (!saved && at === 0 && G.story === 0 && !G.flags.act1) G.flags.act1 = freshAct1();
     story = job = event = calling = null; offers = []; timer = rand(60, 140); wait = 0; hushAt = 0;
     if (G.flags.won && cap('meridian')?.alive) cap('meridian').destroy();
-    beginStory(at);
+    beginStory(at,!saved);
     const t = G.flags.trip; if (t && !t.done) { job = run(makeJob('journey'), t.at); job.free = freeAtResume(t); }
     if (saved) { resumeJob(saved.job); if (G.flags.hushIn && Number.isFinite(saved.hstep)) hushAt = saved.hstep; }
   },

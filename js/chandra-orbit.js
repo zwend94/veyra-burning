@@ -59,7 +59,9 @@ export function setupChandraOrbit(makeGlobe,populate){
   }
   function load(){
     if(globe)return;globe=makeGlobe();root.add(globe);
-    models=Object.values(assets).map(cap=>mountCivicModels(cap.group,cap.fixtures));
+    // Private owned capital berths share the chart/docking registry, but
+    // civic dressing belongs only to native facilities with authored fixtures.
+    models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
     const marker=(p,label,footOnly,f)=>handles.push(G.api.interact({zone:ORBIT,pos:p,footOnly,r:footOnly?3.5:80,label,f}));
     marker(desk,'Parallax public manifest desk',true,office);
     marker(counter,'Browse Parallax Chandlery',true,()=>{if(activeFoot(counter))G.api.shop('chandra-parallax-store');});

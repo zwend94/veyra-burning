@@ -7,6 +7,7 @@ import { ui } from './ui.js';
 import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
 import { aimKeyLabel } from './input.js';
+import { BLADE_SLOT } from './melee.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage } from './prologue-state.js';
 
@@ -25,9 +26,15 @@ const TEXT = {
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
   landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
-  walk: ['Cross the sand to the relay.', 'Mara lends you a stillblade. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
-  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire / Swap, More: Push or Pull', '4: ribbon, F/R: Push/Pull, Aim/Fire', 'Swap, Y / right stick click, LT / RT', 'aim fire down'],
+  walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
+};
+// The first minutes on foot: what is in your hand and what the two Hush controls do, per device.
+const KIT_TIP = {
+  touch: [['Swap', 'Stillblade or gun'], ['Push', 'Throws enemies back'], ['Pull', 'Draws one to you']],
+  keys: [['Q', 'Swap: stillblade or gun'], ['F', 'Push: throws enemies back'], ['R', 'Pull: draws one to you']],
+  pad: [['LB', 'Swap: stillblade or gun'], ['Y', 'Push: throws enemies back'], ['R3', 'Pull: draws one to you']],
 };
 
 export function createPrologue(engine) {
@@ -89,7 +96,7 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Take us down over the flats. Slow down for the marked landing spot and use Land when ready. The relay is just ahead.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
-      radio(GUIDE, 'We’re down. My loaned ribbon is in your kit. Try Push or Pull if the quiet answers; neither belongs to you yet.');
+      radio(GUIDE, 'We’re down. That’s my loaned ribbon in your hand. Try Push or Pull if the quiet answers; neither belongs to you yet.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
@@ -112,7 +119,8 @@ export function createPrologue(engine) {
     // interactive launch cue. The relay completion similarly owns a closed cut.
     if (next === 'flight' || next === 'debrief') return start(next);
     stage = next; G.flags.prologue = stage;
-    if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; }
+    // Physical touchdown: the borrowed blade comes out with the pilot.
+    if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; }
     beat();
     checkpoint();
   }
@@ -126,7 +134,7 @@ export function createPrologue(engine) {
     origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
     else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
-    else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; } }
+    else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; P.weapon = BLADE_SLOT; } }
     beat(); checkpoint();
     return true;
   }
@@ -134,7 +142,7 @@ export function createPrologue(engine) {
   function check(event) {
     const next = advancePrologue(stage, event);
     if (next === stage) return false;
-    if (next === 'done') finish(); else enterStage(next);
+    if (next === 'done') { G.api.metricMission?.('complete','prologue'); finish(); } else enterStage(next);
     return true;
   }
   return {
@@ -200,6 +208,10 @@ export function createPrologue(engine) {
         ui.toast('Back to the prologue checkpoint', 'info');
         start(stage);
       }
+    },
+    tip() {
+      if ((stage !== 'walk' && stage !== 'defend') || G.hints === false || G.mode !== 'foot') return null;
+      return { id: 'memory-kit', keys: KIT_TIP[device()], lit: '' };
     },
     markers() {
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];

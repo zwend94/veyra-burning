@@ -77,11 +77,11 @@ export function createStory(hooks = {}) {
     if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', h?.text || 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [...(h?.opts || []), ...missionCueOption('hadda',G), leave]); }
     if (F.step === 4) {
       choose('Warden Hadda Roun', 'Well-keeper', F.choice === 'cut' ? 'You cut the meter loose. Bold. The Dominion will send someone to ask why their ledger stopped counting. We will be ready, or we will be gone.' : 'You rigged the dial. Careful. The Dominion will go on believing this town is as dry as it looks, and that is exactly how I want them to keep believing it.', [
-        { t: 'For the trouble', f: later(() => { F.step = 5; reward(); }) },
+        { t: 'For the trouble', f: later(() => { F.step = 5; reward(); G.api.metricMission?.('complete','kharuun-main-1'); }) },
       ]); return;
     }
     if (F.step === 0) { choose('Warden Hadda Roun', 'Well-keeper', 'This cistern has not filled past a third in two years. Somewhere out past the gate, our water is being taken, metered, or both. I would go myself, but I am the only one left who remembers where the valves are.', [
-      { t: 'What do you need?', f: later(() => { F.step = 1; choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
+      { t: 'What do you need?', f: later(() => { F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
       leave]); return; }
     choose('Warden Hadda Roun', 'Well-keeper', 'Juno will see you right for the drive. Go on.', [leave]);
   }

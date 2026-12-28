@@ -26,7 +26,8 @@ lease.release();
 |---|---|---|
 | `horizon-bridge` | bridge scene origin | Shell; viewport toward -Z. |
 | `bridge-dressing` | bridge scene origin | Table at (-0.25, 0, -0.97), where the current desk is; stations and chairs. |
-| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `valech-hero` | (-0.82, 0, -2.27), yaw 0.29 | Skinned, `js/hero-model.js` + `js/hero-performance.js`; not a library GLB. |
+| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Fallback. Clips `Idle`, `Walk`, `Consult`, `Offer`. |
 | `officer-quill` | (1.23, 0, -2.57), yaw -0.36 | Same clip names. |
 | `receipt-returns` | (-0.285, 0.921, -0.8) | For the private returns (not the public briefing's separate dispatch). |
 | `measured-horizon-capital` | where `measured-horizon` is now | Same origin, scale and envelope. |
@@ -131,3 +132,11 @@ Five-world development uses this one library. Existing #77 finite load and scene
 
 ## Production asset fits
 [Production backlog and precise envelopes](ASSET_PRODUCTION_BACKLOG.md) contains the latest optional geometry for surveyed Dominion portals/standards and Zenith hub fittings. Acquire via stable registry ID; keep plan-owned collision, near-only leases and fallback. These are not automatic gameplay placements.
+
+### Content-versioned model delivery
+
+The loader uses the manifest's existing SHA-256 as `?sha256=<64 lowercase hex>` on registered GLB requests. A secure-context SHA-256 check precedes decoding even before the worker controls the page. A corrupt or wrong-size model never enters the geometry/lease cache. An old offline installation can reuse only exact verified unversioned bytes, with ordinary procedural fallbacks if unavailable. No save schema or asset paths changed.
+
+The service worker keeps a separate cache-first store for validated model URLs only; each hit and incoming body is verified, up to two verified versions per path for open older tabs, at most 256 entries of 256 KiB each (64 MiB upper bound; normal shipped library is much smaller). Explicit reload/no-cache/no-store bypass cache hits; no-store does not add content. Ordinary JS/HTML, telemetry exclusions, and vendor caching remain unchanged. This disk cache does not retain decoded objects; existing reference counts, memory budgets and disposal remain authoritative.
+
+Verification: `node tests/asset-library.mjs`, `node tests/asset-cache-sw.cjs` pass deterministic real-model checks, exact digest rejection/repair, verified offline promotion, cap and first/repeat network counts (1/0 in the deterministic fixture). The new `node tests/asset-cache.cjs desktop` and `phone` fixtures measure actual server request counts and render the real terminal model in Chromium. Local browser launch is blocked by missing Playwright Chromium/system binary; run hosted tests for actual cache/renderer evidence. No FPS or physical-device improvement is claimed.

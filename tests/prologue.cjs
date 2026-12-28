@@ -1,6 +1,7 @@
 // Real DOM keyboard/mouse or touch input through the complete prologue.
 // node tests/prologue.cjs [desktop|phone|phone-wide|tablet]
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
 const device = process.argv[2] || 'desktop', touch = device !== 'desktop';
@@ -28,6 +29,36 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   const pickSlot = n => click(p.locator('.slots .opt').filter({ has: p.locator('kbd', { hasText: new RegExp('^' + n + '$') }) }));
   const filmReady = () => p.waitForTimeout(220);
   const shot = name => p.shot(`prologue-${device}-${name}`);
+  // Owner evidence: CI uploads tests/shots/logs, so keep a copy of this picture there.
+  const evidence = async name => {
+    await shot(name);
+    const logs = path.join(__dirname, 'shots', 'logs');
+    fs.mkdirSync(logs, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, 'shots', `prologue-${device}-${name}.png`), path.join(logs, `prologue-${device}-${name}.png`));
+  };
+  // What a player can actually see and reach: on screen, not hidden, not covered.
+  const hudState = () => p.evaluate(() => {
+    const box = e => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
+    const seen = e => !!e && !e.closest('[hidden]') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
+    const inside = r => r.x0 >= 0 && r.y0 >= 0 && r.x1 <= innerWidth + 1 && r.y1 <= innerHeight + 1;
+    const hits = (a, b) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
+    const tip = document.querySelector('.tip[data-id="memory-kit"]');
+    const buttons = [...document.querySelectorAll('#touch .tb')].filter(seen);
+    const name = e => e.dataset.act || e.textContent.trim();
+    const reach = act => {
+      const e = document.querySelector(`#touch .tb[data-act="${act}"]`);
+      if (!seen(e)) return false;
+      const r = box(e), top = document.elementFromPoint((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2);
+      return inside(r) && e.contains(top);
+    };
+    const overlaps = [];
+    for (const a of buttons) if (['push', 'pull'].includes(a.dataset.act)) for (const c of buttons) if (c !== a && hits(box(a), box(c))) overlaps.push(name(a) + ' x ' + name(c));
+    if (seen(tip)) for (const c of buttons) if (hits(box(tip), box(c))) overlaps.push('tip x ' + name(c));
+    return { tip: seen(tip) && inside(box(tip)) ? tip.innerText : null, tipBox: seen(tip) ? box(tip) : null,
+      push: reach('push'), pull: reach('pull'), swap: reach('missile'), overlaps,
+      more: document.querySelector('.touch-more')?.getAttribute('aria-expanded') ?? null,
+      weapon: VB.P.weapon, blade: VB.P.bladeK, shown: !!VB.P.rig.userData.j.blade.visible, gunBar: document.querySelector('.bar.blade')?.innerText || '' };
+  });
   const runUntil = (which, modes, budget) => p.evaluate(async ({ which, modes, budget }) => {
     const V = VB.P.pos.constructor;
     const pause = () => new Promise(r => setTimeout(r, 0));
@@ -169,13 +200,25 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       else await p.keyboard.press(key);
       await p.sim(.15);
     };
-    if(touch){
-      const more=p.getByRole('button',{name:'More touch controls'});
-      if(await more.getAttribute('aria-expanded')!=='true')await more.tap();
-      for(let i=0;i<3;i++)await pressAction('missile','Digit4');
-    } else await pressAction('missile','Digit4');
+    // Straight off the ramp, with no weapon or menu input at all.
+    await p.sim(.4);
+    const landedHud = await hudState();
+    console.log('post-landing HUD', JSON.stringify(landedHud));
+    await evidence('post-landing-hud');
+    assert.equal(landedHud.weapon, 3, 'the stillblade is the active weapon on exit');
+    assert.ok(landedHud.blade > .8 && landedHud.shown, 'and it is drawn and ignited: ' + JSON.stringify(landedHud));
+    assert.match(landedHud.tip || '', /stillblade or gun/i, 'the Swap instruction is on screen: ' + JSON.stringify(landedHud));
+    assert.match(landedHud.tip, /Push/); assert.match(landedHud.tip, /Pull/);
+    if (touch) {
+      assert.equal(landedHud.more, 'false', 'More was never opened');
+      assert.deepEqual([landedHud.push, landedHud.pull, landedHud.swap], [true, true, true], 'Push, Pull and Swap are all reachable: ' + JSON.stringify(landedHud));
+      assert.deepEqual(landedHud.overlaps, [], 'controls and instructions do not cover each other');
+    }
+    await pressAction('missile', 'KeyQ');
+    assert.equal(await p.evaluate(() => VB.P.weapon), 0, 'Swap goes to the gun');
+    await pressAction('missile', 'KeyQ');
     await p.sim(.2);
-    assert.equal(await p.evaluate(()=>VB.P.weapon===3&&VB.P.bladeK>.8&&VB.P.rig.userData.j.blade.visible),true,'actual ribbon selected, mounted and ignited');
+    assert.equal(await p.evaluate(()=>VB.P.weapon===3&&VB.P.bladeK>.8&&VB.P.rig.userData.j.blade.visible),true,'Swap goes back to the stillblade');
     await p.evaluate(()=>{B.mouse(2,true);B.sim(.3);});
     assert.ok(await p.evaluate(()=>VB.P.block>.5),'actual held guard');
     await p.evaluate(()=>{B.mouse(2,false);B.sim(.15);B.mouse(0,true);B.sim(.06);B.mouse(0,false);B.sim(.1);});
@@ -195,7 +238,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await bot();
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
-    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&VB.P.weapon===0;}),true,'Continue restores only borrowed kit, not prior weapon state');
+    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&VB.P.weapon===3;}),true,'Continue restores the borrowed kit with the stillblade drawn');
     assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'defend');
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
@@ -207,9 +250,28 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       return { actors: targets().length, alerted: targets().every(e=>e.alert), markers: count() };
     });
     assert.deepEqual(markerCounts,{actors:2,alerted:true,markers:2},'two alert actors, two visible HUD enemy markers');
+    // Both abilities act on the real raider through the same controls.
+    const aimRaider = () => p.evaluate(async () => {
+      const e = VB.G.ents.find(e => e.alive && e.prologue && e.type === 'thug');
+      for (let i = 0; i < 120; i++) { const err = B.face(e.pos.x, e.pos.y, e.pos.z, .75), far = e.pos.distanceTo(VB.P.pos) > 10; B.key('KeyW', far && err < .24); B.sim(.06); if (!far && err < .1) break; }
+      B.key('KeyW', false); B.sim(.06);
+      return { id: e.id, hull: e.hull, d: e.pos.distanceTo(VB.P.pos), focus: VB.P.focus };
+    });
+    const raider = () => p.evaluate(() => { const e = VB.G.ents.find(e => e.alive && e.prologue && e.type === 'thug'); return e ? { hull: e.hull, d: e.pos.distanceTo(VB.P.pos), focus: VB.P.focus } : { hull: 0, d: null, focus: VB.P.focus }; });
+    const beforePull = await aimRaider();
+    await pressAction('pull', 'KeyR'); await p.sim(.6);
+    const pulled = await raider();
+    assert.ok(pulled.focus < beforePull.focus && pulled.d < beforePull.d - 1.5, 'Pull drags the raider closer: ' + JSON.stringify([beforePull, pulled]));
+    await p.sim(1);
+    const beforePush = await aimRaider();
+    await pressAction('push', 'KeyF'); await p.sim(.3);
+    const pushed = await raider();
+    assert.ok(pushed.hull < beforePush.hull, 'Push hurts and throws the raider: ' + JSON.stringify([beforePush, pushed]));
     await reload(); await click(btn('Continue')); await bot(); await p.sim(.12);
     assert.equal(await stage(), 'defend');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),2,'save/reload recreates exactly two indicators');
+    await pressAction('missile', 'KeyQ');
+    assert.equal(await p.evaluate(() => VB.P.weapon), 0, 'Swap to the gun for the drone');
     const drones = await runUntil('drones', ['defend'], 30);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0,'cleared mission has no enemy indicators');
     assert.equal(drones.stage, 'listen', JSON.stringify(drones));
