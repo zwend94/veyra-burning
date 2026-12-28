@@ -1,4 +1,5 @@
 // The merchant screen, the same for every shop, stall, trader and cantina. Money and goods only move through commerce.js
+import { counterGreeting, counterMarketNews } from './civilian-routines.js';
 // (and rpg.js craft at a bench); this file shows them and says why something cannot be had.
 import { G } from './core.js';
 import { audio } from './audio.js';
@@ -40,6 +41,7 @@ let styled = false;
 const good = id => Object.hasOwn(E.GOODS, id);
 export function openShop(mid, tab) {
   const m = merchant(mid); if (!m) return null;
+  const visited = G.flags.merch?.[mid]?.seen === 1;
   if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
@@ -74,7 +76,17 @@ export function openShop(mid, tab) {
     button(q, '-', 'btn small', 'less', () => to(v.n - 1)); $('b', '', q, v.n); button(q, '+', 'btn small', 'more', () => to(v.n + 1)); button(q, 'Max', 'btn small', 'max', () => to(max));
   }
 
+  function localContext(body) {
+    const greeting = counterGreeting(m, G.flags, visited, R.rpgState().standing[m.faction] || 0);
+    if (greeting) $('p', 'note counter-greeting', body, greeting);
+    // The same economy events that set live commodity prices are useful
+    // information before a deal. Match the registered market identity, not
+    // its display location (Ngozi's counter and market have different ids).
+    if (m.goods) for(const line of counterMarketNews(m,E.active(G.flags),E.GOODS))
+      $('p','note local-market-news',body,line);
+  }
   function buyTab(side, body) {
+    localContext(body);
     const list = C.listing(mid), kinds = [...new Set(list.map(r => r.kind))];
     if (kinds.length > 1) {
       const chips = $('div', 'chips', body);
@@ -98,6 +110,7 @@ export function openShop(mid, tab) {
   }
 
   function sellTab(side, body) {
+    localContext(body);
     const list = C.offers(mid), key = o => o.ref.gear != null ? 'g' + o.ref.gear : o.ref.item || 'c' + o.ref.cargo;
     if (!list.length) return $('p', 'note', body, 'You have nothing to sell. Fights, salvage and jobs all leave things in your pack and hold.');
     for (const o of list) row(body, key(o), o.name, `You have ${o.have}${o.ok ? '' : `. ${o.why}`}`, o.ok ? `${o.price} cr` : '-', R.def(o.id)?.rarity || 0, o.ok, 'do-sell');

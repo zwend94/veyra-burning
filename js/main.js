@@ -1,12 +1,16 @@
+import {createPublicExhibition} from './public-exhibitions.js';
 // Boot, places, engine services, HUD feed, main loop.
-import { THREE, G, V3, Kit, clamp, rand, pick, smooth, damp, angDelta } from './core.js';
+import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
+import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR } from './space.js';
+import { createCapitalFacility } from './capital-facility.js';
+import { CAPITAL_HOME_ZONE, CAPITAL_BERTH } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
@@ -118,7 +122,7 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
   for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
 }
-let composer, cine, scale = 1;
+let composer, cine, scale = 1, frameBudget = newFrameBudget();
 function makeComposer() {
   if (composer) {
     for (const pass of composer.passes) pass.dispose();
@@ -147,10 +151,15 @@ addEventListener('resize', size);
 const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
 const NAMES = { marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
+let publicExhibition=null;
+function openPublicCatalogue(category){
+  if(G.mode!=='foot'||ui.isOpen()||!P.alive)return;G.frozen=true;releaseAll();audio.pause(true);document.exitPointerLock?.();
+  ui.models(category,()=>{G.frozen=false;audio.pause(false);lock();clearEdges();});
+}
 async function buildPlaces() {
   for (let i = 0; i < DISTRICTS.length; i++) {
     const D = DISTRICTS[i], b = buildDistrict(D,{surfaceRoads:true}), X = (D.cx + .5) * CH, Z = (D.cz + .5) * CH; roots.city.add(b.group); b.group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
-    const pl = { id: D.id, name: D.name, blurb: D.blurb, zone: 'city', x: X, y: D.y, z: Z, pos: V3(X, D.y, Z), seed: 11 + i * 7, ...b }; pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); G.places.push(pl); addNamed(pl);
+    const pl = { id: D.id, name: D.name, blurb: D.blurb, zone: 'city', x: X, y: D.y, z: Z, pos: V3(X, D.y, Z), seed: 11 + i * 7, ...b }; if(D.id==='halden')publicExhibition=createPublicExhibition(pl,roots.city,openPublicCatalogue); pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); G.places.push(pl); addNamed(pl);
     addProvider('city', (x, z, r, out) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) out.push(k); });
     bootMsg(`Raising ${D.name}`); await rest();
   }
@@ -199,12 +208,14 @@ const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet')});
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
 G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
 const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
+  buyCapital: (id, facility) => ownedCapital.purchase(id,facility),
   spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
@@ -277,16 +288,17 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
+const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; frameBudget = newFrameBudget(); makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
   if (changed) campaignFilm.cancel();
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); publicExhibition?.suspend(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
   G.zone = z;
+  ownedCapital.sync(z);
   if(z==='city')ensureSurfaceRoads();
   const activeRoot = zoneRoot(z);
   if (!activeRoot.parent) scene.add(activeRoot);
@@ -303,6 +315,8 @@ function setZone(z) {
 }
 function spawnAt(id, savedZone) {
   campaignFilm.cancel();
+  // Owned orbital recovery must restore the berth before resolving lastZone.
+  if(id===CAPITAL_BERTH && (savedZone==null||savedZone===CAPITAL_HOME_ZONE)) ownedCapital.sync(CAPITAL_HOME_ZONE);
   G.resetPowers?.(); hardFoot(); const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city'); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
@@ -743,7 +757,8 @@ function radar(h, pl) {
   for (const e of G.ents) if (e.alive && (!prologue.active || e.prologue) && e.pos.distanceTo(p) < range * 1.1 && claimEntityMarker(radarEntities, e, G.zone)) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of prologue.active ? prologue.markers() : missions.markers()) if (m?.pos && (prologue.active || m.zone === G.zone) && claimEntityMarker(radarEntities, m.entity, G.zone)) add(m.pos, shown(m.kind || 'story')); const localMarker = !prologue.active && localCampaignFor(G.zone)?.marker?.(); if (localMarker) add(localMarker.pos, 'job'); for (const m of prologue.active ? [] : postMarkers()) add(m.pos, m.kind); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
 }
 // ------------------------------------------------------------ loop
-let last = 0, slow = 0, fps = 60, playing = false, musicT = 0, tcam = 0, slowN = 0, musPlace, musNext, musHeld = 0;
+let last = 0, playing = false, musicT = 0, tcam = 0, musPlace, musNext, musHeld = 0;
+document.addEventListener('visibilitychange', () => { last = 0; clearFramePressure(frameBudget); });
 function musicTick(dt) {
   if ((musicT -= dt) > 0) return; musicT = 1; const foes = G.ents.filter(e => e.alive && hostile(e, P) && (e.kind === 'troop' ? e.alert : e.ai?.tgt === P || e.kind === 'ship') && e.pos.distanceTo(P.pos) < (G.mode === 'foot' ? 60 : 1500)).length; if (foes) G.fight = 6; else G.fight = (G.fight || 0) - 1;
   // a district has to hold for a few seconds before its theme takes over, so flying across one does not flap
@@ -776,7 +791,7 @@ export function step(dt) {
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
+  if (G.zone === 'city') { publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
@@ -813,9 +828,21 @@ function draw() { renderer.info.reset();
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
-  requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden || ui.covered()) return; // the workbench is opaque and draws its own scene
+  requestAnimationFrame(frame);
+  const elapsed = last ? Math.max(.001, (t - last) / 1000) : .016;
+  last = t;
+  const dt = Math.min(elapsed, .05); // physics remains bounded exactly as before
+  if (document.hidden || ui.covered()) { clearFramePressure(frameBudget); return; }
   if (!G.frozen || campaignFilm.active) step(dt); draw();
-  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6 && !campaignFilm.active) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
+  const next = observeFrameBudget(frameBudget, elapsed, {
+    eligible: !G.frozen && !campaignFilm.active && !preludeFilm,
+    playing, quality: G.quality, scale,
+  });
+  if (next) {
+    scale = next.scale;
+    if (next.quality != null) { G.quality = G._q = next.quality; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); }
+    else size();
+  }
 }
 function begin(fresh, n, withPrologue = false) {
   campaignFilm.cancel();
@@ -862,7 +889,18 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
+  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  // The title camera is not Halden's spawn cell. Set it first and complete
+  // its real streamed view before exposing Begin Story; otherwise the initial
+  // city generator commits a large second batch during the visible title loop.
+  step(.016); streamCity(cam.position, true);
+  // Wait for the initial programs when parallel compilation is supported.
+  // Keep boot bounded even if a driver never reports program readiness.
+  let compileDeadline;
+  await Promise.race([renderer.compileAsync(scene, cam), new Promise(resolve => { compileDeadline = setTimeout(resolve, 5000); })])
+    .finally(() => clearTimeout(compileDeadline));
+  draw();
+  seedMeasuredGpuFrame(frameBudget, await awaitInitialGpuFrame(renderer.getContext()));
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);

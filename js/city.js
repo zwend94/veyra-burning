@@ -211,6 +211,7 @@ root.add(floorMesh);
 
 const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternion(), _up = V3(0, 1, 0), _p = V3(), _s = V3();
 let last = '', job = null;
+export const cityStreamPending = () => !!job;
 export function releaseCityChunks() {
   cache.clear(); detailCache.clear(); last = ''; job = null;
   // Meshes are shared across zones and rebuilt in-place on return; no disposal
