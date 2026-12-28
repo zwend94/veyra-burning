@@ -1,4 +1,4 @@
-name: Kharuun green public-space route correction (review only)
+name: Kharuun green guesthouse egress correction (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]

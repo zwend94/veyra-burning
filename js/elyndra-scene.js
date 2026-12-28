@@ -1,10 +1,13 @@
 // Terrain, livable courts and original landmarks. Bounded batches, only nearby region details visible.
 import { THREE, Kit, rng } from './core.js';
+import {volcanic,EMBER} from './elyndra-geography.js';
+import {elyndraTerrain,elyndraArchitecture,elyndraWater,tickElyndraLook} from './elyndra-look.js';
+import {extendElyndraArchitecture,extendElyndraSkyline} from './elyndra-architecture.js';
 import {sidePoint} from './elyndra-studies.js';
 import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-data.js';
 // Flat leaf blades form an irregular, open canopy rather than faceted ball trees.
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
-const color=(h,x,z)=>h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
+const color=(h,x,z)=>h>0&&volcanic(x,z)>.44?(h>75?0x403739:0x62514c):h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
  // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
@@ -14,7 +17,7 @@ export function buildElyndraScene(){
  const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Float32Array(a.count*3);
  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z)).toArray(colors,i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3));terrain.computeVertexNormals();
- const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});ownMats.add(tm);
+ const tm=elyndraTerrain();ownMats.add(tm);const mineral=elyndraArchitecture();ownMats.add(mineral);
  // Replace only the archive's coarse ground cells with a finer patch so the rendered
  // pressure-gallery entrance and the collision-height function remain aligned.
  const dx=EDGE*2.25/200,origin=-EDGE*2.25/2,x0=Math.floor((650-origin)/dx),x1=Math.ceil((810-origin)/dx),z0=Math.floor((530-origin)/dx),z1=Math.ceil((670-origin)/dx);
@@ -35,7 +38,7 @@ export function buildElyndraScene(){
  // fogged ocean keeps the horizon visually coherent, no terrain or collision expansion.
  const oceanSize=EDGE*10,seabedMat=new THREE.MeshStandardMaterial({color:0x225567,roughness:1});ownMats.add(seabedMat);
  const seabed=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),seabedMat);seabed.name='Distant ocean shelf';seabed.rotation.x=-Math.PI/2;seabed.position.y=-30;group.add(seabed);
- const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);
+ const wm=elyndraWater();ownMats.add(wm);
  const ocean=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),wm);ocean.name='Extended ocean horizon';ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
  const stone=0xd6d2be, trim=0x335b62, glow=0x74e2da, roof=0x557f80, wood=0x775e48;
  for(const r of REGIONS){const k=new Kit(), bx=r.x,bz=r.z,y=r.y, rr=rng(184+r.act), local=new THREE.Group();
@@ -176,7 +179,26 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
    const glazing=new Kit();for(let z=11;z<=45;z+=3){const h=groundHeight(bx+30,bz+z);for(const s of [-1,1]){box(30+s*4,h+2.2,z,.35,4.4,.45,trim);glazing.box(bx+30+s*4,h+2.2,bz+z,.14,4.4,3.05,0x73c8c9);boxes.push({x0:bx+30+s*4-.15,x1:bx+30+s*4+.15,y0:h,y1:h+4.4,z0:bz+z-1.525,z1:bz+z+1.525});}box(30,h+4.4,z,8.4,.3,3.05,roof);}const mat=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false});ownMats.add(mat);local.add(glazing.build({mat,cast:false,receive:false}));
    for(const s of [-1,1])box(30+s*8,ry+3.0,38,.8,6,17,stone);box(30,ry+6,45,16,.6,1.2,roof);
   }
-  local.add(k.build({cast:false,receive:true}));group.add(local);
+  extendElyndraArchitecture(k,r,box,local,boxes,fallbacks);
+  if(r.kind==='ruins'){
+    // Three crossed low-opacity vent plumes batch into one native mesh.
+    // Steam is visual only, derived from the same physical ground sampler.
+    const v=[],uv=[];
+    for(const [dx,dz,w,h] of [[-48,-22,14,27],[30,-65,13,24],[-25,50,10,21],[62,30,10,17]]){
+      const x=EMBER.coneX+dx,z=EMBER.coneZ+dz,y=groundHeight(x,z);
+      for(const a of [0,Math.PI/2]){
+       const ux=Math.cos(a)*w/2,uz=Math.sin(a)*w/2;
+       const pts=[[x-ux,y,z-uz],[x+ux,y,z+uz],[x+ux,y+h,z+uz],[x-ux,y+h,z-uz]];
+       for(const j of [0,1,2,0,2,3]){v.push(...pts[j]);uv.push(j===1||j===2?1:0,j>=2?1:0);}
+      }
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},
+      vertexShader:'varying vec2 q;uniform float clock;void main(){q=uv;vec3 p=position;p.x+=sin(clock*.5+uv.y*5.)*uv.y*1.8;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+      fragmentShader:'varying vec2 q;uniform float clock;void main(){float x=q.x-.5-.1*sin(q.y*9.-clock*.65),a=exp(-x*x/(.025+.09*q.y))*(1.-smoothstep(.2,1.,q.y))*smoothstep(0.,.09,q.y);a*=.56+.44*sin(q.y*17.-clock*.58+sin(q.x*12.));gl_FragColor=vec4(.73,.70,.68,max(0.,a)*.46);\n#include <colorspace_fragment>\n}'});
+    ownMats.add(mat);const vent=new THREE.Mesh(geo,mat);vent.name='geothermal-steam';vent.renderOrder=1;local.add(vent);
+  }
+  local.add(k.build({cast:false,receive:true,mat:mineral,staticBuffers:true}));group.add(local);
   // The whole settlement formerly disappeared at a 380 m horizontal radius,
   // blanking the other islands on arrival. A single tiny batched skyline per
   // region preserves native silhouettes without mounting full scene detail.
@@ -188,10 +210,11 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   else if(r.kind==='monastery'){ob(42,10,-26,21,20,18,stone);outline.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:8});ob(-12,5.2,40,8,2,27,stone);}
   else if(r.kind==='ruins'){ob(-2,2.3,52,24,4.6,17,roof);for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
   else if(r.kind==='archive'){ob(30,2,24,8.4,.6,30,roof);ob(-24,2.5,54,20,5,17,roof);}
-  const far=outline.build({cast:false,receive:false});group.add(far);far.visible=false;regions.push({r,local,far});
+  extendElyndraSkyline(outline,r);
+  const far=outline.build({cast:false,receive:false,mat:mineral,staticBuffers:true});group.add(far);far.visible=false;regions.push({r,local,far});
 
  }
- function update(camera,time=0){for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
+ function update(camera,time=0){tickElyndraLook(time);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
  return {group,boxes,regions,fallbacks,update,dispose};
 }
