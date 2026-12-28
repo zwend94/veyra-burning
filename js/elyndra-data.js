@@ -1,3 +1,4 @@
+import {cleanReefVillage} from './elyndra-reef-village-state.js';
 import {cleanArchipelagoSurvey} from './elyndra-archipelago-state.js';
 import {cleanCinderPractice} from './elyndra-cinder-state.js';
 import {flattenExtension} from './elyndra-geography.js';
@@ -58,6 +59,7 @@ export function cleanElyndra(record){
  if(safe.step===7&&safe.compact?.step===5&&Object.hasOwn(r,'cinderPractice'))safe.cinderPractice=cleanCinderPractice(r.cinderPractice);else delete safe.cinderPractice;
  if(safe.step===7&&Object.hasOwn(r,'coastalShift'))safe.coastalShift=cleanShift(r.coastalShift);else delete safe.coastalShift;
  if(Object.hasOwn(r,'archipelagoSurvey'))safe.archipelagoSurvey=cleanArchipelagoSurvey(r.archipelagoSurvey);
+ if(Object.hasOwn(r,'reefVillage'))safe.reefVillage=cleanReefVillage(r.reefVillage);
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }
