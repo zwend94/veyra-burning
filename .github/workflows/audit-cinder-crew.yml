@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '24'
       - name: Assert exact source equivalence
-        run: git diff --exit-code 2c762ed8c247eeb94e39cc051ec25dda8d3b24fc -- js assets css index.html tests
+        run: git diff --exit-code 3092f9bd339f37d96eade7f8616b5e68c08fb886 -- js assets css index.html tests
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node tests/cinder-crew-browser.cjs ${{ matrix.device }}
