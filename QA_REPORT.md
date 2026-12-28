@@ -8,6 +8,12 @@
 - Exact Iron Meridian artifact: both desktop attempts were terminated by runner at 170 seconds during the first approach evaluation; phone passed actual four-generator ordinary docking, intact mission, save/Continue and successful return. Timeout source remains under review; no gate, timer or assertion changed.
 
 
+### Combined source checkpoint (integration rehearsal)
+
+- Exact combined tree `0a5f8030327ca9eb4731089601248e903c269a72` includes the five worker PRs #268/#269/#270/#271/#272 plus #274. 15/15 selected Tier 1 checks passed, including syntax, commerce, saves, Kharuun state/reach/frontier, asset library/places/index, campaign persistence, territory, Convergence, Habes/Habes court, Elyndra. CI path planner and doc links passed (12 changed documents, 24 references). Selectors and model collision tests preserved both sides. Source acceptance and integration acceptance are distinct; no main merge.
+- #269 hosted targeted check [52404470687](https://github.com/zwend94/veyra-burning/actions/runs/52404470687) verifies actual heist follow-up: offer absent, earned cinematic separately visible, correct branch follow-up, unchanged active job/outcome/reward. Old assertion accidentally matched “View story scene: The assessor’s ledgers”. Stronger fixture, no gameplay assertion removed.
+- #271 exact visual audit [52405225764](https://github.com/zwend94/veyra-burning/actions/runs/52405225764) actual matched asset screenshots: dwelling roof/facade ribs and freighter panel detailing visible. Dockhand largely obscured by foreground post; require clear repeat capture before character visual acceptance. Actual model triangles Low/Medium/High: dwelling 192/648/1736, dockhand 4284/4476/5504, civilian freighter 1380/2436/4884; original model draw counts 2/9/3 unchanged. On phone candidate max 151 scene draws, 1347k tris, reported 256.5 MB (<260); on desktop max 132 scene draws, 1339k tris, reported 256.5 MB (>245, FAIL). Exact baseline High reported 272.8 MB on both profiles, and all candidate views reported exactly 256.5 MB, so measurement granularity/fixture bias requires attribution; no forced GC, threshold change, or claim of passing desktop. Keep candidate blocked pending strict acceptance. Images are CI artifacts, not physical-device captures.
+
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
 Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.
