@@ -1,3 +1,4 @@
+import { ZENITH_PAVILIONS, PAVILION_POINTS } from './zenith-pavilions.js';
 // Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
@@ -102,6 +103,14 @@ export const COMMERCIAL_MODELS=Object.freeze([
   {id:null,at:[-34,12.05,-82],scale:1,rot:0,preferred:'zenith-berth-suite'},
   {id:null,at:[46,0,-17],scale:1,rot:Math.PI/2,preferred:'zenith-gallery-gate'},
   {id:null,at:[133.75,0,215],scale:1,rot:Math.PI/2,preferred:'zenith-concourse-barrier'},
+  // New public counters lease from the same four-slot pool; native furniture
+  // remains complete on a failed load. Scales fit within counter depth.
+  ...ZENITH_PAVILIONS.map(a=>{
+    const [x,y,z]=PAVILION_POINTS['pavilion-'+a.id],at=[x,y+1.42,z-2.25];
+    const preferred={undercurrent:'zenith-hub-maintenance-console',meridian:'zenith-game-console',exchange:'zenith-hub-maintenance-console',crown:'holo-table',grand:'zenith-hub-observatory-console'}[a.deck];
+    return {id:'station-compact',at,scale:.65,rot:0,preferred,preferredAt:at,preferredScale:a.deck==='crown'?.52:.65};
+  }),
+
 ]);
 // All eleven retail bays share one existing 810-triangle/3-draw catalog GLB.
 // Render the visible floor with one leased model and one InstancedMesh per
@@ -172,16 +181,17 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7])];
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=64*Math.ceil(labels.length/2);const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side,width,height],i)=>{
-    ctx.fillStyle='#080810';ctx.fillRect(0,i*64,512,64);ctx.strokeStyle='#792ce8';ctx.strokeRect(1,i*64+1,510,62);
-    ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,i*64+32,484);
-    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
+    const col=i%2,row=Math.floor(i/2),px=col*512,py=row*64;
+    ctx.fillStyle='#080810';ctx.fillRect(px,py,512,64);ctx.strokeStyle='#792ce8';ctx.strokeRect(px+1,py+1,510,62);
+    ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,px+256,py+32,484);
+    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-py/canvas.height,bot=1-(py+64)/canvas.height,l=col/2,r=(col+1)/2;
     if(side)positions.push(x,y-h/2,z-side*w/2,x,y-h/2,z+side*w/2,x,y+h/2,z+side*w/2,x,y+h/2,z-side*w/2);
     else positions.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
-    uv.push(0,bot,1,bot,1,t,0,t);idx.push(b,b+1,b+2,b,b+2,b+3);
+    uv.push(l,bot,r,bot,r,t,l,t);idx.push(b,b+1,b+2,b,b+2,b+3);
   });
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;

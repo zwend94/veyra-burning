@@ -4,7 +4,8 @@ import { THREE, V3, Kit, mats } from './core.js';
 import { SPINDLE } from './orbittraffic.js';
 import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, RETAIL_BAYS } from './zenith-commercial.js';
 import { HUB_POINTS, HUB_DISTRICTS, hubContains, hubGeometry } from './zenith-hub.js';
-import { zenithArchitecture } from './zenith-visuals.js';
+import { pavilionGeometry, ZENITH_PUBLIC_SHOPS } from './zenith-pavilions.js';
+import { zenithArchitecture, ZENITH_DECK_STYLE } from './zenith-visuals.js';
 export const ZENITH_ID = 'zenith';
 export const ZENITH_POS = [SPINDLE.x + 150, SPINDLE.y, SPINDLE.z];
 export const ZENITH = {
@@ -30,9 +31,10 @@ export const ZENITH_SHOPS=Object.freeze([
 export function zenithKeeperPoint(d){
   const p=zenithPoint(d.point);
   const bay=RETAIL_BAYS.find(b=>b.point===d.point);
-  return p.add(V3(bay.side*3,0,-2));
+  return bay?p.add(V3(bay.side*3,0,-2)):p.add(V3(0,0,-4));
 }
-export const zenithKeeperYaw=d=>-RETAIL_BAYS.find(b=>b.point===d.point).side*Math.PI/2;
+export const zenithKeeperYaw=d=>-(RETAIL_BAYS.find(b=>b.point===d.point)?.side||0)*Math.PI/2;
+export const ZENITH_ALL_SHOPS=Object.freeze([...ZENITH_SHOPS,...ZENITH_PUBLIC_SHOPS]);
 export const zenithMerchant = d => ({...d, who:d.id, zone:'space',place:ZENITH_ID,world:'veyra',mul:1.15,purse:900,spot:zenithPoint(d.point).toArray(),stall:true});
 // No duplicate world meshes: one shared lit mesh and one shared glow mesh, plus a few fixed panes.
 export function buildZenith() {
@@ -43,7 +45,7 @@ export function buildZenith() {
   };
   const glow=(x,y,z,w,h,d,c=CYAN)=>k.box(x,y,z,w,h,d,c,{glow:1.4});
   // Dock bay opens toward +z. Existing docking computer targets a 90m mouth.
-  box(0,-1,0,92,2,176,FLOOR); box(0,27,0,92,2,176,METAL);
+  box(0,-1,0,92,2,176,ZENITH_DECK_STYLE.exchange.floor); box(0,27,0,92,2,176,METAL);
   // Original former-yard silhouette: stepped crown, twin service towers,
   // warm-dark structural plates and violet navigation bands. Never touches
   // the forward bay mouth, dock pads or Spindle market flight corridor.
@@ -75,8 +77,8 @@ export function buildZenith() {
   // Upper gallery floor + parapet + lift access. Upper and lower share x/z.
   // Atrium: preserve the side floors and central lift/game routes; a framed
   // central opening gives the arrival hall an actual two-storey sightline.
-  for(const x of [-27,27])box(x,11,-35,38,2,106,FLOOR);
-  box(0,11,-49,16,2,78,FLOOR);box(0,11,14,16,2,8,FLOOR);
+  for(const x of [-27,27])box(x,11,-35,38,2,106,ZENITH_DECK_STYLE.crown.floor);
+  box(0,11,-49,16,2,78,ZENITH_DECK_STYLE.crown.floor);box(0,11,14,16,2,8,ZENITH_DECK_STYLE.crown.floor);
   for(const x of [-8,8]){box(x,13.5,0,.5,3,20,METAL);glow(x,15.05,0,.45,.1,20,VIOLET);}
   for(const z of [-10,10])box(0,13.5,z,16,3,.5,METAL);
   for(const x of [-5,5]){glow(x,24,0,.4,.35,16,VIOLET);glow(x,22,0,.5,.3,12,CYAN);}
@@ -100,7 +102,7 @@ export function buildZenith() {
   // Enclosed arrival portal and short physical bridge to the original Spindle hub.
   // The hub remains a structural/traffic model, not a path into its solid collision box.
   commercialGeometry(box,glow);hubGeometry(box,glow,b=>boxes.push(b));
-  zenithArchitecture(k,HUB_DISTRICTS);
+  zenithArchitecture(k,HUB_DISTRICTS);pavilionGeometry(k,box,glow);
   const fore=k.build({mat:mats.hull,cast:false,receive:false}), aft=new THREE.Group();
   const paneMat=new THREE.MeshBasicMaterial({color:CYAN,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
   for(const x of [-46,46]) {const pane=new THREE.Mesh(new THREE.PlaneGeometry(86,9),paneMat);pane.rotation.y=Math.PI/2;pane.position.set(x,17.5,-44);fore.add(pane);}

@@ -1,4 +1,9 @@
 # Current handoff — 2026-12-27 19:27 CST
+
+## Dedicated Zenith comprehensive overhaul
+Branch `feature/zenith-comprehensive-overhaul`, initial base `f825514`. First playable checkpoint: front paired-door express on all floors with real hangar return, 15 new central attraction pavilions (three per floor), three live new merchants and existing keeper reuse, occupied arrival hall canopies and distinct crafted floor vocabulary. Existing prior Zenith functions retained; focused geometry/controller/asset and commerce checks pass under unchanged static cap. See [scope and browser commands](docs/ZENITH_EXCHANGE.md#comprehensive-overhaul--checkpoint-1-featurezenith-comprehensive-overhaul). Browser/device, full visual reconstruction, actual floor footprint reduction and remaining deeper public experiences are not accepted. No merge/deploy; coordinator owns main.
+
+
 ## 7:35 PM CST checkpoint — late owner corrections
 - Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.
 - #146 exact corrected Chromium style check [52202460723](https://github.com/zwend94/veyra-burning/actions/runs/52202460723) passed at 390×844, 320×568, 844×390, 568×320; landing label 59px instead of 90px, full title/distance readable, enemy/desktop/foot styles unchanged. Required 52202174340 remains pending. #147 stacked closing deterministic pass, rendered evidence pending.

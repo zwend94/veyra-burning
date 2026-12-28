@@ -18,13 +18,13 @@ export function zenithArchitecture(k, districts){
     k.wedge(x*31,32,-45,16,8.3,45,.72,.75,ivory,{flat:true});
     k.taper(x*36,48,1,12.2,18,26.2,.74,.78,silver,flat);
     b(x*36,56.4,1,7,.8,18,dark);g(x*36,56.85,1,5,.08,14,0x8eddff);
-    for(const z of [-64,-48,-32,-16,0,16,32,48,64,80]){
+    for(const z of [-64,-32,0,32,64,80]){
       // Exterior panel seams, repeating service gaskets and occupied windows.
       b(x*47.15,24.2,z,.35,2.4,11,silver);
       b(x*47.4,24.2,z,.2,1.2,9,dark);g(x*47.56,24.2,z,.08,.58,8,warm);
-      b(x*47.1,3.8,z,.25,3.0,.48,dark);
+
     }
-    for(const z of [-70,-44,-18,8]){
+    for(const z of [-70,-18,8]){
       b(x*44.15,65,z,.35,6.4,.9,silver);
       g(x*44.4,68.15,z,.2,.2,9,0x9bc9ec);
     }
@@ -59,7 +59,7 @@ export function zenithArchitecture(k, districts){
   // occupied light pools. Stay flush with established floor/perimeter surfaces.
   for(const d of districts){
     const s=ZENITH_DECK_STYLE[d.id],y=d.y;
-    for(const z of [-64,-37,-10]){
+    for(const z of [-64,-10]){
       b(0,y+.025,z,16,.03,.32,s.metal);g(0,y+.05,z,8,.025,.12,s.accent);
       for(const x of [-1,1]){
         b(x*42.55,y+5,z,.22,4.6,10,s.metal);

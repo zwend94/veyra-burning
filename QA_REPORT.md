@@ -1,4 +1,11 @@
 # Current QA snapshot — 2026-12-27 19:27 CST
+
+## Zenith comprehensive overhaul checkpoint 1 (f825514)
+- Actual `node tests/zenith.mjs` passes retained docking spline, all eleven stores, old rear/adjacent lifts, five floors, original cards/games and save fixture. New front bank: 25 valid distinct deck/hangar selections, stale/off-zone/airborne/dead/busy/frozen rejections. 15 pavilion attractions; 30 actual moveBody routes forward/return from both banks; three additional registered merchants and clear customer/keeper positions. Static shell 7 draws / 11,946 triangles / 434 colliders (unchanged 8/12,000 gate); 108/108 actual shared asset leases released, 11 existing retail instanced in 3 draws. No hardware budget claim.
+- Targeted Tier 1 syntax, commerce, saves, Zenith and asset library **5/5** passed (24.603s) before final entrance-door assembly; final actual Zenith deterministic suite passed again. Commerce all passed including unique stocks and anti-arbitrage. No baseline change.
+- Browser executable absent at Playwright configured location and system Chrome; no new installation attempts. Exact before/after desktop/phone screenshots and front/rear actual input fixture prepared; all remain pending. See docs/ZENITH_EXCHANGE.md. No visual judgement or full-station completion claim.
+
+
 ## 7:35 PM CST checkpoint — late owner corrections
 - Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.
 - #146 exact corrected Chromium style check [52202460723](https://github.com/zwend94/veyra-burning/actions/runs/52202460723) passed at 390×844, 320×568, 844×390, 568×320; landing label 59px instead of 90px, full title/distance readable, enemy/desktop/foot styles unchanged. Required 52202174340 remains pending. #147 stacked closing deterministic pass, rendered evidence pending.

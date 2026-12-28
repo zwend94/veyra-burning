@@ -97,3 +97,32 @@ draws / 10,802 triangles and unchanged model lease limits). Browser acceptance:
 The browser test uses ordinary destination selection, native mobile stick
 motion, actual parked ship identity/damage/credits and real boarding/departure.
 Bounded route fixtures and hardware limits remain explicitly separate.
+
+## Comprehensive overhaul — checkpoint 1 (feature/zenith-comprehensive-overhaul)
+
+Owner-directed independent continuation of the released five-level station and express return to its real parked ship. Base `f825514`. Both old banks, all pads, Spindle and save IDs remain. A new paired-door express bank at local x15/z10 on **each** floor is immediately visible just inside the public entrance on Exchange. Choose any of the other four named decks or the existing hangar walkway; the ship is never teleported, healed, cloned or changed. Front and rear guards share the same ordinary player-state and occupancy checks. Directory, signs and current-floor map expose both banks and the new attractions.
+
+The five decks retain the established original altitudes and now have distinct authored architecture and activities, not cloned/recoloured booths. Undercurrent's copper awning market includes three central destinations (commodity board, real provisions, real fabricator); Meridian has angular purple/magenta/electric blue arcade stage canopies (Circuit Garden, Skyway slalom, Twin Dials); Exchange has sculpted silver/cyan workshop pods (ship fitting/paint, vehicle ownership, flight trainer); Crown has jade/ivory pavilion and planting forms (real Jade Salon, strategy salon, collections); Grand has royal-blue dais and platinum ribs/red wayfinding (contracts, navigation, reflex arcade). Six or more total entries per floor including prior native stores/desks/leisure/suite. Fifteen new central physical walk-up points, three per deck. New merchants use common stock/commerce/recipe and discovery interfaces, three existing civilians become keepers, no added population or fabricated rewards. Prior game/campaign and protected Hush entries are unchanged. Central electronics reuse actual existing GLBs through the four-slot dressing pool. No paid or new external assets.
+
+Arrival's ten furnished, cross-aisle market/lounge islands now have collidable overhead canopies and counters. Nominal canopy area is 1,764 m² of a 56×86m central frontage (36.6% visual overhead subdivision); this is **not** a measured 35–45% reduction in physical floor plate. Existing customer walks and docking clearance remain intact. Wing and upper interiors are not comprehensively rebuilt yet. Native bespoke architectural identities, lighting and furnished attractions need comparative screenshot review before claiming visual quality. All floors still require wider authored interior NPC missions/activities and immersive occupation beyond this checkpoint; Hush narrative/progression remains at its protected native location rather than a shortcut.
+
+Observed focused deterministic evidence in QA_REPORT.md. Browser acceptance:
+
+```sh
+node tests/zenith-express.cjs desktop front
+node tests/zenith-express.cjs phone front
+node tests/zenith-express.cjs desktop
+node tests/zenith-express.cjs phone
+node tests/zenith-commercial.cjs
+node tests/zenith-commercial.cjs touch
+node tests/zenith-visual.cjs desktop
+node tests/zenith-visual.cjs phone
+# Compare fixed view before at f825514 (copy updated screenshot fixture only):
+git worktree add --detach ../zenith-before f825514
+cp tests/zenith-visual.cjs ../zenith-before/tests/
+(cd ../zenith-before && VB_ZENITH_BASELINE=1 node tests/zenith-visual.cjs desktop && VB_ZENITH_BASELINE=1 node tests/zenith-visual.cjs phone)
+VB_HARDWARE=1 node tests/budget.cjs phone
+VB_HARDWARE=1 node tests/budget.cjs desktop
+```
+
+Inspect 5 decks at matching front and rear views in both sizes, walk and use the fifteen new counters from both banks, browse/buy/sell/craft at the three new shops, verify each game opens correct initial tab and retains shared best/reward state, select the hangar from every floor and physically board/depart same ship. Check actual mobile landscape/portrait controls, signage, collisions, old paths, all native shops and save/continue. No local Chromium executable provided; no install retry. Do not infer rendered/device acceptance or full station completion from deterministic pass.

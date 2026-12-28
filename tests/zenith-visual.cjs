@@ -24,6 +24,7 @@ run(async p=>{
   await p.shot(tag+'-market');
   for(const deck of ['undercurrent','meridian','exchange','crown','grand']){
     await setPose('hub-'+deck+'-aisle');await p.sim(.6);await p.waitForTimeout(300);await p.shot(tag+'-'+deck);
+    await p.evaluate(async id=>{const {HUB_DISTRICTS}=await import('/js/zenith-hub.js');const {placePlayer}=await import('/js/player.js'),d=HUB_DISTRICTS.find(x=>x.id===id),c=VB.caps.zenith.pos;placePlayer(c.x+15,c.y+d.y,c.z+10,0);VB.step(1/30);},deck);await p.sim(.6);await p.waitForTimeout(300);await p.shot(tag+'-'+deck+'-front');
   }
   p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.zone==='space'),'still in ordinary station gameplay after captures');
 },{w:phone?402:1280,h:phone?844:800,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1});

@@ -114,6 +114,34 @@ for(const d of HUB_DISTRICTS){
   assert.equal(hubExpressDestination(d.id,d.id,state),null);
   assert.equal(hubExpressDestination(d.id,'not-a-deck',state),null);
 }
+const {ZENITH_PAVILIONS,PAVILION_POINTS,ZENITH_PUBLIC_SHOPS}=await import('../js/zenith-pavilions.js');
+const {boundedGroundPath}=await import('../js/surface-path.js');
+let publicWalks=0;
+for(const d of HUB_DISTRICTS){
+ const point=HUB_POINTS['hub-'+d.id+'-front'];
+ const state={zone:'space',mode:'foot',alive:true,frozen:false,busy:false,point:[point[0],point[1]+1.1,point[2]]};
+ route([[point[0],point[2]]],d.y);
+ for(const t of HUB_EXPRESS_TARGETS.filter(t=>t.id!==d.id)){
+   const dst=hubExpressDestination(d.id,t.id,state,'front');
+   assert.deepEqual(dst,t.id==='hangar'?t.point:HUB_POINTS['hub-'+t.id+'-front']);route([[dst[0],dst[2]]],dst[1]);
+ }
+ for(const extra of [{zone:'city'},{mode:'fly'},{frozen:true},{busy:true},{alive:false},{point:[12,d.y,-72]}])assert.equal(hubExpressDestination(d.id,'hangar',{...state,...extra},'front'),null);
+ const rows=ZENITH_PAVILIONS.filter(a=>a.deck===d.id);assert.equal(rows.length,3);
+ const clear=(x,z)=>{const p=V3(x+ZENITH_POS[0],d.y+ZENITH_POS[1],z+ZENITH_POS[2]);return Math.abs(x)<43&&z>-84&&z<14&&groundAt(p.x,p.y+.5,p.z,.1)===p.y&&!solid(p.x,p.y+1,p.z,.45,.8).length;};
+ for(const a of rows){const t=PAVILION_POINTS['pavilion-'+a.id];for(const start of [[point[0],point[2]],[12,-72]]){
+   const path=boundedGroundPath(start,[t[0],t[2]],{clear,center:[0,-36],extent:90,step:2});
+   assert.ok(path,'public path '+d.id+' '+a.id+' '+start);route(path,d.y);walk(path,d.y);walk([...path].reverse(),d.y);publicWalks++;
+ }}
+}
+for(const shop of ZENITH_PUBLIC_SHOPS){
+ const m=merchant(shop.id),p=zenithPoint(shop.point),q=zenithKeeperPoint(shop);
+ assert.ok(m.stock.length>=3&&m.zone==='space'&&m.place==='zenith');
+ assert.ok(C.listing(m.id).every(q=>q.key));
+ assert.equal(groundAt(q.x,q.y+.5,q.z,.1),q.y);
+ assert.equal(solid(q.x,q.y+1,q.z,.35,.8).length,0,'keeper has clear standing point '+shop.id);
+ assert.equal(solid(p.x,p.y+1,p.z,.35,.8).length,0,'shop clear '+shop.id);
+}
+console.log(JSON.stringify({frontLiftDestinations:25,publicAttractions:ZENITH_PAVILIONS.length,publicWalks}));
 route([[0,30],[0,45],[0,54]],0);walk([[0,30],[0,45],[0,54]],0);
 
 const crowdNodes=hubNodes().map(([x,y,z])=>[ZENITH_POS[0]+x,ZENITH_POS[1]+y,ZENITH_POS[2]+z]);

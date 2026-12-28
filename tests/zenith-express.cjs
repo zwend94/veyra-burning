@@ -1,17 +1,17 @@
 // Actual controls for the new station express lift. Initial station position
 // alone is a fixture; no destination, ship identity or boarding is fabricated.
 const assert=require('node:assert/strict'), path=require('path'),{run}=require('./lib.cjs');
-const phone=process.argv[2]==='phone';
+const phone=process.argv[2]==='phone',front=process.argv.includes('front');
 run(async p=>{
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
-  await p.evaluate(async()=>{
+  await p.evaluate(async front=>{
     const {G}=VB;G.story=99;VB.missions.start();G.flags.orbit=1;VB.spawnAt('zenith','space');
     const {zenithPoint}=await import('/js/zenith.js'),{placePlayer}=await import('/js/player.js');
-    const v=zenithPoint('hub-exchange-directory');placePlayer(v.x,v.y,v.z+4.2,Math.PI);
+    const v=zenithPoint('hub-exchange-'+(front?'front':'directory'));if(front)placePlayer(v.x-4.2,v.y,v.z,-Math.PI/2);else placePlayer(v.x,v.y,v.z+4.2,Math.PI);
     window.ZP=zenithPoint;window.shipBefore=VB.G.vehicles.find(v=>v.owned&&!v.ground);
     if(!shipBefore?.parked)throw Error('initial station fixture lacks owned parked ship');
     window.shipSnapshot=JSON.stringify({pos:shipBefore.pos.toArray(),hull:shipBefore.hull,shield:shipBefore.shield,missiles:shipBefore.missiles,zone:shipBefore.zone,credits:G.credits,owned:G.vehicles.filter(v=>v.owned).length});
-  });
+  },front);
   await p.sim(.3);
   const posBefore=await p.evaluate(()=>VB.P.pos.toArray());
   if(phone){
@@ -31,17 +31,17 @@ run(async p=>{
     const next=dialog.getByRole('button',{name:'Next',exact:true});if(await next.isVisible()){if(phone)await next.tap();else await next.click();}
     const button=dialog.getByText(label,{exact:true});await button.waitFor({timeout:5000});if(phone)await button.tap();else await button.click();await p.sim(.35);
   };
-  const getPoint=id=>p.evaluate(id=>ZP('hub-'+id+'-directory').toArray(),id);
-  p.ok(await walk(await getPoint('exchange'),'Express lift'),'walk to actual directory');
+  const getPoint=id=>p.evaluate(([id,front])=>ZP('hub-'+id+'-'+(front?'front':'directory')).toArray(),[id,front]);
+  p.ok(await walk(await getPoint('exchange'),'[Ee]xpress lift'),'walk to actual directory');
   const names={exchange:'The Exchange',undercurrent:'The Undercurrent',grand:'The Grand Concourse',meridian:'The Meridian',crown:'The Crown'};
   for(const target of ['undercurrent','grand','meridian','crown','exchange']){
     await select(names[target]);
-    p.ok(await p.evaluate(id=>VB.P.pos.distanceTo(ZP('hub-'+id+'-directory').add(VB.P.pos.clone().set(0,1.1,0)))<.7,target),'direct deck selection '+target);
-    await p.shot('zenith-express-'+(phone?'phone':'desktop')+'-'+target);
+    p.ok(await p.evaluate(([id,front])=>VB.P.pos.distanceTo(ZP('hub-'+id+'-'+(front?'front':'directory')).add(VB.P.pos.clone().set(0,1.1,0)))<.7,[target,front]),'direct deck selection '+target);
+    await p.shot('zenith-express-'+(front?'front-':'rear-')+(phone?'phone':'desktop')+'-'+target);
   }
   await select('Hangar — proceed to your ship');
   p.ok(await p.evaluate(()=>{const G=VB.G;return G.mode==='foot'&&G.api.dockedAt()==='zenith'&&shipBefore===G.vehicles.find(v=>v.owned&&!v.ground)&&shipSnapshot===JSON.stringify({pos:shipBefore.pos.toArray(),hull:shipBefore.hull,shield:shipBefore.shield,missiles:shipBefore.missiles,zone:shipBefore.zone,credits:G.credits,owned:G.vehicles.filter(v=>v.owned).length});}),'express lift leaves existing parked craft, damage and player credits unchanged');
-  await p.shot('zenith-express-'+(phone?'phone':'desktop')+'-hangar');
+  await p.shot('zenith-express-'+(front?'front-':'rear-')+(phone?'phone':'desktop')+'-hangar');
   const ship=await p.evaluate(()=>shipBefore.pos.toArray());
   p.ok(await walk(ship,'Board'),'ordinary route reaches the owned parked ship');
   await act();await p.sim(5.5);

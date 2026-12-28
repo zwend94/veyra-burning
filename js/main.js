@@ -71,8 +71,9 @@ import './chandra.js';
 import './habes.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
-import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
+import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
+import { ZENITH_PAVILIONS } from './zenith-pavilions.js';
 import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint, HUB_EXPRESS_TARGETS, hubExpressDestination } from './zenith-hub.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
@@ -204,12 +205,12 @@ function buildVeyraOrbit() {
       for(const [x,y,z,color] of hubLamps())pl.lamps.push([c.pos.x+x,c.pos.y+y,c.pos.z+z,color]);
     }
     pl.links = linkNodes(pl.nodes, id===ZENITH_ID?pl.boxes:pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl);
-    if(id===ZENITH_ID)ZENITH_SHOPS.forEach((shop,i)=>{
+    if(id===ZENITH_ID)ZENITH_ALL_SHOPS.forEach((shop,i)=>{
       const q=pl.people[i],p=zenithKeeperPoint(shop);if(!q)return;
       Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),merchant:shop.id,name:shop.keeper,job:'shop attendant',yaw:zenithKeeperYaw(shop),wait:0});
     });
     if(id===ZENITH_ID)HUB_DISTRICTS.forEach((d,i)=>{
-      const q=pl.people[ZENITH_SHOPS.length+i],p=zenithPoint('hub-'+d.id+'-up').add(V3(7,0,4));if(q)Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),job:'visitor',yaw:Math.PI/2,wait:0});
+      const q=pl.people[ZENITH_ALL_SHOPS.length+i],p=zenithPoint('hub-'+d.id+'-up').add(V3(7,0,4));if(q)Object.assign(q,{x:p.x,y:p.y,z:p.z,stationary:p.toArray(),job:'visitor',yaw:Math.PI/2,wait:0});
     });
     G.places.push(pl); addNamed(pl);
   }
@@ -572,12 +573,12 @@ function initZenith() {
   }
   // One destination selector per registered floor, including a passenger
   // connection to the existing physical landing pads. Do not summon a ship.
-  for(const d of HUB_DISTRICTS)handle(zenithPoint('hub-'+d.id+'-directory'),'Express lift: choose deck or hangar',()=>{
+  for(const d of HUB_DISTRICTS)for(const bank of ['rear','front'])handle(zenithPoint('hub-'+d.id+(bank==='front'?'-front':'-directory')),bank==='front'?'Entrance express lift: choose deck or hangar':'Express lift: choose deck or hangar',()=>{
     const state=()=>({zone:G.zone,mode:G.mode,alive:P.alive,frozen:G.frozen,busy:G.crossing||prologue.active,point:P.pos.clone().sub(hub.cap.pos).toArray()});
-    if(placeAt(P.pos)?.id!==ZENITH_ID||!hubExpressDestination(d.id,'hangar',state()))return;
+    if(placeAt(P.pos)?.id!==ZENITH_ID||!hubExpressDestination(d.id,'hangar',state(),bank))return;
     ui.choose({name:'Zenith Express Lift',sub:d.name,text:'Choose a deck or return to the public hangar. Your ship stays where you parked it.',opts:[
       ...HUB_EXPRESS_TARGETS.filter(t=>t.id!==d.id).map(t=>({t:t.label,f:()=>{
-        const dest=hubExpressDestination(d.id,t.id,state());
+        const dest=hubExpressDestination(d.id,t.id,state(),bank);
         if(!dest||placeAt(P.pos)?.id!==ZENITH_ID)return;
         const pos=hub.cap.pos.clone().add(V3(...dest));
         if(solid(pos.x,pos.y+1,pos.z,.4,.8).length)return ui.toast('Lift landing is occupied; try again shortly.','info');
@@ -588,6 +589,8 @@ function initZenith() {
   const actions={sandbox:()=>openZenithGames(true),gear:()=>openChar({tab:'gear'}),skills:()=>openChar({tab:'skills'}),inventory:()=>openChar({tab:'inventory'}),hero:()=>openChar({tab:'hero'}),contracts:()=>G.api.contracts(),factions:()=>openChar({tab:'factions'}),journal:()=>openChar({tab:'journal'}),map:()=>openMap(),directory:()=>openZenithDirectory(),coverage:()=>openZenithCoverage()};
   for(const d of HUB_DESKS)handle(zenithPoint('hub-'+d.id),d.label,actions[d.action]);
   const boardRows=spindleMarketLayout().stalls;
+  const pavilionActions={...actions,prices:()=>openBoard(boardRows[0].who),garden:()=>openZenithGames(false,'garden'),racing:()=>openZenithGames(false,'racing'),flight:()=>openZenithGames(false,'flight'),targets:()=>openZenithGames(false,'targets'),dials:()=>openZenithGames(false,'dials'),fitting:()=>G.api.hangar('paint'),garage:()=>G.api.hangar('garage')};
+  for(const p of ZENITH_PAVILIONS)if(pavilionActions[p.action])handle(zenithPoint('pavilion-'+p.id),p.label,pavilionActions[p.action]);
   for(const [i,row] of boardRows.entries()){
     handle(zenithPoint('market'+i).add(V3(0,0,5)),'Read Spindle commodity prices',()=>openBoard(row.who));
     handle(V3(row.x+12,row.y,row.z+22),'Read Spindle commodity prices',()=>openBoard(row.who));
@@ -597,7 +600,7 @@ function initZenith() {
   handle(zenithPoint('fitting'),'Ship fitting, paint and shipyard',()=>G.api.hangar('paint'));
   handle(zenithPoint('atelier').clone().add(V3(-7,0,0)),'Wardrobe and character equipment',()=>openChar({tab:'gear'}));
   handle(zenithPoint('market4').clone().add(V3(-12,0,0)),'Vehicle ownership and respray registry',()=>G.api.hangar('garage'));
-  for(const shop of ZENITH_SHOPS)handle(zenithPoint(shop.point),'Browse '+shop.name,()=>G.api.shop(shop.id));
+  for(const shop of ZENITH_ALL_SHOPS)handle(zenithPoint(shop.point),'Browse '+shop.name,()=>G.api.shop(shop.id));
   handle(zenithPoint('games'),'Circuit Garden and Twin Dials',()=>openZenithGames());
   handle(zenithPoint('undertow'),'Play Undertow with the steward',()=>G.api.cards('zenith_steward',{name:'Zenith steward',skill:1}));
   handle(zenithPoint('sandbox'),'Development bench (isolated fixture)',()=>openZenithGames(true));
@@ -713,7 +716,8 @@ function openMap() {
   if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const d of HUB_DISTRICTS){
     const point=HUB_LIFTS.find(l=>l.from.startsWith('hub-'+d.id+'-'))?.from;if(!point||Math.abs(P.pos.y-pl.cap.pos.y-d.y)>5)continue;
     const p=zenithPoint(point);ps.push({id:'zenith:'+d.id,name:d.name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:d.blurb+' Use the rear lift bank.'});
-    const express=zenithPoint('hub-'+d.id+'-directory');ps.push({id:'zenith:'+d.id+'-directory',name:'Express lift • all decks and hangar',x:express.x,y:express.y,z:express.z,p:express,layer:lay({y:express.y}),kind:'place',noTaxi:true,blurb:'Choose a deck or return to your physically parked ship.'});
+    for(const [suffix,label] of [['directory','Rear express lift'],['front','Entrance express lift']]){const express=zenithPoint('hub-'+d.id+'-'+suffix);ps.push({id:'zenith:'+d.id+'-'+suffix,name:label+' • all decks and hangar',x:express.x,y:express.y,z:express.z,p:express,layer:lay({y:express.y}),kind:'place',noTaxi:true,blurb:'Choose a deck or return to your physically parked ship.'});}
+    for(const a of ZENITH_PAVILIONS.filter(a=>a.deck===d.id)){const p=zenithPoint('pavilion-'+a.id);ps.push({id:'zenith:pavilion-'+a.id,name:a.label,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Visit this public station attraction.'});}
   }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
     const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});

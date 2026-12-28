@@ -1,3 +1,4 @@
+import { PAVILION_POINTS } from './zenith-pavilions.js';
 import { exhibitGeometry } from './zenith-exhibits.js';
 import { ZENITH_DECK_STYLE } from './zenith-visuals.js';
 // Zenith gameplay hub: point, geometry, lift and coverage data are authored once.
@@ -27,8 +28,9 @@ export const HUB_DESKS=Object.freeze([
   {id:'practice',district:'grand',x:-22,z:-4,label:'Disposable practice bench',action:'sandbox'},
 ]);
 export const HUB_POINTS=Object.freeze(Object.fromEntries([
+  ...Object.entries(PAVILION_POINTS),
   ...HUB_DESKS.flatMap(d=>[['hub-'+d.id,[d.x,district(d.district).y,d.z]],['hub-'+d.id+'-approach',[10,district(d.district).y,d.z]]]),
-  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-directory',[12,d.y,-72]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
+  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-directory',[12,d.y,-72]],['hub-'+d.id+'-front',[15,d.y,10]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
 ]));
 // Opposite doors form adjacent pairs, not global teleport links.
 export const HUB_LIFTS=Object.freeze(HUB_DISTRICTS.slice(0,-1).flatMap((d,i)=>{
@@ -45,11 +47,12 @@ export const HUB_EXPRESS_TARGETS=Object.freeze([
   ...HUB_DISTRICTS.map(d=>Object.freeze({id:d.id,label:d.name,point:HUB_POINTS['hub-'+d.id+'-directory']})),
   Object.freeze({id:'hangar',label:'Hangar — proceed to your ship',point:Object.freeze([0,0,30])})
 ]);
-export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point}){
-  const at=HUB_POINTS['hub-'+from+'-directory'];
+export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point},bank='rear'){
+  if(bank!=='front'&&bank!=='rear')return null;
+  const at=HUB_POINTS['hub-'+from+(bank==='front'?'-front':'-directory')];
   if(!at||zone!=='space'||mode!=='foot'||!alive||frozen||busy||!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||Math.hypot(...at.map((v,i)=>v-point[i]))>3.8)return null;
   if(from===to)return null;
-  return HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
+  return bank==='front'&&to!=='hangar'?HUB_POINTS['hub-'+to+'-front']||null:HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
 }
 export const hubDistrictAt=y=>HUB_DISTRICTS.find(d=>Math.abs(d.y-y)<5)||null;
 export function hubRoutePoint(fromY,toY){
@@ -68,8 +71,8 @@ export function hubGeometry(box,glow,glass){
       box(x,y+1,-36,2,2,100,dark);box(x,y+9.5,-36,2,3,100,dark);
       for(const z of [-85,-60,-35,-10,13])box(x,y+5,z,2,6,1.2,trim);
       glass({x0:x-.4,x1:x+.4,y0:y+2,y1:y+8,z0:-85,z1:13});
-    }else box(x,y+5.5,-36,2,11,100,dark);
-    for(const z of [-86,14])box(0,y+5.5,z,88,11,2,dark);
+    }else box(x,y+5.5,-36,2,11,100,style.metal);
+    for(const z of [-86,14])box(0,y+5.5,z,88,11,2,style.metal);
     if(y===60)box(0,y+11.5,-36,88,1,100,dark);
     for(const x of [-32,32])for(const z of [-70,-42,-14,8]){box(x,y+5.25,z,.8,10.5,.8,trim);glow(x,y+9.4,z,.9,1.5,.9,d.color);}
     for(const z of [-60,-20,2])glow(0,y+.04,z,12,.05,.32,d.color);
@@ -82,6 +85,11 @@ export function hubGeometry(box,glow,glass){
   // ship pad or old cabin interaction is cut to mount this extension.
   box(0,18,-84,20,84,6,dark);
   for(const d of HUB_DISTRICTS){
+    // Front public express bank, within the entrance, clear of center aisle.
+    box(15,d.y+1.95,13,5.4,3.9,.6,ZENITH_DECK_STYLE[d.id].metal);
+    // Pair of recessed elevator doors in a shared vestibule.
+    box(15,d.y+1.8,12.67,4.8,3.5,.06,dark,false);
+    glow(15,d.y+1.8,12.62,.16,3.4,.05,d.color);
     // Express directory: a small illuminated terminal alongside the lift bank.
     box(12,d.y+1.05,-75.2,1.7,2.1,.45,dark);
     glow(12,d.y+1.5,-74.94,1.4,.8,.05,d.color);

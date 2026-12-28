@@ -6,6 +6,7 @@ import { newSandbox,sandboxAction,sandboxView,MEDKIT_PRICE,simulatorMove } from 
 import { newGame, turn, legalMoves, view, play, aiMove } from './cards.js';
 import { mountZenithSim, mountTargetDrill } from './zenith-sim-ui.js';
 import { ZENITH_SHOPS } from './zenith.js';
+import { ZENITH_PAVILIONS } from './zenith-pavilions.js';
 import { HUB_DISTRICTS, HUB_COVERAGE } from './zenith-hub.js';
 const ROW='btn small';
 export function openZenithDirectory(){
@@ -16,7 +17,7 @@ export function openZenithDirectory(){
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
-    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the rear lift bank or express directory for any deck or the public hangar.');}
+    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the front entrance bank or rear express directory for any deck or the public hangar.');for(const a of ZENITH_PAVILIONS.filter(a=>a.deck===d.id))p(a.label);}
   });}sh.start();
 }
 
@@ -28,12 +29,12 @@ export function openZenithCoverage(){
   }});}sh.start();
 }
 const prize=(game,win,sandbox)=>settleWin(game,win,sandbox,grant,()=>G.api.save());
-export function openZenithGames(sandbox=false){
+export function openZenithGames(sandbox=false,initial=null){
   let fixture=sandbox?newSandbox():null, garden=fixture?.garden??newGarden(), dials=fixture?.dials??newDials(), cards=null, last='', stopSim=null;
   const tabs=sandbox?{bench:'Fixture bench',garden:'Circuit Garden',dials:'Twin Dials',cards:'Undertow practice',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'}:{garden:'Circuit Garden',dials:'Twin Dials',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'};
   const title=sandbox?'Zenith development bench — local fixture only':'Zenith entertainment lounge';
   let training=fixture||newSandbox();
-  const sh=openSheet({title,tabs,show:render,onClose:()=>{stopSim?.();fixture=null;cards=null;}});
+  const sh=openSheet({title,tabs,tab:initial||undefined,show:render,onClose:()=>{stopSim?.();fixture=null;cards=null;}});
   if(!sh)return;
   const main=$('div','body',sh.box);
   function render(tab){
