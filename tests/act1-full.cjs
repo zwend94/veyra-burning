@@ -13,7 +13,7 @@ require('./lib.cjs').run(async p=>{
   const button=async t=>{await p.waitForTimeout(240);await p.getByRole('button',{name:t,exact:true}).click();};
   let expected=0,incoming=null;
   if(resume){
-    const raw=fs.readFileSync(resume,'utf8'),s=JSON.parse(raw);if(s.v!==2||s.flags?.act1?.route!==1||!Number.isInteger(s.story)||s.story<=0||s.story>=stop)throw Error('not an authentic prior revised Act I checkpoint in range');
+    const raw=fs.readFileSync(resume,'utf8'),s=JSON.parse(raw);if(s.v!==2||s.flags?.act1?.route!==1||!Number.isInteger(s.story)||s.story<0||s.story>=stop||(s.story===0&&!s.step&&!s.flags.act1.awakeningStep))throw Error('not an authentic prior revised Act I checkpoint in range');
     expected=s.story;incoming=s;console.log('IMPORT AUTHENTIC CHECKPOINT',JSON.stringify({sha256:hash(raw),story:s.story,step:s.step,credits:s.credits}));
     // Title import is the same supported transfer as a player moving a save
     // between browsers. The starter page created by lib.run is throwaway.

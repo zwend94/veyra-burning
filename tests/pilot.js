@@ -110,7 +110,7 @@ window.PILOT = (async () => {
     if (G.mode === 'foot') {
       if (!m) { const f = enemiesFoot(); if (f.length) return shoot(f[0]); fire(false); aim(false); // no marker: lying low. Leave by ship, the obvious way out
         return G.zone === 'city' ? board() : tick(.5); }
-      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), same = m.zone === G.zone && here === there && here && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
+      const here = G.api.placeAt(P.pos), there = near(m.pos, m.zone), local = here && here===there || there && G.last===there.id && G.lastZone===G.zone && flat(m.pos,P.pos)<140, same = m.zone === G.zone && local && flat(m.pos, P.pos) < (T.sameDistrictRange ?? 230) && Math.abs(m.pos.y - P.pos.y) < 60 && !/Dock|kilometre|metres|2500|convoy/i.test(txt);
       // New authored Hush puzzles route through the real doorway, then
       // use the same relative aim and cast input as an ordinary player.
       if(same && /^(Face the bowl.*Push|Sound a Tacet training post|Face the sounding bowl)/i.test(txt)){
@@ -134,7 +134,7 @@ window.PILOT = (async () => {
         if(/Draw the ribbon/i.test(txt)){B.mouse(0,true);await tick(.04);B.mouse(0,false);await tick(.6);}
         else{B.mouse(2,true);await tick(.6);B.mouse(2,false);await tick(.08);}return;
       }
-      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (/Copy|Plant|Board|Speak|Listen|Take|Open|Grab|Ask|Decide|Answer/.test(B.prompt()) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
+      if (same) { const h = G.handles.find(h => h.zone === G.zone && h.pos.distanceTo(m.pos) < 8), npc = Object.entries(G.npcs).find(([, q]) => q.zone === G.zone && q.pos.distanceTo(m.pos) < 4), who = npc && (npc[1].name || npc[0][0].toUpperCase() + npc[0].slice(1)), ok = () => ui.isOpen() || B.obj().split('[')[0] !== txt.split('[')[0] || (((typeof m.label==='string'&&B.prompt().replace(/^E\s+/i,'').trim().toLowerCase()===m.label.trim().toLowerCase())||/Copy|Plant|Board|Speak|Listen|Linger|Take|Open|Grab|Ask|Decide|Answer/i.test(B.prompt())) && flat(P.pos, m.pos) < 5 || who && B.prompt().includes(who));
         await walk(() => m.pos, () => ok() || !h && flat(P.pos, m.pos) < 1.4, 25); if (ok() && !ui.isOpen() && B.prompt()) { await press('KeyE'); await wait(30); } return; }
       if (m.zone === 'city' && G.zone === 'city' && G.heat < 1 && G.credits >= 40 && there && flat(there.pos, m.pos) < 170 && !/fly|Second Helping|jammed clamps|traffic lanes|orbit/i.test(txt)) { if (await travel(there.name)) { T.taxi = (T.taxi || 0) + 1; return; } }
       return board();
