@@ -133,7 +133,7 @@ export function createAct2() {
       if (A.step === 1 || A.step === 4) return { pos: ondrea.pos, label: 'Steward Ondrea Vael' };
       if (A.step === 2) return { pos: pike.pos, label: 'Pike Hollin' };
       if (A.step === 3) return { pos: V3(tap.x, 0, tap.z), label: 'The north weir' };
-      if (A.step === 5) return { pos: V3(SITES.well.x, 0, SITES.well.z), label: 'Warden Hadda Roun' };
+      if (A.step === 5) return { pos: V3(SITES.warden.x, 0, SITES.warden.z), label: 'Warden Hadda Roun' };
       return null;
     },
     dispose() { for (const n of cast) n.group.removeFromParent(); G.api.removeEnts?.(spawned.filter(e => e.alive)); for (const h of this.handles) h.remove(); },

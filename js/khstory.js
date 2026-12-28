@@ -49,7 +49,7 @@ export function createStory(hooks = {}) {
   const F = flags(), spawned = [];
   let offered = false;   // the meter's question, asked once per visit; not saved, so closing it never loses it
   F.step ??= 0;
-  const hadda = npc('hadda', V3(SITES.well.x + 4.2, 0, SITES.well.z - 1.6), Math.PI * .7);
+  const hadda = npc('hadda', V3(SITES.warden.x, 0, SITES.warden.z), Math.PI * .9);
   const juno = npc('juno', V3(19, 0, -24.4), -1.6);
   const nim = npc('nim', V3(4, 0, 19.3), Math.PI);
   const cast = [hadda, juno, nim];
