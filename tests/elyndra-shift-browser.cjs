@@ -5,7 +5,11 @@ require('./lib.cjs').run(async p=>{
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
  const run=s=>p.sim(s,1/30),wait=ms=>p.waitForTimeout(ms);
  const walk=async(goal,label='')=>p.evaluate(async([goal,label])=>{const pilot=await PILOT,at=new VB.P.pos.constructor(...goal),stop=()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<(label?2.9:1.65)&&(!label||B.prompt().includes(label));return await pilot.walk(()=>at,stop,110);},[goal,label]);
- const go=async(pts)=>{for(const pt of pts){const ok=await walk(pt);p.ok(ok,'ordinary path '+pt.join(',')+' '+JSON.stringify(await p.evaluate(()=>VB.P.pos.toArray())));assert.ok(ok);}};
+ // The annex route is surveyed against actual collision. For local
+ // waypoints use ordinary key events directly rather than a heuristic
+ // that can head back to the old central city graph on a corner.
+ const direct=async goal=>p.evaluate(async goal=>{const at=new VB.P.pos.constructor(...goal),near=()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<.75,wait=()=>new Promise(r=>setTimeout(r,0));try{for(let i=0;i<1100&&!near();i++){if(VB.G.mode!=='foot'||!VB.P.alive||VB.ui.isOpen())return false;B.face(at.x,VB.P.pos.y,at.z,.52);B.key('KeyW',true);VB.step(1/30);if(i%3===0)await wait();}return near();}finally{B.key('KeyW',false);B.key('ShiftLeft',false);}},goal);
+ const go=async(pts)=>{for(const pt of pts){const ok=await direct(pt);p.ok(ok,'ordinary path '+pt.join(',')+' '+JSON.stringify(await p.evaluate(()=>VB.P.pos.toArray())));assert.ok(ok);}};
  const use=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.2);await wait(260);};
  const tap=async el=>{await el.waitFor({timeout:7000});await wait(220);if(phone)await el.tap();else await el.click();await run(.13);await wait(220);};
  const choose=async t=>{const next=p.locator('.talk .next');for(let i=0;i<12&&await next.isVisible();i++)await tap(next);await tap(p.locator('.talk .opts button').filter({hasText:t}));};
@@ -25,7 +29,7 @@ require('./lib.cjs').run(async p=>{
  await go(origin);await speak(S.fara,'Talk to Shift Lead Fara Menn','Accept the Pelagic working shift');await stats('operations');
  await go([[116,124],[116,115],[94,115],[94,116],[59,116]].map(a=>q(...a)));
  await speak(S.sal,'Talk to Instrument Keeper Sal Tiran','Record that the comparison has an unknown interval');await stats('specimen');
- await go([[59,113],[72,113],[75,137],[63,138]].map(a=>q(...a)));await interact(S.orla,'Talk to Deck Dispatcher Orla Verr');await choose('Record two departed crates');
+ await go([[59,115.5],[72,115.5],[75,137],[63,137]].map(a=>q(...a)));await interact(S.orla,'Talk to Deck Dispatcher Orla Verr');await choose('Record two departed crates');
  p.ok(await p.evaluate(()=>VB.G.flags.elyndra.coastalShift.step===2),'incorrect evidence cannot advance or earn');await choose('Leave');
  await speak(S.orla,'Talk to Deck Dispatcher Orla Verr','Record one tagged departure');await stats('packing');
  await go([[63,137],[75,137],[94,137],[94,115],[116,115]].map(a=>q(...a)));await speak(S.fara,'Talk to Shift Lead Fara Menn','File the working shift');
