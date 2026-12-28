@@ -1,0 +1,54 @@
+name: Exact Chandra northern geography QA
+on: [push]
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: desktop
+            base: true
+            sha: 3fe48afebf0da289c5d43b9bbd7ce72fca489a00
+          - device: phone
+            base: true
+            sha: 3fe48afebf0da289c5d43b9bbd7ce72fca489a00
+          - device: desktop
+            base: false
+            sha: 29b4c47c44e60ffe9806b6e4bfb05cdf9ed317d3
+          - device: phone
+            base: false
+            sha: 29b4c47c44e60ffe9806b6e4bfb05cdf9ed317d3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD)" = "${{ matrix.sha }}"
+          if [ "${{ matrix.base }}" = false ]; then
+            test "$(git rev-parse HEAD^{tree})" = "548cde2fcfcf7aca0542a4750f7a8b57c05808b6"
+          else
+            git show 29b4c47c44e60ffe9806b6e4bfb05cdf9ed317d3:tests/chandra-north-gfx.cjs > tests/chandra-north-gfx.cjs
+          fi
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Ordinary input and unchanged device budgets
+        if: matrix.base == false
+        run: node tests/chandra-north-browser.cjs ${{ matrix.device }}
+      - name: Matched fixed camera captures
+        if: always()
+        run: node tests/chandra-north-gfx.cjs ${{ matrix.base && 'baseline' || 'candidate' }} ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: north-${{ matrix.base && 'before' || 'after' }}-${{ matrix.device }}
+          path: tests/shots/
