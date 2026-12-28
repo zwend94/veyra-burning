@@ -85,3 +85,9 @@ Chromium installation and artifact upload. Its Tier 2 result was red (21/29);
 see QA_REPORT for failures and the touch fixture correction. Do not treat the
 recorded baseline run as acceptance of a newer tree. Required check enforcement,
 the revised browser verdict and Vercel event delivery remain outstanding.
+
+## Main-only production deployment policy (owner, 27 Dec 18:03 CST)
+
+[Official Vercel branch configuration](https://vercel.com/docs/project-configuration/git-configuration) uses minimatch; any matching true rule wins. Curated exact-branch exclusions are not sufficient. The committed contract uses `"**": false` + `"main": true` so future nested branch names are denied, main auto-deploys normally, and no second deploy workflow is created. Project-level preview disabling is requested as defense for older branches that do not yet inherit the config. The Sentry build command, output path, release gates and rollback are unchanged. GitHub Actions is the PR test environment. Record the exact current production SHA and deployment count before batching compatible reviewed changes; on quota denial stop retrying the same SHA until capacity returns, retain candidate, no paid upgrades or bypass. `node tests/deployment-policy.cjs` checks the repo contract on every validation. Provider-side response and actual deployment history are separate evidence.
+
+Provider project update: previewDeploymentsDisabled=true request returned a successful response for the existing Veyra Burning project (no deployment initiated by the update; no pricing or secret fields changed). The connector's project response does not expose the saved preview boolean, so actual suppression must be checked against subsequent non-main commit deployment history. No claim of quota recovery or production update.

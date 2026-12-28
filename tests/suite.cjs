@@ -30,6 +30,7 @@ LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['ely
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
 LIST.push(['metro', 'metro.cjs'], ['node-metro', 'metro.mjs']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
+LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);
 const softwareRelease=args.includes('--software-release');
 const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs/;

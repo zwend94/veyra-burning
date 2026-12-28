@@ -55,6 +55,7 @@ jobs:
           fi
           node tests/ci-plan.cjs
           node tests/production-smoke.cjs
+          node tests/deployment-policy.cjs
           node tests/touchbot.cjs
           node tests/live-functional-policy.cjs
           node tests/sentry-config.cjs

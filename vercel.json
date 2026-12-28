@@ -1,19 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "audit/independent-integration-repairs": false,
-      "audit/documentation-findings": false,
-      "feature/metropolis-phase-2": false,
-      "fix/zenith-interior-storefronts": false,
-      "feature/lore-accurate-orbital-environments": false,
-      "feature/asset-production-batches": false,
-      "feature/asset-production-batch-b": false,
-      "feature/zenith-gameplay-hub": false,
-      "feature/first-time-player-overhaul": false,
-      "feature/sentry-release-stamping": false,
-      "docs/sentry-browser-evidence": false,
-      "feature/permanent-ci-cd": false,
-      "audit/permanent-ci-source-checkpoint": false
+      "**": false,
+      "main": true
     }
   },
   "buildCommand": "node tools/sentry-config.cjs",
