@@ -14,8 +14,9 @@ const startServer=()=>new Promise(ok=>{const s=http.createServer((req,res)=>{
 (async()=>{
  const srv=await startServer(),url='http://127.0.0.1:'+srv.address().port;
  const args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'];
- const b=await chromium.launch({args,...(process.env.VB_CHROMIUM_EXECUTABLE?{executablePath:process.env.VB_CHROMIUM_EXECUTABLE}:{})});
+ let b;
  try{
+  b=await chromium.launch({args,...(process.env.VB_CHROMIUM_EXECUTABLE?{executablePath:process.env.VB_CHROMIUM_EXECUTABLE}:{})});
   for(const enabled of [false,true]){
    const page=await b.newPage({viewport:touch?{width:390,height:844}:{width:960,height:540},hasTouch:touch,deviceScaleFactor:1});
    const errs=[],posts=[];page.on('pageerror',e=>errs.push(String(e)));
@@ -62,5 +63,5 @@ const startServer=()=>new Promise(ok=>{const s=http.createServer((req,res)=>{
    console.log(JSON.stringify({enabled,touch,posts:posts.length,playing:await page.evaluate(()=>({mode:VB.G.mode,alive:VB.P.alive,zone:VB.G.zone})),metrics:enabled?posts[0]:null,pageErrors:errs.length}));
    await page.close();
   }
- }finally{await b.close();await new Promise(resolve=>srv.close(resolve));}
+ }finally{await b?.close();await new Promise(resolve=>srv.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
