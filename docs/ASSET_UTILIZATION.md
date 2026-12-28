@@ -131,6 +131,15 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 
+| `fauna-saltback` | Mounted | Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending). |
+| `fauna-sedgecrest` | Mounted | Native planetary wildlife, Kharuun green spring country (source consumer; rendered acceptance pending). |
+| `fauna-veilgrazer` | Mounted | Native planetary wildlife, Habes Silverfall foothills (source consumer; rendered acceptance pending). |
+| `fauna-ribbonkite` | Mounted | Native planetary wildlife, Habes southern coast (source consumer; rendered acceptance pending). |
+| `fauna-glasswake` | Mounted | Native planetary wildlife, Elyndra Shattered Coast (source consumer; rendered acceptance pending). |
+| `fauna-cinderfunnel` | Mounted | Native planetary wildlife, Elyndra volcanic terraces (source consumer; rendered acceptance pending). |
+| `fauna-slatehopper` | Mounted | Native planetary wildlife, Chandra western woodland (source consumer; rendered acceptance pending). |
+| `fauna-ambergait` | Mounted | Native planetary wildlife, Chandra Margin Grove hillside (source consumer; rendered acceptance pending). |
+
 ## Acceptance and expansion
 
 Thirty-three exhibits are on the Grand Concourse, Undercurrent and Meridian side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. All 15 previously pending models now have an exhibit or native consumer. The lift frame remains an exhibit because the real lift uses a solid authored enclosure and action interaction, not a walk-through door; mounting an open frame over that collision would be misleading. Native planetary fits and the remaining conditional source claims require further verification. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.
