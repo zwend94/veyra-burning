@@ -1,6 +1,6 @@
 // Where local-work.js happens: the doors on the Concord Road, the pump and the four tanks, the reef beds, the petition stand and the
 // court table. Each world's things are placed the first time the player is there, on clear ground by that place's own arrival point,
-// and drawn only from nearby. The screens are the shared sheet. Nothing here has a collider: they are small, and never on a route.
+// released when the player leaves that world, and drawn only from nearby. The screens are the shared sheet. Nothing here has a collider: they are small, and never on a route.
 import { G, V3, THREE, Kit } from './core.js';
 import { zoneRoot, solid, groundAt } from './world.js';
 import { P } from './player.js';
@@ -197,7 +197,20 @@ const ACT = {
 
 // ---------------------------------------------------------------- each frame
 const eye = V3();
+// Work sites belong to the zone they were built for: when the player leaves
+// that zone their handles and groups are released, and the next arrival
+// builds them again from a fresh taken list.
+function releaseWork(zone) {
+  if (!built.has(zone)) return; built.delete(zone);
+  for (let i = sites.length - 1; i >= 0; i--) {
+    const s = sites[i]; if (s.zone !== zone) continue;
+    s.handle.remove(); s.group.removeFromParent(); s.group.traverse(o => o.geometry?.dispose()); sites.splice(i, 1);
+  }
+}
+let workZone = null;
 export function updateWork(dt, cam) {
+  if (workZone !== null && workZone !== G.zone) releaseWork(workZone);
+  workZone = G.zone;
   if (PLACES.some(d => d.zone === G.zone)) buildWork(G.zone);
   tickRound(dt); if ((now -= dt) > 0) return; now = .4; eye.copy(cam || P.pos);
   const d=FIELD_STUDIES[G.zone], anchor=d&&G.places.find(p=>p.id===d.place&&p.zone===d.zone)?.spots.spawn;

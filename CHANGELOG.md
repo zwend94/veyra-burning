@@ -9,6 +9,9 @@
 ## Unreleased: Habes orbital palette
 - Habes from orbit is a champagne-gold and opalescent jade world with a golden halo and petrol night side, replacing the purple planet; surface geography, collision, missions and saves are unchanged.
 
+## Unreleased: Chandra surface-handle lifecycle
+- Work sites on a world (including the Chandra petition stand) are released when the player leaves that world and rebuilt on arrival, so their handles no longer persist into other zones. Saves and work progress are unchanged.
+
 ## Unreleased: lighter streets
 - Halden and the Undercroft draw fewer objects on phones; the phone resource budget passes with limits unchanged.
 
