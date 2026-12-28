@@ -116,12 +116,19 @@ require('./lib.cjs').run(async p=>{
       const model=find();let triangles=0,draws=0,visible=0;
       model?.traverseVisible(o=>{if(!o.isMesh)return;draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;if(frustum.intersectsObject(o))visible++;});
       const solid=(await import('/js/world.js')).solid(...[point.x,point.y+.7,point.z,.35,.6]).map(b=>[b.x0,b.y0,b.z0,b.x1,b.y1,b.z1]);
+      let cinder=null;
+      if(setup.id==='crooked-lantern'){
+        const ids=['crooked-lantern','sefna-arel','ilan-oss'],actors=[];
+        scene.traverseVisible(o=>{if(!ids.includes(o.userData.placementId))return;let draws=0,triangles=0;o.traverseVisible(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});const id=o.userData.assetVariantId??o.userData.placementId;actors.push({canonical:o.userData.placementId,id,draws,triangles,bytes:rows.find(a=>a.id===id)?.bytes});});
+        cinder={actors,draws:actors.reduce((n,a)=>n+a.draws,0),triangles:actors.reduce((n,a)=>n+a.triangles,0),bytes:actors.reduce((n,a)=>n+a.bytes,0),handles:G.handles.filter(h=>['Talk to Sefna Arel','Talk to Ilan Oss'].includes(h.label)&&h.zone==='space').map(h=>h.label).sort()};
+      }
       VB.draw();const r=renderer.info;
-      return {q,id:setup.id,desired,actual:model?.userData.assetVariantId??(model?entry.id:null),triangles,draws,visible,expectedTriangles:def?.triangles,expectedDraws:def?.draws,sceneDraws:r.render.calls,ktris:Math.round(r.render.triangles/1000),geometries:r.memory.geometries,textures:r.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null,solid,camera:cam.position.toArray(),quality:G.quality};
+      return {cinder,q,id:setup.id,desired,actual:model?.userData.assetVariantId??(model?entry.id:null),triangles,draws,visible,expectedTriangles:def?.triangles,expectedDraws:def?.draws,sceneDraws:r.render.calls,ktris:Math.round(r.render.triangles/1000),geometries:r.memory.geometries,textures:r.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null,solid,camera:cam.position.toArray(),quality:G.quality};
     },{setup,q,baseline});
     const {sceneDraws:draws,ktris,geometries,textures,heapMB}=result,metrics={draws,ktris,geometries,textures,heapMB};
     p.ok(result.actual===result.desired&&result.triangles===result.expectedTriangles&&result.draws===result.expectedDraws&&result.visible>0,id+' actual native q'+q+' geometry '+JSON.stringify(result));
     p.ok(Object.entries(limits).every(([k,max])=>metrics[k]!=null&&metrics[k]<=max),id+' q'+q+' original device ceilings '+JSON.stringify(metrics));
+    if(result.cinder){const c=result.cinder;p.ok(c.actors.length===3&&c.actors.some(a=>a.id==='sefna-arel')&&c.actors.some(a=>a.id==='ilan-oss')&&c.handles.length===2&&c.draws<=13&&c.triangles<7500&&c.bytes<224*1024,'actual simultaneous local Cinder guard and both original speech handles '+JSON.stringify(c));}
     if(!original)original=result;else p.ok(JSON.stringify(result.solid)===JSON.stringify(original.solid),'same original '+id+' collision in q'+q);
     reports.push(result);heaps.push(await readHeap(id+' q'+q));
     await p.screenshot({path:path.join(__dirname,'shots',tag+'-'+id+'-q'+q+(reports.filter(r=>r.id===id&&r.q===q).length>1?'-return':'')+'.png')});
