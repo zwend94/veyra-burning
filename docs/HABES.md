@@ -91,4 +91,18 @@ Graphics first, as the owner asked. Baseline and after pictures come from `node 
 - **Regions** (`js/habes-regions.js`, vocabulary in `js/habes-kit.js`): Aulren manor, glasshouses, fields and orchard; Tessivar harbour, piers, moored craft, terminal, shuttle apron and waterfront houses; Silverfall cliff, high falls, observatory and estates; Quiet Isle beach, cabanas, palms, water villas and resort hotel; countryside planting and road lanterns.
 - **Orbit**: Habes's own shader planet (`js/habes-globe.js`), matched on the owner's ask to how the books describe Hapes: large oceans, grasslands and forests, high ranges, ice caps, a few planned cities lit at night, then, on the owner's later direction, reworked to look like Neptune but purple: a smooth banded violet atmosphere, a great dark storm, bright cirrus and a violet rim, with seven moons; other orbits still use the shared painter (PR #153 repaints that), the Lantern Drift, an ionized nebula with faint discharge filaments (`js/habes-mists.js`), the Fleet in Review (`js/habes-fleet.js`: one Coronet court carrier, four Trellis frigates, two Vesper yachts, instanced, coarse collision), Marrowlight Exchange and the Amber Sill with attached royal architecture in place of the floating slabs and an ivory remap of the shared hull.
 - **Budgets**: after merging #150, static surface shell 25 draws and 98,962 triangles (test ceiling 25 and 100,000; roads share the architecture batch and all water is one draw); phone budget run passes (`habes-palace` 107 draws, 201k triangles; `fly:habes-orbit` 31 draws, 75k).
-- **Not done yet**: the residence and spire are not enterable; no part-two story (see [the court lore](lore/HABES_COURT.md)); no hardware GPU or real phone check; no independent visual critic.
+- **Not done yet**: the residence and spire are not enterable; no hardware GPU or real phone check; no independent visual critic.
+
+## A Crown Held in Trust, part two (`js/habes-court.js`)
+
+Opens on its own once the first campaign is closed (`flags.habes.step===7`) and needs no other world. State is the optional format-2 table `flags.habesCourt`, cleaned on every read by `cleanCourt()`; transitions are pure in `courtAct()`.
+
+1. **The Second Register**: read the archive charter (hall lectern) and the Silverfall star almanac; the scraped third line is the harbour pilots.
+2. **A Compact of Two Houses**: hear Steward Halric Aulren (Aulren manor) and Lady Corvane Tessivar (Tessivar terminal).
+3. **The marriage**: Wenna Aulren or Tarn Tessivar; witness a betrothal, help them refuse, or carry letters.
+4. **The Pilots' Claim**: harbour master Odile Varre, then the Ashvale ledger behind the throne; recommend a third seat, a written role, or no change.
+5. **The Fleet Without a Master**: fly slowly (≤60) within 520 m of the Fleet in Review in orbit to read the unsigned order (orbit marker shows it).
+6. **Publish or seal** the order at the archive lectern.
+7. **A Crown Held in Common**: the renewal council gives one of four endings (The Third Seat, The Joined Houses, The Quiet Crown, The Written Balance), adds a line for the first campaign's choice, and pays 2,200 credits and 3 sunfruit once.
+
+Lasting marks after the council: a pilots' chair in the hall, a betrothal banner, a published-order plaque in the forecourt. Five new relationship contacts (habes-halric, habes-corvane, habes-wenna, habes-tarn, habes-odile) and three Codex entries. Test: `node tests/habes-court.mjs` (clearance of every court spot, the full walk with the orbit step, all four endings, single payout, save cleaning).

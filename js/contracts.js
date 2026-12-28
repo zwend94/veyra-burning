@@ -74,9 +74,9 @@ export function claim(kind, i, now = Date.now(), flags = G.flags) {
 const until = ms => { const h = Math.floor(ms / 36e5); return h >= 48 ? `${Math.floor(h / 24)} days` : h >= 1 ? `${h} h` : `${Math.max(1, Math.ceil(ms / 6e4))} min`; };
 export function openContracts() {
   // a dialogue that asked for this has to close first
-  setTimeout(async () => board(await import('./sheet.js'), (await import('./audio.js')).audio));
+  setTimeout(async () => board(await import('./sheet.js'), (await import('./audio.js')).audio, (await import('./local-work.js')).WORK, await import('./work-boards.js')));
 }
-function board({ $, button, openSheet }, audio) {
+function board({ $, button, openSheet }, audio, WORK, boards) {
   const sh = openSheet({ title: 'Contracts', show: () => draw(), onClose: () => G.api?.save?.() });
   if (!sh) return;
   const body = $('div', 'body', sh.box); body.style.flex = '1';
@@ -95,6 +95,11 @@ function board({ $, button, openSheet }, audio) {
           draw(r.ok ? 'Paid. The broker looks faintly surprised.' : r.why);
         });
         b.disabled = !c.done;
+      }
+      $('h3', '', body, 'Local work');
+      for (const w of WORK) {
+        const card = $('div', 'card', body), head = $('b', '', card); $('span', '', head, w.name); $('span', '', head, w.world); $('small', '', card, `${w.say()} Starts at ${w.where}.`);
+        if (boards.workHere(w.id)) button(card, 'Mark it', 'btn small', 'mark-' + w.id, () => { boards.markWork(w.id); audio.sfx('ui'); draw(`Marked: ${w.name.toLowerCase()}.`); });
       }
     });
   }

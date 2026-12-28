@@ -168,6 +168,7 @@ function factions(body) {
       $('p', 'note', b, world);
       pairs(b, known.filter(c => c.world === world).map(c => [c.name, Rel.STAGE_NAME[c.stage] + ' (' + (c.value > 0 ? '+' : '') + c.value + ')']));
     }
+    button(b, 'Gifts and favors', 'btn small', 'contacts', () => { closeScreen?.(); import('./contacts.js').then(m => m.openContacts()); });
   }
   $('h3', '', b, 'Level unlocks');
   pairs(b, R.UNLOCKS.map(([level, what]) => [`Level ${level}`, `${what}${s.level >= level ? ' (open)' : ''}`]));
@@ -290,7 +291,7 @@ function journal(body, redraw, view) {
 }
 
 // ---------------------------------------------------------------- screen
-let screen = null, styled = false;
+let screen = null, styled = false, closeScreen = null;
 // opts: {tab}
 export function openCharacter(onClose, opts) {
   if (screen) return;
@@ -307,7 +308,7 @@ export function openCharacter(onClose, opts) {
     if (!ui.isOpen()) document.body.classList.remove('modal');
     onClose?.();
   };
-  button(head, 'Close', 'btn small primary', 'close', close);
+  button(head, 'Close', 'btn small primary', 'close', close); closeScreen = close;
   const tabs = $('div', 'tabs', box), body = $('div', 'body', box);
   const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
   const draw = () => {
