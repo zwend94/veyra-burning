@@ -4,6 +4,7 @@ const VERSION = 'v1';
 const CACHE = 'veyra-' + VERSION;
 const IMMUTABLE = /\/(js\/vendor\/|css\/fonts\/)/;
 const NO_HTTP_CACHE = /\.(js|css|html)$/;
+const MONITOR_CONFIG = /\/(?:telemetry|speed-insights)-config\.json$/;
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -15,7 +16,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('/telemetry-config.json')) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || MONITOR_CONFIG.test(url.pathname)) return;
   e.respondWith(IMMUTABLE.test(url.pathname) ? cacheFirst(e.request) : networkFirst(e.request, url));
 });
 
@@ -24,7 +25,7 @@ self.addEventListener('message', (e) => {
   if (!Array.isArray(e.data?.keep)) return;
   e.waitUntil(caches.open(CACHE).then((cache) => Promise.all(e.data.keep.map(async (u) => {
     const url = new URL(u, self.location.href);
-    if (url.origin === self.location.origin && !url.pathname.endsWith('/telemetry-config.json') && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
+    if (url.origin === self.location.origin && !MONITOR_CONFIG.test(url.pathname) && !(await cache.match(url.href))) await cache.add(url.href).catch(() => {});
   }))));
 });
 

@@ -142,6 +142,6 @@ The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`ho
 
 ## Publishing
 
-**Pushing to `main` requests a production deployment**, https://veyra-burning.vercel.app (static, no build). Run the applicable policy checks and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.
+**Pushing to `main` requests the only production deployment**; deliberate staging/preview branches follow the [bounded deployment policy](CI_CD.md#bounded-vercel-pro-preview-policy-owner-27-dec-2050-cst). Production: https://veyra-burning.vercel.app (static, no build). Run the applicable policy checks and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.
 
 The game is also a private claude.ai artifact, https://claude.ai/artifact/FUZ7USHDabDBttMYi6GhWH, which a push does not update. When an artifact update is explicitly authorized, use that artifact and send only `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `css/`, `js/` and `assets/`, including any new module.

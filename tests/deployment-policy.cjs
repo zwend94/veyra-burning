@@ -3,7 +3,17 @@
 // deployment is enabled (https://vercel.com/docs/project-configuration/git-configuration).
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),config=JSON.parse(fs.readFileSync(path.join(root,'vercel.json')));
-assert.deepEqual(config.git.deploymentEnabled,{'**':false,main:true},'only main is permitted; all slash-containing/future refs disabled');
+const rules={'*':false,'**':false,main:true,staging:true,'preview/*':true};
+assert.deepEqual(config.git.deploymentEnabled,rules,'default deny, exact production/staging, deliberate one-component preview only');
+// Node's glob matching covers the same simple slash patterns used in the
+// documented provider minimatch rules. Unspecified paths default true, so
+// every blocked branch must match a deny and no allow.
+const eligible=branch=>{
+  const matches=Object.entries(rules).filter(([pattern])=>path.posix.matchesGlob(branch,pattern));
+  return !matches.length||matches.some(([,enabled])=>enabled);
+};
+for(const ref of ['main','staging','preview/approved-build'])assert.equal(eligible(ref),true,ref);
+for(const ref of ['master','develop','feature','feature/new','fix/new/deep','audit/x','review/x','codex/branch','preview','preview/nested/ref','staging/other','main-other'])assert.equal(eligible(ref),false,ref);
 assert.equal(config.buildCommand,'node tools/sentry-config.cjs','release stamping unchanged');
 assert.equal(config.outputDirectory,'.');
 assert.ok(!config.github?.autoAlias&&config.github?.autoAlias!==false,'legacy promotion override absent');
@@ -12,4 +22,4 @@ assert.match(smoke,/deployment\.ref == 'main'/);
 assert.doesNotMatch(smoke,/vercel\s+(deploy|--prod)/,'production smoke must not trigger a second build');
 const ci=fs.readFileSync(path.join(root,'.github/workflows/validation.yml'),'utf8');
 assert.match(ci,/pull_request:/);assert.doesNotMatch(ci,/vercel\s+(deploy|--prod)/,'CI must not deploy preview');
-console.log('PASS strict main-only deployment config, nested branch wildcard, existing Sentry release stamp and non-deploying Actions');
+console.log('PASS bounded production/staging/deliberate preview allowlist, nested wildcard deny, existing Sentry stamp and non-deploying Actions');

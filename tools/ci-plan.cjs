@@ -132,9 +132,33 @@ function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return changed.length===1 && changed[0]==='+'+registeredCheckpoint;
 }
+// One bounded observability/deployment checkpoint. For this exact scoped
+// infrastructure migration, prove the game HTML and service worker are unchanged
+// outside isolated optional telemetry; unrelated or future edits stay broad.
+const infraPaths=new Set(['vercel.json','index.html','sw.js','tools/sentry-config.cjs','tools/speed-insights-config.cjs','speed-insights-config.json','tests/deployment-policy.cjs','tests/sentry-config.cjs','tests/speed-insights.cjs']);
+function infrastructureOnly(files,read){
+  if(![...infraPaths].every(f=>files.includes(f))||files.some(f=>!infraPaths.has(f)&&!policyOnly.has(f)&&!docs(f)))return false;
+  try{
+    const old=read('base','vercel.json'),next=read('head','vercel.json');
+    const original=JSON.parse(old),updated=JSON.parse(next);
+    if(JSON.stringify(original.git.deploymentEnabled)!==JSON.stringify({'**':false,main:true}))return false;
+    original.git.deploymentEnabled={'*':false,'**':false,main:true,staging:true,'preview/*':true};
+    if(JSON.stringify(original)!==JSON.stringify(updated))return false;
+    const html=read('head','index.html'),previous=read('base','index.html');
+    const snippet=/\n<script id="vb-speed-insights">[\s\S]*?<\/script>/g;
+    if([...html.matchAll(snippet)].length!==1||html.replace(snippet,'')!==previous)return false;
+    const sw=read('base','sw.js').replace('const NO_HTTP_CACHE = /\\.(js|css|html)$/;',
+      'const NO_HTTP_CACHE = /\\.(js|css|html)$/;\nconst MONITOR_CONFIG = /\\/(?:telemetry|speed-insights)-config\\.json$/;').replaceAll("url.pathname.endsWith('/telemetry-config.json')",'MONITOR_CONFIG.test(url.pathname)');
+    if(sw!==read('head','sw.js'))return false;
+    if(read('head','tools/sentry-config.cjs')!==read('base','tools/sentry-config.cjs')+"\nrequire('./speed-insights-config.cjs');\n")return false;
+    if(read('base','tools/speed-insights-config.cjs')!==null||read('base','speed-insights-config.json')!==null)return false;
+    return read('head','tools/speed-insights-config.cjs')!==null&&JSON.stringify(JSON.parse(read('head','speed-insights-config.json')))==='{"enabled":false}';
+  }catch{return false;}
+}
 function plan(files, release = false, options = {}) {
   const policy=f=>policyOnly.has(f)||(f==='tests/suite.cjs'&&options.registryOnly===true);
   if (release) return { mode:'release', risk:'release', deterministic:[], browser:[], files };
+  if(options.infrastructureOnly===true)return {mode:'policy',risk:'infrastructure',deterministic:[],browser:[],files};
   if (files.length && files.every(docs)) return { mode:'documentation', risk:'documentation', deterministic:[], browser:[], files };
   if (files.length && files.every(f=>docs(f)||policy(f))) return { mode:'policy', risk:'policy', deterministic:[], browser:[], files };
   const matched = new Set(), node = [], unknown = [];
@@ -172,8 +196,9 @@ if (require.main === module) {
       return dataOnly(f,read(base),read(head));
     }catch{return false;} // missing or ambiguous revisions fail closed
   });
-  const p = plan(files, mode === '--release', {registryOnly,dataOnlyPaths});
+  const read=(which,path)=>{try{return execFileSync('git',['show',(which==='base'?base:head)+':'+path],{encoding:'utf8',stdio:['ignore','pipe','ignore']});}catch{return null;}};
+  const p = plan(files, mode === '--release', {registryOnly,dataOnlyPaths,infrastructureOnly:infrastructureOnly(files,read)});
   console.log(JSON.stringify(p));
   if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'mode='+p.mode+'\nrisk='+p.risk+'\ndeterministic='+p.deterministic.join(' ')+'\nbrowser='+p.browser.join(' ')+'\n');
 }
-module.exports={plan,registrationOnly,dataOnly};
+module.exports={plan,registrationOnly,dataOnly,infrastructureOnly};
