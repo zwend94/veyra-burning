@@ -3,6 +3,8 @@
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
 //  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
 import { gameplayMetrics } from './gameplay-metrics.js';
+import { ambientFallback } from './npc-ambient-schema.js';
+import { applyAmbientLine } from './npc-ambient.js';
 import { G, clamp } from './core.js';
 import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
@@ -527,9 +529,10 @@ function fade(on, seconds = 0.5) {
 
 // ------------------------------------------------------------- conversation / shop
 let talk = null;
-function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
+function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientContext }) {
   if (talk) remove(talk);
-  const pages = (Array.isArray(text) ? text : [text || '']).map(String);
+  const ambient = ambientFallback(ambientContext);
+  const pages = (ambient ? [ambient] : Array.isArray(text) ? text : [text || '']).map(String);
   let page = 0, n = 0, full = false, raf = 0, last = 0;
   const s = talk = open('talk', { label: name || 'Conversation' });
   const box = $('div', 'plate panel' + (wide ? ' wide' : ''), s.el);
@@ -588,7 +591,15 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
     return false;
   };
   s.el.addEventListener('click', e => { if (performance.now() - s.t0 >= 180 && !e.target.closest('button')) advance(); });
-  start();
+  if (ambient) {
+    // Only an explicit ambient option supplies this static context. Display
+    // authored text immediately; never reopen or change a closed/changed panel.
+    finish(); body.dataset.ambientSource = 'authored'; body.setAttribute('aria-live', 'polite');
+    void applyAmbientLine(ambientContext, {
+      current: () => talk === s && s.el.isConnected && !s.el.hidden && stack[stack.length - 1] === s,
+      show: line => { pages[0] = line; n = line.length; paint(); body.dataset.ambientSource = 'generated'; },
+    });
+  } else start();
 }
 
 // ------------------------------------------------------------- menus

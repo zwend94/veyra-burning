@@ -3,6 +3,7 @@
 const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
+  ambient: ['npc-ambient-desktop','npc-ambient-phone'],
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
   travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-','kharuun-copper-interior-'],
   city: ['metro', 'surface-urban', 'urban-walk','footings'],
@@ -19,6 +20,7 @@ const areas = {
   assets: ['asset-showroom', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
+  ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd)|tests\/(metro|road|surface|urban|glassway))/,
@@ -38,6 +40,7 @@ const groups = {
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
 // full Tier 1 plus all established browser smoke areas.
 const deterministic = {
+  ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   travel: ['node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
   city: ['node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],

@@ -11,6 +11,7 @@ import { PERSONAS } from './cards.js';
 import { RUMOURS } from './lines.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { ambientFallback } from './npc-ambient-schema.js';
 
 // ---------------------------------------------------------------- the cast
 Object.assign(LOOKS, {
@@ -97,6 +98,7 @@ export function tick(rm, dt) {
 const chat = (rm, role) => { for (const r of rm.rigs || []) if (r.s.role === role) r.talk = 4; };
 
 // ---------------------------------------------------------------- the bar, the band, the cards, the counter
+const AMBIENT_BAR = Object.freeze({ hawser: 'dock-shift', kettles: 'quiet-tea', drip: 'old-pipes' });
 const pay = n => { if (G.credits < n) return false; G.credits -= n; audio.sfx('buy'); return true; };
 export function bar(rm, said) {
   const c = CREW[rm.id]; if (!c?.keep) return; chat(rm, 'keep');
@@ -112,6 +114,11 @@ export function bar(rm, said) {
       bar(rm, `${t}, coming up. ${fx==='tip'?'The next job will tip five percent more. '+pick(RUMOURS):pick(RUMOURS)}`);
     } })),
     { t: 'What is the talk?', f: () => bar(rm, pick(RUMOURS)) },
+    ...(Object.hasOwn(AMBIENT_BAR, rm.id) ? [{ t: 'Ask about local life (optional AI)', note: 'Sends only a fixed ambient topic; authored fallback if unavailable.', f: () => {
+      const context = AMBIENT_BAR[rm.id]; chat(rm, 'keep');
+      ui.choose({ name, sub: title + ' · Ambient talk', text: ambientFallback(context), ambientContext: context,
+        opts: [{ t: 'Back to drinks', f: () => bar(rm) }, { t: 'Leave' }] });
+    } }] : []),
     { t: 'Leave' }] });
 }
 export function tip(rm) {
