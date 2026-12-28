@@ -79,6 +79,8 @@ jobs:
           node tests/touchbot.cjs
           node tests/live-functional-policy.cjs
           node tests/sentry-config.cjs
+          node tests/speed-insights.cjs
+          node tests/telemetry.cjs
           node --experimental-vm-modules tools/check-modules.cjs
       - name: Deterministic syntax, save, gameplay and asset checks
         if: steps.plan.outputs.mode == 'runtime'

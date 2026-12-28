@@ -77,8 +77,75 @@ see QA_REPORT for failures and the touch fixture correction. Do not treat the
 recorded baseline run as acceptance of a newer tree. Required check enforcement,
 the revised browser verdict and Vercel event delivery remain outstanding.
 
-## Main-only production deployment policy (owner, 27 Dec 18:03 CST)
+## Bounded Vercel Pro preview policy (owner, 27 Dec 20:50 CST)
 
-[Official Vercel branch configuration](https://vercel.com/docs/project-configuration/git-configuration) uses minimatch; any matching true rule wins. Curated exact-branch exclusions are not sufficient. The committed contract uses `"**": false` + `"main": true` so future nested branch names are denied, main auto-deploys normally, and no second deploy workflow is created. Project-level preview disabling is requested as defense for older branches that do not yet inherit the config. The Sentry build command, output path, release gates and rollback are unchanged. GitHub Actions is the PR test environment. Record the exact current production SHA and deployment count before batching compatible reviewed changes; on quota denial stop retrying the same SHA until capacity returns, retain candidate, no paid upgrades or bypass. `node tests/deployment-policy.cjs` checks the repo contract on every validation. Provider-side response and actual deployment history are separate evidence.
+This supersedes the earlier 18:03 CST all-preview-disabled rule (historical
+main-only evidence remains valid for its recorded commits). Production remains
+exactly `main`; Vercel Git integration owns production deployment and the existing
+smoke/rollback procedure. [Provider branch rules](https://vercel.com/docs/project-configuration/git-configuration)
+use minimatch, where any matching true rule enables deployment; unmatched
+branches default to enabled. The repository uses `"*": false` plus `"**": false`
+to deny root and nested branches, with only `main: true`, `staging: true`, and
+`"preview/*": true`. The latter matches a deliberate one-component branch
+such as `preview/reviewed-candidate`, not `preview/nested/name`.
+Ordinary feature, fix, worker, audit, review and test branches remain CI-only.
+Do not create or push staging/preview refs for every PR or to run browser tests.
 
-Provider project update: previewDeploymentsDisabled=true request returned a successful response for the existing Veyra Burning project (no deployment initiated by the update; no pricing or secret fields changed). The connector's project response does not expose the saved preview boolean, so actual suppression must be checked against subsequent non-main commit deployment history. No claim of quota recovery or production update.
+The release coordinator alone selects an exact validated SHA, records the
+target environment and reason, checks capacity/spend, and authorizes one
+staging or deliberate preview update when useful. Staging and previews must
+remain non-production, with applicable provider protection and no normal
+production saves/credentials. A code allowance is not confirmation of a
+provider custom environment or protection setting. Confirm the provider's
+preview setting, branch-specific environment and actual READY deployment
+separately. GitHub Actions still does not deploy. Keep current Sentry release
+stamp, static output, production alias and rollback unchanged. On quota/spend
+failure stop retries instead of bypassing limits. Pro subscription and the
+owner's provisional $30 planning ceiling do not authorize add-ons, metered
+analytics, extra environment/build-machine fees or additional charges.
+
+`node tests/deployment-policy.cjs` checks the exact allowlist, blocked nested
+refs and non-deploying Actions. The previous provider-wide preview-disable
+setting was requested under the superseded all-preview-deny policy; only the
+release coordinator may reconcile provider settings to the bounded allowlist.
+No preview or production deployment was triggered by this source change.
+
+## Optional free Basic Speed Insights
+
+[Current Vercel pricing](https://vercel.com/docs/speed-insights/limits-and-pricing):
+Basic has no project/event charges and shares 10,000 events over a rolling
+30-day team window; collection pauses at the limit. Speed Insights Plus
+charges a project fee and event usage; do not enable Plus. Web Analytics
+Plus, drains and metered add-ons are also outside this authorization.
+Basic is for browser page experience, not a substitute for gameplay FPS,
+memory/resource budgets or physical hardware acceptance.
+
+[Official HTML setup](https://vercel.com/docs/speed-insights/quickstart)
+uses the project's generated same-origin script path and JS queue.
+[Privacy hook docs](https://vercel.com/docs/speed-insights/package#beforesend)
+and the [official package source](https://github.com/vercel/speed-insights/blob/9c25dc2ca95ca2bdece27c3fdb362b03948a0f22/packages/web/src/generic.ts)
+define the pre-send hook. The repository is fail-closed: committed
+`speed-insights-config.json` disabled; hosted production build writes the
+exact SHA and same-origin dashboard-provided path only with explicit
+`SPEED_INSIGHTS_ENABLE_BASIC=1` and `SPEED_INSIGHTS_SCRIPT_PATH`. Never
+provide a DSN, token or offsite URL for that script. The static HTML wrapper
+runs only on canonical HTTPS production root/index, after successful game boot;
+no local, private Site, preview or staging traffic; 10% client sample and no
+soft-navigation metrics; canonical URL/route only, drops any other path or
+event type, no query/hash, save, gameplay context or user data. Config requests
+are uncached and excluded from the service worker; no referrer on requests.
+Metrics failure does not prevent gameplay.
+
+Provider activation is deliberately **not performed** by this PR: the connected
+Vercel interface does not expose Basic Speed Insights activation or its project
+script path. Coordinator must separately verify the existing project dashboard
+shows **Basic/free, not Plus**, enable only Basic, copy its actual generated
+relative script path into the two **Production-only** public configuration
+variables above, confirm no paid option/unsafe stale build, then allow one
+ordinary approved main deployment. Verify public generated config exact SHA,
+actual script loaded only on production, and one ordinary browser metric
+received with canonical URL (no artificial usage flood); inspect Basic event
+count and spend. If provider activation/path/tier/budget is uncertain, leave
+disabled. No paid add-on, analytics event or provider setting changed here.
+`node tests/speed-insights.cjs` exercises exact config, privacy and fail-open
+behavior offline; it is not live telemetry receipt evidence.
