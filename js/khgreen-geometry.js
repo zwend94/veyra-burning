@@ -28,6 +28,14 @@ export function buildGreen(){
  for(const r of GREEN_GRADES){ribbon(r,5.4,.13,c.travertine);ribbon(r,.17,.17,c.shade);}
  const roadMesh=new THREE.Mesh(road.litGeo(),roadMat);roadMesh.receiveShadow=true;roadMesh.name='Green districts connecting road';
  const waterMat=new THREE.MeshStandardMaterial({vertexColors:true,color:0xc9e8ed,roughness:.13,metalness:.25});owned.push(waterMat);
+ const civicMat=mats.lit.clone();civicMat.roughness=.70;civicMat.metalness=.06;civicMat.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMarble;varying vec3 vMN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMarble=position;vMN=objectNormal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMarble;varying vec3 vMN;').replace('#include <color_fragment>',`#include <color_fragment>
+   float v=sin(vMarble.y*2.4+vMarble.x*.72+sin(vMarble.z*.31)*2.0+sin(vMarble.x*.12)*1.6);
+   float veins=smoothstep(.83,.98,v);float grain=sin(vMarble.x*9.6+vMarble.z*3.1)*sin(vMarble.y*8.8-vMarble.z*2.);
+   float stone=smoothstep(.24,.55,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));
+   diffuseColor.rgb*=1.-stone*(.08*veins-.022*grain);
+   `);};civicMat.customProgramCacheKey=()=> 'green-highwater-civic-stone-v1';owned.push(civicMat);
  for(const r of GREEN){
   const g=new THREE.Group(),K=new Kit(),L=new Kit(),W=new Kit(),F=new Kit(),Y=r.y,R=mulberry(337+r.x),c={...palette,...styles[r.kind]};
   g.position.set(r.x,Y,r.z);
@@ -124,7 +132,39 @@ export function buildGreen(){
    for(let j=0;j<4;j++){const x=-7.8+j*5.2;K.box(x,4.5,cz-d/2+.45,3.3,1.9,.12,c.patina,flat);for(let t=0;t<3;t++)K.box(x,4.07+t*.48,cz-d/2+.58,2.8,.13,.07,c.ochre,flat);}
   }
   K.cyl(0,h+.65,cz,w*.31,w*.39,1.8,c.limestone,{seg:18,...flat});
-  K.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
+  if(r.kind==='civic'){
+   // The major civic dome is a smooth original built hemisphere on a
+   // visible drum, with radial bronze structural seams and skylight bays.
+   const dom=new THREE.SphereGeometry(1,28,9,0,Math.PI*2,0,Math.PI/2);
+   K.add(dom,c.roof,0,h+1.65,cz,w*.285,w*.265,w*.285,flat);dom.dispose();
+   for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    for(let k=0;k<6;k++){const phi=(k+.5)*Math.PI/12,rr=w*.287*Math.sin(phi),yy=h+1.65+w*.267*Math.cos(phi),x=Math.cos(a)*rr,z=cz+Math.sin(a)*rr;
+     K.box(x,yy,z,.24,w*.267*Math.PI/12+.11,.25,c.ochre,{ry:-a,rz:phi-Math.PI/2,flat:true});}
+    const x=Math.cos(a)*w*.285,z=cz+Math.sin(a)*w*.285;
+    K.box(x,h+1.23,z,.90,1.45,.2,c.glass,{ry:Math.PI/2-a,flat:true});
+   }
+   // Wide facade: carved pylons flank the central civic entry and its
+   // deep open arcade, with a strong recessed material rhythm.
+   for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+     const x=side*(5.0+j*4.2),z=cz+d/2+.63;
+     K.box(x,6.8,z,3.8,3.5,.36,c.shade,flat);K.box(x,6.9,z+.26,3.3,2.9,.18,c.glass,flat);
+     for(const yy of [5.65,7.0,8.15])K.box(x,yy,z+.41,3.34,.16,.27,c.limestone,flat);
+     K.box(x,6.9,z+.39,.18,2.9,.24,c.patina,flat);K.box(x,8.66,z+.36,3.92,.24,.42,c.limestone,flat);
+    }
+    // Giant open arch ribs overhead continue across the original entry.
+    for(const zz of [-9,-4])arch(side*6.5,zz,3.4,8.7);
+   }
+   for(const yy of [9.6,10.3])K.box(0,yy,cz+d/2+.9,w+.4,.22,1.8,c.limestone,flat);
+   K.box(0,10.76,cz+d/2+.83,w+.7,.62,.9,c.ochre,flat);
+   // Layered stone terrace and central mosaic with no step-up collision,
+   // preserving access from the road and to Oren's regular contact point.
+   for(let j=0;j<6;j++)for(let i=0;i<6;i++)K.box(-12.5+i*5,.165,-3+j*4,4.85,.05,3.85,(i+j)%2?c.travertine:c.limestone,flat);
+   for(let j=0;j<12;j++){const a=(j+.5)*Math.PI/6;K.box(Math.cos(a)*5,.215,4+Math.sin(a)*5,.28,.035,2.5,c.patina,{ry:-a,flat:true});}
+   // Dome's public civic hearing nave receives a radial ceiling trim.
+   for(const yy of [3.4,5.1,7.2])K.tor(0,yy,cz,w*.39,.11,c.patina,{rx:Math.PI/2,seg:24,rs:4,flat:true});
+  }else K.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
   K.tor(0,h+4.1,cz,w*.245,.21,c.patina,{rx:Math.PI/2,seg:28,rs:5});
   K.cyl(0,h+7,cz,.25,.58,1.7,c.ochre,{seg:10,...flat});
   L.sph(0,h+7.9,cz,.55,.55,.55,c.light,em);
@@ -164,12 +204,24 @@ export function buildGreen(){
   if(r.kind==='civic'){
     // Native high terrace's landscaped civic cascade. Stone catch basins
     // retain actual collision and water faces, no fake walk-through falls.
+    // Formal lower garden stretches the existing forum into a
+    // distinct usable public forecourt, with registered near-only open
+    // arcades, fountain, shade tree and seats arriving through normal leases.
+    for(let j=0;j<5;j++)for(let i=0;i<9;i++)K.box(-26+i*5,.12,33+j*5,4.85,.05,4.85,(i+j)%2?c.travertine:c.limestone,flat);
+    for(const side of [-1,1])K.box(side*23,.17,43,.22,.08,25,c.ochre,flat);
     const x=38,z=35;b(x,z,15,10,1.0,c.shade);b(x,z-4,15,2,4.2,c.travertine);
     b(x,z-4,13,5,3.2,c.limestone);
     W.box(x,3.29,z-5.5,12,.08,3.5,c.water,flat);W.box(x,2.2,z-1.4,10,2.2,.14,c.water,flat);
     W.box(x,.95,z+2,12,.1,5.6,c.water,flat);
     for(const side of [-1,1]){b(x+side*7.3,z,1.0,10,1.45,c.shade);column(x+side*7.25,z-4,6,.55);}
     K.box(x,4.7,z-4,15,.40,1.4,c.ochre,flat);
+    // Carved backdrop, side spillways and broad inset water faces retain
+    // the original basin volume and support. No new collider in the path.
+    for(const side of [-1,1]){
+     for(let k=0;k<4;k++){K.box(x+side*5.3,1.4+k*.7,z-3.0,.75,.42,.25,c.patina,flat);K.box(x+side*6.3,1.4+k*.7,z-2.8,.72,.35,.18,c.ochre,flat);}
+     W.box(x+side*4.8,2.24,z-1.36,.29,2.25,.19,c.water,flat);
+    }
+    for(let j=0;j<5;j++){const xx=x-6+j*3.0;K.box(xx,.89,z+5.0,2.7,.25,.25,c.ochre,flat);}
     for(let i=0;i<5;i++)W.box(x-4+i*2,1.55,z-1.28,.12,1.35,.13,c.light,flat);
   }
   // Low colonnaded walk connects the orchard and garden without crossing
@@ -194,7 +246,7 @@ export function buildGreen(){
    }
    const variant=new THREE.Mesh(indexStaticBatch(Kit.merge(kit.l,true)),mats.lit);variant.name=r.id+(state?' working allocation':' public seating');g.add(variant);variants.push(variant);
   }
-  const fixed=new THREE.Mesh(indexStaticBatch(Kit.merge(K.l,true)),mats.lit);fixed.receiveShadow=true;
+  const fixed=new THREE.Mesh(indexStaticBatch(Kit.merge(K.l,true)),r.kind==='civic'?civicMat:mats.lit);fixed.receiveShadow=true;
   const glow=new THREE.Mesh(indexStaticBatch(Kit.merge(L.g,false,false)),mats.glow),water=new THREE.Mesh(indexStaticBatch(Kit.merge(W.l,true)),waterMat);water.receiveShadow=true;
   const label=sign(r.name.toUpperCase(),8,'#e9e1c1',{ratio:5,bg:r.kind==='exchange'?'#7f592f':'#3c746b'});label.position.set(0,h-.6,cz+d/2+.7);label.rotation.y=0;
   const marketLabel=sign(r.kind==='exchange'?'COOPERATIVE PROVISIONS':'COURT WORKSHOP',5.2,'#e9e1c1',{ratio:6,bg:r.kind==='exchange'?'#7f592f':'#3c746b'});marketLabel.position.set(mx,4.63,mz-5.45);marketLabel.rotation.y=Math.PI;

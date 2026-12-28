@@ -72,7 +72,14 @@ export const GREEN_PLACES=Object.freeze([
  p('command-console',1644,518,0,{range:110}),
  p('command-console',1935,540,0,{range:110}),
  p('deck-lamp',1577,541,0,{range:125}),
- p('deck-lamp',1876,560,0,{range:125})
+ p('deck-lamp',1876,560,0,{range:125}),
+ // Highwater's lower ceremonial garden uses original approved common
+ // architecture and furniture, local material context is native.
+ p('chandra-garden-arcade',1940,605,0,{range:42,boxes:[[-3.94,0,-1.96,-3.26,3.9,-1.24],[-.34,0,-1.96,.34,3.9,-1.24],[3.26,0,-1.96,3.94,3.9,-1.24]]}),
+ p('chandra-garden-arcade',1949,605,0,{range:42,boxes:[[-3.94,0,-1.96,-3.26,3.9,-1.24],[-.34,0,-1.96,.34,3.9,-1.24],[3.26,0,-1.96,3.94,3.9,-1.24]]}),
+ p('civic-plaza-pool',1920,613,0,{range:42}),
+ p('table-set',1940,616,0,{range:33,boxes:[[-1.192,0,-.662,1.112,1,1.172]]}),
+ p('street-tree',1955,614,0,{range:38})
 ]);
 export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES]);
 

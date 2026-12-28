@@ -11,7 +11,7 @@ const V=[
  ['aureate-hall','s',[1640,10,540],[1640,10,510]],['aureate-market','s',[1658,11,555],[1658,10,565]],
  ['green-approach','s',[1800,55,650],[1940,12,565]],['highwater-arrival','s',[1895,16,553],[1940,14,565]],
  ['highwater-hall','s',[1940,14,558],[1940,14,540]],['highwater-market','s',[1958,14,578],[1958,13,592]],
- ['highwater-cascade','s',[1995,20,616],[1978,15,600]]
+ ['highwater-cascade','s',[1995,20,616],[1978,15,600]],['highwater-ceremonial','s',[1940,17,625],[1940,19,543]],['highwater-dome','s',[1971,38,602],[1940,22,543]],['highwater-forum-interior','s',[1940,14.1,557],[1940,21,539]]
 ];
 (async()=>{
  const shots=path.join(__dirname,'shots');fs.mkdirSync(shots,{recursive:true});
@@ -28,7 +28,7 @@ const V=[
    for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}if(G.zone!=='kharuun-orbit')throw Error('skip failed '+G.zone);
   });
   const out={};
-  for(const [name,kind,eye,look] of V){
+  for(const [name,kind,eye,look] of (process.argv.includes('forum')?V.filter(q=>q[0]==='descent'||q[0].startsWith('highwater-')):V)){
    const ok=await p.evaluate(async([name,kind,eye,look])=>{
     const {G,cam,env,step}=VB,wait=ms=>new Promise(r=>setTimeout(r,ms));
     const {KPOS,height}=await import('/js/khland.js'),{surfaceFor}=await import('/js/universe.js'),CENTER=[KPOS.x,KPOS.y,KPOS.z],planet=surfaceFor('kharuun'),V=cam.position.constructor;
