@@ -18,7 +18,7 @@ export const HOLES=[
 export const PAR=HOLES.reduce((n,h)=>n+h.par,0);
 const inside=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
 const blocked=(x,y,walls)=>walls.some(r=>inside(x,y,[r[0]-BALL,r[1]-BALL,r[2]+2*BALL,r[3]+2*BALL]));
-function reset(s){const p=HOLES[s.hole].tee;s.x=p[0];s.y=p[1];s.vx=s.vy=0;s.strokes=0;s.phase='ready';s.message='';s.angle=Math.atan2(HOLES[s.hole].cup[1]-s.y,HOLES[s.hole].cup[0]-s.x);}
+function reset(s){const p=HOLES[s.hole].tee;s.x=p[0];s.y=p[1];s.vx=s.vy=0;s.strokes=0;delete s.previous;s.phase='ready';s.message='';s.angle=Math.atan2(HOLES[s.hole].cup[1]-s.y,HOLES[s.hole].cup[0]-s.x);}
 export function newRound(){const s={hole:0,scores:[]};reset(s);return s;}
 function finish(s,message){s.vx=s.vy=0;s.scores.push(s.strokes);s.phase='holed';s.message=message;}
 export function nextHole(s){if(s.phase!=='holed')return false;if(s.hole===HOLES.length-1){s.phase='complete';return true;}s.hole++;reset(s);return true;}
