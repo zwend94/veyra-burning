@@ -25,10 +25,10 @@ require('./lib.cjs').run(async p=>{
  await go(origin);await speak(S.fara,'Talk to Shift Lead Fara Menn','Accept the Pelagic working shift');await stats('operations');
  await go([[116,124],[116,115],[94,115],[94,116],[59,116]].map(a=>q(...a)));
  await speak(S.sal,'Talk to Instrument Keeper Sal Tiran','Record that the comparison has an unknown interval');await stats('specimen');
- await go([[59,116],[72,116],[75,137],[63,139]].map(a=>q(...a)));await interact(S.orla,'Talk to Deck Dispatcher Orla Verr');await choose('Record two departed crates');
+ await go([[59,113],[72,113],[75,137],[63,138]].map(a=>q(...a)));await interact(S.orla,'Talk to Deck Dispatcher Orla Verr');await choose('Record two departed crates');
  p.ok(await p.evaluate(()=>VB.G.flags.elyndra.coastalShift.step===2),'incorrect evidence cannot advance or earn');await choose('Leave');
  await speak(S.orla,'Talk to Deck Dispatcher Orla Verr','Record one tagged departure');await stats('packing');
- await go([[63,139],[75,137],[94,137],[94,115],[116,115]].map(a=>q(...a)));await speak(S.fara,'Talk to Shift Lead Fara Menn','File the working shift');
+ await go([[63,137],[75,137],[94,137],[94,115],[116,115]].map(a=>q(...a)));await speak(S.fara,'Talk to Shift Lead Fara Menn','File the working shift');
  p.ok(await p.evaluate(()=>VB.G.flags.elyndra.coastalShift.visits===1&&VB.G.flags.elyndra.choice==='sealed'&&VB.G.flags.rel['elyndra-fara'].seen['pelagic-shift-first-report']===1),'daily shift actual reward and earned relationship, original charter unaffected');
  await go([[116,124],[116,115],[94,115],[94,137],[94,149],[131,149]].map(a=>q(...a)));await speak(S.pell,'Talk to Tea Steward Pell Tove','Take a short rest');await stats('crew-court');
  await go([[131,149],[94,149],[94,115],[116,115],[117,111],[117,99],[117,94]].map(a=>q(...a)));
