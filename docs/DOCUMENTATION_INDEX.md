@@ -80,9 +80,28 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/VEYRA_CAMPAIGN.md](VEYRA_CAMPAIGN.md)
 - [docs/VISUAL_STANDARDS.md](VISUAL_STANDARDS.md)
 - [docs/ZENITH_EXCHANGE.md](ZENITH_EXCHANGE.md)
+- [docs/SALTWIND_CIRCUIT.md](SALTWIND_CIRCUIT.md) — Halden Terrace racing club (Saltwind Circuit) specification.
+- [docs/BRAXTON_GOLF.md](BRAXTON_GOLF.md) — Braxton's Mini Golf, Footings leisure activity specification.
+- [docs/CONNECTED_WORLDS_II.md](CONNECTED_WORLDS_II.md) — physically consolidated Veyra and connected-world specification.
+- [docs/COURT_RELEASE.md](COURT_RELEASE.md) — Listening Court and Fractured Routes specification.
+- [docs/NPC_AMBIENT_AI.md](NPC_AMBIENT_AI.md) — optional ambient NPC line, bounded beta specification.
+- [docs/ORBITAL_DISCOVERY_DEPTH.md](ORBITAL_DISCOVERY_DEPTH.md) — earned orbital discoveries and station records.
+- [docs/ORBITAL_IDENTITIES.md](ORBITAL_IDENTITIES.md) — native orbital visual identities.
+- [docs/PLANETARY_WILDLIFE.md](PLANETARY_WILDLIFE.md) — native planetary wildlife and bestiary.
+- [docs/RESIDENCE_STASH_DEPTH.md](RESIDENCE_STASH_DEPTH.md) — residence and shared stash depth.
+- [docs/ASHWATER_NATIVE_PERFORMANCE.md](ASHWATER_NATIVE_PERFORMANCE.md) — Ashwater native contact draw-reduction record (feature evidence, not a directive).
 
 ## Historical evidence and archival context (not current directives)
 
+- [docs/archive/CI_SOURCE_QA_2026-12-27.md](archive/CI_SOURCE_QA_2026-12-27.md) — CI source QA record, 2026-12-27 (archived evidence).
+- [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
+- [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
+- [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).
+- [docs/archive/OPENING_VISUAL_PASS.md](archive/OPENING_VISUAL_PASS.md) — opening visual pass, Measured Horizon (archived evidence).
+- [docs/archive/ZENITH_VISUAL_PASS.md](archive/ZENITH_VISUAL_PASS.md) — Zenith visual overhaul pass, 2026-12-27 (archived evidence).
+- [docs/archive/RELEASE_RECONCILIATION_2026-12-27.md](archive/RELEASE_RECONCILIATION_2026-12-27.md) — consolidated release ledger, 2026-12-27 (archived evidence).
+- [docs/LIVING_GALAXY.md](LIVING_GALAXY.md) — Living Galaxy overhaul handoff. Historical; verify its status before relying on it.
+- [docs/GRAPHICS_PIPELINE_REMEDIATION.md](GRAPHICS_PIPELINE_REMEDIATION.md) — native surface finish remediation record. Historical; verify its status before relying on it.
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27.md](DOCUMENT_RECONCILIATION_2026-12-27.md)
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md](DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md)
 - [docs/INDEPENDENT_AUDIT_FINDINGS.md](INDEPENDENT_AUDIT_FINDINGS.md)
