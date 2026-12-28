@@ -32,28 +32,28 @@ const arc = new THREE.TorusGeometry(1, 0.014, 3, 14, PI).toNonIndexed();
 const STYLE = {
   halden: { deck: 0x8a7668, street: 0x564a44, line: 0xc9873f, trim: 0xd9a441, glow: 0xffb45e, rail: 0x8a5a3c, under: 0x4a3a32,
     walls: [0xa4573a, 0xc08a5c, 0x8a4a32, 0xb59a78, 0x6f5a4c, 0x3f6a68], win: [0xffd79a, 0xffb45e, 0xffe9c4], litP: 0.55, h: [22, 52], lamp: 0xffb45e, folk: 46 },
-  glass: { deck: 0x76838e, street: 0x46505c, line: 0x58d8d0, trim: 0xe85d9a, glow: 0x6ff0e0, rail: 0x4f7f86, under: 0x2f4650,
-    walls: [0x2b6e73, 0x376d92, 0x5c4a86, 0xc9c2b4, 0x1f5560], win: [0x9ff5ee, 0xffd1e6, 0xfff0a8, 0x8fc6ff], litP: 0.68, h: [28, 66], lamp: 0x8ff2ea, folk: 60 },
-  court: { deck: 0x72707f, street: 0x4a4957, line: 0x7d55d8, trim: 0x8f8aa0, glow: 0xa06bff, rail: 0x6e6b88, under: 0x3c3c4a,
-    walls: [0x57556a, 0x67647a, 0x4a4a5c], win: [0xa06bff, 0xc9b0ff, 0xdfe2ff], litP: 0.3, h: [44, 90], lamp: 0xa06bff, folk: 34 },
-  canopy: { deck: 0xc4bcaa, street: 0xa69c88, line: 0xd9b45a, trim: 0xd9a441, glow: 0xffe6b0, rail: 0xd9c9a0, under: 0x8f8878,
-    walls: [0xe8dcc0, 0xdcd8cc, 0xf0e9da, 0xb9ccc0], win: [0xffe6b0, 0xcdf6ff, 0xffffff], litP: 0.35, h: [32, 72], lamp: 0xffe2a8, folk: 40 },
-  sump: { deck: 0x6c6356, street: 0x494338, line: 0x7a8a2f, trim: 0x8a5230, glow: 0x7dff5a, rail: 0x8a5c3e, under: 0x44362c,
-    walls: [0x7a5e48, 0x61695a, 0x8a6844, 0x55555e, 0x935640], win: [0x9dff62, 0xff4fa8, 0x46e8ff, 0xffa53d], litP: 0.28, h: [20, 46], lamp: 0x7dff5a, folk: 52 },
-  anchorage: { deck: 0x6e7078, glow: 0xff9a3a, trim: 0x2f8f8a, rail: 0x59636a, under: 0x34363e,
-    walls: [0x4f6a70, 0x8a6a52, 0x6a6e78, 0x9a8a72], win: [0xffc070, 0x6ff0e0, 0xffe9c4], lamp: 0xff9a3a, folk: 60 },
+  glass: { deck: 0x3f7478, street: 0x5a3458, line: 0x58d8d0, trim: 0xe85d9a, glow: 0x6ff0e0, rail: 0x4f7f86, under: 0x223c44,
+    walls: [0x1f6a70, 0x2a5a72, 0x6a3466, 0x9a5a7a, 0x145058], win: [0x9ff5ee, 0xffd1e6, 0xfff0a8, 0x8fc6ff], litP: 0.68, h: [28, 66], lamp: 0x8ff2ea, folk: 60 },
+  court: { deck: 0x34333e, street: 0x1f1e28, line: 0x5a3aa8, trim: 0x8f8aa0, glow: 0xa06bff, rail: 0x8a87a0, under: 0x222229,
+    walls: [0x3a3942, 0x4a4954, 0x2c2b33], win: [0xa06bff, 0xc9b0ff, 0xdfe2ff], litP: 0.3, h: [44, 90], lamp: 0xa06bff, folk: 34 },
+  canopy: { deck: 0xe2d6b8, street: 0xc2b496, line: 0xd9b45a, trim: 0x4f9a82, glow: 0xffe6b0, rail: 0x6aa894, under: 0x9a9078,
+    walls: [0xf0e2c2, 0xe6d8b4, 0xf4ead0, 0x72a890], win: [0xffe6b0, 0xcdf6ff, 0xffffff], litP: 0.35, h: [32, 72], lamp: 0xffe2a8, folk: 40 },
+  sump: { deck: 0x66683c, street: 0x3c3c26, line: 0x7a8a2f, trim: 0x8a5230, glow: 0x7dff5a, rail: 0x8a5030, under: 0x33301e,
+    walls: [0x8a5030, 0x56642e, 0x7a6030, 0x4a4e3a, 0x94482c], win: [0x9dff62, 0xff4fa8, 0x46e8ff, 0xffa53d], litP: 0.28, h: [20, 46], lamp: 0x7dff5a, folk: 52 },
+  anchorage: { deck: 0xc4c4ba, glow: 0xff9a3a, trim: 0x2f8f8a, rail: 0x5a7a80, under: 0x3a4a50,
+    walls: [0x6a929a, 0xc0a478, 0xaab4b4, 0xd4ccb4], win: [0xffc070, 0x6ff0e0, 0xffe9c4], lamp: 0xff9a3a, folk: 60 },
   hollow: { deck: 0x94a4b2, glow: 0x4fd8d0, trim: 0x6f7e8e, rail: 0x5a6678, under: 0x2a3242,
     walls: [0x6f7e8e], win: [0x4fd8d0], lamp: 0x6fc4d8, folk: 0 },
-  foundry: { deck: 0x766c64, glow: 0xff6a1a, trim: 0xb0802a, rail: 0x6a5a4a, under: 0x2c2624,
-    walls: [0x6a3a2a, 0x54484a, 0x7a6248, 0x4a5058], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
-  pier: { deck: 0x8a6248, glow: 0xff5fa8, trim: 0xd9a441, rail: 0x8a5a68, under: 0x3a2c2a,
-    walls: [0x6b1f4a, 0x1f5a66, 0x8a4a2a, 0x4a2f68], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
-  collegium: { deck: 0xa9a08e, glow: 0xffd98a, trim: 0x3f8a7a, rail: 0x8a6a48, under: 0x5c564c,
-    walls: [0xc8bca2, 0xb59a7c, 0xa8b0a4, 0x8a5a48], win: [0xffd98a, 0xfff0c8, 0x9fe8d8], litP: 0.5, lamp: 0xffd98a, folk: 55 },
-  ward: { deck: 0x5f5e68, glow: 0xa06bff, trim: 0x8f8aa0, rail: 0x55536a, under: 0x2e2e38,
-    walls: [0x4a4a58, 0x57556a], win: [0xa06bff, 0xdfe2ff], lamp: 0xc9b0ff, folk: 16 },
-  keelside: { deck: 0x5c4e44, glow: 0xffa04a, trim: 0x8a5230, rail: 0x6a5040, under: 0x2e2622,
-    walls: [0x8a5a3c, 0x4f6a64, 0x7a6a4a, 0x6a4a58, 0x5a6470, 0x94583a], win: [0xffb45e, 0x7ad8c0, 0xffd79a, 0xff6a5a], lamp: 0xffa860, folk: 65 },
+  foundry: { deck: 0x46403a, glow: 0xff6a1a, trim: 0xb0802a, rail: 0x55402c, under: 0x1c1816,
+    walls: [0x3a221a, 0x2c2826, 0x46362a, 0x26282c], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
+  pier: { deck: 0xc08a68, glow: 0xff5fa8, trim: 0xd9a441, rail: 0xd9705f, under: 0x3a2c2a,
+    walls: [0xc86a5c, 0x6aaa90, 0xd8c8a4, 0x8a5a8a], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
+  collegium: { deck: 0xc2a67e, glow: 0xffd98a, trim: 0x3f8a7a, rail: 0x3f8a7a, under: 0x6a543a,
+    walls: [0xceb084, 0xba9870, 0xd8c4a0, 0x9c6c4c], win: [0xffd98a, 0xfff0c8, 0x9fe8d8], litP: 0.5, lamp: 0xffd98a, folk: 55 },
+  ward: { deck: 0xaeb6c2, glow: 0xa06bff, trim: 0x7a7e8c, rail: 0x707684, under: 0x3c4250,
+    walls: [0x9aa2b0, 0xb6beca], win: [0xa06bff, 0xdfe2ff], lamp: 0xc9b0ff, folk: 16 },
+  keelside: { deck: 0x8e4e3a, glow: 0xffa04a, trim: 0x8a5230, rail: 0x9a5a40, under: 0x3a2420,
+    walls: [0xa4503a, 0x4f7a72, 0x98784a, 0x8a4a48, 0x586a84, 0xb05a34], win: [0xffb45e, 0x7ad8c0, 0xffd79a, 0xff6a5a], lamp: 0xffa860, folk: 65 },
 };
 
 // Rows run north (-z) to south. T tower, M market, P park, C centre, others are places (letter:door direction).
@@ -75,7 +75,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
   // the urban kit, for districts that have a look; sf() tags a surface family only there
-  const look = LOOKS[id], U = look && createKit(look), sf = n => (U ? { surf: SURF[n] } : undefined);
+  const look = LOOKS[id], U = look && createKit(look), kit = look?.kit ?? { facade: true, shop: true, roof: true, blade: 0.55, repair: true }, sf = n => (U ? { surf: SURF[n] } : undefined);
 
   // A frame places content at (fx,fz), turned by quarter turns; its local +z is the front.
   function frame(fx, fz, dir = 0) {
@@ -118,7 +118,8 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       node(x, z, y = 0) { const [a, b] = tx(x, z); nodes.push([ox + a, oy + y, oz + b]); },
       npc(who, x, z, role, ry = 0, y = 0) { const [a, b] = tx(x, z); npcs.push({ id: who, x: ox + a, y: oy + y, z: oz + b, yaw: yaw + ry, role }); },
       spot(name, x, z, y = 0) { const [a, b] = tx(x, z); spots[name] = { x: ox + a, y: oy + y, z: oz + b }; },
-      lamp(x, y, z, col = S.lamp) { const [a, b] = tx(x, z); if (lamps.length < 14) lamps.push([ox + a, oy + y, oz + b, col]); },
+      lamp(x, y, z, col = S.lamp) { const [a, b] = tx(x, z); if (lamps.length < 14) lamps.push([ox + a, oy + y, oz + b, col]);
+        if (U && look.pool.under) U.pool(F, x, z, look.pool.under, look.pool.under, look.pool.lamp); },
       sign(text, w, color, x, y, z, ry = 0, o) {
         const m = sign(text, w, color, o), [a, b] = tx(x, z);
         m.material.side = THREE.FrontSide; m.position.set(a, y, b); m.rotation.y = yaw + ry; group.add(m); signs.push(m);
@@ -129,7 +130,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const W = frame(0, 0);
   // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
   function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3, staticBuffers: true }); group.add(b); group.userData.detail = b.userData.detail;
-    if (U) { const s = signMesh(look, U.signs), p = poolMesh(look, U.pools); group.add(s, p); signs.push(s, p); }
+    if (U) for (const m of [U.signs.length && signMesh(look, U.signs), U.pools.length && poolMesh(look, U.pools)]) if (m) { group.add(m); signs.push(m); }
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
 
   // ------------------------------------------------------------ props (all solid ones carry colliders)
@@ -290,15 +291,16 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       } else banner(g, dx, 20, out + 0.1, 0, 13);
       if (id === 'sump' || id === 'halden') g.b(-fwid / 2 + 0.8, out + 0.25, 0.45, 0.45, 0.45, low, 0x5a4a40, sf('metal'));
       if (U) {
-        U.facade(g, fwid, out, low, wall); U.shopfront(g, dx, fwid, out);
-        if (U.R() < 0.55) U.blade(g, (U.R() < 0.5 ? -1 : 1) * (fwid / 2 - 2.2), out, U.between(5.4, 8.5));
-        if (U.R() < 0.09 && low > 20) U.repair(g, U.between(-fwid / 5, fwid / 5), out, U.between(9, low - 9));
+        if (kit.facade) U.facade(g, fwid, out, low, wall);
+        if (kit.shop) U.shopfront(g, dx, fwid, out);
+        if (U.R() < (kit.blade || 0)) U.blade(g, (U.R() < 0.5 ? -1 : 1) * (fwid / 2 - 2.2), out, U.between(5.4, 8.5));
+        if (U.R() < 0.09 && low > 20 && kit.repair) U.repair(g, U.between(-fwid / 5, fwid / 5), out, U.between(9, low - 9));
       }
       if (id === 'sump' && R() < 0.7) g.b(fwid / 2 - 2.5, out + 0.35, 1.2, 0.2, 8, 17, pk(S.win), { glow: 1.3 });
       if (id === 'canopy') for (let y = 9; y < low; y += 14) { g.b(0, out + 0.6, fwid * 0.7, 1.2, y, y + 0.4, 0xd8d0bc); for (let i = -1; i <= 1; i++) g.b(i * fwid * 0.22, out + 0.8, 1.8, 1, y + 0.4, y + between(0.9, 1.8), C_LEAF()); }
     }
     roofClutter(F, w2, d2, h + 0.8);
-    if (U) U.rooftop(frame0(F, 0, 0, 0), w2 + 0.8, d2 + 0.8, h + 0.8, trim);
+    if (U && kit.roof) U.rooftop(frame0(F, 0, 0, 0), w2 + 0.8, d2 + 0.8, h + 0.8, trim);
     if (w - w2 > 4) roofClutter(F, w * 0.3, d * 0.3, low + 0.6, w2 / 2 + (w - w2) / 4);
   }
   function roofClutter(F, w, d, y, shift = 0) {
@@ -338,14 +340,14 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     F.col(0, 0, 30, 26, 7, 7.6);
     if (!o.glassRoof) {
       F.b(0, 0, 30.6, 26.6, 7, 7.6, 0x3a3436);
-      if (U) for (const e of [-1, 1]) { F.b(0, e * 13.1, 30.8, 0.4, 7.6, 8.3, wall, sf('masonry')); F.b(e * 15.1, 0, 0.4, 25.8, 7.6, 8.3, wall, sf('masonry')); }
+      if (U && kit.roof) for (const e of [-1, 1]) { F.b(0, e * 13.1, 30.8, 0.4, 7.6, 8.3, wall, sf('masonry')); F.b(e * 15.1, 0, 0.4, 25.8, 7.6, 8.3, wall, sf('masonry')); }
       for (const x of [-9, -3, 3, 9]) for (const z of [-6, 5]) { F.b(x, z, 0.5, 6, 6.85, 7, 0xffd9a0, { glow: 1.5 }); }
       for (const z of [-9, -1.5, 6]) F.b(0, z, 28.8, 0.35, 6.6, 7, 0x3a3034);
       const top = between(10.5, 14), tw = between(17, 24);
       F.b(-2, -3, tw, 17, 7.6, top, wall); F.b(-2, -3, tw + 0.8, 17.8, top, top + 0.4, trim);
       for (let x = -2 - tw / 2 + 2; x < -2 + tw / 2 - 1; x += 3.4) F.win(x, (7.6 + top) / 2, 5.55, 1.8, 1.6, R() < 0.7 ? pk(S.win) : 0x1b222c, 0, { glow: 0.9 });
       roofClutter(F, tw * 0.7, 12, top + 0.4);
-      if (U) U.rooftop(frame0(F, -2, -3, 0), tw + 0.8, 17.8, top + 0.4, trim);
+      if (U && kit.roof) U.rooftop(frame0(F, -2, -3, 0), tw + 0.8, 17.8, top + 0.4, trim);
     }
     for (let x = -12; x <= 12; x += 4) for (let z = -10; z <= 10; z += 4) if (((x + z) / 4) & 1) F.b(x, z, 3.9, 3.9, 0, 0.03, o.floor ?? 0x4a3c36);
     F.b(0, 4, 2.6, 17, 0, 0.05, o.rug ?? 0x6b2f2a);
@@ -353,7 +355,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     F.sign(name, 10, color, 0, 6.5, 13.3);
     if (U) {
       U.pool(F, 0, 16, 5, 4, look.pool.shop);
-      for (const e of [-1, 1]) { U.pool(F, e * 9, 15.5, 5, 3.4, look.pool.shop); U.blade(frame0(F, 0, 0, 0), e * 13.6, 13, 4.9); const side = frame0(F, 0, 0, e * H); for (const x of [-10, 2, 10]) { side.b(x, 15.12, 0.22, 0.22, 0, 7, 0x5a5c62, sf('metal')); U.sign(side, x - 2.2, 3.7, 15.62, 3); } }
+      for (const e of [-1, 1]) { U.pool(F, e * 9, 15.5, 5, 3.4, look.pool.shop); if (kit.blade) U.blade(frame0(F, 0, 0, 0), e * 13.6, 13, 4.9); const side = frame0(F, 0, 0, e * H); for (const x of [-10, 2, 10]) { side.b(x, 15.12, 0.22, 0.22, 0, 7, 0x5a5c62, sf('metal')); U.sign(side, x - 2.2, 3.7, 15.62, 3); } }
     }
     F.node(0, 15); F.node(0, 9); F.node(0, 3); F.node(0, -3);
     F.lamp(-6, 5.6, 2, o.light ?? 0xffc88a); F.lamp(7, 5.6, -5, o.light ?? 0xffc88a);
@@ -690,7 +692,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       for (let x = -108; x <= 108; x += 24) P.b(x, 118.6, 2.4, 0.7, 0, 0.06, TEAL, { glow: 1.4 });
     }
     // apron: slab joints, guide lines and landing circles
-    for (let v = -96; v <= 96; v += 24) { paint(v, 0, 0.18, 240, 0x585a62, 0.015); paint(0, v, 240, 0.18, 0x585a62, 0.02); }
+    for (let v = -96; v <= 96; v += 24) { paint(v, 0, 0.18, 240, 0x84847c, 0.015); paint(0, v, 240, 0.18, 0x84847c, 0.02); }
     for (const z of [-25, 30, 85]) { paint(3, z, 150, 0.9, 0xd9861f, 0.04); paint(3, z + 1.4, 150, 0.25, 0xe8dcc0, 0.045); }
     for (const x of [-30, 30]) paint(x, 30, 0.9, 160, 0xd9861f, 0.05);
     for (const x of [-62, 56]) for (let z = -52; z <= 108; z += 6) paint(x, z, 0.35, 3, TEAL, 0.055, { glow: 0.8 });
@@ -734,7 +736,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       W.b(-94.5, z, 45, 0.5, 8.1, 8.5, STEEL); W.b(-78.5, z + 6, 10, 0.5, 7.85, 8, 0xffd9a0, { glow: 1.4 });
     }
     W.b(-71.9, 0, 0.2, 160, 7.6, 8, AMBER, { glow: 1 });
-    for (let z = -84; z <= 84; z += 12) paint(-94, z, 44, 5.8, 0x7a6a5c, 0.03);
+    for (let z = -84; z <= 84; z += 12) paint(-94, z, 44, 5.8, 0xc2a678, 0.03);
     for (const z of [-36, 0, 36]) { // departure boards
       W.b(-116.2, z, 0.3, 13, 3.8, 7.6, 0x14161e);
       for (let i = 0; i < 6; i++) { const y = 4.2 + i * 0.55, l = between(4, 7.5), col = i === 5 ? AMBER : pk([TEAL, TEAL, 0xffc070, 0xff6a5a]); W.win(-116, y, z + 5.8 - l / 2, l, 0.28, col, H, { glow: 1.2 }); W.win(-116, y, z - 4.4, between(1.4, 2.8), 0.28, col, H, { glow: 1.2 }); }
@@ -1099,7 +1101,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   }
 
   function pier() {
-    const PINK = 0xff5fa8, TEAL = 0x43e0d4, AMBER = 0xffb02e, WOOD = [0x8a6248, 0x7a543c, 0x96704e], DARK = 0x3a2a26;
+    const PINK = 0xff5fa8, TEAL = 0x43e0d4, AMBER = 0xffb02e, WOOD = [0xc08a68, 0xac745a, 0xcc9e78], DARK = 0x3a2a26;
     const neon = () => pk([PINK, TEAL, AMBER]);
     // decks are [x0, z0, x1, z1, landing]; they touch and never overlap
     const DECKS = [[-120, -18, 84, 18], [-152, -18, -120, 18, 1], [-104, -76, -52, -18], [-36, -48, 48, -18], [-28, 18, 8, 58], [84, -46, 138, 46], [36, 18, 68, 50, 1], [96, -78, 128, -46, 1]];
@@ -1239,7 +1241,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     W.col(0, 0, 240, 240, -10, 0); W.b(0, 0, 240, 240, -10, -0.05, S.under); W.add(quad, S.deck, 0, 0, 0, 240, 240, 1, { rx: -H }); keel(240, 240);
     for (let f = 0; f < 4; f++) {
       const P = frame(0, 0, f); // built on the +z side
-      P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, 0x34343c); P.add(quad, 0x4a4a54, 0, 0, 136, 32, 32, 1, { rx: -H });
+      P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, S.under); P.add(quad, S.deck, 0, 0, 136, 32, 32, 1, { rx: -H });
       P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.6 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
       P.b(0, 120.2, 240, 0.5, -1.4, -0.6, S.trim);
       for (let x = -108; x <= 108; x += 12) { P.b(x, 120.15, 1.2, 0.6, -10, -1.4, 0x2a2a30); P.win(x + 6, -5, 120.08, 5, 1, pk(S.win), 0, { glow: 0.85 }); }
@@ -1259,10 +1261,10 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const moor = list => { for (const [type, x, z, yaw] of list) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw }); };
 
   function collegium() {
-    const STONE = 0xc8bca2, PALE = 0xe0d6bc, COPPER = 0x3f8a7a, BRASS = 0xc9973f, WOOD = 0x6a4a34, LAWN = 0x567a40;
+    const STONE = 0xc8bca2, PALE = 0xe0d6bc, COPPER = 0x3f8a7a, BRASS = 0xc9973f, WOOD = 0x6a4a34, LAWN = 0x5a8c42;
     quarters();
     // paths and lawns of the great quad
-    for (const v of [-48, 48]) { ground(v, 0, 8, 200, 0x8a8272, 0.035); ground(0, v, 200, 8, 0x8a8272, 0.04); }
+    for (const v of [-48, 48]) { ground(v, 0, 8, 200, 0x9c7c5c, 0.035); ground(0, v, 200, 8, 0x9c7c5c, 0.04); }
     ground(0, 0, 8, 232, PALE, 0.05); ground(0, 0, 232, 8, PALE, 0.055);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       ground(sx * 22, sz * 22, 34, 34, LAWN, 0.045);
@@ -1329,7 +1331,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   function ward() {
     const WALL = 0x44424f, DARK = 0x2b2b35, IRON = 0x1f1f27, STEEL = 0x8f8aa0, V = S.glow;
     quarters();
-    ground(0, 0, 196, 196, 0x52515c, 0.03); ground(0, 108, 14, 24, DARK, 0.035);
+    ground(0, 0, 196, 196, 0x969eaa, 0.03); ground(0, 108, 14, 24, DARK, 0.035);
     for (const e of [-1, 1]) { ground(e * 24, 10, 0.4, 56, 0xd8d0bc, 0.045); ground(0, 10 + e * 28, 48, 0.4, 0xd8d0bc, 0.05); ground(0, 56 + e * 3, 90, 0.3, 0xd9a441, 0.055); }
     // the outer wall, with the single gate to the south
     const wall = (x, z, w, d) => { W.solid(x, z, w, d, 0, 9, WALL); W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
@@ -1378,12 +1380,12 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   }
 
   function keelside() {
-    const HULL = 0xb8ae98, RED = 0x8a3a30, RIB = 0x5a4c44, RUST = 0x7a4a30, DARK = 0x2a2422, AMB = 0xffa04a;
+    const HULL = 0xb07c66, RED = 0x8a3a30, RIB = 0x5a4c44, RUST = 0x7a4a30, DARK = 0x2a2422, AMB = 0xffa04a;
     quarters();
-    for (let i = 0; i < 90; i++) ground(between(-112, 112), between(-112, 112), between(4, 14), between(3, 10), pk([0x4a3e36, 0x6a584a, 0x52463a, 0x6a4632]), 0.02 + (i % 7) * 0.004);
+    for (let i = 0; i < 90; i++) ground(between(-112, 112), between(-112, 112), between(4, 14), between(3, 10), pk([0x7a3a2c, 0x9a6a4a, 0x4f6a68, 0xa4503a]), 0.02 + (i % 7) * 0.004);
     for (let x = 36; x < 104; x += 11) ground(x, 27, 9, 4, 0x2a211c, 0.06);
     // midships: a walkable promenade, z -18..18, torn open in three places per side
-    ground(0, 0, 80, 34, 0x6a4a38, 0.07);
+    ground(0, 0, 80, 34, 0xa46a4c, 0.07);
     for (const e of [-1, 1]) {
       for (const [x0, x1] of [[-40, -31], [-23, -5], [5, 23], [31, 40]]) {
         const cx = (x0 + x1) / 2, w = x1 - x0;
@@ -1482,8 +1484,8 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   }
   for (let f = 0; f < 4; f++) {
     const P = frame(0, 0, f); // built on the +z side
-    P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, 0x34343c);
-    P.add(quad, 0x4a4a54, 0, 0, 136, 32, 32, 1, { rx: -H });
+    P.col(0, 136, 32, 32, -3, 0); P.b(0, 136, 32, 32, -2.4, -0.05, id === 'halden' ? 0x34343c : S.under);
+    P.add(quad, id === 'halden' ? 0x4a4a54 : S.street, 0, 0, 136, 32, 32, 1, { rx: -H });
     P.add(padRing, S.glow, 0, 0.04, 136, 1, 1, 1, { rx: H, glow: 1.15 }); P.add(padRing, 0xe8dcc0, 0, 0.02, 136, 0.55, 0.55, 0.3, { rx: H });
     for (const e of [-1, 1]) {
       P.b(e * 15.85, 136, 0.3, 32, -0.3, 0.04, S.glow, { glow: 0.95 }); P.b(0, 136 + e * 15.85, 31.4, 0.3, -0.3, 0.04, S.glow, { glow: 0.95 });

@@ -210,6 +210,24 @@ Cloud decks (code): 1650 (heavy, city glow from below), 3000, 4400 (thin streaks
 
 Space colour (new): each region gets a nebula tint so position is readable without the map: ember `#57140d` near the Dominion line, teal `#052b33` toward the belt, dust `#47331f` around the wreck.
 
+### Veyra district identities (`js/looks.js`)
+
+Neighbouring districts differ by hue and value at noon, dusk and night. Violet stays the Dominion mark.
+
+| District | Floor and walls | Air | Light |
+|---|---|---|---|
+| Halden | Warm brick, brown paving | Orange dust | Amber lamps and shopfronts |
+| Court | Charcoal dressed stone, polished wet paving | Cold pale violet-grey | Thin violet slots and pools |
+| Foundry | Black iron, soot, plate floor | Sulphur-brown smoke | Ember furnace pools |
+| Anchorage | Sun-bleached concrete, amber and cream markings | Cool teal-grey harbour haze | Cream and amber |
+| Canopy | Cream limestone, verdigris, real greens | Clear and bright | Soft, little needed |
+| Collegium | Warm sandstone, green copper, lawns | Soft gold | Gold |
+| Glass | Glazed dark teal and plum | Rose by day, aqua-dark by night | Rose and aqua stall pools |
+| Sump | Rusted corrugate, moss, standing water | Sick green | Sodium pools |
+| Pier | Painted timber, faded coral, mint and cream | Magenta-blue evening | Warm strings and pools |
+| Ward | Pale cold concrete | Blue-white floodlight haze | Blue-white; violet only as the mark |
+| Keelside | Oxide-red hull plate, patched teal paint | Smoky blue | Warm lamp pools |
+
 ## 8. Characters and clothing
 
 - **Silhouette first:** species, trade and faction readable at 25 m on a phone. Change outline (coat length, pack, hat, shoulder) before changing colour.
