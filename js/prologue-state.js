@@ -4,6 +4,14 @@ export const STAGES = Object.freeze(['briefing', 'flight', 'battle', 'chart', 'l
 const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'landing'], landing: ['landed', 'walk'], walk: ['atRelay', 'defend'], defend: ['drones', 'listen'], listen: ['transmit', 'debrief'], debrief: ['close', 'done'] });
 export const validCheckpoint = value => STAGES.includes(value);
 
+// This is borrowed, checkpoint-derived memory equipment, never an inventory
+// grant or a permanent Hush/blade flag. Real touchdown owns the walk stage.
+export const memoryGroundStage = stage => stage === 'walk' || stage === 'defend' || stage === 'listen';
+export const memoryKit = g => g.prologueActive === true && g.zone === 'kharuun' &&
+  g.mode === 'foot' && memoryGroundStage(g.flags?.prologue);
+export const hushAvailable = g => g.prologueActive ? memoryKit(g) : !!g.flags?.hush;
+export const bladeAvailable = g => g.prologueActive ? memoryKit(g) : !!g.flags?.blade;
+
 // A malformed or stale optional field must never hijack a real campaign save.
 export function prologueCheckpoint(s) {
   return s?.v === 2 && s.story === 0 && (s.step ?? 0) === 0 &&
