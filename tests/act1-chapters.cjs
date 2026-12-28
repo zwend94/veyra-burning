@@ -1,7 +1,7 @@
 // Revised Act I checkpoint fixtures. Each setup stages the preceding legacy
 // checkpoint; all new encounters, travel within the local area, decisions,
 // casts and cinematic controls below use ordinary game input.
-const path=require('node:path'), mode=process.argv[2]||'sanctuary',touch=process.argv.includes('touch');
+const path=require('node:path'), mode=process.argv[2]||'sanctuary',touch=process.argv.includes('touch'),resume=process.argv.includes('resume');
 require('./lib.cjs').run(async p=>{
   if(touch)await p.evaluate(()=>{
     // Drive the actual on-screen stick/look and buttons (no keyboard
@@ -38,6 +38,15 @@ require('./lib.cjs').run(async p=>{
       P.hp=P.maxHp;P.focus=P.focusMax;
     },{n,step,inner,place});
     await p.sim(.25);
+  };
+  // Real browser Continue, no injected save fields. Only desktop
+  // recovery cases use this; touch movement gets independent coverage.
+  const restore=async()=>{
+    if(touch)throw Error('choose the desktop resume fixture');
+    await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+    await p.waitForTimeout(240);await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
+    await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
+    await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
   };
   const state=()=>p.evaluate(()=>({story:VB.G.story,pos:VB.P.pos.toArray(),obj:B.obj(),prompt:B.prompt(),zone:VB.G.zone,at:VB.G.api.dockedAt(),hp:VB.P.hp,focus:VB.P.focus,act1:VB.G.flags.act1,mark:B.mk()?.pos.toArray(),film:VB.G.api.cinematic.activeId}));
   const say=async(re,max=10)=>{
@@ -98,12 +107,14 @@ require('./lib.cjs').run(async p=>{
     await requireWalk(null,7,100);await face();await action('KeyF','push');await p.sim(.25);
     p.ok((await state()).act1.sanctuaryPush===1,'ordinary aim and Push rings the physical training post');
     await p.shot('act1-sanctuary-training-'+(touch?'touch':'desktop'));
+    if(resume){await restore();const mid=await state();p.ok(mid.story===4&&mid.act1.sanctuaryPush===1&&mid.act1.sanctuaryStep===3&&/Pull/i.test(mid.obj),'Continue resumes exactly after the successful first sanctuary cast');}
     if(/Return through the training door/i.test(await p.evaluate(()=>B.mk()?.label)))await requireWalk(null,1.5,100);
     await requireWalk(null,7,100);await face();await action('KeyR','pull');await p.sim(.25);
     p.ok((await state()).act1.sanctuaryPull===1,'ordinary aim and Pull resonates at the sounding bowl');
     if(/Enter the archive wing/i.test(await p.evaluate(()=>B.mk()?.label)))await requireWalk(null,1.5,100);
     await requireWalk(/Decide/,3.4,100);await action('KeyE','act');await say(/Share both readings/);
     const s=await state();console.log('SANCTUARY',JSON.stringify(s));p.ok(s.story===5&&s.act1.sanctuary==='shared','archive choice completes the chapter and preserves selected history');
+    if(resume){const cr=await p.evaluate(()=>VB.G.credits);await restore();const end=await state();p.ok(end.story===5&&end.act1.sanctuary==='shared'&&await p.evaluate(()=>VB.G.credits)===cr,'Continue preserves the archive decision and single original chapter payout');}
     await p.shot('act1-sanctuary-archive-'+(touch?'touch':'desktop'));
   } else if(mode==='malek'){
     await stage(7,0,{malekStep:1,evidence:'witnesses'},'patience');await requireWalk(/Answer private transmission/,3.9,100);
@@ -114,12 +125,14 @@ require('./lib.cjs').run(async p=>{
     await p.getByRole('button',{name:'Hear him out',exact:true}).click();await p.sim(1.2);await p.shot('act1-malek-portrait-'+(touch?'touch':'desktop'));
     await p.getByRole('button',{name:'Skip cinematic',exact:true}).click();await p.waitForTimeout(250);
     p.ok((await state()).act1.malek===undefined,'skip does not decide the story choice');
+    if(resume){await restore();const mid=await state();p.ok(mid.story===7&&mid.act1.malekStep===1&&mid.act1.malek===undefined&&await p.evaluate(()=>VB.G.api.cinematic.seen('veyra.act1.malek.audience')),'Continue after a skipped projection restores the unanswered invitation without replaying presentation');}
     await p.sim(.2);await requireWalk(/Answer private transmission/,3.9,25);await action('KeyE','act');
     await say(/Who gets to audit/);
     const s=await state();console.log('MALEK',JSON.stringify(s));
     p.ok(s.act1.malek==='question'&&s.act1.malekEncounter===1&&/Dominion screen/i.test(s.obj)&&!s.film,'choosing after cinematic releases controls and advances to the original fleet finale');
     p.ok(await p.evaluate(async()=>{const R=await import('/js/rpg.js');return R.rpgState().standing.kindling===2&&R.rpgState().standing.dominion===-1;}),'questioning Malek applies actual persistent faction standing only once');
     p.ok(await p.evaluate(()=>!VB.G.sceneRoot.getObjectByName('act1-malek-projection')),'projection removed at checkpoint');
+    if(resume){const cr=await p.evaluate(()=>VB.G.credits);await restore();const end=await state();p.ok(end.story===7&&end.act1.malek==='question'&&/Dominion screen/i.test(end.obj)&&await p.evaluate(async()=>{const R=await import('/js/rpg.js');return R.rpgState().standing.kindling===2;})&&await p.evaluate(()=>VB.G.credits)===cr,'Continue restores Malek’s decision and standing, and does not duplicate rewards or the encounter');}
   } else if(mode==='duels'){
     for(const c of [{n:3,step:2,inner:{hunterStep:1},place:'patience',role:'examiner'},{n:6,step:2,inner:{apprenticeStep:1},place:'meridian',role:'apprentice'}]){
       await stage(c.n,c.step,c.inner,c.place);

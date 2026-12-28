@@ -177,6 +177,16 @@ for(const scene of ['zenithRetail','zenithLeisure','metroAmenities']){
   const spec=SETS[scene], [x,z]=spec.camera;
   const [nx,nz]=walkAssetRoom(spec,x,z,0,-2);assert.ok(Math.abs(nx-x)<1e-7&&Math.abs(nz-z+2)<1e-7);
 }
+// The external intake camera originally sat on the Z wall (7.0) outside the
+// .28m collision clearance, making every bounded movement step invalid.
+const ext=SETS['external-samples'],[ex,ez,eyaw]=ext.camera;
+assert.ok(ez<=ext.room[3]-.28,'external intake starts inside collision clearance');
+const [wx,wz]=walkAssetRoom(ext,ex,ez,-Math.sin(eyaw)*.6,-Math.cos(eyaw)*.6);
+assert.ok(ez-wz>.12&&wx<ex,'ordinary forward motion respects camera yaw and moves');
+const hit=walkAssetRoom(ext,2.2,6.5,0,-30);
+assert.ok(hit[1]>=1.25+.28&&hit[1]<=1.25+.40,'external solar exhibit blocks traversal');
+const extWall=walkAssetRoom(ext,0,6.5,0,30);
+assert.ok(extWall[1]<=ext.room[3]-.28,'outside wall cannot be tunneled through');
 const gate=decodeLibraryGLB(asBuffer(bytes.get('assets/buildings/zenith-gallery-gate.glb')));
 gate.scene.updateMatrixWorld(true);
 const ray=(x)=>new Raycaster(new Vector3(x,1.65,2),new Vector3(0,0,-1),0,4).intersectObject(gate.scene,true).length;

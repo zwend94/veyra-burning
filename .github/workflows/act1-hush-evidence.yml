@@ -1,13 +1,17 @@
-name: Act I earned consequences and optional memory scenes
+name: Act I current-main actual Continue recovery
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  consequences:
+  recovery:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [sanctuary, malek]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -19,25 +23,19 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code 1cb1a6f959db26d2d93e2738da9e2d3e3caf09d7 -- js assets css index.html tests
+          git diff --exit-code ab188321e2b169071abf05b7888e3a18058de10e -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Moth witness actual choice and existing standing
-        run: node tests/act1-chapters.cjs mentor
-      - name: Malek actual conversation and standing
-        if: always() && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs malek
-      - name: Real earned Veyra and Kharuun callbacks, no bonus reward
-        if: always() && steps.install.outcome == 'success'
-        run: node tests/act1-chapters.cjs memories
+      - name: Actual Continue after intermediate and final new Act I decisions
+        run: node tests/act1-chapters.cjs ${{ matrix.case }} resume
       - name: Evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-earned-memories
+          name: act1-current-main-recovery-${{ matrix.case }}
           path: tests/shots/act1-*.png
           if-no-files-found: ignore
           retention-days: 7
