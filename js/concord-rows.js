@@ -88,6 +88,14 @@ function plan(n) {
     if (r() < .5) deco(x + 6.4, y + Math.min(h - 2.4, 7), face - s * .7, .3, 4.2, 1.1, n.neon, 1.1);
     // the back of the house, seen from the garden walk and from the air
     for (let f = 3; f < h - 1; f += 3) deco(x, y + f, z + s * (d / 2 + .05), 9, 1.1, .1, r() < .5 ? 0xe2b577 : 0x2a333b, r() < .5 ? .5 : 0);
+    // open end walls (towards the plaza, an alley or the cross street) get windows and a painted panel
+    const open = i === 0 || i === 2 ? -e : i === 1 || i === 5 ? e : 0;
+    if (open) {
+      const wx = x + open * 7.05;
+      for (let f = 3; f < h - 1; f += 3) for (const wz of [-4, 0, 4]) { const lit = r() < .4; deco(wx, y + f + .4, z + wz, .1, 1.5, 1.5, lit ? warm : 0x27313a, lit ? .7 : 0); }
+      if (r() < .6) deco(wx + open * .04, y + Math.min(h * .55, 6), z - s * 2, .08, 2.2, 7, n.neon, .55);
+      deco(wx + open * .3, y + h - .6, z, .6, .3, 13, n.trim);
+    }
     // lit undercroft windows on the supporting mass, so the row reads as a city block from below
     deco(x, y - 5, face - s * .1, 9, 1, .1, 0xd9a25e, .5, { far: true }); deco(x, y - 8.5, z + s * (d / 2 + .1), 11, .8, .1, 0x7fa8c0, .4, { far: true });
   }
