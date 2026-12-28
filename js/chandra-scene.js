@@ -78,6 +78,17 @@ export function buildChandraScene(){
       // Visible interior desk, shelves and a light strip; front is truly accessible.
       block(x,0,z-7,8,1.05,1.7,C.bronze);
       for(const s of [-1,1])block(x+s*(w/2-3),0,z-4,1,2.1,7,C.stone);
+      if(kind==='market'){
+       // Visible manufactured ceramics, medical supplies and posting
+       // shelves occupy the existing counter and perimeter, leaving
+       // the functional central merchant trigger and doorway alone.
+       for(let i=0;i<5;i++){const xx=x-3.25+i*1.55;K.cyl(xx,1.35,z-7,.23,.34,.58,i%2?C.teal:C.ivory,{seg:7,...flat});K.cyl(xx,1.67,z-7,.19,.25,.13,C.bronze,{seg:7,...flat});}
+       for(const s of [-1,1])for(let i=0;i<3;i++){
+        const xx=x+s*(w/2-3),zz=z-7+i*3;K.box(xx,2.29,zz,.90,.3,1.35,C.bronze,flat);
+        K.box(xx,2.54,zz,.66,.22,1.1,i===1?C.teal:C.ivory,flat);
+       }
+       K.box(x,3.4,z-7.8,7.75,1.1,.18,C.teal,flat);for(let i=0;i<5;i++)K.box(x-3.1+i*1.55,3.4,z-7.68,1.1,.11,.07,C.rim,glow);
+      }
     }
     K.box(x,h*.82,front+.65,6,.38,.15,0xb1dcc9,glow);
   }
@@ -96,11 +107,13 @@ export function buildChandraScene(){
   for(const [id,x,z,y,w,h,d] of DISPLAYS){block(x,y,z,w,h,d,C.bronze);}
   block(118,.12,26,2.5,.45,3.8,0xb8b9a0); // furnished residence bed
   block(115,.12,24,1.2,1.25,1.4,C.teal); // locker
-  // Public gardens and civic plaza. Trees are sparse, batched and away from routes.
+  const crown=(()=>{const v=[],N=6,ring=(j,i)=>{const a=i*Math.PI*2/N+j*.31,r=[.64,1,.58][j]*(i%2?.82:1.10),y=[0,.42,.79][j];return [Math.cos(a)*r,y,Math.sin(a)*r];};for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i),d=ring(j+1,i+1);v.push(...a,...c,...b,...b,...c,...d);}for(let i=0;i<N;i++)v.push(...ring(2,i),0,1,0,...ring(2,i+1));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;})();
+  const crownTree=(x,y,z,r,h,tint)=>{for(let i=0;i<3;i++){const a=i*2.39996+(x+z)*.027;K.add(crown,i===1?0x547b65:tint,x+Math.cos(a)*r*.45,y+h*(.04+i*.08),z+Math.sin(a)*r*.45,r*.65,h*.72,r*.65,{ry:a,flat:true});}};
+  // Public gardens and civic plaza. Real clusters on existing planters.
   for(const s of [-1,1])for(let i=0;i<6;i++){
     const x=s*(25+i*16),z=96;
     block(x,0,z,5,.35,5,C.stone);K.cyl(x,2.1,z,.19,.24,3.6,0x665640,{seg:6,...flat});
-    K.sph(x,4.3,z,4.4,4.4,4.4,C.leaf,flat);
+    crownTree(x,2.9,z,2.8,4.5,C.leaf);
   }
   // A western public forum belongs to citizens, not the Assembly chamber.
   // Open air paved axis and shaded side benches reconnect the west street.
@@ -129,7 +142,7 @@ export function buildChandraScene(){
       block(x+s*9,0,front,10,6,1,C.teal);K.box(x+s*9,4.5,front+.6,8,.8,.08,C.glass,glow);
       block(x+s*27,0,z-4,12,4.8,14,C.ivory);
       K.box(x+s*27,3.4,z+3.05,7,.9,.12,C.glass,glow);
-      for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});K.sph(xx,3.2,zz,2.5,2.5,2.5,C.leaf,flat);}
+      for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});crownTree(xx,2,zz,1.4,2.8,C.leaf);}
     }
     block(x,6.9,z-20,31,.55,27,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze);
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
@@ -223,9 +236,10 @@ export function buildChandraScene(){
 
   for(const s of [-1,1])for(let i=0;i<7;i++){
     const x=s*(195+r()*170),z=-130+r()*250,y=height(x,z);
-    if(y<0)continue;K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});K.sph(x,y+5,z,5,4,5,C.leaf,flat);
+    if(y<0)continue;K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});crownTree(x,y+3.6,z,3.2,4.2,C.leaf);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
+  crown.dispose();
   wildArchitecture(K,boxes,r);
   group.add(K.build({compact:true,cast:false,receive:true,staticBuffers:true}));
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xbca9b8),hi=new THREE.Color(0x403159);
