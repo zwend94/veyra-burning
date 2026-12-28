@@ -3,6 +3,7 @@
 import { G, V3 } from './core.js';
 import { missionCueOption } from './mission-cues.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
+import { compactAshwaterContact } from './kh-cast-render.js';
 import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
@@ -30,7 +31,7 @@ registerMerchant({ id: 'nim', who: 'nim', name: "Tarry's Counter", spec: 'genera
 
 function npc(id, pos, yaw) {
   const g = makePerson(LOOKS[id] || LOOK[id] || LOOKS.rebel); g.position.copy(pos); g.rotation.y = yaw;
-  return { id, group: g, pos: pos.clone(), yaw, a: {} };
+  return { id, group: g, pos: pos.clone(), yaw, a: {}, releaseRender: compactAshwaterContact(g) };
 }
 
 // ---------------------------------------------------------------- the mission, "The Dry Line"
@@ -118,6 +119,6 @@ export function createStory(hooks = {}) {
     },
     objective() { const t = missionText(F.step); return t ? { title: 'The Dry Line', text: t } : null; },
     marker() { if (F.step === 1) return { pos: juno.pos, label: 'Juno Karsh' }; if (F.step === 2) return { pos: V3(SITES.wreck.x, 0, SITES.wreck.z), label: 'The Broken Back' }; if (F.step === 3) return { pos: V3(SITES.mast.x, 0, SITES.mast.z), label: 'Condenser Mast' }; if (F.step === 4) return { pos: hadda.pos, label: 'Warden Hadda Roun' }; return null; },
-    dispose() { for (const n of cast) n.group.removeFromParent(); G.api.removeEnts?.(spawned.filter(e => e.alive)); for (const h of this.handles) h.remove(); },
+    dispose() { for (const n of cast) { n.releaseRender(); n.group.removeFromParent(); } G.api.removeEnts?.(spawned.filter(e => e.alive)); for (const h of this.handles) h.remove(); },
   };
 }

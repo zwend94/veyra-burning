@@ -272,6 +272,12 @@ const fauna=plan(['js/planetary-wildlife.js','js/wildlife.js','tools/build-wildl
 assert.equal(fauna.risk,'targeted');
 assert.ok(fauna.browser.includes('planetary-wildlife-')&&fauna.deterministic.includes('node-planetary-wildlife'));
 
+const studyRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-wildlife-studies'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+studyRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+studyRow.replace('300','30')));
+const studies=plan(['js/wildlife-studies.js','js/work-boards.js']);
+assert.ok(studies.browser.includes('wildlife-studies-')&&studies.deterministic.includes('node-wildlife-studies')&&studies.deterministic.includes('node-local-work'));
+
 const rhythmRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-wildlife-rhythms'"));
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow.replace('300','30')));

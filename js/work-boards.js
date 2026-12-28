@@ -7,11 +7,15 @@ import { P } from './player.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { $, button, openSheet } from './sheet.js';
-import { note } from './journal.js';
+import { note, CODEX, unlock, unlocked } from './journal.js';
+import { grant } from './commerce.js';
+import { surfaceFor } from './universe.js';
+import { FIELD_STUDIES, studyStatus, studySubmission } from './wildlife-studies.js';
 import { addXp } from './rpg.js';
 import { dayKey } from './contracts.js';
 import * as W from './local-work.js';
 
+for (const d of Object.values(FIELD_STUDIES)) CODEX[d.accepted] = {id:d.accepted,cat:"places",title:d.title,text:d.brief};
 const PLACES = [
   ...W.STOPS.map(id => ({ kind: 'stop', id, zone: 'city', place: id })),
   { kind: 'pump', id: 'ashwater', zone: 'kharuun', place: 'ashwater' }, { kind: 'pump', id: 'wells', zone: 'kharuun', place: 'wells' },
@@ -19,11 +23,13 @@ const PLACES = [
   ...W.BEDS.map((_, i) => ({ kind: 'bed', id: i, zone: 'elyndra', place: 'shattered-coast' })),
   { kind: 'stand', id: 'petition', zone: 'chandra', place: 'chandra-votive' },
   { kind: 'table', id: 'court', zone: 'habes', place: 'glassmere' },
+  ...Object.values(FIELD_STUDIES).map(d=>({kind:'wildlife',id:d.zone,zone:d.zone,place:d.place})),
 ];
 export const sites = []; // {kind, id, zone, place, pos, group, live, handle}
 const built = new Set();
-let round = null, now = 0;
+let round = null, now = 0, fieldBoard = null;
 export const roundNow = () => round;
+export const fieldStudyBoard = () => fieldBoard;
 
 // ---------------------------------------------------------------- finding room
 export function clearSpot(at, taken, first = 6, last = 26) {
@@ -38,6 +44,7 @@ export function clearSpot(at, taken, first = 6, last = 26) {
 }
 const INK = 0x27323a, BRONZE = 0xa97f4c, PALE = 0xe6dfc7;
 const LOOK = {
+  wildlife(k) { k.box(0,.14,0,1.15,.28,.85,PALE); k.box(0,.83,0,.36,1.4,.34,0x536e60); k.box(0,1.52,0,1.48,.74,.14,INK); k.box(0,1.54,.08,1.22,.5,.02,0x388a71,{glow:.8}); k.box(0,1.29,.1,1.17,.07,.04,BRONZE); for(const x of [-.36,0,.36]) k.sph(x,1.54,.11,.12,.12,.04,0xd9e7bf,{glow:.7}); },
   stop(k) { k.box(0, 1.1, 0, .16, 2.2, .16, INK); k.box(0, 2.05, .12, .95, .62, .1, 0x3a4a52); k.box(0, 2.05, .19, .8, .46, .02, 0xffb36b, { glow: 1.5 }); k.box(0, .12, 0, .7, .24, .7, 0x59636a); k.box(.48, .62, 0, .72, .5, .62, 0x6d5a45); k.box(.48, .9, 0, .78, .07, .68, BRONZE); },
   pump(k) { k.cyl(0, .2, 0, .9, 1.05, .4, 0x8a745a); k.cyl(0, 1.2, 0, .2, .26, 1.7, 0x6e7f86); k.box(.35, 1.95, 0, .9, .16, .16, 0x6e7f86); k.cyl(.78, 1.68, 0, .1, .1, .44, BRONZE); k.box(-.4, 1.7, 0, .12, .12, 1, 0xb8543a); k.cyl(.78, .45, 0, .34, .26, .5, 0x58666c); k.cyl(.78, .71, 0, .29, .29, .02, 0x7fd8ff, { glow: 1.1 }); },
   tank(k) { for (const [x, z] of [[-.7, -.7], [.7, -.7], [-.7, .7], [.7, .7]]) k.box(x, .6, z, .14, 1.2, .14, 0x5b4a3a); k.cyl(0, 1.95, 0, 1, 1, 1.6, 0x9b8a72, { seg: 16 }); for (const y of [1.3, 1.95, 2.6]) k.cyl(0, y, 0, 1.03, 1.03, .07, 0x5f564a, { seg: 16 }); k.cyl(0, 2.88, 0, .2, 1.02, .3, 0x7f6f5a, { seg: 16 }); k.box(0, 1.95, 1.04, .34, 1.5, .06, INK); k.box(0, .95, 1, .12, .3, .3, BRONZE); },
@@ -53,6 +60,7 @@ function dress(s) { // the part that shows the state
 }
 const town = id => W.TOWNS[id][0].replace(/^the/, 'The');
 const label = {
+  wildlife: s => FIELD_STUDIES[s.zone].title + ": read field ledger",
   stop: s => (round ? '' : `Take the Concord round from ${named(s.id)}`),
   pump: () => { const n = W.load(); return n >= W.LOAD - 5 ? 'Your water tank is full' : n ? `Top up the water tank (${n} of ${W.LOAD})` : 'Fill a water tank to carry'; },
   tank: s => { const n = W.load(), v = W.tank(s.id); return `${town(s.id)}: tank ${W.tankWord(v)}, ${Math.round(v)} of ${W.LOAD}${n ? `. Pour some of your ${n}` : ''}`; },
@@ -64,7 +72,7 @@ const named = id => G.places.find(p => p.id === id)?.name || id;
 function put(d, taken) {
   const pl = G.places.find(p => p.id === d.place && p.zone === d.zone); if (!pl) return null;
   const from = d.kind === 'stop' ? V3(pl.spots?.shop?.x ?? pl.spots.spawn.x, pl.spots.spawn.y, pl.spots?.shop?.z ?? pl.spots.spawn.z) : pl.spots.spawn, pos = clearSpot(from, taken); if (!pos) return null;
-  const s = { ...d, pos, live: null, group: new THREE.Group() }, k = new Kit(); LOOK[d.kind](k); s.group.add(k.build()); dress(s);
+  const s = { ...d, pos, live: null, group: new THREE.Group() }, k = new Kit(); LOOK[d.kind](k); s.group.add(k.build(d.kind === 'wildlife' ? {cast:false,staticBuffers:true} : {})); dress(s);
   s.group.position.copy(pos); s.group.rotation.y = Math.atan2(from.x - pos.x, from.z - pos.z); s.group.visible = false; s.group.name = `work:${d.kind}:${d.id}`; zoneRoot(d.zone).add(s.group);
   s.handle = { get zone() { return G.mode === 'foot' && label[d.kind](s) ? d.zone : ''; }, pos: V3(pos.x, pos.y + 1.1, pos.z), r: 3, get label() { return label[d.kind](s); }, f: () => ACT[d.kind](s), remove() { const i = G.handles.indexOf(s.handle); if (i >= 0) G.handles.splice(i, 1); } };
   G.handles.push(s.handle); return s;
@@ -72,7 +80,7 @@ function put(d, taken) {
 export function buildWork(zone) {
   if (built.has(zone)) return; built.add(zone);
   const taken = [...G.handles.filter(h => h.pos && h.zone !== '').map(h => h.pos), ...Object.values(G.npcs || {}).filter(n => n.pos && n.zone === zone).map(n => n.pos)];
-  for (const d of PLACES) if (d.zone === zone) { const s = put(d, taken); if (s) { sites.push(s); taken.push(s.pos); } }
+  for (const d of PLACES) if (d.zone === zone && d.kind !== 'wildlife') { const s = put(d, taken); if (s) { sites.push(s); taken.push(s.pos); } }
 }
 
 // ---------------------------------------------------------------- the round
@@ -102,6 +110,7 @@ function tickRound(dt) {
 export function workMarkers() {
   if (round) { const s = stopOf(round.left[0]); return s ? [{ pos: s.pos, label: `${named(s.id)}${round.hits ? ` ${clockText(round.t)}` : ''}`, kind: 'job' }] : []; }
   if (G.zone === 'kharuun' && W.load() > 0) return sites.filter(s => s.kind === 'tank' && W.tank(s.id) < 45).map(s => ({ pos: s.pos, label: `${town(s.id)}, ${W.tankWord(W.tank(s.id))}`, kind: 'job' }));
+  if(fieldBoard?.zone===G.zone){const d=FIELD_STUDIES[G.zone],st=statusOf(d);if(!st.claimed&&(!st.accepted||st.ready))return [{pos:fieldBoard.pos,label:st.accepted?'Report field survey':'Field survey',kind:'job'}];}
   return [];
 }
 
@@ -115,7 +124,32 @@ function sheet(title, sub, fill, tabs) {
 }
 const card = (body, title, right, on) => { const c = $('div', 'card' + (on ? ' on' : ''), body), h = $('b', '', c); $('span', '', h, title); if (right) $('span', '', h, right); return c; };
 const off = (b, v) => { b.disabled = v; return b; };
+function statusOf(d) { return studyStatus(d,unlocked,key=>Object.hasOwn(G.flags.granted || {},key)); }
 const ACT = {
+  wildlife(s) {
+    const d=FIELD_STUDIES[s.zone];
+    sheet(d.title,()=>{const st=statusOf(d);return st.claimed?'Survey reported':st.observed.length+' of '+d.species.length+' species recorded';},(body,done)=>{
+      $('p','note',body,d.brief);
+      const st=statusOf(d);
+      if(!st.accepted)button(body,'Accept field survey','btn primary','accept-survey',()=>{unlock(d.accepted);note('Accepted: '+d.title+'.');done({ok:true},'Survey recorded. Observe both species without disturbing them.');});
+      d.species.forEach((species,i)=>{
+        const seen=unlocked('fauna-'+species.id), c=card(body,species.name,seen?'Observed':'Unrecorded',seen);
+        $('p','',c,seen?species.description:species.habitat+' — approach quietly, then hold still to observe.');
+        if(st.accepted&&!seen)button(c,'Mark observation area','btn small','survey-track-'+i,()=>{const [x,z]=d.approaches[i], y=surfaceFor(s.zone).terrain(x,z);G.waypoint={zone:s.zone,pos:V3(x,y,z),label:species.name+' observation area'};done({ok:true,good:false},'Observation area marked on your map.');});
+      });
+      if(st.accepted&&st.ready&&!st.claimed){
+        $('p','note',body,'Which recommendation follows from your own field records?');
+        for(let i=0;i<d.answers.length;i++)button(body,d.answers[i][0],'btn small','survey-answer-'+i,()=>{
+          const r=studySubmission(d,statusOf(d),i);
+          if(!r.ok)return done(r);
+          const payment=grant({credits:r.credits},d.reward);
+          if(payment.ok){addXp(20,d.title);note('Reported '+d.title+'.');}
+          done(payment,payment.ok&&r.credits+' cr and 20 XP. Survey archived.');
+        });
+      }
+      if(st.claimed)$('p','note',body,'Your findings are archived. You can return to observe these animals freely.');
+    });
+  },
   stop: startRound,
   pump() {
     const r = W.fill(); audio.sfx(r.ok ? 'win' : 'deny'); if (!r.ok) return ui.toast(r.why, 'info'); G.api.save();
@@ -166,6 +200,17 @@ const eye = V3();
 export function updateWork(dt, cam) {
   if (PLACES.some(d => d.zone === G.zone)) buildWork(G.zone);
   tickRound(dt); if ((now -= dt) > 0) return; now = .4; eye.copy(cam || P.pos);
+  const d=FIELD_STUDIES[G.zone], anchor=d&&G.places.find(p=>p.id===d.place&&p.zone===d.zone)?.spots.spawn;
+  const close=anchor&&dist(anchor)<(fieldBoard?200:150)&&Math.abs(anchor.y-P.pos.y)<80;
+  if(fieldBoard&&(!close||fieldBoard.zone!==G.zone)){
+    fieldBoard.handle.remove();fieldBoard.group.removeFromParent();fieldBoard.group.traverse(o=>o.geometry?.dispose());fieldBoard=null;
+  }
+  if(!fieldBoard&&close&&G.mode==='foot'&&P.alive){
+    const row=PLACES.find(p=>p.kind==='wildlife'&&p.zone===G.zone);
+    const taken=[...G.handles.filter(h=>h.pos&&h.zone!=='').map(h=>h.pos),...Object.values(G.npcs||{}).filter(n=>n.pos&&n.zone===G.zone).map(n=>n.pos)];
+    fieldBoard=put(row,taken);
+  }
+  if(fieldBoard)fieldBoard.group.visible=fieldBoard.zone===G.zone&&fieldBoard.pos.distanceTo(eye)<170;
   for (const s of sites) {
     s.group.visible = s.zone === G.zone && s.pos.distanceTo(eye) < 170; if (!s.group.visible || !s.live) continue;
     if (s.kind === 'tank') { const v = W.tank(s.id); s.live.scale.y = Math.max(.02, v / W.LOAD); s.live.material.color.set(v < 20 ? 0xff7a4a : v < 45 ? 0xffc86b : 0x7fd8ff); }

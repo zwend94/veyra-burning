@@ -32,6 +32,7 @@ Every delegation states:
 6. **Maximum scope**: what is out.
 7. **Required evidence**: commands, output, screenshots. Say whether it gets a browser slot.
 8. **Expected output**: what to return, and how short.
+9. **Plugin preflight**: mandatory [task routing](AGENTS.md#mandatory-plugin-first-workflow), relevant tools/skills, current verified evidence and connection failures. Worker discovers its own relevant integrations before implementation and returns actual sanitized invocation/result/cost evidence; do not infer worker authentication from the lead's access.
 
 Give agents running at once separate files and separate questions.
 

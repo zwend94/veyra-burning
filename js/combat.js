@@ -140,6 +140,10 @@ export function armCaps() {
     for (const s of c.defs) {
       if (c.type === 'relay' && G.flags[id + 'dead'] && G.story > 4) continue;
       const e = { id: uid++, kind: 'sub', type: s.kind, sub: s, cap: c, capId: id, faction: c.faction, name: `${c.name}: ${s.name}`, pos: V3(...s.p).add(c.pos), vel: V3(), r: s.r, hull: s.hull, hullMax: s.hull, shield: 0, shieldMax: 0, alive: true, zone: 'space', cd: rand(0, 3), out: V3(...s.p).setZ(0).normalize() };
+      // The one-time earned Meridian victory survives a reload/zone return.
+      // Retain logical defeated records for old chapter-7 step-0 saves; do
+      // not recreate live targets, render markers or duplicate their rewards.
+      if (id === 'meridian' && s.kind === 'gen' && G.flags.gensDead) { e.alive = false; e.hull = 0; c.subs.push(e); continue; }
       e.inv = s.kind === 'core' && c.type === 'dreadnought' ? !G.flags.coreOpen : s.kind === 'gen' ? !G.flags.gensOpen : false;
       const mk = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: s.kind === 'core' ? 0xd49bff : s.kind === 'gen' ? 0x9b6bff : COL[c.faction] })); mk.material.color.multiplyScalar(2); mk.scale.setScalar(s.r * (s.kind === 'turret' ? .22 : .5)); mk.position.copy(e.pos); roots.space.add(mk); e.group = mk;
       e.hit = (dmg, own) => {

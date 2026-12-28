@@ -106,3 +106,62 @@ function greenWalk(body,x,z){for(let i=0;i<2600;i++){const dx=x-body.p.x,dz=z-bo
 for(const q of GREEN){const body={p:V3(q.spawn.x,q.y,q.spawn.z),v:V3(),w:.32,h:1.75,ground:true};greenWalk(body,q.x,q.z);greenWalk(body,q.contact.x,q.contact.z);greenWalk(body,q.x,q.z);greenWalk(body,q.market.x,q.market.z);greenWalk(body,q.x,q.z);greenWalk(body,q.home.x,q.home.z-9);greenWalk(body,q.home.x,q.home.z);}
 boxGreen();floorGreen();builtGreen.roadMesh.geometry.dispose();for(const q of builtGreen.groups)q.g.traverse(o=>o.geometry?.dispose());for(const m of builtGreen.owned)m.dispose();
 console.log('ok green precincts: three durable decisions, full acquisition, save/reward protection, two discoveries, daily route, actual road/door collision and unchanged original regional states');
+
+// The three Ashwater contacts previously submitted one mesh for each of
+// thirteen joints. The scoped render batch must preserve all original
+// geometry, shading, transforms, animation, interaction and disposal.
+{
+ const {THREE}=await import('../js/core.js'),{createStory}=await import('../js/khstory.js'),{animatePerson,figureMat}=await import('../js/people.js');
+ const {compactAshwaterContact}=await import('../js/kh-cast-render.js');
+ G.flags={kharuun:{step:0}};G.zone='kharuun';G.mode='foot';handles=new Set();
+ const story=createStory();let disposedGeometry=0,disposedTexture=0,sourceDisposals=0,vertices=0;
+ const tracked=[];
+ for(const n of story.cast){
+   const g=n.group,m=g.children.find(o=>o.isSkinnedMesh);assert.ok(m,n.id+' real one-draw contact');
+   const source=m.skeleton.bones.map(b=>b.parent),attrs=m.geometry.attributes;
+   assert.equal(source.length,13);assert.equal(m.material,figureMat);assert.ok(m.castShadow&&m.receiveShadow);
+   assert.ok(source.every(s=>!s.visible&&s.material===m.material));
+   let draws=0;g.traverseVisible(o=>{if(o.isMesh)draws++;});assert.equal(draws,1);
+   let at=0;
+   for(let k=0;k<source.length;k++){
+     const a=source[k].geometry.attributes,ct=a.position.count;
+     for(const key of ['position','color','normal'])assert.deepEqual(attrs[key].array.subarray(at*3,(at+ct)*3),a[key].array,n.id+' exact '+key);
+     for(let j=0;j<ct;j++){assert.equal(attrs.skinIndex.getX(at+j),k);assert.equal(attrs.skinWeight.getX(at+j),1);assert.equal(attrs.skinWeight.getY(at+j),0);assert.equal(attrs.skinWeight.getZ(at+j),0);assert.equal(attrs.skinWeight.getW(at+j),0);}
+     at+=ct;
+   }
+   vertices+=at;assert.equal(attrs.position.count,at);assert.equal(at%3,0);
+   const p=new THREE.Vector3(),q=p.clone(),normal=p.clone(),sn=p.clone(),local=p.clone(),nb=new THREE.Matrix3(),nm=new THREE.Matrix3(),model=new THREE.Matrix4(),inv=new THREE.Matrix4();
+   // Current idle/talk animator poses, translated and rotated by the
+   // existing named NPC placement. Verify every vertex in world space.
+   for(const state of [{},{talk:1},{talk:1},{}]){
+     for(let i=0;i<15;i++)animatePerson(g,state,1/30);
+     g.updateMatrixWorld(true);m.skeleton.update();let i=0;
+     inv.copy(m.matrixWorld).invert();
+     // The rigid normal skin matrix followed by the normal matrix is the
+     // original source-world normal transform, including uniform height.
+     for(const s of source){
+       model.multiplyMatrices(inv,s.matrixWorld);nb.setFromMatrix4(model);nm.getNormalMatrix(m.matrixWorld);
+       for(let j=0;j<s.geometry.attributes.position.count;j++,i++){
+         p.fromBufferAttribute(attrs.position,i);q.copy(p).applyMatrix4(s.matrixWorld);
+         m.applyBoneTransform(i,p);local.copy(p);p.applyMatrix4(m.matrixWorld);assert.ok(p.distanceTo(q)<1e-5,n.id+' exact animated vertex');
+         assert.ok(m.boundingSphere.containsPoint(local),n.id+' gesture remains in cull bounds');
+         normal.fromBufferAttribute(attrs.normal,i).applyMatrix3(nb).applyMatrix3(nm).normalize();
+         sn.fromBufferAttribute(s.geometry.attributes.normal,j).applyMatrix3(new THREE.Matrix3().getNormalMatrix(s.matrixWorld)).normalize();
+         assert.ok(normal.distanceTo(sn)<1e-5,n.id+' exact animated normal');
+       }
+     }
+   }
+   m.geometry.addEventListener('dispose',()=>disposedGeometry++);m.skeleton.computeBoneTexture();
+   m.skeleton.boneTexture.addEventListener('dispose',()=>disposedTexture++);
+   for(const s of source)s.geometry.addEventListener('dispose',()=>sourceDisposals++);
+   tracked.push([g,m,source]);
+ }
+ for(const [label,name] of [['Talk to Warden Hadda Roun','Warden Hadda Roun'],['Talk to Juno Karsh','Juno Karsh'],['Talk to Nim Tarry','Nim Tarry']]){
+   const handle=[...handles].find(h=>h.label===label);assert.ok(handle);handle.f();assert.equal(dialog.name,name);
+ }
+ story.dispose();assert.equal(handles.size,0);assert.equal(roots.kharuun.children.length,0);assert.equal(disposedGeometry,3);assert.equal(disposedTexture,3);assert.equal(sourceDisposals,0);
+ for(const [g,m,parts] of tracked){assert.equal(m.parent,null);assert.ok(parts.every(p=>p.visible));const before=compactAshwaterContact(g);before();before();assert.ok(parts.every(p=>p.visible));}
+ // Changed/multi-material appearance must keep its original rendering.
+ const ordinary=new THREE.Group(),other=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());ordinary.add(other);const release=compactAshwaterContact(ordinary);assert.ok(other.visible);release();other.geometry.dispose();other.material.dispose();
+ console.log('ok Ashwater 39 → 3 rigid-joint draws, exact '+vertices+' vertices / normals / colors, all three named dialogue routes, bone texture and geometry release, unsupported layout fallback');
+}

@@ -103,6 +103,27 @@ check('Forbidden Knowledge records once-only witness choice and at most one legi
   const before=R.rpgState().points;d.f();assert.equal(G.flags.act1.evidence,'witnesses');assert.equal(Rel.value('moth'),12);assert.equal(R.rpgState().standing.kindling,2);assert.equal(R.rpgState().points,before+1);
   d.f();assert.equal(R.rpgState().points,before+1);assert.equal(R.rpgState().standing.kindling,2);reload();M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,1400);
 });
+check('Earned Meridian generator victory survives Format-2 reload and dock checkpoint',()=>{
+  const originalCapital=api.capital;
+  const generators=Array.from({length:4},()=>({type:'gen',alive:false,hull:0}));
+  api.capital=id=>id==='meridian'?{subs:generators,pos:site(id).pos,setShield:noop}:null;
+  reset(6,{act1:{route:1},hush:1,blade:1,gensOpen:true,gensDead:true},0,true);
+  G.zone='space';G.mode='fly';me.copy(site('meridian').pos);M.update(.1);M.update(.1);
+  assert.match(M.objective().text,/Dock inside/);assert.equal(M.step(),1,'earned victory saves the boarding checkpoint');
+  const cr=G.credits;reload();assert.equal(M.step(),1);assert.equal(G.flags.gensDead,true);assert.match(M.objective().text,/Dock inside/);
+  assert.equal(G.credits,cr,'resume pays no duplicate rewards');
+  G.mode='foot';here='meridian';M.update(.1);assert.equal(M.step(),2);assert.match(M.objective().text,/reactor/i);
+  api.capital=originalCapital;
+});
+const {armCaps,clearZone}=await import('../js/combat.js'),{caps}=await import('../js/space.js'),{buildCapital}=await import('../js/capitals.js');
+check('Completed real flagship subsystem records do not rearm or remount after reload',()=>{
+  const model=buildCapital('dreadnought');caps.meridian={id:'meridian',name:'Iron Meridian',alive:true,type:'dreadnought',faction:'dominion',pos:V3(3200,800,-4000),defs:model.subs};
+  G.ents=[];G.flags={gensOpen:true};G.prologueActive=false;armCaps();assert.equal(caps.meridian.subs.filter(e=>e.type==='gen'&&e.alive).length,4);
+  const saved=upgrade(JSON.parse(JSON.stringify(stow({v:2,flags:{gensOpen:true,gensDead:true},story:6,step:1}))),{kestrel:{}});
+  G.flags=saved.flags;armCaps();const completed=caps.meridian.subs.filter(e=>e.type==='gen');assert.equal(completed.length,4);assert.ok(completed.every(e=>!e.alive&&e.hull===0&&!e.group));
+  assert.ok(!G.ents.some(e=>e.type==='gen'));assert.ok(G.ents.some(e=>e.type==='turret'&&e.alive),'unrelated live fictional opponents remain');
+  clearZone();delete caps.meridian;
+});
 check('Apprentice remains local and enters an actual second stance before reactor planting',()=>{
   reset(6,{act1:{route:1},hush:1,blade:1},2,true);G.zone='space';here='meridian';me.copy(marker().pos);
   M.update(.1);M.update(.1);assert.equal(G.flags.act1.apprenticeStep,1);me.copy(marker().pos);M.update(.1);

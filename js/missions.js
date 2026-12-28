@@ -340,7 +340,7 @@ const STORY = [
       at: () => posOf('meridian'),
       spawn: b => { G.api.unlockCapital('meridian'); b.ships('lancet', 'dominion', 4, off(posOf('meridian'), 0, 300, 0), { spread: 250 }); return subs('meridian', 'gen'); } }),
     goTo('Dock inside the Iron Meridian', () => ({ zone: 'space', pos: posOf('meridian'), label: 'Meridian dock' }), () => G.api.dockedAt() === 'meridian',
-      { hot: true, start: () => { open('meridian'); toast('Shields down. The dock is open.'); } }),
+      { cp: true, hot: true, start: () => { open('meridian'); toast('Shields down. The dock is open.'); } }),
     step('Fight through to the reactor', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: G.api.dockedAt() === 'meridian' ? reactorPos() : posOf('meridian'), label: 'Reactor' }),
       tick: (s, b) => {
