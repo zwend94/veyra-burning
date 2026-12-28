@@ -343,24 +343,41 @@ void main(){vec3 v=normalize(d);float sd=max(dot(v,uSun),0.);
  vec3 c=mix(uHor,uTop,pow(clamp(v.y,0.,1.),.55)); c=mix(c,uHaze,smoothstep(.015,-.03,v.y)*(1.-uSpace));
  c=mix(c,uLow,smoothstep(mix(-.3,0.,uSpace),mix(-.9,-.35,uSpace),v.y));
  c+=uSunCol*(pow(sd,900.)*9.+pow(sd,60.)*.5+pow(sd,6.)*.22)*(1.-uSpace)*smoothstep(-.12,.08,uSun.y);
- float cl=fbm(vec3(v.xz/(abs(v.y)+.18)*1.6+uTime*.004,2.)); float band=smoothstep(.02,.2,v.y)*(1.-smoothstep(.55,.95,v.y));
- c=mix(c,mix(uHor*1.25+uSunCol*.18*pow(sd,3.),uTop,.25),smoothstep(.5,.78,cl)*band*.6*(1.-uSpace));
- float st=stars(v,170.,.985)*1.6+stars(v,90.,.988)*2.6; float vis=max(uSpace,uNight*smoothstep(.05,.5,v.y)*.6);
- vec3 stc=mix(vec3(1.,.78,.6),vec3(.7,.85,1.),h(floor(v*90.)+5.));
- vec3 sp=vec3(.004,.006,.012); float a=fbm(v*2.2+3.),b=fbm(v*3.7+11.); float mw=exp(-pow(dot(v,normalize(vec3(.35,.8,-.25)))*2.6,2.));
- vec3 wv=v*3.4+vec3(a,b,a-b)*2.2; float fil=pow(1.-abs(fbm(wv)*2.-1.),7.), dust=smoothstep(.42,.72,fbm(v*5.5+vec3(b*2.,9.,a)));
- sp+=vec3(.34,.08,.05)*pow(a,3.)*1.5*mw+vec3(.02,.17,.2)*pow(b,3.)*1.3*(1.-mw*.5)+vec3(.28,.2,.15)*pow(fbm(v*6.),2.5)*mw*.7;
- sp+=mix(vec3(.62,.2,.09),vec3(.08,.42,.46),smoothstep(.42,.58,a))*fil*(.03+.12*b*b)*(.35+mw);
- sp*=1.-.6*dust*mw; sp+=vec3(.75,.8,.9)*stars(v,330.,.978)*(.35+.9*mw)*uSpace;
- sp+=uSunCol*(pow(sd,2500.)*40.+pow(sd,260.)*1.6+pow(sd,14.)*.14);
- c=mix(c,sp,uSpace)+stc*st*vis;
- float oc=uRain*(1.-uSpace)*smoothstep(-.1,.12,v.y); c=mix(c,mix(uHor,uTop,.3)*(.5+.5*cl),oc*.93);
+ // Skip procedural layers whose contribution is exactly zero. Keep the
+ // original altitude blend, atmosphere, rain, stars and orbital nebula math.
+ float oc=uRain*(1.-uSpace)*smoothstep(-.1,.12,v.y);
+ float band=smoothstep(.02,.2,v.y)*(1.-smoothstep(.55,.95,v.y));
+ float cl=0.;
+ if(uSpace<1.&&(band>0.||oc>0.)){
+   cl=fbm(vec3(v.xz/(abs(v.y)+.18)*1.6+uTime*.004,2.));
+   c=mix(c,mix(uHor*1.25+uSunCol*.18*pow(sd,3.),uTop,.25),smoothstep(.5,.78,cl)*band*.6*(1.-uSpace));
+ }
+ float vis=max(uSpace,uNight*smoothstep(.05,.5,v.y)*.6);
+ if(uSpace>0.){
+   vec3 sp=vec3(.004,.006,.012); float a=fbm(v*2.2+3.),b=fbm(v*3.7+11.); float mw=exp(-pow(dot(v,normalize(vec3(.35,.8,-.25)))*2.6,2.));
+   vec3 wv=v*3.4+vec3(a,b,a-b)*2.2; float fil=pow(1.-abs(fbm(wv)*2.-1.),7.), dust=smoothstep(.42,.72,fbm(v*5.5+vec3(b*2.,9.,a)));
+   sp+=vec3(.34,.08,.05)*pow(a,3.)*1.5*mw+vec3(.02,.17,.2)*pow(b,3.)*1.3*(1.-mw*.5)+vec3(.28,.2,.15)*pow(fbm(v*6.),2.5)*mw*.7;
+   sp+=mix(vec3(.62,.2,.09),vec3(.08,.42,.46),smoothstep(.42,.58,a))*fil*(.03+.12*b*b)*(.35+mw);
+   sp*=1.-.6*dust*mw; sp+=vec3(.75,.8,.9)*stars(v,330.,.978)*(.35+.9*mw)*uSpace;
+   sp+=uSunCol*(pow(sd,2500.)*40.+pow(sd,260.)*1.6+pow(sd,14.)*.14);
+   c=mix(c,sp,uSpace);
+ }
+ if(vis>0.){
+   float st=stars(v,170.,.985)*1.6+stars(v,90.,.988)*2.6;
+   if(st>0.) c+=mix(vec3(1.,.78,.6),vec3(.7,.85,1.),h(floor(v*90.)+5.))*st*vis;
+ }
+ if(oc>0.) c=mix(c,mix(uHor,uTop,.3)*(.5+.5*cl),oc*.93);
  // ringed moon
  vec3 mn=normalize(vec3(-.55,.42,-.72)),mx=normalize(cross(vec3(.3,1.,.2),mn)),my=cross(mn,mx); vec2 q=vec2(dot(v,mx),dot(v,my))/.085; float front=step(0.,dot(v,mn)); float rr=length(q);
- float disc=smoothstep(1.,.97,rr)*front; vec3 nn=vec3(q,sqrt(max(0.,1.-rr*rr))); float ml=clamp(dot(nn,normalize(vec3(dot(uSun,mx),dot(uSun,my),dot(uSun,mn)+.35))),0.,1.);
- vec3 mc=mix(vec3(.85,.66,.5),vec3(.6,.42,.36),fbm(vec3(q*vec2(.8,4.),1.)))*(ml*1.1+.03);
+ float disc=smoothstep(1.,.97,rr)*front;
+ float mv=(1.-.95*oc)*mix(.35+.6*uNight,1.,uSpace)*smoothstep(-.02,.1,v.y+uSpace);
+ if(disc*mv>0.){
+   vec3 nn=vec3(q,sqrt(max(0.,1.-rr*rr))); float ml=clamp(dot(nn,normalize(vec3(dot(uSun,mx),dot(uSun,my),dot(uSun,mn)+.35))),0.,1.);
+   vec3 mc=mix(vec3(.85,.66,.5),vec3(.6,.42,.36),fbm(vec3(q*vec2(.8,4.),1.)))*(ml*1.1+.03);
+   c=mix(c,mc,disc*mv);
+ }
  vec2 rq=vec2(q.x,q.y*3.6+q.x*.5);float rl=length(rq);float ring=smoothstep(1.35,1.4,rl)*smoothstep(2.15,2.1,rl)*(.55+.45*sin(rl*34.))*front; ring*=1.-disc*step(0.,q.y+q.x*.14);
- float mv=(1.-.95*oc)*mix(.35+.6*uNight,1.,uSpace)*smoothstep(-.02,.1,v.y+uSpace); c=mix(c,mc,disc*mv); c+=vec3(.8,.62,.48)*ring*.5*mv;
+ c+=vec3(.8,.62,.48)*ring*.5*mv;
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
