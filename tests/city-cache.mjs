@@ -127,14 +127,18 @@ const expectedShadow=()=>{
   return Float32Array.from(out);
 };
 let proxy;
-for(let i=0;i<5;i++){
+for(let i=0;i<7;i++){
   animatePerson(named,{talk:i%2===0,stagger:i>2},1/30);
+  if(i>=5)originals[0].visible=i===6; // dynamic visibility must preserve exact active triangles
   const expected=expectedShadow();syncRigShadow(named);
   const found=named.children.find(o=>o.name==='namedRigShadow');
   assert.ok(found?.castShadow && !found.material.colorWrite && !found.material.depthWrite);
   if(proxy)assert.equal(found,proxy,'same bounded proxy across animation frames');proxy=found;
   assert.equal(proxy.geometry.drawRange.count,expected.length/3);
-  assert.deepEqual(proxy.geometry.attributes.position.array.slice(0,expected.length),expected);
+  const indices=proxy.geometry.index.array,positions=proxy.geometry.attributes.position.array,expanded=new Float32Array(expected.length);
+  for(let k=0;k<expected.length/3;k++)expanded.set(positions.subarray(indices[k]*3,indices[k]*3+3),k*3);
+  assert.deepEqual(expanded,expected,'indexed shadow retains every original triangle in its exact order');
+  assert.ok(indices.byteLength+positions.byteLength<originals.reduce((n,m)=>n+m.geometry.attributes.position.array.byteLength,0),'compact indexed storage is smaller than all expanded source triangles');
   assert.ok(originals.every((m,k)=>m.geometry===colors[k]&&!m.castShadow));
 }
 const { sweepGpu }=await import('../js/gpu.js');

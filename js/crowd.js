@@ -95,7 +95,7 @@ function put(m, i, x, y, z, yaw, pitch, h, col) { // yaw then pitch about local 
   const e = m.instanceMatrix.array, o = i * 16, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), s = Math.sin(pitch);
   e[o] = cy * h; e[o + 1] = 0; e[o + 2] = -sy * h; e[o + 3] = 0; e[o + 4] = sy * s * h; e[o + 5] = cp * h; e[o + 6] = cy * s * h; e[o + 7] = 0; e[o + 8] = sy * cp * h; e[o + 9] = -s * h; e[o + 10] = cy * cp * h; e[o + 11] = 0; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; m.setColorAt(i, c.set(col));
 }
-export let active = null; const near = [], fwd = V3();
+export let active = null; const near = [], fwd = V3(), instanceCounts = { torso:0,robe:0,arm:0,leg:0 };
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
   for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = q.contains?.(p) ? 0 : Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
@@ -105,7 +105,7 @@ export function updateCrowd(p, dt) {
     plan=routinePlan(pl,linkNodes);
     pl.people.forEach((a,i)=>seedCivilianRoutine(plan,a,i));
   }
-  const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = { torso: 0, robe: 0, arm: 0, leg: 0 }; for (const s of SP) n[s] = 0;
+  const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = instanceCounts; n.torso=n.robe=n.arm=n.leg=0; for (const s of SP) n[s] = 0;
   root.visible = !!pl; near.length = 0;
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
   if(plan)prepareCrowdSpacing(plan,pl.people);
@@ -167,7 +167,7 @@ export function updateCrowd(p, dt) {
     fx = a.x; fy = a.y - gone; fz = a.z;
     put(M.torso, n.torso++, a.x, hip, a.z, a.yaw, lean, h, a.sp === 'automaton' ? a.sk : a.co); if (a.robe) put(M.robe, n.robe++, a.x, hip, a.z, a.yaw, 0, h, a.co);
     const top = .62 * h, hx = a.x + sy * Math.sin(lean) * top, hz = a.z + cy * Math.sin(lean) * top, hy = hip + top * Math.cos(lean); put(M[a.sp], n[a.sp]++, hx, hy, hz, a.yaw + (a.talk > 0 ? 0 : Math.sin(G.time * .5 + a.ph * .01 + a.ox * 7) * .35 * (v ? .3 : 1)), 0, h, a.sk);
-    const sh = hip + .54 * h; for (const k of [-1, 1]) { const ax = k * .235 * h, lx = k * .1 * h; put(M.arm, n.arm++, a.x + cy * ax + sy * .02, sh, a.z - sy * ax, a.yaw, panic ? -2.6 + Math.sin(a.ph * 2 + k) * .35 : k * s * .8 + (a.talk > 0 && k > 0 ? -.7 + Math.sin(G.time * 5) * .25 : 0), h, a.sp === 'automaton' ? a.sk : a.co); put(M.leg, n.leg++, a.x + cy * lx, hip, a.z - sy * lx, a.yaw, -k * s, h, a.lg); }
+    const sh = hip + .54 * h; for (let k=-1;k<=1;k+=2) { const ax = k * .235 * h, lx = k * .1 * h; put(M.arm, n.arm++, a.x + cy * ax + sy * .02, sh, a.z - sy * ax, a.yaw, panic ? -2.6 + Math.sin(a.ph * 2 + k) * .35 : k * s * .8 + (a.talk > 0 && k > 0 ? -.7 + Math.sin(G.time * 5) * .25 : 0), h, a.sp === 'automaton' ? a.sk : a.co); put(M.leg, n.leg++, a.x + cy * lx, hip, a.z - sy * lx, a.yaw, -k * s, h, a.lg); }
   }
   tip = 0;
   for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
@@ -186,6 +186,7 @@ export function updateCrowd(p, dt) {
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
 export function prepareHaldenShadows() {
+  if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];
     if(q.haldenShadowBatch&&q.group.visible&&q.zone===G.zone)syncRigShadow(q.group);
