@@ -1,4 +1,4 @@
-name: Wildlife milestone 1 exact software browser evidence
+name: Wildlife milestone 1 matched revised and baseline evidence
 on:
   pull_request:
     branches: [feature/wildlife-ecosystems]
@@ -13,34 +13,85 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, phone]
+        include:
+          - profile: desktop
+            role: candidate
+            sha: 'ba466a8b1881c9bfc7b00a59f06626324a216f79'
+          - profile: phone
+            role: candidate
+            sha: 'ba466a8b1881c9bfc7b00a59f06626324a216f79'
+          - profile: phone
+            role: baseline
+            sha: 'dce04bd877d7e2b75e2b745946448f6b571e2c8a'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '4598fcbaaa25e67a712df4662f5bc7a1bd6bdb02'
+          ref: ${{ matrix.sha }}
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Check exact source
-        run: test "$(git rev-parse HEAD)" = '4598fcbaaa25e67a712df4662f5bc7a1bd6bdb02'
+        env:
+          EXPECTED: ${{ matrix.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
       - name: Install pinned browser runner
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Native wildlife interaction, traversal, persistence and strict rendering
+      - name: Original strict candidate interaction, rendering and persistence
+        if: matrix.role == 'candidate'
         env:
           PROFILE: ${{ matrix.profile }}
         run: |
           set -o pipefail
           mkdir -p tests/shots
           node tests/planetary-wildlife-browser.cjs "$PROFILE" 2>&1 | tee tests/shots/wildlife.log
+      - name: Matched source-before-wildlife phone native scenes, strict original limits and heap diagnostics
+        if: matrix.role == 'baseline'
+        run: |
+          set -o pipefail
+          mkdir -p tests/shots
+          cat > tests/wildlife-baseline-diagnostic.cjs <<'EOF'
+          const path=require('node:path'), {run}=require('./lib.cjs');
+          const rows=[
+           ['saltback','kharuun','ashwater',[-109,-1.4327368877246411,-90],[-134,-.601059108960037,-90],[-145,-.8,-90]],
+           ['sedgecrest','kharuun','aureate-terrace',[1825.3082700945163,10.4,557.0232515925807],[1800.7886380844354,10.4,552.1459935421774],[1790,11.7,550]],
+           ['veilgrazer','habes','silverfall',[296.2596631704063,0,-332.2233964348568],[273.16267485762415,0,-341.790482243984],[263,1.7,-346]],
+           ['ribbonkite','habes','tessivar-quay',[511,1.511449001133491,385],[486,.3365375115645148,385],[475,5.8,385]],
+           ['glasswake','elyndra','shattered-coast',[680,7.766681880250608,-631],[680,3.911842789735939,-642],[680,.6,-678]],
+           ['cinderfunnel','elyndra','silent-basin',[-708,18,660],[-733,18,660],[-744,19,660]],
+           ['slatehopper','chandra','chandra-orchard',[-456.2233964348568,6.720400648291051,-26.74033682959368],[-465.790482243984,13.288262796112573,-49.837325142375846],[-470,16.6,-60]],
+           ['ambergait','chandra','chandra-orchard',[-334,11.912487129293398,-200],[-359,15.956854999214583,-200],[-370,19.7,-200]]
+          ];
+          run(async p=>{
+           await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+           const cdp=await p.context().newCDPSession(p),heap=async label=>{const v=await cdp.send('Runtime.getHeapUsage');console.log('HEAP-DIAGNOSTIC',label,JSON.stringify(v));};
+           await heap('before-any-world');
+           for(const [id,zone,recovery,start,goal,at] of rows){
+             await p.evaluate(({zone,recovery,start,goal})=>{VB.spawnAt(recovery,zone);VB.P.body.p.set(start[0],start[1]+.05,start[2]);VB.P.body.v.set(0,0,0);VB.P.pos.copy(VB.P.body.p).y+=1.1;VB.P.camYaw=Math.atan2(start[0]-goal[0],start[2]-goal[2]);VB.P.camPitch=0;},{zone,recovery,start,goal});await p.settleScene();await p.sim(.2,1/30);await heap(id+'-native-baseline');
+             const movement=await p.evaluate(async goal=>{const P=VB.P,pilot=await PILOT,V=P.pos.constructor,at=new V(...goal);return pilot.walk(()=>at,()=>Math.hypot(P.pos.x-at.x,P.pos.z-at.z)<2,45);},goal);
+             p.ok(movement,id+' matched baseline ordinary approach');
+             if(id==='saltback'){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-28}]});await p.sim(.35);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+             await p.sim(.6);
+             await p.evaluate(at=>{for(let i=0;i<5;i++){B.face(...at,.65);B.sim(.1);}},at);
+             await p.shot('fauna-baseline-phone-'+id);
+             const s=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
+             const lim={draws:210,ktris:1460,geometries:550,textures:85,heapMB:260};
+             p.ok(Object.keys(lim).every(k=>s[k]!=null&&s[k]<=lim[k]),id+' unchanged strict matched baseline scene '+JSON.stringify(s));await heap(id+'-view');
+             await p.sim(5.9,1/30);await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await p.sim(.2,1/30);await heap(id+'-departed');
+           }
+           await cdp.detach();
+          },{w:844,h:390,touch:true,tap:true}).catch(e=>{console.error(e);process.exit(1);});
+          
+          EOF
+          node tests/wildlife-baseline-diagnostic.cjs 2>&1 | tee tests/shots/baseline.log
       - name: Preserve actual screenshots and verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: wildlife-${{ matrix.profile }}
+          name: wildlife-${{ matrix.role }}-${{ matrix.profile }}
           path: tests/shots/
           if-no-files-found: error
           retention-days: 7

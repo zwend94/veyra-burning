@@ -12,6 +12,9 @@ run(async p=>{
  const worlds={saltback:'ashwater',sedgecrest:'aureate-terrace',veilgrazer:'silverfall',ribbonkite:'tessivar-quay',glasswake:'shattered-coast',cinderfunnel:'silent-basin',slatehopper:'chandra-orchard',ambergait:'chandra-orchard'};
  const status=()=>p.evaluate(()=>import('/js/planetary-wildlife.js').then(m=>m.planetaryWildlifeStatus()));
  const score=()=>p.evaluate(async()=>{const J=await import('/js/journal.js');return {observed:J.journalState().codex.filter(x=>x.startsWith('fauna-')),xp:VB.G.rpg.stats['xp.wildlife']||0,count:J.journalState().stats.wildlifeObservations||0};});
+ const cdp=await p.context().newCDPSession(p);
+ const heap=async label=>{const m=await cdp.send('Runtime.getHeapUsage');console.log('HEAP-DIAGNOSTIC',label,JSON.stringify(m));};
+ await heap('before-any-world');
  const prior=await score();
  for(const s of species){
   const staged=await p.evaluate(async({s,recovery})=>{
@@ -37,8 +40,10 @@ run(async p=>{
   },{s,recovery:worlds[s.id]});
   p.ok(!staged.error,s.id+' native continuous dry corridor '+JSON.stringify(staged));assert.ok(!staged.error);
   await p.settleScene();await settle();
-  await p.waitForFunction(async id=>{const w=await import('/js/planetary-wildlife.js'),r=w.planetaryWildlifeStatus();return r.active===id&&r.animals.some(e=>e.loaded);},s.id,{timeout:18000,polling:200});
-  let before=await status();p.ok(before.leaseCount>0&&before.leaseCount<= (phone?2:3)&&before.animals.every(e=>e.draws<=8),s.id+' actual bounded native GLB leases '+JSON.stringify(before));
+  // Await actual lease settlement via ordinary async polling. An async
+  // page predicate may itself be truthy before its returned Promise settles.
+  let before;for(let tries=0;tries<90;tries++){before=await status();if(before.active===s.id&&before.animals.length&&before.animals.every(e=>e.loaded))break;await wait(200);}
+  await heap(s.id+'-native-leased');p.ok(before.active===s.id&&before.animals.length>0&&before.animals.every(e=>e.loaded)&&before.leaseCount===before.animals.length&&before.leaseCount<= (phone?2:3)&&before.animals.every(e=>e.draws<=8),s.id+' actual bounded native GLB leases '+JSON.stringify(before));
   const move=await p.evaluate(async goal=>{
    const pilot=await PILOT,V=VB.P.pos.constructor,start=VB.P.pos.clone(),dest=new V(...goal),done=()=>Math.hypot(VB.P.pos.x-dest.x,VB.P.pos.z-dest.z)<2.0;
    const success=await pilot.walk(()=>dest,done,45);return {success,distance:Math.hypot(VB.P.pos.x-start.x,VB.P.pos.z-start.z),pos:VB.P.pos.toArray()};
@@ -62,6 +67,7 @@ run(async p=>{
   const resources=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>resources[k]!=null&&resources[k]<=lim[k]),s.id+' unchanged strict scene ceilings '+JSON.stringify(resources));
+  await heap(s.id+'-view');
   const pre=await score();p.ok(!pre.observed.includes('fauna-'+s.id),'no reward without deliberate observation');
   if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');
   await p.sim(2.9,1/30);await wait(100);
@@ -69,7 +75,9 @@ run(async p=>{
   await p.sim(3);p.ok((await score()).xp===earned.xp,'no duplicate proximity reward');
   await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await settle();const gone=await status();
   p.ok(gone.active===null&&gone.leaseCount===0&&gone.loaded===gone.releases&&gone.handle===null,'all habitat leases and prompt removed on world departure '+JSON.stringify(gone));
+  await heap(s.id+'-departed');
  }
+ await cdp.detach();
  const entire=await score();p.ok(entire.observed.length===prior.observed.length+8&&entire.count===prior.count+8,'all eight native observations, no new city creatures');
  // Inspect actual written slot then use actual normal Continue reload, not a
  // constructed upgrade sample. Every native discovery must survive.

@@ -23,14 +23,15 @@ function drop(a){
  for(const e of a.animals){
   e.mixer?.stopAllAction();if(e.mixer&&e.lease)e.mixer.uncacheRoot(e.lease.scene);
   if(e.lease){e.lease.release();e.lease=null;leaseCount--;releases++;}
-  e.group.removeFromParent();
+  e.mixer=e.action=null;e.group.removeFromParent();e.group.clear();
  }
- a.group.removeFromParent();
+ a.group.removeFromParent();a.group.clear();a.animals.length=0;
 }
 export function clearPlanetaryWildlife(){drop(active);active=null;check=0;scan=null;}
 function allowed(s,terrain,x,z){
  if(!withinHabitat(s,x,z,terrain))return null;
- const y=habitatY(s,terrain,x,z),[r,h]=s.body.map(v=>v*s.scale);
+ const y=habitatY(s,terrain,x,z),r=s.body[0]*s.scale,h=s.body[1]*s.scale;
+ if(s.locomotion==='swim'&&Math.max(terrain(x+r*.68,z),terrain(x-r*.68,z),terrain(x,z+r*.68),terrain(x,z-r*.68))>-1)return null;
  // Obstruction tests use the same live planetary boxes as the player.
  const cy=y+(isAir(s)?0:h*.5);
  if(solid(x,cy,z,r,h*.49).length)return null;
@@ -52,7 +53,7 @@ function clip(e,name){
  e.action=next;e.clip=name;
 }
 function create(s,terrain){
- const a={s,terrain,group:new THREE.Group(),animals:[],dead:false,handle:null,elapsed:0,sound:8,speciesId:'fauna-'+s.id};
+ const a={s,terrain,group:new THREE.Group(),animals:[],dead:false,handle:null,elapsed:0,look:0,visible:null,sound:8,speciesId:'fauna-'+s.id};
  a.group.name='native wildlife:'+s.id;roots[s.zone]?.add(a.group);
  // Native foliage, structures and local NPCs retain first claim on the frame.
  // Only one small encounter is active, with at most two mobile / three desktop.
@@ -80,7 +81,7 @@ function move(a,e,dt,p,vel){
  if(isAir(s)){
   let angle=e.phase+e.clock*(s.locomotion==='fly'?.15:.095),R=s.radius*(s.locomotion==='fly'?.63:.48);
   const x=s.center[0]+Math.cos(angle)*R,z=s.center[1]+Math.sin(angle)*R;
-  yaw=Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace*(e.behavior==='flee'?1.5:1);
+  yaw=e.behavior==='flee'?Math.atan2(e.p.x-p.x,e.p.z-p.z):Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace*(e.behavior==='flee'?1.5:1);
  }else if(e.behavior==='flee'||e.behavior==='warn'){
   yaw=Math.atan2(e.p.x-p.x,e.p.z-p.z);speed=e.behavior==='flee'?s.pace*2.3:prev==='warn'?.4:.15;
  }else if(e.behavior==='wander'){
@@ -91,6 +92,8 @@ function move(a,e,dt,p,vel){
  if(speed){
   const home=distance(e.p.x,e.p.z,...s.center);
   if(home>s.radius*.82)yaw=Math.atan2(s.center[0]-e.p.x,s.center[1]-e.p.z);
+  let sx=0,sz=0;for(const other of a.animals){if(other===e)continue;const dx=e.p.x-other.p.x,dz=e.p.z-other.p.z,l=Math.hypot(dx,dz);if(l<2.6&&l>.03){sx+=dx/l*(2.6-l);sz+=dz/l*(2.6-l);}}
+  if(Math.abs(sx)+Math.abs(sz)>.01&&home<s.radius*.82)yaw=Math.atan2(Math.sin(yaw)+sx,Math.cos(yaw)+sz);
   e.yaw+=clamp(angDelta(e.yaw,yaw),-dt*2.1,dt*2.1);
   const x=e.p.x+Math.sin(e.yaw)*speed*dt,z=e.p.z+Math.cos(e.yaw)*speed*dt,y=allowed(s,terrain,x,z);
   if(y!==null&&(isAir(s)||Math.abs(y-e.p.y)<.6)){
@@ -102,7 +105,7 @@ function move(a,e,dt,p,vel){
  // rig bobs, so locomotion never accumulates vertical drift.
  e.group.position.copy(e.p);e.group.rotation.y=e.yaw;
  if(s.locomotion==='fly'){e.group.position.y+=Math.sin(e.clock*1.6)*.42;e.group.rotation.z=Math.sin(e.clock*.7)*.14;}
- else if(s.locomotion==='swim'){e.group.position.y+=.11+.14*Math.sin(e.clock*.95);e.group.rotation.z=Math.sin(e.clock*.9)*.18;}
+ else if(s.locomotion==='swim'){e.group.position.y+=.18+.18*Math.sin(e.clock*.95);e.group.rotation.z=Math.sin(e.clock*.9)*.18;}
  else if(s.locomotion==='hop'&&speed){e.group.position.y+=Math.max(0,Math.sin(e.clock*6))*.38;}
  else if(speed)e.group.position.y+=Math.abs(Math.sin(e.clock*speed*4))*.075;
  if(e.mixer){
@@ -135,8 +138,13 @@ function beginObservation(a){
 }
 function observe(a,p,dt,speed){
  const foot=G.mode==='foot'&&!G.safe&&G.player.alive&&!G.crossing;
- const nearbyService=G.handles.some(h=>h!==a.handle&&h.zone===G.zone&&h.pos.distanceTo(p)<4.5);
- const e=foot&&!nearbyService&&!unlocked(a.speciesId)?visibleTarget(a,p,scan?.a===a?scan.e:null):null;
+ a.look-=dt;
+ if(a.look<=0||scan?.a===a){
+  a.look=.12;
+  const nearbyService=G.handles.some(h=>h!==a.handle&&h.zone===G.zone&&h.pos.distanceTo(p)<4.5);
+  a.visible=foot&&!nearbyService&&!unlocked(a.speciesId)?visibleTarget(a,p,scan?.a===a?scan.e:null):null;
+ }
+ const e=foot&&!unlocked(a.speciesId)?a.visible:null;
  if(e&&!a.handle){
   // The prompt is only registered once we have range and unobstructed view.
   // Bind to observer feet in the native interaction service (including touch).
@@ -146,7 +154,7 @@ function observe(a,p,dt,speed){
  if(!scan||scan.a!==a)return;
  if(!foot||!e||scan.e!==e||speed>.48){scan=null;return;}
  scan.elapsed+=dt;if(scan.elapsed<OBSERVE_SECONDS)return;
- scan=null;
+ scan=null;a.visible=null;
  if(unlock(a.speciesId)){
   const earned=addXp(a.s.xp,'wildlife').gained;
   bump('wildlifeObservations');note('Field observation: '+a.s.name+' at '+a.s.habitat+'.');
@@ -155,8 +163,8 @@ function observe(a,p,dt,speed){
  clearHandle(a);
 }
 export function updatePlanetaryWildlife(dt){
- const zone=G.zone,player=G.player,surface=surfaceFor(zone);
- if(!player||!surface||!byZone(zone).length||G.mode==='title'||G.mode==='auto'||G.crossing){
+ const zone=G.zone,player=G.player,surface=surfaceFor(zone),species=byZone(zone);
+ if(!player||!surface||!species.length||G.mode==='title'||G.mode==='auto'||G.crossing){
   if(active)clearPlanetaryWildlife();return;
  }
  const p=player.pos,alt=p.y-surface.terrain(p.x,p.z);
@@ -164,7 +172,7 @@ export function updatePlanetaryWildlife(dt){
  check-=dt;
  if(check<=0&&!active&&alt<43){
   check=.38;
-  const s=byZone(zone).filter(s=>distance(p.x,p.z,...s.center)<ACTIVATE).sort((a,b)=>distance(p.x,p.z,...a.center)-distance(p.x,p.z,...b.center))[0];
+  const s=species.filter(s=>distance(p.x,p.z,...s.center)<ACTIVATE).sort((a,b)=>distance(p.x,p.z,...a.center)-distance(p.x,p.z,...b.center))[0];
   if(s)active=create(s,surface.terrain);
  }
  if(!active)return;
