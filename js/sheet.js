@@ -74,12 +74,15 @@ export function openSheet({ title, tabs = {}, tab = Object.keys(tabs)[0], show, 
   for (const k of bar ? names : []) button(bar, tabs[k], 'btn seg', 'tab-' + k, () => go(k));
   const turn = d => { if (!bar) return; const t = names[(names.indexOf(sh.tab) + d + names.length) % names.length]; go(t); find('tab-' + t).focus(); };
 
-  const focusables = () => [...box.querySelectorAll('button:not([disabled])')].filter(e => e.offsetParent !== null);
+  const focusables = () => [...box.querySelectorAll('button:not([disabled]), input[data-sheet-search]:not([disabled])')].filter(e => e.offsetParent !== null);
   const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };
   const press = () => { const a = document.activeElement; if (a && box.contains(a)) a.click(); else move(1); };
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopPropagation();
+    // An explicitly opted-in search retains native editing, IME and caret
+    // behavior. Tab/Escape still use the sheet's focus cycle and close.
+    if (document.activeElement?.matches('input[data-sheet-search]') && (e.isComposing || !['Tab','Escape'].includes(e.code))) return;
     if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyQ$|KeyE$)/.test(e.code)) return;
     e.preventDefault();
     if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;
