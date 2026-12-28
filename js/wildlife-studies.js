@@ -6,7 +6,7 @@ const records = [
  ['elyndra','shattered-coast','Reef and basalt survey','The coastal research network needs observations of reef feeders and warm-basalt detritivores without disturbing either habitat.',[['Follow the feeder into the reef and disturb the basalt crust.',false],['Observe from dry shore and sheltered mineral terraces.',true]],90,[[680,-642],[-733,660]]],
  ['chandra','chandra-orchard','Woodland renewal survey','The orchard researchers are tracing the small recyclers and browsing animals of the Western Fold. No supernatural explanation is assumed.',[['Retain leaf mould and woodland cover for both species.',true],['Clear the woodland floor of leaf mould and remove all cover.',false]],75,[[-466,-50],[-359,-200]]],
 ];
-export const FIELD_STUDIES = Object.freeze(Object.fromEntries(records.map(([zone,place,title,brief,answers,credits,approaches]) => [zone,Object.freeze({zone,place,title,brief,answers,credits,approaches,accepted:'field-survey-'+zone,reward:'field-survey-reward-'+zone,species:byZone(zone)})])));
+export const FIELD_STUDIES = Object.freeze(Object.fromEntries(records.map(([zone,place,title,brief,answers,credits,approaches]) => [zone,Object.freeze({zone,place,title,brief,answers,credits,approaches,accepted:'field-survey-'+zone,reward:'field-survey-reward-'+zone,species:Object.freeze(byZone(zone).slice(0,2))})])));
 export function studyStatus(study, has, received) {
  const observed=study.species.filter(s=>has('fauna-'+s.id));
  return {accepted:has(study.accepted),observed,claimed:received(study.reward),ready:observed.length===study.species.length};

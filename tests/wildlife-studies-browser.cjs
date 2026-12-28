@@ -17,6 +17,15 @@ require('./lib.cjs').run(async p=>{
   const r=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>r[k]!=null&&r[k]<=lim[k]),d.zone+' unchanged strict board scene limits '+JSON.stringify(r));
+  const baseline=await p.evaluate(async()=>{const w=(await import('/js/work-boards.js')).fieldStudyBoard(),visible=w.group.visible,root=(await import('/js/world.js')).roots[VB.G.zone],draws=new Map(),restore=[];
+   // Diagnostic only at the exact already-tested camera: count actual renderer
+   // submissions by existing zone group, never change the official verdict.
+   if(VB.G.zone==='kharuun')root.traverse(o=>{if(!o.isMesh)return;let top=o;while(top.parent&&top.parent!==root)top=top.parent;
+    const k=root.children.indexOf(top),old=o.onBeforeRender;restore.push([o,old]);o.onBeforeRender=function(...args){draws.set(k,(draws.get(k)||0)+1);return old.apply(this,args);};});
+   let n;try{w.group.visible=false;VB.draw();n=VB.renderer.info.render.calls;}finally{w.group.visible=visible;for(const [o,f] of restore)o.onBeforeRender=f;VB.draw();}
+   return {withoutBoard:n,groups:[...draws].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([i,c])=>{const o=root.children[i];return{i,c,name:o?.name,type:o?.type,position:o?.position.toArray()};})};
+  });
+  console.log('BOARD-DRAW-ATTRIBUTION',d.zone,'matched full',r.draws,JSON.stringify(baseline));
   await use();p.ok(await p.locator('.sheeted').count()===1,d.zone+' ordinary input opens field ledger');
   assert.ok(await p.locator('.sheeted').count());
  };

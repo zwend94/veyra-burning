@@ -15,7 +15,7 @@ import { addXp } from './rpg.js';
 import { dayKey } from './contracts.js';
 import * as W from './local-work.js';
 
-for (const d of Object.values(FIELD_STUDIES)) CODEX[d.accepted] = {id:d.accepted,cat:"creatures",title:d.title,text:d.brief};
+for (const d of Object.values(FIELD_STUDIES)) CODEX[d.accepted] = {id:d.accepted,cat:"places",title:d.title,text:d.brief};
 const PLACES = [
   ...W.STOPS.map(id => ({ kind: 'stop', id, zone: 'city', place: id })),
   { kind: 'pump', id: 'ashwater', zone: 'kharuun', place: 'ashwater' }, { kind: 'pump', id: 'wells', zone: 'kharuun', place: 'wells' },
@@ -110,6 +110,7 @@ function tickRound(dt) {
 export function workMarkers() {
   if (round) { const s = stopOf(round.left[0]); return s ? [{ pos: s.pos, label: `${named(s.id)}${round.hits ? ` ${clockText(round.t)}` : ''}`, kind: 'job' }] : []; }
   if (G.zone === 'kharuun' && W.load() > 0) return sites.filter(s => s.kind === 'tank' && W.tank(s.id) < 45).map(s => ({ pos: s.pos, label: `${town(s.id)}, ${W.tankWord(W.tank(s.id))}`, kind: 'job' }));
+  if(fieldBoard?.zone===G.zone){const d=FIELD_STUDIES[G.zone],st=statusOf(d);if(!st.claimed&&(!st.accepted||st.ready))return [{pos:fieldBoard.pos,label:st.accepted?'Report field survey':'Field survey',kind:'job'}];}
   return [];
 }
 
