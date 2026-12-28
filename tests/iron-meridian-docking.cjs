@@ -1,0 +1,38 @@
+// Localized later-campaign acceptance starts at the preceding legitimate
+// checkpoint. Every action from departing Zenith to disembarking, including
+// all four targets and the dock command, uses normal DOM inputs.
+const path=require('node:path'), touch=process.argv.includes('touch');
+require('./lib.cjs').run(async p=>{
+  if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+  await p.evaluate(()=>{
+    const {G}=VB; G.story=6; G.joined=true;
+    G.flags={flown:1,hush:1,blade:1,hushQ:1,act1:{route:1,awake:1,firstPush:1,bladeCut:1,bladeGuard:1,commonFrame:1,bladeTone:'amber',mentor:'listen',hunter:1,sanctuaryPush:1,sanctuaryPull:1,sanctuary:'shared',evidence:'witnesses'}};
+    VB.spawnAt('zenith');VB.missions.start();
+    const orig=VB.P.hit;window.DOCK_TRACE=[];VB.P.hit=(damage,own,dir)=>{
+      const state=()=>({alive:VB.P.alive,mode:G.mode,health:VB.P.hp,hull:G.veh?.hull,shield:G.veh?.shield,pos:VB.P.pos.toArray(),body:VB.P.body.p.toArray(),r:VB.P.r,obj:B.obj(),prompt:B.prompt()});
+      const before=state();orig(damage,own,dir);const after=state();if(before.alive&&(!after.alive||before.health!==after.health||before.hull!==after.hull||before.shield!==after.shield)){DOCK_TRACE.push({damage,source:own?.type||'environment',before,after});if(DOCK_TRACE.length>50)DOCK_TRACE.shift();}
+    };
+  });
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  const state=()=>p.evaluate(()=>({alive:VB.P.alive,mode:VB.G.mode,zone:VB.G.zone,at:VB.G.api.dockedAt(),obj:B.obj(),prompt:B.prompt(),pos:VB.P.pos.toArray(),feet:VB.P.body.p.toArray(),r:VB.P.r,hp:VB.P.hp,hull:VB.G.veh?.hull,shield:VB.G.veh?.shield,gens:VB.caps.meridian.subs.filter(e=>e.type==='gen').map(e=>({alive:e.alive,hull:e.hull})),gensDead:VB.G.flags.gensDead,last:VB.G.last,step:VB.missions.step(),death:VB.G.rpg?.stats?.deaths}));
+  const run=await p.evaluate(async()=>{const pilot=await PILOT;pilot.T.careful=true;return pilot.play(7,240000,1600,()=>!VB.P.alive||(/Dock at Iron Meridian/i.test(B.prompt())&&VB.G.flags.gensDead));});
+  console.log('APPROACH',JSON.stringify(run),JSON.stringify(await state()));
+  const s=await state();if(!s.alive||!s.gensDead||s.gens.length!==4||s.gens.some(g=>g.alive)||!/Dock at Iron Meridian/i.test(s.prompt)){console.log('DAMAGE',JSON.stringify(await p.evaluate(()=>DOCK_TRACE)));throw Error('ordinary route failed before dock action');}
+  await p.shot('meridian-before-dock-'+(touch?'phone':'desktop'));
+  await p.evaluate(()=>{B.tap('KeyE');VB.step(1/60);});console.log('ACTION',JSON.stringify(await state()));
+  for(let i=0;i<40;i++){
+    await p.sim(.25);const s=await state();if(i%4===0||!s.alive)console.log('DOCK',JSON.stringify(s));
+    if(!s.alive)break;
+    if(s.mode==='foot'){await p.sim(.25);break;}
+  }
+  const end=await state();console.log('ARRIVAL',JSON.stringify(end),'DAMAGE',JSON.stringify(await p.evaluate(()=>DOCK_TRACE)));
+  p.ok(end.alive&&end.mode==='foot'&&end.at==='meridian'&&/reactor|apprentice|Fen/i.test(end.obj),'all four legitimately defeated; ordinary dock action reaches alive mission continuation');
+  if(!end.alive||end.mode!=='foot'||end.at!=='meridian')throw Error('actual docking recovery defect: '+JSON.stringify(end));
+  await p.shot('meridian-after-dock-'+(touch?'phone':'desktop'));
+  if(touch){const input=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));console.log('TOUCH',JSON.stringify(input));p.ok(input.used.stick&&input.used.act&&!input.blocked.act,'actual mobile controls used for flight and docking');}
+  // Ordinary page reload + Continue restores the exact persistent mission
+  // checkpoint; a safe external recovery berth remains valid if authored.
+  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
+  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
+  const loaded=await state();console.log('CONTINUE',JSON.stringify(loaded));p.ok(loaded.alive&&loaded.gensDead&&loaded.step===end.step,'Continue retains earned generator victory and mission checkpoint');
+},touch?{touch:true,tap:true,w:400,h:860}:{}).catch(e=>{console.error(e);process.exitCode=1;});
