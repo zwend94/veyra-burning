@@ -25,12 +25,28 @@ for(const row of rows.slice(1)){
 }
 const stats=rows.map(r=>list.find(x=>x.id===r.id));
 assert.ok(stats.reduce((n,a)=>n+a.draws,0)<=13&&stats.reduce((n,a)=>n+a.triangles,0)<7500&&stats.reduce((n,a)=>n+a.bytes,0)<224*1024);
-let foot=true,lastChoice=null,handles=[],providers=new Set();
-const encounter=createCinderCrew({getPlace:()=>p,parent:()=>parent,place:opt=>placeAssets({...opt,provide:(z,f)=>{providers.add(f);return()=>providers.delete(f)},acquire:lib.get,manifest:lib.listing}),interact:h=>{const h2={...h,remove(){handles=handles.filter(x=>x!==h2)}};handles.push(h2);return h2;},onFoot:()=>foot,choose:c=>lastChoice=c});
+let foot=true,lastChoice=null,handles=[],providers=new Set(),quality=0;
+const encounter=createCinderCrew({getPlace:()=>p,parent:()=>parent,place:opt=>placeAssets({...opt,provide:(z,f)=>{providers.add(f);return()=>providers.delete(f)},acquire:lib.get,manifest:lib.listing,quality:()=>quality}),interact:h=>{const h2={...h,remove(){handles=handles.filter(x=>x!==h2)}};handles.push(h2);return h2;},onFoot:()=>foot,choose:c=>lastChoice=c});
 encounter.load();encounter.load();assert.equal(handles.length,2);assert.equal(providers.size,1);assert.equal(encounter.mounted.mounted,0);
 const eye=V3(ship.at[0]+7,ship.y+1.5,ship.at[1]);encounter.update(.016,eye);assert.equal(await encounter.mounted.ready,3);
 encounter.update(.033,eye);assert.deepEqual(handles.map(h=>h.zone),['space','space']);
 assert.deepEqual(encounter.mounted.group.children.map(o=>o.userData.placementId).sort(),rows.map(r=>r.id).sort());
+// Check the actual three simultaneously visible native leases, not merely
+// the canonical entries in the registry. Both dialogue actors stay present
+// at every tier, while optional freighter detail shares the original cap.
+const tierStats=[];
+for(const q of [0,1,2,0]){
+ quality=q;encounter.update(.033,eye);assert.equal(await encounter.mounted.ready,3);encounter.update(.033,eye);
+ const mounted=encounter.mounted.group.children;assert.equal(mounted.length,3);assert.ok(mounted.every(o=>o.visible));
+ assert.deepEqual(handles.map(h=>h.zone),['space','space'],'both named interactions remain available');
+ const shipMesh=mounted.find(o=>o.userData.placementId===ship.id),expected=ship.id+(q===0?'':q===1?'-medium':'-high');assert.equal(shipMesh?.userData.assetVariantId,expected);
+ let draws=0,triangles=0;for(const node of mounted)node.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+ const bytes=lib.usage().bytes;
+ assert.ok(draws<=13&&triangles<7500&&bytes<224*1024,'original simultaneous Cinder cap q'+q+' '+JSON.stringify({draws,triangles,bytes}));
+ tierStats.push({draws,triangles,bytes});
+}
+assert.ok(tierStats[0].triangles<tierStats[1].triangles&&tierStats[1].triangles<tierStats[2].triangles);assert.deepEqual(tierStats[0],tierStats[3]);
+console.log('Cinder simultaneous native quality tiers',JSON.stringify({low:tierStats[0],medium:tierStats[1],high:tierStats[2]}));
 for(const [i,h] of handles.entries()){
  h.f();assert.equal(lastChoice.name,CINDER_CREW[i].name);assert.equal(lastChoice.opts.length,3);
  lastChoice.opts[0].f();assert.equal(lastChoice.text,CINDER_CREW[i].topics[0][1]);assert.deepEqual(lastChoice.opts.at(-1),{t:'Leave'});

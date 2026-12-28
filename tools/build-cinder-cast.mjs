@@ -49,40 +49,41 @@ function lantern(tier=0){
  p.box(-1.2,.8,3.36,3.39,-4.18,-4.02,c.copper);
  for(let z=-1.2;z<3.4;z+=1.05)p.box(-1.28,.45,3.36,3.4,z,z+.48,z%2?0x9a9a81:0xaeb09a,{bevel:.03});
  if(tier>0){
-  // Original civilian freighter, same cargo outline and landing cradle.
-  // Durable raised access plates, cargo framework and polished window rim.
+  // Cinder's complete simultaneous freighter-and-two-person vignette must
+  // stay within the original 7,500 triangle / 224 KiB / 13 draw guard.
+  // Keep the original complete hull, not a lower-fidelity proxy or culled
+  // actor; use surface-attached extruded ribs with only their buried faces
+  // omitted. Large readable shapes matter more than microscopic bevels.
   for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
-   for(const z of [z0+.42,z1-.4]){
-    p.box(4.22,4.31,1.61,h-.17,z-.06,z+.06,c.slate,{bevel:.018,bucket:METAL});
-    p.box(4.22,4.33,1.79,1.98,z-.21,z+.21,c.ivory,{bevel:.045});
+   for(const z of [z0+.48,z1-.48]){
+    p.box(4.19,4.335,1.64,h-.22,z-.085,z+.085,c.slate,{bucket:METAL,open:['-x']});
+    p.box(4.21,4.34,1.80,1.98,z-.15,z+.15,c.ivory,{open:['-x']});
    }
-   p.box(2.24,4.13,h-.02,h+.045,z0+.18,z0+.31,c.metal,{bevel:.025,bucket:METAL});
-   p.box(2.24,4.13,h-.02,h+.045,z1-.32,z1-.19,c.metal,{bevel:.025,bucket:METAL});
+   // Broad physical straps over the loaded panel roof; feet intersect the
+   // original sheet, so there is no unnecessary hidden bottom surface.
+   for(const z of [z0+.24,z1-.24])p.box(2.24,4.13,h-.025,h+.045,z-.075,z+.075,c.metal,{bucket:METAL,open:['-y']});
   }
-  for(const z of [-4.2,-2.5,-.8,.9,2.6]){
-   p.box(-1.35,-.72,3.35,3.45,z,z+.42,c.slate,{bevel:.055,bucket:METAL});
-   p.box(-1.24,-.84,3.44,3.48,z+.1,z+.32,c.copper,{bevel:.02});
-  }
-  p.box(-3.95,-2.2,3.05,3.14,-5.66,-5.59,c.metal,{bevel:.025,bucket:METAL});
-  p.box(-3.66,-2.51,3.72,3.81,-5.64,-5.58,c.metal,{bevel:.025,bucket:METAL});
+  for(const z of [-4.2,-.8,2.6])p.box(-1.35,-.72,3.35,3.44,z,z+.36,c.slate,{bucket:METAL,open:['-y']});
+  // Front-facing window perimeter, not a new material or changed canopy.
+  p.box(-3.95,-2.2,3.05,3.13,-5.66,-5.585,c.metal,{bucket:METAL,open:['+z']});
   if(tier>1){
-   // Ribbed loading panels and discrete access handles are physically modeled
-   // relief, not generic decals. Their entire profile stays within the old
-   // collision envelope; no new equipment or vehicle behavior.
+   // High adds genuine repeated frame ribs over both unequal cargo panels.
+   // Their copper foot and silver face remain visually readable at the
+   // same ordinary close view, with the exact existing collision envelope.
    for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
-    for(let z=z0+.45;z<z1-.35;z+=.48){
-     p.box(4.23,4.325,1.62,h-.2,z-.042,z+.042,c.metal,{bevel:.015,bucket:METAL});
-     p.box(4.25,4.33,1.7,1.78,z-.075,z+.075,c.copper,{bevel:.015});
+    for(let z=z0+.85;z<z1-.72;z+=.62){
+     p.box(4.19,4.34,1.63,h-.22,z-.052,z+.052,c.metal,{bucket:METAL,open:['-x']});
+     // Flush-colored fastening face on the physical rib (not a floating
+     // texture plane), two triangles instead of a full hidden bolt cube.
+     p.quad([4.341,1.74,z-.049],[4.341,1.89,z-.049],[4.341,1.89,z+.049],[4.341,1.74,z+.049],c.copper);
     }
-    for(let y=1.77;y<h-.15;y+=.2)p.box(4.25,4.34,y,y+.036,z0+.16,z0+.34,c.slate,{bevel:.011,bucket:METAL});
+    p.box(4.19,4.34,h-.36,h-.30,z0+.32,z1-.32,c.slate,{bucket:METAL,open:['-x']});
    }
-   for(let z=-4.9;z<3.1;z+=.58){
-    p.box(-1.13,.42,3.36,3.405,z,z+.065,c.ivory,{bevel:.015});
-   }
-   for(let i=0;i<6;i++)p.box(-2.2,-1.71,2.35+i*.31,2.41+i*.31,2.2,4.2,c.metal,{bucket:METAL});
-   for(const x of [-3.83,-2.34])for(const y of [3.22,3.65])p.box(x-.03,x+.03,y-.03,y+.03,-5.66,-5.61,c.copper,{bevel:.015});
+   for(const z of [-2.5,.9])p.box(-1.31,-.75,3.35,3.44,z,z+.36,c.copper,{open:['-y']});
+   p.box(-3.66,-2.51,3.72,3.81,-5.64,-5.58,c.metal,{bucket:METAL,open:['+z']});
   }
  }
+
  return w.encode();
 }
 
