@@ -1,3 +1,6 @@
+import { ZENITH_LANDMARKS } from './zenith-furnishings.js';
+import { assetManifest } from './asset-library.js';
+import { EXHIBITS } from './zenith-exhibits.js';
 import { G } from './core.js';
 import { $,button,openSheet } from './sheet.js';
 import { grant } from './commerce.js';
@@ -6,6 +9,7 @@ import { newSandbox,sandboxAction,sandboxView,MEDKIT_PRICE,simulatorMove } from 
 import { newGame, turn, legalMoves, view, play, aiMove } from './cards.js';
 import { mountZenithSim, mountTargetDrill } from './zenith-sim-ui.js';
 import { ZENITH_SHOPS } from './zenith.js';
+import { ZENITH_PAVILIONS } from './zenith-pavilions.js';
 import { HUB_DISTRICTS, HUB_COVERAGE } from './zenith-hub.js';
 const ROW='btn small';
 export function openZenithDirectory(){
@@ -16,10 +20,35 @@ export function openZenithDirectory(){
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
-    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the rear lift bank or express directory for any deck or the public hangar.');}
+    h('Public collections');p(EXHIBITS.length+' published physical exhibits can be inspected beside their marked plinths. No campaign or ability is unlocked by a display.');
+    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the front entrance bank or rear express directory for any deck or the public hangar.');for(const a of [...ZENITH_PAVILIONS,...ZENITH_LANDMARKS].filter(a=>a.deck===d.id))p(a.label);}
   });}sh.start();
 }
 
+// Actual physical exhibit interpretation uses the original registered
+// asset's metadata, not a duplicate 3D canvas or a fabricated lore unlock.
+export function openZenithExhibit(e){
+  if(!EXHIBITS.includes(e))return;
+  let record=null,failed=false;
+  const sh=openSheet({title:e.title,show:draw});if(!sh)return;
+  const body=$('div','body',sh.box);
+  function draw(){
+    sh.redraw(body,()=>{
+      $('h3','',body,'Public collection • scale display');
+      $('p','note',body,'The model on the plinth is a public visual study, not a usable ship, building or campaign location.');
+      if(e.id.startsWith('listener')){
+        $('p','note',body,G.flags.hush?'Review the notes you have earned in your own journal. A model cannot bestow Hush abilities.':'The exhibit is a study of architectural forms. Its purpose and provenance remain unresolved.');
+      }
+      if(record){
+        $('p','note',body,record.creator+' • '+record.license);
+        $('p','note',body,'Original model dimensions: '+(Array.isArray(record.dimensionsM)?record.dimensionsM.map(n=>Number(n).toFixed(2)).join(' × '):'unavailable')+' m; scale on this plinth '+e.scale.toFixed(3)+'.');
+        $('p','note',body,'Registered identifier: '+e.id);
+      }else $('p','note',body,failed?'Asset metadata unavailable; the public display remains accessible.':'Loading collection provenance…');
+    });
+  }
+  sh.start();
+  assetManifest().then(rows=>{record=rows.find(r=>r.id===e.id);failed=!record;if(sh.el.isConnected)draw();}).catch(()=>{failed=true;if(sh.el.isConnected)draw();});
+}
 export function openZenithCoverage(){
   const tabs=Object.fromEntries(HUB_DISTRICTS.map(d=>[d.id,d.name]));
   const sh=openSheet({title:'Zenith gameplay integration index',tabs,show:draw});if(!sh)return;const body=$('div','body',sh.box);
@@ -28,12 +57,12 @@ export function openZenithCoverage(){
   }});}sh.start();
 }
 const prize=(game,win,sandbox)=>settleWin(game,win,sandbox,grant,()=>G.api.save());
-export function openZenithGames(sandbox=false){
+export function openZenithGames(sandbox=false,initial=null){
   let fixture=sandbox?newSandbox():null, garden=fixture?.garden??newGarden(), dials=fixture?.dials??newDials(), cards=null, last='', stopSim=null;
   const tabs=sandbox?{bench:'Fixture bench',garden:'Circuit Garden',dials:'Twin Dials',cards:'Undertow practice',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'}:{garden:'Circuit Garden',dials:'Twin Dials',race:'Lane simulator',flight:'Flight trainer',racing:'Skyway slalom',targets:'Holo-reflex arena'};
   const title=sandbox?'Zenith development bench — local fixture only':'Zenith entertainment lounge';
   let training=fixture||newSandbox();
-  const sh=openSheet({title,tabs,show:render,onClose:()=>{stopSim?.();fixture=null;cards=null;}});
+  const sh=openSheet({title,tabs,tab:initial||undefined,show:render,onClose:()=>{stopSim?.();fixture=null;cards=null;}});
   if(!sh)return;
   const main=$('div','body',sh.box);
   function render(tab){

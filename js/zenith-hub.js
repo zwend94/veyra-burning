@@ -1,14 +1,15 @@
+import { PAVILION_POINTS } from './zenith-pavilions.js';
 import { exhibitGeometry } from './zenith-exhibits.js';
 import { ZENITH_DECK_STYLE } from './zenith-visuals.js';
 // Zenith gameplay hub: point, geometry, lift and coverage data are authored once.
 // No gameplay simulation is copied; every live station invokes an existing API.
 // The five bands are local to the single registered Zenith orbital facility.
 export const HUB_DISTRICTS=Object.freeze([
-  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Maintenance, personal loadout and disposable practice fixtures.'},
-  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Public contracts, affiliations and the galactic journal.'},
-  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Landing concourse, eleven inward-facing merchants and freight lift.'},
-  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Leisure, simulators, private berth and Crown Suite.'},
-  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Public observation gallery and extensible integration desks.'},
+  {id:'undercurrent',name:'The Undercurrent',y:-24,color:ZENITH_DECK_STYLE.undercurrent.accent,blurb:'Copper and amber market halls, real provisions, fabrication, loadout and safe practice.'},
+  {id:'meridian',name:'The Meridian',y:-12,color:ZENITH_DECK_STYLE.meridian.accent,blurb:'Electric arcade and entertainment rooms, public contracts, affiliations and journal.'},
+  {id:'exchange',name:'The Exchange',y:0,color:ZENITH_DECK_STYLE.exchange.accent,blurb:'Silver technology concourse, eleven inward-facing merchants and workshop destinations, flight and real hangar access.'},
+  {id:'crown',name:'The Crown',y:12,color:ZENITH_DECK_STYLE.crown.accent,blurb:'Jade and ivory residential salons, luxury goods, leisure, private berth and Crown Suite.'},
+  {id:'grand',name:'The Grand Concourse',y:60,color:ZENITH_DECK_STYLE.grand.accent,blurb:'Royal-blue observation gallery, expedition contracts, cultural displays and extensible integration desks.'},
 ]);
 const district=id=>HUB_DISTRICTS.find(d=>d.id===id);
 export const HUB_DESKS=Object.freeze([
@@ -27,8 +28,9 @@ export const HUB_DESKS=Object.freeze([
   {id:'practice',district:'grand',x:-22,z:-4,label:'Disposable practice bench',action:'sandbox'},
 ]);
 export const HUB_POINTS=Object.freeze(Object.fromEntries([
+  ...Object.entries(PAVILION_POINTS),
   ...HUB_DESKS.flatMap(d=>[['hub-'+d.id,[d.x,district(d.district).y,d.z]],['hub-'+d.id+'-approach',[10,district(d.district).y,d.z]]]),
-  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-directory',[12,d.y,-72]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
+  ...HUB_DISTRICTS.flatMap(d=>[['hub-'+d.id+'-aisle',[10,d.y,-68]],['hub-'+d.id+'-directory',[12,d.y,-72]],['hub-'+d.id+'-front',[15,d.y,10]],['hub-'+d.id+'-up',[5,d.y,-76]],['hub-'+d.id+'-down',[-5,d.y,-76]]]),
 ]));
 // Opposite doors form adjacent pairs, not global teleport links.
 export const HUB_LIFTS=Object.freeze(HUB_DISTRICTS.slice(0,-1).flatMap((d,i)=>{
@@ -45,15 +47,20 @@ export const HUB_EXPRESS_TARGETS=Object.freeze([
   ...HUB_DISTRICTS.map(d=>Object.freeze({id:d.id,label:d.name,point:HUB_POINTS['hub-'+d.id+'-directory']})),
   Object.freeze({id:'hangar',label:'Hangar — proceed to your ship',point:Object.freeze([0,0,30])})
 ]);
-export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point}){
-  const at=HUB_POINTS['hub-'+from+'-directory'];
+export function hubExpressDestination(from,to,{zone,mode,alive,frozen,busy,point},bank='rear'){
+  if(bank!=='front'&&bank!=='rear')return null;
+  const at=HUB_POINTS['hub-'+from+(bank==='front'?'-front':'-directory')];
   if(!at||zone!=='space'||mode!=='foot'||!alive||frozen||busy||!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||Math.hypot(...at.map((v,i)=>v-point[i]))>3.8)return null;
   if(from===to)return null;
-  return HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
+  return bank==='front'&&to!=='hangar'?HUB_POINTS['hub-'+to+'-front']||null:HUB_EXPRESS_TARGETS.find(t=>t.id===to)?.point||null;
 }
 export const hubDistrictAt=y=>HUB_DISTRICTS.find(d=>Math.abs(d.y-y)<5)||null;
-export function hubRoutePoint(fromY,toY){
+export function hubRoutePoint(fromY,toY,local=null){
   const a=hubDistrictAt(fromY),b=hubDistrictAt(toY);if(!a||!b||a===b)return null;
+  if(Array.isArray(local)&&local.length===3&&local.every(Number.isFinite)){
+    const bank=['front','directory'].map(suffix=>{const point='hub-'+a.id+'-'+suffix,p=HUB_POINTS[point];return {point,dist:Math.hypot(local[0]-p[0],local[2]-p[2])};}).sort((a,b)=>a.dist-b.dist)[0];
+    return {point:bank.point,label:'Express lift: '+b.name};
+  }
   const from='hub-'+a.id+(b.y>a.y?'-up':'-down'),link=HUB_LIFTS.find(l=>l.from===from);
   return link?{point:from,label:link.label}:null;
 }
@@ -68,8 +75,8 @@ export function hubGeometry(box,glow,glass){
       box(x,y+1,-36,2,2,100,dark);box(x,y+9.5,-36,2,3,100,dark);
       for(const z of [-85,-60,-35,-10,13])box(x,y+5,z,2,6,1.2,trim);
       glass({x0:x-.4,x1:x+.4,y0:y+2,y1:y+8,z0:-85,z1:13});
-    }else box(x,y+5.5,-36,2,11,100,dark);
-    for(const z of [-86,14])box(0,y+5.5,z,88,11,2,dark);
+    }else box(x,y+5.5,-36,2,11,100,style.metal);
+    for(const z of [-86,14])box(0,y+5.5,z,88,11,2,style.metal);
     if(y===60)box(0,y+11.5,-36,88,1,100,dark);
     for(const x of [-32,32])for(const z of [-70,-42,-14,8]){box(x,y+5.25,z,.8,10.5,.8,trim);glow(x,y+9.4,z,.9,1.5,.9,d.color);}
     for(const z of [-60,-20,2])glow(0,y+.04,z,12,.05,.32,d.color);
@@ -82,6 +89,11 @@ export function hubGeometry(box,glow,glass){
   // ship pad or old cabin interaction is cut to mount this extension.
   box(0,18,-84,20,84,6,dark);
   for(const d of HUB_DISTRICTS){
+    // Front public express bank, within the entrance, clear of center aisle.
+    box(15,d.y+1.95,13,5.4,3.9,.6,ZENITH_DECK_STYLE[d.id].metal);
+    // Pair of recessed elevator doors in a shared vestibule.
+    box(15,d.y+1.8,12.67,4.8,3.5,.06,dark,false);
+    glow(15,d.y+1.8,12.62,.16,3.4,.05,d.color);
     // Express directory: a small illuminated terminal alongside the lift bank.
     box(12,d.y+1.05,-75.2,1.7,2.1,.45,dark);
     glow(12,d.y+1.5,-74.94,1.4,.8,.05,d.color);
@@ -90,8 +102,8 @@ export function hubGeometry(box,glow,glass){
     }
   }
 }
-export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-12,-50],[12,-50],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
-export const hubLamps=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.color]]);
+export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-14,-50],[14,-50],[-14,-46],[14,-46],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
+export const hubLamps=()=>HUB_DISTRICTS.flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.id==='meridian'?0x429dff:d.id==='crown'?0xffefd2:d.id==='grand'?0xe6e5ed:d.color]]);
 // Registry for production mechanics: live means an actual existing production
 // entry point; fixture is explicit-state practice only; external means location,
 // canon, quest or reward authority must remain where it is implemented.
@@ -122,6 +134,8 @@ export const HUB_COVERAGE=Object.freeze([
   live('arcade-reflex','zenith-sim.js / zenith-sim-ui.js','crown','zenith.mjs'),
   live('save-and-recovery','saves.js / main.js','exchange','saves.mjs, zenith.mjs','existing Format-2 station ID'),
   live('photo-mode','photo.js / main.js','grand','photo.cjs','normal pause menu'),
+  live('public-exhibit-interpretation','zenith-exhibits.js / zenith-ui.js / asset-library.js','grand','zenith.mjs, zenith-pavilions.cjs','physical public model; no story unlock'),
+  external('nine-hole-minigolf','mini-golf.js / mini-golf-ui.js','meridian','Braxton and first-win reward belong to the Footings; use the native course','mini-golf.mjs'),
   live('asset-streaming','asset-library.js / zenith-commercial.js','exchange','zenith.mjs, asset-library.mjs'),
   fixture('fixture-commerce-and-progression','zenith-sandbox.js / inventory.js / rpg.js','undercurrent','zenith.mjs'),
   fixture('fixture-companions-and-affiliations','zenith-sandbox.js / relations.js / factions.js','undercurrent','zenith.mjs'),

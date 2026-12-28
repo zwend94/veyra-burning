@@ -18,13 +18,13 @@ export function zenithArchitecture(k, districts){
     k.wedge(x*31,32,-45,16,8.3,45,.72,.75,ivory,{flat:true});
     k.taper(x*36,48,1,12.2,18,26.2,.74,.78,silver,flat);
     b(x*36,56.4,1,7,.8,18,dark);g(x*36,56.85,1,5,.08,14,0x8eddff);
-    for(const z of [-64,-48,-32,-16,0,16,32,48,64,80]){
+    for(const z of [-64,-32,0,32,64,80]){
       // Exterior panel seams, repeating service gaskets and occupied windows.
       b(x*47.15,24.2,z,.35,2.4,11,silver);
       b(x*47.4,24.2,z,.2,1.2,9,dark);g(x*47.56,24.2,z,.08,.58,8,warm);
-      b(x*47.1,3.8,z,.25,3.0,.48,dark);
+
     }
-    for(const z of [-70,-44,-18,8]){
+    for(const z of [-70,-18,8]){
       b(x*44.15,65,z,.35,6.4,.9,silver);
       g(x*44.4,68.15,z,.2,.2,9,0x9bc9ec);
     }
@@ -59,12 +59,22 @@ export function zenithArchitecture(k, districts){
   // occupied light pools. Stay flush with established floor/perimeter surfaces.
   for(const d of districts){
     const s=ZENITH_DECK_STYLE[d.id],y=d.y;
-    for(const z of [-64,-37,-10]){
-      b(0,y+.025,z,16,.03,.32,s.metal);g(0,y+.05,z,8,.025,.12,s.accent);
-      for(const x of [-1,1]){
-        b(x*42.55,y+5,z,.22,4.6,10,s.metal);
-        g(x*42.36,y+6.85,z,.08,.18,8,s.accent);
-      }
+    // Floor-specific inlays are actual distinct shapes/material motifs. Each
+    // uses the same four compact primitives as the old identical stripes.
+    if(d.id==='undercurrent')for(const x of [-5,5]){
+      b(x,y+.024,-32,.75,.03,79,s.metal);g(x,y+.05,-32,.12,.025,75,s.accent);
+    }else if(d.id==='meridian')for(const z of [-55,-18]){
+      b(0,y+.024,z,10,.03,10,s.metal,{flat:true,ry:Math.PI/4});
+      g(0,y+.05,z,8,.025,.12,z===-55?0x429dff:s.accent);
+    }else if(d.id==='exchange')for(const z of [-58,-13]){
+      b(0,y+.024,z,16,.03,2.6,0x929da1);g(0,y+.05,z,13,.025,.13,s.accent);
+    }else if(d.id==='crown')for(const z of [-65,-36]){
+      b(0,y+.024,z,9.2,.03,9.2,0xc6c6a9,{flat:true,ry:Math.PI/4});
+      b(0,y+.05,z,6.5,.025,6.5,s.metal,{flat:true,ry:Math.PI/4});
+    }else{
+      b(0,y+.024,-36,12,.03,80,0x263b68);
+      for(const x of [-5.8,5.8])b(x,y+.038,-36,.28,.03,78,0xac3a4d);
+      g(0,y+.05,-36,.18,.025,76,0xe1e6ec);
     }
     // Directly visible lift portal framing, without blocking the doors.
     for(const x of [-5,5]){b(x-2.2,y+2.1,-80.5,.25,4.1,.22,s.metal);

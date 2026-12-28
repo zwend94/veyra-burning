@@ -4,7 +4,7 @@ import { REGIONAL_STOCK } from './item-families.js';
 import * as R from './rpg.js';
 import { GOODS } from './economy.js';
 import {COMPACT_GLASSWAY_SHOP,COMPACT_EXCHANGE_SHOP} from './connected-worlds-plan.js';
-import { ZENITH_SHOPS, zenithMerchant } from './zenith.js';
+import { ZENITH_ALL_SHOPS, zenithMerchant } from './zenith.js';
 
 export const SPECS = ['general', 'outfitter', 'medical', 'food', 'blade', 'workshop', 'salvage', 'commodity', 'mechanic', 'dealer', 'boutique', 'artifact', 'underground', 'orbital'];
 export const SERVICES = ['craft', 'repair', 'upgrade', 'hangar', 'vehicles', 'food'];
@@ -42,7 +42,7 @@ export function registerMerchant(def) {
   return m;
 }
 
-for (const d of ZENITH_SHOPS) {
+for (const d of ZENITH_ALL_SHOPS) {
   const m = zenithMerchant(d);
   if (d.id === 's_zenith_outfitter') m.stock = [...m.stock, ...['standard', 'duet', 'counterpoise', 'bolster', 'cant', 'ballast'].map(id => ['blade_frame_' + id, 1, { flag: 'blade' }])];
   registerMerchant(m);

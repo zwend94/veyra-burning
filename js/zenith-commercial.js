@@ -1,3 +1,5 @@
+import { ZENITH_LANDMARKS } from './zenith-furnishings.js';
+import { ZENITH_PAVILIONS, PAVILION_POINTS } from './zenith-pavilions.js';
 // Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
@@ -58,32 +60,32 @@ export function commercialGeometry(box,glow){
   // are ornamentation only. Counters face the central aisle and permit
   // unobstructed customer/keeper positions on the continuous existing floor.
   for(const {side,z} of RETAIL_BAYS){
-    box(side*43,2.3,z,.8,4.6,10.5,DARK);
-    for(const dz of [-5.1,5.1])box(side*40,2.3,z+dz,6,4.6,.35,TRIM);
-    box(side*40,4.6,z,6,.3,10.5,TRIM);
-    box(side*40,.65,z,3.8,1.3,8.5,TRIM);
-    glow(side*37.95,1.35,z,.12,.14,8.5,VIOLET);
+    box(side*43,2.3,z,.8,4.6,10.5,0x314d54);
+    for(const dz of [-5.1,5.1])box(side*40,2.3,z+dz,6,4.6,.35,0xc0cbd0);
+    box(side*40,4.6,z,6,.3,10.5,0xc0cbd0);
+    box(side*40,.65,z,3.8,1.3,8.5,0x6b9299);
+    glow(side*37.95,1.35,z,.12,.14,8.5,0xe6f3ef);
     glow(side*37,4.35,z,.15,.2,9,CYAN);
   }
   // Upper gallery furniture is preserved for leisure; no retail detours.
   for(const x of [-31,31]){
-    box(x,12.55,-17,10,1.1,6,TRIM);
-    box(x,12.6,-5,10,1.2,5,DARK);glow(x,13.25,-5,9,.1,.3,VIOLET);
+    box(x,12.55,-17,10,1.1,6,0x42685b);
+    box(x,12.6,-5,10,1.2,5,0x42685b);glow(x,13.25,-5,9,.1,.3,0xffefd2);
   }
-  box(-15,12.6,-22,7,1.2,4,DARK);box(15,12.6,-22,7,1.2,4,DARK);
+  box(-15,12.6,-22,7,1.2,4,0x42685b);box(15,12.6,-22,7,1.2,4,0x42685b);
   // Two differentiated lounge rooms, wide open doors and no obstruction of
   // the lift, game tables, existing suite or the lower public concourse.
   for(const sign of [-1,1]){
     const x=sign*22;
-    for(const z of [-27,4]){box(x,15.5,z,1,7,10,DARK);glow(x,19.05,z,1.1,.14,10,VIOLET);}
-    box(sign*39,15.5,-32,12,7,1,DARK);
-    for(const z of [-12,10]){box(sign*40,12.6,z,5,1.2,5,TRIM);box(sign*42,13.4,z,1.1,1.6,5,VIOLET);}
+    for(const z of [-27,4]){box(x,15.5,z,1,7,10,0x42685b);glow(x,19.05,z,1.1,.14,10,0xffefd2);}
+    box(sign*39,15.5,-32,12,7,1,0xe3debd);
+    for(const z of [-12,10]){box(sign*40,12.6,z,5,1.2,5,0x42685b);box(sign*42,13.4,z,1.1,1.6,5,0xe3debd);}
     for(const z of [30,38])box(sign*41,1.2,z,3,2.4,4,TRIM);
     box(sign*42,1.8,-56,3,3.6,4,DARK);glow(sign*42,3.65,-56,2,.12,3,CYAN);
   }
-  box(-41,12.6,-68,3,1.2,2,DARK); // suite console has its own approach marker
+  box(-41,12.6,-68,3,1.2,2,0x42685b); // suite console has its own approach marker
 
-  for(const x of [-38,38])for(const z of [-13,-3])glow(x,15,z,.25,3,.25,VIOLET);
+  for(const x of [-38,38])for(const z of [-13,-3])glow(x,15,z,.25,3,.25,0xffefd2);
 }
 // Visual dressing uses the existing asset registry. At most four model leases,
 // only the nearest gallery/row on foot; late promises release on zone exit.
@@ -102,6 +104,21 @@ export const COMMERCIAL_MODELS=Object.freeze([
   {id:null,at:[-34,12.05,-82],scale:1,rot:0,preferred:'zenith-berth-suite'},
   {id:null,at:[46,0,-17],scale:1,rot:Math.PI/2,preferred:'zenith-gallery-gate'},
   {id:null,at:[133.75,0,215],scale:1,rot:Math.PI/2,preferred:'zenith-concourse-barrier'},
+  // New public counters lease from the same four-slot pool; native furniture
+  // remains complete on a failed load. Scales fit within counter depth.
+  ...ZENITH_PAVILIONS.map(a=>{
+    const [x,y,z]=PAVILION_POINTS['pavilion-'+a.id],at=[x,y+1.42,z-2.25];
+    // Distinct reusable models: actual regional miniature exhibits in the
+    // Crown and Grand rooms, goods in the pantry, games and technical desks.
+    const curated={
+      'market-pack':['cargo-crate',1.05],'garden-table':['holo-table',.52],
+      'flight-bench':['zenith-game-console',.65],'crown-codex':['chandra-garden-arcade',.28],
+      'grand-atlas':['habes-reception-terrace',.42],'grand-reflex':['zenith-game-console',.65]
+    }[a.id],preferred=curated?.[0]||{undercurrent:'zenith-hub-maintenance-console',meridian:'zenith-game-console',exchange:'zenith-hub-maintenance-console',crown:'holo-table',grand:'zenith-hub-observatory-console'}[a.deck];
+    return {id:'station-compact',at,scale:.65,rot:0,preferred,preferredAt:at,preferredScale:curated?.[1]||(a.deck==='crown'?.52:.65)};
+  }),
+  ...ZENITH_LANDMARKS.map(a=>{const [x,y,z]=a.center,at=[x,y+(a.model==='relay-courier'?1.43:1.24),z];return {id:'station-compact',at,scale:.55,rot:0,preferred:a.model,preferredAt:at,preferredScale:a.scale};}),
+
 ]);
 // All eleven retail bays share one existing 810-triangle/3-draw catalog GLB.
 // Render the visible floor with one leased model and one InstancedMesh per
@@ -111,7 +128,7 @@ const RETAIL_MODELS=COMMERCIAL_MODELS.filter(m=>m.preferred==='zenith-retail-cou
 export function commercialModelSlots(p){
   const ex=nearestExhibit(p);
   if(ex)return [{m:ex.m,i:COMMERCIAL_MODELS.length+ex.i}];
-  const nearby=COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d);
+  const nearby=COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))})).filter(q=>q.d<38&&Math.abs(p.y-q.m.at[1])<6).sort((a,b)=>a.d-b.d);
   // The broad concourse is 80m wide; the old 38m radius hid every
   // storefront from its central aisle. Only the existing Exchange deck
   // may activate the grouped retail visual, capped at a 65m first-bay range.
@@ -172,16 +189,17 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.25,d.z-3,d.label,0,5.4,.74]),...EXHIBITS.map(e=>[e.side*41.5,e.y+3.0,e.z,e.title,e.side,6,.8]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7]),...ZENITH_LANDMARKS.map(a=>[a.center[0],a.center[1]+2.45,a.center[2]+1.62,a.label,0,5,.7])];
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=64*Math.ceil(labels.length/2);const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side,width,height],i)=>{
-    ctx.fillStyle='#080810';ctx.fillRect(0,i*64,512,64);ctx.strokeStyle='#792ce8';ctx.strokeRect(1,i*64+1,510,62);
-    ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,i*64+32,484);
-    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
+    const col=i%2,row=Math.floor(i/2),px=col*512,py=row*64;
+    ctx.fillStyle='#080810';ctx.fillRect(px,py,512,64);const deck=HUB_DISTRICTS.find(d=>Math.abs(y-d.y-3)<5);ctx.strokeStyle=deck?'#'+deck.color.toString(16).padStart(6,'0'):'#87dce1';ctx.strokeRect(px+1,py+1,510,62);
+    ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,px+256,py+32,484);
+    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-py/canvas.height,bot=1-(py+64)/canvas.height,l=col/2,r=(col+1)/2;
     if(side)positions.push(x,y-h/2,z-side*w/2,x,y-h/2,z+side*w/2,x,y+h/2,z+side*w/2,x,y+h/2,z-side*w/2);
     else positions.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
-    uv.push(0,bot,1,bot,1,t,0,t);idx.push(b,b+1,b+2,b,b+2,b+3);
+    uv.push(l,bot,r,bot,r,t,l,t);idx.push(b,b+1,b+2,b,b+2,b+3);
   });
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
