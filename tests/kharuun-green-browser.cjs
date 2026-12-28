@@ -32,10 +32,18 @@ require('./lib.cjs').run(async p=>{
  await go([[b.x,b.z],...split([...route].reverse())]);await speak(xy(a.contact),'Talk to Merchant representative Vela Norr','Recognize a cooperative supply term');
  const out=await p.evaluate(()=>({f:VB.G.flags.kharuun,g:VB.G.flags.granted['kharuun-green-term'],r:VB.G.flags.rel['kharuun-vela']}));p.ok(out.f.green.step===6&&out.f.green.term==='cooperative'&&out.f.green.account==='shared'&&out.f.green.allocation==='essential'&&out.f.act5.choice==='brokered'&&out.g===1&&out.r.seen['green-term'],'three decisions, credit, relationship, original basin settlement unchanged');
  await speak(xy(a.contact),'Talk to Merchant representative Vela Norr','Invite Vela as your recurring local contact');
+ await speak(xy(a.contact),'Talk to Merchant representative Vela Norr','Reserve the alcove for cooperatively posted supplies');
+ await go([[a.x,a.z],[a.x+25,a.z+24],[a.x+32,a.z+25]]);await stats('aureate-supplies');
+ p.ok(await p.evaluate(()=>VB.G.flags.kharuun.green.alcove==='supplies'),'actual dialogue changes public supply allotment');
+ await go([[a.x+25,a.z+24],[a.x,a.z]]);
+
  await go([[a.x,a.z]]);await interact(xy(a.market),'Browse Aureate Terrace Provisions');await p.waitForSelector('.sheeted.shop');const cr=await p.evaluate(()=>VB.G.credits);
  await tap(p.locator('[data-k="row-medkit"]'));await tap(p.locator('[data-k="do-buy"]'));p.ok(await p.evaluate(cr=>VB.G.credits<cr,cr),'ordinary shared merchant purchase');await p.shot('kharuun-green-'+tag+'-market');await tap(p.locator('[data-k="close"]'));
  await go([[a.x,a.z],[a.home.x,a.home.z-9]]);await speak(xy(a.home),'Visit Aureate Terrace Guesthouse','Buy it (1350 cr)');p.ok(await p.evaluate(()=>VB.G.flags.homes.own.includes('aureate-terrace-home')),'registered residence purchase');await p.shot('kharuun-green-'+tag+'-guesthouse');
+ await go([[a.home.x,a.home.z-9],[a.x,a.z],...split(route)]);await speak(xy(b.contact),'Talk to Civic Custodian Oren Vale','Set up a public engineering study bench');
+ await go([[b.x,b.z],[b.x-26,b.z+25],[b.x-36,b.z+29]]);await stats('highwater-study');
+ p.ok(await p.evaluate(()=>VB.G.flags.kharuun.green.court==='study'),'actual dialogue changes engineering study space');
  const saved=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).map(k=>JSON.parse(localStorage.getItem(k))));
- p.ok(saved.some(s=>s.flags?.kharuun?.green?.term==='cooperative'&&s.flags?.homes?.own?.includes('aureate-terrace-home')),'actual format-2 save carries choices and ownership');
+ p.ok(saved.some(s=>s.flags?.kharuun?.green?.term==='cooperative'&&s.flags?.kharuun?.green?.alcove==='supplies'&&s.flags?.kharuun?.green?.court==='study'&&s.flags?.homes?.own?.includes('aureate-terrace-home')),'actual format-2 save carries choices and ownership');
  p.ok(p.errs.length===0,'zero page errors');
 },{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1);});
