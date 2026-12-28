@@ -6,6 +6,9 @@
 - Owner requested a separate bounded opening sprint beginning at 7:40 CST, source PR immediately then 10 min implementation + 5 verification/integration/deployment; consolidate #145/#146/#147 and applicable Act I, temporary ground stillblade/Hush loss and intended rediscovery, old saves/skip/retry. Preserve #149 separate; no unverified merge. Sync Site after every verified release; existing eight-hour sync retained and CI event instructions updated.
 
 
+7:36 PM correction: #149 source `f86b21445713f821b9a761f1b693c34831566b21`. First desktop and phone candidate fixtures demonstrated an actual visibility bug: central aisle is 40m from the retail counters, so the 38m lease radius excluded the batch. Fixed by reserving one of the four existing slots for a grouped retail lease on the actual Exchange floor within 65m of a bay. Verified local `node tests/zenith.mjs` pass, actual central aisle model group 11 instances / 3 draws, 101/101 releases; static 7 draws / 10682 triangles and 359 colliders unchanged. Initial phone strict budget passed, desktop pending; exact corrected hosted comparison and both budgets [52203415155](https://github.com/zwend94/veyra-burning/actions/runs/52203415155) queued. Earlier failed browser evidence retained.
+
+
 [Exact source commits, checks and unresolved gates](docs/DUET_TAKEOVER_2026-12-27.md). [Measured architecture evidence](docs/ARCHITECTURAL_ASSESSMENT_2026-12-27.md). Main production hash smoke and Sentry event verified; #140 mandatory check still running at last observation. SwiftShader FPS diagnostic only; gameplay/resource gates unchanged. Below retains earlier historical evidence.
 
 ---
