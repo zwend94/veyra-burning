@@ -6,7 +6,7 @@ Five independent planetary campaigns and a sixth overarching campaign ask relate
 
 The merged historical cinematic prologue, The Uncounted Run, precedes the existing opening without altering the eight chapters, the Hush revelation order, or Kharuun’s independent campaign. The years-later introduction and role of the historical relay crew are defined in [Prologue handoff](../PROLOGUE_HANDOFF.md); no personal knowledge is carried into Carnivorous’s later choices.
 
-Eight chapters, **[canon]** (`js/missions.js:212-363`), unchanged and not to be changed — `ROADMAP.md` Phase 3 commits to keeping chapters 1-8 as they play, with Hush moments threaded in as optional lines only.
+Eight original chapters, **[canon]** (`js/missions.js`), remain the stable chapter and checkpoint IDs. The original optional-lines-only direction was superseded by the owner's 27 December Act I/Hush expansion. [Hush Bible implementation checkpoints](../HUSH_BIBLE.md) describes the new-game-only nested additions; legacy saves without the new route record retain the original route. The table below preserves original chapter obligations and the revelation matrix continues to apply.
 
 | # | Title | What it is | What the universe adds |
 |---|---|---|---|

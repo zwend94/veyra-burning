@@ -54,6 +54,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
 - [docs/HABES.md](HABES.md)
+- [docs/HUSH_BIBLE.md](HUSH_BIBLE.md)
 - [docs/KHARUUN.md](KHARUUN.md)
 - [docs/LANDMARK_KIT.md](LANDMARK_KIT.md)
 - [docs/LIVING_CIVILIZATIONS.md](LIVING_CIVILIZATIONS.md)
@@ -106,6 +107,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/lore/FACTIONS.md](lore/FACTIONS.md)
 - [docs/lore/GALACTIC.md](lore/GALACTIC.md)
 - [docs/lore/HISTORY.md](lore/HISTORY.md)
+- [docs/lore/MALEK.md](lore/MALEK.md)
 - [docs/lore/KHARUUN.md](lore/KHARUUN.md)
 - [docs/lore/SECRETS.md](lore/SECRETS.md)
 - [docs/lore/STORY.md](lore/STORY.md)
@@ -130,3 +132,4 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [Capital ships](CAPITAL_SHIPS.md) — Sentinel fixed-berth slice and remaining catalogue.
 - [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
 - [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.
+- [docs/CHARACTER_EQUIPMENT.md](CHARACTER_EQUIPMENT.md)

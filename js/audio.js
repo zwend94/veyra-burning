@@ -202,6 +202,11 @@ const SFX = {
     tone(V, { f: 1200, d: 1.2, amp: 0.15, atk: 0.003 });
     tone(V, { f: 1200 * 2.76, d: 0.5, amp: 0.05, atk: 0.002 });
   },
+  // Original brief electrical signature for the private Measure transmission.
+  // Bounded one-shot existing synth voices, no recorded material or new loop.
+  malekNotice(V) {
+    [0,.19,.51].forEach((t,i)=>{tone(V,{t,f:[114,139,109][i],type:'sine',d:.2+i*.035,amp:.13,atk:.018});nz(V,{t,d:.035,amp:.045,filt:{type:'bandpass',f:750+i*170,q:2}});});
+  },
   empty(V) {
     nz(V, { d: 0.012, amp: 0.25, filt: { type: 'highpass', f: 4000 } });
     tone(V, { f: 1800, d: 0.02, amp: 0.05 });

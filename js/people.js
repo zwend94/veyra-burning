@@ -485,15 +485,33 @@ function sheets(rows, cols, plane) {
   for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < cols.length - 1; i++) for (const [rr, ii] of [[r, i], [r, i + 1], [r + 1, i + 1], [r, i], [r + 1, i + 1], [r + 1, i]]) { p.push(...at_(rr, ii)); c.push(...cols[ii][1]); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3)); g.computeVertexNormals(); return g;
 }
-function bladeParts(color, len) {
-  const key = color + '|' + len; let c = bladeCache.get(key); if (c) return c;
+function bladeParts(color, len, shape = {}) {
+  const type = shape.type || 'standard', width = shape.width ?? 1, curve = shape.curve ?? 0;
+  const key = color + '|' + len + (type === 'standard' ? '' : '|' + type + '|' + width + '|' + curve); let c = bladeCache.get(key); if (c) return c;
   const m = 0x8a8f99, col = new THREE.Color(color), hot = col.clone().lerp(new THREE.Color(0xffffff), 0.6);
   const grip = new Kit(), stone = new Kit();
   CY(grip, 0, 0, -0.02, 0.017, 0.019, 0.18, 0x2a2622, 6, { rx: PI / 2 }); B(grip, 0, 0, -0.045, 0.041, 0.041, 0.014, 0x6f4a34); B(grip, 0, 0, -0.118, 0.03, 0.03, 0.022, m);
   B(grip, 0, 0, 0.075, 0.022, 0.076, 0.016, m); for (const y of [-0.031, 0.031]) B(grip, 0, y, 0.098, 0.014, 0.012, 0.04, m);
   GLOW(grip, 0, 0, 0.088, 0.008, 0.03, 0.008, color, 1.6);
+  if (type === 'dual') {
+    B(grip, 0, .012, -.082, .052, .026, .036, 0xb28655); B(grip, 0, -.012, -.045, .052, .022, .025, 0x42484b);
+  } else if (type === 'staff') {
+    CY(grip, 0, 0, -.18, .022, .022, .25, 0x353b42, 8, { rx: PI / 2 });
+    B(grip, 0, 0, -.29, .058, .054, .036, 0x93735b); B(grip, 0, 0, -.09, .055, .038, .027, m);
+  } else if (type === 'bracket') {
+    // Offset ceramic braces differ from a symmetrical straight crossbar.
+    B(grip, 0, .055, .032, .055, .034, .102, 0xb8a38c, { rx: .24 }); B(grip, 0, -.045, -.015, .056, .035, .104, 0x7c8585, { rx: -.24 });
+    B(grip, 0, .075, .065, .043, .027, .027, 0x5d686e);
+  } else if (type === 'cant') {
+    B(grip, 0, -.016, -.094, .046, .042, .091, 0x6c5548, { rx: -.36 }); B(grip, 0, -.045, -.15, .043, .039, .063, 0x9a8e78, { rx: -.53 });
+    GLOW(grip, 0, .028, .06, .008, .032, .009, color, 1.3);
+  } else if (type === 'slab') {
+    B(grip, 0, 0, -.13, .077, .062, .11, 0x545b60); B(grip, 0, 0, -.02, .064, .053, .08, 0x89745a);
+    for (const y of [-.047, .047]) B(grip, 0, y, .055, .038, .023, .065, m);
+  }
+
   // a broad ribbon with a slight sweep: [z, mid y, half width] as fractions of its length
-  const rows = [[0, 0, 0.026], [0.14, 0.004, 0.044], [0.4, 0.012, 0.052], [0.66, 0.016, 0.05], [0.86, 0.012, 0.038], [1, -0.004, 0.002]].map(([z, y, h]) => [z * len, y, h]);
+  const rows = [[0, 0, 0.026], [0.14, 0.004, 0.044], [0.4, 0.012, 0.052], [0.66, 0.016, 0.05], [0.86, 0.012, 0.038], [1, -0.004, 0.002]].map(([z, y, h]) => [z * len, y + curve * z * z, h * width]);
   const k = (q, f) => [q.r * f, q.g * f, q.b * f];
   const body = sheets(rows, [[-1, k(hot, 2)], [-0.62, k(col, 1.5)], [0, k(col, 0.7)], [0.62, k(col, 1.5)], [1, k(hot, 2)]]);
   // soft light around it, and a narrow cross sheet so it never vanishes edge on
@@ -511,7 +529,7 @@ function swingTrail(owner, color, len) {
   const n = (TRAIL - 1) * SUB * 6, geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3), col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
   geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setDrawRange(0, 0);
   const mesh = new THREE.Mesh(geo, haloMat), hist = [], c = new THREE.Color(color);
-  mesh.frustumCulled = false; mesh.visible = false;
+  mesh.frustumCulled = false; mesh.visible = false; mesh.userData.ownedBladeTrail = true;
   // free the GPU buffers whenever the trail is dark, so a removed blade carrier leaves nothing behind
   const show = v => { if (mesh.visible && !v) geo.dispose(); mesh.visible = v; };
   // world matrices are refreshed once before each frame is drawn, which is when the blade has its final pose
@@ -544,16 +562,54 @@ function swingTrail(owner, color, len) {
   return mesh;
 }
 export function buildBlade(opt = {}) {
-  const len = opt.len ?? 1.1, color = opt.color ?? 0xffb347, src = bladeParts(color, len), g = new THREE.Group(), ud = g.userData;
+  const shape = opt.shape || {}, type = shape.type || 'standard';
+  const len = opt.len ?? shape.len ?? 1.1, color = opt.color ?? 0xffb347, src = bladeParts(color, len, shape), g = new THREE.Group(), ud = g.userData;
   const part = n => { const o = new THREE.Group(); for (const m of src[n].children) { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; o.add(c); } g.add(o); return o; };
-  part('grip'); const rib = new THREE.Group(); g.add(rib); const stone = part('stone'); rib.position.z = BLADE_Z;
+  if (!opt.noGrip) part('grip');
+  const rib = new THREE.Group(); g.add(rib); const stone = part('stone'); rib.position.z = BLADE_Z;
   rib.add(new THREE.Mesh(src.body, bladeMat), new THREE.Mesh(src.halo, haloMat));
-  g.add(swingTrail(g, color, len));
+  if (opt.trail !== false) g.add(swingTrail(g, color, len));
+  const branches = [];
+  const branch = (l, y, z, angle, curve, trail = false) => {
+    const b = buildBlade({ len:l, color, shape:{type:'branch', width:.72, curve}, noGrip:true, trail });
+    b.position.set(0, y, z); b.rotation.x = angle; g.add(b); branches.push(b);
+  };
+  if (type === 'staff') {
+    const rear = buildBlade({ len:shape.rearLen ?? .72, color, shape:{type:'branch', width:.9, curve:-.02}, noGrip:true });
+    rear.position.z = -.28; rear.rotation.y = PI; g.add(rear); branches.push(rear);
+  }
+  if (type === 'bracket') {
+    branch(.14, .045, -.025, -PI * .39, .025);
+    branch(.12, -.035, -.063, PI * .35, -.022);
+  }
   ud.len = len;
-  ud.setOn = k => { k = clamp(+k || 0, 0, 1); ud.on = k; rib.visible = k > 0.001; rib.scale.z = Math.max(k, 0.001); stone.position.z = BLADE_Z + len * k + lerp(0.02, 0.075, k); ud.tip = stone.position.z + 0.06; };
+  ud.setOn = k => { k = clamp(+k || 0, 0, 1); ud.on = k; rib.visible = k > 0.001; rib.scale.z = Math.max(k, 0.001); stone.position.z = BLADE_Z + len * k + lerp(0.02, 0.075, k); ud.tip = stone.position.z + 0.06; for (const b of branches) { b.visible = k > 0.001; b.userData.setOn(k); } };
   ud.setOn(1);
   return g;
 }
+
+// Only per-instance trail buffers are disposable. Cached blade/hilt geometry
+// remains shared by every rig and bounded to the finite form/palette choices.
+export function disposeHeroBlade(rig) {
+  const j = rig?.userData?.j; if (!j) return;
+  for (const b of [j.blade, j.bladeOff]) if (b) {
+    b.traverse(m => { if (m.userData?.ownedBladeTrail) m.geometry.dispose(); }); b.removeFromParent();
+  }
+  j.blade = j.bladeOff = null; delete rig.userData.bladeAppearance;
+}
+export function setHeroBlade(rig, form, color) {
+  const j = rig?.userData?.j; if (!j || !j.foreR || !j.foreL) return;
+  const key = form.id + '|' + color;
+  if (rig.userData.bladeAppearance === key) return;
+  // The untouched standard hero already has the same model, no rebuild.
+  if (!rig.userData.bladeAppearance && form.id === 'standard' && color === 0xffb347 && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
+  disposeHeroBlade(rig);
+  const fit = (fore, shape) => { const b = buildBlade({ color, shape }); b.position.set(0, -.305, .012); b.rotation.x = PI / 2; b.visible = false; fore.add(b); return b; };
+  j.blade = fit(j.foreR, form.shape);
+  if (form.id === 'duet') j.bladeOff = fit(j.foreL, form.shape);
+  rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id;
+}
+
 
 // ---------------------------------------------------------------- rig
 const cache = new Map();
@@ -634,6 +690,14 @@ const SWINGS = {
   2: [-0.15, 1.35, 0, -0.7, 0, 2.2, 0, -0.45, 0.42, 0.24, 0.52, 0.3],
   heavy: [-0.7, 1.0, 0.7, -0.75, -2.3, 0.9, 1.6, -0.5, 0.44, 0.38, 0.62, 0.38],
 };
+// Distinct animation families use the same captured skeletal IK and ribbon
+// transforms. Standard remains byte-for-byte on the original pose arrays.
+const FORM_POSES = {
+  counterpoise: { 0: [1.2,.05,-1.45,.2,1.6,.1,-1.9,.1,.4,.2,.5,.11], 1: [-1.4,.14,1.3,.02,-1.9,.1,1.7,.1,.4,.2,.5,.11], 2: [-1, .15,1.2,-.15,-1.8,.15,1.7,-.15,.43,.24,.52,.17], heavy: [-1.45,.3,1.45,-.15,-2.4,.35,2.4,-.25,.43,.38,.62,.23] },
+  cant: { 0: [-.3,.05,0,.05,-.38,.15,.05,.08,.48,.2,.5,.22], 1: [.18,.12,-.15,-.04,.42,.16,-.12,.02,.48,.2,.5,.18], 2: [-.15,.65,0,-.3,-.15,1.1,0,-.25,.49,.24,.52,.3], heavy: [-.3,.72,.05,-.2,-.45,1.2,.1,-.2,.48,.38,.62,.3] },
+  bolster: { 0: [.75,.5,-1.05,-.15,1.5,.65,-1.7,-.15,.39,.2,.5,.08], 1: [-.9,.05,.9,.55,-1.3,.08,1.8,.62,.39,.2,.5,.08], 2: [-.24,1.1,0,-.3,-.4,2,0,-.34,.4,.24,.52,.2], heavy: [-.7,.9,.7,-.65,-1.8,.8,1.5,-.5,.4,.38,.62,.35] },
+  ballast: { 0: [.9,.65,-1.5,-.5,1.8,.7,-2.3,-.4,.43,.2,.5,.2], 1: [-1.5,-.3,1,.55,-2.3,-.4,1.8,.6,.43,.2,.5,.22], 2: [-.2,1.45,0,-.9,0,2.4,0,-.65,.47,.24,.52,.42], heavy: [-1,1.25,1,-.9,-2.65,1.1,2.2,-.65,.47,.38,.62,.5] },
+};
 const polar = (o, a, e) => o.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
 // Orientation with +Z along z and +Y as close to hint as it can be.
 function faceQ(q, z, hint) {
@@ -651,7 +715,7 @@ export function animatePerson(g, s, dt) {
   ease('talk', s.talk ? 1 : 0, 6); ease('sit', s.sit ? 1 : 0, 7); ease('ride', s.ride ? 1 : 0, 7); ease('dead', clamp(+s.dead || 0, 0, 1), 9); ease('pitch', clamp(s.pitch || 0, -1.2, 1.2), 18);
   ease('blade', clamp(+s.blade || 0, 0, 1), 10); ease('block', clamp(+s.block || 0, 0, 1), 16); ease('stag', clamp(+s.stagger || 0, 0, 1), 12); ease('cast', clamp(+s.cast || 0, 0, 1), 14);
   if (s.swing) { st.sk = s.swing.kind; st.sT = clamp(+s.swing.t || 0, 0, 1); }
-  ease('sw', s.swing ? 1 : 0, 22); ease('two', s.swing && s.swing.kind === 'heavy' ? 1 : 0, 14);
+  ease('sw', s.swing ? 1 : 0, 22); ease('two', (s.blade && (ud.bladeForm === 'counterpoise' || ud.bladeForm === 'ballast')) || (s.swing && s.swing.kind === 'heavy' && ud.bladeForm !== 'duet') ? 1 : 0, 14);
   st.first = false;
   if (wasAir > 0.5 && !s.air) st.land = 1;
   st.land = damp(st.land, 0, 7, dt); st.t += dt;
@@ -722,7 +786,7 @@ export function animatePerson(g, s, dt) {
   if (mel > 0.001 || stag > 0.001 || cast > 0.001) {
     let ty = bl * 0.2 * (1 - move * 0.5) * (1 - blk * 0.5), tx = 0, punch = 0;
     if (st.sw > 0.001) {
-      SW = SWINGS[st.sk] || SWINGS[0]; const t = st.sT, strike = smooth(SW[9], SW[10], t), wind = smooth(0, SW[9], t) * (1 - smooth(SW[9], SW[9] + 0.1, t));
+      SW = FORM_POSES[ud.bladeForm]?.[st.sk] || SWINGS[st.sk] || SWINGS[0]; const t = st.sT, strike = smooth(SW[9], SW[10], t), wind = smooth(0, SW[9], t) * (1 - smooth(SW[9], SW[9] + 0.1, t));
       sK = strike - 0.1 * wind; sW = st.sw * alive * (1 - smooth(0.72, 1, t)); punch = strike * sW;
       ty = lerp(ty, lerp(SW[0], SW[2], sK) * 0.5, sW); tx = SW[11] * (punch - 0.5 * wind * sW);
     }
@@ -766,7 +830,7 @@ export function animatePerson(g, s, dt) {
   if (ud.holstered) ud.holstered.visible = !j.gun.visible;
 
   // blade hand: guard, block and swings are a hand position and a blade direction in root space, eased, then solved
-  if (j.blade) j.blade.rotation.set(PI / 2, 0, 0);
+  if (j.blade) j.blade.rotation.set(PI / 2, 0, 0); if (j.bladeOff) j.bladeOff.rotation.set(PI / 2, 0, 0);
   if (mel > 0.001 || cast > 0.001) bC.set(0, 0.45, 0).applyQuaternion(j.torso.quaternion).applyQuaternion(j.hips.quaternion).add(j.hips.position);
   if (mel > 0.001) {
     const car = run * move;
@@ -786,6 +850,16 @@ export function animatePerson(g, s, dt) {
     ik(j.armR, j.foreR, hR, pole.set(-0.8, -0.7, -0.15), UPPER, FORE, -1, wR);
     if (wL > 0.001) { hL.set(0, 0, -0.085).applyQuaternion(st.bq).add(st.bp).add(bC); toTorso(hL); ik(j.armL, j.foreL, hL, pole.set(0.8, -0.8, 0), UPPER, FORE, -1, wL); }
     if (j.blade) { q1.copy(qT).multiply(j.armR.quaternion).multiply(j.foreR.quaternion).invert(); j.blade.quaternion.slerp(q1.multiply(st.bq), wR); }
+    if (j.bladeOff) {
+      const separate = wR * (1 - cast), beat = sW > .001 ? sK : 0;
+      // Offhand keeps a separate arc with an opposite, offset beat, not a
+      // second blade clipped into the same hand.
+      hL.set(lerp(.23,.38,beat), lerp(-.22,.11,blk), lerp(.24,.36,beat)).add(bC); toTorso(hL);
+      ik(j.armL,j.foreL,hL,pole.set(.8,-.65,.05),UPPER,FORE,-1,separate);
+      const turn = st.sk === 1 ? lerp(-1.15,1.2,beat) : lerp(.95,-.75,beat);
+      polar(bD, turn, .38 + .18 * blk); faceQ(bQ2,bD,bH.set(.6,1,.1));
+      q1.copy(qT).multiply(j.armL.quaternion).multiply(j.foreL.quaternion).invert(); j.bladeOff.quaternion.slerp(q1.multiply(bQ2),separate);
+    }
   }
   st.mw = mel;
   // off hand thrust out along the look direction

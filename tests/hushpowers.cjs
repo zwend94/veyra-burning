@@ -10,7 +10,7 @@ const setup = async () => {
   H.key = (code, type) => dispatchEvent(new KeyboardEvent(type, { code }));
   H.tap = code => { H.key(code, 'keydown'); H.run(1 / 30); H.key(code, 'keyup'); };
   H.learn = (ids, align = 0) => { const s = rpg.rpgState(); s.skills = Object.fromEntries(ids.map(i => [i, 1])); s.align = align; H.run(.1); };
-  H.pick = id => { for (let i = 0; i < 9 && P.sel?.id !== id; i++) { H.tap('KeyZ'); H.run(.05); } return P.sel?.id === id; };
+  H.pick = id => { for (let i = 0, n = P.sel?.n || 17; i < n && P.sel?.id !== id; i++) { H.tap('KeyZ'); H.run(.05); } return P.sel?.id === id; };
   // cast the chosen power from a full pool and report what it took
   H.cast = id => { if (!H.pick(id)) return 'not available'; P.focus = P.focusMax - 1; const f = P.focus; H.tap('KeyT'); return +(f - P.focus).toFixed(1); };
   // open ground with a clear view: try headings until the lane ahead is free
@@ -136,12 +136,49 @@ lib.run(async p => {
     return o;
   }, 'death, mission rewind, zone change and respawn all clear the powers', r => r.set.every(Boolean) && [r.death, r.rewind, r.zone, r.load].every(a => a.slice(0, 3).every(v => !v)) && r.death[3] === 'dominion' && r.rewind[3] === 'dominion');
 
+}).then(() => lib.run(async p => {
+  // Start a fresh independent screen/play fixture after the deliberately
+  // interrupted death/rewind test. No prior modal may own the controls.
+  await p.evaluate(setup);
+  await p.evaluate(() => { VB.G.story = 99; VB.missions.start(); H.clear(); });
+  const t = async (fn, text, test) => { const r = await p.evaluate(fn); console.log(JSON.stringify(r)); p.ok(test(r), text); };
   await t(async () => {
-    const o = {}; VB.spawnAt('halden'); H.clear(); H.learn([]); H.tap('KeyI'); await new Promise(r => setTimeout(r, 250)); // screens ignore input for their first 180 ms
-    document.querySelector('[data-k="tab-skills"]').click(); const text = document.querySelector('.char .body').textContent;
+    const o = {}; H.clear(); H.learn([]); H.tap('KeyI'); await new Promise(r => setTimeout(r, 250)); // screens ignore input for their first 180 ms
+    const skills = document.querySelector('.char [data-k="tab-skills"]'); if (!skills) return { missingScreen: true, mode: VB.G.mode, frozen: VB.G.frozen, alive: VB.P.alive, ui: VB.ui.isOpen() }; skills.click(); const text = document.querySelector('.char .body').textContent;
     o.idle = /Not yet active/.test(text); o.stats = ['s of slowed time', 's of sway', 'damage the shell takes', 'm sense range', 'health mended', 's of calm', 'crush damage', 'further arc jumps', 'arc damage'].filter(w => !text.includes(w));
-    document.querySelector('[data-k="close"]').click(); return o;
-  }, 'the skills tab describes what every power does', r => !r.idle && !r.stats.length);
+    document.querySelector('[data-k="close"]').click(); await new Promise(r=>setTimeout(r,300)); H.run(.1); return o;
+  }, 'the skills tab describes what every power does', r => !r.missingScreen && !r.idle && !r.stats.length);
+
+  // Additional disciplines use the same production inputs, not a test-only grant API.
+  await t(() => {
+    const { G, P } = VB, o = {}; VB.spawnAt('halden'); H.clear(); H.learn(['quickstep']);
+    const walk = () => { P.body.p.copy(H.home); P.body.v.set(0, 0, 0); H.run(.15); const start = P.body.p.clone(); H.key('KeyW', 'keydown'); H.run(.55); H.key('KeyW', 'keyup'); return P.body.p.distanceTo(start); };
+    o.base = walk(); o.cost = H.cast('quickstep'); o.pace = H.powers.hushFootPace(); o.boosted = walk(); H.run(5); o.expired = H.powers.hushFootPace();
+    H.clear(); H.learn(['drift']); o.driftCost = H.cast('drift'); P.body.p.y += 10; P.body.ground = false; P.body.v.y = -22; H.run(1 / 30); o.fall = P.body.v.y;
+    G.resetPowers(); o.reset = [H.powers.hushFootPace(), H.powers.hushFallFloor()];
+    return o;
+  }, 'new traversal disciplines change ordinary walking and falling, then clear on reset', r => Math.abs(r.cost - 22) < 1 && r.pace > 1 && r.boosted > r.base * 1.12 && r.expired === 1 && Math.abs(r.driftCost - 25) < 1 && r.fall > -9 && r.fall <= 0 && r.reset.join() === '1,-48');
+
+  await t(() => {
+    const { G, P } = VB, o = {}; H.clear(); H.learn(['shelter'], -40);
+    P.since = 0; let hp = P.hp; P.hit(12, null); o.base = hp - P.hp; P.hp = hp;
+    o.shelterCost = H.cast('shelter'); hp = P.hp; P.hit(12, null); o.sheltered = hp - P.hp;
+    H.rpg.rpgState().align = 0; H.run(.1); hp = P.hp; P.hit(12, null); o.dormant = hp - P.hp;
+    H.clear(); H.learn(['interval'], 40); const e = H.spawn('trooper', 8); H.run(.1); o.intervalCost = H.cast('interval'); o.stag = e.stag; o.faction = e.faction; o.calm = e.calm;
+    H.clear(); H.learn(['share'], 40); const ally = H.spawn('rebel', 4, 0, 'kindling'); ally.hull = 5; P.hp = 35; P.since = 0;
+    o.shareCost = H.cast('share'); o.share = [P.hp, ally.hull]; return o;
+  }, 'Fury shelter protects, Calm interruption does not possess, lending conserves health', r => Math.abs(r.shelterCost - 34) < 1 && r.sheltered < r.base && Math.abs(r.dormant - r.base) < .1 && Math.abs(r.intervalCost - 28) < 1 && r.stag > .8 && r.faction === 'dominion' && !r.calm && Math.abs(r.shareCost - 16) < 1 && Math.abs(r.share[0] - 23) < .1 && r.share[1] === 17);
+
+  await t(() => {
+    const { G, P } = VB, o = {}; H.clear(); H.learn(['yield'], -40);
+    const hostile = H.spawn('trooper', 4), ally = H.spawn('rebel', 4, 2, 'kindling'); H.run(.1);
+    const hull = hostile.hull, friendly = ally.hull; o.yieldCost = H.cast('yield');
+    o.room = hostile.thrown > 0 || hostile.stag > 0; o.damage = [hull - hostile.hull, friendly - ally.hull];
+    H.clear(); H.learn(['ward', 'reclaim']); H.cast('ward'); H.pick('reclaim'); P.focus = 12; H.tap('KeyT'); o.reclaimed = [P.ward, P.focus];
+    H.clear(); H.learn(['quench']); P.energy = .9; P.hot = true; o.quenchCost = H.cast('quench'); o.heat = P.energy;
+    H.clear(); H.learn(['recoverstep']); P.dcd = .8; P.dodge = 0; o.stepCost = H.cast('recoverstep'); o.cooldown = P.dcd;
+    return o;
+  }, 'spatial, shell, equipment and dodge disciplines spend focus and do not create rewards', r => Math.abs(r.yieldCost - 36) < 1 && r.room && r.damage.join() === '0,0' && r.reclaimed[0] === 0 && r.reclaimed[1] > 12 && Math.abs(r.quenchCost - 23) < 1 && r.heat < .5 && Math.abs(r.stepCost - 18) < 1 && r.cooldown < .15);
 
   // gamepad: RB sprints until there is a power, then casts; D-pad right picks
   await t(() => {
@@ -157,15 +194,24 @@ lib.run(async p => {
   // the pointer resting where New game was clicked keeps turning the camera: centre it for the picture
   await p.evaluate(async () => { const { inp } = await import('/js/input.js'); inp.cx = inp.cy = 0; VB.P.camPitch = -.12; VB.P.camYaw = H.yaw; H.run(.6); });
   await p.shot('hush-hud');
-}).then(() => lib.run(async p => {
+})).then(() => lib.run(async p => {
   await p.evaluate(setup);
   const r = await p.evaluate(() => {
     const { G, P } = VB, o = {}, b = a => document.querySelector(`[data-act="${a}"]`), shown = a => getComputedStyle(b(a)).display !== 'none';
     const tap = a => { b(a).dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true })); H.run(1 / 30); b(a).dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true })); H.run(.1); };
-    H.run(.2); o.none = !shown('cast') && !shown('power'); H.learn(['ward']); o.one = shown('cast') && !shown('power'); H.learn(['slow', 'ward']); o.two = shown('power');
+    H.run(.2); o.none = !shown('cast') && !shown('power'); const more = document.querySelector('.touch-more'); more.click(); o.expanded = more.getAttribute('aria-expanded') === 'true'; H.run(.05); H.learn(['ward']); o.one = shown('cast') && !shown('power'); H.learn(['slow', 'ward']); o.two = shown('power');
     tap('power'); o.label = b('cast').textContent; P.focus = 59; tap('cast'); o.cast = P.sel.id === 'ward' ? P.ward > 0 : G.slow < 1;
     return o;
   });
-  console.log(JSON.stringify(r)); p.ok(r.none && r.one && r.two && /Long Second.*35/.test(r.label) && r.cast, 'touch Cast and Next buttons appear with the powers and work');
+  console.log(JSON.stringify(r)); p.ok(r.none && r.expanded && r.one && r.two && /Long Second.*35/.test(r.label) && r.cast, 'touch Cast and Next buttons appear with the powers and work');
+  const extra = await p.evaluate(() => {
+    const { P } = VB; H.clear(); H.learn(['quickstep', 'quench']);
+    const b = a => document.querySelector(`[data-act="${a}"]`);
+    const tap = a => { b(a).dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true })); H.run(1 / 30); b(a).dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true })); H.run(.1); };
+    for (let i = 0; i < 3 && P.sel?.id !== 'quickstep'; i++) tap('power');
+    const selected = P.sel?.id === 'quickstep'; P.focus = P.focusMax - 1; tap('cast');
+    return { selected, pace: H.powers.hushFootPace() };
+  });
+  console.log(JSON.stringify(extra)); p.ok(extra.selected && extra.pace > 1, 'touch Cast activates Borrowed Stride');
   await p.shot('hush-touch-wide'); await p.setViewportSize({ width: 390, height: 780 }); await p.evaluate(() => { dispatchEvent(new Event('resize')); H.run(.2); }); await p.shot('hush-touch-tall');
 }, { touch: true })).catch(e => { console.log(e); process.exit(1); });
