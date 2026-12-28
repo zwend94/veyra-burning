@@ -29,3 +29,6 @@ for (const path of ['js/ui.js','js/mapui.js','js/readability.js','js/destination
   for (const profile of ['desktop','phone'])
     assert.ok(browser.includes('player-intelligence-'+profile),path+' '+profile);
 }
+
+assert.ok(plan(['js/act1-campaign.js']).browser.includes('act1-sanctuary-save'));
+assert.ok(plan(['js/rpg.js']).browser.includes('rpg-systems-phone'));

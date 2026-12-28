@@ -8,7 +8,7 @@ import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
-import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated } from './prologue-state.js';
+import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
@@ -25,8 +25,8 @@ const TEXT = {
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
   chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
   landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
-  walk: ['Cross the sand to the relay.', 'You are on foot now. Mara is already below; follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
-  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Aim, Fire, Down to dash', 'Right click / keyboard aim, Ctrl or left click, C', 'LT, RT, B', 'aim fire down'],
+  walk: ['Cross the sand to the relay.', 'Mara lends you a stillblade. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire / Swap, More: Push or Pull', '4: ribbon, F/R: Push/Pull, Aim/Fire', 'Swap, Y / right stick click, LT / RT', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
 
@@ -89,7 +89,7 @@ export function createPrologue(engine) {
       radio(GUIDE, 'Take us down over the flats. Slow down for the marked landing spot and use Land when ready. The relay is just ahead.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
-      radio(GUIDE, 'We’re down in the flats. Relay’s just ahead. These people need to hear back.');
+      radio(GUIDE, 'We’re down. My loaned ribbon is in your kit. Try Push or Pull if the quiet answers; neither belongs to you yet.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
@@ -111,21 +111,22 @@ export function createPrologue(engine) {
     // Hand the existing orbit entry its normal starting state only after the
     // interactive launch cue. The relay completion similarly owns a closed cut.
     if (next === 'flight' || next === 'debrief') return start(next);
-    stage = next;
+    stage = next; G.flags.prologue = stage;
+    if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; }
     beat();
     checkpoint();
   }
   function start(next) {
     if (!validCheckpoint(next)) return false;
     dispose();
-    stage = next; G.prologueActive = true;
+    stage = next; G.prologueActive = true; G.flags.prologue = stage;
     const film = bridgeScript(next);
     if (film) { checkpoint(); showFilm(film); return true; }
     const orbit = ['flight', 'battle', 'chart'].includes(stage);
     origin = orbit ? V3(...(stage === 'flight' ? SPACE_START : GATES[1])) : ground(['landing', 'walk'].includes(stage) ? GROUND_START : RENDEZVOUS);
     if (orbit) engine.orbit(origin, stage === 'flight' ? V3(...GATES[0]) : V3(...GATES[1]).add(V3(28, -8, -300)));
     else if (stage === 'landing') { engine.surfaceFlight(origin.clone().add(V3(0, 180, 230)), landingMark()); landingCraft = G.veh; setupRelay(); }
-    else { engine.ground(origin); setupRelay(); }
+    else { engine.ground(origin); setupRelay(); if (memoryGroundStage(stage)) { G.resetPowers?.(); P.focus = P.focusMax; } }
     beat(); checkpoint();
     return true;
   }
@@ -164,7 +165,7 @@ export function createPrologue(engine) {
         ui.choose({ name: GUIDE, sub: 'Ashwater relay', text: [
           'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
           '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
-          'You send the names on the sheet. One by one, the return lamp blinks for each person. For tonight, every one of them is counted.',
+          'You send the names on the sheet. Each return lamp blinks. Mara takes back her loaned ribbon; the quiet fades like a half-remembered chord. For tonight, every one of them is counted.',
         ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
         document.exitPointerLock?.();
       } };

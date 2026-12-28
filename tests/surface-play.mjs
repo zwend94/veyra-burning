@@ -272,5 +272,87 @@ G.mode='drive';
 assert.ok(N.surfaceDirections(start,jview)?.steps.some(s=>/Park/.test(s)),'driving directions require dismount before terrace');
 const area=N.urbanSurfaceAreas(()=> 'street').find(a=>a.id==='glassway:cross');assert.equal(area.geo.decks.length,100);
 N.updateSurfaceRoads(V3(1920,48,0),0);const jstats=J.glasswayStats();assert.ok(jstats.meshes<=2&&jstats.triangles<2500);
+// Walk both calls using the real map, body, scene and format-2 storage.
+// Only the main-loop handle registry and radio delivery are stand-ins.
+const {createSaves}=await imp('saves.js'),storage=new Map(),handles=new Set(),heard=[];
+const disk=createSaves({ls:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},ships:{},title:()=>''});
+const cook=jmark.find(m=>m.id==='glassway:supper'),credits=G.credits;
+let writes=0;
+G.player={pos:V3(),alive:true};G.mode='foot';
+G.api={
+  interact(spec){const h={...spec,remove:()=>handles.delete(h)};handles.add(h);return h;},
+  save(){writes++;assert.ok(disk.write(1,{v:2,story:1,flags:G.flags}));},
+  radio:(who,line)=>heard.push([who,line])
+};
+function refresh(){
+  G.player.pos.copy(jwalker.p).y+=1.1;
+  J.updateGlassway(G.player.pos,0);
+  const stats=J.glasswayStats();
+  assert.ok(stats.meshes===2&&stats.triangles<2500&&stats.boxes===23);
+  assert.equal(W.roots.city.children.filter(o=>o.name==='Glassway Terrace').length,1);
+}
+function action(pattern){
+  const a=[...handles].filter(h=>pattern.test(h.label));
+  assert.equal(a.length,1,String(pattern));return a[0].f;
+}
+function go(points){jwalk(points);refresh();}
+const leave=()=>go(J.glasswayExit(G.player.pos));
+function lens(z){
+  const {position,color}=W.roots.city.getObjectByName('Glassway Terrace').userData.glow.geometry.attributes;
+  for(let i=0;i<position.count;i++)if(position.getX(i)>1950&&Math.abs(position.getZ(i)-z)<.25&&position.getY(i)>jk.end[1]+2)
+    return Math.max(color.getX(i),color.getY(i),color.getZ(i));
+  assert.fail('missing signal at '+z);
+}
+refresh();
+const {position:wall,normal:face}=W.roots.city.getObjectByName('Glassway Terrace').userData.lit.geometry.attributes;
+// Both posts stand on the existing 30 cm rails, clear of the walkable
+// deck at character height. Neither the awning nor the tray covers the hatch approach.
+for(const mesh of W.roots.city.getObjectByName('Glassway Terrace').children){
+  const v=mesh.geometry.attributes.position;
+  for(let k=0;k<v.count;k++){
+    const x=v.getX(k),y=v.getY(k),z=v.getZ(k);
+    assert.ok(!(x>1951.15&&x<1956.85&&z>-31.85&&z<23&&y<jk.end[1]+2),'clear ramp corridor');
+    assert.ok(!(Math.abs(x-cook.x)<1&&Math.abs(z-cook.z)<1&&y<cook.y+2),'clear hatch approach');
+  }
+}
+for(const [x,sign] of [[1899.05,1],[1938.95,-1]]){
+  let count=0;
+  for(let i=0;i<wall.count;i++)if(Math.abs(wall.getX(i)-x)<.002&&wall.getY(i)>55&&wall.getY(i)<67&&wall.getZ(i)<-46){
+    assert.ok(sign*face.getX(i)>.99,'upper glass faces boulevard');count++;
+  }
+  assert.ok(count>=6,'flush upper windows present');
+}
+for(const bad of [undefined,'constructor','unknown',1,['market'],{id:'docks'}]){
+  G.flags={glasswaySupper:bad};refresh();assert.ok(action(/Answer the supper bell/));
+}
+go(J.glasswayPath(jview));
+[...handles].find(h=>h.label==='Read the supper lamp'&&h.pos.z===-31).f();
+assert.match(heard.at(-1)[1],/striped hatch/);assert.equal(writes,0);leave();
+for(const [i,choice] of ['docks','market'].entries()){
+  G.flags={sentinel:17};go(J.glasswayPath(cook));refresh();
+  assert.equal(handles.size,4,'one shop and three supper handles');
+  const stale=action(/Answer/);G.flags={sentinel:17};stale();refresh();
+  assert.equal(G.flags.glasswaySupper,undefined,'previous slot cannot start call');
+  const ring=action(/Answer/);G.mode='drive';ring();G.mode='foot';G.zone='space';ring();G.zone='city';
+  assert.equal(writes,2*i);ring();ring();refresh();assert.equal(writes,2*i+1);
+  G.flags=disk.read(1).flags;refresh();assert.equal(G.flags.glasswaySupper,'ready');
+  assert.ok(action(/Browse Glassway/));action(/Ask for directions/)();
+  const docks=action(/Call the Anchorage/),market=action(/Call the market/);
+  docks();market();assert.equal(writes,2*i+1,'remote lamp presses ignored');
+  leave();go([...J.glasswayPath(jview).slice(0,-1),[1954,-21]]);
+  if(i)go([[1954,-31]]);
+  const signal=i?market:docks;signal();signal();refresh();
+  assert.equal(writes,2*i+2);assert.equal(G.flags.glasswaySupper,choice);
+  assert.ok(lens(i?-32:-21)>1&&lens(i?-21:-32)<.1,'only selected lamp lit');
+  J.releaseGlassway();assert.equal(handles.size,0);signal();
+  G.flags=disk.read(1).flags;refresh();
+  assert.deepEqual(G.flags,{sentinel:17,glasswaySupper:choice});
+  assert.ok(lens(i?-32:-21)>1&&lens(i?-21:-32)<.1,'signal survives remount');
+  action(/Listen to the crew/)();go([[1954,i?-21:-31]]);action(/Check the dark lamp/)();
+  leave();go(J.glasswayPath(cook));action(/Visit the night cook/)();
+  assert.match(heard.at(-1)[1],i?/cracked cups/:/brass boat/);
+  assert.equal(writes,2*i+2);assert.equal(G.credits,credits);leave();
+}
+G.player.pos.set(0,120,0);J.updateGlassway(G.player.pos,0);assert.equal(handles.size,0);
 N.updateSurfaceRoads(V3(0,120,0),0);assert.equal(J.glasswayStats().meshes,0);N.releaseSurfaceRoads();assert.equal(W.solid(1888,jY(-58)+8,-58,.35,.8).length,0,'zone clears new provider');
 console.log(JSON.stringify({glassway:{surveyed,footprint:[96,200],terracePose,returned:jwalker.p.toArray(),driveFrames:jframes,geometry:jstats,cleanup:true}}));

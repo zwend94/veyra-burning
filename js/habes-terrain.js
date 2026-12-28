@@ -7,9 +7,10 @@ import {height,roadDistance,EDGE,SEA,BASIN,LAGOON,carve} from './habes-data.js';
 import {habesTerrain,habesWater} from './habes-look.js';
 
 export function buildHabesGround(extra=[]){
- const rings=[],segs=120;
+ const rings=[],segs=108;
  for(let r=0;r<=EDGE+30;r+=r<120?8:r<560?11:15)rings.push(r);
- for(let r=EDGE+60;r<=4200;r*=1.13)rings.push(r);
+ for(let r=EDGE+40;r<1010;r+=20)rings.push(r);
+ for(let r=1010;r<=4200;r*=1.16)rings.push(r);
  const n=rings.length,pos=new Float32Array((n*segs+1)*3),col=new Float32Array((n*segs+1)*3),idx=[],c=new THREE.Color();
  const pave=new THREE.Color(0xc9c1a8),grass=new THREE.Color(0x4f7a46),sand=new THREE.Color(0xd8c79c),wet=new THREE.Color(0x9c8f6c),rock=new THREE.Color(0x6f6a5f),snow=new THREE.Color(0xe8ebec),forest=new THREE.Color(0x2f5233);
  const put=(i,x,z)=>{const y=height(x,z);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
@@ -31,14 +32,16 @@ export function buildHabesGround(extra=[]){
  for(let j=0;j<n-1;j++)for(let k=0;k<segs;k++){const a=1+j*segs+k,b=1+j*segs+(k+1)%segs,d=a+segs,e=b+segs;tri(a,b,d);tri(b,e,d);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
  geo.setIndex(idx);geo.computeVertexNormals();
- const mat=habesTerrain(),ground=new THREE.Mesh(geo,mat);ground.receiveShadow=true;
+ const mat=habesTerrain(),ground=new THREE.Mesh(geo,mat);ground.receiveShadow=true;ground.name='Habes ground';
  // Sea to the horizon, and the two hollows' water at their own levels.
- const seaMat=habesWater({color:0x0f3a63}),sea=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000,1,1),seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=SEA;
- const poolMat=habesWater({color:0x1d5f78,shallow:true,roughness:.08});
+ const seaGeo=new THREE.PlaneGeometry(16000,16000,1,1);seaGeo.rotateX(-Math.PI/2);seaGeo.translate(0,SEA,0);
+ const poolMat=habesWater({color:0x1d5f78,roughness:.08,levels:true});
  const basin=new THREE.PlaneGeometry(BASIN.x1-BASIN.x0,BASIN.z1-BASIN.z0);basin.rotateX(-Math.PI/2);basin.translate((BASIN.x0+BASIN.x1)/2,BASIN.water,(BASIN.z0+BASIN.z1)/2);
  const lagoon=new THREE.CircleGeometry(1,48);lagoon.rotateX(-Math.PI/2);lagoon.scale(LAGOON.rx*1.14,1,LAGOON.rz*1.14);lagoon.translate(LAGOON.x,LAGOON.water,LAGOON.z);
- const inner=new THREE.Mesh(mergeFlat([basin,lagoon,...extra]),poolMat);
- return {meshes:[ground,sea,inner],dispose(){for(const m of [ground,sea,inner]){m.geometry.dispose();m.material.dispose();}}};
+ // One water draw: the sea and every basin share the material, which reads
+ // its ripple scale and colour from the water level.
+ const inner=new THREE.Mesh(mergeFlat([seaGeo,basin,lagoon,...extra]),poolMat);
+ return {meshes:[ground,inner],dispose(){for(const m of [ground,inner]){m.geometry.dispose();m.material.dispose();}}};
 }
 // Positions and normals only; enough for the flat water planes.
 export function mergeFlat(list){

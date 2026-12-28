@@ -2,6 +2,10 @@
 
 Owner direction (2026-12-27): a dense, continuous, layered Veyra, with the Dominion Quarter as its political and cultural capital. This is the first complete area. The #78 workstream was squash-merged at `8529389` and confirmed READY in production at audit start. Three procedural visual fallbacks and actual rendered/device acceptance remain outstanding; [QA](../QA_REPORT.md) is authoritative.
 
+## Owner metropolitan consolidation direction (2026-12-27)
+
+The four-cell Dominion Quarter remains the elevated fixed civic core. [Metropolitan masterplan](METROPOLITAN_MASTERPLAN.md) proposes contiguous compact principal neighborhoods, a protected functional transport network and continuous Footings lower city. Preserve existing district IDs, campaign, landmarks, saves and approvals; no relocation until individual survey/verification. The previous local built checkpoint below remains actual source geometry, not the final metropolitan arrangement.
+
 ## Where it is, and why
 
 There was no district called Dominion Quarter. The Dominion's only district is Sovereign Court (cell −6,−5, height 180), so the quarter is the Court grown into a block of four that touch edge to edge, 640 × 640 m:

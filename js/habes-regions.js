@@ -30,8 +30,7 @@ export function buildRegions(H,height){
   for(let row=0;row<9;row++){const fz=z+10+row*7,fx=x-110;for(let k=0;k<7;k++){const cx=fx-k*9,y=g(cx,fz);N.box(cx,y+.12,fz,8.6,.25,6.2,row%2?0x5f8d3c:0x7d9a43,o);}}
   H.setFar(true);for(let i=0;i<6;i++)for(let k=0;k<5;k++){const tx=x-55-i*9,tz=z+48+k*9;tree(tx,g(tx,tz),tz,'orchard',1);}H.setFar(false);
   for(let xx=x+16;xx<=x+48;xx+=7)for(const zz of [z+27,z+49])if(roadDistance(xx,zz)>9)tree(xx,g(xx,zz),zz,'cypress',1);
-  for(let t=-18;t<=18;t+=6)lamp(x+t,0,z-33);balustrade(x,0,z-34.6,40);
-  statue(x,0,z-14);
+  for(const t of [-18,-12,12,18])lamp(x+t,0,z-33);
  }
  // Tessivar Quay: inner harbour with piers and moored craft, the passenger
  // terminal under its glass vault, a shuttle apron and waterfront houses.
@@ -66,7 +65,7 @@ export function buildRegions(H,height){
    K.box(ox+3,y+16.2,oz,.9,2.6,7,HC.jadeDeep,o);K.cyl(ox,y+11,oz-2,.9,1.1,8,HC.brass,{rx:-.7,seg:10,flat:true});
    for(let i=0;i<5;i++)box(ox-11.65-i*1.3,(1.6-i*.32)/2,oz,1.3,1.6-i*.32,7,HC.stone);
    for(let t=-8;t<=8;t+=4)lamp(ox+t,1.6,oz+10.6,3);}
-  villa(x-85,0,z+5,18,13,9,0,HC.jadeDeep);villa(x+78,0,z+42,16,12,8,1);
+  villa(x-80,0,z-40,18,13,9,0,HC.jadeDeep);villa(x+78,0,z+42,16,12,8,1);
   H.setFar(true);for(let i=0;i<45;i++){const a=R()*Math.PI*2,r=120+R()*250,tx=x+Math.cos(a)*r,tz=z-Math.abs(Math.sin(a))*r*.8-20;if(Math.hypot(tx,tz)>EDGE-12||roadDistance(tx,tz)<16||Math.hypot(tx-x,tz-z)<105)continue;tree(tx,g(tx,tz),tz,'pine',.9+R()*.6);}H.setFar(false);
   statue(x-22,0,z+28);statue(x+22,0,z+28);
  }
@@ -89,7 +88,7 @@ export function buildRegions(H,height){
  }
  // Countryside: mixed planting kept off roads, districts and the hollows.
  H.setFar(true);
- for(let i=0;i<120;i++){
+ for(let i=0;i<85;i++){
   const a=R()*Math.PI*2,r=60+Math.sqrt(R())*(EDGE-80),tx=Math.cos(a)*r,tz=Math.sin(a)*r;
   if(DISTRICTS.some(d=>Math.hypot(tx-d.x,tz-d.z)<(d.id==='glassmere'?150:118))||roadDistance(tx,tz)<20||carve(tx,tz)>0)continue;
   const north=tz<-.15*r,coast=r>600&&!north,kind=coast?(R()<.6?'palm':'broad'):north?(R()<.55?'pine':'cypress'):(R()<.18?'bloom':R()<.3?'cypress':'broad');
