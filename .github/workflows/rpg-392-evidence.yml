@@ -1,0 +1,41 @@
+name: Frozen RPG and Act I exact combined evidence
+on:
+  push:
+    branches: [audit/rpg-392-combined]
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [deterministic, desktop, phone, budget-desktop, budget-phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: git log -1 --format='commit %H tree %T'
+      - if: matrix.check != 'deterministic'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$CHECK" in
+            deterministic) node tests/rpg-acquisition.mjs && node tests/rpg-systems.mjs && node tests/rpg-survey.mjs && node tests/equipment-appearance.mjs && node tests/catalog.mjs && node tests/commerce.mjs && node tests/saves.mjs && node tests/act1-route.mjs ;;
+            desktop|phone) node tests/rpg-systems-browser.cjs "$CHECK" ;;
+            budget-*) node tests/budget.cjs "${CHECK#budget-}" ;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rpg-392-${{ matrix.check }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
