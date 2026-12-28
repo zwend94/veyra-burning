@@ -32,4 +32,16 @@ require('./lib.cjs').run(async p=>{
   }
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await click(p.getByRole('button',{name:/continue/i}).first());await run(.4);
   p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active==='bastion'&&VB.G.credits===230000&&VB.G.vehicles.filter(v=>v.owned).length===1&&Object.keys(VB.G.flags.capitalFleet.owned).length===2),'Continue restored Bastion berth and both owned hulls');
+  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
+  for(const [name,zone] of [['Elyndra','elyndra-orbit'],['Chandra','chandra-orbit'],['Habes','habes-orbit'],['Kharuun','kharuun-orbit']]){
+    const nav=await p.evaluate(()=>VB.G.places.find(q=>q.id==='owned-capital-berth').spots.briefCapitalNav.toArray());
+    p.ok(await walk(nav,'Plot a capital passage'),'walked to actual bridge navigator');await input('KeyE','act');
+    const dialog=p.getByRole('dialog',{name:'Capital navigation'});await dialog.waitFor();
+    const dest=dialog.getByRole('button',{name:new RegExp('Jump to '+name,'i')}),next=dialog.getByRole('button',{name:'Next',exact:true});
+    for(let n=0;n<4&&!await dest.isVisible();n++){await pause(230);await click(next);}
+    await click(dest);await pause(1100);await run(.4);
+    p.ok(await p.evaluate(z=>VB.G.zone===z&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.zone===z&&VB.G.vehicles.filter(v=>v.owned).length===1,zone),'real bridge passage to '+name);
+    await measure(name+' Bastion bridge');
+  }
+
 },{w:touch?390:800,h:touch?844:450,touch,tap:touch}).catch(e=>{console.error(e);process.exit(1);});

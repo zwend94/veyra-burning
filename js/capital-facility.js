@@ -3,8 +3,11 @@
 // interfaces. Geometry ownership is local; shared materials are never disposed.
 import { G, THREE, V3 } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
-import { orbitFor } from './universe.js';
+import { orbitFor, destinationsFrom } from './universe.js';
 import { KPOS } from './khland.js';
+import { CENTER as ECENTER } from './elyndra-data.js';
+import { CENTER as CCENTER } from './chandra-data.js';
+import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
@@ -13,7 +16,8 @@ import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
 const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
-const anchors={space:SENTINEL_POSITION,'kharuun-orbit':Object.freeze([KPOS.x-9600,KPOS.y+1800,KPOS.z+9500])};
+const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
+const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const d = capitalDefinition(id), builder = builders[id];
   if (!d || typeof builder !== 'string'||!CAPITAL_ZONES.includes(zone)) return null;
@@ -40,8 +44,8 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 }
 
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
-// alive iff the owning campaign is viewing Veyra orbit; no resources from
-// persistent ownership are mounted in another planetary zone.
+// alive iff the owning campaign is viewing its selected orbit; no resources
+// from persistent ownership are mounted in another planetary zone.
 export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
@@ -59,7 +63,11 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();
     if(!id)return true;
     const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
-    if(!local||Object.hasOwn(local,CAPITAL_BERTH))return false;
+    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchors[zone])return false;
+    // Future orbit content must not silently overlap a reserved approach.
+    const center=V3(...anchors[zone]);
+    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
+    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
     current=createCapitalBerth(id,zone);
     if(!current)return false;
     registry=local;registry[CAPITAL_BERTH]=current.cap;

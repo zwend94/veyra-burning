@@ -4,8 +4,9 @@ import { CAPITAL_HULLS, capitalDefinition } from './capital-catalog.js';
 export const CAPITAL_BERTH = 'owned-capital-berth';
 export const CAPITAL_HOME_ZONE = 'space';
 // Authored, cleared private berth anchors; unregistered raw save coordinates
-// are never trusted. The first navigation slice serves Veyra and Kharuun.
-export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit']);
+// are never trusted. All five registered worlds share the same berth rules.
+export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit','elyndra-orbit','chandra-orbit','habes-orbit']);
+export const capitalOrbitName=zone=>({space:'Veyra','kharuun-orbit':'Kharuun','elyndra-orbit':'Elyndra','chandra-orbit':'Chandra','habes-orbit':'Habes'}[zone]||'Unknown');
 // Only actual playable implementations may be listed.
 export const CAPITAL_AVAILABLE = Object.freeze(['sentinel','wayfarer','bastion']);
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -36,7 +37,8 @@ export function relocateCapital(state,zone) {
   if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
   const next=capitalFleet(state);delete next.zone;delete next.owned[next.active].zone;if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;
 }
-export const capitalYard = facility => (facility?.zone===CAPITAL_HOME_ZONE&&['cinder','zenith'].includes(facility?.id))||(facility?.zone==='kharuun-orbit'&&['dry-measure','copper-ledger'].includes(facility?.id));
+const yards=Object.freeze({space:['cinder','zenith'],'kharuun-orbit':['dry-measure','copper-ledger'],'elyndra-orbit':['open-water-station','chart-assembly'],'chandra-orbit':['chandra-parallax'],'habes-orbit':['marrowlight-exchange']});
+export const capitalYard=facility=>CAPITAL_ZONES.includes(facility?.zone)&&yards[facility.zone].includes(facility.id);
 export const capitalStoredLocation=(state,id)=>capitalFleet(state).owned[id]?.zone||CAPITAL_HOME_ZONE;
 export function capitalDeploymentOffer(state,id,facility){
   const fleet=capitalFleet(state),owned=Object.hasOwn(fleet.owned,id);

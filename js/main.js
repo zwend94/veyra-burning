@@ -463,10 +463,10 @@ async function crossing(route) {
   }
 }
 function openCapitalNavigation() {
-  const from=capitalLocation(G),target=CAPITAL_ZONES.find(z=>z!==from);
-  if(!target||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose the other registered private berth; there is no reward or cabin fee.',opts:[
-    {t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}},
+  const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
+  if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
+  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.',opts:[
+    ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
     {t:'Remain here'}
   ]});
 }
