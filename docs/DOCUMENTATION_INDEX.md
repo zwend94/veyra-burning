@@ -133,3 +133,6 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
 - [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.
 - [docs/CHARACTER_EQUIPMENT.md](CHARACTER_EQUIPMENT.md)
+
+- [Planetary occupations, trade and local outcomes](PLANETARY_PARITY.md)
+- [Glassway and regional stories](FLAGSHIP_IMMERSION.md)

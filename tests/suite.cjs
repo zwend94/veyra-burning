@@ -24,7 +24,11 @@ LIST.push(['node-asset-places','asset-places.mjs']);
 LIST.push(['node-telemetry','telemetry.cjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
-LIST.push(['node-five-worlds','five-worlds.mjs']);
+LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
+LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);
+for (const id of ['habes-landmarks','chandra-hearing']) {
+  LIST.push([id+'-desktop',id+'.cjs'], [id+'-touch',id+'.cjs','touch']);
+}
 LIST.push(['node-habes','habes.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
@@ -41,7 +45,7 @@ const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), proce
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);
 const softwareRelease=args.includes('--software-release');
-const SLOW = /onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|footings\.cjs|capital-fleet\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
+const SLOW = /habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|footings\.cjs|capital-fleet\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 

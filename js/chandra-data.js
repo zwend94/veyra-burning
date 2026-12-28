@@ -7,7 +7,7 @@ export const SITES={
   arrival:[0,118], pad:[0,147], assembly:[0,-64], ministry:[-52,-19],
   archive:[52,-19], university:[-52,45], market:[52,45],
   embassy:[-110,-64], garden:[110,-64], residence:[110,45],
-  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248]
+  civic:[0,28], service:[8,28], carriage:[-27,112], shore:[220,90], lakecrest:REMOTE[0].hall, orchard:REMOTE[1].hall, academy:[-330,185], academyGarden:[-330,160], academyArchive:[-311,185], culture:[325,-248], lakecrestMarket:[372,-199], forum:[-142,-24], fieldCommons:[-376,215]
 };
 export const VENUES=[
   ['Assembly of Tables',0,-79,65,40,19,'assembly'],
@@ -37,6 +37,7 @@ export const CIVIC_ASSETS=[
  {id:'listener-archive',x:-301,z:185,scale:1,box:[9,5.85,3.75],kind:'archive'},
  {id:'listener-tower',x:-350,z:175,scale:.68,box:[7.9,24.45,7.9],kind:'tower'},
  {id:'listener-chime',x:-337,z:164,scale:1,box:[1.65,2.86,1.65],kind:'chime'},
+ {id:'witness-terminal',x:-370,z:215,scale:1.2,lift:1.15,box:[.78,1.149,.663],kind:'terminal'},
  {id:'street-tree',x:339,z:-235,scale:1.35,box:[3.3,6.3,3.2],kind:'tree'},
  {id:'metro-civic-colonnade',x:325,z:-258,scale:1,kind:'arcade'}
 ];
@@ -78,9 +79,12 @@ export const CHART=[
   ['chandra-residence','Votive Residences','A quiet address beside the common gardens.',SITES.residence],
   ['chandra-shore','Commonwater Shore','A public ecological survey station.',SITES.shore],
  ['chandra-academy','Common Measure Academy','A Listener-linked school of civic attention.',SITES.academy],
+ ['chandra-field-commons','Orchard Field Commons','Public study hall and cultivated sample beds.',SITES.fieldCommons],
+ ['chandra-public-forum','Public civic forum','An ordinary citizens’ forum linked to the west street.',SITES.forum],
  ['chandra-academy-garden','Measure Garden','A quiet public garden for reflective practice.',SITES.academyGarden],
  ['chandra-academy-archive','Academy Archive','Preserved accounts, with no revelation of the Hush.',SITES.academyArchive],
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
+ ['chandra-lakecrest-market','Lakecrest public market','Passenger provisions and publicly listed goods.',SITES.lakecrestMarket],
   ...REMOTE.map(p=>[p.id,p.name,p.blurb,p.spawn]),
 ];
 // Idempotent optional local state; preserves shared ground records and unknown future keys.
@@ -91,7 +95,8 @@ export function state(flags){
   if(!['review','sunset'].includes(f.reform))delete f.reform;
   f.civic=Math.max(0,Math.min(100,Number.isFinite(f.civic)?f.civic:0));
   f.trust=Math.max(0,Math.min(100,Number.isFinite(f.trust)?f.trust:0));
-  if(!['assigned','sampled'].includes(f.service))delete f.service;
+  if(!['assigned','sampled'].includes(f.service)){delete f.service;delete f.serviceSite;}
+  else if(!['shore','fieldCommons','lakecrestMarket'].includes(f.serviceSite))f.serviceSite='shore'; // preserve pre-rotation saves
   if(f.residence!==true)delete f.residence;
   if(f.adviser!==true)delete f.adviser;
   if(!['lakecrest','orchard','return','done'].includes(f.liaison))delete f.liaison;

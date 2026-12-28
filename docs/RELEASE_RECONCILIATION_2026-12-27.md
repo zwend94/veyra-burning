@@ -1,0 +1,3 @@
+# Consolidated release ledger — current source staging
+
+Owner authorized eligible merges; no diagnostic-only branches. This candidate combines #140 core, #142 regional stories and #143 Act I/RPG only. Current main is 00b9246 at last observation. #140 mandatory run 52199417052 pending, #142 hosted nine jobs pass 52200030488, #143 10/11 plus exact corrected desktop 52200961471 pass separately. Combined mandatory verification is outstanding. Documentation conflicts preserve both source records, merchant Glassway anchor and regional crowd dialogue preserved alongside RPG stock and Act I cues. Further source integration of #145, #146, #147, #149, verified #144 and #148 is next. Do not merge until actual combined gates pass.
