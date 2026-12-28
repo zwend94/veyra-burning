@@ -376,6 +376,12 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       for (const [x, z] of [[-9, 2], [-9, 8], [9, 8]]) table(F, x, z);
       F.solid(-13.4, -2, 1.4, 2.6, 0, 2.4, 0x4a2f48); F.win(-12.65, 1.6, -2, 2, 1, 0xff6a9a, H, { glow: 1.3 });
       F.sign('DICE  -  PAY UP FRONT', 6, '#6ff0c0', 14, 4, 2, -H);
+      // Saltwind club nook: clear aisle beside the east wall, away from Tamsin and dice.
+      F.solid(12.1,-3.3,1.7,2.1,0,1.1,0x46352f);
+      F.b(12.1,-3.3,1.4,1.75,1.1,1.17,0x324a50);
+      F.b(12.1,-3.3,1.3,.16,1.48,2.4,0x78dce4,{glow:1.1});
+      F.sign('SALTWIND CIRCUIT',5,'#ffd49a',13.4,3.8,-3.3,-H);
+      F.npc('ressa-race',9.3,-3.4,'race steward');F.node(7.6,-3.4);
       F.spot('cantinaOut', 0, 24);
     },
     b(F) { // arms
