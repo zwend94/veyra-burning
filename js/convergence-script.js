@@ -1,7 +1,7 @@
 // The Convergence: everything anybody says. A page is [speaker, line, the player's reply]; mechanics are in convergence.js.
 // The ship: the New Hope, 212 passengers and relief stores, signed in as arrived by five worlds in one week. It landed on none.
 // Each world told one small lie for a decent reason. Together they made a ship that no port may admit, because it has already come.
-const O = 'Odessa', I = 'Wedge Antlers', H = 'Warden Hadda Roun', J = 'Jayna Blolo', T = 'Observer Andorstra Thumb', M = 'Clerk Maulgus Dark', A = 'Dock-steward Hal Horne', V = 'Laya Orangano', B = 'Captain Kierten Lore', W = 'Kip Vaylen', S = 'Comptroller Solo', Q = 'Envoy Quellan', R = 'Registrar Anwe';
+const O = 'Odessa', I = 'Wedge Antlers', H = 'Warden Hadda Roun', J = 'Jayna Blolo', T = 'Observer Andorstra Thumb', M = 'Clerk Maulgus Dark', A = 'Dock-steward Hal Horne', V = 'Landar Gargorian', B = 'Captain Kierten Lore', W = 'Kip Vaylen', S = 'Comptroller Solo', Q = 'Envoy Quellan', R = 'Registrar Anwe';
 
 export const TITLE = {
   cv_arrivals: ['The Ship That Arrived', 'Act I', 'Odessa’s apprentice was aboard a ship the board says has landed. He has not come home.'],
@@ -109,10 +109,10 @@ export const HABES = {
   hail: [V, 'That is far enough, Kestrel. Nothing personal. I have flown this lane twice a week for a month and I would like to go on doing it without company.'],
   low: [V, 'All right! All right. Guns cold. You are better than the paper said, and I read the paper twice.'],
   yield: [
-    [V, 'Laya Orangano. I fly for Mas Eyesley. I close things. People do not enjoy meeting me, and I have stopped taking it to heart.', 'What is out here that wants closing?'],
+    [V, 'Landar Gargorian. I fly for Mas Eyesley. I close things. People do not enjoy meeting me, and I have stopped taking it to heart.', 'What is out here that wants closing?'],
     [V, 'Ask the house with its crest on it. I am paid to turn people back, and I have now been paid and beaten in the same morning. What happens next is rather up to you.', 'It is.']],
-  spare: ['Laya Orangano', 'The ring-wing is leaking light from two places. One more pass would do it. There are crates lashed behind the seat. Bread, by the look of them. An odd thing for a man who closes files to carry.', [
-    ['spared', 'Go home, Orangano. Get that seal looked at', 'Calm. He will remember it', [[V, 'You could have had the ship. Huh. If you find what you are looking for, come in slowly, with your lamps on. Do not ask me how I know.', 'Fly safe.']]],
+  spare: ['Landar Gargorian', 'The ring-wing is leaking light from two places. One more pass would do it. There are crates lashed behind the seat. Bread, by the look of them. An odd thing for a man who closes files to carry.', [
+    ['spared', 'Go home, Gargorian. Get that seal looked at', 'Calm. He will remember it', [[V, 'You could have had the ship. Huh. If you find what you are looking for, come in slowly, with your lamps on. Do not ask me how I know.', 'Fly safe.']]],
     ['driven', 'Put a last burst across his nose and send him running', 'Fury. He will not be back, for either side', [[V, 'Message received. Several of them. I had deliveries to make, you know. Somebody will go short.', 'Go.']]]]],
   dead: [V, 'Ejecting! That was a good ship! That was a really good ship, and there was bread in it!'],
   aster: [
@@ -135,7 +135,7 @@ export const MARGIN = {
     [B, 'Unknown ship. You came in slowly with your lamps on. That is either manners or a very patient robbery. This is Kierten Lore, master of the New Hope. We are not here. I have it in writing.', 'Odessa sent me.'],
     [W, 'Odessa? Odessa from Halden? Did she get the bit about the coupling?', 'She got the bit about the coupling.'],
     [B, 'Two hundred and twelve went aboard. Two hundred and thirteen now, the Annick baby could not wait for a port. Nobody has died. I would like that written down somewhere, by somebody, because it was not easy.', 'How have you lived?'],
-    [B, 'We carry filters. We have the air. And twice a week a man in a ring-wing leaves bread on the line and never says a word. Closed our file himself, I found out. Laya Orangano. I have not decided what I think of him.', 'He shot at me.'],
+    [B, 'We carry filters. We have the air. And twice a week a man in a ring-wing leaves bread on the line and never says a word. Closed our file himself, I found out. Landar Gargorian. I have not decided what I think of him.', 'He shot at me.'],
     [B, 'Then he was worried for us. Pilot, I have five contacts on the glass, and that is not bread.', 'Get everybody away from the windows.']],
   salvor: ['Salvor', 'There she is. One closed ship, sold as seen. Anybody still aboard is trespassing on our scrap.'],
   varrow: [V, 'Slowly, I said, with your lamps on. You listened. Move over, Kestrel. I am about to be dismissed.'],
@@ -182,7 +182,7 @@ export const TABLE = {
 // ---------------------------------------------------------------- Act V
 export const LANE = {
   muster: [B, 'New Hope, under way. I have not said that in a while. Halden approach, we are two hundred and some souls, one laundry with a hole in it, and we are coming in the front door.'],
-  roll: { 'Halden pilot': 'Halden pilot, on your left. We brought a ladder, in case the berth has a tree in it.', 'Ashwater tug': 'Ashwater tug. I tow things. Something tries to stop her, I tow that.', 'Survey cutter': 'Survey cutter, observing. We may observe quite closely.', 'Civic pilot': 'Civic pilot. I took a vote. It was unanimous. There is only me.', 'Tessivar launch': 'Launch Good Opinion. We have been asked not to scratch the paint. We shall see.', 'Laya Orangano': 'Orangano. Unemployed since midnight. I have never flown better.' },
+  roll: { 'Halden pilot': 'Halden pilot, on your left. We brought a ladder, in case the berth has a tree in it.', 'Ashwater tug': 'Ashwater tug. I tow things. Something tries to stop her, I tow that.', 'Survey cutter': 'Survey cutter, observing. We may observe quite closely.', 'Civic pilot': 'Civic pilot. I took a vote. It was unanimous. There is only me.', 'Tessivar launch': 'Launch Good Opinion. We have been asked not to scratch the paint. We shall see.', 'Landar Gargorian': 'Gargorian. Unemployed since midnight. I have never flown better.' },
   wave1: ['Salvor', 'We have a ticket till midnight. It says scrap. It does not say how many friends it is allowed.'],
   wave2: ['Salvor', 'Second crew, in, in! She is slow and she is full of filters!'],
   hurt: [B, 'We are hit. We are still a ship. Carry on.'],
@@ -243,6 +243,6 @@ export const LETTERS = {
     crest: ['Dock-steward Hal Horne', 'The House has hung a picture of its launch in the lane. It is a flattering picture. I had the painter put your Kestrel in the corner. He charged extra, and this time I read the bill.', 'Frame it.'],
     plain: ['Dock-steward Hal Horne', 'A lady asked me who sent the bread. I said I could not say. She said that she had heard it was good bread. In this town, that is very nearly a revolution.', 'Nearly.'] },
   varrow: {
-    spared: ['Laya Orangano', 'Got the seal looked at. Turns out I like flying toward people. Pays terribly. If you ever hear something behind you and it is me, wave.', 'I will wave.'],
-    driven: ['Laya Orangano', 'You put a burst across my nose. I have been telling everyone it was four ships. I am off salvage for a while. Do not read anything into it.', 'Four ships. Understood.'] },
+    spared: ['Landar Gargorian', 'Got the seal looked at. Turns out I like flying toward people. Pays terribly. If you ever hear something behind you and it is me, wave.', 'I will wave.'],
+    driven: ['Landar Gargorian', 'You put a burst across my nose. I have been telling everyone it was four ships. I am off salvage for a while. Do not read anything into it.', 'Four ships. Understood.'] },
 };

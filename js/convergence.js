@@ -21,7 +21,7 @@ const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra:
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
 // The people of this campaign, kept with every other contact. Each remembers one decision, once; nobody is lost for good over it
-for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Kierten Lore', 'New Hope'], ['cv-jorren', 'Jayna Blolo', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Andorstra Thumb', 'Elyndra'], ['cv-maren', 'Clerk Maulgus Dark', 'Chandra'], ['cv-aster', 'Hal Horne', 'Habes'], ['cv-varrow', 'Laya Orangano', 'Habes']]) registerContact(id, name, world);
+for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Kierten Lore', 'New Hope'], ['cv-jorren', 'Jayna Blolo', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Andorstra Thumb', 'Elyndra'], ['cv-maren', 'Clerk Maulgus Dark', 'Chandra'], ['cv-aster', 'Hal Horne', 'Habes'], ['cv-varrow', 'Landar Gargorian', 'Habes']]) registerContact(id, name, world);
 const BONDS = {
   witness: { public: [['cv-ines', 30]], limited: [['cv-ines', 15]], hidden: [['cv-ines', 5]] },
   kharuun: { families: [['cv-jorren', 30], ['cv-hadda', 12]], cistern: [['cv-hadda', 30], ['cv-jorren', -10]] },
@@ -203,7 +203,7 @@ export function createConvergence(H) {
   const HO = (x, y, z) => { const c = surfaceFor('habes').center; return V3(c.x + x, c.y + y, c.z + z); };
   const DUEL = () => HO(-1800, 300, 5400);
   const duel = () => {
-    const s = step('Something is shadowing you in Habes orbit. Meet it', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Laya Orangano'),
+    const s = step('Something is shadowing you in Habes orbit. Meet it', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Landar Gargorian'),
       sub: () => route('habes-orbit') || (s.d?.e?.alive && !s.d.yield ? 'Break his guard. He will know when he is beaten' : ''),
       tick: (_, b) => {
         const d = s.d, e = d.e;
@@ -211,7 +211,7 @@ export function createConvergence(H) {
         if (d.out) return true;
         if (!e) {
           if (!flying() || G.player.pos.distanceTo(DUEL()) > 1000) return false;
-          [d.e] = b.ships('stiletto', 'pirate', 1, off(DUEL(), 0, 80, -260), { spread: 10, skill: .35, name: 'Laya Orangano' });
+          [d.e] = b.ships('stiletto', 'pirate', 1, off(DUEL(), 0, 80, -260), { spread: 10, skill: .35, name: 'Landar Gargorian' });
           if (d.e) { tough(d.e, 230, 90); G.api.radio(...T.HABES.hail); }
           return false;
         }
@@ -246,7 +246,7 @@ export function createConvergence(H) {
     kill('Keep the salvors off the New Hope', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'New Hope', marker: () => way('habes-orbit', HIDE(), 'New Hope'),
       spawn: b => {
         const at = HIDE(), k = picks(); theShip(b, at); G.api.radio(...T.MARGIN.salvor);
-        if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Laya Orangano' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
+        if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Landar Gargorian' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
         if (k.habes === 'crest') { still(b, 'heron', off(at, 140, 30, 160), 'Tessivar launch'); setTimeout(() => G.api.radio(...T.MARGIN.house), 9000); }
         return [...b.ships('scrapper', 'pirate', C.salvors(k), off(at, 420, 90, -380), { spread: 130, skill: .3, name: 'Salvor' }), ...b.ships('halberd', 'pirate', 1, off(at, 760, 160, -700), { spread: 20, skill: .25, name: 'Salvor gunship' })];
       } }),

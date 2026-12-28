@@ -62,7 +62,7 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 - No permanent stat, power or ship is granted; rewards are credits, experience and existing consumables, each paid once.
 - The Hush is never explained. At most a character notices something and does not know what it was.
 - Eight of its people are kept as contacts (`flags.rel`, existing system) and each remembers one decision, once. After the ending, five to six letters say what each decision came to.
-- **Approved canon** (owner, 2026-12-28), recorded in [CANON](lore/CANON.md): the *New Hope*, Mas Eyesley, Wedge Antlers, Comptroller Solo, Laya Orangano, Kip Vaylen, Captain Kierten Lore, Hal Horne, Jayna Blolo, Andorstra Thumb and Maulgus Dark. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`, `cv-varrow` and so on) because saves store them.
+- **Approved canon** (owner, 2026-12-28), recorded in [CANON](lore/CANON.md): the *New Hope*, Mas Eyesley, Wedge Antlers, Comptroller Solo, Landar Gargorian, Kip Vaylen, Captain Kierten Lore, Hal Horne, Jayna Blolo, Andorstra Thumb and Maulgus Dark. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`, `cv-varrow` and so on) because saves store them.
 - The owner wants a later dialogue rewrite to cover this campaign's lines. It should start from this branch once its tests have passed, and keep button wording in step with `tests/convergence.cjs`.
 
 ## Status and evidence

@@ -69,7 +69,7 @@ export function eligible(picks) {
 export function escorts(picks) {
   const n = signatories(picks);
   return [['finch', 'Halden pilot'], ...(n.includes('kharuun') ? [['mule', 'Ashwater tug']] : []), ...(n.includes('elyndra') ? [['heron', 'Survey cutter']] : []),
-    ...(n.includes('chandra') ? [['finch', 'Civic pilot']] : []), ...(n.includes('habes') || picks.habes === 'crest' ? [['heron', 'Tessivar launch']] : []), ...(picks.varrow === 'spared' ? [['stiletto', 'Laya Orangano']] : [])];
+    ...(n.includes('chandra') ? [['finch', 'Civic pilot']] : []), ...(n.includes('habes') || picks.habes === 'crest' ? [['heron', 'Tessivar launch']] : []), ...(picks.varrow === 'spared' ? [['stiletto', 'Landar Gargorian']] : [])];
 }
 // Raiders at the Lantern Drift: a published position draws one more, and a spared rival takes one off your hands
 export const salvors = picks => 3 + (picks.elyndra === 'open' ? 1 : 0) - (picks.varrow === 'spared' ? 1 : 0);
