@@ -1,0 +1,33 @@
+# Temporary focused check of the opening landing (desktop and phone). Review only; never merge.
+name: Opening landing check
+on:
+  push:
+    branches: [audit/opening-landing-check]
+permissions:
+  contents: read
+jobs:
+  opening:
+    name: Desktop and phone opening playthrough
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H, tree %T'
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - env:
+          VB_JOBS: '1'
+        run: node tests/suite.cjs --tier=2 prologue-desktop prologue-phone --json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: opening-landing-hud
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
