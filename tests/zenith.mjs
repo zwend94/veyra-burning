@@ -83,7 +83,7 @@ route([[0,-65],[12,-65],[12,-40],[-12,-40],[-30,-40]],12);
 // Five new connected districts use actual shared floor/collider and lift
 // registration data. Exercise all accessible desks from either lift door,
 // verify bidirectional adjacent stops and reject obsolete/off-level callbacks.
-const {HUB_DISTRICTS,HUB_DESKS,HUB_LIFTS,HUB_POINTS,HUB_COVERAGE,hubLiftAllowed,hubDistrictAt,hubRoutePoint,hubNodes}=await import('../js/zenith-hub.js');
+const {HUB_DISTRICTS,HUB_DESKS,HUB_LIFTS,HUB_POINTS,HUB_COVERAGE,hubLiftAllowed,hubDistrictAt,hubRoutePoint,hubNodes,HUB_EXPRESS_TARGETS,hubExpressDestination}=await import('../js/zenith-hub.js');
 assert.equal(HUB_DISTRICTS.length,5);assert.equal(HUB_LIFTS.length,8);
 for(const a of HUB_DISTRICTS)for(const b of HUB_DISTRICTS){
   assert.equal(hubDistrictAt(a.y+1.1),a);let here=a,y=a.y+1.1,legs=0;
@@ -102,7 +102,20 @@ for(const desk of HUB_DESKS){
   const [x,y,z]=HUB_POINTS['hub-'+desk.id];
   for(const side of [-5,5]){const path=[[side,-76],[10,-68],[10,z],[x,z]];route(path,y);walk(path,y);walk([...path].reverse(),y);}
 }
-for(const d of HUB_DISTRICTS){route([[12,-72]],d.y);}
+for(const d of HUB_DISTRICTS){
+  route([[12,-72]],d.y);
+  const at=HUB_POINTS['hub-'+d.id+'-directory'];
+  const state={zone:'space',mode:'foot',alive:true,frozen:false,busy:false,point:[at[0],at[1]+1.1,at[2]]};
+  for(const t of HUB_EXPRESS_TARGETS.filter(t=>t.id!==d.id)){
+    const dest=hubExpressDestination(d.id,t.id,state);assert.deepEqual(dest,t.point);
+    route([[dest[0],dest[2]]],dest[1]);
+  }
+  for(const extra of [{zone:'city'},{mode:'fly'},{alive:false},{frozen:true},{busy:true},{point:[12,d.y,-34]},{point:[NaN,d.y,-72]}])assert.equal(hubExpressDestination(d.id,'hangar',{...state,...extra}),null);
+  assert.equal(hubExpressDestination(d.id,d.id,state),null);
+  assert.equal(hubExpressDestination(d.id,'not-a-deck',state),null);
+}
+route([[0,30],[0,45],[0,54]],0);walk([[0,30],[0,45],[0,54]],0);
+
 const crowdNodes=hubNodes().map(([x,y,z])=>[ZENITH_POS[0]+x,ZENITH_POS[1]+y,ZENITH_POS[2]+z]);
 const crowdLinks=linkNodes(crowdNodes,z.boxes,90);assert.ok(crowdLinks.every(a=>a.length>0));
 for(let i=0;i<crowdLinks.length;i++)for(const j of crowdLinks[i])assert.equal(crowdNodes[i][1],crowdNodes[j][1],'no off-deck crowd link');
