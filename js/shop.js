@@ -12,6 +12,7 @@ import * as R from './rpg.js';
 import * as E from './economy.js';
 import * as C from './commerce.js';
 import { merchantRecipes, merchant } from './merchants.js';
+import {matchesMerchant,catalogueSelection} from './merchant-search.js';
 
 export const SPECS = { general: 'General store', outfitter: 'Outfitter', medical: 'Medical supplies', food: 'Food and drink', blade: 'Stillblade parts', workshop: 'Workshop', salvage: 'Salvage dealer', commodity: 'Commodity exchange', mechanic: 'Ship mechanic', dealer: 'Ship dealer', boutique: 'Boutique', artifact: 'Artifacts', underground: 'Back-room trade', orbital: 'Orbital outlet' };
 const FACTION = { kindling: 'Kindling', dominion: 'Dominion', syndicate: 'Syndicate', traders: 'Free traders' };
@@ -29,6 +30,12 @@ const CSS = `
 .shop .qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .shop .qty b { min-width: 34px; text-align: center; font: 700 20px var(--cond); }
 .shop .qty .btn, .shop .acts .btn, .shop .chips .btn { min-width: 44px; min-height: 40px; }
 .shop .chips { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+.shop .catalogue-search { flex: none; display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; }
+.shop .catalogue-search[hidden] { display: none; }
+.shop .catalogue-search input { min-width: 0; flex: 1 1 140px; height: 44px; padding: 0 10px; border: 1px solid var(--noir-muted); background: var(--noir-background); color: var(--noir-text); font: 600 16px var(--cond); }
+.shop .catalogue-search input:focus-visible { outline: 2px solid var(--noir-highlight); outline-offset: 2px; }
+.shop .catalogue-search .btn { min-height: 44px; min-width: 44px; }
+.shop .catalogue-count { flex: 0 0 auto; color: var(--noir-muted); font-size: 13px; }
 .shop .msg { flex: none; min-height: 20px; font: 600 15px var(--cond); color: var(--noir-job); } .shop .msg.no, .shop .why { color: var(--noir-danger-text); }
 .shop .total { font: 700 19px var(--cond); color: var(--noir-job); }
 .shop .ico { width: 24px; height: 24px; margin-right: 8px; vertical-align: -5px; }
@@ -46,7 +53,7 @@ export function openShop(mid, tab) {
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
   const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
-  const v = { sel: null, n: 1, filter: 'all', msg: '', bad: false };
+  const v = { sel: null, n: 1, filter: 'all', q: '', msg: '', bad: false };
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
   const say = (msg, good = true) => { v.msg = msg; v.bad = !good; audio.sfx(good ? 'buy' : 'deny'); };
@@ -85,6 +92,18 @@ export function openShop(mid, tab) {
     if (m.goods) for(const line of counterMarketNews(m,E.active(G.flags),E.GOODS))
       $('p','note local-market-news',body,line);
   }
+  const category = (kind,id) => [R.KINDS[kind] || kind,kind==='gear' ? SLOT[R.def(id)?.slot] : ''].filter(Boolean).join(' ');
+  function matched(list, fields){
+    const shown=list.filter(r=>matchesMerchant(...fields(r),v.q));
+    count.textContent=shown.length+' of '+list.length+' items';
+    return shown;
+  }
+  function emptySearch(body,shown,list){
+    if(!shown.length && list.length) $('p','note',body,'No matching items. Try another search or clear it.');
+  }
+  function hiddenSelection(side){
+    if(v.q) $('p','note',side,'Choose a matching item, or clear search to return to your selection.');
+  }
   function buyTab(side, body) {
     localContext(body);
     const list = C.listing(mid), kinds = [...new Set(list.map(r => r.kind))];
@@ -92,11 +111,14 @@ export function openShop(mid, tab) {
       const chips = $('div', 'chips', body);
       for (const k of ['all', ...kinds]) button(chips, k === 'all' ? 'All' : R.KINDS[k] || k, 'btn seg', 'f-' + k, () => { v.filter = k; v.sel = null; v.n = 1; draw(); }).setAttribute('aria-pressed', v.filter === k);
     }
-    const shown = list.filter(r => v.filter === 'all' || r.kind === v.filter);
-    if (!shown.length) $('p', 'note', body, 'Nothing on the shelves. New stock comes in as time passes.');
+    const kindRows = list.filter(r => v.filter === 'all' || r.kind === v.filter);
+    const shown = matched(kindRows,r=>[r.name,category(r.kind,r.id)]);
+    if (!kindRows.length) $('p', 'note', body, 'Nothing on the shelves. New stock comes in as time passes.');
+    emptySearch(body,shown,kindRows);
+    const r = catalogueSelection(shown,q=>q.key,v.sel,v.q);
+    if(r) v.sel=r.key;
     for (const r of shown) row(body, r.key, r.name, `${r.left === Infinity ? 'Market supply' : r.left > 0 ? (r.left > 1 ? `${r.left} in stock` : 'One in stock') : 'Sold out'}${r.have ? `, you have ${r.have}` : ''}${r.ok ? '' : `. ${r.why}`}`, `${r.price} cr`, r.rarity, r.ok, 'do-buy');
-    const r = shown.find(q => q.key === v.sel) || shown[0]; if (!r) return;
-    v.sel = r.key;
+    if (!r) return hiddenSelection(side);
     head(side, r.id, r.name, r.rarity);
     const d = R.def(r.id), it = r.item?.fx && r.item.slot ? r.item : d?.kind === 'gear' ? R.ITEMS[r.id] : null;
     if (it) { compare(side, it, effect); const no = R.unmet(R.ITEMS[r.id]?.req); if (no) $('p', 'why', side, `To equip it: ${no.toLowerCase()}`); }
@@ -112,9 +134,13 @@ export function openShop(mid, tab) {
   function sellTab(side, body) {
     localContext(body);
     const list = C.offers(mid), key = o => o.ref.gear != null ? 'g' + o.ref.gear : o.ref.item || 'c' + o.ref.cargo;
+    const shown=matched(list,o=>[o.name,category(R.def(o.id)?.kind,o.id)]);
     if (!list.length) return $('p', 'note', body, 'You have nothing to sell. Fights, salvage and jobs all leave things in your pack and hold.');
-    for (const o of list) row(body, key(o), o.name, `You have ${o.have}${o.ok ? '' : `. ${o.why}`}`, o.ok ? `${o.price} cr` : '-', R.def(o.id)?.rarity || 0, o.ok, 'do-sell');
-    const o = list.find(q => key(q) === v.sel) || (v.sel === '' ? null : list[0]); if (!o) return $('p', 'note', side, 'Pick something to sell.'); v.sel = key(o);
+    emptySearch(body,shown,list);
+    const o=catalogueSelection(shown,key,v.sel,v.q,v.sel!=='');
+    if(o) v.sel=key(o);
+    for (const o of shown) row(body, key(o), o.name, `You have ${o.have}${o.ok ? '' : `. ${o.why}`}`, o.ok ? `${o.price} cr` : '-', R.def(o.id)?.rarity || 0, o.ok, 'do-sell');
+    if (!o) return v.q ? hiddenSelection(side) : $('p', 'note', side, 'Pick something to sell.');
     const own = o.ref.gear != null ? R.rpgState().inventory.find(i => i.uid === o.ref.gear) : null;
     head(side, o.id, o.name, own ? own.rarity : R.def(o.id)?.rarity || 0);
     if (own) compare(side, own, effect, true);
@@ -127,11 +153,13 @@ export function openShop(mid, tab) {
   }
 
   function backTab(side, body) {
-    const list = C.buybacks(mid);
+    const list = C.buybacks(mid), key=b=>'b'+b.i, shown=matched(list,b=>[b.name,'']);
     if (!list.length) $('p', 'note', body, 'Nothing you sold here is still behind the counter.');
-    for (const b of list) row(body, 'b' + b.i, b.name, b.n > 1 ? `${b.n} of them` : 'As you left it', `${b.price} cr`, 0, G.credits >= b.price, 'do-back');
-    const b = list.find(q => 'b' + q.i === v.sel) || (v.sel === '' ? null : list[0]); if (!b) return list.length && $('p', 'note', side, 'Pick something to buy back.');
-    v.sel = 'b' + b.i;
+    emptySearch(body,shown,list);
+    const b=catalogueSelection(shown,key,v.sel,v.q,v.sel!=='');
+    if(b) v.sel=key(b);
+    for (const b of shown) row(body, key(b), b.name, b.n > 1 ? `${b.n} of them` : 'As you left it', `${b.price} cr`, 0, G.credits >= b.price, 'do-back');
+    if (!b) return v.q ? hiddenSelection(side) : list.length && $('p', 'note', side, 'Pick something to buy back.');
     $('h3', '', side, b.name); $('p', '', side, 'Returned for exactly what you were paid.');
     button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => gone(C.buyback(mid, b.i), () => true, () => `${b.name} is yours again`));
   }
@@ -187,7 +215,7 @@ export function openShop(mid, tab) {
   }
 
   const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab };
-  let side = null, body = null, msg = null;
+  let side = null, body = null, msg = null, search, count, searchBar;
   function draw() {
     const mul = R.priceMul(m.faction), off = Math.round((1 - mul) * 100);
     sh.sub.textContent = `${SPECS[m.spec] || m.spec}, ${place()}. ${FACTION[m.faction] || ''}${off ? `, ${off > 0 ? `${off}% off` : `${-off}% dearer`} at your standing` : ''}. ${G.credits} cr. Pack ${R.packUsed()}/${R.CAP}`;
@@ -196,10 +224,15 @@ export function openShop(mid, tab) {
     sh.redraw(body, () => { side.textContent = ''; TAB[sh.tab](side, body); });
     side.scrollTop = keep;
   }
-  sh = openSheet({ title: m.name, tabs, tab: tabs[tab] ? tab : 'buy', show: () => { v.sel = null; v.n = 1; v.filter = 'all'; v.msg = ''; draw(); } });
+  sh = openSheet({ title: m.name, tabs, tab: tabs[tab] ? tab : 'buy', show: () => { v.sel = null; v.n = 1; v.filter = 'all'; v.q = ''; search.value=''; searchBar.hidden=!['buy','sell','back'].includes(sh.tab); v.msg = ''; draw(); } });
   if (!sh) return null;
   sh.el.classList.add('shop');
   msg = $('div', 'msg', sh.box); msg.setAttribute('aria-live', 'polite');
+  searchBar=$('div','catalogue-search',sh.box);
+  search=$('input','',searchBar); search.type='search'; search.maxLength=96; search.placeholder='Find an item'; search.dataset.k='shop-search'; search.dataset.sheetSearch=''; search.setAttribute('aria-label','Search merchant items');
+  search.addEventListener('input',()=>{v.q=search.value; body.scrollTop=0; draw();});
+  const clearSearch=button(searchBar,'Clear','btn small','shop-clear',()=>{search.value=v.q='';body.scrollTop=0;draw();search.focus();});clearSearch.setAttribute('aria-label','Clear merchant search');
+  count=$('span','catalogue-count',searchBar);count.setAttribute('role','status');count.setAttribute('aria-live','polite');
   const main = $('div', 'main', sh.box); side = $('div', 'side', main); body = $('div', 'body', main);
   C.discover(mid); G.api.save?.();
   sh.start();

@@ -368,5 +368,17 @@ const { TOWNS } = await import('../js/liberation.js').catch(() => ({ TOWNS: ['ha
 const dull = TOWNS.filter(t => !all.some(m => m.place === t && m.stock.some(e => e[2]?.freed)));
 check('freeing any district puts something new on a shelf there', !dull.length, dull.join(' '));
 
+// Search operates on actual disclosed rows only and never changes their values,
+ // ordering, state or pending transaction identity.
+const {matchesMerchant,catalogueSelection}=await import('../js/merchant-search.js');
+reset(1500);
+const rows=C.listing('s_halden'), beforeSearch=state(), snapshotRows=rows=>rows.map(({item,...r})=>r), stockBefore=structuredClone(snapshotRows(rows));
+const med=rows.find(r=>r.id==='medkit'), tea=rows.find(r=>r.id==='bitterleaf');
+const filter=q=>rows.filter(r=>matchesMerchant(r.name,R.KINDS[r.kind],q));
+check('merchant search matches case/diacritics and name + disclosed category',matchesMerchant('Médkit','Consumable','MED CONSUMABLE')&&matchesMerchant('Médkit','Consumable','méD')&&!matchesMerchant('Médkit','Consumable','gear'));
+check('merchant catalogue keeps prior selection and exact row identity',catalogueSelection(filter('medkit'),r=>r.key,med.key,'medkit')===med&&catalogueSelection(filter('bitterleaf'),r=>r.key,med.key,'bitterleaf')===null&&catalogueSelection(rows,r=>r.key,med.key,'')===med);
+check('merchant search never picks a filtered neighbor or consumed buyback index',catalogueSelection([tea],r=>r.key,med.key,'tea')===null&&catalogueSelection([tea],r=>r.key,'','',false)===null);
+check('merchant search preserves stock prices, ordered rows and RPG state',isDeepStrictEqual(snapshotRows(rows),stockBefore)&&isDeepStrictEqual(state(),beforeSearch)&&isDeepStrictEqual(filter(''),rows));
+
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exit(bad ? 1 : 0);
