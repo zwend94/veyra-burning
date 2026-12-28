@@ -10,6 +10,7 @@ import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campai
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
 import { cleanOrbitalOps } from './orbital-ledger.js';
+import { EXPANDED_GEAR } from './item-families.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
@@ -19,8 +20,8 @@ const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'ga
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
-const NEW_SLOTS = ['visor', 'boots', 'charm', 'rig', 'frame'], NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
-const list = v => (Array.isArray(v) ? v : []), newGear = g => NEW_SLOTS.includes(g?.slot), newItem = e => NEW_IDS.has(e?.id);
+const NEW_SLOTS = ['visor','boots','charm','rig','frame','head','neck','hands','legs','back','mainhand','offhand','ring','relic','utility'], LEGACY_SLOTS=['blade','grip','gun','coat','ship1','ship2'], GEAR_IDS=new Set(EXPANDED_GEAR.map(g=>g.id)), NEW_IDS = new Set([...CONSUMABLES, ...PARTS, ...VALUABLES].map(d => d.id));
+const list = v => (Array.isArray(v) ? v : []), newGear = g => NEW_SLOTS.includes(g?.slot)||GEAR_IDS.has(g?.id), newItem = e => NEW_IDS.has(e?.id);
 const without = (a, test) => list(a).filter(e => !test(e)), only = (a, test) => list(a).filter(test);
 // Returns a copy of snapshot o laid out for storage; o and the live state it points into are left alone
 export function stow(o) {
@@ -29,10 +30,12 @@ export function stow(o) {
   delete flags.ext;
   if (r) {
     ext.gear = only(r.inventory, newGear); ext.bag = only(r.bag, newItem);
-    ext.equipped = Object.fromEntries(NEW_SLOTS.map(k => [k, r.equipped?.[k]]).filter(([, v]) => v != null));
+    const moved=new Set(ext.gear.map(g=>g.uid));
+    ext.equipped=Object.fromEntries([...NEW_SLOTS,...LEGACY_SLOTS].map(k=>[k,r.equipped?.[k]]).filter(([k,v])=>v!=null&&(NEW_SLOTS.includes(k)||moved.has(v))));
+    if(list(r.loadouts).length)ext.loadouts=list(r.loadouts);
     ext.quick = list(r.quick); ext.buffs = list(r.buffs);
-    const equipped = { ...r.equipped }; for (const k of NEW_SLOTS) delete equipped[k];
-    const rpg = { ...r, inventory: without(r.inventory, newGear), bag: without(r.bag, newItem), equipped }; delete rpg.quick; delete rpg.buffs;
+    const equipped = { ...r.equipped }; for (const k of NEW_SLOTS) delete equipped[k];for(const k of LEGACY_SLOTS)if(moved.has(equipped[k]))equipped[k]=null;
+    const rpg = { ...r, inventory: without(r.inventory, newGear), bag: without(r.bag, newItem), equipped }; delete rpg.quick; delete rpg.buffs;delete rpg.loadouts;
     out = { ...o, rpgx: { ...o.rpgx, rpg } };
   }
   if (h) {
@@ -58,7 +61,8 @@ export function unstow(o, cap, slotted = () => true) {
       moved.set(g.uid, id); taken.add(id); r.inventory.push({ ...g, uid: id }); used++;
     }
     for (const e of list(ext.bag)) { if (!plain(e)) continue; if (used >= cap) { lock.bag.push(e); continue; } r.bag.push(e); used++; }
-    for (const [k, v] of Object.entries(plain(ext.equipped) ? ext.equipped : {})) if (NEW_SLOTS.includes(k) && moved.has(v)) r.equipped[k] = moved.get(v);
+    for (const [k, v] of Object.entries(plain(ext.equipped) ? ext.equipped : {})) if ((NEW_SLOTS.includes(k)||LEGACY_SLOTS.includes(k))&&moved.has(v)&&r.equipped[k]==null) r.equipped[k] = moved.get(v);
+    if(Array.isArray(ext.loadouts))r.loadouts=ext.loadouts.map(l=>({...l,equipped:Object.fromEntries(Object.entries(plain(l?.equipped)?l.equipped:{}).map(([k,v])=>[k,moved.has(v)?moved.get(v):v]))}));
     if (ext.quick) r.quick = ext.quick; if (ext.buffs) r.buffs = ext.buffs;
     r.uid = Math.max(uid, ...[...taken].map(u => (u | 0) + 1));
   }

@@ -45,3 +45,6 @@ Actual C registry actual node catalogue 162 definitions. New anatomical additive
 
 ### Equipment/RPG expansion candidate (#136)
 Local focused deterministic checks: 130 new items, 292 stacked catalogue definitions; legacy catalogue, commerce and articulated rig tests passed. New systems checks cover real stats, additive save fields, bounded quality upgrade, unequipped-item dismantling, transaction precondition, set bonus and all-or-nothing loadout. Actual rendered desktop/mobile inventory, workshop and five-world acquisition remain pending; no release or deployment claim.
+
+### 392 catalogue freeze and functional acquisition
+`node tests/rpg-acquisition.mjs`: 230 original new definitions verified via all five actual merchant registrations and transactional purchases; 195 actual gear stat vectors and Format-2 round trips, 175 articulated visual attachments, 20 ship trade-offs, 35 consumables used; 0 failures. `node tests/rpg-systems.mjs`, catalog, commerce, saves and appearance tests passed. Contextual seeded rewards retain legacy chapter/unique behavior, attunement requires actual sanctuary proximity/earned Hush and levels, loadout/bag persistence verified. Hosted prior UI source 8ca914d and run 52190469167 passed desktop/phone, but newer expanded candidate requires exact browser/combined #131 acceptance.

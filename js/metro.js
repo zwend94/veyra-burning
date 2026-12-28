@@ -7,6 +7,7 @@ import { linkNodes, populate, addNamed } from './crowd.js';
 import { trafficGeos } from './ships.js';
 import { acquireAsset, assetManifest } from './asset-library.js';
 import { unlock } from './journal.js';
+import {attuneEquipped} from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
@@ -354,6 +355,7 @@ function lines(who, pages) { ui.choose({ name: who, sub: '', text: pages, opts: 
 export function meditate() {
   G.player.hp = G.player.maxHp; G.player.energy = 0;
   unlock('tacet_house');
+  const attuned=attuneEquipped();if(attuned.ok){G.api.save?.();ui.toast(attuned.name+' · Attunement '+attuned.rank+'/3','good');}
   lines('Meditation cell', 'You sit where many others have sat. Somewhere under the floor the water is still moving. For a while the only thing you have to do is hear it.');
 }
 function initHandles() {

@@ -10,6 +10,7 @@ import * as Rel from './relations.js';
 import { applyStats, resetGrowth } from './player.js';
 import { inventory, compare } from './invui.js';
 import { icon } from './icons.js';
+import {surveyFinds} from './finds.js';
 import { createEquipmentPreview } from './equipment-preview.js';
 
 export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
@@ -227,6 +228,8 @@ function gear(body, redraw,view) {
     button(row,'Apply','btn small','apply-loadout-'+v.name,()=>{const q=R.applyLoadout(v.name);view.loadoutMsg=q.ok?'Configuration applied':q.why;if(q.ok)changed();else msg.textContent=q.why;});
     button(row,'Remove','btn small','remove-loadout-'+v.name,()=>{R.removeLoadout(v.name);changed();});
   }
+  if(R.stat('scanRange')>0)button(panel,'Survey nearby cargo','btn','survey-cargo',()=>{const q=surveyFinds();view.loadoutMsg=q.ok?q.msg:q.why;msg.textContent=view.loadoutMsg;});
+  if(G.flags.hush){const current=R.equippedItem('relic')||R.equippedItem('blade');if(current&&R.ITEMS[current.id]?.attune)$('small','',panel,'Attunement '+R.attunementRank(current)+'/3 · meditate at the Tacet sanctuary as your level grows.');}
   for(const set of R.equipmentSets())$('small','',panel,set.family.replaceAll('_',' ')+' · '+set.count+'/3 · '+(set.active?'active':'potential')+' · '+Object.entries(set.fx).map(([k,v])=>effect(k,v)).join(', '));
 
   if (G.flags.blade) {

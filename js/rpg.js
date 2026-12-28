@@ -21,6 +21,7 @@ const levelOf = xp => { let l = 1; while (l < MAXLEVEL && xp >= xpFor(l + 1)) l+
 const S = (mode, base, desc, track) => ({ mode, base, desc, ...(track && { track }) });
 export const STATS = {
   hpMax: S('add', 100, 'Hero maximum health'),
+  scanRange:S('add',0,'Metres of ordinary cargo survey range'),
   hpRegen: S('add', 14, 'Health regained per second out of combat'),
   dmgTaken: S('mul', 1, 'Multiplier on damage the hero takes on foot'),
 
@@ -213,6 +214,8 @@ export const ITEMS = Object.fromEntries([
   ...GEAR,
 ].map(i => [i.id, i]));
 
+const REGIONAL_DROPS=new Map();
+for(const it of Object.values(ITEMS)){if(!it.contextDrop?.includes('job'))continue;const key=it.origin+'|'+it.slot;if(!REGIONAL_DROPS.has(key))REGIONAL_DROPS.set(key,[]);REGIONAL_DROPS.get(key).push(it);}
 const PREFIX = ['Patched', 'Tuned', 'Masterwork', 'Hallowed'];
 const BONUS = {
   blade: [['bladeDmg', .04], ['chainDmg', .05], ['deflectWindow', .012], ['lungeRange', .4], ['finisherDmg', .06]],
@@ -225,10 +228,14 @@ const kind = s => (s === 'ship1' || s === 'ship2' ? 'ship' : s);
 const round = v => Math.round(v * 1000) / 1000;
 
 // Drops roll rarity 0 to 3. A legendary piece (4) comes up only as the base of a rarity 3 roll, under its own name.
-export function rollItem(slot, seed, tier = 0) {
+export function rollItem(slot, seed, tier = 0, context=null) {
   const k = kind(slot), pool = BONUS[k]; if (!pool) return null;
   const r = rng(seed), t = clamp(tier | 0, 0, 3), luck = r(), rarity = clamp(t + (luck > .9 ? 1 : luck < .2 ? -1 : 0), 0, 3);
   const bases = Object.values(ITEMS).filter(i => i.drop !== false && i.slot === k && (i.rarity <= rarity || (rarity === 3 && i.rarity === 4))), base = bases[Math.floor(r() * bases.length)];
+  const regional=context?.activity==='job'&&rarity>=0?(REGIONAL_DROPS.get(context.origin+'|'+k)||[]).filter(x=>x.rarity<=rarity&&(!x.req?.level||context.level>=x.req.level)&&(!x.req?.flag||context.flags?.[x.req.flag])):[];
+  // An explicit regional reward chance uses a second seeded stream, so legacy
+  // consumers and excluded unique pieces retain exactly their original rolls.
+  if(regional.length){const local=rng((Number(seed)|0)^0x64B321);if(local()<.22){const chosen=regional[Math.floor(local()*regional.length)];return cleanGear(chosen);}}
   const fx = { ...base.fx }, left = [...pool];
   for (let n = rarity >= 2 ? 2 : 1; n > 0; n--) { const [key, v] = left.splice(Math.floor(r() * left.length), 1)[0]; fx[key] = round((fx[key] || 0) + v * (1 + rarity * .6) * (.8 + r() * .4)); }
   return base.rarity === 4 ? { id: base.id, slot: k, name: base.name, rarity: 4, fx, desc: base.desc } : { id: base.id, slot: k, name: `${PREFIX[rarity]} ${base.name}`, rarity, fx, desc: base.desc };
@@ -275,7 +282,7 @@ export function rpgLoad(saved) {
   if (Object.hasOwn(o, 'bag')) s.bag = B.loadBag(o.bag, s.inventory.length);
   else s.bag = s.bag.slice(0, B.room({ inventory: s.inventory, bag: [] }));
   const used = new Set();
-  for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); if (it && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
+  for (const slot of SLOTS) { const u = obj(o.equipped)[slot], it = s.inventory.find(i => i.uid === u); const req=ITEMS[it?.id]?.acquisition&&ITEMS[it.id].req;const eligible=!req||((!req.level||s.level>=req.level)&&(!req.flag||G.flags?.[req.flag])&&(!req.faction||(s.standing[req.faction[0]]||0)>=req.faction[1])); if (it && eligible && it.slot === kind(slot) && !used.has(u)) { s.equipped[slot] = u; used.add(u); } }
   for (const b of Array.isArray(o.buffs) ? o.buffs : []) { const d = b && typeof b.id === 'string' && B.def(b.id); if (d?.fx?.buff && b.t > 0 && s.buffs.length < B.MAXBUFFS && !s.buffs.some(q => q.id === d.id)) s.buffs.push({ id: d.id, t: Math.min(b.t, d.fx.buff.secs) }); }
   if (Array.isArray(o.quick)) s.quick = s.quick.map((_, i) => (B.def(o.quick[i])?.use ? o.quick[i] : ''));
   s.loadouts=(Array.isArray(o.loadouts)?o.loadouts:[]).filter(v=>v&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=32).slice(0,8).map(v=>({name:v.name,equipped:Object.fromEntries(SLOTS.map(k=>[k,Number.isInteger(v.equipped?.[k])?v.equipped[k]:null]))}));
@@ -420,6 +427,17 @@ export function applyLoadout(name){
   }
   s.equipped=next;equipRev++;return {ok:true};
 }
+export function attunementRank(it){return it&&ITEMS[it.id]?.attune?clamp(Math.floor(rpgState().stats['attune.'+it.id]||0),0,3):0;}
+export function attuneEquipped(){
+  const p=G.player?.pos;
+  if(!G.flags.hush||G.zone!=='city'||G.mode!=='foot'||!G.player?.alive||!p||Math.hypot(p.x+1815,p.y-180,p.z+1122)>4.5)return {ok:false,why:'Meditate in the opened Tacet sanctuary'};
+  const it=[equippedItem('relic'),equippedItem('blade')].find(x=>ITEMS[x?.id]?.attune);
+  if(!it)return {ok:false,why:'Equip an attunable keystone or relic'};
+  const n=attunementRank(it),threshold=[4,8,14][n];if(n>=3)return {ok:false,why:'This piece is fully attuned'};
+  if(rpgState().level<threshold)return {ok:false,why:'Return at level '+threshold};
+  rpgState().stats['attune.'+it.id]=n+1;equipRev++;return {ok:true,name:it.name,rank:n+1};
+}
+extraBonus.push(key=>key==='focusRegen'&&G.flags.hush?([equippedItem('relic'),equippedItem('blade')].reduce((n,it)=>n+attunementRank(it),0)*.2):0);
 export function removeLoadout(name){const s=rpgState(),i=s.loadouts.findIndex(v=>v.name===name);if(i<0)return false;s.loadouts.splice(i,1);return true;}
 const SET_BONUSES={work:{hpMax:4},field:{dashCooldown:-.035},formal:{hpRegen:1},hush:{focusMax:3}};
 export function equipmentSets(){
@@ -443,7 +461,7 @@ export function sell(uid, mul = 1) {
   const v = sellPrice(it, mul); G.credits += v; return v;
 }
 const SUB = { blade: 'stillblade', grip: 'stillblade', frame: 'stillblade', gun: 'weapon', ship: 'ship', rig: 'ship' };
-for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, ...Object.fromEntries(['quality','origin','family','manufacturer','visual','acquisition','vendor'].filter(k=>it[k]!==undefined).map(k=>[k,it[k]])), tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
+for (const it of Object.values(ITEMS)) B.register({ id: it.id, kind: 'gear', sub: SUB[it.slot] || 'apparel', rarity: it.rarity, stack: 1, value: sellValue(it), name: it.name, desc: it.desc, slot: it.slot, fx: it.fx, ...Object.fromEntries(['quality','origin','family','manufacturer','visual','acquisition','vendor','contextDrop','attune'].filter(k=>it[k]!==undefined).map(k=>[k,it[k]])), tags: it.tags || [], drop: it.drop !== false, ...(it.req && { req: it.req }) });
 
 // Workshop transactions operate on an owned individual piece and existing hold materials.
 // Quotes do not mutate; upgrade and dismantle revalidate immediately before the transaction.
@@ -619,10 +637,10 @@ export function addMaterial(key, n) {
   const k = clamp(n | 0, 0, Math.max(0, cargoRoom())); if (k) G.cargo[key] = (G.cargo[key] || 0) + k;
   return k;
 }
-function collect(mats, slot, tier, random) {
+function collect(mats, slot, tier, random, context=null) {
   const got = [];
   for (const [key, n] of Object.entries(mats)) { const k = addMaterial(key, n); if (k) got.push(`${k} ${MATERIALS[key].toLowerCase()}`); if (k < n) { const w = full('Hold full'); if (w) got.push(w); } }
-  if (slot) { const it = give(rollItem(slot, Math.floor(random() * 1e9), tierFor(tier))); got.push(it ? it.name : full('Pack full')); }
+  if (slot) { const it = give(rollItem(slot, Math.floor(random() * 1e9), tierFor(tier),context)); got.push(it ? it.name : full('Pack full')); }
   return got.filter(Boolean).join(', ');
 }
 // One pack item from a FINDS row, drawn after everything else so the earlier rolls are unchanged
@@ -646,7 +664,8 @@ export function lootJob(kind, random = Math.random) {
   const mul = stat('lootMul', 1), mats = {};
   for (const [k, n] of Object.entries(JOBLOOT[kind] || {})) { const x = n * mul; mats[k] = Math.floor(x) + (random() < x % 1); }
   const sure = kind === 'chapter' || kind === 'hush', s = [...gearSlots(), 'ship'];
-  const got = collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random);
+  const origin=G.zone==='city'||G.zone==='space'?'veyra':String(G.zone).replace(/-orbit$/,'');
+  const got = collect(mats, sure || random() < .35 * mul ? s[Math.floor(random() * s.length)] : null, 1, random,sure?null:{origin,activity:'job',level:rpgState().level,flags:G.flags});
   return join(got, find1(JOBFINDS[kind], random, sure ? 1 : mul));
 }
 
