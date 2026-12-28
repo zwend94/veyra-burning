@@ -45,6 +45,16 @@ export async function verifyOpeningTimeline({ THREE, V3, bridgeScript, makeBridg
     film.update(0, aspect);
     assert.deepEqual(quill.position.toArray(), [1.23, 0, -2.57], 'return to the mark across any cut');
 
+    film.cue(page('two'));
+    film.update(.4, aspect);
+    const ivo = film.scene.getObjectByName('ivo-serrat');
+    const ivoHead = ivo.userData.j.head, beforeLook = ivoHead.quaternion.clone();
+    film.update(1.1, aspect);
+    const eyes = ivoHead.getWorldPosition(V3()).project(film.camera);
+    assert.ok(ivo.visible && !quill.visible && Math.abs(eyes.x) < .65 && Math.abs(eyes.y) < .55 && Math.abs(eyes.z) <= 1,
+      'Ivo is visible and framed when he speaks');
+    assert.ok(ivoHead.quaternion.angleTo(beforeLook) > .015, 'Ivo turns toward Valech during the dispatch');
+
     film.cue(page('launch'));
     film.update(CUTTER_CAMERA_AT - .05, aspect);
     const cutter = film.scene.getObjectByName('launch-finch');

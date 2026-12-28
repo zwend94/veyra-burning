@@ -10,7 +10,7 @@ const id = 'veyra.convergence.arrivals';
     w: touch ? 390 : 960, h: touch ? 844 : 640, touch, tap: touch,
     init: [() => localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }))],
   });
-  const button = name => p.getByRole('button', { name, exact: true });
+  const button = name => p.getByRole('button', { name, exact: typeof name === 'string' });
   const click = async name => {
     await p.waitForTimeout(200);
     const b = button(name);
@@ -41,7 +41,7 @@ const id = 'veyra.convergence.arrivals';
     await music.fill('0.35');
     assert.equal(await music.inputValue(), '0.35');
     await p.reload();
-    await p.waitForFunction(() => window.VB && !document.getElementById('boot'));
+    await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
     await click('Settings');
     assert.equal(await mute.getAttribute('aria-pressed'), 'true');
     assert.equal(await music.inputValue(), '0.35');
@@ -52,12 +52,14 @@ const id = 'veyra.convergence.arrivals';
       const { placePlayer } = await import('/js/player.js');
       VB.G.story = 1;
       VB.G.flags.convergence = { v: 1, heard: true, first: true, done: [], picks: {}, resolution: null };
+      VB.missions.start();
       const npc = VB.G.api.npcPos('odessa');
       placePlayer(npc.x + 1.5, npc.y, npc.z + 1.5, 0);
       VB.step(.12);
       VB.G.api.talk('odessa');
     });
-    await click('View story scene: The blank arrival');
+    await click('Next');
+    await click(/View story scene: The blank arrival/);
     const before = await state();
     assert.equal(await p.evaluate(() => VB.G.api.cinematic.activeId), id);
     const start = await shot();

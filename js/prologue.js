@@ -21,8 +21,7 @@ const ground = ([x, z]) => V3(x, height(x, z), z);
 const landingMark = () => ground(GROUND_START).add(V3(0, 20, 0));
 const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]) < 16;
 const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
-export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
-  coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
+export { PROLOGUE_PILOT_LOOK } from './prologue-bridge.js';
 const TEXT = {
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],

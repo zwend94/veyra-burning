@@ -1,6 +1,6 @@
 // Local render-only set. No registered zone, campaign objects, save fields or extra post-processing target.
 import { THREE, Kit, V3, rng } from './core.js';
-import { animatePerson, makePerson } from './people.js';
+import { animatePerson, LOOKS, makePerson } from './people.js';
 import { makeVeyraBackdrop } from './space.js';
 import { makeKharuunBackdrop } from './kharuun.js';
 import { buildShip } from './ships.js';
@@ -13,6 +13,8 @@ import { createOpeningTimeline, sampleTrack, smoothCue, quillBlocking, REVEAL_RA
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
+export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
+  coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
 // The approved asset catalog, with the lower-detail/original fallback retained.
 export const BRIDGE_ASSETS = Object.freeze({
   commander: Object.freeze({ id: 'valech-command', path: 'assets/characters/valech-command.glb' }),
@@ -53,7 +55,7 @@ const CAM = {
   desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
   vale: { travel: 6.5, fov: 28, from: [-.26, 1.64, -.50], to: [-.45, 1.62, -.86], at: [-.815, 1.50, -2.27] },
   dispatch: { travel: 3.8, fov: 33, from: [-.99, 2.52, .18], to: [-.33, 2.27, -.10], at: [-.26, 1.09, -.78] },
-  two: { travel: 4.2, fov: 40, from: [2.3, 1.92, 2.52], to: [1.33, 1.83, 1.73], at: [.03, 1.56, -2.35] },
+  two: { travel: 4.2, fov: 39, from: [.18, 1.83, .65], to: [.31, 1.73, -.04], at: [.48, 1.45, -2.14], endAt: [.55, 1.49, -2.09] },
   launch: { space: true, travel: 5.0, fov: 41, from: [-163, 59, -195], to: [-132, 37, -220], at: [-4, 2, -10] },
   approach: { space: true, kharuun: true, travel: 5.0, fov: 44, from: [240,70,-210], to: [165,48,-230], at: [0,4,8] },
   late: { travel: 4.0, fov: 39, from: [1.21, 2.02, 2.08], to: [.56, 1.94, 1.35], at: [-.52, 1.56, -2.15] },
@@ -293,12 +295,15 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   vale.userData.j.foreL.add(cuff); vale.userData.j.torso.add(badge); vale.userData.j.hips.add(pouch);
   const quill = makePerson({ skin: 0x613d34, hair: 0x163537, hairStyle: 2, coat: 0x62665b, coat2: 0xc1a775, height: 1.77, trousers: 0x443734, build: .96 });
   quill.name = 'quill'; quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
-  bridge.add(vale, quill);
+  // Match dressHero's look exactly so both rigs share the existing geometry cache.
+  const ivo = makePerson({ ...LOOKS.hero, ...PROLOGUE_PILOT_LOOK, blade: true });
+  ivo.name = 'ivo-serrat'; ivo.position.set(.60, 0, -2.08); ivo.rotation.y = -.41; ivo.visible = false;
+  bridge.add(vale, quill, ivo);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600);
   const from = V3(), to = V3(), aim = V3(), aimTo = V3(), quillMark = V3();
   let battle = null;
   const portrait = captainLights(bridge), skyLight = bridge.getObjectByName('bridge-sky'), warmLight = bridge.getObjectByName('bridge-warm'), edgeLight = bridge.getObjectByName('bridge-edge');
-  const floorY = 0, officerAt = V3(1.23, 1.6, -2.57);
+  const floorY = 0, officerAt = V3(1.23, 1.6, -2.57), pilotAt = V3(.60, 1.59, -2.08);
   let hero = null, acting = null, heroMounted = false;
   // The close-up model loads beside the set. It takes the commander's mark at a
   // cut; if it is late or fails, the catalogued figure plays the shot.
@@ -417,6 +422,9 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       stopCues(); timeline.cut(OPENING_CUES[shot] ?? []);
       acting?.reset(); cutter.visible = shot === 'launch';
       indicator.visible = shot === 'desk' || shot === 'late';
+      ivo.visible = shot === 'two'; ivo.position.y = interiorMounted ? 0 : .105;
+      quill.visible = !interiorMounted && !ivo.visible;
+      if (interiorMounted) actors[1].model.visible = !ivo.visible;
       dispatch.position.x = -.25;
       if (!exteriorShot(shot)) {
         quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
@@ -435,6 +443,8 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       if (skyLight) skyLight.intensity = lit ? lit.sky : 1.05;
       if (warmLight) warmLight.intensity = lit ? lit.warm : 2.2;
       if (edgeLight) edgeLight.intensity = lit ? lit.edge : 2.3;
+      if (ivo.visible) portrait.key.target.position.copy(pilotAt);
+      else portrait.key.target.position.set(-.82, 1.45, -2.27);
       practical.intensity = lit ? lit.desk : 18; // the desk lamp would otherwise fill his face flat
       orbitVeyra.visible = !privateScene; orbitKharuun.visible = privateScene;
       wallVeyra.visible = !privateScene; wallKharuun.visible = privateScene;
@@ -495,6 +505,13 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
           indicator.scale.set(.14 + .86 * level, 1, 1);
         }
         if (shot === 'dispatch') dispatch.position.x = -.25 + .18 * smoothCue(Math.min(1, Math.max(0, (t - .63) / 1.24)));
+        if (ivo.visible) {
+          const grip = reduceMotion ? 1 : smoothCue(Math.min(1, t / 1.9));
+          if (reduceMotion) ivo.userData.a.first = true;
+          animatePerson(ivo, { talk: !reduceMotion && t > .32 && t < 4.2 }, reduceMotion ? 0 : t - previous);
+          ivo.rotation.y = -.42 - .21 * grip;
+          ivo.userData.j.head.rotation.y = -.10 - .13 * grip;
+        }
         if (interiorMounted) {
           if (walk) {
             actors[1].model.position.copy(quillMark); actors[1].model.rotation.y = walk.yaw;
@@ -509,7 +526,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
           const mine = speaker === VALECH, offering = shot === 'dispatch' || shot === 'reports';
           acting.update(reduceMotion ? .8 : t, { still: reduceMotion, speaking: mine && t < 5.2,
             gesture: mine ? (offering ? 'offer' : t > .6 && t < 5 ? 'consult' : 'rest') : 'rest',
-            look: speaker === OFFICER || shot === 'two' ? officerAt : camera.position });
+            look: ivo.visible ? pilotAt : speaker === OFFICER ? officerAt : camera.position });
         }
         if (interiorMounted) return true;
         if (walk) { quill.position.copy(quillMark); quill.position.y = .105; quill.rotation.y = walk.yaw; }
@@ -549,7 +566,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       interiorLeases = null; actors = []; catalogReturns = null; interiorMounted = false;
       for (const m of [room, hull, cuff, badge, pouch, dispatch, veyraReturn, wellReturn]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
       for (const p of sky) { p.geometry.dispose(); p.material.dispose(); }
-      for (const p of [vale, quill]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
+      for (const p of [vale, quill, ivo]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
       battle?.dispose(); battle=null;
       fleet.clear(); bridge.clear(); outside.clear();
     },
