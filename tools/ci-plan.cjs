@@ -10,6 +10,7 @@ const areas = {
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-desktop', 'opening-choice-torn', 'onboarding'],
   capital: ['capital-fleet-desktop','capital-fleet-phone'],
   vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone'],
+  golf: ['mini-golf-desktop','mini-golf-phone'],
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };
@@ -21,6 +22,7 @@ const groups = {
   narrative: /^(js\/(mission|campaign|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|prologue|onboarding|opening|saves|character|relations))/,
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-fleet)/,
   vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/vehicle-tier)/,
+  golf: /^(js\/(mini-golf|footings|footlife)|tests\/mini-golf)/,
   exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
   assets: /^(assets\/|tools\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|city|world|zenith|chandra|elyndra|habes|space|kharuun)|tests\/(asset|budget|gfx|quality|gpu-check))/,
 };
