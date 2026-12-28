@@ -7,7 +7,7 @@ const LIMIT=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{
 (async()=>{
  const [b,p]=await open({w:phone?390:960,h:phone?844:540,touch:phone,tap:phone});
  const all=['veyra-street','veyra-orbit','zenith','kharuun','elyndra','chandra','habes'];
- const scenes=process.argv.includes('--integrated-views')?['veyra-orbit','elyndra','zenith']:process.argv.includes('--revised-views')?all.slice(0,3):all;
+ const scenes=process.argv.includes('--chandra-only')?['chandra']:process.argv.includes('--integrated-views')?['veyra-orbit','elyndra','zenith']:process.argv.includes('--revised-views')?all.slice(0,3):all;
  const rows=[];let bad=0;const ok=(c,t)=>{console.log((c?'ok    ':'FAIL  ')+t);if(!c)bad++;};
  try{
   await p.startHalden();

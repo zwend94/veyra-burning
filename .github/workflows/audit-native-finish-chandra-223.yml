@@ -1,0 +1,30 @@
+name: Native material Chandra reconciliation review only
+on:
+  push:
+    branches: [audit/native-finish-chandra-223]
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact integration runtime and all unrelated fixtures
+        run: git fetch --no-tags --depth=1 origin c4884901abd9df8d19e66d60e6d217acad1c61ea && git diff --exit-code c4884901abd9df8d19e66d60e6d217acad1c61ea -- js assets css index.html tests ':!tests/graphics-finish.cjs'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/graphics-finish.cjs ${{ matrix.device }} --chandra-only
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: matched-finish-chandra-${{ matrix.device }}
+          path: tests/shots/
+          retention-days: 5
