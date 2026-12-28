@@ -85,7 +85,13 @@ export function unstow(o, cap, slotted = () => true) {
 export function upgrade(o, ships) {
   if (!plain(o) || !Number.isFinite(o.story) || o.story < 0) return null;
   let s = { ...o, story: Math.floor(o.story) };
-  if (!s.v) s = { ...s, v: 2, step: 0 };
+  if (!s.v) {
+    s = { ...s, v: 2, step: 0 };
+    // Format 1 predates Kharuun's Glass Expanse: its unscoped 'glass'
+    // was Veyra's Glass Market. Record that historical scope at migration
+    // rather than guessing among modern duplicate place IDs at spawn.
+    if (s.last === 'glass' && s.lastZone == null) s.lastZone = 'city';
+  }
   if (s.v !== 2) return null;
   const bad = (keys, ok) => keys.some(k => s[k] != null && !ok(s[k])), known = k => typeof k === 'string' && Object.hasOwn(ships, k);
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
