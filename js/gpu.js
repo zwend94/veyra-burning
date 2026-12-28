@@ -28,6 +28,10 @@ function visit(o, cam, shown) {
 function maps(m, need) { for (const k of MAPS) { const t = m[k]; if (t && !t.isRenderTargetTexture) mark(t, need); } }
 function mark(r, need) { if (need) held.set(r, n); else if (!held.has(r)) held.set(r, n - 1); }
 
+// Owned, permanently removed geometry gets disposed by its owner. Forget the
+// sweep bookkeeping first so a later visibility sweep cannot dispose it twice.
+export function retireGpuResource(resource) { held.delete(resource); resource.dispose(); }
+
 export function sweepGpu(scene, cam, dt) {
   if ((wait -= dt) > 0) return; wait = EVERY; n++;
   frustum.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));

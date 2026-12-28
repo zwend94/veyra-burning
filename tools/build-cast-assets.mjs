@@ -121,7 +121,7 @@ function figure(id,title,look) {
 }
 
 const valech={coat:0x7b8d97,coatLow:0x55666f,collar:0x2d3940,seam:0x28333a,strap:0x3b3f3c,trousers:0x4a575e,trouserLow:0x333f44,
-  skin:0x9c97ab,skinLow:0x6e6486,sclera:0x9c9599,iris:0xc4831a,brow:0x584d6c,lower:0x76566f,turned:'R',cuff:0x6e8088,
+  skin:0x527bb5,skinLow:0x354f82,sclera:0x9c9599,iris:0xc4831a,brow:0x283d6a,lower:0x405074,turned:'R',cuff:0x6e8088,
   patch:'R',patchColour:0x77848a,
   torso(add,hips){
     // Squared ochre tool apron folding into a narrow hip pouch.

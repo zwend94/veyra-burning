@@ -52,7 +52,7 @@ Every file under `assets/` has a row below. A file without one is not used or re
 | `props/cargo-crate.glb` | Cargo crate | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/cargo-crate/project/main.asm.txt) | 2026-12-27 |
 | `props/pump-skid.glb` | Pump skid | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/cad/designs/pump-skid/project/main.asm.txt) | 2026-12-27 |
 | `characters/valech-command.glb` | Commander Edrin Valech, shipboard | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
-| `characters/valech-hero.glb` | Commander Edrin Valech, close-up (skinned) | Veyra Burning contributors; body base, morph targets and rig weights by the MakeHuman team (CC0 1.0) | Apache-2.0 (design); CC0-1.0 (base) | [Build script](../tools/build-valech-hero.mjs); [MakeHuman assets, commit a8bc2d54](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md) | 2026-12-28 |
+| `characters/valech-hero.glb` | Commander Edrin Valech, close-up (skinned) | Veyra Burning contributors; body base, morph targets and rig weights by the MakeHuman team (CC0 1.0) | Apache-2.0 (design); CC0-1.0 (base) | [Build script](../tools/build-valech-hero.mjs); [reproducible skin tint](../tools/retint-valech-hero.mjs); [MakeHuman assets, commit a8bc2d54](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md) | 2026-12-28 |
 | `characters/officer-quill.glb` | Officer Neri Quill | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-cast-assets.mjs) | 2026-12-27 |
 | `props/receipt-returns.glb` | Two returns with copper clips | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
 | `ships/measured-horizon-capital.glb` | Measured Horizon, close range | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-flagship-assets.mjs) | 2026-12-27 |
@@ -139,6 +139,17 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `buildings/chandra-garden-arcade.glb` | Chandra garden arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `buildings/habes-reception-terrace.glb` | Habes reception terrace | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `ships/elyndra-monitoring-skiff.glb` | Elyndra monitoring skiff | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `ships/fleet-bridge-tower.glb` | Fleet command tower | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-sensor-mast.glb` | Fleet sensor mast | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-dish.glb` | Fleet long-range dish | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-armour-bay.glb` | Fleet armour bay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-radiator.glb` | Fleet radiator bank | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-drive-cowl.glb` | Fleet drive cowl | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-gantry.glb` | Fleet guidance gantry | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-dome.glb` | Observation dome | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-crown-spire.glb` | Zenith crown spire | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-wing.glb` | Zenith collector wing | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-keel.glb` | Zenith service keel | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
 | `ships/crooked-lantern.glb` | Crooked Lantern courier freighter | Veyra Burning contributors | Apache-2.0 | [Original geometry](../tools/build-cinder-cast.mjs) | 2026-12-28 |
 | `characters/sefna-arel.glb` | Sefna Arel, dock mechanic | Veyra Burning contributors | Apache-2.0 | [Original geometry](../tools/build-cinder-cast.mjs) | 2026-12-28 |
 | `characters/ilan-oss.glb` | Ilan Oss, courier pilot | Veyra Burning contributors | Apache-2.0 | [Original geometry](../tools/build-cinder-cast.mjs) | 2026-12-28 |

@@ -351,9 +351,21 @@ let disposedHeroMeshes=0;for(const m of hero.meshes)m.geometry.addEventListener(
 assert.equal(await heroFilm.captainReady,true);assert.equal(await heroFilm.interiorReady,true);
 assert.equal(await heroFilm.ready,true);await heroFilm.escortReady;
 heroFilm.cue(bridge[0]);assert.equal(heroFilm.captainMounted,false,'no hero on exterior shot');
+const exteriorGlobeMeshes=heroFilm.scene.getObjectByName('exterior-veyra').children;
+const exteriorGlobeGeometries=exteriorGlobeMeshes.map(m=>m.geometry);let exteriorGeometryDisposals=0;
+for(const g of exteriorGlobeGeometries)g.addEventListener('dispose',()=>exteriorGeometryDisposals++);
+
 heroFilm.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroFilm.captainMounted,true);
 assert.equal(heroFilm.scene.getObjectByName('valech-hero'),hero.scene);
 assert.equal(heroFilm.scene.getObjectByName('catalog-commander').visible,false);
+const windowGlobeMeshes=heroFilm.scene.getObjectByName('bridge-veyra').children;
+let windowGeometryDisposals=0;
+for(const [i,m] of windowGlobeMeshes.entries()){
+  assert.notEqual(m.geometry,exteriorGlobeGeometries[i],'window-only tessellation never mutates actual/shared globe');
+  assert.equal(m.geometry.parameters.radius,exteriorGlobeGeometries[i].parameters.radius);
+  assert.equal(m.material.fragmentShader,exteriorGlobeMeshes[i].material.fragmentShader);
+  m.geometry.addEventListener('dispose',()=>windowGeometryDisposals++);
+}
 heroFilm.update(5,1.6);
 heroFilm.cue(bridge.find(p=>p.shot==='dispatch'));heroFilm.update(0,1.6);heroFilm.update(1,1.6);
 assert.ok(hero.bones['forearm.R'].quaternion.angleTo(new THREE.Quaternion())>.8,'new shot offer begins promptly even after a long preceding cut');
@@ -365,7 +377,7 @@ for(const [w,h] of lens)for(const page of [...bridge,...stinger]){
   heroDraws=Math.max(heroDraws,draws);heroTriangles=Math.max(heroTriangles,tris);
   assert.ok(draws<49&&tris<58000,JSON.stringify({shot:page.shot,aspect:w/h,draws,tris}));
 }
-heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);
+heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,0);
 const heroOffline=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>{throw Error('offline hero');}});
 assert.equal(await heroOffline.captainReady,false);assert.equal(await heroOffline.interiorReady,true);
 heroOffline.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroOffline.captainMounted,false);

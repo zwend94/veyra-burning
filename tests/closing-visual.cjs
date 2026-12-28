@@ -8,6 +8,8 @@ try {
   await p.getByRole('dialog',{name:'Measured Horizon'}).waitFor({timeout:15000});
   await p.evaluate(()=>VB.prologue.start('debrief'));
   await p.getByText('Private log · After receipt',{exact:true}).waitFor({timeout:15000});
+  // A fresh sheet deliberately suppresses click-through for 180 ms.
+  await p.waitForTimeout(220);
   // The historical battle now precedes the existing approach. Traverse all
   // three actual authored controls rather than jumping to the old first cut.
   await act('Watch the confrontation');await act('Follow the receipt');await act('Watch the relief approach');

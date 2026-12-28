@@ -2,13 +2,17 @@
 
 ## Unreleased: a new flagship captain
 
-- Commander Valech is a skinned character aboard the Measured Horizon: detailed face and eyes, articulated hands, a tailored slate coat with copper command clasp and rank bars, his three crests, silver-grey violet skin and amber eyes. He breathes, blinks, turns toward whoever he addresses and holds out his hand with the dispatch.
+- Commander Valech is a skinned character aboard the Measured Horizon: detailed face and eyes, articulated hands, a tailored slate coat with copper command clasp and rank bars, his three crests, cobalt/slate-blue skin and amber eyes. He breathes, blinks, turns toward whoever he addresses and holds out his hand with the dispatch.
 - Portrait lighting, self-shadowing on desktop and a closer camera for his shots. The earlier figure stands in if the model cannot load. No save format change.
 
 ## Unreleased: the opening landing hands you the stillblade and the Hush
 
 - On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.
 - Push and Pull are on the touch screen without opening More, a short on-screen lesson names Swap, Push and Pull, and a Pull with no one in reach still shows an answer. Nothing carries into the campaign; no save format change.
+
+## Unreleased: exterior fittings for capital ships and Zenith Station
+
+- Iron Meridian, the two picket frigates, Long Patience, the private Sentinel corvette and Zenith Station gain 3D exterior fittings (command towers, masts, dishes, armour bays, radiators, drive cowls, domes, spire, wings and keel). Built only near the camera; no collision, combat or save change. [Details](docs/FLEET_DETAIL.md).
 
 ## Unreleased: metropolis kit in the Dominion Quarter
 
