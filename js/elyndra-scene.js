@@ -1,5 +1,7 @@
 // Terrain, livable courts and original landmarks. Bounded batches, only nearby region details visible.
 import { THREE, Kit, rng } from './core.js';
+import {buildArchipelagoScene} from './elyndra-archipelago-scene.js';
+import {geographicTrail} from './elyndra-archipelago.js';
 import {volcanic,EMBER} from './elyndra-geography.js';
 import {elyndraTerrain,elyndraArchitecture,elyndraWater,tickElyndraLook} from './elyndra-look.js';
 import {extendElyndraArchitecture,extendElyndraSkyline} from './elyndra-architecture.js';
@@ -7,7 +9,14 @@ import {sidePoint} from './elyndra-studies.js';
 import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-data.js';
 // Flat leaf blades form an irregular, open canopy rather than faceted ball trees.
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
-const color=(h,x,z)=>h>0&&volcanic(x,z)>.44?(h>75?0x403739:0x62514c):h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
+const color=(h,x,z)=>{
+ if(h>0&&volcanic(x,z)>.44)return h>90?0x38333e:h>40?0x554049:0x725c58;
+ if(h<-19)return 0x21495f;if(h<-10)return 0x347679;if(h<-4)return 0x3eaaa0;if(h<0)return 0x91c8aa;
+ if(h<9)return 0xc0c4a3;if(h>125)return 0x9aaba1;
+ const t=geographicTrail(x,z);if(t.distance<7.0)return 0x7e8968;
+ const verdant=x< -760&&z< -335;if(verdant)return Math.sin(x*.021+z*.025)>0?0x35684e:0x4f805f;
+ return Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
+};
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
  // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
@@ -17,23 +26,46 @@ export function buildElyndraScene(){
  const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Uint16Array(a.count*3);
  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z));colors.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3,true));terrain.computeVertexNormals();
- const compressNormal=g=>{const a=g.attributes.normal.array,b=new Int16Array(a.length);for(let i=0;i<a.length;i++)b[i]=Math.round(Math.max(-1,Math.min(1,a[i]))*32767);g.setAttribute('normal',new THREE.BufferAttribute(b,3,true));};compressNormal(terrain);
+ // Analytic smoothed slope normals agree across adjacent coarse/fine
+ // boundaries. They affect lighting only: physical terrain heights and
+ // generated collision remain exactly the sampled height function.
+ const compressNormal=g=>{const n=g.attributes.normal.array,p=g.attributes.position,b=new Int16Array(n.length),v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),newLand=(x>130&&x<650&&z>8&&z<470)||(x<-720&&z<-300)||(x>740&&z>-690&&z<970)||(x<-730&&z>805);
+   if(newLand){const w=7,dhx=groundHeight(x+w,z)-groundHeight(x-w,z),dhz=groundHeight(x,z+w)-groundHeight(x,z-w);v.set(-dhx,2*w,-dhz).normalize();}
+   else v.fromArray(n,i*3);
+   for(let j=0;j<3;j++)b[i*3+j]=Math.round(Math.max(-1,Math.min(1,v.getComponent(j)))*32767);
+  }g.setAttribute('normal',new THREE.BufferAttribute(b,3,true));};compressNormal(terrain);
  const tm=elyndraTerrain();ownMats.add(tm);const mineral=elyndraArchitecture();ownMats.add(mineral);
  // Replace only the archive's coarse ground cells with a finer patch so the rendered
  // pressure-gallery entrance and the collision-height function remain aligned.
- const dx=EDGE*2.25/200,origin=-EDGE*2.25/2,x0=Math.floor((650-origin)/dx),x1=Math.ceil((810-origin)/dx),z0=Math.floor((530-origin)/dx),z1=Math.ceil((670-origin)/dx);
- const indices=terrain.index.array,kept=[];for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(i>=x0&&i<x1&&j>=z0&&j<z1)continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}terrain.setIndex(kept);
- const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*5,(z1-z0)*5);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Uint16Array(pp.count*3);
- // Fine pressure-gallery vertices meet coarse terrain on shared linear
- // border edges (not a differently sampled curved height that leaves cracks).
+ const dx=EDGE*2.25/200,origin=-EDGE*2.25/2;
+ // The pressure gallery remains first and unchanged. Each added native
+ // trail/shore site is a small local fine patch replacing its coarse cells,
+ // not an overlapping second terrain. Shared linear seams eliminate cracks.
+ const patchSpecs=[
+  [650,810,530,670,5,'Pressure gallery'],
+  [130,420,110,260,3,'Pelagic crescent shore'],
+  [-1090,-800,-660,-470,2,'Verdant headland'],
+  [780,1010,-425,-255,3,'Shattered east causeway'],
+  [-1000,-730,820,1030,2,'Cinder saddle'],
+  [-1290,-1012.5,850,1230,2,'Secondary caldera lava strata']
+ ].map(([ax,bx,az,bz,refine,name])=>({x0:Math.floor((ax-origin)/dx),x1:Math.ceil((bx-origin)/dx),z0:Math.floor((az-origin)/dx),z1:Math.ceil((bz-origin)/dx),refine,name}));
+ const indices=terrain.index.array,kept=[];
+ for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(patchSpecs.some(q=>i>=q.x0&&i<q.x1&&j>=q.z0&&j<q.z1))continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}
+ terrain.setIndex(kept);
  const lerp=(p,q,t)=>p+(q-p)*t,coarse=(i,j)=>a.getY(j*201+i);
- for(let i=0;i<pp.count;i++){
-  const x=pp.getX(i),z=pp.getZ(i),u=(x-origin)/dx,v=(z-origin)/dx;let h=groundHeight(x,z);
-  if(Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001){const X=Math.round(u),j=Math.max(z0,Math.min(z1-1,Math.floor(v)));h=lerp(coarse(X,j),coarse(X,j+1),Math.max(0,Math.min(1,v-j)));}
-  else if(Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001){const Z=Math.round(v),j=Math.max(x0,Math.min(x1-1,Math.floor(u)));h=lerp(coarse(j,Z),coarse(j+1,Z),Math.max(0,Math.min(1,u-j)));}
-  pp.setY(i,h);C.setHex(color(h,x,z));pc.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);
- }patch.setAttribute('color',new THREE.BufferAttribute(pc,3,true));patch.computeVertexNormals();compressNormal(patch);
- const land=new THREE.Mesh(terrain,tm),detail=new THREE.Mesh(patch,tm);land.receiveShadow=detail.receiveShadow=true;group.add(land,detail);
+ const land=new THREE.Mesh(terrain,tm);land.receiveShadow=true;group.add(land);
+ const finePatches=[],patchHeightRows=[];
+ for(const {x0,x1,z0,z1,refine,name} of patchSpecs){
+  const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*refine,(z1-z0)*refine);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Uint16Array(pp.count*3);
+  for(let i=0;i<pp.count;i++){
+   const x=pp.getX(i),z=pp.getZ(i),u=(x-origin)/dx,v=(z-origin)/dx;let h=groundHeight(x,z);
+   if(Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001){const X=Math.round(u),j=Math.max(z0,Math.min(z1-1,Math.floor(v)));h=lerp(coarse(X,j),coarse(X,j+1),Math.max(0,Math.min(1,v-j)));}
+   else if(Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001){const Z=Math.round(v),j=Math.max(x0,Math.min(x1-1,Math.floor(u)));h=lerp(coarse(j,Z),coarse(j+1,Z),Math.max(0,Math.min(1,u-j)));}
+   pp.setY(i,h);C.setHex(color(h,x,z));pc.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);
+  }patch.setAttribute('color',new THREE.BufferAttribute(pc,3,true));patch.computeVertexNormals();compressNormal(patch);
+  const detail=new THREE.Mesh(patch,tm);detail.name='Fine terrain '+name;detail.receiveShadow=true;group.add(detail);finePatches.push(detail);patchHeightRows.push({x0,x1,z0,z1,refine,positions:pp});
+ }
  // At atmospheric flight altitude the original 3.6km square water patch
  // ended visibly beside the islands. A two-triangle distant shelf under a
  // fogged ocean keeps the horizon visually coherent, no terrain or collision expansion.
@@ -215,7 +247,16 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   const far=outline.build({cast:false,receive:false,mat:mineral,staticBuffers:true});group.add(far);far.visible=false;regions.push({r,local,far});
 
  }
- function update(camera,time=0){tickElyndraLook(time);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
+ // Native ribbon follows the exact displayed piecewise-linear triangle
+ // plane, including coarse/fine seams, rather than hovering above the
+ // analytic walking sampler's slightly different between-vertex surface.
+ const triangular=(a,b,c,d,u,v)=>u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
+ const renderedHeight=(x,z)=>{const u=(x-origin)/dx,v=(z-origin)/dx;
+  for(const row of patchHeightRows){if(u<row.x0||u>row.x1||v<row.z0||v>row.z1)continue;const P=row.positions,W=(row.x1-row.x0)*row.refine+1,H=(row.z1-row.z0)*row.refine+1,X=(u-row.x0)*row.refine,Z=(v-row.z0)*row.refine,i=Math.min(W-2,Math.floor(X)),j=Math.min(H-2,Math.floor(Z)),p=j*W+i;return triangular(P.getY(p),P.getY(p+W),P.getY(p+W+1),P.getY(p+1),X-i,Z-j);}
+  const i=Math.min(199,Math.max(0,Math.floor(u))),j=Math.min(199,Math.max(0,Math.floor(v)));return triangular(coarse(i,j),coarse(i,j+1),coarse(i+1,j+1),coarse(i+1,j),u-i,v-j);
+ };
+ const archipelago=buildArchipelagoScene(mineral,boxes,ownMats,renderedHeight);group.add(archipelago.group);
+ function update(camera,time=0){tickElyndraLook(time);archipelago.update(camera,time);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
- return {group,boxes,regions,fallbacks,update,dispose};
+ return {group,boxes,regions,finePatches,archipelago,renderedHeight,fallbacks,update,dispose};
 }

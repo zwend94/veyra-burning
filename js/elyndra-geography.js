@@ -1,3 +1,4 @@
+import {archipelagoHeight,archipelagoVolcanic,archipelagoHot} from './elyndra-archipelago.js';
 // Native surveyed coastal and geothermal terraces; no new globe, movement or save engine.
 // The same height function drives triangles, ordinary walking, ground vehicles, and flight.
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -25,13 +26,13 @@ export function flattenExtension(x,z,base){
  const coastBlend=1-smooth((Math.hypot(x-94,z-clamp(z,36,142))-68)/29);
  const ridgeBlend=1-smooth((Math.hypot(x+700,z-clamp(z,614,767))-36)/42);
  const modified=base*(1-coastBlend)+8*coastBlend;
- return Math.max(extensionHeight(x,z),modified*(1-ridgeBlend)+18*ridgeBlend);
+ return archipelagoHeight(x,z,Math.max(extensionHeight(x,z),modified*(1-ridgeBlend)+18*ridgeBlend));
 }
 export function volcanic(x,z){
- return Math.max(1-smooth((Math.hypot(x-EMBER.coneX,z-EMBER.coneZ)-105)/80),(1-smooth((Math.hypot(x+700,z-clamp(z,650,770))-24)/52))*smooth((z-630)/45));
+ return Math.max(archipelagoVolcanic(x,z),1-smooth((Math.hypot(x-EMBER.coneX,z-EMBER.coneZ)-105)/80),(1-smooth((Math.hypot(x+700,z-clamp(z,650,770))-24)/52))*smooth((z-630)/45));
 }
 // The molten depression is a marked hazardous landscape, not a parking pad.
-export const hotGround=(x,z)=>Math.hypot(x-EMBER.coneX,z-EMBER.coneZ)<28;
+export const hotGround=(x,z)=>Math.hypot(x-EMBER.coneX,z-EMBER.coneZ)<28||archipelagoHot(x,z);
 export const EXPEDITION_SPOTS=Object.freeze({
  researcher:[98,8,68], dock:[126,8,94], suite:[76,8,104], barometer:[-700,18,673],
  witness:[-700,18,701], steward:[-700,18,749], archive:[-684,18,720], overlook:[-717,18,764]

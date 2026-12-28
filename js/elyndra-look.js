@@ -20,19 +20,38 @@ export function elyndraTerrain(){
  float green=smoothstep(.012,.08,c.g-c.r);c=mix(c,mix(vec3(.065,.147,.101),vec3(.19,.37,.23),erosion),green*.46);
  c=mix(c,c*.65+vec3(.05,.045,.035),smoothstep(.25,.75,slope)*.40);
  // Native basalt only: measured radial erosion and fractured dark mineral
- float volcanicMask=(1.-smoothstep(105.,190.,length(elW.xz-vec2(-875.,792.))));
+ float firstVolcano=(1.-smoothstep(105.,190.,length(elW.xz-vec2(-875.,792.))));
+ float secondVolcano=1.-smoothstep(130.,218.,length(elW.xz-vec2(-1110.,1030.)));
+ float volcanicMask=max(firstVolcano,secondVolcano);
  float fissures=abs(sin(atan(elW.z-792.,elW.x+875.)*6.+elW.y*.045+erosion*1.8));
  vec3 basalt=mix(vec3(.035,.026,.03),vec3(.15,.115,.104),erosion);
- basalt*=.77+.23*smoothstep(.03,.20,fissures)+.16*grit;
+ float strata=sin(elW.y*.44+elW.x*.052+erosion*4.5);
+ basalt*=.77+.23*smoothstep(.03,.20,fissures)+.16*grit+.12*strata;
  c=mix(c,basalt,volcanicMask*.83);
- float shore=1.-smoothstep(0.,7.,abs(elW.y-1.));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.39);
+ float shore=1.-smoothstep(0.,7.+4.*erosion,abs(elW.y-1.+erosion*1.4));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.55*(1.-secondVolcano));
+ // Fractured secondary volcanic basin is the same terrain throughout,
+ // with organic cooled crust and mineral lips rather than painted lines
+ // on a separate strip with height mismatch.
+ vec2 sq=elW.xz-vec2(-1110.,1030.);float sd=length(sq),sa=atan(sq.y,sq.x),g=elGrain(elW.xz*.12);
+ float sridge=abs(sin((sa+.11*sin(sd*.054)+.07*sin(sd*.108+sa*3.))*3.));
+ float channel=(1.-smoothstep(.035,.13,sridge))*smoothstep(24.,39.,sd)*(1.-smoothstep(150.,182.,sd));
+ float mineralLip=channel*(1.-smoothstep(.23,.70,g));
+ float central=1.-smoothstep(20.+4.*g,28.+5.*g,sd);
+ c=mix(c,mix(vec3(.14,.069,.037),vec3(.31,.105,.024),g),max(mineralLip*.85,central*.82));
  float tidal=smoothstep(-8.,-1.5,elW.y)*(1.-smoothstep(-1.,1.,elW.y));c=mix(c,mix(vec3(.035,.17,.18),vec3(.18,.42,.32),elGrain(elW.xz*.075)),tidal*.72);diffuseColor.rgb=c;}`);
  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {vec2 q=elW.xz-vec2(-875.,792.);float d=length(q),a=atan(q.y,q.x);
  float angle=a+.13*sin(d*.038)+.055*sin(d*.12+a*5.);float ridge=abs(sin(angle*4.69));
  float crack=(1.-smoothstep(.035,.12,ridge))*smoothstep(45.,59.,d)*(1.-smoothstep(125.,151.,d));
- float branch=pow(max(0.,1.-abs(sin((angle-.052*sin(d*.20))*8.62))),35.)*smoothstep(65.,78.,d)*(1.-smoothstep(110.,145.,d));totalEmissiveRadiance+=vec3(.85,.17,.028)*(crack*1.05+branch*.5);}`);};
- m.customProgramCacheKey=()=> 'elyndra-terrain-v4';return m;
+ float branch=pow(max(0.,1.-abs(sin((angle-.052*sin(d*.20))*8.62))),35.)*smoothstep(65.,78.,d)*(1.-smoothstep(110.,145.,d));totalEmissiveRadiance+=vec3(.85,.17,.028)*(crack*1.05+branch*.5);
+ vec2 sq=elW.xz-vec2(-1110.,1030.);float sd=length(sq),sa=atan(sq.y,sq.x),g=elGrain(elW.xz*.12);
+ float sridge=abs(sin((sa+.11*sin(sd*.054)+.07*sin(sd*.108+sa*3.))*3.));
+ float width=.025+.04*g;
+ float channel=(1.-smoothstep(width,width+.035,sridge))*smoothstep(24.,39.,sd)*(1.-smoothstep(150.,182.,sd));
+ float pool=1.-smoothstep(20.+4.*g,27.+5.*g,sd);
+ float crust=smoothstep(.16,.58,g);vec3 molten=mix(vec3(.42,.055,.006),vec3(1.02,.30,.025),crust);
+ totalEmissiveRadiance+=molten*(channel*.86+pool*crust*1.22); }`);};
+ m.customProgramCacheKey=()=> 'elyndra-terrain-v5';return m;
 }
 export function elyndraArchitecture(){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:.13});
@@ -62,6 +81,8 @@ export function elyndraWater(){
  {vec3 v=normalize(cameraPosition-elW);vec2 p=elW.xz*.13;float wave=sin(p.x*.74+p.y*.40+elTime*.55)+.45*sin(p.y*.98-p.x*.18-elTime*.76);
  float fleck=elNoise(p*.9+vec2(elTime*.07,-elTime*.035));float streak=smoothstep(.78,.98,wave*.35+.5)*smoothstep(.4,.7,fleck);
  float near=1.-smoothstep(120.,900.,length(cameraPosition-elW));float fr=pow(1.-abs(v.y),3.);
- diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.32*fleck),vec3(.27,.55,.62),fr*.55)+near*.085*streak;}`);};
- m.customProgramCacheKey=()=>'elyndra-water-v1';return m;
+ float reef=(1.-smoothstep(75.,170.,length(elW.xz-vec2(340.,120.))))*smoothstep(.1,.8,fleck);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.32*fleck),vec3(.27,.55,.62),fr*.55)+near*.085*streak;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.48,.43),reef*.20*(1.-fr));}`);};
+ m.customProgramCacheKey=()=>'elyndra-water-v2';return m;
 }
