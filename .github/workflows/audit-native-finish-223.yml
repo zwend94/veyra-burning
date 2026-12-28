@@ -18,13 +18,13 @@ jobs:
         with:
           node-version: '24'
       - name: Exact source runtime
-        run: git fetch --no-tags --depth=1 origin 4774058fb0a3e325fda0b6ffa03611fceffd3788 && git diff --exit-code 4774058fb0a3e325fda0b6ffa03611fceffd3788 -- js assets css index.html tests
+        run: git fetch --no-tags --depth=1 origin d5c4aa75aea3b48c4211f7da8cb9cfce7116b31a && git diff --exit-code d5c4aa75aea3b48c4211f7da8cb9cfce7116b31a -- js assets css index.html tests
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - run: node tests/graphics-finish.cjs ${{ matrix.device }} --revised-views
+      - run: node tests/graphics-finish.cjs ${{ matrix.device }} --integrated-views
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: matched-finish-revised-${{ matrix.device }}
+          name: matched-finish-integrated-${{ matrix.device }}
           path: tests/shots/
           retention-days: 5

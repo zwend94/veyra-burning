@@ -231,3 +231,35 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   assert.equal(plan(['tools/unknown-schedule.cjs']).risk,'broad');
   console.log('30-minute schedule: exact revision, PR defer, prior failure, manual release, stale tree, live Git diff and policy wiring all passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Workflow policy: software-only browser evidence is a separate real verdict,
+// never an Integration validation dependency. Full deterministic checks still run.
+{
+  const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
+  const root=path.join(__dirname,'..');
+  const wf=fs.readFileSync(path.join(root,'.github/workflows/validation.yml'),'utf8');
+  const required=wf.slice(wf.indexOf('  verify:'),wf.indexOf('  hosted_browser:'));
+  const advisory=wf.slice(wf.indexOf('  hosted_browser:'),wf.lastIndexOf('  software_diagnostics:'));
+  assert.match(required,/name: Integration validation/);
+  assert.match(required,/--tier=1 node- --json/);
+  assert.doesNotMatch(required,/playwright install|--tier=2|--tier=3/);
+  assert.match(advisory,/name: Hosted software browser evidence \(advisory\)/);
+  assert.match(advisory,/needs: verify/);
+  assert.match(advisory,/--software-release --software-browser-only --json/);
+  assert.match(advisory,/--tier=2 \$BROWSER_JOBS --json/);
+  assert.doesNotMatch(advisory,/continue-on-error/);
+  const src=fs.readFileSync(path.join(root,'tests/suite.cjs'),'utf8');
+  const registry=vm.runInNewContext(src.slice(src.indexOf('const LIST ='),src.indexOf('const softwareRelease=')).replace(/^const env = .*;$/m,'')+';LIST');
+  const code=src.slice(src.indexOf('const eligible ='),src.indexOf('const errors ='));
+  const filter=(tier,softwareRelease,softwareBrowserOnly)=>vm.runInNewContext(code+';eligible',{LIST:registry,tier,softwareRelease,softwareBrowserOnly}).map(x=>x[0]);
+  const full=filter('3',true,false), node=filter('1',false,false), browser=filter('3',true,true);
+  assert.equal(new Set([...node,...browser]).size,full.length);
+  assert.deepEqual([...node,...browser].sort(),[...full].sort());
+  assert.ok(browser.includes('budget-phone')&&browser.includes('budget-desktop')&&browser.includes('live-functional-phone')&&browser.includes('live-functional-desktop'));
+  assert.ok(!browser.includes('live-phone')&&!browser.includes('live-desktop'));
+  const patch=vm.runInNewContext(fs.readFileSync(path.join(root,'tools/ci-plan.cjs'),'utf8').match(/const softwareSplitPatch = Object.freeze\(.*\);/)[0]+';softwareSplitPatch');
+  const {registrationOnly}=require('../tools/ci-plan.cjs');
+  assert.equal(registrationOnly(patch.join('\n')),true);
+  assert.equal(registrationOnly([...patch,'+unexpected assertion change'].join('\n')),false);
+  console.log('software-only gate separation: exact full coverage, independent required result, preserved diagnostic verdict');
+}

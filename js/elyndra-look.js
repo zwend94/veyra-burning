@@ -25,13 +25,14 @@ export function elyndraTerrain(){
  vec3 basalt=mix(vec3(.035,.026,.03),vec3(.15,.115,.104),erosion);
  basalt*=.77+.23*smoothstep(.03,.20,fissures)+.16*grit;
  c=mix(c,basalt,volcanicMask*.83);
- float shore=1.-smoothstep(0.,7.,abs(elW.y-1.));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.39);diffuseColor.rgb=c;}`);
+ float shore=1.-smoothstep(0.,7.,abs(elW.y-1.));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.39);
+ float tidal=smoothstep(-8.,-1.5,elW.y)*(1.-smoothstep(-1.,1.,elW.y));c=mix(c,mix(vec3(.035,.17,.18),vec3(.18,.42,.32),elGrain(elW.xz*.075)),tidal*.72);diffuseColor.rgb=c;}`);
  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {vec2 q=elW.xz-vec2(-875.,792.);float d=length(q),a=atan(q.y,q.x);
- float ridge=abs(sin((a+0.12*sin(d*.055))*4.69));
+ float angle=a+.13*sin(d*.038)+.055*sin(d*.12+a*5.);float ridge=abs(sin(angle*4.69));
  float crack=(1.-smoothstep(.035,.12,ridge))*smoothstep(45.,59.,d)*(1.-smoothstep(125.,151.,d));
- totalEmissiveRadiance+=vec3(.85,.17,.028)*crack*1.18;}`);};
- m.customProgramCacheKey=()=> 'elyndra-terrain-v3';return m;
+ float branch=pow(max(0.,1.-abs(sin((angle-.052*sin(d*.20))*8.62))),35.)*smoothstep(65.,78.,d)*(1.-smoothstep(110.,145.,d));totalEmissiveRadiance+=vec3(.85,.17,.028)*(crack*1.05+branch*.5);}`);};
+ m.customProgramCacheKey=()=> 'elyndra-terrain-v4';return m;
 }
 export function elyndraArchitecture(){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:.13});
