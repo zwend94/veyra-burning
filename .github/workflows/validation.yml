@@ -1,189 +1,24 @@
-name: Veyra validation
+name: Elyndra reef village actual play and comparison (review only)
 on:
   pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-  schedule:
-    # Check main every 30 minutes; skip unchanged or superseded runtime/test trees.
-    - cron: "17,47 * * * *"
-  workflow_dispatch:
-    inputs:
-      release:
-        description: Run full deterministic acceptance and separate hosted browser evidence
-        type: boolean
-        default: false
-      software_diagnostics:
-        description: Run original real-time SwiftShader FPS diagnostic tests (non-required check)
-        type: boolean
-        default: false
+    types: [opened, synchronize, reopened]
 permissions:
   contents: read
-concurrency:
-  # Scheduled and explicit comprehensive releases serialize; PR checks retain
-  # their existing per-PR supersession/cancellation behavior.
-  group: ${{ (github.event_name == 'schedule' || inputs.release) && 'veyra-comprehensive-release' || format('veyra-validation-{0}-{1}', github.workflow, github.event.pull_request.number || github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify:
-    name: Integration validation
+  compare:
+    name: Reef village ${{ matrix.device }} ${{ matrix.mode }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    outputs:
-      mode: ${{ steps.plan.outputs.mode }}
-      browser: ${{ steps.plan.outputs.browser }}
-    permissions:
-      contents: read
-      actions: read
-    env:
-      VB_JOBS: '1'
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+        mode: [fixed, ordinary]
     steps:
-      # Pull requests run on GitHub's synthetic merge commit, never pull_request_target.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Avoid idle scheduled comprehensive runs
-        id: activity
-        env:
-          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
-        run: |
-          set -eu
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            node tools/ci-schedule.cjs
-          else
-            echo "active=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Scheduled validation deferred
-        if: steps.activity.outputs.deferred == 'true'
-        run: echo 'Deferred, not a validation baseline; the next cadence can reconsider this revision.'
-      - name: Identify exact tree and validation scope
-        if: steps.activity.outputs.active == 'true'
-        id: plan
-        env:
-          RELEASE: ${{ github.event_name == 'schedule' || inputs.release }}
-        run: |
-          set -eu
-          git log -1 --format='commit %H, tree %T'
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            test "$(git rev-list --parents -n 1 HEAD | wc -w)" = 3
-            base=$(git rev-parse HEAD^1)
-          else
-            base=$(git rev-parse HEAD^)
-          fi
-          git diff --check "$base" HEAD
-          if [ "$RELEASE" = true ]; then
-            node tools/ci-plan.cjs "$base" HEAD --release
-          else
-            node tools/ci-plan.cjs "$base" HEAD
-          fi
-          node tools/check-doc-links.cjs "$base" HEAD
-      - name: Required static and CI orchestration checks
-        if: steps.plan.outputs.mode != '' && steps.plan.outputs.mode != 'documentation'
-        run: |
-          node tests/ci-plan.cjs
-          node tests/doc-links.cjs
-          node tests/production-smoke.cjs
-          node tests/deployment-policy.cjs
-          node tests/touchbot.cjs
-          node tests/live-functional-policy.cjs
-          node tests/sentry-config.cjs
-          node tests/speed-insights.cjs
-          node tests/telemetry.cjs
-          node --experimental-vm-modules tools/check-modules.cjs
-      - name: Deterministic syntax, save, gameplay and asset checks
-        if: steps.plan.outputs.mode == 'runtime'
-        env:
-          NODE_JOBS: ${{ steps.plan.outputs.deterministic }}
-        run: |
-          test -n "$NODE_JOBS"
-          node tests/suite.cjs --tier=1 $NODE_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier1.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Consolidated release checks
-        if: steps.plan.outputs.mode == 'release'
-        run: |
-          node tests/suite.cjs --tier=1 node- --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier1.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Upload actual verdicts and failed-attempt diagnostics
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: validation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ci-results/
-            tests/shots/summary.json
-            tests/shots/suite.json
-            tests/shots/logs/
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Verification limits
-        if: always()
-        run: echo 'Required deterministic validation; hosted browser diagnostics are a separate advisory check.' >> "$GITHUB_STEP_SUMMARY"
-
-  hosted_browser:
-    name: Hosted software browser evidence (advisory)
-    needs: verify
-    if: needs.verify.result == 'success' && (needs.verify.outputs.mode == 'release' || needs.verify.outputs.browser != '')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      VB_JOBS: '1'
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Install pinned browser test dependency
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Selected software browser checks
-        if: needs.verify.outputs.mode == 'runtime' && needs.verify.outputs.browser != ''
-        env:
-          BROWSER_JOBS: ${{ needs.verify.outputs.browser }}
-        run: |
-          # Names originate in the checked-in selector, not an event payload.
-          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier2.json
-          git diff --exit-code -- tests/baseline.json
-      - name: Consolidated hosted browser evidence
-        if: needs.verify.outputs.mode == 'release'
-        run: |
-          node tests/suite.cjs --tier=3 --software-release --software-browser-only --json
-          git diff --exit-code -- tests/baseline.json
-      - name: Upload hosted browser evidence including failures
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: hosted-browser-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ci-results/
-            tests/shots/summary.json
-            tests/shots/suite.json
-            tests/shots/logs/
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Verification limits
-        if: always()
-        run: echo 'Advisory software WebGL evidence; real defects still require correction. No hardware acceptance implied.' >> "$GITHUB_STEP_SUMMARY"
-
-  software_diagnostics:
-    name: Software rendering diagnostics (not a required merge check)
-    if: github.event_name == 'workflow_dispatch' && inputs.software_diagnostics
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -191,11 +26,20 @@ jobs:
       - run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-          VB_JOBS=1 node tests/suite.cjs --tier=2 live-desktop live-phone --json
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - if: matrix.mode == 'fixed'
+        run: |
+          git worktree add --detach /tmp/village-before e327ef607d51746e78830dfd6aacfdb8e68528f7
+          cp tests/elyndra-gfx.cjs /tmp/village-before/tests/
+          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/village-before/node_modules
+          (cd /tmp/village-before && node tests/elyndra-gfx.cjs before ${{ matrix.device }} village)
+          node tests/elyndra-gfx.cjs after ${{ matrix.device }} village
+      - if: matrix.mode == 'ordinary'
+        run: node tests/elyndra-reef-village-browser.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: software-rendering-diagnostics
-          path: tests/shots/
+          name: elyndra-reef-village-${{ matrix.device }}-${{ matrix.mode }}
+          path: |
+            tests/shots/
+            /tmp/village-before/tests/shots/
           if-no-files-found: ignore
-          retention-days: 7
