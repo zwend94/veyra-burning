@@ -5,6 +5,7 @@
 // If a model fails to load the procedural hull stands as before.
 import { THREE, mats } from './core.js';
 import { acquireAsset } from './asset-library.js';
+import { retireGpuResource } from './gpu.js';
 import { ROLES, PAINT, hullFor } from './fleet-detail-data.js';
 
 const HALF = Math.PI / 2;
@@ -89,7 +90,7 @@ export function createFleetDetail({ acquire = acquireAsset } = {}) {
     const slot = slots.get(cap);
     if (!slot) return;
     slots.delete(cap);
-    for (const mesh of slot.meshes) { mesh.removeFromParent(); mesh.geometry.dispose(); }
+    for (const mesh of slot.meshes) { mesh.removeFromParent(); retireGpuResource(mesh.geometry); }
   }
   return {
     update(caps, eye) {

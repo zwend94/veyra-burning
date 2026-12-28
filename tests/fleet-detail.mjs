@@ -112,6 +112,23 @@ for(const [type,hull] of Object.entries(HULLS)){
   partial.update(caps,near);await partial.ready;assert.ok(partial.meshes(caps.vigil).length>=2);partial.clear();assert.equal(taken,returned);
   console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
 }
+// The production GPU sweeper can remember a recently drawn geometry after
+// its owner removes it. Retire removes that stale reference; future sweeps
+// still evict ordinary visibility-managed resources normally.
+{
+ const {sweepGpu,retireGpuResource}=await import('../js/gpu.js');
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,1000);
+ cam.position.set(0,0,5);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+ const retained=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial()),ordinary=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());
+ scene.add(retained,ordinary);scene.updateMatrixWorld();let retired=0,evicted=0;
+ retained.geometry.addEventListener('dispose',()=>retired++);ordinary.geometry.addEventListener('dispose',()=>evicted++);
+ sweepGpu(scene,cam,1);retained.removeFromParent();retireGpuResource(retained.geometry);ordinary.removeFromParent();
+ sweepGpu(scene,cam,1);sweepGpu(scene,cam,1);sweepGpu(scene,cam,1);
+ assert.equal(retired,1,'permanent owned geometry disposed exactly once even after sweeps');
+ assert.equal(evicted,1,'normal unneeded geometry still evicted by GPU sweep');
+ retained.material.dispose();ordinary.material.dispose();
+ console.log('ok    permanent geometry retirement forgets sweep ownership without disabling visibility evictions');
+}
 assert.equal(hullFor({id:'zenith',type:'station'}),HULLS.zenith);assert.equal(hullFor({id:'cinder',type:'station'}),null);
 assert.equal(hullFor({type:'corvette',length:models.corvette.length}),HULLS.corvette);assert.equal(hullFor({type:'corvette',length:245}),null);
 for(const l of kit.values())l.release();

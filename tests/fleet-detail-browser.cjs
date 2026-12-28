@@ -3,7 +3,7 @@
 // isolated fixture positions. Existing hull and detail share identical camera
 // for before/after, no budget threshold changed.
 const path=require('node:path'),{open}=require('./lib.cjs');
-const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
+const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop',lifecycleOnly=process.argv.includes('--lifecycle');
 const ceilings=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
 (async()=>{
  const [b,p]=await open({w:phone?844:960,h:phone?390:540,touch:phone});
@@ -18,7 +18,7 @@ const ceilings=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260
    return {mode:G.mode,quality:G.quality,far:VB.cam.far,owned:!!VB.caps['owned-capital-berth']};
   });
   ok(initial.mode==='fly'&&initial.quality===(phone?0:2)&&initial.far>=100000&&initial.owned,'production flight projection, default quality and private Sentinel '+JSON.stringify(initial));
-  for(const id of ['meridian','vigil','censure','patience','zenith','owned-capital-berth']){
+  for(const id of lifecycleOnly?['owned-capital-berth']:['meridian','vigil','censure','patience','zenith','owned-capital-berth']){
    const setup=await p.evaluate(async id=>{
     const {G,cam}=VB,{fleetDetail}=await import('/js/space.js');const c=VB.caps[id],v=G.veh,V=cam.position.constructor;
     if(!c||!v)throw Error('native hull or craft missing '+id);
@@ -28,6 +28,10 @@ const ceilings=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260
     v.pos.copy(eye).addScaledVector(outward,120);v.q.setFromRotationMatrix(v.group.matrixWorld.clone().lookAt(eye,c.pos,new V(0,1,0)));v.vel.set(0,0,0);v.thr=0;
     for(let i=0;i<30;i++){VB.step(1/30);if(i%5===0)await new Promise(r=>setTimeout(r,5));}
     await fleetDetail.ready;
+    // Ensure the actual global GPU sweeper has observed mounted buffers before
+    // the private berth disappears; deterministic retire regression separately
+    // checks the two-sweep eviction contract.
+    for(let i=0;i<20;i++)VB.step(1/30);
     const meshes=fleetDetail.meshes(c);window.fixtureDetail=meshes;window.fixtureCap=c;window.fixtureEye=eye;
     cam.position.copy(eye);cam.lookAt(c.pos);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();VB.draw();
     const triangles=meshes.reduce((s,m)=>s+m.geometry.attributes.position.count/3,0);

@@ -18,7 +18,7 @@ Fitted hulls: Iron Meridian, Vigil, Censure, Long Patience, the private Sentinel
 
 - Built when the camera is within the hull radius plus 1,500 m; disposed beyond 1.35 times that and when the orbit unloads.
 - Pieces are merged into at most four meshes per hull (lit and glow, fore and aft), using the hull materials, so a destroyed Dominion ship takes its fittings apart with it.
-- Owned-hull replacement and orbit exit explicitly drop the merged fittings before the parent hull is disposed. Fittings remain no-shadow even when the bay shadow policy changes. Model leases are returned as soon as the merge is done; only the merged geometry stays.
+- Owned-hull replacement and orbit exit explicitly drop the merged fittings before the parent hull is disposed; permanent geometry retirement first removes stale visibility-sweep bookkeeping (the ordinary offscreen GPU eviction remains unchanged). Fittings remain no-shadow even when the bay shadow policy changes. Model leases are returned as soon as the merge is done; only the merged geometry stays.
 - **Fittings are visual only: no collision.** A ship can fly through them. Adding collision would change approach and combat behaviour and is left as a follow-up.
 - Fittings do not cover subsystem targets, docking lanes, pads or Zenith's autopilot curve (tested).
 
