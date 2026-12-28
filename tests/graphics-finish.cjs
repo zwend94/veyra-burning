@@ -6,7 +6,8 @@ const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
 const LIMIT=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
 (async()=>{
  const [b,p]=await open({w:phone?390:960,h:phone?844:540,touch:phone,tap:phone});
- const scenes=['veyra-street','veyra-orbit','zenith','kharuun','elyndra','chandra','habes'];
+ const all=['veyra-street','veyra-orbit','zenith','kharuun','elyndra','chandra','habes'];
+ const scenes=process.argv.includes('--revised-views')?all.slice(0,3):all;
  const rows=[];let bad=0;const ok=(c,t)=>{console.log((c?'ok    ':'FAIL  ')+t);if(!c)bad++;};
  try{
   await p.startHalden();
@@ -17,9 +18,9 @@ const LIMIT=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{
     const {V3,THREE}=await import('/js/core.js');
     const {surfaceFinish}=await import('/js/surface-finish.js');
     const configs={
-     'veyra-street':async()=>{const {DECK,CHAMBER}=await import('/js/metro-plan.js');return{place:'concord',zone:'city',target:V3(CHAMBER.x+CHAMBER.r,DECK,CHAMBER.z),from:[-13,0,4],profile:'dominion',rise:5}},
-     'veyra-orbit':async()=>{VB.spawnAt('cinder','space');const p=G.places.find(p=>p.zone==='space'&&p.id==='cinder'),{cinderCrewRows}=await import('/js/cinder-crew.js'),a=cinderCrewRows(p)[0];return{place:'cinder',zone:'space',target:V3(a.at[0],a.y,a.at[1]),from:[12,0,12],profile:'hull',rise:2}},
-     zenith:async()=>{VB.spawnAt('zenith','space');const {zenithPoint}=await import('/js/zenith.js'),target=zenithPoint('provisions').add(V3(-9,0,0));return{place:'zenith',zone:'space',target,from:[13,0,4],profile:'station',rise:1.8}},
+     'veyra-street':async()=>({place:'halden',zone:'city',target:V3(232,0,36),from:[5,0,13],profile:'royal',rise:5}),
+     'veyra-orbit':async()=>{VB.spawnAt('cinder','space');const p=G.places.find(p=>p.zone==='space'&&p.id==='cinder'),{cinderCrewRows}=await import('/js/cinder-crew.js'),a=cinderCrewRows(p)[0];return{place:'cinder',zone:'space',target:V3(a.at[0],a.y,a.at[1]),from:[7,0,6],profile:'hull',rise:2}},
+     zenith:async()=>{VB.spawnAt('zenith','space');const {ZENITH_POS}=await import('/js/zenith.js'),target=V3(...ZENITH_POS).add(V3(-31,12.05,-17));return{place:'zenith',zone:'space',target,from:[6,0,7],profile:'station',rise:1.8}},
      kharuun:async()=>{const {height}=await import('/js/khland.js');return{place:'ashwater',zone:'kharuun',target:V3(-48,height(-48,26),26),from:[12,0,8],profile:'sandstone',rise:2}},
      elyndra:async()=>({place:'crownwater',zone:'elyndra',target:V3(-10,8,39),from:[10,0,7],profile:'station',rise:2}),
      chandra:async()=>{const {height}=await import('/js/chandra-data.js');return{place:'chandra-votive',zone:'chandra',target:V3(133,height(133,45),45),from:[15,0,12],profile:'urban',rise:4}},
