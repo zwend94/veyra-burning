@@ -155,8 +155,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `listener-gate-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
 | `listener-hall-medium` | Mounted | Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical. |
 | `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
-| `zenith-crown-spire-medium` | Pending | Authored medium geometry candidate for Zenith exterior; native merged-detail quality switch pending. |
-| `zenith-crown-spire-high` | Pending | Authored high geometry candidate for Zenith exterior; native merged-detail quality switch pending. |
+| `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
+| `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
 
 ## Acceptance and expansion
 

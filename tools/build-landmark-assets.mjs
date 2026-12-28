@@ -122,13 +122,13 @@ function listenerGate({box,light,taper,ring,arch,cyl},tier=0){
     // Recessed carved stone and restrained alloy joints follow the original
     // pointed arch. Their inner edge never enters the original six metre
     // opening, and the spire/cladding has the same existing outer envelope.
-    for(const z of [-1.16,1.16])arch(0,z,3.28,7.02,.28,.16,P.stonePale,9);
+    for(const z of [-1.16,1.16])arch(0,z,3.28,7.02,.28,.16,P.stonePale,7);
     for(const s of [-1,1]){
       for(const y of [1.1,2.05,3.0,3.95,4.9,5.85,6.8])
-        box(s*3.96,y,1.24,.83,.10,.12,P.stoneDark,.025);
-      for(const [y,r] of [[2.3,1.69],[6.9,1.28],[11.0,.91]])ring('y',s*8,0,r-.12,r+.07,y,.18,P.alloy,{n:8,m:METAL});
-      box(s*5.9,.5,.85,1.12,.22,.12,P.stonePale,.025);
-      box(s*5.9,5.34,.85,1.12,.19,.12,P.stonePale,.025);
+        box(s*3.96,y,1.24,.83,.10,.12,P.stoneDark,0);
+      for(const [y,r] of [[2.3,1.69],[6.9,1.28],[11.0,.91]])ring('y',s*8,0,r-.12,r+.07,y,.18,P.alloy,{n:6,m:METAL});
+      box(s*5.9,.5,.85,1.12,.22,.12,P.stonePale,0);
+      box(s*5.9,5.34,.85,1.12,.19,.12,P.stonePale,0);
     }
     if(tier>1){
       // Above-head secondary arch and alternating faceted relief voussoirs,
@@ -167,16 +167,16 @@ function listenerHall({box,light,arch,cyl,ring},tier=0){
   for(const s of [-1,1]){light(s*1.5,.2,0,.16,.03,17,P.teal);box(s*5.9,7.05,0,.8,.6,14.4,P.stoneDark,.08);}
   if(tier>0){
     for(const z of [-6.5,0,6.5]){
-      arch(0,z+.46,3.51,4.64,.22,.12,P.stonePale,7);
+      arch(0,z+.46,3.51,4.64,.22,.12,P.stonePale,6);
       for(const s of [-1,1]){
         // Footing, shaft and capital fit the existing .76m half-width
         // column collision; the entire nave and door opening stay clear.
-        cyl(s*5.9,.22,z,.7,.18,P.stonePale,8);
-        cyl(s*5.9,1.15,z,.60,.11,P.alloy,8);
-        cyl(s*5.9,6.1,z,.65,.30,P.stonePale,8);
-        box(s*5.9,2.02,z+.60,.23,3.13,.12,P.alloy,.035);
+        cyl(s*5.9,.22,z,.7,.18,P.stonePale,6);
+        cyl(s*5.9,1.15,z,.60,.11,P.alloy,6);
+        cyl(s*5.9,6.1,z,.65,.30,P.stonePale,6);
+        box(s*5.9,2.02,z+.60,.23,3.13,.12,P.alloy,0);
         if(tier>1){
-          for(const y of [2.0,3.15,4.3,5.45])cyl(s*5.9,y,z,.60,.075,P.stonePale,8);
+          for(const y of [2.0,3.72,5.45])cyl(s*5.9,y,z,.60,.075,P.stonePale,6);
           for(const x of [s*5.5,s*6.3])box(x,1.4,z+.35,.12,4.7,.10,P.stoneDark,0);
           for(const y of [1.3,2.55,3.75])box(s*3.95,y,z+.47,.36,.16,.1,P.stoneDark,0);
         }

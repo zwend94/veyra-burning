@@ -480,12 +480,12 @@
     "locations": "Near-field high visual variant via Halden Court native placement; original collision and route remain canonical."
   },
   "zenith-crown-spire-medium": {
-    "status": "Pending",
-    "locations": "Authored medium geometry candidate for Zenith exterior; native merged-detail quality switch pending."
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved."
   },
   "zenith-crown-spire-high": {
-    "status": "Pending",
-    "locations": "Authored high geometry candidate for Zenith exterior; native merged-detail quality switch pending."
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved."
   },
   "crooked-lantern-medium": {
     "status": "Mounted",

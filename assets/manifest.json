@@ -5579,9 +5579,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-landmark-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
-      "bytes": 68736,
-      "sha256": "8f3a3377d9fa1933b4f59cb7100913272dd64d9d42c8fa93748d41677d81f6ea",
-      "triangles": 4492,
+      "bytes": 56480,
+      "sha256": "ccf3c8ec1ad3550c69e5971b02323f3882e3931e037d3f18b68c37c01cb8a88f",
+      "triangles": 3676,
       "draws": 3,
       "dimensionsM": [
         20,
@@ -5623,9 +5623,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-landmark-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
-      "bytes": 80356,
-      "sha256": "6bd8f9fda7bbb3bb7136998121508172d266c22ec42f58ccd495ce48a2ae2fb8",
-      "triangles": 5156,
+      "bytes": 68100,
+      "sha256": "4d84b35c21ab40d53386885c7fca20f8061f70066ee1ab065b8aa83c66c6a7bf",
+      "triangles": 4340,
       "draws": 3,
       "dimensionsM": [
         20,
@@ -5667,9 +5667,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-landmark-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
-      "bytes": 48016,
-      "sha256": "4357e9bdd04018cd42ef7d6f020c3ec9b0e880d743103de57e7d983d2d0cc742",
-      "triangles": 2892,
+      "bytes": 41728,
+      "sha256": "d1af0063aa8b69563755bdfe554e4489fd90866fceb195193325811ebb96888b",
+      "triangles": 2484,
       "draws": 2,
       "dimensionsM": [
         14,
@@ -5711,9 +5711,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-landmark-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
-      "bytes": 74108,
-      "sha256": "a9674efdd44c06fdacb0a8d9c6b709b313fd6693be6e3ebf71d74b91967f3476",
-      "triangles": 4308,
+      "bytes": 62588,
+      "sha256": "f55913973924548f7382bb6aeaf65ee76835597a2b1683fb78585afed483b76f",
+      "triangles": 3588,
       "draws": 2,
       "dimensionsM": [
         14,
@@ -5784,7 +5784,7 @@
       "qualityTier": 1,
       "lod": "Near-field quality 1 variant; original zenith-crown-spire remains canonical",
       "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
-      "status": "Authored geometry candidate; native quality consumer pending"
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
       "id": "zenith-crown-spire-high",
@@ -5828,7 +5828,7 @@
       "qualityTier": 2,
       "lod": "Near-field quality 2 variant; original zenith-crown-spire remains canonical",
       "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
-      "status": "Authored geometry candidate; native quality consumer pending"
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
       "id": "crooked-lantern-medium",
