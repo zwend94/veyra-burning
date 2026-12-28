@@ -45,11 +45,14 @@ export function elyndraArchitecture(){
  float basaltMask=smoothstep(638.,690.,elW.z)*(1.-smoothstep(-665.,-620.,elW.x));
  float exposed=elGrain(u*.22)*.6+elNoise(u*.92)*.4;
  float fractured=1.-smoothstep(.02,.09,abs(sin(u.x*.71+sin(u.y*.4)*1.7)));
- c*=1.-basaltMask*(.27*fractured+.12*exposed);diffuseColor.rgb=c;}`);
+ float fleck=elNoise(u*2.1);float mineral=abs(sin(u.y*.32+sin(u.x*.09)*2.));
+ c*=1.-basaltMask*(.27*fractured+.12*exposed);
+ c=mix(c,c*vec3(1.07,.95,.90),basaltMask*grain*.28);
+ c*=1.+basaltMask*(fleck*.10-.045)*smoothstep(.2,.6,mineral);diffuseColor.rgb=c;}`);
  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {float nave=(1.-smoothstep(10.,19.,abs(elW.x+700.)))*(1.-smoothstep(15.,20.,abs(elW.z-701.)));
- totalEmissiveRadiance+=diffuseColor.rgb*nave*.32;}`);};
- m.customProgramCacheKey=()=>'elyndra-mineral-v3';return m;
+ totalEmissiveRadiance+=diffuseColor.rgb*nave*.48;}`);};
+ m.customProgramCacheKey=()=>'elyndra-mineral-v4';return m;
 }
 export function elyndraWater(){
  // Transparency is essential for the existing submerged pressure gallery.

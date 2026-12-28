@@ -204,6 +204,67 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
   // Recessed sanctuary with angular basalt walls, a quiet nave and a
   // geometric lantern, not a replica of any existing franchise sanctuary.
   const cz=131;box(X,y-.065,cz,38,.18,35,C.obsidian,false);
+  // Monumental entry, pale old stone nested in the contemporary local
+  // basalt sanctuary. The approved original Listener gate aligns here;
+  // these are authoritative pier footprints, not a solid doorway block.
+  const gz=111;
+  for(const s of [-1,1]){
+   const x=X+s*8;boxes.push({x0:bx+x-1.7,x1:bx+x+1.7,y0:y,y1:y+15.3,z0:bz+gz-1.7,z1:bz+gz+1.7});
+   for(const d of [3.85,5.05,5.9]){boxes.push({x0:bx+X+s*d-.65,x1:bx+X+s*d+.65,y0:y,y1:y+7,z0:bz+gz-1.7,z1:bz+gz+1.7});k.box(bx+X+s*d,y+3.5,bz+gz,.83,7,1.30,C.basalt,o);}
+   k.taper(bx+x,y+7.9,bz+gz,2.0,15.2,2.0,.55,.62,C.coal,o);
+   // Large independent native wing buttresses frame the older threshold
+   // without duplicate visible modelling at the GLB's footprint.
+   box(X+s*11.8,y+7.2,gz,3.5,14.4,3.5,C.obsidian);
+   k.taper(bx+X+s*11.8,y+15.1,bz+gz,4.3,1.4,4.2,.70,.71,C.basalt,o);
+   k.taper(bx+X+s*11.8,y+19.1,bz+gz,3.0,6.7,3.2,.45,.50,C.obsidian,o);
+   for(let j=0;j<4;j++){k.box(bx+X+s*11.8,y+3.4+j*3.2,bz+gz-1.83,2.4,.16,.14,C.amber,{glow:.65});}
+  }
+  k.box(bx+X,y+14.8,bz+gz,25,.7,3.6,C.basalt,o);
+  for(const j of [-1,1])k.taper(bx+X+j*8.8,y+16.1,bz+gz,7.3,1.4,3.8,.80,.7,C.obsidian,o);
+  // Broad pointed roof with independently layered copper-patina ribs.
+  for(let j=0;j<12;j++){
+   const a=(j+.5)*Math.PI/12,x=X+Math.cos(a)*15.4,yy=y+13.3+Math.sin(a)*8.3;
+   k.box(bx+x,yy,bz+cz,4.5,.72,35.5,j%3?C.obsidian:C.basalt,{rz:Math.atan2(-8.3*Math.cos(a),15.4*Math.sin(a)),flat:true});
+   for(const dz of [-14,-5,5,14])k.box(bx+x,yy+.48,bz+cz+dz,4.5,.20,.48,C.amber,{rz:Math.atan2(-8.3*Math.cos(a),15.4*Math.sin(a)),flat:true});
+  }
+  // Sculpted central vault crown visible from the crater ridge, and
+  // tall aperture glazing on either side of the unchanged central nave.
+  k.tor(bx+X,y+22.6,bz+cz,4.4,.18,C.amber,{rx:Math.PI/2,seg:28,rs:5});
+  k.taper(bx+X,y+23,bz+cz,8.0,1.55,11.0,.65,.72,C.basalt,o);
+  for(const s of [-1,1])for(const dz of [-10,0,10]){
+   const x=X+s*17.20,z=cz+dz;
+   k.box(bx+x,y+7.8,bz+z,.20,6.2,4.8,C.basalt,o);
+   k.box(bx+x-s*.18,y+7.8,bz+z,.09,5.8,4.3,C.amber,{glow:.57});
+   for(const q of [-1,0,1])k.box(bx+x-s*.24,y+7.8,bz+z+q*1.3,.12,5.8,.20,C.obsidian,o);
+   for(const yy of [5.2,8.0,10.4])k.box(bx+x-s*.3,y+yy,bz+z,.42,.15,4.6,C.basalt,o);
+  }
+  // Layered terraced seating and carved wall relief. Central eight-metre
+  // aisle and the witnessed practice spot remain physically clear.
+  for(const side of [-1,1])for(const dz of [-7,1,8]){
+   box(X+side*7,y+.29,cz+dz,2.2,.58,3.4,C.coal);
+   k.box(bx+X+side*7,y+.67,bz+cz+dz,2.1,.18,3.2,C.basalt,o);
+   k.box(bx+X+side*8.01,y+1.12,bz+cz+dz,.22,1.1,3.3,C.obsidian,o);
+  }
+  for(const z of [122,132,142])for(const s of [-1,1]){
+   k.box(bx+X+s*2.5,y+.065,bz+z,.14,.025,7.0,C.amber,{glow:.25});
+   k.box(bx+X+s*3.8,y+.064,bz+z,.10,.025,7.0,C.basalt,o);
+  }
+  // Independent public observation court behind the sanctuary. Use native
+  // carved surrounds around the registered shared practice model. Exact
+  // obstacle footprints match its seven marker posts and chime frames.
+  const px=X+15,pz=160;
+  box(px,y-.03,pz,14,.10,14,C.basalt,false);
+  for(const side of [-1,1]){
+   for(const z of [154,165]){box(px+side*7,y+1.5,z,1.3,3,1.3,C.obsidian);k.box(bx+px+side*7,y+3.15,bz+z,1.55,.25,1.55,C.amber,o);}
+   k.box(bx+px+side*7,y+3.45,bz+pz,1.5,.65,13.0,C.coal,o);
+  }
+  for(let i=0;i<7;i++){const a=i*.9+.3,rr=2.4+(i%2)*.7,x=px+Math.cos(a)*rr,z=pz+Math.sin(a)*rr,h=.5+(i%3)*.35;boxes.push({x0:bx+x-.26,x1:bx+x+.26,y0:y,y1:y+.68+(i%3)*.35,z0:bz+z-.26,z1:bz+z+.26});k.cyl(bx+x,y+.18+h*.45,bz+z,.15,.20,h*.85,C.basalt,{seg:6});}
+  for(const side of [-1,1])for(const z of [-3.4,-1,1.4]){boxes.push({x0:bx+px+side*5.4-.16,x1:bx+px+side*5.4+.16,y0:y,y1:y+2.8,z0:bz+pz+z-.16,z1:bz+pz+z+.16});k.cyl(bx+px+side*5.4,y+1.5,bz+pz+z,.075,.09,2.7,C.coal,{seg:5});}
+  // Register table in a genuinely open west-side pocket; fallback
+  // supports the same footprint when the optional model is unavailable.
+  const tx=X-14,tz=167;boxes.push({x0:bx+tx-1.192,x1:bx+tx+1.112,y0:y,y1:y+1,z0:bz+tz-.662,z1:bz+tz+1.172});
+  k.cyl(bx+tx,y+.35,bz+tz,.19,.25,.7,C.coal,{seg:6});k.box(bx+tx,y+.79,bz+tz,1.8,.12,1.15,C.basalt,o);
+
   for(const s of [-1,1]){
    box(X+s*18,y+6.5,cz,1.2,13,35,C.coal);box(X+s*12,y+6.5,cz-17,12,13,1.2,C.obsidian);
    for(const z of [-10,0,10]){
