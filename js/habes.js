@@ -8,6 +8,7 @@ import {registerPlanet} from './universe.js';
 import {smoothstep} from './celestial.js';
 import {buildHabesScene} from './habes-scene.js';
 import {createHabesStory} from './habes-story.js';
+import {createHabesCourt} from './habes-court.js';
 import {registerHabesOrbit} from './habes-orbit.js';
 import {HZONE,HORBIT,HPOS,HR,HTOP,EDGE,DISTRICTS,ROADS,POINTS,height,fence,HABES_MODELS} from './habes-data.js';
 import {buildRover,ROVER,WHEEL_R} from './khrover.js';
@@ -38,17 +39,17 @@ export function createHabesDressing(group,acquire=acquireAsset,fallbacks=new Map
  }
  return {update,dispose(){dead=true;for(const [id,s] of slots){s.lease?.release();if(fallbacks.has(id))fallbacks.get(id).visible=true;}slots.clear();}};
 }
-let scene=null,story=null,dressing=null,removeBoxes=null,removeFloor=null;
+let scene=null,story=null,court=null,dressing=null,removeBoxes=null,removeFloor=null;
 export function load(){
  if(scene)return;scene=buildHabesScene();root.add(scene.group);
  removeBoxes=addProvider(HZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
- removeFloor=setFloor(HZONE,height);story=createHabesStory();dressing=createHabesDressing(root,acquireAsset,scene.fallbacks);
+ removeFloor=setFloor(HZONE,height);story=createHabesStory();court=createHabesCourt();dressing=createHabesDressing(root,acquireAsset,scene.fallbacks);
  for(const p of G.places.filter(q=>q.zone===HZONE)){
   const glass=p.id==='glassmere',nodes=[];for(let x=glass?-72:-24;x<=(glass?72:24);x+=12)for(let z=glass?-42:-18;z<=36;z+=12){const a=p.x+x,b=p.z+z,y=height(a,b);if(!scene.boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}
   p.nodes=nodes;p.links=linkNodes(nodes,scene.boxes,19);p.folk=p.id==='glassmere'?8:3;populate(p);
  }
 }
-export function unload(){if(!scene)return;story?.dispose();story=null;dressing?.dispose();dressing=null;removeBoxes?.();removeFloor?.();scene.dispose();scene=null;for(const p of G.places.filter(q=>q.zone===HZONE)){p.people=[];p.nodes=[];p.links=[];}}
+export function unload(){if(!scene)return;story?.dispose();story=null;court?.dispose();court=null;dressing?.dispose();dressing=null;removeBoxes?.();removeFloor?.();scene.dispose();scene=null;for(const p of G.places.filter(q=>q.zone===HZONE)){p.people=[];p.nodes=[];p.links=[];}}
 const pos=(x,z)=>V3(x,height(x,z),z);
 const regions=()=>DISTRICTS.map((d,i)=>{
  const p=pos(d.x,d.z),pad=i?pos(d.x,d.z+51):pos(...POINTS.pad),spawn=i?pos(d.x+10,d.z+40):pos(...POINTS.spawn);
@@ -63,7 +64,7 @@ function relight(env,lights,scene3){
  lights.sun.color.set(0xffe9c5).lerp(new THREE.Color(0x8094c1),night);lights.sun.intensity=1.2+day*2;
  lights.hemi?.color.set(0xbcd8e7);return .98;
 }
-registerPlanet({id:HZONE,name:'Habes',zone:HZONE,orbit:HORBIT,center,entryRadius:HR+500,point:center,skipRadius:HR+900,orbitArrival:center.clone().add(V3(0,0,HR+1550)),top:HTOP,terrain:height,fence,landable:(x,z)=>Math.hypot(x,z)<EDGE-5,flightHandles:false,localSky:true,body:{x:center.x,z:center.z,r:HR,color:'rgba(102,166,150,.46)'},celestial:{position:center,radius:HR,air:[.55,.4,.85],dusk:[.7,.4,.62],glow:[.78,.6,1],paint:paintHabesGiant},blurb:'Explore the public gardens and aristocratic court of this charter monarchy.',regions,chart,load,unload,relight,campaign:{update:(dt)=>{if(dt>0)tickHabesLook(dt);if(dt>0&&G.zone===HZONE) G.api && (G.habesClock=(G.habesClock||0)+dt);story?.update(dt);if(G.player?.pos)dressing?.update(G.player.pos);},objective:()=>story?.objective(),marker:()=>story?.marker()},
+registerPlanet({id:HZONE,name:'Habes',zone:HZONE,orbit:HORBIT,center,entryRadius:HR+500,point:center,skipRadius:HR+900,orbitArrival:center.clone().add(V3(0,0,HR+1550)),top:HTOP,terrain:height,fence,landable:(x,z)=>Math.hypot(x,z)<EDGE-5,flightHandles:false,localSky:true,body:{x:center.x,z:center.z,r:HR,color:'rgba(102,166,150,.46)'},celestial:{position:center,radius:HR,air:[.55,.4,.85],dusk:[.7,.4,.62],glow:[.78,.6,1],paint:paintHabesGiant},blurb:'Explore the public gardens and aristocratic court of this charter monarchy.',regions,chart,load,unload,relight,campaign:{update:(dt)=>{if(dt>0)tickHabesLook(dt);if(dt>0&&G.zone===HZONE) G.api && (G.habesClock=(G.habesClock||0)+dt);story?.update(dt);court?.update(dt);if(G.player?.pos)dressing?.update(G.player.pos);},objective:()=>story?.objective()||court?.objective(),marker:()=>story?.marker()||court?.marker()},
  arrive({v,e,changeZone,banner}){changeZone(HZONE);const p=pos(...POINTS.pad);v.pos.set(p.x,HTOP-420,p.z+420);e.x=-.3;G.last='glassmere';G.lastZone=HZONE;banner('Habes','Glassmere, the seat of the Kept Crown');},
  depart({v,e,changeZone,banner}){changeZone(HORBIT);v.pos.copy(center).add(V3(0,0,HR+1500));e.x=Math.max(e.x,.3);banner('Habes orbit','The Marrowlight Exchange');}
 });
