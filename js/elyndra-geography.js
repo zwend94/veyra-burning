@@ -6,14 +6,20 @@ export const COAST=Object.freeze({x:94,z:72,y:8});
 export const EMBER=Object.freeze({x:-700,z:712,y:18,coneX:-875,coneZ:792});
 const capsule=(x,z,cx,z0,z1,w,y,fall)=>-29+(y+29)*(1-smooth((Math.hypot(x-cx,z-clamp(z,z0,z1))-w)/fall));
 export function extensionHeight(x,z){
- const coast=capsule(x,z,94,36,142,68,8,29);
+ const coastalFall=29+8*Math.sin(z*.041)+4*Math.sin(z*.017);
+ const coast=capsule(x,z,94,36,142,68,8,coastalFall);
+ // Submerged curved shoals and rock shelves are part of the measured
+ // terrain, never additional solid platforms. Existing public walk remains
+ // within the unchanged 68m core.
+ const shoal= -29+27*(1-smooth(Math.hypot((x-188)*.9,z-155)/57));
+ const bank= -29+25*(1-smooth(Math.hypot((x-176)*1.3,z-98)/37));
  const path=capsule(x,z,-700,614,767,36,18,42);
  const d=Math.hypot(x-EMBER.coneX,z-EMBER.coneZ);
  // A low shield cone and collapsed inner rim, not an isolated scenic prop.
  let cone=-29+148*(1-smooth((d-48)/128));
  cone-=76*(1-smooth((d-22)/31));
  cone+=d>30&&d<155?(Math.sin(Math.atan2(z-EMBER.coneZ,x-EMBER.coneX)*6+d*.06)*4)*(1-smooth((d-75)/80)):0;
- return Math.max(-29,coast,path,cone);
+ return Math.max(-29,coast,path,cone,shoal,bank);
 }
 export function flattenExtension(x,z,base){
  const coastBlend=1-smooth((Math.hypot(x-94,z-clamp(z,36,142))-68)/29);
