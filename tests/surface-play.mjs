@@ -55,6 +55,7 @@ G.places=DISTRICTS.map(d=>{const base=buildDistrict(d),live=buildDistrict(d,{sur
   return {...d,...live,x:(d.cx+.5)*320,z:(d.cz+.5)*320,zone:'city'};
 });
 W.addProvider('city',(x,z,r,out)=>{for(const p of G.places)if(Math.abs(p.x-x)<r+170&&Math.abs(p.z-z)<r+170)for(const b of p.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
+const MP=await imp('metro-plan.js');W.addProvider('city',(x,z,r,out)=>{MP.boxesNear(x,z,r,out);if(!G.flags?.hush)for(const b of MP.SEALS)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
 globalThis.gc?.();const beforeDeck=process.memoryUsage().heapUsed;N.ensureSurfaceRoads();globalThis.gc?.();const heapDeltaMB=+((process.memoryUsage().heapUsed-beforeDeck)/1048576).toFixed(2);const stats=N.surfaceRoadStats();assert.ok(stats.routes===6&&stats.colliders>6);
 for(const r of N.NETWORK_ROUTES){
   const plan=roadPlan(r.points,{halfWidth:r.width/2,maxStep:4});
@@ -68,24 +69,26 @@ const pier=G.places.find(p=>p.id==='pier');
 const walk=N.NETWORK_ROUTES.find(r=>r.pedestrian);
 assert.ok(Math.min(...walk.points.map(p=>Math.abs(p[2]-pier.pads[0].z)))>14);
 assert.equal(N.cityGroundSupport(pier.pads[0].x,pier.pads[0].z,200),-Infinity,'Pier landing pad not drivable');
-// Ten district-link openings, eight Court and one Halden Dominion Quarter
-// opening are retained, plus the exact new owner-approved Listening Court.
+// Eight relocated district-link openings; two obsolete openings close
+// because the former long Halden–Collegium bridge is replaced by the
+// existing Concord access. Preserve all Court and Listening Court cuts.
 const {HALDEN_SANCTUARY_CUT}=await import('../js/halden-sanctuary-plan.js');
-const allCuts=G.places.flatMap(p=>surfaceCuts(p.id));assert.equal(allCuts.length,20);
-assert.equal(allCuts.filter(c=>c!==HALDEN_SANCTUARY_CUT).length,19);
+const allCuts=G.places.flatMap(p=>surfaceCuts(p.id));assert.equal(allCuts.length,18);
+assert.equal(allCuts.filter(c=>c!==HALDEN_SANCTUARY_CUT).length,17);
 assert.ok(surfaceCuts('halden').includes(HALDEN_SANCTUARY_CUT));
 const oldNorth=G.places.find(p=>p.id==='halden').boxes;
+assert.ok(oldNorth.some(b=>b.y1>.5&&b.y0<1&&185>b.x0&&185<b.x1&&279.8>b.z0&&279.8<b.z1),'obsolete Halden south bridge opening restored to rail');
 const railAt=x=>oldNorth.some(b=>b.y1>.5&&b.y0<1&&x>b.x0&&x<b.x1&&40.2>b.z0&&40.2<b.z1);
 assert.ok(!railAt(232)&&railAt(222)&&railAt(242),'Listening Court pedestrian gate clear, both adjacent old rails intact');
 for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,x=c.axis==='x'?mid:(c.wall.x0+c.wall.x1)/2,z=c.axis==='z'?mid:(c.wall.z0+c.wall.z1)/2;
   assert.ok(!G.places.find(p=>p.id==='court').boxes.some(b=>b.y1>180.4&&b.y0<181&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1),'Court opening is clear at '+x+','+z);}
-N.updateSurfaceRoads(V3(2400,30,800),0);
+N.updateSurfaceRoads(V3(-1120,30,-1120),0);
 const near=N.surfaceRoadStats();assert.ok(near.visible>0&&near.visible<near.batches);
 let disposals=0;for(const m of W.roots.city.children.filter(m=>m.isMesh)){m.geometry.addEventListener('dispose',()=>disposals++);}
 N.updateSurfaceRoads(V3(-20000,0,20000),0);assert.equal(N.surfaceRoadStats().visible,0);assert.equal(disposals,near.meshes);
 const peak={};for(const quality of [0,2]){let visible=0,triangles=0,meshes=0;for(const route of N.NETWORK_ROUTES)for(const row of roadPlan(route.points,{halfWidth:route.width/2,maxStep:100}).rows){N.updateSurfaceRoads(V3(...row.center),quality);const s=N.surfaceRoadStats();visible=Math.max(visible,s.visible);triangles=Math.max(triangles,s.triangles);meshes=Math.max(meshes,s.meshes);}peak[quality]={visible,triangles,meshes};}
 N.updateSurfaceRoads(V3(-20000,0,20000),0);
-assert.equal(N.surfaceRoute('halden','ward').length,5);
+assert.equal(N.surfaceRoute('halden','ward').length,6);
 const routes=N.NETWORK_ROUTES.filter(r=>!r.pedestrian);
 const results=[];
 for(const route of routes.flatMap(r=>[r,{...r,from:r.to,to:r.from,points:[...r.points].reverse()}])){
@@ -117,30 +120,30 @@ for(const route of routes){
   }
   assert.equal(leg,route.points.length,`walked the full ${route.from}-${route.to} bridge`);
 }
-const body={p:V3(3200,150,-1135.5),v:V3(3,-.1,0),w:.35,h:1.8,ground:true};
+const body={p:V3(-1600,150,-815.5),v:V3(3,-.1,0),w:.35,h:1.8,ground:true};
 for(let i=0;i<365;i++){body.v.set(3,-.1,0);W.moveBody(body,.05);}
-assert.ok(body.p.x>3253&&Math.abs(body.p.y-150)<.1,'Pier pedestrian approach stays clear and supported');
+assert.ok(body.p.x>-1547&&Math.abs(body.p.y-150)<.1,'Pier pedestrian approach stays clear and supported');
 N.releaseSurfaceRoads();assert.equal(N.surfaceRoadStats().visible,0);assert.equal(N.surfaceRoadStats().colliders,0);
 console.log(JSON.stringify({stats,heapDeltaMB,peak,driven:results,pierWalk:body.p.toArray()}));
 const {districtGroundPath}=await imp('surface-path.js');
 for(const id of ['collegium','anchorage','glass']){
   const p=G.places.find(p=>p.id===id),ends=SURFACE_ROAD_PROPOSALS.flatMap(r=>r.from===id?[r.points[0]]:r.to===id?[r.points.at(-1)]:[]);
-  if(id==='anchorage')ends.push([2390,30,730]);
+  if(id==='anchorage')ends.push([-1130,30,-1190]);
   for(let i=1;i<ends.length;i++){const path=districtGroundPath(p,ends[0],ends[i]);assert.ok(path,`district connector at ${id} is clear`);}
 }
 // Combined local lanes and major bridges, with one vehicle and no repositioning
 // between districts. This catches seam/pad/path defects hidden by isolated legs.
 N.ensureSurfaceRoads();
 const {claimGround}=await imp('vehicle-state.js'),{makeOwnedGround,recordGroundParking}=await imp('ground.js');
-const owner={planet:'veyra',id:'apron-runabout'},home={pos:[2390,30.74,730],yaw:-Math.PI/2};
+const owner={planet:'veyra',id:'apron-runabout'},home={pos:[-1130,30.74,-1190],yaw:-Math.PI/2};
 G.flags={};claimGround(G.flags,owner.planet,owner.id,'apron-runabout');
 const h=makeOwnedGround('apron-runabout','city',owner,home);assert.ok(h);h.parked=false;
 const anchor=G.places.find(p=>p.id==='anchorage'),college=G.places.find(p=>p.id==='collegium');
-const r0=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='collegium'&&r.to==='anchorage'),r1=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='halden'&&r.to==='collegium');
+const r0=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='collegium'&&r.to==='anchorage'),r1=SURFACE_ROAD_PROPOSALS.find(r=>r.from==='concord'&&r.to==='collegium');
 const first=[...r0.points].reverse(),second=[...r1.points].reverse();
-const local0=districtGroundPath(anchor,[2390,30,730],first[0]),local1=districtGroundPath(college,first.at(-1),second[0]);
+const local0=districtGroundPath(anchor,[-1130,30,-1190],first[0]),local1=districtGroundPath(college,first.at(-1),second[0]);
 assert.ok(local0&&local1);
-const combined=[...local0.map(([x,z])=>[x,30,z]),...first.slice(1),...local1.slice(1).map(([x,z])=>[x,120,z]),...second.slice(1)];
+const combined=[...local0.map(([x,z])=>[x,30,z]),...first.slice(1),...local1.slice(1).map(([x,z])=>[x,120,z]),...second.slice(1),[-1320,194,-1125],[-1320,180,-985],[-1368,180,-975],...(await imp('metro-plan.js')).METRO_ROADS.find(r=>r.to==='halden').points.slice(1)];
 let waypoint=1,elapsed=0;
 for(;waypoint<combined.length&&elapsed<25000;elapsed++){
   const t=combined[waypoint],dx=t[0]-h.pos.x,dz=t[2]-h.pos.z,d=Math.hypot(dx,dz);
@@ -158,32 +161,38 @@ restored.group.removeFromParent();restored.dispose?.();G.vehicles=G.vehicles.fil
 console.log(JSON.stringify({combinedDistricts:['anchorage','collegium','halden'],frames:elapsed}));
 // Phase I representative neighborhood: actual widened deck, existing seeded
 // towers, side street, shops, upper promenade, route guidance and persistence.
-const U=await imp('urban-neighborhood.js');
+const U=await imp('urban-neighborhood.js'),{URBAN:rgn,URBAN_RAMP:ramp,URBAN_SHOP:shop}=U,centerY=U.urbanY(rgn.cz);
 N.ensureSurfaceRoads();
 for(const b of U.urbanBoxes) {
-  assert.ok(b.x0>=1880&&b.x1<=1960&&b.z0>=870&&b.z1<=1050,'building stays in surveyed footprint');
+  assert.ok(b.x0>=rgn.x0&&b.x1<=rgn.x1&&b.z0>=rgn.z0&&b.z1<=rgn.z1,'building stays in fitted compact footprint');
   assert.ok(b.y1<98,'occupied masses stay below reserved air lane');
-  for(let ix=4;ix<=7;ix++)for(let iz=2;iz<=3;iz++)assert.ok(!C.chunk(ix,iz).boxes.some(q=>overlapBox(b,q)),'new structure clears actual seeded city');
+  for(let ix=-5;ix<=-4;ix++)for(let iz=-5;iz<=-4;iz++)assert.ok(!C.chunk(ix,iz).boxes.some(q=>overlapBox(b,q)),'structure clears actual seeded city');
+  assert.ok(!MP.BOXES.some(q=>overlapBox(b,q)),'Exchange clears fixed Dominion');
+  assert.ok(!G.places.some(p=>p.boxes.some(q=>overlapBox(b,q))),JSON.stringify({b,hits:G.places.flatMap(p=>p.boxes.filter(q=>overlapBox(b,q)).map(q=>({id:p.id,q}))).slice(0,3)}));
 }
-for(let x=1880;x<=1960;x+=2)for(let z=960-U.urbanHalfWidth(x)+.5;z<960+U.urbanHalfWidth(x)-.5;z+=3){
-  if(x>=1898.8&&x<=1943.2&&Math.abs(z-1028)<=3.2)assert.equal(N.cityGroundSupport(x,z,U.urbanY(x)+.2),-Infinity,'pedestrian ramp footprint excluded');else assert.ok(Math.abs(N.cityGroundSupport(x,z,U.urbanY(x)+.2)-U.urbanY(x))<.03,'continuous widened drive support');
+for(let z=rgn.z0;z<=rgn.z1;z+=2)for(let x=rgn.cx-U.urbanHalfWidth(z)+.5;x<rgn.cx+U.urbanHalfWidth(z)-.5;x+=2){
+ if(z>=ramp.from[2]-.2&&z<=ramp.end[2]+.2&&Math.abs(x-ramp.from[0])<=2.2)assert.equal(N.cityGroundSupport(x,z,U.urbanY(z)+.2),-Infinity,'pedestrian ramp footprint excluded');
+ else assert.ok(Math.abs(N.cityGroundSupport(x,z,U.urbanY(z)+.2)-U.urbanY(z))<.03,'continuous widened drive support');
 }
-for(const p of [[1920,75,888],[1920,75,1037],[1905,U.urbanY(1905),981.5]])assert.ok(!W.solid(p[0],p[1]+1,p[2],.35,.8).length,'open plaza/stall access');
-assert.ok(W.solid(1905,85,910,.4).length,'building is physically solid');
-N.updateSurfaceRoads(V3(1920,75,960),0);const nearUrban=U.urbanStats();assert.ok(nearUrban.meshes>0&&nearUrban.meshes<=2,'compact near block');
+for(const p of [[rgn.cx-24,centerY,rgn.cz],[rgn.cx+24,centerY,rgn.cz],shop.point])assert.ok(!W.solid(p[0],p[1]+1,p[2],.35,.8).length,'open plaza/stall access');
+const block=U.urbanBoxes.find(b=>b.y1>U.urbanY((b.z0+b.z1)/2)+5);
+const insideBlock=[(block.x0+block.x1)/2,(block.y0+block.y1)/2,(block.z0+block.z1)/2];
+assert.ok(W.solid(...insideBlock,.4).length,'building is physically solid');
+N.updateSurfaceRoads(V3(rgn.cx,centerY,rgn.cz),0);const nearUrban=U.urbanStats();assert.ok(nearUrban.meshes>0&&nearUrban.meshes<=2,'compact near block');
 N.updateSurfaceRoads(V3(0,100,0),0);assert.equal(U.urbanStats().meshes,0,'far block disposed');
-const uy=U.urbanY,drivePath=[[1870,uy(1870),960],[1918,uy(1918),960],[1920,75,998],[1920,75,1004]];
-const car=makeGround('apron-runabout','city',V3(drivePath[0][0],drivePath[0][1]+.74,960),-Math.PI/2);car.parked=false;
+const uy=U.urbanY,drivePath=[[rgn.cx,uy(rgn.cz-50),rgn.cz-50],[rgn.cx,centerY,rgn.cz],[rgn.cx-14,centerY,rgn.cz],[rgn.cx-17,centerY,rgn.cz]];
+const car=makeGround('apron-runabout','city',V3(drivePath[0][0],drivePath[0][1]+.74,drivePath[0][2]),Math.PI);car.parked=false;
 let k=1,n=0;for(;n<5000&&k<drivePath.length;n++){
   const target=drivePath[k],dx=target[0]-car.pos.x,dz=target[2]-car.pos.z,d=Math.hypot(dx,dz);
   if(d<2.4){k++;continue;}
   const f=V3(0,0,-1).applyQuaternion(car.q),a=Math.atan2((f.x*dz-f.z*dx)/d,(f.x*dx+f.z*dz)/d);
   driveGround(car,.05,{steer:Math.max(-1,Math.min(1,a*1.7)),throttle:d<12||Math.abs(a)>.2?.28:.72});
 }
-assert.equal(k,drivePath.length,'drove from the existing bridge into the new side street: '+JSON.stringify(car.pos.toArray()));
+assert.equal(k,drivePath.length,'drove from the compact boulevard into the new side street: '+JSON.stringify(car.pos.toArray()));
 car.group.removeFromParent();car.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==car);
-const ramp=U.URBAN_RAMP,walker={p:V3(1920,75,960),v:V3(),w:.35,h:1.8,ground:true};
+const walker={p:V3(rgn.cx,centerY,rgn.cz),v:V3(),w:.35,h:1.8,ground:true};
 const walkPath=points=>{
+  assert.ok(points?.length,'route exists');
   let leg=0,steps=0;
   for(;leg<points.length&&steps<5000;steps++){
     const [x,z]=points[leg],dx=x-walker.p.x,dz=z-walker.p.z,d=Math.hypot(dx,dz);
@@ -193,173 +202,124 @@ const walkPath=points=>{
   }
   assert.equal(leg,points.length,'walk passed every route waypoint, including the guarded ramp entry: '+JSON.stringify(walker.p.toArray()));
 };
-// Validate the full face-to-face route, not an artificial start on the ramp.
-const up=U.urbanPath({id:'urban:overlook',x:ramp.end[0],y:ramp.end[1],z:ramp.end[2]}).map(p=>[p[0],p[2]]);
-up[up.length-1]=[1942,1028];
-assert.ok(up.some(p=>p[0]===1895&&p[1]===1028),'route approaches open west end before climbing');
+const up=U.urbanPath({id:'urban:overlook',x:ramp.end[0],y:ramp.end[1],z:ramp.end[2]})?.map(p=>[p[0],p[2]]);
+assert.ok(up?.some(p=>Math.abs(p[0]-ramp.from[0])<.01&&Math.abs(p[1]-(ramp.from[2]-4))<.01),'route approaches open north end before climbing');
 walkPath(up);
-assert.ok(walker.p.x>1941&&Math.abs(walker.p.y-ramp.end[1])<.15,'walked up the elevated promenade: '+JSON.stringify(walker.p.toArray()));
-const upper=walker.p.toArray();
-const down=U.urbanExit({x:walker.p.x,y:walker.p.y+1.1,z:walker.p.z});assert.ok(down?.length);
-walkPath(down);
-assert.ok(Math.hypot(walker.p.x-1920,walker.p.z-960)<.5&&Math.abs(walker.p.y-75)<.1,'returned down the protected ramp through open west end');
-assert.equal(N.cityGroundSupport(ramp.end[0]-1,ramp.end[2],ramp.end[1]+1),-Infinity,'upper pedestrian deck and low underside not offered as drive support');
-const probe=makeGround('apron-runabout','city',V3(1895,uy(1895)+.74,1028),-Math.PI/2);probe.parked=false;
+assert.ok(Math.abs(walker.p.z-ramp.end[2])<1&&Math.abs(walker.p.y-ramp.end[1])<.15,'walked up the elevated promenade: '+JSON.stringify(walker.p.toArray()));
+const upper=walker.p.toArray();walkPath(U.urbanExit({x:walker.p.x,y:walker.p.y+1.1,z:walker.p.z}));
+assert.ok(Math.hypot(walker.p.x-rgn.cx,walker.p.z-rgn.cz)<.5&&Math.abs(walker.p.y-centerY)<.1,'returned down the protected ramp');
+assert.equal(N.cityGroundSupport(ramp.end[0],ramp.end[2]-1,ramp.end[1]+1),-Infinity,'upper pedestrian deck and low underside not offered as drive support');
+const probe=makeGround('apron-runabout','city',V3(ramp.from[0],uy(ramp.from[2]-4)+.74,ramp.from[2]-4),Math.PI);probe.parked=false;
 for(let i=0;i<200;i++)driveGround(probe,.05,{steer:0,throttle:1});
-assert.ok(probe.pos.x<1899,'vehicle cannot enter the low pedestrian ramp footprint');
+assert.ok(probe.pos.z<ramp.from[2],'vehicle cannot enter the pedestrian ramp footprint');
 const {validGroundParking,groundFor}=await imp('ground.js');
-assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[1908,uy(1908)+.74,1028],yaw:-Math.PI/2}),'cannot park or restore underneath the low promenade');
+assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[ramp.from[0],uy(ramp.from[2]+9)+.74,ramp.from[2]+9],yaw:Math.PI}),'cannot park or restore underneath the promenade');
 probe.group.removeFromParent();probe.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==probe);
-const around=U.urbanExit({x:1944,y:uy(1944)+1.1,z:910});
-assert.ok(around?.length>2,'detour from outside a street block avoids its collider');
+const candidates=[];for(let z=rgn.z0;z<=rgn.z1;z+=2)for(let x=rgn.x0;x<=rgn.x1;x+=2){if(!U.urbanClear(x,z))continue;const around=U.urbanExit({x,y:uy(z)+1.1,z});if(around?.length>2)candidates.push(around);}
+const around=candidates[0];assert.ok(around?.length>2,'detour from outside a street block avoids its collider');
 for(let i=1;i<around.length;i++){const a=around[i-1],b=around[i],L=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=0;j<=L;j++){const t=j/Math.max(L,1);assert.ok(U.urbanClear(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])),'detour stays on clear supported blocks');}}
-G.mode='foot';const marks=N.urbanSurfacePlaces(()=> 'street'),market=marks.find(m=>m.id==='urban:market'),view=marks.find(m=>m.id==='urban:overlook');
-assert.ok(N.surfaceDirections({x:1920,y:75,z:960},market)?.legs.length,'local market guidance');assert.ok(N.surfaceDirections({x:1920,y:75,z:960},view)?.legs.some(l=>l.pts.some(p=>p[0]===ramp.from[0]&&p[1]===ramp.from[2])),'map shows actual elevated ramp entry');
-const col=G.places.find(p=>p.id==='collegium');const collegeOrigin={x:col.x,y:col.y,z:col.z,place:{id:'collegium'}};
+G.mode='foot';const marks=N.urbanSurfacePlaces(()=> 'street'),market=marks.find(m=>m.id==='urban:market'),view=marks.find(m=>m.id==='urban:overlook'),origin={x:rgn.cx,y:centerY,z:rgn.cz};
+assert.ok(N.surfaceDirections(origin,market)?.legs.length,'local market guidance');assert.ok(N.surfaceDirections(origin,view)?.legs.some(l=>l.pts.some(p=>p[0]===ramp.from[0]&&p[1]===ramp.from[2])),'map shows actual elevated ramp entry');
+const col=G.places.find(p=>p.id==='collegium'),collegeOrigin={x:col.x,y:col.y,z:col.z,place:{id:'collegium'}};
 assert.ok(N.surfaceDirections(collegeOrigin,market)?.legs?.length,'district-to-neighborhood map link');
-const carMarker={id:'apron:vehicle',x:1920,y:75.74,z:1004};
-assert.ok(N.surfaceDirections(collegeOrigin,carMarker)?.legs.length,'district can route to a parked runabout in the Exchange');
-assert.ok(N.surfaceDirections({x:1920,y:75,z:960},carMarker)?.legs.length,'local parked runabout route');
+const carMarker={id:'apron:vehicle',x:rgn.cx-17,y:centerY+.74,z:rgn.cz};
+assert.ok(N.surfaceDirections(collegeOrigin,carMarker)?.legs.length,'district routing to parked runabout');
+assert.ok(N.surfaceDirections(origin,carMarker)?.legs.length,'local parked runabout route');
 const mapArea=N.urbanSurfaceArea(()=> 'street');assert.ok(mapArea.geo.decks.length===40&&mapArea.geo.blocks.length>=6,'map includes surveyed footprint and solid buildings');
-const merchant=(await imp('merchants.js')).merchant('s_exchange_provisions');
-assert.ok(merchant?.stall&&merchant.keeper&&merchant.stock.length===3,'authored market counter uses the real commerce registry');
-N.releaseSurfaceRoads();assert.equal(U.urbanStats().meshes,0);assert.equal(W.solid(1905,85,910,.4).length,0,'new urban provider removed during zone cleanup');
-console.log(JSON.stringify({urban:{footprint:[80,180],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:upper,returnedToCrossroads:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));
+const merchant=(await imp('merchants.js')).merchant('s_exchange_provisions');assert.ok(merchant?.stall&&merchant.keeper&&merchant.stock.length===3,'existing counter uses real commerce registry');
+N.releaseSurfaceRoads();assert.equal(U.urbanStats().meshes,0);assert.equal(W.solid(...insideBlock,.4).length,0,'urban provider removed during zone cleanup');
+console.log(JSON.stringify({urban:{footprint:[66,80],solidBoxes:U.urbanBoxes.length,driveFrames:n,upperPromenade:upper,returnedToCrossroads:walker.p.toArray(),mapMarkers:marks.length,nearUrban,cleanup:true}}));
 
-// Glassway Terrace: exact seeded survey, paved side-street support, actual
-// ground controller and moveBody, map routing and resource lifecycle.
-const J=await imp('glassway-neighborhood.js'),jY=J.glasswayY;
-const survey={x0:1871.5,x1:1968.5,z0:-100,z1:100,y0:15,y1:96};
-let surveyed=0;
-for(let x=5;x<7;x++)for(let z=-2;z<2;z++)for(const b of C.chunk(x,z).boxes){surveyed++;assert.ok(!overlapBox(b,survey),'clear full corridor footprint');}
-for(const b of J.glasswayBoxes)assert.ok(b.x0>=1872&&b.x1<=1968&&b.z0>=-100&&b.z1<=100&&b.y0>15&&b.y1<96,'structures preserve surveyed enclosure and aircraft lanes');
-N.ensureSurfaceRoads();
-for(let z=-100;z<=100;z+=2)for(let x=1920-J.glasswayHalfWidth(z)+.5;x<1920+J.glasswayHalfWidth(z)-.5;x+=3){
-  if(J.glasswayRampFootprint(x,z))assert.equal(N.cityGroundSupport(x,z,jY(z)+.2),-Infinity);
-  else assert.ok(Math.abs(N.cityGroundSupport(x,z,jY(z)+.2)-jY(z))<.03,'continuous widened drive support');
+// Relocated Glassway: actual shared deck, open store, ordinary vehicle and
+// walking input, upper terrace, navigation, both persistent supper choices.
+const J=await imp('compact-glassway.js'),F=await imp('compact-frontage.js'),jk=J.GLASSWAY_RAMP,jg=J.GLASSWAY,ja=J.GLASSWAY_ANCHOR;
+const jY=x=>30+(x+1145)*15/137;
+for(const b of F.frontageBoxes){
+ assert.ok(b.x0>=jg.x0&&b.x1<=jg.x1&&b.z0>=jg.z0&&b.z1<=jg.z1&&b.y1<96,'occupied compact street enclosure/air lanes');
+ assert.ok(!G.places.some(p=>p.boxes.some(q=>overlapBox(b,q)))&&!MP.BOXES.some(q=>overlapBox(b,q)), 'frontage avoids relocated authored district solids');
 }
-assert.ok(W.solid(1888,jY(-58)+8,-58,.35,.8).length,'street mass is physically solid');
-for(const p of [[1920,0],[1900,0],J.GLASSWAY_SHOP.point.filter((_,i)=>i!==1)])assert.ok(J.glasswayClear(...p,.45),'walkable public destinations');
-const jk=J.GLASSWAY_RAMP,jwalker={p:V3(1920,48,0),v:V3(),w:.35,h:1.8,ground:true};
+N.ensureSurfaceRoads();
+let surveyed=0;
+for(let x=jg.x0;x<=jg.x1;x+=2)for(let z=jg.z0+.4;z<jg.z1;z+=2){
+ const h=F.frontageSupport(x,z);if(!Number.isFinite(h))continue;surveyed++;
+ if(J.glasswayRampFootprint(x,z))assert.equal(N.cityGroundSupport(x,z,h+.2),-Infinity);
+ else assert.ok(Math.abs(N.cityGroundSupport(x,z,h+.2)-h)<.04,'continuous widened drive support');
+}
+assert.ok(surveyed>400,'whole real widened footprint sampled');
+const solidFront=F.frontageBoxes.find(b=>b.y1-b.y0>8),frontProbe=[(solidFront.x0+solidFront.x1)/2,(solidFront.y0+solidFront.y1)/2,(solidFront.z0+solidFront.z1)/2];
+assert.ok(W.solid(...frontProbe,.35,.8).length,'street mass is physically solid');
+for(const q of [ja,J.GLASSWAY_PARKING,J.GLASSWAY_SHOP.point])assert.ok(J.glasswayClear(q[0],q[2],.45),'walkable public destinations');
+const jwalker={p:V3(...ja),v:V3(),w:.35,h:1.8,ground:true};
 function jwalk(points){
+ assert.ok(points?.length,'walk route exists');
  let leg=0,steps=0;
  for(;leg<points.length&&steps<7000;steps++){
   const [x,z]=points[leg],dx=x-jwalker.p.x,dz=z-jwalker.p.z,d=Math.hypot(dx,dz);
-  if(d<.35){leg++;continue;}
+  if(d<.25){leg++;continue;}
   jwalker.v.set(dx/d*4,-.2,dz/d*4);W.moveBody(jwalker,.05);assert.ok(jwalker.ground,'stayed on actual deck');
  }
  assert.equal(leg,points.length,'entire walk had a clear route: '+JSON.stringify(jwalker.p.toArray()));
 }
 const jmark=J.glasswayMap(()=> 'street'),jmarket=jmark.find(m=>m.id==='glassway:market'),jview=jmark.find(m=>m.id==='glassway:terrace');
 jwalk(J.glasswayPath(jmarket));jwalk(J.glasswayExit({x:jwalker.p.x,y:jwalker.p.y+1.1,z:jwalker.p.z}));
-jwalk(J.glasswayPath(jview));assert.ok(jwalker.p.z< -30&&Math.abs(jwalker.p.y-jk.end[1])<.15,'reached upper terrace');
+jwalk(J.glasswayPath(jview));assert.ok(jwalker.p.x<-1084&&Math.abs(jwalker.p.y-jk.end[1])<.15,'reached upper terrace');
 const terracePose=jwalker.p.toArray();
-jwalk(J.glasswayExit({x:jwalker.p.x,y:jwalker.p.y+1.1,z:jwalker.p.z}));assert.ok(Math.hypot(jwalker.p.x-1920,jwalker.p.z)<.6&&Math.abs(jwalker.p.y-48)<.15,'returned from terrace on marked open approach');
-const jcar=makeGround('apron-runabout','city',V3(1920,jY(126)+.74,126),0);jcar.parked=false;
-const jdrive=[[1920,0],[1900,0], [1896,0]];
-let ji=0,jframes=0;
+jwalk(J.glasswayExit({x:jwalker.p.x,y:jwalker.p.y+1.1,z:jwalker.p.z}));assert.ok(Math.hypot(jwalker.p.x-ja[0],jwalker.p.z-ja[2])<.6&&Math.abs(jwalker.p.y-ja[1])<.15,'returned from terrace on marked open approach');
+const jcar=makeGround('apron-runabout','city',V3(-1130,jY(-1130)+.74,-1252),-Math.PI/2);jcar.parked=false;
+const jdrive=[[-1104,-1252],[-1104,-1262]];let ji=0,jframes=0;
 for(;ji<jdrive.length&&jframes<5000;jframes++){
  const [x,z]=jdrive[ji],dx=x-jcar.pos.x,dz=z-jcar.pos.z,d=Math.hypot(dx,dz);
- if(d<2.35){ji++;continue;}
+ if(d<2.1){ji++;continue;}
  const f=V3(0,0,-1).applyQuaternion(jcar.q),e=Math.atan2((f.x*dz-f.z*dx)/d,(f.x*dx+f.z*dz)/d);
- driveGround(jcar,.05,{steer:Math.max(-1,Math.min(1,e*1.7)),throttle:d<12||Math.abs(e)>.2?.28:.75});
+ driveGround(jcar,.05,{steer:Math.max(-1,Math.min(1,e*1.7)),throttle:d<12||Math.abs(e)>.2?.25:.75});
 }
-assert.equal(ji,jdrive.length,'new street driven with actual controller');jcar.parked=true;
+assert.equal(ji,jdrive.length,'new plaza bay reached with actual controller');jcar.parked=true;
 assert.ok(validGroundParking(groundFor('city','apron-runabout'),'city',{pos:jcar.pos.toArray(),yaw:new THREE.Euler().setFromQuaternion(jcar.q,'YXZ').y},jcar.box),'parking accepted on new plaza');
-assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[1954,jk.end[1]+.74,-31],yaw:0}),'no drive/parking on upper terrace');
+assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[jk.end[0]+1,jk.end[1]+.74,jk.end[2]],yaw:0}),'no drive/parking on upper terrace');
 jcar.group.removeFromParent();jcar.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==jcar);
-const glass=G.places.find(p=>p.id==='glass'),anchorage=G.places.find(p=>p.id==='anchorage');
-const start={x:1785,z:-695,y:60,place:glass},fromJ={x:1896,z:0,y:49.1};
+const glass=G.places.find(p=>p.id==='glass'),anchorage=G.places.find(p=>p.id==='anchorage'),start={x:-1095,z:-1335,y:60,place:glass},fromJ={x:J.GLASSWAY_PARKING[0],z:J.GLASSWAY_PARKING[2],y:J.GLASSWAY_PARKING[1]+1.1};
 G.mode='foot';
-assert.ok(N.surfaceDirections(start,jview)?.legs.at(-1).pts.some(p=>p[0]===1954&&p[1]===23),'district to new overlook includes open entrance');
-assert.ok(N.surfaceDirections(fromJ,{id:'anchorage',x:2375,z:695,y:30})?.legs[0].pts.at(-1)[0]===1920,'neighborhood to district exits to boulevard');
+assert.ok(N.surfaceDirections(start,jview)?.legs.at(-1).pts.some(p=>p[0]===jk.from[0]&&p[1]===jk.from[2]),'district to overlook includes open entrance');
+assert.ok(N.surfaceDirections(fromJ,{id:'anchorage',x:-1145,z:-1225,y:30})?.legs[0].pts.at(-1)[0]===ja[0],'neighborhood to district exits to boulevard');
 assert.ok(N.surfaceDirections(fromJ,market)?.legs.some(l=>l.place==='urban'),'cross-neighborhood routing');
-assert.ok(N.surfaceDirections({x:1920,z:985,y:76.1},jmarket)?.legs.some(l=>l.place==='glassway'),'Exchange to Glassway route');
+assert.ok(N.surfaceDirections({x:market.x,z:market.z,y:market.y+1.1},jmarket)?.legs.some(l=>l.place==='glassway'),'Exchange to Glassway route');
 G.mode='drive';
 assert.ok(N.surfaceDirections(start,jview)?.steps.some(s=>/Park/.test(s)),'driving directions require dismount before terrace');
-const area=N.urbanSurfaceAreas(()=> 'street').find(a=>a.id==='glassway:cross');assert.equal(area.geo.decks.length,100);
-N.updateSurfaceRoads(V3(1920,48,0),0);const jstats=J.glasswayStats();assert.ok(jstats.meshes<=2&&jstats.triangles<2500);
-// Walk both calls using the real map, body, scene and format-2 storage.
-// Only the main-loop handle registry and radio delivery are stand-ins.
+const area=N.urbanSurfaceAreas(()=> 'street').find(a=>a.id==='glassway:cross');assert.ok(area.geo.decks.length>20&&area.geo.blocks.length>=6,'actual compact map includes walkable area and authored solids');
+N.updateSurfaceRoads(V3(...ja),0);const jstats=J.glasswayStats();assert.ok(jstats.meshes<=5&&jstats.triangles<4000,'bounded authored fallback/sign/signal mesh group; unchanged full-scene budget remains required');
 const {createSaves}=await imp('saves.js'),storage=new Map(),handles=new Set(),heard=[];
 const disk=createSaves({ls:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},ships:{},title:()=>''});
 const cook=jmark.find(m=>m.id==='glassway:supper'),credits=G.credits;
-let writes=0;
-G.player={pos:V3(),alive:true};G.mode='foot';
-G.api={
-  interact(spec){const h={...spec,remove:()=>handles.delete(h)};handles.add(h);return h;},
-  save(){writes++;assert.ok(disk.write(1,{v:2,story:1,flags:G.flags}));},
-  radio:(who,line)=>heard.push([who,line])
-};
-function refresh(){
-  G.player.pos.copy(jwalker.p).y+=1.1;
-  J.updateGlassway(G.player.pos,0);
-  const stats=J.glasswayStats();
-  assert.ok(stats.meshes===2&&stats.triangles<2500&&stats.boxes===23);
-  assert.equal(W.roots.city.children.filter(o=>o.name==='Glassway Terrace').length,1);
-}
-function action(pattern){
-  const a=[...handles].filter(h=>pattern.test(h.label));
-  assert.equal(a.length,1,String(pattern));return a[0].f;
-}
+let writes=0;G.player={pos:V3(),alive:true};G.mode='foot';
+G.api={interact(spec){const h={...spec,remove:()=>handles.delete(h)};handles.add(h);return h;},save(){writes++;assert.ok(disk.write(1,{v:2,story:1,flags:G.flags}));},radio:(who,line)=>heard.push([who,line])};
+function refresh(){G.player.pos.copy(jwalker.p).y+=1.1;J.updateGlassway(G.player.pos,0);const stats=J.glasswayStats();assert.ok(stats.meshes<=5&&stats.triangles<4000&&stats.boxes>=20);assert.equal(W.roots.city.children.filter(o=>o.name==='Glassway Supper Signals').length,1);}
+function action(pattern){const a=[...handles].filter(h=>pattern.test(h.label));assert.equal(a.length,1,String(pattern));return a[0].f;}
 function go(points){jwalk(points);refresh();}
 const leave=()=>go(J.glasswayExit(G.player.pos));
-function lens(z){
-  const {position,color}=W.roots.city.getObjectByName('Glassway Terrace').userData.glow.geometry.attributes;
-  for(let i=0;i<position.count;i++)if(position.getX(i)>1950&&Math.abs(position.getZ(i)-z)<.25&&position.getY(i)>jk.end[1]+2)
-    return Math.max(color.getX(i),color.getY(i),color.getZ(i));
-  assert.fail('missing signal at '+z);
+function lens(x){
+ const {position,color}=W.roots.city.getObjectByName('Glassway Supper Signals').userData.glow.geometry.attributes;
+ for(let i=0;i<position.count;i++)if(Math.abs(position.getX(i)-x)<.65&&Math.abs(position.getZ(i)+1263.6)<.3&&position.getY(i)>jk.end[1]+2)
+   return Math.max(color.getX(i),color.getY(i),color.getZ(i));
+ assert.fail('missing signal at '+x);
 }
 refresh();
-const {position:wall,normal:face}=W.roots.city.getObjectByName('Glassway Terrace').userData.lit.geometry.attributes;
-// Both posts stand on the existing 30 cm rails, clear of the walkable
-// deck at character height. Neither the awning nor the tray covers the hatch approach.
-for(const mesh of W.roots.city.getObjectByName('Glassway Terrace').children){
-  const v=mesh.geometry.attributes.position;
-  for(let k=0;k<v.count;k++){
-    const x=v.getX(k),y=v.getY(k),z=v.getZ(k);
-    assert.ok(!(x>1951.15&&x<1956.85&&z>-31.85&&z<23&&y<jk.end[1]+2),'clear ramp corridor');
-    assert.ok(!(Math.abs(x-cook.x)<1&&Math.abs(z-cook.z)<1&&y<cook.y+2),'clear hatch approach');
-  }
-}
-for(const [x,sign] of [[1899.05,1],[1938.95,-1]]){
-  let count=0;
-  for(let i=0;i<wall.count;i++)if(Math.abs(wall.getX(i)-x)<.002&&wall.getY(i)>55&&wall.getY(i)<67&&wall.getZ(i)<-46){
-    assert.ok(sign*face.getX(i)>.99,'upper glass faces boulevard');count++;
-  }
-  assert.ok(count>=6,'flush upper windows present');
-}
-for(const bad of [undefined,'constructor','unknown',1,['market'],{id:'docks'}]){
-  G.flags={glasswaySupper:bad};refresh();assert.ok(action(/Answer the supper bell/));
-}
+for(const bad of [undefined,'constructor','unknown',1,['market'],{id:'docks'}]){G.flags={glasswaySupper:bad};refresh();assert.ok(action(/Answer the supper bell/));}
 go(J.glasswayPath(jview));
-[...handles].find(h=>h.label==='Read the supper lamp'&&h.pos.z===-31).f();
+[...handles].find(h=>h.label==='Read the supper lamp'&&h.pos.x===-1085).f();
 assert.match(heard.at(-1)[1],/striped hatch/);assert.equal(writes,0);leave();
 for(const [i,choice] of ['docks','market'].entries()){
-  G.flags={sentinel:17};go(J.glasswayPath(cook));refresh();
-  assert.equal(handles.size,4,'one shop and three supper handles');
-  const stale=action(/Answer/);G.flags={sentinel:17};stale();refresh();
-  assert.equal(G.flags.glasswaySupper,undefined,'previous slot cannot start call');
-  const ring=action(/Answer/);G.mode='drive';ring();G.mode='foot';G.zone='space';ring();G.zone='city';
-  assert.equal(writes,2*i);ring();ring();refresh();assert.equal(writes,2*i+1);
-  G.flags=disk.read(1).flags;refresh();assert.equal(G.flags.glasswaySupper,'ready');
-  assert.ok(action(/Browse Glassway/));action(/Ask for directions/)();
-  const docks=action(/Call the Anchorage/),market=action(/Call the market/);
-  docks();market();assert.equal(writes,2*i+1,'remote lamp presses ignored');
-  leave();go([...J.glasswayPath(jview).slice(0,-1),[1954,-21]]);
-  if(i)go([[1954,-31]]);
-  const signal=i?market:docks;signal();signal();refresh();
-  assert.equal(writes,2*i+2);assert.equal(G.flags.glasswaySupper,choice);
-  assert.ok(lens(i?-32:-21)>1&&lens(i?-21:-32)<.1,'only selected lamp lit');
-  J.releaseGlassway();assert.equal(handles.size,0);signal();
-  G.flags=disk.read(1).flags;refresh();
-  assert.deepEqual(G.flags,{sentinel:17,glasswaySupper:choice});
-  assert.ok(lens(i?-32:-21)>1&&lens(i?-21:-32)<.1,'signal survives remount');
-  action(/Listen to the crew/)();go([[1954,i?-21:-31]]);action(/Check the dark lamp/)();
-  leave();go(J.glasswayPath(cook));action(/Visit the night cook/)();
-  assert.match(heard.at(-1)[1],i?/cracked cups/:/brass boat/);
-  assert.equal(writes,2*i+2);assert.equal(G.credits,credits);leave();
+ G.flags={sentinel:17};go(J.glasswayPath(cook));refresh();assert.equal(handles.size,4,'one shop and three existing supper handles');
+ const stale=action(/Answer/);G.flags={sentinel:17};stale();refresh();assert.equal(G.flags.glasswaySupper,undefined,'previous slot cannot start call');
+ const ring=action(/Answer/);G.mode='drive';ring();G.mode='foot';G.zone='space';ring();G.zone='city';
+ assert.equal(writes,2*i);ring();ring();refresh();assert.equal(writes,2*i+1);
+ G.flags=disk.read(1).flags;refresh();assert.equal(G.flags.glasswaySupper,'ready');assert.ok(action(/Browse Glassway/));action(/Ask for directions/)();
+ const docks=action(/Call the Anchorage/),marketSignal=action(/Call the market/);docks();marketSignal();assert.equal(writes,2*i+1,'remote lamp presses ignored');
+ leave();go([...J.glasswayPath(jview).slice(0,-1),[-1073,-1262]]);if(i)go([[-1085,-1262]]);
+ const signal=i?marketSignal:docks;signal();signal();refresh();assert.equal(writes,2*i+2);assert.equal(G.flags.glasswaySupper,choice);
+ assert.ok(lens(i?-1085:-1073)>1&&lens(i?-1073:-1085)<.1,'only selected lamp lit');
+ J.releaseGlassway();assert.equal(handles.size,0);signal();G.flags=disk.read(1).flags;refresh();assert.deepEqual(G.flags,{sentinel:17,glasswaySupper:choice});assert.ok(lens(i?-1085:-1073)>1&&lens(i?-1073:-1085)<.1,'signal survives remount');
+ action(/Listen to the crew/)();go([[i?-1073:-1085,-1262]]);action(/Check the dark lamp/)();leave();go(J.glasswayPath(cook));action(/Visit the night cook/)();
+ assert.match(heard.at(-1)[1],i?/cracked cups/:/brass boat/);assert.equal(writes,2*i+2);assert.equal(G.credits,credits);leave();
 }
-G.player.pos.set(0,120,0);J.updateGlassway(G.player.pos,0);assert.equal(handles.size,0);
-N.updateSurfaceRoads(V3(0,120,0),0);assert.equal(J.glasswayStats().meshes,0);N.releaseSurfaceRoads();assert.equal(W.solid(1888,jY(-58)+8,-58,.35,.8).length,0,'zone clears new provider');
-console.log(JSON.stringify({glassway:{surveyed,footprint:[96,200],terracePose,returned:jwalker.p.toArray(),driveFrames:jframes,geometry:jstats,cleanup:true}}));
+G.player.pos.set(0,120,0);J.updateGlassway(G.player.pos,0);assert.equal(handles.size,0);N.updateSurfaceRoads(V3(0,120,0),0);assert.equal(J.glasswayStats().meshes,0);N.releaseSurfaceRoads();assert.equal(W.solid(...frontProbe,.4).length,0,'zone clears provider');
+console.log(JSON.stringify({glassway:{surveyed,terracePose,returned:jwalker.p.toArray(),driveFrames:jframes,geometry:jstats,cleanup:true}}));

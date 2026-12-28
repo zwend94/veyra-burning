@@ -3,7 +3,7 @@
 import { REGIONAL_STOCK } from './item-families.js';
 import * as R from './rpg.js';
 import { GOODS } from './economy.js';
-import { GLASSWAY_MERCHANT_SPOT } from './glassway-layout.js';
+import {COMPACT_GLASSWAY_SHOP,COMPACT_EXCHANGE_SHOP} from './connected-worlds-plan.js';
 import { ZENITH_SHOPS, zenithMerchant } from './zenith.js';
 
 export const SPECS = ['general', 'outfitter', 'medical', 'food', 'blade', 'workshop', 'salvage', 'commodity', 'mechanic', 'dealer', 'boutique', 'artifact', 'underground', 'orbital'];
@@ -63,8 +63,8 @@ const slabFit = R.def('mod_plating') ? S('mod_plating') : [];
 const orbit = { zone: 'space' };
 
 // A real local street-market counter in the surveyed Exchange neighborhood.
-M('s_exchange_provisions','Exchange Provisions','food','anchorage','traders',1,250,'food drink',S('steam_bun:8 bitterleaf:6 black_fizz:8'),{keeper:'Meri Voss',spot:[1905,77.109375,981.5],services:['food']});
-M('s_glassway_provisions','Glassway Provisions','food','glass','traders',1,250,'food drink',S('steam_bun:8 glass_candy:6 night_coffee:4'),{keeper:'Glassway counter',spot:GLASSWAY_MERCHANT_SPOT,services:['food']});
+M('s_exchange_provisions','Exchange Provisions','food','anchorage','traders',1,250,'food drink',S('steam_bun:8 bitterleaf:6 black_fizz:8'),{keeper:'Meri Voss',spot:COMPACT_EXCHANGE_SHOP,services:['food']});
+M('s_glassway_provisions','Glassway Provisions','food','glass','traders',1,250,'food drink',S('steam_bun:8 glass_candy:6 night_coffee:4'),{keeper:'Glassway counter',spot:COMPACT_GLASSWAY_SHOP,services:['food']});
 
 // The Dominion Quarter's counters (js/metro-plan.js COUNTERS)
 M('s_still_table','The Still Table','food','legation','traders',1.15,500,'food drink',S('saltroot_stew:6 compass_pie:5 sunfruit:4 culvert_tea:6'),{keeper:'Host Oren',spot:[-1489,180,-1137.2],services:['food']});

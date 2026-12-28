@@ -30,6 +30,7 @@ LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
+LIST.push(['node-connected-worlds','connected-worlds.mjs'],['connected-worlds-desktop','connected-worlds-live.cjs','desktop','300'],['connected-worlds-phone','connected-worlds-live.cjs','phone','300']);
 LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);
 for (const id of ['habes-landmarks','chandra-hearing']) {
   LIST.push([id+'-desktop',id+'.cjs'], [id+'-touch',id+'.cjs','touch']);
@@ -102,7 +103,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-connected-worlds' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');

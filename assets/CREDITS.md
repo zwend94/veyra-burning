@@ -154,5 +154,8 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `characters/sefna-arel.glb` | Sefna Arel, dock mechanic | Veyra Burning contributors | Apache-2.0 | [Original geometry](../tools/build-cinder-cast.mjs) | 2026-12-28 |
 | `characters/ilan-oss.glb` | Ilan Oss, courier pilot | Veyra Burning contributors | Apache-2.0 | [Original geometry](../tools/build-cinder-cast.mjs) | 2026-12-28 |
 
+| `buildings/compact-port-upper.glb` | Compact port residential frontage | Veyra Burning contributors | Apache-2.0 | [Original reproducible geometry](../tools/build-compact-metropolis-assets.mjs) | 2026-12-28 |
+| `buildings/compact-market-upper.glb` | Compact market ceramic frontage | Veyra Burning contributors | Apache-2.0 | [Original reproducible geometry](../tools/build-compact-metropolis-assets.mjs) | 2026-12-28 |
+
 ### Selectively imported external validation models (CC0)
 - **Kay Lousberg / KayKit — Space Base Bits 1.0**: cargo_A and solarpanel from original creator repository, pinned commit `6dfbcac9927d06283752c4defd4882cfe0d29666`; [asset pack license](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/blob/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt). Original asset blob, binary and palette texture SHA-256 stored per model in the manifest and external registry. CC0 commercial use; creator credit provided voluntarily. Converted to the original Veyra profile, isolated showroom only until native placement acceptance.

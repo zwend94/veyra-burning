@@ -5,7 +5,7 @@ const { appendFileSync } = require('node:fs');
 const areas = {
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
   travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-','kharuun-copper-interior-'],
-  city: ['halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
+  city: ['connected-worlds-','surface-anchorage-glass','surface-collegium-anchorage','surface-glassway','glassway-walk','halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
   civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-', 'opening-choice-torn', 'opening-choice-signed', 'onboarding'],
   capital: ['fleet-detail-desktop','fleet-detail-phone','capital-fleet-desktop','capital-fleet-phone','capital-corvettes-desktop','capital-corvettes-phone'],
