@@ -57,6 +57,8 @@ const kept=view.group.children.map(m=>m.material.uniforms.uMap.value);
 for(let i=0;i<8;i++)for(const p of planets)view.update(p.orbit,null);
 assert.equal(view.group.children.length,5);assert.deepEqual(view.group.children.map(m=>m.material.uniforms.uMap.value),kept);
 const p=planets.find(p=>p.id==='habes'),globe=createLocalGlobe(p.celestial.radius,p.center,p.celestial);
-assert.deepEqual(globe.material.uniforms.uMap.value.image.data,paintMap(p.celestial,256,color,write).data);
+// Local globes are painted at 384x192 (native orbital identities). Compared as bytes: a diff of two maps this size runs a machine out of memory.
+const local=globe.material.uniforms.uMap.value.image,want=paintMap(p.celestial,384,color,write);
+assert.equal(local.width,384);assert.ok(Buffer.compare(Buffer.from(local.data),Buffer.from(want.data))===0,'the local globe is painted by its own planet');
 let disposed=0;globe.material.uniforms.uMap.value.addEventListener('dispose',()=>disposed++);globe.material.dispose();globe.geometry.dispose();assert.equal(disposed,1);
 console.log('Five unique map palettes, shared local map, bounded remote cache and texture disposal verified.');
