@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Run the existing complete Tier 3 suite
+        description: Run full deterministic acceptance and separate hosted browser evidence
         type: boolean
         default: false
       software_diagnostics:
@@ -26,10 +26,13 @@ concurrency:
 jobs:
   verify:
     name: Integration validation
-    # AUDIT-ONLY BRANCH: do not run any ordinary gameplay jobs on this PR.
+    # AUDIT-ONLY BRANCH: source #214 owns ordinary gameplay validation.
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'review/zenith-capture-')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      browser: ${{ steps.plan.outputs.browser }}
     permissions:
       contents: read
       actions: read
@@ -102,25 +105,12 @@ jobs:
           mkdir -p ci-results
           cp tests/shots/summary.json ci-results/tier1.json
           git diff --exit-code -- tests/baseline.json
-      - name: Install pinned browser test dependency
-        if: steps.plan.outputs.mode == 'release' || steps.plan.outputs.browser != ''
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Selected software browser checks
-        if: steps.plan.outputs.mode == 'runtime' && steps.plan.outputs.browser != ''
-        env:
-          BROWSER_JOBS: ${{ steps.plan.outputs.browser }}
-        run: |
-          # Names originate in the checked-in selector, not an event payload.
-          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier2.json
-          git diff --exit-code -- tests/baseline.json
       - name: Consolidated release checks
         if: steps.plan.outputs.mode == 'release'
         run: |
-          node tests/suite.cjs --tier=3 --software-release --json
+          node tests/suite.cjs --tier=1 node- --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier1.json
           git diff --exit-code -- tests/baseline.json
       - name: Upload actual verdicts and failed-attempt diagnostics
         if: always()
@@ -136,7 +126,57 @@ jobs:
           retention-days: 7
       - name: Verification limits
         if: always()
-        run: echo 'Hosted Chromium uses software WebGL. Real-device, physical GPU and human acceptance are separate.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Required deterministic validation; hosted browser diagnostics are a separate advisory check.' >> "$GITHUB_STEP_SUMMARY"
+
+  hosted_browser:
+    name: Hosted software browser evidence (advisory)
+    needs: verify
+    if: needs.verify.result == 'success' && (needs.verify.outputs.mode == 'release' || needs.verify.outputs.browser != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Selected software browser checks
+        if: needs.verify.outputs.mode == 'runtime' && needs.verify.outputs.browser != ''
+        env:
+          BROWSER_JOBS: ${{ needs.verify.outputs.browser }}
+        run: |
+          # Names originate in the checked-in selector, not an event payload.
+          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier2.json
+          git diff --exit-code -- tests/baseline.json
+      - name: Consolidated hosted browser evidence
+        if: needs.verify.outputs.mode == 'release'
+        run: |
+          node tests/suite.cjs --tier=3 --software-release --software-browser-only --json
+          git diff --exit-code -- tests/baseline.json
+      - name: Upload hosted browser evidence including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hosted-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/summary.json
+            tests/shots/suite.json
+            tests/shots/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verification limits
+        if: always()
+        run: echo 'Advisory software WebGL evidence; real defects still require correction. No hardware acceptance implied.' >> "$GITHUB_STEP_SUMMARY"
 
   software_diagnostics:
     name: Software rendering diagnostics (not a required merge check)
@@ -164,55 +204,45 @@ jobs:
 
 
   zenith_capture_only:
-    # AUDIT ONLY, NEVER MERGE. Capture source-pinned static-game views;
-    # ordinary gameplay verification stays on #214.
-    name: Zenith exact before-after captures
+    # AUDIT ONLY, NEVER MERGE. The exact baseline was previously captured
+    # in run 52232754373, artifact 18023609297; do not repeat it.
+    name: Zenith exact after-only and new landmark input
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'review/zenith-capture-')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 9f51804cc3da79fc60ea192c32a272345692afe0
-          path: candidate
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: f8255142939eb666d3aa4301ba2b6d048d6b06c9
-          path: baseline
+          ref: 6f745159ef13e7443bee81f85bb8f463793cf4ca
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Existing pinned software browser
-        working-directory: candidate
         run: |
           git rev-parse HEAD HEAD^{tree}
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Capture all five decks at both viewport sizes and compare the exact baseline
+      - name: Matched after-only and new landmark route inputs
         shell: bash
         run: |
           set -uo pipefail
           mkdir -p evidence
-          cp candidate/tests/zenith-visual.cjs baseline/tests/
-          git -C candidate rev-parse HEAD HEAD^{tree} > evidence/candidate.txt
-          git -C baseline rev-parse HEAD HEAD^{tree} > evidence/base.txt
-          export NODE_PATH="$GITHUB_WORKSPACE/candidate/node_modules"
+          git rev-parse HEAD HEAD^{tree} > evidence/candidate.txt
+          printf '%s\n' 'f8255142939eb666d3aa4301ba2b6d048d6b06c9' 'original matched artifact 18023609297' > evidence/base.txt
           status=0
           for size in desktop phone; do
-            (cd candidate && node tests/zenith-visual.cjs "$size") 2>&1 | tee "evidence/after-$size.log" || status=1
-            (cd baseline && VB_ZENITH_BASELINE=1 node tests/zenith-visual.cjs "$size") 2>&1 | tee "evidence/before-$size.log" || status=1
+            node tests/zenith-visual.cjs "$size" 2>&1 | tee "evidence/after-$size.log" || status=1
+            node tests/zenith-pavilions.cjs "$size" landmarks 2>&1 | tee "evidence/landmarks-$size.log" || status=1
           done
           exit "$status"
-      - name: Upload actual screenshots and source pins
+      - name: Upload actual changed screenshots and source pins
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: zenith-pinned-before-after-9f51804
+          name: zenith-after-only-6f74515
           path: |
             evidence/
-            candidate/tests/shots/zenith-*.png
-            baseline/tests/shots/zenith-*.png
+            tests/shots/zenith-*.png
           if-no-files-found: ignore
           retention-days: 7

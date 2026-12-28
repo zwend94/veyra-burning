@@ -11,6 +11,7 @@ import { audio } from './audio.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
+import { layoutHudMarkers, targetHudPosition } from './hud-markers.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
@@ -385,22 +386,30 @@ function hud(s) {
     lane = o.flightLane;
   } else o.flightLaneKey = null;
 
-  const ms = s.markers || [];
-  for (let i = 0; i < ms.length; i++) {
-    const m = ms[i], e = marker(i);
-    show(e, true);
-    if (e._k !== m.kind) { e._k = m.kind; e.className = 'mk k-' + m.kind; e._c = null; e._s && delete e._s.transform; }
-    const col = m.color != null ? '#' + m.color.toString(16).padStart(6, '0') : null;
-    if (e._col !== col) { e._col = col; if (col) e.style.setProperty('--c', col); else e.style.removeProperty('--c'); }
-    const p = lane ? flightMarkerPosition(m, lane) : null;
-    const x = p ? p.x : clamp(m.x, 28, W - 28), y = p ? p.y : clamp(m.y, 28, Ht - 28);
-    const off = p ? p.off : !m.on;
-    move(e, x, y); cls(e, 'off', off); cls(e, 'left', !p && x > W - 130);
-    if (off) sty(e.ar, 'transform', `rotate(${(p ? p.angle : m.angle || 0).toFixed(2)}rad)`);
-    const quiet = !m.on && (m.kind === 'enemy' || m.kind === 'ally');
-    txt(e.nm, quiet || !m.on && m.kind === 'place' ? '' : m.label); txt(e.ds, quiet ? '' : fmtDist(m.dist));
+  const bounds = lane || {left:0,top:0,width:W,height:Ht};
+  const touch = document.body.classList.contains('touch');
+  const tpos = targetHudPosition(t,bounds,touch);
+  if (tpos) { sty(o.tinfo,'left',Math.round(tpos.dx)+'px');sty(o.tinfo,'top',Math.round(tpos.dy)+'px');sty(o.tinfo,'bottom','auto');
+    sty(o.lockt,'left',Math.round(tpos.dx)+'px');sty(o.lockt,'top',Math.round(tpos.dy-15)+'px');sty(o.lockt,'bottom','auto'); }
+  const projected = (s.markers || []).map(m=>{
+    const p=lane?flightMarkerPosition(m,lane):null;
+    return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
+  });
+  const ms=layoutHudMarkers(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
+  for(let i=0;i<ms.length;i++){
+    const m=ms[i],e=marker(i);show(e,true);
+    if(e._k!==m.kind){e._k=m.kind;e.className='mk k-'+m.kind;e._c=null;e._s&&delete e._s.transform;}
+    const col=m.color!=null?'#'+m.color.toString(16).padStart(6,'0'):null;
+    if(e._col!==col){e._col=col;if(col)e.style.setProperty('--c',col);else e.style.removeProperty('--c');}
+    move(e,m.x,m.y);cls(e,'off',m.off);cls(e,'important',!!m.importance);
+    if(m.off)sty(e.ar,'transform',`rotate(${m.angle.toFixed(2)}rad)`);
+    show(e.lb,m.labelVisible); if(e._title!==m.label)e.title=e._title=m.label||'';
+    if(m.labelVisible){
+      sty(e.lb,'left',Math.round(m.dx)+'px');sty(e.lb,'top',Math.round((mobileFlight&&['story','job'].includes(m.kind)?8:10)+m.dy)+'px');
+      txt(e.nm,m.label||'');txt(e.ds,fmtDist(m.dist));
+    }
   }
-  for (let i = ms.length; i < o.pool.length; i++) show(o.pool[i], false);
+  for(let i=ms.length;i<o.pool.length;i++)show(o.pool[i],false);
 
   if (s.radar) drawRadar(s.radar, s.heading);
 }
