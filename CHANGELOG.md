@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: The Convergence
+## The Convergence (merged 2026-12-28)
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.
 - It leads a new player's objectives but locks nothing: Veyra chapter 2, every planet's own campaign, jobs and exploration stay open, and a chapter can be set aside and resumed. Older saves are unchanged.

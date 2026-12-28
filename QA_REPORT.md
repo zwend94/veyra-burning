@@ -16,7 +16,7 @@ Merges by the owner while CI was still running: #256 (`f59c17f`), #258 (`9caee91
 
 ## The Convergence, 2026-12-28
 
-PR #254, software rendering only. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
+PR #254, merged as `5943ffb`. Software rendering only. All five Convergence jobs passed in the hosted run for that commit; the run as a whole was rejected for failures that predate it ([handoff](HANDOFF.md)). The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
 
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
