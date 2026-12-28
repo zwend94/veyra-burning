@@ -5,7 +5,8 @@ const { appendFileSync } = require('node:fs');
 const areas = {
   ui: ['mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
   travel: ['planet-travel', 'zenith-commercial', 'chandra-travel', 'elyndra-desktop', 'habes-browser'],
-  city: ['metro', 'surface-urban', 'urban-walk'],
+  city: ['metro', 'surface-urban', 'urban-walk','footings'],
+  civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-desktop', 'opening-choice-torn', 'onboarding'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };
@@ -13,6 +14,7 @@ const groups = {
   ui: /^(css\/|js\/(ui|input|map|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd)|tests\/(metro|road|surface|urban|glassway))/,
+  civilian: /^(js\/(civilian-routines|crowd|tamsin|cards|interiorlife|shop|missions)|tests\/(local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|prologue|onboarding|opening|saves|character|relations))/,
   assets: /^(assets\/|tools\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|city|world|zenith|chandra|elyndra|habes|space|kharuun)|tests\/(asset|budget|gfx|quality|gpu-check))/,
 };

@@ -15,3 +15,6 @@ assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 console.log('CI path plan checks passed');
+
+assert.ok(plan(['js/civilian-routines.js']).browser.includes('local-crowd-phone'));
+assert.ok(plan(['js/city.js']).browser.includes('footings'));
