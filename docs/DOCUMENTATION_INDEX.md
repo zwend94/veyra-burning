@@ -4,11 +4,16 @@
 - [Architecture assessment](ARCHITECTURAL_ASSESSMENT_2026-12-27.md)
 - [Local life: Concord Rows, Long Drain Road, contacts and local work](LOCAL_LIFE.md)
 
+## Grok Build continuity (2026-12-28)
+
+- [Grok Build handoff + amended session prompt](handoffs/GROK_BUILD_HANDOFF.md) — post-#243 snapshot, ownership of #244/#246, parallel tracks, next executable action
+- [Grok Build session ledger 2026-12-28](handoffs/GROK_BUILD_SESSION_2026-12-28.md) — what this agent created and did not touch
+
 # Documentation index — read selectively
 
 Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](../HANDOFF.md). Select only the relevant specification; refer to [roadmap](../ROADMAP.md) for order and [QA](../QA_REPORT.md) for evidence. Source, exact Git/host evidence and owner-approved canon decide discrepancies. History/archives retain old evidence, not live instructions.
 
-**Inventory:** 84 Markdown documents at the original consolidation checkpoint; subsequent scoped additions are indexed below.
+**Inventory:** 84 Markdown documents at the original consolidation checkpoint; subsequent scoped additions are indexed below (including Grok handoffs).
 
 ## Agent role definitions (read only when delegated)
 
@@ -50,6 +55,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
 - [docs/CHANDRA.md](CHANDRA.md)
 - [docs/COMMERCIAL_STRATEGY.md](COMMERCIAL_STRATEGY.md)
+- [docs/COURT_RELEASE.md](COURT_RELEASE.md) — Listening Court / Fractured Routes integration (#243)
 - [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
 - [docs/DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md)
 - [docs/ELYNDRA.md](ELYNDRA.md)
