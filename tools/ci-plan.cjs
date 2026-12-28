@@ -5,7 +5,7 @@ const { appendFileSync } = require('node:fs');
 const areas = {
   ambient: ['npc-ambient-desktop','npc-ambient-phone'],
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
-  travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-','kharuun-copper-interior-'],
+  travel: ['veyra-orbital-expansion-','veyra-orbital-views-','planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-','kharuun-copper-interior-'],
   city: ['halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
   civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-', 'opening-choice-torn', 'opening-choice-signed', 'onboarding'],
@@ -22,7 +22,7 @@ const areas = {
 const groups = {
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
-  travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
+  travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary))/,
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions)|tests\/(local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|prologue|onboarding|opening|saves|character|relations))/,
@@ -42,7 +42,7 @@ const groups = {
 const deterministic = {
   ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
-  travel: ['node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
+  travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
   city: ['node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
   narrative: ['node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
@@ -136,10 +136,13 @@ const unique = x => [...new Set(x)];
 // any other removal, assertion, runner/import change or ambiguous patch stays broad.
 const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-desktop','residence-stash.cjs','desktop'],['residence-stash-phone','residence-stash.cjs','phone'],['orbital-discovery-depth-desktop','orbital-discovery-depth.cjs','desktop'],['orbital-discovery-depth-phone','orbital-discovery-depth.cjs','phone']);";
 const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);","-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');","+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');"]);
+// Exact owner-approved hosted-browser scheduler partition; no assertions or fixture edits.
+const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && changed[0]==='+'+registeredCheckpoint)||
-    (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]));
+    (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
+    (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }
 // One bounded observability/deployment checkpoint. For this exact scoped
 // infrastructure migration, prove the game HTML and service worker are unchanged

@@ -1,3 +1,4 @@
+import { ZENITH_LANDMARKS } from './zenith-furnishings.js';
 import { assetManifest } from './asset-library.js';
 import { EXHIBITS } from './zenith-exhibits.js';
 import { G } from './core.js';
@@ -20,7 +21,7 @@ export function openZenithDirectory(){
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
     h('Public collections');p(EXHIBITS.length+' published physical exhibits can be inspected beside their marked plinths. No campaign or ability is unlocked by a display.');
-    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the front entrance bank or rear express directory for any deck or the public hangar.');for(const a of ZENITH_PAVILIONS.filter(a=>a.deck===d.id))p(a.label);}
+    for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the front entrance bank or rear express directory for any deck or the public hangar.');for(const a of [...ZENITH_PAVILIONS,...ZENITH_LANDMARKS].filter(a=>a.deck===d.id))p(a.label);}
   });}sh.start();
 }
 

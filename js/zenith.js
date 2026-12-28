@@ -4,7 +4,7 @@ import { THREE, V3, Kit, mats } from './core.js';
 import { SPINDLE } from './orbittraffic.js';
 import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, RETAIL_BAYS } from './zenith-commercial.js';
 import { HUB_POINTS, HUB_DISTRICTS, hubContains, hubGeometry } from './zenith-hub.js';
-import { ZENITH_FURNISHING_BOXES } from './zenith-furnishings.js';
+import { ZENITH_FURNISHING_BOXES, ZENITH_LANDMARK_POINTS } from './zenith-furnishings.js';
 import { pavilionGeometry, ZENITH_PUBLIC_SHOPS } from './zenith-pavilions.js';
 import { zenithArchitecture, ZENITH_DECK_STYLE } from './zenith-visuals.js';
 export const ZENITH_ID = 'zenith';
@@ -15,7 +15,7 @@ export const ZENITH = {
 };
 const METAL=0x242135, FLOOR=0x39354c, TRIM=0x86779b, VIOLET=0x792ce8, CYAN=0x35d9ef, CREAM=0xedeaf7, JADE=0x42685b, IVORY=0xe3debd, WARM=0xffefd2;
 export const ZENITH_POINTS=Object.freeze({
-  ...COMMERCIAL_POINTS,...HUB_POINTS, arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
+  ...COMMERCIAL_POINTS,...HUB_POINTS,...ZENITH_LANDMARK_POINTS, arrival:[0,0,-70], lowerLift:[35,0,-65], upperLift:[35,12,-65],
   games:[0,12,-45],
   sandbox:[0,12,-70], suite:[-34,12,-71], hangar:[-20,0,30],
 });
@@ -82,7 +82,7 @@ export function buildZenith() {
   box(0,11,-49,16,2,78,ZENITH_DECK_STYLE.crown.floor);box(0,11,14,16,2,8,ZENITH_DECK_STYLE.crown.floor);
   for(const x of [-8,8]){box(x,13.5,0,.5,3,20,JADE);glow(x,15.05,0,.45,.1,20,WARM);}
   for(const z of [-10,10])box(0,13.5,z,16,3,.5,JADE);
-  for(const x of [-5,5]){glow(x,24,0,.4,.35,16,WARM);glow(x,22,0,.5,.3,12,CYAN);}
+  for(const x of [-5,5])glow(x,24,0,.4,.35,16,WARM);
 
   box(0,12.5,18,92,1,2,METAL);
   for(const x of [-30,30]) {

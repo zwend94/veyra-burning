@@ -36,6 +36,25 @@ run(async p=>{
     if(tab)p.ok(await p.locator('[data-k="tab-'+tab+'"][aria-pressed="true"]').count()===1,'right initial activity tab '+tab);
     await p.shot('zenith-pavilions-'+(phone?'phone-':'desktop-')+point);
   }
+  if(process.argv.includes('landmarks')){
+    await lift('exchange','undercurrent','The Undercurrent');
+    await attraction('landmark-copper-scale','Copper Scale market board','Spindle market board');await press('[data-k="close"]');
+    await lift('undercurrent','meridian','The Meridian');
+    await attraction('landmark-meridian-undertow','Meridian Undertow table','Undertow');await press('[data-k="close"]');
+    await lift('meridian','crown','The Crown');
+    p.ok(await walk('landmark-crown-concierge','Crown residence concierge'),'walked to actual residence concierge');await act();
+    p.ok(await p.evaluate(async()=>{const {zenithPoint}=await import('/js/zenith.js');return VB.G.waypoint?.pos.distanceTo(zenithPoint('suite'))<.1;}),'concierge sets actual suite waypoint');
+    await lift('crown','grand','The Grand Concourse');
+    p.ok(await walk('landmark-grand-atlas-relay','Grand Atlas navigation'),'walked to actual Atlas landmark');await act();
+    const map=p.getByRole('dialog',{name:'Map',exact:true});await map.waitFor({timeout:5000});
+    const row=map.getByText('Expedition contracts',{exact:true});await row.waitFor({timeout:5000});await(phone?row.tap():row.click());
+    p.ok(await map.getByText('Follow The Grand Concourse public aisle and room entrance.',{exact:true}).count()>0,'actual collision-aware station map steps');
+    await p.shot('zenith-landmark-map-'+(phone?'phone':'desktop'));
+    const close=map.getByRole('button',{name:'Close',exact:true});await(phone?close.tap():close.click());await p.sim(.2);
+    await lift('grand','exchange','The Exchange');
+    await attraction('landmark-exchange-shipyard','Civil shipyard display','Hangar','fleet');await press('[data-k="close"]');
+    return;
+  }
   await lift('exchange','undercurrent','The Undercurrent');
   await attraction('pavilion-market-pack','Browse Undercurrent Provisions','Undercurrent Provisions');
   const oldCredits=await p.evaluate(()=>VB.G.credits);await press('[data-k="row-steam_bun"]');await press('[data-k="do-buy"]');

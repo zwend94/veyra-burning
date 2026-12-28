@@ -27,6 +27,7 @@ LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-amb
 // Living Galaxy work (docs/LIVING_GALAXY.md)
 LIST.push(['node-district-looks','district-looks.mjs'],['node-open-road','open-road.mjs'],['open-road-desktop','open-road.cjs'],['node-signatures','signatures.mjs'],['signatures-desktop','signatures.cjs'],['node-companions','companions.mjs'],['companions-desktop','companions.cjs'],['node-orbit-battles','orbit-battles.mjs'],['orbit-battles-desktop','orbit-battles.cjs']);
 LIST.push(['node-concord-rows', 'concord-rows.mjs'], ['node-drain-road', 'drain-road.mjs'], ['node-bonds', 'bonds.mjs'], ['node-local-work', 'local-work.mjs'],['local-work-dialogue-desktop','local-work-dialogue.cjs','desktop'],['local-work-dialogue-phone','local-work-dialogue.cjs','phone'], ...['city', 'kharuun', 'worlds'].map(k => ['local-work-' + k, 'local-work.cjs', k, '300']));
+LIST.push(['node-veyra-orbital-expansion','veyra-orbital-expansion.mjs'],['veyra-orbital-expansion-desktop','veyra-orbital-browser.cjs','desktop'],['veyra-orbital-expansion-phone','veyra-orbital-browser.cjs','phone'],['veyra-orbital-views-desktop','veyra-orbital-views.cjs','desktop'],['veyra-orbital-views-phone','veyra-orbital-views.cjs','phone']);
 LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=>['fleet-detail-'+n,'fleet-detail-browser.cjs',n]));
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
@@ -55,19 +56,22 @@ LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-fun
 LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-desktop','residence-stash.cjs','desktop'],['residence-stash-phone','residence-stash.cjs','phone'],['orbital-discovery-depth-desktop','orbital-discovery-depth.cjs','desktop'],['orbital-discovery-depth-phone','orbital-discovery-depth.cjs','phone']);
 LIST.push(['node-pod-race','pod-race.mjs'],...['desktop','phone'].map(n=>['pod-race-'+n,'pod-race-browser.cjs',n,'300']));
 const softwareRelease=args.includes('--software-release');
+const softwareBrowserOnly=args.includes('--software-browser-only');
 const SLOW = /halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 
 const eligible = LIST.filter(([name, file]) => {
   if (softwareRelease && ['live-desktop','live-phone'].includes(name)) return false;
+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;
   if (tier === '1') return name === 'syntax' || name.startsWith('node-');
   if (tier === '2') return file?.endsWith('.cjs') && !name.startsWith('node-');
   return true;
 });
-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))
+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))
   .map(a => `unknown option ${a}`);
 if (softwareRelease && (tier !== '3' || accept)) errors.push('--software-release is only for Tier 3 without --accept');
+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');
 if (tiers.length > 1) errors.push('choose one tier');
 if (tier === '2' && !only.length) errors.push('Tier 2 requires browser job prefixes');
 if (tier === '3' && only.length) errors.push('Tier 3 runs the full suite and takes no prefixes');
@@ -103,7 +107,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-veyra-orbital-expansion' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');

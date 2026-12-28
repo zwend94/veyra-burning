@@ -54,7 +54,7 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
     box(x,y+.55,z,1.1,1.15,1.1,C.trim);k.cyl(bx+x,y+2.5,bz+z,.21,.38,3.7,C.shell,{seg:8});
     k.sph(bx+x,y+4.37,bz+z,1.3,.95,1.3,C.teal,{glow:.8});
   }
-  for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,154,24,16,7.5]]){
+  for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,160,24,16,7.5]]){
     // Walk-through public work rooms with interior quarter benches, low
     // packing shelves, mineral fins and skylight ribs; not opaque boxes.
     box(x,y-.04,z,w,.1,d,C.shell,false);
@@ -84,6 +84,72 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
         k.box(bx+x+Math.cos(a)*r*(1-level*.44),y+h*level+.45,bz+z+Math.sin(a)*r*(1-level*.44),.35,.64,.35,C.teal,{glow:.86});}
     }
     k.sph(bx+x,y+h*.96,bz+z,r*1.5,3.4,r*1.5,C.lagoon,o);
+  }
+  // Distinct, operational annex interiors. Each has its own work type,
+  // furniture language and actual relation to the public waterfront task.
+  // The buildings remain open from the original central routes.
+  const studyTables=[[59,125,20,16],[63,149,26,17],[116,134,30,20],[131,160,24,16]];
+  for(let n=0;n<studyTables.length;n++){
+   const [x,z,w,d]=studyTables[n],two=n%2===0;
+   for(const s of [-1,1]){
+    const tx=x+s*(w*.26),tz=z+1;
+    // Real varied furnishings remain outside a six-metre public aisle.
+    if(n===0||n===2){ // hydrograph lab/observation room
+     for(const dz of [-4,4]){
+      box(tx,y+.50,tz+dz,3.6,1,2.0,C.trim);
+      k.box(bx+tx,y+1.12,bz+tz+dz,3.4,.24,1.8,C.shell,o);
+      for(let j=0;j<3;j++){
+       k.cyl(bx+tx-1.1+j*1.1,y+1.46+(j%2)*.2,bz+tz+dz,.21,.34,.46+(j%2)*.4,C.teal,{seg:8});
+       k.tor(bx+tx-1.1+j*1.1,y+1.54+(j%2)*.2,bz+tz+dz,.25,.035,C.amber,{rx:Math.PI/2,seg:12,rs:4});
+      }
+      k.box(bx+tx,y+1.8,bz+tz+dz+.73,2.9,1.1,.12,C.lagoon,o);
+      k.box(bx+tx,y+1.79,bz+tz+dz+.66,2.7,.72,.06,C.teal,{glow:.76});
+      // Stools sit just outside instrument footprints, not in the public aisle.
+      box(tx+s*1.9,y+.26,tz+dz-1.6,.85,.52,.85,C.trim);
+     }
+    }else if(n===1){ // field equipment packing/outfitter annex
+     for(const dz of [-4,3]){
+      box(tx,y+.58,tz+dz,3.3,1.16,2.6,C.trim);
+      for(let j=0;j<3;j++){
+       const xx=tx-1+j;
+       k.box(bx+xx,y+1.28,bz+tz+dz,.87,.26,2.3,C.amber,o);
+       k.box(bx+xx,y+1.56,bz+tz+dz,.68,.32,1.1,C.shell,o);
+      }
+     }
+     box(tx,y+2.1,z+5,3.2,4.2,.45,C.shell);
+     for(let j=0;j<3;j++)k.box(bx+tx,y+1.1+j*.72,bz+z+4.63,2.8,.12,.8,C.trim,o);
+    }else{ // shaded workers' tea/rest court
+     box(tx,y+.34,z-2,3.8,.68,2.4,C.shell);
+     k.box(bx+tx,y+.80,bz+z-2,3.7,.24,2.2,C.teal,o);
+     for(const dz of [-1,2]){box(tx,y+.27,z-2+dz*2,3.3,.54,1.1,C.trim);k.box(bx+tx,y+.61,bz+z-2+dz*2,3.25,.14,1.04,C.amber,o);}
+     k.cyl(bx+tx,y+1.1,bz+z-2,.38,.52,.36,C.lagoon,{seg:9});
+    }
+   }
+   // Glazed side ports, low panel trim and visible interior wall details.
+   for(const s of [-1,1])for(let j=0;j<3;j++){
+    const xw=x+s*(w/2-.39),zw=z-d*.35+j*d*.35;
+    k.box(bx+xw,y+4.0,bz+zw,.14,2.7,3.3,C.lagoon,o);
+    k.box(bx+xw-s*.08,y+4.1,bz+zw,.10,2.2,2.8,C.teal,{glow:.56});
+    k.box(bx+xw-s*.12,y+2.75,bz+zw,.26,.21,3.45,C.trim,o);
+   }
+  }
+  // Organic shoreline apron, low planters and railings. Coastal cliff
+  // contours remain analytical; these fitted rails match actual collision.
+  for(const [x,z] of [[151,114],[154,126],[156,138],[155,151],[147,166],[134,174],[118,178],[100,178],[82,176],[64,173]]){
+   const base=groundHeight(bx+x,bz+z);if(base<2)continue;
+   box(x,base+.30,z,3.8,.60,3.8,C.shell);
+   k.cyl(bx+x,base+.95,bz+z,.24,.36,1.3,C.trim,{seg:7});
+   for(let j=0;j<6;j++){
+    const ang=j*Math.PI/3; k.wedge(bx+x+Math.cos(ang)*.74,base+1.50,bz+z+Math.sin(ang)*.74,.45,.22,1.65,.15,.55,j%2?0x54866f:0x76a881,{ry:ang,rx:-.55,flat:true});
+   }
+  }
+  const shore=[ [160,97],[164,112],[166,127],[165,144],[159,160],[146,173],[130,181],[109,184],[89,182],[70,180],[52,169] ];
+  for(let i=1;i<shore.length;i++){
+   const [ax,az]=shore[i-1],[x,z]=shore[i],dx=x-ax,dz=z-az,len=Math.hypot(dx,dz),cx=(x+ax)/2,cz=(z+az)/2,base=groundHeight(bx+cx,bz+cz);if(base<2.5)continue;
+   k.box(bx+cx,base+.89,bz+cz,.16,.18,len,C.trim,{ry:Math.atan2(dx,dz),flat:true});
+   for(const t of [.12,.50,.88]){
+    const px=ax+dx*t,pz=az+dz*t,pbase=groundHeight(bx+px,bz+pz);box(px,pbase+.50,pz,.45,1,.45,C.shell);
+   }
   }
   // Hall furnishings within existing obstruction envelopes: real study
   // instruments, chairs, storage and an illuminated hydrograph relief.
@@ -198,7 +264,7 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
   for(let branch=0;branch<5;branch++){
     const angle=2.05+branch*.67,pts=[];
     for(let i=0;i<15;i++){
-      const radius=46+i*7.3,a=angle+Math.sin(i*.69+branch)*.10;
+      const radius=46+i*7.3,a=angle+Math.sin(i*.46+branch)*.19+Math.sin(i*.92+branch*2)*.055;
       const x=EMBER.coneX+Math.cos(a)*radius,z=EMBER.coneZ+Math.sin(a)*radius;
       const w=(1.8+Math.sin(i*.48+branch)*.75)*(1-i*.025);
       pts.push([x,z,w]);
@@ -228,7 +294,7 @@ export function extendElyndraSkyline(k,r){
  const y=r.y;
  if(r.kind==='academy'){
   for(const [x,z,h,rad] of [[72,79,25,6.2],[126,52,19,5],[125,78,15,4.8]]){k.cyl(r.x+x,y+h*.45,r.z+z,rad*.72,rad,h*.9,C.shell,{seg:8});k.sph(r.x+x,y+h*.82,r.z+z,rad*2,rad*1.3,rad*2,C.lagoon,o);}
-  k.box(r.x+98,y+9,r.z+68,28,5,34,C.lagoon,o);for(const [x,z,h,radius] of [[52,144,35,5.6],[113,119,41,5.2],[138,126,29,4.7],[145,154,24,4.4]]){k.cyl(x,y+h*.48,z,radius*.54,radius,h*.96,C.shell,{seg:8});k.sph(x,y+h*.96,z,radius*1.5,3.4,radius*1.5,C.lagoon,o);}for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,154,24,16,7.5]])k.box(x,y+h*.5,z,w,h,d,C.lagoon,o);
+  k.box(r.x+98,y+9,r.z+68,28,5,34,C.lagoon,o);for(const [x,z,h,radius] of [[52,144,35,5.6],[113,119,41,5.2],[138,126,29,4.7],[145,154,24,4.4]]){k.cyl(x,y+h*.48,z,radius*.54,radius,h*.96,C.shell,{seg:8});k.sph(x,y+h*.96,z,radius*1.5,3.4,radius*1.5,C.lagoon,o);}for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,160,24,16,7.5]])k.box(x,y+h*.5,z,w,h,d,C.lagoon,o);
  }else if(r.kind==='ruins'){
   k.box(r.x+30,y+7,r.z+131,38,14,35,C.obsidian,o);k.box(r.x+30,y+16,r.z+131,22,2,36,C.basalt,o);
   for(const s of [-1,1])k.box(r.x+30+s*18,y+3.6,r.z+179,13,7,16,C.coal,o);

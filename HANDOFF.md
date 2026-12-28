@@ -128,3 +128,6 @@ Ten distinct real open-entry rooms in both wings, stage/market/workshop/garden/c
 
 ### Zenith checkpoint 4
 After inspecting a source-pinned offline geometry comparison, moved three central points near the front and added unique physically collidable forecourt furniture across all five floors. Explicit per-floor streamed one-mesh detail, disposal on switch/exit, 68 surveyed boxes, at most 264 active triangles above unchanged static cap. Both wings, native merchants, 33 exhibits, guide and lift paths retained. Focused browser jobs now registered; actual source-pinned hosted capture audit only, never merge its separate audit branch. QA and actual device ceilings remain mandatory.
+
+### Zenith actual capture and corrective checkpoint 5
+Source-pinned software Chromium matched screenshot audit #224 succeeded (run 52232754373 / artifact 18023609297). Inspection identified inherited oversized signs and still-sparse central voids; corrected signs and built five functional landmark island activities with native models, collision-aware map legs, same local caps and actual deterministic controller paths. Requirement still open: after-only actual screenshot/landmark input rerun on exact changed head, physical-device performance and full depth/quality judgement. Audit branch NEVER MERGE.

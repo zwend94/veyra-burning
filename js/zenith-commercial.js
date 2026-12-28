@@ -1,3 +1,4 @@
+import { ZENITH_LANDMARKS } from './zenith-furnishings.js';
 import { ZENITH_PAVILIONS, PAVILION_POINTS } from './zenith-pavilions.js';
 // Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
@@ -116,6 +117,7 @@ export const COMMERCIAL_MODELS=Object.freeze([
     }[a.id],preferred=curated?.[0]||{undercurrent:'zenith-hub-maintenance-console',meridian:'zenith-game-console',exchange:'zenith-hub-maintenance-console',crown:'holo-table',grand:'zenith-hub-observatory-console'}[a.deck];
     return {id:'station-compact',at,scale:.65,rot:0,preferred,preferredAt:at,preferredScale:curated?.[1]||(a.deck==='crown'?.52:.65)};
   }),
+  ...ZENITH_LANDMARKS.map(a=>{const [x,y,z]=a.center,at=[x,y+(a.model==='relay-courier'?1.43:1.24),z];return {id:'station-compact',at,scale:.55,rot:0,preferred:a.model,preferredAt:at,preferredScale:a.scale};}),
 
 ]);
 // All eleven retail bays share one existing 810-triangle/3-draw catalog GLB.
@@ -187,7 +189,7 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7])];
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.25,d.z-3,d.label,0,5.4,.74]),...EXHIBITS.map(e=>[e.side*41.5,e.y+3.0,e.z,e.title,e.side,6,.8]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7]),...ZENITH_LANDMARKS.map(a=>[a.center[0],a.center[1]+2.45,a.center[2]+1.62,a.label,0,5,.7])];
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=64*Math.ceil(labels.length/2);const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
   labels.forEach(([x,y,z,name,side,width,height],i)=>{

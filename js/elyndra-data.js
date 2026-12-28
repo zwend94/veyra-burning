@@ -1,4 +1,5 @@
 import {flattenExtension} from './elyndra-geography.js';
+import {cleanShift} from './elyndra-shift-state.js';
 import {cleanCompact} from './elyndra-compact-state.js';
 // Elyndra's surveyed archipelago and local campaign. Pure data; no engine or global state.
 export const ELYNDRA='elyndra', EORBIT='elyndra-orbit', TOP=1100, RADIUS=4200;
@@ -52,6 +53,7 @@ export function cleanElyndra(record){
  else {delete safe.consultation;delete safe.testimony;}
  if(safe.testimony!==3||!['method','community'].includes(r.consultationChoice))delete safe.consultationChoice;
  if(Object.hasOwn(r,'compact'))safe.compact=cleanCompact(r.compact);
+ if(safe.step===7&&Object.hasOwn(r,'coastalShift'))safe.coastalShift=cleanShift(r.coastalShift);else delete safe.coastalShift;
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }

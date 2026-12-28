@@ -204,6 +204,7 @@ Cloud decks (code): 1650 (heavy, city glow from below), 3000, 4400 (thin streaks
 | Long Patience | Kindling carrier: cream and rust, patched, amber bay |
 | Iron Meridian | Dominion dreadnought over the world like a lid; the largest dark shape, violet-lit |
 | Vigil, Censure; relays one to three | Smaller Dominion forms of the same family |
+| Crown Ledger Yard and orbital panorama | Licensed public maintenance shed, dark civic spine, split industrial frames, tiered gallery hulls, restrained violet seams and warm occupied windows; original forms not wedge ships. Moving civilian transport and watch platforms establish layered depth without adding combat or waypoint clutter. |
 | Karrow Belt | Rock with three size bands, dust, mined scars, glints of ore |
 | Old Sorrow | Dead liner: broken, dark, a few failing lights, debris that drifts |
 | Spindle and far moon | Fixed landmarks for orientation and scale |
