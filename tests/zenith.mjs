@@ -34,7 +34,7 @@ assert.ok(draws<=8&&tris<=12000,JSON.stringify({draws,tris}));
 console.log(JSON.stringify({zenithLocalDraws:draws,zenithLocalTriangles:tris,colliders:authored.boxes.length}));
 buildSpace();
 const {initOrbitMarket,layout}=await import('../js/orbitmarket.js');G.handles=[];initOrbitMarket();
-const {MARKET_PATH,MARKET_X,RETAIL_BAYS,MARKET_SHOPS,COMMERCIAL_MODELS,createCommercialDressing}=await import('../js/zenith-commercial.js');
+const {MARKET_PATH,MARKET_X,RETAIL_BAYS,MARKET_SHOPS,COMMERCIAL_MODELS,commercialModelSlots,createCommercialDressing}=await import('../js/zenith-commercial.js');
 const z=caps.zenith,pl=makeDockPlace('space','zenith',z,CAPS.zenith);
 assert.ok(z.alive&&pl.pads.length>=2&&dockDecision(pl,{zone:'space'}).ok);
 // Actual stock player autopilot uses a centripetal Catmull-Rom curve.
@@ -147,8 +147,18 @@ const ids=new Set(manifest.map(a=>a.id));
 const {EXHIBITS,nearestExhibit}=await import('../js/zenith-exhibits.js');
 for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console']){const m=COMMERCIAL_MODELS.find(m=>m.preferred===id);assert.ok(m&&m.preferredAt[1]===m.at[1]&&m.preferredScale<=.6);}
 for(const pt of [V3(31,13,-17),V3(-31,13,-17),...RETAIL_BAYS.map(b=>V3(b.side*31,0,b.z)),...HUB_DESKS.map(d=>V3(...HUB_POINTS['hub-'+d.id])),V3(-34,12,-82),V3(46,0,-17),V3(125,0,215)]){
-  dresser.update(pt,true);const expected=nearestExhibit(pt)?1:COMMERCIAL_MODELS.map(m=>({m,d:pt.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
+  dresser.update(pt,true);const expected=commercialModelSlots(pt).filter(({m})=>ids.has(m.preferred)||ids.has(m.id)).length;await settle(()=>visualRoot.children.length===expected);assert.ok(visualRoot.children.length<=4&&drawBudget<=12);if(Math.abs(pt.x)>130||Math.abs(pt.x)<40||manifest.some(a=>a.id==='zenith-retail-counter'))assert.ok(visualRoot.children.length>0);
 }
+// One licensed retail asset renders every existing bay with at most three
+// draw calls. Validate actual instance transforms, lease limits and teardown.
+dresser.clear();dresser.update(V3(0,0,-17),true);
+await settle(()=>visualRoot.children.some(c=>c.name==='Zenith retail batched displays'));
+const retail=visualRoot.children.find(c=>c.name==='Zenith retail batched displays');
+assert.ok(retail.children.length>0&&retail.children.length<=3);
+for(const mesh of retail.children){assert.ok(mesh.isInstancedMesh);assert.equal(mesh.count,RETAIL_BAYS.length);}
+assert.ok(dresser.count()<=4&&drawBudget<=12);
+console.log(JSON.stringify({retailInstances:RETAIL_BAYS.length,retailDraws:retail.children.length,distinctLease:1}));
+dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console'])assert.ok(used.has(id),'native desk model not mounted '+id);
 assert.equal(EXHIBITS.length,33);
 assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,33);

@@ -214,11 +214,39 @@ const library = createAssetLibrary({ root: new URL('https://fixture.invalid/'), 
   const f = await readFile(new URL(url.pathname.slice(1), root));
   return { ok: true, json: async () => JSON.parse(f.toString()), arrayBuffer: async () => f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength) };
 } });
+// Closing scene is a fresh film, not a reused opening asset. Its initial
+// Approach must mount the detailed hull and all four leases before painting.
+const {createPreludeCueGate}=await import('../js/prelude-cue-gate.js');
+const closing=makeBridgeFilm({loadExterior:library.get});
+let closingUpdates=0;
+const closingGate=createPreludeCueGate(closing,()=>{closingUpdates++;closing.update(0,1.6);});
+const firstClosing=closingGate.cue(stinger[0]);
+assert.equal(closing.shot,undefined,'no blocky frame before staging');
+assert.equal(await firstClosing,true);
+assert.equal(closing.shot,'approach');assert.equal(closing.exteriorMounted,true);
+assert.equal(closing.escortCount,4);assert.equal(closingUpdates,1);
+closingGate.close();closing.dispose();
+// Stale waiting cue cannot render after Skip and cancellation clears timeout.
+let resolveLate;const pending=new Promise(r=>{resolveLate=r;});
+let calls=0,cleared=0,deadline;
+const stalled={ready:pending,escortReady:pending,cue(){calls++;}};
+const gate=createPreludeCueGate(stalled,()=>{},{
+  schedule(fn){deadline=fn;return 123;},cancel(){cleared++;}
+});
+const skipped=gate.cue(stinger[0]);gate.close();assert.equal(await skipped,false);
+assert.equal(calls,0);assert.equal(cleared,1);resolveLate();await Promise.resolve();
+const slow={ready:new Promise(()=>{}),escortReady:new Promise(()=>{}),cue(){calls++;}};
+const timeoutGate=createPreludeCueGate(slow,()=>{},{
+  schedule(fn){deadline=fn;return 456;},cancel(){cleared++;}
+});
+const bounded=timeoutGate.cue(stinger[0]);deadline();assert.equal(await bounded,true);
+assert.equal(calls,1,'offline uses authored fallback after bounded wait');timeoutGate.close();
 const loaded = makeBridgeFilm({ loadExterior: library.get });
 loaded.cue(bridge[0]); // start the shot before the shared catalog has answered
 assert.equal(await loaded.ready, true);
 assert.equal(loaded.exteriorMounted, false, 'never swap the asset mid-shot');
 assert.equal(await loaded.interiorReady,true);
+assert.deepEqual(await loaded.escortReady,[true,true,true,true],'existing four escort leases load before next exterior cut');
 assert.equal(loaded.interiorMounted,false);
 loaded.cue(bridge.find(p=>p.shot==='wide')); loaded.update(2,1.6);
 assert.ok(loaded.interiorMounted);
@@ -230,7 +258,7 @@ assert.equal(loaded.scene.getObjectByName('dispatch-evidence').visible,false);
 const cbox = new THREE.Box3().setFromObject(loaded.scene.getObjectByName('catalog-returns'));
 assert.ok(cbox.getCenter(V3()).project(loaded.camera).x < .9);
 
-loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true);
+loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true); assert.equal(loaded.escortCount,4,'all actual catalog escorts mount at an authored cut');
 loaded.update(4, .48, true);
 assert.equal(loaded.scene.getObjectByName('measured-horizon-fallback').visible, false);
 assert.ok(loaded.scene.getObjectByName('measured-horizon-catalog'));
@@ -290,7 +318,8 @@ const partial=makeBridgeFilm({loadExterior:async id=>{
   return {...l,release(){if(!released){released=true;leases--;l.release();}}};
 }});
 assert.equal(await partial.ready,true); assert.equal(await partial.interiorReady,false);
-assert.equal(leases,1,'failed atomic interior releases every successfully acquired sibling');
+assert.deepEqual(await partial.escortReady,[true,true,true,true]);
+assert.equal(leases,5,'failed atomic interior releases every sibling; only one hull and four independently valid escort leases remain');
 partial.cue(bridge.find(p=>p.shot==='wide'));
 assert.equal(partial.interiorMounted,false);
 partial.dispose(); assert.equal(leases,0,'exterior also released on skip');

@@ -1,3 +1,18 @@
+# Current QA snapshot — 2026-12-27 19:27 CST
+## 7:35 PM CST checkpoint — late owner corrections
+- Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.
+- #146 exact corrected Chromium style check [52202460723](https://github.com/zwend94/veyra-burning/actions/runs/52202460723) passed at 390×844, 320×568, 844×390, 568×320; landing label 59px instead of 90px, full title/distance readable, enemy/desktop/foot styles unchanged. Required 52202174340 remains pending. #147 stacked closing deterministic pass, rendered evidence pending.
+- Zenith source [#149](https://github.com/zwend94/veyra-burning/pull/149) `f7837bdba3d0377434a1bcb919b2a6b5d770d496`: batched exterior/dock ribs, panoramic details, atrium floor/ceiling inlay and signage, five material identities, eleven existing retail GLB copies in three draws and a single lease. Local `node tests/zenith.mjs` passed: 7 draws unchanged, 7,198→10,682 triangles (<12,000), 359 unchanged collision boxes, five decks and eight lifts, 99/99 actual lease releases; existing 26 civilians retained. [Exact before/after and strict budget](https://github.com/zwend94/veyra-burning/actions/runs/52203075907) running. Not merged/deployed. Remaining richer animated civilian behaviors, full real-device gameplay, greater visual fidelity and screenshot review.
+- Owner requested a separate bounded opening sprint beginning at 7:40 CST, source PR immediately then 10 min implementation + 5 verification/integration/deployment; consolidate #145/#146/#147 and applicable Act I, temporary ground stillblade/Hush loss and intended rediscovery, old saves/skip/retry. Preserve #149 separate; no unverified merge. Sync Site after every verified release; existing eight-hour sync retained and CI event instructions updated.
+
+
+7:36 PM correction: #149 source `f86b21445713f821b9a761f1b693c34831566b21`. First desktop and phone candidate fixtures demonstrated an actual visibility bug: central aisle is 40m from the retail counters, so the 38m lease radius excluded the batch. Fixed by reserving one of the four existing slots for a grouped retail lease on the actual Exchange floor within 65m of a bay. Verified local `node tests/zenith.mjs` pass, actual central aisle model group 11 instances / 3 draws, 101/101 releases; static 7 draws / 10682 triangles and 359 colliders unchanged. Initial phone strict budget passed, desktop pending; exact corrected hosted comparison and both budgets [52203415155](https://github.com/zwend94/veyra-burning/actions/runs/52203415155) queued. Earlier failed browser evidence retained.
+
+
+[Exact source commits, checks and unresolved gates](docs/DUET_TAKEOVER_2026-12-27.md). [Measured architecture evidence](docs/ARCHITECTURAL_ASSESSMENT_2026-12-27.md). Main production hash smoke and Sentry event verified; #140 mandatory check still running at last observation. SwiftShader FPS diagnostic only; gameplay/resource gates unchanged. Below retains earlier historical evidence.
+
+---
+
 # QA — current evidence and release gates
 
 Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) preserves prior reports, failed attempts, commands, exact SHAs and thresholds. [Handoff](HANDOFF.md) describes current branch status; [workflow](AGENT_WORKFLOW.md#testing-tiers) defines tests. Documentation-only changes do not constitute gameplay testing.
