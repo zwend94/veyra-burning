@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Run the existing complete Tier 3 suite
+        description: Run full deterministic acceptance and separate hosted browser evidence
         type: boolean
         default: false
       software_diagnostics:
@@ -28,6 +28,9 @@ jobs:
     name: Integration validation
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      browser: ${{ steps.plan.outputs.browser }}
     permissions:
       contents: read
       actions: read
@@ -100,25 +103,12 @@ jobs:
           mkdir -p ci-results
           cp tests/shots/summary.json ci-results/tier1.json
           git diff --exit-code -- tests/baseline.json
-      - name: Install pinned browser test dependency
-        if: steps.plan.outputs.mode == 'release' || steps.plan.outputs.browser != ''
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Selected software browser checks
-        if: steps.plan.outputs.mode == 'runtime' && steps.plan.outputs.browser != ''
-        env:
-          BROWSER_JOBS: ${{ steps.plan.outputs.browser }}
-        run: |
-          # Names originate in the checked-in selector, not an event payload.
-          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
-          mkdir -p ci-results
-          cp tests/shots/summary.json ci-results/tier2.json
-          git diff --exit-code -- tests/baseline.json
       - name: Consolidated release checks
         if: steps.plan.outputs.mode == 'release'
         run: |
-          node tests/suite.cjs --tier=3 --software-release --json
+          node tests/suite.cjs --tier=1 node- --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier1.json
           git diff --exit-code -- tests/baseline.json
       - name: Upload actual verdicts and failed-attempt diagnostics
         if: always()
@@ -134,7 +124,57 @@ jobs:
           retention-days: 7
       - name: Verification limits
         if: always()
-        run: echo 'Hosted Chromium uses software WebGL. Real-device, physical GPU and human acceptance are separate.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Required deterministic validation; hosted browser diagnostics are a separate advisory check.' >> "$GITHUB_STEP_SUMMARY"
+
+  hosted_browser:
+    name: Hosted software browser evidence (advisory)
+    needs: verify
+    if: needs.verify.result == 'success' && (needs.verify.outputs.mode == 'release' || needs.verify.outputs.browser != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Selected software browser checks
+        if: needs.verify.outputs.mode == 'runtime' && needs.verify.outputs.browser != ''
+        env:
+          BROWSER_JOBS: ${{ needs.verify.outputs.browser }}
+        run: |
+          # Names originate in the checked-in selector, not an event payload.
+          node tests/suite.cjs --tier=2 $BROWSER_JOBS --json
+          mkdir -p ci-results
+          cp tests/shots/summary.json ci-results/tier2.json
+          git diff --exit-code -- tests/baseline.json
+      - name: Consolidated hosted browser evidence
+        if: needs.verify.outputs.mode == 'release'
+        run: |
+          node tests/suite.cjs --tier=3 --software-release --software-browser-only --json
+          git diff --exit-code -- tests/baseline.json
+      - name: Upload hosted browser evidence including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hosted-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/summary.json
+            tests/shots/suite.json
+            tests/shots/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verification limits
+        if: always()
+        run: echo 'Advisory software WebGL evidence; real defects still require correction. No hardware acceptance implied.' >> "$GITHUB_STEP_SUMMARY"
 
   software_diagnostics:
     name: Software rendering diagnostics (not a required merge check)
