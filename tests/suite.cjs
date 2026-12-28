@@ -40,7 +40,7 @@ LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);
 for (const id of ['habes-landmarks','chandra-hearing']) {
   LIST.push([id+'-desktop',id+'.cjs'], [id+'-touch',id+'.cjs','touch']);
 }
-LIST.push(['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
+LIST.push(['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300'],['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
 LIST.push(['metro', 'metro.cjs'], ['node-metro', 'metro.mjs'],['node-halden-sanctuary','halden-sanctuary.mjs'],['halden-sanctuary-desktop','halden-sanctuary.cjs','desktop'],['halden-sanctuary-phone','halden-sanctuary.cjs','phone']);
