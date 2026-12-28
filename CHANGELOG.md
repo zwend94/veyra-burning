@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the opening landing hands you the stillblade and the Hush
+
+- On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.
+- Push and Pull are on the touch screen without opening More, a short on-screen lesson names Swap, Push and Pull, and a Pull with no one in reach still shows an answer. Nothing carries into the campaign; no save format change.
+
 ## Unreleased: metropolis kit in the Dominion Quarter
 
 - Tram platform pavilions, sidewalk amenity islands, civic arcades and corner shelters, with their own 18,000-triangle model allowance. No save format change.

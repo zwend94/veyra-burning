@@ -800,3 +800,10 @@ body.touch.a11y-largeText .talk .say { font-size:17px; line-height:1.4; }
 body.a11y-solidSubtitles :is(.radio.subtitle,.film-card) { background:#070b12; color:#f4f6fb; border:1px solid #78889e; }
 body.a11y-reduceUiMotion :is(.banner,.bar.focus.ready .trk,#tl-thr,.tb) { animation:none !important; }
 body.a11y-reduceUiMotion .toast { transition-duration:.01s !important; }
+
+/* The opening lends the stillblade and Hush: Push and Pull stay in reach without More,
+   and the lesson that names them reads one line each. */
+body.touch.memory-kit[data-mode="foot"][data-secondary="closed"] .tb[data-act="push"],
+body.touch.memory-kit[data-mode="foot"][data-secondary="closed"] .tb[data-act="pull"] { display: block; }
+.tip[data-id="memory-kit"] .hint span { flex-basis: 100%; }
+body.touch #hud .tip[data-id="memory-kit"] .hint { font-size: 13px; }
