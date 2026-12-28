@@ -5,7 +5,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const { G, V3 } = await import('../js/core.js'), R = await import('../js/rpg.js'), Rel = await import('../js/relations.js'), { priceHooks } = await import('../js/commerce.js');
 const M = await import('../js/open-muster.js'), O = await import('../js/open-road.js');
 
-let menu, radio = [], handles = [];
+let menu, radio = [], handles = [], lastSaved=null;
 const troop = (look, p) => { const e = { type: look, pos: p, alive: true, removed: false, hull: 65, hullMax: 65, faction: 'dominion' }; e.hit = d => { e.hull -= d; if (e.hull <= 0) e.alive = false; }; return e; };
 const bag = () => { const mine = []; return {
   interact: q => { const h = { ...q, remove() { const i = handles.indexOf(h); if (i >= 0) handles.splice(i, 1); } }; handles.push(h); mine.push(h); return h; },
@@ -22,8 +22,8 @@ const place = { id: 'writ', zone: 'space', x: -1100, y: -150, z: 1800, mouth: V3
 let docked = null, at = V3();
 const fresh = (road, o = {}, flags = {}) => {
   G.flags = { road, ...flags }; G.rpg = null; G.rel = null; G.joined = true; G.story = 2; G.credits = 2000; G.mods = []; G.zone = 'city'; G.mode = 'foot'; G.quality = 1; G.safe = false; G.prologueActive = false;
-  G.ents = []; G.places = []; handles = []; radio = []; menu = null; H.kind = null; docked = null; G.player = { alive: true, pos: V3(), body: { p: V3(), v: V3() } };
-  G.api = { place: id => (id === 'cinder' ? { spots: { bar: V3(400, 140, -1400) } } : id === 'writ' ? place : null), radio: (w, t) => { assert.ok(t, w); radio.push(w); }, save() {}, onFoot: () => G.mode === 'foot', vehicle: () => (G.mode === 'fly' ? 'kestrel' : null), playerPos: () => at, dockedAt: () => docked, npcPos: () => null };
+  G.ents = []; G.places = []; handles = []; radio = []; menu = null; H.kind = null; docked = null; lastSaved=null; G.player = { alive: true, pos: V3(), body: { p: V3(), v: V3() } };
+  G.api = { place: id => (id === 'cinder' ? { spots: { bar: V3(400, 140, -1400) } } : id === 'writ' ? place : null), radio: (w, t) => { assert.ok(t, w); radio.push(w); }, save() {lastSaved={taken:M.read().taken,align:R.rpgState().align,credits:G.credits};}, onFoot: () => G.mode === 'foot', vehicle: () => (G.mode === 'fly' ? 'kestrel' : null), playerPos: () => at, dockedAt: () => docked, npcPos: () => null };
   Object.assign(G, o);
 };
 const pick = re => { const o = menu.find(q => re.test(q.t)); assert.ok(o, `option ${re} in ${menu.map(q => q.t)}`); assert.ok(!o.off, `${o.t} is available`); menu = null; o.f(); };
@@ -94,17 +94,21 @@ const rest = ({ job, s, who }, { ending, talk }) => {
   if (who.includes('hadda')) { handles.find(h => /water lock/.test(h.label)).f(); assert.ok(G.player.pos.lengthSq() > 0); }
   const o = b.d.officer; at = o.pos.clone(); assert.ok(!b.tick(.2));
   assert.ok(menu, 'she talks first'); o.hit(999, G.player); assert.ok(o.alive && o.hull === 260, 'not a target while talking');
+  const priorAlign=R.rpgState().align;
   if (talk) pick(/stand down/); else { pick(/Draw/); for (let i = 0; i < 20 && !M.read().taken; i++) o.hit(60, G.player); }
-  assert.ok(M.read().taken); assert.ok(o.alive && o.hull > 0 && o.faction === 'civil', 'beaten, not killed'); assert.ok(b.d.all.every(e => e.faction === 'civil'));
+  assert.ok(M.read().taken); assert.equal(lastSaved?.taken,true,'taken saved immediately');
+  assert.equal(lastSaved?.align,talk?Math.min(100,priorAlign+4):priorAlign,'the peaceful earned choice is in the same saved checkpoint');
+  assert.ok(o.alive && o.hull > 0 && o.faction === 'civil', 'beaten, not killed'); assert.ok(b.d.all.every(e => e.faction === 'civil'));
   let n = 0; while (!b.tick(.2)) assert.ok(++n < 40); b.end();
   const d = s[2]; d.start(); at = V3(0, 0, 0); d.tick(.2); handles.find(h => /Decide/.test(h.label)).f(); pick(/Not yet/); assert.ok(!d.tick(.2)); handles.find(h => /Decide/.test(h.label)).f(); pick(ending); assert.ok(d.tick(.2)); d.end();
   // dropped between the choice and the farewell: the choice is kept and paid once
   const again = H.makeJob('road_bridge').steps(); for (const i of [0, 1, 2]) { again[i].start(); assert.ok(again[i].tick(.1)); }
   const f = s[3]; f.start(); let k = 0; while (!f.tick(.5)) assert.ok(++k < 10);
-  job.win(); job.win(); assert.ok(!M.open()); assert.equal(arc.services('ngozi', false).length, 0);
+  const finalLedger=()=>JSON.stringify([G.credits,G.mods,R.rpgState().align,R.rpgState().standing,G.flags.road]);
+  job.win(); const earned=finalLedger();job.win(); assert.equal(finalLedger(),earned,'repeated win callback cannot pay or alter alignment/standing twice'); assert.ok(!M.open()); assert.equal(arc.services('ngozi', false).length, 0);
   return M.read().end;
 };
-const price = place => priceHooks.reduce((f, h) => f * (h({ id: 'x', place }) || 1), 1);
+const price = (place,world='veyra') => priceHooks.reduce((f, h) => f * (h({ id: 'x', place, world }) || 1), 1);
 const cases = [
   { road: { ...done('fee'), end: 'well' }, ask: { varro: /first claim/, hale: /gladly/, hadda: /gladly/ }, planRe: /Tell her/, ending: /Long Patience/, talk: true, end: 'tow', cheap: 'patience' },
   { road: { ...done('papers'), end: 'split' }, ask: { varro: /first claim/, hale: /ever saw/, hadda: /ten seals/ }, planRe: /nobody/, ending: /holds/, talk: false, end: 'holds', cheap: 'keelside' },
@@ -112,7 +116,7 @@ const cases = [
 ];
 for (const c of cases) {
   const q = chain(c); const before = Rel.value('tamsin');
-  const base = price(c.cheap); assert.equal(rest(q, c), c.end); assert.ok(price(c.cheap) < base, `${c.end} moves a price`);
+  const base=price(c.cheap),offworld=['kharuun','elyndra','chandra','habes'].map(w=>price(c.cheap,w)); assert.equal(rest(q,c),c.end); assert.ok(price(c.cheap)<base,`${c.end} moves a Veyra price`);assert.deepEqual(['kharuun','elyndra','chandra','habes'].map(w=>price(c.cheap,w)),offworld,'Writ regional term does not affect offworld merchant IDs');
   assert.ok(G.mods.includes('deflector')); assert.ok(arc.greet('varro')); assert.ok(arc.talk('glass').length);
   assert.equal(M.wanted()?.key ?? null, c.end === 'trade' ? null : c.end);
   // a save round trip is all there is to it

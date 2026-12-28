@@ -90,7 +90,7 @@ export const BRINGS = { varro: 'a wing of finches', hale: 'her guns switched off
 // ---------------------------------------------------------------- what stays
 priceHooks.push(m => {
   const end = read().end;
-  if (!end || !m) return 1;
+  if (!end || m?.world!=='veyra') return 1;
   if (end === 'tow') return m.place === 'patience' ? .88 : 1;
   if (end === 'holds') return ['keelside', 'sump', 'glass'].includes(m.place) ? .9 : 1;
   return m.place === 'court' || m.place === 'cinder' ? .93 : 1;
@@ -395,8 +395,10 @@ export function createOpenMuster(H) {
     const d = s.d; if (d.won) return; d.won = 1; write().taken = 1;
     // hands up: nobody on this deck is anyone's target again
     for (const e of d.all) { e.faction = 'civil'; e.calm = 1e9; e.alert = false; e.angry = e.missionAngry = false; }
-    audio.sfx('win'); G.api.save();
+    audio.sfx('win');
     if (talked) toast(R.lean(4, 'mercy') || 'Captain Orrin stands down', 'good');
+    // This earned alignment and the chapter checkpoint belong in one save.
+    G.api.save();
     G.api.radio('Captain Orrin', talked ? 'Very well. Note that I was asked politely. I will want that noted.' : 'Enough. I yield the deck. That is the phrase. I looked it up once, to be ready.');
     mateSays({ tamsin: 'Look at that. Nobody died in the good chair.', deke: 'Ha! Did you see that? I saw that.', ilse: 'Good. Let her sit down.' });
   }
