@@ -1,0 +1,33 @@
+name: Exact combined opening and closing film verification
+on:
+  push:
+    branches: [audit/valech-prologue-199]
+concurrency:
+  group: valech-prologue-199
+  cancel-in-progress: true
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: git diff --exit-code 6508d42e7af79fd7d6565ec5a70675689eab9949 -- js assets css index.html tests
+      - run: npm install --no-save playwright@1.55.1 && ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual combined mounted portrait and historical battle controls
+        run: |
+          node tests/opening-visual.cjs ${{ matrix.device }}
+          node tests/closing-visual.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: combined-opening-${{ matrix.device }}
+          path: tests/shots/*.png
