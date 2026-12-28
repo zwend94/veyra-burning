@@ -26,7 +26,7 @@ import { updateWildlife } from './wildlife.js';
 import { initLiberation, updateLiberation, postMarkers, postList, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
-import { buildFootings, initFootLifts, updateFootings, footAir } from './footings.js';
+import { buildFootings, initFootLifts, updateFootings, footAir, suspendFootGolf } from './footings.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
@@ -295,7 +295,7 @@ function setZone(z) {
   const changed = G.zone !== z;
   if (changed) campaignFilm.cancel();
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); publicExhibition?.suspend(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
@@ -656,6 +656,10 @@ function openMap() {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
     ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: m.spot ? lay({y:at.y}) : lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
+  }
+  if(G.zone==='city' && place('footings')?.spots.braxtonGolf){
+    const p=place('footings').spots.braxtonGolf;
+    ps.push({id:'braxton-golf',name:"Braxton's Mini Golf",x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Nine holes on the Footings square. Talk to Braxton to play.'});
   }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})),...metroMap(y=>lay({y})));
