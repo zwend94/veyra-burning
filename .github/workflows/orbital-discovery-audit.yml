@@ -1,0 +1,29 @@
+name: Orbital discovery actual gameplay
+on:
+  push:
+    branches: [audit/orbital-discovery-depth]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/orbital-expansion.mjs && node tests/saves.mjs
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/orbital-discovery-depth.cjs "${{ matrix.view }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbital-discovery-${{ matrix.view }}
+          path: tests/shots/*.png
+          if-no-files-found: ignore
