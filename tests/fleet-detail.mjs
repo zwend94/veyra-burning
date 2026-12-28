@@ -2,6 +2,7 @@
 // hull, leaves docking, flight and combat targets clear, stays in budget and
 // releases what it takes. Real GLBs, real procedural hulls; no rendering.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
@@ -9,7 +10,7 @@ const noop=()=>{};
 const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
-const {THREE,V3}=await import('../js/core.js');
+const {THREE,V3,Kit}=await import('../js/core.js');
 const {buildCapital}=await import('../js/capitals.js');
 const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');
 const {HULLS,PAINT,hullFor}=await import('../js/fleet-detail-data.js');
@@ -29,9 +30,38 @@ for(const id of new Set(Object.values(HULLS).flatMap(h=>h.rows.map(r=>r[0])))){
 const scenes=new Map([...kit].map(([id,l])=>[id,l.scene]));
 const bounds=id=>new THREE.Box3(new THREE.Vector3(...manifest.find(a=>a.id===id).boundsM[0]),new THREE.Vector3(...manifest.find(a=>a.id===id).boundsM[1]));
 const normal={'+x':[1,0,0],'-x':[-1,0,0],'+y':[0,1,0],'-y':[0,-1,0],'+z':[0,0,1],'-z':[0,0,-1]};
-const models={dreadnought:buildCapital('dreadnought'),frigate:buildCapital('frigate'),carrier:buildCapital('carrier'),
-  corvette:buildCapital('ownedSentinel'),zenith:buildZenith()};
+// Inspect the exact authored mesh in Kit.build immediately before the
+// production Ship.group packing step (the existing global tint jitter means
+// independent builds intentionally differ). Compare complete expanded bytes,
+// triangle order, original triangle totals, collision radius and storage.
+const originalBuild=Kit.prototype.build;
+function complete(g) {
+ const hash=createHash('sha256'),ix=g.index?.array,count=ix?.length||g.attributes.position.count;
+ let bytes=g.index?.array.byteLength||0;
+ for(const [name,a] of Object.entries(g.attributes)){hash.update(name);const N=a.itemSize;bytes+=a.array.byteLength;
+  if(!ix){hash.update(Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength));continue;}
+  const expanded=new a.array.constructor(count*N);
+  for(let i=0;i<count;i++)expanded.set(a.array.subarray(ix[i]*N,(ix[i]+1)*N),i*N);
+  hash.update(Buffer.from(expanded.buffer));
+ }
+ return {hash:hash.digest('hex'),bytes,tri:count/3};
+}
+const authored={dreadnought:[86376,812.5006523074701],frigate:[15380,190.87430418995638],carrier:[86936,377.9695849017573],station:[81500,285.5770103895487],relay:[7496,36.675400542610234],wreck:[29888,248.81128361547297],tender:[33700,199.87496091306684],lighter:[29468,125.6950675245453],ownedSentinel:[30652,138.37449186898573],ownedWayfarer:[32812,140.5801770800574],ownedBastion:[33172,132.8993980422786]};
+let sourceBytes=0,packedBytes=0;
+function verifiedCapital(type) {
+ const before=new WeakMap();let b;
+ Kit.prototype.build=function(...args){const g=originalBuild.apply(this,args);g.traverse(m=>{if(m.geometry)before.set(m.geometry,complete(m.geometry));});return g;};
+ try{b=buildCapital(type);}finally{Kit.prototype.build=originalBuild;}
+ let src=0,packed=0,tris=0;
+ for(const group of [b.fore,b.aft,b.spin])group?.traverse(m=>{const g=m.geometry;if(!g)return;const original=before.get(g),actual=complete(g);assert.ok(original,type+' actual source captured');assert.equal(actual.hash,original.hash,type+' complete vertex bytes and order invariant');assert.equal(actual.tri,original.tri);src+=original.bytes;packed+=actual.bytes;tris+=actual.tri;});
+ assert.equal(tris,authored[type][0],type+' original triangle total');assert.equal(b.r,authored[type][1],type+' original collision radius');if(['dreadnought','carrier','wreck'].includes(type))assert.ok(packed<src,type+' actual compact storage');else assert.equal(packed,src,type+' repeated class keeps exact array-sharing format');sourceBytes+=src;packedBytes+=packed;return b;
+}
+const models={dreadnought:verifiedCapital('dreadnought'),frigate:verifiedCapital('frigate'),carrier:verifiedCapital('carrier'),
+  corvette:verifiedCapital('ownedSentinel'),zenith:buildZenith()};
 assert.deepEqual(Object.keys(models).sort(),Object.keys(HULLS).sort());
+for(const type of ['station','relay','wreck','tender','lighter','ownedWayfarer','ownedBastion'])verifiedCapital(type);
+console.log('all original capital hulls exact immutable compact buffers',JSON.stringify({sourceBytes,packedBytes,saved:sourceBytes-packedBytes}));
+
 
 for(const [type,hull] of Object.entries(HULLS)){
   const m=models[type],body=new THREE.Group();body.add(m.fore,m.aft);body.updateMatrixWorld(true);
