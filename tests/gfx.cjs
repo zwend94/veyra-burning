@@ -10,6 +10,7 @@ const S = [ // name, place, time of day (0 noon, .25 dusk, .5 midnight, .75 dawn
   ['keelside', 'keelside', .15, [90, 70, 150], [-10, 0, 0]], ['keelside-deck', 'keelside', .45, [34, 4, 3], [-30, 3.5, -4]],
   ['skyline-dusk', 'halden', .24, [420, 260, 700], [-900, 60, -900], 'fly'], ['skyline-noon', 'halden', .0, [600, 420, 400], [-900, 0, -900], 'fly'], ['skyline-night', 'halden', .5, [420, 200, 700], [-900, 40, -900], 'fly'],
   ['sunset', 'halden', .232, [300, 330, 500], [2000, 330, 1290], 'fly'], ['rain-flight', 'glass', .3, [420, 200, 700], [-900, 40, -900], 'fly', 1],
+  ['ashwater-day', 'ashwater', .08, [46, 9, 52], [0, 5, 0]],
   ['hangar', 'patience', .4, [18, 6, 20], [-10, 3, -40]], ['orbit', 'cinder', .4, [520, 160, 700], [0, 0, 0], 'fly'], ['meridian', 'meridian', .4, [500, 260, 900], [0, 0, 0], 'fly']];
 (async () => {
   const want = S.filter(([name], i) => !(part && i % part[2] !== part[1] - 1) && !(only && !name.includes(only))).map(s => s[0]); // the suite checks every one of these comes back

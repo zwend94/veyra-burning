@@ -33,6 +33,7 @@ void main(){
       float br=(1.5+min(length(u-vUv)*22.,7.))*(1.+1.6*(1.-pud))/uRes.y*3.; vec3 rs=vec3(0.); for(int k=0;k<6;k++){ float an=float(k)*1.0472+.4; vec2 o=vec2(cos(an)*.6,sin(an)*2.4)*br*(k<3?1.:.45); rs+=min(texture2D(tDiffuse,u+o).rgb,vec3(1.6)); } rs/=6.; rs/=1.+.55*max(0.,dot(rs,vec3(.2126,.7152,.0722))-.35);
       vec3 rc=mix(uFogCol*.55,rs,hit*e.x*e.y); float k=uWet*flatUp*mix(.2,.85,pud)*clamp(fr*1.3+.06,0.,.65)*smoothstep(170.,90.,d); c*=1.-.3*uWet*flatUp*mix(.4,1.,pud); c=mix(c,rc,k); } }
 #endif
+  if(!sky){ float far=smoothstep(260.,2400.,d); float Lf=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,mix(vec3(Lf),c,.72)*mix(vec3(1.),uFogCol/max(dot(uFogCol,vec3(.3333)),.05),.32),far*(1.-.5*uNight)*.55); } // distance separation: far layers lose colour and lean toward the air
   vec3 V=normalize(mat3(uCamW)*(uInvP*vec4(vUv*2.-1.,1.,1.)).xyz); float s=max(0.,dot(V,uSunW));
   if(!sky&&uHaze>0.){ vec3 W=(uCamW*vec4(P,1.)).xyz; float h=exp(-max(0.,(W.y+uCamW[3].y)*.5+60.)/420.); float a=(1.-exp(-d*.00042*h))*uHaze; c=mix(c,uFogCol*(1.-.35*uNight)+uSunCol*(pow(s,5.)*.75+pow(s,40.)*.6),a*.62); }
 #if SHAFT_TAPS > 0

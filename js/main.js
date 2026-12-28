@@ -1,6 +1,7 @@
+import { addSurfaceDetail, setDetailLevel, lightingEnvironment, LIGHTING_PROFILES } from './surface-detail.js';
 import {createPublicExhibition} from './public-exhibitions.js';
 // Boot, places, engine services, HUD feed, main loop.
-import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
+import { THREE, G, mats, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { gameplayMetrics } from './gameplay-metrics.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
 import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
@@ -129,13 +130,12 @@ G.sceneRoot = scene; G.sceneAdd = o => scene.add(o);
 const lights = { sun: new THREE.DirectionalLight(0xffffff, 3), hemi: new THREE.HemisphereLight(0xffffff, 0x553322, 1), dir: V3(0, 1, 0) }; scene.add(lights.sun, lights.sun.target, lights.hemi);
 { const s = lights.sun; s.castShadow = true; s.shadow.mapSize.set(2048, 2048); const c = s.shadow.camera; c.left = c.bottom = -75; c.right = c.top = 75; c.near = 10; c.far = 420; s.shadow.bias = -.0006; s.shadow.normalBias = .06; }
 const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 30, 1.6); scene.add(l); return l; });
-{ // soft studio environment so metals have something to reflect
-  const e = new THREE.Scene(), g = new THREE.SphereGeometry(10, 24, 16), n = g.attributes.position.count, col = new Float32Array(n * 3), A = new THREE.Color(0x33586e), B = new THREE.Color(0xffa066), D = new THREE.Color(0x2a1712), t = new THREE.Color();
-  for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
+{ // shared studio environment so metals have something to reflect (profiles in surface-detail.js)
+  scene.environment = lightingEnvironment(renderer, 'veyra'); scene.environmentIntensity = LIGHTING_PROFILES.veyra.intensity; addSurfaceDetail(mats.lit, 'general'); addSurfaceDetail(mats.hull, 'industrial');
 }
 let composer, cine, scale = 1, frameBudget = newFrameBudget();
 function makeComposer() {
+  setDetailLevel(G.quality);
   if (composer) {
     for (const pass of composer.passes) pass.dispose();
     composer.dispose();

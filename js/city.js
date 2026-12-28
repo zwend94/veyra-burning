@@ -1,4 +1,5 @@
 // Veyra: endless streamed city, sky, day cycle and air traffic.
+import { addSurfaceDetail } from './surface-detail.js';
 import { THREE, G, V3, Kit, rng, hash2, clamp, lerp, smooth, C, mats, textTexture } from './core.js';
 import { roots, addProvider } from './world.js';
 import { trafficGeos } from './ships.js';
@@ -58,6 +59,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
 }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;');
 };
+addSurfaceDetail(bmat, 'residential'); // shared surface pass, js/surface-detail.js
 const glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
 const unit = {
