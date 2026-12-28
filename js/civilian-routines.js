@@ -41,7 +41,9 @@ const CANOPY_PROFILES = {
   errands:{test:/./,work:['glasshouse','garden'],rest:['garden','track'],say:'The terraces have their own pace. I take the long way around the water whenever I can.'},
 };
 const DISTRICT_ROUNDS={
-  halden:{stops:HALDEN,profiles:PROFILES},
+  // Halden's crowded, rebuilt street intersections need an additional crossing
+  // buffer. Glass and Canopy retain their already verified wider/plaza lanes.
+  halden:{stops:HALDEN,profiles:PROFILES,crossingClearance:.64},
   glass:{stops:GLASS,profiles:GLASS_PROFILES},
   canopy:{stops:CANOPY,profiles:CANOPY_PROFILES},
 };
@@ -81,7 +83,7 @@ export function routinePlan(pl, makeLinks) {
     const near = candidates.sort((a,b) => a[1] - b[1] || a[0] - b[0]).slice(0, 7);
     if (near.length) stops[key] = { label, targets: near.map(([target]) => ({ target, next: routesTo(pl,links,target) })) };
   }
-  const plan = { stops, links, nodes: pl.nodes, profiles:content.profiles,district:pl.id };
+  const plan = { stops, links, nodes: pl.nodes, profiles:content.profiles,district:pl.id,crossingClearance:content.crossingClearance||0 };
   plans.set(pl, plan);
   return plan;
 }
@@ -132,13 +134,21 @@ export function prepareCrowdSpacing(plan, folk) {
 export function spacedStep(plan, folk, person, dx,dz,D,step) {
   const grid=plan?.spacing; if(!grid||!step||D<.001)return step;
   const ux=dx/D,uz=dz/D,ix=Math.floor(person.x),iz=Math.floor(person.z);
-  let allowed=step;
+  let allowed=step;const clearance=plan.crossingClearance||0;
   for(let x=ix-2;x<=ix+2;x++)for(let z=iz-2;z<=iz+2;z++){
     for(let i=grid.head[hashCell(x,z)];i>=0;i=grid.next[i]){
       if(grid.x[i]!==x||grid.z[i]!==z)continue;
       const q=folk[i];if(q===person||q.in||q.down||Math.abs(q.y-person.y)>1)continue;
       const rx=q.x-person.x,rz=q.z-person.z,ahead=rx*ux+rz*uz;
-      if(ahead<=0||ahead>1.5||Math.abs(rz*ux-rx*uz)>.60)continue;
+      if(ahead<=0||ahead>1.5)continue;
+      const side=Math.abs(rz*ux-rx*uz);
+      // Even opposing lanes meet at intersections. The existing following-gap
+      // rule ignores a crossing traveller, so a scheduled walker can enter
+      // their body before either reaches the next node. Clip the actual swept
+      // movement segment to a small personal-space disc for every traveller.
+      // Moving away (ahead<=0) remains free; no sideways wall penetration.
+      if(side<clearance)allowed=Math.min(allowed,Math.max(0,ahead-Math.sqrt(clearance*clearance-side*side)));
+      if(side>.60)continue;
       const tgt=plan.nodes[q.to];
       // Same-way walkers and people already dwelling make a queue; let
       // opposite/cross traffic use their own side rather than deadlock.
