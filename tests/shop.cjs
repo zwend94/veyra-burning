@@ -37,6 +37,35 @@ require('./lib.cjs').run(async p => {
   p.ok(/Croy/.test(await sheet()), `its counter opens: ${await sheet()}`); await shot('buy');
   const halden = await stockRows();
 
+  // Actual catalogue search, editing and focus without changing a live quote.
+  // The same read-only regression runs with the existing normal trade route.
+  const searchOnly=process.argv.includes('--search-only'), search='[data-k="shop-search"]';
+  const rows=()=>p.evaluate(()=>[...document.querySelectorAll('.sheeted .body [data-k^="row-"]')].map(e=>e.dataset.k));
+  const quote=()=>p.evaluate(()=>({total:document.querySelector('.shop .total')?.textContent,qty:document.querySelector('.shop .qty b')?.textContent,selected:document.querySelector('.shop .body [data-k^="row-"][aria-pressed="true"]')?.dataset.k}));
+  const edit=async text=>{await press(search);await p.keyboard.press('Control+a');await p.keyboard.type(text);await wait(100);};
+  await key('row-medkit');await key('more');
+  const original=await quote(), beforeSearch=await state();
+  p.ok(original.qty==='2'&&original.selected==='row-medkit','selected exact quantity two before search');
+  await edit('MED consumable');
+  p.ok((await rows()).join(',')==='row-medkit'&&JSON.stringify(await quote())===JSON.stringify(original),'multi-word case-insensitive category search retains selection, quantity and price');
+  // Native editable key handling must not turn Q/E into tabs or Space into a
+  // purchase. A hidden selection cannot display any transaction action.
+  await edit('qe space');
+  p.ok((await p.locator(search).inputValue())==='qe space'&&await p.locator('[data-k="tab-buy"]').getAttribute('aria-pressed')==='true'&&!await p.$('[data-k="do-buy"]')&&(await rows()).length===0,'ordinary typing, no-result and no accidental purchase');
+  p.ok(JSON.stringify(await state())===JSON.stringify(beforeSearch),'search changes no currency, items or ship locker');
+  await shot('search-none');
+  await key('shop-clear');
+  p.ok(JSON.stringify(await quote())===JSON.stringify(original)&&JSON.stringify(await stockRows())===JSON.stringify(halden),'clear restores exact quote, selection, quantity and catalogue order');
+  await edit('medkit');await shot('search-match');
+  if(searchOnly){
+    await key('do-buy');const a=await state();p.ok(a.medkit===beforeSearch.medkit+2&&a.cr<beforeSearch.cr,'filtered purchase buys selected two only');
+    await key('tab-sell');await edit('MEDKIT');await key('row-medkit');await key('do-sell');const b=await state();p.ok(b.medkit===a.medkit-1&&b.cr>a.cr,'filtered sell uses exact selected item');
+    await key('tab-back');await edit('medkit');await key('row-b0');await key('do-back');const c=await state();p.ok(c.medkit===a.medkit&&c.cr===a.cr,'filtered buyback uses exact entry/index');
+    await press(search);await p.keyboard.press('Escape');await run(.2);p.ok(await p.evaluate(()=>!VB.G.frozen&&!document.querySelector('.sheeted.shop')),'Escape from focused search closes modal and restores physical input');return;
+  }
+  // Original long route starts from unfiltered first quantity.
+  await key('shop-clear');await key('row-bitterleaf');
+
   // 4-5: buy tea, a medkit and boots
   const a = await state();
   await key('row-bitterleaf'); await key('do-buy'); await key('row-medkit'); await key('do-buy'); await key('row-work_boots'); await key('do-buy');
