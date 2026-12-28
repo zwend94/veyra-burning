@@ -271,3 +271,9 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+wildlifeRow.replace('300'
 const fauna=plan(['js/planetary-wildlife.js','js/wildlife.js','tools/build-wildlife-assets.mjs']);
 assert.equal(fauna.risk,'targeted');
 assert.ok(fauna.browser.includes('planetary-wildlife-')&&fauna.deterministic.includes('node-planetary-wildlife'));
+
+const studyRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-wildlife-studies'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+studyRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+studyRow.replace('300','30')));
+const studies=plan(['js/wildlife-studies.js','js/work-boards.js']);
+assert.ok(studies.browser.includes('wildlife-studies-')&&studies.deterministic.includes('node-wildlife-studies')&&studies.deterministic.includes('node-local-work'));
