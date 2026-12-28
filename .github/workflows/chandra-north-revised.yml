@@ -1,0 +1,35 @@
+name: Chandra northern visual corrective QA
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 887ec995deca0506bc033582e500930a657cc3c5
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = "93dc2b71ac8f77e26c93d9d170068dafd2dd1568"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Ordinary full circuit, strict budgets and disposal
+        run: node tests/chandra-north-browser.cjs ${{ matrix.device }}
+      - name: Fixed before-comparable and ground-level captures
+        if: always()
+        run: node tests/chandra-north-gfx.cjs revised ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: north-revised-${{ matrix.device }}
+          path: tests/shots/
