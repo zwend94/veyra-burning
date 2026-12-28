@@ -1,3 +1,9 @@
+# Current QA snapshot — 2026-12-27 19:27 CST
+
+[Exact source commits, checks and unresolved gates](docs/DUET_TAKEOVER_2026-12-27.md). [Measured architecture evidence](docs/ARCHITECTURAL_ASSESSMENT_2026-12-27.md). Main production hash smoke and Sentry event verified; #140 mandatory check still running at last observation. SwiftShader FPS diagnostic only; gameplay/resource gates unchanged. Below retains earlier historical evidence.
+
+---
+
 # QA — current evidence and release gates
 
 Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md) preserves prior reports, failed attempts, commands, exact SHAs and thresholds. [Handoff](HANDOFF.md) describes current branch status; [workflow](AGENT_WORKFLOW.md#testing-tiers) defines tests. Documentation-only changes do not constitute gameplay testing.
