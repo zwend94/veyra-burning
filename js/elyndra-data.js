@@ -1,3 +1,5 @@
+import {flattenExtension} from './elyndra-geography.js';
+import {cleanCompact} from './elyndra-compact-state.js';
 // Elyndra's surveyed archipelago and local campaign. Pure data; no engine or global state.
 export const ELYNDRA='elyndra', EORBIT='elyndra-orbit', TOP=1100, RADIUS=4200;
 export const CENTER=[15000,-4000,42000], EDGE=1500;
@@ -20,7 +22,7 @@ export function groundHeight(x,z){
   if(r.kind==='archive') {const q=Math.hypot(x-(r.x+30),z-(r.z+38));island=mix(island,-14,1-smooth((q-7)/40));}
   h=Math.max(h,island);
  }
- return h;
+ return flattenExtension(x,z,h);
 }
 export const padPoint=r=>[r.x-49,r.y,r.z];
 export const spawnPoint=r=>[r.x-29,r.y,r.z];
@@ -49,6 +51,7 @@ export function cleanElyndra(record){
  if(safe.step===7&&r.consultation===true){safe.consultation=true;safe.testimony=testimony&((safe.sideDone&2?1:0)|(safe.sideDone&32?2:0));}
  else {delete safe.consultation;delete safe.testimony;}
  if(safe.testimony!==3||!['method','community'].includes(r.consultationChoice))delete safe.consultationChoice;
+ if(Object.hasOwn(r,'compact'))safe.compact=cleanCompact(r.compact);
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }
