@@ -72,6 +72,28 @@ assert.ok(plan(['js/safehouse.js']).browser.includes('residence-stash-'));
 assert.ok(plan(['js/orbital-activities.js']).deterministic.includes('node-orbital-expansion'));
 assert.ok(plan(['js/orbital-activities.js']).browser.includes('orbital-discovery-depth-'));
 
+// Exact ambient job registration + additive snapshot inclusion only. Any
+// additional or changed assertion, runner, import, schema or ambiguous patch
+// remains broad. Actual UI, civilians, exhibitions and ambient tests all run.
+const ambientAdded=source.split('\n').find(l=>l.startsWith("LIST.push(['node-npc-ambient'"));
+const ambientSnapshotNew=source.split('\n').find(l=>l.includes("name === 'node-gameplay-metrics' || name === 'node-npc-ambient'"));
+const ambientSnapshotOld=ambientSnapshotNew.replace(" || name === 'node-npc-ambient'",'');
+const ambientDiff='+++ b/tests/suite.cjs\n+'+ambientAdded+'\n-'+ambientSnapshotOld+'\n+'+ambientSnapshotNew;
+assert.ok(registrationOnly(ambientDiff));
+for(const altered of [ambientDiff+'\n+assert(false);',ambientDiff+'\n+const fs = require("fs");',ambientDiff+'\n+const schema = {};',ambientDiff+'\n-const run = true;',ambientDiff.replace("'300'","'30'"),ambientDiff.replace('node-npc-ambient','node-other'),ambientDiff.replace('files.push','files.pop'),ambientDiff+'\n+// ambiguous']) assert.ok(!registrationOnly(altered),'must escalate changed registration');
+const ambientFiles=['js/ui.js','js/interiorlife.js','js/npc-ambient.js','js/npc-ambient-schema.js','api/npc-ambient.js','tests/npc-ambient.cjs','tests/npc-ambient-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs','tests/ci-plan.cjs'];
+const ambientPlan=plan(ambientFiles,false,{registryOnly:registrationOnly(ambientDiff)});
+assert.equal(ambientPlan.risk,'targeted');
+for(const area of ['ui','civilian','exhibitions','ambient'])assert.ok(ambientPlan.affected.includes(area),area);
+assert.ok(ambientPlan.deterministic.includes('node-npc-ambient'));
+for(const job of ['npc-ambient-desktop','npc-ambient-phone','local-crowd-desktop','player-intelligence-phone','public-exhibition-phone'])assert.ok(ambientPlan.browser.includes(job),job);
+assert.equal(plan(ambientFiles).risk,'broad');
+assert.equal(plan([...ambientFiles,'api/unknown-ambient.js'],false,{registryOnly:true}).risk,'broad');
+assert.equal(plan([...ambientFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
+
+
+
+
 // Actual repository source fixtures: identical pathname, safe data record
 // edits versus executable/mixed/ambiguous changes.
 const {dataOnly}=require('../tools/ci-plan.cjs');

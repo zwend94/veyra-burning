@@ -2,8 +2,9 @@
 // exact surveyed original box; visual bars/posts clip to the same interval.
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {COURT_CUTS,HALDEN_CUTS} from './metro-plan.js';
+import {HALDEN_SANCTUARY_CUT} from './halden-sanctuary-plan.js';
 // The network's ten surveyed openings, then the Court's eight and Halden's one for the Dominion Quarter.
-const cuts=[...SURFACE_ROAD_PROPOSALS.flatMap(r=>r.cuts),...COURT_CUTS,...HALDEN_CUTS];
+const cuts=[...SURFACE_ROAD_PROPOSALS.flatMap(r=>r.cuts),...COURT_CUTS,...HALDEN_CUTS,HALDEN_SANCTUARY_CUT];
 export const surfaceCuts=id=>cuts.filter(c=>c.place===id);
 const E=1e-6,match=(a,b)=>['x0','x1','y0','y1','z0','z1'].every(k=>Math.abs(a[k]-b[k])<E);
 function split(box,cut){
