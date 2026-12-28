@@ -180,7 +180,8 @@ function sumpward(B) {
 function cross(B) {
   const r = rng(51913), K = B.K, rr = (a, b) => a + r() * (b - a), pk = a => a[Math.floor(r() * a.length)];
   // the culvert from the Undercroft's south wall (world z 1172), through the cleared block
-  B.room(-2, 2, -128, -25, { n: 'open', s: 'open' }, BRICK); B.wear(r, -2, 2, -128, -26, 30);
+  B.room(-2, 2, -128, -25, { n: 'open', s: 'open', w: [-98, -94] }, BRICK); // the west door leads out to the Long Drain Road (drain-road.js)
+  B.wear(r, -2, 2, -128, -26, 30);
   K.cyl(1.95, 4.4, -76.5, .16, .16, 103, RUST, f({ seg: 8, rx: PI / 2 })); K.cyl(-1.95, 4.9, -76.5, .1, .1, 103, 0x59605c, f({ seg: 6, rx: PI / 2 }));
   for (let z = -120; z < -28; z += 16) B.b(0, z, 1.6, .3, H - .12, H, 0x88c8c0, { glow: .9 });
   B.b(0, -76.5, .5, 103, .005, .02, 0x2a5a4a, { glow: .35 });

@@ -52,6 +52,7 @@ import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, 
 import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections, urbanSurfacePlaces, urbanSurfaceAreas } from './surface-network.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
 import { buildConcordRows } from './concord-rows.js';
+import { buildDrainRoad } from './drain-road.js';
 import { buildMetroPlaces, setMetroCourt, updateMetro, releaseMetro, metroRide, metroMap, metroRoadMap, metroDirections } from './metro.js';
 import './veyra.js';
 import './kharuun.js';
@@ -161,7 +162,7 @@ async function buildPlaces() {
   for (const planet of allPlanets()) if (planet.regions) G.places.push(...planet.regions());
   // last, so the seeded finds and loose things of every earlier place stay where they were
   bootMsg('Convening the Assembly'); await rest(); G.places.push(...buildMetroPlaces()); setMetroCourt(G.places.find(p => p.id === 'court').boxes);
-  G.places.push(...buildConcordRows()); // the inhabited road between Halden and the quarter
+  G.places.push(...buildConcordRows(), buildDrainRoad()); // the inhabited road between Halden and the quarter
   for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }
 
