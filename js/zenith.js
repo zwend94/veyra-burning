@@ -4,6 +4,7 @@ import { THREE, V3, Kit, mats } from './core.js';
 import { SPINDLE } from './orbittraffic.js';
 import { MARKET_SHOPS, COMMERCIAL_POINTS, marketContains, commercialGeometry, commercialSigns, commercialCanopy, RETAIL_BAYS } from './zenith-commercial.js';
 import { HUB_POINTS, HUB_DISTRICTS, hubContains, hubGeometry } from './zenith-hub.js';
+import { ZENITH_FURNISHING_BOXES } from './zenith-furnishings.js';
 import { pavilionGeometry, ZENITH_PUBLIC_SHOPS } from './zenith-pavilions.js';
 import { zenithArchitecture, ZENITH_DECK_STYLE } from './zenith-visuals.js';
 export const ZENITH_ID = 'zenith';
@@ -102,7 +103,7 @@ export function buildZenith() {
   // Enclosed arrival portal and short physical bridge to the original Spindle hub.
   // The hub remains a structural/traffic model, not a path into its solid collision box.
   commercialGeometry(box,glow);hubGeometry(box,glow,b=>boxes.push(b));
-  zenithArchitecture(k,HUB_DISTRICTS);pavilionGeometry(k,box,glow);
+  zenithArchitecture(k,HUB_DISTRICTS);pavilionGeometry(k,box,glow);boxes.push(...ZENITH_FURNISHING_BOXES);
   const fore=k.build({mat:mats.hull,cast:false,receive:false}), aft=new THREE.Group();
   const paneMat=new THREE.MeshBasicMaterial({color:CYAN,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
   for(const x of [-46,46]) {const pane=new THREE.Mesh(new THREE.PlaneGeometry(86,9),paneMat);pane.rotation.y=Math.PI/2;pane.position.set(x,17.5,-44);fore.add(pane);}

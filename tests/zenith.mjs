@@ -152,6 +152,17 @@ for(const room of ZENITH_ROOMS){
  const q=V3(ZENITH_POS[0]+room.left,ZENITH_POS[1]+y+1,ZENITH_POS[2]+(room.front+room.back)/2);
  assert.ok(solid(q.x,q.y,q.z,.35,.8).length,'public room side wall collision');
 }
+const {ZENITH_FURNISHING_BOXES,createZenithFurnishingDressing}=await import('../js/zenith-furnishings.js');
+const fixed=authored.boxes.filter(b=>!ZENITH_FURNISHING_BOXES.includes(b));
+for(const a of ZENITH_FURNISHING_BOXES)assert.ok(!fixed.some(b=>b.x1>a.x0+.01&&b.x0<a.x1-.01&&b.y1>a.y0+.01&&b.y0<a.y1-.01&&b.z1>a.z0+.01&&b.z0<a.z1-.01),'streamed forecourt furniture clears prior geometry '+JSON.stringify(a));
+const {THREE:ZTH}=await import('../js/core.js'),furnishingRoot=new ZTH.Group(),furnishing=createZenithFurnishingDressing(furnishingRoot);let disposedFurniture=0;const deckCost={};
+for(const d of HUB_DISTRICTS){
+ furnishing.update(V3(0,d.y+1.1,10));const stats=furnishing.stats();assert.ok(stats.deck===d.id&&stats.draws===1&&stats.triangles<=350&&furnishingRoot.children.length===1);
+ furnishingRoot.children[0].traverse(o=>{if(o.isMesh)o.geometry.addEventListener('dispose',()=>disposedFurniture++);});deckCost[d.id]=stats.triangles;
+ furnishing.update(V3(1,d.y+1.1,8));assert.deepEqual(furnishing.stats(),stats);
+}
+furnishing.update(V3(125,1.1,180));assert.equal(furnishingRoot.children.length,0);assert.equal(disposedFurniture,5,'only one active deck, all five meshes explicitly released');furnishing.clear();
+console.log(JSON.stringify({furnishingBoxes:ZENITH_FURNISHING_BOXES.length,deckCost,disposedFurniture}));
 console.log(JSON.stringify({frontLiftDestinations:25,publicAttractions:ZENITH_PAVILIONS.length,publicWalks}));
 route([[0,30],[0,45],[0,54]],0);walk([[0,30],[0,45],[0,54]],0);
 

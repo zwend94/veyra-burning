@@ -3,10 +3,10 @@
 export const ZENITH_PAVILIONS=Object.freeze([
   {id:'trade-clerk',deck:'undercurrent',x:-14,z:-52,label:'Market ledger and commodity prices',action:'prices'},
   {id:'market-pack',deck:'undercurrent',x:14,z:-52,label:'Undercurrent expedition provisions',action:'market-shop'},
-  {id:'market-steward',deck:'undercurrent',x:-14,z:-20,label:'Copperworks fabrication',action:'market-workshop'},
+  {id:'market-steward',deck:'undercurrent',x:4,z:-4,label:'Copperworks fabrication',action:'market-workshop'},
   {id:'garden-table',deck:'meridian',x:-14,z:-52,label:'Circuit Garden strategy table',action:'garden'},
   {id:'arcade-table',deck:'meridian',x:14,z:-52,label:'Skyway slalom arcade',action:'racing'},
-  {id:'dial-table',deck:'meridian',x:-14,z:-20,label:'Twin Dials table',action:'dials'},
+  {id:'dial-table',deck:'meridian',x:4,z:-4,label:'Twin Dials table',action:'dials'},
   {id:'fleet-bench',deck:'exchange',x:-15,z:-12,label:'Ship fitting and paint',action:'fitting'},
   {id:'drive-bench',deck:'exchange',x:15,z:-26,label:'Ground vehicle ownership',action:'garage'},
   {id:'flight-bench',deck:'exchange',x:-15,z:-40,label:'Flight trainer',action:'flight'},
@@ -15,7 +15,7 @@ export const ZENITH_PAVILIONS=Object.freeze([
   {id:'crown-codex',deck:'crown',x:14,z:-33,label:'Gallery cultural collections',action:'journal'},
   {id:'grand-contracts',deck:'grand',x:-14,z:-52,label:'Expedition contracts',action:'contracts'},
   {id:'grand-atlas',deck:'grand',x:14,z:-52,label:'Galactic exploration chart',action:'map'},
-  {id:'grand-reflex',deck:'grand',x:-14,z:-20,label:'Holographic reflex arena',action:'targets'}
+  {id:'grand-reflex',deck:'grand',x:4,z:-4,label:'Holographic reflex arena',action:'targets'}
 ]);
 const floors={undercurrent:-24,meridian:-12,exchange:0,crown:12,grand:60};
 export const PAVILION_POINTS=Object.freeze(Object.fromEntries(ZENITH_PAVILIONS.map(p=>['pavilion-'+p.id,[p.x,floors[p.deck],p.z]])));

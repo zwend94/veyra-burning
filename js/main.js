@@ -73,6 +73,7 @@ import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
+import { createZenithFurnishingDressing } from './zenith-furnishings.js';
 import { EXHIBITS, exhibitApproach } from './zenith-exhibits.js';
 import { ZENITH_PAVILIONS, ZENITH_HOSTS, zenithHostDestinations } from './zenith-pavilions.js';
 import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint, HUB_EXPRESS_TARGETS, hubExpressDestination } from './zenith-hub.js';
@@ -100,7 +101,7 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
@@ -544,16 +545,17 @@ function zenithHostTalk(q){
 }
 // The Spindle cabin is a registered foot transit, not the flight crossing API.
 // An active craft travels as tether freight; condition is preserved and no reward is granted.
-let zenithDressing=null, zenithDetailTick=0;
+let zenithDressing=null, zenithFurnishingDressing=null, zenithDetailTick=0;const zenithLocal=V3();
 function updateZenithDressing(dt){
   if(!zenithDressing)return;
-  if(G.mode!=='foot'||G.zone!=='space'||!zenithContains(P.pos)){zenithDressing.clear();return;}
-  if((zenithDetailTick-=dt)>0)return;zenithDetailTick=.35;zenithDressing.update(P.pos.clone().sub(caps.zenith.pos),true);
+  if(G.mode!=='foot'||G.zone!=='space'||!zenithContains(P.pos)){zenithDressing.clear();zenithFurnishingDressing?.clear();return;}
+  const local=zenithLocal.copy(P.pos).sub(caps.zenith.pos);zenithFurnishingDressing?.update(local);
+  if((zenithDetailTick-=dt)>0)return;zenithDetailTick=.35;zenithDressing.update(local,true);
 }
 function initZenith() {
   const hub=place(ZENITH_ID), base=place('anchorage');
   if(!hub||!base)return;
-  zenithDressing=createCommercialDressing(hub.cap.group);
+  zenithDressing=createCommercialDressing(hub.cap.group);zenithFurnishingDressing=createZenithFurnishingDressing(hub.cap.group);
   const near=chooseZenithSurfaceNode(base,reachable(base),G.handles.filter(h=>h.zone==='city').map(h=>h.pos),p=>solid(p.x,p.y+1,p.z,.8,.9).length>0);
   if(!near) return;
   const lower=V3(...near);base.spots.zenith=lower;
