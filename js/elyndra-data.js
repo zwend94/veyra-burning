@@ -1,3 +1,4 @@
+import {cleanCinderPractice} from './elyndra-cinder-state.js';
 import {flattenExtension} from './elyndra-geography.js';
 import {cleanShift} from './elyndra-shift-state.js';
 import {cleanCompact} from './elyndra-compact-state.js';
@@ -53,6 +54,7 @@ export function cleanElyndra(record){
  else {delete safe.consultation;delete safe.testimony;}
  if(safe.testimony!==3||!['method','community'].includes(r.consultationChoice))delete safe.consultationChoice;
  if(Object.hasOwn(r,'compact'))safe.compact=cleanCompact(r.compact);
+ if(safe.step===7&&safe.compact?.step===5&&Object.hasOwn(r,'cinderPractice'))safe.cinderPractice=cleanCinderPractice(r.cinderPractice);else delete safe.cinderPractice;
  if(safe.step===7&&Object.hasOwn(r,'coastalShift'))safe.coastalShift=cleanShift(r.coastalShift);else delete safe.coastalShift;
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;

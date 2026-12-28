@@ -12,7 +12,7 @@ const V=[
  ['verdant-reach','s',[-583,18,-370],[-670,6,-460]],['shattered-coast','s',[747,22,-355],[670,7,-440]],
  ['skyroot','s',[92,39,-927],[0,30,-1000]],['silent-basin','s',[-630,26,635],[-730,7,570]],
  ['volcanic-ridge','s',[-615,95,810],[-825,40,745]],['volcano-crater','s',[-815,140,845],[-875,73,792]],['cinder-steps','s',[-700,2.8,637],[-700,7,702]],
- ['cinder-nave','s',[-700,2.4,688],[-700,6,709]],['vesper-cells','s',[-700,4,723],[-700,5,760]],
+ ['cinder-nave','s',[-700,2.4,688],[-700,6,709]],['cinder-gate','s',[-700,7,651],[-700,10,687]],['cinder-vault','s',[-700,2.8,693],[-700,15,703]],['cinder-overview','s',[-651,36,734],[-700,10,702]],['cinder-practice','s',[-670,3.5,743],[-685,2,730]],['vesper-cells','s',[-700,4,723],[-700,5,760]],
  ['drowned-archive','s',[765,12,573],[730,2,613]]
 ];
 (async()=>{
@@ -30,7 +30,7 @@ const V=[
    for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}if(G.zone!=='elyndra-orbit')throw Error('skip failed '+G.zone);
   });
   const out={};
-  for(const [name,kind,eye,look] of V){
+  for(const [name,kind,eye,look] of (process.argv.includes('cinder')?V.filter(q=>q[0]==='descent'||q[0].startsWith('cinder-')||q[0]==='volcanic-ridge'):V)){
    const ok=await p.evaluate(async([name,kind,eye,look])=>{
     const {G,cam,env,step}=VB,wait=ms=>new Promise(r=>setTimeout(r,ms));
     const {CENTER,groundHeight}=await import('/js/elyndra-data.js'),{surfaceFor}=await import('/js/universe.js'),planet=surfaceFor('elyndra'),V=cam.position.constructor;
