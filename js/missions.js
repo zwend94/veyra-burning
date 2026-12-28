@@ -751,12 +751,20 @@ const heal = () => { if (G.api.heal) G.api.heal(999); else if (G.player) G.playe
 const cool = () => { if (G.heat > 0) G.api.addHeat(-1); };
 const MENU = {
   brannik: [['Black fizz', 12, 'Calms you: one less heat', cool], ['Dockside stout', 18, 'Loosens tongues: a rumour', () => {}], ['Compass pie', 30, 'Patches you up', heal]],
-  bar: [['Vacuum gin', 20, 'One less heat', cool], ['Station broth', 28, 'Patches you up', heal], ['Buy the room a round', 90, 'Next job tips 5% more', () => { G.flags.tip = 1; }]],
-  pim: [['Noodles', 15, 'Patches you up', heal], ['Extra-crispy dumplings', 25, 'Next job tips 5% more', () => { G.flags.tip = 1; }], ['Chili broth', 10, 'Sweats off one heat', cool]],
+  bar: [['Vacuum gin', 20, 'One less heat', cool], ['Station broth', 28, 'Patches you up', heal], ['Buy the room a round', 90, 'Next job tips 5% more', () => { G.flags.tip = 1; }, true]],
+  pim: [['Noodles', 15, 'Patches you up', heal], ['Extra-crispy dumplings', 25, 'Next job tips 5% more', () => { G.flags.tip = 1; }, true], ['Chili broth', 10, 'Sweats off one heat', cool]],
 };
 function diner(who, said) {
   choose(NPC[who][0], `${NPC[who][1]}. ${G.credits} cr`, said || NPC[who][3 + stage()], [
-    ...MENU[who].map(([name, base, note, f]) => { const price = cost(who, base); return { t: `${name} (${price} cr)`, note, off: G.credits < price, f: later(() => { if (spend(price)) { f(); G.api.save(); } diner(who, `${name}, coming up. Heard this? ${pick(RUMOURS)}`); }) }; }),
+    ...MENU[who].map(([name, base, note, f, jobTip]) => {
+      const price=cost(who,base), pending=jobTip&&!!G.flags.tip;
+      return {t:`${name} (${price} cr)`,note:pending?'Already arranged for your next job; cannot stack.':note,off:pending||G.credits<price,
+        f:later(()=>{
+          if(jobTip&&G.flags.tip)return diner(who,'The next job already carries the extra thanks. Keep your credits until it is done.');
+          if(spend(price)){f();G.api.save();}
+          diner(who,`${name}, coming up. Heard this? ${pick(RUMOURS)}`);
+        })};
+    }),
     leave]);
 }
 

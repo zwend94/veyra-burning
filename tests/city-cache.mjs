@@ -171,3 +171,56 @@ for(const key of ['lit','glow']){
 const custom=stat.build({staticBuffers:true,glow:mats.lit});
 assert.ok(custom.userData.glow.geometry.getAttribute('normal'),'lit or custom glow retains normals');
 console.log('ok    static indexed geometry exact expanded bytes and triangle counts; unlit normal omission only');
+
+// Adaptive rendering must respond to real elapsed time even when the physics
+// clock is capped at 50ms/frame. Preserve the default preset and resolution
+// ladder, and never drop quality during the animated title or a cinematic.
+const {newFrameBudget,observeFrameBudget}=await import('../js/frame-budget.js');
+let governor=newFrameBudget();
+for(let i=0;i<900;i++)assert.equal(observeFrameBudget(governor,1/60,{eligible:true,playing:true,quality:2,scale:1}),null);
+let scale=1,quality=2,actions=[];governor=newFrameBudget();
+for(let i=0;i<20;i++){
+  const next=observeFrameBudget(governor,2,{eligible:true,playing:true,quality,scale});
+  if(next){actions.push({wall:governor.wall,...next});scale=next.scale;quality=next.quality??quality;}
+}
+assert.ok(actions[0].wall<=8&&actions[0].scale===.5,'severe actual pressure enters emergency resolution promptly');
+const moderate=newFrameBudget();let moderateAction=null;
+for(let i=0;i<360&&!moderateAction;i++)moderateAction=observeFrameBudget(moderate,1/30,{eligible:true,playing:true,quality:2,scale:1});
+assert.equal(moderateAction?.scale,.86,'moderate slow-down keeps the existing gradual ladder');
+assert.ok(actions.some(x=>x.scale===.4));assert.ok(actions.some(x=>x.quality===1&&x.scale===.5));
+assert.ok(actions.every(x=>x.scale>=.4));assert.ok(governor.downgrades<=2);
+governor=newFrameBudget();scale=1;
+for(let i=0;i<40;i++){
+  const next=observeFrameBudget(governor,1,{eligible:true,playing:false,quality:2,scale});
+  if(next){assert.equal(next.quality,undefined);scale=next.scale;}
+}
+assert.equal(scale,.4);
+for(let i=0;i<10;i++)assert.equal(observeFrameBudget(governor,2,{eligible:false,playing:true,quality:2,scale}),null);
+assert.equal(governor.slow,0);assert.equal(governor.severe,0);assert.equal(observeFrameBudget(governor,2,{eligible:true,playing:true,quality:2,scale}),null);
+for(let i=0;i<60*55;i++){const r=observeFrameBudget(governor,1/60,{eligible:true,playing:true,quality:0,scale});if(r){assert.equal(r.quality,undefined);scale=r.scale;}}
+assert.equal(scale,1,'sustained healthy performance recovers full resolution without changing preset');
+console.log('ok    elapsed-time adaptive resolution, severe emergency and recovery, no preset change on title or cinematic');
+
+// A title-camera cell differs from the player spawn cell. Completing the
+// actual title view synchronously during boot must leave no partial stream
+// that later commits while a user is interacting with the menu.
+const oldQuality=G.quality;G.quality=0;
+C.releaseCityChunks();C.streamCity(V3(160,60,160),true);
+C.streamCity(V3(-10,92,394));assert.equal(C.cityStreamPending(),true);
+C.streamCity(V3(-10,92,394),true);assert.equal(C.cityStreamPending(),false);
+C.releaseCityChunks();G.quality=oldQuality;
+console.log('ok    actual title-camera stream completes before the menu');
+
+const {awaitInitialGpuFrame,seedMeasuredGpuFrame}=await import('../js/frame-budget.js');
+let wall=0,polls=0,deleted=0,flushed=0;
+const gl={SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,WAIT_FAILED:4,
+  fenceSync:()=>({}),flush:()=>flushed++,clientWaitSync:()=>++polls===4?3:5,deleteSync:()=>deleted++};
+const observed=await awaitInitialGpuFrame(gl,{now:()=>wall,sleep:async ms=>{wall+=ms;}});
+assert.equal(observed,48);assert.equal(flushed,1);assert.equal(deleted,1);
+wall=0;gl.clientWaitSync=()=>5;
+assert.equal(await awaitInitialGpuFrame(gl,{timeoutMs:48,now:()=>wall,sleep:async ms=>{wall+=ms;}}),48);
+assert.equal(deleted,2,'even an unresponsive driver releases the fence');
+const seeded=newFrameBudget();seedMeasuredGpuFrame(seeded,50);assert.equal(seeded.fps,60);
+seedMeasuredGpuFrame(seeded,3900);assert.equal(seeded.severe,3.5);
+assert.equal(observeFrameBudget(seeded,.1,{eligible:true,playing:false,quality:2,scale:1})?.scale,.5);
+console.log('ok    initial GPU readiness fence is bounded and seeds only actual severe live adaptation');
