@@ -85,6 +85,26 @@ for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,x=c.axis==='x'?mid:
   assert.ok(!G.places.find(p=>p.id==='court').boxes.some(b=>b.y1>180.4&&b.y0<181&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1),'Court opening is clear at '+x+','+z);}
 N.updateSurfaceRoads(V3(-1120,30,-1120),0);
 const near=N.surfaceRoadStats();assert.ok(near.visible>0&&near.visible<near.batches);
+// The shop fixture must reach the Glass Market dealer from the real taxi
+// spawn by ordinary walking. This tests the same authored graph, current
+// compact district geometry and shared route collision, not a teleport.
+{
+ const glass=G.places.find(p=>p.id==='glass'),npc=glass.npcs.find(n=>n.id==='cassius'),N=glass.nodes,L=(await imp('crowd.js')).linkNodes(N,glass.boxes);
+ const at=glass.spots.spawn,near=q=>N.map((n,i)=>({i,d:Math.hypot(n[0]-q.x,n[2]-q.z)})).filter(o=>L[o.i].length).sort((a,b)=>a.d-b.d)[0].i;
+ const a=near(at),b=near(npc),prev=new Map([[b,-1]]),queue=[b];
+ for(let i=0;i<queue.length&&!prev.has(a);i++)for(const j of L[queue[i]])if(!prev.has(j)){prev.set(j,queue[i]);queue.push(j);}
+ assert.ok(prev.has(a),'native Glass taxi and Cassius are on one reachable graph');
+ const route=[];for(let i=a;i!==-1;i=prev.get(i))route.push(N[i]);route.push([npc.x,npc.y,npc.z]);
+ const walker={p:V3(at.x,at.y+.05,at.z),v:V3(),w:.35,h:1.8,ground:true},goal=V3(npc.x,npc.y,npc.z);let n=0,leg=0;
+ while(n<4500&&leg<route.length&&walker.p.distanceTo(goal)>2.5){
+   const [x,y,z]=route[leg],dx=x-walker.p.x,dz=z-walker.p.z,d=Math.hypot(dx,dz);if(d<.45){leg++;continue;}
+   walker.v.set(dx/d*6,-.2,dz/d*6);W.moveBody(walker,1/30);n++;
+   assert.ok(walker.ground,'ordinary Cassius path remains on physical support');
+ }
+ assert.ok(walker.p.distanceTo(goal)<=2.5,'ordinary Cassius route from taxi actually traversable: '+walker.p.toArray());
+ console.log('Cassius authored route',n/30,'simulated seconds; interaction approach',walker.p.distanceTo(goal).toFixed(2),'m');
+}
+
 let disposals=0;for(const m of W.roots.city.children.filter(m=>m.isMesh)){m.geometry.addEventListener('dispose',()=>disposals++);}
 N.updateSurfaceRoads(V3(-20000,0,20000),0);assert.equal(N.surfaceRoadStats().visible,0);assert.equal(disposals,near.meshes);
 const peak={};for(const quality of [0,2]){let visible=0,triangles=0,meshes=0;for(const route of N.NETWORK_ROUTES)for(const row of roadPlan(route.points,{halfWidth:route.width/2,maxStep:100}).rows){N.updateSurfaceRoads(V3(...row.center),quality);const s=N.surfaceRoadStats();visible=Math.max(visible,s.visible);triangles=Math.max(triangles,s.triangles);meshes=Math.max(meshes,s.meshes);}peak[quality]={visible,triangles,meshes};}
