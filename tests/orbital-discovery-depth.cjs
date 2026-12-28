@@ -88,7 +88,10 @@ require('./lib.cjs').run(async p=>{
  await tap('.talk .opt:has-text("Review survey archive")');
  let pages=[];for(let i=0;i<12;i++){pages.push(await p.locator('.talk .say').textContent());const b=p.locator('.talk .next:visible');if(!await b.count())break;await tap('.talk .next:visible');}
  const archive=pages.join(' ');p.ok(/1 of 2/.test(archive)&&/out of calibration/.test(archive)&&!/vulnerable habitat coordinates/.test(archive),'archive shows only earned reading '+archive);await p.shot(tag+'-orbit-archive');
- await tap('.talk .opt:has-text("Back to dispatch")');await next();await tap('.talk .opt:text-matches("Leave","i")');await p.sim(.2);
+ await tap('.talk .opt:has-text("Back to dispatch")');await next();
+ const returned=await p.locator('.talk .panel').innerText();
+ p.ok(/Manifest settled/.test(returned)&&/Review survey archive/.test(returned),'archive Back restores the settled dispatch menu '+returned);
+ await tap('.talk .panel header button:text-is("Leave")');await p.sim(.2);
  const reread=await p.evaluate(()=>({credits:VB.G.credits,xp:R.rpgState().xp,flags:JSON.stringify(VB.G.flags.orbitalOps),cargo:JSON.stringify(VB.G.cargo)}));
  p.ok(JSON.stringify(earned)===JSON.stringify(reread)&&await p.evaluate(()=>!VB.G.frozen&&VB.G.mode==='foot'&&VB.P.alive),'archive is read-only, no reward duplication and controls restored');
  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await tap('button:has-text("Continue")');await wait(500);
