@@ -65,10 +65,10 @@ const LAYOUT = {
   sump: ['T F T T T', 'T x0 M K T', 'F T C M T', 'T M u2 T F', 'T T F T T'],
 };
 
-export function buildDistrict(def,{surfaceRoads=false}={}) {
+export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const id = def.id, S = STYLE[id], R = rng(9000 + DISTRICTS.findIndex(d => d.id === id) * 131);
   const ox = (def.cx + 0.5) * 320, oy = def.y, oz = (def.cz + 0.5) * 320;
-  const openings=surfaceRoads?surfaceCuts(id):[];
+  const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
   const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [];
