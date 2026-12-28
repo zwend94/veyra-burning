@@ -1,0 +1,46 @@
+name: Capital focused evidence (review only)
+on:
+  push:
+    branches: [audit/capital-focused-current]
+permissions:
+  contents: read
+concurrency:
+  group: capital-focused-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capital:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    env:
+      VB_JOBS: '1'
+      DEVICE: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact source-equivalent evidence tree
+        run: |
+          git log -1 --format='commit %H, tree %T'
+          git log -1 HEAD^ --format='source %H, tree %T'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/capital-focused-evidence.yml'
+      - name: Install existing pinned test browser
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Native capital input, travel, recovery and strict resources
+        run: node tests/suite.cjs --tier=2 capital-fleet-$DEVICE capital-corvettes-$DEVICE --json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: capital-${{ matrix.device }}-evidence
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
