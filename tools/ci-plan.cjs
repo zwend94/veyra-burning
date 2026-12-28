@@ -15,7 +15,7 @@ const areas = {
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
-  assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
+  assets: ['asset-showroom', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
@@ -48,7 +48,7 @@ const deterministic = {
   exhibitions: ['node-asset-index','node-public-exhibitions','node-asset-places','node-asset-library','node-zenith'],
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
-  assets: ['node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

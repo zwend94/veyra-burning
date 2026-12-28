@@ -91,6 +91,23 @@ const fixture=(records)=>createAssetLibrary({root:new URL('https://fixture.inval
   if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:records}),{headers:{'Content-Type':'application/json'}});
   syntheticFetches++;return new Response(payload);
 }});
+// The loader rejects same-size corrupt bytes (even without a service worker),
+ // retries once bypassing caches, and never retains a failed reservation.
+{
+  const requested=[];let corrupt=true,retry=false;
+  const loader=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async(url,opts)=>{
+    if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:[template]}));
+    requested.push([url.search,opts.cache]);const b=Buffer.from(payload);
+    if(corrupt&&!(retry&&opts.cache==='reload'))b[b.length-1]^=1;
+    return new Response(b);
+  }});
+  await assert.rejects(loader.get(template.id),/digest mismatch/);
+  assert.equal(loader.usage().bytes,0);
+  assert.deepEqual(requested,[[`?sha256=${template.sha256}`,undefined],[`?sha256=${template.sha256}`,'reload']]);
+  retry=true;(await loader.get(template.id)).release();
+  corrupt=false;(await loader.get(template.id)).release();
+  assert.equal(loader.usage().bytes,0);
+}
 const large=fixture(extended);
 assert.equal((await large.listing()).length,80);
 assert.equal(syntheticFetches,0,'manifest listing is metadata only');
