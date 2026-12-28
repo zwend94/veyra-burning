@@ -33,4 +33,8 @@ Left alone because others hold them: the prologue and Malek (#192), the Valech m
 
 ## Status
 
-See the table at the end of the pull request; results are added here as parts are integrated.
+| Part | State |
+|---|---|
+| Build signatures | merged; node and browser tests pass |
+| Water Under Seal (`road_seals`) | merged; node test passes, browser test queued |
+| District identities, companions, orbital battles | in progress in agent worktrees |
