@@ -1,0 +1,33 @@
+// Native corvette rest from a legitimate owned-hull start fixture. Movement,
+// chart, physical dock, bridge interaction, menu choices and Continue use
+// ordinary player controls; injury and active-job states are bounded fixtures.
+const path=require('path'),touch=process.argv[2]==='phone',tag=touch?'phone':'desktop';
+require('./lib.cjs').run(async p=>{
+ const sim=s=>p.sim(s,1/30),wait=ms=>p.waitForTimeout(ms);
+ const click=async l=>{await(touch?l.tap():l.click());await wait(240);await sim(.15);};
+ const input=async(k,id)=>{if(touch)await p.tap('[data-act="'+id+'"]');else await p.keyboard.press(k);await sim(.18);await wait(350);};
+ await p.addScriptTag({path:path.join(__dirname,'pilot.js')});if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+ const walk=async (goal,re='')=>p.evaluate(async([goal,re])=>{const q=await PILOT,at=new VB.P.pos.constructor(...goal),stop=()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<(re?3:1.8)&&(!re||new RegExp(re).test(B.prompt()));const ok=await q.walk(()=>at,stop,120);B.key('KeyW',false);B.key('ShiftLeft',false);return ok;},[goal,re]);
+ const state=()=>p.evaluate(()=>({hp:VB.P.hp,maxHp:VB.P.maxHp,focus:VB.P.focus,focusMax:VB.P.focusMax,charges:VB.P.charges,chargeMax:VB.P.chargeMax??3,credits:VB.G.credits,zone:VB.G.zone,dock:VB.G.api.dockedAt(),last:VB.G.last,lastZone:VB.G.lastZone,ship:VB.G.ship,ledger:VB.G.flags.capitalFleet,locker:VB.G.flags.capitalLockers,job:VB.missions.jobTitle(),time:VB.env.t,alive:VB.P.alive}));
+ await p.evaluate(()=>{const {G}=VB;G.story=99;G.flags.orbit=G.flags.flown=G.flags.hush=1;G.credits=410000;G.flags.capitalFleet={active:'wayfarer',owned:{wayfarer:{owned:true,zone:'kharuun-orbit'}},zone:'kharuun-orbit'};G.flags.capitalLockers={wayfarer:{gear:[],bag:[{id:'medkit',n:2}]}};VB.missions.start();VB.spawnAt('copper-ledger','kharuun-orbit');});await sim(.6);
+ p.ok(await p.evaluate(async()=>!(await import('/js/capital-rest.js')).capitalRestOffer(VB.G).ok),'public berth rejects private rest even with ownership');
+ const navRoute=async()=>{const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());p.ok(await walk(pad,'Board'),'ordinary walk to small ship');await input('KeyE','act');await sim(4.3);p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'physical departure');await input('KeyM','map');const row=p.locator('.places li').filter({hasText:'Wayfarer • your ship'});p.ok(await row.count()===1,'exact private hull chart row');await click(row.getByRole('button',{name:/skip drive/i}));await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});await sim(.18);p.ok(await p.evaluate(()=>/Dock at Wayfarer/.test(B.prompt())),'normal dock prompt');await input('KeyE','act');await sim(7);p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'actual disembarkation');const nav=await p.evaluate(()=>VB.G.places.find(q=>q.id==='owned-capital-berth').spots.briefCapitalNav.toArray());p.ok(await walk(nav,'Plot a capital passage'),'ordinary walk to existing bridge');};await navRoute();
+ // Controlled injured initial state, not a claim about a damage encounter.
+ await p.evaluate(()=>{Object.assign(VB.P,{hp:27,focus:9,charges:0,since:0});});
+ const show=async()=>{await input('KeyE','act');const d=p.getByRole('dialog',{name:'Capital navigation'});await d.waitFor();const rest=d.getByRole('button',{name:/Rest in your corvette quarters/i}),next=d.getByRole('button',{name:'Next',exact:true});for(let i=0;i<4&&!await rest.isVisible();i++)await click(next);p.ok(await rest.isVisible(),'private rest is in existing bridge menu');return {d,rest};};
+ const leave=async d=>{const remain=d.getByRole('button',{name:'Remain here',exact:true}),next=d.getByRole('button',{name:'Next',exact:true});for(let i=0;i<4&&!await remain.isVisible();i++)await click(next);await click(remain);};
+ let menu=await show();p.ok(await menu.rest.isDisabled(),'recent damage disables rest');await leave(menu.d);await sim(6.5);
+ // Genuine active saved courier state, started at a legitimate ordinary job
+ // checkpoint. The actual bridge menu enforces the active job restriction.
+ await p.evaluate(()=>{VB.missions.start(0,{job:{kind:'courier',seed:937,i:0,reward:300,free:false}});});await sim(.2);
+ p.ok(await p.evaluate(()=>VB.G.api.busy()&&!!VB.missions.jobTitle()),'actual active job guard is true');menu=await show();p.ok(await menu.rest.isDisabled(),'active job disables actual bridge rest control');await leave(menu.d);
+ await p.evaluate(()=>VB.missions.abandonJob());await sim(.3);p.ok(await p.evaluate(()=>!VB.G.api.busy()),'cleared job through existing job state');
+ // Resource state may have naturally recovered while waiting; use a bounded
+ // damaged checkpoint again to prove the action's exact recovery semantics.
+ await p.evaluate(()=>{Object.assign(VB.P,{hp:27,focus:9,charges:0,since:12});});const before=await state();menu=await show();p.ok(await menu.rest.isEnabled(),'safe owned bridge exposes enabled rest');await p.shot('corvette-rest-'+tag+'-menu');await click(menu.rest);const after=await state();
+ p.ok(after.hp===after.maxHp&&after.focus===after.focusMax&&after.charges===after.chargeMax&&after.alive,'native rest restores exact health, focus and pulse charges');
+ p.ok(after.credits===before.credits&&after.ship===before.ship&&after.last===before.last&&after.lastZone===before.lastZone&&JSON.stringify(after.ledger)===JSON.stringify(before.ledger)&&JSON.stringify(after.locker)===JSON.stringify(before.locker)&&Math.abs(after.time-before.time)<.01,'no fee/time skip/ship/locker/checkpoint mutation');
+ menu=await show();p.ok(await menu.rest.isDisabled(),'already restored cannot repeat service');await leave(menu.d);p.ok(await p.evaluate(()=>!VB.G.frozen&&!VB.ui.isOpen()),'normal controls restored');
+ if(touch)p.ok(await p.evaluate(()=>!!B.used?.stick),'actual native mobile joystick used');await p.shot('corvette-rest-'+tag+'-after');
+ await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await click(p.getByRole('button',{name:/continue/i}).first());await sim(.5);const restored=await state();p.ok(restored.dock==='owned-capital-berth'&&restored.zone===after.zone&&restored.last===after.last&&restored.lastZone===after.lastZone&&restored.credits===after.credits&&restored.job===null&&JSON.stringify(restored.ledger)===JSON.stringify(after.ledger)&&JSON.stringify(restored.locker)===JSON.stringify(after.locker),'ordinary Continue preserves existing berth/ownership/locker and no active job');
+},{w:touch?390:800,h:touch?844:450,touch,tap:touch}).catch(e=>{console.error(e);process.exit(1);});

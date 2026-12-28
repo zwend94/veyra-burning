@@ -13,6 +13,7 @@ import { OUTFITS } from './catalog.js';
 import { $, button, openSheet } from './sheet.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { restorePersonalVitals } from './personal-rest.js';
 
 const STASH = 160, MAX_STASH_COUNT = 0x7fffffff, TABS = { room: 'Room', stash: 'Stash', wardrobe: 'Wardrobe', trophies: 'Trophies', travel: 'Travel' };
 const STASH_FILTERS = { all: 'All', gear: 'Equipment', use: 'Supplies', part: 'Parts', valuable: 'Valuables', quest: 'Mission items' };
@@ -188,7 +189,7 @@ export function openHouse(q, tab = 'room') {
       $('h3', '', side, 'The room'); $('p', 'note', side, q.blurb);
       $('p', 'note', side, `Health ${Math.ceil(P.hp)} of ${P.maxHp}. Stash ${stashUsed()} of ${STASH}.`);
       $('h3', '', body, 'Bed');
-      const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(faded => { if (!faded) return; env.t = t; P.hp = P.maxHp; P.focus = P.focusMax; P.charges = P.chargeMax ?? 3; G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };
+      const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(faded => { if (!faded) return; env.t = t; restorePersonalVitals(P); G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };
       const acts = $('div', 'sw', body);
       button(acts, 'Sleep until morning', 'btn', 'morning', () => sleep(.8, 'Morning. The city did not wait for you, but it saved you some noise.'));
       button(acts, 'Sleep until evening', 'btn', 'evening', () => sleep(.27, 'Evening. All the signs are awake.'));

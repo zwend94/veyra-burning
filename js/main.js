@@ -14,6 +14,7 @@ import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
+import { capitalRestOffer, restOwnedCorvette } from './capital-rest.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { updateSignatures } from './signatures.js';
@@ -494,8 +495,12 @@ async function crossing(route) {
 function openCapitalNavigation() {
   const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
   if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.',opts:[
+  const rest=capitalRestOffer(G);
+  ui.choose({name:'Capital navigation',sub:'Bridge passage and quarters',text:'The corvette carries your docked spacecraft. Choose a registered private berth, or rest safely on your private deck. There is no reward or cabin fee.',opts:[
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
+    {t:'Rest in your corvette quarters',note:rest.ok?'Restore health, focus and pulse charges. No fee or time skip.':rest.why,off:!rest.ok,f:()=>{
+      const result=restOwnedCorvette(G,rest);ui.toast(result.ok?'Rested in your private corvette quarters':result.why,result.ok?'good':'info');
+    }},
     {t:'Remain here'}
   ]});
 }
