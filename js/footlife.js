@@ -2,10 +2,12 @@
 import { G, V3 } from './core.js';
 import { LOOKS } from './people.js';
 import { LINES } from './lines.js';
+import { cleanGolfRecord } from './mini-golf.js';
 import { CODEX } from './journal.js';
 
-export const FOOT_NAMES = { mabry: 'Mabry Fitch', dessa: 'Dessa Korl', corm: 'Old Corm' };
+export const FOOT_NAMES = { mabry: 'Mabry Fitch', dessa: 'Dessa Korl', corm: 'Old Corm', braxton: 'Braxton' };
 Object.assign(LOOKS, {
+  braxton: { ...LOOKS.marsh, species: 'human', skin: 0xa97d5e, hair: 0x392d20, coat: 0x31584f, coat2: 0xdaab6c, height: 1.78, build: 1.06 },
   mabry: { ...LOOKS.grist, species: 'horned', skin: 0xa8705a, coat: 0x5a2e28, coat2: 0xe8c890, vest: 0x2e241c, beard: false, height: 1.74, build: 1.15 },
   dessa: { ...LOOKS.marsh, species: 'human', skin: 0x8a5a40, hair: 0x1a1410, coat: 0x2f3a34, coat2: 0xffa63a, hat: 'goggles', height: 1.72, build: 0.95 },
   corm: { ...LOOKS.pim, species: 'crested', skin: 0x8d9a86, bone: 0xd8cbb0, coat: 0x3a302a, coat2: 0x3fd0c8, height: 1.66, build: 0.9 },
@@ -21,6 +23,7 @@ for (const [cat, id, title, text] of [
 ]) CODEX[id] = { id, cat, title, text };
 
 const NPC = {
+  braxton: ['Braxton', 'Mini golf proprietor', 'footings', 'Nine holes out of salvaged rails. The only thing down here you can putt without a permit.', 'The Kindling can wait a round. You look like you need a break.', 'The rails are straight. Everything else down here is negotiable.', 'Take a round. We have put a bit of daylight on the last hole.'],
   mabry: ['Mabry Fitch', 'Stallholder', 'footings', 'New face. Eat first, ask after. It is cheaper that way round.', 'Amber pilot. Down here we call that a warm colour and say no more.', 'Dominion does not come this far down. They send forms. The forms get damp.', 'Trade is up. People are coming down to look at us. Charge them, I say.'],
   dessa: ['Dessa Korl', 'Lamplighter', 'footings', 'Watch the gutter. It is deeper than it looks and it looks deep.', 'You fly for the Kindling? I light for whoever walks. Same trade, smaller.', 'Lamps out on three streets this week. Not an accident.', 'They say it is daylight upstairs for everyone now. I will keep the lamps on, in case.'],
   corm: ['Old Corm', 'Pump keeper', 'footings', 'Do not drink it. I have not finished apologising for it.', 'A rebel, is it? Can a rebel carry a pump head? That is the test I have.', 'The water goes down to the floor and there is no further. So it stays.', 'Clean water and no patrols. I have had to find new things to complain of.'],
@@ -58,6 +61,11 @@ export function createFoot(H) {
   };
   function services(id, fee, work) {
     switch (id) {
+      case 'braxton': { const best=cleanGolfRecord(G.flags.braxtonGolf).best; return [
+        { t:'Play nine holes', note:'Free round · no stakes', off:G.api.busy()||G.heat>=1, f:()=>import('./mini-golf-ui.js').then(m=>m.openGolf()) },
+        { t:'Rules', f:()=>converse([['Braxton','Aim at the flag, hold Putt for power and release. Rails bounce, rough slows, drains add a stroke. Ten strokes max per hole. You can leave whenever you like.','Got it.']]) },
+        { t:'Personal best', note:best===null?'No completed round':best+' strokes', f:()=>converse([['Braxton',best===null?'No score on my board yet. Let us fix that.':`Your best is ${best} strokes. Fancy another go?`,'Thanks.']]) }
+      ]; }
       case 'mabry': return [fee('A hot bowl', 12, 'Restores some health', () => G.api.heal(45))];
       case 'dessa': return [work('Why are the lamps out?', 'foot_lamps', 'Fuses. Pulled, not blown.')];
       case 'corm': return [work('What happened to the water?', 'foot_pump', 'The Ratchets happened.')];

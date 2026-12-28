@@ -42,6 +42,10 @@ const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const market = (who) => MARKETS.find((x) => x.who === who);
+// Original six markets keep their existing IDs and implicit zone. Native world markets are scoped explicitly so identical place IDs cannot alias.
+const marketZone=k=>k.zone||(k.place==='cinder'?'space':'city');
+export const worldMarkets=(world='veyra')=>MARKETS.filter(k=>(k.world||'veyra')===world);
+export const marketAt=(place,zone)=>MARKETS.find(k=>k.place===place&&(zone==null||marketZone(k)===zone));
 const def = (id) => EVENTS.find((e) => e.id === id);
 const whos = (e) => [].concat(e.who);
 const lists = (who, good) => { const k = market(who); return k && has(k.mul, good) ? k : null; };
@@ -168,8 +172,8 @@ export function tick(flags, dt, rnd) {
 
 export const active = (flags) => running(flags).map(({ e, age }) => ({ ...e, left: e.secs - age }));
 
-export function news(flags, place) {
-  const k = MARKETS.find((x) => x.place === place);
+export function news(flags, place, zone) {
+  const k = marketAt(place,zone);
   return (k && running(flags).find(({ e }) => whos(e).includes(k.who))?.e.talk) || null;
 }
 
@@ -231,14 +235,14 @@ function copy(cargo) {
 }
 
 // from/to are place ids. call once per trip with cargo aboard
-export function risk(flags, cargo, { from, to, heat = 0, rnd }) {
+export function risk(flags, cargo, { from, to, fromZone, toZone, heat = 0, rnd }) {
   const v = value(cargo), hot = worth(cargo, (g) => g.illegal);
-  if (from === to || v <= 300) return null;
-  const ends = MARKETS.filter((k) => k.place === from || k.place === to).map((k) => k.who);
+  if ((from === to && (fromZone==null||toZone==null||fromZone===toZone)) || v <= 300) return null;
+  const ends = MARKETS.filter(k=>(k.place===from&&(fromZone==null||marketZone(k)===fromZone))||(k.place===to&&(toZone==null||marketZone(k)===toZone))).map(k=>k.who);
   const alert = running(flags).reduce((s, { e }) => (e.risk && whos(e).some((w) => ends.includes(w)) ? Math.max(s, e.risk) : s), 1);
   const chance = Math.min(0.6, ((v - 300) / 16000 + hot / 4000) * alert * (1 + 0.15 * clamp(num(heat), 0, 5)));
   if (!(rnd() < chance)) return null;
-  const orbit = from === 'cinder' || to === 'cinder';
+  const orbit = (from === 'cinder'&&(fromZone==null||fromZone==='space')) || (to === 'cinder'&&(toZone==null||toZone==='space'));
   const kind = rnd() < (hot ? 0.75 : orbit ? 0.4 : 0.6) ? 'customs' : 'pirates';
   return { kind, chance, value: v, text: kind === 'customs' ? 'Customs cutter alongside. "Anything to declare?"' : 'Unlit hulls on the scope. "Nice hold. Let us lighten it."' };
 }

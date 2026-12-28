@@ -30,6 +30,19 @@ const Q = {
       rotate:['The returning collection','Sallin Tor','We have named the next host and the date. The exhibition does not belong to whichever town has the largest hall.',3,10],
     },
   },
+  hearing: {
+    title:'A Chair for the Night Shift', min:9, sites:['market','ministry','civic'],
+    reward:180, xp:45, options:[
+      ['Ask why the chair is empty','accept','Rill slides the public hearing notice under a ceramic cup. “The porters load the lake barges before dawn. A hearing at noon is open on paper, but none of my neighbours can leave their counters. The empty chair looks like consent.” Ask the accounts office what a second sitting would cost.'],
+      ['Inspect the public hearing budget','inspect','Senn points to two pencilled allocations. There is enough for either one staffed evening sitting with an interpreter, or a clerk to collect and read signed statements at the existing hearing. Not both this season. Neither option can exclude an objection. Bring the figures to Ren at the public witness desk.'],
+      ['Fund an evening sitting','evening','Keep the ordinary hearing and staff a second one after the market closes. Workers can speak in person, but the witness desk has fewer hours to process routine petitions.'],
+      ['Fund recorded testimony','record','Let the clerk collect statements at the market and read them verbatim into the public docket. Preserve a right to reply, but workers who cannot write or use the clerk must still arrange assistance.'],
+    ],
+    endings:{
+      evening:['The late chair','Ren Sova','The lamp over the witness desk will stay lit after the market closes. We gave the night shift a seat, not a promise that everyone will agree with them.',4,8],
+      record:['The chair in the record','Ren Sova','The first statement arrived with a chipped cup and a name spoken aloud. I will read it into the minutes exactly as it was given. Attendance is not the only way to be heard.',8,4],
+    },
+  },
 };
 const valid = (q,r) => r && Number.isInteger(r.at) && r.at>=0 && r.at<=q.sites.length && (r.at===q.sites.length ? Object.hasOwn(q.endings,r.choice) : r.choice===undefined);
 const local = f => {
@@ -87,8 +100,11 @@ export function narrativeCues(f,site){
   return cues.reverse();
 }
 export function narrativeAftermath(f,site){
-  const a=info(f,'academy'),c=info(f,'culture');let text='';
+  const a=info(f,'academy'),c=info(f,'culture'),h=info(f,'hearing');let text='';
   if(['university','academy','academyArchive','academyGarden','orchard'].includes(site)&&a.choice)text+=a.choice==='annotate'?' The school has posted the two annotated readings; the disputed margin is still open.':' The fragment is under review; the public method is available and the margin remains unresolved.';
   if(['culture','lakecrest','embassy'].includes(site)&&c.choice)text+=c.choice==='shared'?' The shared exhibition now has a lenders’ committee.':' The loan calendar now names each host and its requested return date.';
+  if(h.choice&&site==='market')text+=h.choice==='evening'?' Rill has pinned a second hearing notice beside the prices. The porters can close their counters first.':' Rill keeps a blank testimony form beside the till; the clerk will collect the signed statements.';
+  if(h.choice&&site==='ministry')text+=h.choice==='evening'?' The evening interpreter is on the public payroll; the ordinary petition queue has a longer wait.':' The accounts office funds a testimony clerk; the next review will report which voices the service still missed.';
+  if(h.choice&&site==='civic')text+=h.choice==='evening'?' Ren has entered two sittings on the public calendar, with objections accepted at either.':' Ren reads the signed statements into the same docket as in-person objections.';
   return text;
 }

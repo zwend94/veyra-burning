@@ -24,7 +24,7 @@ assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
 const places=p.regions(),pl=places[0];G.places.push(...places);assert.equal(places.length,3);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
-const scene=buildChandraScene();let triangles=0,draws=0;
+const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
 assert.ok(triangles<65000&&draws<10,{triangles,draws});
 for(const k in SITES){const [x,z]=SITES[k],y=height(x,z);assert.ok(!scene.boxes.some(b=>x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4&&y+1.6>b.y0&&y<b.y1),'clear approach '+k);}
@@ -52,17 +52,25 @@ for(let i=0;i<actions.length;i++){
  assert.equal(story.objective().title,STEPS[i][0]);
  const [name,site,a]=actions[i];press(name,site);choose(a);
 }
-assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
+press('Read the forum minutes','forum');assert.match(dialog.text,/independent review office/);
+assert.equal(G.flags.chandra.step,9);assert.equal(G.flags.econ.lasting['chandra-public-record'].mul,.92);assert.equal(G.flags.econ.lasting['chandra-public-reform'].mul,.97);assert.equal(G.flags.chandra.response,'publish');assert.equal(G.flags.chandra.reform,'review');assert.equal(G.flags.unrelated.safe,true);
 const alternate={};for(const [site,choice] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','mediate'],['embassy','listen'],['garden','compare'],['assembly','sunset'],['civic','witness'],['assembly','ratify']])assert.ok(advance(alternate,site,choice));
 assert.equal(alternate.chandra.response,'mediate');assert.equal(alternate.chandra.reform,'sunset');assert.equal(advance(alternate,'assembly','ratify'),false);
+const {applyChandraMarketTerms}=await import('../js/chandra-campaign.js');applyChandraMarketTerms(alternate,alternate.chandra);applyChandraMarketTerms(alternate,alternate.chandra);assert.equal(Object.keys(alternate.econ.lasting).length,2);assert.equal(alternate.econ.lasting['chandra-public-record'].mul,.97);assert.equal(alternate.econ.lasting['chandra-public-reform'].mul,.92);
+const primaryFlags=G.flags;G.flags=alternate;press('Read the forum minutes','forum');assert.match(dialog.text,/temporary authority expires/);G.flags={};press('Read the forum minutes','forum');assert.match(dialog.text,/first open session/);G.flags=primaryFlags;
 assert.equal(G.credits,2400);
 press('Talk to Ione Kelt','archive');choose('Witness the independent review docket');assert.equal(G.flags.chandra.accountability,'review');assert.equal(G.credits,2570);
 press('Talk to Envoy Pel Orrun','embassy');choose('Carry two diplomatic copies');press('Talk to Delegate Sallin Tor','lakecrest');choose('Hand over the public reform copy');press('Talk to Researcher Yven Mell','orchard');choose('Hand over the public reform copy');press('Talk to Envoy Pel Orrun','embassy');choose('Submit the two acknowledged copies');assert.equal(G.flags.chandra.liaison,'done');assert.equal(G.credits,2950);
-press('Talk to Rill Venn','market');choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));
+press('Talk to Rill Venn','market');choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));press('Talk to Market steward','lakecrestMarket');choose('Browse provisions');assert.equal(shop,'chandra-lakecrest-market');assert.equal(merchant(shop).place,'chandra-lakecrest');
 press('Visit Votive residence','residence');choose('Buy apartment (900)');assert.equal(G.credits,2050);assert.equal(G.flags.chandra.residence,true);
 press('File a public service note','service');assert.equal(G.flags.chandra.service,'assigned');
 press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'sampled');press('File a public service note','service');assert.equal(G.flags.chandra.services,1);const paid=G.credits;
 press('File a public service note','service');assert.equal(G.credits,paid);assert.equal(G.flags.chandra.service,'assigned');
+assert.equal(G.flags.chandra.serviceSite,'fieldCommons');assert.match(story.objective().text,/Orchard/);assert.deepEqual(story.marker().pos.toArray(),V3(SITES.fieldCommons[0],height(...SITES.fieldCommons),SITES.fieldCommons[1]).toArray());press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'assigned');
+press('Record the public field sample','fieldCommons');choose('Enter the observation');press('File a public service note','service');assert.equal(G.flags.chandra.services,2);assert.equal(G.credits,paid+90);
+press('File a public service note','service');assert.equal(G.flags.chandra.serviceSite,'lakecrestMarket');press('Check the public passenger provisions record','lakecrestMarket');choose('Enter the observation');press('File a public service note','service');assert.equal(G.flags.chandra.services,3);assert.equal(G.credits,paid+180);press('File a public service note','service');assert.equal(G.flags.chandra.serviceSite,'shore');
+assert.equal(state({chandra:{step:9,service:'assigned'}}).serviceSite,'shore');
+
 const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.set(k,v)},ships:{kestrel:1}});
 assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
@@ -74,20 +82,20 @@ G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
 async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
 await waitModels(8,'capital leases and original fixtures mounted');
-p.campaign.update(0,V3(-330,0,185));await waitModels(7,'orchard loaded and capital released');
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');
 p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');
 p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');
 const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
 body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
 walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
-walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
+body.p.set(-142,0,12);walk(-142,-24);assert.ok(p.chart().places.some(q=>q.id==='chandra-public-forum'));body.p.set(52,0,45);walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
 for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
 }
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
-body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
-body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
+body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
+body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
 p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in
@@ -96,7 +104,7 @@ denyPool=true;p.load();
 for(let i=0;i<200&&!deniedPool;i++)await new Promise(r=>setTimeout(r,15));
 assert.equal(deniedPool,1,'fresh capital pool request actually refused');
 await waitModels(4,'failed capital kit retains original fixtures and fallback');
-p.campaign.update(0,V3(-330,0,185));await waitModels(7,'capital refusal does not suppress Orchard');
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'capital refusal does not suppress Orchard');
 p.unload();denyPool=false;
 p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');
 o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);
@@ -111,3 +119,6 @@ player=desk.pos.clone();desk.f();G.mode='fly';const witness=[...handles].find(h=
 G.veh={zone:ORBIT,D:{space:true},pos:witness.pos.clone(),vel:V3()};witness.f();
 G.mode='foot';player=desk.pos.clone();desk.f();assert.equal(G.credits,1410);desk.f();assert.equal(G.credits,1410);o.unload();assert.equal(handles.size,0);
 console.log('ok    Chandra registration, civic geometry, campaign, property, commerce, repeatable survey, scoped save, and orbital dock',JSON.stringify({triangles,draws,orbitTriangles,orbitDraws}));
+
+// New local merchant uses the ordinary atomic shared purchase path and stock record.
+const commerce=await import('../js/commerce.js');G.zone=ZONE;G.mode='foot';G.credits=1000;player=V3(372,0,-199);rpgLoad();const price=commerce.listing('chandra-lakecrest-market').find(row=>row.key==='medkit');assert.ok(price&&price.max>=1);assert.ok(commerce.buy('chandra-lakecrest-market','medkit',1).ok);assert.ok(G.credits<1000);assert.equal(commerce.listing('chandra-lakecrest-market').find(row=>row.key==='medkit').left,price.left-1);

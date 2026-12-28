@@ -4,7 +4,7 @@
 import { THREE, G, V3, rng, clamp } from './core.js';
 import { roots } from './world.js';
 import { P, applyStats } from './player.js';
-import { extraBonus, addItem, itemFits } from './rpg.js';
+import { extraBonus, addItem, itemFits, stat } from './rpg.js';
 import { DISTRICTS } from './districts.js';
 import { bump, note } from './journal.js';
 import { audio } from './audio.js';
@@ -140,5 +140,19 @@ export function updateFinds() {
   }
 }
 
+// Existing lost cargo / roof finds only. The survey does not expose echoes,
+ // secret lore, or previously collected items, and never grants a reward.
+export function surveyNearest(rows,where,range){
+  if(!(range>0)||!where)return null;
+  const q=rows.filter(x=>!x.found&&['crate','roof'].includes(x.kind)).map(x=>({...x,d:Math.hypot(x.x-where.x,x.y-where.y,x.z-where.z)})).filter(x=>x.d<=range).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id))[0];
+  if(!q)return null;const a=(Math.atan2(q.x-where.x,-(q.z-where.z))*180/Math.PI+360)%360;
+  return {...q,direction:['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(a/45)%8]};
+}
+export function surveyFinds(){
+  if(G.zone!=='city'||G.mode!=='foot'||!P.alive)return {ok:false,why:'The current survey registry covers Veyra on foot'};
+  const range=stat('scanRange');if(!(range>0))return {ok:false,why:'Equip a survey instrument'};
+  const nearest=surveyNearest(finds(),P.pos,range);
+  return nearest?{ok:true,msg:(nearest.kind==='crate'?'Lost cargo':'Marking on a rooftop')+' · '+Math.round(nearest.d)+' m '+nearest.direction+(nearest.y-P.pos.y>3?' above you':'')}: {ok:true,msg:'No ordinary salvage signals within '+Math.round(range)+' m'};
+}
 // Read-only view for tests and the journal
 export const finds = () => items.map(it => ({ id: it.id, kind: it.kind, found: found().includes(it.id), x: it.pos.x, y: it.pos.y, z: it.pos.z, district: it.district, from: it.from }));
