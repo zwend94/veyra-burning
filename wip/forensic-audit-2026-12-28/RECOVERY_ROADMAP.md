@@ -86,3 +86,7 @@ Adds shader cost to all shared materials for no gain its author could see. Close
 
 - #193 is an old release record (98 added lines of documents); close or refresh it.
 - Decide whether `js/compact-boulevard.js` and `js/glassway-neighborhood.js` should stay now that the game does not load them; tests still use both.
+
+## Status after PR #248
+
+Integrated: Hookman; Listener schools and passage terms; the optional Lift Nine trail. Closed: #207, #193 (branches kept). Still open: #187 and the phone draw budget, contested districts, Muster, and First Watch's mandatory Act I rewrite (owner decision). `encounters.cjs` fails intermittently on main itself.
