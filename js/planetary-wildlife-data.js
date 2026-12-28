@@ -17,6 +17,14 @@ export const SPECIES = Object.freeze([
   description:'A six-limbed plated insect whose twin sensing rods fold down over its carapace. Its oversized hind legs launch it between slate outcrops. It turns leaf mould into fertile soil and falls silent when disturbed.'},
  {id:'ambergait',name:'Ambergait',zone:'chandra',habitat:'Margin Grove outer hillside',center:[-370,-200],radius:19,count:2,locomotion:'walk',temper:'calm',pace:.82,observe:20,scale:1.05,body:[1.56,2.19],rarity:'Uncommon',xp:14,
   description:'A four-legged understorey grazer with a broad, split facial shield and a fringed mane under the jaw. Its broad feet and mobile ears suit steep mineral soil and dense foliage. It leaves ancient stones untouched; its presence explains no mysteries.'},
+ {id:'duneraker',name:'Dune raker',zone:'kharuun',habitat:'Southwest Ashwater dry dunes',center:[-230,80],radius:18,count:2,locomotion:'walk',temper:'shy',pace:.96,observe:20,scale:1.2,body:[1.5,1.8],rarity:'Uncommon',xp:14,
+  description:'A low, copper-toned desert browser whose paired sifting forefeet expose roots in the sandy crust. Raised sensory vanes read air currents; it folds them against its snout when feeding. It travels in small groups at twilight rather than crossing public tracks.'},
+ {id:'terracesieve',name:'Terrace sieve',zone:'habes',habitat:'Southern garden hillside',center:[-105,290],radius:20,count:3,locomotion:'fly',temper:'calm',pace:3.9,observe:28,scale:1.25,altitude:3.2,body:[1.85,.7],rarity:'Common',xp:10,
+  description:'A delicate four-winged nectar and pollen feeder. The branching golden feeding comb and folded violet membranes are unlike the larger coastal kite. It carries pollen between uncultivated hillside flowers in daylight.'},
+ {id:'reefcomb',name:'Reef comb',zone:'elyndra',habitat:'Shattered eastern reef shelf',center:[845,-295],radius:14,count:1,locomotion:'swim',temper:'calm',pace:1.7,observe:42,shoreApproach:28,scale:1.55,body:[2.0,1.9],rarity:'Rare',xp:20,
+  description:'A buoyant barrel-bodied filter feeder crowned by an articulated six-lobed coral-colored comb. It gently fans particulates through branching crown folds. Unlike the broad glasswake, it propels itself with three small paired flutter fins; watch from dry land.'},
+ {id:'mineralcrawler',name:'Mineral shell crawler',zone:'chandra',habitat:'Western Fold mineral woodland',center:[-550,30],radius:17,count:2,locomotion:'walk',temper:'territorial',pace:.62,observe:18,scale:1.25,body:[1.6,1.2],rarity:'Uncommon',xp:14,
+  description:'A low, broad mineral-armored recycler with eight stout lateral limbs and three amber sensory nodules. Its overlapping violet-grey shell resembles the forest stones, but the fringe of hinged plates lifts as it walks at dusk and night. Not a supernatural creature.'},
 ].map(Object.freeze));
 export const SPECIES_BY_ID=Object.freeze(Object.fromEntries(SPECIES.map(s=>[s.id,s])));
 export const WILDLIFE_ZONES=Object.freeze(['kharuun','habes','elyndra','chandra']);
@@ -28,7 +36,7 @@ export function habitatY(s,terrain,x,z){
  const g=terrain(x,z);
  if(!Number.isFinite(g))return null;
  if(s.locomotion==='swim')return g<-3?-.12:null; // surface only; never on dry ground
- if(s.locomotion==='fly')return Math.max(0,g)+5;
+ if(s.locomotion==='fly')return Math.max(0,g)+(s.altitude??5);
  if(s.zone==='elyndra'&&g<1 || s.zone==='chandra'&&g<-2)return null;
  const dx=Math.abs(terrain(x+.9,z)-terrain(x-.9,z)),dz=Math.abs(terrain(x,z+.9)-terrain(x,z-.9));
  return Math.max(dx,dz)>.85?null:g;
@@ -40,10 +48,20 @@ export function withinHabitat(s,x,z,terrain){
 export function phaseSeed(id,i){
  let n=i+17;for(const c of id)n=(n*31+c.charCodeAt(0))>>>0;return (n%100003)/100003*Math.PI*2;
 }
-export function decision(s,dist,moving,previous,clock){
+// The native environment clock is 0 noon, .25 dusk, .5 midnight,
+// .75 dawn. Rhythms change movement/rest frequency, not availability:
+ // conservation surveys never require waiting an entire day to see an animal.
+export const ORIGINAL_SPECIES_IDS=Object.freeze(['saltback','sedgecrest','veilgrazer','ribbonkite','glasswake','cinderfunnel','slatehopper','ambergait']);
+const RHYTHMS=Object.freeze({duneraker:'twilight',terracesieve:'day',reefcomb:'continuous',mineralcrawler:'night',saltback:'twilight',sedgecrest:'day',veilgrazer:'day',ribbonkite:'day',glasswake:'continuous',cinderfunnel:'twilight',slatehopper:'night',ambergait:'twilight'});
+export function dailyActivity(id,time){
+ const t=Number.isFinite(time)?time:0,solar=Math.cos(t*Math.PI*2),r=RHYTHMS[id]||'continuous';
+ const affinity=r==='day'?(1+solar)/2:r==='night'?(1-solar)/2:r==='twilight'?1-Math.abs(solar):1;
+ return .32+.68*affinity;
+}
+export function decision(s,dist,moving,previous,clock,activity=1){
  if(s.temper==='shy'&&dist<6&&moving)return 'flee';
  if(s.temper==='territorial'&&dist<5)return 'warn';
  if((previous==='flee'||previous==='warn')&&dist<10)return previous;
  if(s.locomotion==='fly'||s.locomotion==='swim')return 'travel';
- return clock%19<7?'rest':'wander';
+ return clock%19<7+(1-Math.max(.32,Math.min(1,activity)))*9?'rest':'wander';
 }

@@ -1,3 +1,5 @@
+import {VILLAGE_SPOTS} from './elyndra-reef-village-data.js';
+import {cleanReefVillage,reefVillageAct} from './elyndra-reef-village-state.js';
 // Actual local field contacts at new geography. No external AI, new
 // campaign or overlapping NPC system. Each role and local record persists.
 import {G,V3} from './core.js';
@@ -10,6 +12,13 @@ import {registerContact,nudge} from './relations.js';
 import {GEOGRAPHIC_SITES,LAGOON_PLATFORM} from './elyndra-archipelago.js';
 import {FIELD_IDS,cleanArchipelagoSurvey,archipelagoAct} from './elyndra-archipelago-state.js';
 const WORLD='elyndra';
+const villagePeople={
+ hall:{id:'elyndra-nera-sen',name:'Assembly Keeper Nera Sen',coat:0x9db79d,topic:'Tide Assembly Hall'},
+ lab:{id:'elyndra-tovin-arel',name:'Instrument Attendant Tovin Arel',coat:0x529aa1,topic:'Reef Calibration House'},
+ kitchen:{id:'elyndra-mira-voss',name:'Kitchen Steward Mira Voss',coat:0xc09973,topic:'Mooring Kitchen'}
+};
+for(const [key,p] of Object.entries(villagePeople)){registerContact(p.id,p.name,'Elyndra');const q=VILLAGE_SPOTS[key];CODEX[q.id]={id:q.id,cat:'places',title:q.name,text:q.blurb};}
+const villageRead=()=>cleanReefVillage(G.flags.elyndra?.reefVillage),today=()=>Math.floor(Date.now()/86400000);
 const PEOPLE=[
  {id:'elyndra-ria-lom',name:'Cartographer Ria Lom',coat:0x549b9c,topic:'Pelagic tide routes',body:'The reef shelf shelters ordinary marine life. The coastal traders need a tide chart, while our volunteers want the shallow nursery untroubled. No one disputes the open deep-water channel.',opts:[['public','Publish the practical deep-water route'],['protected','Publish the deep route and mark the nursery for quiet observation']],after:{public:'The public chart identifies the navigable deep-water channel.',protected:'The nursery is marked as a quiet observation area; the deep-water route remains public.'}},
  {id:'elyndra-tal-vesk',name:'Warden Tal Vesk',coat:0x577c58,topic:'Verdant headland woodland',body:'This trail crosses the upper woodland. We count habitat conditions, not private nesting coordinates. Visitors can learn from the ridge without giving an individual animal a target.',opts:[['habitat','Record only the habitat conditions'],['trail','Publish the general walking trail and habitat conditions']],after:{habitat:'The field account preserves habitat observations without a specific nesting location.',trail:'The walking route is public but nesting coordinates remain private.'}},
@@ -35,12 +44,30 @@ export function createArchipelagoActivity(root){
  }
  const platform=LAGOON_PLATFORM,p={name:'Lagoon depth register',topic:'Public observation platform'};
  handle(platform,'Record the lagoon depth',()=>choose(p,'The marked shallows shelter a living reef; the outer channel is visibly deeper. The register retains the observation without revealing private research coordinates.',read().platform?[]:[{t:'Enter the tidal depth observation',f:()=>action(platform,'platform',null,null,()=>{if(grant({credits:70},'elyndra-lagoon-depth').ok)addXp(25,'Lagoon depth observation');note('Pelagic Lagoon: protected shallows observed from the physical floating platform.');ui.toast('Lagoon observation recorded','good');})}]));
+ const villageDo=(q,a,v,after)=>{if(!near(q))return false;const st=reefVillageAct(villageRead(),a,v,today());if(!st)return false;G.flags.elyndra.reefVillage=st;after?.(st);G.api.save();return true;};
+ const villageOption=(q,a,v,t,after)=>({t,f:()=>villageDo(q,a,v,after)});
+ const localPolicy=s=>s.policy==='shared'?'The shared dry lockers are marked for both the survey crews and licensed boats.':s.policy==='reserved'?'The emergency lockers remain reserved for crews writing public forecasts.':'The assembly has not yet chosen a locker policy.';
+ for(const [key,q] of Object.entries(VILLAGE_SPOTS)){const p=villagePeople[key];actors.push({p,pos:point(q).add(V3(key==='hall'?-.4:1.2,0,key==='kitchen'?-1.7:1.5)),g:null});handle(q,'Talk to '+p.name,()=>{
+  const s=villageRead(),d=today(),opt=[];
+  if(key==='hall'){
+   if(s.step===0&&(s.last===null||d>s.last))opt.push(villageOption(q,'start',null,'Accept the terrace mooring duty',()=>{note('Nera asked for an in-person calibration and locker decision.');nudge(p.id,3,'terrace-start');}));
+   if(s.step===3)opt.push(villageOption(q,'file',null,'File the terrace mooring duty',state=>{if(grant({credits:110,items:[['medkit',1]]},'pelagic-terrace-'+state.last).ok)addXp(32,'Pelagic terrace duty');nudge(p.id,7,'terrace-first-duty');nudge(villagePeople.lab.id,5,'terrace-first-duty');nudge(villagePeople.kitchen.id,5,'terrace-first-duty');note('Pelagic Terrace duty filed: '+localPolicy(state));ui.banner('Terrace duty filed','+110 credits · +32 XP','mission-completed');}));
+   return choose(p,'The crews share the headland route into the lagoon. The instrument house records a tide reading while the kitchen keeps spare dry supplies. Both need you in person. '+localPolicy(s),opt);
+  }
+  if(key==='lab'){
+   if(s.step===1){opt.push(villageOption(q,'read','normal','File the observed tide reading with its timestamp',()=>note('Elyndra terrace timestamp preserved.')),villageOption(q,'read','uncertain','File the reading and retain calibration uncertainty',()=>note('Elyndra terrace uncertainty preserved.')));}
+   return choose(p,'The chart shows the logged depth, but the sensor interval is not a promise that every wave is identical. Our public observation can acknowledge that.',opt);
+  }
+  if(s.step===2){opt.push(villageOption(q,'decide','shared','Share dry lockers with residents and licensed boats',()=>note('The Mooring Kitchen will trial shared lockers.')),villageOption(q,'decide','reserved','Reserve emergency lockers for crews keeping public forecasts',()=>note('The Mooring Kitchen will reserve weather-duty stores.')));}
+  opt.push({t:'Rest at the shared table',f:()=>{if(near(q)){G.api.heal(18);G.api.save();ui.toast('Rested in the Mooring Kitchen.','good');}}});
+  return choose(p,'Our stores are limited; either transparent allocation can work if crews know the terms. '+localPolicy(s),opt);
+ });}
  const remove=q=>{if(q.g){if(q.g.userData.cloth)q.g.userData.j?.hips?.children[0]?.geometry?.dispose();q.g.removeFromParent();q.g=null;}};
  return{
   update(dt,cam){if(!cam)return;for(const q of actors){const d=q.pos.distanceToSquared(cam);if(d>75**2){remove(q);continue;}if(!q.g&&d<48**2){q.g=makePerson({...LOOKS.rebel,coat:q.p.coat,coat2:0xc2b7a1,trousers:0x303b41});q.g.position.copy(q.pos);root.add(q.g);}if(q.g){q.g.visible=d<52**2;if(q.g.visible)animatePerson(q.g,{talk:0},dt);}}},
   dispose(){for(const h of handles)h.remove();for(const q of actors)remove(q);},
-  objective(){const s=read();if(!s.count||s.reported)return null;const q=s.count===FIELD_IDS.length?GEOGRAPHIC_SITES[0]:GEOGRAPHIC_SITES.find(q=>!s.choices[q.id]);return{site:q,title:'Elyndra geographic field map',text:s.count===FIELD_IDS.length?'Return to Cartographer Ria Lom to file the four observations.':'Follow the '+q.name+' trail or fly near its coast and land on safe solid ground.'};},
+  objective(){const v=villageRead();if(v.step){const q=v.step===1?VILLAGE_SPOTS.lab:v.step===2?VILLAGE_SPOTS.kitchen:VILLAGE_SPOTS.hall;return{site:q,title:'Pelagic terrace duty',text:'Walk to '+q.name+' to '+(v.step===1?'record the reading.':v.step===2?'choose how to allocate the lockers.':'file both observations.')};}const s=read();if(!s.count||s.reported)return null;const q=s.count===FIELD_IDS.length?GEOGRAPHIC_SITES[0]:GEOGRAPHIC_SITES.find(q=>!s.choices[q.id]);return{site:q,title:'Elyndra geographic field map',text:s.count===FIELD_IDS.length?'Return to Cartographer Ria Lom to file the four observations.':'Follow the '+q.name+' trail or fly near its coast and land on safe solid ground.'};},
   marker(){const a=this.objective();return a?{pos:point(a.site),label:a.title}:null;}
  };
 }
-export const archipelagoMap=()=>[...GEOGRAPHIC_SITES,LAGOON_PLATFORM].map(q=>({...q,p:point(q),layer:'surface',kind:'place',noTaxi:true}));
+export const archipelagoMap=()=>[...GEOGRAPHIC_SITES,LAGOON_PLATFORM,...Object.values(VILLAGE_SPOTS)].map(q=>({...q,p:point(q),layer:'surface',kind:'place',noTaxi:true}));

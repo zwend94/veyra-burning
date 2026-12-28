@@ -8,7 +8,7 @@ import {CODEX,unlock,unlocked,note,bump} from './journal.js';
 import {addXp} from './rpg.js';
 import {audio} from './audio.js';
 import {ui} from './ui.js';
-import {SPECIES,byZone,MAX_ACTIVE,ACTIVATE,RETIRE,OBSERVE_SECONDS,distance,habitatY,withinHabitat,phaseSeed,decision} from './planetary-wildlife-data.js';
+import {SPECIES,byZone,MAX_ACTIVE,ACTIVATE,RETIRE,OBSERVE_SECONDS,distance,habitatY,withinHabitat,phaseSeed,decision,dailyActivity} from './planetary-wildlife-data.js';
 
 for(const s of SPECIES)CODEX['fauna-'+s.id]={id:'fauna-'+s.id,cat:'creatures',title:s.name,
  text:s.description+'  Habitat: '+s.habitat+' ('+s.zone+'). Rarity: '+s.rarity+'.'};
@@ -76,18 +76,18 @@ function create(s,terrain){
 }
 function move(a,e,dt,p,vel){
  const s=a.s,terrain=a.terrain,d=e.p.distanceTo(p),prev=e.behavior;
- e.clock+=dt;e.behavior=decision(s,d,vel>.6,prev,e.clock);
+ e.clock+=dt;e.behavior=decision(s,d,vel>.6,prev,e.clock,a.activity);
  let speed=0,yaw=e.yaw;
  if(isAir(s)){
   let angle=e.phase+e.clock*(s.locomotion==='fly'?.15:.095),R=s.radius*(s.locomotion==='fly'?.63:.48);
   const x=s.center[0]+Math.cos(angle)*R,z=s.center[1]+Math.sin(angle)*R;
-  yaw=e.behavior==='flee'?Math.atan2(e.p.x-p.x,e.p.z-p.z):Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace*(e.behavior==='flee'?1.5:1);
+  yaw=e.behavior==='flee'?Math.atan2(e.p.x-p.x,e.p.z-p.z):Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace*(e.behavior==='flee'?1.5:.68+.32*a.activity);
  }else if(e.behavior==='flee'||e.behavior==='warn'){
   yaw=Math.atan2(e.p.x-p.x,e.p.z-p.z);speed=e.behavior==='flee'?s.pace*2.3:prev==='warn'?.4:.15;
  }else if(e.behavior==='wander'){
   const angle=e.phase+e.clock*.10,R=s.radius*.7;
   const x=s.center[0]+Math.cos(angle)*R,z=s.center[1]+Math.sin(angle)*R;
-  yaw=Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace;
+  yaw=Math.atan2(x-e.p.x,z-e.p.z);speed=s.pace*(.72+.28*a.activity);
  }
  if(speed){
   const home=distance(e.p.x,e.p.z,...s.center);
@@ -177,6 +177,8 @@ export function updatePlanetaryWildlife(dt){
  }
  if(!active)return;
  const a=active,speed=player.vel?.length()||0;
+ // Memoize a single clock-scaled activity value per encounter, no per-agent solar calculations.
+ a.activity=dailyActivity(a.s.id,G.api.timeOfDay?.());
  for(const e of a.animals)move(a,e,dt,p,speed);
  if(!G.safe&&!G.crossing)observe(a,p,dt,speed);else {clearHandle(a);scan=null;}
  // Quiet species-specific variations of existing bounded world effects.
@@ -191,6 +193,6 @@ export function updatePlanetaryWildlife(dt){
  a.elapsed+=dt;
 }
 export function planetaryWildlifeStatus(){
- return {active:active?.s.id??null,zone:active?.s.zone??null,leaseCount,loaded,releases,scan:scan?.elapsed??0,handle:active?.handle?.label??null,
+ return {activity:active?.activity??null,active:active?.s.id??null,zone:active?.s.zone??null,leaseCount,loaded,releases,scan:scan?.elapsed??0,handle:active?.handle?.label??null,
   animals:active?.animals.map(e=>({pos:e.p.toArray(),visible:e.group.position.toArray(),behavior:e.behavior,clip:e.clip,loaded:!!e.lease,draws:e.lease?.draws??0,triangles:e.lease?.triangles??0}))??[]};
 }

@@ -139,6 +139,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `fauna-cinderfunnel` | Mounted | Native planetary wildlife, Elyndra volcanic terraces (source consumer; rendered acceptance pending). |
 | `fauna-slatehopper` | Mounted | Native planetary wildlife, Chandra western woodland (source consumer; rendered acceptance pending). |
 | `fauna-ambergait` | Mounted | Native planetary wildlife, Chandra Margin Grove hillside (source consumer; rendered acceptance pending). |
+| `fauna-duneraker` | Mounted | Native planetary wildlife, Kharuun southwest Ashwater dunes (source consumer; actual rendered acceptance pending). |
+| `fauna-terracesieve` | Mounted | Native planetary wildlife, Habes southern garden hillside (source consumer; actual rendered acceptance pending). |
+| `fauna-reefcomb` | Mounted | Native planetary wildlife, Elyndra Shattered eastern reef shelf (source consumer; actual rendered acceptance pending). |
+| `fauna-mineralcrawler` | Mounted | Native planetary wildlife, Chandra western mineral woodland (source consumer; actual rendered acceptance pending). |
 
 ## Acceptance and expansion
 

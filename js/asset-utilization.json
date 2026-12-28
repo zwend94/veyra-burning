@@ -479,6 +479,22 @@
     "status": "Mounted",
     "locations": "Native planetary wildlife, Chandra Margin Grove hillside (source consumer; rendered acceptance pending)."
   },
+  "fauna-duneraker": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Kharuun southwest Ashwater dunes (source consumer; actual rendered acceptance pending)."
+  },
+  "fauna-terracesieve": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Habes southern garden hillside (source consumer; actual rendered acceptance pending)."
+  },
+  "fauna-reefcomb": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Elyndra Shattered eastern reef shelf (source consumer; actual rendered acceptance pending)."
+  },
+  "fauna-mineralcrawler": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Chandra western mineral woodland (source consumer; actual rendered acceptance pending)."
+  },
   "zenith-retail-counter": {
     "status": "Mounted",
     "locations": "elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding)"
