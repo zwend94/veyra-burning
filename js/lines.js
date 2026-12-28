@@ -529,7 +529,7 @@ export const HUSH_LINES = {
       ['Third echo', 'Someone will hear it. Not soon. Be kind to them, they will not know what they are doing.', 'Step back.']],
   ],
   bladeToasts: ['4 draws the stillblade', 'Hold the right mouse button to block and turn bolts back', 'F pushes with the Hush'],
-  bladeTouch: ['Tap Swap to draw the stillblade', 'Hold Aim to block and turn bolts back', 'Tap Push to move people with the Hush'],
+  bladeTouch: ['Tap Swap to draw the stillblade', 'Hold Aim to block and turn bolts back', 'Open More, then Push or Pull to use the Hush'],
   salvage: ['Salvage lead', 'Movement by the dais. Command pays by the relic, and I count that one holding it.'],
   cleared: ['Tollo', 'I heard that. All of it. Come back up when you can, and wipe your boots.'],
   home: [

@@ -10,6 +10,7 @@ This directory holds what the universe *is*. It does not hold what is built (`HA
 | `HISTORY.md` | Seven eras, seventeen events, the dating convention |
 | `FACTIONS.md` | Six powers, their contradictions, the relationship matrix |
 | `CHARACTERS.md` | Biographies, the cast web, companions |
+| [MALEK.md](MALEK.md) | Owner-approved supreme Dominion authority and Vow; implemented witness accounts, provisional future direction and unchanged mystery boundaries |
 | [VALECH.md](VALECH.md) | Owner-approved original flagship commander; approved identity and narrative boundaries, with bounded campaign integration and later proposed continuity |
 | `VEYRA.md` | The vertical city: districts, institutions, daily life, culture |
 | `KHARUUN.md` | The frontier world: culture, water politics, the Reach |
@@ -101,4 +102,4 @@ Approving this bible is not approving an originality clearance. `CONTRACT.md`'s 
 
 ## Parallel planetary expansion (owner direction, 2026-12-27 UTC)
 
-The owner authorized five initial major planets, including provisional names Chandra and Habes, and parallel implementation ahead of prior milestone order. See [Habes design and implemented local slice](../HABES.md) for the charter monarchy, public witness campaign and exact consequence fields; those names and proposed cross-world relationships remain provisional until canon integration. No new explanation of the Hush is authorized. Existing historical anchors and independent campaign boundaries remain in force.
+The owner authorized five initial major planets, including provisional names Chandra and Habes, and parallel implementation ahead of prior milestone order. See [Habes design and implemented local slice](../HABES.md) and the proposed [court, fleet and Lantern Drift lore](HABES_COURT.md) for the charter monarchy, public witness campaign and exact consequence fields; those names and proposed cross-world relationships remain provisional until canon integration. No new explanation of the Hush is authorized. Existing historical anchors and independent campaign boundaries remain in force.

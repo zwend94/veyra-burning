@@ -11,11 +11,17 @@ export const DISTRICTS=[
  {id:'quiet-isle',name:'Quiet Isle',x:-350,z:340,blurb:'The island resort and its independent petition lodge.'}
 ];
 // A public bypass around the palace avoids pools, walls and landing pads.
+// Public road between the outer terraces, without a return to the Crown.
+export const NORTH_PROMENADE=[[-330,-207],[-295,-313],[-130,-390],[0,-412],[155,-370],[285,-287]];
+// Passenger quay to the independent island lodge, avoiding the palace hub.
+export const SOUTH_PROMENADE=[[325,298],[235,342],[110,374],[-30,402],[-170,397],[-290,378]];
+export const DIRECT_ROADS=[NORTH_PROMENADE,SOUTH_PROMENADE];
 export const ROADS=[
  [[0,130],[-110,130],[-110,-115],[-330,-207],[-385,-207],[-385,-245]],
  [[0,130],[110,130],[325,298],[385,298],[385,260]],
  [[0,130],[110,130],[110,-115],[285,-287],[345,-287],[345,-325]],
- [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]]
+ [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]],
+ ...DIRECT_ROADS
 ];
 export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],
@@ -25,7 +31,7 @@ export const POINTS={
  council:[-35,-47], aulrenPaper:[-409,-261], tessivarPaper:[409,244], silverfallPaper:[369,-341],
  salon:[-326,324], resortShop:[-326,333], archive:[-29,-49], dispatch:[-6,82],
  aulrenDispatch:[-403,-245], tessivarDispatch:[405,260], quietLiaison:[-333,329],
- silverResidence:[321,-334], quayResidence:[361,251]
+ silverResidence:[321,-334], quayResidence:[361,251], aulrenMarket:[-433,-236], aulrenGame:[-429,-231]
 };
 const smooth=t=>{const s=Math.max(0,Math.min(1,t));return s*s*(3-2*s);};
 export function roadDistance(x,z){
@@ -41,7 +47,33 @@ export function height(x,z){
  const r=DISTRICTS.reduce((m,d)=>Math.min(m,Math.hypot(x-d.x,z-d.z)),Infinity);
  // Public streets and all landing plazas remain level; surrounding hills roll
  // gently toward road shoulders. The coastline is a low dry promenade.
- return h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160);
+ // The northern rim climbs into mountains; the southern coast falls to a
+ // beach and the sea (sea level -22). Outside the fence the same function
+ // carries on, so flight collision matches what is drawn.
+ const N=smooth((-z/Math.max(a,1)+.1)/.5);
+ let y=h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160)*N-16*smooth((a-660)/180)*(1-N);
+ y-=carve(x,z);
+ if(a>EDGE){
+   // Habes is an island (PR #150): past r 995 everything is seabed. A
+   // narrow ring of peaks rises behind the northern fence and falls as
+   // sea cliffs; the south runs down a beach into the water.
+   const ridge=.5+.5*Math.sin(x*.004+1.3*Math.sin(z*.003))*Math.cos(z*.0047+.8*Math.sin(x*.0021)),crest=Math.abs(Math.sin(x*.011+z*.007)+.5*Math.sin(x*.023-z*.019));
+   const f=smooth((a-925)/70);
+   y=(y+(90+150*ridge+45*crest)*smooth((a-EDGE)/80)*N-(1-N)*30*smooth((a-EDGE)/140))*(1-f)-34*f;
+ }
+ return y;
+}
+export const SEA=-22;
+// Tessivar's inner harbour and Quiet Isle's lagoon are real hollows in the
+// floor, so their water sits below the promenade and quay walls hold the edge.
+export const BASIN={x0:432,x1:518,z0:198,z1:328,depth:4.2,water:-1.1};
+export const LAGOON={x:-440,z:392,rx:58,rz:78,depth:3.2,water:-.9};
+export function carve(x,z){
+ let d=0;
+ if(x>BASIN.x0-1&&x<BASIN.x1+1&&z>BASIN.z0-1&&z<BASIN.z1+1){const e=Math.min(x-BASIN.x0,BASIN.x1-x,z-BASIN.z0,BASIN.z1-z);d=BASIN.depth*smooth((e+.5)/1.5);}
+ const u=(x-LAGOON.x)/LAGOON.rx,v=(z-LAGOON.z)/LAGOON.rz,q=u*u+v*v;
+ if(q<1.6)d=Math.max(d,LAGOON.depth*smooth((1.25-q)/.55));
+ return d;
 }
 export function fence(p){const d=Math.hypot(p.x,p.z);if(d>EDGE){p.x*=EDGE/d;p.z*=EDGE/d;}}
 export const CHOICES=Object.freeze({
@@ -83,5 +115,6 @@ export function act(state,action,arg){
 export const HABES_MODELS=[
  {id:'zenith-retail-counter',at:[56,0,42],scale:.82,bounds:[[-4.5,0,-1.95],[4.5,4,1.06]],color:0x867b68},
  {id:'zenith-berth-suite',at:[-56,0,43],scale:.86,bounds:[[-3.5,0,-2.5],[3.525,2.5,2.5]],color:0xb9ae91},
- {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766}
+ {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766},
+ {id:'habes-reception-terrace',at:[375,0,268],scale:1.5,bounds:[[-4,0,-1.75],[4,5.1,1.765]],color:0xd7d3be,open:true}
 ];

@@ -4,6 +4,8 @@ Biographies for the existing cast. The original brief’s rule here covered only
 
 Codex entries are **[canon]** and quoted. Everything after each quote is **[proposed]** unless cited.
 
+For the 27 December owner-approved new Dominion leadership and Act I practitioners, see [Lord Malek and the Vow](MALEK.md); the existing cast below is preserved.
+
 ## The player
 
 **Carnivorous.** A pilot on Halden Terrace with a rebuilt Kestrel, a berth, and no record worth the Court's attention until chapter 1.

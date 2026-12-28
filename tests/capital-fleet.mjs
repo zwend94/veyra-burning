@@ -11,7 +11,7 @@ globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3}=await import('../js/core.js');
 const {CAPITAL_HULLS,CAPITAL_TIERS}=await import('../js/capital-catalog.js');
-const {CAPITAL_BERTH,capitalOffer,buyCapital,cleanCapitalFleet,activeCapital,capitalLocation}=await import('../js/capital-state.js');
+const {CAPITAL_BERTH,capitalOffer,buyCapital,cleanCapitalFleet,activeCapital,capitalLocation,capitalStoredLocation,capitalDeploymentOffer,CAPITAL_ZONES}=await import('../js/capital-state.js');
 const {createCapitalFacility}=await import('../js/capital-facility.js');
 const {caps,CAPS}=await import('../js/space.js');
 const {groundAt,solid,zoneRoot}=await import('../js/world.js');
@@ -26,7 +26,7 @@ registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.facti
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
 assert.equal(capitalOffer(state,'sentinel',other).listed,false);
-assert.equal(capitalOffer(state,'wayfarer',yard).listed,false);
+assert.equal(capitalOffer(state,'resolute',yard).listed,false);
 assert.equal(capitalOffer({...state,credits:10},'sentinel',yard).ok,false);
 assert.equal(buyCapital({...state,flags:{prologue:'chart'}},'sentinel',yard).ok,false);
 assert.equal(activeCapital(state),null);
@@ -80,6 +80,64 @@ assert.equal(capitalLocation(moved),'kharuun-orbit');
 assert.equal(facility.relocate('space'),true);assert.equal(capitalLocation(state),'space');assert.equal(remoteCaps[CAPITAL_BERTH],undefined);
 assert.equal(groundAt(kp.x,kp.y+2,kp.z),-Infinity);
 facility.clear();
+// Two additional original corvettes, persistent inactive locations and one
+// actual mounted hull at a time; yard purchases and deployment are atomic.
+G.zone='space';state.zone='space';state.api.dockedAt=()=>yard.id;state.credits=500000;
+assert.equal(facility.purchase('wayfarer',yard).ok,true);assert.equal(state.credits,325000);
+assert.equal(activeCapital(state),'wayfarer');assert.ok(Object.hasOwn(state.flags.capitalFleet.owned,'sentinel'));
+const way=facility.berth;assert.ok(way.cap.name.startsWith('Wayfarer'));
+const inspectCorvette=({cap,pl},label)=>{
+  const p=cap.pos;
+  for(let z=-80;z<=48;z+=2){assert.equal(groundAt(p.x,p.y+2,p.z+z),p.y,label+' deck '+z);assert.ok(!solid(p.x,p.y+1.2,p.z+z,.45,.8).some(b=>!b.foot),label+' clear axial walk '+z);}
+  for(const key of ['briefCapitalHangar','briefCapitalNav']){const s=pl.spots[key];assert.equal(groundAt(s.x,s.y+2,s.z),s.y);assert.ok(!solid(s.x,s.y+1.2,s.z,.45,.8).some(b=>!b.foot));}
+  let bytes=0,meshes=0;const seen=new Set();
+  cap.group.traverse(o=>{if(!o.geometry)return;meshes++;for(const a of Object.values(o.geometry.attributes))if(!seen.has(a.array.buffer)){seen.add(a.array.buffer);bytes+=a.array.buffer.byteLength;}});
+  assert.ok(meshes<=5&&bytes<8*1024*1024,label+' bounded geometry');
+  console.log(label+' geometry '+meshes+' meshes / '+bytes+' attribute bytes');
+};
+inspectCorvette(way,'Wayfarer');
+assert.equal(facility.deploy('sentinel',yard),true);assert.equal(activeCapital(state),'sentinel');assert.equal(way.cap.group.parent,null);
+assert.equal(state.credits,325000);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+state.api.dockedAt=()=>CAPITAL_BERTH;assert.equal(facility.relocate('kharuun-orbit'),true);
+G.zone='kharuun-orbit';state.zone='kharuun-orbit';const ky={id:'copper-ledger',zone:'kharuun-orbit'};
+state.api.dockedAt=()=>ky.id;
+assert.equal(facility.purchase('bastion',ky).ok,true);assert.equal(state.credits,130000);
+assert.equal(activeCapital(state),'bastion');assert.equal(capitalStoredLocation(state,'sentinel'),'kharuun-orbit');
+assert.equal(capitalStoredLocation(state,'wayfarer'),'space');assert.equal(facility.deploy('wayfarer',ky),false,'cannot teleport a stored remote hull');
+const bastion=facility.berth;assert.ok(bastion.cap.name.startsWith('Bastion'));assert.notEqual(bastion.cap.r,way.cap.r);
+inspectCorvette(bastion,'Bastion');
+assert.equal(facility.deploy('sentinel',ky),true);assert.equal(bastion.cap.group.parent,null);
+assert.equal(activeCapital(state),'sentinel');assert.equal(capitalStoredLocation(state,'bastion'),'kharuun-orbit');
+assert.equal(state.credits,130000);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+assert.equal(cleanCapitalFleet(JSON.parse(JSON.stringify(state.flags.capitalFleet))).owned.bastion.zone,'kharuun-orbit');
+const extraCaps={};for(const zone of CAPITAL_ZONES.filter(z=>!['space','kharuun-orbit'].includes(z))){
+  const local=extraCaps[zone]={};registerOrbit({zone,capitals:()=>local});
+}
+// Every directed voyage mounts one actual authored model and scoped provider;
+// the real bridge user-input fixture independently addresses registered planets.
+state.api.dockedAt=()=>CAPITAL_BERTH;
+let voyages=0;
+for(const origin of CAPITAL_ZONES){
+  if(capitalLocation(state)!==origin){assert.ok(facility.relocate(origin));state.zone=G.zone=origin;}
+  for(const destination of CAPITAL_ZONES.filter(z=>z!==origin)){
+    assert.ok(facility.relocate(destination),origin+' → '+destination);
+    state.zone=G.zone=destination;voyages++;
+    assert.equal(capitalLocation(state),destination);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+    const p=facility.berth.pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
+    if(destination!=='space')assert.equal(facility.chart(destination).id,CAPITAL_BERTH);
+    assert.ok(facility.relocate(origin));state.zone=G.zone=origin;
+  }
+}
+assert.equal(voyages,20);assert.equal(state.credits,130000);assert.equal(activeCapital(state),'sentinel');
+// Future authored facilities occupying a private approach fail safely,
+// preserving the previous berth and never charging or losing ownership.
+const occupied=facility.berth.cap.pos.clone();
+assert.ok(facility.relocate('space'));state.zone=G.zone='space';
+extraCaps['habes-orbit'].testOverlap={pos:occupied,r:200};
+assert.equal(facility.relocate('habes-orbit'),false);
+assert.equal(capitalLocation(state),'space');assert.equal(state.places.length,1);assert.equal(activeCapital(state),'sentinel');
+delete extraCaps['habes-orbit'].testOverlap;
+facility.clear();
 // Mount failure after payment must restore the exact pre-purchase ledger.
 const bad={credits:200000,flags:{keep:true},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
 const isolatedCaps={},isolatedDefs={};
@@ -87,4 +145,4 @@ const blocked=createCapitalFacility({caps:isolatedCaps,definitions:isolatedDefs,
 assert.equal(blocked.purchase('sentinel',yard).ok,false);assert.equal(bad.credits,200000);
 assert.deepEqual(bad.flags,{keep:true});assert.deepEqual(isolatedCaps,{});assert.deepEqual(isolatedDefs,{});
 assert.equal(blocked.berth,null);assert.equal(bad.places.length,0);assert.equal(bad.handles.length,0);
-console.log('PASS: 15 design-only profiles; Sentinel purchased once, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');
+console.log('PASS: 15 design profiles; 3 distinct corvettes, one purchased/deployed berth, exact scoped Format-2 state, real orbital berth, chart/dock/collision and bounded remount/disposal.');

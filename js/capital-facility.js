@@ -3,17 +3,21 @@
 // interfaces. Geometry ownership is local; shared materials are never disposed.
 import { G, THREE, V3 } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
-import { orbitFor } from './universe.js';
+import { orbitFor, destinationsFrom } from './universe.js';
 import { KPOS } from './khland.js';
+import { CENTER as ECENTER } from './elyndra-data.js';
+import { CENTER as CCENTER } from './chandra-data.js';
+import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, CAPITAL_ZONES } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = { sentinel:'ownedSentinel' };
-const anchors={space:SENTINEL_POSITION,'kharuun-orbit':Object.freeze([KPOS.x-9600,KPOS.y+1800,KPOS.z+9500])};
+const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
+const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
+const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const d = capitalDefinition(id), builder = builders[id];
   if (!d || typeof builder !== 'string'||!CAPITAL_ZONES.includes(zone)) return null;
@@ -40,8 +44,8 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 }
 
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
-// alive iff the owning campaign is viewing Veyra orbit; no resources from
-// persistent ownership are mounted in another planetary zone.
+// alive iff the owning campaign is viewing its selected orbit; no resources
+// from persistent ownership are mounted in another planetary zone.
 export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
@@ -59,7 +63,11 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();
     if(!id)return true;
     const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
-    if(!local||Object.hasOwn(local,CAPITAL_BERTH))return false;
+    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchors[zone])return false;
+    // Future orbit content must not silently overlap a reserved approach.
+    const center=V3(...anchors[zone]);
+    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
+    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
     current=createCapitalBerth(id,zone);
     if(!current)return false;
     registry=local;registry[CAPITAL_BERTH]=current.cap;
@@ -87,7 +95,14 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try { if(sync(state.zone))return result; } catch {}
     state.credits=credits;
     if(had)state.flags.capitalFleet=before;else delete state.flags.capitalFleet;
-    clear();return {ok:false,why:'The capital berth is not available.'};
+    clear();try{sync(state.zone);}catch{}return {ok:false,why:'The capital berth is not available.'};
+  }
+  function deploy(id,facility) {
+    if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)return false;
+    const before=state.flags.capitalFleet;
+    if(!deployCapital(state,id,facility))return false;
+    try{if(sync(state.zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
   }
   function relocate(zone) {
     const from=capitalLocation(state),before=state.flags.capitalFleet;
@@ -96,5 +111,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try {if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(from);return false;
   }
-  return {sync,clear,purchase,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

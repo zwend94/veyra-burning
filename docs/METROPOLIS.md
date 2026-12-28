@@ -2,6 +2,10 @@
 
 Owner direction (2026-12-27): a dense, continuous, layered Veyra, with the Dominion Quarter as its political and cultural capital. This is the first complete area. The #78 workstream was squash-merged at `8529389` and confirmed READY in production at audit start. Three procedural visual fallbacks and actual rendered/device acceptance remain outstanding; [QA](../QA_REPORT.md) is authoritative.
 
+## Owner metropolitan consolidation direction (2026-12-27)
+
+The four-cell Dominion Quarter remains the elevated fixed civic core. [Metropolitan masterplan](METROPOLITAN_MASTERPLAN.md) proposes contiguous compact principal neighborhoods, a protected functional transport network and continuous Footings lower city. Preserve existing district IDs, campaign, landmarks, saves and approvals; no relocation until individual survey/verification. The previous local built checkpoint below remains actual source geometry, not the final metropolitan arrangement.
+
 ## Where it is, and why
 
 There was no district called Dominion Quarter. The Dominion's only district is Sovereign Court (cell −6,−5, height 180), so the quarter is the Court grown into a block of four that touch edge to edge, 640 × 640 m:
@@ -50,6 +54,8 @@ Detail is built one district group a frame within 950 m (700 m at low quality) a
 `js/metro-landmarks.js` resolves all eleven named slot IDs to already-registered original model families. Eight are enabled as footprint-fitted near-only instances: structural pylon/column, administration wall bay, civic monument, Listener tower tiers/crown, archive, chime lamps and chime posts. Two additional whole solid building placements use the admin block and envoy residence model within their surveyed envelope. Existing shelter, transit, storefront and tower models continue to use their existing registry IDs. No assets regenerated.
 
 Three deliberately retain surveyed procedural visuals: assembly entrance and Listener gate because the full portal meshes do not match existing walkable apertures, and Dominion standard because the lamp substitute is not an appropriate banner. This is registered, documented fallback, not a claim that these three have approved rendered replacements. A purpose-fit visual or independently verified opening alignment is still required for those three. All collision remains plan-owned, and no route, pad or save coordinates changed. Local model admission is bounded to 45k triangle instances per slot and 45k/90k in medium/high; quality 0 retains procedural geometry; shared asset budgets are unchanged. Actual GPU verification remains outstanding.
+
+The metropolis kit is placed too: `metro-transit-platform` on each tram platform, `metro-sidewalk-service` islands on the Legation and Measure sidewalks, and two `metro-civic-colonnade` arcades with one `metro-corner-storefront` shelter in each new district. These four have their own allowance of 18,000 model triangles, on top of 45,000 (medium) or 90,000 (high) for the rest. Low quality loads no models and shows the plan's plain shapes.
 
 ## Before and after
 

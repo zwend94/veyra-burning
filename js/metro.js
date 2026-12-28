@@ -7,6 +7,7 @@ import { linkNodes, populate, addNamed } from './crowd.js';
 import { trafficGeos } from './ships.js';
 import { acquireAsset, assetManifest } from './asset-library.js';
 import { unlock } from './journal.js';
+import {attuneEquipped} from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
@@ -14,6 +15,7 @@ import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
 const CENTRE = V3((P.BLOCK.x0 + P.BLOCK.x1) / 2, P.DECK, (P.BLOCK.z0 + P.BLOCK.z1) / 2);
+const TACET_POINTS = { act1Training: V3(-1748,P.DECK,-1073), act1Archive: V3(-1714,P.DECK,-1122), act1Bowl: V3(-1760,P.DECK,-1117), act1TrainingEntry: V3(-1760,P.DECK,-1088), act1TrainingExit: V3(-1760,P.DECK,-1102), act1ArchiveEntry: V3(-1723,P.DECK,-1122) };
 const root = new THREE.Group(); root.name = 'dominion-quarter';
 
 // ---------------------------------------------------------------- places (crowd, map, taxi, spawn)
@@ -29,7 +31,7 @@ export function buildMetroPlaces() {
       reach: 164, // the districts touch each other and the Court, so their naming areas must too
       id: def.id, name: def.name, blurb: def.blurb, zone: 'city', x: def.cx, y: P.DECK, z: def.cz, pos: V3(def.cx, P.DECK, def.cz),
       seed: def.seed, folk: def.folk, boxes, pads: P.PADS[def.id].map(p => ({ x: p.x, y: P.DECK, z: p.z })),
-      nodes: P.walkNodes(def.id), npcs, spots: { spawn: { x: sx, y: P.DECK, z: sz } }, lamps,
+      nodes: P.walkNodes(def.id), npcs, spots: { spawn: { x: sx, y: P.DECK, z: sz }, ...(def.id==='tacet'?TACET_POINTS:{}) }, lamps,
       parked: def.id === 'legation' ? [{ type: 'skycar', x: -1409, y: P.DECK, z: -1014, yaw: 0 }, { type: 'wasp', x: -1389, y: P.DECK, z: -1026, yaw: 0 }] : [],
     };
     pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl);
@@ -150,10 +152,13 @@ function instances(scene, anchors, slot, entry) {
   return group;
 }
 // How close the nearest copy must be before a model is fetched; small pieces wait longer
-const RANGE = { 'dom-assembly-entrance': 180, 'tacet-gate': 180, 'dom-standard': 140, 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
+const RANGE = { 'metro-sidewalk-service': 150, 'dom-assembly-entrance': 180, 'tacet-gate': 180, 'dom-standard': 140, 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
+// The metropolis kit has its own triangle allowance on top of the other models', so neither crowds out the other
+const KIT = id => id.startsWith('metro-'), KIT_CAP = 18000;
+const spent = kit => [...slots].reduce((n,[id,s])=>n+(KIT(id)===kit?s.cost||0:0),0);
 function tickSlots(eye, quality) {
-  let cost=[...slots.values()].reduce((n,s)=>n+(s.cost||0),0);
-  if(quality===1 && cost>45000)for(const s of [...slots.values()].reverse()){if(cost<=45000)break;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
+  let cost=spent(false);
+  if(quality===1 && cost>45000)for(const [id,s] of [...slots].reverse()){if(cost<=45000)break;if(KIT(id))continue;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
   for (const [id, s] of slots) {
     const anchors = s.anchors;
     const d = Math.min(...anchors.map(p => Math.hypot(p.at[0] - eye.x, p.at[2] - eye.z, p.at[1] - eye.y)));
@@ -165,8 +170,8 @@ function tickSlots(eye, quality) {
     manifestIds().then(ids => {
       if(epoch!==(s.epoch||0))return null;
       entry=ids.get(landmarkModel(id)); if(!entry)return null;
-      const cost=(entry.triangles||0)*anchors.length, cap=quality===1?45000:90000;
-      if(cost>45000 || [...slots.values()].reduce((n,v)=>n+(v.cost||0),0)+cost>cap){deferred=true;return null;}
+      const cost=(entry.triangles||0)*anchors.length, kit=KIT(id), cap=kit?KIT_CAP:quality===1?45000:90000;
+      if(cost>45000 || spent(kit)+cost>cap){deferred=true;return null;}
       s.cost=cost; return acquireAsset(entry.id);
     }).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
@@ -354,6 +359,7 @@ function lines(who, pages) { ui.choose({ name: who, sub: '', text: pages, opts: 
 export function meditate() {
   G.player.hp = G.player.maxHp; G.player.energy = 0;
   unlock('tacet_house');
+  const attuned=attuneEquipped();if(attuned.ok){G.api.save?.();ui.toast(attuned.name+' · Attunement '+attuned.rank+'/3','good');}
   lines('Meditation cell', 'You sit where many others have sat. Somewhere under the floor the water is still moving. For a while the only thing you have to do is hear it.');
 }
 function initHandles() {
@@ -412,7 +418,7 @@ export function updateMetro(eye, dt, quality = G.quality) {
 export const metroStats = () => ({
   near: near.size, skyline: !!skyline,
   assetSlots: [...slots].filter(([,s])=>s.inst).map(([id])=>id),
-  assetTriangles: [...slots.values()].reduce((n,s)=>n+(s.cost||0),0),
+  assetTriangles: spent(false)+spent(true), kitTriangles: spent(true),
   meshes: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n++; }); return n; })(),
   triangles: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); })(),
 });

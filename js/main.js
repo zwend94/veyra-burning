@@ -26,7 +26,7 @@ import { updateWildlife } from './wildlife.js';
 import { initLiberation, updateLiberation, postMarkers, postList, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
-import { buildFootings, initFootLifts, updateFootings, footAir } from './footings.js';
+import { buildFootings, initFootLifts, updateFootings, footAir, suspendFootGolf } from './footings.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
@@ -65,7 +65,7 @@ import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
-import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint } from './zenith-hub.js';
+import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint, HUB_EXPRESS_TARGETS, hubExpressDestination } from './zenith-hub.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -78,8 +78,10 @@ import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
+import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { stowBlade } from './melee.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
@@ -216,6 +218,7 @@ G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter
 const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
   buyCapital: (id, facility) => ownedCapital.purchase(id,facility),
+  deployCapital: (id,facility)=>ownedCapital.deploy(id,facility),
   spawnShips: (t, f, n, at, o) => spawnShips(t, f, n, at, o).map(e => (e.mission = true, e)), removeEnts, addHeat, clearHeat, recoveryPlace, place: id => place(id) || findOrbitalCapital(id, G.zone)?.asset || findOrbitalLandmark(id, G.zone)?.asset, placeAt, radio: (w, t, priority) => { ui.radio(w, t, priority); audio.sfx('radio', { vol: .5 }); },
   spawnTroops: (l, f, at, o) => spawnTroops(l, f, at.map(p => { const g = groundAt(p.x, p.y + 1.2, p.z); return { x: p.x, y: g > p.y - 4 ? g : p.y, z: p.z }; }), o),
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
@@ -293,7 +296,7 @@ function setZone(z) {
   const changed = G.zone !== z;
   if (changed) campaignFilm.cancel();
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); publicExhibition?.suspend(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
@@ -360,12 +363,13 @@ const prologue = createPrologue({
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
+    const cues=createPreludeCueGate(cut,()=>updatePreludeFilm(0));
     const close = ui.cinematic({ ...config, onCue(page) {
-      cut.cue(page); updatePreludeFilm(0);
+      cues.cue(page);
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
     } });
-    return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+    return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
@@ -422,6 +426,7 @@ const prologue = createPrologue({
   },
 });
 function resetPreludePilot() {
+  stowBlade(1); G.resetPowers?.(); P.focus = 0;
   hardFoot(); clearZone(); clearHeat(); resetAircraftForSpawn();
   G.target = null; G.waypoint = null;
   Object.assign(P, { alive: true, hp: P.maxHp, energy: 0, hot: false, cd: 0, weapon: 0, aim: 0, since: 9, dodge: 0, shootT: 0 });
@@ -462,10 +467,10 @@ async function crossing(route) {
   }
 }
 function openCapitalNavigation() {
-  const from=capitalLocation(G),target=CAPITAL_ZONES.find(z=>z!==from);
-  if(!target||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose the other registered private berth; there is no reward or cabin fee.',opts:[
-    {t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}},
+  const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
+  if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
+  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.',opts:[
+    ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
     {t:'Remain here'}
   ]});
 }
@@ -477,18 +482,35 @@ async function travelOwnedCapital(target) {
     placeAt(P.pos)?.id!==CAPITAL_BERTH||!v?.owned||!v.parked||v.zone!==from||
     !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2))
     {ui.toast('Capital passage requires your parked spacecraft and a clear shipboard checkpoint.','info');return false;}
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,last:G.last,lastZone:G.lastZone,
+    craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
+    feet:P.body.p.clone(),yaw:P.camYaw};
   G.crossing=true;const frozen=G.frozen,safe=G.safe;G.frozen=true;G.safe=true;releaseAll();
-  let faded=false;
+  let faded=false,relocated=false;
   try {
     faded=await ui.fade(true,.35);
-    if(!faded||!P.alive||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
+    if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
-    setZone(target);
+    relocated=true;setZone(target);
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.briefCapitalNav;
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
     ui.banner(orbitFor(target).name,'Private corvette passage complete');return true;
+  }catch(error){
+    if(relocated&&G.flags===origin.flags){
+      // A destination lifecycle failure must not strand the player, ship or
+      // ownership ledger half-way through a passage. Save only after success.
+      G.flags.capitalFleet=origin.ledger;
+      const unchanged=G.zone===from;setZone(from);
+      if(unchanged)zoneFor(from)?.load?.();
+      if(ownedCapital.berth?.pl.zone!==from)throw error;
+      v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
+      zoneRoot(from).add(v.group);sync(v);setBox(v);
+      placePlayer(origin.feet.x,origin.feet.y,origin.feet.z,origin.yaw);G.last=origin.last;G.lastZone=origin.lastZone;
+    }
+    window.VBTelemetry?.capture('capital-passage',error);
+    ui.toast('Capital passage cancelled. The previous checkpoint remains available.','bad');return false;
   }finally{G.crossing=false;G.frozen=frozen;G.safe=safe;releaseAll();if(faded)ui.fade(false,.45);}
 }
 function ascend(planet) { return crossing(planetTransit(G.zone, planet, 'depart')); }
@@ -532,6 +554,21 @@ function initZenith() {
       placePlayer(peer.x,peer.y,peer.z,0);audio.sfx('dock');
     }});
   }
+  // One destination selector per registered floor, including a passenger
+  // connection to the existing physical landing pads. Do not summon a ship.
+  for(const d of HUB_DISTRICTS)handle(zenithPoint('hub-'+d.id+'-directory'),'Express lift: choose deck or hangar',()=>{
+    const state=()=>({zone:G.zone,mode:G.mode,alive:P.alive,frozen:G.frozen,busy:G.crossing||prologue.active,point:P.pos.clone().sub(hub.cap.pos).toArray()});
+    if(placeAt(P.pos)?.id!==ZENITH_ID||!hubExpressDestination(d.id,'hangar',state()))return;
+    ui.choose({name:'Zenith Express Lift',sub:d.name,text:'Choose a deck or return to the public hangar. Your ship stays where you parked it.',opts:[
+      ...HUB_EXPRESS_TARGETS.filter(t=>t.id!==d.id).map(t=>({t:t.label,f:()=>{
+        const dest=hubExpressDestination(d.id,t.id,state());
+        if(!dest||placeAt(P.pos)?.id!==ZENITH_ID)return;
+        const pos=hub.cap.pos.clone().add(V3(...dest));
+        if(solid(pos.x,pos.y+1,pos.z,.4,.8).length)return ui.toast('Lift landing is occupied; try again shortly.','info');
+        placePlayer(pos.x,pos.y,pos.z,0);audio.sfx('dock');
+      }})),{t:'Cancel'}
+    ]});
+  });
   const actions={sandbox:()=>openZenithGames(true),gear:()=>openChar({tab:'gear'}),skills:()=>openChar({tab:'skills'}),inventory:()=>openChar({tab:'inventory'}),hero:()=>openChar({tab:'hero'}),contracts:()=>G.api.contracts(),factions:()=>openChar({tab:'factions'}),journal:()=>openChar({tab:'journal'}),map:()=>openMap(),directory:()=>openZenithDirectory(),coverage:()=>openZenithCoverage()};
   for(const d of HUB_DESKS)handle(zenithPoint('hub-'+d.id),d.label,actions[d.action]);
   const boardRows=spindleMarketLayout().stalls;
@@ -659,6 +696,7 @@ function openMap() {
   if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const d of HUB_DISTRICTS){
     const point=HUB_LIFTS.find(l=>l.from.startsWith('hub-'+d.id+'-'))?.from;if(!point||Math.abs(P.pos.y-pl.cap.pos.y-d.y)>5)continue;
     const p=zenithPoint(point);ps.push({id:'zenith:'+d.id,name:d.name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:d.blurb+' Use the rear lift bank.'});
+    const express=zenithPoint('hub-'+d.id+'-directory');ps.push({id:'zenith:'+d.id+'-directory',name:'Express lift • all decks and hangar',x:express.x,y:express.y,z:express.z,p:express,layer:lay({y:express.y}),kind:'place',noTaxi:true,blurb:'Choose a deck or return to your physically parked ship.'});
   }
   if(G.zone==='city'&&place('anchorage')?.spots.zenith){
     const p=place('anchorage').spots.zenith;ps.push({id:'zenith-lift',name:'Spindle passenger cabin',x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to the cabin to ascend to the Zenith Exchange after your first orbital flight.'});
@@ -667,6 +705,10 @@ function openMap() {
     const at = m.zone === G.zone && commerce.discovered(m.id) && merchantSpot(m), pl = at && place(m.place); if (!pl) continue;
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
     ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: m.spot ? lay({y:at.y}) : lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
+  }
+  if(G.zone==='city' && place('footings')?.spots.braxtonGolf){
+    const p=place('footings').spots.braxtonGolf;
+    ps.push({id:'braxton-golf',name:"Braxton's Mini Golf",x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Nine holes on the Footings square. Talk to Braxton to play.'});
   }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})),...metroMap(y=>lay({y})));
@@ -848,6 +890,7 @@ function draw() { renderer.info.reset();
     if (shot) { renderer.render(scene,shot); return; }
   }
   if (preludeFilm) {
+    if(!preludeFilm.shot){renderer.clear();return;}
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
     const exposure = renderer.toneMappingExposure;
     renderer.toneMappingExposure = 1.12;
@@ -909,8 +952,12 @@ function startCampaign(s, afterPrologue = false) {
   if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat);
   syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6);
   if (!s) {
-    setTimeout(() => ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'), 900);
-    setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
+    // The opening address belongs to Halden, not to a late timer following a
+    // traveller or a new campaign. Preserve the normal opening on location.
+    const openingFlags=G.flags;
+    const stillAtHalden=()=>playing&&!prologue.active&&G.flags===openingFlags&&G.zone==='city'&&G.mode==='foot'&&placeAt(P.pos)?.id==='halden';
+    setTimeout(() => { if(stillAtHalden())ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'); }, 900);
+    setTimeout(() => { if(stillAtHalden()&&G.story===0)ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
   }
   document.getElementById('hud').hidden = false;
 }
@@ -936,5 +983,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, setScale: s => { scale = s; size(); } };
+window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });

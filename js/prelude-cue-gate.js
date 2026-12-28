@@ -1,0 +1,31 @@
+// Stage approved exterior leases before the first visible cut of each film;
+// captions and Skip remain independent of loading.
+export function createPreludeCueGate(cut, update, {timeout=2400, schedule=setTimeout, cancel=clearTimeout}={}) {
+  let version=0, closed=false, firstExterior=false, wait=null, timer=null, finish=null;
+  const exterior=shot=>['reveal','launch','approach','arrival'].includes(shot);
+  function staging() {
+    if(wait)return wait;
+    wait=new Promise(resolve=>{
+      const done=()=>{
+        if(finish!==done)return;
+        finish=null;if(timer!=null)cancel(timer);timer=null;resolve();
+      };
+      finish=done;timer=schedule(done,timeout);
+      Promise.allSettled([cut.ready,cut.escortReady]).then(done);
+    });
+    return wait;
+  }
+  function cue(page) {
+    const token=++version, outside=exterior(page.shot);
+    const apply=()=>{
+      if(closed||token!==version)return false;
+      cut.cue(page);update();
+      if(outside)firstExterior=true;
+      return true;
+    };
+    // A player who advances rapidly from Approach to Arrival can still get a
+    // staged first exterior frame; a cancelled cue never paints stale scenery.
+    return outside&&!firstExterior?staging().then(apply):Promise.resolve(apply());
+  }
+  return {cue,close(){closed=true;version++;finish?.();}};
+}

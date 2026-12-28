@@ -15,8 +15,9 @@ export function buildChandraScene(){
     colour.set(roadDist(x,z)<12?0x8c8d78:h<-.8?0x827b63:0x73935d).lerp(new THREE.Color(0xb5b28b),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
   geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(col,3));const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
   // The district is a walk-through civic campus. Every frontage has an open doorway.
-  block(0,0,14,43,.12,120,C.ivory,false);
-  for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.075,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.14,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
+  // The campus apron and road bed formerly differed by 5 mm, making their overlapping flat surfaces unstable at distance. Keep visual separation below a footstep.
+  block(0,0,14,43,.06,120,C.ivory,false);
+  for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.12,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.21,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
   // Draped regional road ribbons give the route an actual paved surface
   // and a bright centre stripe, using the same height function as the engine.
   function ribbon(line,half,offset,color){
@@ -64,7 +65,7 @@ export function buildChandraScene(){
         block(x+s*10,.12,z-8+row*5,12,.85,1.7,C.bronze);
         for(let seat=0;seat<4;seat++)K.box(x+s*(5+seat*3.2),.93,z-8+row*5,2.7,.28,1.6,0x758e82,flat);
       }
-      K.box(x,.13,z,3,.05,34,0x939d88,flat);
+      K.box(x,.18,z,3,.05,34,0x939d88,flat);
       for(const s of [-1,1])for(let j=0;j<5;j++)K.box(x+s*29,5,z-13+j*6,1.1,9,1.1,C.ivory,flat);
     }else{
       // Visible interior desk, shelves and a light strip; front is truly accessible.
@@ -94,6 +95,22 @@ export function buildChandraScene(){
     block(x,0,z,5,.35,5,C.stone);K.cyl(x,2.1,z,.19,.24,3.6,0x665640,{seg:6,...flat});
     K.sph(x,4.3,z,4.4,4.4,4.4,C.leaf,flat);
   }
+  // A western public forum belongs to citizens, not the Assembly chamber.
+  // Open air paved axis and shaded side benches reconnect the west street.
+  const fx=-142,fz=-24;
+  block(fx,0,fz,32,.08,36,C.ivory,false);
+  block(fx,0,3,9,.08,18,C.stone,false);
+  for(const s of [-1,1]){
+    for(const z of [-34,-24,-14]){
+      block(fx+s*11,0,z,6,.5,1.8,C.bronze);
+      block(fx+s*13,0,z,.7,1.6,2.0,C.teal);
+    }
+    for(const z of [-41,-9]){block(fx+s*14,0,z,1.2,5.2,1.2,C.ivory);K.box(fx+s*14,5.3,z,2,.3,2,C.bronze,flat);}
+    block(fx+s*14,5.15,fz,4,.6,35,C.stone);
+  }
+  block(fx,0,-41,17,.72,1.2,C.stone);
+  K.box(fx,.92,-41,10,.20,1.3,C.teal,flat);
+  K.box(fx,.11,fz,3,.06,25,C.bronze,flat);
   // Two separable suburban destinations, each actual walk-in public hall,
   // residence wing, garden court and independent flight pad. Level precincts
   // match the same terrain support function, with road cuts between them.
@@ -110,6 +127,43 @@ export function buildChandraScene(){
     block(x,6.9,z-20,31,.55,27,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze);
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
   }
+  // Orchard Rise's field-study commons is distinct from the diplomatic
+  // suburb. Ivory framed glasshouse with open entrance, workstations, and
+  // planted strips on the sampled terrain, adjacent to the existing academy.
+  const ax=-376,az=215;
+  block(ax,0,az,20,.1,20,C.ivory,false);
+  block(ax,0,az-10,20,5.6,1,C.stone);
+  for(const s of [-1,1]){
+    block(ax+s*9.5,0,az,1,5.6,20,C.ivory);
+    block(ax+s*7,0,az+10,6,4.8,1,C.ivory);
+    for(let j=0;j<3;j++){
+      const z=az-6+j*6;block(ax+s*6,0,z,2,1.15,3,C.bronze);
+      if(!(s===1&&j===1))K.box(ax+s*6,1.22,z,1.7,.14,2.65,C.teal,flat); // center instrument is the leased witness-terminal
+      K.box(ax+s*9,3.7,z,.05,2.4,4,C.glass,flat);
+    }
+    K.box(ax+s*6,5.9,az,10,.6,21,C.teal,flat);
+  }
+  for(const z of [az-9,az-3,az+3,az+9])block(ax,5.6,z,20,.62,.5,C.bronze);
+  for(const x of [-383,-375,-367])for(const z of [235,241,247]){
+    const y=height(x,z);block(x,y,z,4,.38,4,C.stone);
+    for(let j=0;j<3;j++)K.sph(x-1.25+j*1.25,y+.85,z,.7,1.1,.7,C.leaf,{...flat,seg:6});
+  }
+  // Lakecrest's lakeside residents have a real public provisions exchange
+  // off the passenger arrival route, with an inward-facing service counter.
+  const lx=372,lz=-205;
+  block(lx,0,lz,18,.10,20,C.ivory,false);
+  block(lx,0,lz-10,18,5.4,1,C.stone);
+  for(const s of [-1,1]){
+    block(lx+s*8.5,0,lz,1,5.4,20,C.ivory);
+    block(lx+s*6.5,0,lz+10,5,4.4,1,C.teal);
+    K.box(lx+s*8,3.5,lz,0.08,2.7,8,C.glass,flat);
+    block(lx+s*5,0,lz-4,3,1.1,5,C.bronze);
+    block(lx+s*5,1.1,lz-4,2.6,.2,4.6,C.teal,false);
+  }
+  block(lx,5.4,lz,20,.5,21,C.ivory);
+  K.box(lx,6.05,lz+9.5,17,.40,.65,C.bronze,flat);
+  K.box(lx,4.7,lz+10.6,6,.38,.12,C.rim,glow);
+  block(lx,0,lz-8,7,1.05,1,C.bronze);
   // Open philosophical academy and cultural court, away from existing
   // arrival lines; stone posts leave central paths and archive contacts clear.
   for(const [cx,cz] of [[-330,185],[325,-248]]){
@@ -133,7 +187,7 @@ export function buildChandraScene(){
   const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(315,-3,45);group.add(water);privateMats.push(waterMat);
   const visualSlots=[],kits={votive:new Kit(),orchard:new Kit(),lakecrest:new Kit()};
   for(const a of CIVIC_ASSETS){
-    const y=height(a.x,a.z),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
+    const y=height(a.x,a.z)+(a.lift||0),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
     if(a.kind==='stop'){
       // Match source-model footprint: open front, two rear posts, glass
       // panel and bench, an overhead roof; no solid whole-shelter box.

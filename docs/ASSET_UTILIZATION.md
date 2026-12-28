@@ -63,7 +63,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `station-helm` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-twin` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `holo-table` | Mounted | chandra-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `holo-table` | Mounted | chandra-data.js, zenith-commercial.js; Braxton’s Footings course preview kiosk (footings.js, lazy 45 m range; visual acceptance outstanding) |
 | `command-chair` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `cargo-crate` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `pump-skid` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js (source consumer; rendered verification outstanding) |
@@ -107,10 +107,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `zenith-game-console` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-gallery-gate` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-concourse-barrier` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `metro-sidewalk-service` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
-| `metro-transit-platform` | Mounted | elyndra.js (source consumer; rendered verification outstanding) |
-| `metro-corner-storefront` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
-| `metro-civic-colonnade` | Mounted | chandra.js (source consumer; rendered verification outstanding) |
+| `metro-sidewalk-service` | Mounted | Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js |
+| `metro-transit-platform` | Mounted | elyndra.js; Dominion Quarter tram platforms (metro-plan.js) |
+| `metro-corner-storefront` | Mounted | Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js |
+| `metro-civic-colonnade` | Mounted | chandra.js; Dominion Quarter arcades (metro-plan.js) |
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 

@@ -51,4 +51,11 @@ const L = M.layout(), spots = [...L.stalls.map(s => s.handle), L.daily.handle];
 let near = Infinity; for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) near = Math.min(near, spots[i].distanceTo(spots[j]));
 check('no two prompts overlap in flight', near > 90, `${near}`);
 
+// A future world's market may reuse a place identifier. It cannot consume
+// the original six physical stalls or appear as a Veyra market.
+E.registerMarket({who:'fixture-regional',world:'fixture',zone:'fixture-surface',place:'canopy',name:'Fixture regional market',mul:{saltroot:1.2}});
+check('legacy and explicit local place lookup remain distinct',E.marketAt('canopy').who==='ngozi'&&E.marketAt('canopy','city').who==='ngozi'&&E.marketAt('canopy','fixture-surface').who==='fixture-regional'&&!E.marketAt('canopy','space'));
+check('legacy cinder dock still belongs to orbit',E.marketAt('cinder','space').who==='trader'&&!E.marketAt('cinder','city'));
+check('native market does not resize physical Spindle stalls',isDeepStrictEqual(M.layout(),L)&&M.board(G.flags).length===6);
+check('regional registry remains separate',E.worldMarkets('fixture').length===1&&E.worldMarkets().length===6);
 process.exitCode = bad ? 1 : 0;

@@ -56,7 +56,20 @@ for(const p of planets){view.update(p.orbit,null);assert.equal(view.group.childr
 const kept=view.group.children.map(m=>m.material.uniforms.uMap.value);
 for(let i=0;i<8;i++)for(const p of planets)view.update(p.orbit,null);
 assert.equal(view.group.children.length,5);assert.deepEqual(view.group.children.map(m=>m.material.uniforms.uMap.value),kept);
+const chandra=planets.find(p=>p.id==='chandra'),rings=chandra.celestial.paint.orbitalArt.ring;
+const remote=view.group.children.find(m=>m.name==='celestial:chandra').material.uniforms;
+assert.deepEqual(remote.uRing.value.toArray(),[rings.inner,rings.outer]);
+assert.ok(remote.uRingNormal.value.distanceTo(new THREE.Vector3(...rings.normal).normalize())<1e-8);
+assert.ok(remote.uExtent.value>=rings.outer,'remote ring remains inside its existing single quad');
+for(const m of view.group.children.filter(m=>m.name!=='celestial:chandra'))assert.deepEqual(m.material.uniforms.uRing.value.toArray(),[0,0]);
 const p=planets.find(p=>p.id==='habes'),globe=createLocalGlobe(p.celestial.radius,p.center,p.celestial);
-assert.deepEqual(globe.material.uniforms.uMap.value.image.data,paintMap(p.celestial,256,color,write).data);
+// Local art has an explicit native resolution; comparing a fixed 256px
+// expectation to a 384px texture made Node attempt huge typed-array diffs.
+// Require declared dimensions and *every* byte at the intended resolution.
+const image=globe.material.uniforms.uMap.value.image,width=p.celestial.paint?.orbitalArt?.width??256;
+const expected=paintMap(p.celestial,width,color,write);
+assert.equal(image.width,width);assert.equal(image.height,width/2);
+assert.equal(image.data.length,expected.data.length);
+assert.ok(image.data.every((v,i)=>v===expected.data[i]),'every local orbital texture byte matches the registered authored map');
 let disposed=0;globe.material.uniforms.uMap.value.addEventListener('dispose',()=>disposed++);globe.material.dispose();globe.geometry.dispose();assert.equal(disposed,1);
 console.log('Five unique map palettes, shared local map, bounded remote cache and texture disposal verified.');

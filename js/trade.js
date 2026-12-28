@@ -10,7 +10,7 @@ export const dice = { roll: () => Math.random() };
 const HEAR = 6; // seconds between two radio lines, so neither is cut off
 export function createTrade(H) {
   const { choose, toast, calm, raid } = H;
-  const marketAt = id => E.MARKETS.find(m => m.place === id);
+  const marketAt = id => E.marketAt(id,G.zone);
 
   // ---- a stop on the way. The world waits while the player answers; walking away takes the first, honest answer
   const settle = r => { G.cargo = r.cargo; G.credits = Math.max(0, G.credits + r.credits); if (r.heat) G.api.addHeat(r.heat); toast(r.text, r.credits < 0 || r.heat ? 'bad' : 'info'); G.api.save(); };
@@ -34,22 +34,22 @@ export function createTrade(H) {
   }
 
   // ---- one trip runs from leaving a place to setting foot in the next; it is looked at once, in the air if there is time
-  let trip = null, last = null, queue = [], heard = 0;
+  let trip = null, last = null, lastZone = null, queue = [], heard = 0;
   function look(dt) {
     const here = G.api.dockedAt();
     if (here) {
-      const m = marketAt(here); if (m && here !== last) E.see(G.flags, m.who, R.vendorMul(m.who));
+      const m = marketAt(here); if (m && (here !== last||G.zone!==lastZone)) E.see(G.flags, m.who, R.vendorMul(m.who));
       // a hold that came in by taxi, or too quickly to be met, is looked at on the pad
-      if (trip && here !== trip.from && !trip.done && calm() && !G.api.place(here).under) { trip.done = true; const r = E.risk(G.flags, G.cargo, { from: trip.from, to: here, heat: G.heat, rnd: dice.roll }); if (r?.kind === 'customs') customs(r); }
-      last = here; trip = null; return;
+      if (trip && (here !== trip.from||G.zone!==trip.fromZone) && !trip.done && calm() && !G.api.place(here).under) { trip.done = true; const r = E.risk(G.flags, G.cargo, { from: trip.from, to: here, fromZone:trip.fromZone,toZone:G.zone, heat: G.heat, rnd: dice.roll }); if (r?.kind === 'customs') customs(r); }
+      last = here;lastZone=G.zone; trip = null; return;
     }
-    if (last && !trip) trip = { from: last, t: 0, done: false };
+    if (last && !trip) trip = { from: last, fromZone:lastZone,t: 0, done: false };
     if (!trip || trip.done || G.mode !== 'fly' || !calm() || G.heat > 0) return;
     if ((trip.t += dt) < 14) return; trip.done = true;
-    const r = E.risk(G.flags, G.cargo, { from: trip.from, to: null, heat: G.heat, rnd: dice.roll }); if (r) (r.kind === 'customs' ? customs : pirates)(r);
+    const r = E.risk(G.flags, G.cargo, { from: trip.from, to: null, fromZone:trip.fromZone,toZone:G.zone, heat: G.heat, rnd: dice.roll }); if (r) (r.kind === 'customs' ? customs : pirates)(r);
   }
   return {
-    news: id => E.news(G.flags, id) || (Math.random() < .5 && E.active(G.flags).map(e => `${e.radio[0]} had it: ${e.radio[1]}`)[0]) || null,
+    news: id => E.news(G.flags, id,G.zone) || (Math.random() < .5 && E.active(G.flags).map(e => `${e.radio[0]} had it: ${e.radio[1]}`)[0]) || null,
     lasting: (key, who, good, mul) => E.lasting(G.flags, key, who, good, mul),
     update(dt) {
       const r = E.tick(G.flags, dt, Math.random);

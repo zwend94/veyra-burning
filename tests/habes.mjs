@@ -5,13 +5,15 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const noop=()=>{};const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');
-const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,CHOICES,HABES_MODELS,act,cleanHabes,height}=await import('../js/habes-data.js');
+const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,NORTH_PROMENADE,SOUTH_PROMENADE,CHOICES,HABES_MODELS,act,cleanHabes,height}=await import('../js/habes-data.js');
 const {groundAt,solid,moveBody,zoneRoot}=await import('../js/world.js');
 const {surfaceFor,orbitFor,orbitJump,registerOrbit,planetTransit,savedPlace}=await import('../js/universe.js');
 const {merchant}=await import('../js/merchants.js');
 const {ui}=await import('../js/ui.js');
 const {buyResidence,owned,homes,registerResidence}=await import('../js/safehouse.js');
-const {rpgLoad}=await import('../js/rpg.js');
+const {rpgLoad,rpgSave,XP}=await import('../js/rpg.js');
+const {journalLoad,journalSave,unlocked}=await import('../js/journal.js');
+const {HABES_LANDMARKS}=await import('../js/habes-landmarks.js');
 const {upgrade}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
 const {createHabesDressing}=await import('../js/habes.js');
@@ -24,9 +26,9 @@ const {dayKey}=await import('../js/contracts.js');
 registerOrbit({zone:'space'});const p=surfaceFor(HZONE),o=orbitFor(HORBIT),handles=[];
 assert.equal(orbitJump('space',p).zone,HORBIT);assert.equal(planetTransit(HZONE,p,'depart').zone,HORBIT);
 Object.assign(G,{zone:HZONE,mode:'foot',flags:{},credits:10000,player:{alive:true,pos:V3(),hp:10,maxHp:100,focus:5,focusMax:60},places:p.regions(),handles,vehicles:[],ents:[]});rpgLoad();
-let opts=[],line='',saves=0;
+let opts=[],line='',saves=0,shop='';
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
-G.api={save(){saves++;},radio(){},shop(){},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
+G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
 const count=handles.length;
 assert.equal(G.places.length,5);assert.ok(G.places.every(q=>q.people.length>0));
@@ -34,6 +36,30 @@ for(const r of ROADS)for(let j=1;j<r.length;j++){
  const [x,z]=r[j-1],[X,Z]=r[j],len=Math.hypot(X-x,Z-z);
  for(let t=0;t<=1;t+=1/Math.ceil(len)){const a=x+(X-x)*t,b=z+(Z-z)*t,y=height(a,b);
  assert.equal(y,0,'flat connected public bypass');assert.equal(solid(a,y+1,b,2.8,.8).length,0,`runabout clearance ${a},${b}`);}
+}
+// Both direct roads share the same map, terrain and reusable collision system.
+// They avoid palace detours and preserve public access at the original junctions.
+const routeLength=line=>line.slice(1).reduce((d,b,i)=>d+Math.hypot(b[0]-line[i][0],b[1]-line[i][1]),0);
+const throughPalace=[[-330,-207],[-110,-115],[-110,130],[0,130],[110,130],[110,-115],[285,-287]];
+const southernDetour=[[325,298],[110,130],[0,130],[-110,130],[-290,378]];
+const {roadPlan,roadHeight}=await import('../js/road.js');
+const {makeGround,driveGround}=await import('../js/ground.js'),{removeVehicle}=await import('../js/player.js');
+function nearRoute(line,x,z){let best=Infinity;for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,f=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-a-f*dx,z-b-f*dz));}return best;}
+for(const [path,detour,ratio,marker] of [[NORTH_PROMENADE,throughPalace,.65,'habes-north-promenade'],[SOUTH_PROMENADE,southernDetour,.82,'habes-south-promenade']]){
+ assert.ok(p.chart().geo.roads.includes(path));assert.ok(p.chart().places.some(q=>q.id===marker&&q.noTaxi));
+ assert.ok(routeLength(path)<routeLength(detour)*ratio,'real direct route shorter than old palace detour');
+ const ribbon=roadPlan(path.map(([x,z])=>[x,.12,z]),{halfWidth:7,maxStep:12});
+ for(const row of ribbon.rows){for(const f of [-.82,0,.82]){const a=row.center,x=a[0]+(row.left[0]-a[0])*f,z=a[2]+(row.left[2]-a[2])*f;assert.ok(Math.abs(roadHeight(ribbon,x,z)-.12)<.0001);assert.equal(height(x,z),0);assert.equal(groundAt(x,1,z),0);assert.equal(solid(x,1,z,.35,.75).length,0,'continuous paved walking lane');}}
+ for(const route of [path,[...path].reverse()]){
+  const [a,b]=route,angle=(x,z)=>Math.atan2(-x,-z),v=makeGround('rover',HZONE,V3(a[0],.74,a[1]),angle(b[0]-a[0],b[1]-a[1]));v.parked=false;
+  let i=1,steps=0,maxDeviation=0;const heading=V3();
+  try{while(i<route.length&&steps++<12000){const [x,z]=route[i],dx=x-v.pos.x,dz=z-v.pos.z,d=Math.hypot(dx,dz);if(d<2.4){i++;continue;}
+   heading.set(0,0,-1).applyQuaternion(v.q);const target=angle(dx,dz),current=angle(heading.x,heading.z),error=Math.atan2(Math.sin(target-current),Math.cos(target-current)),steer=Math.max(-1,Math.min(1,-1.8*error));
+   driveGround(v,1/30,{steer,throttle:d<12?.17:.35});assert.ok(Math.abs(v.pos.y-v.D.rest)<.08,'runabout stays on terrain support');maxDeviation=Math.max(maxDeviation,nearRoute(path,v.pos.x,v.pos.z));}
+  assert.equal(i,route.length,'actual shared runabout drives complete route');assert.ok(maxDeviation<6.5,'runabout remains on specific paved corridor');
+  }finally{removeVehicle(v);}
+ }
+ console.log(marker+': '+Math.round(routeLength(path))+'m, '+Math.round((1-routeLength(path)/routeLength(detour))*100)+'% shorter; bidirectional shared runabout drive and paved walking clearance.');
 }
 for(const q of G.places) {for(const a of [q.pads[0],q.spots.spawn]){assert.equal(groundAt(a.x,a.y+2,a.z),a.y);assert.equal(solid(a.x,a.y+1,a.z,.32,.8).length,0,`${q.id} landing and spawn clearance`);}}
 for(const [k,[x,z]] of Object.entries(POINTS))assert.equal(solid(x,height(x,z)+1,z,.32,.8).length,0,`${k} interaction clearance`);
@@ -43,11 +69,52 @@ for(const [x,a,b] of [[-35,-35,-47],[-409,-252,-261],[409,254,244],[369,-331,-34
  assert.ok(Math.abs(walker.p.z-b)<.12,'walked through actual open room doorway '+x);
 }
 for(let z=95;z>=-51;z-=1){assert.equal(groundAt(0,1,z),0);assert.equal(solid(0,1,z,.32,.8).length,0,'palace central avenue');}
+for(const x of [-72,72]){const walker={p:V3(x,0,0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<720;i++){walker.v.set(0,0,-2.5);moveBody(walker,1/60);}assert.ok(walker.p.z<-29,'Walk into public gallery '+x);}
+const passenger={p:V3(375,0,295),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<650;i++){passenger.v.set(0,0,-2.5);moveBody(passenger,1/60);}assert.ok(passenger.p.z<268,'walk beneath native entrance canopy to Tessivar merchant');assert.equal(solid(375,1,268,.32,.75).length,0);assert.ok(solid(379.8,1,268,.6,.75).length>0,'native canopy column collision');
+const gardenWalk={p:V3(-433,0,-221),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<365;i++){gardenWalk.v.set(0,0,-2.5);moveBody(gardenWalk,1/60);}assert.ok(gardenWalk.p.z<-236,'walk into Aulren public greenhouse');const overlook={p:V3(345,0,-326),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<360;i++){overlook.v.set(0,0,-2.5);moveBody(overlook,1/60);}assert.ok(overlook.p.z<-340,'dry public approach to waterfall overlook');assert.ok(p.chart().places.some(q=>q.id==='silverfall-overlook'));assert.ok(p.chart().places.some(q=>q.id==='quiet-isle-terrace'));
+assert.ok(p.chart().places.some(q=>q.id==='glassmere-court-gallery'));assert.ok(G.places[0].nodes.some(n=>Math.abs(n[0])>=60),'Glassmere walk graph extends beyond royal avenue');
 function click(label,choice){const h=handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos);opts=[];h.f();if(choice!==undefined){const q=opts[choice];assert.ok(q?.f,label+' choice');q.f();}}
+assert.ok(handles.some(h=>h.label==='Play Aulren garden table'));click('Browse Aulren Public Garden Supply');assert.equal(shop,'habes-aulren-garden');assert.equal(merchant(shop).place,'aulren-terrace');click('Browse Tessivar Passenger Stores');assert.equal(shop,'habes-quay-stores');
+// Existing accessible landmarks: walk the real surface collision from
+// each district's public ground, including the passenger room's door.
+const discoveryPaths=[
+ [[-385,-245],[-385,-277]],
+ [[385,260],[385,276],[361,276],[361,249],[366,249],[366,240],[359,240]],
+ [[345,-325],[345,-346]]
+];
+const originalRpg=rpgSave(),originalJournal=journalSave(),originalFlags=JSON.parse(JSON.stringify(G.flags)),originalCredits=G.credits;
+const walkTo=(body,[x,z])=>{
+ for(let n=0;n<3000;n++){
+  const delta=V3(x-body.p.x,0,z-body.p.z),d=delta.length();if(d<.1)return;
+  body.v.copy(delta.setLength(Math.min(2.5,d*60)));moveBody(body,1/60);
+ }
+ assert.fail('blocked discovery path to '+x+','+z);
+};
+for(const [i,d] of HABES_LANDMARKS.entries()){
+ const [x,z]=d.point,h=handles.find(h=>h.label===d.label);assert.ok(h,d.label);
+ assert.equal(solid(x,height(x,z)+1,z,.36,.8).length,0,d.label+' clear');
+ const [start,...route]=discoveryPaths[i],body={p:V3(start[0],height(...start),start[1]),v:V3(),w:.32,h:1.75,ground:true};
+ for(const target of route)walkTo(body,target);
+ G.player.pos.copy(body.p);assert.ok(G.player.pos.distanceTo(h.pos)<.2);
+ const xp=rpgSave().xp;G.zone='city';h.f();assert.equal(unlocked(d.id),false);
+ G.zone=HZONE;G.player.alive=false;h.f();assert.equal(unlocked(d.id),false);
+ G.player.alive=true;G.player.pos.x+=50;h.f();assert.equal(unlocked(d.id),false);
+ G.player.pos.copy(body.p);h.f();assert.ok(unlocked(d.id));assert.equal(rpgSave().xp,xp+XP.discovery);
+ const saved=JSON.parse(JSON.stringify({journal:journalSave(),rpg:rpgSave()}));
+ journalLoad(saved.journal);rpgLoad(saved.rpg);h.f();assert.equal(rpgSave().xp,xp+XP.discovery);
+ for(const choice of Object.keys(CHOICES)){
+  G.flags.habes={step:7,evidence:15,choice};h.f();assert.ok(line.endsWith(d.after[choice]));
+  assert.equal(rpgSave().xp,xp+XP.discovery);assert.equal(G.flags.habes.choice,choice);
+ }
+ G.flags=JSON.parse(JSON.stringify(originalFlags));
+}
+assert.equal(G.credits,originalCredits);assert.equal(journalSave().codex.filter(id=>HABES_LANDMARKS.some(d=>d.id===id)).length,3);
+rpgLoad(originalRpg);journalLoad(originalJournal);G.flags=originalFlags;
+console.log('Three accessible Habes cultural discoveries: physical approach, one-time XP, persisted journal, three outcome callbacks; no credits or campaign alterations.');
 click('Talk to Regent Mirren Ashvale',0);click('The succession register',0);click('The public witness',0);
 assert.equal(G.flags.habes.step,2);click('Talk to Regent Mirren Ashvale',0);
 click('Aulren maintenance account',0);click('Tessivar passenger manifest',0);click('Talk to Regent Mirren Ashvale',0);click('Talk to Archivist Sena Rell',0);const before=G.credits;click('Talk to Regent Mirren Ashvale',0);
-assert.equal(G.flags.habes.step,7);assert.equal(G.flags.habes.choice,'audit');assert.equal(value('habes-dara'),34);assert.equal(G.credits,before+1800);assert.equal(act(G.flags.habes,'close'),null);
+assert.equal(G.flags.habes.step,7);assert.equal(G.flags.habes.choice,'audit');assert.equal(G.flags.econ.lasting['habes-public-charter:habes-glassmere-stores'].mul,.90);assert.equal(value('habes-dara'),34);assert.equal(G.credits,before+1800);assert.equal(act(G.flags.habes,'close'),null);
 click('Talk to Archivist Sena Rell',0);click('Read the Silverfall receipt',0);click('Talk to Archivist Sena Rell',0);assert.equal(G.flags.habes.review,3);
 // The optional mediation follows all three physical interiors, leaves the
 // Crown ending intact and supports a separate independent-player liaison path.
@@ -85,7 +152,7 @@ const courierFunds=G.credits;click('Charter courier office',0);click('Aulren ser
 assert.equal(G.credits,courierFunds+160);assert.equal(G.flags.habes.civic.dispatch.day,dayKey());assert.equal(G.flags.habes.civic.dispatch.stage,4);
 click('Charter courier office');assert.equal(G.credits,courierFunds+160);
 assert.ok(merchant('habes-quiet-isle-salon'));
-const table=newGarden();for(const i of [1,0,2,3,5,4,6,7,9,8,10,11,13,12,14,15])assert.ok(gardenMove(table,i));assert.ok(table.done&&table.score[0]>table.score[1]);const leisureFunds=G.credits;assert.ok(settleHabesGarden(table));assert.equal(settleHabesGarden(table),false);assert.equal(G.credits,leisureFunds+60);
+const table=newGarden();for(const i of [1,0,2,3,5,4,6,7,9,8,10,11,13,12,14,15])assert.ok(gardenMove(table,i));assert.ok(table.done&&table.score[0]>table.score[1]);const leisureFunds=G.credits;assert.ok(settleHabesGarden(table));assert.equal(settleHabesGarden(table),false);assert.equal(settleHabesGarden(table,'Aulren Terrace'),false,'same first-win reward across both venues');assert.equal(G.credits,leisureFunds+60);
 for(const decision of Object.keys(SETTLEMENTS)){let c={};for(const [a,b] of [['accept'],['paper',0],['paper',1],['paper',2],['resolve',decision],['close'],['liaison','guide']]){c=civicAction(c,a,b,99);assert.ok(c,a);}
  assert.equal(c.mediation.stage,4);assert.equal(c.mediation.resolution,decision);assert.equal(c.liaison,'guide');
 }
@@ -117,7 +184,8 @@ const copyFunds=G.credits;G.player.pos.copy(transfer.pos);transfer.f();assert.eq
 G.docked=yacht.id;G.player.pos.copy(manifest.pos);manifest.f();assert.equal(G.flags.orbitalOps[HORBIT]['amber-sill-manifest'],4);
 G.docked=station.id;G.player.pos.copy(transfer.pos);transfer.f();transfer.f();assert.equal(G.credits,copyFunds+290);
 o.unload();assert.equal(handles.length,0);
-for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);}
+const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');
+for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);const flags={habes:s};applyHabesMarketTerms(flags,s);applyHabesMarketTerms(flags,s);assert.equal(Object.keys(flags.econ.lasting).length,3);assert.deepEqual(Object.values(flags.econ.lasting).map(q=>q.mul),({audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]})[choice]);const restored=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(flags)),last:'glassmere',lastZone:HZONE},VEH);assert.equal(restored.flags.habes.choice,choice);assert.equal(Object.keys(restored.flags.econ.lasting).length,3);assert.ok(economy.buyPrice(restored.flags,'habes-glassmere-stores','silk')<=economy.buyPrice({},'habes-glassmere-stores','silk'));}
 assert.equal(cleanHabes({step:7,evidence:0,choice:'audit'}).step,1);
 // Strict decode real integrated catalog leases and verify late/fallback cleanup.
 const lib=createAssetLibrary({root:new URL('../',import.meta.url),fetcher:async url=>{const b=await readFile(new URL(url));return new Response(b,{status:200});},budget:{bytes:8*1024*1024,triangles:150000}});
@@ -126,5 +194,5 @@ const dressing=createHabesDressing(root,async id=>{const l=await lib.get(id);acq
 for(const m of HABES_MODELS){dressing.update(V3(...m.at));for(let i=0;i<80&&!acquired.includes(m.id);i++)await new Promise(r=>setTimeout(r,10));assert.ok(acquired.includes(m.id),m.id);assert.equal(fallbacks.get(m.id).visible,false);}
 dressing.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(root.children.length,0);assert.equal(acquired.length,released.length);assert.ok([...fallbacks.values()].every(f=>f.visible));
 const lateRoot=new THREE.Group(),late=createHabesDressing(lateRoot,id=>lib.get(id));late.update(V3(...HABES_MODELS[0].at));late.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(lateRoot.children.length,0);
-const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders:geom.boxes.length}));geom.dispose();
+const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();const coast=geom.group.children.find(q=>q.name==='Habes ground').geometry.attributes.position;let seabed=0;for(let i=0;i<coast.count;i++){const x=coast.getX(i),z=coast.getZ(i),r=Math.hypot(x,z),y=coast.getY(i);if(r<=840)assert.ok(Math.abs(y-height(x,z))<.0001);if(r>=1000){assert.ok(y<-18,'visual terrain finishes beneath ocean');seabed++;}}assert.ok(seabed>1000,'rounded coastal shelf continues beyond fence');const sky=geom.group.children.find(q=>q.geometry?.type==='SphereGeometry');assert.ok(sky.geometry.parameters.radius+Math.hypot(840,840,1050)<9000);assert.equal(sky.material.depthWrite,false);assert.equal(p.localSky,true);geom.setNight(1);assert.ok(sky.material.color.r<.5);geom.setNight(0);assert.equal(sky.material.color.r,1);let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders:geom.boxes.length}));geom.dispose();
 console.log('Habes: playable terrain/clearance, normal dialogue handles, all three campaign endings, commerce registration, residence, runabout, save, orbital docking and disposal pass');
