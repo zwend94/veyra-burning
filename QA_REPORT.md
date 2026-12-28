@@ -4,8 +4,8 @@ Software rendering (SwiftShader) in a cloud container; no physical device.
 
 - Module syntax check: clean. 45 browserless `.mjs` tests run directly, three at a time: no failures.
 - Browser, run directly, passed: `foes.cjs`, `fractured-routes.cjs`, `first-watch.cjs` (keyboard and touch).
-- `encounters.cjs`: **unresolved**. Failed twice inside `tests/suite.cjs --tier=2 shop halden-sanctuary saves encounters` while other browser tests were loading the machine. A direct run printed no failing line (exit code not captured). The suite rerun was skipped at the owner's request. The first suite run reported no other failure.
-- `budget.cjs phone`: **FAIL, as on main**. `street:halden` 233 draws, `street:deeps` 213, limit 210 (main measured 230–233 and 213).
+- `encounters.cjs`: **fails on main too**. Isolated, serial runs with captured exit codes: clean main 2 of 2 failed (exit 1); this branch failed 2 of 2. Across 8 runs main failed 4 times, each on `toll/clear` or `dice/call out`: the scripted hero's stray shots hit crowd bystanders and alignment goes negative. A hookman in those street fights made it worse (3 of 4 runs), so street encounters no longer spawn one. Failure rate there is back to main's. Not fixed here; the test is unchanged.
+- `budget.cjs phone`: **FAIL, as on main**. `street:halden` 233 draws, `street:deeps` 213, limit 210. Main measured 230–233 and 213, so no regression beyond main's own range. Thresholds untouched.
 - Not run: the broad browser set `tools/ci-plan.cjs` selects for this change; desktop budget; screenshots or visual review of the fountain tabs.
 
 ---

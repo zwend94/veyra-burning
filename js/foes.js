@@ -7,7 +7,7 @@ import { sparks } from './fx.js';
 import { audio } from './audio.js';
 import { guardStrike } from './melee.js';
 
-// ---------------------------------------------------------------- who turns up, and when (pure; tests/foes.mjs)
+// ---------------------------------------------------------------- who turns up, and when (pure; the spawn cases in tests/foes.cjs)
 export const SPEC = {
   hookman: { side: 'pirate', level: 4 },
 };
