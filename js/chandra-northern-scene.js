@@ -1,6 +1,6 @@
 import {THREE,rng} from './core.js';
 import {height,roadDist} from './chandra-data.js';
-import {NORTHERN_SITES as S,NORTHERN_LIMIT,NORTHERN_ROAD} from './chandra-northern-data.js';
+import {NORTHERN_SITES as S,NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_PAD,NORTHERN_CIRCLE} from './chandra-northern-data.js';
 // The silhouette is an irregular, asymmetric crown. Two lobes break the
 // geometry at the taller trees; a dark woodland palette and understory
 // texture continue across the terrain between the actual collidable trunks.
@@ -22,7 +22,7 @@ export function northernArchitecture(K,boxes){
  for(const [gx,gz,count,radius] of [[-648,-477,25,52],[-562,-531,28,50],[-486,-607,23,43],[-361,-657,21,52],[-243,-685,19,48],[-100,-720,17,42],[120,-665,23,55],[325,-579,18,42],[475,-425,17,54],[-542,-582,15,27],[-586,-635,14,25],[-206,-749,10,20],[414,-615,10,24]]){
   for(let i=0;i<count;i++){
    const a=i*2.399963,dist=radius*Math.sqrt(random()),x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
-   if(Math.hypot(x,z)>NORTHERN_LIMIT-12||roadDist(x,z)<9||Object.values(S).some(([sx,sz])=>Math.hypot(x-sx,z-sz)<12))continue;
+   if(Math.hypot(x,z)>NORTHERN_LIMIT-12||roadDist(x,z)<9||Math.hypot(x-NORTHERN_PAD[0],z-NORTHERN_PAD[1])<21||Math.hypot(x-NORTHERN_CIRCLE[0],z-NORTHERN_CIRCLE[1])<9||Object.values(S).some(([sx,sz])=>Math.hypot(x-sx,z-sz)<12))continue;
    const y=height(x,z),h=9+random()*14,w=4.3+random()*5.6;
    K.add(trunks,basalt,x,y,z,1.6,h*.72,1.6,{ry:a,...flat});
    const c=[0x524367,0x655378,0x705b83,0x4d4b68][i%4];
@@ -56,14 +56,27 @@ export function northernArchitecture(K,boxes){
   block(x-3.8,vy,vz+5,1,4,1.1,slate);block(x+3.8,vy,vz+5,1,4,1.1,slate);
   block(x,vy,vz+11.6,5,.65,1.4,stone);
  }
+ // Functional native landing clearing. The physical floor is the terrain;
+ // pale inlaid bars mark the clear ship footprint without a raised obstacle.
+ const [px,pz]=NORTHERN_PAD,py=height(px,pz);
+ K.box(px,py+.04,pz,22,.07,22,0x51475c,flat);
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  K.box(px+sx*9,py+.11,pz+sz*9,3,.07,.28,0xd5bfa7,flat);
+  K.box(px+sx*9,py+.11,pz+sz*9,.28,.07,3,0xd5bfa7,flat);
+ }
+ // A modest public reflection circle retains a visible unobstructed fallback
+ // ring. The approved model will add its own precise leased colliders.
+ const [cx,cz]=NORTHERN_CIRCLE,cy=height(cx,cz);
+ K.tor(cx,cy+.12,cz,4.8,.12,0xa99bba,{rx:Math.PI/2,seg:12,rs:3,...flat});
+
 }
 
 // Compact R8 texture, written only near the trail. The exact segment distance
 // yields continuous feathered edges at corners and no geometric z-fighting.
 export function makeNorthernRoadMask(){
  const n=512,span=2060,min=-span/2,texel=span/n,data=new Uint8Array(n*n);
- for(let i=1;i<NORTHERN_ROAD.length;i++){
-  const [ax,az]=NORTHERN_ROAD[i-1],[bx,bz]=NORTHERN_ROAD[i],dx=bx-ax,dz=bz-az,inv=1/(dx*dx+dz*dz);
+ for(const line of [NORTHERN_ROAD,...NORTHERN_SPURS])for(let i=1;i<line.length;i++){
+  const [ax,az]=line[i-1],[bx,bz]=line[i],dx=bx-ax,dz=bz-az,inv=1/(dx*dx+dz*dz);
   const loX=Math.max(0,Math.floor((Math.min(ax,bx)-10-min)/texel)),hiX=Math.min(n-1,Math.ceil((Math.max(ax,bx)+10-min)/texel));
   const loZ=Math.max(0,Math.floor((Math.min(az,bz)-10-min)/texel)),hiZ=Math.min(n-1,Math.ceil((Math.max(az,bz)+10-min)/texel));
   for(let z=loZ;z<=hiZ;z++)for(let x=loX;x<=hiX;x++){

@@ -1,5 +1,5 @@
 import {northernArchitecture,makeNorthernRoadMask} from './chandra-northern-scene.js';
-import {NORTHERN_ROAD,northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chandra-northern-data.js';
+import {northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
@@ -41,7 +41,7 @@ export function buildChandraScene(){
     K.add(g,color,0,0,0,1,1,1,flat);g.dispose();
   }
   for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS]){ribbon(line,5.5,.24,C.road);ribbon(line,.13,.27,C.rim);}
-  ribbon(NORTHERN_ROAD,3.8,.24,0x544957,7);
+  // Northern trail is in the terrain material itself: no floating overlay.
   // Clear flat travel lanes and pad.
   block(0,0,147,24,.1,24,C.road,false);
   K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});

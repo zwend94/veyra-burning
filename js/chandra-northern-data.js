@@ -2,6 +2,8 @@
 // not another planet or fast-travel map. Central settlement coordinates stay fixed.
 export const NORTHERN_LIMIT=900;
 export const NORTHERN_ROAD=[[-445,-264],[-445,-289],[-505,-360],[-580,-425],[-607,-498],[-560,-603],[-475,-655],[-355,-711],[-227,-738],[-170,-768],[-75,-778],[67,-765],[175,-730],[288,-666],[400,-590],[454,-489],[430,-380],[390,-280],[325,-185]];
+export const NORTHERN_PAD=[375,-566],NORTHERN_SPAWN=[386,-568],NORTHERN_CIRCLE=[423,-604];
+export const NORTHERN_SPURS=[[[400,-590],[400,-576],[400,-570],NORTHERN_SPAWN,NORTHERN_PAD]];
 export const NORTHERN_SITES={
  ridge:[-560,-603], shelter:[-170,-768], village:[400,-590],
 };
@@ -25,6 +27,11 @@ export function northernHeight(x,z,h,road){
  for(const [sx,sz] of Object.values(NORTHERN_SITES)){
   const d=Math.hypot(x-sx,z-sz),base=42+22*bell(sx,sz,-450,-590,300,240);
   if(d<54)h+=(base-h)*(1-ease((d-13)/41));
+ }
+ // Broad, level landing clearing; the same surface supports every craft
+ // sampler corner rather than only painting a platform over a slope.
+ for(const [q,r,shoulder] of [[NORTHERN_PAD,20,43],[NORTHERN_CIRCLE,8,24]]){
+  const d=Math.hypot(x-q[0],z-q[1]);if(d<shoulder)h+=(42-h)*(1-ease((d-r)/(shoulder-r)));
  }
  return h;
 }

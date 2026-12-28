@@ -1,4 +1,4 @@
-import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_CHART,northernHeight,northernWeight,gridSurface} from './chandra-northern-data.js';
+import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_CHART,northernHeight,northernWeight,gridSurface} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS,WILD_PLAZAS,WILD_CHART,wildHeight} from './chandra-wilds-data.js';
 // Chandra: civic institutions, not a franchise analogue. Metres, x east, z south.
 export const ZONE='chandra', ORBIT='chandra-orbit', TOP=1050, RADIUS=3300;
@@ -45,7 +45,7 @@ export const CIVIC_ASSETS=[
 ];
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
-const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD].flatMap(line=>line.slice(1).map(([x,z],i)=>{
+const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...NORTHERN_SPURS].flatMap(line=>line.slice(1).map(([x,z],i)=>{
  const [a,b]=line[i],dx=x-a,dz=z-b;return [a,b,dx,dz,1/(dx*dx+dz*dz)];
 }));
 export function roadDist(x,z){

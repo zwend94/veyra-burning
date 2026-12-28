@@ -6,7 +6,7 @@ let denyPool=false,deniedPool=0;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3,THREE}=await import('../js/core.js');
-const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,northernWeight}=await import('../js/chandra-northern-data.js');
+const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_SPURS,NORTHERN_CIRCLE,northernWeight}=await import('../js/chandra-northern-data.js');
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
 const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
@@ -26,7 +26,7 @@ registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-
 assert.equal(descentTarget(ORBIT,p.center),p);
 assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
-const places=p.regions(),pl=places[0];G.places.push(...places);assert.equal(places.length,3);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
+const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
 const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
@@ -52,6 +52,11 @@ for(let i=1;i<NORTHERN_ROAD.length;i++){
   if(northernWeight(x,z)<.25)continue;
   ray.set(V3(x,500,z),V3(0,-1,0));const [hit]=ray.intersectObject(groundMesh);
   assert.ok(hit&&Math.abs(hit.point.y-height(x,z))<.02,'actual terrain contact '+x+','+z);
+  if(Object.values(NORTHERN_SITES).every(q=>Math.hypot(q[0]-x,q[1]-z)>30)){
+   ray.set(V3(x,height(x,z)+.55,z),V3(0,-1,0));
+   const [visible]=ray.intersectObjects(scene.group.children,true);
+   assert.ok(visible&&Math.abs(visible.point.y-height(x,z))<.025,'no floating trail mesh '+x+','+z);
+  }
  }
 }
 scene.dispose();
@@ -174,6 +179,16 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
   for(let i=0;i<200&&!placed.children.some(g=>g.userData.placementId===id);i++)await new Promise(r=>setTimeout(r,15));
   assert.ok(placed.children.some(g=>g.userData.placementId===id),id+' native lease');
  }
+ const refuge=savedPlace(G.places,'chandra-watershed-hamlet',ZONE);
+ assert.ok(refuge&&refuge.pads.length===1);assert.deepEqual(refuge.spots.spawn.toArray(),V3(NORTHERN_SPAWN[0],height(...NORTHERN_SPAWN),NORTHERN_SPAWN[1]).toArray());
+ const [px,pz]=NORTHERN_PAD,py=height(px,pz);for(const dx of [-7,0,7])for(const dz of [-7,0,7]){
+  assert.ok(Math.abs(groundAt(px+dx,py+6,pz+dz)-py)<.7,'level physical landing sample');assert.equal(solid(px+dx,py+1.2,pz+dz,.5,.5).length,0,'landing clearance');
+ }
+ body.p.set(px,py,pz);for(const q of [...NORTHERN_SPURS[0]].reverse().slice(1))walk(...q);
+ p.campaign.update(.02,V3(NORTHERN_CIRCLE[0],height(...NORTHERN_CIRCLE),NORTHERN_CIRCLE[1]));
+ const circleGroup=roots[ZONE].children.find(g=>g.name==='placed models');
+ for(let i=0;i<200&&!circleGroup.children.some(g=>g.userData.placementId==='listener-cell');i++)await new Promise(r=>setTimeout(r,15));
+ assert.ok(circleGroup.children.some(g=>g.userData.placementId==='listener-cell'),'native reflection circle GLB');
  assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');choose('Browse refuge supplies');assert.equal(shop,'chandra-watershed-provisions');
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
  assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});

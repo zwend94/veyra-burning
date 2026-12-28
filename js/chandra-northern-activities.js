@@ -14,8 +14,8 @@ import {ui} from './ui.js';
 const ZONE='chandra',MERCHANT='chandra-watershed-provisions',KEEPER='chandra-north-mira';
 const at=k=>V3(S[k][0],height(...S[k]),S[k][1]);
 registerContact(KEEPER,'Mira Solen','Chandra');
-registerMarket({who:MERCHANT,world:ZONE,zone:ZONE,place:'chandra-lakecrest',name:'Watershed Refuge Supplies',mul:{quiet_salts:.88,weave_fibre:.9}});
-registerMerchant({id:MERCHANT,who:MERCHANT,zone:ZONE,world:ZONE,place:'chandra-lakecrest',name:'Watershed Refuge Supplies',spot:at('village').toArray(),spec:'general',goods:true,faction:'traders',purse:650,mul:1,buys:['utility','food','medical','material'],stock:[['quiet_salts',5],['medkit',4],['weave_fibre',4],['sunfruit',6]],services:['food']});
+registerMarket({who:MERCHANT,world:ZONE,zone:ZONE,place:'chandra-watershed-hamlet',name:'Watershed Refuge Supplies',mul:{quiet_salts:.88,weave_fibre:.9}});
+registerMerchant({id:MERCHANT,who:MERCHANT,zone:ZONE,world:ZONE,place:'chandra-watershed-hamlet',name:'Watershed Refuge Supplies',spot:at('village').toArray(),spec:'general',goods:true,faction:'traders',purse:650,mul:1,buys:['utility','food','medical','material'],stock:[['quiet_salts',5],['medkit',4],['weave_fibre',4],['sunfruit',6]],services:['food']});
 const observations={
  ridge:[1,'Amethyst Ridge','Slate bands thick enough to mark with a thumb separate younger woodland roots from a weathered mineral face. The public survey records the bands, not an ancient origin.'],
  shelter:[2,'Slate Hollow','The overhanging stone shelters a recent repair and an older, unsigned tablet. Neither is proof of the tablet’s origin. The caretakers mark the safe approach for winter visitors.'],
