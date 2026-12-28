@@ -7,7 +7,7 @@ import { audio } from './audio.js';
 // name, title, home, story-stage chat: newcomer, joined, deep in, after the win. These three have no body: they are voices.
 const NPC = {
   rilla: ['Rilla Vantry', 'Courier, self-described best', 'glass', 'Oh, were you wanting that job? Sorry. It has been delivered.', 'Amber pilot. Does the colour make you slower, or is that natural?', 'Everyone is shooting at everyone. My rates have never been better.', 'Peace is terrible for couriers. People walk places.'],
-  anse: ['Teodor Anse', 'Clinic orderly', 'canopy', 'The dispensary is closed. It is closed even when it is open.', 'I do not ask who got hurt, or how. I count what is left.', 'We are short of everything except patients.', 'First quiet week in years. I counted the shelves twice for pleasure.'],
+  anse: ['Teodor Anse', 'Clinic orderly', 'canopy', 'The dispensary is closed. It is closed even when it is open.', 'I don\'t ask who got hurt, or how. I count what\'s left.', 'We are short of everything except patients.', 'First quiet week in years. I counted the shelves twice for pleasure.'],
   prale: ['Assessor Prale', 'Dominion assessor', 'court', 'Everything you own is a number. I merely find out which.', 'Kindling property is Dominion property with a delay.', 'My ledgers are the only honest thing in this city. That is why they are locked.', 'I have been reassigned. To what, nobody has assessed.'],
 };
 const DEEDS = { quest_heist: [0], quest_rescue: [3, ['traders', 2]], quest_investigation: [0], quest_escort: [0], quest_rivalry: [0] }; // the choices judge themselves
@@ -57,17 +57,17 @@ const AFTER = {
     spared: ['Heard from Vantry?', 'She told me you could have gloated and did not. She sounded ill about it.', 'Give her my regards.'] }],
 };
 const OFFER = {
-  quest_heist: ['lusk', 'Anything of the assessor\'s you fancy?', 'His ledgers. Everything he has seized and everyone who owes. Fetch them and we shall talk.'],
-  quest_rescue: ['ferrin', 'You look worried. More than usual.', 'My crew are behind the bulkheads and the water is coming in. Hurry. Politely, but hurry.'],
-  quest_investigation: ['marsh', 'Something wrong with the clinic?', 'Somebody is watering the medgel. I can smell it. Find out who, and be sure.'],
-  quest_escort: ['ngozi', 'Why the long face?', 'One barge of grain, a hungry week, and scrappers on the lane to Halden. See it home.'],
-  quest_rivalry: ['jinx', 'Who keeps taking your best runs?', 'Rilla Vantry. Fast, rude, insured. Somebody should settle it, and I am only a marshal.'],
+  quest_heist: ['lusk', 'Anything of the assessor\'s you fancy?', 'His ledgers. Everything he\'s seized, and everyone who owes him. Bring them back and we\'ll talk.'],
+  quest_rescue: ['ferrin', 'You look worried. More than usual.', 'My crew are behind the bulkheads, and the water\'s coming in. Hurry. Politely, but hurry.'],
+  quest_investigation: ['marsh', 'Something wrong with the clinic?', 'Someone\'s watering down the medgel. I can smell it. Find out who, and be sure.'],
+  quest_escort: ['ngozi', 'Why the long face?', 'One barge of grain, a hungry week, and scrappers on the road to Halden. See it home.'],
+  quest_rivalry: ['jinx', 'Who keeps taking your best runs?', 'Rilla Vantry. Fast, rude, insured. Somebody should settle it, and I\'m only a marshal.'],
 };
 // Vantry's voice turns up on later work, in a tone set by how it ended
 const RIVAL = {
-  humbled: 'Vantry here. Just listening in. Do carry on, champion. Watch your back paint.',
+  humbled: 'Vantry here. Just listening in. Carry on, champion. Mind your paintwork.',
   partner: 'Partner. If there is lunch on this run, half of it is legally mine.',
-  spared: 'Vantry. Heard you were working. I am not helping. I am merely nearby, in case.',
+  spared: 'Vantry. Heard you were working. I\'m not helping. I\'m just nearby, in case.',
 };
 
 export function createQuests(H) {
