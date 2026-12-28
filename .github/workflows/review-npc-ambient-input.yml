@@ -1,0 +1,38 @@
+name: Review-only ambient NPC input
+on:
+  push:
+    branches: [review/npc-ambient-input]
+permissions:
+  contents: read
+concurrency:
+  group: npc-ambient-input-review
+  cancel-in-progress: true
+jobs:
+  ambient:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VB_JOBS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable candidate tree ancestry
+        run: |
+          git log -1 --format='commit %H, tree %T'
+          git diff --name-only HEAD^ HEAD
+      - name: Existing pinned browser dependency
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Native ambient fallback desktop and phone only
+        run: |
+          node tests/suite.cjs --tier=2 npc-ambient-desktop npc-ambient-phone --json
+          git diff --exit-code -- tests/baseline.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: npc-ambient-native-input-review
+          path: tests/shots/
+          retention-days: 1
