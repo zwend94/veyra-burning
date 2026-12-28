@@ -33,6 +33,7 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 - Documentation impact is a required completion criterion: name the affected documents (for example ROADMAP.md milestone status, HANDOFF.md current state, QA_REPORT.md verification evidence, README.md controls, or a relevant specification), or state in one sentence why no update is necessary.
 - Reconcile implementation, roadmap, verification and deployment statuses with actual source, CI and production evidence. Do not mark a milestone implemented, integrated, verified or deployed beyond what that evidence shows.
 - Update the authoritative document in place, keep the change minimal, and do not duplicate content across documents. Historical records stay in `docs/archive/` or Git history.
+- Do not record the current main SHA in a document. A commit cannot name its own hash, so a recorded SHA is behind as soon as it merges. Name main by reference and cite only the merge commits a change itself introduces.
 
 ## Commands
 
