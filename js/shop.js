@@ -12,6 +12,8 @@ import * as R from './rpg.js';
 import * as E from './economy.js';
 import * as C from './commerce.js';
 import { merchantRecipes, merchant } from './merchants.js';
+import {passageCounter} from './fractured-routes.js';
+import {showPassage} from './passage-counter.js';
 import {matchesMerchant,catalogueSelection} from './merchant-search.js';
 
 export const SPECS = { general: 'General store', outfitter: 'Outfitter', medical: 'Medical supplies', food: 'Food and drink', blade: 'Stillblade parts', workshop: 'Workshop', salvage: 'Salvage dealer', commodity: 'Commodity exchange', mechanic: 'Ship mechanic', dealer: 'Ship dealer', boutique: 'Boutique', artifact: 'Artifacts', underground: 'Back-room trade', orbital: 'Orbital outlet' };
@@ -52,7 +54,7 @@ export function openShop(mid, tab) {
   if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
-  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
+  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }), ...(passageCounter(m) && { passage: 'Passage' }) };
   const v = { sel: null, n: 1, filter: 'all', q: '', msg: '', bad: false };
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
@@ -214,7 +216,7 @@ export function openShop(mid, tab) {
     if (rows.length < 2) $('p', 'note', body, 'Visit other markets to compare. Prices are noted as you go.');
   }
 
-  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab };
+  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab, passage: (side, body) => showPassage(m, side, body, draw) };
   let side = null, body = null, msg = null, search, count, searchBar;
   function draw() {
     const mul = R.priceMul(m.faction), off = Math.round((1 - mul) * 100);

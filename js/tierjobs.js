@@ -5,7 +5,7 @@ import { G, pick } from './core.js';
 export function createTierJobs(H) {
   const { kill, landAt, worth, posOf, off, around, CITY, PNAME } = H;
   const spot = (d, dx, dz) => off(posOf(d), dx, 0, dz);
-  const wave = (text, d, at, looks, n, label) => kill(text, { cp: true, zone: 'city', range: 120, at, label, spawn: b => b.troops(looks, 'pirate', around(at(), n, 9)) });
+  const wave = (text, d, at, looks, n, label) => kill(text, { cp: true, zone: 'city', range: 120, at, label, spawn: b => b.troops(looks, 'pirate', around(at(), n, 9), { mix: true }) });
   const flight = (text, id, at3, groups, label) => {
     const at = () => off(posOf(id), ...at3);
     return kill(text, { cp: true, zone: 'space', range: 1200, at, label, spawn: b => groups.flatMap(([type, n, name], i) => b.ships(type, 'pirate', n, off(at(), i * 140, i * 40, 0), { spread: 110, ...(name && { name }) })) });

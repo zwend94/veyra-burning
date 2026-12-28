@@ -1,3 +1,4 @@
+import { manifestOptions } from './first-watch.js';
 import { localCampaignFor } from './universe.js';
 import { missionCueOption } from './mission-cues.js';
 import { localCrowdProfile } from './planetary-crowd.js';
@@ -286,9 +287,9 @@ const STORY = [
         if (!d.convoy) {
           if (G.zone !== 'space' || !flying()) return false;
           d.convoy = b.ships('freighter', 'civil', 3, at, { spread: 90, name: 'Refugee hauler' });
-          b.ships('finch', 'kindling', 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' });
+          b.ships('finch', 'kindling', G.flags.watchPublic === true ? 4 : 3, off(at, 40, 20, 60), { spread: 40, name: 'Finch' }); // Sallow's pledged pilot (first-watch.js)
           d.wave = 0; d.foes = []; d.gap = 6;
-          G.api.radio('Deke', 'Haulers in sight. Stay close and stay rude.');
+          G.api.radio('Deke', G.flags.watchPublic === true ? 'Sallow’s relief pilot just checked in. There’s a bar tab I’ll happily pay.' : 'Haulers in sight. Stay close and stay rude.');
           return false;
         }
         if (gone(d.convoy)) { s.failed = 'The convoy was lost.'; return false; }
@@ -561,7 +562,7 @@ const JOBS = {
   thugs(r) {
     const a = pick(CITY, r), n = 3 + Math.floor(r() * 3);
     return { title: 'Foot bounty', reward: worth(150 + n * 40, 800), desc: `${n} thugs are shaking down stalls in ${PNAME[a]}.`,
-      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops(['thug', 'thug', 'wisp'], 'pirate', around(posOf(a), n, 8)) })] };
+      steps: () => [kill(`Deal with the thugs in ${PNAME[a]}`, { zone: 'city', range: 120, at: () => posOf(a), label: 'Thugs', spawn: b => b.troops(['thug', 'thug', 'wisp'], 'pirate', around(posOf(a), n, 8), { mix: true }) })] };
   },
   scrappers(r) {
     const id = pick(['belt', 'sorrow', 'cinder'], r), n = 3 + Math.floor(r() * 3);
@@ -858,7 +859,7 @@ function newEvent() {
     const enc = encounters.roll(p, a);
     if (enc) { event = enc; toast(enc.shout); return; }
     event = { zone: 'city', pos: at(a), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
-      steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3)) })] }) };
+      steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3), { mix: true }) })] }) };
     toast('A shout nearby: someone is being mugged.');
   } else {
     const pos = off(p, Math.cos(a) * 800, rand(-80, 80), Math.sin(a) * 800);
@@ -1140,7 +1141,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

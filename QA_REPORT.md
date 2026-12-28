@@ -1,3 +1,15 @@
+# Current QA snapshot — 2026-12-28, recovered content (PR #248)
+
+Software rendering (SwiftShader) in a cloud container; no physical device.
+
+- Module syntax check: clean. 45 browserless `.mjs` tests run directly, three at a time: no failures.
+- Browser, run directly, passed: `foes.cjs`, `fractured-routes.cjs`, `first-watch.cjs` (keyboard and touch).
+- `encounters.cjs`: **fails on main too**. Isolated, serial runs with captured exit codes: clean main 2 of 2 failed (exit 1); this branch failed 2 of 2. Across 8 runs main failed 4 times, each on `toll/clear` or `dice/call out`: the scripted hero's stray shots hit crowd bystanders and alignment goes negative. A hookman in those street fights made it worse (3 of 4 runs), so street encounters no longer spawn one. Failure rate there is back to main's. Not fixed here; the test is unchanged.
+- `budget.cjs phone`: **FAIL, as on main**. `street:halden` 233 draws, `street:deeps` 213, limit 210. Main measured 230–233 and 213, so no regression beyond main's own range. Thresholds untouched.
+- Not run: the broad browser set `tools/ci-plan.cjs` selects for this change; desktop budget; screenshots or visual review of the fountain tabs.
+
+---
+
 # Current QA snapshot — 2026-12-27 19:27 CST
 
 ## Zenith comprehensive overhaul checkpoint 1 (f825514)

@@ -187,6 +187,12 @@ function newcomer(pl, a, p) {
   a.n = k; a.to = pick(links[k]); if(plan)laneFor(plan,a,a.n,a.to); a.x = q[0] + a.ox; a.y = q[1]; a.z = q[2] + a.oz; a.hp = HP; a.down = a.hurt = a.wait = a.talk = 0; a.name = pick(NAMES[a.sp] || NAMES.human); recycledRoutine(a);
 }
 export function lineFor(a) {
+  if (!scareT && G.heat < 1 && a.place === 'halden' && G.flags.ibbForm && a.n % 3 === 0) {
+    if (G.flags.watchPublic === true) return 'Six drivers just got their pay. First thing they did was buy Brannik a round.';
+    if (!G.flags.watchSlip) return 'See the amber tabs on the fountain by the Compass? Lift Nine leaves its slips there.';
+    if (!G.flags.watchChart) return 'The directories at Zenith still take paper corrections. Imagine that.';
+    if (!G.flags.granted?.watchManifest) return 'Sallow keeps a table for the missing drivers at Cinder Dock.';
+  }
   const local = localCrowdProfile(G.zone,a.place,G.flags,!!scareT);
   if(local)return (!scareT&&regionalWorkGreeting(a,G.zone,G.flags))||pick(local.lines);
   const pool = [...LINES.any, ...LINES.any.slice(0, 20), ...(LINES[a.species] || []), ...(LINES[a.species] || []), ...(LINES[a.place] || LINES.dock), ...(LINES[a.place] || LINES.dock)];

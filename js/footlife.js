@@ -40,7 +40,7 @@ export function createFoot(H) {
     start: (s, b) => { const h = b.interact({ zone: 'city', pos: at(), label, r: 3.4, f: () => { if (s.done) return; h.remove(); s.done = true; f?.(); } }); },
   });
   const ring = (at, n) => Array.from({ length: n }, (_, i) => V3(at.x + Math.cos(i * 6.283 / n) * 5, at.y, at.z + Math.sin(i * 6.283 / n) * 5));
-  const fight = (text, key, looks, label) => kill(text, { hot: true, zone: 'city', range: 90, at: () => spot(key), label, spawn: b => b.troops(looks, 'pirate', ring(spot(key), looks.length)) });
+  const fight = (text, key, looks, label) => kill(text, { hot: true, zone: 'city', range: 90, at: () => spot(key), label, spawn: b => b.troops(looks, 'pirate', ring(spot(key), looks.length), { mix: true }) });
 
   const JOBS = {
     foot_lamps() {

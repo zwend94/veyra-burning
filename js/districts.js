@@ -575,6 +575,12 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   const CENTRE = {
     halden(F) {
+      // Copper dispatch tabs hang over the basin rim on the cantina side (first-watch.js).
+      F.spot('watchSlip', 0, 8, .55);
+      for (let j = -2; j <= 2; j++) {
+        F.b(j * .54, 7.63, .45, .66, .45, .51, 0xbc743c, sf('metal'));
+        F.b(j * .54, 7.63, .29, .36, .51, .535, 0xffcf77, { glow: 1.5 });
+      }
       basin(F, 0x8a6a52); F.cyl(0, 3.5, 0, 0.8, 1.2, 5, 0x6a5648, { seg: 10 }); F.cyl(0, 6.3, 0, 2.2, 1.2, 0.6, 0x8a6a52, { seg: 10 });
       F.cyl(0, 6.62, 0, 1.9, 1.9, 0.05, 0x3ac0c8, { seg: 10, glow: 1 });
       for (let i = 0; i < 4; i++) { const k = frame0(F, 0, 0, i * H); k.b(0, 2.1, 0.12, 0.12, 1, 6.2, 0x7ad8e0, { glow: 0.9 }); }

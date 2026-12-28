@@ -1,3 +1,17 @@
+# Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
+
+Branch `claude/gracious-maxwell-692hj4`, base main `2d43b3be37adf5728ada5187991dcf3d72098dc8`. Owner approved recovering three unmerged features and closing #207 and #193 (both closed, branches kept). Evidence: [QA](QA_REPORT.md). Audit: [summary](wip/forensic-audit-2026-12-28/AUDIT_SUMMARY.md).
+
+| Feature | Where | State |
+|---|---|---|
+| Hookman | `js/foes.js`; `mix: true` on street-gang spawns | from `claude/wip-foes` `bf72b29` |
+| Passage terms, Listener schools | `js/fractured-routes.js`, `js/passage-counter.js` | from `feature/fractured-routes` `9b771d6`, rebuilt on `flags.courtStudy` |
+| Lift Nine trail | `js/first-watch.js` | optional part of `codex/veyra-first-watch` `079aa21` |
+
+Not brought over: that branch's second witness scene, Zenith stamp and filing choice; First Watch's rewrite of the mandatory Act I chapters, facade batching and two generated images (their licence note asks for a plan-terms check). Next: owner review; the phone draw budget fails on main and here (Halden 233, Deeps 213, limit 210).
+
+---
+
 # Current handoff — 2026-12-27 19:27 CST
 
 ## Dedicated Zenith comprehensive overhaul
