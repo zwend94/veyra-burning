@@ -45,7 +45,7 @@ require('./lib.cjs').run(async p=>{
     if(touch)throw Error('choose the desktop resume fixture');
     await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
     await p.waitForTimeout(240);await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
-    await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp);
+    await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
     await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
   };
   const state=()=>p.evaluate(()=>({story:VB.G.story,pos:VB.P.pos.toArray(),obj:B.obj(),prompt:B.prompt(),zone:VB.G.zone,at:VB.G.api.dockedAt(),hp:VB.P.hp,focus:VB.P.focus,act1:VB.G.flags.act1,mark:B.mk()?.pos.toArray(),film:VB.G.api.cinematic.activeId}));
