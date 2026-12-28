@@ -10,7 +10,7 @@ import { footingsRoadProposal, FOOTINGS_ROAD_PORTALS } from './footings-road-pla
 
 const FEET = -899, END = -848;
 // The survey's own bends. It starts at the Footings' east wall, whose floor it continues, and stops at the turnaround.
-export const DRAIN_ROAD = { from: 'footings', to: 'cross', name: 'Long Drain Road', width: 12, under: true, points: [[-980, FEET, 1441], [-955, FEET, 1441], [-806, -888, 1439], [-706, -878, 1438], [-654, -866, 1354], [-654, -857, 1263], [-564, -850, 1218], [-537, END, 1209.4]] };
+export const DRAIN_ROAD = { from: 'footings', to: 'cross', name: 'Long Drain Road', width: 12, under: true, points: [[-980, FEET, 1441], [-955, FEET, 1441], [-806, -888, 1439], [-706, -878, 1438], [-654, -866, 1354], [-654, -857, 1263], [-566, -850.2, 1218.9], [-546, END, 1212.4], [-537, END, 1209.5]] };
 export const YARD = { x0: -538, x1: -508, z0: 1192, z1: 1216 };
 export const WALKWAY = { x0: -508, x1: -488.9, z0: 1202, z1: 1206 };
 export const FEET_FLOOR = { x0: -1259, x1: -979, z0: 1311, z1: 1569 };
