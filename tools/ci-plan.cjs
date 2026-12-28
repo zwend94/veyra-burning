@@ -14,7 +14,7 @@ const areas = {
   golf: ['mini-golf-desktop','mini-golf-phone','mini-golf-round-desktop','mini-golf-round-phone'],
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
-  rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-'],
+  rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
@@ -58,6 +58,65 @@ const dataChecks = {
   'js/economy.js': ['node-econ','node-commerce','node-contracts','node-saves','node-rpg-'],
   'assets/CREDITS.md': ['node-asset-library','node-asset-index','node-asset-places'],
 };
+// The pathname alone is never evidence of a data-only change. Recognize
+// same-structure literal edits inside reviewed record declarations (or the
+// existing top-level merchant M(...) rows), with every other source line
+// identical. Insertions/deletions, new expression/identifier/operator changes,
+// ambiguous multi-line rewrites and edited generation/pricing/registration
+// functions fall back to affected runtime checks. No source is evaluated.
+const recordDeclarations={
+  'js/lines.js': ['NAMES','JOBS','LINES','RUMOURS','RADIO','HUSH_LINES','ADDRESS','CHOICES'],
+  'js/catalog.js': ['CONSUMABLES','PARTS','VALUABLES','FRAME_STAT','GEAR','GOODS_ADDED','OUTFITS'],
+  'js/item-families.js': ['QUALITIES','WORLDS','ROLES','PIECES'],
+  'js/merchants.js': ['SPECS','SERVICES'],
+  'js/economy.js': ['GOODS','MARKETS','EVENTS'],
+};
+function recordLines(path,source){
+  const allowed=new Set(recordDeclarations[path]||[]), result=[];
+  let record=false;
+  for(const line of source.split('\n')){
+    if(record&&/^(?:export )?(?:const|let|var|function|class|for|if)\b/.test(line))return null;
+    const match=/^(?:export )?const ([A-Z_]+)\s*=\s*[\[{]/.exec(line);
+    if(match&&allowed.has(match[1]))record=true;
+    result.push(record||(path==='js/merchants.js'&&/^M\(/.test(line)));
+    // Exactly the local declaration's existing top-level terminator, including
+    // single-line constants and ADDRESS's array+object close.
+    if(record&&/^[\]}].*;\s*(?:\/\/.*)?$/.test(line))record=false;
+    else if(record&&match&&/[\]}];\s*(?:\/\/.*)?$/.test(line))record=false;
+  }
+  return record?null:result;
+}
+function literalShape(line){
+  if(line.includes('`'))return null; // no template interpolation shortcuts
+  // Replace only well-delimited string or number tokens. Keep all other code,
+  // whitespace, identifiers and operators, so new executable structure fails.
+  return line.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?<![\w$])(?:0[xX][0-9a-fA-F]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\w$])/g,
+    token=>token[0]==="'"||token[0]==='"'?'@STRING':'@NUMBER');
+}
+function dataOnly(path,before,after){
+  if(!Object.hasOwn(recordDeclarations,path)||typeof before!=='string'||typeof after!=='string')return false;
+  const old=before.split('\n'),next=after.split('\n');
+  if(old.length!==next.length)return false;
+  const a=recordLines(path,before),b=recordLines(path,after);
+  if(!a||!b)return false;
+  let edited=false;
+  for(let i=0;i<old.length;i++){
+    if(old[i]===next[i])continue;
+    edited=true;
+    if(!a[i]||!b[i])return false;
+    const one=literalShape(old[i]),two=literalShape(next[i]);
+    if(one==null||two==null||one!==two)return false;
+  }
+  return edited;
+}
+const dataFallback={
+  'js/lines.js':['narrative','civilian'],
+  'js/catalog.js':['rpg'],
+  'js/item-families.js':['rpg'],
+  'js/merchants.js':['rpg','civilian'],
+  'js/economy.js':['rpg','civilian'],
+};
+const sharedLive=/^js\/(input|city|space|crowd|post|weather)\.js$/;
 // Policy-only edits still run the required Integration validation job and
 // orchestration fixtures, but cannot justify replaying the game. No wildcard
 // exemption for CI or tools: unknown CI files escalate.
@@ -81,14 +140,20 @@ function plan(files, release = false, options = {}) {
   const matched = new Set(), node = [], unknown = [];
   for (const f of files) {
     if (docs(f)||policy(f)) continue;
-    if (Object.hasOwn(dataChecks,f)) { node.push(...dataChecks[f]); continue; }
+    if (Object.hasOwn(dataChecks,f)) {
+      if(f==='assets/CREDITS.md'||options.dataOnlyPaths?.includes(f))node.push(...dataChecks[f]);
+      else if(Object.hasOwn(dataFallback,f))dataFallback[f].forEach(k=>matched.add(k));
+      else unknown.push(f);
+      continue;
+    }
     const keys = all.filter(k => groups[k].test(f));
     if (critical.test(f) || !keys.length) { unknown.push(f); continue; }
     keys.forEach(k=>matched.add(k));
   }
   if (!files.length || unknown.length) return { mode:'runtime', risk:'broad', reasons:unknown, deterministic:['node-'],browser:unique(['live-functional-desktop','live-functional-phone',...all.flatMap(k=>areas[k])]), files };
   const affected=[...matched];
-  const browser=affected.length?unique(['live-functional-desktop','live-functional-phone',...affected.flatMap(k=>areas[k])]):[];
+  const live=files.some(f=>sharedLive.test(f))?['live-functional-desktop','live-functional-phone']:[];
+  const browser=affected.length?unique([...live,...affected.flatMap(k=>areas[k])]):[];
   return { mode:'runtime', risk:affected.length?'targeted':'data', affected, deterministic:unique([...node,...affected.flatMap(k=>deterministic[k])]), browser, files };
 }
 function changed(base, head) {
@@ -100,8 +165,15 @@ if (require.main === module) {
   if (!base || !head || (mode && mode !== '--release')) throw Error('usage: node tools/ci-plan.cjs BASE HEAD [--release]');
   const files=changed(base,head);
   const registryOnly=files.includes('tests/suite.cjs') && registrationOnly(execFileSync('git',['diff','--unified=0',base,head,'--','tests/suite.cjs'],{encoding:'utf8'}));
-  const p = plan(files, mode === '--release', {registryOnly});
+  const dataOnlyPaths=files.filter(f=>{
+    if(!Object.hasOwn(recordDeclarations,f))return false;
+    try{
+      const read=ref=>execFileSync('git',['show',ref+':'+f],{encoding:'utf8'});
+      return dataOnly(f,read(base),read(head));
+    }catch{return false;} // missing or ambiguous revisions fail closed
+  });
+  const p = plan(files, mode === '--release', {registryOnly,dataOnlyPaths});
   console.log(JSON.stringify(p));
   if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'mode='+p.mode+'\nrisk='+p.risk+'\ndeterministic='+p.deterministic.join(' ')+'\nbrowser='+p.browser.join(' ')+'\n');
 }
-module.exports={plan,registrationOnly};
+module.exports={plan,registrationOnly,dataOnly};
