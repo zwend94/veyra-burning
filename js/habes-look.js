@@ -53,6 +53,7 @@ float slope=1.-clamp(hbWN.y,0.,1.);lawn=mix(lawn,vec3(.42,.4,.33),smoothstep(.12
 vec2 w=fwidth(hbW.xz);float near=1.-smoothstep(.05,.4,max(w.x,w.y));lawn*=1.+near*(.18*(fine-.5));
 float beach=smoothstep(-1.5,1.5,-hbW.y+3.)*step(900.,length(hbW.xz));
 lawn=mix(lawn,vec3(.78,.72,.56),beach);
+lawn*=mix(.5,1.,smoothstep(.05,.105,dot(c,vec3(.3333))));
 c=mix(c*(.92+.1*n),lawn,green);diffuseColor.rgb=c;}`);
  };
  m.customProgramCacheKey=()=>'habes-terrain';return m;

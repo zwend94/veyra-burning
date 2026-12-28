@@ -63,6 +63,6 @@ function relight(env,lights,scene3){
  lights.hemi?.color.set(0xbcd8e7);return .98;
 }
 registerPlanet({id:HZONE,name:'Habes',zone:HZONE,orbit:HORBIT,center,entryRadius:HR+500,point:center,skipRadius:HR+900,orbitArrival:center.clone().add(V3(0,0,HR+1550)),top:HTOP,terrain:height,fence,landable:(x,z)=>Math.hypot(x,z)<EDGE-5,flightHandles:false,localSky:false,body:{x:center.x,z:center.z,r:HR,color:'rgba(102,166,150,.46)'},celestial:{position:center,radius:HR,air:[.52,.78,.76],dusk:[.75,.53,.32],glow:[.7,1,.88],paint:paintHabes},blurb:'Explore the public gardens and aristocratic court of this charter monarchy.',regions,chart,load,unload,relight,campaign:{update:(dt)=>{if(dt>0)tickHabesLook(dt);if(dt>0&&G.zone===HZONE) G.api && (G.habesClock=(G.habesClock||0)+dt);story?.update(dt);if(G.player?.pos)dressing?.update(G.player.pos);},objective:()=>story?.objective(),marker:()=>story?.marker()},
- arrive({v,e,changeZone,banner}){changeZone(HZONE);const p=pos(...POINTS.pad);v.pos.set(p.x,HTOP-250,p.z-370);e.x=-.4;G.last='glassmere';G.lastZone=HZONE;banner('Habes','Glassmere, the seat of the Kept Crown');},
+ arrive({v,e,changeZone,banner}){changeZone(HZONE);const p=pos(...POINTS.pad);v.pos.set(p.x,HTOP-420,p.z+420);e.x=-.3;G.last='glassmere';G.lastZone=HZONE;banner('Habes','Glassmere, the seat of the Kept Crown');},
  depart({v,e,changeZone,banner}){changeZone(HORBIT);v.pos.copy(center).add(V3(0,0,HR+1500));e.x=Math.max(e.x,.3);banner('Habes orbit','The Marrowlight Exchange');}
 });
