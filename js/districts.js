@@ -48,8 +48,8 @@ const STYLE = {
     walls: [0x3a221a, 0x2c2826, 0x46362a, 0x26282c], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
   pier: { deck: 0xc08a68, glow: 0xff5fa8, trim: 0xd9a441, rail: 0xd9705f, under: 0x3a2c2a,
     walls: [0xc86a5c, 0x6aaa90, 0xd8c8a4, 0x8a5a8a], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
-  collegium: { deck: 0xd0a466, glow: 0xffd98a, trim: 0x3f8a7a, rail: 0x3f8a7a, under: 0x6a543a,
-    walls: [0xd8b070, 0xc4955c, 0xe0c490, 0xa8683e], win: [0xffd98a, 0xfff0c8, 0x9fe8d8], litP: 0.5, lamp: 0xffd98a, folk: 55 },
+  collegium: { deck: 0xc2a67e, glow: 0xffd98a, trim: 0x3f8a7a, rail: 0x3f8a7a, under: 0x6a543a,
+    walls: [0xceb084, 0xba9870, 0xd8c4a0, 0x9c6c4c], win: [0xffd98a, 0xfff0c8, 0x9fe8d8], litP: 0.5, lamp: 0xffd98a, folk: 55 },
   ward: { deck: 0xaeb6c2, glow: 0xa06bff, trim: 0x7a7e8c, rail: 0x707684, under: 0x3c4250,
     walls: [0x9aa2b0, 0xb6beca], win: [0xa06bff, 0xdfe2ff], lamp: 0xc9b0ff, folk: 16 },
   keelside: { deck: 0x8e4e3a, glow: 0xffa04a, trim: 0x8a5230, rail: 0x9a5a40, under: 0x3a2420,
@@ -1261,10 +1261,10 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   const moor = list => { for (const [type, x, z, yaw] of list) parked.push({ type, x: ox + x, y: oy, z: oz + z, yaw }); };
 
   function collegium() {
-    const STONE = 0xc8bca2, PALE = 0xe0d6bc, COPPER = 0x3f8a7a, BRASS = 0xc9973f, WOOD = 0x6a4a34, LAWN = 0x5c9a3c;
+    const STONE = 0xc8bca2, PALE = 0xe0d6bc, COPPER = 0x3f8a7a, BRASS = 0xc9973f, WOOD = 0x6a4a34, LAWN = 0x5a8c42;
     quarters();
     // paths and lawns of the great quad
-    for (const v of [-48, 48]) { ground(v, 0, 8, 200, 0xb08454, 0.035); ground(0, v, 200, 8, 0xb08454, 0.04); }
+    for (const v of [-48, 48]) { ground(v, 0, 8, 200, 0x9c7c5c, 0.035); ground(0, v, 200, 8, 0x9c7c5c, 0.04); }
     ground(0, 0, 8, 232, PALE, 0.05); ground(0, 0, 232, 8, PALE, 0.055);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       ground(sx * 22, sz * 22, 34, 34, LAWN, 0.045);
@@ -1380,7 +1380,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
   }
 
   function keelside() {
-    const HULL = 0xb8ae98, RED = 0x8a3a30, RIB = 0x5a4c44, RUST = 0x7a4a30, DARK = 0x2a2422, AMB = 0xffa04a;
+    const HULL = 0xb07c66, RED = 0x8a3a30, RIB = 0x5a4c44, RUST = 0x7a4a30, DARK = 0x2a2422, AMB = 0xffa04a;
     quarters();
     for (let i = 0; i < 90; i++) ground(between(-112, 112), between(-112, 112), between(4, 14), between(3, 10), pk([0x7a3a2c, 0x9a6a4a, 0x4f6a68, 0xa4503a]), 0.02 + (i % 7) * 0.004);
     for (let x = 36; x < 104; x += 11) ground(x, 27, 9, 4, 0x2a211c, 0.06);

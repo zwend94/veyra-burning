@@ -39,7 +39,7 @@ export const LOOKS = {
   sump: {
     seed: 4421, kit: { blade: 0.3 },
     surface: { grime: 1.3, brick: [0.5, 0.2], paving: 1.2, puddles: 0.95, damp: 0.55, panel: [1.8, 2.6, 0.5], moss: [0x45601c, 0.75] },
-    air: { fogDay: 0x8ea054, fogNight: 0x15301a, tint: 0.85, density: 1.45, sunDay: 0.9, hemiDay: 1.2, hemiNight: 1.5, exposure: 1.06, reflect: 0.6, sun: 0xd8e890, fill: 0x8aa860 },
+    air: { fogDay: 0x8ea054, fogNight: 0x15301a, tint: 0.85, density: 1.45, sunDay: 0.9, hemiDay: 1.35, hemiNight: 1.6, exposure: 1.1, reflect: 0.6, sun: 0xd8e890, fill: 0x8aa860 },
     pool: { lamp: 0xffa62a, shop: 0xffb030, strength: 0.75, under: 7 },
     cloth: [0x6a7a2a, 0x8a5230], metal: [0x7a4a30], stock: [0x9dff62, 0xffa53d], leaf: [0x6a7a2a, 0x56702a],
     signs: [['SPARE PARTS', '#9dff62'], ['BOILED EEL', '#ffa53d'], ['FILTERS CUT', '#46e8ff'], ['NO QUESTIONS', '#ff4fa8'], ['SCRAP BOUGHT', '#ffd36b'], ['PUMP REPAIR', '#9dff62']], posters: ['#4a5a22'],
@@ -79,7 +79,7 @@ export const LOOKS = {
   collegium: {
     seed: 9019, kit: {},
     surface: { grime: 0.2, brick: [0.9, 0.34], paving: 1.8, puddles: 0.15, panel: [1.6, 0.6, 0.3] },
-    air: { fogDay: 0xeccb80, fogNight: 0x2e2440, tint: 0.8, density: 0.85, sunDay: 1.15, hemiDay: 0.95, hemiNight: 1.25, exposure: 1, reflect: 0.45, sun: 0xffd27a, fill: 0xf0d8a0 },
+    air: { fogDay: 0xe4cc94, fogNight: 0x2e2440, tint: 0.75, density: 0.85, sunDay: 1.15, hemiDay: 0.95, hemiNight: 1.25, exposure: 1, reflect: 0.45, sun: 0xffdea0, fill: 0xe0d8c0 },
     pool: { lamp: 0xffd98a, shop: 0xffd98a, strength: 0.35, under: 6 },
     cloth: [0x3f8a7a, 0x8a5a48], metal: [0x3f8a7a], stock: [0xffd98a], leaf: [0x5c9a3c, 0x7aaa46, 0x4a8440],
     signs: [['INK & PAPER', '#ffd98a'], ['QUIET, PLEASE', '#e8dcc0'], ['STRONG TEA', '#ffb45e'], ['NOTES COPIED', '#9fe8d8']], posters: ['#7a5a22', '#2f6a5a'],

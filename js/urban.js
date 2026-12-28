@@ -208,12 +208,12 @@ export function createKit(look) {
 // A crown of many small folded leaves round a small heart. Each leaf is wound to face outward (the merge takes
 // normals from the winding), so the clump shades as one rounded mass and each leaf costs only two triangles.
 const leafGeo = (() => {
-  const r = rng(77), pos = [], N = 42, d = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  const r = rng(77), pos = [], N = 56, d = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   for (let i = 0; i < N; i++) {
-    const y = 1 - 2 * (i + 0.5) / N, a = i * 2.39996, q = Math.sqrt(1 - y * y), k = 0.34 + 0.16 * r(), s = 0.09 + r() * 0.05;
+    const y = 1 - 2 * (i + 0.5) / N, a = i * 2.39996, q = Math.sqrt(1 - y * y), k = 0.34 + 0.16 * r(), s = 0.075 + r() * 0.035;
     d.set(Math.cos(a) * q, y, Math.sin(a) * q); e1.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(); e2.crossVectors(d, e1);
     const v = (x, z, lift) => [0, 1, 2].map(j => d.getComponent(j) * (k + lift * s) + e1.getComponent(j) * x * s + e2.getComponent(j) * z * s * 0.62);
-    const A = v(-1.25, 0, -0.5), B = v(0, -1, 0.2), C = v(1.25, 0, -0.5), E = v(0, 1, 0.2);
+    const A = v(-1.3, 0, -0.2), B = v(0, -1, 0.08), C = v(1.3, 0, -0.2), E = v(0, 1, 0.08); // barely folded: a hard fold sparkles
     for (const p of [A, B, E, B, C, E]) pos.push(...p);
   }
   pos.push(...new THREE.IcosahedronGeometry(0.28, 0).toNonIndexed().attributes.position.array); // closes the gaps
