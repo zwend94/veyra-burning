@@ -27,6 +27,12 @@ jobs:
           path: baseline
           fetch-depth: 1
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          fetch-depth: 1
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -35,7 +41,8 @@ jobs:
           test "$(git -C candidate rev-parse HEAD)" = '1cc87535888f2b3d396ef8e583130aadb8cf41ca'
           test "$(git -C candidate rev-parse HEAD^{tree})" = '4ba79a5a9ed4746d202041163d6d57cb1c11c334'
           test "$(git -C baseline rev-parse HEAD)" = '23ffc9a16a3aeebec8dbfb8749efdf866e9c29d3'
-          cp candidate/tests/asset-quality-visual.cjs baseline/tests/asset-quality-visual.cjs
+          cp audit/tests/asset-quality-visual.cjs baseline/tests/asset-quality-visual.cjs
+          cp audit/tests/asset-quality-visual.cjs candidate/tests/asset-quality-visual.cjs
       - name: Restore Chromium
         id: pw
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
@@ -52,7 +59,7 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Exact baseline High, diagnostic control
+      - name: Exact baseline matched settings, isolated per scene diagnostic control
         env:
           PROFILE: ${{ matrix.profile }}
         run: |
