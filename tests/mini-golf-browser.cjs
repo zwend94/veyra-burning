@@ -13,7 +13,10 @@ require('./lib.cjs').run(async p=>{
  const map=await p.evaluate(()=>{B.tap('KeyM');H.run(.1);return [...document.querySelectorAll('.map .places li b')].some(e=>e.textContent.includes("Braxton's Mini Golf"));});
  p.ok(map,'Footings map lists Braxton’s native amenity');await p.evaluate(()=>{VB.ui.close();VB.G.frozen=false;H.run(.2);});
  const reached=await p.evaluate(()=>H.talk('braxton'));p.ok(reached,'ordinary-input walking and Use reach Braxton');if(!reached)throw Error('Braxton not reachable');
- await p.waitForFunction(()=>[...document.querySelectorAll('.talk button.opt')].some(e=>e.textContent.includes('Play nine holes')),null,{timeout:10000});
+ // The paused-world harness can suppress dialogue typewriter RAF. Act on the normal Next control.
+ try{await p.waitForSelector('.talk',{timeout:5000});await p.evaluate(()=>H.page());
+ await p.waitForFunction(()=>[...document.querySelectorAll('.talk button.opt')].some(e=>e.textContent.includes('Play nine holes')),null,{timeout:10000});}
+ catch(e){console.log('dialogue diagnostic',await p.evaluate(()=>({body:document.querySelector('.talk')?.innerText,prompt:document.querySelector('.prompt')?.innerText,position:VB.P.pos.toArray(),npc:VB.G.npcs.braxton?.pos.toArray(),used:B.used,blocked:B.blocked,open:VB.ui.isOpen(),frozen:VB.G.frozen,heat:VB.G.heat})));await p.shot('mini-golf-'+tag+'-dialogue-failure');throw e;}
  p.ok(await p.locator('.talk button.opt').filter({hasText:'Personal best'}).count()===1&&await p.locator('.talk button.opt').filter({hasText:'Rules'}).count()===1,'dialogue exposes Play, Rules and Personal best');
  const before=await p.evaluate(()=>({pos:VB.P.pos.toArray(),cr:VB.G.credits,zone:VB.G.zone,mode:VB.G.mode,story:VB.G.story}));
  await p.shot('mini-golf-'+tag+'-booth');
