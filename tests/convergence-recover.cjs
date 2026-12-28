@@ -1,5 +1,5 @@
 // Failure and older saves: dying in a fight, losing the ship you escort, closing a conversation, a finished chapter in a save,
-// and who the campaign holds back. Placement is direct here; convergence-play.cjs is the ordinary-input run.
+// setting a chapter aside, and what stays open meanwhile. Placement is direct here; convergence-play.cjs is the ordinary-input run.
 require('./lib.cjs').run(async p => {
   const at = (kind, i, where, first = true) => p.evaluate(async ([kind, i, where, first]) => {
     const { G, missions } = VB, C = await import('/js/convergence-state.js'); G.story = 1; G.flags.convergence = { v: 1, ...(first ? { first } : {}), heard: true, done: C.KINDS.slice(0, C.KINDS.indexOf(kind)), picks: { witness: 'public', varrow: 'driven' }, resolution: null };
@@ -19,8 +19,8 @@ require('./lib.cjs').run(async p => {
 
   await at('cv_lane', 0, 'halden');
   const lost = await p.evaluate(async () => {
-    const { G } = VB, o = {}; R.fly(G.api.playerPos()); VB.setZone('space'); R.run(.2); const at = R.mark().pos.clone(); R.fly(at.clone().add({ x: 0, y: 60, z: 260 })); R.run(1); o.ship = R.near('Patient Margin').length; o.text = R.job().text;
-    R.near('Patient Margin')[0].hit(99999, null); R.run(1); o.after = R.job().text; o.gone = R.near('Patient Margin').length; R.fly(at.clone().add({ x: 0, y: 60, z: 260 })); R.run(8); o.again = R.near('Patient Margin').length; o.hull = R.near('Patient Margin')[0]?.hull; return o;
+    const { G } = VB, o = {}; R.fly(G.api.playerPos()); VB.setZone('space'); R.run(.2); const at = R.mark().pos.clone(); R.fly(at.clone().add({ x: 0, y: 60, z: 260 })); R.run(1); o.ship = R.near('New Hope').length; o.text = R.job().text;
+    R.near('New Hope')[0].hit(99999, null); R.run(1); o.after = R.job().text; o.gone = R.near('New Hope').length; R.fly(at.clone().add({ x: 0, y: 60, z: 260 })); R.run(8); o.again = R.near('New Hope').length; o.hull = R.near('New Hope')[0]?.hull; return o;
   });
   p.ok(lost.ship === 1 && /Hold the lane/.test(lost.text) && /^Join/.test(lost.after) && lost.gone === 0 && lost.again === 1, 'losing the ship sets the crossing out again, not the campaign back: ' + JSON.stringify(lost));
 
@@ -39,7 +39,13 @@ require('./lib.cjs').run(async p => {
     for (let i = 0; i < 5; i++) document.querySelector('.talk button.next:not([hidden])')?.click(); const b = [...document.querySelectorAll('.talk .opts button')].find(b => /What do you need/.test(b.innerText)); const o = { found: !!b, off: b?.disabled, away: missions.away()?.objective()?.title }; document.querySelector('.talk header button')?.click(); return o;
   });
   await p.evaluate(() => { VB.G.flags.convergence = { v: 1, first: true, heard: true, done: [], picks: {}, resolution: null }; VB.missions.start(); }); const held = await opener();
-  p.ok(held.found && held.off && held.away === 'The Convergence', 'for a new player Kharuun can be visited, and its own campaign waits: ' + JSON.stringify(held));
+  p.ok(held.found && !held.off && !held.away, 'for a new player Kharuun and its own campaign are open, with its own HUD: ' + JSON.stringify(held));
+  const side = await p.evaluate(async () => {
+    const { G, missions } = VB, o = {}; VB.spawnAt('halden'); R.run(.2); G.flags.convergence = { v: 1, first: true, heard: true, done: ['cv_arrivals'], picks: {}, resolution: null }; missions.start(0, { job: { kind: 'cv_kharuun', seed: 1, i: 3 } }); R.run(.2);
+    o.was = R.job().text; missions.abandonJob(); R.run(8); o.free = !missions.jobTitle(); o.quiet = !VB.ui.isOpen(); o.lead = missions.objective().text; missions.talkTo('odessa'); await R.wait(400);
+    for (const re of [/The New Hope/, /Water, Signed For/]) { for (let i = 0; i < 4; i++) document.querySelector('.talk button.next:not([hidden])')?.click(); [...document.querySelectorAll('.talk .opts button')].find(b => re.test(b.innerText))?.click(); await R.wait(400); R.run(.2); } o.back = R.job()?.text; return o;
+  });
+  p.ok(side.free && side.quiet && /Water, Signed For/.test(side.lead) && side.back === side.was, 'a chapter set aside frees the job slot, does not nag, and resumes where it was: ' + JSON.stringify(side));
   await p.evaluate(() => { VB.G.story = 3; VB.G.joined = true; delete VB.G.flags.convergence; VB.missions.start(); }); const old = await opener();
   const mine = await p.evaluate(() => { VB.spawnAt('halden'); VB.step(.1); return { o: VB.missions.objective()?.title }; });
   p.ok(old.found && !old.off && !old.away && mine.o && !/Convergence/.test(mine.o), 'an older, further save keeps its own campaign and every opening: ' + JSON.stringify({ old, mine }));

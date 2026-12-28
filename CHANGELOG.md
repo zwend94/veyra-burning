@@ -3,7 +3,7 @@
 ## Unreleased: The Convergence
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.
-- Veyra chapter 2 and the opening of each planet's own campaign wait until it ends. Older saves past the tutorial keep everything they had open.
+- It leads a new player's objectives but locks nothing: Veyra chapter 2, every planet's own campaign, jobs and exploration stay open, and a chapter can be set aside and resumed. Older saves are unchanged.
 - Saves stay Format 2; the campaign is one optional record.
 
 ## Unreleased: lighter streets

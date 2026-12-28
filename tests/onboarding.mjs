@@ -118,10 +118,13 @@ await new Promise(r => setTimeout(r, 5600)); ok(banners.some(b => /city is open/
 const keep = upgrade(JSON.parse(JSON.stringify({ v: 2, story: G.story, step: 0, flags: G.flags })), VEH);
 ok(keep.flags.ibbForm === 'torn', 'the choice survives a save and its checks');
 Object.assign(G, { flags: keep.flags, story: 1 }); missions.start(0);
-ok(/Odessa/.test(missions.objective()?.text || '') && missions.objective().title === 'The Convergence', 'the Convergence is the first campaign after the tutorial, and chapter 2 waits for it');
+ok(/Odessa/.test(missions.objective()?.text || '') && missions.objective().title === 'The Convergence', 'the Convergence leads the objectives after the tutorial');
+ok(missions.markers().some(m => m.label === 'Brannik' && m.kind === 'job'), 'chapter 2 is still open and marked');
 pending = null; missions.talkTo('odessa'); ok(/turnips/.test(pending?.text || ''), 'Odessa speaks of it too'); pending = null;
 const { KINDS } = await import('../js/convergence-state.js'), over = () => { G.flags.convergence = { v: 1, first: true, heard: true, done: [...KINDS], picks: {}, resolution: 'open' }; };
-over(); missions.update(.1); ok(missions.objective()?.title !== 'The Convergence' && !!missions.step && /Brannik/.test(missions.objective()?.text || ''), 'and opens by itself once it is over'); missions.start(1); missions.talkTo('brannik'); talkThrough(); missions.update(.1); missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
+over(); missions.update(.1); ok(/Brannik/.test(missions.objective()?.text || ''), 'and takes the objective once the Convergence is over'); G.flags.convergence = { v: 1, first: true, done: [], picks: {} }; missions.start(0); missions.talkTo('brannik'); talkThrough(); missions.update(.1);
+ok(/Tamsin|booth/i.test(missions.objective()?.text || '') && missions.objective().title !== 'The Convergence', 'or as soon as the player goes to Brannik: ' + missions.objective()?.text);
+missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
 ok(/tore up a Court form/.test(seen[0]?.text || ''), "Tamsin's offer in chapter 2 starts from it");
 pending = null;
 
@@ -129,7 +132,7 @@ pending = null;
 reset(); missions.start(3); missions.talkTo('marsh'); talkThrough(/Sign it/);
 ok(G.flags.ibbForm === 'signed' && G.credits >= 150 && stand('dominion') > 0 && stand('kindling') < 0, 'signing pays 150 and pleases the Court');
 const cr = G.credits; missions.update(.1); ok(radios.some(r => /impounded/.test(r)), 'and the patrol reports Ibb impounded');
-Object.assign(G, { story: 1 }); over(); missions.start(1); missions.talkTo('brannik'); talkThrough(); missions.update(.1); missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
+Object.assign(G, { story: 1 }); missions.start(1); missions.talkTo('brannik'); talkThrough(); missions.update(.1); missions.talkTo('tamsin'); seen = talkThrough(/Not yet/, 1);
 ok(/named a turnip captain/.test(seen[0]?.text || ''), 'Tamsin knows that too'); pending = null;
 
 // reloaded at Marsh after answering: asked no more, paid no more

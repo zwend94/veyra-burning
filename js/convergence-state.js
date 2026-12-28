@@ -22,16 +22,16 @@ export function cleanConvergence(raw) {
   for (const k of KINDS) if (listed.includes(k) && NEEDS[k].every(n => s.done.includes(n))) s.done.push(k);
   for (const [k, values] of Object.entries(PICKS)) { const v = plain(raw.picks) && Object.hasOwn(raw.picks, k) ? raw.picks[k] : null; if (values.includes(v)) s.picks[k] = v; }
   if (raw.first === true) s.first = true;
+  // chapters set aside half way, each with the step to come back to
+  if (plain(raw.aside)) for (const k of KINDS) if (!s.done.includes(k) && Object.hasOwn(raw.aside, k) && Number.isInteger(raw.aside[k]) && raw.aside[k] >= 0 && raw.aside[k] < 40) (s.aside ||= {})[k] = raw.aside[k];
   if (s.done.includes('cv_lane') && RESOLUTIONS.includes(raw.resolution)) s.resolution = raw.resolution;
   return s;
 }
 export const readConvergence = flags => cleanConvergence(flags?.convergence) || fresh();
 export const openKinds = (flags, story) => { const { done } = readConvergence(flags); return story >= 1 ? KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))) : []; };
-// `first` is set once, when a player finishes the tutorial. While it holds, Veyra chapter 2 and the local campaigns wait.
-// A save from before this campaign never carries it, so nothing that player had open is taken away.
-export const holds = flags => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane'); };
-// An opening offer of a later campaign: shown, and closed until this one is over
-export const afterwards = (flags, opt) => (holds(flags) ? { ...opt, off: true, note: 'After the Convergence' } : opt);
+// `first` is set once, when a player finishes the tutorial: the campaign then leads the objectives until it is over.
+// It guides and never locks. Every other campaign, job and world stays open, and older saves never carry the flag.
+export const guides = flags => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane'); };
 export function convergenceStatus(flags, story) {
   const s = readConvergence(flags);
   if (s.done.includes('cv_lane')) return 'complete';
@@ -41,12 +41,13 @@ export function convergenceStatus(flags, story) {
 const put = (flags, s) => { flags.convergence = s; return true; };
 export const hear = flags => { const s = readConvergence(flags); return !s.heard && put(flags, { ...s, heard: true }); };
 export const lead = flags => { const s = readConvergence(flags); return !s.first && !s.done.length && put(flags, { ...s, first: true }); };
+export const setAside = (flags, kind, i) => { const s = readConvergence(flags); return openKinds(flags, 1).includes(kind) && put(flags, { ...s, aside: { ...s.aside, [kind]: i } }); };
 export function pick(flags, key, value) {
   const s = readConvergence(flags);
   if (!Object.hasOwn(PICKS, key) || !PICKS[key].includes(value)) return false;
   return put(flags, { ...s, picks: { ...s.picks, [key]: value } });
 }
-export function finish(flags, kind, story = 1) { const s = readConvergence(flags); return openKinds(flags, story).includes(kind) && put(flags, { ...s, done: [...s.done, kind] }); }
+export function finish(flags, kind, story = 1) { const s = readConvergence(flags); return openKinds(flags, story).includes(kind) && put(flags, cleanConvergence({ ...s, done: [...s.done, kind] })); }
 export function resolve(flags, id) { const s = readConvergence(flags); return s.done.includes('cv_lane') && !s.resolution && eligible(s.picks).includes(id) && put(flags, { ...s, resolution: id }); }
 
 // What each delegate wants: two of the three and that world signs. Every want is spoken aloud at the table.

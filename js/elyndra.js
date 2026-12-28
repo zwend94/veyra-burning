@@ -1,4 +1,3 @@
-import { afterwards } from './convergence-state.js';
 import {VILLAGE_ROUTE} from './elyndra-reef-village-data.js';
 import {placeAssets} from './asset-places.js';
 import {createArchipelagoActivity,archipelagoMap} from './elyndra-archipelago-activity.js';
@@ -69,7 +68,7 @@ function precedentOption(r,f){
  }}];
 }
 function talk(r){if(!near(npcPoint(r)))return;const f=flags();
- if(r.act===0&&f.step===0)return dialogue(r.person,'The academy gives no verdict before it can state its uncertainty. Take a charter to five communities; no exclusive oath is required.',[{t:'Accept the open charter',...afterwards(G.flags,{}),f:()=>{if(payStep(r)){G.api.metricMission?.('start','elyndra-main');claimGround(G.flags,ELYNDRA,OWNER.id,'tide-runner');save();ui.toast('Tiderunner available in the capital yard. Fly between islands.','good');}}}]);
+ if(r.act===0&&f.step===0)return dialogue(r.person,'The academy gives no verdict before it can state its uncertainty. Take a charter to five communities; no exclusive oath is required.',[{t:'Accept the open charter',f:()=>{if(payStep(r)){G.api.metricMission?.('start','elyndra-main');claimGround(G.flags,ELYNDRA,OWNER.id,'tide-runner');save();ui.toast('Tiderunner available in the capital yard. Fly between islands.','good');}}}]);
  if(r.act===0&&f.step===6)return dialogue(r.person,'The observations agree that an archive exists. They do not agree on its author, or on who may remove it. The council asks for a recommendation, not a declaration of certainty.',[{t:'Preserve the sites in place',f:()=>finalChoice('preserve')},{t:'License limited public research',f:()=>finalChoice('licensed')},{t:'Seal vulnerable locations, publish methods',f:()=>finalChoice('sealed')},...precedentOption(r,f)]);
  const opts=[...precedentOption(r,f)];
  if(f.step===7){

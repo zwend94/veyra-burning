@@ -425,7 +425,7 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.holds() ? 'Odessa at Halden has work for you. Paid jobs, shops and exploration are optional' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Odessa at Halden has work with five worlds in it. Everything else is open too, in any order' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
 }
 
 function pitch(s) {
@@ -442,7 +442,7 @@ function pitch(s) {
 }
 
 // ---------------------------------------------------------------- runner
-let held1 = false, story = null, job = null, event = null, offers = [], timer = 90;
+let parked = false, story = null, job = null, event = null, offers = [], timer = 90;
 
 // `at` resumes from a checkpoint: the nearest step at or before it that has `cp`, as restart() would pick
 function run(def, at) {
@@ -465,15 +465,16 @@ function advance(q, dt) {
   s.end();
   if (q.i + 1 >= q.list.length) return 'done';
   q.i++; cur(q).start();
-  if (q === story) { audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
+  if (q === story) { if (parked) { parked = false; G.api.metricMission?.('start','veyra-main-2'); ui.banner(act1Label(1, q.title, G.flags), 'Chapter 2', 'mission-assigned'); } audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
+// Veyra's chapter 2 not yet begun while the Convergence leads: it can be started at any time, it only does not ask
+const untouched = () => G.story === 1 && !!story && story.i === 0 && cv.guides();
 function beginStory(at, announceStart = true) {
-  if (G.story === 1 && cv.holds()) { story = null; held1 = true; return; } // chapter 2 waits for the Convergence; update() starts it afterwards
-  held1 = false;
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   const local = def && G.story < ACT_I_END && revisedAct1(G.flags) ? {...def,steps:()=>act1.wrap(G.story,def.steps())} : def;
   story = local ? run(local, at) : null;
+  if ((parked = untouched())) return; // chapter 2 is open, and says so once the player goes to Brannik
   if (story) { if (announceStart) G.api.metricMission?.('start','veyra-main-'+(G.story+1)); ui.banner(act1Label(G.story,def.title,G.flags), `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
 }
 function finishStory() {
@@ -488,7 +489,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); G.api.metricMission?.('start','side'); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
+  job = run(j, j.from); G.api.metricMission?.('start','side'); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`, 'mission-assigned'); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -704,7 +705,7 @@ Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
 // The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
-const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind, free: () => !story || untouched() });
 Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
@@ -1044,7 +1045,6 @@ const hushOn = () => !!calling && G.flags.hushIn === (G.flags.hushQ || 0) + 1;
 function hush(dt) {
   const n = G.flags.hushQ || 0;
   if (!calling) {
-    if (cv.holds()) return;
     const def = HUSH[n];
     if (!def?.ready()) return;
     if (G.flags.hushHeard !== n + 1) {
@@ -1090,7 +1090,6 @@ export const missions = {
     if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
     arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot());
-    if (held1 && !job && !cv.holds()) beginStory();
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1099,7 +1098,7 @@ export const missions = {
     if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);
     tickJob(dt);
     hush(dt);
-    if (tripOpen() && !cv.holds() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
+    if (tripOpen() && !cv.unheard() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
     events(dt);
   },
   onDeath() {
@@ -1112,16 +1111,18 @@ export const missions = {
   },
   markers() {
     const out = [];
-    for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    const quiet = untouched(); // its marker steps back: shown between chapters, below the campaign's own
+    for (const [q, kind] of [[quiet ? null : story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
     const next = cv.waiting(); if (next) out.push({ ...next.marker(), kind: 'story' });
+    if (quiet && !job) { const m = cur(story).marker?.(); if (m) out.push({ ...m, kind: 'job' }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     const sighted = sky.marker(); if (sighted) out.push(sighted);
     return out;
   },
-  objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : cv.waiting(); },
+  objective() { return story && !untouched() ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : cv.waiting(); },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // A job that crosses worlds, seen from a zone whose own campaign has the HUD; same shape as that campaign
-  away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : cv.waiting() && { objective: cv.waiting, marker: () => { const m = cv.waiting()?.marker(); return m?.zone === G.zone ? m : null; } }),
+  away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : null),
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() && !(story && cur(story).tag==='act1-blade-gate') ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
   // Testing: start the street encounter with this id just ahead of the player
@@ -1176,7 +1177,7 @@ export const missions = {
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },
-  abandonJob() { if (!job) return; const q = job; if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
+  abandonJob() { if (!job) return; const q = job; if (cv.setAside(q.kind, jobState()?.i ?? 0)) { halt(q); job = null; audio.sfx('ui'); toast(`${q.title} set aside. It keeps its place, and Odessa keeps the file.`); G.api.save(); } else if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
   // Start one named time trial (js/trials.js)
   startTrial: id => startJob(makeJob('trial_' + id)),
   // A step that must not be disturbed is running

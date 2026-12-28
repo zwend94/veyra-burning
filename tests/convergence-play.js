@@ -18,7 +18,7 @@ window.CVPLAY = (async () => {
       const next = document.querySelector('.talk button.next'), opts = [...document.querySelectorAll('.talk .opts button')].filter(seen);
       if (seen(next)) B.tap('KeyE');
       else if (opts.length) {
-        const t = b => b.querySelector('.tx')?.textContent || b.innerText, w = words(want), b = opts.find(b => w.includes(t(b))) || opts.find(b => /opposite of a delivery|Patient Margin/i.test(t(b))) || opts.find(b => !NO.test(t(b))) || (opts.length === 1 && opts[0]);
+        const t = b => b.querySelector('.tx')?.textContent || b.innerText, w = words(want), b = opts.find(b => w.includes(t(b))) || opts.find(b => /opposite of a delivery|New Hope/i.test(t(b))) || opts.find(b => !NO.test(t(b))) || (opts.length === 1 && opts[0]);
         if (!b) { document.querySelector('.talk header button').click(); } else { if (opts.length > 1) log.push('   said: ' + t(b)); b.click(); }
       } else return L.menus();
       await wait(60); await L.tick(.1);

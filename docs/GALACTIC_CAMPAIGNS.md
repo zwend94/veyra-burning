@@ -1,4 +1,4 @@
-**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, before independent planetary campaigns. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](CONVERGENCE.md).
+**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](CONVERGENCE.md).
 
 # Galactic campaign architecture and implementation briefs
 

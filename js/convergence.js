@@ -21,7 +21,7 @@ const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra:
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
 // The people of this campaign, kept with every other contact. Each remembers one decision, once; nobody is lost for good over it
-for (const [id, name, world] of [['cv-ines', 'Ines Cade', 'Veyra'], ['cv-brume', 'Captain Ro Brume', 'Patient Margin'], ['cv-jorren', 'Jorren Bly', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Ansel Tove', 'Elyndra'], ['cv-maren', 'Clerk Maren Dool', 'Chandra'], ['cv-aster', 'Halme Aster', 'Habes'], ['cv-varrow', 'Lio Varrow', 'Habes']]) registerContact(id, name, world);
+for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Ro Brume', 'New Hope'], ['cv-jorren', 'Jorren Bly', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Ansel Tove', 'Elyndra'], ['cv-maren', 'Clerk Maren Dool', 'Chandra'], ['cv-aster', 'Halme Aster', 'Habes'], ['cv-varrow', 'Lio Varrow', 'Habes']]) registerContact(id, name, world);
 const BONDS = {
   witness: { public: [['cv-ines', 30]], limited: [['cv-ines', 15]], hidden: [['cv-ines', 5]] },
   kharuun: { families: [['cv-jorren', 30], ['cv-hadda', 12]], cistern: [['cv-hadda', 30], ['cv-jorren', -10]] },
@@ -142,15 +142,15 @@ export function createConvergence(H) {
   // ================================================================ Act I
   const desk = (dx, dz) => () => off(npcMark('odessa').pos, dx, 0, dz);
   const inesAt = desk(9, 5);
-  const ines = run => person('Ines Cade', inesAt, 'tamsin', 0x39576a, run);
+  const ines = run => person('Wedge Antlers', inesAt, 'tamsin', 0x39576a, run);
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
     gather('Ask at the arrivals desk, by Odessa’s workshop', 'city', [ines(next => converse(T.ARRIVALS.ines, next))]),
     gather('Read the three posted copies', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
-    gather('Tell Ines Cade what you read', 'city', [ines(next => converse(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
+    gather('Tell Wedge Antlers what you read', 'city', [ines(next => converse(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
     kill('Drive the salvors off the ship’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
-      spawn: b => { still(b, 'shuttle', TENDER, 'Margin’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
-    flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'Margin’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'Margin’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
+      spawn: b => { still(b, 'shuttle', TENDER, 'New Hope’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
+    flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
     talkCity('odessa', 'Tell Odessa what the recorder said', next => decide('route', T.ARRIVALS.route, next)),
     fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => converse(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => converse(T.ARRIVALS.joint, next)))),
   ];
@@ -238,12 +238,12 @@ export function createConvergence(H) {
 
   // ================================================================ Act III
   const LAMPS = [[-2300, 200, 6900], [-3000, 0, 6300], [-3700, -200, 6700]], HIDE = () => HO(-4400, -300, 6300);
-  const theShip = (b, at, o) => { const e = still(b, 'freighter', at, 'Patient Margin', o); if (e) { e.group.scale.setScalar(1.7); tough(e, 1500, 300); } return e; };
+  const theShip = (b, at, o) => { const e = still(b, 'freighter', at, 'New Hope', o); if (e) { e.group.scale.setScalar(1.7); tough(e, 1500, 300); } return e; };
   const margin = () => [
     reachZone('Go back to Habes orbit, toward the bright mist', 'habes-orbit'),
     ...LAMPS.map((p, i) => flyTo(['Follow whatever that light is, slowly', 'There is another one', 'And another'][i], 'habes-orbit', () => HO(...p), { label: 'A lamp', r: 170, hold: 1, pages: () => [['A lamp', T.MARGIN.lamps[i], i < 2 ? 'Go on.' : 'Lamps on. Slowly.']] })),
-    flyTo('Come alongside, with your lamps on', 'habes-orbit', HIDE, { label: 'Patient Margin', r: 260, hold: 1.5, scene: b => theShip(b, HIDE()), pages: () => T.MARGIN.brume }),
-    kill('Keep the salvors off the Patient Margin', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'Patient Margin', marker: () => way('habes-orbit', HIDE(), 'Patient Margin'),
+    flyTo('Come alongside, with your lamps on', 'habes-orbit', HIDE, { label: 'New Hope', r: 260, hold: 1.5, scene: b => theShip(b, HIDE()), pages: () => T.MARGIN.brume }),
+    kill('Keep the salvors off the New Hope', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'New Hope', marker: () => way('habes-orbit', HIDE(), 'New Hope'),
       spawn: b => {
         const at = HIDE(), k = picks(); theShip(b, at); G.api.radio(...T.MARGIN.salvor);
         if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Lio Varrow' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
@@ -259,7 +259,7 @@ export function createConvergence(H) {
           { t: 'Give me a moment', f: later() }]);
       };
       let gifted = false; converse(T.MARGIN.after, menu);
-    }, () => way('habes-orbit', HIDE(), 'Patient Margin')),
+    }, () => way('habes-orbit', HIDE(), 'New Hope')),
   ];
 
   // ================================================================ Act IV
@@ -298,10 +298,10 @@ export function createConvergence(H) {
   // ================================================================ Act V
   const FROM = V3(1900, 520, 3300), GOAL = V3(700, 160, 1500);
   const crossing = () => {
-    const s = step('Join the Patient Margin at the edge of Halden approach', { cp: true, hot: true, marker: () => way('space', s.d?.m?.alive ? s.d.m.pos : FROM, 'Patient Margin'),
+    const s = step('Join the New Hope at the edge of Halden approach', { cp: true, hot: true, marker: () => way('space', s.d?.m?.alive ? s.d.m.pos : FROM, 'New Hope'),
       sub: () => { const m = s.d?.m; return route('space') || (m ? `Hull ${Math.max(0, Math.round(m.hull / m.hullMax * 100))}% · ${Math.round(m.pos.distanceTo(GOAL))} m to go` : ''); },
       tick: (_, b, dt) => {
-        const d = s.d, reset = () => { b.clear(); s.d = { rest: 6 }; s.text = 'Join the Patient Margin at the edge of Halden approach'; return false; };
+        const d = s.d, reset = () => { b.clear(); s.d = { rest: 6 }; s.text = 'Join the New Hope at the edge of Halden approach'; return false; };
         if ((d.rest = (d.rest || 0) - dt) > 0) return false;
         if (G.zone !== 'space') return d.m ? reset() : false;
         if (!d.m) {
@@ -361,7 +361,7 @@ export function createConvergence(H) {
   })]));
 
   // ---------------------------------------------------------------- offers
-  const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(makeJob(kind));
+  const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
   const where = k => (WORLD[k] ? `${WORLD[k]}. ${T.TITLE[k][2]}` : T.TITLE[k][2]);
   const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? 'Three desks left. Go in whatever order you like.' : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
@@ -369,19 +369,22 @@ export function createConvergence(H) {
   let calm = 0, asked = '';
   // Between chapters the campaign still says where it is waiting, for a player it came first for
   const waiting = () => {
-    if (!C.holds(G.flags) || G.prologueActive || C.KINDS.includes(running())) return null;
+    if (!H.free() || !C.guides(G.flags) || G.prologueActive || C.KINDS.includes(running())) return null;
     const l = open(); if (!l.length) return null;
     const n = C.readConvergence(G.flags).done.length;
-    return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || undefined, marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
+    return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || (n ? undefined : 'Or see Brannik at the Broken Compass, or go anywhere you like'), marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
   };
   return {
-    holds: () => C.holds(G.flags), lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !open().includes(kind),
+    guides: () => C.guides(G.flags), unheard: () => C.guides(G.flags) && !C.readConvergence(G.flags).heard,
+    // Dropped at the job board, a chapter keeps its place
+    setAside(kind, i) { asked = C.readConvergence(G.flags).done.length; return C.setAside(G.flags, kind, i); },
+    lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !open().includes(kind),
     jobs, deeds: Object.fromEntries(C.KINDS.map(k => [k, [1, ['traders', 3]]])),
     services(id, busy) {
       if (id !== 'odessa') return [];
       if (C.readConvergence(G.flags).resolution) return [{ t: 'Who is asking for me now?', note: 'The Convergence: five leads', f: later(showLeads) }];
       const l = open(); if (!l.length) return [];
-      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: 'The Convergence, Act I', off: busy, f: later(() => converse(T.OFFER, () => begin('cv_arrivals'))) } : { t: 'The Patient Margin', note: 'The Convergence', off: busy, f: later(nextStop) }];
+      return [l[0] === 'cv_arrivals' ? { t: 'Ask about the opposite of a delivery', note: 'The Convergence, Act I', off: busy, f: later(() => (C.readConvergence(G.flags).aside?.cv_arrivals ? begin('cv_arrivals') : converse(T.OFFER, () => begin('cv_arrivals')))) } : { t: 'The New Hope', note: 'The Convergence', off: busy, f: later(nextStop) }];
     },
     greet: id => (C.readConvergence(G.flags).resolution ? T.AFTER[id] : undefined),
     // Odessa's one call, and after each chapter one question about where to go next, on whatever world the player is
@@ -391,8 +394,8 @@ export function createConvergence(H) {
       if ((calm += dt) < (n ? 4 : 9)) return;
       calm = 0;
       if (!n) { if (!s.heard && G.zone === 'city' && G.mode === 'foot') { C.hear(G.flags); ui.banner('The Convergence', 'Odessa has a harder one', 'narrative'); G.api.radio(...T.CALL); save(); } return; }
-      const here = n + G.zone; if (asked === here || G.heat > 0 || (G.mode !== 'foot' && G.mode !== 'fly') || G.skip || G.crossing) return;
-      asked = here; document.exitPointerLock?.(); nextStop();
+      if (asked === n || G.heat > 0 || (G.mode !== 'foot' && G.mode !== 'fly') || G.skip || G.crossing) return;
+      asked = n; document.exitPointerLock?.(); nextStop();
     },
   };
 }

@@ -76,7 +76,7 @@ require('./lib.cjs').run(async p => {
   const after = await p.evaluate(() => { W.run(.3); return { job: VB.missions.jobTitle(), picks: { ...VB.G.flags.convergence.picks } }; });
   p.ok(before.job === 'The Kept Observation' && JSON.stringify(before) === JSON.stringify(after), `a reload keeps chapter and answers ${JSON.stringify(after)}`);
   await play('cv_elyndra');
-  for (const [k, re] of [['cv_habes', 'Courtesy of the House'], ['cv_margin', 'Patient Margin'], ['cv_table', 'Terms at the Table'], ['cv_lane', 'Next Departure']]) { p.ok(await next(re), `${k} offered`); await play(k); }
+  for (const [k, re] of [['cv_habes', 'Courtesy of the House'], ['cv_margin', 'New Hope'], ['cv_table', 'Terms at the Table'], ['cv_lane', 'Next Departure']]) { p.ok(await next(re), `${k} offered`); await play(k); }
   const end = await p.evaluate(async () => { const { G } = VB; const f = G.flags; VB.spawnAt('halden'); W.run(.3); VB.missions.talkTo('odessa'); await W.wait(100); await W.reveal(); const leads = /Who is asking for me now/.test(document.body.innerText);
     return { res: f.convergence.resolution, leads, touched: ['kharuun', 'elyndra', 'chandra', 'habes'].map(k => f[k]?.step || 0), hush: !!f.hush, story: G.story, credits: G.credits }; });
   p.ok(end.res === (refuse ? 'open' : 'charter') && end.leads && end.touched.every(n => n === 0) && !end.hush && end.story === 1, `ended, five leads, and no other campaign moved ${JSON.stringify(end)}`);

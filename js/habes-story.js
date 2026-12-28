@@ -1,6 +1,5 @@
 // Local succession and compact story. No requirement to pledge allegiance,
 // change the Veyra chapter, join a house, or reveal any Hush mystery.
-import { afterwards } from './convergence-state.js';
 import {G,V3} from './core.js';
 import {missionCueOption} from './mission-cues.js';
 import {dayKey} from './contracts.js';
@@ -139,7 +138,7 @@ export function createHabesStory(){
  }
  function regent(){
   const s=state(),n=s.step;
-  if(n===0)return talk('Regent Mirren Ashvale','The Kept Crown','The seat is vacant. Two houses insist that a temporary vacancy is a permanent entitlement. I am not asking you to join either. There is an older register and a public witness copy. Read both.',[{t:'Serve as an independent witness',...afterwards(G.flags,{}),f:()=>write('accept')}]);
+  if(n===0)return talk('Regent Mirren Ashvale','The Kept Crown','The seat is vacant. Two houses insist that a temporary vacancy is a permanent entitlement. I am not asking you to join either. There is an older register and a public witness copy. Read both.',[{t:'Serve as an independent witness',f:()=>write('accept')}]);
   if(n===2)return talk('Regent Mirren Ashvale',title(n),'A date was omitted, not lost. The public copy is admissible. Ask Aulren and Tessivar how their fees were entered.',[{t:'Open the price review',f:()=>write('hearing')}]);
   if(n===4)return talk('Regent Mirren Ashvale',title(n),'The charges can be corrected without deciding who deserves the seat. Bring the evidence to the Charter Office for a compact.',[{t:'Submit both accounts',f:()=>write('compact')}]);
   if(n===5)return talk('Regent Mirren Ashvale',title(n),'There must be a public decision. The registrar will certify your recommendation; I will answer it.');
