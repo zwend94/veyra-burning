@@ -1,3 +1,12 @@
+# Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
+
+Software rendering (SwiftShader). Thresholds unchanged.
+- `budget.cjs phone` with the #187 diff on main `6c0c4f9`: `street:halden` **209** draws (was 233, limit 210), heap 242.2 MB; `street:deeps` **213, still over 210**.
+- `halden-crowd-crossing.cjs phone`: all pass, exit 0.
+- `city-cache.mjs`, `fleet-detail.mjs`, `ci-plan` fixtures pass.
+
+---
+
 # Current QA snapshot — 2026-12-28, recovered content (PR #248)
 
 Software rendering (SwiftShader) in a cloud container; no physical device.
