@@ -6,6 +6,7 @@ let denyPool=false,deniedPool=0;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
 Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3}=await import('../js/core.js');
+const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT}=await import('../js/chandra-northern-data.js');
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
 const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
@@ -138,6 +139,10 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  for(let i=0;i<200&&wildGroup.children.length<3;i++)await new Promise(r=>setTimeout(r,15));
  assert.equal(wildGroup.children.length,3,'three approved native western furnishing leases actually mounted');
  body.p.set(-410,height(-410,-145),-145);for(const q of WILD_SPURS[0].slice(1)){walk(...q);}walk(...WILD_SITES.lodge);
+ // Walk the full northern circuit through the same production body solver.
+ body.p.set(NORTHERN_ROAD[0][0],height(...NORTHERN_ROAD[0]),NORTHERN_ROAD[0][1]);
+ for(const q of NORTHERN_ROAD.slice(1))walk(...q);
+ for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
  p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in

@@ -1,7 +1,8 @@
+import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_CHART,northernHeight} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS,WILD_PLAZAS,WILD_CHART,wildHeight} from './chandra-wilds-data.js';
 // Chandra: civic institutions, not a franchise analogue. Metres, x east, z south.
 export const ZONE='chandra', ORBIT='chandra-orbit', TOP=1050, RADIUS=3300;
-export const CENTER=[-30000,3800,18000], LIMIT=600;
+export const CENTER=[-30000,3800,18000], LIMIT=NORTHERN_LIMIT;
 export const CAPITAL='chandra-votive', STATION='chandra-parallax';
 export const REMOTE=[{id:'chandra-lakecrest',name:'Lakecrest',x:325,z:-205,blurb:'A lakeward residential and diplomatic quarter.',pad:[350,-172],spawn:[336,-166],hall:[325,-218]},{id:'chandra-orchard',name:'Orchard Rise',x:-330,z:225,blurb:'A cultivated university annex beside working orchards.',pad:[-350,260],spawn:[-336,255],hall:[-330,212]}];
 export const SITES={
@@ -45,7 +46,7 @@ export const CIVIC_ASSETS=[
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
 export function roadDist(x,z){
-  let best=Infinity;for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS])for(let i=1;i<line.length;i++){
+  let best=Infinity;for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD])for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
     best=Math.min(best,Math.hypot(x-a-dx*t,z-b-dz*t));
   }return best;
@@ -67,7 +68,7 @@ export function height(x,z) {
   // polygon ends. This avoids the original dropped cylinder edge.
   const waterRadius=Math.hypot(x-315,z-45);
   if(waterRadius>65&&waterRadius<112&&h< -2)h+=( -2-h)*ease((waterRadius-65)/27)*(1-ease((waterRadius-103)/9));
-  return h;
+  return northernHeight(x,z,h,roadDist(x,z));
 }
 export const waterAt=(x,z)=>Math.hypot(x-315,z-45)<100&&height(x,z)<-3;
 export function fence(p){const d=Math.hypot(p.x,p.z);if(d>LIMIT){p.x*=LIMIT/d;p.z*=LIMIT/d;}}
@@ -90,7 +91,7 @@ export const CHART=[
  ['chandra-lakecrest-culture','Lakecrest Cultural Court','Public estate archive and garden gallery.',SITES.culture],
  ['chandra-lakecrest-market','Lakecrest public market','Passenger provisions and publicly listed goods.',SITES.lakecrestMarket],
   ...REMOTE.map(p=>[p.id,p.name,p.blurb,p.spawn]),
-  ...WILD_CHART,
+  ...WILD_CHART,...NORTHERN_CHART,
 ];
 // Idempotent optional local state; preserves shared ground records and unknown future keys.
 export function state(flags){

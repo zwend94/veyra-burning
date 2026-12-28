@@ -1,3 +1,4 @@
+import {NORTHERN_ROAD,northernGrid,northernWeight} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
@@ -13,8 +14,8 @@ export function buildChandraScene(){
   // Shared deterministic terrain height; one indexed mesh, no per-hill draw.
   const n=128, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
-  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=height(x,z);pos.setY(i,h);
-    colour.set(roadDist(x,z)<12?0x776a83:h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
+  for(let i=0;i<pos.count;i++){const x=northernGrid(pos.getX(i)),z=northernGrid(pos.getZ(i)),h=height(x,z);pos.setXYZ(i,x,h,z);
+    colour.set(roadDist(x,z)<12?0x776a83:northernWeight(x,z)>.4?(h>100?0x615870:0x333041):h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
   geo.computeVertexNormals();
   // Existing vertex-indexed terrain retains positions/faces; normalized
   // high-precision attributes reduce actual retained surface buffers.
@@ -39,6 +40,7 @@ export function buildChandraScene(){
     K.add(g,color,0,0,0,1,1,1,flat);g.dispose();
   }
   for(const line of [...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS]){ribbon(line,5.5,.24,C.road);ribbon(line,.13,.27,C.rim);}
+  ribbon(NORTHERN_ROAD,3.8,.24,0x544957);
   // Clear flat travel lanes and pad.
   block(0,0,147,24,.1,24,C.road,false);
   K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});
