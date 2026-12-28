@@ -15,7 +15,12 @@ export function buildChandraScene(){
   const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=height(x,z);pos.setY(i,h);
     colour.set(roadDist(x,z)<12?0x776a83:h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
-  geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(col,3));const tm=violetTerrainMaterial();privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
+  geo.computeVertexNormals();
+  // Existing vertex-indexed terrain retains positions/faces; normalized
+  // high-precision attributes reduce actual retained surface buffers.
+  const nr=geo.attributes.normal.array,normals=new Int16Array(nr.length),colors=new Uint16Array(col.length);
+  for(let i=0;i<nr.length;i++){normals[i]=Math.round(nr[i]*32767);colors[i]=Math.round(Math.min(1,col[i])*65535);}
+  geo.setAttribute('normal',new THREE.BufferAttribute(normals,3,true));geo.setAttribute('color',new THREE.BufferAttribute(colors,3,true));const tm=violetTerrainMaterial();privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
   // The district is a walk-through civic campus. Every frontage has an open doorway.
   // The campus apron and road bed formerly differed by 5 mm, making their overlapping flat surfaces unstable at distance. Keep visual separation below a footstep.
   block(0,0,14,43,.06,120,C.ivory,false);
@@ -85,7 +90,7 @@ export function buildChandraScene(){
   }
   ck.box(COLONNADE.x,5.115,COLONNADE.z,12,.53,3.6,C.bronze,flat);
   boxes.push({x0:COLONNADE.x-6,x1:COLONNADE.x+6,y0:4.85,y1:5.76,z0:COLONNADE.z-1.84,z1:COLONNADE.z+1.9});
-  const colonnadeFallback=ck.build({compact:true,cast:false});group.add(colonnadeFallback);
+  const colonnadeFallback=ck.build({compact:true,cast:false,staticBuffers:true});group.add(colonnadeFallback);
   // Furniture colliders exist even if the shared asset cannot load; compact
   // procedural bases make the same obstruction visible in fallback mode.
   for(const [id,x,z,y,w,h,d] of DISPLAYS){block(x,y,z,w,h,d,C.bronze);}
@@ -213,7 +218,7 @@ export function buildChandraScene(){
     }
     visualSlots.push({...a,y,region});
   }
-  const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false});civicFallbacks[region]=fallback;group.add(fallback);}
+  const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false,staticBuffers:true});civicFallbacks[region]=fallback;group.add(fallback);}
   // Waterfront held below terrain; shore station lies on the accessible hillside.
 
   for(const s of [-1,1])for(let i=0;i<7;i++){
@@ -222,7 +227,7 @@ export function buildChandraScene(){
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   wildArchitecture(K,boxes,r);
-  group.add(K.build({compact:true,cast:false,receive:true}));
+  group.add(K.build({compact:true,cast:false,receive:true,staticBuffers:true}));
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xbca9b8),hi=new THREE.Color(0x403159);
   for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
   sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);
