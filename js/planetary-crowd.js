@@ -55,10 +55,61 @@ const worlds={
   aftermath:f=>f.habes?.step===7?({audit:'Residents can challenge a recorded account now. I keep my copy.',joint:'The common compact has fixed passage fees; I check the posted terms before travelling.',crown:'The Crown remains, but the renewal hearing still needs its public record.'})[f.habes.choice]:null
  }
 };
+// Read the *existing* optional local-work record, never initialize or mutate it
+// during conversation. Bounded values match local-work.js' production rules.
+const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const own=(v,k)=>record(v)&&Object.hasOwn(v,k)?v[k]:undefined;
+const bounded=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
+const rows=new Set(['rows-tally','rows-kettle','rows-rivet','rows-lamp','rows-paper']);
+const waterTowns=new Set(['redscar','irongrave','glass','reach']);
+const civicPlaces=new Set(['chandra-votive','chandra-lakecrest','chandra-orchard']);
+const courtPlaces=new Set(['glassmere','aulren-terrace','tessivar-quay','silverfall','quiet-isle']);
+export function regionalWorkLine(zone,place,flags={}){
+ const work=own(flags,'work');if(!record(work))return null;
+ if(zone==='city'&&rows.has(place)){
+  const good=own(own(own(work,'round'),'will'),place);
+  if(bounded(good,1,12))return good>=6?'The Concord doors remember your rounds. Some of the counters know you well enough to put a parcel aside.':'You finished the Concord round. The doors have spoken kindly of a courier who kept the order.';
+ }
+ if(zone==='kharuun'&&waterTowns.has(place)){
+  const t=own(own(own(work,'water'),'tanks'),place),clock=own(own(flags,'econ'),'clock');
+  if(record(t)&&bounded(t.v,0,100)&&bounded(t.at,0,Number.MAX_SAFE_INTEGER)&&bounded(clock,t.at,Number.MAX_SAFE_INTEGER)){
+   const level=Math.max(0,t.v-(clock-t.at)/75);
+   return level>=75?'The public tank is holding well. The last water delivery bought us some breathing room.':level>=45?'The public tank has enough for now. We still keep an eye on the gauge.':level<20?'The public tank has nearly run dry again. A settled receipt cannot fill it.':'There is water in the tank, but not much. Each delivery counts.';
+  }
+ }
+ if(zone==='elyndra'&&place==='shattered-coast'){
+  const beds=own(own(work,'reef'),'beds');
+  const tended=[0,1,2].map(i=>own(beds,i)).filter(b=>record(b)&&bounded(b.grow,0,5)&&bounded(b.day,1,Number.MAX_SAFE_INTEGER));
+  if(tended.length){const grow=tended.reduce((n,b)=>n+b.grow,0);return grow/tended.length>=3?'The tended reef beds are growing. Somebody took the trouble to read each bed before touching it.':grow===0?'The tended beds are bare. An observation is worth more than a hurried treatment.':'The tended beds are changing. The conserve-and-read rule still holds; no need to hurry their growth.';}
+ }
+ if(zone==='chandra'&&civicPlaces.has(place)){
+  const v=own(work,'petition');
+  if(record(v)&&bounded(v.day,1,Number.MAX_SAFE_INTEGER)&&bounded(v.trust,-12,12)&&bounded(v.right,0,Number.MAX_SAFE_INTEGER)){
+   return v.trust>=6?'The open petition has earned confidence. People listen when your ruling follows a firsthand account.':v.trust<=-3?'The open petition has drawn objections. A confident voice is no substitute for a witness who was there.':'The open petition has a recorded ruling. I would rather read its evidence than count its supporters.';
+  }
+ }
+ if(zone==='habes'&&courtPlaces.has(place)){
+  const v=own(work,'court');
+  if(record(v)&&bounded(v.day,1,Number.MAX_SAFE_INTEGER)&&bounded(v.aulren,0,12)&&bounded(v.tessivar,0,12)&&bounded(v.seals,0,Number.MAX_SAFE_INTEGER)&&(v.aulren||v.tessivar||v.seals)){
+   const balance=v.aulren-v.tessivar;
+   if(v.seals>0&&Math.abs(balance)<=1)return 'The houses have accepted a balanced season. A public seal is worth more than a private boast.';
+   if(balance>=3)return 'House Aulren has received the greater attention this season. Tessivar keeps its own account.';
+   if(balance<=-3)return 'House Tessivar has received the greater attention this season. Aulren keeps its own account.';
+   return 'The houses have begun to note your courtesies. Neither one is owed your allegiance.';
+  }
+ }
+ return null;
+}
+// Stable conversational variety: a majority of eligible ordinary people may
+// acknowledge the earned local state; others retain their usual greetings.
+export function regionalWorkGreeting(person,zone,flags){
+ const key=String(person?.name||'');let h=0;for(const c of key)h=(h*31+c.codePointAt(0))>>>0;
+ return h%3===0?null:regionalWorkLine(zone,person?.place,flags);
+}
 const emergency=['Please give us a little space.','Is there somewhere safe to wait?','Let the people here settle down first.'];
 export function localCrowdProfile(zone,place,flags={},scared=false){
  const p=Object.hasOwn(worlds,zone)?worlds[zone]:null;
  if(!p)return null;
- const local=Object.hasOwn(p.places,place)?p.places[place]:null,after=p.aftermath(flags||{});
- return {jobs:local?[...local[0],...p.fallback]:p.fallback,units:[p.unit,'courier unit','maintenance unit'],lines:scared?emergency:[...(local?local[1]:[]),...p.lines,...(after?[after]:[])],work:p.work};
+ const local=Object.hasOwn(p.places,place)?p.places[place]:null,after=p.aftermath(flags||{}),earned=scared?null:regionalWorkLine(zone,place,flags);
+ return {jobs:local?[...local[0],...p.fallback]:p.fallback,units:[p.unit,'courier unit','maintenance unit'],lines:scared?emergency:[...(local?local[1]:[]),...p.lines,...(after?[after]:[]),...(earned?[earned]:[])],work:p.work};
 }
