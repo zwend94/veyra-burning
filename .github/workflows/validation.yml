@@ -4,8 +4,8 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
-    # Only run comprehensive checks if runtime/test development recently reached main.
-    - cron: "17 */2 * * *"
+    # Check main every 30 minutes; skip unchanged or superseded runtime/test trees.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       release:
@@ -28,6 +28,9 @@ jobs:
     name: Integration validation
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
     env:
       VB_JOBS: '1'
     steps:
@@ -41,13 +44,18 @@ jobs:
           node-version: '24'
       - name: Avoid idle scheduled comprehensive runs
         id: activity
+        env:
+          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
         run: |
-          active=true
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git log -1 --since='2 hours ago' --format=%H -- js/ assets/ css/ tests/ index.html sw.js manifest.webmanifest)" ]; then
-            active=false
-            echo "No runtime/test change reached main in the last two hours; idle schedule skipped." >> "$GITHUB_STEP_SUMMARY"
+          set -eu
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            node tools/ci-schedule.cjs
+          else
+            echo "active=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "active=$active" >> "$GITHUB_OUTPUT"
+      - name: Scheduled validation deferred
+        if: steps.activity.outputs.deferred == 'true'
+        run: echo 'Deferred, not a validation baseline; the next cadence can reconsider this revision.'
       - name: Identify exact tree and validation scope
         if: steps.activity.outputs.active == 'true'
         id: plan
