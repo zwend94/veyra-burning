@@ -160,7 +160,7 @@ export function createOpenMuster(H) {
   const fork = make => {
     let c = null; const now = () => (c ||= make());
     return { cp: true, get text() { return now().text; }, get hot() { return now().hot; }, get fight() { return now().fight; }, failed: null,
-      sub: () => now().sub?.() || '', marker: () => now().marker?.(),
+      get d() { return now().d; }, sub: () => now().sub?.() || '', marker: () => now().marker?.(),
       start() { this.failed = null; c = make(); c.start(); }, tick(dt) { const ok = now().tick(dt); this.failed = c.failed; return ok; }, end() { c?.end(); } };
   };
   const laneAt = () => V3(...POS.lane);
@@ -319,7 +319,7 @@ export function createOpenMuster(H) {
   const YIELD = .3;
   const board = () => step('Put down in the Writ\'s bay and take her deck', {
     cp: true,
-    marker: () => { const pl = writPlace(); return mark(pl ? (s => (s?.alive ? s.pos : deck(pl, 0, 10)))(boardRef.officer) : laneAt(), aboard() ? 'Captain Orrin' : 'The Writ\'s bay'); },
+    marker: s => { const pl = writPlace(), o = s.d?.officer; return mark(!pl ? laneAt() : aboard() && o ? o.pos : deck(pl, 0, 10), aboard() ? 'Captain Orrin' : 'The Writ\'s bay'); },
     tick: (s, b) => {
       const d = s.d, pl = writPlace();
       if (G.zone !== 'space' || !pl) { if (d.all) stand(s, b); return false; }
@@ -334,8 +334,7 @@ export function createOpenMuster(H) {
     },
     sub: s => (aboard() ? (s.d?.live ? `Captain Orrin ${Math.max(0, Math.round(s.d.officer.hull / s.d.officer.hullMax * 100))}%` : 'Her cabin is at the back') : 'Dock in the bay, on foot'),
   });
-  const boardRef = { officer: null };
-  function stand(s, b) { b.clear(); s.d.all = null; s.d.officer = null; boardRef.officer = null; s.d.spoke = s.d.live = s.d.mid = 0; }
+  function stand(s, b) { b.clear(); s.d.all = null; s.d.officer = null; s.d.spoke = s.d.live = s.d.mid = 0; }
   function crew(s, b, pl) {
     const d = s.d, low = G.quality === 0, lock = came().includes('hadda');
     const at = list => list.map(([x, z]) => deck(pl, x, z));
@@ -352,7 +351,7 @@ export function createOpenMuster(H) {
       base(Math.max(0, Math.min(dmg, o.hull - o.hullMax * YIELD + 1)), own, dir);
       if (o.hull <= o.hullMax * YIELD + 1) surrender(s, false);
     };
-    d.all = [o, ...troops]; d.officer = boardRef.officer = o;
+    d.all = [o, ...troops]; d.officer = o;
     if (lock && !d.through) {
       d.hatch = b.interact({ zone: 'space', pos: deck(pl, -24, 8), label: 'Go round by the water lock', r: 3.4, footOnly: true, f: () => {
         d.through = 1; d.hatch.remove(); const p = deck(pl, 14, -86), P = G.player;
