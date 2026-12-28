@@ -127,7 +127,7 @@ function noise(p,size){
   return L(L(L(h(0,0,0),h(1,0,0),u),L(h(0,1,0),h(1,1,0),u),v),L(L(h(0,0,1),h(1,0,1),u),L(h(0,1,1),h(1,1,1),u),v),w);
 }
 const grain=(c,p,size,amount)=>{const g=1+(noise(p,size)-.5)*2*amount;return c.map(x=>x*g);};
-const SKIN=col(0x8e5d3b),SKIN_DEEP=col(0x6f442c),LIP=col(0x6e3b34),BONE_LOW=col(0x86603c),BONE=col(0xd0a66c);
+const SKIN=col(0x87603f),SKIN_DEEP=col(0x634330),LIP=col(0x6e3b34),BONE_LOW=col(0x86603c),BONE=col(0xd0a66c);
 const TUNIC=col(0x243540),TUNIC_HIGH=col(0x2d414c),SLEEVE=col(0x44565f),TROUSER=col(0x1e242a),LEATHER=col(0x19120e),SOLE=col(0x0b0a09),
   BELT=col(0x1f1712),OCHRE=col(0x956b2f),OCHRE_DARK=col(0x6d4b21),COPPER=col(0xc07c48),DULL=col(0x8d938c),FLAP=col(0x1b272f);
 
@@ -476,8 +476,8 @@ function crest({from,to,roll,rollTo=roll,height,width,sweep,blunt=false}){
 function nearestX(p,rows){let best=null,d=1e9;for(const r of rows){const c=r[0].clone().lerp(r[9],.5).lerp(r[4],.5),q=c.distanceTo(p);if(q<d){d=q;best=c.x;}}return best-skull.x;}
 // A low asymmetrical fan of three; the rear one worn blunt.
 crest({from:.92,to:-.55,roll:-.02,height:.042,width:.023,sweep:.62});
-crest({from:.66,to:-.82,roll:-.52,rollTo:-.66,height:.033,width:.019,sweep:.8});
-crest({from:.30,to:-1.08,roll:.48,rollTo:.40,height:.024,width:.022,sweep:.4,blunt:true});
+crest({from:.66,to:-.82,roll:-.64,rollTo:-.74,height:.033,width:.019,sweep:.8});
+crest({from:.30,to:-1.08,roll:.62,rollTo:.52,height:.024,width:.022,sweep:.4,blunt:true});
 
 // ---------- eyes ----------
 for(const [s] of SIDES){
