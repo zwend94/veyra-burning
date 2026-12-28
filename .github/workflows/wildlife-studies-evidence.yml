@@ -1,4 +1,4 @@
-name: Wildlife milestone 2 native field ledger acceptance
+name: Wildlife milestone 2 matched native field ledger attribution
 on:
   pull_request:
     branches: [feature/wildlife-field-studies]
@@ -17,14 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: '3c6e214e1d498988b402e54e0ca06eb9ffc34cae'
+          ref: 'b88ed8c7e7442741912e5a1a6a861c6153b5941c'
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Check exact source
-        run: test "$(git rev-parse HEAD)" = "3c6e214e1d498988b402e54e0ca06eb9ffc34cae"
+        run: test "$(git rev-parse HEAD)" = "b88ed8c7e7442741912e5a1a6a861c6153b5941c"
       - name: Install pinned browser runner
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
