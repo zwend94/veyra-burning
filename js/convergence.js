@@ -132,7 +132,7 @@ export function createConvergence(H) {
       spawn: b => { still(b, 'shuttle', TENDER, 'Margin’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
     flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'Margin’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'Margin’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
     talkCity('odessa', 'Tell Odessa what the recorder said', next => decide('route', T.ARRIVALS.route, next)),
-    { ...fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => converse(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => converse(T.ARRIVALS.joint, next)))) },
+    fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => converse(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => converse(T.ARRIVALS.joint, next)))),
   ];
   // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
   function fork(make) {
