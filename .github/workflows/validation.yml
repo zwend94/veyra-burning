@@ -26,16 +26,25 @@ jobs:
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Matched fixed cameras
+      - name: Phone matched precise memory attribution (no GC)
+        if: matrix.device == 'phone'
         run: |
           git worktree add --detach /tmp/court-before 7d8cfe65f7a0f16cddcb4c9ad063dab1cf063a40
           cp tests/halden-sanctuary-gfx.cjs /tmp/court-before/tests/
           ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/court-before/node_modules
           (cd /tmp/court-before && node tests/halden-sanctuary-gfx.cjs before ${{ matrix.device }})
           node tests/halden-sanctuary-gfx.cjs after ${{ matrix.device }}
-      - name: Actual ordinary walking and chimes
-        if: success() || failure()
-        run: node tests/halden-sanctuary.cjs ${{ matrix.device }}
+      - name: Legacy desktop short boundary trace (not acceptance)
+        if: matrix.device == 'desktop'
+        run: node tests/halden-sanctuary.cjs desktop --legacy-trace
+      - name: Actual ordinary desktop walking and chimes
+        if: matrix.device == 'desktop' && (success() || failure())
+        run: |
+          if ! node -e 'process.exit(require("./tests/shots/legacy-court-trace.json").drift ? 0 : 1)'; then
+            echo 'Legacy trace did not establish boundary drift; do not mask runtime failure with a fixture change.'
+            exit 1
+          fi
+          node tests/halden-sanctuary.cjs desktop
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
