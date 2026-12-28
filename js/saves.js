@@ -1,6 +1,6 @@
 import { cleanRaceRecord } from './pod-race-record.js';
 import { cleanGolfRecord } from './mini-golf.js';
-import { cleanCapitalFleet } from './capital-state.js';
+import { cleanCapitalFleet, cleanCapitalLockers } from './capital-state.js';
 import { cleanSimRecords } from './zenith-sim.js';
 import { cleanElyndra } from './elyndra-data.js';
 // Three save slots in localStorage, format 2: reading, checking, backups and recovery. Pure logic, no engine imports; main.js says what a save holds.
@@ -20,7 +20,7 @@ import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'veyra-burning-2-last';
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence']; // flags that hold a table: anything else there would break the code that writes to them
+const TABLES = ['met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence', 'capitalLockers']; // flags that hold a table: anything else there would break the code that writes to them
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
@@ -121,6 +121,10 @@ export function upgrade(o, ships) {
   if (plain(s.flags?.ug)) s.flags.ug = cleanUndergroundContinuation(s.flags.ug);
   if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
   if (s.flags && Object.hasOwn(s.flags, 'capitalFleet')) s.flags.capitalFleet = cleanCapitalFleet(s.flags.capitalFleet);
+  if(s.flags&&Object.hasOwn(s.flags,'capitalLockers')){
+    const lockers=cleanCapitalLockers(s.flags.capitalLockers,s.flags.capitalFleet);
+    if(Object.keys(lockers).length)s.flags.capitalLockers=lockers;else delete s.flags.capitalLockers;
+  }
   // Planet-local steps are consumed with strict comparisons. Repair only damaged
   // fields, keeping valid progress, optional ownership and unrelated keys intact.
   const localStep = (record, max, choices) => {
