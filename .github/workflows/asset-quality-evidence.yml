@@ -1,0 +1,81 @@
+name: Asset quality matched native screenshot evidence
+on:
+  pull_request:
+    branches: [feature/asset-quality-variants]
+    paths: [.github/workflows/asset-quality-evidence.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '1cc87535888f2b3d396ef8e583130aadb8cf41ca'
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '23ffc9a16a3aeebec8dbfb8749efdf866e9c29d3'
+          path: baseline
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify immutable source trees
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = '1cc87535888f2b3d396ef8e583130aadb8cf41ca'
+          test "$(git -C candidate rev-parse HEAD^{tree})" = '4ba79a5a9ed4746d202041163d6d57cb1c11c334'
+          test "$(git -C baseline rev-parse HEAD)" = '23ffc9a16a3aeebec8dbfb8749efdf866e9c29d3'
+          cp candidate/tests/asset-quality-visual.cjs baseline/tests/asset-quality-visual.cjs
+      - name: Restore Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser runner
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact baseline High, diagnostic control
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p baseline/tests/shots
+          set -o pipefail
+          rc=0
+          node baseline/tests/asset-quality-visual.cjs "$PROFILE" --baseline 2>&1 | tee baseline/tests/shots/baseline.log || rc=$?
+          echo "$rc" > baseline/tests/shots/exit-code.txt
+          echo "Baseline exit: $rc (diagnostic, not the candidate's acceptance)"
+      - name: Actual native quality and original strict ceilings
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p candidate/tests/shots
+          set -o pipefail
+          node candidate/tests/asset-quality-visual.cjs "$PROFILE" 2>&1 | tee candidate/tests/shots/candidate.log
+      - name: Preserve matched actual screenshots and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asset-quality-${{ matrix.profile }}
+          path: |
+            baseline/tests/shots/
+            candidate/tests/shots/
+          if-no-files-found: error
+          retention-days: 7
