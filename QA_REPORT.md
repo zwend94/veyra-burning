@@ -1,3 +1,7 @@
+## Convergence integration — 2026-12-28
+
+Save infrastructure checkpoint on `feature/convergence-integration`, based on main `bf82afb` including #252 and Claude state contract `5941e94`. New persistence checks and existing save tests pass; playable narrative, routing and browser acceptance pending. [Exact scope, ownership, evidence and next steps](docs/CONVERGENCE_INTEGRATION.md). No merge or deployment.
+
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
 **Wrap-up:** `halden-sanctuary.cjs phone` (f759720 test plus a temporary DIAG line) exits 1: the touch Map button's parent container is `display:none` after the UI Continue reload. Not run: desktop budget, desktop crowd test, heap gates, `deeplevels.cjs`, visual review, GitHub Actions results. Logs: `wip/handoff-2026-12-28/logs/`.

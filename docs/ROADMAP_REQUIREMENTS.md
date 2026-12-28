@@ -1,3 +1,5 @@
+**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, before independent planetary campaigns. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation and outstanding acceptance: [integration checkpoint](CONVERGENCE_INTEGRATION.md).
+
 > Detailed requirements, historical amendments and acceptance criteria retained from main `586a4cf`. The [master roadmap](../ROADMAP.md) is the current sequence/status; newer explicit owner decisions supersede old status, not requirements.
 
 # Veyra Burning: from action game to open-world space-fantasy RPG

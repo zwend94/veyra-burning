@@ -98,11 +98,14 @@ export function upgrade(o, ships) {
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  if (s.flags && Object.hasOwn(s.flags, 'convergence')) {
+    const campaign = cleanConvergence(s.flags.convergence);
+    if (campaign) s.flags.convergence = campaign; else delete s.flags.convergence;
+  }
   if(s.flags&&Object.hasOwn(s.flags,'ressaRace'))s.flags.ressaRace=cleanRaceRecord(s.flags.ressaRace);
   if (s.flags && Object.hasOwn(s.flags,'braxtonGolf')) s.flags.braxtonGolf=cleanGolfRecord(s.flags.braxtonGolf);
   if (plain(s.flags?.zenithSim)) s.flags.zenithSim=cleanSimRecords(s.flags.zenithSim);
   if (s.flags && Object.hasOwn(s.flags, 'prologue') && !prologueCheckpoint(s)) delete s.flags.prologue;
-  if (s.flags && Object.hasOwn(s.flags, 'convergence')) { const c = cleanConvergence(s.flags.convergence); if (c) s.flags.convergence = c; else delete s.flags.convergence; }
   if (s.flags && Object.hasOwn(s.flags,'cinematicSeen')) { const seen=cleanCinematicSeen(s.flags.cinematicSeen); if(seen.length) s.flags.cinematicSeen=seen; else delete s.flags.cinematicSeen; }
   if (s.flags && Object.hasOwn(s.flags,'act1')) { const act = cleanAct1(s.flags.act1); if (act) { if (!s.flags.hush && s.story === 0) { delete act.awake; delete act.firstPush; if (act.awakeningStep === 2) act.awakeningStep = 1; } s.flags.act1 = act; } else delete s.flags.act1; }
   if (s.flags && 'veyraCampaign' in s.flags) {
