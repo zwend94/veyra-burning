@@ -20,6 +20,22 @@ lease.release();
 - Call `release()` for every lease, including one that arrives after its scene was disposed.
 - The live game loads the manifest over the network. **The registry supports up to 256 entries and a 1 MiB manifest.** It currently has 63 real entries; metadata is loaded without GLBs. Model decoding stays lazy and reference-counted with at most 64 distinct resident/in-flight models and 256 active leases (including clones). Release every acquired handle on teardown; an unused decoded model is immediately disposed. On limit or load failure retain the existing procedural fallback. The per-GLB 256 KiB and existing geometry/material/scene budgets are unchanged. Do not increase limits without measuring use and hardware budgets. At most four models load at once. Distinct models held are also capped at 8 MiB of files and 150,000 triangles on touch or low-memory devices (24 MiB and 400,000 elsewhere); past that `acquireAsset` rejects with `asset memory budget`.
 
+## Authored graphics quality (native near-field variants)
+
+The settings are not a model LOD alias: the base library GLBs are byte-identical at Low, and explicitly registered Medium/High detail variants provide actual additional geometry within the original visual/collision envelope. The first supported native families are:
+
+| Canonical asset | Low / Medium / High triangles | Draws per tier | Detail entry radius |
+|---|---:|---:|---:|
+| Kharuun dwelling | 192 / 648 / 1736 | 2 / 2 / 2 | 36 m |
+| Dockhand | 4284 / 4476 / 5504 | 9 / 9 / 9 | 12 m |
+| Crooked Lantern civilian courier | 1380 / 2436 / 4884 | 3 / 3 / 3 | 30 m |
+
+The existing builders produce these with `--quality-variants`. Original IDs, provenance, palette, bounds, collision and exact animation tracks remain canonical. `js/asset-quality.js` is the explicit resolver; `placeAssets` only changes its visual lease, with an 18% exit margin, altitude-aware detail distance, no old collider gap or duplicated active model, and preservation of the current animation phase. A failed detail retains (or loads) the canonical original; canceled requests release late arrivals. The shared library's existing byte, geometry, draw, resident and concurrency caps remain unchanged. No new textures or shaders are added. Models not registered here are not silently upgraded. Direct exhibit/cinematic consumers retain their explicit canonical model selection rather than unexpectedly altering their compositions.
+
+Focused deterministic checks: `node tests/asset-library.mjs` and `node tests/asset-places.mjs` validate manifest digests, unchanged envelope/draw counts, all clip tracks, visual swap/canonical collision, late cancellation, downgrade and fallback/disposal. The actual native matched quality audit uses `node tests/asset-quality-visual.cjs desktop` and `node tests/asset-quality-visual.cjs phone` through visible Settings controls and ordinary movement, with unchanged resource limits and screenshot inspection. Physical-device visual/performance acceptance is separate.
+
+Preflight (2026-12-28 22:56 UTC): fal's live read-only image-to-3D model search returned Seed3D 3.0 and Hunyuan 3D v3.6 (the latter $1.30 image-to-3D/$1.40 text-to-3D per job); free-availability query returned Unknown tool. Magnific live start returned Free tier and 3D generation discoverable, but it does not establish a free shape-preserving rig/clip workflow. The narrow GLB loader requires existing bounds, material groups, animation nodes and validated economy; an unverified externally generated mesh would change the exact original asset and require costly retopology/retargeting. The owner-authorized native original builders were therefore used directly, preserving identity/mesh performance; no source upload, generated provider job, spend or credits consumed. Existing #223 finish applies by canonical asset family across all tiers; no invented plugin output.
+
 ## Prologue bridge and flagship
 
 | Id | Where it goes | Notes |

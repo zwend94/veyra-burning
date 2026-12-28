@@ -19,6 +19,12 @@ Owner directive, 28 December 2026: make the game feel like one living galaxy. Th
 
 Techniques and named gear are live on the station's character and gear screens. Companions, orbital battles and Water Under Seal are listed as native exceptions with reasons in `js/zenith-hub.js`. Nothing writes to a normal save from the sandbox.
 
+## Contested-district recovery (active implementation)
+
+A narrowly recovered production module, not a new campaign: liberated Veyra districts can choose one arrangement through an existing local keeper/Tamsin; the existing play/job schedule may issue one warning, with time and grace, and a failed/ignored warning loses only one post. Reclaiming that post does not repeat credits, XP, counters or liberation rewards. The Court and completed war remain excluded. The original dialogue/choice wording and native game systems are retained. Format-2 uses the optional validated `turf` table; no old-save schema migration. A saved defence can resume only its extant warning, and the officer's consequence commits on actual completion rather than the earlier dialogue callback. Zenith coverage: native Veyra district politics/territory are a reasoned location-specific exception; no second sandbox reward/economy path at Zenith. Shared commerce reads the local market arrangement only while the district is free.
+
+Verification: recovered node tests retain all original assertions and add deferred officer-choice/reload, stale-defence, invalid table and no-repeat reward checks; actual fixture, ordinary-input acceptance and broader integration evidence remain pending. Source PR owned by release coordinator; no direct merge/deploy.
+
 ## Handoff, 28 December 2026
 
 Work stopped here because the session ran out of credits. No agent is still working, so any file is free to take. This branch is draft PR #196. It is **not ready for production**: two checks fail (below) and the full suite has not run. Nothing from it was pushed to main.
@@ -33,7 +39,7 @@ Work stopped here because the session ran out of credits. No agent is still work
 | Orbital battles: convoy, picket, tow | `js/orbit-battles.js`, `js/orbit-battle-lines.js` | Browser and node tests |
 | District looks | `js/looks.js`, `js/urban.js`, `js/districts.js`, `localAir` in `js/city.js` | Layout identical; at most +4 draws and +6% triangles in `gfx`. Court and Foundry are dark at dusk |
 
-`js/territory.js` on this branch is an empty entry point; the real one is in a WIP branch.
+At the original #196 checkpoint `js/territory.js` was a wired stub. The dedicated recovery branch `feature/recover-contested-districts` ports the authored `dfad1f0` source and narrowly integrates its Format-2, commerce and no-duplicate reward guards; it is not yet released. See the recovery status below.
 
 ### Unfinished work, one branch each
 

@@ -43,6 +43,41 @@ click('Read the archive copy of the founding charter',0);assert.equal(step(),7);
 const before=G.credits;click('Convene the renewal council',0);assert.equal(step(),8);assert.equal(G.credits,before+2200);assert.ok(/restores the struck line/.test(line),'third seat ending');
 // Closing twice pays once.
 click('Convene the renewal council');assert.equal(G.credits,before+2200);
+// The court's actual political consequence is playable after the
+// existing eight-step renewal, without overwriting any existing choice.
+const {PETITION,cleanPetition,petitionAct,petitionOrigin}=await import('../js/habes-petition.js');
+const {knownContacts}=await import('../js/relations.js'),{unlocked}=await import('../js/journal.js');
+for(const origin of ['local','crest','plain'])for(const ruling of ['waitlist','rota']){
+ assert.equal(petitionAct({},'start',null,7,origin),null);
+ let v=petitionAct({},'start',null,8,origin);assert.equal(v.step,1);assert.equal(petitionAct(v,'rule',ruling,8),null);
+ v=petitionAct(v,'transit','shifts',8);assert.equal(v.step,1);assert.equal(petitionAct(v,'transit','passengers',8),null);
+ v=petitionAct(v,'water','reserve',8);assert.equal(v.step,2);v=petitionAct(v,'rule',ruling,8);assert.equal(v.step,3);
+ v=petitionAct(v,'verify',null,8);assert.equal(v.step,4);assert.equal(v.ruling,ruling);assert.equal(petitionAct(v,'verify',null,8),null);
+}
+assert.equal(cleanPetition({step:4,origin:'crest',water:'reserve'}).step,1);
+assert.equal(petitionOrigin({convergence:{v:1,done:['cv_habes'],picks:{habes:'crest'}}}),'local');
+G.flags.convergence={v:1,done:['cv_arrivals','cv_kharuun','cv_habes'],picks:{habes:'plain'},heard:true};
+const cvBefore=JSON.stringify(G.flags.convergence),oldCourt=JSON.stringify(cleanCourt(G.flags.habesCourt)),oldHabes=JSON.stringify(G.flags.habes);
+const petitionCr=G.credits,petitionXp=G.rpg.xp;
+click('Talk to Harbour master Odile Varre');assert.match(line,/plain papers/);
+click('Talk to Harbour master Odile Varre',0);assert.equal(G.flags.habesCourt.petition.origin,'plain');
+click('Talk to Tarn Tessivar',1);assert.equal(G.flags.habesCourt.petition.transit,'shifts');
+click('Talk to Wenna Aulren',1);assert.equal(G.flags.habesCourt.petition.water,'reserve');assert.equal(G.flags.habesCourt.petition.step,2);
+click('Convene the renewal council');assert.match(line,/protected emergency reserve/);assert.match(line,/visible relief shift/);
+click('Convene the renewal council',1);assert.equal(G.flags.habesCourt.petition.ruling,'rota');assert.equal(G.credits,petitionCr,'council alone does not pay a witness');
+click('Talk to Harbour master Odile Varre');assert.match(line,/limited relay rota/);
+click('Talk to Harbour master Odile Varre',0);assert.equal(G.flags.habesCourt.petition.step,4);assert.equal(G.credits,petitionCr+150);assert.equal(G.rpg.xp,petitionXp+55);
+assert.ok(unlocked(PETITION.codex.rota)&&!unlocked(PETITION.codex.waitlist));assert.ok(knownContacts().some(c=>c.id==='habes-odile'&&c.world==='Habes'));
+click('Talk to Wenna Aulren');assert.match(line,/Reservoir emergency allocation remains separate/);
+click('Talk to Tarn Tessivar');assert.match(line,/passenger ledger will use it/);
+click('Talk to Harbour master Odile Varre');assert.ok(!opts.some(o=>o.t===PETITION.verify));assert.equal(G.credits,petitionCr+150);
+const {petition,...unchangedCourt}=cleanCourt(G.flags.habesCourt);
+assert.equal(JSON.stringify(unchangedCourt),oldCourt);assert.equal(JSON.stringify(G.flags.habes),oldHabes);assert.equal(JSON.stringify(G.flags.convergence),cvBefore);
+const petitionSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:1,flags:G.flags,owned:['kestrel']})),VEH);
+assert.equal(cleanCourt(petitionSaved.flags.habesCourt).petition.ruling,'rota');
+assert.equal(cleanCourt(petitionSaved.flags.habesCourt).petition.step,4);
+assert.equal(cleanCourt(petitionSaved.flags.habesCourt).order,'publish');
+console.log('Habes First Petition: both practical policy choices, either hearing order, real callbacks, distinct codex/relation and once-only verified register reward, old court/galactic state preserved.');
 // Saves keep the state through the format-2 upgrade, and bad values are cleaned.
 const kept=upgrade({v:2,story:0,flags:{habesCourt:{step:8,seen:31,marriage:'refuse',pilots:'seat',order:'publish'}},owned:['kestrel']},VEH);assert.equal(cleanCourt(kept.flags.habesCourt).step,8);
 assert.deepEqual(cleanCourt({step:6,seen:31,marriage:'refuse',pilots:'bogus'}),{step:4,seen:31,marriage:'refuse',pilots:null,order:null});

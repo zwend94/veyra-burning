@@ -234,3 +234,50 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
   scene.unload();assert.equal(providers.size,0);
   console.log('Copper Ledger: four GLB fixtures, '+draws+' draws, '+triangles+' tris, '+bytes+' asset bytes; clear authored hull and prompts, bounded eviction.');
 }
+
+// Live quality setting/approach switches use actual validated model leases.
+// Never substitute collision or placement identity; keep the active actor clip
+// phase and old mesh while a replacement is pending, including late arrivals.
+{
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const row={id:'dockhand',at:[0,0],turn:1,clip:'Idle',range:90};
+ let q=0,requested=[],delay=null,failId=null;
+ const acquire=async id=>{
+  requested.push(id);if(failId===id)throw Error('fixture unavailable');
+  const lease=await qLibrary.get(id);
+  if(delay?.id===id){const d=delay;d.start();await d.until;}
+  return lease;
+ };
+ const scene=placeAssets({parent,zone:'kharuun',rows:[row],provide,quality:()=>q,acquire,manifest:qLibrary.listing});
+ const eye={x:1,y:1.7,z:1},current=()=>scene.group.children[0],variant=()=>current()?.userData.assetVariantId;
+ const solid=()=>{const b=[];for(const f of providers)f(0,0,3,b);return b;};
+ scene.update(0,eye);await scene.ready;assert.equal(variant(),'dockhand');assert.deepEqual(requested,['dockhand']);
+ const boxes=solid();assert.equal(boxes.length,1);
+ scene.update(.72,eye);
+ const pose=()=>current().getObjectByName('assetNode_1').position.toArray();
+ const priorPose=pose(),base=current();
+ q=2;scene.update(0,eye);assert.equal(current(),base,'old original visible during quality upgrade');assert.deepEqual(solid(),boxes);
+ await scene.ready;assert.equal(variant(),'dockhand-high');assert.equal(current().userData.placementId,'dockhand');
+ assert.equal(scene.group.children.length,1);assert.deepEqual(solid(),boxes);assert.ok(pose().every((v,i)=>Math.abs(v-priorPose[i])<1e-6),'unchanged idle phase across actual swap');
+ q=1;scene.update(0,eye);await scene.ready;assert.equal(variant(),'dockhand-medium');assert.ok(pose().every((v,i)=>Math.abs(v-priorPose[i])<1e-6));
+ q=2;scene.update(0,{x:18,y:1.7,z:0});await scene.ready;assert.equal(variant(),'dockhand','distant detail releases');
+ const original=current(),beforeFail=requested.length;failId='dockhand-high';scene.update(0,eye);await scene.ready;
+ assert.equal(current(),original,'failed upgrade retains original');assert.equal(requested.length,beforeFail+1);
+ scene.update(0,eye);await scene.ready;assert.equal(requested.length,beforeFail+1,'failed upgrade does not retry each frame');
+ failId=null;q=0;scene.update(0,eye);assert.equal(variant(),'dockhand');
+ let start,finish;const started=new Promise(r=>{start=r;}),until=new Promise(r=>{finish=r;});delay={id:'dockhand-high',start,until};
+ q=2;scene.update(0,eye);const pending=scene.ready;await started;
+ q=0;scene.update(0,eye);assert.equal(current(),original);finish();await pending;
+ assert.equal(variant(),'dockhand');assert.equal(scene.group.children.length,1);
+ scene.dispose();scene.dispose();assert.equal(providers.size,0);assert.equal(parent.children.length,0);assert.equal(qLibrary.usage().bytes,0);assert.equal(qLibrary.usage().triangles,0);
+ // Detail unavailable on the first approach falls back only to the same base;
+ // a malformed variant envelope is rejected before leasing.
+ for(const malformed of [false,true]){
+   const initial=placeAssets({parent,zone:'kharuun',rows:[row],provide,quality:()=>2,
+     acquire:malformed?qLibrary.get:async id=>{if(id==='dockhand-high')throw Error('offline');return qLibrary.get(id);},
+     manifest:async()=>{const list=await qLibrary.listing();return malformed?list.map(a=>a.id==='dockhand-high'?{...a,boundsM:[[0,0,0],[1,1,1]]}:a):list;}});
+   initial.update(0,eye);await initial.ready;assert.equal(initial.group.children[0].userData.assetVariantId,'dockhand');
+   initial.dispose();assert.equal(qLibrary.usage().bytes,0);
+ }
+ console.log('ok native quality switches, original collision, pose phase, distance/low eviction, failed and canceled upgrades, lifecycle');
+}

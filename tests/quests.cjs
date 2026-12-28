@@ -30,6 +30,11 @@ require('./lib.cjs').run(async p => {
       async click(re) {
         await wait(250); for (let i = 0; i < 12; i++) { const n = [...document.querySelectorAll('button.next')].find(b => b.offsetParent); if (!n) break; n.click(); await wait(60); }
         const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && !b.disabled && re.test((b.querySelector('.tx') || b).textContent)); if (!b) return false; b.click(); await wait(250); run(.2); return true; },
+      async optionLabels() {
+        await wait(250);
+        for (let i=0;i<12;i++) { const n=[...document.querySelectorAll('button.next')].find(b=>b.offsetParent); if(!n)break; n.click(); await wait(60); }
+        return [...document.querySelectorAll('.talk .opts button')].filter(b=>b.offsetParent&&!b.disabled).map(b=>(b.querySelector('.tx')||b).textContent.trim());
+      },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
       async job(id, ask) { if (!(await H.use(H.npc(id), new RegExp('Talk to.*' + id, 'i')))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
@@ -119,11 +124,21 @@ require('./lib.cjs').run(async p => {
   // both flying quests end a district away from their giver, so go back to ask: by sky-taxi, since this helper's flying is not under test
   const home = { escort: 'glass', rivalry: 'canopy' }[name];
   if (home) p.ok(await p.go(async id => { const pilot = await PILOT; await pilot.travel(VB.G.api.place(id).name); H.run(1); return VB.G.mode === 'foot' && VB.G.api.placeAt(VB.P.pos)?.id === id; }, home), `went back to ${home}`);
-  const again = await p.go(async ({ giver, ask }) => {
+  const again = await p.go(async ({ giver, ask, want, name }) => {
     if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
-    const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };
-  }, Q);
-  p.ok(again.talked && !again.offered, 'the giver does not offer it again');
+    const {OFFER,AFTER}=await import('/js/quest-lines.js');
+    const labels=await H.optionLabels(), offer=OFFER['quest_'+name][1], after=AFTER[name][2][want][0];
+    const credits=VB.G.credits, flag=VB.G.flags.quests?.[name];
+    // Earned recap cinematics can use the quest title and contain the same
+    // token as the initial offer. Inspect actual visible exact options;
+    // do not click a legitimate recap as if it were an offer.
+    const offered=labels.includes(offer), outcome=labels.includes(after);
+    const recap=labels.find(label=>label.startsWith('View story scene:')&&new RegExp(ask,'i').test(label))||null;
+    await H.click(/^Leave$/);
+    return {talked:true,offered,outcome,recap,labels,running:VB.missions.jobTitle(),unchanged:credits===VB.G.credits&&flag===VB.G.flags.quests?.[name]};
+  }, {...Q,name});
+  p.ok(again.talked && !again.offered && again.outcome && !again.running && again.unchanged, 'the giver remembers the outcome and does not offer or pay it again');
+  if(name==='heist') p.ok(!!again.recap,'earned assessor story scene remains available without replaying the quest');
   p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through it without a health refill');
   await p.shot('quest-' + name);
 }).catch(e => { console.log(e); process.exit(1); });

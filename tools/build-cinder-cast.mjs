@@ -5,9 +5,9 @@ import {writeFileSync} from 'node:fs';
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {make} from './asset-profile.mjs';
 import {workshop,METAL,GLOW} from './asset-shapes.mjs';
-const output=(p,b)=>writeFileSync(new URL('../assets/'+p+'.glb',import.meta.url),b);
+const output=(p,b)=>{if(process.argv.includes('--quality-variants')===/crooked-lantern-(medium|high)$/.test(p))writeFileSync(new URL('../assets/'+p+'.glb',import.meta.url),b);};
 const colors={ivory:0xbfa98e,moss:0x537872,slate:0x253b40,metal:0x778b88,copper:0xaf694c,signal:0x81e1cc,glass:0x264e54,light:0xffd995,deep:0x203039};
-function lantern(){
+function lantern(tier=0){
  const w=workshop('crooked-lantern','Crooked Lantern courier freighter',{shared:true}),p=w.pen(),c=colors;
  // Elongated upright cargo spine, tapered bow, raised port cockpit and
  // unequal outboard containers. No disc hull, forked prow or gun fittings.
@@ -48,6 +48,41 @@ function lantern(){
  p.box(-1.55,.45,3.36,3.39,-4.75,-4.46,c.copper);
  p.box(-1.2,.8,3.36,3.39,-4.18,-4.02,c.copper);
  for(let z=-1.2;z<3.4;z+=1.05)p.box(-1.28,.45,3.36,3.4,z,z+.48,z%2?0x9a9a81:0xaeb09a,{bevel:.03});
+ if(tier>0){
+  // Original civilian freighter, same cargo outline and landing cradle.
+  // Durable raised access plates, cargo framework and polished window rim.
+  for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
+   for(const z of [z0+.42,z1-.4]){
+    p.box(4.22,4.31,1.61,h-.17,z-.06,z+.06,c.slate,{bevel:.018,bucket:METAL});
+    p.box(4.22,4.33,1.79,1.98,z-.21,z+.21,c.ivory,{bevel:.045});
+   }
+   p.box(2.24,4.13,h-.02,h+.045,z0+.18,z0+.31,c.metal,{bevel:.025,bucket:METAL});
+   p.box(2.24,4.13,h-.02,h+.045,z1-.32,z1-.19,c.metal,{bevel:.025,bucket:METAL});
+  }
+  for(const z of [-4.2,-2.5,-.8,.9,2.6]){
+   p.box(-1.35,-.72,3.35,3.45,z,z+.42,c.slate,{bevel:.055,bucket:METAL});
+   p.box(-1.24,-.84,3.44,3.48,z+.1,z+.32,c.copper,{bevel:.02});
+  }
+  p.box(-3.95,-2.2,3.05,3.14,-5.66,-5.59,c.metal,{bevel:.025,bucket:METAL});
+  p.box(-3.66,-2.51,3.72,3.81,-5.64,-5.58,c.metal,{bevel:.025,bucket:METAL});
+  if(tier>1){
+   // Ribbed loading panels and discrete access handles are physically modeled
+   // relief, not generic decals. Their entire profile stays within the old
+   // collision envelope; no new equipment or vehicle behavior.
+   for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
+    for(let z=z0+.45;z<z1-.35;z+=.48){
+     p.box(4.23,4.325,1.62,h-.2,z-.042,z+.042,c.metal,{bevel:.015,bucket:METAL});
+     p.box(4.25,4.33,1.7,1.78,z-.075,z+.075,c.copper,{bevel:.015});
+    }
+    for(let y=1.77;y<h-.15;y+=.2)p.box(4.25,4.34,y,y+.036,z0+.16,z0+.34,c.slate,{bevel:.011,bucket:METAL});
+   }
+   for(let z=-4.9;z<3.1;z+=.58){
+    p.box(-1.13,.42,3.36,3.405,z,z+.065,c.ivory,{bevel:.015});
+   }
+   for(let i=0;i<6;i++)p.box(-2.2,-1.71,2.35+i*.31,2.41+i*.31,2.2,4.2,c.metal,{bucket:METAL});
+   for(const x of [-3.83,-2.34])for(const y of [3.22,3.65])p.box(x-.03,x+.03,y-.03,y+.03,-5.66,-5.61,c.copper,{bevel:.015});
+  }
+ }
  return w.encode();
 }
 
@@ -129,5 +164,6 @@ function cast(id,title,alien){
  return m.encode();
 }
 output('ships/crooked-lantern',lantern());
+for(const [tier,label] of [[1,'medium'],[2,'high']])output('ships/crooked-lantern-'+label,lantern(tier));
 output('characters/sefna-arel',cast('sefna-arel','Sefna Arel, dock mechanic',true));
 output('characters/ilan-oss',cast('ilan-oss','Ilan Oss, independent courier',false));
