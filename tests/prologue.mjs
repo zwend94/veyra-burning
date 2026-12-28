@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -68,6 +68,17 @@ assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest
 
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
+for (const stage of STAGES) {
+  const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
+  const expected=['walk','defend','listen'].includes(stage);
+  assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
+  assert.equal(memoryKit({...state,mode:'fly'}),false);
+  assert.equal(memoryKit({...state,zone:'city'}),false);
+  assert.equal(hushAvailable({...state,prologueActive:false}),false);
+}
+assert.equal(hushAvailable({flags:{hush:1}}),true);
+assert.equal(bladeAvailable({flags:{blade:1}}),true);
+assert.equal(hushAvailable({prologueActive:true,zone:'space',mode:'foot',flags:{prologue:'briefing',hush:1}}),false);
 assert.equal(defeated([{ alive: false, removed: true, hull: 0 }]), false);
 assert.equal(defeated([]), false);
 
@@ -478,6 +489,16 @@ assert.equal(prelude.stage,'landing');
 assert.ok(G.veh === G.vehicles.find(v=>v.zone==='kharuun'&&!v.parked));
 flyAndLand();
 prelude.start('walk'); // older saves still restore their grounded checkpoint
+assert.equal(memoryKit(G),true);
+assert.equal(P.focus,P.focusMax);
+assert.equal(G.flags.hush,undefined); assert.equal(G.flags.blade,undefined);
+set('Digit4',true); frame(); set('Digit4',false); frame();
+assert.equal(P.weapon,3,'borrowed standard ribbon is selectable using ordinary input');
+const beforeMemoryCast=P.focus;
+set('KeyF',true); frame(); set('KeyF',false); frame();
+assert.ok(P.pushCd>0&&P.focus<beforeMemoryCast,'actual temporary Push spends focus');
+assert.equal(P.sel,null,'no learned campaign cast becomes available');
+set('Digit1',true); frame(); set('Digit1',false); frame();
 set('KeyW', true);
 until(() => prelude.stage === 'defend', noop, 12);
 set('KeyW', false);
@@ -543,6 +564,7 @@ assert.equal(film.script[0].shot, 'approach', 'Continue resumes the closing beat
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);
+assert.equal(hushAvailable(G),false); assert.equal(bladeAvailable(G),false);
 assert.equal(roots.kharuun.children.length, 0, 'retry and completion release scene content and enemies');
 assert.equal(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).length, 0, 'relay collision unregisters');
 assert.equal(prologueCheckpoint(disk.read(1)), null);

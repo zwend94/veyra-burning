@@ -81,6 +81,7 @@ import { makeBridgeFilm } from './prologue-bridge.js';
 import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { stowBlade } from './melee.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
@@ -424,6 +425,7 @@ const prologue = createPrologue({
   },
 });
 function resetPreludePilot() {
+  stowBlade(1); G.resetPowers?.(); P.focus = 0;
   hardFoot(); clearZone(); clearHeat(); resetAircraftForSpawn();
   G.target = null; G.waypoint = null;
   Object.assign(P, { alive: true, hp: P.maxHp, energy: 0, hot: false, cd: 0, weapon: 0, aim: 0, since: 9, dodge: 0, shootT: 0 });

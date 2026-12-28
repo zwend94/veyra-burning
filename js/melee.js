@@ -9,7 +9,8 @@ import { addFocus } from './powers.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { stat, addXp, XP, currentBladeForm, currentBladeColor, bladeMasteryRank, practiceBlade, equippedItem } from './rpg.js';
-import { swingSpec, bladeArcContains } from './stillblade-forms.js';
+import { swingSpec, bladeArcContains, bladeForm, bladeColor } from './stillblade-forms.js';
+import { memoryKit } from './prologue-state.js';
 import { setHeroBlade } from './people.js';
 import { bump } from './journal.js';
 
@@ -24,13 +25,15 @@ const SWINGS = {
 };
 let swing = null, lunge = null, press = -1, want = null, wantT = 0, chain = 0, next = 0, blockAt = -9, blockEnd = -9, parried = -9, out = false, armedForm = null;
 
-const foe = e => e.kind === 'troop' && e.alive && hostile(e, G.player);
+const foe = e => e.kind === 'troop' && e.alive && (!G.prologueActive || e.prologue) && hostile(e, G.player);
+const activeForm = () => memoryKit(G) ? bladeForm() : currentBladeForm();
+const activeColor = () => memoryKit(G) ? bladeColor(0) : currentBladeColor();
 const front = () => G.player.camYaw + Math.PI;
 
 function cancel() { const P = G.player; swing = lunge = want = null; press = -1; chain = next = 0; P.combo = 0; P.blocking = false; }
 function ignite(dt, on) {
   const P = G.player;
-  if (on && P.rig) setHeroBlade(P.rig, currentBladeForm(), currentBladeColor().color);
+  if (on && P.rig) setHeroBlade(P.rig, activeForm(), activeColor().color);
   const joints = P.rig?.userData.j;
   if (on !== out) { out = on; audio.sfx(on ? 'bladeOn' : 'bladeOff'); }
   P.bladeK = clamp((P.bladeK || 0) + (on ? dt : -dt) / .18, 0, 1);
@@ -56,16 +59,16 @@ function lungeAt(B, form) {
   return Math.atan2(best.dx, best.dz);
 }
 function start(B, type) {
-  const P = G.player, form = currentBladeForm(), fresh = next <= 0 || !chain || chain >= form.profile.chain;
+  const P = G.player, form = activeForm(), fresh = next <= 0 || !chain || chain >= form.profile.chain;
   const kind = type === 'heavy' ? 'heavy' : fresh ? 0 : chain;
   chain = kind === 'heavy' ? 0 : kind + 1; P.combo = chain;
   let yaw = front(); if (fresh || kind === 'heavy') yaw = lungeAt(B, form) ?? yaw;
-  const base = SWINGS[kind] || SWINGS[1], S = swingSpec(base, form, kind === 'heavy', equippedItem('frame') ? bladeMasteryRank(form) : 0);
+  const base = SWINGS[kind] || SWINGS[1], S = swingSpec(base, form, kind === 'heavy', !G.prologueActive && equippedItem('frame') ? bladeMasteryRank(form) : 0);
   swing = { kind, S, t: 0, yaw, form, done: false, riposte: stat('riposte', 0) > 0 && G.time - parried < 1 }; if (swing.riposte) parried = -9;
   audio.sfx('swing', { pitch: swing.S.pitch });
 }
 function strike() {
-  const P = G.player, { S, kind, yaw, form } = swing, fx = Math.sin(yaw), fz = Math.cos(yaw), col = currentBladeColor().color; let n = 0;
+  const P = G.player, { S, kind, yaw, form } = swing, fx = Math.sin(yaw), fz = Math.cos(yaw), col = activeColor().color; let n = 0;
   const candidates = Number.isFinite(form.profile.cap) ? G.ents.filter(foe) : [...G.ents];
   if (Number.isFinite(form.profile.cap)) candidates.sort((a, b) => a.pos.distanceToSquared(P.pos) - b.pos.distanceToSquared(P.pos));
   for (const e of candidates) {
@@ -82,20 +85,20 @@ function strike() {
     sparks(b, 12, col, 9, .2, .35); flash(b, .8, col, .12); audio.sfx('hit', { vol: .6 }); addFocus(6);
     if (kind === 'heavy' && e.type !== 'wisp') fling(e, a.x * 6, 3, a.z * 6, .7, 6, 0);
   }
-  let total = n; eachPerson(q => {
+  let total = n; if (!G.prologueActive) eachPerson(q => {
     if (total >= form.profile.cap) return;
     const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), dy = q.y + 1.1 - P.pos.y;
     if (d > S.reach || Math.abs(dy) > 1.8 || (d > .8 && !bladeArcContains((dx * fx + dz * fz) / d, S.arc, form)) || !lineClear(P.pos, b.set(q.x, q.y + 1.1, q.z))) return;
     q.hit(stat('bladeDmg', S.dmg), P); total++; G.hitT = .12; flash(b, .5, col, .1); audio.sfx('hit', { vol: .5 });
   });
-  if (n) { shake.v = Math.min(1, shake.v + (kind === 'heavy' ? .4 : .07)); if (practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
+  if (n) { shake.v = Math.min(1, shake.v + (kind === 'heavy' ? .4 : .07)); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
 }
 // Call from the on-foot update before the body moves. armed: the blade is the chosen weapon.
 export function updateMelee(dt, B, armed) {
   const P = G.player, pressed = hit('fire');
   if (armed || out || P.bladeK > 0) ignite(dt, armed);
   if (!armed) { cancel(); armedForm = null; P.block = 0; return; }
-  const form = currentBladeForm();
+  const form = activeForm();
   if (armedForm !== null && armedForm !== form.id) { cancel(); blockAt = blockEnd = parried = -9; }
   armedForm = form.id; P.bladeChainCap = form.profile.chain;
   if (!G.flags.met_blade) { G.flags.met_blade = 1; ui.toast(inp.padOn ? 'Trigger to strike, hold for a heavy cut. Left trigger blocks.' : inp.touch ? 'Fire to strike, hold for a heavy cut. Aim blocks.' : 'Click to strike, hold for a heavy cut. Right mouse blocks.', 'info'); }
@@ -126,21 +129,21 @@ export const swingPose = () => swing ? { kind: swing.kind === 3 ? 1 : swing.kind
 // A baton swing landing on the player; d is its unit direction. 'deflect' (timed), 'block', or null if it gets through.
 export function guardStrike(d) {
   const P = G.player; if (!P.blocking || !P.alive || G.safe || G.mode !== 'foot') return null;
-  const form = currentBladeForm(), col = currentBladeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return null;
+  const form = activeForm(), col = activeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return null;
   const timed = G.time - blockAt <= stat('deflectWindow', DEFLECT) * form.profile.deflect; a.copy(P.pos).addScaledVector(d, -.8); a.y += .2;
-  if (timed) { parried = G.time; bump('deflects'); addXp(XP.deflect, 'deflect'); addFocus(18); flash(a, 1.2, col, .14); if (practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
+  if (timed) { parried = G.time; if (!G.prologueActive) { bump('deflects'); addXp(XP.deflect, 'deflect'); } addFocus(18); flash(a, 1.2, col, .14); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good'); }
   sparks(a, timed ? 16 : 8, col, timed ? 12 : 7, .2, .35); audio.sfx(timed ? 'deflect' : 'clash'); shake.v = Math.min(1, shake.v + .08);
   return timed ? 'deflect' : 'block';
 }
 // A shot about to reach the player: true if the blade stopped it. d is its unit direction of travel.
 export function guardBolt(bt, d) {
   const P = G.player; if (!P.blocking || !P.alive || G.safe || G.mode !== 'foot') return false;
-  const form = currentBladeForm(), col = currentBladeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return false;
+  const form = activeForm(), col = activeColor().color, y = front(), h = Math.hypot(d.x, d.z) || 1; if (-(d.x * Math.sin(y) + d.z * Math.cos(y)) / h < form.profile.guardArc) return false;
   if (G.time - blockAt <= stat('deflectWindow', DEFLECT) * form.profile.deflect) {
-    parried = G.time; bump('deflects'); addXp(XP.deflect, 'deflect');
+    parried = G.time; if (!G.prologueActive) { bump('deflects'); addXp(XP.deflect, 'deflect'); }
     const o = bt.own; if (o?.alive && o.pos) a.copy(o.pos).sub(bt.p).normalize(); else a.copy(d).negate();
     bt.v.copy(a).multiplyScalar(Math.max(90, bt.v.length())); bt.own = P; bt.fac = 'player'; bt.col.set(COL.player).multiplyScalar(3.2); bt.dmg = Math.max(30, bt.dmg * 3) * (stat('deflectAim', 0) > 0 ? 1.5 : 1); bt.l = 1.6; bt.t = 0; bt.home = null;
-    sparks(bt.p, 14, col, 12, .2, .35); flash(bt.p, 1.2, col, .14); audio.sfx('deflect'); addFocus(18); if (practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good');
+    sparks(bt.p, 14, col, 12, .2, .35); flash(bt.p, 1.2, col, .14); audio.sfx('deflect'); addFocus(18); if (!G.prologueActive && practiceBlade(form)) ui.toast(form.name + ' mastery advanced', 'good');
   } else { bt.on = false; sparks(bt.p, 7, col, 7, .16, .3); audio.sfx('clash', { vol: .7 }); shake.v = Math.min(1, shake.v + .05); }
   return true;
 }
