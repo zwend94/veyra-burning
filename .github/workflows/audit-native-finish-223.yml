@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '24'
       - name: Exact source runtime
-        run: git diff --exit-code 952cfdcea13ac78a7321f20474be9b5d15f3552a -- js assets css index.html tests
+        run: git fetch --no-tags --depth=1 origin 952cfdcea13ac78a7321f20474be9b5d15f3552a && git diff --exit-code 952cfdcea13ac78a7321f20474be9b5d15f3552a -- js assets css index.html tests
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node tests/graphics-finish.cjs ${{ matrix.device }}
