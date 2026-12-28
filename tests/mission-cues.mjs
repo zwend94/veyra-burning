@@ -53,3 +53,18 @@ state.flags.arc.valech.custody='bad';assert(!ids('hale').includes('galactic.comp
 // state is intentionally independent of Veyra's global campaign progress.
 state={zone:'kharuun',mode:'foot',story:0,flags:{kharuun:{step:5,choice:'rigged',act2:{step:6,choice:'bad'}}}};assert.deepEqual(ids('hadda'),['kharuun.act1.receipt.rigged']);
 console.log(JSON.stringify({ok:true,cues:all.length,optionalPlayback:played.length,sourceFlagsUnchanged:true}));
+
+// Revised Act I only: all earned histories are separately gated; legacy
+// and malformed records do not invent memory or grant a new local mission.
+state={zone:'city',mode:'foot',story:8,flags:{won:true}};
+const revised=npc=>ids(npc).filter(id=>id.includes('.revised.')||id==='galactic.compare.kharuun.tacet');
+assert.deepEqual(revised('ilse'),[]);
+state.flags.act1={route:1,aftermath:1,malekEncounter:1,sanctuaryPush:1,sanctuaryPull:1,sanctuary:'shared',evidence:'witnesses',malek:'question'};
+assert.deepEqual(revised('ilse'),['veyra.revised.sanctuary.shared']);assert.deepEqual(revised('moth'),['veyra.revised.witness.witnesses']);assert.deepEqual(revised('hale'),[]);
+state.flags.veyraCampaign={started:1};state.flags.arc={valech:{contact:1}};state.story=9;assert.deepEqual(revised('hale'),[]);
+state.story=10;assert.deepEqual(revised('hale'),['veyra.revised.measure.question']);
+for(const id of ['refuse','question','delay']){state.flags.act1.malek=id;assert.deepEqual(revised('hale'),['veyra.revised.measure.'+id]);}
+for(const id of ['sealed','witnesses','erased']){state.flags.act1.evidence=id;assert.deepEqual(revised('moth'),['veyra.revised.witness.'+id]);}
+state.zone='kharuun';state.flags.kharuun={step:5,choice:'rigged'};assert.deepEqual(revised('hadda'),['galactic.compare.kharuun.tacet']);
+state.flags.act1.sanctuaryPush=0;assert.deepEqual(revised('hadda'),[]);state.flags.act1.route=0;state.zone='city';assert.deepEqual(revised('moth'),[]);assert.deepEqual(revised('hale'),[]);
+console.log('revised Act I memories: gated, exclusive and no legacy inference');

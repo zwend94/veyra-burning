@@ -472,6 +472,10 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       }
       for (const e of [-1, 1]) { tree(F, e * 12, 9, 1.1); tree(F, e * 12, -10, 1.3); }
       F.cyl(0, 0.35, -8, 2.2, 2.4, 0.7, 0xd8d0bc, { seg: 14 }); F.cyl(0, 0.72, -8, 2, 2, 0.05, 0x2a90a0, { seg: 14, glow: 0.8 }); F.col(0, -8, 4.4, 4.4, 0, 0.8);
+      // Named tutorial chime on the existing bowl, not a new obstruction or
+      // district layout. Anchors follow the Glasshouse's own transform.
+      F.b(0, -6.25, .32, .08, .75, .91, 0xd9a441); F.b(0, -6.20, .25, .015, .79, .85, 0x8fe8df, { glow: 1.15 });
+      F.spot('awakeningBowl', 0, -6.25, .84); F.spot('awakeningStand', 0, -4.2);
       F.npc('marsh', 0, -3, 'gardener');
     },
     e(F) { // tea house

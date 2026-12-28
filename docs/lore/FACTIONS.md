@@ -14,10 +14,10 @@ Everything is **[proposed]** except where cited.
 
 **Ideology.** *Order is shelter* (`js/districts.js:1530`) **[canon]** — and on a world where unallocated water means a district dies in a season, this is not cynical. The Dominion holds that a city this size is a machine whose first requirement is an accurate count, that suffering distributed by rule is better than suffering distributed by luck, and that sentiment at scale kills people. It is not wrong about any of this. Its error is older and simpler: it has come to treat the count as the thing itself, so that a person off the ledger is not a person it has wronged but a person it has not got.
 
-**Leadership and divisions.** No single sovereign is named in shipped code, and the bible keeps it that way **[open]** — the Dominion's menace is that it has no face to remove. Three visible wings, which do not like each other:
+**Leadership and divisions.** The 27 December 2026 owner decision supersedes the former open leadership position: [Lord Malek](MALEK.md) is the Dominion's supreme authority, with the private Vow of the Measure. Removing a face does not remove the institutions below. Existing three visible wings, which do not like each other:
 - **The Meter** — allocation, survey, tariffs. The original body, still the largest, staffed by career clerks who find the other two embarrassing.
 - **The Court** — garrison, prefects, detention. Inspector Hale's wing (`js/missions.js:51`) **[canon]**. Where ambition goes.
-- **The Quiet Office** — the Silencers, the Listening Posts, and latterly the Quiet Works (`js/underground.js:23`) **[canon]**. Small, unlisted in any directory, and the only wing that believes the Hush is real.
+- **The Quiet Office** — the Silencers, the Listening Posts, and latterly the Quiet Works (`js/underground.js:23`) **[canon]**. Small, unlisted in any directory, and the only publicly unlisted administrative wing that acknowledges the Hush internally; the private Vow is distinct.
 
 **Objectives.** Keep orbit, keep the ledger, finish what the Burning started. The damper under the Sump (`docs/UNDERGROUND_CAMPAIGN.md` §1) is the Quiet Office's project and most of the Dominion does not know it exists.
 
