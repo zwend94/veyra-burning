@@ -18,7 +18,7 @@ window.CVPLAY = (async () => {
       const next = document.querySelector('.talk button.next'), opts = [...document.querySelectorAll('.talk .opts button')].filter(seen);
       if (seen(next)) B.tap('KeyE');
       else if (opts.length) {
-        const t = b => b.querySelector('.tx')?.textContent || b.innerText, w = words(want), b = opts.find(b => w.includes(t(b))) || opts.find(b => /opposite of a delivery|Patient Margin/i.test(t(b))) || opts.find(b => !NO.test(t(b)));
+        const t = b => b.querySelector('.tx')?.textContent || b.innerText, w = words(want), b = opts.find(b => w.includes(t(b))) || opts.find(b => /opposite of a delivery|Patient Margin/i.test(t(b))) || opts.find(b => !NO.test(t(b))) || (opts.length === 1 && opts[0]);
         if (!b) { document.querySelector('.talk header button').click(); } else { if (opts.length > 1) log.push('   said: ' + t(b)); b.click(); }
       } else return L.menus();
       await wait(60); await L.tick(.1);
@@ -31,8 +31,9 @@ window.CVPLAY = (async () => {
     const v = G.veh, pads = G.places.filter(q => q.zone === G.zone && q.pads?.length).flatMap(q => q.pads.map(d => new V(d.x, d.y, d.z))).filter(d => flat(d, at) < 260 && Math.abs(d.y - at.y) < 40).sort((x, y) => flat(x, at) - flat(y, at));
     if (pads[0]) at = pads[0]; const hz = flat(v.pos, at);
     if (pads[0] && hz < 40 && v.pos.y - at.y > 30) { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 12); B.key('KeyC', true); return L.tick(.1); }
-    if (/Land|Set down/.test(B.prompt()) && hz < 75 && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); return; }
-    if (hz > 45) { B.key('KeyC', false); B.key('ShiftLeft', hz > 1800); B.flyTo(new V(at.x, Math.max(at.y, groundAt(v.pos.x, v.pos.y, v.pos.z)) + Math.min(260, 45 + hz * .4), at.z), hz > 400 ? .8 : hz > 150 ? .25 : .12); }
+    if (/Land|Set down/.test(B.prompt()) && hz < 75 && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); if (G.mode === 'fly') T.miss = (T.miss || 0) + 1; else T.miss = 0; return; }
+    if (T.miss && !pads[0]) at = at.clone().add(new V(Math.cos(T.miss * 2.4), 0, Math.sin(T.miss * 2.4)).multiplyScalar(10 + 7 * T.miss)); // told it is uneven or wet: try beside it
+    if (flat(v.pos, at) > (T.miss ? 8 : 45)) { B.key('KeyC', false); B.key('ShiftLeft', hz > 1800); B.flyTo(new V(at.x, Math.max(at.y, groundAt(v.pos.x, v.pos.y, v.pos.z)) + Math.min(260, 45 + hz * .4), at.z), hz > 400 ? .8 : hz > 150 ? .25 : .12); }
     else { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 3); B.key('KeyC', true); }
     await L.tick(.1);
   }

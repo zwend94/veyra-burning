@@ -236,7 +236,7 @@ export function createConvergence(H) {
         const at = HIDE(), k = picks(); theShip(b, at); G.api.radio(...T.MARGIN.salvor);
         if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Lio Varrow' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
         if (k.habes === 'crest') { still(b, 'heron', off(at, 140, 30, 160), 'Tessivar launch'); setTimeout(() => G.api.radio(...T.MARGIN.house), 9000); }
-        return b.ships('scrapper', 'pirate', C.salvors(k), off(at, 420, 90, -380), { spread: 130, skill: .3, name: 'Salvor' });
+        return [...b.ships('scrapper', 'pirate', C.salvors(k), off(at, 420, 90, -380), { spread: 130, skill: .3, name: 'Salvor' }), ...b.ships('halberd', 'pirate', 1, off(at, 760, 160, -700), { spread: 20, skill: .25, name: 'Salvor gunship' })];
       } }),
     ask('Answer Captain Brume', next => {
       const menu = () => {
