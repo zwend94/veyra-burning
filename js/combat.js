@@ -11,6 +11,7 @@ import { ui } from './ui.js';
 import { RADIO } from './lines.js';
 import { guardBolt, guardStrike, BLADE_SLOT } from './melee.js';
 import * as Hunter from './silencer.js';
+import * as Foes from './foes.js';
 import { ACT1_DUELISTS } from './act1-canon.js';
 import { addXp, XP, lootKill, lean, stand, rpgState } from './rpg.js';
 import { bump, unlock } from './journal.js';
@@ -53,7 +54,7 @@ function harm(n, traders) { say(lean(-n, 'harm')); if (traders) say(stand('trade
 function blood(e) {
   if (e.sponsor) { if (rpgState().standing[e.sponsor] > -60) say(stand(e.sponsor, -.6), 'bad'); return; }
   if (e.faction === 'dominion') { if (rpgState().standing.dominion > -60) say(stand('dominion', e.kind === 'troop' ? -.3 : e.kind === 'sub' ? -1 : -.6), 'bad'); if (e.unprovoked) say(lean(-4, 'unprovoked')); }
-  else if (e.type === 'thug') say(stand('syndicate', -.6), 'bad');
+  else if (e.type === 'thug' || e.type === 'hookman') say(stand('syndicate', -.6), 'bad');
   else if (e.type === 'scrapper') say(stand('traders', .5), 'good');
 }
 // Hurting someone who was no threat (crowd.js). A patrol that sees it reacts at once; a bystander calls it in a little later.
@@ -71,7 +72,7 @@ function hitShip(e, dmg, own) {
 }
 function killed(e, own) {
   const mate = !!own?.crew; if (own !== G.player && !mate || G.prologueActive) return; G.kills = (G.kills || 0) + 1; emit('kill', { e, by: mate ? 'crew' : G.strikeBy || 'other' }); // a friend's kill pays the player but never raises heat
-  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
+  const pay = { lancet: 45, halberd: 140, scrapper: 60, trooper: 15, officer: 40, thug: 20, bulwark: 45, marksman: 45, wisp: 20, baton: 35, hookman: 40, silencer: 400 }[e.type] || (e.kind === 'sub' ? 60 : 0); const spoil = e.faction === 'civil' || e.faction === 'kindling' ? '' : lootKill(e);
   if (pay && e.faction !== 'civil') { G.credits += pay; ui.toast(`${e.name} destroyed  +${pay} cr${spoil ? `  (${spoil})` : ''}`, 'good'); } else say(spoil, 'good');
   if (e.faction === 'civil') harm(10, 6); else blood(e);
   if (e.faction === 'dominion') { G.rep = (G.rep || 0) + 1; if (G.zone === 'city' && !mate) addHeat(e.kind === 'troop' ? .4 : 1); }
@@ -169,7 +170,7 @@ function subAI(e, dt) {
 // ------------------------------------------------------------ ground troops
 // Specialists. Bulwark: a front shield, so flank it or use a charge. Marksman: a sight line, then one heavy shot. Wisp: a hovering gun drone. Baton: no gun, runs in and strikes after a wind-up.
 const KIT = { bulwark: { ...LOOKS.trooper, height: 1.98, build: 1.2 }, marksman: { ...LOOKS.trooper, height: 1.82, build: .9 }, baton: { ...LOOKS.trooper, height: 1.92, build: 1.12, gun: false } };
-const HINT = { silencer: 'Silencer: block just as the blade falls, or cut heavy to open the guard. Or run', bulwark: 'Shield trooper: get behind them, use a charge, or break the shield', marksman: 'Marksman: when the red line finds you, dash or break the line of sight', wisp: 'Gun drone: weak, but it flies over cover', baton: 'Baton guard: when the baton goes up, dash, or block just as it falls' };
+const HINT = { silencer: 'Silencer: block just as the blade falls, or cut heavy to open the guard. Or run', bulwark: 'Shield trooper: get behind them, use a charge, or break the shield', marksman: 'Marksman: when the red line finds you, dash or break the line of sight', wisp: 'Gun drone: weak, but it flies over cover', baton: 'Baton guard: when the baton goes up, dash, or block just as it falls', hookman: 'Hookman: when the hook spins, block as it lands, shoot him, or walk in' };
 const plateG = new THREE.BoxGeometry(1.05, 1.5, .05), beamG = new THREE.BoxGeometry(.03, .03, 1).translate(0, 0, .5), glowM = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
 // A stubby shock rod: dark grip, a short violet-white core caged by three rings, two contact prongs. Runs along +y.
 const rodM = new THREE.MeshStandardMaterial({ color: 0x2c2c35, roughness: .5, metalness: .6 }), arcM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xd9c4ff).multiplyScalar(2.2) });
@@ -184,14 +185,17 @@ function buildWisp(col) {
   for (const s of [-1, 1]) { add(new THREE.BoxGeometry(.08, .08, .55), dark, s * .22, -.2, .25); add(new THREE.CylinderGeometry(.12, .16, .1, 8), new THREE.MeshBasicMaterial({ color: 0x9fe8ff }), s * .6, -.06, 0); } return g;
 }
 export function spawnTroops(looks, faction, at, o = {}) {
+  // Street gangs that ask for it (o.mix) may trade a plain hand for a newer kind (foes.js); the group never grows
+  if (o.mix) looks = Foes.mix(at.map((p, i) => (Array.isArray(looks) ? looks[i % looks.length] : looks)), faction, { level: rpgState().level, live: G.ents.filter(e => e.alive && e.foe).map(e => e.type) });
   return at.map((p, i) => {
     const named = ACT1_DUELISTS[o.act1Role];
-    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : look === 'duelist' ? (named?.look || Hunter.partner(o.rank)) : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, silencer: Hunter.HP, duelist: named?.hp || Hunter.RANKS[o.rank | 0].hp }[look] || 65;
-    const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard', silencer: 'Silencer' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
+    const look = Array.isArray(looks) ? looks[i % looks.length] : looks, wisp = look === 'wisp', g = wisp ? buildWisp(COL[faction]) : makePerson(look === 'silencer' ? Hunter.LOOK : look === 'duelist' ? (named?.look || Hunter.partner(o.rank)) : { ...(KIT[look] || LOOKS[look] || LOOKS.trooper), gun: look !== 'baton' }), hp = { officer: 110, thug: 45, bulwark: 80, marksman: 50, wisp: 30, baton: 90, hookman: 85, silencer: Hunter.HP, duelist: named?.hp || Hunter.RANKS[o.rank | 0].hp }[look] || 65;
+    const e = { id: uid++, kind: 'troop', type: look, faction, name: { trooper: 'Dominion trooper', officer: 'Dominion officer', thug: 'Thug', rebel: 'Kindling fighter', bulwark: 'Shield trooper', marksman: 'Marksman', wisp: 'Gun drone', baton: 'Baton guard', hookman: 'Hookman', silencer: 'Silencer' }[look] || 'Fighter', pos: V3(p.x, p.y + 1.1, p.z), b: { p: V3(p.x, p.y, p.z), v: V3(), w: .36, h: 1.8, ground: true }, vel: null, r: .75, hull: hp, hullMax: hp, shield: 0, shieldMax: 0, alive: true, group: g, zone: G.zone, yaw: rand(0, 6), alert: !!o.alert, cd: rand(.5, 2), st: 0, side: Math.random() < .5 ? 1 : -1, home: V3(p.x, p.y, p.z), dead: 0, pers: true };
     if (look === 'bulwark') { e.guard = 90; e.plate = new THREE.Mesh(plateG, glowM(COL[faction], .5)); e.plate.position.set(0, 1.05, .62); g.add(e.plate); }
     if (look === 'marksman') { e.beam = new THREE.Mesh(beamG, glowM(0xff2a1a, .8)); e.beam.position.set(0, 1.45, 0); e.beam.visible = false; g.add(e.beam); }
     if (o.escort && faction === 'kindling') { e.escort = true; e.name = look === 'rebel' ? 'Kindling escort' : look[0].toUpperCase() + look.slice(1); }
     if (look === 'baton') arm(g); if (look === 'silencer' || look === 'duelist') { Hunter.arm(e, look === 'duelist' ? o.rank : undefined); if (o.name) e.name = o.name; if (look==='duelist' && named) { Object.assign(e.duel, {col:named.col,dmg:named.dmg,guard:named.guard,slow:named.slow}); e.name=named.name; e.act1Role=o.act1Role; } }
+    Foes.equip(e);
     if (wisp) { e.pos.y += 1.6; e.fl = V3(); e.ang = rand(0, 6); }
     e.vel = e.b.v; e.hit = (dmg, own, dir) => { if (!e.alive || !inEncounter(e) || !inEncounter(own)) return; e.calm = 0; if (own === G.player) { provoke(e); for (const q of G.ents) if (q !== e && q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) provoke(q); }
       if (e.guard > 0 && dir && dir.x * Math.sin(e.yaw) + dir.z * Math.cos(e.yaw) < -.35) { e.guard -= dmg; e.plate.material.opacity = 1; dmg = 0; if (e.guard <= 0) breakGuard(e); }
@@ -199,7 +203,8 @@ export function spawnTroops(looks, faction, at, o = {}) {
       // The authored apprentice must live to demonstrate the second stance.
       // This only limits the first phase at its explicit halfway checkpoint.
       if(named?.second && e.act1Phase!==2) dmg=Math.min(dmg,Math.max(0,e.hull-e.hullMax*.5));
-      e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } if (e.swayed) e.faction = e.swayed.faction; killed(e, own); } };
+      if (e.foe || e.ward) dmg = Foes.hurt(e, dmg, own);
+      e.hull -= dmg; e.alert = true; if (dmg) e.stag = Math.max(e.stag || 0, .18); if (e.beam && dmg) e.lockT = 0; if (e.hull <= 0) { if (e.beam) e.beam.visible = false; if (e.plate) e.plate.visible = false; if (e.foe) Foes.stop(e); } if (own === G.player) e.angry = true; for (const q of G.ents) if (q.kind === 'troop' && q.faction === e.faction && q.pos.distanceTo(e.pos) < 28) { q.alert = true; if (own === G.player) q.angry = true; } if (e.hull <= 0) { e.alive = false; e.dead = wisp ? 7 : .01; if (wisp) { explode(e.pos, .22); } if (e.swayed) e.faction = e.swayed.faction; killed(e, own); } };
     g.position.copy(e.b.p); roots[G.zone].add(g); G.ents.push(e); return e;
   });
 }
@@ -214,6 +219,7 @@ function slide(e, dt) {
 }
 function thrownAI(e, dt) {
   e.thrown -= dt; e.lockT = 0; e.wind = e.follow = 0; e.flank = null; e.path = null; if (e.beam) e.beam.visible = false;
+  if (e.foe) Foes.stop(e);
   slide(e, dt); if (!e.b.ground) { e.thrown = Math.max(e.thrown, .2); e.stag = Math.max(e.stag, .2); }
   if (e.alive && e.b.p.y < e.home.y - 60) e.hit(e.hull, G.player);
   animatePerson(e.group, { speed: 0, stagger: 1, air: !e.b.ground, dead: 0 }, dt);
@@ -320,6 +326,7 @@ function troopAI(e, dt) {
       if (duel) { _b.set(sx, 0, sz); speed = Hunter.walk(e, _b, bd); } else if (baton) { // straight in while it can see; halt to swing
         const held = e.wind > 0 || e.follow > 0 || e.stag > .3 || e.see && bd < 1.6;
         speed = held ? 0 : 5.2; if (e.see) _b.set(sx, 0, sz);
+      } else if (e.foe && e.see) { speed = Foes.walk(e, _b, bd, sx, sz);
       } else if (f) { // to the chosen side, then hold it
         const w = f.path?.[0], gx = w ? w[0] : f.x, gz = w ? w[2] : f.z, far = Math.hypot(gx - b.p.x, gz - b.p.z);
         if (w && far < 1) f.path.shift(); speed = !w && far < .8 || e.lockT > 0 ? 0 : 4.4; _b.set(gx - b.p.x, 0, gz - b.p.z); if (b.wall) f.until = 0;
@@ -330,13 +337,13 @@ function troopAI(e, dt) {
       if (_b.lengthSq() > .01) _b.normalize(); const grip = duel && e.duel.dash > 0 ? 40 : 7; b.v.x = damp(b.v.x, _b.x * speed, grip, dt); b.v.z = damp(b.v.z, _b.z * speed, grip, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
       // keep off ledges
       if (b.ground && groundAt(b.p.x + b.v.x * .4, b.p.y + .3, b.p.z + b.v.z * .4) < b.p.y - 3) { b.v.x *= -.6; b.v.z *= -.6; e.side *= -1; }
-      if (duel) Hunter.tick(e, t, dt); else if (baton) batonTick(e, t, dt); else if (e.beam) { // take aim in plain view, hold still for the last moment, then fire where the line points
+      if (duel) Hunter.tick(e, t, dt); else if (e.foe) { if (Foes.tick(e, t, dt)) pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); } else if (baton) batonTick(e, t, dt); else if (e.beam) { // take aim in plain view, hold still for the last moment, then fire where the line points
         e.beam.visible = false; if (!e.see || e.stag || t === p && G.safe) e.lockT = 0;
         else { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0) { e.lockT = (e.lockT || 0) + dt; if (e.lockT < 1.15 || !e.shot) e.shot = (e.shot || V3()).copy(t.pos); _d.copy(e.shot).sub(_c.set(b.p.x, b.p.y + 1.45, b.p.z)); const L = _d.length(); _d.divideScalar(L); e.beam.visible = e.lockT < 1.15 || G.time * 20 % 2 < 1; e.beam.rotation.set(-Math.asin(_d.y), Math.atan2(_d.x, _d.z) - e.yaw, 0, 'YXZ'); e.beam.scale.set(1, 1, L);
           if (e.lockT > 1.5) { e.lockT = 0; e.cd = rand(2.2, 3.6); _c.addScaledVector(_d, .9); bolt(_c, _d, 190, { dmg: t === p ? 22 : 40, own: e, fac: e.faction, col: 0xff4a36, w: .1, len: 3, life: 1 }); smoke(_c.x, _c.y, _c.z, 0, .5, 0, 0x8a8480, .6, .7, .4); audio.sfx('laser', { vol: .5, pitch: .7 }); } } }
       } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = easy ? rand(3.5, 5) : e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1) * (easy ? 4 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: easy ? 1 : t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
     }
-  } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
+  } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.foe) Foes.stop(e); if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
   if (!t && e.escort && p.alive && G.mode === 'foot' && Math.abs(p.pos.y - b.p.y) < 3 && p.pos.distanceTo(e.pos) < 52) {
     const d = Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z);
     if (d > 4) {
@@ -352,7 +359,7 @@ function troopAI(e, dt) {
     }
   }
   b.v.y -= 22 * dt; moveBody(b, dt); if (b.p.y < e.home.y - 60) { e.hull = 0; e.alive = false; e.dead = 2; }
-  e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0, ...(e.duel && Hunter.pose(e)) }, dt); if (e.type === 'baton') batonPose(e);
+  e.pos.set(b.p.x, b.p.y + 1.1, b.p.z); e.group.position.copy(b.p); e.group.rotation.y = e.yaw; animatePerson(e.group, { speed: Math.hypot(b.v.x, b.v.z), aim, pitch, air: !b.ground, dead: 0, ...(e.duel && Hunter.pose(e)) }, dt); if (e.type === 'baton') batonPose(e); if (e.foe) Foes.pose(e);
 }
 // ------------------------------------------------------------ heat
 // Patrols hunt by sight. Break line of sight and they search where they last saw you, then give up.

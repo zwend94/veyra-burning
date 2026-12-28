@@ -111,6 +111,7 @@ const live=(id,source,district,test,prereq='ordinary station access')=>({id,sour
 const fixture=(id,source,district,test,prereq='disposable fixture; no live payout')=>({id,source,district,status:'fixture',prereq,test});
 const external=(id,source,district,prereq,test)=>({id,source,district,status:'external',prereq,test});
 export const HUB_COVERAGE=Object.freeze([
+  live('lift-nine-manifest','first-watch.js / zenith-ui.js','grand','first-watch.cjs','Halden fountain rubbing • visitor directory • Cinder settlement'),
   live('walk-and-interact','player.js / input.js / world.js','exchange','zenith.mjs'),
   live('npc-dialogue','crowd.js / missions.js','meridian','zenith-commercial.cjs'),
   live('desktop-touch-gamepad','input.js / sheet.js','grand','zenith-commercial.cjs, mobile-flight-layout.cjs'),

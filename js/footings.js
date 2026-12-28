@@ -240,7 +240,7 @@ export function updateFootings(cam, dt) {
   if (gang.length && !gang.some(e => e.alive && G.ents.includes(e))) { gang = []; rest = G.time + 240; }
   else if (gang.length && (d > 170 || !inHere(p) || G.api.busy() && !gang.some(e => e.alert))) { G.api.removeEnts(gang); gang = []; }
   if (!gang.length && inHere(p) && d < 75 && d > 26 && G.time > rest && !G.api.busy()) {
-    gang = G.api.spawnTroops(['thug', 'baton', 'thug'], 'pirate', [[-8, -6], [6, 4], [-14, 12]].map(([x, z]) => ({ x: at.x + x, y: place.y, z: at.z + z })), {});
+    gang = G.api.spawnTroops(['thug', 'baton', 'thug'], 'pirate', [[-8, -6], [6, 4], [-14, 12]].map(([x, z]) => ({ x: at.x + x, y: place.y, z: at.z + z })), { mix: true });
     G.api.radio('Dessa', 'You are on Ratchet ground. They do not ask twice.');
   }
 }
