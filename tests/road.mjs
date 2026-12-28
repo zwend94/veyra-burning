@@ -59,15 +59,18 @@ const hits=(envelopes,boxes=tagged)=>boxes.filter(({b})=>envelopes.some(e=>overl
 const envelope=roadEnvelope(plan,{above:4}),roadHits=hits(envelope),walkEnvelope=roadEnvelope(walk,{above:2.4}),walkHits=hits(walkEnvelope);
 assert.deepEqual([...cellIds.keys()],['-4,4','-3,4','-3,3','-2,3']);
 assert.ok(Math.abs(plan.length-685.607778881)<.001 && plan.maxGrade<.122);
-assert.deepEqual(roadHits.map(x=>x.id),['footings']);
-assert.deepEqual(walkHits.map(x=>x.id),['cross']);
+// Both openings are now built (js/drain-road.js): nothing in the world stands in the way any more,
+// and what is left of each wall is exactly the surveyed jambs and lintel.
+assert.deepEqual(roadHits.map(x=>x.id),[]);
+assert.deepEqual(walkHits.map(x=>x.id),[]);
 assert.deepEqual(hits([FOOTINGS_ROAD_TURNAROUND]),[]);
+const same=(b,k)=>['x0','x1','y0','y1','z0','z1'].every(q=>Math.abs(b[q]-k[q])<1e-6);
 const portals=FOOTINGS_ROAD_PORTALS.map(({place,wall,opening})=>{
-  const matching=tagged.filter(({id,b})=>id===place&&Object.keys(wall).every(k=>b[k]===wall[k]));
-  assert.equal(matching.length,1,'portal exactly identifies the existing wall');
-  return {source:matching[0],opening};
+  for(const piece of portalPieces(wall,opening))assert.equal(tagged.filter(({id,b})=>id===place&&same(b,piece)).length,1,'the built wall is the surveyed jamb or lintel in '+place);
+  assert.ok(!tagged.some(({id,b})=>id===place&&same(b,wall)),'the uncut wall is gone from '+place);
+  return {source:{b:wall},opening};
 });
-const cut=tagged.filter(x=>!portals.some(p=>p.source===x)).concat(portals.flatMap(({source,opening})=>portalPieces(source.b,opening).map(b=>({id:source.id,i:source.i,b}))));
+const cut=tagged;
 assert.deepEqual(hits(envelope,cut),[]);
 assert.deepEqual(hits(walkEnvelope,cut),[]);
 for(const {source,opening} of portals) {
