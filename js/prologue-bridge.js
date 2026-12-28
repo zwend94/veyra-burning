@@ -4,7 +4,7 @@ import { animatePerson, makePerson } from './people.js';
 import { makeVeyraBackdrop } from './space.js';
 import { makeKharuunBackdrop } from './kharuun.js';
 import { buildShip } from './ships.js';
-import { BATTLE_SCRIPT, BATTLE_CAM, mountOpeningBattle } from './prologue-orbital-battle.js';
+import { BATTLE_SCRIPT, mountOpeningBattle } from './prologue-orbital-battle.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
@@ -40,7 +40,9 @@ export const bridgeScript = phase => phase === 'briefing' ? both : phase === 'de
 // Camera rails are authored local metre-space frames, not gameplay transforms.
 // Each is a start/end camera pair and a framing target, independently paced by the reader.
 const CAM = {
-  ...BATTLE_CAM,
+  'battle-open':{space:true,kharuun:true,travel:5.4,fov:43,from:[178,67,-180],to:[128,45,-170],at:[0,2,0]},
+  'battle-cross':{space:true,kharuun:true,travel:4.4,fov:39,from:[-110,39,-126],to:[-66,28,-110],at:[0,0,4]},
+  'battle-break':{space:true,kharuun:true,travel:5.5,fov:44,from:[-148,58,-161],to:[-102,44,-177],at:[0,2,8]},
   reveal: { space: true, travel: 5.8, fov: 43, from: [280, 98, -222], to: [132, 54, -204], at: [-5, 5, 14], endAt: [-6, 6, -5] },
   wide: { travel: 4.5, fov: 47, from: [.75, 2.32, 5.2], to: [-.22, 2.06, 3.76], at: [-.15, 1.63, -1.8] },
   desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
@@ -297,7 +299,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
     get scene() { return scene(); },
     cue(page) {
       if (disposed || !CAM[page.shot]) return;
-      const battleShot = !!BATTLE_CAM[page.shot];
+      const battleShot = BATTLE_SCRIPT.some(q=>q.shot===page.shot);
       if(battleShot && !battle){battle=mountOpeningBattle(); outside.add(battle.group);}
       if(!battleShot && battle){battle.dispose();battle=null;}
       fleet.visible=!battleShot;

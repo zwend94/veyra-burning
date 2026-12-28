@@ -160,3 +160,33 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
   assert.equal(typeof veyraOperations.load, 'function');
 }
 console.log('ok   orbital scenery: clear of hulls and missions, solid, released with the orbit');
+
+// Copper Ledger native commercial furniture is on the actual tender floor,
+// away from every existing interior solid, merchant interaction and entry lane.
+{
+  const { COPPER_INTERIOR_PLACES } = await import('../js/khdressing.js');
+  const { buildCapital } = await import('../js/capitals.js');
+  const { KPOS } = await import('../js/khland.js');
+  const { orbitDressing } = await import('../js/orbit-dressing.js');
+  const x=KPOS.x-5300,y=KPOS.y+1000,z=KPOS.z+4300;
+  const hull=buildCapital('tender'), solids=hull.boxes;
+  const overlaps=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0&&a.z0<b.z1&&a.z1>b.z0;
+  for(const row of COPPER_INTERIOR_PLACES){
+    const entry=manifest.find(a=>a.id===row.id);
+    const [b]=placedBoxes(footprint(entry),[row.at[0]-x,row.y-y,row.at[1]-z],row.turn);
+    assert.equal(b.y0,hull.dock.floorY);
+    assert.ok(!solids.some(q=>overlaps(b,q)),row.id+' clips authored hull');
+    assert.ok(b.x0>4||b.x1< -4,row.id+' blocks central walk lane');
+    for(const [px,pz] of [[8,-59],[-5,-68],[-6,-59]])assert.ok(Math.hypot(row.at[0]-x-px,row.at[1]-z-pz)>3.5,row.id+' crowds prompt');
+  }
+  providers.clear();
+  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:library.get,manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
+  scene.load();assert.equal(await scene.placed.ready,0);
+  scene.update(.1,{x,y:y-49,z:z-63});assert.equal(await scene.placed.ready,4);
+  let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
+  assert.ok(draws<=12&&triangles<=2000);
+  const bytes=library.usage().bytes;assert.ok(bytes>0&&bytes<512*1024);
+  scene.update(.1,{x,y:y-49,z:z+500});assert.equal(scene.placed.mounted,0);assert.equal(library.usage().bytes,0);
+  scene.unload();assert.equal(providers.size,0);
+  console.log('Copper Ledger: four GLB fixtures, '+draws+' draws, '+triangles+' tris, '+bytes+' asset bytes; clear authored hull and prompts, bounded eviction.');
+}

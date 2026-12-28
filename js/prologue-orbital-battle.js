@@ -7,11 +7,6 @@ export const BATTLE_SCRIPT = Object.freeze([
   {shot:'battle-cross',who:'Mara Tesk · Relief channel',line:'Kindling is here. The patrol has closed the passage; the convoy won’t leave the people on the ground. Ivo, the names are going through.',action:'Follow the receipt'},
   {shot:'battle-break',who:'Ivo Serrat · Private transmission',line:'The passage opens. Malek returns to the Dominion formation. No one agrees what tomorrow will bring. Tonight, the civilians have a voice.',action:'Watch the relief approach'},
 ].map(Object.freeze));
-export const BATTLE_CAM = {
-  'battle-open':{space:true,kharuun:true,travel:5.4,fov:43,from:[178,67,-180],to:[128,45,-170],at:[0,2,0]},
-  'battle-cross':{space:true,kharuun:true,travel:4.4,fov:39,from:[-110,39,-126],to:[-66,28,-110],at:[0,0,4]},
-  'battle-break':{space:true,kharuun:true,travel:5.5,fov:44,from:[-148,58,-161],to:[-102,44,-177],at:[0,2,8]},
-};
 export function mountOpeningBattle() {
   const group=new THREE.Group();group.name='kharuun-opening-confrontation';
   const ships=[
