@@ -29,7 +29,7 @@
   },
   "witness-terminal": {
     "status": "Mounted",
-    "locations": "elyndra.js, kharuun-orbit-survey.js (source consumer; rendered verification outstanding)"
+    "locations": "elyndra.js, kharuun-orbit-survey.js, khdressing.js — Copper Ledger water-witness desk (actual hosted desktop/phone mounts verified #175)"
   },
   "valech-command": {
     "status": "Mounted",
@@ -197,7 +197,7 @@
   },
   "kharuun-stall": {
     "status": "Mounted",
-    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
+    "locations": "khdressing.js — Ashwater and Copper Ledger public store (Copper Ledger rendered desktop/phone #175)"
   },
   "kharuun-scrub": {
     "status": "Mounted",
@@ -237,11 +237,23 @@
   },
   "cargo-crate": {
     "status": "Mounted",
-    "locations": "khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding)"
+    "locations": "khdressing.js (including Copper Ledger), zenith-commercial.js (Copper Ledger hosted mounts verified #175)"
   },
   "pump-skid": {
     "status": "Mounted",
-    "locations": "elyndra.js, kharuun-orbit-survey.js, khdressing.js (source consumer; rendered verification outstanding)"
+    "locations": "elyndra.js, kharuun-orbit-survey.js, khdressing.js (including Copper Ledger) (Copper Ledger hosted mounts verified #175)"
+  },
+  "crooked-lantern": {
+    "status": "Mounted",
+    "locations": "Cinder Dock service recess, original native GLB (cinder-crew.js); privately owned stationary courier."
+  },
+  "sefna-arel": {
+    "status": "Mounted",
+    "locations": "Cinder Dock mechanic interaction, original native animated GLB (cinder-crew.js)."
+  },
+  "ilan-oss": {
+    "status": "Mounted",
+    "locations": "Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js)."
   },
   "external-kaykit-cargo-a": {
     "status": "Exhibit",
