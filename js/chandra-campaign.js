@@ -117,7 +117,11 @@ export function createChandraCampaign(hooks={}){
       if(f.liaison===site)opts.unshift({t:'Hand over the public reform copy',f:()=>{if(near(point(site))&&f.liaison===site){f.liaison=site==='lakecrest'?'orchard':'return';G.api.save();ui.toast('Delivery acknowledged.','good');}}});
     }
     if(site==='lakecrestMarket'){text='The passenger market maintains a public price board so visitors buy under the same terms as residents. The shore commission and the market account remain separate.';opts.unshift({t:'Browse provisions',f:()=>{if(near(point(site)))G.api.shop('chandra-lakecrest-market');}});}
-    if(site==='market')opts.unshift({t:'Browse wares',f:()=>{if(near(point(site)))G.api.shop('chandra-ceramics');}});
+    if(site==='market'){
+      text='Rill sets a ceramic sample beside the repair and medical stock. Household goods remain separate from requisitions; public terms apply to travelers as well as residents.';
+      if(f.step===9)text+=' '+(f.response==='publish'?'With the public record released, the Exchange posted its corrected lumen terms.':'The mediated terms are now recorded on the Exchange ledger.');
+      opts.unshift({t:'Browse wares',f:()=>{if(near(point(site)))G.api.shop('chandra-ceramics');}});
+    }
     if(site==='garden')opts.unshift({t:'Museum shop',f:()=>{if(near(point(site)))G.api.shop('chandra-garden-store');}});
     if(site==='university'&&f.step>=4){
       opts.unshift({t:f.adviser?'Release civic adviser':'Invite Neris as civic adviser',f:()=>{
