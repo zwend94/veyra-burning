@@ -85,6 +85,14 @@ for(const r of GREEN){
  placed.update(.1,{x:r.x,y:r.y,z:r.z});await placed.ready;const expected=GREEN_PLACES.filter(p=>Math.hypot(p.at[0]-r.x,p.at[1]-r.z)<p.range);
  assert.ok(placed.mounted>=expected.length,'green district actual lease count');for(const q of expected)assert.ok(shown().some(o=>o.name===q.id),'green actual model not mounted '+q.id);
 }
+placed.update(.1,{x:1940,y:12,z:606});await placed.ready;
+const garden=shown().filter(o=>o.position.z>=603);
+assert.equal(garden.length,5,'all five registered Highwater forecourt models mount together within existing bounded lease budget');
+assert.deepEqual(garden.map(o=>o.name).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
+const nearBoxes=(x,z)=>{const a=[];for(const f of providers)f(x,z,.32,a);return a;};
+assert.ok(nearBoxes(1940,603.52).length>0,'actual arcade columns collide');
+assert.equal(nearBoxes(1942,603.52).length,0,'open arcade path stays clear');
+assert.ok(nearBoxes(1940,616).length>0,'seating actual collision');
 placed.update(.1, { x: 2000, z: 2000 });
 assert.equal(placed.mounted, 0);
 assert.equal(library.usage().bytes, 0, 'moving out of range releases model leases');

@@ -28,6 +28,14 @@ export function buildGreen(){
  for(const r of GREEN_GRADES){ribbon(r,5.4,.13,c.travertine);ribbon(r,.17,.17,c.shade);}
  const roadMesh=new THREE.Mesh(road.litGeo(),roadMat);roadMesh.receiveShadow=true;roadMesh.name='Green districts connecting road';
  const waterMat=new THREE.MeshStandardMaterial({vertexColors:true,color:0xc9e8ed,roughness:.13,metalness:.25});owned.push(waterMat);
+ const civicMat=mats.lit.clone();civicMat.roughness=.70;civicMat.metalness=.06;civicMat.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMarble;varying vec3 vMN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMarble=position;vMN=objectNormal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMarble;varying vec3 vMN;').replace('#include <color_fragment>',`#include <color_fragment>
+   float v=sin(vMarble.y*2.4+vMarble.x*.72+sin(vMarble.z*.31)*2.0+sin(vMarble.x*.12)*1.6);
+   float veins=smoothstep(.83,.98,v);float grain=sin(vMarble.x*9.6+vMarble.z*3.1)*sin(vMarble.y*8.8-vMarble.z*2.);
+   float stone=smoothstep(.24,.55,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));
+   diffuseColor.rgb*=1.-stone*(.08*veins-.022*grain);
+   `);};civicMat.customProgramCacheKey=()=> 'green-highwater-civic-stone-v1';owned.push(civicMat);
  for(const r of GREEN){
   const g=new THREE.Group(),K=new Kit(),L=new Kit(),W=new Kit(),F=new Kit(),Y=r.y,R=mulberry(337+r.x),c={...palette,...styles[r.kind]};
   g.position.set(r.x,Y,r.z);
@@ -45,9 +53,7 @@ export function buildGreen(){
    boxes.push({x0:r.x+x-radius,x1:r.x+x+radius,y0:Y+y,y1:Y+y+h,z0:r.z+z-radius,z1:r.z+z+radius});
   };
   const arch=(x,z,radius,h,side=0)=>{
-   // A visible shaped masonry voussoir built as a subdivided arch, leaving
-   // the middle clear instead of spanning a full blocking collider.
-   const center=h-radius,a0=0,seg=12;
+   const center=h-radius,seg=12;
    for(let i=0;i<seg;i++){const t=(i+.5)*Math.PI/seg,u=Math.cos(t)*radius,v=center+Math.sin(t)*radius;
     if(side)K.box(x,v,z+u,1.0,Math.PI*radius/seg+.13,.65,i%3?c.limestone:c.shade,{rx:Math.PI/2-t,flat:true});
     else K.box(x+u,v,z,.65,Math.PI*radius/seg+.13,1.0,i%3?c.limestone:c.shade,{rz:t-Math.PI/2,flat:true});
@@ -69,17 +75,11 @@ export function buildGreen(){
    K.cyl(x,.14,z,rad-.3,rad-.3,.27,c.slate||c.shade,{seg:24,...flat});W.cyl(x,.56,z,rad-.35,rad-.35,.09,c.water,{seg:24,...flat});K.cyl(x,.95,z,.9,1.45,1.6,c.limestone,{seg:12,...flat});W.tor(x,1.83,z,.65,.09,c.water,{rx:Math.PI/2,seg:22,rs:4});W.cyl(x,1.85,z,.65,.09,1.75,c.water,{seg:12,...flat});
    boxes.push({x0:r.x+x-rad-.4,x1:r.x+x+rad+.4,y0:Y,y1:Y+1.2,z0:r.z+z-rad-.4,z1:r.z+z+rad+.4});
   };
-  // Central limestone apron and offset garden square preserve the road.
   b(0,0,46,33,.13,c.travertine,-.04,false);for(const x of [-10,10])K.box(x,.115,0,.17,.035,33,c.ochre,flat);
   for(const s of [-1,1])for(const z of [-6,7])lamp(s*15,z);
-  // Landing field fits the actual registered coordinates and keeps its
-  // spawn/facility approach clear in legacy ground travel.
   const [px,pz]=local(r.pad);
   K.cyl(px,.04,pz,11.2,11.7,.16,c.shade,{seg:24,...flat});K.tor(px,.17,pz,9.5,.14,c.ochre,{rx:Math.PI/2,seg:32,rs:5});L.tor(px,.19,pz,8.7,.08,c.light,{rx:Math.PI/2,seg:24,rs:4});
   for(const s of [-1,1]){column(px,pz+s*13,3.2,.35);L.sph(px,3.36,pz+s*13,.75,.7,.75,c.light,em);}
-  // The two civic/market halls are original local designs: pale travertine
-  // and ribbed patina roof, with actual front doors, external colonnade and
-  // separate physical furniture. Both retain visible and traversable aisles.
   const d=r.kind==='civic'?24:20,w=r.kind==='civic'?34:29,cz=-22,h=r.kind==='civic'?11:8.5;
   b(0,cz,w,d,.10,c.limestone,.01,false);b(0,cz-d/2,w,.8,h,c.shade);
   for(const side of [-1,1]){
@@ -103,7 +103,6 @@ export function buildGreen(){
    }
    for(const x of [5,10,15])if(x<w/2){column(side*x,cz+d/2+2,7,.65);arch(side*(x-2.5),cz+d/2+2,2.5,6);}
    K.taper(side*(w*.24),h+.38,cz,w*.52,.9,d+2,.92,.95,c.ochre,flat);
-   // Individually carved civic bay relief or small cooperative tilework.
    for(let j=0;j<5;j++){
     const zz=cz-d*.38+j*d*.19;
     K.box(side*(w/2-.03),h*.55,zz,.15,2.8,2.4,c.shade,flat);
@@ -115,22 +114,42 @@ export function buildGreen(){
   if(r.kind==='civic'){
    for(const side of [-1,1])for(let row=0;row<2;row++){
     const x=side*7,z=cz-7+row*12;
-    // benches stay on the lateral footprint, preserving central hearing aisle
     b(x,z,5.5,1.0,.53,c.wood);K.box(x,.67,z,5.4,.22,.96,c.patina,flat);
    }
-   // A narrow relief frieze of abstract watershed contours, no copied emblem.
    for(let j=0;j<7;j++)K.box(-8+j*2.7,5.8+Math.sin(j*.84)*.5,cz-d/2+.47,2.2,.35,.15,c.ochre,flat);
   }else{
    for(let j=0;j<4;j++){const x=-7.8+j*5.2;K.box(x,4.5,cz-d/2+.45,3.3,1.9,.12,c.patina,flat);for(let t=0;t<3;t++)K.box(x,4.07+t*.48,cz-d/2+.58,2.8,.13,.07,c.ochre,flat);}
   }
   K.cyl(0,h+.65,cz,w*.31,w*.39,1.8,c.limestone,{seg:18,...flat});
-  K.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
+  if(r.kind==='civic'){
+   const dom=new THREE.SphereGeometry(1,28,9,0,Math.PI*2,0,Math.PI/2);
+   K.add(dom,c.roof,0,h+1.65,cz,w*.285,w*.265,w*.285,flat);dom.dispose();
+   for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    for(let k=0;k<6;k++){const phi=(k+.5)*Math.PI/12,rr=w*.287*Math.sin(phi),yy=h+1.65+w*.267*Math.cos(phi),x=Math.cos(a)*rr,z=cz+Math.sin(a)*rr;
+     K.box(x,yy,z,.24,w*.267*Math.PI/12+.11,.25,c.ochre,{ry:-a,rz:phi-Math.PI/2,flat:true});}
+    const x=Math.cos(a)*w*.285,z=cz+Math.sin(a)*w*.285;
+    K.box(x,h+1.23,z,.90,1.45,.2,c.glass,{ry:Math.PI/2-a,flat:true});
+   }
+   for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+     const x=side*(5.0+j*4.2),z=cz+d/2+.63;
+     K.box(x,6.8,z,3.8,3.5,.36,c.shade,flat);K.box(x,6.9,z+.26,3.3,2.9,.18,c.glass,flat);
+     for(const yy of [5.65,7.0,8.15])K.box(x,yy,z+.41,3.34,.16,.27,c.limestone,flat);
+     K.box(x,6.9,z+.39,.18,2.9,.24,c.patina,flat);K.box(x,8.66,z+.36,3.92,.24,.42,c.limestone,flat);
+    }
+    for(const zz of [-9,-4])arch(side*6.5,zz,3.4,8.7);
+   }
+   for(const yy of [9.6,10.3])K.box(0,yy,cz+d/2+.9,w+.4,.22,1.8,c.limestone,flat);
+   K.box(0,10.76,cz+d/2+.83,w+.7,.62,.9,c.ochre,flat);
+   for(let j=0;j<6;j++)for(let i=0;i<6;i++)K.box(-12.5+i*5,.165,-3+j*4,4.85,.05,3.85,(i+j)%2?c.travertine:c.limestone,flat);
+   for(let j=0;j<12;j++){const a=(j+.5)*Math.PI/6;K.box(Math.cos(a)*5,.215,4+Math.sin(a)*5,.28,.035,2.5,c.patina,{ry:-a,flat:true});}
+   for(const yy of [3.4,5.1,7.2])K.tor(0,yy,cz,w*.39,.11,c.patina,{rx:Math.PI/2,seg:24,rs:4,flat:true});
+  }else K.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
   K.tor(0,h+4.1,cz,w*.245,.21,c.patina,{rx:Math.PI/2,seg:28,rs:5});
   K.cyl(0,h+7,cz,.25,.58,1.7,c.ochre,{seg:10,...flat});
   L.sph(0,h+7.9,cz,.55,.55,.55,c.light,em);
   for(let i=0;i<7;i++){const x=-w*.4+i*w*.8/6;K.box(x,h-.8,cz+d/2+.27,.7,1.75,.12,c.glass,flat);}
-  // Furnished merchant arcade and residence: independent open doors, not
-  // blocks. Market faces west, house faces north across the garden.
   const [mx,mz]=local(r.market);b(mx,mz+4,15,.8,4.8,c.shade);
   for(const s of [-1,1]){column(mx+s*6,mz-4,4.9,.52);b(mx+s*4,mz+1,3.8,2,1,c.wood);K.box(mx+s*4,1.12,mz+1,3.6,.18,1.8,c.patina,flat);arch(mx+s*3,mz-4,3,4.75);}
   K.box(mx,5.1,mz,16,.45,10,c.roof,flat);K.box(mx,5.52,mz-3,15,.31,.44,c.limestone,flat);
@@ -155,28 +174,27 @@ export function buildGreen(){
   b(hx+3.9,hz+3,2.1,3.3,.58,c.wood);K.box(hx+3.9,.73,hz+3,2.1,.3,3,c.limestone,flat);b(hx-3.5,hz+4,1.7,2.2,1.3,c.wood);
   const [rx,rz]=local(r.record);b(rx,rz-3,4.2,1.7,1.1,c.wood);L.box(rx,1.19,rz-3,3.8,.11,1.5,c.light,em);
   const [sx,sz]=local(r.secret);b(sx,sz-3,3.8,1.4,1.0,c.shade);K.box(sx,1.11,sz-3,3.7,.18,1.35,c.ochre,flat);
-  // Two lush ornamental gardens located along the civic/passage margins;
-  // pools are actual solid low walls rather than deep fake water holes.
   for(const [x,z] of [[-35,-22],[38,8]]){pool(x,z,r.kind==='civic'?5.4:4.2);
    for(let i=0;i<6;i++){const a=i*Math.PI/3,xx=x+Math.cos(a)*10.4,zz=z+Math.sin(a)*10.4;if(Math.hypot(xx-rx,zz-rz)<6||greenRoadGrade(r.x+xx,r.z+zz).distance<7)continue;tree(xx,zz,5+R()*4);}
   }
   for(const x of [-44,-27,29,43])for(const z of [-41,38])if(Math.hypot(x-sx,z-sz)>7&&greenRoadGrade(r.x+x,r.z+z).distance>8)tree(x,z,6+R()*3.5);
   if(r.kind==='civic'){
-    // Native high terrace's landscaped civic cascade. Stone catch basins
-    // retain actual collision and water faces, no fake walk-through falls.
+    for(let j=0;j<5;j++)for(let i=0;i<9;i++)K.box(-26+i*5,.12,33+j*5,4.85,.05,4.85,(i+j)%2?c.travertine:c.limestone,flat);
+    for(const side of [-1,1])K.box(side*23,.17,43,.22,.08,25,c.ochre,flat);
     const x=38,z=35;b(x,z,15,10,1.0,c.shade);b(x,z-4,15,2,4.2,c.travertine);
     b(x,z-4,13,5,3.2,c.limestone);
     W.box(x,3.29,z-5.5,12,.08,3.5,c.water,flat);W.box(x,2.2,z-1.4,10,2.2,.14,c.water,flat);
     W.box(x,.95,z+2,12,.1,5.6,c.water,flat);
     for(const side of [-1,1]){b(x+side*7.3,z,1.0,10,1.45,c.shade);column(x+side*7.25,z-4,6,.55);}
     K.box(x,4.7,z-4,15,.40,1.4,c.ochre,flat);
+    for(const side of [-1,1]){
+     for(let k=0;k<4;k++){K.box(x+side*5.3,1.4+k*.7,z-3.0,.75,.42,.25,c.patina,flat);K.box(x+side*6.3,1.4+k*.7,z-2.8,.72,.35,.18,c.ochre,flat);}
+     W.box(x+side*4.8,2.24,z-1.36,.29,2.25,.19,c.water,flat);
+    }
+    for(let j=0;j<5;j++){const xx=x-6+j*3.0;K.box(xx,.89,z+5.0,2.7,.25,.25,c.ochre,flat);}
     for(let i=0;i<5;i++)W.box(x-4+i*2,1.55,z-1.28,.12,1.35,.13,c.light,flat);
   }
-  // Low colonnaded walk connects the orchard and garden without crossing
-  // either pad or circulation. Front lane remains visibly open.
   for(const x of [-28,26]){for(const z of [-7,-13,-19])column(x,z,5.2,.5);K.box(x,5.5,-13,4,.4,21,c.limestone,flat);for(const z of [-10,-16])K.box(x,5.8,z,3.5,.2,4,c.roof,flat);}
-  // The player's later local decision visibly changes this public alcove.
-  // One shared collision envelope supports both alternative fittings exactly.
   const ax=r.kind==='exchange'?32:-36,az=r.kind==='exchange'?29:33,base=height(r.x+ax,r.z+az)-Y;
   b(ax,az,7.5,4.1,.24,c.travertine,base,false);
   boxes.push({x0:r.x+ax-3.6,x1:r.x+ax+3.6,y0:Y+base,y1:Y+base+1.25,z0:r.z+az-1.1,z1:r.z+az+1.1});
@@ -194,12 +212,10 @@ export function buildGreen(){
    }
    const variant=new THREE.Mesh(indexStaticBatch(Kit.merge(kit.l,true)),mats.lit);variant.name=r.id+(state?' working allocation':' public seating');g.add(variant);variants.push(variant);
   }
-  const fixed=new THREE.Mesh(indexStaticBatch(Kit.merge(K.l,true)),mats.lit);fixed.receiveShadow=true;
+  const fixed=new THREE.Mesh(indexStaticBatch(Kit.merge(K.l,true)),r.kind==='civic'?civicMat:mats.lit);fixed.receiveShadow=true;
   const glow=new THREE.Mesh(indexStaticBatch(Kit.merge(L.g,false,false)),mats.glow),water=new THREE.Mesh(indexStaticBatch(Kit.merge(W.l,true)),waterMat);water.receiveShadow=true;
   const label=sign(r.name.toUpperCase(),8,'#e9e1c1',{ratio:5,bg:r.kind==='exchange'?'#7f592f':'#3c746b'});label.position.set(0,h-.6,cz+d/2+.7);label.rotation.y=0;
   const marketLabel=sign(r.kind==='exchange'?'COOPERATIVE PROVISIONS':'COURT WORKSHOP',5.2,'#e9e1c1',{ratio:6,bg:r.kind==='exchange'?'#7f592f':'#3c746b'});marketLabel.position.set(mx,4.63,mz-5.45);marketLabel.rotation.y=Math.PI;
-  // Far landmark geometry is tiny but visible from approach, not a district
-  // that disappears when the player's ship starts to descend.
   F.box(0,h*.50,cz,w,h,d,c.limestone,flat);F.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
   for(const [x,z] of [[mx,mz],[hx,hz]]){F.box(x,2.8,z,14,5.5,12,c.travertine,flat);F.sph(x,5,z,12,3.5,12,c.roof,flat);}
   for(const [x,z] of [[-35,-22],[38,8]])F.cyl(x,.6,z,5,5,1.2,c.patina,{seg:12,...flat});
