@@ -1,6 +1,6 @@
 import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
-import {THREE,G,V3,Kit,rng,smooth} from './core.js';
+import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
 import {height,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
@@ -11,7 +11,7 @@ export function buildChandraScene(){
     K.box(x,y+h/2,z,w,h,d,c,o);if(collide)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});
   };
   // Shared deterministic terrain height; one indexed mesh, no per-hill draw.
-  const n=136, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
+  const n=128, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=height(x,z);pos.setY(i,h);
     colour.set(roadDist(x,z)<12?0x776a83:h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
@@ -52,7 +52,53 @@ export function buildChandraScene(){
     for(const s of [-1,1]){block(x+s*(4+wing/2),0,front,wing,h*.78,1.1,C.ivory);
       for(let i=0;i<3;i++)block(x+s*(7+i*5),0,front+1.6,.85,h*.87,.85,C.ivory);
       K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
-    block(x,h-.8,z,w+.9,.8,d+1.8,C.bronze);
+    if(kind==='market'){
+      // An original tall open ceramic market, with a complete layered
+      // mineral vault and projecting glazed canopy instead of a flat lid.
+      for(let j=0;j<10;j++){
+       const a=(j+.5)*Math.PI/10,xx=x+Math.cos(a)*15.1,yy=h-1.1+Math.sin(a)*5.1;
+       K.box(xx,yy,z,4.6,.55,d+2.1,j%3?C.ivory:C.stone,{rz:Math.atan2(-5.1*Math.cos(a),15.1*Math.sin(a)),...flat});
+      }
+      for(const dz of [-13,-4,5,14])for(let j=0;j<10;j++){
+       const a=(j+.5)*Math.PI/10,xx=x+Math.cos(a)*15.5,yy=h-.85+Math.sin(a)*5.25;
+       K.box(xx,yy,z+dz,4.7,.19,.55,C.bronze,{rz:Math.atan2(-5.25*Math.cos(a),15.5*Math.sin(a)),...flat});
+      }
+      // Deep exterior layered glazing and pilasters on the two wings;
+      // the original public merchant approach remains a full eight metres.
+      for(const side of [-1,1])for(let j=0;j<3;j++){
+       const xx=x+side*(6.2+j*3.7);
+       K.box(xx,7.7,front+.72,3.25,4.6,.35,C.stone,flat);
+       K.box(xx,7.7,front+.94,2.8,4.12,.18,C.glass,flat);
+       for(const q of [-1,1])K.box(xx+q*.76,7.7,front+1.06,.13,4.1,.15,C.bronze,flat);
+       for(const yy of [6.1,7.7,9.3])K.box(xx,yy,front+1.10,2.8,.12,.21,C.ivory,flat);
+       K.box(xx,9.92,front+.90,3.35,.23,.45,C.ivory,flat);
+      }
+      // Layered public plaza promenades in front. Insets are geometry
+      // flush with the terrain, and all GLB supports retain native boxes.
+      for(let i=0;i<8;i++)K.box(x-14+i*4,.17,front+6,3.8,.07,10,i%2?C.stone:C.ivory,flat);
+      K.box(x,.25,front+11,29,.10,.32,C.bronze,flat);
+      for(const sx of [-1,1]){
+       const xx=x+sx*10;
+       for(const dx of [-3.6,0,3.6]){boxes.push({x0:xx+dx-.35,x1:xx+dx+.35,y0:0,y1:3.8,z0:front+3.82,z1:front+4.58});K.box(xx+dx,1.9,front+4.2,.47,3.8,.50,C.ivory,flat);}
+       K.box(xx,4.1,front+5.55,7.75,.25,3.6,C.ivory,flat);
+       K.box(xx,4.43,front+6.42,7.7,.11,1.65,C.teal,flat);
+      }
+      // Two interior reading/seating tables retain their real collision
+      // and a matching native fallback if the registered GLB is refused.
+      for(const sx of [-1,1]){
+       const xx=x+sx*6.8;boxes.push({x0:xx-1.192,x1:xx+1.112,y0:0,y1:1,z0:z+8-.75,z1:z+8+1.17});
+       K.cyl(xx,.40,z+8,.15,.23,.8,C.bronze,{seg:6,...flat});
+       K.box(xx,.84,z+8,1.9,.12,1.22,C.ivory,flat);
+      }
+    // Native back-wall and three stalls share the approved market
+      // arcade's physical footprint, with visibly recessed counters.
+      block(x,0,z-13.1,12,3.4,.35,C.stone);
+      for(const dx of [-5.8,-2,2,5.8])block(x+dx,0,z-9.9,.3,3.2,.3,C.bronze);
+      for(const dx of [-3.9,0,3.9]){
+       boxes.push({x0:x+dx-1.4,x1:x+dx+1.4,y0:0,y1:1.1,z0:z-11.2+.075,z1:z-11.2+.925});
+       K.box(x+dx,.48,z-11.2+.5,2.62,.92,.69,C.bronze,flat);K.box(x+dx,1.02,z-10.7,2.85,.08,.90,C.ivory,flat);
+      }
+    }else block(x,h-.8,z,w+.9,.8,d+1.8,C.bronze);
     K.box(x,h-.95,front+.8,w+.9,.35,.65,C.ivory,flat);
     K.box(x,3.1,front+.63,w-1,.16,.12,C.bronze,flat);
     K.box(x,h*.78,front+.64,w-1,.25,.15,C.bronze,flat);
@@ -241,7 +287,17 @@ export function buildChandraScene(){
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   crown.dispose();
   wildArchitecture(K,boxes,r);
-  group.add(K.build({compact:true,cast:false,receive:true,staticBuffers:true}));
+  const civicMat=mats.lit.clone();civicMat.roughness=.80;civicMat.metalness=.09;
+  civicMat.onBeforeCompile=s=>{
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStone;varying vec3 vSurf;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStone=position;vSurf=objectNormal;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vStone;varying vec3 vSurf;').replace('#include <color_fragment>',`#include <color_fragment>
+    float bank=sin(vStone.y*2.7+sin(vStone.x*.25)*2.+sin(vStone.z*.21)*1.8);
+    float grit=sin(vStone.x*8.8+vStone.y*3.2)*sin(vStone.z*8.2-vStone.y*2.7);
+    float bright=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
+    float face=1.-smoothstep(.45,.95,abs(normalize(vSurf).y));
+    diffuseColor.rgb*=1.+(bank*.055+grit*.036)*smoothstep(.19,.55,bright)*face;`);
+  };civicMat.customProgramCacheKey=()=> 'chandra-ceramic-mineral-1';privateMats.push(civicMat);
+  group.add(K.build({compact:true,cast:false,receive:true,staticBuffers:true,mat:civicMat}));
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xbca9b8),hi=new THREE.Color(0x403159);
   for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
   sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);

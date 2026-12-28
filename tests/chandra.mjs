@@ -117,6 +117,12 @@ const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
 body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
 walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
+p.campaign.update(.02,V3(52,0,45));const marketGroup=roots[ZONE].children.find(g=>g.name==='placed models');assert.ok(marketGroup);
+for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTimeout(r,15));
+assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
+assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
+assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
+p.campaign.update(.02,V3(0,0,118));assert.equal(marketGroup.children.length,0,'market lease groups release after leaving district');
 body.p.set(-142,0,12);walk(-142,-24);assert.ok(p.chart().places.some(q=>q.id==='chandra-public-forum'));body.p.set(52,0,45);walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
 for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
