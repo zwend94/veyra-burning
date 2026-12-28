@@ -8,6 +8,7 @@
 import { UI_THEME as T, uiAlpha as alpha } from './ui-theme.js';
 import { clamp } from './core.js';
 import * as M from './mapdata.js';
+import { matchesDestination, normalizeSearch } from './destination-search.js';
 
 const KMAX = { city: 6, kharuun: 5, space: .9 }, NEAR = { city: 300, kharuun: 650, space: 7000 };
 const COL = { bg: { city: T.background, space: T.background, kharuun: T.surface }, deck: alpha(T.muted, .26), deckHi: alpha(T.text, .36), edge: alpha(T.text, .55),
@@ -56,6 +57,17 @@ export function mapScreen(o, kit) {
   button(zbar, 'Fit all', 'btn small', fitAll);
   const panel = $('div', 'panel-list', stage);
   const handle = button(panel, '', 'btn grip', () => { sheet = sheet === 'open' ? 'shut' : sheet === 'peek' ? 'open' : 'peek'; layout(); });
+  const find = $('div','destination-find',panel);
+  const search = $('input','destination-search',find);
+  Object.assign(search,{type:'search',maxLength:96,placeholder:'Find destination',autocomplete:'off'});
+  search.setAttribute('aria-label','Find destination in current filters');
+  const resetSearch=button(find,'Clear','btn small',()=>{search.value='';query='';apply();search.focus();});
+  resetSearch.setAttribute('aria-label','Clear destination search');
+  resetSearch.hidden=true;
+  const empty=$('p','destination-empty',panel,'No matching destinations in current filters.');
+  empty.setAttribute('role','status');empty.hidden=true;
+  let query='';
+  search.addEventListener('input',()=>{query=normalizeSearch(search.value);apply();});
   const card = $('div', 'pick', panel); card.hidden = true;
   const list = $('ul', 'places', panel);
   let sheet = 'peek';
@@ -82,7 +94,7 @@ export function mapScreen(o, kit) {
   }
   list.addEventListener('pointerleave', () => { hover = null; draw(); });
 
-  const shownPlace = p => p.kind === 'shop' ? fl.shops && (type === 'All' || p.group === type) : p.kind === 'enemy' ? fl.enemies : fl.places;
+  const shownPlace = p => matchesDestination(p,query) && (p.kind === 'shop' ? fl.shops && (type === 'All' || p.group === type) : p.kind === 'enemy' ? fl.enemies : fl.places);
   const shownMarker = m => m.active || fl.objectives;
   let sel = null, hover = null, pts = [], legs = [];
   const onLayer = q => layer === 'all' || !multi || (q.layer || M.layerOf(zone, q.y ?? 0)) === layer;
@@ -117,7 +129,7 @@ export function mapScreen(o, kit) {
     for (const id in lbtn) lbtn[id].setAttribute('aria-pressed', id === layer);
     if (fl.shops) list.prepend(...[...rows].filter(([p]) => p.kind === 'shop').map(([, li]) => li)); else for (const [p, li] of rows) if (p.kind === 'shop') list.append(li);
     tbox.hidden = !fl.shops || groups.length < 2; for (const g of groups) tbtn[g].setAttribute('aria-pressed', g === type);
-    const n = [...rows.keys()].filter(shownPlace).length; handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${n})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
+    const n = [...rows.keys()].filter(shownPlace).length; resetSearch.hidden=!query; empty.hidden=!query||n!==0; handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${n})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     draw();
   }
 

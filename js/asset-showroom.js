@@ -8,7 +8,7 @@ const assetRoot=new URL('../',import.meta.url);
 const keys=new Set();
 let renderer,camera,world,active,frame=0,generation=0,pose,heldPointer=null,before=settings.get('mode')==='before',dead=false;
 let name=Object.hasOwn(SETS,settings.get('scene'))?settings.get('scene'):'bridge';
-const metrics={frames:0,draws:0,triangles:0,geometry:0,textures:0,fallbacks:0,x:0,z:0};
+const metrics={frames:0,draws:0,triangles:0,geometry:0,textures:0,fallbacks:0,x:0,z:0,scene:null,mode:null};
 const disposers=[];
 const motion={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 const modeButton=document.querySelector('#compare');
@@ -183,7 +183,7 @@ function start(){
       for(const mixer of active)mixer.update(dt);
       renderer.render(world,camera);
       Object.assign(metrics,{frames:metrics.frames+1,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-        geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,x:pose[0],z:pose[1]});
+        geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,x:pose[0],z:pose[1],scene:document.body.dataset.scene,mode:document.body.dataset.mode});
     }
     frame=requestAnimationFrame(tick);
   };
