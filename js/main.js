@@ -15,7 +15,7 @@ import { createCapitalFacility } from './capital-facility.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
-import { initCrowd, linkNodes, populate, addNamed, updateCrowd, lineFor, active } from './crowd.js';
+import { initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
 import { P, initPlayer, updatePlayer, camera, interaction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
@@ -903,7 +903,7 @@ const sunC = new THREE.Color();
 function draw() { renderer.info.reset();
   if (campaignFilm.active) {
     const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);
-    if (shot) { renderer.render(scene,shot); return; }
+    if (shot) { prepareHaldenShadows(); renderer.render(scene,shot); return; }
   }
   if (preludeFilm) {
     if(!preludeFilm.shot){renderer.clear();return;}
@@ -916,6 +916,7 @@ function draw() { renderer.info.reset();
   }
   if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
+  prepareHaldenShadows();
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
   requestAnimationFrame(frame);

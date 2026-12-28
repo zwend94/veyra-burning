@@ -2,6 +2,7 @@
 // Keep every original color mesh, material, transform and animation. The proxy
 // reuses one bounded buffer of the original currently posed shadow triangles.
 import { THREE } from './core.js';
+import { retireGpuResource } from './gpu.js';
 
 const batches = new WeakMap(), inverse = new THREE.Matrix4(), matrix = new THREE.Matrix4(), pt = new THREE.Vector3();
 const material = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false, side:THREE.FrontSide});
@@ -9,7 +10,7 @@ const material = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false
 export function clearRigShadow(rig) {
   const b = batches.get(rig);
   if (!b) return;
-  b.proxy.removeFromParent(); b.proxy.geometry.dispose();
+  b.proxy.removeFromParent(); retireGpuResource(b.proxy.geometry);
   for (const mesh of b.sources) mesh.castShadow = true;
   batches.delete(rig);
 }

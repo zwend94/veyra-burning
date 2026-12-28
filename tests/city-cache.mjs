@@ -137,8 +137,14 @@ for(let i=0;i<5;i++){
   assert.deepEqual(proxy.geometry.attributes.position.array.slice(0,expected.length),expected);
   assert.ok(originals.every((m,k)=>m.geometry===colors[k]&&!m.castShadow));
 }
+const { sweepGpu }=await import('../js/gpu.js');
+const shadowScene=new THREE.Scene(), shadowCam=new THREE.PerspectiveCamera();
+shadowScene.add(named);shadowCam.position.copy(named.position);shadowScene.updateMatrixWorld(true);shadowCam.updateMatrixWorld(true);
+sweepGpu(shadowScene,shadowCam,.3);
 let disposed=0;proxy.geometry.addEventListener('dispose',()=>disposed++);
 clearRigShadow(named);assert.equal(disposed,1);assert.equal(proxy.parent,null);
+sweepGpu(shadowScene,shadowCam,.3);sweepGpu(shadowScene,shadowCam,.3);sweepGpu(shadowScene,shadowCam,.3);
+assert.equal(disposed,1,'retired private shadow geometry forgotten by global GPU sweep');
 assert.ok(originals.every(m=>m.castShadow),'original casts restored upon release');
 syncRigShadow(named);clearRigShadow(named);
 

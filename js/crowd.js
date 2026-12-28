@@ -179,8 +179,16 @@ export function updateCrowd(p, dt) {
     // submissions. Only nearby Halden actors use it, with hysteresis for
     // the bounded allocation. Color geometry, animation and visibility stay.
     q.haldenShadowBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenShadowBatch?125:100);
-    if (q.zone==='city'&&(q.pos.y < -250||q.haldenShadowBatch)) syncRigShadow(q.group);
-    else clearRigShadow(q.group);
+    if (q.zone==='city'&&q.pos.y < -250) syncRigShadow(q.group);
+    else if(!q.haldenShadowBatch) clearRigShadow(q.group);
+  }
+}
+// Current pose is needed once per actually rendered scene, not per catch-up
+// simulation tick. Keep the exact existing idle/dialogue animation state.
+export function prepareHaldenShadows() {
+  for(const id in G.npcs) {
+    const q=G.npcs[id];
+    if(q.haldenShadowBatch&&q.group.visible&&q.zone===G.zone)syncRigShadow(q.group);
   }
 }
 // someone else walks in from out of sight
