@@ -2,30 +2,32 @@
 
 **Agent:** Grok Build  
 **Time:** 2026-12-28  
-**Assignment:** Resolve #187 integration, port outstanding memory improvements, eliminate memory acceptance failures.
+**Branch:** `feature/perf-187-memory-reconcile`
 
-## Branch / SHA
-- Branch: `feature/perf-187-memory-reconcile` (from `origin/main` @ `2d43b3be37adf5728ada5187991dcf3d72098dc8`)
-- Pushed via GitHub connector after local auth was unavailable.
+## Remote state (CRITICAL)
+- Branch exists on origin from main `2d43b3b`.
+- **Pushed OK:** `js/rig-shadow.js` (indexed compaction + retireGpuResource) @ commit `0fd40e5`
+- **Pushed OK:** this handoff
+- **BROKEN PLACEHOLDER (must fix before any review):**
+  - `js/capitals.js` currently literal `PLACEHOLDER`
+  - `tests/city-cache.mjs` currently literal `PLACEHOLDER2`
+- Correct full file contents are saved in project artifacts for restore:
+  - `artifacts/capitals-PERF187.js` (main + UNIQUE_STATIC_HULLS packing)
+  - `artifacts/city-cache-PERF187.mjs` (indexed-shadow asserts)
+  - `artifacts/rig-shadow-PERF187.js` (matches remote)
 
-## Completed source changes
-1. `js/capitals.js` — `indexStaticBatch` for unique NPC hulls `dreadnought`, `carrier`, `wreck`; preserve repeated-class `shareHullArrays`.
-2. `js/rig-shadow.js` — full port from #187: bit-equal vertex compaction, indexed dynamic proxy, `retireGpuResource` on clear.
-3. `tests/city-cache.mjs` — indexed-shadow expansion equality, compact storage assertion, GPU-sweep forgetfulness after retire.
-4. `docs/handoffs/GROK_BUILD_HANDOFF.md` — this file.
+## Intended source changes (local verified)
+1. `js/capitals.js` — `indexStaticBatch` for unique NPC hulls dreadnought/carrier/wreck
+2. `js/rig-shadow.js` — bit-equal vertex compaction, indexed proxy, retireGpuResource
+3. `tests/city-cache.mjs` — indexed shadow order/size + GPU-sweep forgetfulness asserts
 
-## Tests
-- PASSED (local): `node tests/fleet-detail.mjs`
-- PASSED (local): `node --max-old-space-size=768 tests/city-cache.mjs` (prior session)
-- NOT RUN this session: browser heap acceptance (mobile ≤260 MB, desktop ≤245 MB ordinary/fixed-camera)
+## Tests (local)
+- PASSED: `node tests/fleet-detail.mjs`
+- PASSED: `node --max-old-space-size=768 tests/city-cache.mjs` (prior session)
+- Browser heap acceptance NOT run
 
-## Next
-1. Confirm remote branch SHA and open/update PR vs current main (replace stale #187 head).
-2. Run browser memory acceptance against exact pushed SHA.
-3. If over budget: measure inactive orbital capital retention on surface routes; implement deferred dispose only with measured savings.
-4. Do not merge until memory gates pass; do not raise thresholds or force GC.
-
-## Not ported from stale #187
-- Stale QA_REPORT / suite / ci-plan deltas
-- prepareHaldenShadows main-loop wiring (main already syncs deep-city rig shadows)
-- Old city-cache district reservation assertions (would regress Connected Worlds)
+## Immediate next action for any agent with large-file push capacity
+1. Restore `js/capitals.js` from `artifacts/capitals-PERF187.js` (or local build)
+2. Restore `tests/city-cache.mjs` from `artifacts/city-cache-PERF187.mjs`
+3. Open PR vs main; run browser memory gates against exact SHA
+4. Do not merge until mobile≤260 and desktop≤245 ordinary/fixed-camera pass
