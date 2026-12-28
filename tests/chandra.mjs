@@ -125,7 +125,7 @@ for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,
 body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
 body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
 // Native western approach sampled by the same physical collision provider.
- body.p.set(-330,height(-330,160),160);for(const q of WILD_ROAD.slice(1))walk(...q);
+ body.p.set(-336,height(-336,255),255);for(const q of [[-336,245],[-319,245],[-310,223],[-310,205],[-309,171],[-320,160],[-330,160]])walk(...q);for(const q of WILD_ROAD.slice(1))walk(...q);
  walk(-445,-265);walk(-445,-248);walk(-440,-231);walk(-421,-190);walk(-415,-166);walk(-432,-174);walk(-415,-166);walk(-410,-158);walk(-410,-142);
  body.p.set(-410,height(-410,-145),-145);for(const q of WILD_SPURS[0].slice(1)){walk(...q);}walk(...WILD_SITES.lodge);
  p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
