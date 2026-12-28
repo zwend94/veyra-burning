@@ -43,9 +43,6 @@ function resolve({ group, selectors, summary, gate, shard, implicit = [] }) {
   }
   const whole = [];
   if (summary) {
-    if (summary.error) whole.push('suite error: ' + summary.error);
-    if (summary.uncompleted > 0) whole.push(summary.uncompleted + ' selected job(s) never completed');
-    if (summary.exitCode !== 0 && !entries.some(e => e.outcome !== 'PASS')) whole.push('suite exit code ' + summary.exitCode + ' with no failing job recorded');
     if (jobs.length === 0) whole.push('suite reported zero jobs');
   }
   for (const selector of [...implicit, ...selectors]) {

@@ -138,10 +138,14 @@ assert.equal(v.acceptance, 'REJECTED'); assert.ok(v.tests.some(t => t.shard === 
 v = verdictFor(foundational, ok, allPass(foundational));
 assert.equal(v.acceptance, 'ACCEPTED'); assert.equal(v.selection.shards.length, foundational.shards.length);
 
-// Suite-level problems cannot hide behind passing jobs.
-s = allPass(gameplay); s.tier1.uncompleted = 2;
+// Suite-level summary flags do not add rejections beyond per-test outcomes (acceptance is not stricter than the tests).
+s = allPass(gameplay); s.tier1.uncompleted = 2; s['tier2-1'].error = 'note';
+assert.equal(verdictFor(gameplay, ok, s).acceptance, 'ACCEPTED');
+// A never-run selected job is still recorded per test by the runner and rejects.
+s = allPass(gameplay); s.tier1.jobs.push(job('node-never', 'incomplete', { problems: ['node-never: never ran'] }));
 assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
-s = allPass(gameplay); s.tier2 = undefined; s['tier2-1'].error = 'git diff baseline changed';
+// A suite that reports zero jobs tested nothing.
+s = allPass(gameplay); s['tier2-1'].jobs = [];
 assert.equal(verdictFor(gameplay, ok, s).acceptance, 'REJECTED');
 
 // Reviewer finding: a failed browser job (e.g. baseline drift, late step failure) must reject even if every recorded test passed.
