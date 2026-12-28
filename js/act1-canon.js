@@ -7,8 +7,8 @@ export const MALEK_LOOK = Object.freeze({
   gun:false, blade:0xffbc68,
 });
 export const ACT1_DUELISTS = Object.freeze({
-  // Historical memory only. The halfway nonlethal limit is never lifted.
-  memoryMalek:Object.freeze({name:'Lord Malek',hp:100,dmg:.25,guard:.14,slow:2.2,col:0xffbc68,look:MALEK_LOOK,second:{}}),
+  // Historical memory only. He is a formidable teacher, never a kill or reward.
+  memoryMalek:Object.freeze({name:'Lord Malek',hp:160,dmg:.72,guard:.42,slow:1.3,col:0xffbc68,look:MALEK_LOOK,second:{}}),
   examiner: Object.freeze({ name:'Examiner Sera Renn', hp:116, dmg:.42, guard:.34, slow:1.8, col:0xe09a59,
     look:{species:'human',skin:0x926c57,hair:0x322a34,officer:true,coat:0x505773,coat2:0x92643d,trousers:0x232d3e,armor:1,height:1.79,build:.93,gun:false,blade:0xe09a59} }),
   apprentice: Object.freeze({ name:'Ordan Fen', hp:182, dmg:.55, guard:.46, slow:1.55, col:0xf2d288,
