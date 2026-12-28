@@ -111,6 +111,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `metro-transit-platform` | Mounted | elyndra.js; Dominion Quarter tram platforms (metro-plan.js) |
 | `metro-corner-storefront` | Mounted | Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js |
 | `metro-civic-colonnade` | Mounted | chandra.js; Dominion Quarter arcades (metro-plan.js) |
+| `crooked-lantern` | Mounted | Cinder Dock service recess, original native GLB (cinder-crew.js); privately owned stationary courier. |
+| `sefna-arel` | Mounted | Cinder Dock mechanic interaction, original native animated GLB (cinder-crew.js). |
+| `ilan-oss` | Mounted | Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js). |
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 
@@ -124,4 +127,4 @@ Three exact Dominion fittings preserve original authored collision; model stream
 
 Release evidence: independent review #118 reported asset showroom, Metro and Zenith touch pass; desktop Zenith timed out during actual progression through the Grand Concourse, and global measured budgets failed. These are not recorded as successful rendered acceptance. #114 native placement remains a separate unmerged workstream; its evidence belongs in this ledger only after integration.
 
-**Listening Court native reuse:** `listener-gate`, `listener-hall`, `listener-tower`, `listener-practice`, `listener-cell`, `listener-archive`, `listener-chime` are used in the directly attached Halden court by bounded `placeAssets` leases. Actual registered fixture loads/clearance/disposal verified in `tests/halden-sanctuary.mjs`; rendered acceptance pending.
+**Listening Court native reuse:** `listener-gate`, `listener-hall`, `listener-tower`, `listener-practice`, `listener-cell`, `listener-archive`, `listener-chime` are used in the directly attached Halden court by bounded `placeAssets` leases. Actual registered fixture loads/clearance/disposal verified in `tests/halden-sanctuary.mjs`; desktop and phone normal walking and nine actual model mounts verified in hosted run 52218451178.
