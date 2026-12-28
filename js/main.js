@@ -346,12 +346,20 @@ const prologue = createPrologue({
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
+    let cueVersion=0, closed=false;
     const close = ui.cinematic({ ...config, onCue(page) {
-      cut.cue(page); updatePreludeFilm(0);
+      const version=++cueVersion;
+      const apply=()=>{if(closed||version!==cueVersion)return;cut.cue(page);updatePreludeFilm(0);};
+      // Keep the original cinematic text/Skip controls immediately available.
+      // Before the first visible exterior frame, give the already-approved hull
+      // and escorts a bounded preload; never swap geometry halfway through a shot.
+      if(version===1&&['reveal','approach'].includes(page.shot)){
+        let timer;Promise.race([Promise.allSettled([cut.ready,cut.escortReady]),new Promise(r=>{timer=setTimeout(r,2400);})]).then(()=>{clearTimeout(timer);apply();});
+      }else apply();
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
     } });
-    return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+    return () => { closed=true;cueVersion++;close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
@@ -802,6 +810,7 @@ function draw() { renderer.info.reset();
     if (shot) { renderer.render(scene,shot); return; }
   }
   if (preludeFilm) {
+    if(!preludeFilm.shot){renderer.clear();return;}
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
     const exposure = renderer.toneMappingExposure;
     renderer.toneMappingExposure = 1.12;
@@ -867,5 +876,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, setScale: s => { scale = s; size(); } };
+window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });

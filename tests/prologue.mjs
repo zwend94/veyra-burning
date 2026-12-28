@@ -219,6 +219,7 @@ loaded.cue(bridge[0]); // start the shot before the shared catalog has answered
 assert.equal(await loaded.ready, true);
 assert.equal(loaded.exteriorMounted, false, 'never swap the asset mid-shot');
 assert.equal(await loaded.interiorReady,true);
+assert.deepEqual(await loaded.escortReady,[true,true,true,true],'existing four escort leases load before next exterior cut');
 assert.equal(loaded.interiorMounted,false);
 loaded.cue(bridge.find(p=>p.shot==='wide')); loaded.update(2,1.6);
 assert.ok(loaded.interiorMounted);
@@ -230,7 +231,7 @@ assert.equal(loaded.scene.getObjectByName('dispatch-evidence').visible,false);
 const cbox = new THREE.Box3().setFromObject(loaded.scene.getObjectByName('catalog-returns'));
 assert.ok(cbox.getCenter(V3()).project(loaded.camera).x < .9);
 
-loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true);
+loaded.cue(bridge.at(-1)); assert.equal(loaded.exteriorMounted, true); assert.equal(loaded.escortCount,4,'all actual catalog escorts mount at an authored cut');
 loaded.update(4, .48, true);
 assert.equal(loaded.scene.getObjectByName('measured-horizon-fallback').visible, false);
 assert.ok(loaded.scene.getObjectByName('measured-horizon-catalog'));
@@ -290,7 +291,8 @@ const partial=makeBridgeFilm({loadExterior:async id=>{
   return {...l,release(){if(!released){released=true;leases--;l.release();}}};
 }});
 assert.equal(await partial.ready,true); assert.equal(await partial.interiorReady,false);
-assert.equal(leases,1,'failed atomic interior releases every successfully acquired sibling');
+assert.deepEqual(await partial.escortReady,[true,true,true,true]);
+assert.equal(leases,5,'failed atomic interior releases every sibling; only one hull and four independently valid escort leases remain');
 partial.cue(bridge.find(p=>p.shot==='wide'));
 assert.equal(partial.interiorMounted,false);
 partial.dispose(); assert.equal(leases,0,'exterior also released on skip');
