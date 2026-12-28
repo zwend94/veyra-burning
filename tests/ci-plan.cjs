@@ -72,6 +72,30 @@ assert.ok(plan(['js/safehouse.js']).browser.includes('residence-stash-'));
 assert.ok(plan(['js/orbital-activities.js']).deterministic.includes('node-orbital-expansion'));
 assert.ok(plan(['js/orbital-activities.js']).browser.includes('orbital-discovery-depth-'));
 
+// Exact ambient job registration + additive snapshot inclusion only. Any
+// additional or changed assertion, runner, import, schema or ambiguous patch
+// remains broad. Actual UI, civilians, exhibitions and ambient tests all run.
+const ambientAdded=source.split('\n').find(l=>l.startsWith("LIST.push(['node-npc-ambient'"));
+const ambientSnapshotNew=source.split('\n').find(l=>l.includes("name === 'node-gameplay-metrics' || name === 'node-npc-ambient'"));
+const ambientSnapshotOld=ambientSnapshotNew.replace(" || name === 'node-npc-ambient'",'');
+const ambientDiff='+++ b/tests/suite.cjs\n+'+ambientAdded+'\n-'+ambientSnapshotOld+'\n+'+ambientSnapshotNew;
+assert.ok(registrationOnly(ambientDiff));
+for(const altered of [ambientDiff+'\n+assert(false);',ambientDiff+'\n+const fs = require("fs");',ambientDiff+'\n+const schema = {};',ambientDiff+'\n-const run = true;',ambientDiff.replace("'300'","'30'"),ambientDiff.replace('node-npc-ambient','node-other'),ambientDiff.replace('files.push','files.pop'),ambientDiff+'\n+// ambiguous']) assert.ok(!registrationOnly(altered),'must escalate changed registration');
+const ambientFiles=['js/ui.js','js/interiorlife.js','js/npc-ambient.js','js/npc-ambient-schema.js','api/npc-ambient.js','tests/npc-ambient.cjs','tests/npc-ambient-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs','tests/ci-plan.cjs'];
+const ambientPlan=plan(ambientFiles,false,{registryOnly:registrationOnly(ambientDiff)});
+assert.equal(ambientPlan.risk,'targeted');
+for(const area of ['ui','civilian','exhibitions','ambient'])assert.ok(ambientPlan.affected.includes(area),area);
+assert.ok(ambientPlan.deterministic.includes('node-npc-ambient'));
+for(const job of ['npc-ambient-desktop','npc-ambient-phone','local-crowd-desktop','player-intelligence-phone','public-exhibition-phone'])assert.ok(ambientPlan.browser.includes(job),job);
+assert.equal(plan(ambientFiles).risk,'broad');
+assert.equal(plan([...ambientFiles,'api/unknown-ambient.js'],false,{registryOnly:true}).risk,'broad');
+assert.equal(plan([...ambientFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
+
+
+
+
+
+
 // Actual repository source fixtures: identical pathname, safe data record
 // edits versus executable/mixed/ambiguous changes.
 const {dataOnly}=require('../tools/ci-plan.cjs');
@@ -128,3 +152,82 @@ for(const file of ['index.html','sw.js','tools/sentry-config.cjs','vercel.json']
   after[file]=prior;
 }
 console.log('bounded observability checkpoint, unrelated seam rejection and broad fallback fixtures passed');
+
+// Cadence decisions operate on exact runtime/test tree differences and actual
+// completed run metadata, not wall-clock age or PR result assumptions.
+(async()=>{
+  const {candidates,manualReleaseAttempt,scheduledBaseline,decide,changed}=require('../tools/ci-schedule.cjs');
+  const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40);
+  const record=(id,head_sha,event='schedule',conclusion='success')=>({id,head_sha,event,conclusion,head_branch:'main',status:'completed',created_at:'2026-12-28T05:'+String(id).padStart(2,'0')+':00Z'});
+  const job=(...steps)=>[{name:'Integration validation',steps:steps.map(([name,conclusion])=>({name,conclusion,status:'completed'}))}];
+  const gate='Avoid idle scheduled comprehensive runs',defer='Scheduled validation deferred',release='Consolidated release checks';
+  assert.equal(scheduledBaseline(job([gate,'success'],[defer,'skipped'])),true);
+  assert.equal(scheduledBaseline(job([gate,'success'],[defer,'success'])),false,'deferred schedule is not a baseline');
+  assert.equal(scheduledBaseline(job([gate,'failure'])),false,'failed history lookup is not a baseline');
+  assert.equal(scheduledBaseline(job([gate,'success'])),true,'prior cadence remains compatible');
+  assert.equal(manualReleaseAttempt(job([release,'success'])),true);
+  assert.equal(manualReleaseAttempt(job([release,'failure'])),true);
+  assert.equal(manualReleaseAttempt(job([release,'skipped'])),false,'ordinary manual/diagnostic run is not a release');
+  assert.deepEqual(candidates([record(1,a),record(2,b,'schedule','cancelled'),record(3,b,'pull_request'),record(4,c),record(5,c)],'5').map(r=>r.id),[4,1]);
+  const base={runs:[record(1,a)],current:'99',head:b,tip:b,changed:(from,to)=>from!==to,isManualRelease:async()=>false,isScheduledBaseline:async()=>true,hasActivePR:async()=>false};
+  assert.equal((await decide(base)).active,true,'changed runtime requires comprehensive check');
+  assert.equal((await decide({...base,changed:()=>false})).active,false,'docs-only revision skips');
+  const same=await decide({...base,head:a,tip:a,runs:[record(1,a,'schedule','failure')]});
+  assert.equal(same.active,false);assert.match(same.reason,/failure/);assert.match(same.reason,/not a new pass/);
+  assert.equal((await decide({...base,runs:[]})).active,true,'bootstrap a single baseline');
+  let consulted=false;
+  const activePR=await decide({...base,hasActivePR:async()=>true,isScheduledBaseline:async()=>{consulted=true;return true;}});
+  assert.equal(activePR.active,false);assert.equal(activePR.deferred,true);assert.equal(consulted,false);
+  const stale=await decide({...base,tip:c});assert.equal(stale.active,false);assert.equal(stale.deferred,true);
+  const deferredHistory=await decide({...base,runs:[record(1,a),record(2,b)],isScheduledBaseline:async id=>id===1});
+  assert.equal(deferredHistory.active,true,'later idle cadence reconsiders deferred exact head');
+  const manual=[record(1,a),record(2,b,'workflow_dispatch')];
+  assert.equal((await decide({...base,runs:manual,isManualRelease:async()=>true})).active,false,'manual exact release avoids duplicate schedule');
+  assert.equal((await decide({...base,runs:manual,isManualRelease:async()=>false})).active,true,'nonrelease manual run cannot suppress schedule');
+  await assert.rejects(decide({...base,runs:null}),/Invalid workflow history/);
+  await assert.rejects(decide({...base,runs:[record(1,'bad')]}),/Invalid previous workflow revision/);
+  await assert.rejects(decide({...base,changed:()=>{throw Error('git unavailable')}}),/git unavailable/);
+
+  // Actual Git tree comparison, independent of commit timestamps. Docs-only
+  // commits compare equal; code, tests and backend content each count.
+  const {execFileSync}=require('node:child_process'),{tmpdir}=require('node:os'),{join}=require('node:path');
+  const dir=fs.mkdtempSync(join(tmpdir(),'veyra-ci-cadence-')),cwd=process.cwd();
+  const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+  const commit=()=>{git('add','.');git('-c','user.name=CI fixture','-c','user.email=ci@example.invalid','commit','-qm','fixture');return git('rev-parse','HEAD');};
+  try{
+    git('init','-q');for(const d of ['js','tests','api','docs'])fs.mkdirSync(join(dir,d));
+    fs.writeFileSync(join(dir,'js','game.js'),'one');const x=commit();
+    fs.writeFileSync(join(dir,'docs','guide.md'),'note');const y=commit();
+    fs.writeFileSync(join(dir,'js','game.js'),'two');const z=commit();
+    fs.writeFileSync(join(dir,'tests','game.mjs'),'assertion');const test=commit();
+    fs.writeFileSync(join(dir,'api','route.js'),'route');const route=commit();
+    process.chdir(dir);
+    assert.equal(changed(x,y),false);assert.equal(changed(y,z),true);assert.equal(changed(z,test),true);assert.equal(changed(test,route),true);
+    assert.throws(()=>changed('deadbeef',route),/Unable to compare/);
+    // Invoke the actual CLI with an isolated, network-free Actions API fixture.
+    const mock=join(dir,'mock.cjs'),output=join(dir,'output'),summary=join(dir,'summary');
+    fs.writeFileSync(mock,`global.fetch=async (url,opt)=>{
+      if(process.env.FIXTURE_DENY==='1')return {ok:false,status:403};
+      if(!url.startsWith('https://api.github.com/repos/owner/repo/actions/')||opt.headers.Authorization!=='Bearer fixture-read-token')throw Error('unexpected endpoint');
+      if(url.includes('event=pull_request'))return {ok:true,json:async()=>({workflow_runs:process.env.FIXTURE_PR==='1'?[{id:12}]:[]})};
+      if(url.includes('/jobs?'))return {ok:true,json:async()=>({jobs:[{name:'Integration validation',steps:[{name:'Avoid idle scheduled comprehensive runs',conclusion:'success'}]}]})};
+      return {ok:true,json:async()=>({workflow_runs:[{id:1,event:'schedule',status:'completed',conclusion:'failure',head_branch:'main',head_sha:'${route}',created_at:'2026-12-28T05:00:00Z'}]})};
+    };`);
+    const cli=()=>execFileSync(process.execPath,['--require',mock,join(root,'tools/ci-schedule.cjs')],{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe'],env:{...process.env,GH_TOKEN:'fixture-read-token',GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'99',GITHUB_OUTPUT:output,GITHUB_STEP_SUMMARY:summary}});
+    cli();assert.equal(fs.readFileSync(output,'utf8'),'active=false\ndeferred=false\n');assert.match(fs.readFileSync(summary,'utf8'),/failure.*not a new pass/);
+    fs.unlinkSync(output);process.env.FIXTURE_PR='1';
+    try{cli();assert.equal(fs.readFileSync(output,'utf8'),'active=false\ndeferred=true\n');}finally{delete process.env.FIXTURE_PR;}
+    fs.unlinkSync(output);process.env.FIXTURE_DENY='1';
+    try{assert.throws(cli,/Workflow history unavailable/);assert.ok(!fs.existsSync(output),'unavailable history cannot trigger comprehensive work');}finally{delete process.env.FIXTURE_DENY;}
+  }finally{process.chdir(cwd);fs.rmSync(dir,{recursive:true,force:true});}
+
+  const workflow=fs.readFileSync(require('node:path').join(root,'.github/workflows/validation.yml'),'utf8');
+  assert.match(workflow,/cron: "17,47 \* \* \* \*"/);
+  assert.match(workflow,/github.event_name == 'schedule' \|\| inputs.release\) && 'veyra-comprehensive-release'/);
+  assert.match(workflow,/cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
+  assert.match(workflow,/if \[ "\$GITHUB_EVENT_NAME" = schedule \]; then\s+node tools\/ci-schedule.cjs\s+else\s+echo "active=true"/);
+  assert.match(workflow,/name: Scheduled validation deferred\n\s+if: steps.activity.outputs.deferred == 'true'/);
+  assert.equal(plan(['.github/workflows/validation.yml','tools/ci-schedule.cjs','tools/ci-plan.cjs','tests/ci-plan.cjs','docs/CI_CD.md']).mode,'policy');
+  assert.equal(plan(['tools/unknown-schedule.cjs']).risk,'broad');
+  console.log('30-minute schedule: exact revision, PR defer, prior failure, manual release, stale tree, live Git diff and policy wiring all passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

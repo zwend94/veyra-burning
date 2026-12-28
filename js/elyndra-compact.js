@@ -13,15 +13,19 @@ import {registerMarket} from './economy.js';
 import {registerResidence,visitRegisteredResidence} from './safehouse.js';
 import {EXPEDITION_SPOTS as SPOTS} from './elyndra-geography.js';
 import {cleanCompact,compactAct,compactObjective,compactReply} from './elyndra-compact-state.js';
-const WORLD='elyndra',MARKET='elyndra-pelagic-outfitters',HOME='elyndra-pelagic-suite';
+const WORLD='elyndra',MARKET='elyndra-pelagic-outfitters',MARKET_LOCUS='elyndra-pelagic-exchange',HOME='elyndra-pelagic-suite';
 const CONTACTS=Object.freeze({
  researcher:{id:'elyndra-mera',name:'Hydrographer Mera Senn',look:'hero',coat:0x80adb1},
  witness:{id:'elyndra-iren',name:'Witness Iren Voss',look:'hero',coat:0x4b3b40},
  steward:{id:'elyndra-nera',name:'Heat Steward Nera Aven',look:'hero',coat:0xad805b}
 });
 for(const p of Object.values(CONTACTS))registerContact(p.id,p.name,'Elyndra');
-registerMarket({who:MARKET,world:WORLD,zone:WORLD,place:'crownwater',name:'Pelagic Outfitters',mul:{medgel:.95,filters:.88,coolant:1.06}});
-registerMerchant({id:MARKET,name:'Pelagic Outfitters',spec:'general',goods:true,who:MARKET,place:'crownwater',zone:WORLD,world:WORLD,spot:SPOTS.dock,faction:'traders',purse:840,mul:1,buys:['utility','material','salvage','component'],stock:[['medkit',5],['repair_kit',4],['boost_charge',2],['circuit',3]],services:['repair','craft']});
+// The local chart locus distinguishes this walk-in commodity counter
+// from Crownwater Stores at the flight recovery district. Keep the
+// merchant's parent place for ordinary merchant guidance; its actual
+// spot and shop/commodity IDs remain unchanged.
+registerMarket({who:MARKET,world:WORLD,zone:WORLD,place:MARKET_LOCUS,name:'Pelagic Outfitters',mul:{medgel:.95,filters:.88,coolant:1.06}});
+registerMerchant({id:MARKET,name:'Pelagic Outfitters',spec:'general',goods:true,who:MARKET,place:'crownwater',marketPlace:MARKET_LOCUS,zone:WORLD,world:WORLD,spot:SPOTS.dock,faction:'traders',purse:840,mul:1,buys:['utility','material','salvage','component'],stock:[['medkit',5],['repair_kit',4],['boost_charge',2],['circuit',3]],services:['repair','craft']});
 registerResidence({id:HOME,zone:WORLD,name:'Pelagic Quay Suite',price:1450,blurb:'A mineral-shell lodging facing the tide exchange; shared stash, wardrobe and rest. No teleport.'});
 Object.assign(CODEX,{
  'elyndra-heat-compact':{id:'elyndra-heat-compact',cat:'places',title:'Cinder Steps and Vesper Cells',text:'A basalt ridge south of Silent Basin. Heat workers keep a paired gauge beside a small practice community. Their commitments are contemporary, not evidence about the ancient stones.'},
@@ -95,7 +99,7 @@ export function createElyndraCompact(root){
  };
 }
 export const compactMap=()=>[
- {id:'elyndra-pelagic-exchange',name:'Pelagic Exchange',key:'researcher',blurb:'Crownwater hydrograph hall and working public waterfront.'},
+ {id:MARKET_LOCUS,name:'Pelagic Exchange',key:'researcher',blurb:'Crownwater hydrograph hall and working public waterfront.'},
  {id:'elyndra-cinder-steps',name:'Cinder Steps',key:'barometer',blurb:'Follow the basalt avenue south from Silent Basin. Public heat gauges and a practice community.'},
  {id:'elyndra-vesper-cells',name:'Vesper Cells',key:'steward',blurb:'An independent heat-workers’ settlement farther along the same walkable ridge.'}
 ].map(({id,name,key,blurb})=>{const p=at(key);return{id,name,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true,blurb};});
