@@ -1,0 +1,33 @@
+name: Corvette locker exact-source native input
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 22
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Confirm exact runtime and fixtures
+        run: |
+          git fetch --no-tags --depth=1 origin 61ac6752135d796d1a467222a08629e35a268965
+          git diff --exit-code 61ac6752135d796d1a467222a08629e35a268965 -- js assets css index.html tests
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/capital-locker.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: corvette-locker-${{ matrix.device }}
+          path: |
+            tests/shots/**
+            tests/results/**
+            shots/**
+          if-no-files-found: ignore
