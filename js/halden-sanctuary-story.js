@@ -64,7 +64,14 @@ export function createCourtStudy(){
   if(!handle&&G.api?.interact)handle=G.api.interact({zone:'city',footOnly:true,pos:V3(...CASE_RECORD),r:2.8,label:'Compare the public rescue launch registers',f:record});
  }
  function commit(action,arg){
-  if(!valid())return false;return apply(action,arg);
+  if(!valid())return false;
+  if(action==='record'&&!at(CASE_RECORD))return false;
+  if(!['heard','record'].includes(action)){
+   const id=action==='witness'?SIVI:NERET;
+   const pos=G.npcs?.[id]?.pos;
+   if(!pos||!at([pos.x,pos.y,pos.z])||Math.abs(G.player.body.p.y-pos.y)>3.2)return false;
+  }
+  return apply(action,arg);
  }
  function apply(action,arg){
   const s=courtStudyAct(read(),action,arg);if(!s)return false;G.flags.courtStudy=s;

@@ -49,6 +49,12 @@ for(const consent of ['anonymous','public-only'])for(const finding of ['hold','c
  for(const hearing of ['local','joint']){const n=advance(s,'hearing',hearing);assert.equal(C.courtStudyAct(n,'hearing',hearing),null);assert.deepEqual(C.cleanCourtStudy(JSON.parse(JSON.stringify(n))),n);}
 }
 assert.equal(C.courtStudyAct({heard:true,accepted:true,record:true},'conclude','hold'),null,'no unconsented witness');
+const {upgrade,createSaves}=await imp('saves.js'),ships={kestrel:1},old=upgrade({v:2,story:3,flags:{flown:1}},ships);
+assert.ok(!Object.hasOwn(old.flags,'courtStudy'),'old saves do not enroll in the Court');
+const saved=cleanTest=>C.cleanCourtStudy(cleanTest),complete=saved({heard:true,accepted:true,record:true,consent:'public-only',finding:'hold',introduced:true,anchorage:true,zenith:true,hearing:'local'}),storage=new Map(),disk=createSaves({ls:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},ships,title:n=>'Slot '+n,now:()=>1000});
+assert.ok(disk.write(1,{v:2,story:3,credits:77,flags:{flown:1,courtStudy:complete}}));
+const continued=disk.read(1);assert.deepEqual(continued.flags.courtStudy,complete);assert.equal(continued.story,3);assert.equal(continued.credits,77);assert.equal(continued.flags.hush,undefined);
+
 const [cx,cy,cz]=C.CASE_RECORD;
 assert.ok(P.sanctuaryInside({x:cx,y:cy,z:cz})&&!hit(world,cx,cz),'public register physically accessible');
 for(let t=0;t<=1;t+=.01)assert.ok(!hit(world,250+(cx-250)*t,11.1+(cz-11.1)*t),'clear public register approach');
