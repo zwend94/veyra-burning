@@ -274,7 +274,7 @@ export function updateConcordRows(eye, quality = G.quality) {
     const id = p.n.id, dx = Math.max(0, Math.abs(eye.x - p.n.cx) - HALF), d = Math.hypot(dx, eye.y - rowY(p.n.cx), eye.z), s = live.get(id);
     if (!s && d < reach && !added) { live.set(id, { group: build(p), models: [], mounted: new Set() }); added = changed = true; } // one a frame, so arriving never stalls
     else if (s && d > reach + 90) { unmount(s); dispose(s.group); live.delete(id); changed = true; }
-    if (s && quality > 0 && d < 130) mount(s, p); else if (s?.models.length && (quality === 0 || d > 220)) { unmount(s); dispose(s.group); live.set(id, { group: build(p), models: [], mounted: new Set() }); }
+    if (s && quality > 0 && d < 130) mount(s, p); else if (s?.asked && (quality === 0 || d > 220)) { unmount(s); dispose(s.group); live.set(id, { group: build(p), models: [], mounted: new Set() }); }
   }
   const away = Math.hypot(Math.max(0, ROWS.x0 - eye.x, eye.x - ROWS.x1), eye.y - 50, eye.z);
   if (away > 3600) { if (far) { dispose(far); far = null; farKey = ''; } } else if (changed || !far && farKey === '') buildFar();

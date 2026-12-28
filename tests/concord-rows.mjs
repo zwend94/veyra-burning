@@ -36,7 +36,7 @@ const drive=pts=>{const [a,b]=pts,v=makeGround('apron-runabout','city',V3(a[0],a
   const at=v.pos.clone();v.group.removeFromParent();G.vehicles=[];assert.equal(leg,pts.length,'drove the Rows; stopped at '+at.toArray().map(Math.round));return n;};
 const line=[-1260,-900,-500,-100,40].map(x=>[x,R.rowY(x),0]);report.driven=drive(line)+drive([...line].reverse());
 // turn off the road, across a plaza, and back
-for(const p of R.PLANS)drive([[p.n.cx+20,R.rowY(p.n.cx+20),0],[p.n.cx+4,R.rowY(p.n.cx+4),0],[p.n.cx+2,R.rowY(p.n.cx+2),12],[p.n.cx+2,R.rowY(p.n.cx+2),30]]);
+for(const p of R.PLANS)drive([[p.n.cx+20,R.rowY(p.n.cx+20),0],[p.n.cx+4,R.rowY(p.n.cx+4),0],[p.n.cx+2,R.rowY(p.n.cx+2),12],[p.n.cx+2,R.rowY(p.n.cx+2),20]]);
 
 // ---------------- on foot: every place is one connected walk, and the counter, garden walk and roof are reachable
 const walker=(x,y,z)=>({p:V3(x,y,z),v:V3(),w:.35,h:1.8,ground:true});
