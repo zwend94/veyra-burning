@@ -1,0 +1,261 @@
+// The character screen (hero, skills, gear, journal) and the role-playing part of the save.
+import { G } from './core.js';
+import { audio } from './audio.js';
+import { ui } from './ui.js';
+import * as R from './rpg.js';
+import * as J from './journal.js';
+import { applyStats, resetGrowth } from './player.js';
+import { inventory } from './invui.js';
+
+export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
+export function rpgFromSave(o) { R.rpgLoad(o?.rpg); J.journalLoad(o?.journal); resetGrowth(); }
+
+const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+const TABS = { hero: 'Hero', skills: 'Skills', gear: 'Gear', inventory: 'Inventory', journal: 'Journal' };
+const PAGES = { codex: 'Codex', log: 'Log', achievements: 'Achievements', record: 'Record' };
+const TREE = { blade: 'Blade', hush: 'Hush', gunhand: 'Gunhand', pilot: 'Pilot' };
+const WHO = { kindling: 'The Kindling', dominion: 'The Dominion', syndicate: 'Sump syndicate', traders: 'Free traders' };
+const SLOT = { blade: 'Keystone', grip: 'Grip', gun: 'Gun mod', visor: 'Visor', coat: 'Coat', boots: 'Boots', charm: 'Charm', rig: 'Ship rig', ship1: 'Ship bay 1', ship2: 'Ship bay 2', ship: 'Ship module' };
+// powers thrown with cast, and anything a skill's line does not say
+const CASTS = { sense: 'Rank 2 also shows things to find.', slow: 'Enemies, their shots and ships slow. You do not.', sway: 'Rank 1 turns troopers and thugs, rank 2 officers, rank 3 marksmen and shield troopers.', ward: 'Lasts until spent, or a few seconds.', mend: 'Heals you and Kindling fighters nearby.', pacify: 'Hitting one wakes it.', crush: 'One enemy, through any shield.', arc: 'Jumps between enemies standing close.' };
+const WORDS = {
+  hpMax: 'maximum health', hpRegen: 'health regained per second', dmgTaken: 'damage taken', bladeDmg: 'blade damage', chainDmg: 'chain cut damage',
+  heavyCharge: 'heavy cut charge time', deflectWindow: 's deflect window', lungeRange: 'm lunge reach', finisherDmg: 'finisher damage', riposteDmg: 'riposte damage',
+  focusMax: 'maximum focus', focusRegen: 'focus per second', focusCost: 'power cost', pushForce: 'push and pull strength', leapHeight: 'm leap height',
+  heatCap: 'gun heat capacity', heatCool: 'gun cooling', sidearmDmg: 'sidearm damage', scatterDmg: 'scattergun damage', longboltDmg: 'longbolt damage',
+  gunSpread: 'gun spread', pulseCharges: 'pulse charges', pulseRecharge: 'pulse recharge time', dashCooldown: 'dash cooldown', packTime: 'boost pack time',
+  shipHull: 'ship hull', shipShield: 'ship shield', shipRegen: 'shield recovery', shipSpeed: 'ship speed', boostTime: 'ship boost time',
+  shipLaserDmg: 'ship laser damage', missileDmg: 'missile damage', missileCount: 'missiles carried', lockTime: 'missile lock time',
+  rollCooldown: 'barrel roll cooldown', skipCharge: 'skip spool time', lootMul: 'salvage found',
+  senseRange: 'm sense range', slowTime: 's of slowed time', swayTime: 's of sway', wardHp: 'damage the shell takes', mendHeal: 'health mended',
+  pacifyTime: 's of calm', crushDmg: 'crush damage', arcTargets: 'further arc jumps', arcDmg: 'arc damage',
+};
+const FLAGS = { deflectAim: 'Deflected bolts hit harder', finisher: 'Unlocks the finisher', riposte: 'Unlocks the riposte' };
+export function effect(key, v) {
+  if (FLAGS[key]) return FLAGS[key];
+  const d = R.STATS[key], w = WORDS[key] || d?.desc || key, sign = v > 0 ? '+' : '';
+  if (d?.mode === 'mul') return `${sign}${Math.round(v * 100)}% ${w}`;
+  const n = `${sign}${Math.round(v * 1000) / 1000}`;
+  return /^[sm] /.test(w) ? n + w : `${n} ${w}`;
+}
+
+const CSS = `
+.char { display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(18, 6, 10, .86); }
+.char .sheet { width: min(1100px, 100%); height: 100%; max-height: 760px; padding: 14px 18px; gap: 10px; }
+.char .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: none; }
+.char .head h2 { font-size: 28px; color: var(--amber); }
+.char .pts { font: 700 19px var(--cond); padding: 4px 12px; background: rgba(255, 233, 207, .1); }
+.char .pts.has { background: var(--amber); color: var(--ink); }
+.char .head .btn { margin-left: auto; }
+.char .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+.char .body { flex: 1; padding: 3px; overscroll-behavior: contain; }
+.char h3 { font: 700 21px var(--cond); color: var(--ember); border-bottom: 1px solid rgba(255, 233, 207, .25); margin-bottom: 8px; }
+.char section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.char .bar { grid-template-columns: 112px 1fr 64px; }
+.char .span { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font: 600 14px var(--cond); }
+.char .axis { position: relative; height: 10px; background: linear-gradient(90deg, var(--ember), rgba(255, 233, 207, .18) 50%, var(--teal)); }
+.char .axis i { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; background: var(--cream); }
+.char .trees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.char .card { padding: 9px 11px; background: rgba(74, 24, 32, .45); border-left: 3px solid rgba(255, 233, 207, .25); display: flex; flex-direction: column; gap: 4px; }
+.char .card b { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; line-height: 1.15; }
+.char .card p, .char .card small { font-size: 13px; }
+.char .card small, .char .locked { color: var(--dim); }
+.char .card.got { border-left-color: var(--amber); }
+.char .card .why { color: var(--ember); }
+.char .card .btn { align-self: flex-start; min-width: 96px; }
+.char .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.char .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.char .r0 { border-left-color: var(--cream); } .char .r1 { border-left-color: var(--teal); } .char .r2 { border-left-color: var(--violet); } .char .r3 { border-left-color: var(--amber); } .char .r4 { border-left-color: var(--ember); }
+.char .r1 b { color: var(--teal); } .char .r2 b { color: var(--violet); } .char .r3 b { color: var(--amber); } .char .r4 b { color: var(--ember); }
+.char .acts { margin-top: 2px; }
+@media (max-width: 900px) { .char .trees { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .char .trees { grid-template-columns: 1fr; } }
+@media (max-height: 460px) { .char { padding: 4px; } .char .sheet { padding: 8px 12px; gap: 6px; } .char .head h2 { font-size: 22px; } }
+`;
+
+// ---------------------------------------------------------------- tabs
+function meter(parent, label, k, text) {
+  const row = $('div', 'bar', parent); $('span', '', row, label);
+  $('i', 'fill', $('span', 'trk', row)).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`;
+  $('span', 'val', row, text);
+}
+function axis(parent, left, right, v) {
+  const row = $('div', 'span', parent); $('span', '', row, left);
+  $('i', '', $('div', 'axis', row)).style.left = `${(v + 100) / 2}%`;
+  $('span', '', row, right);
+}
+function pairs(parent, rows) { const dl = $('dl', '', parent); for (const [k, v] of rows) { $('dt', '', dl, k); $('dd', '', dl, v); } }
+
+function hero(body) {
+  const s = R.rpgState(), u = G.upgrades, cols = $('div', 'cols', body), a = $('section', '', cols), b = $('section', '', cols);
+  $('h3', '', a, `Level ${s.level}`);
+  meter(a, 'Experience', R.xpProgress(), s.level >= R.MAXLEVEL ? 'Max' : `${s.xp - R.xpFor(s.level)} / ${R.xpFor(s.level + 1) - R.xpFor(s.level)}`);
+  $('h3', '', a, `Alignment: ${cap(R.alignName())}`);
+  axis(a, 'Fury', 'Calm', s.align);
+  $('h3', '', a, 'Standing');
+  for (const f of R.FACTIONS) { $('span', '', a, `${WHO[f]}: ${R.standingName(f)} (${Math.round(s.standing[f])})`); axis(a, 'Hostile', 'Sworn', s.standing[f]); }
+  $('h3', '', b, 'Ratings');
+  const n = (k, base, dp = 0) => R.stat(k, base).toFixed(dp);
+  pairs(b, [
+    ['Health', n('hpMax', 100)], ['Damage taken', `${Math.round(R.stat('dmgTaken', 1) * 100)}%`],
+    ['Stillblade cut', n('bladeDmg', 32)], ['Sidearm', n('sidearmDmg', 24 * (1 + .35 * u.blaster))],
+    ['Scattergun', `${n('scatterDmg', 11 * (1 + .35 * u.blaster))} per pellet`], ['Longbolt', n('longboltDmg', 95 * (1 + .35 * u.blaster))],
+    ['Dash cooldown', `${n('dashCooldown', 1.1, 2)} s`], ['Pulse charges', n('pulseCharges', 3)],
+    ...(G.flags.hush ? [['Focus', n('focusMax', 100)], ['Focus per second', n('focusRegen', 2, 1)]] : []),
+    ['Ship hull', `${Math.round(R.stat('shipHull', 1 + .2 * u.shield) * 100)}%`], ['Ship shield', `${Math.round(R.stat('shipShield', 1 + .4 * u.shield) * 100)}%`],
+    ['Ship speed', `${Math.round(R.stat('shipSpeed', 1 + .14 * u.engine) * 100)}%`], ['Ship laser', n('shipLaserDmg', 11 * (1 + .3 * u.laser))],
+  ]);
+}
+
+function skills(body, redraw) {
+  if (!G.flags.hush) $('p', 'note', body, 'The Hush has not found you yet. Hush skills can be learned now but stay quiet until it does.');
+  if (!G.flags.blade) $('p', 'note', body, 'You carry no stillblade yet. Blade skills wait for one.');
+  const trees = $('div', 'trees', body);
+  for (const [t, nodes] of Object.entries(R.TREES)) {
+    const col = $('section', '', trees); $('h3', '', col, TREE[t]);
+    for (const n of nodes) {
+      const rank = R.rank(n.id), c = R.canLearn(n.id);
+      const card = $('div', `card${rank ? ' got' : ''}`, col), head = $('b', '', card);
+      $('span', '', head, n.name); $('span', '', head, `${rank}/${n.max}`);
+      $('p', '', card, n.desc);
+      if (CASTS[n.id]) $('small', '', card, `Cast power. ${CASTS[n.id]}`);
+      const fx = Object.entries(n.fx).filter(([k]) => WORDS[k] || FLAGS[k]).map(([k, v]) => effect(k, v));
+      if (fx.length) $('small', '', card, `Per rank: ${fx.join(', ')}`);
+      const needs = [`level ${n.level}`, ...n.req.map(r => R.skill(r).name), ...(n.align ? [`${cap(n.align.side)} ${n.align.at}`] : [])];
+      $('small', '', card, `Cost 1 point. Needs ${needs.join(', ')}.`);
+      if (rank && !R.active(n.id)) $('small', 'why', card, 'Dormant: your alignment has moved');
+      if (!c.ok) $('small', 'why', card, c.why);
+      if (rank < n.max) button(card, 'Learn', 'btn small', 'learn-' + n.id, () => { if (R.learn(n.id).ok) { audio.sfx('win'); applyStats(); J.note(`Learned ${n.name}`); redraw(); } else audio.sfx('deny'); }).setAttribute('aria-disabled', !c.ok);
+      else card.tabIndex = 0;
+    }
+  }
+}
+
+function gear(body, redraw) {
+  const s = R.rpgState(), changed = () => { applyStats(); redraw(); };
+  $('h3', '', body, 'Equipped');
+  const slots = $('div', 'list', body);
+  for (const k of R.SLOTS) {
+    const it = R.equippedItem(k), card = $('div', `card${it ? ' r' + it.rarity : ''}`, slots);
+    $('small', '', card, SLOT[k]); $('b', '', card, it ? it.name : 'Empty');
+    if (it) button(card, 'Unequip', 'btn small', 'off-' + k, () => { R.unequip(k); changed(); });
+  }
+  const room = R.cargoRoom();
+  $('h3', '', body, `Materials. Hold ${R.holdSize() - room}/${R.holdSize()}`);
+  const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
+  if (mats.length) pairs($('div', 'card', body), mats.map(([k, name]) => [name, String(G.cargo[k])]));
+  else $('p', 'note', body, 'No parts. Fights and jobs leave them behind; Odessa, Quill and Grist work them.');
+  $('h3', '', body, `Stash: ${s.inventory.length} pieces. Pack ${R.packUsed()}/${R.CAP}`);
+  if (!s.inventory.length) return $('p', 'note', body, 'Nothing here yet. Keystones, grips, gun mods, coats and ship modules you come by will be kept here.');
+  const list = $('div', 'list', body);
+  for (const it of s.inventory) {
+    const card = $('div', `card r${it.rarity}`, list), on = R.SLOTS.find(k => s.equipped[k] === it.uid);
+    $('b', '', card, it.name);
+    $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
+    for (const [k, v] of Object.entries(it.fx)) $('p', '', card, effect(k, v));
+    if (it.desc) $('small', '', card, it.desc);
+    const acts = $('div', 'acts', card);
+    if (on) button(acts, 'Unequip', 'btn small', 'item-' + it.uid, () => { R.unequip(on); changed(); });
+    if (it.slot === 'ship') { for (const [i, k] of ['ship1', 'ship2'].entries()) if (on !== k) button(acts, `Fit bay ${i + 1}`, 'btn small', `item-${it.uid}-${k}`, () => { R.equip(it.uid, k); changed(); }); }
+    else if (!on) button(acts, 'Equip', 'btn small', 'item-' + it.uid, () => { R.equip(it.uid); changed(); });
+  }
+}
+
+function journal(body, redraw, view) {
+  const pages = $('div', 'tabs', body);
+  for (const [k, name] of Object.entries(PAGES)) button(pages, name, 'btn seg', 'page-' + k, () => { view.page = k; redraw(); }).setAttribute('aria-pressed', view.page === k);
+  const card = (parent, title, text, cls = '') => { const c = $('div', 'card' + cls, parent); c.tabIndex = 0; $('b', '', c, title); if (text) $('p', '', c, text); return c; };
+  if (view.page === 'codex') {
+    for (const [id, name] of Object.entries(J.CATEGORIES)) {
+      const got = J.entries(id), all = Object.values(J.CODEX).filter(e => e.cat === id).length;
+      $('h3', '', body, `${name} ${got.length}/${all}`);
+      if (!got.length) { $('p', 'note', body, 'Nothing recorded yet.'); continue; }
+      const list = $('div', 'list', body); for (const e of got) card(list, e.title, e.text);
+    }
+  } else if (view.page === 'log') {
+    const log = J.log().reverse();
+    if (!log.length) $('p', 'note', body, 'Nothing has happened that you would admit to yet.');
+    for (const l of log) card(body, l.when, l.text);
+  } else if (view.page === 'achievements') {
+    const list = $('div', 'list', body);
+    for (const a of [...J.ACHIEVEMENTS].sort((p, q) => J.achieved(q.id) - J.achieved(p.id))) { const got = J.achieved(a.id); card(list, a.name, a.desc, got ? ' got' : ' locked'); $('small', '', list.lastChild, got ? 'Earned' : 'Locked'); }
+  } else {
+    const c = $('div', 'card', body); c.tabIndex = 0; pairs(c, J.stats().map(s => [s.label, s.text]));
+  }
+}
+
+// ---------------------------------------------------------------- screen
+let screen = null, styled = false;
+// opts: {tab}
+export function openCharacter(onClose, opts) {
+  if (screen) return;
+  if (!styled) { styled = true; $('style', '', document.head, CSS); }
+  J.check();
+  const view = { tab: TABS[opts?.tab] ? opts.tab : 'hero', page: 'codex', filter: 'all' }, t0 = performance.now();
+  const el = screen = $('div', 'screen char', document.getElementById('ui'));
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Character');
+  const box = $('div', 'plate sheet', el), head = $('div', 'head', box);
+  $('h2', '', head, 'Carnivorous');
+  const pts = $('span', 'pts', head); pts.setAttribute('aria-live', 'polite');
+  const close = () => {
+    if (screen !== el) return; screen = null; removeEventListener('keydown', onKey, true); el.remove();
+    if (!ui.isOpen()) document.body.classList.remove('modal');
+    onClose?.();
+  };
+  button(head, 'Close', 'btn small primary', 'close', close);
+  const tabs = $('div', 'tabs', box), body = $('div', 'body', box);
+  const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
+  const draw = () => {
+    const key = document.activeElement?.dataset?.k, top = body.scrollTop, n = R.rpgState().points;
+    pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
+    for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
+    body.textContent = '';
+    ({ hero, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect });
+    body.scrollTop = top;
+    if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
+  };
+  const show = tab => { view.tab = tab; view.msg = ''; view.armed = null; body.scrollTop = 0; draw(); };
+  for (const [k, name] of Object.entries(TABS)) button(tabs, name, 'btn seg', 'tab-' + k, () => show(k));
+  const turn = d => { const k = Object.keys(TABS), t = k[(k.indexOf(view.tab) + d + k.length) % k.length]; show(t); find('tab-' + t).focus(); };
+
+  const focusables = () => [...box.querySelectorAll('button,input,[tabindex="0"]')].filter(e => e.offsetParent !== null);
+  const move = d => { const l = focusables(), i = l.indexOf(document.activeElement); l[i < 0 ? 0 : (i + d + l.length) % l.length]?.focus(); };
+  const press = () => { const a = document.activeElement; if (a && box.contains(a)) a.click(); else move(1); };
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.stopPropagation();
+    if (e.target.tagName === 'INPUT' && !/^(Tab|Escape|Enter|NumpadEnter|ArrowUp|ArrowDown)/.test(e.code)) return; // typing in the search box
+    if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyI$)/.test(e.code)) return;
+    e.preventDefault();
+    if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;
+    if (e.code === 'Escape' || e.code === 'KeyI') close();
+    else if (e.code === 'Tab') move(e.shiftKey ? -1 : 1);
+    else if (e.code === 'ArrowDown' || e.code === 'ArrowRight') move(1);
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') move(-1);
+    else press();
+  }
+  addEventListener('keydown', onKey, true);
+  // a touch that opened the screen must not also press something on it
+  el.addEventListener('click', e => { if (performance.now() - t0 < 180) { e.stopPropagation(); e.preventDefault(); } else if (e.target.closest('button')) audio.sfx('ui'); }, true);
+
+  // gamepad: buttons act on release, so none is still held when play resumes
+  let was = null; const held = new Set();
+  const pad = () => {
+    if (screen !== el) return; requestAnimationFrame(pad);
+    const p = [...(navigator.getGamepads?.() || [])].find(g => g); if (!p) return;
+    const b = i => !!p.buttons[i]?.pressed, ax = p.axes;
+    const now = { prev: b(12) || b(14) || ax[1] < -.6 || ax[0] < -.6, next: b(13) || b(15) || ax[1] > .6 || ax[0] > .6, a: b(0), b: b(1), lb: b(4), rb: b(5) };
+    const old = was || now; was = now;
+    for (const k in now) {
+      if (now[k] && !old[k]) { held.add(k); if (k === 'prev') move(-1); else if (k === 'next') move(1); }
+      else if (!now[k] && held.delete(k)) { if (k === 'a') press(); else if (k === 'b') return close(); else if (k === 'lb') turn(-1); else if (k === 'rb') turn(1); }
+    }
+  };
+  requestAnimationFrame(pad);
+
+  document.body.classList.add('modal');
+  draw(); find('tab-' + view.tab).focus({ preventScroll: true });
+}

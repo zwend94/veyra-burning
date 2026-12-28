@@ -1,0 +1,243 @@
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {Box3,Vector3,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
+import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
+import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
+
+const root=new URL('../',import.meta.url);
+const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=JSON.parse(raw).assets;
+assert.equal(new Set(list.map(a=>a.id)).size,list.length);
+assert.equal(new Set(list.map(a=>a.path)).size,list.length);
+assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
+const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!=='manifest.json')
+  .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
+assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
+const bytes=new Map();
+for(const a of list){
+  const f=await readFile(new URL(a.path,root));bytes.set(a.path,f);
+  assert.equal(f.length,a.bytes);
+  assert.equal(createHash('sha256').update(f).digest('hex'),a.sha256);
+  assert.ok(a.license&&a.creator&&a.attribution&&a.sourceUrl&&a.optimization&&a.use);
+  if(a.format==='webp'){
+    assert.equal(f.toString('ascii',8,12),'WEBP');assert.ok(a.bytes<=24*1024);
+    assert.match((a.sourceArchiveSha256??a.sourceSha256),/^[0-9a-f]{64}$/);assert.ok(a.downloadUrl&&a.licenseUrl);
+    continue;
+  }
+  const model=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+  assert.equal(model.triangles,a.triangles);assert.equal(model.draws,a.draws);
+  assert.deepEqual(model.animations.map(x=>x.name),a.animations);
+  const size=new Box3().setFromObject(model.scene).getSize(new Vector3()).toArray().map(x=>+x.toFixed(3));
+  assert.deepEqual(size,a.dimensionsM);
+  if(a.collision&&a.collision.type==='box')assert.deepEqual([a.collision.min,a.collision.max],a.boundsM);
+  if(a.animations.includes('Consult')){
+    const mixer=new AnimationMixer(model.scene),head=model.scene.getObjectByName('assetNode_2');
+    mixer.clipAction(model.animations.find(c=>c.name==='Consult')).play();
+    mixer.update(.61);assert.ok(head.quaternion.angleTo(head.quaternion.clone().identity())>.02);
+    mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+  }
+  if(a.animations.includes('Cycle')){
+    // The door leaves part by the middle of the clip and meet again at its end.
+    const mixer=new AnimationMixer(model.scene),leaf=model.scene.getObjectByName('assetNode_1'),shut=leaf.position.x;
+    mixer.clipAction(model.animations.find(c=>c.name==='Cycle')).play();
+    mixer.update(2.5);assert.ok(Math.abs(leaf.position.x-shut)>1);
+    mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+  }
+  model.dispose();model.dispose();
+}
+// Compact profile: no stored normals shades flat, and colour is normalised 16-bit.
+const compact=bytes.get('assets/props/command-console.glb'),asBuffer=f=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength);
+const flat=decodeLibraryGLB(asBuffer(compact));
+flat.scene.traverse(o=>{if(!o.isMesh)return;
+  assert.equal(o.geometry.attributes.normal,undefined);assert.equal(o.geometry.attributes.color.itemSize,4);assert.ok(o.geometry.attributes.color.normalized);
+  if(o.material.isMeshStandardMaterial)assert.ok(o.material.flatShading);});
+flat.dispose();
+const example=bytes.get('assets/props/witness-terminal.glb');
+function modify(mutate){
+  const n=example.readUInt32LE(12),rec=JSON.parse(example.toString('utf8',20,20+n));mutate(rec);
+  const j=Buffer.from(JSON.stringify(rec)),p=Buffer.alloc((4-j.length%4)%4,32),bin=example.subarray(20+n);
+  const h=Buffer.from(example.subarray(0,20));h.writeUInt32LE(j.length+p.length,12);h.writeUInt32LE(20+j.length+p.length+bin.length,8);
+  const x=Buffer.concat([h,j,p,bin]);return x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength);
+}
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.buffers[0].uri='https://example.invalid/tracking.bin';})),/external/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.bufferViews[0].byteLength=999999;})),/buffer layout/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.nodes[0].children=[0];})),/node tree/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.accessors[0].normalized=true;})),/accessor/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.materials=[0,1,2,3].map(()=>j.materials[0]);})),/materials/);
+assert.throws(()=>inspectLibraryGLB(modify(j=>{j.images=[{uri:'//example.invalid/in.jpg'}];})),/unsupported/);
+let requests=0,fail=false;
+const fake=async url=>{
+  const path=url.pathname.slice(1);requests++;
+  if(path==='assets/manifest.json')return {ok:true,json:async()=>JSON.parse(raw)};
+  const f=bytes.get(path);return {ok:!!f&&!fail,arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};
+};
+const lib=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/')});
+const [a,b]=await Promise.all([lib.get('witness-terminal'),lib.get('witness-terminal')]);
+assert.equal(requests,2,'one manifest and one model fetch');
+assert.notEqual(a.scene,b.scene);
+let g,disposed=0;b.scene.traverse(o=>{if(!g&&o.isMesh)g=o.geometry;});g.addEventListener('dispose',()=>disposed++);
+a.release();a.release();assert.equal(disposed,0);b.release();assert.equal(disposed,1);
+fail=true;await assert.rejects(lib.get('witness-terminal'),/unavailable/);fail=false;
+const c=await lib.get('witness-terminal');assert.equal(requests,4,'failed entry can be retried');c.release();
+await assert.rejects(lib.get('https://example.invalid/'),/unknown/);
+// Registry growth does not preload or retain GLBs. Use 80 unique synthetic
+// registrations backed by one real validated GLB payload; every acquisition
+// uses the actual loader/decode/release path, including entries past index 64.
+const template=list.find(x=>x.id==='witness-terminal'),payload=bytes.get(template.path);
+const extended=Array.from({length:80},(_,i)=>({...template,id:'capacity-'+i,path:'assets/props/capacity-'+i+'.glb'}));
+let syntheticFetches=0;
+const fixture=(records)=>createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async url=>{
+  if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:records}),{headers:{'Content-Type':'application/json'}});
+  syntheticFetches++;return new Response(payload);
+}});
+const large=fixture(extended);
+assert.equal((await large.listing()).length,80);
+assert.equal(syntheticFetches,0,'manifest listing is metadata only');
+let releases=0;
+for(const a of extended){
+  const model=await large.get(a.id);let mesh;
+  model.scene.traverse(o=>{if(!mesh&&o.isMesh)mesh=o;});assert.ok(mesh);
+  mesh.geometry.addEventListener('dispose',()=>releases++);
+  model.release();model.release();
+}
+assert.equal(syntheticFetches,80,'all 80 distinct registry entries decode, including beyond 64');
+assert.equal(releases,80,'last lease releases each decoded model; repeated release is harmless');
+const retained=await Promise.all(extended.slice(0,ASSET_LIMITS.resident).map(a=>large.get(a.id)));
+await assert.rejects(large.get(extended[ASSET_LIMITS.resident].id),/resident asset limit/);
+retained[0].release();
+const after=await large.get(extended[ASSET_LIMITS.resident].id);after.release();
+retained.slice(1).forEach(a=>a.release());
+const clones=await Promise.all(Array.from({length:ASSET_LIMITS.leases},()=>large.get(extended[0].id)));
+await assert.rejects(large.get(extended[0].id),/asset lease limit/);
+clones.forEach(a=>a.release());
+const recycled=await large.get(extended[79].id);recycled.release();
+const oversized=Array.from({length:ASSET_LIMITS.registry+1},(_,i)=>({...template,id:'too-many-'+i}));
+await assert.rejects(fixture(oversized).listing(),/manifest version or count/);
+await assert.rejects(fixture([extended[0],extended[0]]).listing(),/manifest asset id/);
+const overBytes=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async()=>new Response(' '.repeat(ASSET_LIMITS.manifestBytes+1))});
+await assert.rejects(overBytes.listing(),/manifest byte limit/);
+// Memory budget by bytes and triangles, a bounded number of loads in flight,
+// and reservations handed back on release and on failure.
+{
+  const served={peak:0,now:0,fail:false};
+  const make=budget=>createAssetLibrary({budget,root:new URL('https://fixture.invalid/'),fetcher:async url=>{
+    if(url.pathname==='/assets/manifest.json')return new Response(JSON.stringify({version:1,assets:extended}));
+    served.now++;served.peak=Math.max(served.peak,served.now);
+    await new Promise(r=>setTimeout(r,2));served.now--;
+    return served.fail?new Response('',{status:404}):new Response(payload);
+  }});
+  const roomy={bytes:64*1024*1024,triangles:1e6};
+  const many=make(roomy),held=await Promise.all(extended.slice(0,20).map(a=>many.get(a.id)));
+  assert.ok(served.peak===ASSET_LIMITS.concurrentLoads,'loads run a few at a time: '+served.peak);
+  held.forEach(a=>a.release());
+  assert.deepEqual(many.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+  for(const budget of [{...roomy,bytes:template.bytes*3},{...roomy,triangles:template.triangles*3}]){
+    const tight=make(budget),three=await Promise.all(extended.slice(0,3).map(a=>tight.get(a.id)));
+    await assert.rejects(tight.get(extended[3].id),/asset memory budget/);
+    (await tight.get(extended[0].id)).release();
+    three.shift().release();
+    (await tight.get(extended[3].id)).release();three.forEach(a=>a.release());
+    assert.equal(tight.usage().bytes,0);
+  }
+  const broken=make({...roomy,bytes:template.bytes});
+  served.fail=true;await assert.rejects(broken.get(extended[0].id),/unavailable/);
+  assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
+  served.fail=false;(await broken.get(extended[1].id)).release();
+  const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+  const models=list.filter(a=>a.format==='glb');
+  assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
+  // Shipped registry is larger than the concurrent resident cap. Actual
+  // scene-sized windows exercise every real model under the unchanged mobile
+  // memory budget, returning reservations before the next window.
+  for(let i=0;i<models.length;i+=16){
+    (await Promise.all(models.slice(i,i+16).map(a=>shipped.get(a.id)))).forEach(a=>a.release());
+    assert.deepEqual(shipped.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+  }
+}
+console.log('ok   expanded asset registry: 80 actual loads, finite resident/lease/manifest bounds and disposal');
+
+const budgets={};
+for(const [id,s] of Object.entries(SETS)){
+  const rows=s.assets.map(([name])=>{const a=list.find(x=>x.id===name);assert.ok(a);return a;});
+  const data=[...new Set(rows)];
+  const figures={bytes:data.reduce((n,a)=>n+a.bytes,0)+(s.texture?list.find(x=>x.id===s.texture).bytes:0),triangles:rows.reduce((n,a)=>n+a.triangles,0),draws:rows.reduce((n,a)=>n+a.draws,0)};
+  assert.ok(figures.bytes<=350*1024&&figures.triangles<=10000&&figures.draws<=24);budgets[id]=figures;
+  const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
+}
+// Each modular prop has a strict project profile and separately owned collision.
+const modular=list.filter(a=>a.family?.endsWith('-modular'));
+assert.equal(modular.length,14);
+for(const a of modular){
+  assert.ok(a.bytes<=32*1024&&a.triangles<=1500&&a.draws<=3);
+  assert.equal(a.boundsM[0][1],0);assert.equal(a.collision.type,'none');
+}
+assert.ok(modular.reduce((n,a)=>n+a.bytes,0)<=192*1024);
+for(const scene of ['zenithRetail','zenithLeisure','metroAmenities']){
+  const spec=SETS[scene], [x,z]=spec.camera;
+  const [nx,nz]=walkAssetRoom(spec,x,z,0,-2);assert.ok(Math.abs(nx-x)<1e-7&&Math.abs(nz-z+2)<1e-7);
+}
+// The external intake camera originally sat on the Z wall (7.0) outside the
+// .28m collision clearance, making every bounded movement step invalid.
+const ext=SETS['external-samples'],[ex,ez,eyaw]=ext.camera;
+assert.ok(ez<=ext.room[3]-.28,'external intake starts inside collision clearance');
+const [wx,wz]=walkAssetRoom(ext,ex,ez,-Math.sin(eyaw)*.6,-Math.cos(eyaw)*.6);
+assert.ok(ez-wz>.12&&wx<ex,'ordinary forward motion respects camera yaw and moves');
+const hit=walkAssetRoom(ext,2.2,6.5,0,-30);
+assert.ok(hit[1]>=1.25+.28&&hit[1]<=1.25+.40,'external solar exhibit blocks traversal');
+const extWall=walkAssetRoom(ext,0,6.5,0,30);
+assert.ok(extWall[1]<=ext.room[3]-.28,'outside wall cannot be tunneled through');
+const gate=decodeLibraryGLB(asBuffer(bytes.get('assets/buildings/zenith-gallery-gate.glb')));
+gate.scene.updateMatrixWorld(true);
+const ray=(x)=>new Raycaster(new Vector3(x,1.65,2),new Vector3(0,0,-1),0,4).intersectObject(gate.scene,true).length;
+assert.equal(ray(0),0,'gallery clear walking aperture');assert.ok(ray(3.46)>0,'gallery pier is real geometry');gate.dispose();
+const pos=walkAssetRoom(SETS.bridge,0,2,0,-11);
+assert.ok(pos[1]>.29&&pos[1]<.46,'bridge collision stops at center console');
+const wall=walkAssetRoom(SETS.bridge,0,6,30,0);
+assert.ok(wall[0]>9&&wall[0]<9.29,'outside wall cannot be tunneled through');
+// The bridge models must leave the prologue's own camera shots clear, so
+// gameplay can swap them in without moving a camera or an actor mark.
+const film=await readFile(new URL('js/prologue-bridge.js',root),'utf8');
+const CAM=Function('return '+film.match(/const CAM = (\{[\s\S]*?\n\});/)[1])();
+const room=new Group();
+for(const name of ['horizon-bridge','bridge-dressing']){
+  const f=bytes.get(list.find(x=>x.id===name).path),m=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+  m.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});room.add(m.scene);
+}
+room.updateMatrixWorld(true);
+const valech=[-.82,1.62,-2.27],officer=[1.23,1.58,-2.57],returns=[[-.615,.945,-.8],[.045,.945,-.8]];
+const sight={wide:[valech,officer],vale:[valech],two:[valech,officer],late:[valech,officer],last:[valech],desk:returns,dispatch:returns,reports:returns};
+for(const [shot,targets] of Object.entries(sight))for(const target of targets)for(const t of [0,.25,.5,.75,1]){
+  const from=new Vector3(...CAM[shot].from).lerp(new Vector3(...CAM[shot].to),t),to=new Vector3(...target),reach=from.distanceTo(to);
+  const hit=new Raycaster(from,to.sub(from).normalize(),.05,reach-.03).intersectObject(room,true)[0];
+  assert.ok(!hit,`${shot} shot blocked at ${hit?.point.toArray().map(v=>v.toFixed(2))}`);
+}
+process.stdout.write(JSON.stringify({assets:list.length,bytes:list.reduce((n,a)=>n+a.bytes,0),budgets,checks:'all passed'})+'\n');
+
+// Production batch A: exact apertures and bounded, non-colliding visual overlays.
+for(const [id,w,h,d,clearW,clearH] of [
+ ['dominion-assembly-portal-fit',16,16,6,8,8],
+ ['listener-portal-fit',16,18,4,8,9],
+ ['zenith-hub-lift-door',4,4.4,.4,3,4]
+]){
+ const a=list.find(v=>v.id===id);assert.deepEqual(a.dimensionsM,[w,h,d]);assert.equal(a.collision.type,'none');
+ const model=decodeLibraryGLB(asBuffer(bytes.get(a.path)));model.scene.updateMatrixWorld(true);
+ model.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});
+ for(const x of [-clearW/2+.02,0,clearW/2-.02])for(const y of [.05,1.7,clearH-.02])
+  assert.equal(new Raycaster(new Vector3(x,y,d+2),new Vector3(0,0,-1)).intersectObject(model.scene,true).length,0,id+' clear aperture');
+ for(const x of [-w/2+.2,w/2-.2])assert.ok(new Raycaster(new Vector3(x,1,d+2),new Vector3(0,0,-1)).intersectObject(model.scene,true).length,id+' pier');
+ model.dispose();
+}
+for(const id of ['dominion-standard-fit','zenith-hub-observatory-console','zenith-hub-maintenance-console']){
+ const a=list.find(v=>v.id===id);assert.equal(a.collision.type,'none');assert.ok(a.draws<=3&&a.bytes<16*1024);
+ assert.deepEqual(a.dimensionsM,id==='dominion-standard-fit'?[2.4,13,.7]:[5.8,1.3,1.8]);
+}
+console.log('ok   production batch A: surveyed open apertures and six compact visual fittings');
+for(const [id,maxW] of [['glass-expanse-salvage',5],['redscar-wash-gauge',2],['irongrave-verifier-desk',1.5],['elyndra-field-canopy',9],['chandra-garden-arcade',9],['habes-reception-terrace',9],['elyndra-monitoring-skiff',9]]){
+ const a=list.find(x=>x.id===id);assert.ok(a.dimensionsM[0]<=maxW&&a.draws<=3&&a.bytes<=16*1024);
+ assert.equal(a.collision.type,'none');
+}
+const regionalCast=list.find(x=>x.id==='kharuun-field-surveyor');
+assert.deepEqual(regionalCast.animations,['Idle','Walk','Consult','Work']);
+assert.ok(regionalCast.bytes<=256*1024&&regionalCast.triangles<=5000&&regionalCast.draws<=10);
+console.log('ok   production batch B: regional prop fits, distinct research craft, animated civilian');

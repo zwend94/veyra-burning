@@ -1,0 +1,74 @@
+# Habes — independent charter monarchy
+
+**Release status:** #114 parity work remains separate; no environmental or commercial parity claimed. See [current handoff](../HANDOFF.md) and [QA](../QA_REPORT.md).
+
+PR #85 and #91's Open Invitation/reception reflections are merged; the local charter outcomes and optional content are playable slices, not full device or commercial acceptance. See [QA](../QA_REPORT.md).
+
+
+**Owner-directed provisional fifth planet, 2026-12-27 UTC.** Habes and its local names are original working proposals. The earlier three-planet sequence is superseded for this independent development branch by the owner’s instruction to develop Chandra and Habes in parallel. This is not a declaration of completion of the full universe milestone. Canon coordination: see [canon index](lore/CANON.md); the Hush, its builders and origins remain unresolved, and the project’s existing characters and history are unchanged.
+
+## Identity
+
+The Kept Crown is hereditary in principle but subject to a written charter. Every resident can petition, including people outside noble houses. The succession register is duplicated in an independent Charter Office. House Aulren tends reservoirs, public gardens and estates; House Tessivar runs passenger services and commerce. Both provide public infrastructure and both can benefit from a badly written rule. The Crown has its own interests; no house or Crown allegiance is mandatory.
+
+The original visual language is gardens, ivory masonry, verdigris roofs, brass, ivory signage and teal/jade light. Colonnades and public petition courts are open at street level. The palace is an open, walkable complex, not the silhouette of any existing media property. Civilian orbital life uses an original winged palace station and a small ceremonial hull derived from the existing shared civilian capital types, never a borrowed design.
+
+## Places and playable interfaces
+
+- **Glassmere:** seat of the Kept Crown; central public avenue from player/ship landing plaza to a roofed audience gallery (with separate Charter Office and public witness positions), reflecting pools, garden residence, Atelier merchant, transport office and a crowd. Public bypass routes connect all secondary plazas without crossing the palace, pools, parking pads or garden furniture.
+- **Aulren Terrace:** maintenance ledger, House Aulren envoy, paved landing pad, small open stewardship pavilion.
+- **Tessivar Quay:** passenger ledger, House Tessivar envoy, passenger stores, craft/repair, landing pad.
+- **Silverfall Retreat:** hill garden, scenic waterfall, receipt for independent review, landing pad.
+- **Quiet Isle:** public lodge and a small resort-style pavilion, landing pad. The ocean and remote mountain rim are scenic; island and coastal geography are stylized rather than a swimming or boating simulation.
+- **Marrowlight Exchange:** public orbital docking, passenger shop, innocent public transit clock reading and one credit/XP reward; no allegiance required.
+- **The Amber Sill:** small original ceremonial yacht with a public dock and gallery (shared lighter hull; not an owned vessel).
+
+The same registry handles all planetary arrival/departure and skip routes, the map shows regions and road lines, local ground rover uses the shared parking, ownership and recall logic. There is no special new flight or commerce engine. All roads use the same sampled collision floor. The residence uses the shared property interface, registered through `registerResidence({id,zone,name,price,blurb})` and opened by a physically authored caller-owned prompt via `visitRegisteredResidence(id,pl,front)`. Non-city homes deliberately omit teleport travel. Inventory stash/wardrobe/trophies remain the existing shared systems. Three proven centralized GLB modules are leased on near approach with authored fallback/collision envelopes; model refusal or late arrival does not remove basic furnishings or collide with traversal paths. Planet-local geometry, handles, actors and leases are unloaded on departure.
+
+## Independent campaign: A Crown Held in Trust
+
+1. **The Unwritten Seat:** accept public witness work from Regent Mirren Ashvale. Read two contradictory copies of the succession register, then return with the evidence.
+2. **The Price of Passage:** review the Aulren maintenance account and Tessivar passenger account at their actual physical sites, then present both to the Regent. Separate original observations from political claims.
+3. **A Charter for Tomorrow:** Archivist Sena Rell certifies one of three lawful resolutions. Close the account with the Regent for 1800 cr and XP; no house membership or other campaign completion required.
+   - `audit`: independent auditors and a public register.
+   - `joint`: joint house stewardship with published limits.
+   - `crown`: continuity with a time-limited review.
+   Persistent ending changes the responses from Regent, registrar and independent petitioner Dara Vos, and modifies their relationship values and shared Free Traders standing. Dara can share independent dispatches for an additional once-only reward. An optional, one-time independent review visits Silverfall and returns its receipt. Orbital clock review is separate.
+
+Format 2 retains its version. New optional `flags.habes` local state is sanitized when first read: `step` 0–7 (completed at 7), `evidence` bit mask 0–15, `choice` audit/joint/crown or null, `review` 0–3, optional shared ground records. Shared `flags.homes.own` ID `habes-glassmere-residence`; `flags.rel` IDs habes-dara, habes-sena, habes-mirren. Shared orbital ledger namespace `habes-orbit`, keys passenger-clock and marrowlight-review; shared one-time reward keys prevent repeated reward. No other planet’s story or consequence is required or overwritten.
+
+## Acceptance and outstanding scope
+
+`node tests/habes.mjs` exercises the actual generated environment and registered collision, roads, every landing and interaction location, dialogue handle progression, all ending states, optional review, shared residence ownership (including legacy Sump and Zenith), runabout ownership, scoped format-2 save, orbital dock floor/handles, slow observer gate, once-only reward and asset loading/teardown. The static surface scene is 17 mesh draws and 51,234 triangles before characters, vehicles, sky and shared effects.
+
+Device-backed acceptance is still needed. Smoke fixture commands: `VB_HARDWARE=1 node tests/habes-browser.cjs` and `VB_HARDWARE=1 node tests/habes-browser.cjs touch`; both use normal Skip drive and atmospheric descent, then a landing fixture followed by actual input walking and audience dialogue. Run `VB_HARDWARE=1 node tests/budget.cjs phone` and `VB_HARDWARE=1 node tests/budget.cjs desktop` for the existing whole-game ceilings. From a copied save, travel from Veyra orbit through normal map Skip drive to Habes; approach Marrowlight, dock normally and walk to the store and witness desk; depart, read the clock below 48 m/s, return and verify the one-time reward. Descend to Glassmere with ordinary controls, land, walk from the plaza to the regent (go through the public avenue), read both evidence copies, use the road or land at each outer site, complete the compact, choose one resolution and verify saved results. Buy and recall the shared runabout, buy the residence and inspect stash/wardrobe, save and reopen the slot, depart and return, inspect actual model dressing, test opposite branches from copied saves. Repeat on desktop, iPhone/iPad, verify normal flight/touch controls and compare full budget report against unchanged ceilings. Capture screenshots from palace street, coast, orbit approach, hangar and courtyard. No browser or physical GPU pass is asserted here.
+
+This bounded local campaign plus populated capital/secondary landings is a first complete regional slice, not an entire finished planet. Larger bespoke palace interiors, fully explorable unique royal yacht models, more detailed mountain/coastal/island settlements, deep companion missions, dynamic political society and expanded repeatable activities require later implementation. Preserve the original proposal, local save IDs, and all unresolved Hush mysteries.
+
+### Continuing galactic-space-opera design
+
+Original large-scale civic history, a court of competing lawful traditions, political consequences through several generations, a passenger economy and a distinctive ceremonial culture are the direction for later acts. Optional new chapter strands should build on the recorded result rather than forcing the player toward a single faction. The canon worker owns any future cross-planet history or campaign consequences; Habes's customs and names remain proposed pending that reconciliation.
+
+## Second checkpoint — public council, regional services and daily civic life
+
+After the main Crown outcome is saved, **The Two Keys** opens an independent council mediation. The court clerk asks for three physically separate evidence papers inside the Aulren stewardship office, Tessivar passenger office and Silverfall waterfall observatory. The player returns to a furnished public council room and may record a separate claimant ledger, a jointly held service trust or defer the disputed renewal to an open hearing. None changes the original Crown ending, and none requires membership of a house. The resolution is reflected in two house envoys' dialogue and independent relationship values; a once-only 650 credit/XP reward closes the settlement.
+
+Dara moves from the Glassmere petition court to a Quiet Isle appointment after mediation closes. The player may appoint her as their local charter liaison or retain independent routes. This affects relationship standing and future dialogue; it is a narrative companion appointment, not a simulated combat follower or interplanetary crew member. Existing shared relationship state adds `habes-vey` and `habes-neris`.
+
+The public courier office provides a repeatable **Daily Public Dispatch**: collect a signed Aulren docket, then a Tessivar docket, and return both for 160 credits, XP and a consumable. The single bounded UTC-date record rolls over the next day and rejects rollback to earlier days; an unfinished route persists across save/departure on its recorded day.
+
+The royal council, Aulren records office, Tessivar passenger office, Silverfall viewing room and Quiet Isle salon now have their own collidable furniture, signs and visible doorway routes. Silverfall and Tessivar add purchasable residences through the common property registry. Quiet Isle offers a real resort merchant and free-play Circuit Garden-derived table using the existing canonical game rule, with one local first-win reward (60 fictional credits), no stake. Amber Sill's public aft gallery now has actual ceremonial furnishings, an ordinary diplomatic manifest, and a separate once-only 290-credit public-copy return at Marrowlight.
+
+New optional `flags.habes.civic`: `mediation:{stage:0–4,papers:0–7,resolution:'ledger'|'pool'|'defer'|null}`, `liaison:'guide'|'independent'|null`, `dispatch:{day,stage:0–4}`. The original `step`/ending remain authoritative for future galactic convergence. New shared property IDs are `habes-silverfall-suite` and `habes-tessivar-berth`; new shared orbital operations are `amber-sill-manifest` and `amber-sill-copy`. No schema version change.
+
+Additional browser acceptance: enter each of the five furnished rooms through its actual doorway, complete The Two Keys without altering the prior end-state, choose a liaison appointment, buy a secondary residence, complete the daily courier twice only after a real UTC rollover, open and play the free-play table on desktop and touch, and dock the Amber Sill to read its passenger manifest before returning it to Marrowlight. Capture the court, records halls, observatory, lounge and yacht. Physical device and browser evidence remain outstanding.
+
+
+## Hour 6 — The Open Invitation (overnight draft #91)
+
+After The Two Keys and either of Dara’s liaison paths, Quiet Isle offers an optional reception dilemma. Hear Vey at Aulren and Neris at Tessivar, then recommend a public gallery for residents or separate house audiences with published guest lists. Deferred decisions stay open, the objective points to each envoy and back to Dara, and all three contacts remember the outcome. Each choice affects existing relationship events once; no credits, XP, new geometry, house allegiance or change to the Crown outcome. The bounded optional reception record in `flags.habes.civic` is sanitized on read; Format 2 unchanged. The reception is a political dialogue outcome, not a simulated ceremony. Browser route: after mediation, choose either liaison, accept at Quiet Isle, follow the markers to both envoys, return and choose, leave/return and reload; confirm all three callbacks and unchanged Crown ending. Physical device verification remains outstanding.
+
+
+### Overnight Hour 10: earned Quiet Isle reflections (draft #91)
+
+After The Open Invitation, Dara offers the matching optional scene, **The empty chair** (public gallery) or **Two invitations** (separate audiences). Each uses the shared cinematic director and existing seen-history gate; no scene changes the Crown, service settlement, reception, credits, XP or relationships. The conversations anticipate the future reception rather than simulate it. Deterministic invitation/skip/reload checks passed; rendered and device acceptance pending in QA_REPORT.md.

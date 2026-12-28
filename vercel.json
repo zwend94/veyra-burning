@@ -1,0 +1,10 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "buildCommand": "node tools/sentry-config.cjs",
+  "outputDirectory": "."
+}

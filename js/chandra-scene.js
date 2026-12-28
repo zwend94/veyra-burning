@@ -1,0 +1,179 @@
+import {THREE,G,V3,Kit,rng,smooth} from './core.js';
+import {height,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
+const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x537f4d, road:0x777a71, glass:0x527a80, rim:0xf6e9ce};
+const flat={flat:true}, glow={flat:true,glow:1.4};
+export function buildChandraScene(){
+  const group=new THREE.Group(), K=new Kit(), boxes=[], privateMats=[];
+  group.name='Votive civic district';
+  const block=(x,y,z,w,h,d,c,collide=true,o=flat)=>{
+    K.box(x,y+h/2,z,w,h,d,c,o);if(collide)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});
+  };
+  // Shared deterministic terrain height; one indexed mesh, no per-hill draw.
+  const n=136, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=height(x,z);pos.setY(i,h);
+    colour.set(roadDist(x,z)<12?0x8c8d78:h<-.8?0x827b63:0x73935d).lerp(new THREE.Color(0xb5b28b),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
+  geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(col,3));const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
+  // The district is a walk-through civic campus. Every frontage has an open doorway.
+  block(0,0,14,43,.12,120,C.ivory,false);
+  for(const road of ROADS)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[x,z]=road[i],dx=x-a,dz=z-b;K.box((x+a)/2,.075,(z+b)/2,dx?Math.abs(dx):10,.1,dz?Math.abs(dz):10,C.road,flat);K.box((x+a)/2,.14,(z+b)/2,dx?Math.abs(dx):.18,.025,dz?Math.abs(dz):.18,C.rim,flat);}
+  // Draped regional road ribbons give the route an actual paved surface
+  // and a bright centre stripe, using the same height function as the engine.
+  function ribbon(line,half,offset,color){
+    const verts=[];
+    for(let i=1;i<line.length;i++){
+      const [ax,az]=line[i-1],[bx,bz]=line[i],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
+      const n=Math.max(1,Math.ceil(length/4)),nx=-dz/length*half,nz=dx/length*half;
+      const v=(t,s)=>{const x=ax+dx*t+nx*s,z=az+dz*t+nz*s;return [x,height(x,z)+offset,z];};
+      for(let j=0;j<n;j++){const a=v(j/n,-1),b=v(j/n,1),c=v((j+1)/n,-1),d=v((j+1)/n,1);verts.push(...a,...b,...c,...b,...d,...c);}
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    K.add(g,color,0,0,0,1,1,1,flat);g.dispose();
+  }
+  for(const line of REGIONAL_ROADS){ribbon(line,5.5,.24,C.road);ribbon(line,.13,.27,C.rim);}
+  // Clear flat travel lanes and pad.
+  block(0,0,147,24,.1,24,C.road,false);
+  K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});
+  for(const s of [-1,1])block(s*8,0,147,.35,.12,14,0xdac27c,false);
+  for(const [name,x,z,w,d,h,kind] of VENUES){
+    const front=z+d/2,back=z-d/2;
+    block(x,0,z,w,.12,d,C.ivory,false);
+    block(x,0,back,w,h,1.2,C.stone);block(x-w/2,0,z,1.2,h,d,C.ivory);block(x+w/2,0,z,1.2,h,d,C.ivory);
+    // Split frontage leaves 8m opening. Columns flank clear entry.
+    const wing=(w-8)/2;
+    for(const s of [-1,1]){block(x+s*(4+wing/2),0,front,wing,h*.78,1.1,C.ivory);
+      for(let i=0;i<3;i++)block(x+s*(7+i*5),0,front+1.6,.85,h*.87,.85,C.ivory);
+      K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
+    block(x,h-.8,z,w+.9,.8,d+1.8,C.bronze);
+    K.box(x,h-.95,front+.8,w+.9,.35,.65,C.ivory,flat);
+    K.box(x,3.1,front+.63,w-1,.16,.12,C.bronze,flat);
+    K.box(x,h*.78,front+.64,w-1,.25,.15,C.bronze,flat);
+    // Recessed window bays and structural trim instead of one glowing slab.
+    for(const side of [-1,1])for(let i=0;i<3;i++){
+      const xx=x+side*(6+i*(wing-6)/3);
+      K.box(xx,h*.48,front+.64,1.8,3.4,.1,C.glass,flat);
+      K.box(xx,h*.48+1.8,front+.72,2.1,.2,.24,C.bronze,flat);
+      K.box(xx,h*.48-1.8,front+.72,2.1,.2,.24,C.bronze,flat);
+    }
+    if(kind==='assembly'){
+      // Distinct concentric, stepped lantern, not a franchise building.
+      K.cyl(x,h+1,z,20,25,2.4,C.ivory,{seg:12,...flat});K.cyl(x,h+4,z,14,20,4,C.stone,{seg:12,...flat});K.cyl(x,h+7,z,8,14,2.2,C.teal,{seg:12,...flat});
+      for(let i=0;i<8;i++){const a=i*Math.PI/4;K.box(x+Math.cos(a)*14,h+3,z+Math.sin(a)*14,.7,2.1,.7,0xa8e5d8,glow);}
+      // Public chamber benches with a central aisle.
+      for(const s of [-1,1])for(let row=0;row<4;row++){
+        block(x+s*10,.12,z-8+row*5,12,.85,1.7,C.bronze);
+        for(let seat=0;seat<4;seat++)K.box(x+s*(5+seat*3.2),.93,z-8+row*5,2.7,.28,1.6,0x758e82,flat);
+      }
+      K.box(x,.13,z,3,.05,34,0x939d88,flat);
+      for(const s of [-1,1])for(let j=0;j<5;j++)K.box(x+s*29,5,z-13+j*6,1.1,9,1.1,C.ivory,flat);
+    }else{
+      // Visible interior desk, shelves and a light strip; front is truly accessible.
+      block(x,0,z-7,8,1.05,1.7,C.bronze);
+      for(const s of [-1,1])block(x+s*(w/2-3),0,z-4,1,2.1,7,C.stone);
+    }
+    K.box(x,h*.82,front+.65,6,.38,.15,0xb1dcc9,glow);
+  }
+  // The shared metro civic asset is an open 12m arcade. The original
+  // procedural fallback and separately-authored pillar collisions agree.
+  const ck=new Kit();for(const dx of [-5.5,0,5.5]){
+    const x=COLONNADE.x+dx,z=COLONNADE.z-1.48;
+    ck.box(x,2.42,z,.65,4.85,.72,C.ivory,flat);
+    boxes.push({x0:x-.325,x1:x+.325,y0:0,y1:4.85,z0:z-.36,z1:z+.36});
+  }
+  ck.box(COLONNADE.x,5.115,COLONNADE.z,12,.53,3.6,C.bronze,flat);
+  boxes.push({x0:COLONNADE.x-6,x1:COLONNADE.x+6,y0:4.85,y1:5.76,z0:COLONNADE.z-1.84,z1:COLONNADE.z+1.9});
+  const colonnadeFallback=ck.build({compact:true,cast:false});group.add(colonnadeFallback);
+  // Furniture colliders exist even if the shared asset cannot load; compact
+  // procedural bases make the same obstruction visible in fallback mode.
+  for(const [id,x,z,y,w,h,d] of DISPLAYS){block(x,y,z,w,h,d,C.bronze);}
+  block(118,.12,26,2.5,.45,3.8,0xb8b9a0); // furnished residence bed
+  block(115,.12,24,1.2,1.25,1.4,C.teal); // locker
+  // Public gardens and civic plaza. Trees are sparse, batched and away from routes.
+  for(const s of [-1,1])for(let i=0;i<6;i++){
+    const x=s*(25+i*16),z=96;
+    block(x,0,z,5,.35,5,C.stone);K.cyl(x,2.1,z,.19,.24,3.6,0x665640,{seg:6,...flat});
+    K.sph(x,4.3,z,4.4,4.4,4.4,C.leaf,flat);
+  }
+  // Two separable suburban destinations, each actual walk-in public hall,
+  // residence wing, garden court and independent flight pad. Level precincts
+  // match the same terrain support function, with road cuts between them.
+  for(const p of REMOTE){
+    const {x,z}=p,front=z-7;
+    block(x,0,z-20,30,.12,26,C.ivory,false);
+    block(x,0,z-33,30,7,1,C.stone);block(x-15,0,z-20,1,7,26,C.ivory);block(x+15,0,z-20,1,7,26,C.ivory);
+    for(const s of [-1,1]){
+      block(x+s*9,0,front,10,6,1,C.teal);K.box(x+s*9,4.5,front+.6,8,.8,.08,C.glass,glow);
+      block(x+s*27,0,z-4,12,4.8,14,C.ivory);
+      K.box(x+s*27,3.4,z+3.05,7,.9,.12,C.glass,glow);
+      for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});K.sph(xx,3.2,zz,2.5,2.5,2.5,C.leaf,flat);}
+    }
+    block(x,6.9,z-20,31,.55,27,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze);
+    block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
+  }
+  // Open philosophical academy and cultural court, away from existing
+  // arrival lines; stone posts leave central paths and archive contacts clear.
+  for(const [cx,cz] of [[-330,185],[325,-248]]){
+    const y=height(cx,cz);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const xx=cx+sx*10,zz=cz+sz*7,base=height(xx,zz);
+      block(xx,base,zz,1.15,4.8,1.15,C.ivory);
+      K.box(xx,base+4.95,zz,1.8,.3,1.8,C.bronze,flat);
+    }
+    K.box(cx,y+5.25,cz,23,.5,17,C.ivory,flat);boxes.push({x0:cx-11.5,x1:cx+11.5,y0:y+5,y1:y+5.5,z0:cz-8.5,z1:cz+8.5});
+    K.box(cx,y+.05,cz,18,.08,12,C.rim,flat);
+  }
+  for(let i=0;i<5;i++){
+    const x=-330+(i-2)*5,z=151;block(x,height(x,z),z,2.1,.32,2.1,C.stone);
+    K.sph(x,height(x,z)+1.2,z,1.5,2,1.5,C.leaf,flat);
+  }
+  // A single water plane at the actual shoreline level, clipped naturally
+  // against terrain. No arbitrary opaque cylinder or unsupported ring.
+  const waterGeo=new THREE.CircleGeometry(100,64);waterGeo.rotateX(-Math.PI/2);
+  const waterMat=new THREE.MeshStandardMaterial({color:0x568e99,roughness:.28,metalness:.14,transparent:true,opacity:.92});
+  const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(315,-3,45);group.add(water);privateMats.push(waterMat);
+  const visualSlots=[],kits={votive:new Kit(),orchard:new Kit(),lakecrest:new Kit()};
+  for(const a of CIVIC_ASSETS){
+    const y=height(a.x,a.z),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
+    if(a.kind==='stop'){
+      // Match source-model footprint: open front, two rear posts, glass
+      // panel and bench, an overhead roof; no solid whole-shelter box.
+      const piece=(dx,y0,dz,w,h,d,c)=>{
+        fk.box(a.x+dx,y+y0+h/2,a.z+dz,w,h,d,c,flat);
+        boxes.push({x0:a.x+dx-w/2,x1:a.x+dx+w/2,y0:y+y0,y1:y+y0+h,z0:a.z+dz-d/2,z1:a.z+dz+d/2});
+      };
+      piece(-2.8,.12,-.97,.16,2.58,.16,C.bronze);piece(2.8,.12,-.97,.16,2.58,.16,C.bronze);
+      piece(-.81,.7,-.97,3.82,1.7,.08,C.glass);
+      piece(-.9,.12,-.6,3.2,.56,.5,C.bronze);
+      piece(2.025,.55,-.93,1.35,1.9,.14,C.teal);piece(0,2.7,0,6.4,.22,2.6,C.ivory);
+    }else if(a.box){const [w,h,d]=a.box;boxes.push({x0:a.x-w/2,x1:a.x+w/2,y0:y,y1:y+h,z0:a.z-d/2,z1:a.z+d/2});
+      // Sculpted lightweight fallback shares the reserved physical envelope.
+      fk.box(a.x,y+.15,a.z,w,.3,d,C.stone,flat);
+      if(a.kind==='pool'){fk.cyl(a.x,y+.7,a.z,4.4,4.8,1.1,C.ivory,{seg:20,...flat});fk.cyl(a.x,y+1.3,a.z,4,4,.12,0x648e92,{seg:20,...flat});}
+      else if(a.kind==='tree'){fk.cyl(a.x,y+2,a.z,.22,.28,3.8,C.bronze,{seg:6,...flat});fk.sph(a.x,y+4.6,a.z,3,3.2,3,C.leaf,flat);}
+      else{fk.box(a.x,y+h*.46,a.z,w*.8,h*.87,d*.8,C.ivory,flat);fk.box(a.x,y+h*.93,a.z,w*.92,h*.1,d*.9,C.bronze,flat);}
+    }else{
+      for(const dx of [-5.5,0,5.5]){const x=a.x+dx,z=a.z-1.48;fk.box(x,y+2.42,z,.65,4.85,.72,C.ivory,flat);boxes.push({x0:x-.325,x1:x+.325,y0:y,y1:y+4.85,z0:z-.36,z1:z+.36});}
+      fk.box(a.x,y+5.1,a.z,12,.6,3.7,C.bronze,flat);boxes.push({x0:a.x-6,x1:a.x+6,y0:y+4.85,y1:y+5.76,z0:a.z-1.84,z1:a.z+1.9});
+    }
+    visualSlots.push({...a,y,region});
+  }
+  const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false});civicFallbacks[region]=fallback;group.add(fallback);}
+  // Waterfront held below terrain; shore station lies on the accessible hillside.
+
+  for(const s of [-1,1])for(let i=0;i<7;i++){
+    const x=s*(195+r()*170),z=-130+r()*250,y=height(x,z);
+    if(y<0)continue;K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});K.sph(x,y+5,z,5,4,5,C.leaf,flat);
+  }
+  block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
+  group.add(K.build({compact:true,cast:false,receive:true}));
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xc9d7cf),hi=new THREE.Color(0x639dbb);
+  for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
+  sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);
+  function update(cam){if(cam)sky.position.copy(cam);}
+  function light(env,lights,scene){
+    lights.dir.set(.56,.81,-.2).normalize();lights.sun.color.set(0xffefd9);lights.sun.intensity=2.2;lights.hemi.color.set(0xc4e6f1);lights.hemi.groundColor.set(0x567450);lights.hemi.intensity=.9;
+    scene.fog.color.set(0xb9d6d8);scene.fog.density=.00045;scene.environmentIntensity=.35;return 1;
+  }
+  function dispose(){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();}
+  return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
+}

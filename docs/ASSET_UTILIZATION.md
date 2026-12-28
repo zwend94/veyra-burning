@@ -1,0 +1,125 @@
+# Asset placement and utilization ledger
+
+Production scope: #105 hub and #109 exhibits, plus #102/#106 batches registered in main (107 manifest records) and #111 native placements. The matrix is a source audit, not a rendered acceptance claim. Source references distinguish gameplay anchors, reserved/conditional plan references, and actual exhibit mounts. Before future asset PRs close, add a native consumer, a bounded Zenith exhibit or an explicit exception to this ledger. Zenith scale exhibits are representations, not new gameplay systems or collision geometry. Native placement remains a subsequent integration checkpoint.
+
+Status: **Mounted** = source consumer, with deterministic verification as appropriate (not universal rendered evidence); **Partial** = optional/fallback or plan reference requiring placement confirmation; **Exhibit** = mounted in a Zenith gallery with one local lease; **Pending** = no mounted consumer in current tree; **Exception** = retained legacy prototype; **Material** = texture row, outside GLB scope. Conditional source references are explicitly distinguished from verified exhibit mounts.
+
+| Registry ID | State | Source / next intended use |
+|---|---|---|
+| `valechtunic` | Exception | Canonical visual successor valech-command; legacy prototype only. |
+| `line-officer` | Exception | Canonical visual successor officer-quill; legacy prototype only. |
+| `measured-horizon` | Partial | Prologue fallback, retained for load resilience. prologue-bridge.js |
+| `exchange-storefront` | Mounted | glassway-neighborhood.js (source consumer; rendered verification outstanding) |
+| `relay-courier` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `terrace-runabout` | Partial | Main source: js/metro.js; verify actual mount on combined tree. |
+| `kharuun-wind-ledge` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js (source consumer; rendered verification outstanding) |
+| `valech-command` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `measured-horizon-capital` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `tower-podium` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `tower-shaft-warm` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `tower-shaft-glass` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `tower-crown` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `tower-far` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `road-deck` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
+| `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
+| `ruin-arch` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-stela` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-windpump` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-cistern` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `redscar-spire` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `glass-outcrop` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `station-hub` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `station-ring` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `docking-arm` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `hangar-bay` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `cargo-tug` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding) |
+| `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `market-vendor` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `table-set` | Mounted | chandra-data.js, khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `corridor-section` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `bulkhead-door` | Partial | Main source: js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
+| `deck-lamp` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `facade-bay` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `facade-bay-shop` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `storefront-provisions` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `skywalk-span` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `kharuun-hab` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-condenser` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-stall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
+| `command-console` | Mounted | chandra-data.js (source consumer; rendered verification outstanding) |
+| `station-helm` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
+| `station-twin` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
+| `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `holo-table` | Mounted | chandra-data.js, zenith-commercial.js; Braxton’s Footings course preview kiosk (footings.js, lazy 45 m range; visual acceptance outstanding) |
+| `command-chair` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `cargo-crate` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `pump-skid` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js (source consumer; rendered verification outstanding) |
+| `dominion-assembly-front` | Exhibit | Grand Concourse — zenith-exhibits.js; Legacy full facade cannot fit authored aperture; scale exhibit only. |
+| `dominion-assembly-chamber` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `dominion-admin-block` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
+| `dominion-envoy-residence` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
+| `civic-monument` | Partial | Main source: js/chandra-data.js, js/metro-landmarks.js; verify actual mount on combined tree. |
+| `civic-plaza-pool` | Partial | Main source: js/chandra-data.js; verify actual mount on combined tree. |
+| `listener-gate` | Exhibit | Grand Concourse — zenith-exhibits.js; Legacy full arch cannot fit authored aperture; scale exhibit only. |
+| `listener-tower` | Partial | Main source: js/chandra-data.js, js/metro-landmarks.js; verify actual mount on combined tree. |
+| `listener-hall` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `listener-archive` | Partial | Main source: js/chandra-data.js, js/metro-landmarks.js; verify actual mount on combined tree. |
+| `listener-cell` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `listener-practice` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `listener-chime` | Partial | Main source: js/chandra-data.js, js/metro-landmarks.js; verify actual mount on combined tree. |
+| `monorail-span` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `monorail-car` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `skyport-pad` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `transit-lift` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `residence-stack` | Partial | Main source: js/chandra-data.js; verify actual mount on combined tree. |
+| `market-arcade` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `dominion-assembly-portal-fit` | Mounted | Dominion Quarter exact-fit Assembly entrance: metro-landmarks.js, metro.js (all rotated apertures and real lease/eviction tested); Zenith exhibit. |
+| `listener-portal-fit` | Mounted | Tacet gate exact-fit: metro-landmarks.js, metro.js (world aperture and real lease/eviction tested); Zenith exhibit. |
+| `dominion-standard-fit` | Mounted | Dominion ceremonial standard: metro-landmarks.js, metro.js (real lease/eviction tested); Zenith exhibit. |
+| `zenith-hub-lift-door` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `zenith-hub-observatory-console` | Mounted | Grand Concourse observatory desk tabletop fitting, zenith-commercial.js; Zenith exhibit. |
+| `zenith-hub-maintenance-console` | Mounted | Undercurrent bench tabletop fitting, zenith-commercial.js; Zenith exhibit. |
+| `kharuun-field-surveyor` | Mounted | Redscar animated civilian surveyor (Consult), khdressing.js; Zenith exhibit. |
+| `glass-expanse-salvage` | Mounted | Glass Expanse working-edge decoration, khdressing.js; Zenith exhibit. |
+| `redscar-wash-gauge` | Mounted | Redscar wash-gauge working edge, khdressing.js; Zenith exhibit. |
+| `irongrave-verifier-desk` | Mounted | Irongrave yard working edge, khdressing.js; Zenith exhibit. |
+| `elyndra-field-canopy` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `chandra-garden-arcade` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `zenith-retail-counter` | Mounted | elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-restaurant-bar` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-dining-booth` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-berth-suite` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-game-console` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-gallery-gate` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-concourse-barrier` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `metro-sidewalk-service` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `metro-transit-platform` | Mounted | elyndra.js (source consumer; rendered verification outstanding) |
+| `metro-corner-storefront` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `metro-civic-colonnade` | Mounted | chandra.js (source consumer; rendered verification outstanding) |
+| `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
+| `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
+
+## Acceptance and expansion
+
+Thirty-three exhibits are on the Grand Concourse, Undercurrent and Meridian side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. All 15 previously pending models now have an exhibit or native consumer. The lift frame remains an exhibit because the real lift uses a solid authored enclosure and action interaction, not a walk-through door; mounting an open frame over that collision would be misleading. Native planetary fits and the remaining conditional source claims require further verification. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.
+
+## Native fit checkpoint
+
+Three exact Dominion fittings preserve original authored collision; model streaming is bounded to 140–180m and removes the procedural visuals only after acquiring a lease. Kharuun working-edge models use the existing placement runtime, no new collisions or quest NPCs, and the actual regional geometry is part of clearance tests. Two Zenith native consoles are scaled tabletop overlays above the existing structural counters; no hidden/buried full-size fit. All additions retain near-only leases. Tests: `node tests/metro.mjs`, `node tests/asset-places.mjs`, `node tests/zenith.mjs`. Rendered visual and hardware verification remains outstanding.
+
+Release evidence: independent review #118 reported asset showroom, Metro and Zenith touch pass; desktop Zenith timed out during actual progression through the Grand Concourse, and global measured budgets failed. These are not recorded as successful rendered acceptance. #114 native placement remains a separate unmerged workstream; its evidence belongs in this ledger only after integration.

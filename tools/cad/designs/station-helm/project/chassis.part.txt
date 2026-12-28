@@ -1,0 +1,12 @@
+partdown 3
+part "Helm station chassis" {
+  material "ABS"
+  made by machine
+  sketch f1_plan on yz(-800 mm) { outline = polygon([[-300 mm, 0 mm], [-366 mm, 770 mm], [-366 mm, 848 mm], [45 mm, 1003 mm], [250 mm, 1003 mm], [250 mm, 0 mm]]) }
+  f1 = extrude(f1_plan, 60 mm)
+  sketch f2_plan on yz(740 mm) { outline = polygon([[-300 mm, 0 mm], [-366 mm, 770 mm], [-366 mm, 848 mm], [45 mm, 1003 mm], [250 mm, 1003 mm], [250 mm, 0 mm]]) }
+  f2 = extrude(f2_plan, 60 mm)
+  sketch f3_plan on yz(-780 mm) { outline = polygon([[110 mm, 980 mm], [190 mm, 980 mm], [262 mm, 1400 mm], [182 mm, 1400 mm]]) }
+  f3 = extrude(f3_plan, 1560 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

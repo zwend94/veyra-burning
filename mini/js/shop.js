@@ -1,0 +1,176 @@
+// The merchant screen, the same for every shop, stall, trader and cantina. Money and goods only move through commerce.js
+// (and rpg.js craft at a bench); this file shows them and says why something cannot be had.
+import { G } from './core.js';
+import { audio } from './audio.js';
+import { $, button, openSheet } from './sheet.js';
+import { repair, applyStats, myShip } from './player.js';
+import { effect } from './rpgui.js';
+import { compare, SLOT } from './invui.js';
+import { icon } from './icons.js';
+import * as R from './rpg.js';
+import * as E from './economy.js';
+import * as C from './commerce.js';
+import { merchant } from './merchants.js';
+
+export const SPECS = { general: 'General store', outfitter: 'Outfitter', medical: 'Medical supplies', food: 'Food and drink', blade: 'Stillblade parts', workshop: 'Workshop', salvage: 'Salvage dealer', commodity: 'Commodity exchange', mechanic: 'Ship mechanic', dealer: 'Ship dealer', boutique: 'Boutique', artifact: 'Artifacts', underground: 'Back-room trade', orbital: 'Orbital outlet' };
+const FACTION = { kindling: 'Kindling', dominion: 'Dominion', syndicate: 'Syndicate', traders: 'Free traders' };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+const CSS = `
+.shop .side { background: rgba(0, 0, 0, .28); padding: 10px 12px; }
+.shop .side h3 { margin: 0; }
+.shop .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; flex: none; width: 100%; min-height: 48px; padding: 7px 11px; text-align: left; text-transform: none; letter-spacing: 0; clip-path: none; background: rgba(74, 24, 32, .45); border: 0; border-left: 3px solid var(--cream); color: var(--cream); font: 600 16px var(--cond); cursor: pointer; }
+.shop .row[aria-pressed="true"] { background: rgba(255, 179, 71, .22); }
+.shop .row.no { opacity: .55; }
+.shop .row small { color: var(--dim); font-size: 13px; } .shop .row em { font-style: normal; color: var(--amber); text-align: right; }
+.shop .r1 { border-left-color: var(--teal); } .shop .r2 { border-left-color: var(--violet); } .shop .r3 { border-left-color: var(--amber); } .shop .r4 { border-left-color: var(--ember); }
+.shop .t1 { color: var(--teal); } .shop .t2 { color: var(--violet); } .shop .t3 { color: var(--amber); } .shop .t4 { color: var(--ember); }
+.shop .qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .shop .qty b { min-width: 34px; text-align: center; font: 700 20px var(--cond); }
+.shop .qty .btn, .shop .acts .btn, .shop .chips .btn { min-width: 44px; min-height: 40px; }
+.shop .chips { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+.shop .msg { flex: none; min-height: 20px; font: 600 15px var(--cond); color: var(--amber); } .shop .msg.no, .shop .why { color: var(--ember); }
+.shop .total { font: 700 19px var(--cond); color: var(--amber); }
+.shop .ico { width: 24px; height: 24px; margin-right: 8px; vertical-align: -5px; }
+.shop p { font-size: 14px; } .shop .up { color: var(--teal); } .shop .down { color: var(--ember); }
+@media (max-width: 760px) { .sheeted.shop .main { display: flex; flex-direction: column; overflow: hidden; } .sheeted.shop .body { flex: 1; overflow-y: auto; } .sheeted.shop .side { order: 2; flex: none; max-height: 55%; overflow-y: auto; } .sheeted.shop .side:empty { display: none; } .sheeted.shop .head { gap: 4px 12px; } .sheeted.shop .head h2 { font-size: 22px; } .sheeted.shop .head span { order: 3; flex-basis: 100%; font-size: 13px; } .sheeted.shop .head .btn { min-height: 40px; } }
+@media (max-height: 460px) { .sheeted.shop .main { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; } .sheeted.shop .side, .sheeted.shop .body { order: 0; max-height: none; overflow-y: auto; } }
+`;
+let styled = false;
+
+const good = id => Object.hasOwn(E.GOODS, id);
+export function openShop(mid, tab) {
+  const m = merchant(mid); if (!m) return null;
+  if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
+  if (!styled) { styled = true; $('style', '', document.head, CSS); }
+  const goods = !!m.goods, bench = () => Object.values(R.RECIPES).filter(r => r.at === m.who), serves = k => m.services?.includes(k);
+  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }) };
+  const v = { sel: null, n: 1, filter: 'all', msg: '', bad: false };
+  let sh = null;
+  const place = () => G.api.place?.(m.place)?.name || m.place;
+  const say = (msg, good = true) => { v.msg = msg; v.bad = !good; audio.sfx(good ? 'buy' : 'deny'); };
+  const commit = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
+  // when the line a deal was on has left the list, nothing is picked: a second press must not deal in its neighbour
+  const gone = (r, left, msg) => { if (r.ok && left()) { const text = msg(r); v.sel = ''; commit(r, () => text); v.n = 1; } else commit(r, msg); };
+  const select = (key, act) => { const again = v.sel === key; v.sel = key; if (!again) { v.n = 1; v.msg = ''; } draw(); if (again) sh.find(act)?.focus(); };
+
+  function row(body, key, name, sub, price, rarity, ok, act) {
+    const b = button(body, '', `row r${rarity}${ok ? '' : ' no'}`, 'row-' + key, () => select(key, act));
+    $('span', '', b, name); $('em', '', b, price); $('small', '', b, sub);
+    b.setAttribute('aria-pressed', v.sel === key);
+    return b;
+  }
+  function head(side, id, name, rarity) {
+    const d = R.def(id);
+    $('h3', `t${rarity}`, side, name).prepend(icon(d));
+    $('small', '', side, `${cap(R.RARITY[rarity])} ${d?.kind === 'gear' ? SLOT[d.slot] || d.slot : (R.KINDS[d?.kind] || '').toLowerCase()}`);
+    if (d?.desc) $('p', '', side, d.desc);
+    return d;
+  }
+  function stepper(side, max) {
+    v.n = Math.max(1, Math.min(v.n, max));
+    if (max < 2) return;
+    const q = $('div', 'qty', side);
+    const to = n => { v.n = Math.max(1, Math.min(max, n)); draw(); };
+    button(q, '-', 'btn small', 'less', () => to(v.n - 1)); $('b', '', q, v.n); button(q, '+', 'btn small', 'more', () => to(v.n + 1)); button(q, 'Max', 'btn small', 'max', () => to(max));
+  }
+
+  function buyTab(side, body) {
+    const list = C.listing(mid), kinds = [...new Set(list.map(r => r.kind))];
+    if (kinds.length > 1) {
+      const chips = $('div', 'chips', body);
+      for (const k of ['all', ...kinds]) button(chips, k === 'all' ? 'All' : R.KINDS[k] || k, 'btn seg', 'f-' + k, () => { v.filter = k; v.sel = null; v.n = 1; draw(); }).setAttribute('aria-pressed', v.filter === k);
+    }
+    const shown = list.filter(r => v.filter === 'all' || r.kind === v.filter);
+    if (!shown.length) $('p', 'note', body, 'Nothing on the shelves. New stock comes in as time passes.');
+    for (const r of shown) row(body, r.key, r.name, `${r.left > 0 ? (r.left > 1 ? `${r.left} in stock` : 'One in stock') : 'Sold out'}${r.have ? `, you have ${r.have}` : ''}${r.ok ? '' : `. ${r.why}`}`, `${r.price} cr`, r.rarity, r.ok, 'do-buy');
+    const r = shown.find(q => q.key === v.sel) || shown[0]; if (!r) return;
+    v.sel = r.key;
+    head(side, r.id, r.name, r.rarity);
+    const d = R.def(r.id), it = r.item?.fx && r.item.slot ? r.item : d?.kind === 'gear' ? R.ITEMS[r.id] : null;
+    if (it) { compare(side, it, effect); const no = R.unmet(R.ITEMS[r.id]?.req); if (no) $('p', 'why', side, `To equip it: ${no.toLowerCase()}`); }
+    $('small', '', side, `You have ${r.have}. ${r.left} left here. Stock is renewed every quarter hour of play.`);
+    const max = it || d?.kind === 'module' || d?.kind === 'cosmetic' ? 1 : Math.max(1, Math.min(r.left, Math.floor(G.credits / r.price), good(r.id) ? R.cargoRoom() : Infinity));
+    stepper(side, max);
+    $('div', 'total', side, good(r.id) && v.n > 1 ? `About ${r.price * v.n} cr. Each crate costs a little more than the last` : `Total ${r.price * v.n} cr`);
+    if (!r.ok) $('p', 'why', side, r.why);
+    const a = $('div', 'acts', side);
+    button(a, 'Buy', 'btn primary', 'do-buy', () => commit(C.buy(mid, r.key, v.n), x => `Bought ${x.n > 1 ? `${x.n} x ` : ''}${r.name} for ${x.total} cr`)).setAttribute('aria-disabled', !r.ok);
+  }
+
+  function sellTab(side, body) {
+    const list = C.offers(mid), key = o => o.ref.gear != null ? 'g' + o.ref.gear : o.ref.item || 'c' + o.ref.cargo;
+    if (!list.length) return $('p', 'note', body, 'You have nothing to sell. Fights, salvage and jobs all leave things in your pack and hold.');
+    for (const o of list) row(body, key(o), o.name, `You have ${o.have}${o.ok ? '' : `. ${o.why}`}`, o.ok ? `${o.price} cr` : '-', R.def(o.id)?.rarity || 0, o.ok, 'do-sell');
+    const o = list.find(q => key(q) === v.sel) || (v.sel === '' ? null : list[0]); if (!o) return $('p', 'note', side, 'Pick something to sell.'); v.sel = key(o);
+    const own = o.ref.gear != null ? R.rpgState().inventory.find(i => i.uid === o.ref.gear) : null;
+    head(side, o.id, o.name, own ? own.rarity : R.def(o.id)?.rarity || 0);
+    if (own) compare(side, own, effect, true);
+    $('small', '', side, `You have ${o.have}.`);
+    stepper(side, o.ok ? o.have : 1);
+    if (o.ok) $('div', 'total', side, `About ${o.price * v.n} cr`);
+    if (!o.ok) $('p', 'why', side, o.why);
+    const a = $('div', 'acts', side);
+    button(a, 'Sell', 'btn primary', 'do-sell', () => gone(C.sell(mid, o.ref, v.n), () => !C.offers(mid).some(q => key(q) === v.sel), x => `Sold ${v.n > 1 ? `${v.n} x ` : ''}${o.name} for ${x.total} cr`)).setAttribute('aria-disabled', !o.ok);
+  }
+
+  function backTab(side, body) {
+    const list = C.buybacks(mid);
+    if (!list.length) $('p', 'note', body, 'Nothing you sold here is still behind the counter.');
+    for (const b of list) row(body, 'b' + b.i, b.name, b.n > 1 ? `${b.n} of them` : 'As you left it', `${b.price} cr`, 0, G.credits >= b.price, 'do-back');
+    const b = list.find(q => 'b' + q.i === v.sel) || (v.sel === '' ? null : list[0]); if (!b) return list.length && $('p', 'note', side, 'Pick something to buy back.');
+    v.sel = 'b' + b.i;
+    $('h3', '', side, b.name); $('p', '', side, 'Returned for exactly what you were paid.');
+    button($('div', 'acts', side), `Buy back for ${b.price} cr`, 'btn primary', 'do-back', () => gone(C.buyback(mid, b.i), () => true, () => `${b.name} is yours again`));
+  }
+
+  function benchTab(side, body) {
+    const mul = R.vendorMul(m.who), needs = r => Object.entries(r.needs).map(([k, n]) => `${n} ${R.MATERIALS[k].toLowerCase()} (${G.cargo[k] || 0})`).join(', ');
+    for (const r of bench()) { const c = R.canCraft(r.id, mul); row(body, r.id, r.name, `${needs(r)}${c.ok ? '' : `. ${c.why}`}`, `${R.craftCost(r.id, mul)} cr`, 0, c.ok, 'do-craft'); }
+    const r = bench().find(q => q.id === v.sel) || bench()[0]; v.sel = r.id;
+    const c = R.canCraft(r.id, mul);
+    $('h3', '', side, r.name); $('p', '', side, r.desc); $('small', '', side, `Needs ${needs(r)}. Held amounts are in brackets.`);
+    if (!c.ok) $('p', 'why', side, c.why);
+    button($('div', 'acts', side), `Make it for ${R.craftCost(r.id, mul)} cr`, 'btn primary', 'do-craft', () => commit(R.craft(r.id, mul), x => { if (x.upgrade) G.api.setShip(G.ship); return `${r.name}: done${x.item ? `. ${x.item.name}` : ''}`; })).setAttribute('aria-disabled', !c.ok);
+  }
+
+  function serveTab(side, body) {
+    const s = myShip();
+    if (serves('repair')) {
+      const cost = s ? Math.ceil(((1 - s.hull / s.hullMax) * 300 + Math.max(0, (s.fit?.rack || 0) - s.missiles) * 40) * R.vendorMul(m.who)) : 0;
+      $('h3', '', body, 'Yard work'); $('p', 'note', body, s ? `${s.D.name}: hull ${Math.round(s.hull / s.hullMax * 100)}%` : 'No ship to work on.');
+      button(body, cost ? `Repair and rearm for ${cost} cr` : 'Nothing to repair', 'btn primary', 'do-repair', () => { if (!cost) return say('Your ship is sound', false), draw(); const ok = C.spend(cost); if (ok) repair(); commit({ ok, why: 'Not enough credits' }, () => 'Patched, painted over and rearmed'); });
+    }
+    if (serves('hangar')) { $('h3', '', body, 'Hangar'); button(body, 'Open the hangar', 'btn', 'do-hangar', () => { sh.close(); G.api.hangar?.(); }); }
+  }
+
+  function pricesTab(side, body) {
+    const rows = E.seen(G.flags), now = E.active(G.flags);
+    $('p', 'note', side, now.length ? `Word is: ${now.map(e => e.title.toLowerCase()).join('; ')}.` : 'Nothing odd on the boards today.');
+    $('p', 'note', side, 'Buy / sell in credits, as last seen. The trail is what each good has sold for on your visits.');
+    for (const r of rows) {
+      const c = $('div', 'card', body); $('b', '', c, `${r.name}${r.who === m.who ? ' (here)' : ''}`);
+      $('small', '', c, r.ago < 90 ? 'Seen just now' : `Seen ${Math.round(r.ago / 60)} min ago`);
+      for (const [g, p] of Object.entries(r.prices)) { const h = E.history(G.flags, r.who, g); $('p', '', c, `${E.GOODS[g].name}: ${p.buy ?? '-'} / ${p.sell}${h.length > 1 ? `   (${h.join(', ')})` : ''}`); }
+    }
+    if (rows.length < 2) $('p', 'note', body, 'Visit other markets to compare. Prices are noted as you go.');
+  }
+
+  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, serve: serveTab, prices: pricesTab };
+  let side = null, body = null, msg = null;
+  function draw() {
+    const mul = R.priceMul(m.faction), off = Math.round((1 - mul) * 100);
+    sh.sub.textContent = `${SPECS[m.spec] || m.spec}, ${place()}. ${FACTION[m.faction] || ''}${off ? `, ${off > 0 ? `${off}% off` : `${-off}% dearer`} at your standing` : ''}. ${G.credits} cr. Pack ${R.packUsed()}/${R.CAP}`;
+    msg.textContent = v.msg; msg.className = `msg${v.bad ? ' no' : ''}`;
+    const keep = side.scrollTop;
+    sh.redraw(body, () => { side.textContent = ''; TAB[sh.tab](side, body); });
+    side.scrollTop = keep;
+  }
+  sh = openSheet({ title: m.name, tabs, tab: tabs[tab] ? tab : 'buy', show: () => { v.sel = null; v.n = 1; v.filter = 'all'; v.msg = ''; draw(); } });
+  if (!sh) return null;
+  sh.el.classList.add('shop');
+  msg = $('div', 'msg', sh.box); msg.setAttribute('aria-live', 'polite');
+  const main = $('div', 'main', sh.box); side = $('div', 'side', main); body = $('div', 'body', main);
+  C.discover(mid); G.api.save?.();
+  sh.start();
+  return sh;
+}

@@ -1,0 +1,132 @@
+# Documentation index — read selectively
+
+Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](../HANDOFF.md). Select only the relevant specification; refer to [roadmap](../ROADMAP.md) for order and [QA](../QA_REPORT.md) for evidence. Source, exact Git/host evidence and owner-approved canon decide discrepancies. History/archives retain old evidence, not live instructions.
+
+**Inventory:** 84 Markdown documents at the original consolidation checkpoint; subsequent scoped additions are indexed below.
+
+## Agent role definitions (read only when delegated)
+
+- [.claude/agents/architecture-reviewer.md](../.claude/agents/architecture-reviewer.md)
+- [.claude/agents/asset-researcher.md](../.claude/agents/asset-researcher.md)
+- [.claude/agents/documentation-auditor.md](../.claude/agents/documentation-auditor.md)
+- [.claude/agents/gameplay-engineer.md](../.claude/agents/gameplay-engineer.md)
+- [.claude/agents/graphics-engineer.md](../.claude/agents/graphics-engineer.md)
+- [.claude/agents/performance-auditor.md](../.claude/agents/performance-auditor.md)
+- [.claude/agents/qa-engineer.md](../.claude/agents/qa-engineer.md)
+- [.claude/agents/repo-explorer.md](../.claude/agents/repo-explorer.md)
+- [.claude/agents/visual-critic.md](../.claude/agents/visual-critic.md)
+
+## Root authorities
+
+- [AGENTS.md](../AGENTS.md)
+- [AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md)
+- [CHANGELOG.md](../CHANGELOG.md)
+- [CLAUDE.md](../CLAUDE.md)
+- [CONTRACT.md](../CONTRACT.md)
+- [HANDOFF.md](../HANDOFF.md)
+- [QA_REPORT.md](../QA_REPORT.md)
+- [README.md](../README.md)
+- [ROADMAP.md](../ROADMAP.md)
+
+## Asset provenance and license authority
+
+- [assets/CREDITS.md](../assets/CREDITS.md)
+
+## Targeted technical, planetary, art, narrative and gameplay specifications
+
+- [docs/ART_BIBLE.md](ART_BIBLE.md)
+- [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
+- [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
+- [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
+- [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)
+- [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
+- [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
+- [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
+- [docs/CHANDRA.md](CHANDRA.md)
+- [docs/COMMERCIAL_STRATEGY.md](COMMERCIAL_STRATEGY.md)
+- [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
+- [docs/DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md)
+- [docs/ELYNDRA.md](ELYNDRA.md)
+- [docs/EXTERNAL_ASSET_LIBRARY.md](EXTERNAL_ASSET_LIBRARY.md)
+- [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
+- [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
+- [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
+- [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
+- [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
+- [docs/HABES.md](HABES.md)
+- [docs/KHARUUN.md](KHARUUN.md)
+- [docs/LANDMARK_KIT.md](LANDMARK_KIT.md)
+- [docs/LIVING_CIVILIZATIONS.md](LIVING_CIVILIZATIONS.md)
+- [docs/LIVING_RPG.md](LIVING_RPG.md)
+- [docs/METROPOLIS.md](METROPOLIS.md)
+- [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
+- [docs/PLUGIN_CAPABILITIES.md](PLUGIN_CAPABILITIES.md)
+- [docs/PROLOGUE_HANDOFF.md](PROLOGUE_HANDOFF.md)
+- [docs/ROADMAP_REQUIREMENTS.md](ROADMAP_REQUIREMENTS.md)
+- [docs/SENTRY_RUNTIME.md](SENTRY_RUNTIME.md)
+- [docs/SURFACE_NETWORK.md](SURFACE_NETWORK.md)
+- [docs/UNDERGROUND_CAMPAIGN.md](UNDERGROUND_CAMPAIGN.md)
+- [docs/URBAN_DENSIFICATION.md](URBAN_DENSIFICATION.md)
+- [docs/URBAN_KIT.md](URBAN_KIT.md)
+- [docs/VEYRA_CAMPAIGN.md](VEYRA_CAMPAIGN.md)
+- [docs/VISUAL_STANDARDS.md](VISUAL_STANDARDS.md)
+- [docs/ZENITH_EXCHANGE.md](ZENITH_EXCHANGE.md)
+
+## Historical evidence and archival context (not current directives)
+
+- [docs/DOCUMENT_RECONCILIATION_2026-12-27.md](DOCUMENT_RECONCILIATION_2026-12-27.md)
+- [docs/DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md](DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md)
+- [docs/INDEPENDENT_AUDIT_FINDINGS.md](INDEPENDENT_AUDIT_FINDINGS.md)
+- [docs/INTEGRATED_RELEASE_VERIFICATION.md](INTEGRATED_RELEASE_VERIFICATION.md)
+- [docs/OVERNIGHT_IMMERSION_LEDGER.md](OVERNIGHT_IMMERSION_LEDGER.md)
+- [docs/RELEASE_CHECKPOINTS.md](RELEASE_CHECKPOINTS.md)
+- [docs/archive/CLAUDE_2026-12-27_pre-consolidation.md](archive/CLAUDE_2026-12-27_pre-consolidation.md)
+- [docs/archive/HANDOFF_2026-12-24_release-era.md](archive/HANDOFF_2026-12-24_release-era.md)
+- [docs/archive/HANDOFF_2026-12-27_pre-consolidation.md](archive/HANDOFF_2026-12-27_pre-consolidation.md)
+- [docs/archive/HANDOFF_VISUAL_FIDELITY.md](archive/HANDOFF_VISUAL_FIDELITY.md)
+- [docs/archive/HANDOFF_before_consolidation.md](archive/HANDOFF_before_consolidation.md)
+- [docs/archive/LOCAL_MODEL_HANDOFF.md](archive/LOCAL_MODEL_HANDOFF.md)
+- [docs/archive/LOCAL_TASK_QUEUE.md](archive/LOCAL_TASK_QUEUE.md)
+- [docs/archive/OPEN_WORLD_MODERNIZATION_PLAN.md](archive/OPEN_WORLD_MODERNIZATION_PLAN.md)
+- [docs/archive/QA_REPORT_2026-12-27_pre-consolidation.md](archive/QA_REPORT_2026-12-27_pre-consolidation.md)
+- [docs/archive/ROADMAP_2026-12-24_starting-point.md](archive/ROADMAP_2026-12-24_starting-point.md)
+
+## Original owner decisions (historical order, binding retained requirements)
+
+- [docs/ROADMAP_AMENDMENT_2026-12-26.md](ROADMAP_AMENDMENT_2026-12-26.md)
+- [docs/ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md](ROADMAP_AMENDMENT_2026-12-26_CONNECTED_WORLD.md)
+- [docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md](ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md)
+- [docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md](ROADMAP_AMENDMENT_2026-12-27_MASTER.md)
+
+## Universe canon (established/proposed/disputed/open by ledger)
+
+- [docs/lore/CANON.md](lore/CANON.md)
+- [docs/lore/CHARACTERS.md](lore/CHARACTERS.md)
+- [docs/lore/ECONOMY.md](lore/ECONOMY.md)
+- [docs/lore/FACTIONS.md](lore/FACTIONS.md)
+- [docs/lore/GALACTIC.md](lore/GALACTIC.md)
+- [docs/lore/HISTORY.md](lore/HISTORY.md)
+- [docs/lore/KHARUUN.md](lore/KHARUUN.md)
+- [docs/lore/SECRETS.md](lore/SECRETS.md)
+- [docs/lore/STORY.md](lore/STORY.md)
+- [docs/lore/TECHNOLOGY.md](lore/TECHNOLOGY.md)
+- [docs/lore/THE_HUSH.md](lore/THE_HUSH.md)
+- [docs/lore/VALECH.md](lore/VALECH.md)
+- [docs/lore/VEYRA.md](lore/VEYRA.md)
+
+## Consolidation and validation record (2026-12-27)
+
+- Base: exact GitHub main `586a4cfa3680c26de3afdaebe13371c846f849da`. Recursively inventoried 78 tracked Markdown files; 84 now including this index, detailed engineering/requirements references and three archived snapshots. All original tracked paths retained.
+- Corrected contradictory current claims about Kharuun Acts IV–V, #104 onboarding, Zenith five-deck registry, 107 assets versus obsolete inventory, #101 orbital graphics, #110 stamping, underground campaign, deployed versus main state, and historical branch ownership. Current architecture is code-first, with source-backed references for new Zenith, save, Sentry and registration rules. All four owner roadmap amendments, lore and original milestone numbering remain; older links now route to archived evidence or substantive detailed requirements.
+- For exact original historical bytes, see the immutable [base revision](https://github.com/zwend94/veyra-burning/tree/586a4cfa3680c26de3afdaebe13371c846f849da). Archived snapshots preserve the prior full handoff, QA logs, working rules and details; only relative links and historical framing are changed. Detailed roadmap retains original requirements and dated status; no game, assets, tests, workflow or deployment configuration changes.
+- Root daily-read set (AGENTS, CLAUDE, HANDOFF, QA, ROADMAP) shrinks from 369,440 to 27,386 bytes (92.6% less context); active documents excluding archive shrink by about 22%. Total storage increases modestly because archival material is preserved; this is intentional, not an increase in required reading.
+- Outstanding contradictions are now explicit, not silently resolved: main vs Vercel deployed SHA, positive owner main play vs failed software-rendered exact candidate live tests, local planetary slice vs full regional parity, draft source PR vs actual integrated/deployed state, pending Sentry Production evidence and unavailable physical-device acceptance. Review-only candidates never merge. Provisional names and protected Hush lore remain governed by canon.
+- Documentation-only validation: internal relative paths and Markdown heading anchors checked recursively, before/after document counts and sizes measured, diff whitespace checked, original roadmap milestones and all historic snapshot content retained. No new gameplay, visual, CI or deployment test claim.
+- [docs/PLAYER_INTELLIGENCE.md](PLAYER_INTELLIGENCE.md)
+
+
+- [Usage-aware worker checkpoint protocol](USAGE_CHECKPOINT_PROTOCOL.md) — permanent usage thresholds, 15-minute fallback, and recoverable handoffs.
+
+- [Capital ships](CAPITAL_SHIPS.md) — Sentinel fixed-berth slice and remaining catalogue.
+- [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
+- [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.

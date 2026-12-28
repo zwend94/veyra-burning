@@ -1,0 +1,11 @@
+partdown 3
+part "Holographic command table deck" {
+  material "ABS"
+  made by machine
+  sketch f3_plan on xy(780 mm) { outline = polygon([[-1580 mm, -1000 mm], [1580 mm, -1000 mm], [2000 mm, -580 mm], [2000 mm, 580 mm], [1580 mm, 1000 mm], [-1580 mm, 1000 mm], [-2000 mm, 580 mm], [-2000 mm, -580 mm]]) }
+  f3 = extrude(f3_plan, 180 mm)
+  f3_bevel = chamfer(edges(f3.bottom, f3.sides), 90 mm)
+  sketch well_plan on f3.top { outline = polygon([[-1340 mm, -700 mm], [1340 mm, -700 mm], [1640 mm, -400 mm], [1640 mm, 400 mm], [1340 mm, 700 mm], [-1340 mm, 700 mm], [-1640 mm, 400 mm], [-1640 mm, -400 mm]]) }
+  well = cut(well_plan, depth: 50 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

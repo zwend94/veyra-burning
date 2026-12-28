@@ -1,0 +1,14 @@
+partdown 3
+part "Command console lights" {
+  material "ABS"
+  made by machine
+  sketch f42_plan on yz(-600 mm) { outline = polygon([[-336.872 mm, 789.862 mm], [-312.49 mm, 798.893 mm], [-309.712 mm, 791.391 mm], [-334.093 mm, 782.36 mm]]) }
+  f42 = extrude(f42_plan, 1200 mm)
+  sketch f43_plan on yz(-600 mm) { outline = polygon([[-246 mm, 26 mm], [-240 mm, 26 mm], [-240 mm, 42 mm], [-246 mm, 42 mm]]) }
+  f43 = extrude(f43_plan, 1200 mm)
+  sketch f44_plan on yz(-670 mm) { outline = polygon([[-306.665 mm, 149.682 mm], [-359.035 mm, 697.183 mm], [-364.012 mm, 696.707 mm], [-311.642 mm, 149.206 mm]]) }
+  f44 = extrude(f44_plan, 20 mm)
+  sketch f45_plan on yz(650 mm) { outline = polygon([[-306.665 mm, 149.682 mm], [-359.035 mm, 697.183 mm], [-364.012 mm, 696.707 mm], [-311.642 mm, 149.206 mm]]) }
+  f45 = extrude(f45_plan, 20 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

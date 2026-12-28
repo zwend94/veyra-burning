@@ -1,0 +1,89 @@
+import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
+import {decodeLibraryGLB} from '../js/asset-library.js';
+import {collection} from './asset-registry.mjs';
+
+const modelUses={
+  valechtunic:{title:'Valech civilian command prototype',facing:'+Z',use:'Provisional original crested civilian commander; review against character bible.'},
+  'line-officer':{title:'Relay watch officer',facing:'+Z',use:'Animated civilian crew; Walk and Consult assignments.'},
+  'measured-horizon':{title:'Measured Horizon relief flagship',facing:'-Z',use:'Provisional bridge exterior shot; relay rescue flagship, cosmetic only.'},
+  'exchange-storefront':{title:'Exchange storefront bay',facing:'+Z',use:'Repeatable facade set in Exchange; not a functional shop or building collision.'},
+  'relay-courier':{title:'Relay courier',facing:'-Z',use:'Civilian dispatch craft / secondary traffic model. No flight definition or collision.'},
+  'terrace-runabout':{title:'Terrace utility runabout',facing:'-Z',use:'Visual civilian ground vehicle. Consumer owns controls, dimensions and collision.'},
+  'kharuun-wind-ledge':{title:'Kharuun wind-cut ledge',facing:'radial',use:'A weathered sandstone clump at Kharuun trail margins.'},
+  'witness-terminal':{title:'Quiet Works witness terminal',facing:'+Z',use:'Optional story prop. Behavior, dialogue and collision live in consuming systems.'}
+};
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const paths={
+  valechtunic:'characters/valech-civilian', 'line-officer':'characters/line-officer',
+  'measured-horizon':'ships/measured-horizon',
+  'exchange-storefront':'buildings/exchange-storefront','relay-courier':'ships/relay-courier',
+  'terrace-runabout':'vehicles/terrace-runabout','kharuun-wind-ledge':'environments/kharuun-wind-ledge',
+  'witness-terminal':'props/witness-terminal'
+};
+const rows=Object.entries(paths).map(([id,path])=>({id,path:'assets/'+path+'.glb'}));
+const assets=rows.map(({id,path})=>{
+  const b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+  const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
+  const r={id,path,format:'glb',...modelUses[id],creator:'Veyra Burning contributors',license:'Apache-2.0',
+    attribution:'Project LICENSE applies; no separate third-party credit.',source:'tools/build-asset-library.mjs',
+    sourceUrl:'https://github.com/zwend94/veyra-burning/blob/feature/asset-library/tools/build-asset-library.mjs',
+    bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
+    boundsM:[round(bounds.min),round(bounds.max)],animations:a.animations.map(c=>c.name),
+    optimization:'Indexed welded geometry; compact vertex-colour material groups; no textures; lazy scene loading.',
+    status:'integrated in isolated showroom; browser acceptance pending'};
+  Object.assign(r,collection.overrides[id]??{});
+  r.collision={type:'box',min:r.boundsM[0],max:r.boundsM[1]};
+  a.dispose();return r;
+});
+// Phase 2 collection: compact profile, one registry row each. Another
+// workstream adds its own file, tools/registry/<name>.mjs, exporting `rows` in
+// the same shape, so parallel branches do not edit the same lines.
+const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Object.keys(added)]);
+const own=new URL('./registry/',import.meta.url);
+for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs')).sort():[]){
+  for(const [id,row] of Object.entries((await import(new URL(file,own))).rows)){
+    if(taken.has(id))throw Error('asset id registered twice: '+id+' ('+file+')');
+    taken.add(id);added[id]=row;
+  }
+}
+for(const [id,row] of Object.entries(added)){
+  const path='assets/'+row.path+'.glb',b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
+  const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
+  const min=round(bounds.min),max=round(bounds.max);
+  if(row.provenance){
+    const p=row.provenance;
+    if(p.license!=='CC0-1.0'||!p.creator||!p.attribution||!/^https:\/\//.test(p.licenseUrl)||!/^https:\/\//.test(p.downloadUrl)||!/^[0-9a-f]{64}$/.test(p.sourceSha256)||!Array.isArray(p.sourceFiles)||!p.sourceFiles.length)
+      throw Error('external asset provenance incomplete: '+id);
+  }
+  assets.push({id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
+    creator:'Veyra Burning contributors',license:'Apache-2.0',attribution:'Project LICENSE applies; no separate third-party credit.',
+    ...(row.provenance??{}),source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
+    bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
+    boundsM:[min,max],animations:a.animations.map(c=>c.name),
+    collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
+    lod:row.lod??'single level',
+    optimization:row.optimization??'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
+    status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'});
+  a.dispose();
+}
+const texture='assets/textures/relay-brushed-panels.webp',b=readFileSync(texture);
+assets.push({id:'relay-brushed-panels',path:texture,format:'webp',title:'Relay brushed panels',
+  creator:'Lennart Demes / ambientCG',license:'CC0-1.0',attribution:'Not required; source credited voluntarily.',
+  sourceUrl:'https://ambientcg.com/view?id=MetalPlates016B',licenseUrl:'https://docs.ambientcg.com/license/',
+  downloadUrl:'https://ambientcg.com/get?file=MetalPlates016B_1K-JPG.zip',sourceMember:'MetalPlates016B_1K-JPG_Color.jpg',
+  sourceArchiveSha256:'7e63104056b42336311fe8fc1182b9cb76d9bd70f5d43c48153c595c25f113f5',
+  bytes:b.length,sha256:hash(b),width:256,height:256,use:'Replaceable maintenance deck plates in the bridge showroom.',
+  optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; no normal map, displacement or additional maps.',
+  status:'integrated in isolated showroom; browser acceptance pending'});
+const sand='assets/textures/kharuun-packed-sand.webp',sandBytes=readFileSync(sand);
+assets.push({id:'kharuun-packed-sand',path:sand,format:'webp',title:'Kharuun packed sand',
+  creator:'Rob Tuytel / Poly Haven',license:'CC0-1.0',attribution:'Not required; source credited voluntarily.',
+  sourceUrl:'https://polyhaven.com/a/sand_01',licenseUrl:'https://polyhaven.com/license',
+  downloadUrl:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg',
+  sourceSha256:'a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875',
+  bytes:sandBytes.length,sha256:hash(sandBytes),width:256,height:256,use:'Tiling colour for Kharuun equipment forecourt and sand paths.',
+  optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.',
+  status:'integrated in isolated showroom; browser acceptance pending'});
+writeFileSync('assets/manifest.json',JSON.stringify({version:1,unit:'metre',up:'+Y',assets},null,2)+'\n');

@@ -1,0 +1,78 @@
+// Where the library's Kharuun models stand: Ashwater's working edges, the
+// approach to the Forgotten Reach and a few landmarks off the tracks. Data only.
+// `turn` is in quarter turns; every spot is clear of walls, prompts and roads
+// (tests/asset-places.mjs holds them to that).
+import { waystation } from './orbit-dressing.js';
+import { KPOS } from './khland.js';
+
+const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
+export const ASHWATER_PLACES = Object.freeze([
+  p('kharuun-windpump', -46, -18, 0, { clip: 'Turn', range: 420 }),
+  p('kharuun-cistern', -45, 42),
+  p('kharuun-condenser', -44, -32),
+  p('kharuun-hab', -48, 26, 1),
+  p('kharuun-hab', 32, -46),
+  p('kharuun-stall', -12, 14, 2),
+  p('market-vendor', -12, 16, 2, { clip: 'Idle', range: 90 }),
+  p('dockhand', -45, -13, 1, { clip: 'Idle', range: 90 }),
+  p('tavern-bar', 35, -34),
+  p('table-set', 34, -18),
+  p('table-set', 33, -27),
+  p('cargo-crate', -60, 18, 0, { range: 130 }),
+  p('cargo-crate', -58, 19, 1, { range: 130 }),
+  p('pump-skid', 36, -28, 1, { range: 130 }),
+  p('deck-lamp', -39, 12, 0, { range: 150 }),
+  p('deck-lamp', -41.5, -13.5, 0, { range: 150 }),
+  p('kharuun-scrub', -20, 48, 0, { solid: false, range: 130 }),
+  p('kharuun-scrub', 44, 40, 0, { solid: false, range: 130 }),
+  p('kharuun-scrub', -60, -24, 0, { solid: false, range: 130 }),
+  p('kharuun-scrub', 60, -24, 0, { solid: false, range: 130 }),
+]);
+// The entry frame's opening is walkable: only its two legs collide.
+const LEGS = [[-7.6, 0, -1, -3, 7.1, 1], [3, 0, -1, 7.6, 7.1, 1]];
+export const REACH_PLACES = Object.freeze([
+  p('ruin-arch', 783, -598, 0, { boxes: LEGS, range: 420 }),
+  p('ruin-column', 771, -612),
+  p('ruin-column', 798, -612),
+  p('ruin-column', 785, -742),
+  p('ruin-stela', 748, -692),
+  p('ruin-wall', 754, -719),
+  p('ruin-wall', 822, -702, 1),
+]);
+export const WILD_PLACES = Object.freeze([
+  p('redscar-spire', 235, -105.5, 0, { range: 650 }),
+  p('redscar-spire', -240.5, -330.5, 1, { range: 650 }),
+  p('redscar-spire', 374, -192, 2, { range: 650 }),
+  p('glass-outcrop', 301.5, 50, 0, { range: 350 }),
+  p('glass-outcrop', -200, -190, 2, { range: 350 }),
+  p('kharuun-wind-ledge', 87.5, -149.5, 0, { range: 350 }),
+  p('kharuun-wind-ledge', 430, -280, 1, { range: 350 }),
+  p('kharuun-scrub', 65, -25.5, 0, { solid: false, range: 130 }),
+  p('kharuun-scrub', 120, -70, 0, { solid: false, range: 130 }),
+]);
+// Near-range decorative working equipment at the new settlements, away from
+// pads, circulation and the authored shelter collision. Existing leases own lifetime.
+export const FRONTIER_PLACES = Object.freeze([
+  p('cargo-crate', 412, -375, 1, {range:140}),
+  p('glass-outcrop', 490, -390, 0, {range:180}),
+  p('glass-expanse-salvage', 498, -390, 1, {solid:false,range:130}),
+  p('pump-skid', 1158, -142, 0, {range:150}),
+  p('redscar-wash-gauge', 1165, -142, 2, {solid:false,range:130}),
+  p('kharuun-field-surveyor', 1092, -148, 1, {solid:false,clip:'Consult',range:90}),
+  p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
+  p('cargo-crate', 507,410, 2, {range:140}),
+  p('pump-skid', 582,405, 1, {range:150}),
+  p('irongrave-verifier-desk', 590,405, 2, {solid:false,range:130})
+]);
+export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES]);
+
+// In orbit: a waystation off the lanes, and craft waiting beside the two docks.
+const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
+const craft = (id, [x, y, z], turn) => Object.freeze({ id, at: [x, z], y, turn, range: 2600 });
+export const KHARUUN_ORBIT_PLACES = Object.freeze([
+  ...waystation(at(2400, 600, 5200)),
+  craft('cargo-tug', at(-1380, 400, 5640), 0),
+  craft('cargo-tug', at(-1720, 410, 5580), 2),
+  craft('relief-shuttle', at(-5100, 1030, 4340), 0),
+  craft('relief-shuttle', at(-5500, 990, 4330), 0),
+]);
