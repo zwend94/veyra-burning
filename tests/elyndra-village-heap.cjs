@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {open}=require('./lib.cjs');
+(async()=>{
+ const [b,p]=await open({w:844,h:390,touch:true,tap:true});
+ const cdp=await p.context().newCDPSession(p);await cdp.send('Performance.enable');
+ const mib=v=>+(v/1048576).toFixed(3);
+ const measure=async(tag)=>{
+  const state=await p.evaluate(async()=>{VB.draw();const {roots}=await import('/js/world.js');const buffer=(g)=>{const seen=new Set();let bytes=0,meshes=0;g?.traverse(o=>{if(!o.isMesh||!o.geometry||seen.has(o.geometry))return;seen.add(o.geometry);meshes++;const a=o.geometry.attributes||{};for(const v of Object.values(a))bytes+=v.array?.byteLength||0;bytes+=o.geometry.index?.array?.byteLength||0;});return {bytes,meshes};};const info=VB.renderer.info;return{quantized:performance.memory?.usedJSHeapSize||null,zone:VB.G.zone,mode:VB.G.mode,pos:VB.P.pos.toArray(),camera:VB.cam.position.toArray(),draws:info.render.calls,ktris:Math.round(info.render.triangles/1000),geoms:info.memory.geometries,textures:info.memory.textures,rootBuffers:Object.fromEntries(Object.entries(roots).map(([id,g])=>[id,buffer(g)]))};});
+  const precise=await cdp.send('Runtime.getHeapUsage'),perf=(await cdp.send('Performance.getMetrics')).metrics;
+  console.log('HEAP_MATCH '+JSON.stringify({tag,...state,quantizedMB:mib(state.quantized),preciseMB:mib(precise.usedSize),totalMB:mib(precise.totalSize),backingMB:mib(precise.backingStorageSize||0),embedderMB:mib(precise.embedderHeapUsedSize||0),metrics:Object.fromEntries(perf.filter(x=>['JSHeapUsedSize','JSHeapTotalSize','Nodes','Documents','LayoutObjects'].includes(x.name)).map(x=>[x.name,x.value]))}));
+ };
+ const place=async(x,z,eye,look)=>{await p.evaluate(async({x,z,eye,look})=>{const {groundHeight}=await import('/js/elyndra-data.js'),h=groundHeight(x,z);if(h<=1)throw Error('matched fixture nonwalkable '+h);VB.P.body.p.set(x,h,z);VB.G.player.pos.set(x,h,z);for(let i=0;i<30;i++)VB.step(1/30);VB.cam.position.set(...eye);VB.cam.lookAt(...look);VB.cam.updateMatrixWorld();VB.draw();},{x,z,eye,look});await p.waitForTimeout(600);};
+ try {await p.startHalden();await p.settleScene();await measure('halden');await p.evaluate(()=>{VB.G.flags.elyndra={step:7,choice:'sealed',surveys:63,service:6,compact:{step:5,witness:'redact',custody:'joint',accord:'review'}};VB.G.credits=5000;VB.spawnAt('crownwater','elyndra');});await p.settleScene();await p.waitForTimeout(600);await measure('native-recovery');for(let [tag,x,z,eye,look] of [['reef-overlook',368,193,[365,23,194],[370,22,198]],['assembly',347,226,[353,23.3,226],[345,23.5,226]],['calibration',381,220,[375,23.3,220],[385,24,219]],['kitchen',372,241,[372,23.3,235],[373,23.5,244]],['return',347,226,[353,23.3,226],[345,23.5,226]]]){await place(x,z,eye,look);await measure(tag);}
+ assert.ok(!p.errs.length); }finally{await cdp.detach();await b.close();}
+})().catch(e=>{console.error(e);process.exit(1);});
