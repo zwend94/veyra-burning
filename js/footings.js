@@ -8,6 +8,7 @@ import { reachable } from './finds.js';
 import { goto } from './safehouse.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { placeAssets } from './asset-places.js';
 import { FOOT_NAMES } from './footlife.js';
 import { portal } from './drain-road.js';
 import { portalPieces } from './road.js';
@@ -136,6 +137,14 @@ function build(B) {
   [[-32, 30], [44, 58], [-58, -44]].forEach(([x, z], i) => B.spot('lamp' + (i + 1), x, z));
   B.npc('mabry', 18, 23.8, 0); B.npc('dessa', -12, 20, 0); B.npc('corm', 12, -22, PI * .1);
 
+  // Braxton's small salvaged booth faces the square, off the main street.
+  B.solid(20,39,5,1.8,0,1.05,IRON); B.b(20,39,5.6,2.6,3,3.2,0x31584f);
+  for (const dx of [-2.5,2.5]) B.solid(20+dx,39.7,.22,.22,0,3,IRON);
+  B.sign("BRAXTON'S MINI GOLF",6.1,'#84f5d4',20,3.6,37.6,PI);
+  B.b(20,38.04,4.4,.07,.7,.88,TEAL,{glow:1.5});
+  B.spot('braxtonGolf',20,34); B.npc('braxton',20,34,PI);
+  // Registered holo-table used as the course preview kiosk beside the counter.
+  B.solid(26,39,4.02,2.02,0,.25,IRON); B.col(26,39,4.02,2.02,.25,2.29);
   // walk graph: down every street, over the square and the yards
   for (let t = -116; t <= 116; t += 11) for (const s of [-1, 1]) { B.node(s * 58 + 3, t); B.node(s * 58 - 3, t); B.node(t, s * 58 + 3); B.node(t, s * 58 - 3); }
   for (let x = -28; x <= 28; x += 8) for (let z = -28; z <= 40; z += 8) B.node(x, z);
@@ -144,7 +153,8 @@ function build(B) {
   for (const [cx, cz] of [[100, -96], [100, 96], [-100, 90]]) for (let x = -28; x <= 28; x += 9) for (let z = -24; z <= 24; z += 8) B.node(cx + x, cz + z);
 }
 
-let place = null, highWater = null;
+let place = null, highWater = null, golfKiosk = null; const golfCam=V3();
+export const suspendFootGolf=()=>golfKiosk?.suspend();
 const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
 export function buildFootings() {
   const B = builder(FOOTINGS); build(B); const pl = B.done(), X = pl.x, Z = pl.z; pl.floor = true; pl.noTaxi = true; pl.home = 'sump'; roots.city.add(pl.group);
@@ -154,6 +164,9 @@ export function buildFootings() {
   highWater = new THREE.Mesh(new THREE.PlaneGeometry(52, 36), new THREE.MeshBasicMaterial({ color: 0x587b78, transparent: true, opacity: .54, depthWrite: false }));
   highWater.position.set(0, .045, 102); highWater.rotation.x = -Math.PI / 2; highWater.visible = false; pl.group.add(highWater);
   pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl); for (const n of pl.npcs) if (G.npcs[n.id]) G.npcs[n.id].name = FOOT_NAMES[n.id];
+  golfKiosk=placeAssets({parent:pl.group,zone:'city',rows:[{id:'holo-table',at:[0,0],y:.25,solid:false,range:45}]});
+  // placeAssets' distances use world coordinates; its parent is local.
+  golfKiosk.group.position.set(26,0,39);
   return (place = pl);
 }
 
@@ -210,6 +223,7 @@ let gang = [], rest = 0;
 const hidden = new Set(), boards = [];
 export function updateFootings(cam, dt) {
   if (!place) return;
+  golfKiosk?.update(dt,golfCam.set(cam.x-place.x-26,cam.y-place.y,cam.z-place.z-39));
   highWater.visible = G.flags.ug?.ch === 12 && G.flags.ug.ending === 'bell';
   for (const b of boards) b.visible = b.position.distanceTo(cam) < 300;
   place.group.visible = cam.y < -640 && Math.hypot(cam.x - place.x, cam.z - place.z) < 600;
