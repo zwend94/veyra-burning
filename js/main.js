@@ -1,3 +1,4 @@
+import { surfaceFinish } from './surface-finish.js';
 import {createPublicExhibition} from './public-exhibitions.js';
 // Boot, places, engine services, HUD feed, main loop.
 import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
@@ -909,10 +910,13 @@ function draw() { renderer.info.reset();
   if (preludeFilm) {
     if(!preludeFilm.shot){renderer.clear();return;}
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
-    const exposure = renderer.toneMappingExposure;
+    const exposure = renderer.toneMappingExposure, finish=surfaceFinish.amount.value;
     renderer.toneMappingExposure = 1.12;
-    renderer.render(preludeFilm.scene, preludeFilm.camera);
-    renderer.toneMappingExposure = exposure;
+    // The approved historical cinematic compositions keep their exact authored
+    // materials even when their rigid assets are also used in the live world.
+    surfaceFinish.amount.value=0;
+    try{renderer.render(preludeFilm.scene, preludeFilm.camera);}
+    finally{surfaceFinish.amount.value=finish;renderer.toneMappingExposure=exposure;}
     return;
   }
   if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);

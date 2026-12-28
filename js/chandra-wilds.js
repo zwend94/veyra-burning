@@ -15,7 +15,7 @@ export function wildArchitecture(K,boxes,random){
  // pyramid/cone placed on every trunk. Clustered groves leave the real roads
  // and all named interaction approaches clear.
  const canopy=(()=>{
-  const verts=[],N=6,ring=(level,i)=>{const a=i*Math.PI*2/N+(level===1?.22:0),r=[.62,1,.47][level]*(i%2?.86:1.12),y=[.10,.35,.77][level]+Math.sin(a*3)*.045;return [Math.cos(a)*r,y,Math.sin(a)*r];};
+  const verts=[],N=6,ring=(level,i)=>{const a=i*Math.PI*2/N+(level===1?.22:0),r=[.58,1,.65][level]*(i%2?.76:1.17),y=[.10,.43,.73][level]+Math.sin(a*3)*.045;return [Math.cos(a)*r,y,Math.sin(a)*r];};
   for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i+1),d=ring(j+1,i);verts.push(...a,...c,...b,...a,...d,...c);}
   for(let i=0;i<N;i++)verts.push(...ring(2,i),0,1,0,...ring(2,i+1));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
@@ -24,10 +24,17 @@ export function wildArchitecture(K,boxes,random){
   for(let i=0;i<count;i++){
    const a=i*2.39996,dist=5+random()*37,x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
    if(Math.hypot(x,z)>588||roadDist(x,z)<12.8||Object.values(S).some(([a,b])=>Math.hypot(x-a,z-b)<18))continue;
-   const y=height(x,z),h=5.1+random()*9.9,r=1.6+random()*2.5;
+   const y=height(x,z),h=6.2+random()*11.8,r=2.8+random()*3.7;
    boxes.push({x0:x-.26,x1:x+.26,y0:y,y1:y+h,z0:z-.26,z1:z+.26});
    K.cyl(x,y+h*.54,z,.11,.24,h*1.03,C.basalt,{seg:4,...flat});
-   K.add(canopy,[C.leaf,C.old,0x433656,0x4e475d][i%4],x,y+h*.42,z,r,h*.67,r,{ry:a,flat:true});
+   const tint=[C.leaf,0x393145,0x433656,0x4e475d][i%4];
+   K.add(canopy,tint,x,y+h*.43,z,r,h*.54,r,{ry:a,flat:true});
+   // Lateral irregular crown and narrow exposed branch: woodland rather
+   // than a single repeated triangular silhouette.
+   if(i%3===0){const b=a+1.3,dx=Math.cos(b)*r*.67,dz=Math.sin(b)*r*.67;
+    K.cyl(x+dx*.42,y+h*.62,z+dz*.42,.10,.18,h*.32,C.basalt,{seg:4,rx:Math.sin(b)*.48,rz:-Math.cos(b)*.48,flat:true});
+    K.add(canopy,0x393348,x+dx,y+h*.49,z+dz,r*.75,h*.36,r*.68,{ry:b,flat:true});}
+
   }
  }
  canopy.dispose();
@@ -114,6 +121,11 @@ export function wildArchitecture(K,boxes,random){
   K.box(cx+side*7.0,y+2.45,cz-12,1.45,3.2,.18,C.ash,flat);
   for(let j=0;j<3;j++)K.box(cx+side*7.0,y+2.22+j*.53,cz-11.87,1.0,.13,.08,C.pale,flat);
   K.box(cx+side*5.9,y+.65,cz+5,1.65,.14,5.5,C.pale,flat);
+  // The paired stone relief only depicts contemporary measured intervals;
+  // no ancient origin or unauthorized revelation is implied.
+  K.box(cx+side*7.4,y+3.5,cz-11.73,1.42,1.6,.15,C.basalt,flat);
+  for(let j=0;j<5;j++){const u=j*.24-.48;K.box(cx+side*7.4+u,y+3.5+Math.cos(j*.73)*.27,cz-11.62,.13,.64,.08,C.metal,{rz:Math.cos(j)*.16,...flat});}
+  K.box(cx+side*7.4,y+4.4,cz-11.61,1.1,.17,.1,C.lamp,glow);
  }
  // Two discoverable stones remain unmarked, at ends of narrow side trails.
  for(const site of ['cache','rubbing']){const [x,z]=S[site],sy=height(x,z);slab(x,sy,z-2.9,4,1.5,1.3,C.old);K.box(x,sy+1.6,z-2.9,3.5,.16,1.5,C.pale,flat);for(const s of [-1,1])post(x+s*3,z-2,2.6,1,C.basalt);}
