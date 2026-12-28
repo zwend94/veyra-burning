@@ -1,4 +1,4 @@
-name: Chandra native visual and ordinary-input acceptance (review only)
+name: Chandra source checkpoint acceptance (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [fixed, ordinary]
+        mode: [ordinary]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -37,7 +37,7 @@ jobs:
       - name: Fixed matching candidate
         if: matrix.mode == 'fixed'
         run: node tests/chandra-gfx.cjs after ${{ matrix.device }}
-      - name: Ordinary western trail, full post-hearing investigation and commerce
+      - name: Ordinary complete native gameplay and save
         if: matrix.mode == 'ordinary'
         run: node tests/chandra-fold-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -21,7 +21,7 @@ require('./lib.cjs').run(async p=>{
  const {WILD_SITES:S,WILD_ROAD:R}=await p.evaluate(()=>import('/js/chandra-wilds-data.js').then(m=>({WILD_SITES:m.WILD_SITES,WILD_ROAD:m.WILD_ROAD})));
  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.2,old),'actual visible mobile joystick at Orchard');}
  // Walk around the open public hall and along the marked spur.
- await go([[-336,245],[-319,245],[-310,223],[-310,205],[-320,195],[-330,175],...R.slice(0,9)]);
+ await go([[-336,245],[-319,245],[-310,223],[-310,205],[-309,171],[-320,160],...R.slice(0,9)]);
  await speak(S.reader,'Talk to Archivist Isha Drenn','Open The Unwritten Margin');await stats('margin-grove');
  await go([[-410,-158],[-415,-166]]);await speak(S.recorder,'Talk to Surveyor Vel Tern','Record the indistinguishable grooves and conflicting dates');
  await go([[-415,-166],[-410,-158]]);await speak(S.reader,'Talk to Archivist Isha Drenn','Seal workers’ identities, retain public measurements');
