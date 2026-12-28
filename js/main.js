@@ -8,7 +8,7 @@ import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
-import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR } from './space.js';
+import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
@@ -94,14 +94,14 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{zenithDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
     armCaps();
     veyraOperations.refresh();
   },
-  update(dt, cam) { updateSpace(dt); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
+  update(dt, cam) { updateSpace(dt, cam); updateOrbitMarket(dt, cam); updateZenithDressing(dt); veyraOperations.update(); },
   chart: orbitChart, chartTitle: 'Space above Veyra', ambient: veyraOrbitAmbient,
 });
 

@@ -6,6 +6,7 @@ import { env } from './city.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
 import { ZENITH, buildZenith } from './zenith.js';
+import { createFleetDetail } from './fleet-detail.js';
 
 const root = roots.space;
 export const PR = 36000, PC = V3(0, -40500, 0);
@@ -67,6 +68,8 @@ export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blu
 export const caps = {};
 const boxesAll = [];
 export const rocks = [];
+// Library exterior fittings for the hulls and Zenith, built only near the camera.
+export const fleetDetail = createFleetDetail();
 
 export function buildSpace() {
   for (const id in CAPS) {
@@ -93,7 +96,8 @@ addProvider('space', (x, z, r, out) => {
 });
 const _v = V3();
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
-export function updateSpace(dt) {
+export function updateSpace(dt, eye) {
+  if (eye) fleetDetail.update(caps, eye);
   planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;

@@ -1,0 +1,114 @@
+// The exterior kit on capital hulls and Zenith: every fitting stands on its
+// hull, leaves docking, flight and combat targets clear, stays in budget and
+// releases what it takes. Real GLBs, real procedural hulls; no rendering.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const noop=()=>{};
+const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
+globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
+globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
+const {THREE,V3}=await import('../js/core.js');
+const {buildCapital}=await import('../js/capitals.js');
+const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');
+const {HULLS,PAINT,hullFor}=await import('../js/fleet-detail-data.js');
+const {createFleetDetail,mergeDetail,rowMatrix,detailRange}=await import('../js/fleet-detail.js');
+const {createAssetLibrary,memoryBudget}=await import('../js/asset-library.js');
+const root=new URL('../',import.meta.url);
+const fetcher=async url=>{const b=await readFile(url);return {ok:true,headers:{get:()=>null},json:async()=>JSON.parse(b),text:async()=>b.toString(),
+  arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
+const library=createAssetLibrary({fetcher,root,budget:memoryBudget()});
+const manifest=await library.listing();
+const kit=new Map();
+for(const id of new Set(Object.values(HULLS).flatMap(h=>h.rows.map(r=>r[0])))){
+  const entry=manifest.find(a=>a.id===id);assert.ok(entry,'registered '+id);
+  assert.ok(entry.triangles<=800&&entry.draws<=2&&entry.bytes<=16*1024,id+' stays a light kit piece');
+  kit.set(id,(await library.get(id)));
+}
+const scenes=new Map([...kit].map(([id,l])=>[id,l.scene]));
+const bounds=id=>new THREE.Box3(new THREE.Vector3(...manifest.find(a=>a.id===id).boundsM[0]),new THREE.Vector3(...manifest.find(a=>a.id===id).boundsM[1]));
+const normal={'+x':[1,0,0],'-x':[-1,0,0],'+y':[0,1,0],'-y':[0,-1,0],'+z':[0,0,1],'-z':[0,0,-1]};
+const models={dreadnought:buildCapital('dreadnought'),frigate:buildCapital('frigate'),carrier:buildCapital('carrier'),
+  corvette:buildCapital('ownedSentinel'),zenith:buildZenith()};
+assert.deepEqual(Object.keys(models).sort(),Object.keys(HULLS).sort());
+
+for(const [type,hull] of Object.entries(HULLS)){
+  const m=models[type],body=new THREE.Group();body.add(m.fore,m.aft);body.updateMatrixWorld(true);
+  body.traverse(o=>{if(o.material)o.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});});
+  assert.ok(PAINT[hull.paint]);
+  const placed=hull.rows.map(row=>({row,box:bounds(row[0]).applyMatrix4(rowMatrix(row))}));
+  for(const {row,box} of placed){
+    const [piece,x,y,z,face]=row;
+    // Stands on the hull: median of nine rays over its foot lands near it.
+    if(piece!=='fleet-drive-cowl'){
+      const n=V3(...normal[face]),a=face[1]==='x'?V3(0,0,1):V3(1,0,0),b=face[1]==='y'?V3(0,0,1):V3(0,1,0),hits=[];
+      for(const i of [-3,0,3])for(const j of [-3,0,3]){
+        const o=V3(x,y,z).addScaledVector(a,i).addScaledVector(b,j).addScaledVector(n,40);
+        const hit=new THREE.Raycaster(o,n.clone().negate(),0,90).intersectObject(body,true)[0];
+        if(hit)hits.push(40-hit.distance);
+      }
+      hits.sort((p,q)=>p-q);
+      assert.ok(hits.length>=3&&Math.abs(hits[hits.length>>1])<=4.5,`${type} ${piece} at ${x},${y},${z} floats or is buried (${hits[hits.length>>1]})`);
+    }
+    // Clear of every destructible subsystem, so it can still be seen and shot.
+    for(const s of m.subs||[])assert.ok(box.distanceToPoint(V3(...s.p))>Math.min(s.r*.6,12),`${type} ${piece} at ${x},${y},${z} covers ${s.name}`);
+    // Clear of the bay mouth approach and the landing pads.
+    if(m.dock){
+      const [mx,my,mz]=m.dock.mouth;
+      const lane=new THREE.Box3(V3(mx-45,my-13,mz-2),V3(mx+45,my+13,mz+320));
+      assert.ok(!lane.intersectsBox(box),`${type} ${piece} at ${x},${y},${z} blocks the docking lane`);
+      for(const [px,py,pz] of m.dock.pads)assert.ok(!box.intersectsSphere(new THREE.Sphere(V3(px,py+4,pz),8)),`${type} ${piece} on a pad`);
+    }
+  }
+  const merged=mergeDetail(hull,scenes);
+  let tris=0,meshes=0;
+  for(const part of ['fore','aft'])for(const g of Object.values(merged[part])){
+    meshes++;tris+=g.attributes.position.count/3;
+    assert.ok(g.attributes.position.array.every(Number.isFinite)&&g.attributes.color.array.every(Number.isFinite));
+    assert.equal(g.attributes.position.count,g.attributes.color.count);g.dispose();
+  }
+  assert.ok(meshes>=2&&meshes<=4&&tris>2000&&tris<=16000,type+' '+JSON.stringify({meshes,tris}));
+  console.log(`ok    ${type}: ${hull.rows.length} fittings seated, ${tris} triangles in ${meshes} meshes`);
+}
+
+// Zenith's autopilot curve stays clear of the new roofline.
+{
+  const m=models.zenith,pl={mouth:V3(...ZENITH_POS).add(V3(...m.dock.mouth)),pads:m.dock.pads.map(p=>V3(...ZENITH_POS).add(V3(...p)))};
+  const boxes=HULLS.zenith.rows.map(row=>bounds(row[0]).applyMatrix4(rowMatrix(row)).translate(V3(...ZENITH_POS)).expandByScalar(4));
+  for(const depart of [true,false]){
+    const v={pos:depart?pl.pads[0].clone().add(V3(0,2,0)):V3(ZENITH_POS[0]+30,ZENITH_POS[1]+13,ZENITH_POS[2]+418),D:{rest:2}};
+    const curve=new THREE.CatmullRomCurve3(zenithFlightPath(v,pl,depart),false,'centripetal');
+    for(let i=0;i<=500;i++){const p=curve.getPoint(i/500);for(const b of boxes)assert.ok(!b.containsPoint(p),'flight path meets a fitting');}
+  }
+  console.log('ok    Zenith approach and departure paths clear the fittings');
+}
+
+// Lifecycle: built only in range, leases returned, disposed beyond it.
+{
+  const cap=(id,type,x)=>{const c={id,type,pos:V3(x,0,0),r:368,fore:new THREE.Group(),aft:new THREE.Group()};return c;};
+  const caps={vigil:cap('vigil','frigate',0),sorrow:cap('sorrow','wreck',0)};
+  let taken=0,returned=0;
+  const acquire=async id=>{const l=await library.get(id);taken++;return {...l,release(){returned++;l.release();}};};
+  const detail=createFleetDetail({acquire}),near=V3(400,0,0),far=V3(detailRange(caps.vigil)*1.4,0,0),edge=V3(detailRange(caps.vigil)*1.2,0,0);
+  detail.update(caps,far);assert.equal(taken,0,'nothing loads out of range');
+  detail.update(caps,near);detail.update(caps,near);await detail.ready;
+  const meshes=detail.meshes(caps.vigil);
+  assert.ok(meshes.length>=2&&taken===returned&&taken===new Set(HULLS.frigate.rows.map(r=>r[0])).size);
+  assert.equal(detail.meshes(caps.sorrow).length,0);assert.equal(caps.vigil.fore.children.length+caps.vigil.aft.children.length,meshes.length);
+  let disposed=0;for(const m of meshes)m.geometry.addEventListener('dispose',()=>disposed++);
+  detail.update(caps,edge);assert.equal(detail.meshes(caps.vigil).length,meshes.length,'kept inside the hysteresis band');
+  detail.update(caps,far);assert.equal(disposed,meshes.length);assert.equal(caps.vigil.fore.children.length+caps.vigil.aft.children.length,0);
+  // Left before the models arrived, or the hull was removed: nothing is attached.
+  detail.update(caps,near);const pending=detail.ready;detail.clear();await pending;
+  assert.equal(caps.vigil.fore.children.length+caps.vigil.aft.children.length,0);assert.equal(taken,returned);
+  detail.update(caps,near);await detail.ready;detail.update({},near);assert.equal(caps.vigil.fore.children.length+caps.vigil.aft.children.length,0);
+  // A model that fails to load leaves the rest.
+  const partial=createFleetDetail({acquire:id=>id==='fleet-radiator'?Promise.reject(new Error('offline')):acquire(id)});
+  partial.update(caps,near);await partial.ready;assert.ok(partial.meshes(caps.vigil).length>=2);partial.clear();assert.equal(taken,returned);
+  console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
+}
+assert.equal(hullFor({id:'zenith',type:'station'}),HULLS.zenith);assert.equal(hullFor({id:'cinder',type:'station'}),null);
+for(const l of kit.values())l.release();
+assert.deepEqual([library.usage().bytes,library.usage().triangles],[0,0]);
+console.log('ok    fleet detail');
