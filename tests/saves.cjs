@@ -15,9 +15,11 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     const old = { credits: 777, story: 3, joined: true, flags: { flown: 1 }, upgrades: { laser: 2, shield: 1, engine: 0, blaster: 1, pack: 0, missiles: 0 }, cargo: { scrap: 2 }, rep: 5, last: 'glass', t: .3 };
     await p.evaluate(o => { localStorage.clear(); localStorage.setItem('veyra-burning-1', JSON.stringify(o)); }, old); await reload();
     await btn('Continue'); await playing();
-    let g = await p.evaluate(() => ({ credits: VB.G.credits, story: VB.G.story, joined: VB.G.joined, laser: VB.G.upgrades.laser, scrap: VB.G.cargo.scrap, last: VB.G.last, level: VB.G.rpg.level }));
-    ok(g.credits === 777 && g.story === 3 && g.joined && g.laser === 2 && g.scrap === 2 && g.last === 'glass' && g.level === 1, `a format 1 save continues with everything it held ${JSON.stringify(g)}`);
-    ok((await read(1)).v === 2, 'and is kept as format 2 in slot 1');
+    let g = await p.evaluate(() => ({ credits: VB.G.credits, story: VB.G.story, joined: VB.G.joined, laser: VB.G.upgrades.laser, scrap: VB.G.cargo.scrap, last: VB.G.last, lastZone: VB.G.lastZone, zone: VB.G.zone, level: VB.G.rpg.level }));
+    ok(g.credits === 777 && g.story === 3 && g.joined && g.laser === 2 && g.scrap === 2 && g.last === 'glass' && g.lastZone === 'city' && g.zone === 'city' && g.level === 1, `a format 1 save continues with everything it held ${JSON.stringify(g)}`);
+    const migrated = await read(1);
+    ok(migrated.v === 2 && migrated.last==='glass' && migrated.lastZone==='city', 'and is kept as format 2 in slot 1, with the original city scope');
+    ok(await p.evaluate(()=>{const p=VB.G.places.find(q=>q.id==='glass'&&q.zone==='city')?.spots.spawn;return !!p&&Math.hypot(VB.P.body.p.x-p.x,VB.P.body.p.z-p.z)<2;}),'legacy Continue physically restores Glass Market spawn, not just its name');
 
     // ---- a checkpoint in the middle of a chapter
     const cp = await p.evaluate(() => { VB.G.story = 1; let n = 0; for (let k = 1; k < 9 && !n; k++) { VB.missions.start(k); n = VB.missions.step(); } const o = VB.missions.objective(); VB.G.api.save(); return { step: n, text: o.text }; });
@@ -93,6 +95,13 @@ const { open } = require('./lib.cjs'), fs = require('fs');
     await reload(); await btn('Continue'); await playing(); await p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.credits = 9; s.at = Date.now() + 5000; localStorage.setItem(k, JSON.stringify(s)); }, K(1));
     await reload(); ok((await read(1)).credits === 9, 'leaving an old tab does not undo a newer one'); await btn('Continue'); await playing();
     ok(await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('full'); }; try { VB.G.api.save(); } finally { Storage.prototype.setItem = set; } return /Could not save/.test(document.body.textContent); }), 'a save that cannot be written says so');
+    // Modern same-ID Kharuun recovery remains strictly scoped even when
+    // the old Veyra Glass market is simultaneously registered.
+    const modern = { ...old, v:2, step:0, lastZone:'kharuun', at:Date.now()+60000 };
+    await p.evaluate(({k,s})=>localStorage.setItem(k,JSON.stringify(s)),{k:K(3),s:modern});
+    await reload(); await btn('Load game'); await beat(); await p.locator('button.opt').filter({has:p.locator('kbd',{hasText:/^3$/})}).first().click(); await playing();
+    const remote = await p.evaluate(()=>{const q=VB.G.places.find(p=>p.id==='glass'&&p.zone==='kharuun')?.spots.spawn;return {id:VB.G.last,zone:VB.G.zone,scope:VB.G.lastZone,d:q?Math.hypot(VB.P.body.p.x-q.x,VB.P.body.p.z-q.z):null};});
+    ok(remote.id==='glass'&&remote.zone==='kharuun'&&remote.scope==='kharuun'&&remote.d!==null&&remote.d<2,'modern scoped Continue physically restores the desert Glass Expanse '+JSON.stringify(remote));
     ok(!p.errs.length, 'no page errors');
   } catch (e) { ok(false, e.message.split('\n').slice(0, 4).join(' ')); await p.screenshot({ path: __dirname + '/shots/saves-stopped.png' }); } finally { await b.close(); }
   if (bad) process.exitCode = 1;
