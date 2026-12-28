@@ -45,7 +45,7 @@ const {ui}=await import('../js/ui.js');let options=[],dialogueText='',saved=0,sh
 const {rpgLoad}=await import('../js/rpg.js');const {upgrade}=await import('../js/saves.js');const {VEH}=await import('../js/ships.js');
 G.flags={hush:false,kharuun:{step:5}};G.story=0;G.credits=2000;G.zone=ELYNDRA;G.mode='foot';G.handles=[];G.vehicles=[];G.player={alive:true,pos:V3()};rpgLoad();
 G.api={interact(h){const hh={...h,remove(){G.handles.splice(G.handles.indexOf(hh),1);}};G.handles.push(hh);return hh;},save(){saved++;},radio:noop,heal:noop,shop:id=>shop=id};
-G.places.push(...p.regions());p.load();assert.equal(G.handles.length,35);const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
+G.places.push(...p.regions());p.load();assert.equal(G.handles.length,43);const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
 for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
 // Optional cross-world precedent never replaces the local decision, exposes
@@ -119,9 +119,50 @@ for(const choice of ['preserve','licensed','sealed']){
  for(const r of REGIONS){const line=charterAftermath(G.flags.elyndra,r.id);assert.ok(line);responses.add(line);apply('Talk to '+r.person);assert.ok(dialogueText.includes(line),r.id+' '+choice);assert.equal(G.flags.elyndra.choice,choice);}
 }
 assert.equal(responses.size,18);assert.equal(charterAftermath({step:6,choice:'sealed'},REGIONS[0].id),'');assert.equal(charterAftermath({step:7,choice:'unknown'},REGIONS[0].id),'');assert.equal(G.credits,afterFunds);assert.equal(saved,afterSaves);G.flags=afterFlags;
+
+// Actual compact geometry, open doors, independent post-charter state and all
+// three durable decision gates. The underlying region and old save contracts
+// are unchanged; check physical walking rather than only target positions.
+const {EXPEDITION_SPOTS,hotGround,EMBER}=await import('../js/elyndra-geography.js');
+const {compactAct,cleanCompact}=await import('../js/elyndra-compact-state.js');
+assert.equal(compactAct(undefined,'start',null,6),null);
+assert.equal(cleanCompact({step:5,witness:'invalid',custody:'joint',accord:'publish'}).step,2);
+for(const [key,[x,y,z]] of Object.entries(EXPEDITION_SPOTS)){
+ assert.ok(Math.abs(groundHeight(x,z)-y)<.08,key+' floor');
+ assert.equal(solid(x,y+1,z,.35,.75).length,0,key+' interaction clearance');
+}
+const ridge={p:V3(-700,18,632),v:V3(),w:.32,h:1.75,ground:true};
+for(let i=0;i<1740;i++){ridge.v.set(0,-.8,5);moveBody(ridge,1/60);}
+assert.ok(ridge.p.z>755&&ridge.p.y>=17.8,'continuous ordinary walker through Cinder Steps and Vesper Cells '+JSON.stringify(ridge.p));
+assert.ok(hotGround(EMBER.coneX,EMBER.coneZ));assert.equal(p.landable(EMBER.coneX,EMBER.coneZ,groundHeight(EMBER.coneX,EMBER.coneZ)),false);
+assert.ok(p.chart().places.some(q=>q.id==='elyndra-vesper-cells'));assert.equal(merchant('elyndra-pelagic-outfitters').zone,'elyndra');
+const beforeCompact=JSON.parse(JSON.stringify(G.flags)),compactFunds=G.credits;
+for(const [w,c,a] of [['Publish both readings and acknowledged testimony','Keep the primary account with local crews','Publish the comparison and separate corrections'],['Seal witness names, publish the two readings','Use a jointly inspected two-key ledger','Commission a protected paired review'],['Seal witness names, publish the two readings','Keep the primary account with local crews','Defer renewal without changing heat shares']]){
+ G.flags=JSON.parse(JSON.stringify(beforeCompact));G.credits=compactFunds;
+ apply('Talk to Hydrographer Mera Senn','Open The Heat Between');assert.equal(G.flags.elyndra.compact.step,1);
+ assert.equal(p.campaign.objective().title,'The Heat Between · I');
+ apply('Talk to Witness Iren Voss');assert.ok(!options.some(o=>o.t===w),'requires actual gauge');
+ apply('Read the paired geothermal gauge','Record the difference and time stamps');assert.equal(G.flags.elyndra.compact.step,2);
+ apply('Talk to Witness Iren Voss',w);assert.equal(G.flags.elyndra.compact.step,3);
+ apply('Talk to Heat Steward Nera Aven',c);assert.equal(G.flags.elyndra.compact.step,4);
+ apply('Talk to Hydrographer Mera Senn');const finish=options.find(o=>o.t===a);assert.ok(finish);
+ G.player.pos.x+=100;finish.f();assert.equal(G.flags.elyndra.compact.step,4);
+ G.player.pos.x-=100;finish.f();finish.f();assert.equal(G.flags.elyndra.compact.step,5);assert.equal(G.credits,compactFunds+650);
+ assert.deepEqual(G.flags.elyndra.choice,beforeCompact.elyndra.choice);assert.equal(G.flags.hush,beforeCompact.hush);
+ const saveCompact=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
+ G.flags=saveCompact.flags;apply('Talk to Hydrographer Mera Senn');assert.ok(!options.some(o=>o.t===a),'saved ending does not reopen');
+ assert.ok(G.flags.rel['elyndra-mera']?.seen['heat-accord']);
+ const money=G.credits;apply('Talk to Heat Steward Nera Aven','Record the daily heat inspection');const paid=G.credits;assert.ok(paid>money);
+ apply('Talk to Heat Steward Nera Aven');assert.ok(!options.some(o=>o.t==='Record the daily heat inspection'));
+ apply('Read the sealed maintenance margin','Record the observation without an attribution');const treasure=G.credits;apply('Read the sealed maintenance margin');assert.equal(G.credits,treasure);assert.ok(G.flags.elyndra.compact.seen&1);
+ apply('Read the overlook survey plate','Record the observation without an attribution');assert.equal(G.flags.elyndra.compact.seen,3);
+ apply('Browse Pelagic Outfitters');assert.equal(shop,'elyndra-pelagic-outfitters');
+}
+G.flags=beforeCompact;G.credits=compactFunds;
+console.log('New compact: physical coastal/volcanic interactions, continuous ridge walk, all three decisions, earned contacts, scoped save and repeat/reward gates passed.');
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
-p.load();assert.equal(G.handles.length,35);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
+p.load();assert.equal(G.handles.length,43);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
 assert.equal(p.landable(1300,1300,groundHeight(1300,1300)),false);assert.equal(p.landable(0,0,8),true);
 console.log('Actual charter callbacks, local reward, companion, residence, merchants, unload/reload and format-2 recovery passed.');
 // The registered orbital dispatcher uses the ordinary shared ledger but is
