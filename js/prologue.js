@@ -6,7 +6,7 @@ import { P } from './player.js';
 import { ui } from './ui.js';
 import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { device } from './hints.js';
-import { BLADE_SLOT, swinging } from './melee.js';
+import { BLADE_SLOT, swinging, stowBlade } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
@@ -30,7 +30,7 @@ const TEXT = {
   walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   survey: ['Inspect the abandoned tally.', 'The missing names were not recorded as missing. Look at the well keeper’s slate.', 'Use', 'E', 'X', 'act'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
-  duel: ['Hold your ground against Malek.', 'Block and strike with the borrowed stillblade; force him to disengage, not die.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
+  duel: ['Hold out against Lord Malek.', 'Defend the civilian copy. Block and strike to buy Mara time, even against a superior opponent.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
@@ -42,10 +42,10 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
-    clearVisitor(); closeFilm?.(); closeFilm = null;
+    duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null;
     removeCollision?.(); removeCollision = null;
@@ -125,13 +125,19 @@ export function createPrologue(engine) {
       clearVisitor(); G.api.removeEnts(targets);
       const [malek] = G.api.spawnTroops('duelist','dominion',[ground(MALEK)],{rank:0,act1Role:'memoryMalek',alert:true});
       malek.prologue = malek.tutorialEase = malek.angry = malek.missionAngry = true;
+      duelTime=duelContacts=defeatTime=0;
       const hit = malek.hit; malek.hit = (damage, own, direction) => {
-        if (own === P && P.weapon === BLADE_SLOT && swinging()) hit(damage, own, direction);
+        if (own === P && P.weapon === BLADE_SLOT && swinging() && !defeatTime) {
+          duelContacts++;
+          // He can be struck, but this historical master cannot be defeated.
+          hit(Math.min(damage,Math.max(0,malek.hull-malek.hullMax*.78)),own,direction);
+        }
       };
       targets = [malek]; P.focus = P.focusMax; P.weapon = BLADE_SLOT;
       radio(GUIDE, 'Ivo, the ribbon. Hold him here. I have the civilian names.');
     } else if (stage === 'listen') {
-      radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
+      P.weapon=0; P.focus=0; stowBlade(.18); G.resetPowers?.();
+      radio(GUIDE, 'Ivo, stay with me. He took the original, but not our copy. We can still send the names.');
     }
   }
   function showFilm(script) {
@@ -218,7 +224,7 @@ export function createPrologue(engine) {
         ui.choose({ name: GUIDE, sub: 'Ashwater relay', text: [
           'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
           '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
-          'You send the names on the sheet. Each return lamp blinks. Mara takes back her loaned ribbon; the quiet fades like a half-remembered chord. For tonight, every one of them is counted.',
+          'You send the names from Mara’s copy. Each return lamp blinks. The borrowed ribbon is gone; the quiet has receded. For tonight, every one of them is counted.',
         ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
         document.exitPointerLock?.();
       } };
@@ -244,10 +250,29 @@ export function createPrologue(engine) {
         // raider has a death animation that may still be present at receipt.
         return check('drones');
       }
-      if(stage==='duel' && targets.length===1 && targets[0].alive && !targets[0].removed && targets[0].hull<=targets[0].hullMax*.5) {
-        G.api.removeEnts(targets); targets=[]; G.target=null;
-        radio('Lord Malek','My ships are calling me. This account remains open, Serrat.');
-        return check('yield');
+      if(stage==='duel' && targets.length===1 && targets[0].alive && !targets[0].removed) {
+        const malek=targets[0], near=P.pos.distanceTo(malek.pos)<6;
+        if(defeatTime) {
+          P.weapon=0; P.focus=0; stowBlade(dt); P.body.v.set(0,0,0);
+          animatePerson(P.rig,{speed:0,blade:0,stagger:1},dt);
+          if((defeatTime-=dt)<=0) {
+            G.api.removeEnts(targets);targets=[];G.target=null;
+            return check('overpowered');
+          }
+          return;
+        }
+        if(near) duelTime+=dt;
+        // A real close-range exchange buys time. Skilled guarding/striking
+        // cannot rewrite this memory, and standing within reach eventually
+        // yields the same authored disarm; ordinary deaths still retry.
+        if(near && duelTime>3 && ((duelContacts>=3)||(P.hp<=P.maxHp*.42)||duelTime>=13)) {
+          defeatTime=1.05;
+          malek.duel.kind='heavy';malek.duel.wind=.38;malek.duel.rest=0;malek.stag=0;
+          P.hp=Math.min(P.hp,P.maxHp*.42);P.weapon=0;P.focus=0;stowBlade(.18);
+          radio('Lord Malek','Enough. You held the ground, Serrat. You did not hold your blade.');
+          ui.banner('Overpowered','Mara kept the civilian copy safe.','narrative');
+          return;
+        }
       }
       // Bound the chart too: only the ordinary Kharuun skip may move the
       // leash, from the interception to the destination's descent envelope.

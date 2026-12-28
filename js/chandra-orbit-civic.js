@@ -3,7 +3,7 @@
 import {THREE,Kit} from './core.js';
 import {acquireAsset} from './asset-library.js';
 
-const ivory=0xe6dfc7, teal=0x397f85, bronze=0xad8051, cyan=0x93ece1, dark=0x263e48;
+const ivory=0xe6dfc7, teal=0x397f85, bronze=0xad8051, cyan=0x93ece1, dark=0x2f2b46;
 export const RESEARCH='chandra-commonwater-observatory';
 
 // Every fixture has a permanent simple collider and plinth, even with no
@@ -27,6 +27,12 @@ export function civicDressing({group,pos,boxes,research=false}){
       shell(s*82,80,z,12,32,12,ivory);
       k.box(s*82,96,z,13,1,13,bronze,{flat:true});
     }
+  }
+  for(const side of [-1,1])for(let i=0;i<5;i++){
+    const z=-100+i*31;
+    shell(side*112,65,z,11,27,7,0x705c82);
+    k.box(side*118.0,72,z,.35,.75,6.8,0xf1d8aa,{flat:true,glow:.9});
+    k.box(side*104.2,78,z,24,.7,7.5,bronze,{flat:true});
   }
   shell(0,105,-55,research?122:175,5,12,bronze);
   for(const x of [-54,0,54])shell(x,100,-55,4,7,10,ivory);

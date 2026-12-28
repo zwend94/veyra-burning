@@ -107,7 +107,7 @@ for(const road of GREEN_ROADS)for(const route of [road,[...road].reverse()]){
  assert.equal(i,route.length,'green road '+JSON.stringify({route,i,stuck:v.pos.toArray()}));removeVehicle(v);
 }
 function greenWalk(body,x,z){for(let i=0;i<2600;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.28)return;body.v.set(dx/d*4,-.25,dz/d*4);W.moveBody(body,Math.min(.033,d/4));}assert.fail('green walk blocked '+JSON.stringify({x,z,actual:body.p.toArray()}));}
-for(const q of GREEN){const body={p:V3(q.spawn.x,q.y,q.spawn.z),v:V3(),w:.32,h:1.75,ground:true};greenWalk(body,q.x,q.z);greenWalk(body,q.contact.x,q.contact.z);greenWalk(body,q.x,q.z);greenWalk(body,q.market.x,q.market.z);greenWalk(body,q.x,q.z);greenWalk(body,q.home.x,q.home.z-9);greenWalk(body,q.home.x,q.home.z);}
+for(const q of GREEN){const body={p:V3(q.spawn.x,q.y,q.spawn.z),v:V3(),w:.32,h:1.75,ground:true};greenWalk(body,q.x,q.z);greenWalk(body,q.contact.x,q.contact.z);greenWalk(body,q.x,q.z);greenWalk(body,q.market.x,q.market.z);greenWalk(body,q.x,q.z);greenWalk(body,q.home.x,q.home.z-9);greenWalk(body,q.home.x,q.home.z);greenWalk(body,q.home.x,q.home.z-11);greenWalk(body,q.x,q.z);}
 // Actual measured public amenity routes from the common plaza, keeping
 // the owner's ordinary controller clear of merchant counters and walls.
 for(const [i,route] of [[0,[[0,34],[15,34],[25,34],[32,34]]],[1,[[-29,0],[-36,10],[-36,18],[-36,24],[-36,26]]]]){const q=GREEN[i],body={p:V3(q.x,q.y,q.z),v:V3(),w:.32,h:1.75,ground:true};for(const [x,z] of route)greenWalk(body,q.x+x,q.z+z);}

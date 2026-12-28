@@ -26,7 +26,8 @@ lease.release();
 |---|---|---|
 | `horizon-bridge` | bridge scene origin | Shell; viewport toward -Z. |
 | `bridge-dressing` | bridge scene origin | Table at (-0.25, 0, -0.97), where the current desk is; stations and chairs. |
-| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Clips `Idle`, `Walk`, `Consult`, `Offer`. |
+| `valech-hero` | (-0.82, 0, -2.27), yaw 0.29 | Skinned, `js/hero-model.js` + `js/hero-performance.js`; not a library GLB. |
+| `valech-command` | (-0.82, 0, -2.27), yaw 0.29 | Fallback. Clips `Idle`, `Walk`, `Consult`, `Offer`. |
 | `officer-quill` | (1.23, 0, -2.57), yaw -0.36 | Same clip names. |
 | `receipt-returns` | (-0.285, 0.921, -0.8) | For the private returns (not the public briefing's separate dispatch). |
 | `measured-horizon-capital` | where `measured-horizon` is now | Same origin, scale and envelope. |
