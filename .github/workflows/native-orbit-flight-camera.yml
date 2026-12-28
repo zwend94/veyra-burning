@@ -1,0 +1,69 @@
+name: Native true flight camera before/after and piloted approach (review only)
+on:
+  push:
+    branches: [audit/native-orbit-flight-camera]
+permissions:
+  contents: read
+jobs:
+  views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          git worktree add --detach "$RUNNER_TEMP/native-before" 00b9246470ed4a3e31f71f1a9377ba758eee20cc
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/native-before/node_modules"
+          cp tests/native-orbital-views.cjs "$RUNNER_TEMP/native-before/tests/"
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          (cd "$RUNNER_TEMP/native-before"; git log -1 --format='baseline %H %T'; node tests/native-orbital-views.cjs before "$VIEW")
+          git log -1 --format='candidate review %H %T'
+          node tests/native-orbital-views.cjs after "$VIEW"
+          cp "$RUNNER_TEMP/native-before/tests/shots/"*.png tests/shots/
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-flight-camera-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  piloted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node tests/native-orbital-flight.cjs "$VIEW"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-flight-piloted-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
