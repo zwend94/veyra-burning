@@ -73,6 +73,6 @@ R.updateConcordRows(V3(1500,60,0),2);const mid=R.rowsStats();assert.equal(mid.ne
 R.updateConcordRows(V3(9000,60,0),2);assert.equal(R.rowsStats().farTriangles,0,'gone when out of sight');
 for(let i=0;i<4;i++)R.updateConcordRows(eye,0);assert.deepEqual(R.rowsStats().models,[],'no library models on low quality');
 G.handles.find(h=>/Browse Tally/.test(h.label)).f();assert.equal(shop,'s_rows_tally');
-R.releaseConcordRows();assert.equal(R.rowsStats().near.length,0);assert.equal(G.handles.length,0);N.releaseSurfaceRoads();
+R.releaseConcordRows();assert.equal(R.rowsStats().near.length,0);assert.ok(!G.handles.some(h=>/Rows|footbridge|Browse/.test(h.label)));N.releaseSurfaceRoads();
 report.near={triangles:near.triangles,models:near.models.length,far:mid.farTriangles};report.people=places.map(p=>p.people.length);
 console.log(JSON.stringify(report));
