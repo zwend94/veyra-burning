@@ -61,7 +61,8 @@ window.PILOT = (async () => {
   // Walk until `stop()`; fights what it sees on the way. Resolves true when stop() is met.
   async function walk(goal, stop, max = 60) {
     let path = null, best = 1e9, still = 0, t0 = T.t, hop = 0;
-    while (T.t - t0 < max && !stop()) {
+    const wallEnd=Math.min(T.deadline||Infinity,performance.now()+Math.max(45,max*3)*1000);
+    while (T.t - t0 < max && performance.now()<wallEnd && !stop()) {
       if (ui.isOpen() || !P.alive || G.mode !== 'foot') return false;
       const foes = enemiesFoot(); if (foes.length) { await shoot(foes[0]); path = null; continue; } fire(false); aim(false); B.key('KeyA', false); B.key('KeyD', false); B.key('KeyS', false);
       const g = goal(); if (!path) { path = clear(feet(), g) && flat(P.pos, g) < 60 ? [] : route(P.pos, g) || []; best = 1e9; still = 0; }
@@ -70,7 +71,7 @@ window.PILOT = (async () => {
       if (still > 1.2) { T.stuck = (T.stuck || 0) + 1; noteStall(g, path); const up = P.pos.y - g.y > 2.6; if (up) { const n = route(P.pos, P.pos)?.[0]; if (n) B.face(n.x, n.y, n.z); } B.key(hop % 2 ? 'KeyA' : 'KeyD', !up); B.key('Space', !up && hop % 4 === 3); hop++; await tick(up ? 1.5 : .7); B.key('KeyA', false); B.key('KeyD', false); B.key('Space', false); path = null; still = 0; }
       await tick(.1); T.walk += .1;
     }
-    free(); return !!stop();
+    free(); if(performance.now()>=wallEnd&&!stop())noteStall(goal(),path);return !!stop();
   }
   const use = async re => { if (!re.test(B.prompt())) return false; free(); await press('KeyE'); return true; };
   async function board() {
@@ -173,8 +174,9 @@ window.PILOT = (async () => {
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
   return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
+    T.deadline=end;
     while (performance.now() < end && T.t < simMax && !over()) { const o = B.obj().split(' [')[0]; if (o && o !== step) { note(); step = o; t0 = T.t; } await act(); }
-    free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
+    delete T.deadline;free(); fire(false); aim(false); note(); const m = B.mk(), r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]));
     return { done: over(), ...r(T), now: { obj: B.obj(), zone: G.zone, mode: G.mode, heat: G.heat, prompt: B.prompt(), alive: P.alive, ui: ui.isOpen(), pos: P.pos.toArray().map(Math.round), marker: m && { z: m.zone, p: m.pos.toArray().map(Math.round) }, foes: enemiesFoot().length, hull: G.veh?.hull, frozen: G.frozen } };
   } };
 })();

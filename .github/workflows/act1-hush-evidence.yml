@@ -1,17 +1,13 @@
-name: Act I current-main actual Continue recovery
+name: Act I bounded fresh campaign with authentic save continuation
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  recovery:
+  one-save:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        case: [sanctuary, malek]
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,19 +19,37 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code ab188321e2b169071abf05b7888e3a18058de10e -- js assets css index.html tests
+          git diff --exit-code 69e91b2412560e027b8c5432ec1a631173e1bd86 -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Actual Continue after intermediate and final new Act I decisions
-        run: node tests/act1-chapters.cjs ${{ matrix.case }} resume
+      - id: first
+        name: Actual fresh Halden route through chapter 4 then Export and Continue
+        env:
+          VB_ACT1_STOP: '4'
+        run: node tests/act1-full.cjs 660
+      - name: Preserve unmodified authentic checkpoint
+        if: steps.first.outcome == 'success'
+        run: |
+          cp tests/shots/act1-continuation.json tests/shots/act1-ch4-authentic.json
+          sha256sum tests/shots/act1-ch4-authentic.json
+      - name: Import same real save and play chapters 5 to 8 then final Continue
+        if: steps.first.outcome == 'success'
+        env:
+          VB_ACT1_STOP: '8'
+          VB_ACT1_RESUME: tests/shots/act1-ch4-authentic.json
+        run: node tests/act1-full.cjs 960
       - name: Evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-current-main-recovery-${{ matrix.case }}
-          path: tests/shots/act1-*.png
+          name: act1-authentic-save-continuation
+          path: |
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
+            tests/shots/act1-ch4-authentic.json
           if-no-files-found: ignore
           retention-days: 7
