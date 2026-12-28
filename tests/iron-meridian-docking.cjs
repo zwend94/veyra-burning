@@ -34,5 +34,19 @@ require('./lib.cjs').run(async p=>{
   // checkpoint; a safe external recovery berth remains valid if authored.
   await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
-  const loaded=await state();console.log('CONTINUE',JSON.stringify(loaded));p.ok(loaded.alive&&loaded.gensDead&&loaded.step===end.step,'Continue retains earned generator victory and mission checkpoint');
+  if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  const loaded=await state();console.log('CONTINUE',JSON.stringify(loaded));p.ok(loaded.alive&&loaded.gensDead&&loaded.gens.length===4&&loaded.gens.every(g=>!g.alive)&&loaded.step===end.step,'Continue retains earned generator victory, actual defeated records and mission checkpoint');
+  // The last safe public berth remains the recovery destination; normal
+  // reboarding and return must not require defeating the generators twice.
+  if(loaded.at!=='meridian'){
+    const again=await p.evaluate(async()=>{const pilot=await PILOT;pilot.T.careful=true;return pilot.play(7,100000,400,()=>!VB.P.alive||(/Dock at Iron Meridian/i.test(B.prompt())&&VB.G.flags.gensDead));});
+    console.log('CONTINUE RETURN',JSON.stringify(again),JSON.stringify(await state()));
+    if(!again.done||!await p.evaluate(()=>VB.P.alive&&/Dock at Iron Meridian/i.test(B.prompt())))throw Error('Continue cannot return through the actual dock route');
+    await p.evaluate(()=>{B.tap('KeyE');VB.step(1/60);});
+    for(let i=0;i<40;i++){await p.sim(.25);const s=await state();if(!s.alive||s.mode==='foot')break;}
+    await p.sim(.4);
+  }
+  const resumed=await state();console.log('CONTINUED ABOARD',JSON.stringify(resumed));p.ok(resumed.alive&&resumed.mode==='foot'&&resumed.at==='meridian'&&resumed.step===end.step&&resumed.gens.every(g=>!g.alive),'ordinary return after Continue preserves access, deck support and campaign progression');
+
 },touch?{touch:true,tap:true,w:400,h:860}:{}).catch(e=>{console.error(e);process.exitCode=1;});

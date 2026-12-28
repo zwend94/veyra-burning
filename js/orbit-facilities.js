@@ -55,6 +55,14 @@ export function chartFacility(id, c, def, options = {}) {
   };
 }
 
+// A dock can be hundreds of metres below the previously saved recovery
+// berth. Retain the actual local deck while falling out of its containment;
+// recovery destination and fall threshold are deliberately separate.
+export function orbitalFootDeck(zone, current, previous) {
+  const valid = p => p?.zone === zone && p.cap?.alive && !p.cap.dying && Number.isFinite(p.y);
+  return valid(current) ? current : valid(previous) ? previous : null;
+}
+
 const allowed = () => ({ ok: true, why: '' });
 const denied = why => ({ ok: false, why });
 export function dockDecision(pl, state) {
