@@ -18,3 +18,5 @@ const config = {enabled};
 if (knownHost && validRelease) Object.assign(config,{release,environment});
 if (enabled) Object.assign(config,{dsn:SENTRY_DSN,test:!hosted && SENTRY_TEST==='1'});
 fs.writeFileSync('telemetry-config.json',JSON.stringify(config)+'\n');
+
+require('./speed-insights-config.cjs');

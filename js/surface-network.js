@@ -10,6 +10,8 @@ import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,gl
 import {GLASSWAY_ANCHOR,GLASSWAY_PARKING} from './glassway-layout.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
+import {rowsRoad,rowsMap,rowsMapArea,rowsDirections,ensureConcordRows,updateConcordRows,releaseConcordRows} from './concord-rows.js';
+import {DRAIN_ROAD,drainSupport,drainDirections,ensureDrainRoad,updateDrainRoad,releaseDrainRoad} from './drain-road.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
 // The surveyed Pier centreline crosses its live landing pad. Keep both
 // main road links and join them outside the pad, then walk along its clear
@@ -34,16 +36,16 @@ const plans=NETWORK_ROUTES.map(r=>{
 });
 // The Dominion Quarter's elevated road and service ramp use the same deck, rail,
 // mesh and support path as the district links.
-const metroPlans=METRO_ROADS.map(r=>{const plan=roadPlan(r.points,{halfWidth:r.width/2,maxStep:6});return {...r,plan,physical:plan,support:makeRoadSupport(plan)};});
+const metroPlans=[...METRO_ROADS,DRAIN_ROAD].map(r=>{const w=rowsRoad(r),plan=roadPlan(w?.points||r.points,{halfWidth:r.width/2,halfWidths:w?.halfWidths,maxStep:6});return {...r,plan,physical:plan,support:makeRoadSupport(plan)};});
 // The public overlook is a walk-only deck with matching end and side rails.
 const promenade=roadPlan([URBAN_RAMP.from,URBAN_RAMP.to,URBAN_RAMP.end],{halfWidth:URBAN_RAMP.width/2,maxStep:4});
 const terrace=roadPlan([GLASSWAY_RAMP.from,GLASSWAY_RAMP.to,GLASSWAY_RAMP.end],{halfWidth:GLASSWAY_RAMP.width/2,maxStep:4});
 const upperRoutes=[{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade},{from:'glassway-ramp',to:'glassway-terrace',pedestrian:true,plan:terrace,physical:terrace}];
 const urbanRoutes=[...plans,...metroPlans,...upperRoutes];
-export const urbanSurfacePlaces=layer=>[...urbanMap(layer),...glasswayMap(layer)];
+export const urbanSurfacePlaces=layer=>[...urbanMap(layer),...glasswayMap(layer),...rowsMap(layer)];
 // Keep single-area export for existing consumers/tests and add aggregate.
 export const urbanSurfaceArea=urbanMapArea;
-export const urbanSurfaceAreas=layer=>[urbanMapArea(layer),glasswayMapArea(layer)];
+export const urbanSurfaceAreas=layer=>[urbanMapArea(layer),glasswayMapArea(layer),rowsMapArea(layer)];
 const railHeight=1.2,railHalf=.15,deckThickness=.5;
 function railRow(r,side){
   const edge=side==='left'?r.left:r.right,dx=r.left[0]-r.right[0],dz=r.left[2]-r.right[2],l=Math.hypot(dx,dz),x=dx/l*railHalf,z=dz/l*railHalf;
@@ -69,7 +71,7 @@ export function cityGroundSupport(x,z,ceiling=Infinity){
   // its footprint as drive support (including parking footprint probes).
   if(glasswayRampFootprint(x,z))return -Infinity;
   if(x>=URBAN_RAMP.from[0]-.2&&x<=URBAN_RAMP.end[0]+.2&&Math.abs(z-URBAN_RAMP.from[2])<=URBAN_RAMP.width/2+.2)return -Infinity;
-  let h=Math.max(surfaceRoadSupport(x,z,ceiling),metroGround(x,z,ceiling));
+  let h=Math.max(surfaceRoadSupport(x,z,ceiling),metroGround(x,z,ceiling),drainSupport(x,z,ceiling));
   for(const p of G.places){
     if(!SURFACE_IDS.includes(p.id)||p.id==='pier'||p.y>ceiling||Math.abs(x-p.x)>160||Math.abs(z-p.z)>160)continue;
     if(p.pads?.some(q=>Math.hypot(q.x-x,q.z-z)<16))continue;
@@ -93,7 +95,7 @@ export function initPierWalk(place){
 }
 export function ensureSurfaceRoads(){
   if(cleanup.length)return;
-  ensureUrbanNeighborhood();ensureGlassway();
+  ensureUrbanNeighborhood();ensureGlassway();ensureConcordRows();ensureDrainRoad();
   for(const r of urbanRoutes){
     const deck=bridgeCollider(r.physical,{thickness:deckThickness});cleanup.push(addDeck('city',deck));
     for(const side of ['left','right'])for(const plan of railRuns(r,side)){
@@ -151,13 +153,13 @@ function rebuildMesh(){
   liveMesh=new THREE.Mesh(g,material);liveMesh.receiveShadow=true;roots.city.add(liveMesh);
 }
 export function updateSurfaceRoads(pos,quality=G.quality){
-  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);updateGlassway(pos,quality);const radius=quality===0?530:820;let changed=false;
+  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);updateGlassway(pos,quality);updateConcordRows(pos,quality);updateDrainRoad(pos);const radius=quality===0?530:820;let changed=false;
   for(const b of data){const q=b.box,dx=Math.max(q.x0-pos.x,0,pos.x-q.x1),dz=Math.max(q.z0-pos.z,0,pos.z-q.z1),dy=Math.max(q.y0-pos.y,0,pos.y-q.y1),dist=Math.hypot(dx,dz,dy);
     if(dist<radius&&!b.active){b.active=true;changed=true;}else if(dist>radius+120&&b.active){b.active=false;changed=true;}}
   // One batched draw for all currently relevant road/guardrail geometry.
   if(changed)rebuildMesh();
 }
-export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
+export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();releaseConcordRows();releaseDrainRoad();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
 export const surfaceRoadStats=()=>({routes:plans.length,batches:data.length,visible:data.filter(b=>b.active).length,meshes:liveMesh?1:0,triangles:(liveMesh?.geometry.attributes.position.count||0)/3,colliders:cleanup.length});
 export function surfaceMap(layerOf){
   return [...[...plans,...metroPlans].map(r=>({name:r.name||(r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to),layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
@@ -260,7 +262,7 @@ export function surfaceDirections(me,q,skipGlassway=false){
     // as a neighborhood position.
     const exit=urbanExit(me,radius);return exit?directionsFromNetwork(center,q,{place:'urban',pts:exit}):null;
   }
-  return directionsFromNetwork(me,q);
+  return drainDirections(me,q)||rowsDirections(me,q,directionsFromNetwork)||directionsFromNetwork(me,q);
 }
 const inQuarter=(x,z)=>x>=BLOCK.x0&&x<=BLOCK.x1&&z>=BLOCK.z0&&z<=BLOCK.z1;
 function directionsFromNetwork(me,q,prefix=null){

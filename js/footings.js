@@ -10,6 +10,8 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { placeAssets } from './asset-places.js';
 import { FOOT_NAMES } from './footlife.js';
+import { portal } from './drain-road.js';
+import { portalPieces } from './road.js';
 
 const PI = Math.PI;
 // y is one metre above the city floor (-900) so the two planes never fight; `floor` lifts the fall rescue for people here
@@ -32,8 +34,10 @@ function build(B) {
 
   // the outer wall
   for (const s of [-1, 1]) {
-    B.solid(s * 140, 0, 3, 263, 0, 18, WALL); B.solid(0, s * 130, 283, 3, 0, 18, WALL);
-    for (let t = -126; t <= 126; t += 9) { B.b(s * 138.3, t, .5, 1.2, 0, 18, IRON); if (r() < .3) B.b(s * 138.4, t + 4, .2, 2.6, rr(5, 12), rr(12.2, 13), pk([SOD, DARK, DARK]), { glow: .7 }); }
+    // the east wall is open to the Long Drain Road under its own lintel; every other wall is whole
+    if (s > 0) { const g = portal('footings'); for (const k of portalPieces(g.wall, g.opening)) B.solid(140, (k.z0 + k.z1) / 2 - 1440, 3, k.z1 - k.z0, k.y0 + 899, k.y1 + 899, WALL); } else B.solid(s * 140, 0, 3, 263, 0, 18, WALL);
+    B.solid(0, s * 130, 283, 3, 0, 18, WALL);
+    for (let t = -126; t <= 126; t += 9) { B.b(s * 138.3, t, .5, 1.2, s > 0 && Math.abs(t - 1) < 8 ? 5 : 0, 18, IRON); if (r() < .3) B.b(s * 138.4, t + 4, .2, 2.6, rr(5, 12), rr(12.2, 13), pk([SOD, DARK, DARK]), { glow: .7 }); }
     for (let t = -135; t <= 135; t += 9) { B.b(t, s * 128.3, 1.2, .5, 0, 18, IRON); if (r() < .3) B.b(t + 4, s * 128.4, 2.6, .2, rr(5, 12), rr(12.2, 13), pk([SOD, DARK, DARK]), { glow: .7 }); }
   }
 
