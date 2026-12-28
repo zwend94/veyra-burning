@@ -29,7 +29,7 @@ window.CVPLAY = (async () => {
   // Come down beside a spot on open ground, the way any pilot does: over it, slow, sink, E
   async function setDown(at) {
     const v = G.veh, pads = G.places.filter(q => q.zone === G.zone && q.pads?.length).flatMap(q => q.pads.map(d => new V(d.x, d.y, d.z))).filter(d => flat(d, at) < 260 && Math.abs(d.y - at.y) < 40).sort((x, y) => flat(x, at) - flat(y, at));
-    if (pads[0]) at = pads[0]; const hz = flat(v.pos, at);
+    if (G.zone === 'city' && pads[0]) return L.land(pads[0]); if (pads[0]) at = pads[0]; const hz = flat(v.pos, at);
     if (pads[0] && hz < 40 && v.pos.y - at.y > 30) { B.key('KeyW', false); B.key('KeyS', v.vel.length() > 12); B.key('KeyC', true); return L.tick(.1); }
     if (/Land|Set down/.test(B.prompt()) && hz < 75 && v.vel.length() < 30) { L.free(); B.tap('KeyE'); await L.tick(5); if (G.mode === 'fly') T.miss = (T.miss || 0) + 1; else T.miss = 0; return; }
     if (T.miss && !pads[0]) at = at.clone().add(new V(Math.cos(T.miss * 2.4), 0, Math.sin(T.miss * 2.4)).multiplyScalar(10 + 7 * T.miss)); // told it is uneven or wet: try beside it

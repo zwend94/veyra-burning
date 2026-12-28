@@ -7,7 +7,7 @@
   const mid = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
   function press(act, on) {
     const el = document.querySelector(`.tb[data-act="${act}"]`), was = held['b' + act]; if (!!was === on) return; if (!on) { held['b' + act] = null; return send(el, 'touchend', ...was, 30); }
-    const more = document.querySelector('.touch-more'); if (el.dataset?.secondary && !el.offsetParent && more?.offsetParent && document.body.dataset.secondary !== 'open') { more.click(); o.used.more = (o.used.more || 0) + 1; } // the tray a thumb opens first
+    const more = el.dataset?.secondary && !el.offsetParent && document.querySelector('.touch-more'); if (more && more.offsetParent && document.body.dataset.secondary !== 'open') { more.click(); o.used.more = (o.used.more || 0) + 1; } // the tray a thumb opens first
     const [x, y] = mid(el), top = document.elementFromPoint(x, y); if (!el.offsetParent || !el.contains(top)) { o.blocked[act] = (o.blocked[act] || 0) + 1; return; }
     held['b' + act] = [x, y]; o.used[act] = (o.used[act] || 0) + 1; send(el, 'touchstart', x, y, 30);
   }
