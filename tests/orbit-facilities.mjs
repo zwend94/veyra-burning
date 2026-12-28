@@ -9,7 +9,7 @@ const { V3 } = await import('../js/core.js');
 const { buildCapital } = await import('../js/capitals.js');
 const { registerOrbit } = await import('../js/universe.js');
 const { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, dockDecision,
-  facilityAccess, orbitPresentation } = await import('../js/orbit-facilities.js');
+  facilityAccess, orbitPresentation, orbitalFootDeck } = await import('../js/orbit-facilities.js');
 const model = buildCapital('station');
 const cap = { name: 'Fixture station', pos: V3(500, 200, -800), dock: model.dock,
   boxes: model.boxes, faction: 'traders', alive: true, r: model.r || model.length / 2 };
@@ -51,6 +51,18 @@ assert.deepEqual(orbitPresentation('second-orbit', false), { orbital:true, radar
 assert.equal(orbitPresentation('surface', false).radarRange, 900);
 assert.equal(orbitPresentation('first-orbit', true).radarRange, 55);
 console.log('ok    dock model transforms, scoped asset IDs, orbit radar profile and faction/independent access');
+// Actual lower Meridian deck is independent of the high saved Zenith berth.
+const meridianModel=buildCapital('dreadnought');
+const meridian=makeDockPlace('space','meridian',{name:'Iron Meridian',pos:V3(3200,800,-4000),dock:meridianModel.dock,alive:true},{});
+const zenith=makeDockPlace('space','zenith',{name:'Zenith Exchange',pos:V3(-450,1000,2000),dock:model.dock,alive:true},{});
+assert.equal(meridian.y,670);assert.ok(meridian.y<zenith.y-45,'old threshold falsely catches legal Meridian feet');
+assert.equal(orbitalFootDeck('space',meridian,zenith),meridian);
+assert.equal(orbitalFootDeck('space',null,meridian).y-45,625,'real falling threshold tracks local dock, not recovery destination');
+assert.equal(orbitalFootDeck('space',zenith,meridian),zenith,'later local facility supersedes the former deck');
+assert.equal(orbitalFootDeck('other',null,meridian),null,'no stale deck across orbits');
+meridian.cap.alive=false;assert.equal(orbitalFootDeck('space',meridian,meridian),null,'destroyed dock is not a valid fall anchor');
+console.log('ok    actual lower orbital deck recovery threshold, true falls and cross-orbit isolation');
+
 
 // The five registered orbits use two stations, seven tenders, two lighters,
 // two frigates, three relays and one each of the remaining large classes.
