@@ -1,0 +1,46 @@
+name: Wildlife milestone 1 exact software browser evidence
+on:
+  pull_request:
+    branches: [feature/wildlife-ecosystems]
+    paths: [.github/workflows/wildlife-evidence.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-wildlife:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '4598fcbaaa25e67a712df4662f5bc7a1bd6bdb02'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check exact source
+        run: test "$(git rev-parse HEAD)" = '4598fcbaaa25e67a712df4662f5bc7a1bd6bdb02'
+      - name: Install pinned browser runner
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Native wildlife interaction, traversal, persistence and strict rendering
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          mkdir -p tests/shots
+          node tests/planetary-wildlife-browser.cjs "$PROFILE" 2>&1 | tee tests/shots/wildlife.log
+      - name: Preserve actual screenshots and verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wildlife-${{ matrix.profile }}
+          path: tests/shots/
+          if-no-files-found: error
+          retention-days: 7
