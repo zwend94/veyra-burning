@@ -127,6 +127,7 @@ export const HUB_COVERAGE=Object.freeze([
   fixture('fixture-companions-and-affiliations','zenith-sandbox.js / relations.js / factions.js','undercurrent','zenith.mjs'),
   fixture('fixture-vehicle-and-fleet','zenith-sandbox.js / garage.js / fleet.js','grand','zenith.mjs'),
   fixture('fixture-racing-and-cards','zenith-sandbox.js / trials.js / cards.js','grand','zenith.mjs'),
+  live('build-techniques-and-signature-gear','signatures.js / rpg.js / rpgui.js','undercurrent','signatures.mjs','earned points and pieces; shown on the character and gear screens'),
   external('ground-driving-parking','ground.js / garage.js / surface-network.js','exchange','vehicle recall and roads require registered surface; showroom stays live','surface-transport.mjs'),
   external('surface-public-transport','apron-transit.js / surface-road-plan.js','exchange','actual bus, road, lifts remain local surface; station has own registered lifts','surface-play.mjs'),
   external('surface-races','trials.js / surface-path.js','crown','physical courses require native collision routes; arcade available','zenith.mjs'),
@@ -149,5 +150,8 @@ export const HUB_COVERAGE=Object.freeze([
   external('regional-ambient-simulation','city.js / weather.js / orbittraffic.js / deeplife.js / footlife.js / siltlife.js / interiorlife.js','grand','weather, traffic and regional events stay contextual to their registered zones','five-worlds.mjs'),
   external('native-boardable-capitals','capitals.js / orbital-boarding.js / veyra-orbit-ops.js','grand','other registered capital layouts and their access rules unchanged','orbit-facilities.mjs'),
   external('world-specific-vehicle-and-transport','khrover.js / khwells.js / aloft.js / apron-transit.js','exchange','local rover and route ownership must stay native','surface-transport.mjs'),
+  external('field-companions','companions.js / relations.js','meridian','friends join at their own posts on Veyra and are earned; the relationship fixture shows stages only','companions.mjs'),
+  external('orbital-battles','orbit-battles.js','grand','fought in open orbit with real ships; flown to from the station berth','orbit-battles.mjs'),
+  external('cross-world-delivery-campaign','open-road.js','meridian','starts with Ngozi and ends on Kharuun; earned choices, no replay','open-road.mjs'),
   external('other-interiors-and-residences','interiors.js / safehouse.js','crown','native dwelling ownership not teleported across planets','interiors.mjs'),
 ]);
