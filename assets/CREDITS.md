@@ -138,6 +138,17 @@ Original files inherit the [project licence](../LICENSE); model and palette desi
 | `buildings/chandra-garden-arcade.glb` | Chandra garden arcade | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `buildings/habes-reception-terrace.glb` | Habes reception terrace | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
 | `ships/elyndra-monitoring-skiff.glb` | Elyndra monitoring skiff | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-production-batch-b.mjs) | 2026-12-27 |
+| `ships/fleet-bridge-tower.glb` | Fleet command tower | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-sensor-mast.glb` | Fleet sensor mast | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-dish.glb` | Fleet long-range dish | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-armour-bay.glb` | Fleet armour bay | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-radiator.glb` | Fleet radiator bank | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-drive-cowl.glb` | Fleet drive cowl | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-gantry.glb` | Fleet guidance gantry | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/fleet-dome.glb` | Observation dome | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-crown-spire.glb` | Zenith crown spire | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-wing.glb` | Zenith collector wing | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
+| `ships/zenith-keel.glb` | Zenith service keel | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-fleet-assets.mjs) | 2026-12-28 |
 
 ### Selectively imported external validation models (CC0)
 - **Kay Lousberg / KayKit — Space Base Bits 1.0**: cargo_A and solarpanel from original creator repository, pinned commit `6dfbcac9927d06283752c4defd4882cfe0d29666`; [asset pack license](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/blob/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt). Original asset blob, binary and palette texture SHA-256 stored per model in the manifest and external registry. CC0 commercial use; creator credit provided voluntarily. Converted to the original Veyra profile, isolated showroom only until native placement acceptance.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: exterior fittings for capital ships and Zenith Station
+
+- Iron Meridian, the two picket frigates, Long Patience, the private Sentinel corvette and Zenith Station gain 3D exterior fittings (command towers, masts, dishes, armour bays, radiators, drive cowls, domes, spire, wings and keel). Built only near the camera; no collision, combat or save change. [Details](docs/FLEET_DETAIL.md).
+
 ## Unreleased: metropolis kit in the Dominion Quarter
 
 - Tram platform pavilions, sidewalk amenity islands, civic arcades and corner shelters, with their own 18,000-triangle model allowance. No save format change.

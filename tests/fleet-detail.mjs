@@ -68,7 +68,7 @@ for(const [type,hull] of Object.entries(HULLS)){
     assert.ok(g.attributes.position.array.every(Number.isFinite)&&g.attributes.color.array.every(Number.isFinite));
     assert.equal(g.attributes.position.count,g.attributes.color.count);g.dispose();
   }
-  assert.ok(meshes>=2&&meshes<=4&&tris>2000&&tris<=16000,type+' '+JSON.stringify({meshes,tris}));
+  assert.ok(meshes>=2&&meshes<=4&&tris>2000&&tris<=20000,type+' '+JSON.stringify({meshes,tris}));
   console.log(`ok    ${type}: ${hull.rows.length} fittings seated, ${tris} triangles in ${meshes} meshes`);
 }
 
@@ -109,6 +109,7 @@ for(const [type,hull] of Object.entries(HULLS)){
   console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
 }
 assert.equal(hullFor({id:'zenith',type:'station'}),HULLS.zenith);assert.equal(hullFor({id:'cinder',type:'station'}),null);
+assert.equal(hullFor({type:'corvette',length:models.corvette.length}),HULLS.corvette);assert.equal(hullFor({type:'corvette',length:245}),null);
 for(const l of kit.values())l.release();
 assert.deepEqual([library.usage().bytes,library.usage().triangles],[0,0]);
 console.log('ok    fleet detail');

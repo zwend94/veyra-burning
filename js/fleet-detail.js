@@ -23,7 +23,7 @@ function roleOf(r, g, b) {
   roleColours.forEach((c, i) => { const e = (c.r - r) ** 2 + (c.g - g) ** 2 + (c.b - b) ** 2; if (e < d) { d = e; best = i; } });
   return roleKeys[best];
 }
-const GLOW = 1.6; // the hulls' own lamps are this bright
+const GLOW = { accent: 2, window: 1.2 }; // lamps bloom; panes and domes must not
 // A piece as flat triangle lists, read once per merge: position, role and glow.
 function triangles(scene) {
   const out = [], v = new THREE.Vector3();
@@ -51,7 +51,7 @@ export function mergeDetail(hull, scenes) {
       const bin = bins[part + (t.glow ? ':glow' : ':lit')] ||= { p: [], c: [] };
       v.set(t.x, t.y, t.z).applyMatrix4(matrix);
       colour.set(paint[t.role]);
-      if (t.glow) colour.multiplyScalar(GLOW);
+      if (t.glow) colour.multiplyScalar(GLOW[t.role] ?? 1);
       bin.p.push(v.x, v.y, v.z); bin.c.push(colour.r, colour.g, colour.b);
     }
   }
