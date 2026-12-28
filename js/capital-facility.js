@@ -8,11 +8,11 @@ import { KPOS } from './khland.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, CAPITAL_ZONES } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = { sentinel:'ownedSentinel' };
+const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
 const anchors={space:SENTINEL_POSITION,'kharuun-orbit':Object.freeze([KPOS.x-9600,KPOS.y+1800,KPOS.z+9500])};
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const d = capitalDefinition(id), builder = builders[id];
@@ -87,7 +87,14 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try { if(sync(state.zone))return result; } catch {}
     state.credits=credits;
     if(had)state.flags.capitalFleet=before;else delete state.flags.capitalFleet;
-    clear();return {ok:false,why:'The capital berth is not available.'};
+    clear();try{sync(state.zone);}catch{}return {ok:false,why:'The capital berth is not available.'};
+  }
+  function deploy(id,facility) {
+    if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)return false;
+    const before=state.flags.capitalFleet;
+    if(!deployCapital(state,id,facility))return false;
+    try{if(sync(state.zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
   }
   function relocate(zone) {
     const from=capitalLocation(state),before=state.flags.capitalFleet;
@@ -96,5 +103,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try {if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(from);return false;
   }
-  return {sync,clear,purchase,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

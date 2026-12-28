@@ -252,6 +252,31 @@ function buildDock(S, fy, oz, P, kind) {
     spot('briefCapitalNav',10.2,-96,-Math.PI/2);
     // Shared hangar/fleet interaction is mounted by capital-facility.js.
     // No named cast or duplicate NPC mission IDs are registered here.
+  } else if (kind === 'owned-wayfarer') {
+    // Passenger and scientific charter lounge on twin-habitat vessel.
+    console_(-13,-95,5,2.4); console_(14,-96,5,2.4);
+    for(const x of [-18,18])for(const z of [-105,-86]){
+      solid(x-2,x+2,0,.62,z-3,z+3,P.b);
+      vis(x,.78,z,3.9,.3,5.9,P.a);vis(x+(x<0?-1.7:1.7),1.32,z,.4,1.1,5.6,P.t);
+    }
+    for(const x of [-7,7]){
+      solid(x-2,x+2,0,.76,-108,-104,P.c);
+      vis(x,.86,-106,4.5,.2,4.5,P.b);
+    }
+    glow(0,.045,-92,1.5,.03,29,accent,1.3);
+    spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
+  } else if (kind === 'owned-bastion') {
+    // Industrial service room with repair benches and real cargo clearance.
+    console_(-13,-95,5,2.4);console_(14,-96,5,2.4);
+    for(const z of [-106,-87]){
+      shelf(-20,z,3,5,[C.rust,C.steel,C.sand,P.a]);
+      solid(16,21,0,1.1,z-2.8,z+2.8,P.c);vis(18.5,1.2,z,5.1,.19,5.9,P.t);
+      glow(18.5,1.32,z,.45,.12,4.8,accent,1.6);
+    }
+    for(const x of [-7,7])vis(x,.045,-96,.18,.05,22,C.gold);
+    spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
   } else if (kind === 'tender' || kind === 'lighter') {
     // Plain working cargo room: tanks, bench and stripped-out control panels,
     // with the central lane clear from the hangar to the blast doors.
@@ -834,7 +859,46 @@ function ownedSentinel() {
   S.mast(0,39,-65,14,1,P.g);
   return S.out(210,dock);
 }
-const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel };
+// Wayfarer has separated raised passenger pods joined above a shared
+// walk-through deck. Its outline and lounge differ from the split-keel.
+function ownedWayfarer(){
+  const S=new Ship(832,0),P={a:0x8a9f9e,b:0xd6c6a2,c:0x464e58,t:0xb48642,g:0x80d4e0,win:[0xddeeff,0xf6d8a8]};
+  const dock=buildDock(S,0,30,P,'owned-wayfarer');
+  for(const x of [-56,56]){
+    S.zcyl(x,51,-31,13,25,154,P.a,{seg:18});S.col(x,51,-31,43,40,154);
+    for(const z of [-100,-60,-20,20])S.tor(x,51,z,21,1.5,P.t,{seg:24,rs:6});
+    S.zcyl(x,46,52,18,11,34,P.c,{seg:14});S.col(x,46,52,32,29,32);
+    S.windows(x<0?'-x':'x',x+(x<0?-23:23),-83,24,48,59,6,5,.9,P.win,2.4,1.3);
+    S.bar([x,64,-67],[0,38,-67],4,P.b);
+    S.bar([x,64,12],[0,38,12],4,P.b);
+  }
+  S.solid(0,33,-95,43,13,39,P.b);S.windows('-z',-114.7,-19,19,31,37,3,4,.9,P.win,2.3,1.2);
+  S.cyl(0,43,-92,5,9,10,P.c,{seg:14});S.mast(0,48,-92,12,1,P.g);
+  return S.out(245,dock);
+}
+// Bastion is a ribbed workframe: central overhead machine spine, exposed
+// exterior tanks and side ribs, all clear of the normal docking corridor.
+function ownedBastion(){
+  const S=new Ship(833,0),P={a:0x7d7372,b:0xa79b87,c:0x454853,t:0xd89942,g:0xffc071,win:[0xb5ccd1,0xf9c789]};
+  const dock=buildDock(S,0,30,P,'owned-bastion');
+  S.solid(0,40,-29,25,15,151,P.c);
+  S.solid(0,32,-109,54,18,29,P.a);
+  S.windows('-z',-123.6,-24,24,26,36,4,3,.85,P.win,1.4,1.1);
+  for(const x of [-54,54]){
+    for(const z of [-78,-35,8]){
+      S.solid(x,20,z,22,19,25,P.b);
+      S.zcyl(x,-13,z,10,10,30,P.a,{seg:12});S.col(x,-13,z,19,19,30);
+      for(const dz of [-12,0,12])S.tor(x,-13,z+dz,10,.9,P.t,{seg:14,rs:5});
+      S.bar([x,28,z],[0,38,z],4.5,P.t);
+    }
+    S.solid(x,-13,48,23,17,31,P.c);
+    S.tor(x,-13,64,9,1.5,P.g,{seg:18,rs:5,glow:1.6});
+  }
+  S.solid(0,48,16,30,7,49,P.b);
+  S.mast(0,47,-55,18,1,P.g);
+  return S.out(230,dock);
+}
+const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion };
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal
