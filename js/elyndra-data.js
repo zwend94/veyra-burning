@@ -59,12 +59,16 @@ export function progress(record,id,choice){
  if(record.step<6)record.surveys|=1<<record.step;
  record.step++;return true;
 }
-export function dailySurvey(record,id,day){
+export function dailySurveyDue(record,id,day){
  const i=REGIONS.findIndex(r=>r.id===id);if(i<0||!Number.isInteger(day)||day<0||record.step<=i)return false;
  if((record.latestDay??-1)>day)return false;
+ return record.latestDay!==day||!(record.dailyMask&1<<i);
+}
+export function dailySurvey(record,id,day){
+ if(!dailySurveyDue(record,id,day))return false;
+ const i=REGIONS.findIndex(r=>r.id===id);
  if(record.latestDay!==day){record.latestDay=day;record.dailyMask=0;}
- const bit=1<<i;if(record.dailyMask&bit)return false;
- record.dailyMask|=bit;record.service=Math.min(999,record.service+1);return true;
+ record.dailyMask|=1<<i;record.service=Math.min(999,record.service+1);return true;
 }
 export const rank=r=>r.step<1?'Visitor':r.step<3?'Observer':r.step<7?'Field reader':r.service<6?'Witness':'Charter keeper';
 

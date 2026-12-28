@@ -7,7 +7,7 @@ Object.assign(globalThis,{fetch:async url=>new Response(await readFile(url)),doc
 const {G,V3}=await import('../js/core.js');
 const {SITES,ZONE,CAPITAL,height,advance,state}=await import('../js/chandra-data.js');
 const {createChandraCampaign}=await import('../js/chandra-campaign.js');
-const {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues}=await import('../js/chandra-narrative.js');
+const {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues,narrativeAftermath}=await import('../js/chandra-narrative.js');
 const {cinematicDefinition}=await import('../js/campaign-cinematics.js');
 const {cinematicSeen,markCinematicSeen}=await import('../js/cinematic-state.js');
 const {createSaves}=await import('../js/saves.js');
@@ -22,7 +22,7 @@ const start=(a,b)=>{G.flags={unrelated:{safe:true}};G.zone=ZONE;G.mode='foot';G.
  for(const [site,action] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university',a],['embassy','listen'],['garden','compare'],['assembly',b],['civic','witness'],['assembly','ratify']])assert.ok(advance(G.flags,site,action));};
 const press=(label,site)=>{player=V3(SITES[site][0],height(...SITES[site]),SITES[site][1]);let h=[...handles].find(h=>h.label===label);assert.ok(h,label);h.f();};
 const choose=(name)=>{const o=dialog.opts.find(o=>o.t===name);assert.ok(o,name);dialog=null;o.f?.();return o.f;};
-for(const [response,reform,academy,culture] of [['publish','review','annotate','shared'],['mediate','sunset','safeguard','rotate']]){
+for(const [response,reform,academy,culture,hearing] of [['publish','review','annotate','shared','evening'],['mediate','sunset','safeguard','rotate','record']]){
   start(response,reform);let story=createChandraCampaign();
   press('Talk to Professor Neris Aven','university');choose('Investigate the Listening Margin');
   assert.equal(story.objective().title,'The Empty Margin');
@@ -45,18 +45,36 @@ for(const [response,reform,academy,culture] of [['publish','review','annotate','
   assert.equal(G.credits,1600);assert.equal(G.flags.chandra.immersion.culture.choice,culture);
   assert.equal(G.flags.chandra.response,response);assert.equal(G.flags.chandra.reform,reform);assert.equal(G.flags.chandra.step,9);
   assert.equal(story.objective(),null);
+  // Two existing institutions and the witness desk; no new quest or global state engine.
+  press('Talk to Rill Venn','market');choose('Ask why the chair is empty');
+  assert.equal(story.objective().title,'A Chair for the Night Shift');
+  assert.equal(narrativeObjective(state(G.flags),SITES).site,'ministry');
+  press('Talk to Auditor Senn Rake','ministry');choose('Inspect the public hearing budget');
+  press('Talk to Witness Ren Sova','civic');
+  const h=dialog.opts.find(o=>o.t===(hearing==='evening'?'Fund an evening sitting':'Fund recorded testimony')).f;
+  const beforeCivic=G.flags.chandra.civic,beforeTrust=G.flags.chandra.trust;
+  G.zone='city';h();assert.equal(G.credits,1600);G.zone=ZONE;
+  h();h();assert.equal(G.credits,1780);
+  assert.equal(G.flags.chandra.immersion.hearing.choice,hearing);
+  assert.equal(G.flags.chandra.civic,Math.min(100,beforeCivic+(hearing==='evening'?4:8)));
+  assert.equal(G.flags.chandra.trust,Math.min(100,beforeTrust+(hearing==='evening'?8:4)));
+  assert.equal(story.objective(),null);
+  assert.match(narrativeAftermath(state(G.flags),'market'),hearing==='evening'?/second hearing notice/:/testimony form/);
+  assert.match(narrativeAftermath(state(G.flags),'ministry'),hearing==='evening'?/interpreter/:/testimony clerk/);
+  press('Talk to Witness Ren Sova','civic');const hc=dialog.opts.find(o=>o.t.startsWith('View story scene:')&&/late chair|chair in the record/i.test(o.t));assert.ok(hc);hc.f();await new Promise(queueMicrotask);assert.equal(played.at(-1),'chandra.hearing.'+hearing);
   const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.set(k,v)},ships:{kestrel:1}});
   assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
-  const loaded=disk.read(1);assert.equal(loaded.flags.chandra.immersion.academy.choice,academy);assert.equal(loaded.flags.chandra.immersion.culture.choice,culture);assert.equal(loaded.flags.unrelated.safe,true);
+  const loaded=disk.read(1);assert.equal(loaded.flags.chandra.immersion.academy.choice,academy);assert.equal(loaded.flags.chandra.immersion.culture.choice,culture);assert.equal(loaded.flags.chandra.immersion.hearing.choice,hearing);assert.ok(cinematicSeen(loaded.flags,'chandra.hearing.'+hearing));assert.equal(loaded.flags.unrelated.safe,true);
   assert.ok(cinematicSeen(loaded.flags,'chandra.academy.'+academy));
   story.dispose();assert.equal(handles.size,0);
   G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(),null);
   press('Talk to Professor Neris Aven','university');assert.ok(!dialog.opts.some(o=>o.t==='Investigate the Listening Margin'));
   assert.ok(!dialog.opts.some(o=>o.t===cue.t));
+  press('Talk to Rill Venn','market');assert.ok(!dialog.opts.some(o=>o.t==='Ask why the chair is empty'));assert.match(dialog.text,hearing==='evening'?/second hearing notice/:/testimony form/);
   story.dispose();assert.equal(handles.size,0);
 }
 const malformed={step:9,civic:0,trust:0,immersion:{academy:{at:5,choice:'invalid'}}};
 assert.equal(narrativeCues(malformed,'university').length,0);
 assert.ok(narrativeOffers(malformed,'university',SITES).some(o=>o.id==='academy'));
 assert.equal(narrativeAdvance(malformed,'academy',SITES,'academy',0,'accept'),null);
-console.log('ok Chandra two optional regional quests, all choice branches, stale and wrong-zone/dead callbacks, rewards once, earned cinematic, format-2 roundtrip, main continuity and disposal');
+console.log('ok Chandra three optional regional quests, all choice branches, stale and wrong-zone/dead callbacks, rewards once, earned cinematic, format-2 roundtrip, main continuity and disposal');

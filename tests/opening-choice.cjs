@@ -70,6 +70,30 @@ require('./lib.cjs').run(async page => {
   page.ok(decided[0] === answer && decided[1] - before === (signed ? 150 : 0), 'choice records and pays the advertised amount');
   await chooseFirst();
   await page.sim(.3);
+  // New games continue at a nested step under the same landing checkpoint.
+  // Retain both original political-choice assertions and play the new tutorial
+  // through ordinary walking, interaction, camera input and Push.
+  const awakening = await speak('Linger and listen');
+  page.ok(awakening.ok, 'walked to the Glasshouse bowl and started Awakening');
+  if (!awakening.ok) throw new Error('Awakening interaction was not reachable: ' + JSON.stringify(awakening));
+  for (let i = 0; i < 4 && await page.evaluate(()=>VB.ui.isOpen()); i++) await chooseFirst();
+  await page.sim(.15);
+  const push = await page.evaluate(() => {
+    const {G,P}=VB; const mk=B.mk();
+    if(!mk || !G.flags.hush)return {ok:false,reason:'no awakening marker or Hush'};
+    // Relative camera motion uses the same input helper as movement tests.
+    for(let i=0;i<8;i++){
+      const dx=mk.pos.x-P.pos.x,dz=mk.pos.z-P.pos.z,target=Math.atan2(-dx,-dz);
+      const yaw=Math.atan2(Math.sin(target-P.camYaw),Math.cos(target-P.camYaw));
+      B.look(-yaw/(.0022*G.sens),0);B.sim(.1);
+      if(Math.abs(yaw)<.13)break;
+    }
+    const before={focus:P.focus,pos:P.pos.toArray(),mark:mk.pos.toArray(),yaw:P.camYaw};
+    B.tap('KeyF');B.sim(.2);
+    return {ok:G.flags.act1?.firstPush===1,story:G.story,awake:G.flags.act1?.awake,before,after:P.focus,cd:P.pushCd};
+  });
+  console.log('Awakening input:',JSON.stringify(push));page.ok(push.ok&&push.awake===1,'ordinary aim and Push rings the bowl and completes the new tutorial');
+  if(process.env.VB_ONBOARDING_SHOTS==='1')await page.shot('awakening-'+answer);
   const chapter = await page.evaluate(() => ({
     story: VB.G.story,
     radio: document.querySelector('.radio')?.textContent,

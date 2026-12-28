@@ -8,6 +8,13 @@ const E = await import('../js/economy.js');
 const { MODS } = await import('../js/fleet.js');
 const K = await import('../js/merchants.js');
 const C = await import('../js/commerce.js');
+// Register actual world consumers, not merely the Veyra static merchant file.
+// The catalogue now includes native regional offers; this preserves the
+// existing all-tagged-items-acquirable assertion over all five worlds.
+const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'' :any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{document:any(),matchMedia:()=>({matches:false}),addEventListener:noop});
+await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');await import('../js/chandra.js');await import('../js/habes.js');
+
 
 let bad = 0;
 const check = (name, cond, more = '') => { if (!cond) bad++; console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond || !more ? '' : ' ' + more}`); };
@@ -29,7 +36,12 @@ const fill = () => { while (R.packRoom() > 0) R.give('work_coat'); };
 
 // ---------------------------------------------------------------- the registry
 reset();
-const all = K.merchants();
+const allWorlds=K.merchants();
+// These original content invariants describe the original Veyra static registry.
+// Keep all of them unchanged for Veyra; actual offworld registration has its own invariants below and in rpg-acquisition.
+const all=allWorlds.filter(m=>m.world==='veyra');
+check('all five actual world registries are present', new Set(allWorlds.map(m=>m.world)).size===5);
+check('all native merchant IDs and stock rows are valid',new Set(allWorlds.map(m=>m.id)).size===allWorlds.length&&allWorlds.every(m=>m.place&&m.name&&m.stock.every(([id,n])=>R.def(id)&&n>0)));
 check('at least 30 merchants', all.length >= 30, `${all.length}`);
 const places = {}; for (const m of all) (places[m.place] ||= []).push(m.id);
 console.log(`     ${all.length} merchants: ` + Object.entries(places).map(([p, l]) => `${p} ${l.length}`).join(', '));
@@ -39,7 +51,16 @@ const shelvesOf = all.map(m => m.stock.map(e => e[0]).sort().join());
 check('every merchant has its own assortment', new Set(shelvesOf).size === all.length && all.every(m => m.stock.length >= 3));
 check('space merchants are marked as such', all.every(m => m.zone === (['cinder', 'patience', 'zenith'].includes(m.place) ? 'space' : 'city')));
 check('new stalls carry a keeper and an s_ id', all.filter(m => m.stall).length >= 8 && all.every(m => m.stall === m.id.startsWith('s_') && m.who === m.id && (!m.stall || m.keeper)));
-check('commodity merchants are the six markets', isDeepStrictEqual(all.filter(m => m.goods).map(m => m.id).sort(), E.MARKETS.map(k => k.who).sort()));
+// This was originally Veyra-only. Regional #142 expands the same economy;
+// retain the exact original six identities AND require a bijection across
+// all actual native merchant/market registries, rather than relaxing counts.
+const originalMarkets=['cobb','lusk','moth','ngozi','trader','vessa'];
+check('Veyra commodity merchants are exactly the original six markets', isDeepStrictEqual(all.filter(m=>m.goods).map(m=>m.id).sort(),originalMarkets)&&isDeepStrictEqual(E.worldMarkets('veyra').map(k=>k.who).sort(),originalMarkets));
+check('every registered commodity market has exactly one real merchant, and vice versa',isDeepStrictEqual(allWorlds.filter(m=>m.goods).map(m=>m.id).sort(),E.MARKETS.map(k=>k.who).sort())&&new Set(E.MARKETS.map(m=>m.who)).size===E.MARKETS.length);
+for(const world of ['elyndra','chandra','habes','kharuun']){
+ const markets=E.worldMarkets(world);
+ check(world+' commodity markets retain scoped native merchant identities',markets.length>=2&&markets.every(m=>K.merchant(m.who)?.world===world&&K.merchant(m.who)?.zone===m.zone&&E.marketAt(m.place,m.zone)?.who===m.who));
+}
 const base = { id: 'x_test', name: 'T', spec: 'general', place: 'halden', faction: 'traders', mul: 1, purse: 1, stock: [['medkit', 1]] };
 const throws = def => { try { K.registerMerchant(def); return false; } catch { return !K.merchant('x_test'); } };
 check('a duplicate id is rejected', (() => { const was = K.merchant('odessa'); try { K.registerMerchant({ ...base, id: 'odessa' }); return false; } catch { return K.merchant('odessa') === was; } })());
