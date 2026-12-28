@@ -1,0 +1,31 @@
+name: Chandra northern exact mobile landing followup
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c997d6ee8fcb447ef17863cf944b0b21dbe76a78
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = "7599db1cf2798b9f2563885e29ed3ba487cfb6ff"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Real mobile joystick boarding, flight, descent, touchdown and walk
+        run: node tests/chandra-north-landing.cjs phone
+      - name: Exact material and trail visuals
+        if: always()
+        run: node tests/chandra-north-gfx.cjs corrected phone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: final-exact-mobile
+          path: tests/shots/
