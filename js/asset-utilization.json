@@ -439,6 +439,38 @@
     "status": "Exhibit",
     "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending."
   },
+  "fauna-saltback": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."
+  },
+  "fauna-sedgecrest": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Kharuun green spring country (source consumer; rendered acceptance pending)."
+  },
+  "fauna-veilgrazer": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Habes Silverfall foothills (source consumer; rendered acceptance pending)."
+  },
+  "fauna-ribbonkite": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Habes southern coast (source consumer; rendered acceptance pending)."
+  },
+  "fauna-glasswake": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Elyndra Shattered Coast (source consumer; rendered acceptance pending)."
+  },
+  "fauna-cinderfunnel": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Elyndra volcanic terraces (source consumer; rendered acceptance pending)."
+  },
+  "fauna-slatehopper": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Chandra western woodland (source consumer; rendered acceptance pending)."
+  },
+  "fauna-ambergait": {
+    "status": "Mounted",
+    "locations": "Native planetary wildlife, Chandra Margin Grove hillside (source consumer; rendered acceptance pending)."
+  },
   "zenith-retail-counter": {
     "status": "Mounted",
     "locations": "elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding)"

@@ -10,6 +10,7 @@ import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { bump, CODEX, unlock } from './journal.js';
 import { addXp } from './rpg.js';
+import { updatePlanetaryWildlife } from './planetary-wildlife.js';
 
 // Where they live. The sealed interiors are `under` places too, so the list is explicit.
 export const WILD_PLACES = ['footings', 'deeps', 'sumpward', 'cross', 'stillwater'];
@@ -154,6 +155,7 @@ function skitters(S, dt) {
 }
 
 export function updateWildlife(dt) {
+  updatePlanetaryWildlife(dt); // offworld habitat leases; existing Veyra underworld unchanged
   if (G.zone !== 'city' || !G.player) { if (cur) leave(); return; }
   look -= dt; if (look <= 0) { look = .5; const pl = place(); if (pl !== (cur && cur.pl)) { leave(); if (pl) enter(pl); } }
   if (!cur) return;

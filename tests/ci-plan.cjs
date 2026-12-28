@@ -263,3 +263,11 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   assert.equal(registrationOnly([...patch,'+unexpected assertion change'].join('\n')),false);
   console.log('software-only gate separation: exact full coverage, independent required result, preserved diagnostic verdict');
 }
+
+// Exact new wildlife registration only; no alteration of old assertions.
+const wildlifeRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-planetary-wildlife'"));
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+wildlifeRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+wildlifeRow.replace('300','30')));
+const fauna=plan(['js/planetary-wildlife.js','js/wildlife.js','tools/build-wildlife-assets.mjs']);
+assert.equal(fauna.risk,'targeted');
+assert.ok(fauna.browser.includes('planetary-wildlife-')&&fauna.deterministic.includes('node-planetary-wildlife'));
