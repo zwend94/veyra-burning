@@ -1,3 +1,5 @@
+**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](CONVERGENCE.md).
+
 # Galactic campaign architecture and implementation briefs
 
 **Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestones 8 and 9 have merged implementation checkpoints (#103 and #104), with natural gameplay and unfamiliar-player acceptance remaining. The Convergence remains design only. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).

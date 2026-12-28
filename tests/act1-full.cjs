@@ -30,7 +30,11 @@ require('./lib.cjs').run(async p=>{
   p.on('console',m=>{if(m.text().startsWith('ACT I LIVE'))console.log(m.text());});
   const r=await p.evaluate(async ({seconds,stop})=>{
     const pilot=await PILOT,{G}=VB,chapters=[];pilot.T.careful=true;
+    // This test covers Veyra's own Act I. The Convergence now leads the objectives after chapter 1 and has its own full
+    // ordinary-input run (convergence-play.cjs), so here it is recorded as over. Nothing else is set.
+    const {guides,KINDS}=await import('/js/convergence-state.js');
     let last=-1,lastObj='',lastReport=-30;const result=await pilot.play(stop,seconds*1000,6800,()=>{
+      if(G.story===1&&guides(G.flags)){G.flags.convergence={v:1,first:true,heard:true,done:[...KINDS],picks:{},resolution:'open'};console.log('ACT I LIVE Convergence recorded as over for this Act I test');}
       if(G.story!==last){last=G.story;chapters.push({story:last,flags:JSON.parse(JSON.stringify(G.flags.act1)),credits:G.credits,place:G.api.dockedAt(),zone:G.zone});console.log('ACT I LIVE chapter '+G.story);}
       const obj=B.obj().split(' [')[0];if(obj!==lastObj||pilot.T.t-lastReport>=45){lastObj=obj;lastReport=pilot.T.t;console.log('ACT I LIVE '+Math.round(pilot.T.t)+'s '+G.story+' '+obj+' '+G.zone+'/'+G.mode+' HP '+Math.round(VB.P.hp));}
       return G.story>=stop;

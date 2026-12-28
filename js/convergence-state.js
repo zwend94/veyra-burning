@@ -1,0 +1,84 @@
+// The Convergence: saved record, chapter order and what each world will sign. Pure logic, no engine imports.
+// Contract and stable identifiers: docs/CONVERGENCE.md. State is the optional table G.flags.convergence.
+export const KINDS = Object.freeze(['cv_arrivals', 'cv_kharuun', 'cv_elyndra', 'cv_chandra', 'cv_habes', 'cv_margin', 'cv_table', 'cv_lane']);
+export const PICKS = Object.freeze({
+  witness: ['public', 'limited', 'hidden'], route: ['hearing', 'joint'],
+  kharuun: ['families', 'cistern'], elyndra: ['open', 'sealed'], chandra: ['count', 'voices'], habes: ['crest', 'plain'],
+  varrow: ['spared', 'driven'], rescue: ['berth', 'hold'],
+  passage: ['standing', 'temporary'], custody: ['copies', 'local'], oversight: ['rotating', 'house'],
+});
+export const RESOLUTIONS = Object.freeze(['charter', 'tables', 'service', 'stewards', 'open']);
+export const WORLDS = Object.freeze(['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']);
+const TABLES_APART = KINDS.slice(1, 5);
+const NEEDS = { cv_arrivals: [], cv_kharuun: ['cv_arrivals'], cv_elyndra: ['cv_kharuun'], cv_chandra: ['cv_kharuun'], cv_habes: ['cv_kharuun'], cv_margin: TABLES_APART, cv_table: ['cv_margin'], cv_lane: ['cv_table'] };
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const fresh = () => ({ v: 1, heard: false, done: [], picks: {}, resolution: null });
+
+// Damaged or unknown values are dropped one by one; a chapter counts only when the chapters before it do
+export function cleanConvergence(raw) {
+  if (!plain(raw) || raw.v !== 1) return null;
+  const s = fresh(), listed = Array.isArray(raw.done) ? raw.done : [];
+  s.heard = raw.heard === true;
+  for (const k of KINDS) if (listed.includes(k) && NEEDS[k].every(n => s.done.includes(n))) s.done.push(k);
+  for (const [k, values] of Object.entries(PICKS)) { const v = plain(raw.picks) && Object.hasOwn(raw.picks, k) ? raw.picks[k] : null; if (values.includes(v)) s.picks[k] = v; }
+  if (raw.first === true) s.first = true;
+  // chapters set aside half way, each with the step to come back to
+  if (plain(raw.aside)) for (const k of KINDS) if (!s.done.includes(k) && Object.hasOwn(raw.aside, k) && Number.isInteger(raw.aside[k]) && raw.aside[k] >= 0 && raw.aside[k] < 40) (s.aside ||= {})[k] = raw.aside[k];
+  if (s.done.includes('cv_lane') && RESOLUTIONS.includes(raw.resolution)) s.resolution = raw.resolution;
+  return s;
+}
+export const readConvergence = flags => cleanConvergence(flags?.convergence) || fresh();
+export const openKinds = (flags, story) => { const { done } = readConvergence(flags); return story >= 1 ? KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))) : []; };
+// `first` is set once, when a player finishes the tutorial: the campaign then leads the objectives until it is over.
+// It guides and never locks. Every other campaign, job and world stays open, and older saves never carry the flag.
+export const guides = flags => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane'); };
+export function convergenceStatus(flags, story) {
+  const s = readConvergence(flags);
+  if (s.done.includes('cv_lane')) return 'complete';
+  return !(story >= 1) ? 'locked' : s.done.length || Object.keys(s.picks).length ? 'active' : 'available';
+}
+// Each writes one validated change into flags.convergence and says whether it did
+const put = (flags, s) => { flags.convergence = s; return true; };
+export const hear = flags => { const s = readConvergence(flags); return !s.heard && put(flags, { ...s, heard: true }); };
+export const lead = flags => { const s = readConvergence(flags); return !s.first && !s.done.length && put(flags, { ...s, first: true }); };
+export const setAside = (flags, kind, i) => { const s = readConvergence(flags); return openKinds(flags, 1).includes(kind) && put(flags, { ...s, aside: { ...s.aside, [kind]: i } }); };
+export function pick(flags, key, value) {
+  const s = readConvergence(flags);
+  if (!Object.hasOwn(PICKS, key) || !PICKS[key].includes(value)) return false;
+  return put(flags, { ...s, picks: { ...s.picks, [key]: value } });
+}
+export function finish(flags, kind, story = 1) { const s = readConvergence(flags); return openKinds(flags, story).includes(kind) && put(flags, cleanConvergence({ ...s, done: [...s.done, kind] })); }
+export function resolve(flags, id) { const s = readConvergence(flags); return s.done.includes('cv_lane') && !s.resolution && eligible(s.picks).includes(id) && put(flags, { ...s, resolution: id }); }
+
+// What each delegate wants: two of the three and that world signs. Every want is spoken aloud at the table.
+export const WANTS = Object.freeze({
+  veyra: { passage: 'temporary', oversight: 'rotating', witness: 'public' },
+  kharuun: { passage: 'standing', custody: 'local', kharuun: 'families' },
+  elyndra: { passage: 'temporary', custody: 'copies', elyndra: 'sealed' },
+  chandra: { custody: 'copies', oversight: 'rotating', chandra: 'voices' },
+  habes: { passage: 'standing', oversight: 'house', habes: 'crest' },
+});
+export const signs = (world, picks) => Object.entries(WANTS[world]).filter(([k, v]) => picks[k] === v).length >= 2;
+export const signatories = picks => WORLDS.filter(w => signs(w, picks));
+// Resolutions the terms can carry. Two are always there, so no earlier choice can lock the ending
+export function eligible(picks) {
+  const n = signatories(picks);
+  return RESOLUTIONS.filter(r => r === 'open' || r === 'tables' || (r === 'charter' && n.length >= 3 && picks.oversight === 'rotating') || (r === 'service' && picks.passage === 'temporary') || (r === 'stewards' && picks.oversight === 'house' && n.includes('habes')));
+}
+// Fleet strength at the last crossing. Refusals and earlier choices change who comes, never whether it can be won
+export function escorts(picks) {
+  const n = signatories(picks);
+  return [['finch', 'Halden pilot'], ...(n.includes('kharuun') ? [['mule', 'Ashwater tug']] : []), ...(n.includes('elyndra') ? [['heron', 'Survey cutter']] : []),
+    ...(n.includes('chandra') ? [['finch', 'Civic pilot']] : []), ...(n.includes('habes') || picks.habes === 'crest' ? [['heron', 'Tessivar launch']] : []), ...(picks.varrow === 'spared' ? [['stiletto', 'Landar Gargorian']] : [])];
+}
+// Raiders at the Lantern Drift: a published position draws one more, and a spared rival takes one off your hands
+export const salvors = picks => 3 + (picks.elyndra === 'open' ? 1 : 0) - (picks.varrow === 'spared' ? 1 : 0);
+
+const LEADS = [
+  { world: 'Veyra', who: 'Brannik', line: 'There is a table at the back of the Broken Compass and somebody at it who counts landings for a living. She asked for you.' },
+  { world: 'Kharuun', who: 'Warden Hadda Roun', line: 'The well is still short, and now I know who to ask about it. Come when you like. Bring a hat.' },
+  { world: 'Elyndra', who: 'Keeper Sere Iral', line: 'Crownwater keeps an open charter for outside observers. You have shown you can look at a thing without owning it.' },
+  { world: 'Chandra', who: 'the Liaison Court', line: 'Votive Capital has a hearing without a witness. Visitors may attend. Visitors may even speak.' },
+  { world: 'Habes', who: 'Archivist Sena Rell', line: 'The register at Glassmere has a petition in it that two houses have agreed not to notice. I would like it noticed.' },
+];
+export const leads = flags => (readConvergence(flags).resolution ? LEADS.map(l => ({ ...l })) : []);

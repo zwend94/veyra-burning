@@ -42,6 +42,7 @@ import { createTerritory } from './territory.js';
 import { createTierJobs } from './tierjobs.js';
 import { createCompanions } from './companions.js';
 import { createOrbitBattles } from './orbit-battles.js';
+import { createConvergence } from './convergence.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -424,7 +425,7 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.guides() ? 'Odessa at Halden has work with five worlds in it. Everything else is open too, in any order' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
 }
 
 function pitch(s) {
@@ -441,7 +442,7 @@ function pitch(s) {
 }
 
 // ---------------------------------------------------------------- runner
-let story = null, job = null, event = null, offers = [], timer = 90;
+let parked = false, story = null, job = null, event = null, offers = [], timer = 90;
 
 // `at` resumes from a checkpoint: the nearest step at or before it that has `cp`, as restart() would pick
 function run(def, at) {
@@ -464,19 +465,22 @@ function advance(q, dt) {
   s.end();
   if (q.i + 1 >= q.list.length) return 'done';
   q.i++; cur(q).start();
-  if (q === story) { audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
+  if (q === story) { if (parked) { parked = false; G.api.metricMission?.('start','veyra-main-2'); ui.banner(act1Label(1, q.title, G.flags), 'Chapter 2', 'mission-assigned'); } audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save(); }
   return null;
 }
+// Veyra's chapter 2 not yet begun while the Convergence leads: it can be started at any time, it only does not ask
+const untouched = () => G.story === 1 && !!story && story.i === 0 && cv.guides();
 function beginStory(at, announceStart = true) {
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   const local = def && G.story < ACT_I_END && revisedAct1(G.flags) ? {...def,steps:()=>act1.wrap(G.story,def.steps())} : def;
   story = local ? run(local, at) : null;
+  if ((parked = untouched())) return; // chapter 2 is open, and says so once the player goes to Brannik
   if (story) { if (announceStart) G.api.metricMission?.('start','veyra-main-'+(G.story+1)); ui.banner(act1Label(G.story,def.title,G.flags), `Chapter ${G.story + 1}`, 'mission-assigned'); toast(cur(story).text); }
 }
 function finishStory() {
   const q = story; story = null;
   G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
-  pay(q.reward); G.rep += 3; G.story++;
+  pay(q.reward); G.rep += 3; if (++G.story === 1) cv.lead();
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
     addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
@@ -485,7 +489,7 @@ function finishStory() {
 }
 function startJob(j) {
   if (job) { toast('Finish or drop your current job first.'); return false; }
-  job = run(j); G.api.metricMission?.('start','side'); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
+  job = run(j, j.from); G.api.metricMission?.('start','side'); job.free = !factions.members().length; event = null; if (j.keep) { G.flags.trip = { at: 0, free: job.free }; j.begin?.(); } G.api.save();
   ui.banner(j.title, `Pays ${j.reward}`, 'mission-assigned'); toast(cur(job).text); if (quests.hail[j.kind]) G.api.radio(...quests.hail[j.kind]);
   return true;
 }
@@ -526,7 +530,7 @@ function forfeitIndependentBonus() {
   if (job.keep) G.flags.trip.free = false;
 }
 function resumeJob(o) {
-  if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
+  if (job || !o || !Object.hasOwn(JOBS, o.kind) || cv.spent(o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
@@ -700,6 +704,9 @@ Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 // Freed districts that the Dominion tries to take back (js/territory.js)
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
+// The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
+const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind, free: () => !story || untouched() });
+Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
@@ -713,7 +720,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1080,9 +1087,9 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
+    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
-    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen());
+    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1091,7 +1098,7 @@ export const missions = {
     if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);
     tickJob(dt);
     hush(dt);
-    if (tripOpen() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
+    if (tripOpen() && !cv.unheard() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
     events(dt);
   },
   onDeath() {
@@ -1104,12 +1111,15 @@ export const missions = {
   },
   markers() {
     const out = [];
-    for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    const quiet = untouched(); // its marker steps back: shown between chapters, below the campaign's own
+    for (const [q, kind] of [[quiet ? null : story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    const next = cv.waiting(); if (next) out.push({ ...next.marker(), kind: 'story' });
+    if (quiet && !job) { const m = cur(story).marker?.(); if (m) out.push({ ...m, kind: 'job' }); }
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     const sighted = sky.marker(); if (sighted) out.push(sighted);
     return out;
   },
-  objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
+  objective() { return story && !untouched() ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : cv.waiting(); },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // A job that crosses worlds, seen from a zone whose own campaign has the HUD; same shape as that campaign
   away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : null),
@@ -1131,7 +1141,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1141,7 +1151,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...cv.services(id, !!job), ...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -1167,7 +1177,7 @@ export const missions = {
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },
-  abandonJob() { if (!job) return; const q = job; if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
+  abandonJob() { if (!job) return; const q = job; if (cv.setAside(q.kind, jobState()?.i ?? 0)) { halt(q); job = null; audio.sfx('ui'); toast(`${q.title} set aside. It keeps its place, and Odessa keeps the file.`); G.api.save(); } else if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
   // Start one named time trial (js/trials.js)
   startTrial: id => startJob(makeJob('trial_' + id)),
   // A step that must not be disturbed is running

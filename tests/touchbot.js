@@ -7,6 +7,7 @@
   const mid = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
   function press(act, on) {
     const el = document.querySelector(`.tb[data-act="${act}"]`), was = held['b' + act]; if (!!was === on) return; if (!on) { held['b' + act] = null; return send(el, 'touchend', ...was, 30); }
+    const more = el.dataset?.secondary && !el.offsetParent && document.querySelector('.touch-more'); if (more && more.offsetParent && document.body.dataset.secondary !== 'open') { more.click(); o.used.more = (o.used.more || 0) + 1; } // the tray a thumb opens first
     const [x, y] = mid(el), top = document.elementFromPoint(x, y); if (!el.offsetParent || !el.contains(top)) { o.blocked[act] = (o.blocked[act] || 0) + 1; return; }
     held['b' + act] = [x, y]; o.used[act] = (o.used[act] || 0) + 1; send(el, 'touchstart', x, y, 30);
   }
@@ -20,6 +21,7 @@
   const letGo = () => { if (held.thr) { send(id('tl-thr'), 'touchend', ...held.thr, 5); held.thr = null; } };
   const air = () => VB.G.mode !== 'foot';
   o.key = (c, on) => {
+    if ((c === 'KeyF' || c === 'KeyR') && !air()) return press(c === 'KeyF' ? 'push' : 'pull', on); // on foot these keys are the two Hush buttons
     if (TB[c]) return press(TB[c], on); if (!/^Key[WASD]$/.test(c)) return; if (held[c] === on) return; held[c] = on;
     if (air()) { if (on && c === 'KeyW') lever(.45); if (on && c === 'KeyS') lever(0); return; }
     letGo(); stick((held.KeyD ? 1 : 0) - (held.KeyA ? 1 : 0), (held.KeyS ? 1 : 0) - (held.KeyW ? 1 : 0));
