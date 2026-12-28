@@ -1032,7 +1032,7 @@ function hush(dt) {
     addXp(XP.job, 'hush'); bump('jobs'); bump('earned', q.reward); spoils('hush'); sway(3);
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed'); q.done?.(); G.api.save();
   } else if (q.i !== i) {
-    if (!i) { G.api.metricMission?.('start','side'); G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush', 'mission-assigned'); }
+    if (!i) { if (G.flags.hushIn !== n + 1) G.api.metricMission?.('start','side'); G.flags.hushIn = n + 1; if (!n) ui.banner(q.title, 'The Hush', 'mission-assigned'); }
     audio.sfx('ui'); toast(cur(q).text); if (cur(q).cp) G.api.save();
   }
 }
