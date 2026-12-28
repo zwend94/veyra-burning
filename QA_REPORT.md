@@ -402,4 +402,3 @@ Actual baseline main `29d4c92a` reproduced `tests/civilian-depth.mjs:134` unchan
 - Fix: `js/work-boards.js` releases a world's sites when the player leaves it and rebuilds them on arrival, following the field-study board's existing release pattern. No assertion was changed or skipped.
 - Local: `node tests/chandra.cjs` and `node tests/chandra.cjs phone` pass unchanged; `node tests/local-work.mjs`, `chandra.mjs`, `chandra-orbit-immersion.mjs`, `chandra-narrative.mjs`, `wildlife-studies.mjs`, `elyndra.mjs` pass.
 - Browser regression of the other local-work worlds (Halden, Kharuun, Elyndra, Habes) is delegated to GitHub Actions.
-
