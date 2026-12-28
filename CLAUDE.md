@@ -1,4 +1,6 @@
-# CLAUDE.md — permanent project rules
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Veyra Burning is an original browser space-opera RPG: Three.js r170 ES modules, vendored dependencies, no runtime bundler. Read [HANDOFF.md](HANDOFF.md) first for exact current status; [documentation index](docs/DOCUMENTATION_INDEX.md) routes you to only relevant specifications. Source and verified Git/host evidence override stale status descriptions; canon/owner decisions and acceptance requirements remain binding.
 
@@ -19,9 +21,35 @@ Direct work by default; use [workflow](AGENT_WORKFLOW.md) for explicitly permitt
 
 ## Commands
 
+There is nothing to install or build, and no `package.json`. Browser tests need `playwright` with Chromium.
+
+```bash
+python3 -m http.server 8000                      # serve, then open http://localhost:8000 (file:// does not work)
+for f in js/*.js; do node --check --input-type=module < "$f" || echo "FAIL $f"; done   # syntax; silent when clean
+node tests/saves.mjs                             # one logic test, no browser (*.mjs)
+node tests/cantina.cjs                           # one browser playtest (*.cjs); some take an argument, e.g. budget.cjs phone
+node tests/suite.cjs --tier=1 node-rover --json  # syntax plus named Node jobs, run on a snapshot
+node tests/suite.cjs --tier=2 primary-fire       # named browser jobs; --tier=3 is the full release run
+node tools/ci-plan.cjs BASE HEAD                 # which checks a change needs
+node tools/check-doc-links.cjs BASE HEAD         # after committing document edits
+```
+
+- Do not use `node --check js/foo.js`: it exits 0 even on a broken module.
+- Register a new test in `LIST` in `tests/suite.cjs`; names starting `node-` are the browserless ones.
+- A failed suite job is retried once; passing on the retry counts as FLAKY and still fails.
+
 Read the authoritative [risk-based testing and release policy](docs/BROWSER_VERIFICATION.md#authoritative-risk-based-testing-and-release-policy) and [engine guide commands](docs/ENGINE_GUIDE.md#commands). Routine checks follow changed systems/dependencies; reuse valid unchanged evidence instead of replaying campaigns or requiring redundant screenshots/agents. Comprehensive checkpoints and major release verification preserve all strict checks, software/physical distinction and explicit owner exceptions. Never weaken a check, accept a baseline from failure, report retry/flaky as clean, or claim unperformed verification. Use [QA](QA_REPORT.md) for evidence.
 
 ## Architecture
+
+- **Layers.** `core.js` holds the global state `G`, maths, the seeded `rng` and the mesh `Kit`. Content modules (ships, districts, people) build things without knowing about the running game; engine modules (`world`, `city`, `space`, `combat`, `player`) run it. `main.js` assembles boot, zones, saving, the HUD and the frame loop, and builds `G.api`, the only way story and job code should reach the engine.
+- **Zones.** Each planet registers a surface and an orbit with its own coordinates (`universe.js`, `world.js`). `G.zone` is the current one; `G.mode` is `title`, `foot`, `fly`, `drive` or `auto`.
+- **Missions.** A chapter or job is a list of steps from the factories in `missions.js`. Job modules export `createX(helpers)` returning `jobs` and `deeds`, which `missions.js` merges. Death rewinds to the last step with `cp: true`. A running job is saved as kind, seed and checkpoint and then rebuilt, so `steps()` must give the same list for the same seed, and variables closed over in it are lost on reload.
+- **Saves.** `snapshot` in `main.js` writes, `saves.js` checks and restores. New persistent state goes in `G.flags`; list a flag that holds a table in `TABLES` in `saves.js`.
+- **Collision.** Only boxes returned by a provider registered with `addProvider` are solid; a mesh without one is walk-through. `solid()` returns a pooled array: read it at once, never keep it.
+- **Seeded layout.** Decoration draws from its own `rng` stream. One extra call to the layout's stream moves every later building.
+- **Numbers and damage.** Read any number a skill or item can change through `stat(key, base)` in `rpg.js`. All damage to the player goes through `P.hit(dmg, own, dir)`.
+- **Tests** drive the game through `window.VB`.
 
 [Engine guide](docs/ENGINE_GUIDE.md#architecture) and [contract](CONTRACT.md) preserve module responsibilities, data shapes, collision/lifecycle, save, user interface and rendering details. Read relevant sections and actual implementation; mission content uses `G.api`; register new local content rather than duplicating engines.
 

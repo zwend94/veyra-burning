@@ -70,7 +70,7 @@ disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 for (const stage of STAGES) {
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey','defend','confront','duel','listen'].includes(stage);
+  const expected=['walk','survey','defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -291,10 +291,22 @@ loaded.update(.65,1.6); assert.notDeepEqual(pose(performer),firstPose,'real Offe
 loaded.update(.1,1.6,true); const stillPose=pose(performer);
 loaded.update(8,1.6,true); assert.deepEqual(pose(performer),stillPose,'reduced motion freezes loaded cast');
 for(const [w,h] of lens) for(const page of [...bridge,...stinger]) {
+  if(page.shot==='battle-open')assert.equal(await loaded.prepareBattle(),true,'all approved native cinematic fittings actually load');
   loaded.cue(page); loaded.update(.1,w/h,true);
   let draws=0, tris=0;
   loaded.scene.traverseVisible(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
   catalogDraws=Math.max(catalogDraws,draws);catalogTriangles=Math.max(catalogTriangles,tris);
+  if(page.shot.startsWith('battle-')) {
+    assert.ok(loaded.battleFittings>=4,'native detail mounted on both compact capital hulls');
+    if(w===lens[0][0]&&h===lens[0][1])console.log(JSON.stringify({battleShot:page.shot,draws,triangles:tris,nativeFittings:loaded.battleFittings}));
+    const lp=loaded.scene.getObjectByName('long-patience'),dom=loaded.scene.getObjectByName('dominion-capital');
+    assert.ok(lp?.visible&&dom?.visible,'recognizable original capital silhouettes present');
+    if(page.shot==='battle-break') {
+      for(const name of ['harbor-thread','stillwater-escort','quay-relay'])assert.equal(loaded.scene.getObjectByName(name).visible,false);
+      assert.equal(loaded.scene.getObjectByName('escaping-finch').visible,true);
+      assert.ok(lp.position.x>65,'Long Patience is the escaping survivor');
+    }
+  }
   assert.ok(draws<49 && tris<58_000,JSON.stringify({shot:page.shot,draws,tris}));
   const sight = {wide:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],vale:[[-.82,1.62,-2.27]],two:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],late:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],last:[[-.82,1.62,-2.27]],desk:[[-.26,.95,-.8]],dispatch:[[-.26,.95,-.8]],reports:[[-.615,.945,-.8],[.045,.945,-.8]]};
   if(sight[page.shot]) {
@@ -320,7 +332,7 @@ for(const [w,h] of lens) for(const page of [...bridge,...stinger]) {
 console.log(JSON.stringify({catalogMaxDraws:catalogDraws,catalogMaxTriangles:catalogTriangles}));
 
 loaded.dispose(); assert.equal(loaded.exteriorMounted, false); assert.equal(loaded.interiorMounted,false);
-const late = makeBridgeFilm({ loadExterior: library.get }); late.dispose();
+const late = makeBridgeFilm({ loadExterior: library.get }); const lateBattle=late.prepareBattle();late.dispose();assert.equal(await lateBattle,false,'canceled early battle does not mount late assets');
 assert.equal(await late.ready, false, 'late model acquisition releases its ownership');
 assert.equal(await late.interiorReady,false);
 const missing = makeBridgeFilm({ loadExterior: () => Promise.reject(Error('fixture offline')) });
@@ -339,6 +351,63 @@ assert.equal(leases,5,'failed atomic interior releases every sibling; only one h
 partial.cue(bridge.find(p=>p.shot==='wide'));
 assert.equal(partial.interiorMounted,false);
 partial.dispose(); assert.equal(leases,0,'exterior also released on skip');
+
+
+// A real skinned commander replaces only the catalog actor on an interior cut.
+// The fallback test above remains untouched; all existing cinematic caps apply.
+const {decodeHeroGLB}=await import('../js/hero-model.js');
+const heroBytes=await readFile(new URL('assets/characters/valech-hero.glb',root));
+const makeHero=()=>decodeHeroGLB(heroBytes.buffer.slice(heroBytes.byteOffset,heroBytes.byteOffset+heroBytes.byteLength));
+const hero=makeHero(),heroFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>hero});
+let disposedHeroMeshes=0;for(const m of hero.meshes)m.geometry.addEventListener('dispose',()=>disposedHeroMeshes++);
+assert.equal(await heroFilm.captainReady,true);assert.equal(await heroFilm.interiorReady,true);
+assert.equal(await heroFilm.ready,true);await heroFilm.escortReady;
+heroFilm.cue(bridge[0]);assert.equal(heroFilm.captainMounted,false,'no hero on exterior shot');
+const exteriorGlobeMeshes=heroFilm.scene.getObjectByName('exterior-veyra').children;
+const exteriorGlobeGeometries=exteriorGlobeMeshes.map(m=>m.geometry);let exteriorGeometryDisposals=0;
+for(const g of exteriorGlobeGeometries)g.addEventListener('dispose',()=>exteriorGeometryDisposals++);
+
+heroFilm.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroFilm.captainMounted,true);
+assert.equal(heroFilm.scene.getObjectByName('valech-hero'),hero.scene);
+assert.equal(heroFilm.scene.getObjectByName('catalog-commander').visible,false);
+const windowGlobeMeshes=heroFilm.scene.getObjectByName('bridge-veyra').children;
+let windowGeometryDisposals=0;
+for(const [i,m] of windowGlobeMeshes.entries()){
+  assert.notEqual(m.geometry,exteriorGlobeGeometries[i],'window-only tessellation never mutates actual/shared globe');
+  assert.equal(m.geometry.parameters.radius,exteriorGlobeGeometries[i].parameters.radius);
+  assert.equal(m.material.fragmentShader,exteriorGlobeMeshes[i].material.fragmentShader);
+  m.geometry.addEventListener('dispose',()=>windowGeometryDisposals++);
+}
+heroFilm.update(5,1.6);
+heroFilm.cue(bridge.find(p=>p.shot==='dispatch'));heroFilm.update(0,1.6);heroFilm.update(1,1.6);
+assert.ok(hero.bones['forearm.R'].quaternion.angleTo(new THREE.Quaternion())>.8,'new shot offer begins promptly even after a long preceding cut');
+heroFilm.update(.1,1.6,true);const stillHero=pose(hero.scene);heroFilm.update(8,1.6,true);assert.deepEqual(pose(hero.scene),stillHero);
+let heroDraws=0,heroTriangles=0;
+for(const [w,h] of lens)for(const page of [...bridge,...stinger]){
+  heroFilm.cue(page);heroFilm.update(.1,w/h,true);
+  let draws=0,tris=0;heroFilm.scene.traverseVisible(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+  heroDraws=Math.max(heroDraws,draws);heroTriangles=Math.max(heroTriangles,tris);
+  assert.ok(draws<49&&tris<58000,JSON.stringify({shot:page.shot,aspect:w/h,draws,tris}));
+}
+heroFilm.dispose();heroFilm.dispose();assert.equal(disposedHeroMeshes,hero.meshes.length);assert.equal(heroFilm.captainMounted,false);assert.equal(windowGeometryDisposals,2);assert.equal(exteriorGeometryDisposals,0);
+const heroOffline=makeBridgeFilm({loadExterior:library.get,loadCaptain:async()=>{throw Error('offline hero');}});
+assert.equal(await heroOffline.captainReady,false);assert.equal(await heroOffline.interiorReady,true);
+heroOffline.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroOffline.captainMounted,false);
+assert.equal(heroOffline.scene.getObjectByName('catalog-commander').visible,true);heroOffline.dispose();
+const pendingHero=makeHero();let lateHeroDone,lateHeroDisposals=0;
+for(const m of pendingHero.meshes)m.geometry.addEventListener('dispose',()=>lateHeroDisposals++);
+const heroLateFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:()=>new Promise(r=>{lateHeroDone=r;})});
+assert.equal(await heroLateFilm.interiorReady,true);heroLateFilm.cue(bridge.find(p=>p.shot==='vale'));assert.equal(heroLateFilm.captainMounted,false);
+lateHeroDone(pendingHero);assert.equal(await heroLateFilm.captainReady,true);
+heroLateFilm.update(5,1.6);assert.equal(heroLateFilm.captainMounted,false,'late model cannot replace a shot already playing');
+heroLateFilm.cue(bridge.find(p=>p.shot==='dispatch'));assert.equal(heroLateFilm.captainMounted,true);
+heroLateFilm.dispose();assert.equal(lateHeroDisposals,pendingHero.meshes.length);
+const closedHero=makeHero();let closedHeroDone,closedHeroDisposals=0;
+for(const m of closedHero.meshes)m.geometry.addEventListener('dispose',()=>closedHeroDisposals++);
+const heroClosedFilm=makeBridgeFilm({loadExterior:library.get,loadCaptain:()=>new Promise(r=>{closedHeroDone=r;})});
+await Promise.resolve();heroClosedFilm.dispose();closedHeroDone(closedHero);
+assert.equal(await heroClosedFilm.captainReady,false);assert.equal(closedHeroDisposals,closedHero.meshes.length);
+console.log(JSON.stringify({skinnedMaxDraws:heroDraws,skinnedMaxTriangles:heroTriangles,heroFallbackAndLateDisposal:true}));
 
 
 
@@ -590,6 +659,9 @@ set('KeyW',true); until(()=>!!prelude.interaction(),()=>aimFoot(prelude.markers(
 prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);dialog.opts[0].f();dialog.onClose();
 assert.equal(prelude.stage,'duel');
 assert.equal(prologueCheckpoint(disk.read(1)),'duel');
+prelude.retry();const protectedMalek=prelude.markers()[0].entity;
+P.hit(9999,protectedMalek);
+assert.ok(P.alive&&P.hp>=P.maxHp*.34,'only historical Malek damage has the narrative floor');
 prelude.retry();const malek=prelude.markers()[0].entity;assert.equal(malek.name,'Lord Malek');assert.equal(P.weapon,3,'retry redraws the blade for the duel');
 tap('KeyQ');assert.equal(P.weapon,0,'ordinary Swap to the gun');
 malek.hit(9999,P);assert.equal(malek.hull,malek.hullMax,'gun/nonblade cannot end duel');
@@ -600,10 +672,14 @@ until(()=>prelude.stage==='listen',()=>{
   set('ControlLeft',Math.floor(turns++/24)%2===0);
 },50);
 set('KeyW',false);set('ControlLeft',false);
-assert.equal(malek.removed,true,'Malek disengages alive rather than being killed');assert.equal(malek.hull,malek.hullMax*.5);
+assert.equal(malek.removed,true,'Malek wins and withdraws alive');assert.ok(malek.hull>=malek.hullMax*.78,'historical Malek cannot be defeated');
+assert.ok(P.alive&&P.hp<=P.maxHp*.42,'authored defeat wounds but never kills Ivo; no recovery screen');
+assert.equal(P.weapon,0);assert.equal(P.focus,0);assert.equal(memoryKit(G),false,'disarmed, temporary kit lost after the duel');
 assert.equal(prelude.markers().length,1);
 prelude.retry();
 assert.equal(prologueCheckpoint(disk.read(1)), 'listen');
+assert.equal(memoryKit(G),false,'Continue after narrative defeat does not restore borrowed equipment');
+assert.equal(P.weapon,0);
 assert.equal(prelude.interaction(), null, 'must walk to the console');
 const consolePos = prelude.markers()[0].pos;
 assert.ok(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).length, 'relay mesh shares physical collision');
