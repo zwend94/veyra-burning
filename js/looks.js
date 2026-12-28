@@ -24,14 +24,14 @@ export const LOOKS = {
   court: {
     seed: 2203, kit: {},
     surface: { grime: 0.25, brick: [2.4, 1.1], paving: 3, puddles: 0.5, damp: 0.6, gloss: 0.8, panel: [3.2, 1.4, 0.45] },
-    air: { fogDay: 0xaaa6c4, fogNight: 0x17132a, tint: 0.85, density: 1.25, sunDay: 0.85, hemiDay: 1.1, hemiNight: 1.3, exposure: 1, reflect: 0.8, sun: 0xdcdae8, fill: 0xb0afc0 },
-    pool: { lamp: 0x8a62ff, shop: 0x8a62ff, strength: 0.45, under: 6 },
+    air: { fogDay: 0xaaa6c4, fogNight: 0x2a2444, tint: 0.85, density: 1.1, sunDay: 1, hemiDay: 1.5, hemiNight: 2.2, exposure: 1.18, reflect: 0.7, sun: 0xdcdae8, fill: 0xc8c6dc },
+    pool: { lamp: 0xa088ff, shop: 0xa088ff, strength: 0.7, under: 9 },
     cloth: [0x2e2648], metal: [0x3a3a44], stock: [0x8f8aa0], leaf: [0x2f4a48, 0x3a524c], signs: [], posters: ['#2e2648'],
   },
   canopy: {
     seed: 3109, kit: {},
     surface: { grime: 0.12, brick: [1.2, 0.5], paving: 2.2, puddles: 0.2, panel: [2.4, 1.2, 0.18] },
-    air: { fogDay: 0xcfe6f2, fogNight: 0x1c3550, tint: 0.8, density: 0.6, sunDay: 1.12, hemiDay: 1.1, hemiNight: 1.3, exposure: 1.02, reflect: 0.5, sun: 0xfff4e0, fill: 0xbfe0f4 },
+    air: { fogDay: 0xcfe6f2, fogNight: 0x1c3550, tint: 0.8, density: 0.6, sunDay: 1.05, hemiDay: 1.02, hemiNight: 1.3, exposure: 0.94, reflect: 0.5, sun: 0xfff4e0, fill: 0xbfe0f4 },
     pool: { lamp: 0xffe2a8, shop: 0xffe6b0, strength: 0.3, under: 5 },
     cloth: [0x3f8a72, 0xe8dcc0], metal: [0x4f9a82], stock: [0x6fae58, 0xf2d060], leaf: [0x4f9a44, 0x6cb84e, 0x3c8a56, 0x86c45a],
     signs: [['ORCHID ROOMS', '#bff0d8'], ['SPRING WATER', '#cdf6ff'], ['THE LONG TABLE', '#ffe6b0'], ['SEED BANK', '#a6e86a']], posters: ['#2f6a5a'],
@@ -62,8 +62,8 @@ export const LOOKS = {
   },
   foundry: {
     seed: 7013, kit: {},
-    surface: { grime: 1.2, brick: [0.7, 0.3], paving: 2.6, puddles: 0.15, plate: 1, panel: [2, 1.4, 0.55], moss: [0x0d0b0a, 0.6] },
-    air: { fogDay: 0x8c6a2c, fogNight: 0x2c1606, tint: 0.85, density: 1.5, sunDay: 0.85, hemiDay: 0.85, hemiNight: 1.15, exposure: 1, reflect: 0.4, sun: 0xffc060, fill: 0x9a7a4a },
+    surface: { grime: 1.2, brick: [0.7, 0.3], paving: 2.6, puddles: 0.15, plate: 1, panel: [2, 1.4, 0.55], moss: [0x0d0b0a, 0.35] },
+    air: { fogDay: 0x8c6a2c, fogNight: 0x2c1606, tint: 0.85, density: 1.5, sunDay: 0.85, hemiDay: 1.25, hemiNight: 1.7, exposure: 1.15, reflect: 0.4, sun: 0xffc060, fill: 0xb0a090 },
     pool: { lamp: 0xff6a14, shop: 0xff7a1a, strength: 1, under: 11 },
     cloth: [0x5a3a22], metal: [0x34302e], stock: [0xff6a1a], leaf: [0x5a5a30],
     signs: [['QUENCH TEA', '#ffa53d'], ['SHIFT MEALS', '#ffd36b'], ['GLOVES & VISORS', '#ff7a3a'], ['BURN SALVE', '#ffe0a0']], posters: ['#5a3018'],

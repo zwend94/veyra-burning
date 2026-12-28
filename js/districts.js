@@ -34,9 +34,9 @@ const STYLE = {
     walls: [0xa4573a, 0xc08a5c, 0x8a4a32, 0xb59a78, 0x6f5a4c, 0x3f6a68], win: [0xffd79a, 0xffb45e, 0xffe9c4], litP: 0.55, h: [22, 52], lamp: 0xffb45e, folk: 46 },
   glass: { deck: 0x3f7478, street: 0x5a3458, line: 0x58d8d0, trim: 0xe85d9a, glow: 0x6ff0e0, rail: 0x4f7f86, under: 0x223c44,
     walls: [0x1f6a70, 0x2a5a72, 0x6a3466, 0x9a5a7a, 0x145058], win: [0x9ff5ee, 0xffd1e6, 0xfff0a8, 0x8fc6ff], litP: 0.68, h: [28, 66], lamp: 0x8ff2ea, folk: 60 },
-  court: { deck: 0x34333e, street: 0x1f1e28, line: 0x5a3aa8, trim: 0x8f8aa0, glow: 0xa06bff, rail: 0x8a87a0, under: 0x222229,
-    walls: [0x3a3942, 0x4a4954, 0x2c2b33], win: [0xa06bff, 0xc9b0ff, 0xdfe2ff], litP: 0.3, h: [44, 90], lamp: 0xa06bff, folk: 34 },
-  canopy: { deck: 0xe2d6b8, street: 0xc2b496, line: 0xd9b45a, trim: 0x4f9a82, glow: 0xffe6b0, rail: 0x6aa894, under: 0x9a9078,
+  court: { deck: 0x666472, street: 0x3a3848, line: 0x5a3aa8, trim: 0x8f8aa0, glow: 0xa06bff, rail: 0x8a87a0, under: 0x222229,
+    walls: [0x6c6a7a, 0x807e8e, 0x595766], win: [0xa06bff, 0xc9b0ff, 0xdfe2ff], litP: 0.3, h: [44, 90], lamp: 0xa06bff, folk: 34 },
+  canopy: { deck: 0xd2c6a8, street: 0xb4a688, line: 0xd9b45a, trim: 0x4f9a82, glow: 0xffe6b0, rail: 0x6aa894, under: 0x9a9078,
     walls: [0xf0e2c2, 0xe6d8b4, 0xf4ead0, 0x72a890], win: [0xffe6b0, 0xcdf6ff, 0xffffff], litP: 0.35, h: [32, 72], lamp: 0xffe2a8, folk: 40 },
   sump: { deck: 0x66683c, street: 0x3c3c26, line: 0x7a8a2f, trim: 0x8a5230, glow: 0x7dff5a, rail: 0x8a5030, under: 0x33301e,
     walls: [0x8a5030, 0x56642e, 0x7a6030, 0x4a4e3a, 0x94482c], win: [0x9dff62, 0xff4fa8, 0x46e8ff, 0xffa53d], litP: 0.28, h: [20, 46], lamp: 0x7dff5a, folk: 52 },
@@ -44,7 +44,7 @@ const STYLE = {
     walls: [0x6a929a, 0xc0a478, 0xaab4b4, 0xd4ccb4], win: [0xffc070, 0x6ff0e0, 0xffe9c4], lamp: 0xff9a3a, folk: 60 },
   hollow: { deck: 0x94a4b2, glow: 0x4fd8d0, trim: 0x6f7e8e, rail: 0x5a6678, under: 0x2a3242,
     walls: [0x6f7e8e], win: [0x4fd8d0], lamp: 0x6fc4d8, folk: 0 },
-  foundry: { deck: 0x46403a, glow: 0xff6a1a, trim: 0xb0802a, rail: 0x55402c, under: 0x1c1816,
+  foundry: { deck: 0x6c6864, glow: 0xff6a1a, trim: 0xb0802a, rail: 0x55402c, under: 0x1c1816,
     walls: [0x3a221a, 0x2c2826, 0x46362a, 0x26282c], win: [0xffa53d, 0xff6a2a, 0xffe0a0], lamp: 0xff8a3a, folk: 45 },
   pier: { deck: 0xc08a68, glow: 0xff5fa8, trim: 0xd9a441, rail: 0xd9705f, under: 0x3a2c2a,
     walls: [0xc86a5c, 0x6aaa90, 0xd8c8a4, 0x8a5a8a], win: [0xffd79a, 0xff7ab8, 0x6ff0e0, 0xffb02e], lamp: 0xffb45e, folk: 70 },
@@ -268,7 +268,9 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
         if (id === 'court') {
           for (let i = 0; i < n; i += 1) {
             const x = -fwid / 2 + 1 + pitch * (i + 0.5);
-            g.b(x + pitch / 2, out, 0.6, 0.6, y0 - 1.5, y1 + 1.5, 0x44424f);
+            // pilasters run to the ground at street level, so the plinth is a rhythm and not one slab
+            g.b(x + pitch / 2, out, 0.6, 0.6, y0 > 6 ? y0 - 1.5 : 0.4, y1 + 1.5, 0x8d8b9c);
+            if (y0 === 6 && i & 1) g.win(x, 2.5, out + 0.02, 0.3, 2.4, S.win[1], 0, { glow: 1 });
             if (i & 1) g.win(x, (y0 + y1) / 2, out, 0.45, y1 - y0, S.win[0], 0, { glow: 1.1 });
             else for (let y = y0; y < y1 - 2; y += floor) if (R() < 0.22) g.win(x, y + 1.2, out, 1.8, 0.7, pk(S.win), 0, { glow: 1 });
           }
@@ -278,7 +280,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
           if (id === 'glass' && R() < 0.14) { g.win(0, y + 1.2, out, fwid - 2, 1.9, lit, 0, { glow: 0.95 }); continue; }
           for (let i = 0; i < n; i++) {
             const on = R() < S.litP;
-            g.win(-fwid / 2 + 1 + pitch * (i + 0.5), y + 1.2, out, pitch * (id === 'sump' ? 0.45 : 0.62), id === 'canopy' ? 2.6 : 1.9, on ? (R() < 0.75 ? lit : pk(S.win)) : 0x1b222c, 0, on ? { glow: 1 } : undefined);
+            g.win(-fwid / 2 + 1 + pitch * (i + 0.5), y + 1.2, out, pitch * (id === 'sump' ? 0.45 : 0.62), id === 'canopy' ? 2.6 : 1.9, on ? (R() < 0.75 ? lit : pk(S.win)) : id === 'canopy' ? 0x7fb4b0 : 0x1b222c, 0, on ? { glow: 1 } : id === 'canopy' ? sf('glass') : undefined);
           }
         }
       }
@@ -296,6 +298,9 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
         if (U.R() < (kit.blade || 0)) U.blade(g, (U.R() < 0.5 ? -1 : 1) * (fwid / 2 - 2.2), out, U.between(5.4, 8.5));
         if (U.R() < 0.09 && low > 20 && kit.repair) U.repair(g, U.between(-fwid / 5, fwid / 5), out, U.between(9, low - 9));
       }
+      // drawn from the kit's own stream, so no layout number moves
+      if (id === 'canopy') for (const t of [-0.42, -0.14, 0.2, 0.43]) { const x = t * fwid, top = U.between(2.4, 4.4); if (Math.abs(x - dx) < 2.6) continue;
+        g.b(x, out + 0.1, 0.5, 0.16, 0, top, U.pk(look.leaf), sf('foliage')); g.b(x + 0.35, out + 0.12, 1.1, 0.2, top - 1.1, top + 0.3, U.pk(look.leaf), sf('foliage')); g.b(x - 0.2, out + 0.12, 1.4, 0.22, 0, 0.7, U.pk(look.leaf), sf('foliage')); }
       if (id === 'sump' && R() < 0.7) g.b(fwid / 2 - 2.5, out + 0.35, 1.2, 0.2, 8, 17, pk(S.win), { glow: 1.3 });
       if (id === 'canopy') for (let y = 9; y < low; y += 14) { g.b(0, out + 0.6, fwid * 0.7, 1.2, y, y + 0.4, 0xd8d0bc); for (let i = -1; i <= 1; i++) g.b(i * fwid * 0.22, out + 0.8, 1.8, 1, y + 0.4, y + between(0.9, 1.8), C_LEAF()); }
     }
@@ -991,9 +996,12 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
       P.col(0, 119.7, 239.6, 0.3, 0, 1.1); P.b(0, 119.7, 239.6, 0.16, 1, 1.12, S.rail); P.b(0, 119.7, 239.6, 0.08, 0.55, 0.63, S.rail);
       for (let x = -116; x <= 116; x += 8) P.b(x, 119.7, 0.16, 0.2, 0, 1.05, IRON);
     }
+    // painted haul lanes: hazard dashes from the landing apron to the pour, paint only
+    for (const x of [8, 28]) for (let z = -40; z <= 100; z += 4) W.add(quad, z & 4 ? 0xe0b040 : 0xd8d0bc, x, 0.03, z, 0.7, 2.6, 1, { rx: -H });
+    for (let x = -20; x <= 44; x += 4) W.add(quad, 0xe0b040, x, 0.035, 6, 2.6, 0.7, 1, { rx: -H });
     const pads = [[0, 90], [-62, 90], [62, 90]];
     for (const [x, z] of pads) {
-      W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x343236, { seg: 28 }); W.add(padRing, EMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.2 }); W.add(padRing, OCHRE, x, 0.07, z, 0.55, 0.55, 0.25, { rx: H });
+      W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x46444a, { seg: 28 }); W.add(padRing, EMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.2 }); W.add(padRing, OCHRE, x, 0.07, z, 0.55, 0.55, 0.25, { rx: H });
     }
 
     // crucible towers
@@ -1334,7 +1342,13 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     ground(0, 0, 196, 196, 0x969eaa, 0.03); ground(0, 108, 14, 24, DARK, 0.035);
     for (const e of [-1, 1]) { ground(e * 24, 10, 0.4, 56, 0xd8d0bc, 0.045); ground(0, 10 + e * 28, 48, 0.4, 0xd8d0bc, 0.05); ground(0, 56 + e * 3, 90, 0.3, 0xd9a441, 0.055); }
     // the outer wall, with the single gate to the south
-    const wall = (x, z, w, d) => { W.solid(x, z, w, d, 0, 9, WALL); W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
+    const wall = (x, z, w, d) => { W.solid(x, z, w, d, 0, 9, WALL);
+      W.b(x, z, w + 0.2, d + 0.2, 0, 1.1, 0x9aa2b0);
+      const along = w > d, len = Math.max(w, d);
+      for (let t = 6 - len / 2; t < len / 2 - 2; t += 9) for (const e of [-1, 1]) {
+        const px = along ? x + t : x + e * (w / 2 + 0.12), pz = along ? z + e * (d / 2 + 0.12) : z + t;
+        W.b(px, pz, along ? 0.8 : 0.26, along ? 0.26 : 0.8, 1.1, 7.6, 0x8b93a4); W.b(px, pz, along ? 0.5 : 0.34, along ? 0.34 : 0.5, 6.6, 7.1, 0xdfe8ff, { glow: 1.3 });
+      } W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
     wall(0, -100, 202, 2); for (const e of [-1, 1]) { wall(e * 100, 0, 2, 198); wall(e * 54, 100, 90, 2); W.solid(e * 8.2, 100, 3, 5, 0, 13, DARK); W.add(gem, V, e * 8.2, 14.4, 100, 1.4, 2.4, 1.4, { glow: 2 }); banner(W, e * 14, 8.6, 101.1, 0, 6); banner(W, e * 30, 8.6, 101.1, 0, 6); }
     W.b(0, 100, 13.4, 3, 9.4, 12, DARK); W.col(0, 100, 13.4, 3, 9.4, 12); W.sign('THE QUIET WARD\nBE CALM. BE COUNTED.', 12, '#c9b0ff', 0, 10.7, 101.6, 0, { ratio: 4 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { watch(sx * 100, sz * 100); W.add(unit, V, sx * 84, 10, sz * 84, 1.4, 0.2, 40, { ry: sx * sz * PI / 4, rx: sz * 0.42, glow: 0.45 }); }
@@ -1384,6 +1398,9 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     quarters();
     for (let i = 0; i < 90; i++) ground(between(-112, 112), between(-112, 112), between(4, 14), between(3, 10), pk([0x7a3a2c, 0x9a6a4a, 0x4f6a68, 0xa4503a]), 0.02 + (i % 7) * 0.004);
     for (let x = 36; x < 104; x += 11) ground(x, 27, 9, 4, 0x2a211c, 0.06);
+    // the companionway: teal deck paint and cream edges lead from the landing to the hull, and steel hatches break the oxide
+    ground(80, 0, 78, 7, 0x5c8a86, 0.075); for (const e of [-1, 1]) ground(80, e * 3.9, 78, 0.35, 0xe8dcc0, 0.085);
+    for (const [x, z] of [[96, 16], [74, -24], [52, 36], [100, -34], [46, 52]]) { ground(x, z, 7, 5, 0x8b93a0, 0.08); for (const e of [-1, 1]) ground(x + e * 3.2, z, 0.5, 5, 0xd9a441, 0.09); }
     // midships: a walkable promenade, z -18..18, torn open in three places per side
     ground(0, 0, 80, 34, 0xa46a4c, 0.07);
     for (const e of [-1, 1]) {
@@ -1411,7 +1428,8 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     W.node(-14, -7); W.spot('soup', -14, -6);
     // stern: the drive section, sealed, with its three great nozzles
     W.col(70, 0, 44, 36, 0, 16); W.b(70, 0, 44, 36, 2, 14, HULL); W.b(70, 0, 44, 30, 0, 2, RIB); W.b(70, 0, 42, 30, 14, 16, RIB); W.b(70, 0, 44.2, 36.2, 7.4, 9, RED);
-    for (const e of [-1, 1]) { W.add(unit, HULL, 70, 14, e * 16, 44, 4.2, 4.2, { rx: PI / 4 }); for (let x = 54; x <= 88; x += 4) W.win(x, 4.6, e * 18.14, 1.3, 1.3, R() < 0.4 ? pk(S.win) : 0x1a1c22, e < 0 ? PI : 0, { glow: 0.85 }); }
+    for (const e of [-1, 1]) { for (let x = 52; x <= 92; x += 4) W.b(x, e * 18.1, 0.45, 0.24, 2, 12, RIB); W.b(70, e * 18.1, 44, 0.16, 10.4, 11, 0x4f7a72);
+      W.add(unit, HULL, 70, 14, e * 16, 44, 4.2, 4.2, { rx: PI / 4 }); for (let x = 54; x <= 88; x += 4) W.win(x, 4.6, e * 18.14, 1.3, 1.3, R() < 0.4 ? pk(S.win) : 0x1a1c22, e < 0 ? PI : 0, { glow: 0.85 }); }
     for (const [z, y, r] of [[-10, 7, 7], [10, 7, 7], [0, 17, 4.6]]) { W.cyl(95, y, z, r, r * 0.7, 8, 0x4a4440, { rz: -H, seg: 14 }); W.cyl(99.1, y, z, r * 0.82, r * 0.82, 0.3, 0x14100e, { rz: H, seg: 14 }); W.cyl(99.3, y, z, r * 0.3, r * 0.3, 0.3, 0xff7a3a, { rz: H, seg: 10, glow: 1.4 }); W.col(95, z, 8, r * 2, 0, y + r); }
     W.b(62, 0, 14, 2, 16, 27, HULL); W.b(60, 0, 8, 2.2, 27, 30, RED); W.col(62, 0, 14, 2, 16, 27);
     W.npc('cobb', 62, 24, 'breaker'); W.node(62, 26); W.spot('engines', 62, 28); console_(W, 68, 20, AMB); crates(W, 72, 23);
@@ -1528,7 +1546,7 @@ export function buildDistrict(def,{surfaceRoads=false}={}) {
     else if (kind === 1) planter(W, x, z, ax ? 3 : 1.4, ax ? 1.4 : 3);
     else if (kind === 2) { crate(W, x, z, 1.2); crate(W, x + (ax ? 1.35 : 0), z + (ax ? 0 : 1.35), 0.9); }
     else if (kind === 3) vending(W, x, z, face);
-    else if (kind === 4) { if (id === 'court') { W.solid(x, z, 1, 1, 0, 6.5, 0x2b2b35); banner(W, x, 6.3, z + 0.55, 0, 3.6); } else kiosk(W, x, z, face); }
+    else if (kind === 4) { if (id === 'court') { W.solid(x, z, 1, 1, 0, 6.5, 0x5a5868); banner(W, x, 6.3, z + 0.55, 0, 3.6); } else kiosk(W, x, z, face); }
     else if (id === 'sump') { barrel(W, x, z, 0x8a8a3a); barrel(W, x + (ax ? 1 : 0), z + (ax ? 0 : 1), 0x8a4a32); }
     else if (id === 'canopy' || id === 'halden') tree(W, x, z, 1);
     else crates(W, x, z);
