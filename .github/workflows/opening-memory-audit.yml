@@ -1,0 +1,31 @@
+name: Exact grounded memory kit desktop and touch
+on:
+  push:
+    branches: [audit/opening-memory-hush-input]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 59dbb079215051de5693dc6bc28ed002ac658f97 -- js assets css index.html tests
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/prologue.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: opening-memory-${{ matrix.device }}
+          path: tests/shots
+          retention-days: 7
