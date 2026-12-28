@@ -2,7 +2,7 @@
 
 Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergence is the **first major campaign** after the prologue and the essential tutorial. It is offered first and locks nothing. This supersedes the "design only / after the five local campaigns" gate in [Galactic campaigns](GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); that section's politics, clauses, five resolutions and revelation limits remain the design source.
 
-Branch `feature/convergence-narrative`, draft PR #254, base main `bf82afb`. It contains the persistence work of PR #253 (checkpoint `1426946`), whose separate contract note is folded into this page. One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
+Merged to main in PR #254 (`5943ffb`) from branch `feature/convergence-narrative`. It contains the persistence work of PR #253 (checkpoint `1426946`), whose separate contract note is folded into this page. One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
 
 ## Stable identifiers
 

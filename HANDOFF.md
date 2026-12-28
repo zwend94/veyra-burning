@@ -17,7 +17,8 @@
 ## Open verification gaps
 
 - **Convergence (#254):** software-rendered whole-campaign pass only. Physical phone, human pacing and difficulty are unverified.
-- **Convergence audit items from #253, not yet confirmed on main:** exactly-once rewards after resuming a completed job (`resumeJob` rebuilds known job kinds without checking campaign completion); story gating inside local controllers (Kharuun, Chandra, Elyndra, Habes) so free exploration and services stay available; fresh-start and saved-resume routing for advanced saves.
+- **Convergence audit items from #253: closed.** A finished chapter in a save is neither replayed nor paid again, Kharuun's own campaign stays open to a new player, and an older save keeps its campaign: `convergence-recover.cjs`, passed in the hosted `5943ffb` run. No local controller gates on the Convergence.
+- **Hosted browser run for `5943ffb`:** 117 of 130 jobs passed, including all five Convergence jobs. Nine failed, and all nine also failed on `bf82afb` before it: `economy`, `chandra-touch`, `chandra-travel`, `shop`, `shop-touch`, `metro`, `connected-worlds-desktop`, `surface-collegium-anchorage`, `urban-walk`. Four were flaky, each only on the heap ceiling; the campaign adds 0.1 to 0.2 MB of heap after collection.
 - **Known baseline failures:** `tests/quests.cjs` "giver does not offer it again" (reproduced on main); `tests/deeps.cjs` one preexisting failure, "nothing to use inside but the stair…" (recorded at #252, not re-run on `f59c17f`); `tests/encounters.cjs` flaky on main (recorded at #252). A temporary DIAG line recorded in `tests/halden-sanctuary.cjs` at #252 was not found on main; re-verify before closing that item.
 - **Zenith:** each gameplay PR must still assess coverage against the [hub](docs/ZENITH_EXCHANGE.md).
 - **Capital fleet:** Sentinel fixed berth is the only playable capital design; 14 others remain commitments ([Capital ships](docs/CAPITAL_SHIPS.md)).
@@ -26,7 +27,7 @@
 ## Next five priorities
 
 1. **Confirm post-merge state:** check CI for `9caee91`, `f59c17f` and `4fbb6c8`, and production READY status and SHA for current main.
-2. **Convergence acceptance:** confirm the #253 audit items on main with executable coverage (exactly-once resume rewards, local controller gating, advanced-save routing). Schedule a human playtest and a physical phone run.
+2. **Convergence acceptance:** schedule a human playtest and a physical phone run.
 3. **Clear known baselines:** fix or formally document `quests.cjs`, `deeps.cjs`, `encounters.cjs`. No weakened assertions and no baseline accepted from failure.
 4. **Milestone 11 gameplay integration:** remaining capital fleet designs (14 of 15), each with Zenith coverage and an isolated fixture rather than live saves.
 5. **Milestone 13 release readiness:** physical-device performance, required CI check enforcement, and Sentry production receipt, separately from software-rendered evidence.
