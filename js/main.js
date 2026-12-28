@@ -904,6 +904,7 @@ export function step(dt) {
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
+  if(!title&&!prologue.active)haldenSanctuary?.routeUpdate();
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();

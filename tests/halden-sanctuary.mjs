@@ -29,4 +29,40 @@ for(const p of halden.pads)assert.ok(!court.boxes.some(b=>b.x1>p.x-12&&b.x0<p.x+
 const lib=createAssetLibrary({fetcher:async url=>{const f=await readFile(new URL('../'+url.pathname.slice(1),import.meta.url));return {ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};},root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
 const parent=new THREE.Group(),handles=new Set(),placed=placeAssets({parent,zone:'city',rows:P.SANCTUARY_MODELS,acquire:lib.get,manifest:lib.listing,provide:(_z,fn)=>{handles.add(fn);return()=>handles.delete(fn);}});placed.update(.1,{x:232,y:1,z:21});assert.equal(await placed.ready,P.SANCTUARY_MODELS.length);let draws=0,tri=0;placed.group.traverse(m=>{if(m.isMesh){draws++;tri+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});assert.ok(draws<=30&&tri<18000&&lib.usage().bytes<400000);const bytes=lib.usage().bytes;placed.update(.1,{x:2000,y:300,z:2000});assert.equal(placed.mounted,0);assert.equal(lib.usage().bytes,0);placed.dispose();assert.equal(handles.size,0);
 const r=P.newQuietRound();assert.equal(P.quietTick(r,1,{distance:0,speed:0}),null);assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:0,speed:1}),'interrupted');assert.equal(r.index,0);for(const s of P.QUIET_STATIONS){assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:1,speed:0,paused:true}),null);assert.equal(r.held,0);let result=null;for(let i=0;i<40&&!result;i++)result=P.quietTick(r,.1,{distance:1,speed:0});assert.ok(result==='next'||result==='complete');}assert.ok(r.done);assert.equal(P.beginListening(r),false);assert.equal(P.newQuietRound().index,0);
+// Court witness work is optional and remains independent of local story and
+// the Hush. The original three-chime procedure is tested above unchanged.
+const C=await imp('halden-sanctuary-story.js');
+assert.deepEqual(C.cleanCourtStudy(null),{heard:false,accepted:false,consent:null,record:false,finding:null,introduced:false,anchorage:false,zenith:false,hearing:null});
+assert.deepEqual(C.cleanCourtStudy({heard:'true',accepted:true,consent:'anonymous',record:true,finding:'correct',introduced:true}),C.cleanCourtStudy(null),'malformed save cannot forge progress');
+assert.equal(C.courtStudyAct({},'accept'),null);
+const advance=(s,a,v)=>{const next=C.courtStudyAct(s,a,v);assert.ok(next,a);return next;};
+for(const consent of ['anonymous','public-only'])for(const finding of ['hold','correct','compare']){
+ let s=advance({},'heard');assert.equal(C.courtStudyAct(s,'heard'),null,'repeat practice does not create another event');
+ s=advance(s,'accept');assert.equal(C.courtStudyAct(s,'witness','named'),null,'private names cannot be submitted');
+ s=advance(s,'witness',consent);assert.equal(C.courtStudyAct(s,'conclude',finding),null,'must inspect actual public register');
+ s=advance(s,'record');assert.equal(C.courtStudyAct(s,'record'),null);assert.equal(C.courtStudyAct(s,'witness',consent),null);
+ s=advance(s,'conclude',finding);assert.equal(C.courtStudyAct(s,'conclude',finding),null);assert.deepEqual(C.cleanCourtStudy(JSON.parse(JSON.stringify(s))),s);
+ s=advance(s,'introduce');assert.equal(C.courtStudyAct(s,'introduce'),null);assert.equal(s.consent,consent);assert.equal(s.finding,finding);
+ assert.equal(C.courtStudyAct(s,'zenith'),null,'receiving cannot precede departure');
+ s=advance(s,'anchorage');assert.equal(C.courtStudyAct(s,'anchorage'),null);
+ s=advance(s,'zenith');assert.equal(C.courtStudyAct(s,'hearing','compulsory'),null);
+ for(const hearing of ['local','joint']){const n=advance(s,'hearing',hearing);assert.equal(C.courtStudyAct(n,'hearing',hearing),null);assert.deepEqual(C.cleanCourtStudy(JSON.parse(JSON.stringify(n))),n);}
+}
+assert.equal(C.courtStudyAct({heard:true,accepted:true,record:true},'conclude','hold'),null,'no unconsented witness');
+const {upgrade,createSaves}=await imp('saves.js'),ships={kestrel:1},old=upgrade({v:2,story:3,flags:{flown:1}},ships);
+assert.ok(!Object.hasOwn(old.flags,'courtStudy'),'old saves do not enroll in the Court');
+const saved=cleanTest=>C.cleanCourtStudy(cleanTest),complete=saved({heard:true,accepted:true,record:true,consent:'public-only',finding:'hold',introduced:true,anchorage:true,zenith:true,hearing:'local'}),storage=new Map(),disk=createSaves({ls:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},ships,title:n=>'Slot '+n,now:()=>1000});
+assert.ok(disk.write(1,{v:2,story:3,credits:77,flags:{flown:1,courtStudy:complete}}));
+const continued=disk.read(1);assert.deepEqual(continued.flags.courtStudy,complete);assert.equal(continued.story,3);assert.equal(continued.credits,77);assert.equal(continued.flags.hush,undefined);
+
+const [cx,cy,cz]=C.CASE_RECORD;
+assert.ok(P.sanctuaryInside({x:cx,y:cy,z:cz})&&!hit(world,cx,cz),'public register physically accessible');
+for(let t=0;t<=1;t+=.01)assert.ok(!hit(world,250+(cx-250)*t,11.1+(cz-11.1)*t),'clear public register approach');
+const anchorage=buildDistrict(DISTRICTS.find(d=>d.id==='anchorage'),{surfaceRoads:true}),a=anchorage.spots.concourse;
+const atHeight=(boxes,x,y,z,r=.55)=>boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+1.85&&b.y1>y+.25);
+assert.ok(!atHeight(anchorage.boxes,a.x,a.y,a.z),'existing departure desk has player clearance');
+const Z=await imp('zenith.js'),z=Z.zenithPoint('marketDirectory').add(new THREE.Vector3(...C.ROUTE_ZENITH_OFFSET)).sub(new THREE.Vector3(...Z.ZENITH_POS));
+assert.ok(!atHeight(Z.buildZenith().boxes,z.x,z.y,z.z),'existing Zenith directory approach has player clearance');
+console.log('Fractured Routes: receipts ordered, both public hearings one-time, existing native transit anchors clear');
+console.log('Court story: old/malformed saves, six consent-verdict combinations, refusal and repeat protection, actual register route pass');
 console.log(`Listening Court: native connected route, preserved landing pads; ${draws} GLB draws / ${tri} tris / ${bytes} bytes; all leases evicted; repeatable and interruptible quiet intervals pass`);process.exit(0);

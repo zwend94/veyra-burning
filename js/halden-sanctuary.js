@@ -2,6 +2,7 @@
 // Existing collision, animated named rigs, dialogue, map and asset leases.
 import {G,THREE,Kit,V3,sign} from './core.js';
 import {dressListeningCourt} from './listening-court-art.js';
+import {createCourtStudy,NERET,SIVI} from './halden-sanctuary-story.js';
 import {addProvider,roots} from './world.js';
 import {placedBoxes,placeAssets} from './asset-places.js';
 import {addNamed} from './crowd.js';
@@ -10,7 +11,7 @@ import {ui} from './ui.js';
 import {audio} from './audio.js';
 import {SANCTUARY,SANCTUARY_MODELS,QUIET_STATIONS,sanctuaryInside,newQuietRound,beginListening,quietTick} from './halden-sanctuary-plan.js';
 const stone=0x717f80,dark=0x263b40,pale=0xb7c3b7,brass=0xb89b66,teal=0x4fd8c1;
-const centre=V3(235,0,21),mentor='halden-listener-neret',pupil='halden-listener-sivi';
+const centre=V3(235,0,21),mentor=NERET,pupil=SIVI;
 const dist=(p,q)=>Math.hypot(p.x-q[0],p.z-q[2]);
 export function buildSanctuaryGeometry(){
  const group=new THREE.Group();group.name='The Listening Court';const k=new Kit(),boxes=[];
@@ -39,14 +40,15 @@ export function createHaldenSanctuary(){
  const models=placeAssets({parent:group,zone:'city',rows:SANCTUARY_MODELS});
  LOOKS[mentor]={...LOOKS.ilse,coat:0x53685f,coat2:0xb7c3b7,hair:0x776d58,skin:0xa77759};LOOKS[pupil]={...LOOKS.wenna,coat:0x456e73,coat2:0xc7ab73,skin:0x9fb4b3};
  addNamed({id:'halden',zone:'city',npcs:[{id:mentor,x:245,y:0,z:34,yaw:Math.PI},{id:pupil,x:246,y:0,z:14,yaw:0}]});G.npcs[mentor].name='Keeper Neret';G.npcs[pupil].name='Sivi';
+ const study=createCourtStudy();
  let round=null,handle=null,owner=null,lastComplete=false;
  const removeHandle=()=>{handle?.remove();handle=null;};function cancel(){removeHandle();round=null;owner=null;lastComplete=false;}
  function next(){removeHandle();const s=QUIET_STATIONS[round.index];handle=G.api.interact({zone:'city',footOnly:true,pos:V3(...s.at),r:2.1,label:'Listen at '+s.name,f:()=>{if(!round||dist(G.player.body.p,s.at)>2.3||!beginListening(round))return;removeHandle();ui.toast('Remain still. Listen until the note settles.','info');}});ui.toast('Find '+s.name+' • '+s.hint,'info');}
  function start(){cancel();round=newQuietRound();owner=G.flags;next();}
  function talk(id){if(id!==mentor&&id!==pupil)return false;
-  if(id===pupil){ui.choose({name:'Sivi',sub:'Listener student',text:'I record which notes settle quickly. Neret says a result we do not understand deserves a place in the record too.',opts:[{t:'What do you practice?',f:()=>ui.choose({name:'Sivi',sub:'Quiet attention',text:'Three chimes. Walk to each, wait without moving, and do not hurry the interval. No technique is required.',opts:[{t:'Thank you'}]})},{t:'Leave'}]});return true;}
-  ui.choose({name:'Keeper Neret',sub:'Public Listening Court',text:lastComplete?'You heard all three intervals. You may repeat them as often as you wish. That is attention, not a claim of power.':G.flags.hush?'The Hush has found you. It is still worth learning to wait. Start with the ordinary chimes, not a display of power.':'Not everyone who learns the old discipline will hear the Hush. This court welcomes anyone who wishes to listen. The three ordinary chimes teach attention, nothing more.',opts:[{t:'Begin the three-chime practice',f:start},{t:'Explain the practice',f:()=>ui.choose({name:'Keeper Neret',sub:'Quiet attention',text:'Walk to each chime in order, interact, and stand still until the sound settles. Movement interrupts only that interval. No fee or prize, only the exercise.',opts:[{t:'Begin the practice',f:start},{t:'Leave'}]})},...(round?[{t:'End the practice',f:cancel}]:[]),{t:'Leave'}]});return true;
+  if(id===pupil){ui.choose({name:'Sivi',sub:'Listener student',text:'I record which notes settle quickly. Neret says a result we do not understand deserves a place in the record too.',opts:[{t:'What do you practice?',f:()=>ui.choose({name:'Sivi',sub:'Quiet attention',text:'Three chimes. Walk to each, wait without moving, and do not hurry the interval. No technique is required.',opts:[{t:'Thank you'}]})},...study.offerSivi(),{t:'Leave'}]});return true;}
+  ui.choose({name:'Keeper Neret',sub:'Public Listening Court',text:(lastComplete||study.read().heard)?'You heard all three intervals. You may repeat them as often as you wish. That is attention, not a claim of power.':G.flags.hush?'The Hush has found you. It is still worth learning to wait. Start with the ordinary chimes, not a display of power.':'Not everyone who learns the old discipline will hear the Hush. This court welcomes anyone who wishes to listen. The three ordinary chimes teach attention, nothing more.',opts:[{t:'Begin the three-chime practice',f:start},{t:'Explain the practice',f:()=>ui.choose({name:'Keeper Neret',sub:'Quiet attention',text:'Walk to each chime in order, interact, and stand still until the sound settles. Movement interrupts only that interval. No fee or prize, only the exercise.',opts:[{t:'Begin the practice',f:start},{t:'Leave'}]})},...study.offerNeret(),...(round?[{t:'End the practice',f:cancel}]:[]),{t:'Leave'}]});return true;
  }
- function update(dt,eye){group.visible=eye.distanceToSquared(centre)<750**2;models.update(dt,eye);for(const {row,mesh} of fallbacks)mesh.visible=Math.hypot(eye.x-row.at[0],eye.y-row.y,eye.z-row.at[1])<row.range&&!models.group.children.some(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]&&o.visible);if(!round)return;const p=G.player;if(G.zone!=='city'||G.prologueActive||G.mode!=='foot'||!p?.alive||owner!==G.flags||!sanctuaryInside(p.body.p)){cancel();return;}const s=QUIET_STATIONS[round.index];if(!s)return;const result=quietTick(round,dt,{distance:dist(p.body.p,s.at),speed:Math.hypot(p.body.v.x,p.body.v.z),paused:ui.isOpen()});if(result==='interrupted'){ui.toast('The note was interrupted. Try this chime again.','info');next();}else if(result==='next'){audio.sfx('ring');next();}else if(result==='complete'){audio.sfx('ring');ui.toast('Quiet practice complete • all three intervals heard.','good');removeHandle();round=null;lastComplete=true;}}
- return {talk,update,cancel,suspend(){cancel();models.suspend();},models,group,boxes};
+ function update(dt,eye){study.update();group.visible=eye.distanceToSquared(centre)<750**2;models.update(dt,eye);for(const {row,mesh} of fallbacks)mesh.visible=Math.hypot(eye.x-row.at[0],eye.y-row.y,eye.z-row.at[1])<row.range&&!models.group.children.some(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]&&o.visible);if(!round)return;const p=G.player;if(G.zone!=='city'||G.prologueActive||G.mode!=='foot'||!p?.alive||owner!==G.flags||!sanctuaryInside(p.body.p)){cancel();return;}const s=QUIET_STATIONS[round.index];if(!s)return;const result=quietTick(round,dt,{distance:dist(p.body.p,s.at),speed:Math.hypot(p.body.v.x,p.body.v.z),paused:ui.isOpen()});if(result==='interrupted'){ui.toast('The note was interrupted. Try this chime again.','info');next();}else if(result==='next'){audio.sfx('ring');next();}else if(result==='complete'){audio.sfx('ring');ui.toast('Quiet practice complete • all three intervals heard.','good');removeHandle();round=null;lastComplete=true;study.heard();}}
+ return {talk,update,routeUpdate:study.updateRoute,cancel,suspend(){cancel();study.suspend();models.suspend();},models,group,boxes};
 }
