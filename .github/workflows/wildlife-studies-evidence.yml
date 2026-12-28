@@ -1,0 +1,46 @@
+name: Wildlife milestone 2 native field ledger acceptance
+on:
+  pull_request:
+    branches: [feature/wildlife-field-studies]
+    paths: [.github/workflows/wildlife-studies-evidence.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-studies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '3c6e214e1d498988b402e54e0ca06eb9ffc34cae'
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check exact source
+        run: test "$(git rev-parse HEAD)" = "3c6e214e1d498988b402e54e0ca06eb9ffc34cae"
+      - name: Install pinned browser runner
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Real ordinary ledger, survey, conservation and save acceptance
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          mkdir -p tests/shots
+          node tests/wildlife-studies-browser.cjs "$PROFILE" 2>&1 | tee tests/shots/wildlife-studies.log
+      - name: Preserve actual screenshots and verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wildlife-studies-${{ matrix.profile }}
+          path: tests/shots/
+          if-no-files-found: error
+          retention-days: 7
