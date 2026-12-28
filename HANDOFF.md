@@ -1,3 +1,7 @@
+## Convergence integration — 2026-12-28
+
+Save infrastructure checkpoint on `feature/convergence-integration`, based on main `bf82afb` including #252 and Claude state contract `5941e94`. New persistence checks and existing save tests pass; playable narrative, routing and browser acceptance pending. [Exact scope, ownership, evidence and next steps](docs/CONVERGENCE_INTEGRATION.md). No merge or deployment.
+
 # Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
 
 ## 2026-12-28 wrap-up: PR #252 (draft, not merged)

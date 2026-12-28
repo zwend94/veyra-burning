@@ -1,3 +1,5 @@
+**2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, before independent planetary campaigns. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation and outstanding acceptance: [integration checkpoint](docs/CONVERGENCE_INTEGRATION.md).
+
 ## Latest owner priorities — 2026-12-27 19:27 CST
 
 Latest: Zenith #149 implemented/tested deterministically, browser/budgets pending; opening source sprint scheduled 19:40–19:55 CST. See current handoff.
