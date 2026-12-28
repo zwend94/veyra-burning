@@ -1,3 +1,7 @@
+## The Convergence, 2026-12-28
+
+PR #254, software rendering only. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
+
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
 **Wrap-up:** `halden-sanctuary.cjs phone` (f759720 test plus a temporary DIAG line) exits 1: the touch Map button's parent container is `display:none` after the UI Continue reload. Not run: desktop budget, desktop crowd test, heap gates, `deeplevels.cjs`, visual review, GitHub Actions results. Logs: `wip/handoff-2026-12-28/logs/`.
