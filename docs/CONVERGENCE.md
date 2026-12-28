@@ -63,7 +63,8 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 - The Hush is never explained. At most a character notices something and does not know what it was.
 - Eight of its people are kept as contacts (`flags.rel`, existing system) and each remembers one decision, once. After the ending, five to six letters say what each decision came to.
 - **Approved canon** (owner, 2026-12-28), recorded in [CANON](lore/CANON.md): the *New Hope*, Mas Eyesley, Wedge Antlers, Comptroller Solo, Landar Gargorian, Kip Vaylen, Captain Kierten Lore, Hal Horne, Jayna Blolo, Andorstra Thumb and Maulgus Dark. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`, `cv-varrow` and so on) because saves store them.
-- The owner wants a later dialogue rewrite to cover this campaign's lines. It should start from this branch once its tests have passed, and keep button wording in step with `tests/convergence.cjs`.
+- **Dialogue (rewritten 28 December 2026).** All words are in `js/convergence-script.js`; its header says how each main character thinks and talks. A page is `[speaker, line, reply, when]`. `reply` is one button, or a list of `[player's words, that speaker's answer, closing button]`, which rejoins the same path, so it never changes a decision, a reward or a step. `when` shows a line only in a playthrough where it is true, using values the save already holds (`fits` in `js/convergence-state.js`); nothing new is saved. `tests/convergence.mjs` checks that every condition is valid and reachable, that nobody mentions an answer before it is given, and that no two replies share an answer. Keep decision wording in step with `tests/convergence.cjs`.
+- **Maelin Tor (a Jedi) and Caldreth (a Sith)** are optional travellers at the table, by owner decision; the limits are in `CONTRACT.md` and `docs/lore/CANON.md`. Emptying `TABLE.visitors` removes them and nothing else.
 
 ## Status and evidence
 

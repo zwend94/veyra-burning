@@ -54,7 +54,7 @@ export function createConvergence(H) {
     if (i >= list.length) return done?.();
     const [who, line, reply] = list[i], on = () => speak(pages, done, i + 1, list);
     if (!Array.isArray(reply)) return converse([[who, line, reply]], on);
-    choose(who, '', line, reply.map(([t, answer, close]) => ({ t, f: later(() => (answer ? converse([[who, answer, close || 'Go on.']], on) : on())) })));
+    choose(who, '', line, reply.map(([t, answer, close]) => ({ t, f: later(() => (answer ? converse([[who, answer, close || 'Go on.']], on) : on())) })), document.body.classList.contains('touch')); // on a phone, side by side
   }
 
   // ---------------------------------------------------------------- finding the way between worlds
