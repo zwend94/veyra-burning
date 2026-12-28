@@ -66,7 +66,7 @@ console.log(JSON.stringify(candidates));
 // physically reused, not excavated; the following checks actual deck boxes.
 const {APRON_PLAN,APRON_HOME,APRON_RETURN,APRON_COUNTER,APRON_OWNER,apronSupport}=await imp('apron-road.js');
 const anchorage=decks.find(p=>p.id==='anchorage');
-assert.deepEqual(candidates.find(p=>p.id==='anchorage').best,{from:[2390,30,720],to:[2390,30,905],l:185});
+assert.deepEqual(candidates.find(p=>p.id==='anchorage').best,{from:[-1130,30,-1200],to:[-1130,30,-1015],l:185});
 assert.ok(!roadEnvelope(APRON_PLAN,{above:3.4}).some(e=>anchorage.boxes.some(k=>overlapBox(e,k))));
 const {THREE}=await imp('core.js'),{roots,addProvider}=await imp('world.js'),{P,initPlayer,enter,exitRover,hardFoot}=await imp('player.js');
 const {driveGround}=await imp('ground.js'),{groundRecord}=await imp('vehicle-state.js');
@@ -84,11 +84,11 @@ const vehicles=()=>G.vehicles.filter(v=>v.groundOwner?.id===APRON_OWNER.id);
 assert.equal(vehicles().length,1);let v=vehicles()[0];assert.deepEqual(v.pos.toArray(),APRON_HOME.pos);
 assert.equal(v.D.space,false); assert.ok(A.apronMap('low').places.some(p=>p.id==='apron:vehicle'));
 enter(v);assert.equal(G.mode,'drive');
-assert.ok(A.apronDirections({x:2390,y:30,z:730},{id:'apron:end',x:2390,y:30,z:895}).steps[0].includes('165'));
-assert.equal(A.apronDirections({x:2390,y:30,z:730},{id:'halden'}),null);
+assert.ok(A.apronDirections({x:-1130,y:30,z:-1190},{id:'apron:end',x:-1130,y:30,z:-1025}).steps[0].includes('165'));
+assert.equal(A.apronDirections({x:-1130,y:30,z:-1190},{id:'halden'}),null);
 
 for(let i=0;i<300;i++)driveGround(v,.05,{throttle:1});
-assert.equal(G.mode,'drive');assert.ok(v.pos.z>895&&v.pos.z<920,'drives through the apron but stops before the district edge');
+assert.equal(G.mode,'drive');assert.ok(v.pos.z>-1025&&v.pos.z<-1000,'drives through the apron but stops before the district edge');
 assert.ok(Math.abs(v.pos.y-30.74)<.01);
 exitRover();assert.equal(G.mode,'foot');assert.ok(groundRecord(G.flags,'veyra',APRON_OWNER.id).park);
 const parked=v.pos.toArray();
