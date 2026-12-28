@@ -65,7 +65,8 @@ function pull() {
   const t = targets()[0], fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), got = memoryKit(G) ? null : tryLift(t ? t.x * fx + t.z * fz : CONE, () => spend(PULL.cost));
   if (got) { P.pullCd = PULL.cd; cast(0xc9a8ff); audio.sfx('pull'); if (!G.flags.met_lift) { G.flags.met_lift = 1; ui.toast(inp.padOn || inp.touch ? 'Push throws it, pull again sets it down' : 'F throws it, R sets it down', 'info'); } }
   if (got !== null) return;
-  if (!t) { P.pullCd = .3; return; }
+  // a pull with no one there still shows an answer during the opening lesson
+  if (!t) { P.pullCd = .3; if (memoryKit(G)) { cast(0xc9a8ff); audio.sfx('pull'); } return; }
   if (!spend(PULL.cost)) return;
   P.pullCd = PULL.cd; const { e, d, x, z } = t; cast(0xc9a8ff); audio.sfx('pull'); flash(e.pos, 2.4, COL, .35, true);
   for (let i = 0; i < 16; i++) { c.copy(e.pos).lerp(P.pos, i / 16); particle(c.x, c.y, c.z, -x * 9, 0, -z * 9, COL, .3, .3); }
