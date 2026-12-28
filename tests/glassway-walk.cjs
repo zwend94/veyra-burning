@@ -13,13 +13,24 @@ run(async p=>{
       let leg=0,n=0;
       while(VB.G.mode==='foot'&&leg<points.length&&n++<5000){
         const [x,z]=points[leg],dx=x-VB.P.pos.x,dz=z-VB.P.pos.z,d=Math.hypot(dx,dz);
-        if(d<.4){leg++;continue;}
-        B.face(x,VB.P.pos.y,z,.65);B.key('KeyW',true);VB.step(.05);
+        if(d<.4){
+          B.key('KeyW',false);
+          for(let i=0;i<5;i++)VB.step(.05);
+          leg++;continue;
+        }
+        // Movement follows camera yaw, but a shoulder camera is offset from
+        // the avatar. Aim the walking vector from avatar coordinates, not the
+        // camera's crosshair, so .4m path corners are actually reachable.
+        const yaw=Math.atan2(-dx,-dz),error=B.ang(VB.P.camYaw,yaw);
+        B.look(-error/(.0022*VB.G.sens),0);
+        B.key('KeyW',Math.abs(error)<.4);VB.step(.05);
         if(n%30===0)await new Promise(r=>setTimeout(r));
       }
       B.key('KeyW',false);return {legs:leg,mode:VB.G.mode,pos:VB.P.pos.toArray()};
     },points);
-    p.ok(r.legs===points.length&&r.mode==='foot','walked through actual inputs '+JSON.stringify(r));return r;
+    p.ok(r.legs===points.length&&r.mode==='foot','walked through actual inputs '+JSON.stringify({...r,target:points[r.legs]}));
+    if(r.legs!==points.length||r.mode!=='foot')throw new Error('Unreachable physical waypoint '+JSON.stringify({...r,target:points[r.legs]}));
+    return r;
   };
   const plan=await p.evaluate(async()=>{const u=await import('/js/compact-glassway.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:market'));});
   await travel(plan);
