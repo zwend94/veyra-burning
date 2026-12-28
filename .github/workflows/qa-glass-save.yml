@@ -1,0 +1,101 @@
+# REVIEW-ONLY diagnostic workflow. Never merge into main.
+name: Exact legacy Glass baseline comparison and save fix
+on:
+  push:
+    branches: [qa/glass-save-38179f5]
+permissions:
+  contents: read
+jobs:
+  baseline-reproduction:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: before-196
+            sha: 93c4b4fd8ee2a66081dec7ba43c3a484e6cd46e2
+            tree: 451ac3b14dc59d226c716f9d49c9b94258386890
+          - label: after-196
+            sha: a65464bbeb25a008bc6d5bd327bcb08cf0198e00
+            tree: 0822541f6f77ca22bd99749891132333ab9a40a8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove pinned baseline
+        env:
+          SHA: ${{ matrix.sha }}
+          TREE: ${{ matrix.tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+      - name: Install existing pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Reproduce reported historical failure with actual title Continue
+        run: |
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const {open}=require('./tests/lib.cjs');
+          (async()=>{
+            const [b,p]=await open();
+            try{
+              const old={credits:777,story:3,joined:true,flags:{flown:1},upgrades:{laser:2,shield:1,engine:0,blaster:1,pack:0,missiles:0},cargo:{scrap:2},rep:5,last:'glass',t:.3};
+              await p.evaluate(o=>{localStorage.clear();localStorage.setItem('veyra-burning-1',JSON.stringify(o));},old);
+              await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+              await p.waitForTimeout(250);await p.locator('button',{hasText:'Continue'}).last().click();
+              await p.waitForFunction(()=>VB.G.mode==='foot',null,{polling:50,timeout:10000});
+              const actual=await p.evaluate(()=>({last:VB.G.last,zone:VB.G.zone,scope:VB.G.lastZone,credits:VB.G.credits,story:VB.G.story,glass:VB.G.places.filter(q=>q.id==='glass').map(q=>[q.id,q.name,q.zone]),disk:JSON.parse(localStorage.getItem('veyra-burning-2-slot1'))}));
+              console.log(JSON.stringify(actual));
+              assert.equal(actual.last,'halden','baseline reproduces the reported WRONG destination, not acceptance');
+              assert.equal(actual.zone,'city');assert.equal(actual.credits,777);assert.equal(actual.story,3);
+              assert.equal(actual.glass.length,2);assert.equal(actual.disk.v,2);
+              await p.shot('baseline-wrong-halden');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reproduce-${{ matrix.label }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  fixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38179f52a282d35e9b943523a80bcb38d3a843f1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove exact correction
+        run: |
+          test "$(git rev-parse HEAD)" = "38179f52a282d35e9b943523a80bcb38d3a843f1"
+          test "$(git rev-parse HEAD^{tree})" = "cfe7404993c6d963392fd223439e7e7b80618a10"
+      - name: Existing save and universe tests
+        run: node tests/saves.mjs && node tests/universe.mjs
+      - name: Install existing pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Full existing save-menu browser acceptance plus new scope checks
+        run: |
+          node tests/saves.cjs
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fixed-save-menu
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
