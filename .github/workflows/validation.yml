@@ -1,4 +1,4 @@
-name: Chandra current-main compact strict ordinary acceptance (review only)
+name: Chandra exact current-main with Living Galaxy (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -25,11 +25,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Actual native gameplay, unchanged resource ceilings, precise diagnostic
+      - name: Native ordinary quest, controls, persistence and unchanged resource gate
         run: node tests/chandra-fold-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: chandra-compact-main-${{ matrix.device }}
+          name: chandra-living-galaxy-${{ matrix.device }}
           path: tests/shots/
           if-no-files-found: ignore

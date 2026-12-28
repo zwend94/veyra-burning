@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: a living galaxy
+
+- Water Under Seal, the first job that leaves Veyra: three ways to free a shipment, a night to hide it, the flight to Kharuun and a last choice that changes prices and what people say.
+- Build techniques: Cadence, Red Line, Afterring and Exchange, and six named legendary pieces that change how a fight is played.
+- Tamsin, Deke and Keeper Ilse can walk with you, fight, take orders and talk about where they are. Deke also flies on your wing.
+- Three battles over Veyra to join or ignore, with results that last.
+- Every district has its own floor, walls, air and light, and Keelside's covered deck can be seen.
+- Saves stay Format 2; new state is optional.
+
 ## Unreleased: the opening landing hands you the stillblade and the Hush
 
 - On touchdown on Kharuun (and on Continue or retry there) the borrowed stillblade is drawn and active. In this opening only, Swap switches between it and the gun.
