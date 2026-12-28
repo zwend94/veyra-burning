@@ -6,6 +6,8 @@ import { P } from './player.js';
 import { ui } from './ui.js';
 import { makePerson, animatePerson } from './people.js';
 import { device } from './hints.js';
+import { BLADE_SLOT, swinging } from './melee.js';
+import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
 import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage } from './prologue-state.js';
@@ -13,7 +15,7 @@ import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, mem
 const SPACE_START = [4210, -2940, 1890];
 const GATES = [[4210, -2970, 1590], [4260, -2993, 1310]];
 // All points are south of Ashwater’s radius-68 perimeter wall.
-const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86];
+const GROUND_START = [22, 112], RENDEZVOUS = [22, 96], SIGNAL = [22, 86], TALLY = [17, 98], MALEK = [31, 101];
 const ground = ([x, z]) => V3(x, height(x, z), z);
 const landingMark = () => ground(GROUND_START).add(V3(0, 20, 0));
 const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]) < 16;
@@ -26,14 +28,18 @@ const TEXT = {
   chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
   landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
   walk: ['Cross the sand to the relay.', 'Mara lends you a stillblade. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
+  survey: ['Inspect the abandoned tally.', 'The missing names were not recorded as missing. Look at the well keeper’s slate.', 'Use', 'E', 'X', 'act'],
+  confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
+  duel: ['Hold your ground against Malek.', 'Select the borrowed stillblade. Block and strike; force him to disengage, not die.', 'Swap, Aim, Fire', '4, keyboard aim / right mouse, Fire', 'Swap, LT, RT', 'aim fire'],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire / Swap, More: Push or Pull', '4: ribbon, F/R: Push/Pull, Aim/Fire', 'Swap, Y / right stick click, LT / RT', 'aim fire down'],
   listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null;
+  const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
-    closeFilm?.(); closeFilm = null;
+    clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null;
     removeCollision?.(); removeCollision = null;
@@ -43,6 +49,13 @@ export function createPrologue(engine) {
   function setupRelay() {
     if (relay) return;
     const K = new Kit(), p = ground(SIGNAL), y = p.y;
+    const tally = ground(TALLY);
+    // Physical witnesses, not a second objective engine: a broken count board
+    // and the empty relief crates stay visible beside the path.
+    K.box(tally.x, tally.y+.31, tally.z-.65, .92,.62,.62,0x64594b);
+    K.box(tally.x,tally.y+.68,tally.z-.65,1.1,.12,.76,0xb5a088);
+    for (let i=0;i<5;i++) K.box(tally.x-.38+i*.19,tally.y+.75,tally.z-.65,.08,.028,.36,i===3?0x5b423d:0x8de6ce,{glow:i===3?0:.65});
+    for(const x of [14.5,15.5]) K.box(x,height(x,97)+.24,97,.72,.48,.72,0x85715e);
     K.box(p.x, y + .48, p.z - .72, 1.55, .96, .8, 0x6b6c60);
     K.box(p.x, y + 1.03, p.z - .65, 1.22, .16, .48, 0xb5a088);
     K.box(p.x, y + 1.12, p.z - .58, .57, .055, .22, 0x8de6ce, { glow: 1.4 });
@@ -90,12 +103,26 @@ export function createPrologue(engine) {
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
       radio(GUIDE, 'We’re down. My loaned ribbon is in your kit. Try Push or Pull if the quiet answers; neither belongs to you yet.');
+    } else if (stage === 'survey') {
+      radio(GUIDE, 'The slate is still here. Ivo, look at what they left blank.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
       for (const e of targets) { e.prologue = true; e.tutorialEase = true; e.hull = e.hullMax = 24; e.cd = 6; }
       targets[0].name = 'Relay raider';
       radio(GUIDE, 'A raider and a gun drone. Find your feet, then clear both. I can’t send a thing through that noise.');
+    } else if (stage === 'confront') {
+      visitor = makePerson(MALEK_LOOK); visitor.position.copy(ground(MALEK)); visitor.rotation.y = -1.45; roots.kharuun.add(visitor);
+      radio('Lord Malek', 'Serrat. I have come for the original, not another copy.');
+    } else if (stage === 'duel') {
+      clearVisitor(); G.api.removeEnts(targets);
+      const [malek] = G.api.spawnTroops('duelist','dominion',[ground(MALEK)],{rank:0,act1Role:'memoryMalek',alert:true});
+      malek.prologue = malek.tutorialEase = malek.angry = malek.missionAngry = true;
+      const hit = malek.hit; malek.hit = (damage, own, direction) => {
+        if (own === P && P.weapon === BLADE_SLOT && swinging()) hit(damage, own, direction);
+      };
+      targets = [malek]; P.focus = P.focusMax;
+      radio(GUIDE, 'Ivo, the ribbon. Hold him here. I have the civilian names.');
     } else if (stage === 'listen') {
       radio(PILOT, 'They’re down. There’s still a note in the casing. You hear it?');
     }
@@ -111,7 +138,7 @@ export function createPrologue(engine) {
     // Hand the existing orbit entry its normal starting state only after the
     // interactive launch cue. The relay completion similarly owns a closed cut.
     if (next === 'flight' || next === 'debrief') return start(next);
-    stage = next; G.flags.prologue = stage;
+    stage = next; G.flags.prologue = stage; promptOpen = false;
     if (stage === 'walk') { G.resetPowers?.(); P.focus = P.focusMax; }
     beat();
     checkpoint();
@@ -157,6 +184,24 @@ export function createPrologue(engine) {
         const it = engine.landingInteraction();
         if (it?.t === 'Land') return it; // shared player-controlled physical landing path
       }
+      if (G.mode === 'foot' && ['survey','confront'].includes(stage)) {
+        const surveying = stage === 'survey', at = ground(surveying ? TALLY : MALEK);
+        if (P.pos.distanceTo(at)>3.6) return null;
+        return {t:surveying?'Inspect the tally':'Speak to Lord Malek',f(){
+          if(promptOpen || stage !== (surveying?'survey':'confront'))return;
+          promptOpen=true;
+          ui.choose({name:surveying?GUIDE:'Lord Malek',sub:surveying?'Ashwater · An unanswered count':'Ashwater · An old debt',text:surveying?[
+            'Mara turns the slate. Four marks are full; the fifth was rubbed out. The empty relief crates carry the same mark.',
+            '“You used to listen for things nobody could hear, Ivo. Why take a courier’s work?”',
+            '“I was good at obeying the wrong people. I can deliver a receipt without deciding whose name belongs on it.”'
+          ]:[
+            '“Once you stood beside me and called restraint a weakness. I remember your talent, Serrat. Why waste it on a water tally?”',
+            '“Because I learned how easily an orderly ledger can hide an empty home.”',
+            'Malek draws his stillblade. “Then let us see whether that conviction has survived the years.” Mara moves the manifest behind the relay.'
+          ],opts:[{t:surveying?'Keep the tally open':'Stand between Malek and the relay',f:()=>check(surveying?'readTally':'challenge')}],onClose:()=>{promptOpen=false;}});
+          document.exitPointerLock?.();
+        }};
+      }
       const p = ground(SIGNAL);
       if (stage !== 'listen' || G.mode !== 'foot' || P.pos.distanceTo(p) > 3.6) return null;
       return { t: 'Send the manifest', f() {
@@ -171,6 +216,7 @@ export function createPrologue(engine) {
       } };
     },
     update(dt) {
+      if (visitor) animatePerson(visitor,{talk:promptOpen?1:0},dt);
       if (operator) animatePerson(operator, { talk: promptOpen ? 1 : 0 }, dt);
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
       if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
@@ -190,6 +236,11 @@ export function createPrologue(engine) {
         // raider has a death animation that may still be present at receipt.
         return check('drones');
       }
+      if(stage==='duel' && targets.length===1 && targets[0].alive && !targets[0].removed && targets[0].hull<=targets[0].hullMax*.5) {
+        G.api.removeEnts(targets); targets=[]; G.target=null;
+        radio('Lord Malek','My ships are calling me. This account remains open, Serrat.');
+        return check('yield');
+      }
       // Bound the chart too: only the ordinary Kharuun skip may move the
       // leash, from the interception to the destination's descent envelope.
       const jump = stage === 'chart' && G.skip?.name === 'Kharuun';
@@ -203,9 +254,10 @@ export function createPrologue(engine) {
     },
     markers() {
       if (stage === 'flight' && rings) return [{ pos: rings.pts[Math.min(rings.next, rings.pts.length - 1)], label: 'Guide ring' }];
-      if (stage === 'battle' || stage === 'defend') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
+      if (stage === 'battle' || stage === 'defend' || stage === 'duel') return targets.filter(e => e.alive && !e.removed && e.zone === G.zone).map(e => ({ pos: e.pos, label: e.name, kind: 'enemy', entity: e }));
       if (stage === 'chart') { const p = engine.destination(); return p ? [{ pos: p, label: 'Kharuun' }] : []; }
       if (stage === 'landing') return [{ pos: landingMark(), label: 'Landing flats' }];
+      if(stage==='survey'||stage==='confront')return [{pos:ground(stage==='survey'?TALLY:MALEK),label:stage==='survey'?'Unanswered tally':'Lord Malek'}];
       if (stage === 'walk' || stage === 'listen') return [{ pos: ground(stage === 'walk' ? RENDEZVOUS : SIGNAL), label: 'Ashwater relay' }];
       return [];
     },

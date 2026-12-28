@@ -4,6 +4,7 @@ import { animatePerson, makePerson } from './people.js';
 import { makeVeyraBackdrop } from './space.js';
 import { makeKharuunBackdrop } from './kharuun.js';
 import { buildShip } from './ships.js';
+import { BATTLE_SCRIPT, BATTLE_CAM, mountOpeningBattle } from './prologue-orbital-battle.js';
 
 export const VALECH = 'Commander Edrin Valech';
 export const FLAGSHIP = 'Measured Horizon';
@@ -27,6 +28,7 @@ const both = Object.freeze([
   { shot: 'launch', who: VALECH, line: 'Then bring me what they actually say, Serrat. If the receipt comes back blank, bring me the blank.', action: 'Launch the cutter' },
 ].map(Object.freeze));
 const stinger = Object.freeze([
+  ...BATTLE_SCRIPT,
   { shot: 'approach', who: 'Kharuun · Relief approach', line: 'The Measured Horizon comes out of the long passage as Ashwater’s reply reaches its command deck.', action: 'Open the private channel' },
   { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They signed all the names. Do I attach their receipt to the earlier reports?', action: 'Look at the returns' },
   { shot: 'reports', who: VALECH, line: 'File the water delivery. This earlier Veyran return was pressed by a lift crew. The other is from Ashwater, copied onto a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
@@ -38,6 +40,7 @@ export const bridgeScript = phase => phase === 'briefing' ? both : phase === 'de
 // Camera rails are authored local metre-space frames, not gameplay transforms.
 // Each is a start/end camera pair and a framing target, independently paced by the reader.
 const CAM = {
+  ...BATTLE_CAM,
   reveal: { space: true, travel: 5.8, fov: 43, from: [280, 98, -222], to: [132, 54, -204], at: [-5, 5, 14], endAt: [-6, 6, -5] },
   wide: { travel: 4.5, fov: 47, from: [.75, 2.32, 5.2], to: [-.22, 2.06, 3.76], at: [-.15, 1.63, -1.8] },
   desk: { travel: 3.5, fov: 38, from: [.53, 2.12, .83], to: [-.09, 2.44, .46], at: [-.25, 1.10, -.81] },
@@ -230,6 +233,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   quill.name = 'quill'; quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
   bridge.add(vale, quill);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600), from = V3(), to = V3(), aim = V3(), aimTo = V3();
+  let battle = null;
   let shot, speaker, t = 0, disposed = false, exteriorLease = null, exteriorMounted = false, privateScene = false;
   let interiorLeases = null, interiorMounted = false, actors = [], catalogReturns = null;
   // The approved exterior shares the ship's origin and camera scale. Only
@@ -293,7 +297,11 @@ export function makeBridgeFilm({ loadExterior } = {}) {
     get scene() { return scene(); },
     cue(page) {
       if (disposed || !CAM[page.shot]) return;
-      privateScene = ['approach', 'late', 'reports', 'last', 'arrival'].includes(page.shot);
+      const battleShot = !!BATTLE_CAM[page.shot];
+      if(battleShot && !battle){battle=mountOpeningBattle(); outside.add(battle.group);}
+      if(!battleShot && battle){battle.dispose();battle=null;}
+      fleet.visible=!battleShot;
+      privateScene = battleShot || ['approach', 'late', 'reports', 'last', 'arrival'].includes(page.shot);
       if (exteriorShot(page.shot) && exteriorLease && !exteriorMounted) {
         hull.visible = false; exteriorLease.scene.name = 'measured-horizon-catalog'; fleet.add(exteriorLease.scene); exteriorMounted = true;
       }
@@ -330,6 +338,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       camera.lookAt(aim);
       if (camera.aspect !== aspect || camera.fov !== fov) { camera.aspect = aspect; camera.fov = fov; camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld();
+      if (battle) battle.update(shot,t,progress,reduceMotion);
       if (spec.space) {
         // Drift in the authored convoy, never game vehicles or combat entities.
         // On reduce-motion, all craft freeze at their final authored position.
@@ -378,6 +387,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       for (const m of [room, hull, cuff, badge, pouch, dispatch, veyraReturn, wellReturn]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
       for (const p of sky) { p.geometry.dispose(); p.material.dispose(); }
       for (const p of [vale, quill]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
+      battle?.dispose(); battle=null;
       fleet.clear(); bridge.clear(); outside.clear();
     },
   };

@@ -70,7 +70,7 @@ disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 for (const stage of STAGES) {
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','defend','listen'].includes(stage);
+  const expected=['walk','survey','defend','confront','duel','listen'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -231,7 +231,7 @@ const {createPreludeCueGate}=await import('../js/prelude-cue-gate.js');
 const closing=makeBridgeFilm({loadExterior:library.get});
 let closingUpdates=0;
 const closingGate=createPreludeCueGate(closing,()=>{closingUpdates++;closing.update(0,1.6);});
-const firstClosing=closingGate.cue(stinger[0]);
+const firstClosing=closingGate.cue(stinger.find(p=>p.shot==='approach'));
 assert.equal(closing.shot,undefined,'no blocky frame before staging');
 assert.equal(await firstClosing,true);
 assert.equal(closing.shot,'approach');assert.equal(closing.exteriorMounted,true);
@@ -244,13 +244,13 @@ const stalled={ready:pending,escortReady:pending,cue(){calls++;}};
 const gate=createPreludeCueGate(stalled,()=>{},{
   schedule(fn){deadline=fn;return 123;},cancel(){cleared++;}
 });
-const skipped=gate.cue(stinger[0]);gate.close();assert.equal(await skipped,false);
+const skipped=gate.cue(stinger.find(p=>p.shot==='approach'));gate.close();assert.equal(await skipped,false);
 assert.equal(calls,0);assert.equal(cleared,1);resolveLate();await Promise.resolve();
 const slow={ready:new Promise(()=>{}),escortReady:new Promise(()=>{}),cue(){calls++;}};
 const timeoutGate=createPreludeCueGate(slow,()=>{},{
   schedule(fn){deadline=fn;return 456;},cancel(){cleared++;}
 });
-const bounded=timeoutGate.cue(stinger[0]);deadline();assert.equal(await bounded,true);
+const bounded=timeoutGate.cue(stinger.find(p=>p.shot==='approach'));deadline();assert.equal(await bounded,true);
 assert.equal(calls,1,'offline uses authored fallback after bounded wait');timeoutGate.close();
 const loaded = makeBridgeFilm({ loadExterior: library.get });
 loaded.cue(bridge[0]); // start the shot before the shared catalog has answered
@@ -353,7 +353,7 @@ assert.equal(disk.list()[0].prologue, true);
 assert.equal(disk.list()[0].title, PROLOGUE_TITLE);
 assert.match(prelude.objective().hint.keys[0][0], /W \/ S/);
 inp.touch = true; assert.match(prelude.objective().hint.keys[0][0], /Speed slider/); inp.touch = false;
-assert.match(prelude.objective().sub, /Scene 2 of 9/);
+assert.match(prelude.objective().sub, /Scene 2 of 12/);
 G.hints = false; assert.equal(prelude.objective().hint, null); G.hints = true;
 until(() => prelude.stage === 'battle', () => follow(prelude.markers()[0].pos, .48), 24);
 assert.equal(prologueCheckpoint(disk.read(1)), 'battle');
@@ -500,8 +500,16 @@ assert.ok(P.pushCd>0&&P.focus<beforeMemoryCast,'actual temporary Push spends foc
 assert.equal(P.sel,null,'no learned campaign cast becomes available');
 set('Digit1',true); frame(); set('Digit1',false); frame();
 set('KeyW', true);
-until(() => prelude.stage === 'defend', noop, 12);
+until(() => prelude.stage === 'survey', noop, 12);
 set('KeyW', false);
+prelude.retry();
+const lookAt = p => {
+  const dx = p.x - P.pos.x, dz = p.z - P.pos.z;
+  send('mousemove', {clientX:480,clientY:270,movementX:-Math.atan2(Math.sin(Math.atan2(-dx,-dz)-P.camYaw),Math.cos(Math.atan2(-dx,-dz)-P.camYaw))/.0022,movementY:0});
+};
+set('KeyW',true); until(()=>!!prelude.interaction(),()=>lookAt(prelude.markers()[0].pos),10); set('KeyW',false);
+prelude.interaction().f(); assert.match(dialog.text.join(' '),/slate/); dialog.opts[0].f(); dialog.onClose();
+assert.equal(prelude.stage,'defend');
 assert.equal(prelude.interaction(), null, 'relay cannot be used during combat');
 assert.equal(prologueCheckpoint(disk.read(1)), 'defend');
 prelude.start(prologueCheckpoint(disk.read(1)));
@@ -555,11 +563,29 @@ until(() => liveTutorial().length === 1, () => {
 }, 15);
 assert.equal(prelude.stage, 'defend', 'both grounded and airborne opponents must be cleared');
 assert.equal(prelude.interaction(), null);
-until(() => prelude.stage === 'listen', () => {
+until(() => prelude.stage === 'confront', () => {
   const e = liveTutorial().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];
   aimFoot(e.pos);
 }, 20);
 set('ControlLeft', false);
+assert.equal(prologueCheckpoint(disk.read(1)), 'confront');
+prelude.retry();
+set('KeyW',true); until(()=>!!prelude.interaction(),()=>aimFoot(prelude.markers()[0].pos),10);set('KeyW',false);
+prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);dialog.opts[0].f();dialog.onClose();
+assert.equal(prelude.stage,'duel');
+assert.equal(prologueCheckpoint(disk.read(1)),'duel');
+prelude.retry();const malek=prelude.markers()[0].entity;assert.equal(malek.name,'Lord Malek');
+malek.hit(9999,P);assert.equal(malek.hull,malek.hullMax,'gun/nonblade cannot end duel');
+set('Digit4',true);frame();set('Digit4',false);frame();
+let turns=0;
+until(()=>prelude.stage==='listen',()=>{
+  aimFoot(malek.pos);set('KeyW',P.pos.distanceTo(malek.pos)>2.1);
+  set('ControlLeft',Math.floor(turns++/24)%2===0);
+},50);
+set('KeyW',false);set('ControlLeft',false);
+assert.equal(malek.removed,true,'Malek disengages alive rather than being killed');assert.equal(malek.hull,malek.hullMax*.5);
+assert.equal(prelude.markers().length,1);
+prelude.retry();
 assert.equal(prologueCheckpoint(disk.read(1)), 'listen');
 assert.equal(prelude.interaction(), null, 'must walk to the console');
 const consolePos = prelude.markers()[0].pos;
@@ -576,7 +602,7 @@ assert.equal(prologueCheckpoint(disk.read(1)), 'debrief');
 assert.equal(film.skipLabel, 'Skip closing scene');
 assert.equal(roots.kharuun.children.length, 0, 'film begins after unloading its last tutorial actor');
 prelude.start(prologueCheckpoint(disk.read(1)));
-assert.equal(film.script[0].shot, 'approach', 'Continue resumes the closing beat, not the fight');
+assert.equal(film.script[0].shot, 'battle-open', 'Continue resumes the closing beat, not the fight');
 film.onEnd();
 assert.equal(finish, 1);
 assert.equal(G.prologueActive, false);
