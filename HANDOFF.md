@@ -4,7 +4,7 @@ Branch `feature/convergence-narrative`, draft PR #254, base main `bf82afb`; it i
 
 - **Resume here:** read that page, then PR #254's CI result. #253 needs no further work; close it once the owner agrees.
 - **Owner decisions open:** names of the other new people (the *New Hope*, Wedge Antlers and Mas Eyesley are approved); merge and deploy.
-- **Still to verify:** physical phone, a human player (difficulty and pacing), three of the five endings by natural play.
+- **Still to verify:** physical phone, a human player (difficulty and pacing).
 
 # Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
 

@@ -73,17 +73,18 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 | `convergence-play.cjs phone b` | **Pass.** One uninterrupted game by touch, 844 × 390: tutorial (254 s of game time), then all eight chapters (1251 s), 0 deaths, every fork answered the second way, ending *Unratified, but Open*. Veyra chapter 2 then opened and Continue restored the record |
 | `convergence-play.cjs` (desktop) | **Pass, in segments.** One save from a new game to *The Common Passage Charter*, 0 deaths, exported and imported unchanged between runs. The stops were faults in the test pilot's landing and dialogue handling, fixed as they were found, not in the game |
 | `convergence-play.cjs from=... until=cv_lane`, desktop and phone | **Pass.** Final landing, Wick, the naming and the letters on the finished code, then chapter 2 |
+| The same after the locks were removed and the names approved | **Pass**, real saves carried unchanged between runs. Phone: a new game, then all eight chapters to *The Renewed Stewardship* (187 s + 1064 s, 0 deaths). Desktop: a new game to *The Bounded Service Compact*, 0 deaths, resumed once after the test pilot kept pressing Land on uneven ground. *Five Local Tables* chosen at the finale of an earlier desktop save. With the two runs above, **all five endings** have been reached by input |
 | `convergence.cjs`, both routes | **Pass.** All chapters by direct placement, reload mid-chapter, no other campaign's flags changed, no Hush granted |
 | `convergence-recover.cjs` | **Pass.** Death in a fight, loss of the *New Hope*, a dialogue closed half way, a finished chapter in a save, a chapter set aside and resumed, Kharuun's own campaign open to a new player, an older save untouched |
 | `convergence.mjs`, `campaign-persistence.mjs`, `onboarding.mjs` | **Pass.** 3072 combinations of answers, five endings reachable, never a dead end |
 
-Neighbouring checks run here and passed: phone and desktop budgets (limits unchanged), `saves.cjs`, `kharuun.cjs`, `elyndra.cjs`, `habes-browser.cjs`, `planet-travel.cjs`, `onboarding.cjs`, `opening-choice.cjs` and `campaign.cjs 2`. `chandra.cjs phone` **fails** ("Hear today's petition" is left behind on departure), and fails the same way on main `bf82afb`, so it predates this branch and is not fixed here.
+Neighbouring checks run here and passed: phone and desktop budgets (limits unchanged), `saves.cjs`, `kharuun.cjs`, `elyndra.cjs`, `habes-browser.cjs`, `planet-travel.cjs`, `onboarding.cjs`, `opening-choice.cjs` and `campaign.cjs 2`. `chandra.cjs phone` **fails** ("Hear today's petition" is left behind on departure), and fails the same way on main `bf82afb`, so it predates this branch and is not fixed here. `economy.cjs` likewise fails on both at the same line (67, a Buy button that stays disabled). Both are left to the CI repair work.
 
 `onboarding.mjs` and `act1-full.cjs` were changed because the objective after chapter 1 is now the Convergence. `onboarding.mjs` also checks that chapter 2 stays open, starts when the player goes to Brannik, and takes the objective after the finale. `act1-full.cjs` records the Convergence as over at that point and says so in its output; it was not re-run in full here.
 
 The pilot flies and aims better than most people, so difficulty is **not** established: the Act III fight took it 27 s and the final crossing 81 s with the hull intact at the end.
 
-**Not covered:** physical phones and hardware GPUs (all runs use software rendering and synthetic touch events), unfamiliar human players, controller input, and natural play of the three endings other than the charter and the open passage. Those three are covered by the logic test only.
+**Not covered:** physical phones and hardware GPUs (all runs use software rendering and synthetic touch events), unfamiliar human players, and controller input.
 
 **Zenith coverage:** Act IV is played natively in the Zenith arrival hall, so no separate fixture is needed. **Assets:** none added. People, ships and materials are existing ones; the reading stands and the table are small shared shapes built in `js/convergence.js`. No plugin output, purchase or paid service was used.
 
