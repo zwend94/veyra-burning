@@ -59,7 +59,6 @@ LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-deskt
 LIST.push(['node-pod-race','pod-race.mjs'],...['desktop','phone'].map(n=>['pod-race-'+n,'pod-race-browser.cjs',n,'300']));
 LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);
 LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);
-
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 const softwareRelease=args.includes('--software-release');
 const softwareBrowserOnly=args.includes('--software-browser-only');
