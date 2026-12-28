@@ -9,8 +9,8 @@ require('./lib.cjs').run(async p => {
     const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
     window.H = { run, prompt, pl: G.api.place('footings'),
       async use(at, re, max = 90) {
-        await pilot.walk(() => at, () => re.test(prompt()) && flat(P.pos, at) < 4, max);
-        if (!re.test(prompt())) return false; B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
+        const walked=await pilot.walk(() => at, () => re.test(prompt()) && flat(P.pos, at) < 4, max);
+        if (!re.test(prompt()) || flat(P.pos,at)>=4){window.__footingUseFailure={at:[at.x,at.y,at.z],re:String(re),walked,player:P.pos.toArray(),alive:P.alive,zone:G.zone,mode:G.mode,frozen:G.frozen,open:VB.ui.isOpen(),prompt:prompt(),stalls:pilot.T?.stalls?.slice(-4)};return false;} B.key('KeyW', false); B.tap('KeyE'); run(.1); await wait(700); run(.3); return true;
       },
       async click(re) {
         for (let i = 0; i < 12; i++) {
@@ -22,7 +22,7 @@ require('./lib.cjs').run(async p => {
       },
       async talkOut() { for (let i = 0; i < 12 && VB.ui.isOpen(); i++) { B.tap('KeyE'); await wait(250); run(.1); } },
       npc: id => { const n = G.npcs[id]; return { x: n.pos.x, y: n.pos.y, z: n.pos.z }; },
-      async job(id, ask) { if (!(await H.use(H.npc(id), /Talk to/))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
+      async job(id, ask) { const name=G.npcs[id].name;const escaped=name.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&'); if (!(await H.use(H.npc(id), new RegExp('Talk to '+escaped)))) return 'no prompt'; if (!(await H.click(ask))) return 'no offer'; if (!(await H.click(/Take the job/))) return 'not taken'; run(.5); return VB.missions.jobTitle(); },
       // shoot whatever the job put up, closing in when there is no clear shot
       async fight(secs = 90) {
         for (let t = 0; t < secs * 10; t++) {
@@ -87,7 +87,7 @@ require('./lib.cjs').run(async p => {
     const lift = cleared && await H.use(H.pl.spots.pump, /pump head/i);
     const carrying = job()?.text === 'Carry it back to Corm';
     const back = carrying && await H.use(H.npc('corm'), /pump head/i); await H.talkOut(); H.run(2);
-    return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null };
+    return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null, failure:window.__footingUseFailure };
   });
   p.ok(pump.got === 'The pump head' && pump.engaged && pump.won && pump.cleared && pump.lift && pump.carrying && pump.back && !pump.left, `pump job played to the end ${JSON.stringify(pump)}`);
 

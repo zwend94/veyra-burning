@@ -1,4 +1,4 @@
-// Grand Concourse exhibits: intentionally scaled cultural/transport models.
+// Zenith gallery exhibits: intentionally scaled cultural/transport models.
  // Physical plinth is authoritative collision. Models never alter native world
  // collision or progression. Exactly one nearby model uses the shared dressing pool.
 const rows=Object.freeze([
@@ -20,17 +20,31 @@ const rows=Object.freeze([
   ["transit-lift", "Transit lift entrance", 1, -15, 0.271845, 0.0, 1.25, 0],
   ["market-arcade", "Market arcade", 1, -5, 0.233333, 0.0, -0.225, 0],
   ["metro-corner-storefront", "Corner store shell", 1, 5, 0.348606, 0.014, 0.016, 0],
+  ["dominion-assembly-portal-fit", "Surveyed assembly entrance", -1, -66, 0.175, 0.0, 0.0, 0, -24],
+  ["listener-portal-fit", "Surveyed Listener portal", -1, -46, 0.155556, 0.0, 0.0, 0, -24],
+  ["dominion-standard-fit", "Ceremonial standard", -1, -26, 0.215385, 0.0, 0.0, 0, -24],
+  ["zenith-hub-lift-door", "Zenith lift doorway overlay", -1, -6, 0.636364, 0.0, 0.0, 0, -24],
+  ["zenith-hub-observatory-console", "Zenith observation console", 1, -66, 0.482759, 0.0, 0.0, 0, -24],
+  ["zenith-hub-maintenance-console", "Zenith maintenance console", 1, -46, 0.482759, 0.0, 0.0, 0, -24],
+  ["metro-sidewalk-service", "Sidewalk amenity island", 1, -26, 0.640732, -0.205, 0.0775, 0, -24],
+  ["glass-expanse-salvage", "Glass Expanse salvage pile", 1, -6, 0.583333, 0.0, 0.0, 0, -24],
+  ["redscar-wash-gauge", "Redscar wash gauge", -1, -66, 1, 0.0, -0.075, 0, -12],
+  ["irongrave-verifier-desk", "Irongrave verifier desk", -1, -46, 1, 0.0, 0.0, 0, -12],
+  ["kharuun-field-surveyor", "Kharuun field surveyor", -1, -26, 1, 0.0, -0.0325, -0.003, -12],
+  ["elyndra-field-canopy", "Elyndra field canopy", -1, -6, 0.348259, 0.0, 0.0, 0, -12],
+  ["chandra-garden-arcade", "Chandra garden arcade", 1, -66, 0.35, 0.0, -0.225, 0, -12],
+  ["habes-reception-terrace", "Habes reception terrace", 1, -46, 0.35, 0.0, 0.0075, 0, -12],
+  ["elyndra-monitoring-skiff", "Elyndra monitoring skiff", 1, -26, 0.35443, 0.0, -0.4375, -0.45, -12],
 ]);
-export const EXHIBITS=Object.freeze(rows.map(([id,title,side,z,scale,cx,cz,loY])=>{
+export const EXHIBITS=Object.freeze(rows.map(([id,title,side,z,scale,cx,cz,loY,y=60])=>{
   const x=side*38,rot=-side*Math.PI/2;
-  return Object.freeze({id,title,side,x,z,at:[x-cz*Math.sin(rot)*scale-cx*Math.cos(rot)*scale,60.85-loY*scale,z-cz*Math.cos(rot)*scale+cx*Math.sin(rot)*scale],scale,rot});
+  return Object.freeze({id,title,side,x,y,z,at:[x-cz*Math.sin(rot)*scale-cx*Math.cos(rot)*scale,y+.85-loY*scale,z-cz*Math.cos(rot)*scale+cx*Math.sin(rot)*scale],scale,rot});
 }));
 export function nearestExhibit(p){
-  if(Math.abs(p.y-60)>2)return null;
   let nearest=null,best=7;
-  EXHIBITS.forEach((m,i)=>{const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best){best=d;nearest={m,i};}});
+  EXHIBITS.forEach((m,i)=>{if(Math.abs(p.y-m.y)>2)return;const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best){best=d;nearest={m,i};}});
   return nearest;
 }
 export function exhibitGeometry(box,glow){
-  for(const e of EXHIBITS){box(e.x,60.425,e.z,3.6,.85,3.6,0x39354c);glow(e.x,60.32,e.z-e.side*1.81,2.8,.11,.06,0x35d9ef);}
+  for(const e of EXHIBITS){box(e.x,e.y+.425,e.z,3.6,.85,3.6,0x39354c);glow(e.x,e.y+.32,e.z-e.side*1.81,2.8,.11,.06,0x35d9ef);}
 }
