@@ -11,8 +11,14 @@ require('./lib.cjs').run(async p => {
     H.use = (room, label) => I.roomList().find(r => r.id === room).uses.find(u => u.label === label).pos;
     H.stand = pos => { P.body.p.set(pos[0], pos[1] + .1, pos[2]); P.body.v.set(0, 0, 0); P.pos.set(pos[0], pos[1] + 1.1, pos[2]); H.run(.4); };
   });
-  const doors = await p.evaluate(() => S.doorList().map(q => ({ id: q.id, stand: Math.abs(W.groundAt(q.front[0], q.front[1] + .5, q.front[2]) - q.front[1]) < .3, wall: W.solid(q.front[0] - q.out[0] * 1.5, q.front[1] + 1.2, q.front[2] - q.out[1] * 1.5, .2).length > 0 })));
-  p.ok(doors.length === 5 && doors.every(d => d.stand && d.wall), `five doors, each on a wall with ground before it ${JSON.stringify(doors)}`);
+  // The original five surface homes and the later orbital Crown Suite occupy
+  // different zones. Collision queries here use the active city providers.
+  const doors = await p.evaluate(() => {
+    const list=S.doorList(), city=['sump','halden','anchorage','canopy','glass'], zenith=list.find(q=>q.id==='zenith');
+    return { city:list.filter(q=>city.includes(q.id)).map(q => ({ id: q.id, stand: Math.abs(W.groundAt(q.front[0], q.front[1] + .5, q.front[2]) - q.front[1]) < .3, wall: W.solid(q.front[0] - q.out[0] * 1.5, q.front[1] + 1.2, q.front[2] - q.out[1] * 1.5, .2).length > 0 })),
+      ids:list.map(q=>q.id).sort(), zenith:!!zenith&&VB.G.handles.some(h=>h.zone==='space'&&h.pos&&h.pos.distanceTo(new VB.P.pos.constructor(...zenith.front))<.01&&/Crown Suite/.test(h.label)) };
+  });
+  p.ok(doors.ids.join(',')==='anchorage,canopy,glass,halden,sump,zenith' && doors.city.length === 5 && doors.city.every(d => d.stand && d.wall) && doors.zenith, `five city doors with wall and ground, plus separately registered orbital residence ${JSON.stringify(doors)}`);
   const wait = ms => p.waitForTimeout(ms);
   const ask = await p.evaluate(() => { H.at(H.door('halden')); const prompt = H.prompt(); H.key('KeyE'); return { prompt, name: document.querySelector('.panel h2')?.textContent }; });
   p.ok(/for sale/.test(ask.prompt) && /Bakery/.test(ask.name || ''), `the door says what it is and offers the room ${JSON.stringify(ask)}`);
