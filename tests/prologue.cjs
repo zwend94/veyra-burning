@@ -290,7 +290,9 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await shot('malek-duel');
     const duel=await runUntil('duel',['duel'],50);
     assert.equal(duel.stage,'listen',JSON.stringify(duel));
+    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return VB.P.alive&&VB.P.hp<=VB.P.maxHp*.42&&VB.P.weapon===0&&VB.P.focus===0&&!memoryKit(VB.G)&&!VB.ui.isOpen();}),true,'historical defeat, not death/retry, disarms Ivo and loses his borrowed kit');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0);
+    await shot('malek-defeat');
     await shot('relay-clear');
     const handoff = await runUntil('relay', ['listen'], 14);
     assert.equal(handoff.open, true, JSON.stringify(handoff));
@@ -303,10 +305,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await reload(); await click(btn('Continue')); await filmReady();
     assert.equal(await stage(), 'debrief');
     assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'resumed stinger keeps the pointer free');
-    await shot('kharuun-orbital-confrontation');
+    // First battle cut now stages bounded original fleet fittings; wait for the existing cue gate's bounded completion.
+    await p.waitForTimeout(2550);await p.sim(.1);await shot('kharuun-orbital-confrontation');
     await click(btn('Watch the confrontation'));
     await p.sim(2);await shot('kharuun-orbital-crossing');
     await click(btn('Follow the receipt'));
+    await p.sim(3.4);await shot('kharuun-long-patience-escape');
     await click(btn('Watch the relief approach'));
     await filmReady();await shot('kharuun-relief-approach');
     await click(btn('Open the private channel'));

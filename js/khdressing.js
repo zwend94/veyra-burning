@@ -64,7 +64,17 @@ export const FRONTIER_PLACES = Object.freeze([
   p('pump-skid', 582,405, 1, {range:150}),
   p('irongrave-verifier-desk', 590,405, 2, {solid:false,range:130})
 ]);
-export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES]);
+// Native green civic interiors use the already approved original project
+// furniture and observation fixtures through the same near lease manager.
+export const GREEN_PLACES=Object.freeze([
+ p('table-set',1634,521,0,{range:125}),
+ p('table-set',1946,540,1,{range:125}),
+ p('command-console',1644,518,0,{range:110}),
+ p('command-console',1935,540,0,{range:110}),
+ p('deck-lamp',1577,541,0,{range:125}),
+ p('deck-lamp',1876,560,0,{range:125})
+]);
+export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES]);
 
 // In orbit: a waystation off the lanes, and craft waiting beside the two docks.
 const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
