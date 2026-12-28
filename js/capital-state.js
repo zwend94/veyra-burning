@@ -3,6 +3,9 @@
 import { CAPITAL_HULLS, capitalDefinition } from './capital-catalog.js';
 export const CAPITAL_BERTH = 'owned-capital-berth';
 export const CAPITAL_HOME_ZONE = 'space';
+// Authored, cleared private berth anchors; unregistered raw save coordinates
+// are never trusted. The first navigation slice serves Veyra and Kharuun.
+export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit']);
 // Only actual playable implementations may be listed.
 export const CAPITAL_AVAILABLE = Object.freeze(['sentinel']);
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -13,18 +16,24 @@ export function cleanCapitalFleet(value) {
   for (const id of Object.keys(CAPITAL_HULLS)) {
     const src = own(own(value,'owned'),id);
     if (!plain(src) || src.owned !== true) continue;
-    // Phase B: fixed orbital berth. No unsupported remote coordinate or zone
-    // may redirect the ordinary recovery code.
+    // Ownership stays independent of current berth and small-craft identity.
     owned[id] = { owned: true };
   }
   const active = own(value,'active');
   // Bad/missing active IDs must not strand known paid ownership at a berth.
   const fallback = CAPITAL_AVAILABLE.find(id => Object.hasOwn(owned,id)) || null;
-  return { owned, active: CAPITAL_AVAILABLE.includes(active) && Object.hasOwn(owned,active) ? active : fallback };
+  const selected=CAPITAL_AVAILABLE.includes(active)&&Object.hasOwn(owned,active)?active:fallback;
+  const zone=selected&&CAPITAL_ZONES.includes(own(value,'zone'))?own(value,'zone'):CAPITAL_HOME_ZONE;
+  return {owned,active:selected,...(zone!==CAPITAL_HOME_ZONE?{zone}:{})};
 }
 export const capitalFleet = state => cleanCapitalFleet(own(state?.flags,'capitalFleet'));
 export function activeCapital(state) {
   return capitalFleet(state).active;
+}
+export const capitalLocation=state=>capitalFleet(state).zone||CAPITAL_HOME_ZONE;
+export function relocateCapital(state,zone) {
+  if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
+  const next=capitalFleet(state);delete next.zone;if(zone!==CAPITAL_HOME_ZONE)next.zone=zone;state.flags.capitalFleet=next;return true;
 }
 export const capitalYard = facility => facility?.zone === CAPITAL_HOME_ZONE && ['cinder','zenith'].includes(facility?.id);
 

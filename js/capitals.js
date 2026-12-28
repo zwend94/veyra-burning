@@ -249,6 +249,7 @@ function buildDock(S, fy, oz, P, kind) {
     solid(8,13,0,.75,-108,-104,P.c); vis(10.5,.9,-106,4.8,.28,3.8,C.sand);
     glow(0,.045,-92,2,.03,28,accent,1.1);
     spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
     // Shared hangar/fleet interaction is mounted by capital-facility.js.
     // No named cast or duplicate NPC mission IDs are registered here.
   } else if (kind === 'tender' || kind === 'lighter') {

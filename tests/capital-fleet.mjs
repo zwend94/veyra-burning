@@ -11,7 +11,7 @@ globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3}=await import('../js/core.js');
 const {CAPITAL_HULLS,CAPITAL_TIERS}=await import('../js/capital-catalog.js');
-const {CAPITAL_BERTH,capitalOffer,buyCapital,cleanCapitalFleet,activeCapital}=await import('../js/capital-state.js');
+const {CAPITAL_BERTH,capitalOffer,buyCapital,cleanCapitalFleet,activeCapital,capitalLocation}=await import('../js/capital-state.js');
 const {createCapitalFacility}=await import('../js/capital-facility.js');
 const {caps,CAPS}=await import('../js/space.js');
 const {groundAt,solid,zoneRoot}=await import('../js/world.js');
@@ -40,7 +40,7 @@ assert.equal(facility.purchase('sentinel',yard).ok,false);assert.equal(state.cre
 const {cap,pl}=facility.berth;
 assert.equal(pl.npcs.length,0,'bridge interaction does not spawn a conflicting named NPC');
 assert.equal(state.handles[0].pos.distanceTo(pl.spots.briefCapitalHangar),1);
-assert.equal(state.places.length,1);assert.equal(state.handles.length,1);
+assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
 assert.equal(cap.group.parent,zoneRoot('space'));assert.equal(savedPlace(state.places,CAPITAL_BERTH,'space'),pl);
 assert.equal(dockDecision(pl,state).ok,true);assert.equal(dockDecision(pl,{...state,zone:'kharuun-orbit'}).ok,false);
 assert.equal(chartFacility(CAPITAL_BERTH,cap,CAPS[CAPITAL_BERTH]).id,CAPITAL_BERTH);
@@ -67,7 +67,18 @@ assert.equal(state.places.length,0);assert.equal(state.handles.length,0);assert.
 assert.equal(caps[CAPITAL_BERTH],undefined);assert.equal(CAPS[CAPITAL_BERTH],undefined);
 assert.equal(groundAt(p.x,p.y+2,p.z),-Infinity);
 facility.sync('space');assert.equal(state.places.length,1);assert.equal(activeCapital(state),'sentinel');
-facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,1);
+facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+const remoteCaps={};registerOrbit({zone:'kharuun-orbit',capitals:()=>remoteCaps});
+state.api.dockedAt=()=>CAPITAL_BERTH;
+assert.equal(facility.relocate('kharuun-orbit'),true);
+assert.equal(capitalLocation(state),'kharuun-orbit');assert.equal(caps[CAPITAL_BERTH],undefined);
+assert.equal(remoteCaps[CAPITAL_BERTH],facility.berth.cap);assert.equal(facility.chart('kharuun-orbit').id,CAPITAL_BERTH);
+G.zone='kharuun-orbit';state.zone='kharuun-orbit';
+const kp=facility.berth.pl.pads[0];assert.equal(groundAt(kp.x,kp.y+2,kp.z),kp.y);
+const moved=upgrade(JSON.parse(JSON.stringify(stow({...state,places:undefined,handles:undefined,api:undefined,last:CAPITAL_BERTH,lastZone:'kharuun-orbit'}))),VEH);
+assert.equal(capitalLocation(moved),'kharuun-orbit');
+assert.equal(facility.relocate('space'),true);assert.equal(capitalLocation(state),'space');assert.equal(remoteCaps[CAPITAL_BERTH],undefined);
+assert.equal(groundAt(kp.x,kp.y+2,kp.z),-Infinity);
 facility.clear();
 // Mount failure after payment must restore the exact pre-purchase ledger.
 const bad={credits:200000,flags:{keep:true},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};

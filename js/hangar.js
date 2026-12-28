@@ -225,7 +225,7 @@ export function openHangar(tab = 'fleet') {
       for (const id of CAPITAL_AVAILABLE) {
         const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
         $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
-        $('p','',card,d.role);$('small','',card,d.deck+' • fixed Veyra berth');
+        $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
         const b=button(card,offer.owned?'Owned':'Purchase corvette','btn small','buy-capital-'+id,()=>{
           if(b.disabled)return;
