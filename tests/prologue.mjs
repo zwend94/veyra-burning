@@ -291,10 +291,22 @@ loaded.update(.65,1.6); assert.notDeepEqual(pose(performer),firstPose,'real Offe
 loaded.update(.1,1.6,true); const stillPose=pose(performer);
 loaded.update(8,1.6,true); assert.deepEqual(pose(performer),stillPose,'reduced motion freezes loaded cast');
 for(const [w,h] of lens) for(const page of [...bridge,...stinger]) {
+  if(page.shot==='battle-open')assert.equal(await loaded.prepareBattle(),true,'all approved native cinematic fittings actually load');
   loaded.cue(page); loaded.update(.1,w/h,true);
   let draws=0, tris=0;
   loaded.scene.traverseVisible(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
   catalogDraws=Math.max(catalogDraws,draws);catalogTriangles=Math.max(catalogTriangles,tris);
+  if(page.shot.startsWith('battle-')) {
+    assert.ok(loaded.battleFittings>=4,'native detail mounted on both compact capital hulls');
+    if(w===lens[0][0]&&h===lens[0][1])console.log(JSON.stringify({battleShot:page.shot,draws,triangles:tris,nativeFittings:loaded.battleFittings}));
+    const lp=loaded.scene.getObjectByName('long-patience'),dom=loaded.scene.getObjectByName('dominion-capital');
+    assert.ok(lp?.visible&&dom?.visible,'recognizable original capital silhouettes present');
+    if(page.shot==='battle-break') {
+      for(const name of ['harbor-thread','stillwater-escort','quay-relay'])assert.equal(loaded.scene.getObjectByName(name).visible,false);
+      assert.equal(loaded.scene.getObjectByName('escaping-finch').visible,true);
+      assert.ok(lp.position.x>65,'Long Patience is the escaping survivor');
+    }
+  }
   assert.ok(draws<49 && tris<58_000,JSON.stringify({shot:page.shot,draws,tris}));
   const sight = {wide:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],vale:[[-.82,1.62,-2.27]],two:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],late:[[-.82,1.62,-2.27],[1.23,1.58,-2.57]],last:[[-.82,1.62,-2.27]],desk:[[-.26,.95,-.8]],dispatch:[[-.26,.95,-.8]],reports:[[-.615,.945,-.8],[.045,.945,-.8]]};
   if(sight[page.shot]) {
@@ -320,7 +332,7 @@ for(const [w,h] of lens) for(const page of [...bridge,...stinger]) {
 console.log(JSON.stringify({catalogMaxDraws:catalogDraws,catalogMaxTriangles:catalogTriangles}));
 
 loaded.dispose(); assert.equal(loaded.exteriorMounted, false); assert.equal(loaded.interiorMounted,false);
-const late = makeBridgeFilm({ loadExterior: library.get }); late.dispose();
+const late = makeBridgeFilm({ loadExterior: library.get }); const lateBattle=late.prepareBattle();late.dispose();assert.equal(await lateBattle,false,'canceled early battle does not mount late assets');
 assert.equal(await late.ready, false, 'late model acquisition releases its ownership');
 assert.equal(await late.interiorReady,false);
 const missing = makeBridgeFilm({ loadExterior: () => Promise.reject(Error('fixture offline')) });
@@ -590,6 +602,9 @@ set('KeyW',true); until(()=>!!prelude.interaction(),()=>aimFoot(prelude.markers(
 prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);dialog.opts[0].f();dialog.onClose();
 assert.equal(prelude.stage,'duel');
 assert.equal(prologueCheckpoint(disk.read(1)),'duel');
+prelude.retry();const protectedMalek=prelude.markers()[0].entity;
+P.hit(9999,protectedMalek);
+assert.ok(P.alive&&P.hp>=P.maxHp*.34,'only historical Malek damage has the narrative floor');
 prelude.retry();const malek=prelude.markers()[0].entity;assert.equal(malek.name,'Lord Malek');assert.equal(P.weapon,3,'retry redraws the blade for the duel');
 tap('KeyQ');assert.equal(P.weapon,0,'ordinary Swap to the gun');
 malek.hit(9999,P);assert.equal(malek.hull,malek.hullMax,'gun/nonblade cannot end duel');
@@ -606,6 +621,8 @@ assert.equal(P.weapon,0);assert.equal(P.focus,0);assert.equal(memoryKit(G),false
 assert.equal(prelude.markers().length,1);
 prelude.retry();
 assert.equal(prologueCheckpoint(disk.read(1)), 'listen');
+assert.equal(memoryKit(G),false,'Continue after narrative defeat does not restore borrowed equipment');
+assert.equal(P.weapon,0);
 assert.equal(prelude.interaction(), null, 'must walk to the console');
 const consolePos = prelude.markers()[0].pos;
 assert.ok(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).length, 'relay mesh shares physical collision');
