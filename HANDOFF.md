@@ -8,6 +8,8 @@
 
 **Current authoritative snapshot:** [Duet takeover and exact source/check evidence](docs/DUET_TAKEOVER_2026-12-27.md). Main and last verified deployed source `00b9246470ed4a3e31f71f1a9377ba758eee20cc`. Older snapshots below are retained historical evidence, not current status. [Technical assessment](docs/ARCHITECTURAL_ASSESSMENT_2026-12-27.md).
 
+**Roadmap sprint (#154, draft, not merged or deployed):** Concord Rows, Long Drain Road, contacts and five kinds of local work; [design, checks and what is not done](docs/LOCAL_LIFE.md).
+
 ---
 
 # Current release and development handoff
