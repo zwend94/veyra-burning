@@ -26,6 +26,8 @@ concurrency:
 jobs:
   verify:
     name: Integration validation
+    # AUDIT-ONLY BRANCH: do not run any ordinary gameplay jobs on this PR.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'review/zenith-capture-')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -157,5 +159,60 @@ jobs:
         with:
           name: software-rendering-diagnostics
           path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+
+
+  zenith_capture_only:
+    # AUDIT ONLY, NEVER MERGE. Capture source-pinned static-game views;
+    # ordinary gameplay verification stays on #214.
+    name: Zenith exact before-after captures
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'review/zenith-capture-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9f51804cc3da79fc60ea192c32a272345692afe0
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f8255142939eb666d3aa4301ba2b6d048d6b06c9
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Existing pinned software browser
+        working-directory: candidate
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Capture all five decks at both viewport sizes and compare the exact baseline
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p evidence
+          cp candidate/tests/zenith-visual.cjs baseline/tests/
+          git -C candidate rev-parse HEAD HEAD^{tree} > evidence/candidate.txt
+          git -C baseline rev-parse HEAD HEAD^{tree} > evidence/base.txt
+          export NODE_PATH="$GITHUB_WORKSPACE/candidate/node_modules"
+          status=0
+          for size in desktop phone; do
+            (cd candidate && node tests/zenith-visual.cjs "$size") 2>&1 | tee "evidence/after-$size.log" || status=1
+            (cd baseline && VB_ZENITH_BASELINE=1 node tests/zenith-visual.cjs "$size") 2>&1 | tee "evidence/before-$size.log" || status=1
+          done
+          exit "$status"
+      - name: Upload actual screenshots and source pins
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zenith-pinned-before-after-9f51804
+          path: |
+            evidence/
+            candidate/tests/shots/zenith-*.png
+            baseline/tests/shots/zenith-*.png
           if-no-files-found: ignore
           retention-days: 7
