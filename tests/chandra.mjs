@@ -127,6 +127,10 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
 // Native western approach sampled by the same physical collision provider.
  body.p.set(-336,height(-336,255),255);for(const q of [[-336,245],[-319,245],[-310,223],[-310,205],[-309,171],[-320,160],[-330,160]])walk(...q);for(const q of WILD_ROAD.slice(1))walk(...q);
  walk(-445,-265);walk(-445,-248);walk(-440,-231);walk(-421,-190);walk(-415,-166);walk(-432,-174);walk(-415,-166);walk(-410,-158);walk(-410,-142);
+ p.campaign.update(.02,V3(-410,14,-142));
+ const wildGroup=roots[ZONE].children.find(g=>g.name==='placed models');assert.ok(wildGroup);
+ for(let i=0;i<200&&wildGroup.children.length<3;i++)await new Promise(r=>setTimeout(r,15));
+ assert.equal(wildGroup.children.length,3,'three approved native western furnishing leases actually mounted');
  body.p.set(-410,height(-410,-145),-145);for(const q of WILD_SPURS[0].slice(1)){walk(...q);}walk(...WILD_SITES.lodge);
  p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:

@@ -2,7 +2,7 @@ import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth} from './core.js';
 import {height,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
-const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x61506f, road:0x5b526b, glass:0x527a80, rim:0xf0deca};
+const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
 export function buildChandraScene(){
   const group=new THREE.Group(), K=new Kit(), boxes=[], privateMats=[];
@@ -14,7 +14,7 @@ export function buildChandraScene(){
   const n=136, size=1500, geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, col=new Float32Array(pos.count*3), colour=new THREE.Color(),r=rng(2205);
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=height(x,z);pos.setY(i,h);
-    colour.set(roadDist(x,z)<12?0x776a83:h<-.8?0x656080:x< -350&&z<130?0x564760:0x796786).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
+    colour.set(roadDist(x,z)<12?0x776a83:h<-.8?0x656080:x< -350&&z<130?0x54475f:0x796d85).lerp(new THREE.Color(0xa99ab5),Math.max(0,Math.min(.36,Math.hypot(x,z)/1300+r()*.12))).toArray(col,i*3);}
   geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(col,3));const tm=violetTerrainMaterial();privateMats.push(tm);group.add(new THREE.Mesh(geo,tm));
   // The district is a walk-through civic campus. Every frontage has an open doorway.
   // The campus apron and road bed formerly differed by 5 mm, making their overlapping flat surfaces unstable at distance. Keep visual separation below a footstep.
@@ -223,13 +223,16 @@ export function buildChandraScene(){
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   wildArchitecture(K,boxes,r);
   group.add(K.build({compact:true,cast:false,receive:true}));
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xc3aabc),hi=new THREE.Color(0x493369);
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xbca9b8),hi=new THREE.Color(0x403159);
   for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
   sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);
+  const uplandHemi=new THREE.Color(0xaea1d2),uplandGround=new THREE.Color(0x534761),uplandFog=new THREE.Color(0x887aaf);
   function update(cam){if(cam)sky.position.copy(cam);}
   function light(env,lights,scene){
-    lights.dir.set(.56,.81,-.2).normalize();lights.sun.color.set(0xffe7c8);lights.sun.intensity=2.1;lights.hemi.color.set(0xd1b6ee);lights.hemi.groundColor.set(0x654e78);lights.hemi.intensity=.91;
-    scene.fog.color.set(0xb29bc3);scene.fog.density=.00105;scene.environmentIntensity=.35;return 1;
+    lights.dir.set(.56,.81,-.2).normalize();const wild=smooth(340,440,-sky.position.x)*(1-smooth(95,150,sky.position.z));
+    lights.sun.color.set(0xffeed7);lights.sun.intensity=2.22-.28*wild;
+    lights.hemi.color.set(0xd9d2e9).lerp(uplandHemi,wild);lights.hemi.groundColor.set(0x746f72).lerp(uplandGround,wild);lights.hemi.intensity=.90+.06*wild;
+    scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
   }
   function dispose(){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();}
   return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};

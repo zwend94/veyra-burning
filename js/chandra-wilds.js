@@ -4,22 +4,41 @@ import {height,roadDist} from './chandra-data.js';
 // Dark mineral vocabulary for western Chandra: purple slate terraces, ribbed
 // practice halls, pale weathered stone sleeves and shadow-ink spires. All
 // authored geometries join the existing Kit. No material/test budget expansion.
-const C={basalt:0x3c354f,slate:0x655674,ash:0x8b779a,stone:0xaea4bd,pale:0xc7bccf,metal:0x9b7f71,leaf:0x49425f,old:0x766788,lamp:0xc2c7b7};
+const C={basalt:0x333744,slate:0x565065,ash:0x7b758d,stone:0xab9bb6,pale:0xd5c5d0,metal:0x9b7f71,leaf:0x302b45,old:0x6b5c7b,lamp:0xd4c8ac};
 const flat={flat:true},glow={flat:true,glow:1.4};
 export function wildArchitecture(K,boxes,random){
  const slab=(x,y,z,w,h,d,c,collide=true)=>{K.box(x,y+h/2,z,w,h,d,c,flat);if(collide)boxes.push({x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2});};
  const post=(x,z,h,w,c)=>{const y=height(x,z);slab(x,y,z,w,h,w,c);K.cyl(x,y+h+.17,z,w*.35,w*.71,.34,C.stone,{seg:6,...flat});};
  // A distant layered skyline, visible from the approach. The slope is part
  // of the sampled terrain (not scenery blocks); trees avoid roads and spaces.
- for(let i=0;i<65;i++){
-  const x=-360-random()*174,z=125-random()*465;
-  if(Math.hypot(x,z)>588||roadDist(x,z)<13||Object.values(S).some(([a,b])=>Math.hypot(x-a,z-b)<18))continue;
-  const y=height(x,z),h=4.5+random()*9,r=.8+random()*1.5;
-  boxes.push({x0:x-.28,x1:x+.28,y0:y,y1:y+h,z0:z-.28,z1:z+.28});
-  K.cyl(x,y+h*.46,z,.13,.26,h*.92,C.basalt,{seg:5,...flat});
-  K.cyl(x+r*.4,y+h*.72,z,.15,r*1.55,h*.58,i%3===0?C.old:C.leaf,{seg:5,...flat});
-  K.cyl(x-r*.28,y+h*.94,z,.08,r,.38*h,C.slate,{seg:5,...flat});
-  K.cyl(x+2,y+.2,z,.26,.45,.4,C.ash,{seg:5,...flat});
+ // Layered foliage is a low-triangle irregular radial canopy, not a
+ // pyramid/cone placed on every trunk. Clustered groves leave the real roads
+ // and all named interaction approaches clear.
+ const canopy=(()=>{
+  const verts=[],N=6,ring=(level,i)=>{const a=i*Math.PI*2/N+(level===1?.22:0),r=[.62,1,.47][level]*(i%2?.86:1.12),y=[.10,.35,.77][level]+Math.sin(a*3)*.045;return [Math.cos(a)*r,y,Math.sin(a)*r];};
+  for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i+1),d=ring(j+1,i);verts.push(...a,...c,...b,...a,...d,...c);}
+  for(let i=0;i<N;i++)verts.push(...ring(2,i),0,1,0,...ring(2,i+1));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
+ })();
+ for(const [gx,gz,count] of [[-490,63,17],[-495,-45,18],[-509,-156,18],[-379,-83,15],[-369,-231,15],[-470,-293,20],[-385,49,12]]){
+  for(let i=0;i<count;i++){
+   const a=i*2.39996,dist=5+random()*37,x=gx+Math.cos(a)*dist,z=gz+Math.sin(a)*dist;
+   if(Math.hypot(x,z)>588||roadDist(x,z)<12.8||Object.values(S).some(([a,b])=>Math.hypot(x-a,z-b)<18))continue;
+   const y=height(x,z),h=5.1+random()*9.9,r=1.6+random()*2.5;
+   boxes.push({x0:x-.26,x1:x+.26,y0:y,y1:y+h,z0:z-.26,z1:z+.26});
+   K.cyl(x,y+h*.54,z,.11,.24,h*1.03,C.basalt,{seg:4,...flat});
+   K.add(canopy,[C.leaf,C.old,0x433656,0x4e475d][i%4],x,y+h*.42,z,r,h*.67,r,{ry:a,flat:true});
+  }
+ }
+ canopy.dispose();
+ // A discontinuous set of mineral outcrops follows the native ridge. All
+ // larger bases have matching colliders and remain clear of the marked trail.
+ for(const [cx,cz] of [[-510,-79],[-397,-278],[-505,-230],[-392,-44]])for(let i=0;i<4;i++){
+  const x=cx+(random()-.5)*25,z=cz+(random()-.5)*35,h=4+random()*8,w=2+random()*5,y=height(x,z);
+  if(Math.hypot(x,z)>585||roadDist(x,z)<14||Object.values(S).some(([a,b])=>Math.hypot(x-a,z-b)<20))continue;
+  K.taper(x,y+h/2,z,w,h,w*.66,.36,.68,i%2?C.basalt:C.slate,{ry:i*.68,flat:true});
+  K.taper(x+w*.38,y+h*.32,z-.4,w*.7,h*.62,w*.5,.19,.61,C.ash,{ry:-i*.9,flat:true});
+  boxes.push({x0:x-w*.32,x1:x+w*.42,y0:y,y1:y+h*.86,z0:z-w*.30,z1:z+w*.30});
  }
  // Stepped, open field station along the ordinary road. Books and instruments
  // flank a broad walk-through route; roof ribs are not artificial blockers.
@@ -35,10 +54,28 @@ export function wildArchitecture(K,boxes,random){
   for(let i=0;i<3;i++)K.box(a+s*8,base+2.4,b+6+i*1.8,.1,2.8,1.3,C.lamp,glow);
  }
  for(const s of [-1,1])slab(a+s*5,base,b-10,3,1.1,1.2,C.metal);
+ for(const dz of [-8,8])K.tor(a,base+4.5,b+dz,8.8,.22,C.stone,{arc:Math.PI,seg:16,rs:4,flat:true});
+ for(const side of [-1,1]){
+  for(const dz of [-7,-1,5]){
+   // Display instruments and material samples on already solid work surfaces.
+   K.box(a+side*7,base+1.27,b+dz,.9,.33,.63,C.pale,flat);
+   K.box(a+side*7,base+1.53,b+dz-.18,.85,.34,.12,C.slate,flat);
+   K.box(a+side*7,base+1.56,b+dz-.23,.66,.18,.06,C.lamp,glow);
+  }
+  for(const dz of [-8,4])K.box(a+side*10.7,base+2.8,b+dz,.12,2.2,3.1,C.ash,flat);
+  for(const dz of [-6,4])K.box(a+side*9.35,base+4.2,b+dz,.12,.2,3.1,C.lamp,glow);
+ }
+ for(const dz of [-9,0,9])K.box(a,base+.165,b+dz,8,.028,.11,C.metal,flat);
  // Refuge commerce, open stalls and a recorder's open stone table.
  const [mx,mz]=S.market,ym=height(mx,mz);
  for(const s of [-1,1]){post(mx+s*5,mz-4,4,1,C.basalt);post(mx+s*5,mz+5,4,1,C.basalt);}
  slab(mx,ym+4,mz,12,.3,11,C.slate);slab(mx,ym,mz-4,7,1,1.2,C.metal);
+ for(const side of [-1,1]){
+  K.box(mx+side*2.2,ym+1.15,mz-4,2,.25,.80,C.ash,flat);
+  for(let j=0;j<3;j++)K.box(mx+side*2.2,ym+1.42+j*.22,mz-4,.74,.16,.70,j%2?C.pale:C.old,flat);
+  K.box(mx+side*5.35,ym+2.5,mz,.13,2.7,6,C.old,flat);
+ }
+ K.box(mx,ym+3.85,mz+5.42,7.2,.30,.18,C.lamp,glow);
  const [hx,hz]=S.lodge,hy=height(hx,hz);
  slab(hx,hy+.07,hz-3,10,.11,12,C.ash,false);
  slab(hx,hy,hz-9,10,4,1,C.basalt);for(const s of [-1,1]){slab(hx+s*4.5,hy,hz-3,1,4,12,C.slate);slab(hx+s*3.3,hy,hz+3,3.4,4,1,C.old);}
@@ -65,16 +102,33 @@ export function wildArchitecture(K,boxes,random){
  // Open front/rear central line is kept clear and route-collision tested.
  for(const s of [-1,1]){slab(cx+s*8,y,cz-13,3,2.2,1.0,C.basalt);K.box(cx+s*8,y+2.4,cz-13,3,.35,1.1,C.pale,flat);}
  K.tor(cx,y+.17,cz+2,3.7,.08,C.metal,{rx:Math.PI/2,seg:20,...flat});
+ for(const dz of [-8,10])K.tor(cx,y+6,cz+dz,7.7,.28,C.pale,{arc:Math.PI,seg:16,rs:4,flat:true});
+ for(const side of [-1,1])for(const dz of [-9,3,10]){
+  const x=cx+side*9.85,z=cz+dz;K.taper(x,y+2.9,z,1.7,5.8,2.6,.55,.76,C.basalt,flat);
+  for(let j=0;j<3;j++)K.box(x-side*.86,y+2.0+j*.54,z,.08,.24,1.65,C.pale,flat);
+  K.box(x-side*.96,y+4.8,z,.07,.23,2.3,C.lamp,glow);
+ }
+ // Age-worn relief slabs decorate the existing clear nave perimeter,
+ // covering no central walk line or living character's spot.
+ for(const side of [-1,1]){
+  K.box(cx+side*7.0,y+2.45,cz-12,1.45,3.2,.18,C.ash,flat);
+  for(let j=0;j<3;j++)K.box(cx+side*7.0,y+2.22+j*.53,cz-11.87,1.0,.13,.08,C.pale,flat);
+  K.box(cx+side*5.9,y+.65,cz+5,1.65,.14,5.5,C.pale,flat);
+ }
  // Two discoverable stones remain unmarked, at ends of narrow side trails.
  for(const site of ['cache','rubbing']){const [x,z]=S[site],sy=height(x,z);slab(x,sy,z-2.9,4,1.5,1.3,C.old);K.box(x,sy+1.6,z-2.9,3.5,.16,1.5,C.pale,flat);for(const s of [-1,1])post(x+s*3,z-2,2.6,1,C.basalt);}
 }
 export function violetTerrainMaterial(){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});
  m.onBeforeCompile=s=>{
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLand=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;').replace('#include <color_fragment>',`#include <color_fragment>
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;varying vec3 vSlope;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLand=position;vSlope=objectNormal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLand;varying vec3 vSlope;').replace('#include <color_fragment>',`#include <color_fragment>
   float grain=sin(vLand.x*.67+sin(vLand.z*.38))*sin(vLand.z*.61);
   float band=sin(vLand.y*2.7+vLand.x*.025+sin(vLand.z*.018)*2.5);
-  diffuseColor.rgb*=.94+.08*grain+.06*band;`);
- };m.customProgramCacheKey=()=> 'chandra-land-vein-v1';return m;
+  float western=smoothstep(345.,425.,-vLand.x)*(1.-smoothstep(84.,145.,vLand.z));
+  float slope=1.-clamp(normalize(vSlope).y,0.,1.);
+  float veining=sin(vLand.y*.93+sin(vLand.x*.047)*2.+sin(vLand.z*.033)*1.7);
+  diffuseColor.rgb*=.91+.12*grain+.06*band;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.08,.125)*(.72+.28*veining),western*smoothstep(.25,.67,slope)*.6);`);
+ };m.customProgramCacheKey=()=> 'chandra-land-vein-v2';return m;
 }
