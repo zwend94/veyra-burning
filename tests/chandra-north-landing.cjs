@@ -8,27 +8,44 @@ require('./lib.cjs').run(async p=>{
  // The legacy keyboard-driven pilot's touch camera assist failed to
  // approach a ship from this landscape recovery. Use actual CDP touchscreen
  // joystick events and camera-local direction; no position injection.
- const touchWalk=async(goal,boarding=false)=>{
+ const touchWalk=async(goal,boarding=false,threshold=1.4)=>{
   const session=await p.context().newCDPSession(p),b=await p.locator('#tl-stick').boundingBox(),
     x=b.x+b.width*.45,y=b.y+b.height*.56;
   let ok=false;
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
   try{
    for(let i=0;i<180;i++){
-    const q=await p.evaluate(([goal,boarding])=>{
+    const q=await p.evaluate(([goal,boarding,threshold])=>{
       const {G,P}=VB,v=G.vehicles.find(v=>v.owned&&v.zone==='chandra'),
         target=boarding?[v.pos.x,v.pos.z]:goal,dx=target[0]-P.pos.x,dz=target[1]-P.pos.z,d=Math.hypot(dx,dz),a=P.camYaw;
-      const done=boarding?B.prompt().includes('Board'):d<1.4;
+      const done=boarding?B.prompt().includes('Board'):d<threshold;
       return {done,d,x:(Math.cos(a)*dx-Math.sin(a)*dz)/Math.max(d,1e-5),y:(Math.sin(a)*dx+Math.cos(a)*dz)/Math.max(d,1e-5),pos:P.pos.toArray(),prompt:B.prompt()};
-     },[goal,boarding]);
+     },[goal,boarding,threshold]);
     if(q.done){ok=true;break;}
-    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+q.x*40,y:y+q.y*40}]});await p.sim(.3);
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+q.x*40,y:y+q.y*40}]});await p.sim(q.d<1.8?.12:.3);
     if(i%30===0)console.log('TOUCH WALK',JSON.stringify(q));
    }
   }finally{await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await session.detach();}
   await p.sim(.1);return ok;
  };
- const board=phone?await touchWalk(null,true):await p.evaluate(async()=>{
+ // The old recovery's physical hangar kiosk blocks the straight line to
+ // Votive's ship. Route around actual solids rather than walking into it.
+ const viaTouch=async goal=>{
+  const route=await p.evaluate(async goal=>{
+   const {height}=await import('/js/chandra-data.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
+   const start=[VB.P.pos.x,VB.P.pos.z],center=[(start[0]+goal[0])/2,(start[1]+goal[1])/2];
+   const clear=(x,z)=>solid(x,height(x,z)+1.1,z,.48,.7).length===0;
+   return boundedGroundPath(start,goal,{clear,center,step:1.5,extent:65});
+  },goal);
+  if(!route)return false;
+  for(const q of route.slice(1))if(!await touchWalk(q,false,.7))return false;
+  return true;
+ };
+ const mobileBoard=async()=>{
+  const q=await p.evaluate(()=>{const v=VB.G.vehicles.find(x=>x.owned&&x.zone==='chandra');return [v.pos.x,v.pos.z-(v.D.r*.6+2.0)];});
+  if(!await viaTouch(q))return false;return touchWalk(null,true);
+ };
+ const board=phone?await mobileBoard():await p.evaluate(async()=>{
   const {G,P}=VB,v=G.vehicles.find(v=>v.owned&&v.zone==='chandra'),pilot=await PILOT;
   if(!v)return false;return pilot.walk(()=>v.pos,()=>B.prompt().includes('Board'),50);
  });p.ok(board,'ordinary approach to existing Votive ship');assert.ok(board);
@@ -73,7 +90,7 @@ require('./lib.cjs').run(async p=>{
  let walked;
  if(phone){
   const points=await p.evaluate(()=>import('/js/chandra-northern-data.js').then(n=>[...n.NORTHERN_SPURS[0]].reverse().slice(1)));
-  let ok=true;for(const q of points)if(!await touchWalk(q)){ok=false;break;}
+  let ok=true;for(const q of points)if(!await viaTouch(q)){ok=false;break;}
   walked=await p.evaluate(ok=>({ok,prompt:B.prompt(),last:VB.G.last}),ok);
  }else walked=await p.evaluate(async()=>{
   const n=await import('/js/chandra-northern-data.js'),{height}=await import('/js/chandra-data.js'),pilot=await PILOT,V=VB.P.pos.constructor;
