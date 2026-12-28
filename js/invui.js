@@ -70,7 +70,7 @@ export function atShip() {
 
 export function inventory(body, redraw, view, { effect }) {
   style();
-  const capital=C.capitalLocker(), filters=capital?{...FILTERS,capital:'Corvette locker'}:FILTERS;
+  const capital=C.capitalLocker(), filters=capital?{...FILTERS,capital:capital.tier==='frigate'?'Frigate locker':'Corvette locker'}:FILTERS;
   if(view.filter==='capital'&&!capital)view.filter='all';
   const s = R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
   const done = (msg, good = true) => { view.msg = msg; view.bad = !good; view.armed = null; audio.sfx(good ? 'pickup' : 'deny'); redraw(); };
@@ -148,7 +148,7 @@ function locker(body, { make, acts, search, moved, view }, capital=null) {
   const type=capital?'capital':'locker', prefix=capital?'cl':'lk';
   const access=()=>capital?C.capitalLocker()?.id===capital.id:atShip();
   const here=access(),box=capital?capital.box:C.locker(),used=box.gear.length+box.bag.length;
-  if (capital) $('p','note',body,'Private corvette storage. Items stay with this hull; trade goods remain in the small ship hold.');
+  if (capital) $('p','note',body,`Private ${capital.tier} storage. Items stay with this hull; trade goods remain in the small ship hold.`);
   else if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
   const side = (title, entries, to, from, verb, pre) => {
     $('h3', '', body, title);
@@ -157,7 +157,7 @@ function locker(body, { make, acts, search, moved, view }, capital=null) {
     for (const r of entries) {
       const card = make(grid, r), a = acts(card), ref = r.it ? { gear: r.it.uid } : { item: r.d.id };
       $('small', '', card, `${cap(R.RARITY[r.rarity])} ${(R.KINDS[r.d?.kind] || 'Gear').toLowerCase()}`);
-      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(access() ? C.transfer(from, to, ref, n) : { ok: false, why: capital?'Board this corvette to move its items':'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
+      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(access() ? C.transfer(from, to, ref, n) : { ok: false, why: capital?`Board this ${capital.tier} to move its items`:'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
       go(1, r.n > 1 ? `${verb} one` : verb, `${pre}-${r.key}`); if (r.n > 1) go(r.n, `${verb} all`, `${pre}all-${r.key}`);
     }
   };
