@@ -1,4 +1,4 @@
-// Registered Cinder start checkpoint, then actual player movement/dialogue,
+// Registered Long Patience start checkpoint, then actual ship approach, player movement/dialogue,
 // model streaming and boarding. Desktop and touch-sized ordinary controls.
 const path=require('node:path'),phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
 require('./lib.cjs').run(async p=>{
@@ -15,8 +15,18 @@ require('./lib.cjs').run(async p=>{
   const next=p.locator('.talk .next');if(await next.isVisible())await click(next);
   return click(p.locator('.talk .opts button').filter({hasText:text}));
  };
- await p.evaluate(async()=>{VB.G.story=99;VB.G.flags.orbit=1;VB.G.flags.flown=1;VB.missions.start();VB.spawnAt('cinder','space');window.Crew=await import('/js/cinder-crew.js');window.World=await import('/js/world.js');});
+ await p.evaluate(async()=>{VB.G.story=99;VB.G.flags.orbit=1;VB.G.flags.flown=1;VB.missions.start();VB.spawnAt('patience','space');window.Crew=await import('/js/cinder-crew.js');window.World=await import('/js/world.js');});
  await run(.5);
+ const departurePad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
+ p.ok(await walk(departurePad,'Board'),'ordinary ship approach at registered starting station');await acts();await run(5);
+ p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'ordinary start ship departure');
+ if(phone)await p.tap('[data-act="map"]');else await p.keyboard.press('KeyM');await run(.2);await wait(250);
+ const cinder=p.locator('.places li').filter({hasText:'Cinder Dock'}).getByRole('button',{name:/skip drive/i});
+ await (phone?cinder.tap():cinder.click());
+ await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});await run(.35);
+ p.ok(await p.evaluate(()=>VB.G.mode==='fly'&&!VB.G.skip&&/Dock at Cinder Dock/.test(B.prompt())),'normal chart arrival at Cinder docking approach');
+ await acts();await run(7);
+ p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='cinder'),'actual docking at Cinder Dock through normal controls');
  const before=await p.evaluate(()=>({credits:VB.G.credits,ship:VB.G.vehicles.find(v=>v.owned)?.type,flags:JSON.stringify(VB.G.flags)}));
  if(phone){
   const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());

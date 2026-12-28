@@ -16,7 +16,7 @@ import { scare, personOnRay, eachPerson } from './crowd.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { BLADE_SLOT, updateMelee, stowBlade, swinging, meleeYaw, swingPose } from './melee.js';
-import { bladeAvailable } from './prologue-state.js';
+import { bladeAvailable, memoryKit } from './prologue-state.js';
 import { tickPowers, updatePowers, tryLeap, soak, hushFootPace, hushFallFloor } from './powers.js';
 import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, ITEMS } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
@@ -319,7 +319,7 @@ function foot(dt) {
   rig.position.copy(B.p); rig.rotation.y = P.yaw; const j = rig.userData.j; if (j?.gun) j.gun.visible = !bladed && P.aim > .15; animatePerson(rig, { speed: v, air: !B.ground, aim: bladed ? 0 : P.aim, pitch: P.camPitch, blade: bladed ? 1 : 0, swing: swingPose(), block: P.block, cast: P.castT > 0 ? 1 : 0 }, dt);
   P.since > 5 && (P.hp = Math.min(P.maxHp, P.hp + stat('hpRegen', 14) * dt));
   P.cd -= dt; P.energy = Math.max(0, P.energy - dt * stat('heatCool', .42)); if (P.hot && P.energy < .3) P.hot = false; if (P.charges < stat('pulseCharges', 3)) { P.chargeT += dt; if (P.chargeT > stat('pulseRecharge', 14)) { P.charges++; P.chargeT = 0; } }
-  { let w = P.weapon; const n = bladeAvailable(G) ? WEAPONS.length : BLADE_SLOT; if (hit('missile')) w = (w + 1) % n; for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) { if (i < n) w = i; else ui.toast('You have nothing in that slot yet', 'info'); } if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
+  { let w = P.weapon; const n = bladeAvailable(G) ? WEAPONS.length : BLADE_SLOT; if (hit('missile')) w = memoryKit(G) ? (w === BLADE_SLOT ? 0 : BLADE_SLOT) : (w + 1) % n; /* the opening swaps blade and gun only */ for (let i = 0; i < WEAPONS.length; i++) if (hit('w' + (i + 1))) { if (i < n) w = i; else ui.toast('You have nothing in that slot yet', 'info'); } if (w !== P.weapon) { P.weapon = w; P.cd = Math.max(P.cd, .25); audio.sfx('empty', { vol: .35, pitch: 1.6 }); ui.toast(WEAPONS[w].name, 'info'); } }
   const shot = P.weapon !== BLADE_SLOT && down('fire'); if (shot) P.shootT = .9;
   if (shot && P.cd <= 0 && P.aim > .4) {
     if (P.hot) { P.cd = .25; audio.sfx('empty'); } else {
