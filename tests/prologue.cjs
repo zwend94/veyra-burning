@@ -290,6 +290,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await shot('malek-duel');
     const duel=await runUntil('duel',['duel'],50);
     assert.equal(duel.stage,'listen',JSON.stringify(duel));
+    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return VB.P.alive&&VB.P.hp<=VB.P.maxHp*.42&&VB.P.weapon===0&&VB.P.focus===0&&!memoryKit(VB.G)&&!VB.ui.isOpen();}),true,'historical defeat, not death/retry, disarms Ivo and loses his borrowed kit');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0);
     await shot('relay-clear');
     const handoff = await runUntil('relay', ['listen'], 14);

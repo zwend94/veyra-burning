@@ -70,7 +70,7 @@ disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 for (const stage of STAGES) {
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
-  const expected=['walk','survey','defend','confront','duel','listen'].includes(stage);
+  const expected=['walk','survey','defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
   assert.equal(memoryKit({...state,mode:'fly'}),false);
   assert.equal(memoryKit({...state,zone:'city'}),false);
@@ -600,7 +600,9 @@ until(()=>prelude.stage==='listen',()=>{
   set('ControlLeft',Math.floor(turns++/24)%2===0);
 },50);
 set('KeyW',false);set('ControlLeft',false);
-assert.equal(malek.removed,true,'Malek disengages alive rather than being killed');assert.equal(malek.hull,malek.hullMax*.5);
+assert.equal(malek.removed,true,'Malek wins and withdraws alive');assert.ok(malek.hull>=malek.hullMax*.78,'historical Malek cannot be defeated');
+assert.ok(P.alive&&P.hp<=P.maxHp*.42,'authored defeat wounds but never kills Ivo; no recovery screen');
+assert.equal(P.weapon,0);assert.equal(P.focus,0);assert.equal(memoryKit(G),false,'disarmed, temporary kit lost after the duel');
 assert.equal(prelude.markers().length,1);
 prelude.retry();
 assert.equal(prologueCheckpoint(disk.read(1)), 'listen');
