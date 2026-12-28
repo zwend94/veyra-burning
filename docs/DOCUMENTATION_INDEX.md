@@ -122,3 +122,6 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - Outstanding contradictions are now explicit, not silently resolved: main vs Vercel deployed SHA, positive owner main play vs failed software-rendered exact candidate live tests, local planetary slice vs full regional parity, draft source PR vs actual integrated/deployed state, pending Sentry Production evidence and unavailable physical-device acceptance. Review-only candidates never merge. Provisional names and protected Hush lore remain governed by canon.
 - Documentation-only validation: internal relative paths and Markdown heading anchors checked recursively, before/after document counts and sizes measured, diff whitespace checked, original roadmap milestones and all historic snapshot content retained. No new gameplay, visual, CI or deployment test claim.
 - [docs/PLAYER_INTELLIGENCE.md](PLAYER_INTELLIGENCE.md)
+
+
+- [Usage-aware worker checkpoint protocol](USAGE_CHECKPOINT_PROTOCOL.md) — permanent usage thresholds, 15-minute fallback, and recoverable handoffs.
