@@ -62,6 +62,8 @@ export function elyndraWater(){
  {vec3 v=normalize(cameraPosition-elW);vec2 p=elW.xz*.13;float wave=sin(p.x*.74+p.y*.40+elTime*.55)+.45*sin(p.y*.98-p.x*.18-elTime*.76);
  float fleck=elNoise(p*.9+vec2(elTime*.07,-elTime*.035));float streak=smoothstep(.78,.98,wave*.35+.5)*smoothstep(.4,.7,fleck);
  float near=1.-smoothstep(120.,900.,length(cameraPosition-elW));float fr=pow(1.-abs(v.y),3.);
- diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.32*fleck),vec3(.27,.55,.62),fr*.55)+near*.085*streak;}`);};
- m.customProgramCacheKey=()=>'elyndra-water-v1';return m;
+ float reef=(1.-smoothstep(75.,170.,length(elW.xz-vec2(340.,120.))))*smoothstep(.1,.8,fleck);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.32*fleck),vec3(.27,.55,.62),fr*.55)+near*.085*streak;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.48,.43),reef*.20*(1.-fr));}`);};
+ m.customProgramCacheKey=()=>'elyndra-water-v2';return m;
 }
