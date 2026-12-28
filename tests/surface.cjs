@@ -53,16 +53,17 @@ run(async p=>{
   p.ok(await p.evaluate(()=>VB.G.mode==='drive'),'boarded through game input');
   const answer=await p.go(async ([points,touch])=>{
     let leg=1,n=0;
+    const {surfaceDriveInput}=await import('/tests/surface-driver.js');
     const stick=touch?document.querySelector('#tl-stick'):null,box=touch?stick.getBoundingClientRect():null;
     const send=(type,s,t)=>{const q=new Touch({identifier:10,target:stick,clientX:box.x+box.width/2+s*46,clientY:box.y+box.height/2-t*46});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[q],changedTouches:[q]}));};
     if(touch)send('touchstart',0,0);
     while(VB.G.mode==='drive'&&leg<points.length&&n++<24000){
       const v=VB.G.veh,target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,d=Math.hypot(dx,dz);
       if(d<3){leg++;continue;}
-      const f=new VB.P.pos.constructor(0,0,-1).applyQuaternion(v.q),err=Math.atan2(f.x*dz/d-f.z*dx/d,(f.x*dx+f.z*dz)/d),steer=Math.max(-1,Math.min(1,err*1.5));
-      const wanted=d<14||Math.abs(err)>.1?6:15;
-      if(touch)send('touchmove',steer,wanted/18);
-      else {B.key('KeyD',err>.12);B.key('KeyA',err<-.12);B.key('KeyW',v.vel.length()<wanted+.2);}
+      const f=new VB.P.pos.constructor(0,0,-1).applyQuaternion(v.q),err=Math.atan2(f.x*dz/d-f.z*dx/d,(f.x*dx+f.z*dz)/d);
+      const {steer,throttle}=surfaceDriveInput({err,dist:d,tick:n,speed:v.vel.length(),touch});
+      if(touch)send('touchmove',steer,throttle);
+      else {B.key('KeyD',steer>0);B.key('KeyA',steer<0);B.key('KeyW',throttle>0);}
       VB.step(.05);
       if(n%40===0)await new Promise(r=>setTimeout(r));
     }

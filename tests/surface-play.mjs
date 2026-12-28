@@ -85,6 +85,27 @@ for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,x=c.axis==='x'?mid:
   assert.ok(!G.places.find(p=>p.id==='court').boxes.some(b=>b.y1>180.4&&b.y0<181&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1),'Court opening is clear at '+x+','+z);}
 N.updateSurfaceRoads(V3(-1120,30,-1120),0);
 const near=N.surfaceRoadStats();assert.ok(near.visible>0&&near.visible<near.batches);
+// Apply the same legal binary keyboard/proportional touch commands that the
+// ordinary browser driver uses. Every named route and special connector
+// must traverse actual mounted geometry without teleport or extra time.
+{
+ const {surfaceDriveInput}=await import('./surface-driver.js'),U=await imp('urban-neighborhood.js'),J=await imp('compact-glassway.js');
+ const R=U.URBAN,Y=U.urbanY(R.cz),park=J.GLASSWAY_PARKING;
+ const routes=N.NETWORK_ROUTES.filter(r=>!r.pedestrian).map(r=>({id:r.from+'-'+r.to,points:r.points}));
+ routes.push({id:'urban-exchange',points:[[R.cx,U.urbanY(R.cz-50),R.cz-50],[R.cx,Y,R.cz],[R.cx-14,Y,R.cz],[R.cx-17,Y,R.cz]]},{id:'urban-glassway',points:[[-1130,30+15*15/137,-1252],[park[0],park[1],-1252],park]},{id:'halden-collegium',points:[...MP.METRO_ROADS.find(r=>r.to==='halden').points.slice().reverse(),[-1320,180,-985],[-1320,194,-1125],[-1320,194,-1380],...N.NETWORK_ROUTES.find(r=>r.from==='concord'&&r.to==='collegium').points.slice(1)]});
+ for(const {id,points} of routes)for(const touch of [false,true]){
+   const [a,b]=points,yaw=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])),v=makeGround('apron-runabout','city',V3(a[0],a[1]+.74,a[2]),yaw);v.parked=false;
+   let leg=1,n=0;
+   while(leg<points.length&&n++<24000){const target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,dist=Math.hypot(dx,dz);if(dist<3){leg++;continue;}
+     const f=V3(0,0,-1).applyQuaternion(v.q),err=Math.atan2(f.x*dz/dist-f.z*dx/dist,(f.x*dx+f.z*dz)/dist);
+     driveGround(v,.05,surfaceDriveInput({err,dist,tick:n,speed:v.vel.length(),touch}));
+   }
+   assert.equal(leg,points.length,'actual mounted route with '+(touch?'touch':'keyboard')+' commands '+id+': '+v.pos.toArray());
+   v.group.removeFromParent();v.dispose?.();G.vehicles=G.vehicles.filter(q=>q!==v);
+ }
+ console.log('All 16 named keyboard/touch-command traversals use original 24000-step limit and actual collision');
+}
+
 // The shop fixture must reach the Glass Market dealer from the real taxi
 // spawn by ordinary walking. This tests the same authored graph, current
 // compact district geometry and shared route collision, not a teleport.

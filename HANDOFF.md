@@ -10,6 +10,8 @@
 
 **17:34 recovery update:** #271 amended fixture `9322c298` retains all original asset limits and exact runtime/GLB hashes; matched review-only run 52406308418 passed both desktop and phone after using one fresh browser per actual native scene and corrected character viewpoint. #278 exact `9f378f53` recovered the original authored Writ/Muster branch, preserves Warden anchor, native mount lifecycle/return, optional Format-2 and single-payment guard; combined source tree `48deb511357c159611dff2e65bd6093389b0a0fa` includes #271 amendment and #278 with semantic union of convergence/territory/road resume guards, capitalLockers/turf/road save tables and all test registrations. Original/native Muster, open-road, capital locker, territory, campaign persistence and CI planner passed. #276 actual desktop and portrait phone both passed 52406820508; overall Acceptance still outstanding. All are source evidence only; no release.
 
+**Surface acceptance correction:** root reproduced exact historical Collegium–Anchorage stuck pose with the old keyboard fixture on mounted collision; original route is physically valid. New shared fixture uses legal feathered keyboard/proportional touch from real inputs, same points and 24000-step limits; 16/16 deterministic route/controller cases pass and browser test still required. This is a test-driver correction, not a change to handling or a claim of deployed improvement.
+
 **Sentry:** authorized read of Veyra's production project, last 24h: three historical unresolved issue groups, latest 06:35 UTC. Uncaught readability trace is from the older #185 build; no current reproduction. Do not treat historical telemetry as current failure or resolve without evidence.
 
 
