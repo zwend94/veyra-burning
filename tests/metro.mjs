@@ -269,13 +269,13 @@ for(let i=1;i<road.points.length;i++){const a=road.points[i-1],b=road.points[i],
       if(!cells.has(k))cells.set(k,C.chunk(...k.split(',').map(Number)).boxes);
       for(const q of cells.get(k))if(px>q.x0&&px<q.x1&&pz>q.z0&&pz<q.z1&&q.y1>y-.8&&q.y0<y+5)towers++;}}}
 assert.equal(towers,0,'no tower stands in the Concord Road');
-assert.equal(N.surfaceRoute('halden','concord').length,1);assert.ok(N.surfaceRoute('collegium','concord').length===2);
+assert.equal(N.surfaceRoute('halden','concord').length,1);assert.equal(N.surfaceRoute('collegium','concord').length,1,'direct local compact connection replaces two-link Halden detour');assert.equal(N.surfaceRoute('collegium','concord')[0].to,'concord');
 G.mode='drive';const way=N.surfaceDirections({x:160,y:0,z:160,place:halden},{id:'legation',x:-1400,y:P.DECK,z:-1000});
 assert.ok(way?.steps.some(t=>/Dominion Quarter/.test(t)),'directions from Halden take the Concord Road');G.mode='foot';
 report.road={metres:Math.round(length)};
 report.drive={streets:P.STREETS.length,roads:P.METRO_ROADS.length,frames:driven};
 const def=groundFor('city','apron-runabout');
-for(const bay of BAYS)if(bay.home.pos[0]<0){assert.ok(validGroundParking(def,'city',bay.home),'the Legation bay takes the runabout');assert.ok(P.standable(bay.counter[0]-1.2,bay.counter[2],bay.counter[1]),'and there is room to use its recall post');}
+for(const bay of BAYS)if(bay.counter[1]===P.DECK){assert.ok(validGroundParking(def,'city',bay.home),'the Legation bay takes the runabout');assert.ok(P.standable(bay.counter[0]-1.2,bay.counter[2],bay.counter[1]),'and there is room to use its recall post');}
 assert.ok(validGroundParking(def,'city',{pos:[-1600,P.DECK+.74,-1200],yaw:0}),'parking in the quarter survives a save');
 
 // ---------------- air traffic climbs over, and nowhere else

@@ -26,10 +26,11 @@ assert.equal(C.env.night.value,0,'atmospheric lighting restored on return');
 // The current procedural exclusion must remain explicit even before the
 // first approved relocation. No newly targeted cell is cleared by this refactor.
 const {CITY_RESERVED_CELLS,LEGACY_DISTRICT_CELLS,cityCellReserved}=await import('../js/city-reservations.js');
-const {METRO_CELLS}=await import('../js/metro-plan.js'),{DISTRICTS}=await import('../js/districts.js');
+const {METRO_CELLS}=await import('../js/metro-plan.js'),{LEGACY_DISTRICTS:DISTRICTS}=await import('../js/districts.js');
+const {ALL_COMPACT_PARCELS}=await import('../js/connected-worlds-plan.js');
 assert.deepEqual(LEGACY_DISTRICT_CELLS,DISTRICTS.map(({id,cx,cz})=>({id,cx,cz})));
 const legacyReservedKeys=[...DISTRICTS,{cx:-2,cz:2},{cx:-2,cz:3},...METRO_CELLS].map(({cx,cz})=>cx+','+cz).sort();
-assert.deepEqual(CITY_RESERVED_CELLS.map(({cx,cz})=>cx+','+cz).sort(),legacyReservedKeys);
+assert.deepEqual(CITY_RESERVED_CELLS.map(({cx,cz})=>cx+','+cz).sort(),[...legacyReservedKeys,...Object.values(ALL_COMPACT_PARCELS).map(r=>r.cell.join(','))].sort());
 assert.equal(new Set(legacyReservedKeys).size,17);
 for(const {cx,cz} of CITY_RESERVED_CELLS){
  assert.ok(cityCellReserved(cx,cz));const c=C.chunk(cx,cz,true);assert.deepEqual([c.i.length,c.boxes.length,c.ads.length,c.d.length,c.h.length],[0,0,0,0,0]);

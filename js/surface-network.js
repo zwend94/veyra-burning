@@ -5,9 +5,9 @@ import {roots,addDeck} from './world.js';
 import {roadPlan,roadBatches,makeRoadSupport} from './road.js';
 import {bridgeCollider} from './bridge-collision.js';
 import {districtGroundPath} from './surface-path.js';
-import {urbanRoad,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
-import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './glassway-neighborhood.js';
-import {GLASSWAY_ANCHOR,GLASSWAY_PARKING} from './glassway-layout.js';
+import {urbanRoad,urbanY,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
+import {GLASSWAY,GLASSWAY_RAMP,GLASSWAY_ANCHOR,GLASSWAY_PARKING,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './compact-glassway.js';
+import {compactBoulevardPlan} from './connected-worlds-plan.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
 import {rowsRoad,rowsMap,rowsMapArea,rowsDirections,ensureConcordRows,updateConcordRows,releaseConcordRows} from './concord-rows.js';
@@ -17,20 +17,23 @@ export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward'
 // main road links and join them outside the pad, then walk along its clear
 // north edge; no new rail cut, no road vehicle in the landing circle.
 const [a,b,c,d,e,f]=SURFACE_ROAD_PROPOSALS;
-const pierJoin=[3200,150,-1135.5];
-const pierPath=[[3206,150,-1135.5],[3255,150,-1135.5]];
-const combined=[...e.points.slice(0,-1),[3200,150,-1134],pierJoin,[3200,150,-1137],...f.points.slice(2)];
+const pierJoin=[-1600,150,-815.5];
+const pierPath=[[-1594,150,-815.5],[-1545,150,-815.5]];
+const combined=[...e.points.slice(0,-1),[-1600,150,-814],pierJoin,[-1600,150,-817],...f.points.slice(2)];
 export const NETWORK_ROUTES=[a,b,c,d,{from:'glass',to:'ward',points:combined,width:12},{from:'pier-road',to:'pier',points:pierPath,width:2,pedestrian:true}];
 const cutPoint=(a,b,d)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]),t=d/L;return a.map((x,i)=>x+(b[i]-x)*t);};
 function physicalPoints(route){
   const p=route.points.map(q=>[...q]);
-  if(route.pedestrian)return [p[0],[3208,150,-1135.5]];
+  if(route.pedestrian)return [p[0],[-1592,150,-815.5]];
+  // Concord branches off the existing Envoy Skyway and shares the final
+  // Collegium approach with the east seam; own neither shared segment twice.
+  if(route.from==='concord'&&route.to==='collegium')return p.slice(0,-1);
   p[0]=cutPoint(p[0],p[1],15);
   p[p.length-1]=cutPoint(p.at(-1),p.at(-2),15);
   return p;
 }
 const plans=NETWORK_ROUTES.map(r=>{
-  const make=points=>{const u=glasswayRoad(r,points)||urbanRoad(r,points);return roadPlan(u.points,{halfWidth:r.width/2,halfWidths:u.halfWidths,maxStep:8});};
+  const make=points=>{if(r.from==='anchorage'&&r.to==='glass')return compactBoulevardPlan(points);const u=urbanRoad(r,points);return roadPlan(u.points,{halfWidth:r.width/2,halfWidths:u.halfWidths,maxStep:8});};
   const plan=make(r.points),physical=make(physicalPoints(r));
   return {...r,plan,physical,support:makeRoadSupport(plan)};
 });
@@ -40,7 +43,11 @@ const metroPlans=[...METRO_ROADS,DRAIN_ROAD].map(r=>{const w=rowsRoad(r),plan=ro
 // The public overlook is a walk-only deck with matching end and side rails.
 const promenade=roadPlan([URBAN_RAMP.from,URBAN_RAMP.to,URBAN_RAMP.end],{halfWidth:URBAN_RAMP.width/2,maxStep:4});
 const terrace=roadPlan([GLASSWAY_RAMP.from,GLASSWAY_RAMP.to,GLASSWAY_RAMP.end],{halfWidth:GLASSWAY_RAMP.width/2,maxStep:4});
-const upperRoutes=[{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade},{from:'glassway-ramp',to:'glassway-terrace',pedestrian:true,plan:terrace,physical:terrace}];
+// Preserve Halden's existing south gate and crowd graph; terminate the
+// obsolete long bridge in a short, physically capped public lookout. This
+// is not another district route and moves with Halden in its later phase.
+const haldenLookout=roadPlan([[185,0,280],[185,0,312]],{halfWidth:6,maxStep:4});
+const upperRoutes=[{from:'halden-south-gate',to:'halden-lookout',pedestrian:true,plan:haldenLookout,physical:haldenLookout},{from:'urban-ramp',to:'urban-overlook',pedestrian:true,plan:promenade,physical:promenade},{from:'glassway-ramp',to:'glassway-terrace',pedestrian:true,plan:terrace,physical:terrace}];
 const urbanRoutes=[...plans,...metroPlans,...upperRoutes];
 export const urbanSurfacePlaces=layer=>[...urbanMap(layer),...glasswayMap(layer),...rowsMap(layer)];
 // Keep single-area export for existing consumers/tests and add aggregate.
@@ -51,7 +58,15 @@ function railRow(r,side){
   const edge=side==='left'?r.left:r.right,dx=r.left[0]-r.right[0],dz=r.left[2]-r.right[2],l=Math.hypot(dx,dz),x=dx/l*railHalf,z=dz/l*railHalf;
   return {center:[edge[0],edge[1]+railHeight,edge[2]],left:[edge[0]+x,edge[1]+railHeight,edge[2]+z],right:[edge[0]-x,edge[1]+railHeight,edge[2]-z],distance:r.distance};
 }
-const openRail=(route,side,r0,r1)=>route.from==='glass'&&route.to==='ward'&&side==='left'&&r0.center[2]<=-1134&&r1.center[2]>=-1137&&Math.abs(r0.center[0]-3200)<1&&Math.abs(r1.center[0]-3200)<1;
+const overlapsRange=(a,b,lo,hi)=>Math.min(a,b)<=hi&&Math.max(a,b)>=lo;
+const openRail=(route,side,r0,r1)=>{
+ if(route.from==='glass'&&route.to==='ward'&&side==='left'&&Math.abs(r0.center[0]+1600)<1&&Math.abs(r1.center[0]+1600)<1&&overlapsRange(r0.center[2],r1.center[2],-817,-814))return true;
+ if(route.from==='Envoy Skyway'&&route.to==='Concord'&&side==='left'&&Math.abs(r0.center[0]+1320)<1&&Math.abs(r1.center[0]+1320)<1&&overlapsRange(r0.center[2],r1.center[2],-1388,-1372))return true;
+ if(route.from==='concord'&&route.to==='collegium'&&Math.abs(r0.center[2]+1380)<1&&Math.abs(r1.center[2]+1380)<1&&overlapsRange(r0.center[0],r1.center[0],-1320,-1305))return true;
+ if(route.from==='concord'&&route.to==='collegium'&&Math.abs(r0.center[2]+1864)<1&&Math.abs(r1.center[2]+1864)<1&&overlapsRange(r0.center[0],r1.center[0],-1280,-1266))return true;
+ if(route.from==='collegium'&&route.to==='anchorage'&&side==='right'&&Math.abs(r0.center[0]+1280)<1&&Math.abs(r1.center[0]+1280)<1&&overlapsRange(r0.center[2],r1.center[2],-1872,-1856))return true;
+ return false;
+};
 function railRuns(route,side){
   const rows=route.physical.rows, out=[];let run=[];
   const finish=()=>{if(run.length>1){const strips=run.slice(1).map((r,i)=>{const p=run[i],corners=[p.left,p.right,r.left,r.right],xs=corners.map(x=>x[0]),ys=corners.map(x=>x[1]),zs=corners.map(x=>x[2]);return {corners,bounds:{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),z0:Math.min(...zs),z1:Math.max(...zs)}};});out.push({rows:run,strips});}run=[];};
@@ -70,7 +85,7 @@ export function cityGroundSupport(x,z,ceiling=Infinity){
   // Walk-only ramp has a low underside above the boulevard. Do not offer
   // its footprint as drive support (including parking footprint probes).
   if(glasswayRampFootprint(x,z))return -Infinity;
-  if(x>=URBAN_RAMP.from[0]-.2&&x<=URBAN_RAMP.end[0]+.2&&Math.abs(z-URBAN_RAMP.from[2])<=URBAN_RAMP.width/2+.2)return -Infinity;
+  if(z>=URBAN_RAMP.from[2]-.2&&z<=URBAN_RAMP.end[2]+.2&&Math.abs(x-URBAN_RAMP.from[0])<=URBAN_RAMP.width/2+.2)return -Infinity;
   let h=Math.max(surfaceRoadSupport(x,z,ceiling),metroGround(x,z,ceiling),drainSupport(x,z,ceiling));
   for(const p of G.places){
     if(!SURFACE_IDS.includes(p.id)||p.id==='pier'||p.y>ceiling||Math.abs(x-p.x)>160||Math.abs(z-p.z)>160)continue;
@@ -89,7 +104,7 @@ for(const route of urbanRoutes)for(const batch of roadBatches(route.physical)){
 let cleanup=[],pierMarking=null,liveMesh=null;
 export function initPierWalk(place){
   if(pierMarking||place?.id!=='pier')return;
-  const K=new Kit(),x=(3208+3255)/2-place.x,z=-1135.5-place.z;
+  const K=new Kit(),x=(-1592-1545)/2-place.x,z=-815.5-place.z;
   for(const side of [-1,1])K.box(x,.10,z+side*.85,47,.02,.1,0xc8b888,{flat:true});
   pierMarking=K.build({cast:false});place.group.add(pierMarking);
 }
@@ -116,23 +131,13 @@ function emit(batch,pos,col){
   for(let i=1;i<batch.rows.length;i++){
     const a=batch.rows[i-1],b=batch.rows[i];closed(a,b,deckThickness,colors.top);
     for(const side of ['left','right'])if(!openRail(batch.route,side,a,b))closed(railRow(a,side),railRow(b,side),railHeight,colors.rail);
-    if(batch.route.from==='collegium'&&batch.route.to==='anchorage'&&a.center[0]>=URBAN.x0&&b.center[0]<=URBAN.x1&&a.center[2]===960&&b.center[2]===960){
-      // Paved sidewalks, asphalt cross street and distinct plazas, exactly on
-      // the variable-width deck; no raised lips or extra draw calls.
-      const {pavement,street,plaza}=colors;
-      const left=(r,z)=>[r.center[0],r.center[1]+.025,z];
-      for(const sign of [-1,1])for(const [lo,hi,color] of [[6,12,pavement],[12,90,Math.abs((a.center[0]+b.center[0])/2-1920)<7?street:plaza]]){
-        const w=r=>Math.abs(r.left[2]-r.center[2]),t=(r,o)=>left(r,960+sign*Math.min(o,w(r)));
-        const A=t(a,lo),B=t(b,lo),C=t(b,hi),D=t(a,hi);
-        quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
-      }
-    }
-    if(batch.route.from==='anchorage'&&batch.route.to==='glass'&&a.center[0]===GLASSWAY.cx&&b.center[0]===GLASSWAY.cx&&Math.abs(a.center[2]-GLASSWAY.cz)<=100&&Math.abs(b.center[2]-GLASSWAY.cz)<=100){
-      // Left/right of the descending grade share the same sampled strip.
-      for(const sign of [-1,1])for(const [lo,hi,color] of [[6,10,colors.pavement],[10,48,Math.abs((a.center[2]+b.center[2])/2-GLASSWAY.cz)<9?colors.street:colors.plaza]]){
-        const t=(r,o)=>[GLASSWAY.cx+sign*Math.min(o,Math.abs(r.left[0]-GLASSWAY.cx)),r.center[1]+.025,r.center[2]];
-        const A=t(a,lo),B=t(b,lo),C=t(b,hi),D=t(a,hi);quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
-      }
+    // Walk strips follow real variable-width geometry, independent of old
+    // world-axis assumptions. The widened compact street is one floor.
+    for(const side of ['left','right']){
+      const aa=a[side],bb=b[side],la=Math.hypot(aa[0]-a.center[0],aa[2]-a.center[2]),lb=Math.hypot(bb[0]-b.center[0],bb[2]-b.center[2]);
+      if(la<6.2&&lb<6.2)continue;
+      const t=(r,e,l,d)=>[r.center[0]+(e[0]-r.center[0])*Math.min(1,d/l),r.center[1]+.025,r.center[2]+(e[2]-r.center[2])*Math.min(1,d/l)];
+      const A=t(a,aa,la,6),B=t(b,bb,lb,6),C=t(b,bb,lb,lb),D=t(a,aa,la,la);quad(...(side==='left'?[D,C,B,A]:[A,B,C,D]),colors.pavement);
     }
     if(!batch.route.pedestrian&&i%2){
       const stripe=r=>{const dx=r.left[0]-r.right[0],dz=r.left[2]-r.right[2],l=Math.hypot(dx,dz),x=dx/l*.075,z=dz/l*.075,p=r.center;return [[p[0]+x,p[1]+.02,p[2]+z],[p[0]-x,p[1]+.02,p[2]-z]];};
@@ -169,7 +174,7 @@ export function surfaceMap(layerOf){
 const logical=[
   ...SURFACE_ROAD_PROPOSALS.slice(0,4),
   {from:'glass',to:'pier-road',points:[...e.points.slice(0,-1),pierJoin]},
-  {from:'pier-road',to:'ward',points:[pierJoin,[3200,150,-1280],...f.points.slice(3)]},
+  {from:'pier-road',to:'ward',points:[pierJoin,[-1600,150,-960],...f.points.slice(3)]},
   ...METRO_ROADS.filter(r=>r.to==='halden'),
   {from:'pier-road',to:'pier',points:[pierJoin,...pierPath],pedestrian:true},
 ];
@@ -228,7 +233,7 @@ export function surfaceDirections(me,q,skipGlassway=false){
     let best=null;
     for(const route of candidates){
       const legs=[];let got=false;
-      for(const leg of route.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[0]===GLASSWAY.cx&&p[0]===GLASSWAY.cx&&(prev[1]-GLASSWAY.cz)*(p[1]-GLASSWAY.cz)<=0){pts.push([GLASSWAY.cx,GLASSWAY.cz]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
+      for(const leg of route.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[1]===GLASSWAY.cz&&p[1]===GLASSWAY.cz&&(prev[0]-GLASSWAY.cx)*(p[0]-GLASSWAY.cx)<=0){pts.push([GLASSWAY.cx,GLASSWAY.cz]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
       if(got){const dist=legs.reduce((n,l)=>n+l.pts.slice(1).reduce((m,p,i)=>m+Math.hypot(p[0]-l.pts[i][0],p[1]-l.pts[i][1]),0),0);if(!best||dist<best.dist)best={dist,legs};}
     }
     return best&&{steps:['Follow the Anchorage–Glass Market boulevard to Glassway.',park?'Park by the west plaza and continue on foot.':'Follow the public crossing.'],legs:[...best.legs,{place:'glassway',pts:dest}]};
@@ -244,20 +249,20 @@ export function surfaceDirections(me,q,skipGlassway=false){
     if(targetUrban){
       // Select either endpoint via the existing graph, then trim its road at
       // the surveyed crossroads so directions do not cross buildings.
-      const route=surfaceDirections(me,{id:'anchorage',x:2295,y:30,z:896},skipGlassway);
-      const alt=surfaceDirections(me,{id:'collegium',x:1545,y:120,z:1016},skipGlassway);
+      const route=surfaceDirections(me,{id:'anchorage',x:b.points.at(-1)[0],y:b.points.at(-1)[1],z:b.points.at(-1)[2]},skipGlassway);
+      const alt=surfaceDirections(me,{id:'collegium',x:b.points[0][0],y:b.points[0][1],z:b.points[0][2]},skipGlassway);
       const candidates=[route,alt].filter(Boolean);let best=null;
       for(const r of candidates){const legs=[];let got=false;
-        for(const leg of r.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[1]===960&&p[1]===960&&(prev[0]-1920)*(p[0]-1920)<=0){pts.push([1920,960]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
+        for(const leg of r.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[0]===URBAN.cx&&p[0]===URBAN.cx&&(prev[1]-URBAN.cz)*(p[1]-URBAN.cz)<=0){pts.push([URBAN.cx,URBAN.cz]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
         if(!got)continue;const dist=legs.reduce((n,l)=>n+l.pts.slice(1).reduce((m,p,i)=>m+Math.hypot(p[0]-l.pts[i][0],p[1]-l.pts[i][1]),0),0);
         if(!best||dist<best.dist)best={dist,legs};
       }
       // A player at either endpoint may already be on the direct link.
       if(!best)return null;
-      const path=q.pedestrian&&G.mode==='drive'?[[1920,75,960]]:urbanPath(q,radius);if(!path)return null;
+      const path=q.pedestrian&&G.mode==='drive'?[[URBAN.cx,urbanY(URBAN.cz),URBAN.cz]]:urbanPath(q,radius);if(!path)return null;
       return {steps:['Follow the surface boulevard to the Exchange crossroads.',q.pedestrian?'Park and walk up the promenade.':'Follow the marked cross street.'],legs:[...best.legs,{place:'urban',pts:path.map(p=>[p[0],p[2]])}]};
     }
-    const center={...me,x:1920,y:75,z:960,place:null};
+    const center={...me,x:URBAN.cx,y:urbanY(URBAN.cz),z:URBAN.cz,place:null};
     // Continue from the known graph link without recursively identifying it
     // as a neighborhood position.
     const exit=urbanExit(me,radius);return exit?directionsFromNetwork(center,q,{place:'urban',pts:exit}):null;
@@ -289,7 +294,7 @@ function directionsFromNetwork(me,q,prefix=null){
   for(let i=0;i<route.length;i++){
     const r=route[i];if(i&&SURFACE_IDS.includes(r.from))addInside(r.from,route[i-1].points.at(-1),r.points[0]);
     legs.push({place:r.from,pts:r.points.map(([x,y,z])=>[x,z])});
-    steps.push(r.pedestrian?`Use the pedestrian link to ${cityNames[r.to]}.`:`Follow the surface bridge to ${cityNames[r.to]}.`);
+    steps.push(r.pedestrian?`Use the pedestrian link to ${cityNames[r.to]}.`:`Follow the city street to ${cityNames[r.to]}.`);
   }
   if(to==='pier'&&G.mode==='drive')steps.push('Park clear of the road, then walk the marked Pier approach beside the landing pad.');
   else if(to==='concord'){if(q.x!=null)legs.push({place:'concord',pts:[[route.at(-1).points.at(-1)[0],route.at(-1).points.at(-1)[2]],[q.x,q.z]]});}
