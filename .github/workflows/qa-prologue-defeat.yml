@@ -1,0 +1,40 @@
+# REVIEW-ONLY evidence branch. Never merge; tests exact source.
+name: Exact Malek defeat and Long Patience escape desktop and phone
+on:
+  push:
+    branches: [qa/prologue-defeat-620b99a]
+permissions:
+  contents: read
+jobs:
+  prologue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VB_JOBS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 620b99a18007de204e7d20d4e0c1a1c45d8c81bf
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove exact source and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "620b99a18007de204e7d20d4e0c1a1c45d8c81bf"
+          test "$(git rev-parse HEAD^{tree})" = "061b1d758b0ca6c82f93dc89f1ba2e7320feb9fa"
+      - name: Install existing pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Original desktop and touch prologue end-to-end checks
+        run: |
+          node tests/suite.cjs --tier=2 prologue-desktop prologue-phone --json
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-defeat-and-long-patience-620b99a
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
