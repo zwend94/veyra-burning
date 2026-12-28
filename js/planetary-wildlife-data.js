@@ -19,9 +19,9 @@ export const SPECIES = Object.freeze([
   description:'A four-legged understorey grazer with a broad, split facial shield and a fringed mane under the jaw. Its broad feet and mobile ears suit steep mineral soil and dense foliage. It leaves ancient stones untouched; its presence explains no mysteries.'},
  {id:'duneraker',name:'Dune raker',zone:'kharuun',habitat:'Southwest Ashwater dry dunes',center:[-230,80],radius:18,count:2,locomotion:'walk',temper:'shy',pace:.96,observe:20,scale:1.2,body:[1.5,1.8],rarity:'Uncommon',xp:14,
   description:'A low, copper-toned desert browser whose paired sifting forefeet expose roots in the sandy crust. Raised sensory vanes read air currents; it folds them against its snout when feeding. It travels in small groups at twilight rather than crossing public tracks.'},
- {id:'terracesieve',name:'Terrace sieve',zone:'habes',habitat:'Southern garden hillside',center:[-105,290],radius:20,count:3,locomotion:'fly',temper:'calm',pace:3.9,observe:28,scale:1.05,body:[1.85,.7],rarity:'Common',xp:10,
+ {id:'terracesieve',name:'Terrace sieve',zone:'habes',habitat:'Southern garden hillside',center:[-105,290],radius:20,count:3,locomotion:'fly',temper:'calm',pace:3.9,observe:28,scale:1.25,altitude:3.2,body:[1.85,.7],rarity:'Common',xp:10,
   description:'A delicate four-winged nectar and pollen feeder. The branching golden feeding comb and folded violet membranes are unlike the larger coastal kite. It carries pollen between uncultivated hillside flowers in daylight.'},
- {id:'reefcomb',name:'Reef comb',zone:'elyndra',habitat:'Shattered eastern reef shelf',center:[865,-295],radius:14,count:1,locomotion:'swim',temper:'calm',pace:1.7,observe:42,scale:1.45,body:[2.0,1.9],rarity:'Rare',xp:20,
+ {id:'reefcomb',name:'Reef comb',zone:'elyndra',habitat:'Shattered eastern reef shelf',center:[845,-295],radius:14,count:1,locomotion:'swim',temper:'calm',pace:1.7,observe:42,shoreApproach:28,scale:1.55,body:[2.0,1.9],rarity:'Rare',xp:20,
   description:'A buoyant barrel-bodied filter feeder crowned by an articulated six-lobed coral-colored comb. It gently fans particulates through branching crown folds. Unlike the broad glasswake, it propels itself with three small paired flutter fins; watch from dry land.'},
  {id:'mineralcrawler',name:'Mineral shell crawler',zone:'chandra',habitat:'Western Fold mineral woodland',center:[-550,30],radius:17,count:2,locomotion:'walk',temper:'territorial',pace:.62,observe:18,scale:1.25,body:[1.6,1.2],rarity:'Uncommon',xp:14,
   description:'A low, broad mineral-armored recycler with eight stout lateral limbs and three amber sensory nodules. Its overlapping violet-grey shell resembles the forest stones, but the fringe of hinged plates lifts as it walks at dusk and night. Not a supernatural creature.'},
@@ -36,7 +36,7 @@ export function habitatY(s,terrain,x,z){
  const g=terrain(x,z);
  if(!Number.isFinite(g))return null;
  if(s.locomotion==='swim')return g<-3?-.12:null; // surface only; never on dry ground
- if(s.locomotion==='fly')return Math.max(0,g)+5;
+ if(s.locomotion==='fly')return Math.max(0,g)+(s.altitude??5);
  if(s.zone==='elyndra'&&g<1 || s.zone==='chandra'&&g<-2)return null;
  const dx=Math.abs(terrain(x+.9,z)-terrain(x-.9,z)),dz=Math.abs(terrain(x,z+.9)-terrain(x,z-.9));
  return Math.max(dx,dz)>.85?null:g;

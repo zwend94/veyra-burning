@@ -24,13 +24,13 @@ run(async p=>{
    // Survey approach in the real collider field, checking a continuous 12m+
    // ordinary foot corridor from a point outside the core habitat to a clear
    // interior observation position. No walls, steep ground or water.
-   const valid=(x,z)=>{const h=terrain(x,z);return Number.isFinite(h)&&(!(s.zone==='elyndra'||s.zone==='chandra')||h>0)&&!W.solid(x,h+.9,z,.55,.9).length&&Math.max(Math.abs(terrain(x+1,z)-terrain(x-1,z)),Math.abs(terrain(x,z+1)-terrain(x,z-1)))<.8;};
+   const valid=(x,z)=>{const h=terrain(x,z);return Number.isFinite(h)&&(!(s.zone==='elyndra'||s.zone==='chandra')||h>(s.shoreApproach?1:0))&&!W.solid(x,h+.9,z,.55,.9).length&&Math.max(Math.abs(terrain(x+1,z)-terrain(x-1,z)),Math.abs(terrain(x,z+1)-terrain(x,z-1)))<.8;};
    let options=[];
    for(let i=0;i<32;i++){
-    const a=i*Math.PI/16,outer=s.locomotion==='swim'?47:36,inner=s.locomotion==='swim'?36:11;
+    const a=i*Math.PI/16,inner=s.locomotion==='swim'?(s.shoreApproach??36):11,outer=s.locomotion==='swim'?inner+11:36;
     const samples=Array.from({length:Math.ceil(outer-inner)+1},(_,j)=>{const r=inner+j*(outer-inner)/Math.ceil(outer-inner);return [s.center[0]+Math.cos(a)*r,s.center[1]+Math.sin(a)*r];});
     if(!samples.every(([x,z])=>valid(x,z)))continue;
-    const [g,b]=samples[0],[x,z]=samples.at(-1),targetY=s.locomotion==='fly'?Math.max(0,terrain(...s.center))+5:s.locomotion==='swim'?.3:terrain(...s.center)+s.body[1]*s.scale*.65;
+    const [g,b]=samples[0],[x,z]=samples.at(-1),targetY=s.locomotion==='fly'?Math.max(0,terrain(...s.center))+(s.altitude??5):s.locomotion==='swim'?.3:terrain(...s.center)+s.body[1]*s.scale*.65;
     const eye=new V(g,terrain(g,b)+1.72,b),target=new V(s.center[0],targetY,s.center[1]);
     if(!W.lineClear(eye,target))continue;
     options.push({start:[x,terrain(x,z),z],goal:[g,terrain(g,b),b]});
