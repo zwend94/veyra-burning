@@ -23,7 +23,7 @@ export function greenRoadGrade(x,z){
 }
 export const inGreenReserve=(x,z,pad=0)=>GREEN.some(q=>Math.hypot(x-q.x,z-q.z)<69+pad);
 export function greenMoisture(x,z){
- if(x<1340||z<270)return 0;
+ if(x<1340||x>2150||z<270||z>735)return 0;
  let g=0;for(const q of GREEN)g=Math.max(g,(1-smooth((Math.hypot(x-q.x,z-q.z)-55)/105))*.94);
  const road=greenRoadGrade(x,z);return Math.max(g,.64*(1-smooth((road.distance-6)/27)));
 }

@@ -1,3 +1,4 @@
+import {indexStaticBatch} from './static-buffers.js';
 import {buildGreen} from './khgreen-geometry.js';
 import { buildFrontier } from './khfrontier-geometry.js';
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
@@ -8,7 +9,7 @@ import { buildReach } from './khreach-geometry.js';
 import { REACH } from './khreach-data.js';
 import { wells, cropGeo } from './khwells.js';
 
-const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = V3(), _s = V3(), _e = new THREE.Euler(), UP = V3(0, 1, 0);
+const _c = new THREE.Color(), _landTint=new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = V3(), _s = V3(), _e = new THREE.Euler(), UP = V3(0, 1, 0);
 const WORLD_V = `vec4 kw = vec4(transformed, 1.); vec3 kn = objectNormal;
 #ifdef USE_INSTANCING
   kw = instanceMatrix * kw; kn = mat3(instanceMatrix) * kn;
@@ -64,26 +65,26 @@ function cloth() {
 // ---------------------------------------------------------------- terrain: a quadtree of 32x32 tiles
 const ROOT = 6400, RX = -1800, RZ = -3200, N = 32, COL = { green: new THREE.Color(0x7c9a40), field: new THREE.Color(0x58782e), loam: new THREE.Color(0x8a5a38), sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
 function tileGeo(x0, z0, size) {
-  const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Float32Array((V + edge) * 3), col = new Float32Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = [];
+  const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Float32Array((V + edge) * 3), col = new Float32Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = new Uint16Array(N*N*6+edge*6);let ii=0;
   const G = new Float32Array((N + 3) * (N + 3));
   for (let j = -1; j <= N + 1; j++) for (let i = -1; i <= N + 1; i++) G[(j + 1) * (N + 3) + i + 1] = height(x0 + i * step, z0 + j * step);
   const at = (i, j) => G[(j + 1) * (N + 3) + i + 1];
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
     const k = j * (N + 1) + i, x = x0 + i * step, z = z0 + j * step, h = at(i, j);
     const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * step), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * step), L = Math.hypot(dx, 1, dz);
-    pos.set([x, h, z], k * 3); nor.set([-dx / L, 1 / L, -dz / L], k * 3);
+    const off=k*3;pos[off]=x;pos[off+1]=h;pos[off+2]=z;nor[off]=-dx/L;nor[off+1]=1/L;nor[off+2]=-dz/L;
     const road = 1 - smooth(3, 8, roadDist(x, z)), loose = sandiness(x, z) * (1 - road), steep = smooth(.22, .55, Math.hypot(dx, dz));
     _c.copy(COL.pan).lerp(COL.dust, noise(x / 47, z / 47)).lerp(COL.sand, loose).lerp(COL.pale, loose * smooth(.45, .8, noise(x / 31 + 5, z / 31))).lerp(COL.rock, steep * (1 - loose * .7)).lerp(COL.road, road * (.75 + .25 * noise(x / 3, z / 3)));
     const town = 1 - smooth(52, 84, Math.hypot(x, z)); _c.lerp(COL.road, town * .45 * (1 - road));
-    const gr = greenness(x, z) * (1 - road) * (1 - steep * .8); if (gr > 0) _c.lerp(COL.loam, gr * .5 * smooth(.4, .8, noise(x / 9, z / 9))).lerp(_c.copy(COL.field).lerp(COL.green, noise(x / 23 + 4, z / 23)), gr * .8);
+    const gr = greenness(x, z) * (1 - road) * (1 - steep * .8); if (gr > 0) _c.lerp(COL.loam, gr * .5 * smooth(.4, .8, noise(x / 9, z / 9))).lerp(_landTint.copy(COL.field).lerp(COL.green, noise(x / 23 + 4, z / 23)), gr * .8);
     const sq = 1 - smooth(20, 52, Math.hypot(x - WELLS.x, z - WELLS.z)); if (sq > 0) _c.lerp(COL.pan, sq * .85).lerp(COL.road, sq * .35 * (1 - road));
-    col.set([_c.r, _c.g, _c.b], k * 3); aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
-    if (i < N && j < N) idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2);
+    col[off]=_c.r;col[off+1]=_c.g;col[off+2]=_c.b; aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
+    if(i<N&&j<N){idx[ii++]=k;idx[ii++]=k+N+1;idx[ii++]=k+1;idx[ii++]=k+1;idx[ii++]=k+N+1;idx[ii++]=k+N+2;}
   }
   const rim = [];   // the outline, for a skirt that hides cracks between detail levels
   for (let i = 0; i < N; i++) rim.push(i); for (let j = 0; j < N; j++) rim.push(j * (N + 1) + N); for (let i = N; i > 0; i--) rim.push(N * (N + 1) + i); for (let j = N; j > 0; j--) rim.push(j * (N + 1));
-  rim.forEach((k, n) => { const v = V + n; pos.set([pos[k * 3], pos[k * 3 + 1] - step * .8 - .5, pos[k * 3 + 2]], v * 3); nor.set(nor.subarray(k * 3, k * 3 + 3), v * 3); col.set(col.subarray(k * 3, k * 3 + 3), v * 3); aS[v] = aS[k]; const k2 = rim[(n + 1) % rim.length], v2 = V + (n + 1) % rim.length; idx.push(k, k2, v, k2, v2, v); });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(idx); g.computeBoundingSphere(); return g;
+  rim.forEach((k, n) => { const v = V + n; pos.set([pos[k * 3], pos[k * 3 + 1] - step * .8 - .5, pos[k * 3 + 2]], v * 3); nor.set(nor.subarray(k * 3, k * 3 + 3), v * 3); col.set(col.subarray(k * 3, k * 3 + 3), v * 3); aS[v] = aS[k]; const k2 = rim[(n + 1) % rim.length], v2 = V + (n + 1) % rim.length; idx[ii++]=k;idx[ii++]=k2;idx[ii++]=v;idx[ii++]=k2;idx[ii++]=v2;idx[ii++]=v; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
 }
 function terrain(group, mat) {
   const tiles = new Map(); let frame = 0;
@@ -363,33 +364,37 @@ export function buildScene() {
   const group = new THREE.Group(), own = [], boxes = [], lamps = [], rr = rng(20261);
   const M = { sand: sand(), rock: stone(1, 0), wall: stone(.16, .7), cloth: cloth(), night: new THREE.MeshBasicMaterial({ vertexColors: true }), leaf: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }), water: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .1, metalness: .45 }), crop: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }) };
   own.push(...Object.values(M));
+  // Existing shared exact indexing preserves original complete attributes
+  // byte-for-byte while reducing retained static vertex memory. Clear the
+  // transient Kit arrays immediately once their immutable batches are made.
+  const finish=(k,glow=false)=>{const geo=indexStaticBatch(glow?k.glowGeo():k.litGeo());if(glow)k.g.length=0;else k.l.length=0;return geo;};
   const add = (m, cast = true) => { m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
   const ground = terrain(group, M.sand);
 
   const sets = { wall: new Kit(), metal: new Kit(), trim: new Kit(), night: new Kit(), cloths: [], signs: [] };
   town(sets, boxes, lamps, rr); landmarks(sets, boxes, lamps, rr);
-  add(new THREE.Mesh(sets.wall.litGeo(), M.wall));
-  add(new THREE.Mesh(sets.metal.litGeo(), mats.hull));
-  add(new THREE.Mesh(sets.trim.litGeo(), mats.lit));
-  add(new THREE.Mesh(clothGeo(sets.cloths), M.cloth));
-  const nightMesh = new THREE.Mesh(sets.night.glowGeo(), M.night); group.add(nightMesh);
+  add(new THREE.Mesh(finish(sets.wall), M.wall));
+  add(new THREE.Mesh(finish(sets.metal), mats.hull));
+  add(new THREE.Mesh(finish(sets.trim), mats.lit));
+  add(new THREE.Mesh(clothGeo(sets.cloths), M.cloth));sets.cloths.length=0;
+  const nightMesh = new THREE.Mesh(finish(sets.night,true), M.night); group.add(nightMesh);
   for (const s of sets.signs) group.add(s);
 
   // Verdant Wells: its own meshes in its own group, switched off when the player is far away
-  const wg = new THREE.Group(), WL = wells(boxes, lamps, mulberry(6007)), spinners = []; group.add(wg);
+  const wg = new THREE.Group(), WL = wells(boxes, lamps, mulberry(6007)), spinners = [],wellSigns=WL.signs; group.add(wg);
   const wmesh = (k, mat, cast = true) => { const m = new THREE.Mesh(k, mat); m.castShadow = cast; m.receiveShadow = true; wg.add(m); return m; };
-  wmesh(WL.S.litGeo(), M.wall); wmesh(WL.M.litGeo(), mats.hull); wmesh(WL.T.litGeo(), mats.lit); wmesh(WL.A.litGeo(), M.leaf); wmesh(WL.Wt.litGeo(), M.water, false); wmesh(clothGeo(WL.cloths), M.cloth); wg.add(new THREE.Mesh(WL.L.glowGeo(), M.night));
+  wmesh(finish(WL.S), M.wall); wmesh(finish(WL.M), mats.hull); wmesh(finish(WL.T), mats.lit); wmesh(finish(WL.A), M.leaf); wmesh(finish(WL.Wt), M.water, false); wmesh(clothGeo(WL.cloths), M.cloth);WL.cloths.length=0; wg.add(new THREE.Mesh(finish(WL.L,true), M.night));
   for (const s of WL.signs) wg.add(s);
   for (const r of WL.rotors) { const m = wmesh(WL.rotorGeo, mats.hull); m.position.set(r.x, r.y, r.z); m.userData.spin = r.spin; spinners.push(m); }
   const cg = cropGeo(), crops = new THREE.InstancedMesh(cg, M.crop, WL.fields.length); crops.receiveShadow = true; crops.frustumCulled = false;
-  WL.fields.forEach((f, i) => { _q.setFromAxisAngle(UP, f.yaw); crops.setMatrixAt(i, _m.compose(_p.set(f.x, f.y - .05, f.z), _q, _s.set(f.s, f.s * f.sy, f.s))); crops.setColorAt(i, f.c); }); wg.add(crops);
+  WL.fields.forEach((f, i) => { _q.setFromAxisAngle(UP, f.yaw); crops.setMatrixAt(i, _m.compose(_p.set(f.x, f.y - .05, f.z), _q, _s.set(f.s, f.s * f.sy, f.s))); crops.setColorAt(i, f.c); }); wg.add(crops);WL.fields.length=0;
   wg.visible = false;
   const reach = buildReach(); group.add(reach.group); boxes.push(...reach.boxes);
   const frontier=buildFrontier(); for(const {g} of frontier.groups)group.add(g);boxes.push(...frontier.boxes);
   const green=buildGreen();for(const {g} of green.groups)group.add(g);group.add(green.roadMesh);boxes.push(...green.boxes);own.push(...green.owned);
 
-  const rock = new Kit(); mesas(rock); add(new THREE.Mesh(rock.litGeo(), M.rock));
-  const far = new Kit(); horizon(far); horizonEast(far); add(new THREE.Mesh(far.litGeo(), M.rock), false);
+  const rock = new Kit(); mesas(rock); add(new THREE.Mesh(finish(rock), M.rock));
+  const far = new Kit(); horizon(far); horizonEast(far); add(new THREE.Mesh(finish(far), M.rock), false);
   for (const m of MESAS) boxes.push(...mesaBoxes(m));
 
   const stones = [...boulders(), ...farBoulders()], tints = [new THREE.Color(R.rose), new THREE.Color(R.rust), new THREE.Color(R.ochre)];
@@ -422,7 +427,10 @@ export function buildScene() {
     update(dt, cam, time) {
       ground.update(cam, 2); frontier.update(cam);green.update(cam);
       reach.group.visible = Math.hypot(cam.x - REACH.x, cam.z - REACH.z) < 850;
-      const near = Math.hypot(cam.x - WELLS.x, cam.z - WELLS.z) < 1500; wg.visible = near; if (near) for (const m of spinners) m.rotation.x += dt * m.userData.spin * (.8 + .5 * Math.sin(time * .31));
+      const near = Math.hypot(cam.x-WELLS.x,cam.z-WELLS.z)<1500; wg.visible=near;
+      if(near){for(const m of spinners){m.visible=Math.hypot(m.position.x-cam.x,m.position.z-cam.z)<200;if(m.visible)m.rotation.x+=dt*m.userData.spin*(.8+.5*Math.sin(time*.31));}
+        for(const s of wellSigns)s.visible=Math.hypot(s.position.x-cam.x,s.position.z-cam.z)<165;}
+
       if (Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam);
       M.cloth.userData.time.value = time; U.uTime.value = time;
       drift.x += dt * 3.2; drift.z += dt * 1.3;

@@ -1,4 +1,4 @@
-name: Kharuun green district visual and ordinary-input acceptance (review only)
+name: Kharuun native surface memory and ordinary input (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [fixed, ordinary]
+        mode: [memory, ordinary]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,24 +27,22 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Fixed matching baseline
-        if: matrix.mode == 'fixed'
+      - name: Same original native Wells checkpoint and matching coordinates
+        if: matrix.mode == 'memory'
         run: |
           git worktree add --detach /tmp/kharuun-before eaf475e5c1266a0b762a1ff818479cfca56b5597
-          cp tests/kharuun-green-gfx.cjs /tmp/kharuun-before/tests/
+          cp tests/kharuun-surface-memory.cjs /tmp/kharuun-before/tests/
           ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/kharuun-before/node_modules
-          (cd /tmp/kharuun-before && node tests/kharuun-green-gfx.cjs before ${{ matrix.device }})
-      - name: Fixed matching candidate
-        if: matrix.mode == 'fixed'
-        run: node tests/kharuun-green-gfx.cjs after ${{ matrix.device }}
-      - name: Ordinary green district post-Act-V story, commerce and property
+          (cd /tmp/kharuun-before && node tests/kharuun-surface-memory.cjs before ${{ matrix.device }})
+      - name: Matching optimized native Wells and green coordinates
+        if: matrix.mode == 'memory'
+        run: node tests/kharuun-surface-memory.cjs after ${{ matrix.device }}
+      - name: Ordinary complete native quest and strict original budget gate
         if: matrix.mode == 'ordinary'
         run: node tests/kharuun-green-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: kharuun-green-${{ matrix.device }}-${{ matrix.mode }}
-          path: |
-            tests/shots/
-            /tmp/kharuun-before/tests/shots/
+          path: tests/shots/
           if-no-files-found: ignore

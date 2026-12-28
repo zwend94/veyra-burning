@@ -1,3 +1,4 @@
+import {indexStaticBatch} from './static-buffers.js';
 import {THREE,V3,Kit,mats,sign} from './core.js';
 import {GREEN,GREEN_GRADES,greenRoadGrade} from './khgreen-data.js';
 import {height,mulberry} from './khland.js';
@@ -117,15 +118,15 @@ export function buildGreen(){
   // Low colonnaded walk connects the orchard and garden without crossing
   // either pad or circulation. Front lane remains visibly open.
   for(const x of [-28,26]){for(const z of [-7,-13,-19])column(x,z,5.2,.5);K.box(x,5.5,-13,4,.4,21,c.limestone,flat);for(const z of [-10,-16])K.box(x,5.8,z,3.5,.2,4,c.roof,flat);}
-  const fixed=new THREE.Mesh(K.litGeo(),mats.lit);fixed.receiveShadow=true;
-  const glow=new THREE.Mesh(L.glowGeo(),mats.glow),water=new THREE.Mesh(W.litGeo(),waterMat);water.receiveShadow=true;
+  const fixed=new THREE.Mesh(indexStaticBatch(Kit.merge(K.l,true)),mats.lit);fixed.receiveShadow=true;
+  const glow=new THREE.Mesh(indexStaticBatch(Kit.merge(L.g,false,false)),mats.glow),water=new THREE.Mesh(indexStaticBatch(Kit.merge(W.l,true)),waterMat);water.receiveShadow=true;
   const label=sign(r.name.toUpperCase(),8,'#e9e1c1',{ratio:5,bg:'#3c746b'});label.position.set(0,h-.6,cz+d/2+.7);label.rotation.y=0;
   // Far landmark geometry is tiny but visible from approach, not a district
   // that disappears when the player's ship starts to descend.
   F.box(0,h*.50,cz,w,h,d,c.limestone,flat);F.sph(0,h+3.5,cz,w*.54,w*.31,w*.54,c.roof,flat);
   for(const [x,z] of [[mx,mz],[hx,hz]]){F.box(x,2.8,z,14,5.5,12,c.travertine,flat);F.sph(x,5,z,12,3.5,12,c.roof,flat);}
   for(const [x,z] of [[-35,-22],[38,8]])F.cyl(x,.6,z,5,5,1.2,c.patina,{seg:12,...flat});
-  const silhouette=new THREE.Mesh(F.litGeo(),mats.lit);g.add(fixed,glow,water,label,silhouette);fixed.visible=glow.visible=water.visible=label.visible=false;groups.push({r,g,fixed,glow,water,label,silhouette});
+  const silhouette=new THREE.Mesh(indexStaticBatch(Kit.merge(F.l,true)),mats.lit);g.add(fixed,glow,water,label,silhouette);fixed.visible=glow.visible=water.visible=label.visible=false;groups.push({r,g,fixed,glow,water,label,silhouette});
  }
- return {groups,boxes,roadMesh,owned,update(cam){roadMesh.visible=Math.hypot(cam.x-1670,cam.z-490)<1300;for(const {r,fixed,glow,water,label,silhouette} of groups){const near=Math.hypot(cam.x-r.x,cam.z-r.z)<440;fixed.visible=glow.visible=water.visible=label.visible=near;silhouette.visible=!near;}}};
+ return {groups,boxes,roadMesh,owned,update(cam){roadMesh.visible=Math.hypot(cam.x-1670,cam.z-490)<1300;for(const {r,fixed,glow,water,label,silhouette} of groups){const near=Math.hypot(cam.x-r.x,cam.z-r.z)<205;fixed.visible=glow.visible=water.visible=label.visible=near;silhouette.visible=!near;}}};
 }
