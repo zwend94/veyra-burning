@@ -20,7 +20,7 @@ const palette=colors=>Object.fromEntries(Object.entries(colors).map(([k,v])=>[k,
 // in both visual language and geographic construction; no external maps.
 const E=palette({deep:0x102e32,sea:0x21564f,shelf:0x4c8d6c,forest:0x194829,canopy:0x40783d,moss:0x91a35b,rock:0x596945,mist:0xabc9a7});
 const C=palette({deep:0x354c43,sea:0x68836a,shelf:0xb0b69b,jade:0x779b72,field:0xc6ae73,ivory:0xe1d5aa,hill:0xa98958,mist:0xf3dfb2});
-const H=palette({deep:0x1e1748,sea:0x44326f,shelf:0x8977a1,grove:0x355e59,park:0x779586,rock:0x9b799d,opal:0xd4b1bc,mist:0xb9a3cb});
+const H=palette({deep:0x082f35,sea:0x318c86,shelf:0x91e1d1,grove:0xb59a62,park:0xd9bc80,rock:0x9c7f4e,opal:0xfff4dc,mist:0xffe4b0});
 const dot=(x,y,z,a,b,c)=>x*a+y*b+z*c;
 
 // Elyndra: forested coastal provinces and broad, winding archipelagos. Large
@@ -63,8 +63,8 @@ export function paintChandra(x,y,z,c){
  c.setRGB(...lerp(col,C.mist,haze));return land*ridge*s(.57,.86,detail)*.44*(1-haze);
 }
 
-// Habes: distinct opal-rose mountain belts, indigo-violet royal seas and
-// jade coastal garden provinces separated by long sheltered channels.
+// Habes: champagne-gold mountain belts, deep jade royal seas and
+// turquoise coastal provinces separated by long sheltered channels.
 export function paintHabes(x,y,z,c){
  const w=fb(x,y,z,3.5,47)-.5,detail=noise(x*35+17,y*35,z*35);
  const arc1=1-Math.abs(Math.sin(x*2.35-z*1.86+y*.92+w*.9));

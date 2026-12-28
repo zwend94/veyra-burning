@@ -6,6 +6,9 @@
 - It leads a new player's objectives but locks nothing: Veyra chapter 2, every planet's own campaign, jobs and exploration stay open, and a chapter can be set aside and resumed. Older saves are unchanged.
 - Saves stay Format 2; the campaign is one optional record.
 
+## Unreleased: Habes orbital palette
+- Habes from orbit is a champagne-gold and opalescent jade world with a golden halo and petrol night side, replacing the purple planet; surface geography, collision, missions and saves are unchanged.
+
 ## Unreleased: lighter streets
 - Halden and the Undercroft draw fewer objects on phones; the phone resource budget passes with limits unchanged.
 
