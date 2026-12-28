@@ -1,4 +1,4 @@
-name: Elyndra native geography and remote field expeditions (review only)
+name: Elyndra corrected native geography visual comparison (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [fixed, ordinary]
+        mode: [fixed]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -28,7 +28,7 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium
       - if: matrix.mode == 'fixed'
         run: |
-          git worktree add --detach /tmp/geography-before 3f87e1c7f04c54e8645d35f0047b7a5a1837f42f
+          git worktree add --detach /tmp/geography-before a7648c6b3c598cfb5ebe0877e81060a3ed2d62b2
           cp tests/elyndra-gfx.cjs /tmp/geography-before/tests/
           ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/geography-before/node_modules
           (cd /tmp/geography-before && node tests/elyndra-gfx.cjs before ${{ matrix.device }} geography)

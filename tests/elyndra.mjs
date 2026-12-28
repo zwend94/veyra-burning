@@ -60,6 +60,10 @@ for(const q of GEOGRAPHIC_TRAILS){
  const first=q.points[0],body={p:V3(first[0],groundHeight(first[0],first[1]),first[1]),v:V3(),w:.32,h:1.75,ground:true};
  for(const route of [q.points,[...q.points].reverse()])for(const [x,z] of route){geoWalk(body,x,z);assert.ok(body.p.y>1,q.id+' actual playable dry route');assert.ok(Math.abs(body.p.y-groundHeight(body.p.x,body.p.z))<1.25,q.id+' actual support height '+JSON.stringify({actual:body.p.toArray(),floor:groundHeight(body.p.x,body.p.z),goal:[x,z]}));ray.set(V3(x,500,z),down);const hit=ray.intersectObjects(groundMeshes,false)[0];assert.ok(hit,'rendered native terrain exists at '+q.id);visualWorst=Math.max(visualWorst,Math.abs(hit.point.y-groundHeight(x,z)));}
 }
+const ribbon=s.group.getObjectByName('Native graded coastal and volcanic walking trails').geometry.attributes.position;
+let ribbonError=0;
+for(let i=0;i<ribbon.count;i+=17){const x=ribbon.getX(i),z=ribbon.getZ(i);ray.set(V3(x,500,z),down);const hit=ray.intersectObjects(groundMeshes,false)[0];assert.ok(hit,'real visible terrain under continuous dirt ribbon');ribbonError=Math.max(ribbonError,Math.abs(hit.point.y+.045-ribbon.getY(i)));assert.ok(Math.abs(hit.point.y-s.renderedHeight(x,z))<.003,'piecewise visual sampler agrees with native triangulation');}
+assert.ok(ribbonError<.004,'ribbon is physically visually terrain-conforming: '+ribbonError);assert.equal(s.group.getObjectByName('Second caldera terrain-draped luminous rills'),undefined,'secondary lava is now evaluated directly on terrain, not a floating decal');console.log('Continuous trail visual alignment',ribbonError);
 assert.ok(visualWorst<3,'fine native geographic route vs actual floor worst error '+visualWorst);console.log('Native trail visual/floor worst sampled error',visualWorst);
 const dockWalker={p:V3(372,groundHeight(372,LAGOON_PLATFORM.z),LAGOON_PLATFORM.z),v:V3(),w:.32,h:1.75,ground:true};
 for(const [x,z] of [371,367,363,359,355,350].map(x=>[x,LAGOON_PLATFORM.z])){geoWalk(dockWalker,x,z);assert.ok(dockWalker.p.y>1.6,'walkable physical offshore support');}

@@ -13,30 +13,33 @@ export const ARCHIPELAGO_PROPS=Object.freeze(GEOGRAPHIC_SITES.flatMap(q=>{
  return [{id:'elyndra-field-canopy',at:[x,z],y:sy,solid:false,range:42},
  {id:terminal,at:[x,z-.6],y:sy+(q.kind==='forest'?1.02:0),solid:false,range:32}];
 }).concat([{id:'elyndra-monitoring-skiff',at:[338,116],y:.44,solid:false,range:115}]));
-function trailGeometry(){
- const g=new THREE.BufferGeometry(),a=[],colors=[],c=new THREE.Color();
- const push=(p,col)=>{a.push(...p);c.set(col);colors.push(c.r,c.g,c.b);};
- for(const r of GEOGRAPHIC_TRAILS){const dark=r.id.startsWith('cinder'),forest=r.id.startsWith('verdant');
+function trailGeometry(renderedHeight){
+ const g=new THREE.BufferGeometry(),a=[],uv=[],colors=[],c=new THREE.Color();
+ const push=(p,u,v,col)=>{a.push(...p);uv.push(u,v);c.set(col);colors.push(c.r,c.g,c.b);};
+ for(const r of GEOGRAPHIC_TRAILS){const dark=r.id.startsWith('cinder'),forest=r.id.startsWith('verdant');let along=0;
   for(let i=1;i<r.points.length;i++){
-   const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len,n=Math.ceil(len/3.6);
-   const at=(t,s)=>{const x=ax+dx*t,z=az+dz*t,w=2.0+.65*Math.sin((x+z)*.08);const X=x+nx*w*s,Z=z+nz*w*s;return [X,groundHeight(X,Z)+.09,Z];};
-   for(let j=0;j<n;j++){const p=at(j/n,-1),q=at(j/n,1),s=at((j+1)/n,-1),t=at((j+1)/n,1);
-    const col=dark?(j%3?0x665057:0x8a6c5b):forest?(j%3?0x8a9270:0x9e9a76):(j%3?0xb4b09a:0xd0c6a1);
-    for(const v of [p,q,s,q,t,s])push(v,col);}
+   const [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len,n=Math.ceil(len/2.1);
+   const at=(t,s)=>{const x=ax+dx*t,z=az+dz*t,w=2.0+.65*Math.sin((x+z)*.08);const X=x+nx*w*s,Z=z+nz*w*s;return [X,renderedHeight(X,Z)+.045,Z];};
+   // Continuous weathered dirt; the finer terrain-matched ribbon, not
+   // discrete alternating square paving. Soft irregular shoulders.
+   const col=dark?0x68564c:forest?0x908a64:0xb2a584;
+   for(let j=0;j<n;j++){const p=at(j/n,-1),q=at(j/n,1),s=at((j+1)/n,-1),t=at((j+1)/n,1),u=along+j*len/n,v=along+(j+1)*len/n;
+    for(const [o,cross,dist] of [[p,0,u],[q,1,u],[s,0,v],[q,1,u],[t,1,v],[s,0,v]])push(o,cross,dist,col);}
+   along+=len;
   }
  }
- g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
+ g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
 }
 function leaf(){
- const p=[],N=7,ring=(j,i)=>{const a=i*Math.PI*2/N+j*.23,r=[.58,1,.68][j]*(i%2?.81:1.12),y=[0,.42,.76][j]+Math.sin(a*3)*.08;return[Math.cos(a)*r,y,Math.sin(a)*r];};
+ const p=[],N=11,ring=(j,i)=>{const a=i*Math.PI*2/N+j*.23,r=[.58,1,.68][j]*(.91+.12*Math.sin(i*2.4+j)),y=[0,.42,.76][j]+Math.sin(a*3)*.08;return[Math.cos(a)*r,y,Math.sin(a)*r];};
  for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i),d=ring(j+1,i+1);p.push(...a,...c,...b,...b,...c,...d);}
  for(let i=0;i<N;i++)p.push(...ring(2,i),0,1,0,...ring(2,i+1));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return g;
 }
 function forestGroup(boxes,matsOwned,far=false){
  const rr=rng(777),tree=[];
- for(const [cx,cz,n] of [[-935,-539,34],[-1005,-655,34],[-1100,-696,38],[-1130,-520,28]]){
+ for(const [cx,cz,n] of [[-935,-539,44],[-1005,-655,42],[-1100,-696,44],[-1130,-520,35],[-980,-455,35],[-1160,-730,22]]){
   for(let i=0;i<n;i++){const a=i*2.39996,d=12+rr()*64,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,y=groundHeight(x,z);
-   if(far&&i%3!==0||y<15||geographicTrail(x,z).distance<13||GEOGRAPHIC_SITES.some(q=>Math.hypot(q.x-x,q.z-z)<19)||Math.abs(groundHeight(x+3,z)-y)>2.3||Math.abs(groundHeight(x,z+3)-y)>2.3)continue;
+   if(far&&i%3!==0||y<15||geographicTrail(x,z).distance<13||GEOGRAPHIC_SITES.some(q=>Math.hypot(q.x-x,q.z-z)<19)||Math.abs(groundHeight(x+3,z)-y)>3.2||Math.abs(groundHeight(x,z+3)-y)>3.2)continue;
    tree.push({x,z,y,h:5.5+rr()*9,r:2.2+rr()*3.1,a,co:[0x3f7852,0x4e8a60,0x2b624a,0x69936a][i%4]});
   }
  }
@@ -49,10 +52,20 @@ function forestGroup(boxes,matsOwned,far=false){
  }
  group.add(trunks,crowns);return group;
 }
-export function buildArchipelagoScene(mineral,boxes,owned){
+export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundHeight){
  const group=new THREE.Group(),siteMeshes=[],matsOwned=[];
- const trailMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});matsOwned.push(trailMat);
- const trail=new THREE.Mesh(trailGeometry(),trailMat);trail.name='Native graded coastal and volcanic walking trails';trail.receiveShadow=true;group.add(trail);
+ const trailMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});matsOwned.push(trailMat);
+ trailMat.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 trailUv;').replace('#include <uv_vertex>','#include <uv_vertex>\ntrailUv=uv;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 trailUv;').replace('#include <color_fragment>',`#include <color_fragment>
+   float edge=abs(trailUv.x-.5)*2.;
+   float wiggle=.08*sin(trailUv.y*1.1)+.045*sin(trailUv.y*4.8);
+   float mask=1.-smoothstep(.62,.96,edge+wiggle);
+   float grit=sin(trailUv.y*8.73+trailUv.x*54.)*sin(trailUv.y*17.13-trailUv.x*71.);
+   diffuseColor.rgb*=.92+.065*grit+.075*sin(trailUv.y*.84);
+   diffuseColor.a*=mask;`);
+ };trailMat.customProgramCacheKey=()=> 'elyndra-continuous-field-trail-v1';
+ const trail=new THREE.Mesh(trailGeometry(renderedHeight),trailMat);trail.name='Native graded coastal and volcanic walking trails';trail.receiveShadow=true;group.add(trail);
  const box=(k,x,cy,z,w,h,d,c,solid=true)=>{k.box(x,cy,z,w,h,d,c,flat);if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:cy-h/2,y1:cy+h/2,z0:z-d/2,z1:z+d/2});};
  for(const q of GEOGRAPHIC_SITES){
   const k=new Kit(),{x,z,y}=q,[cx,cz]=roofPos(q),dark=q.kind==='volcanic',tone=dark?C.basalt:C.ivory,trim=dark?C.ash:C.seaglass;
@@ -106,22 +119,9 @@ export function buildArchipelagoScene(mineral,boxes,owned){
  wk.cyl(p.x-2,p.y+1.65,p.z,.18,.26,3.3,C.seaglass,{seg:8,flat:true});wk.tor(p.x-2,p.y+3.37,p.z,3.5,.13,C.teal,{rx:Math.PI/2,seg:24,rs:5,glow:.8});
  const deck=wk.build({cast:false,receive:true,mat:mineral,staticBuffers:true});deck.name='Pelagic physical floating lagoon platform';group.add(deck);
  const nearForest=forestGroup(boxes,matsOwned),farForest=forestGroup([],matsOwned,true);nearForest.name='Verdant layered native woodland';farForest.name='Verdant distant woodland LOD';group.add(nearForest,farForest);
- const fire=new Kit(),{x:fx,z:fz}=ARCH_CALDERA;
- // The unsafe caldera contains an actual surface-conforming luminous
- // molten basin, with broken darker crust near the irregular boundary.
- // Its complete footprint is inside the existing non-landable hot core.
- for(let ring=0;ring<3;ring++)for(let j=0;j<36;j++){
-  const a=j*Math.PI/18,b=(j+1)*Math.PI/18,rad=(k,t)=>k*(1+.08*Math.sin(t*5)+.04*Math.cos(t*9)),r0=ring*8.3,r1=(ring+1)*8.3;
-  const point=(r,t)=>{const x=fx+Math.cos(t)*rad(r,t),z=fz+Math.sin(t)*rad(r,t);return[x,groundHeight(x,z)+.17+.025*ring,z];};
-  const p=point(r0,a),q=point(r1,a),s=point(r0,b),t=point(r1,b),geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute([...p,...q,...s,...q,...t,...s],3));geo.computeVertexNormals();
-  fire.add(geo,ring===2&&j%4===0?0x502b29:j%5===1?0xffa14b:0xdd592c,0,0,0,1,1,1,{flat:true,glow:ring===2&&j%4===0?.25:1.5});geo.dispose();
- }
- // Branching molten rills hugging the actual new caldera topography;
- // no scenic plane leaps a canyon. Exact hot core remains unsafe.
- for(let b=0;b<6;b++){const angle=b*Math.PI/3+.18,points=[];for(let i=0;i<17;i++){const r=45+i*8,a=angle+.19*Math.sin(i*.47+b)+.07*Math.sin(i*.96);points.push([fx+Math.cos(a)*r,fz+Math.sin(a)*r,1.4+(i%3)*.35]);}
-  for(let i=1;i<points.length;i++){const [ax,az,w]=points[i-1],[bx,bz,w2]=points[i],dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz),nx=-dz/d,nz=dx/d;for(const [scale,col] of [[1.4,C.dark],[.75,0xe05e2b],[.24,0xffba60]]){const verts=[],poly=[[ax+nx*w*scale,az+nz*w*scale],[bx+nx*w2*scale,bz+nz*w2*scale],[bx-nx*w2*scale,bz-nz*w2*scale],[ax-nx*w*scale,az-nz*w*scale]];for(const j of [0,1,2,0,2,3]){const [x,z]=poly[j];verts.push(x,groundHeight(x,z)+.20+(1.4-scale)*.045,z);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();fire.add(g,col,0,0,0,1,1,1,{flat:true,glow:scale<1?1.3:0});g.dispose();}}}
- const f=fire.build({cast:false,receive:false,mat:mineral,staticBuffers:true});f.name='Second caldera terrain-draped luminous rills';group.add(f);
+ const {x:fx,z:fz}=ARCH_CALDERA;
+ // Lava is evaluated on the actual terrain material (elyndra-look.js);
+ // no separate floating ribbons or intersecting overlay triangles.
  // Five cross-plane mineral vents in one translucent, distance-scoped
  // mesh; animated with the existing scene clock rather than NPC updates.
  const vents=[],uv=[];
@@ -144,6 +144,6 @@ export function buildArchipelagoScene(mineral,boxes,owned){
  const cloudMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;uniform float clock;void main(){vec2 a=abs(q-.5)*2.;float w=1.-smoothstep(.45,1.,max(a.x,a.y));float n=.46+.28*sin(q.x*16.+q.y*9.+clock*.018)+.16*sin(q.x*35.-q.y*28.);gl_FragColor=vec4(.87,.91,.9,.22*w*smoothstep(.12,.65,n));\n#include <colorspace_fragment>\n}'});
  const cloud=new THREE.Mesh(cloudGeo,cloudMat);cloud.name='Elyndra high ocean cloud bands';cloud.renderOrder=2;group.add(cloud);matsOwned.push(cloudMat);
  for(const m of matsOwned)owned.add(m);
- function update(cam,time=0){const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;const d=at(-1010,-602);nearForest.visible=d<470;farForest.visible=d>=470&&d<1000;f.visible=at(fx,fz)<1000;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
+ function update(cam,time=0){const at=(x,z)=>!cam?0:Math.hypot(cam.x-x,cam.z-z);for(const {q,local} of siteMeshes)local.visible=at(q.x,q.z)<285;deck.visible=at(p.x,p.z)<440;const d=at(-1010,-602);nearForest.visible=d<470;farForest.visible=d>=470&&d<1000;steam.visible=at(fx,fz)<720;if(steam.visible)ventMat.uniforms.clock.value=time%3600;cloud.visible=!!cam&&cam.y>35;if(cloud.visible)cloudMat.uniforms.clock.value=time%3600;}
  return {group,update,siteMeshes,deck,nearForest,farForest};
 }
