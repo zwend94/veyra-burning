@@ -214,7 +214,7 @@ export function createCompanions(H) {
         if (e.cd <= 0 && !e.stag) {
           if (m.id === 'ilse') e.cd = steady();
           else if (lineClear(e.pos, t.pos) && clearShot(e.pos, t.pos)) {
-            if (m.id === 'deke') { if (d < 11) { e.cd = 1.5; shoot(e, t, 6, friend('deke') ? 7 : 5, .09); } }
+            if (m.id === 'deke') { if (d < 11) { e.cd = 1.5; shoot(e, t, 4, friend('deke') ? 7 : 5, .09); } }
             else if (d < 30) { e.cd = 1.1; shoot(e, t, 9, 1, .015); call(e); }
           }
         }
@@ -340,6 +340,7 @@ export function createCompanions(H) {
     if (ent?.removed) { ent = null; handle?.remove(); handle = null; mark = null; }
     if (ship?.removed || ship && !ship.alive) ship = null;
     const id = st.who, n = G.npcs?.[id];
+    if (ent && ent.crew.id !== id || ship && id !== 'deke') despawn();
     // near their own post they step back to it, so that whoever wants to talk to them there can
     if (n && G.mode === 'foot' && n.zone === G.zone) { const d = n.pos.distanceTo(P.pos); if (d > LEAVE_POST) armed = true; else if (armed && d < POST) return dismiss('post'); } else armed = true;
     if (G.mode !== 'foot') {
@@ -374,7 +375,7 @@ export function createCompanions(H) {
     const P = G.player, e = ent; if (!e) return;
     const pressing = G.ents.some(o => foe(o) && o.pos.distanceTo(P.pos) < 40);
     fight = pressing ? 4 : Math.max(0, fight - dt);
-    if (fight > 0) { fightFor += dt; still = 0; if (mark && (!mark.alive || !foe(mark))) unmark(); }
+    if (fight > 0) { fightFor += dt; still = 0; reply = null; if (mark && (!mark.alive || !foe(mark))) unmark(); }
     else { unmark(); if (fightFor > 6 && G.time - fightGap > 60) { fightGap = G.time; rank(id, 'fight'); } fightFor = 0; }
     if (!c().wait && (walked += dt) > 300) { walked = 0; rank(id, 'walk'); }
     still = Math.hypot(P.vel.x, P.vel.z) < .5 && !fight ? still + dt : 0;
