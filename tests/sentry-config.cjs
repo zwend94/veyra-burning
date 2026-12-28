@@ -3,7 +3,7 @@ const script=path.join(__dirname,'../tools/sentry-config.cjs');
 const deployment=require('../vercel.json');
 assert.equal(deployment.buildCommand,'node tools/sentry-config.cjs');
 assert.equal(deployment.outputDirectory,'.');
-assert.equal(deployment.git.deploymentEnabled['feature/sentry-release-stamping'],false);
+assert.deepEqual(deployment.git.deploymentEnabled,{'**':false,main:true});
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'veyra-sentry-config-'));
 const release='a'.repeat(40),dsn='https://abc@o4512670724325376.ingest.us.sentry.io/4512670784749568';
 const env={PATH:process.env.PATH};
