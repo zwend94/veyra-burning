@@ -1,6 +1,6 @@
 // Terrain, livable courts and original landmarks. Bounded batches, only nearby region details visible.
 import { THREE, Kit, rng } from './core.js';
-import {volcanic} from './elyndra-geography.js';
+import {volcanic,EMBER} from './elyndra-geography.js';
 import {elyndraTerrain,elyndraArchitecture,elyndraWater,tickElyndraLook} from './elyndra-look.js';
 import {extendElyndraArchitecture,extendElyndraSkyline} from './elyndra-architecture.js';
 import {sidePoint} from './elyndra-studies.js';
@@ -179,7 +179,25 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
    const glazing=new Kit();for(let z=11;z<=45;z+=3){const h=groundHeight(bx+30,bz+z);for(const s of [-1,1]){box(30+s*4,h+2.2,z,.35,4.4,.45,trim);glazing.box(bx+30+s*4,h+2.2,bz+z,.14,4.4,3.05,0x73c8c9);boxes.push({x0:bx+30+s*4-.15,x1:bx+30+s*4+.15,y0:h,y1:h+4.4,z0:bz+z-1.525,z1:bz+z+1.525});}box(30,h+4.4,z,8.4,.3,3.05,roof);}const mat=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false});ownMats.add(mat);local.add(glazing.build({mat,cast:false,receive:false}));
    for(const s of [-1,1])box(30+s*8,ry+3.0,38,.8,6,17,stone);box(30,ry+6,45,16,.6,1.2,roof);
   }
-  extendElyndraArchitecture(k,r,box);
+  extendElyndraArchitecture(k,r,box,local,boxes,fallbacks);
+  if(r.kind==='ruins'){
+    // Three crossed low-opacity vent plumes batch into one native mesh.
+    // Steam is visual only, derived from the same physical ground sampler.
+    const v=[],uv=[];
+    for(const [dx,dz,w,h] of [[-48,-22,14,27],[30,-65,13,24],[-25,50,10,21],[62,30,10,17]]){
+      const x=EMBER.coneX+dx,z=EMBER.coneZ+dz,y=groundHeight(x,z);
+      for(const a of [0,Math.PI/2]){
+       const ux=Math.cos(a)*w/2,uz=Math.sin(a)*w/2;
+       const pts=[[x-ux,y,z-uz],[x+ux,y,z+uz],[x+ux,y+h,z+uz],[x-ux,y+h,z-uz]];
+       for(const j of [0,1,2,0,2,3]){v.push(...pts[j]);uv.push(j===1||j===2?1:0,j>=2?1:0);}
+      }
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{clock:{value:0}},
+      vertexShader:'varying vec2 q;uniform float clock;void main(){q=uv;vec3 p=position;p.x+=sin(clock*.5+uv.y*5.)*uv.y*1.8;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+      fragmentShader:'varying vec2 q;uniform float clock;void main(){float x=q.x-.5-.1*sin(q.y*9.-clock*.65),a=exp(-x*x/(.025+.09*q.y))*(1.-smoothstep(.2,1.,q.y))*smoothstep(0.,.09,q.y);a*=.56+.44*sin(q.y*17.-clock*.58+sin(q.x*12.));gl_FragColor=vec4(.73,.70,.68,max(0.,a)*.46);\n#include <colorspace_fragment>\n}'});
+    ownMats.add(mat);const vent=new THREE.Mesh(geo,mat);vent.name='geothermal-steam';vent.renderOrder=1;local.add(vent);
+  }
   local.add(k.build({cast:false,receive:true,mat:mineral,staticBuffers:true}));group.add(local);
   // The whole settlement formerly disappeared at a 380 m horizontal radius,
   // blanking the other islands on arrival. A single tiny batched skyline per
@@ -196,7 +214,7 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   const far=outline.build({cast:false,receive:false,mat:mineral,staticBuffers:true});group.add(far);far.visible=false;regions.push({r,local,far});
 
  }
- function update(camera,time=0){tickElyndraLook(time);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
+ function update(camera,time=0){tickElyndraLook(time);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
  return {group,boxes,regions,fallbacks,update,dispose};
 }

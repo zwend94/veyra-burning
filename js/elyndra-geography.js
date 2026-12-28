@@ -6,7 +6,7 @@ export const COAST=Object.freeze({x:94,z:72,y:8});
 export const EMBER=Object.freeze({x:-700,z:712,y:18,coneX:-875,coneZ:792});
 const capsule=(x,z,cx,z0,z1,w,y,fall)=>-29+(y+29)*(1-smooth((Math.hypot(x-cx,z-clamp(z,z0,z1))-w)/fall));
 export function extensionHeight(x,z){
- const coast=capsule(x,z,94,36,91,44,8,38);
+ const coast=capsule(x,z,94,36,142,68,8,29);
  const path=capsule(x,z,-700,614,767,36,18,42);
  const d=Math.hypot(x-EMBER.coneX,z-EMBER.coneZ);
  // A low shield cone and collapsed inner rim, not an isolated scenic prop.
@@ -16,7 +16,7 @@ export function extensionHeight(x,z){
  return Math.max(-29,coast,path,cone);
 }
 export function flattenExtension(x,z,base){
- const coastBlend=1-smooth((Math.hypot(x-94,z-clamp(z,36,91))-44)/38);
+ const coastBlend=1-smooth((Math.hypot(x-94,z-clamp(z,36,142))-68)/29);
  const ridgeBlend=1-smooth((Math.hypot(x+700,z-clamp(z,614,767))-36)/42);
  const modified=base*(1-coastBlend)+8*coastBlend;
  return Math.max(extensionHeight(x,z),modified*(1-ridgeBlend)+18*ridgeBlend);

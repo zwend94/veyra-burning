@@ -8,10 +8,10 @@ const V=[
  ['chart-assembly','o',[4880,-100,9420],[4200,-400,8500]],
  ['descent','d',null,null],
  ['crownwater-capital','s',[135,83,160],[35,10,10]],['crownwater-waterfront','s',[53,4,43],[98,10,68]],
- ['crownwater-hall','s',[98,2.4,54],[98,5,81]],['crownwater-quay','s',[177,7,-16],[226,7,15]],
+ ['crownwater-hall','s',[98,2.4,54],[98,5,81]],['coastal-frontage','s',[164,65,195],[94,14,114]],['coastal-public-workroom','s',[116,2.4,123],[116,5,144]],['crownwater-quay','s',[177,7,-16],[226,7,15]],
  ['verdant-reach','s',[-583,18,-370],[-670,6,-460]],['shattered-coast','s',[747,22,-355],[670,7,-440]],
  ['skyroot','s',[92,39,-927],[0,30,-1000]],['silent-basin','s',[-630,26,635],[-730,7,570]],
- ['volcanic-ridge','s',[-615,95,810],[-825,40,745]],['cinder-steps','s',[-700,2.8,637],[-700,7,702]],
+ ['volcanic-ridge','s',[-615,95,810],[-825,40,745]],['volcano-crater','s',[-815,140,845],[-875,73,792]],['cinder-steps','s',[-700,2.8,637],[-700,7,702]],
  ['cinder-nave','s',[-700,2.4,688],[-700,6,709]],['vesper-cells','s',[-700,4,723],[-700,5,760]],
  ['drowned-archive','s',[765,12,573],[730,2,613]]
 ];
@@ -45,7 +45,7 @@ const V=[
      if(G.zone!=='elyndra')return 'descent failed';for(let i=0;i<45;i++)step(1/30);env.t=.075;step(1/60);return 'ok';
     }
     if(G.zone!=='elyndra')return 'not on surface';if(G.mode!=='foot')VB.spawnAt('crownwater','elyndra');
-    const e=new V(eye[0],(name.startsWith('cinder')||name==='vesper-cells'||name==='volcanic-ridge'?18:8)+eye[1],eye[2]),l=new V(look[0],(name.startsWith('cinder')||name==='vesper-cells'||name==='volcanic-ridge'?18:8)+look[1],look[2]);
+    const e=new V(eye[0],(name==='skyroot'?90:name.startsWith('cinder')||name==='vesper-cells'||name==='volcanic-ridge'||name==='volcano-crater'?18:8)+eye[1],eye[2]),l=new V(look[0],(name==='skyroot'?90:name.startsWith('cinder')||name==='vesper-cells'||name==='volcanic-ridge'||name==='volcano-crater'?18:8)+look[1],look[2]);
     // Absolute camera elevations are identical on both revisions.
     // Position the recovery fixture at the target to activate native LOD.
     VB.P.body.p.set(e.x,Math.max(0,groundHeight(e.x,e.z)),e.z);G.player.pos.set(e.x,Math.max(0,groundHeight(e.x,e.z)),e.z);

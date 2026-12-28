@@ -27,6 +27,13 @@ const observer={p:V3(-622,16,-441),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;
 const scholar={p:V3(0,8,-30),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<370;i++){scholar.v.set(0,-.8,-5);moveBody(scholar,1/60);}assert.ok(scholar.p.z<-59&&scholar.p.y>=7.8,'walk through the public reading hall');assert.ok(p.chart().places.some(q=>q.id==='crownwater-reading-hall'));
 const porter={p:V3(670,6,-470),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<370;i++){porter.v.set(0,-.8,-5);moveBody(porter,1/60);}assert.ok(porter.p.z<-499&&porter.p.y>=5.8,'walk through the sorting hall');assert.ok(p.chart().places.some(q=>q.id==='shattered-coast-sorting-hall'));assert.equal(merchant('shattered-coast-stores').stock.find(q=>q[0]==='scrap')[1],12);
 
+// New detailed frontage is sampled as actual public space. Use ordinary
+// collision movement along the southern avenue and into a furnished annex.
+const publicAvenue={p:V3(94,groundAt(94,18,111),111),v:V3(),w:.32,h:1.75,ground:true};
+function stroll(body,x,z){for(let i=0;i<1800;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.28)return;body.v.set(dx/d*4,-.25,dz/d*4);moveBody(body,Math.min(1/30,d/4));}assert.fail('Blocked Pelagic ordinary route '+x+','+z+' at '+body.p.x+','+body.p.z);}
+stroll(publicAvenue,92,147);stroll(publicAvenue,94,115);stroll(publicAvenue,116,115);stroll(publicAvenue,116,138);
+assert.ok(publicAvenue.p.y>=7.8,'new coastal working annex stands on actual terrain');
+assert.ok(s.group.getObjectByName('geothermal-steam'),'bounded native steam visual');
 const walk={p:V3(94,groundAt(94,20,0),0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<1700;i++){walk.v.set(5,-.8,0);moveBody(walk,1/60);}assert.ok(walk.p.x>230&&walk.p.y>=7.9,JSON.stringify(walk.p));
 const dive={p:V3(ar.x+30,groundHeight(ar.x+30,ar.z+9),ar.z+9),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<420;i++){dive.v.set(0,-1,5);moveBody(dive,1/60);}assert.ok(dive.p.z>ar.z+40&&dive.p.y<-12,JSON.stringify(dive.p));let min=Infinity,max=0;for(const r of REGIONS){s.update(V3(r.x,r.y,r.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=((m.geometry.index?.count??m.geometry.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1);}});min=Math.min(min,draws);max=Math.max(max,tris);assert.ok(draws<35&&tris<145000,JSON.stringify({region:r.id,draws,tris}));}
 s.update(V3(0,880,-500));assert.ok(s.regions.every(r=>r.local.visible!==r.far.visible),'every region retains either full detail or a lightweight visible landmark silhouette in flight');assert.ok(s.regions.some(r=>r.far.visible));assert.ok(s.regions.every(r=>r.far.children.length<=2),'far skyline is bounded to one kit');

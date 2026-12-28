@@ -1,9 +1,11 @@
 // Hand-authored extensions to the existing Crownwater and Silent Basin regional batches.
 // box is the same render+collision authoring helper as the original six settlements.
+import {THREE} from './core.js';
+import {groundHeight} from './elyndra-data.js';
 import {EMBER} from './elyndra-geography.js';
 const C={shell:0xddd9bf,lagoon:0x326b76,teal:0x62bfc1,trim:0x284f57,amber:0xdfb078,obsidian:0x242834,basalt:0x514c52,coal:0x352e34,ember:0xff8548};
 const o={flat:true};
-export function extendElyndraArchitecture(k,r,box){
+export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
  const {x:bx,z:bz,y}=r;
  if(r.kind==='academy'){
   // Pelagic exchange: a broad waterfront avenue, rib vault, working
@@ -41,6 +43,68 @@ export function extendElyndraArchitecture(k,r,box){
    box(x,base+h*.45,z,rad*.95,h*.9,rad*.95,C.shell,true); // core collision, visually inside curved exterior
    k.cyl(bx+x,base+h+2,bz+z,.33,.67,4,C.trim,{seg:8});
    k.sph(bx+x,base+h+4,bz+z,1.4,1.1,1.4,C.teal,{glow:1});
+  }
+  // A continuous, populated-scale coastal frontage rather than a single
+  // isolated hall in an empty plain. Public terrace, three adjacent working
+  // annexes and native curved ribs repeat a coherent oceanic vocabulary.
+  // New columns are beside the path; centreline x=92 stays physically open.
+  box(94,y-.075,134,114,.16,55,C.shell,false);
+  box(94,y-.015,128,12,.12,54,C.lagoon,false);
+  for(const x of [49,139])for(const z of [113,126,139,153]){
+    box(x,y+.55,z,1.1,1.15,1.1,C.trim);k.cyl(bx+x,y+2.5,bz+z,.21,.38,3.7,C.shell,{seg:8});
+    k.sph(bx+x,y+4.37,bz+z,1.3,.95,1.3,C.teal,{glow:.8});
+  }
+  for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,154,24,16,7.5]]){
+    // Walk-through public work rooms with interior quarter benches, low
+    // packing shelves, mineral fins and skylight ribs; not opaque boxes.
+    box(x,y-.04,z,w,.1,d,C.shell,false);
+    box(x,y+h/2,z+d/2,w,h,.7,C.trim);
+    for(const side of [-1,1]){
+      box(x+side*(w/2-.35),y+h/2,z,.7,h,d,C.shell);
+      box(x+side*(w/2-3.1),y+h*.44,z-d/2,6.1,h*.88,.7,C.shell);
+      for(let i=0;i<3;i++){
+       const wz=z-d*.36+i*d*.33;k.box(bx+x+side*(w/2+.08),y+h*.55,bz+wz,.16,2.8,2.7,C.teal,{flat:true});
+       box(x+side*(w/2-2.2),y+.55,wz,2.8,1.1,2.8,C.trim);
+       k.box(bx+x+side*(w/2-2.2),y+1.16,bz+wz,2.7,.12,2.7,C.shell,o);
+      }
+      k.wedge(bx+x+side*(w*.25),y+h+.9,bz+z,w*.55,2,d+1,.76,.76,C.lagoon,{rz:-side*.30,flat:true});
+      k.tor(bx+x,y+h-.05,bz+z-d*.52,w*.5,.25,C.shell,{arc:Math.PI,seg:16,rs:4,flat:true});
+    }
+    for(const xoff of [-w*.25,w*.25]){k.cyl(bx+x+xoff,y+h+2,bz+z,.2,.4,4,C.shell,{seg:6});k.sph(bx+x+xoff,y+h+4,bz+z,.9,.8,.9,C.teal,{glow:.8});}
+    k.box(bx+x,y+h*.86,bz+z-d*.53,w*.35,.35,.18,C.teal,{glow:.95});
+  }
+  // Coastal urban silhouette: organic radial balconies and tapered roof
+  // hoods rise over actual service frontage; no accessible room is replaced.
+  for(const [x,z,h,r] of [[52,144,35,5.6],[113,119,41,5.2],[138,126,29,4.7],[145,154,24,4.4]]){
+    k.cyl(bx+x,y+h*.48,bz+z,r*.54,r,h*.96,C.shell,{seg:12});
+    box(x,y+h*.48,z,r*.75,h*.96,r*.75,C.trim,true);
+    for(const level of [.23,.46,.72]){
+      k.tor(bx+x,y+h*level,bz+z,r*(1.-level*.43),.26,C.lagoon,{rx:Math.PI/2,seg:24,rs:5});
+      for(let j=0;j<9;j++){const a=j*Math.PI*2/9;
+        k.box(bx+x+Math.cos(a)*r*(1-level*.44),y+h*level+.45,bz+z+Math.sin(a)*r*(1-level*.44),.35,.64,.35,C.teal,{glow:.86});}
+    }
+    k.sph(bx+x,y+h*.96,bz+z,r*1.5,3.4,r*1.5,C.lagoon,o);
+  }
+  // Hall furnishings within existing obstruction envelopes: real study
+  // instruments, chairs, storage and an illuminated hydrograph relief.
+  for(const s of [-1,1])for(const dz of [-11,1,13]){
+    const x=hx+s*9,z=hz+dz;
+    k.box(bx+x,y+2.21,bz+z+1.25,3.2,.78,.18,C.lagoon,o);
+    for(let j=0;j<3;j++){
+      k.box(bx+x-1.04+j*1.04,y+2.24,bz+z+1.13,.86,.52,.08,j===1?C.teal:C.amber,{glow:.72});
+      k.box(bx+x-1.05+j*1.05,y+1.94,bz+z-.35,.7,.18,.52,C.shell,o);
+    }
+    // Seats and half-height book stack sit behind the counters.
+    box(x,y+.3,z-3.05,1.35,.6,1.0,C.trim);
+    box(x,y+.92,z-3.44,1.35,.62,.18,C.shell);
+  }
+  for(const s of [-1,1]){
+    k.box(bx+hx+s*7,y+4.8,bz+hz+16.45,8,3,.15,C.trim,o);
+    for(let j=0;j<6;j++)k.box(bx+hx+s*7-3.5+j*1.4,y+4.8,bz+hz+16.28,1.0,.4+(j%3)*.35,.10,C.teal,{glow:.9});
+    k.tor(bx+hx+s*9,y+3.9,bz+hz,1.75,.075,C.amber,{rx:Math.PI/2,seg:20,rs:4,glow:.65});
+  }
+  for(const z of [57,64,76,83]){ // shallow floor inlays leave aisle clear
+    k.box(bx+hx,y+.048,bz+z,8,.027,.11,C.trim,o);
   }
   // Public room with actual open north door and furnishings. The shared
   // registered residence UI is reached within this accessible entry alcove.
@@ -96,6 +160,59 @@ export function extendElyndraArchitecture(k,r,box){
   }
   for(const s of [-1,1]){box(X+s*7,y+3,196,1.2,6,1.2,C.obsidian);box(X+s*7,y+3,187,1.2,6,1.2,C.obsidian);}
   box(X,y+6.3,192,17,.6,13,C.basalt);box(X,y+.8,201,14,1.6,1,C.coal);
+  // Layered angular lintels, warm observation slits and glazed mineral
+  // lantern blades lift shadow detail without adding per-fixture lights.
+  for(const side of [-1,1])for(const z of [112,123,134,145]){
+    const x=X+side*18.7;
+    k.taper(bx+x,y+6.5,bz+z,2.25,13.2,4.8,.52,.6,C.basalt,{flat:true});
+    for(let h=2;h<10;h+=2)k.box(bx+x+side*.9,y+h,bz+z,.15,.23,3.4,C.amber,{glow:.8});
+    k.box(bx+x+side*.35,y+12.6,bz+z,2.4,.45,5.3,C.obsidian,o);
+  }
+  for(const z of [117,128,140])for(const side of [-1,1]){
+    k.box(bx+X+side*16.8,y+6,bz+z,.17,5.5,4.2,C.basalt,o);
+    k.box(bx+X+side*16.65,y+6,bz+z,.12,.38,3.8,C.amber,{glow:1.2});
+    k.box(bx+X+side*16.65,y+4,bz+z,.12,.18,3.8,C.amber,{glow:.95});
+  }
+  // An archive fitting shares an exact physical obstruction with its
+  // existing approved original GLB and compact visual fallback.
+  const archive=new k.constructor();
+  archive.box(bx+X-14,y+2.9,bz+125,9,5.8,3.8,C.coal,o);
+  for(let j=0;j<4;j++){archive.box(bx+X-17.8+j*2.4,y+3,bz+125+1.96,.68,3.4,.18,C.amber,{glow:.48});}
+  const archiveFallback=archive.build({compact:true,cast:false,receive:true});local.add(archiveFallback);fallbacks.set('cinder-listener-archive',archiveFallback);
+  boxes.push({x0:bx+X-18.5,x1:bx+X-9.5,y0:y,y1:y+5.85,z0:bz+125-1.90,z1:bz+125+1.85});
+  // Elevated ring over the central nave, suspended completely above headroom.
+  for(const z of [121,138]){
+    k.tor(bx+X,y+10.4,bz+z,8,.22,C.amber,{arc:Math.PI,seg:24,rs:5,glow:1.05});
+    for(const side of [-1,1])k.box(bx+X+side*7.8,y+9.5,bz+z,.50,1.2,.50,C.ember,{glow:.8});
+  }
+  for(const z of [122,132,142])k.box(bx+X,y+.053,bz+z,7.6,.045,.16,C.amber,{glow:.23});
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+    const xx=X+side*18,zz=179-7;
+    k.box(bx+xx-4+j*4,y+3.1,bz+zz-.72,2.7,3.1,.26,C.basalt,o);
+    k.box(bx+xx-4+j*4,y+3.1,bz+zz-.90,1.6,2.1,.11,C.amber,{glow:.9});
+    k.cyl(bx+xx+side*4,y+7.7,bz+179+j*1.8,.25,.4,2.4,C.coal,{seg:7});
+  }
+  // Geological fissures drape the actual cone flank outside the public path.
+  // These glowing mineral cracks are scenic, not a walkable lava bridge;
+  // the existing unsafe crater collision/landing and rescue rule stays active.
+  for(let branch=0;branch<5;branch++){
+    const angle=2.05+branch*.67,pts=[];
+    for(let i=0;i<15;i++){
+      const radius=46+i*7.3,a=angle+Math.sin(i*.69+branch)*.10;
+      const x=EMBER.coneX+Math.cos(a)*radius,z=EMBER.coneZ+Math.sin(a)*radius;
+      const w=(1.8+Math.sin(i*.48+branch)*.75)*(1-i*.025);
+      pts.push([x,z,w]);
+    }
+    for(let i=1;i<pts.length;i++){
+      const [a,b,w]=pts[i-1],[x,z,w2]=pts[i],dx=x-a,dz=z-b,norm=Math.hypot(dx,dz)||1;
+      const nx=-dz/norm,nz=dx/norm;
+      for(const [scale,c] of [[1.65,0x312324],[.72,0xe55826],[.30,0xffb14e]]){
+        const poly=[[a+nx*w*scale,b+nz*w*scale],[x+nx*w2*scale,z+nz*w2*scale],[x-nx*w2*scale,z-nz*w2*scale],[a-nx*w*scale,b-nz*w*scale]];
+        // Native strip geometry respects vertical geology rather than floating flat plates.
+        const geo=new THREE.BufferGeometry(),v=[];for(const j of [0,1,2,0,2,3]){const [px,pz]=poly[j];v.push(px,groundHeight(px,pz)+.22+(1.65-scale)*.07,pz);}geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();k.add(geo,c,0,0,0,1,1,1,{flat:true,glow:scale<1?1.4:0});geo.dispose();
+      }
+    }
+  }
   // Molten crater surface lies on the actual sampled floor, clearly distinct
   // from traversable basalt. This floor is explicitly unsafe and not landable.
   k.cyl(EMBER.coneX,43.35,EMBER.coneZ,21.8,21.8,.26,0xff7232,{seg:32,glow:1.45,flat:true});
@@ -111,7 +228,7 @@ export function extendElyndraSkyline(k,r){
  const y=r.y;
  if(r.kind==='academy'){
   for(const [x,z,h,rad] of [[72,79,25,6.2],[126,52,19,5],[125,78,15,4.8]]){k.cyl(r.x+x,y+h*.45,r.z+z,rad*.72,rad,h*.9,C.shell,{seg:8});k.sph(r.x+x,y+h*.82,r.z+z,rad*2,rad*1.3,rad*2,C.lagoon,o);}
-  k.box(r.x+98,y+9,r.z+68,28,5,34,C.lagoon,o);
+  k.box(r.x+98,y+9,r.z+68,28,5,34,C.lagoon,o);for(const [x,z,h,radius] of [[52,144,35,5.6],[113,119,41,5.2],[138,126,29,4.7],[145,154,24,4.4]]){k.cyl(x,y+h*.48,z,radius*.54,radius,h*.96,C.shell,{seg:8});k.sph(x,y+h*.96,z,radius*1.5,3.4,radius*1.5,C.lagoon,o);}for(const [x,z,w,d,h] of [[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,154,24,16,7.5]])k.box(x,y+h*.5,z,w,h,d,C.lagoon,o);
  }else if(r.kind==='ruins'){
   k.box(r.x+30,y+7,r.z+131,38,14,35,C.obsidian,o);k.box(r.x+30,y+16,r.z+131,22,2,36,C.basalt,o);
   for(const s of [-1,1])k.box(r.x+30+s*18,y+3.6,r.z+179,13,7,16,C.coal,o);

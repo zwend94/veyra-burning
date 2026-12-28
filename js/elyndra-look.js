@@ -19,8 +19,19 @@ export function elyndraTerrain(){
  c*=.82+.30*erosion+.15*near*(grit-.5);
  float green=smoothstep(.012,.08,c.g-c.r);c=mix(c,mix(vec3(.065,.147,.101),vec3(.19,.37,.23),erosion),green*.46);
  c=mix(c,c*.65+vec3(.05,.045,.035),smoothstep(.25,.75,slope)*.40);
- float shore=1.-smoothstep(0.,7.,abs(elW.y-1.));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.39);diffuseColor.rgb=c;}`);};
- m.customProgramCacheKey=()=>'elyndra-terrain-v1';return m;
+ // Native basalt only: measured radial erosion and fractured dark mineral
+ float volcanicMask=(1.-smoothstep(105.,190.,length(elW.xz-vec2(-875.,792.))));
+ float fissures=abs(sin(atan(elW.z-792.,elW.x+875.)*6.+elW.y*.045+erosion*1.8));
+ vec3 basalt=mix(vec3(.035,.026,.03),vec3(.15,.115,.104),erosion);
+ basalt*=.77+.23*smoothstep(.03,.20,fissures)+.16*grit;
+ c=mix(c,basalt,volcanicMask*.83);
+ float shore=1.-smoothstep(0.,7.,abs(elW.y-1.));c=mix(c,vec3(.42,.38,.25)*(1.+.2*erosion),shore*.39);diffuseColor.rgb=c;}`);
+ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ {vec2 q=elW.xz-vec2(-875.,792.);float d=length(q),a=atan(q.y,q.x);
+ float ridge=abs(sin((a+0.12*sin(d*.055))*4.69));
+ float crack=(1.-smoothstep(.035,.12,ridge))*smoothstep(45.,59.,d)*(1.-smoothstep(125.,151.,d));
+ totalEmissiveRadiance+=vec3(.85,.17,.028)*crack*1.18;}`);};
+ m.customProgramCacheKey=()=> 'elyndra-terrain-v3';return m;
 }
 export function elyndraArchitecture(){
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:.13});
@@ -29,8 +40,15 @@ export function elyndraArchitecture(){
  float row=floor(u.y/1.4);vec2 g=vec2((u.x+elHash(vec2(row,3.))*3.)/3.8,u.y/1.4),f=fract(g),w=fwidth(g)+.0001;
  float seam=1.-smoothstep(.015,.015+w.y*1.6,min(f.y,1.-f.y));seam+=.66*(1.-smoothstep(.01,.01+w.x*1.6,min(f.x,1.-f.x)));
  float pale=smoothstep(.2,.55,max(c.r,max(c.g,c.b)))*(1.-smoothstep(.1,.25,abs(c.r-c.b)));
- c*=.96+.08*grain;c*=1.-.17*clamp(seam,0.,1.)*pale*(1.-smoothstep(.06,.45,max(w.x,w.y)));diffuseColor.rgb=c;}`);};
- m.customProgramCacheKey=()=>'elyndra-mineral-v1';return m;
+ c*=.91+.18*grain;c*=1.-.30*clamp(seam,0.,1.)*pale*(1.-smoothstep(.06,.45,max(w.x,w.y)));
+ float basaltMask=smoothstep(638.,690.,elW.z)*(1.-smoothstep(-665.,-620.,elW.x));
+ float exposed=elGrain(u*.22)*.6+elNoise(u*.92)*.4;
+ float fractured=1.-smoothstep(.02,.09,abs(sin(u.x*.71+sin(u.y*.4)*1.7)));
+ c*=1.-basaltMask*(.27*fractured+.12*exposed);diffuseColor.rgb=c;}`);
+ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ {float nave=(1.-smoothstep(10.,19.,abs(elW.x+700.)))*(1.-smoothstep(15.,20.,abs(elW.z-701.)));
+ totalEmissiveRadiance+=diffuseColor.rgb*nave*.32;}`);};
+ m.customProgramCacheKey=()=>'elyndra-mineral-v3';return m;
 }
 export function elyndraWater(){
  // Transparency is essential for the existing submerged pressure gallery.
