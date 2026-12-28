@@ -62,7 +62,8 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 - No permanent stat, power or ship is granted; rewards are credits, experience and existing consumables, each paid once.
 - The Hush is never explained. At most a character notices something and does not know what it was.
 - Eight of its people are kept as contacts (`flags.rel`, existing system) and each remembers one decision, once. After the ending, five to six letters say what each decision came to.
-- **Approved canon** (owner, 2026-12-28): the *New Hope*, Wedge Antlers and Mas Eyesley, recorded in [CANON](lore/CANON.md). The names of its other new people (Comptroller Sohl, Lio Varrow, Wick Tamble, Captain Ro Brume, Halme Aster, Jorren Bly, Ansel Tove, Maren Dool) are still **[proposed]**. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`) because saves store them.
+- **Approved canon** (owner, 2026-12-28), recorded in [CANON](lore/CANON.md): the *New Hope*, Mas Eyesley, Wedge Antlers, Comptroller Solo, Laya Orangano, Kip Vaylen, Captain Kierten Lore, Hal Horne, Jayna Blolo, Andorstra Thumb and Maulgus Dark. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`, `cv-varrow` and so on) because saves store them.
+- The owner wants a later dialogue rewrite to cover this campaign's lines. It should start from this branch once its tests have passed, and keep button wording in step with `tests/convergence.cjs`.
 
 ## Status and evidence
 
@@ -72,7 +73,7 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 |---|---|
 | `convergence-play.cjs phone b` | **Pass.** One uninterrupted game by touch, 844 × 390: tutorial (254 s of game time), then all eight chapters (1251 s), 0 deaths, every fork answered the second way, ending *Unratified, but Open*. Veyra chapter 2 then opened and Continue restored the record |
 | `convergence-play.cjs` (desktop) | **Pass, in segments.** One save from a new game to *The Common Passage Charter*, 0 deaths, exported and imported unchanged between runs. The stops were faults in the test pilot's landing and dialogue handling, fixed as they were found, not in the game |
-| `convergence-play.cjs from=... until=cv_lane`, desktop and phone | **Pass.** Final landing, Wick, the naming and the letters on the finished code, then chapter 2 |
+| `convergence-play.cjs from=... until=cv_lane`, desktop and phone | **Pass.** Final landing, Kip, the naming and the letters on the finished code, then chapter 2 |
 | The same after the locks were removed and the names approved | **Pass**, real saves carried unchanged between runs. Phone: a new game, then all eight chapters to *The Renewed Stewardship* (187 s + 1064 s, 0 deaths). Desktop: a new game to *The Bounded Service Compact*, 0 deaths, resumed once after the test pilot kept pressing Land on uneven ground. *Five Local Tables* chosen at the finale of an earlier desktop save. With the two runs above, **all five endings** have been reached by input |
 | `convergence.cjs`, both routes | **Pass.** All chapters by direct placement, reload mid-chapter, no other campaign's flags changed, no Hush granted |
 | `convergence-recover.cjs` | **Pass.** Death in a fight, loss of the *New Hope*, a dialogue closed half way, a finished chapter in a save, a chapter set aside and resumed, Kharuun's own campaign open to a new player, an older save untouched |

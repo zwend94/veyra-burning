@@ -6,7 +6,7 @@ require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(refuse => {
     const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
     const LIKE = refuse ? [/^Say nothing/, /Compare copies/, /The cutter/, /The cistern/, /^Publish/, /Let the measure stand/, /last burst/, /leave the crest/, /Stay on one roll/, /^Always/, /own book/, /One trusted house/, /^Close the sitting/, /^Unratified/]
-      : [/^Say it out loud/, /File it in the open/, /families first/, /Keep the bearing/, /Strike the count/, /Go home, Varrow/, /^Take the launch/, /spare medkit/, /^Take the thirty/, /^For one year/, /A copy at every port/, /takes a turn/, /^Close the sitting/, /Common Passage Charter/];
+      : [/^Say it out loud/, /File it in the open/, /families first/, /Keep the bearing/, /Strike the count/, /Go home, Orangano/, /^Take the launch/, /spare medkit/, /^Take the thirty/, /^For one year/, /A copy at every port/, /takes a turn/, /^Close the sitting/, /Common Passage Charter/];
     window.W = {
       log: [], wait, run(s) { for (let i = 0; i < s * 30; i++) if (!VB.G.frozen) VB.step(1 / 30); },
       obj: () => missions.jobObjective(), mark: () => missions.markers().find(m => m.kind === 'job'),
@@ -36,8 +36,8 @@ require('./lib.cjs').run(async p => {
             G.zone !== 'city' && W.run(.4); W.run(.2); continue;
           }
           const m = W.mark(); if (!m) { W.run(.5); continue; }
-          const foes = G.ents.filter(e => e.alive && (e.name === 'Salvor' || e.name === 'Salvor gunship' || e.type === 'thug' || (e.name === 'Lio Varrow' && e.faction === 'pirate')));
-          if (foes.length && G.zone === m.zone) { for (const e of foes) { if (e.name === 'Lio Varrow') { W.fly(e.pos.clone().add({ x: 0, y: 40, z: 200 })); e.shield = 0; e.hull = e.hullMax * .3; } else e.hit(9999, P); } P.hp = P.maxHp; if (G.veh) { G.veh.hull = G.veh.hullMax; } W.run(.5); continue; }
+          const foes = G.ents.filter(e => e.alive && (e.name === 'Salvor' || e.name === 'Salvor gunship' || e.type === 'thug' || (e.name === 'Laya Orangano' && e.faction === 'pirate')));
+          if (foes.length && G.zone === m.zone) { for (const e of foes) { if (e.name === 'Laya Orangano') { W.fly(e.pos.clone().add({ x: 0, y: 40, z: 200 })); e.shield = 0; e.hull = e.hullMax * .3; } else e.hit(9999, P); } P.hp = P.maxHp; if (G.veh) { G.veh.hull = G.veh.hullMax; } W.run(.5); continue; }
           const talker = /Registrar|Quellan|Tell Odessa/.test(o.text);
           if (G.zone === 'city' && m.zone === 'space') { W.fly(P.pos); VB.setZone('space'); W.run(.2); continue; }
           if (G.zone === 'space' && m.zone === 'city') { VB.spawnAt('halden'); await wait(200); W.run(.3); continue; }

@@ -21,7 +21,7 @@ const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra:
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
 // The people of this campaign, kept with every other contact. Each remembers one decision, once; nobody is lost for good over it
-for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Ro Brume', 'New Hope'], ['cv-jorren', 'Jorren Bly', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Ansel Tove', 'Elyndra'], ['cv-maren', 'Clerk Maren Dool', 'Chandra'], ['cv-aster', 'Halme Aster', 'Habes'], ['cv-varrow', 'Lio Varrow', 'Habes']]) registerContact(id, name, world);
+for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Kierten Lore', 'New Hope'], ['cv-jorren', 'Jayna Blolo', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Andorstra Thumb', 'Elyndra'], ['cv-maren', 'Clerk Maulgus Dark', 'Chandra'], ['cv-aster', 'Hal Horne', 'Habes'], ['cv-varrow', 'Laya Orangano', 'Habes']]) registerContact(id, name, world);
 const BONDS = {
   witness: { public: [['cv-ines', 30]], limited: [['cv-ines', 15]], hidden: [['cv-ines', 5]] },
   kharuun: { families: [['cv-jorren', 30], ['cv-hadda', 12]], cistern: [['cv-hadda', 30], ['cv-jorren', -10]] },
@@ -171,13 +171,13 @@ export function createConvergence(H) {
     kill('See who is picking at the fallen pod, by the wreck east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
       spawn: b => { G.api.radio(...T.KHARUUN.picker); const p = POD(); return b.troops('thug', 'pirate', [off(p, 7, 0, -5), off(p, -6, 0, -8), off(p, 2, 0, -12)]); } }),
     gather('Open the pod', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
-    gather('Hear the families camped under the well wall', 'kharuun', [person('Jorren Bly', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => converse(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a }] }),
+    gather('Hear the families camped under the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => converse(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a }] }),
     gather('Decide with Warden Roun who gets the filters', 'kharuun', [hadda(next => decide('kharuun', T.KHARUUN.choice, () => converse(T.KHARUUN.after, next)))]),
   ];
 
   const toveAt = ground('elyndra', 14, 2), BUOY = V3(430, 70, 330);
   const MARKS = [[120, 100, 90], [230, 85, 40], [330, 75, 90], [390, 65, 190], [420, 60, 270], [430, 70, 330]];
-  const tove = run => person('Observer Ansel Tove', toveAt, 'ilse', 0x4b8d86, run);
+  const tove = run => person('Observer Andorstra Thumb', toveAt, 'ilse', 0x4b8d86, run);
   const elyndra = () => [
     reachZone('Cross to Elyndra', 'elyndra'),
     gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => converse(T.ELYNDRA.tove, next))]),
@@ -189,21 +189,21 @@ export function createConvergence(H) {
         return s.d.r.done;
       } }),
     flyTo('Hold by the buoy while it passes its tape', 'elyndra', () => BUOY, { label: 'Tide buoy', r: 190, hold: 1.5, pages: () => [...T.ELYNDRA.buoy, ['The tape', G.flags.hush ? T.ELYNDRA.hushYes : T.ELYNDRA.hushNo, 'Take it back to the tower.']] }),
-    gather('Bring the tape to Observer Tove', 'elyndra', [tove(next => decide('elyndra', T.ELYNDRA.choice, () => converse(T.ELYNDRA.after, next)))]),
+    gather('Bring the tape to Observer Thumb', 'elyndra', [tove(next => decide('elyndra', T.ELYNDRA.choice, () => converse(T.ELYNDRA.after, next)))]),
   ];
 
-  const maren = (at, run) => person('Clerk Maren Dool', at, 'anwe', 0x7a5a8c, run), voicesAt = [[-46, -6], [16, 8], [52, -6]];
+  const maren = (at, run) => person('Clerk Maulgus Dark', at, 'anwe', 0x7a5a8c, run), voicesAt = [[-46, -6], [16, 8], [52, -6]];
   const chandra = () => [
     reachZone('Cross to Chandra', 'chandra'),
     gather('Meet the ward clerk by the arrivals stair', 'chandra', [maren(ground('chandra', 6, 106), next => converse(T.CHANDRA.maren, next))]),
     gather('Ask the three people who live on that vote', 'chandra', T.CHANDRA.voices.map(([name, look, coat, pages], i) => person(name, ground('chandra', ...voicesAt[i]), look, coat, next => converse(pages, next)))),
-    gather('Answer Clerk Dool at the steps of the Assembly', 'chandra', [maren(ground('chandra', 8, -46), next => decide('chandra', T.CHANDRA.choice, () => converse(T.CHANDRA.after, next)))]),
+    gather('Answer Clerk Dark at the steps of the Assembly', 'chandra', [maren(ground('chandra', 8, -46), next => decide('chandra', T.CHANDRA.choice, () => converse(T.CHANDRA.after, next)))]),
   ];
 
   const HO = (x, y, z) => { const c = surfaceFor('habes').center; return V3(c.x + x, c.y + y, c.z + z); };
   const DUEL = () => HO(-1800, 300, 5400);
   const duel = () => {
-    const s = step('Something is shadowing you in Habes orbit. Meet it', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Lio Varrow'),
+    const s = step('Something is shadowing you in Habes orbit. Meet it', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Laya Orangano'),
       sub: () => route('habes-orbit') || (s.d?.e?.alive && !s.d.yield ? 'Break his guard. He will know when he is beaten' : ''),
       tick: (_, b) => {
         const d = s.d, e = d.e;
@@ -211,7 +211,7 @@ export function createConvergence(H) {
         if (d.out) return true;
         if (!e) {
           if (!flying() || G.player.pos.distanceTo(DUEL()) > 1000) return false;
-          [d.e] = b.ships('stiletto', 'pirate', 1, off(DUEL(), 0, 80, -260), { spread: 10, skill: .35, name: 'Lio Varrow' });
+          [d.e] = b.ships('stiletto', 'pirate', 1, off(DUEL(), 0, 80, -260), { spread: 10, skill: .35, name: 'Laya Orangano' });
           if (d.e) { tough(d.e, 230, 90); G.api.radio(...T.HABES.hail); }
           return false;
         }
@@ -226,14 +226,14 @@ export function createConvergence(H) {
       } });
     s.fight = true; return s;
   };
-  const asterAt = ground('habes', 16, 88), aster = run => person('Dock-steward Halme Aster', asterAt, 'cassius', 0x2f5d6b, run);
+  const asterAt = ground('habes', 16, 88), aster = run => person('Dock-steward Hal Horne', asterAt, 'cassius', 0x2f5d6b, run);
   const habes = () => [
     reachZone('Cross to Habes', 'habes-orbit'),
     duel(),
     reachZone('Descend to Glassmere', 'habes'),
     gather('Present yourself to the dock-steward', 'habes', [aster(next => converse(T.HABES.aster, next))]),
     gather('Read the reception book and the painter’s bill', 'habes', T.HABES.papers.map(([label, pages], i) => doc(label, ground('habes', ...[[-14, 60], [40, 64]][i]), pages))),
-    gather('Give Halme Aster your answer', 'habes', [aster(next => decide('habes', T.HABES.choice, () => converse(T.HABES.after, next)))]),
+    gather('Give Hal Horne your answer', 'habes', [aster(next => decide('habes', T.HABES.choice, () => converse(T.HABES.after, next)))]),
   ];
 
   // ================================================================ Act III
@@ -246,11 +246,11 @@ export function createConvergence(H) {
     kill('Keep the salvors off the New Hope', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'New Hope', marker: () => way('habes-orbit', HIDE(), 'New Hope'),
       spawn: b => {
         const at = HIDE(), k = picks(); theShip(b, at); G.api.radio(...T.MARGIN.salvor);
-        if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Lio Varrow' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
+        if (k.varrow === 'spared') { b.ships('stiletto', 'kindling', 1, off(at, -260, 80, 120), { spread: 20, name: 'Laya Orangano' }); setTimeout(() => G.api.radio(...T.MARGIN.varrow), 5000); }
         if (k.habes === 'crest') { still(b, 'heron', off(at, 140, 30, 160), 'Tessivar launch'); setTimeout(() => G.api.radio(...T.MARGIN.house), 9000); }
         return [...b.ships('scrapper', 'pirate', C.salvors(k), off(at, 420, 90, -380), { spread: 130, skill: .3, name: 'Salvor' }), ...b.ships('halberd', 'pirate', 1, off(at, 760, 160, -700), { spread: 20, skill: .25, name: 'Salvor gunship' })];
       } }),
-    ask('Answer Captain Brume', next => {
+    ask('Answer Captain Lore', next => {
       const menu = () => {
         const [who, text, list] = T.MARGIN.choice, spare = R.itemCount('medkit') > 0 && !gifted;
         choose(who, 'Your answer stays with this campaign', text, [
@@ -292,7 +292,7 @@ export function createConvergence(H) {
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
     gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, hello, want] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => converse([[name, hello, 'What would you sign?'], [name, want, 'I will remember.']], next)); }), { set: setTable }),
     gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => converse([[...T.TABLE.open, 'Then let us start.']], () => clauses(() => verdict(next))) }], { extra: seated, set: setTable }),
-    gather('Comptroller Sohl has asked to be heard', 'space', [person('Comptroller Sohl', hall(0, 6), 'hale', 0x3d4046, next => converse([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: seated, set: setTable }),
+    gather('Comptroller Solo has asked to be heard', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => converse([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: seated, set: setTable }),
   ];
 
   // ================================================================ Act V
@@ -338,7 +338,7 @@ export function createConvergence(H) {
   let named = null;
   const lane = () => [
     crossing(),
-    gather('Land at Halden and meet the ship', 'city', [person('Wick Tamble', desk(4, 4), 'jinx', 0xc4702d, next => converse(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'deke', coat: 0x5a6a72 }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Land at Halden and meet the ship', 'city', [person('Kip Vaylen', desk(4, 4), 'jinx', 0xc4702d, next => converse(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'deke', coat: 0x5a6a72 }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
     gather('Name what the five worlds have agreed', 'city', [ines(next => {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
       choose(who, 'This is the ending of the campaign', text, [
