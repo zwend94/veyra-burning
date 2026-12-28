@@ -94,6 +94,8 @@ assert.equal(plan([...ambientFiles,'js/main.js'],false,{registryOnly:true}).risk
 
 
 
+
+
 // Actual repository source fixtures: identical pathname, safe data record
 // edits versus executable/mixed/ambiguous changes.
 const {dataOnly}=require('../tools/ci-plan.cjs');
