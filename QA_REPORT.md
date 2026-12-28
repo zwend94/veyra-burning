@@ -30,6 +30,7 @@ Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs
 
 | Scope | Evidence | Disposition |
 |---|---|---|
+| #151 Habes visual reconstruction (2026-12-28, software WebGL) | Local SwiftShader Chromium (Playwright with a packaged Chromium; no hardware GPU). `node tests/habes.mjs` pass (shell 23 draws, 97,131 triangles, 830 colliders); `habes-browser.cjs` desktop 5/5 incl. dialogue; `five-worlds.mjs`, `celestial.mjs` pass; `budget.cjs phone` exit 0 (habes-palace 107 draws/201k, habes-retreat 49/163k, fly:habes-orbit 31/75k, fly:habes-surface 77/190k). Before/after desktop and phone pictures of twelve fixed views via `tests/habes-gfx.cjs`, inspected by the author. | Software rendered evidence only. No hardware GPU, real phone, frame rate, touch play-through or independent visual critic; full suite not run. |
 | Previous merged release #102/#106/#105/#109/#103/#104/#107 | Exact tested tree `91667f55e3546d9491ea47fac5fa2d570d89d344`, 59/59 Tier 1, 10 focused tests; Kharuun six regions/Acts IV–V, 107 assets, Zenith 91 lease/release events, twenty directed travel routes, Format-2 state. | Passed that tree, not current unmerged candidate or rendered acceptance. |
 | #98–101 corrected combined release | 58/58 clean, exact tree `225746745fd8281c4c7f4414cfcca83b5980a692`; nine focused, three direct Chandra tests. Previous failed/retry run retained in archive. | Integrated. |
 | Core #95/#96/#94/#91, then #78 | #97 reference 55/55; #78 candidate 56/56. | Integrated via source PRs, not #97. |
