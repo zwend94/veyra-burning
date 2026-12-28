@@ -27,7 +27,7 @@ const V=[
    for(let i=0;i<900&&G.skip;i++){step(1/60);if(i%30===0)await wait(0);}if(G.zone!=='chandra-orbit')throw Error('skip failed '+G.zone);
   });
   const out={};
-  for(const [name,kind,eye,look] of V){
+  for(const [name,kind,eye,look] of (process.argv.includes('market')?V.filter(q=>q[0]==='descent'||q[0]==='market'||q[0].startsWith('ceramic-')):V)){
    const ok=await p.evaluate(async([name,kind,eye,look])=>{
     const {G,cam,env,step}=VB,wait=ms=>new Promise(r=>setTimeout(r,ms));
     const {CENTER,height}=await import('/js/chandra-data.js'),{surfaceFor}=await import('/js/universe.js'),planet=surfaceFor('chandra'),V=cam.position.constructor;
