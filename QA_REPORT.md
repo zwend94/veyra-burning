@@ -1,8 +1,10 @@
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 
 Software rendering (SwiftShader). Thresholds unchanged.
-- `budget.cjs phone` with the #187 diff on main `6c0c4f9`: `street:halden` **209** draws (was 233, limit 210), heap 242.2 MB; `street:deeps` **213, still over 210**.
+- `budget.cjs phone` with the #187 diff on main `6c0c4f9`: `street:halden` **209** draws (was 233, limit 210), heap 242.2 MB; `street:deeps` 213 until the Undercroft change below.
 - `halden-crowd-crossing.cjs phone`: all pass, exit 0.
+- Undercroft: while the camera is inside the tunnels the districts above are no longer drawn (the rule `deeplevels.js` already uses), restored on leaving. `budget.cjs phone` then passes in full, exit 0: `street:deeps` **170** (was 213), `street:halden` 206, all other views pass; limits unchanged. The profile that found it: `VB_BUDGET_PROFILE=deeps node tests/budget.cjs phone`.
+- `deeps.cjs`: one failure, "nothing to use inside but the stair and the two Footings lifts: no echoes or crates". It fails identically with the Undercroft change stashed, so it predates it. Not investigated further.
 - `city-cache.mjs`, `fleet-detail.mjs`, `ci-plan` fixtures pass.
 
 ---
