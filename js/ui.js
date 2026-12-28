@@ -10,15 +10,11 @@ import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
-import { loadReadability, saveReadability, applyReadability, uiMotionReduced } from './readability.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, fn) => { const b = $('button', cls || 'btn', parent, text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer:coarse)');
-const uiStorage=()=>{try{return globalThis.localStorage;}catch{return null;}};
-let readability=loadReadability(uiStorage());
-const reduceUiMotion = () => uiMotionReduced(calm.matches,readability);
 const fmtDist = d => d == null || d === '' ? '' : typeof d !== 'number' ? d : d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m';
 
 // cached DOM writes
@@ -75,8 +71,6 @@ addEventListener('keydown', e => {
   const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
   e.stopPropagation();
   if (e.code === 'Tab') return;
-  // Text entry in the map is not a flight/map hotkey. Keep Escape as the usual back action.
-  if (e.target.tagName === 'INPUT' && ['text','search'].includes(e.target.type) && e.code !== 'Escape') return;
   if (e.target.tagName === 'SELECT' && e.code !== 'Escape') return;
   const early = s.kind !== 'title' && performance.now() - s.t0 < 180;
   const range = e.target.tagName === 'INPUT' && /Arrow(Left|Right)/.test(e.code);
@@ -504,11 +498,11 @@ function prompt(text) {
 function damage(dir) {
   ui.init();
   const flash = (e, ms) => e.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: ms });
-  if (!readability.reduceUiMotion) flash(H.vig, calm.matches ? 300 : 550);
+  flash(H.vig, calm.matches ? 300 : 550);
   if (dir == null) return;
   const a = H.arcs[H.arcI = (H.arcI + 1) % H.arcs.length];
   a.style.transform = `translate(-50%,-50%) rotate(${dir}rad)`;
-  flash(a, reduceUiMotion() ? 350 : 900);
+  flash(a, 900);
 }
 function fade(on, seconds = 0.5) {
   ui.init();
@@ -555,7 +549,7 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide }) {
   }
   function start() {
     full = false; n = 0; last = 0; list.hidden = true; next.hidden = false; paint(); body.focus({ preventScroll: true });
-    if (reduceUiMotion()) return finish();
+    if (calm.matches) return finish();
     const step = t => { n += last ? (t - last) * 0.06 : 0; last = t; if (n >= pages[page].length) return finish(); paint(); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   }
@@ -641,20 +635,6 @@ function settings(arg) {
   const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
   const paintH = () => { const on = G.hints !== false; hb.textContent = on ? 'On' : 'Off'; hb.setAttribute('aria-pressed', on); };
   paintH();
-  $('h3','',body,'Accessibility');
-  const readabilityToggle=(label,key,note)=>{
-    const row=$('div','row',body); $('span','',row,label);
-    const b=button(row,'','btn seg',()=>{
-      readability=saveReadability(uiStorage(),{...readability,[key]:!readability[key]});
-      applyReadability(document.body,readability); paint();
-    });
-    b.setAttribute('aria-label',label);
-    const paint=()=>{b.textContent=readability[key]?'On':'Off';b.setAttribute('aria-pressed',String(readability[key]));};
-    paint(); $('p','note',body,note);
-  };
-  readabilityToggle('Larger dialogue and subtitles','largeText','Increases dialogue, cinematic subtitles and radio text. Core HUD controls stay in their existing lanes.');
-  readabilityToggle('Solid subtitle background','solidSubtitles','Adds an opaque dark panel behind radio and cinematic speech.');
-  readabilityToggle('Reduce UI motion','reduceUiMotion','Shows dialogue text immediately and cuts decorative HUD animation and full-screen damage flashes. Directional alerts and gameplay timing remain.');
   const q = $('div', 'row', body); $('span', '', q, 'Quality');
   const grp = $('div', 'segs', q);
   const qs = ['Low', 'Medium', 'High'].map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
@@ -745,8 +725,11 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
 // The asset workbench over the title screen. It is a page of its own, so it never reads or writes a campaign save.
 function models(category,onBack) {
   const s = sub('models', { label: 'Cast and models' });
-  s.back = () => {remove(s);onBack?.();};
+  s.back = () => {if(remove(s))onBack?.();};
   const back = button(s.el, 'Back to the game', 'btn primary', () => s.back()); // before the frame, so Tab moves into it
+  // Keep the real button responsive after a touch drag inside the iframe.
+  back.style.touchAction='manipulation';
+  back.addEventListener('pointerup', e=>{if(e.pointerType==='touch'&&performance.now()-s.t0>=180){e.preventDefault();e.stopPropagation();s.back();}});
   const view = $('iframe', '', s.el); view.title = 'Cast and models'; view.src = 'asset-showroom.html?scene=cast'+(typeof category==='string'?'&category='+encodeURIComponent(category):'');
   back.focus({ preventScroll: true });
 }
@@ -844,7 +827,6 @@ function init(opts) {
   if (inited) return; inited = true;
   hudEl = document.getElementById('hud'); root = document.getElementById('ui');
   H = buildHud();
-  applyReadability(document.body,readability);
   const msg = $('div', 'msgs', document.body);
   radioEl = $('div', 'radio subtitle', msg); rWho = $('b', '', radioEl); rText = $('span', '', radioEl); radioEl.hidden = true;
   radioEl.setAttribute('aria-live', 'polite');

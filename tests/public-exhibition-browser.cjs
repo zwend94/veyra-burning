@@ -33,6 +33,6 @@ require('./lib.cjs').run(async p=>{
   await f.locator('body').evaluate((_,y)=>new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('drag did not rotate: '+JSON.stringify(assetShowroom.metrics()))),12000);const loop=()=>Math.abs(assetShowroom.metrics().yaw-y)>.1?(clearTimeout(t),resolve()):requestAnimationFrame(loop);loop();}),y0);p.ok(true,'pointer/touch drag rotates rendered model');
   await p.screenshot({path:path.join(__dirname,'shots','public-gallery-'+tag+'-catalogue.png')});
   await (touch?p.getByRole('button',{name:'Back to the game'}).tap():p.getByRole('button',{name:'Back to the game'}).click());
-  await p.waitForFunction(()=>!VB.ui.covered()&&!VB.G.frozen,null,{timeout:15000,polling:100});
+  try{await p.waitForFunction(()=>!VB.ui.covered()&&!VB.G.frozen,null,{timeout:15000,polling:100});}catch(e){console.log('return diagnostic',await p.evaluate(()=>({covered:VB.ui.covered(),frozen:VB.G.frozen,modal:document.body.classList.contains('modal'),screens:[...document.querySelectorAll('#ui .screen')].map(n=>n.className),button:!!document.querySelector('.models > button')})));throw e;}
   const returned=await p.evaluate(before=>({covered:VB.ui.covered(),frozen:VB.G.frozen,pos:VB.P.pos.toArray(),before,delta:Math.hypot(...VB.P.pos.toArray().map((x,i)=>x-before[i]))}),before);p.ok(!returned.covered&&!returned.frozen&&returned.delta<.1,'returns to same physical place with controls intact '+JSON.stringify(returned));
 },touch?{w:390,h:844,touch:true,tap:true,live:true}:{live:true}).catch(e=>{console.error(e);process.exit(1);});
