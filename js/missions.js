@@ -694,7 +694,7 @@ Object.assign(JOBS, crew.jobs); Object.assign(JOB_DEEDS, crew.deeds);
 const sky = createOrbitBattles({ step, kill: held, landAt, loseHeat, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, offerJob: (...a) => offerJob(...a), startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
 Object.assign(JOBS, sky.jobs); Object.assign(JOB_DEEDS, sky.deeds);
 // The first job off Veyra (js/open-road.js)
-const openRoad = createOpenRoad({ step, kill: held, converse, choose, toast, later, posOf, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen() });
+const openRoad = createOpenRoad({ step, kill: held, landAt, loseHeat, worth, gone, running: () => job?.kind, converse, choose, toast, later, posOf, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen() });
 Object.assign(JOBS, openRoad.jobs); Object.assign(JOB_DEEDS, openRoad.deeds);
 // Freed districts that the Dominion tries to take back (js/territory.js)
 const turf = createTerritory({ step, kill: held, landAt, converse, choose, toast, later, worth, posOf, off, gone, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
