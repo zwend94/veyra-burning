@@ -1,9 +1,9 @@
 ## The Convergence, 2026-12-28
 
-Branch `feature/convergence-narrative`, draft PR #254, base main `bf82afb`; it includes PR #253 at `1426946`. **Not merged, not deployed.** The first campaign after the tutorial is playable from start to finish, with saves, five endings and guidance that locks nothing (owner decision). [Contract, routing and evidence](docs/CONVERGENCE.md#status-and-evidence).
+Merged to main in PR #254 (`5943ffb`, 20:36 UTC, final branch head `17064c4`, including PR #253) and live: the production site served main `4fbb6c8`'s campaign files byte for byte at 21:03 UTC. The first campaign after the tutorial is playable from start to finish, with saves, five endings and guidance that locks nothing. [Contract, routing and evidence](docs/CONVERGENCE.md#status-and-evidence).
 
-- **Resume here:** read that page, then PR #254's CI result. #253 needs no further work; close it once the owner agrees.
-- **Owner decisions open:** merge and deploy. All campaign names are approved canon.
+- **Open:** no full hosted browser run had finished on this code when it merged. Read the result of the main run for `5943ffb` or later. Known on the older main `bf82afb`: `economy` and `chandra-touch` fail.
+- **Owner request, later:** a dialogue rewrite of this campaign's lines, once that result is in.
 - **Still to verify:** physical phone, a human player (difficulty and pacing).
 
 # Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
