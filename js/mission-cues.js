@@ -156,7 +156,7 @@ CUES.push(row('galactic.compare.kharuun.tacet','kharuun','hadda','Different obse
 const ARRIVALS_SCENE = 'veyra.convergence.arrivals';
 CUES.push(row(ARRIVALS_SCENE, 'city', 'odessa', 'The blank arrival',
   s => guides(s.flags) && openKinds(s.flags, s.story)[0] === 'cv_arrivals' && s.flags.convergence?.aside?.cv_arrivals == null, [
-    { who: 'Halden Terrace', line: 'A pad beacon swings past the workshop. The dispatch board still has room for another ship.', events: [{ at: .45, cue: 'transitPass' }] },
+    { who: 'Halden Terrace', line: 'Flight lights pass the workshop. The dispatch board still has room for another ship.', events: [{ at: .45, cue: 'transitPass' }] },
     { who: 'Odessa', line: 'Look at the arrival column. The clerk has left it blank. I would like to know who was meant to fill it in.', events: [{ at: .18, cue: 'servoShift' }] },
   ], true));
 

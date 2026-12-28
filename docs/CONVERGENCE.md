@@ -54,8 +54,6 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 | `cv_lane` done | Odessa offers five leads, and chapter 2 takes the main objective |
 | A save from before this campaign, past the tutorial | Never gets `first`. Odessa offers the Convergence beside its own campaign |
 
-The cinematic immersion branch adds **View story scene: The blank arrival** at Odessa’s workshop after the tutorial for players guided into Act I. The optional scene leaves the existing conversation and job entry available. A set-aside or completed Arrivals chapter hides it. [Cinematic authoring](CAMPAIGN_CINEMATICS.md)
-
 `js/convergence-state.js` is pure and safe to import anywhere: `KINDS`, `cleanConvergence`, `readConvergence`, `openKinds`, `convergenceStatus`, `lead`, `guides`, `setAside`, `leads`. No local campaign module imports it. A saved chapter that is already finished is not resumed, so its reward cannot be paid twice.
 
 ## Rules kept
