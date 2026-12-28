@@ -1,0 +1,44 @@
+name: Opening visual comparison (review-only)
+on:
+  push:
+    branches: [audit/opening-visual-before-after]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+        variant: [before, after]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --no-save playwright@1.55.1 && npx playwright install --with-deps chromium
+      - name: Compare source-pinned opening 
+        env:
+          DEVICE: ${{ matrix.device }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          if [ "$VARIANT" = before ]; then
+            git show 00b9246470ed4a3e31f71f1a9377ba758eee20cc:js/main.js > js/main.js
+            git show 00b9246470ed4a3e31f71f1a9377ba758eee20cc:js/prologue-bridge.js > js/prologue-bridge.js
+            export VB_OPENING_BASELINE=1
+          fi
+          node tests/opening-visual.cjs "$DEVICE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: opening-${{ matrix.device }}-${{ matrix.variant }}
+          path: |
+            tests/shots/**
+            shots/**
+            **/opening-*.png
+          if-no-files-found: warn
