@@ -22,6 +22,7 @@ assert.ok(plan(['js/civilian-routines.js']).browser.includes('local-crowd-phone'
 assert.ok(plan(['js/city.js']).browser.includes('footings'));
 
 assert.ok(plan(['js/capital-facility.js']).browser.includes('capital-fleet-phone'));
+assert.ok(plan(['tests/capital-corvettes.cjs']).browser.includes('capital-corvettes-phone'));
 assert.ok(plan(['js/vehicle-tier-ground.js']).browser.includes('vehicle-tiers-phone'));
 assert.ok(plan(['js/public-exhibitions.js']).browser.includes('public-exhibition-phone'));
 
@@ -98,3 +99,32 @@ assert.ok(!plan(['js/ui.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['js/mini-golf.js']).browser.includes('live-functional-phone'));
 assert.ok(plan(['js/core.js']).browser.includes('live-functional-phone'));
 console.log('data literal vs executable changes and targeted live-scope fixtures passed');
+// The bounded observability migration must prove every approved seam; the
+// same filenames with unrelated HTML/SW/build changes remain broad.
+const {infrastructureOnly}=require('../tools/ci-plan.cjs');
+const policyFiles=['vercel.json','index.html','sw.js','tools/sentry-config.cjs','tools/speed-insights-config.cjs','speed-insights-config.json','tests/deployment-policy.cjs','tests/sentry-config.cjs','tests/speed-insights.cjs'];
+const before={
+  'vercel.json':JSON.stringify({git:{deploymentEnabled:{'**':false,main:true}},buildCommand:'node tools/sentry-config.cjs',outputDirectory:'.'}),
+  'index.html':'<body><script type="module" src="js/main.js"></script></body>',
+  'sw.js':"const NO_HTTP_CACHE = /\\.(js|css|html)$/;\nif (url.pathname.endsWith('/telemetry-config.json')) return;\nif (!url.pathname.endsWith('/telemetry-config.json')) save();",
+  'tools/sentry-config.cjs':'existing();\n'
+};
+const after={
+  'vercel.json':JSON.stringify({git:{deploymentEnabled:{'*':false,'**':false,main:true,staging:true,'preview/*':true}},buildCommand:'node tools/sentry-config.cjs',outputDirectory:'.'}),
+  'index.html':before['index.html'].replace('</body>','\n<script id="vb-speed-insights">optional();</script></body>'),
+  'sw.js':before['sw.js'].replace('const NO_HTTP_CACHE = /\\.(js|css|html)$/;','const NO_HTTP_CACHE = /\\.(js|css|html)$/;\nconst MONITOR_CONFIG = /\\/(?:telemetry|speed-insights)-config\\.json$/;').replaceAll("url.pathname.endsWith('/telemetry-config.json')",'MONITOR_CONFIG.test(url.pathname)'),
+  'tools/sentry-config.cjs':before['tools/sentry-config.cjs']+"\nrequire('./speed-insights-config.cjs');\n",
+  'tools/speed-insights-config.cjs':'newOptionalConfig();',
+  'speed-insights-config.json':'{"enabled":false}'
+};
+const read=(side,file)=>(side==='base'?before:after)[file]??null;
+assert.ok(infrastructureOnly(policyFiles,read));
+assert.equal(plan(policyFiles,false,{infrastructureOnly:true}).risk,'infrastructure');
+assert.equal(plan(policyFiles).risk,'broad');
+assert.ok(!infrastructureOnly([...policyFiles,'js/player.js'],read));
+for(const file of ['index.html','sw.js','tools/sentry-config.cjs','vercel.json']){
+  const prior=after[file];after[file]+=' unexpected();';
+  assert.ok(!infrastructureOnly(policyFiles,read),file+' unrelated change must fail closed');
+  after[file]=prior;
+}
+console.log('bounded observability checkpoint, unrelated seam rejection and broad fallback fixtures passed');

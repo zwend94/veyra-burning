@@ -37,16 +37,16 @@ export function createGameplayMetrics({enabled=false,origin='',random=Math.rando
     bucket[key]=(bucket[key]||0)+1; count++;
   }
   function mission(action,id) {
-    if(!active||!isMetricsMission(id))return;
+    if(!active||!visible()||!isMetricsMission(id))return;
     roll();
     if(action==='start')increment(pending.missionStarted,id);
     else if(action==='complete')increment(pending.missionCompleted,id);
   }
   function scene(sceneId){
-    if(active&&isMetricsScene(sceneId)){roll();increment(pending.sceneTransitions,sceneId);}
+    if(active&&visible()&&isMetricsScene(sceneId)){roll();increment(pending.sceneTransitions,sceneId);}
   }
   function load(ms){
-    if(active){roll();timingAdd(pending.load,ms,120000,20,2400000);}
+    if(active&&visible()){roll();timingAdd(pending.load,ms,120000,20,2400000);}
   }
   function roll(t=now()){if(t-windowStart>=METRICS_WINDOW_MS)flush(t);}
   function flush(t) {
@@ -74,7 +74,7 @@ export function createGameplayMetrics({enabled=false,origin='',random=Math.rando
   }
   function frame(elapsedMs,eligible) {
     if(!active)return;
-    if(!eligible){continuous=false;return;}
+    if(!eligible||!visible()){continuous=false;return;}
     const t=now();
     roll(t);
     // Sample one actually rendered foreground interval each second. Skip the
@@ -91,3 +91,5 @@ export function createGameplayMetrics({enabled=false,origin='',random=Math.rando
 export const gameplayMetrics=createGameplayMetrics({enabled:GAMEPLAY_METRICS_ENABLED,
   origin:globalThis.location?.origin,
   device:()=>globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'desktop'});
+
+if(gameplayMetrics.available)globalThis.document?.addEventListener('visibilitychange',()=>gameplayMetrics.frame(0,false));

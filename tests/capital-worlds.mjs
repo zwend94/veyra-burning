@@ -1,0 +1,52 @@
+// Actual registered planets and orbital facilities: reserve approach clearance
+// against production centers, public docks, and existing collision providers.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{document:any(),window:globalThis,innerWidth:960,innerHeight:540,addEventListener:()=>{},matchMedia:()=>({matches:false,addEventListener:()=>{}})});
+const {G}=await import('../js/core.js');
+const {buildSpace,caps,CAPS}=await import('../js/space.js');
+const {registerOrbit,orbitFor,allOrbits,destinationsFrom,chartedPlanetsFrom,orbitJump}=await import('../js/universe.js');
+const {groundAt,zoneRoot,solid}=await import('../js/world.js');
+const {createCapitalFacility}=await import('../js/capital-facility.js');
+const {CAPITAL_BERTH,CAPITAL_ZONES,capitalLocation,capitalYard}=await import('../js/capital-state.js');
+const {findOrbitalCapital,dockDecision}=await import('../js/orbit-facilities.js');
+G.places=[];G.handles=[];G.flags={capitalFleet:{owned:{sentinel:{owned:true}},active:'sentinel'}};
+G.zone='space';G.mode='foot';G.api={dockedAt:()=>CAPITAL_BERTH,interact:()=>({remove(){}}),removeEnts(){}};
+registerOrbit({zone:'space',name:'Veyra orbit',capitals:()=>caps});
+for(const name of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+name+'.js');
+assert.equal([...allOrbits()].length,5);
+buildSpace();
+for(const orbit of allOrbits())if(orbit.zone!=='space')orbit.init?.({});
+const facility=createCapitalFacility({caps,definitions:CAPS});
+assert.ok(facility.sync('space'),'existing Veyra infrastructure leaves reserved approach clear');
+const initialCount=G.places.filter(p=>p.id!==CAPITAL_BERTH).length;
+for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
+  const from=G.zone;const target=chartedPlanetsFrom(from).find(p=>p.orbit===zone);
+  assert.ok(orbitJump(from,target),'actual universe route '+from+' → '+zone);
+  assert.ok(facility.relocate(zone),'reserved berth clear in actual '+zone);
+  G.zone=zone;
+  assert.equal(capitalLocation(G),zone);const {cap,pl}=facility.berth;
+  assert.equal(cap.group.parent,zoneRoot(zone));assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
+  assert.equal(G.places.filter(p=>p.id===CAPITAL_BERTH).length,1);assert.equal(G.places.filter(p=>p.id!==CAPITAL_BERTH).length,initialCount);
+  assert.equal(G.handles.length,2);assert.equal(dockDecision(pl,G).ok,true);
+  const p=pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
+  for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+1800);
+  for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+1800);
+  if(zone!=='space')assert.equal(facility.chart(zone).id,CAPITAL_BERTH);
+  if(zone!=='space')assert.ok(G.places.some(q=>capitalYard(q)&&q.zone===zone),'actual public yard exists in '+zone);
+  // Chandra native civic dressing must not assume a dynamic owned hull has
+  // authored facility fixtures. Exercise actual load/unload with the hull mounted.
+  if(['chandra-orbit','habes-orbit'].includes(zone)){
+    const orbit=orbitFor(zone);orbit.load();
+    // New native Habes ceremonial fleet, mist and other dressing are loaded;
+    // the private aft approach must remain unobstructed by native geometry.
+    for(let d=4;d<=180;d+=4)assert.ok(!solid(pl.mouth.x,pl.mouth.y,pl.mouth.z+d,3,3).some(b=>!b.foot),'clear native approach '+zone);
+    assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
+    orbit.unload();assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
+  }
+}
+facility.clear();assert.equal(G.handles.length,0);assert.equal(G.places.length,initialCount);
+for(const orbit of allOrbits())assert.equal(orbit.capitals()?.[CAPITAL_BERTH],undefined);
+console.log('PASS actual five-world capital berth reserve clearance, production public docks, chart, collision, recovery location and one controlled mount.');

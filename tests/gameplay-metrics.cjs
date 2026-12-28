@@ -39,7 +39,7 @@ const root=path.join(__dirname,'..'),src=n=>fs.readFileSync(path.join(root,'js',
   const req={method:'POST',headers:{host:'veyra-burning.vercel.app',origin:METRICS_ORIGIN,'sec-fetch-site':'same-origin','content-type':'application/json','x-forwarded-for':'private-ip',cookie:'private','user-agent':'private'},body:p};
   const call=async(h,r)=>{const res={setHeader(n,v){assert.equal(n,'Cache-Control');assert.equal(v,'no-store');},end(){}};await h(r,res);return res.statusCode;};
   assert.equal(await call(createHandler({env:{},forward:()=>assert.fail('disabled forwarding')}),req),404);
-  for(const bad of ['http://test-example.up.railway.app/internal/gameplay-metrics','https://evil.example/internal/gameplay-metrics','https://test-example.up.railway.app/internal/gameplay-metrics?secret=1','https://a:b@test-example.up.railway.app/internal/gameplay-metrics']){
+  for(const bad of ['http://test-example.up.railway.app/internal/gameplay-metrics','https://evil.example/internal/gameplay-metrics','https://test-example.up.railway.app/internal/gameplay-metrics?secret=1','https://a:b@test-example.up.railway.app/internal/gameplay-metrics','https://test-example.up.railway.app:443/internal/gameplay-metrics']){
     assert.equal(await call(createHandler({env:{...env,GAMEPLAY_METRICS_FORWARD_URL:bad},forward:()=>assert.fail('bad forwarding')}),req),404);
   }
   assert.equal(await call(handler,{...req,headers:{...req.headers,host:'preview.example'}}),404);
@@ -59,6 +59,11 @@ const root=path.join(__dirname,'..'),src=n=>fs.readFileSync(path.join(root,'js',
   assert.equal(await call(handler,req),429);
   const failing=createHandler({env,forward:async()=>{throw Error('private network failure');}});
   assert.equal(await call(failing,req),503);
+  let hidden=false, hiddenPosts=0;
+  const hiddenMetric=createGameplayMetrics({...opts,visible:()=>!hidden,transport:async()=>{hiddenPosts++;return{ok:true}}});
+  t=0;hiddenMetric.begin(true,1);hidden=true;t=61000;hiddenMetric.mission('start','side');
+  assert.equal(hiddenPosts,0,'no send while document hidden');hidden=false;
+  t=180000;hiddenMetric.frame(16,true);assert.equal(hiddenPosts,0,'old idle bucket dropped');
   const rate=createGameplayMetrics({...opts,random:()=>0,transport:()=>{throw Error('private') }});
   t=0;rate.begin(true,1);t=60000;assert.doesNotThrow(()=>rate.frame(16,true));
   assert.equal(METRICS_MISSIONS.length,29);assert.equal(METRICS_SCENES.length,10);

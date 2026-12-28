@@ -7,7 +7,7 @@ const MAX_BYTES=4096;
 function target(value){
   try{
     const u=new URL(value);
-    return u.protocol==='https:' && /^[a-z0-9][a-z0-9-]*\.up\.railway\.app$/.test(u.hostname) &&
+    return value===u.href && u.protocol==='https:' && /^[a-z0-9][a-z0-9-]*\.up\.railway\.app$/.test(u.hostname) &&
       u.pathname==='/internal/gameplay-metrics' && !u.username&&!u.password&&!u.port&&!u.search&&!u.hash?u.href:null;
   }catch{return null;}
 }

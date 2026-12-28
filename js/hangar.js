@@ -15,7 +15,7 @@ import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
 import { $, button, openSheet } from './sheet.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
-import { CAPITAL_AVAILABLE, capitalOffer, capitalYard } from './capital-state.js';
+import { CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, activeCapital, capitalStoredLocation, capitalOrbitName } from './capital-state.js';
 
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
@@ -225,8 +225,9 @@ export function openHangar(tab = 'fleet') {
       for (const id of CAPITAL_AVAILABLE) {
         const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
         $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
-        $('p','',card,d.role);$('small','',card,d.deck+' • fixed Veyra berth');
+        $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
+        if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else audio.sfx('deny');draw();});}
         const b=button(card,offer.owned?'Owned':'Purchase corvette','btn small','buy-capital-'+id,()=>{
           if(b.disabled)return;
           const result=G.api.buyCapital?.(id,pl);

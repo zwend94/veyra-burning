@@ -35,3 +35,5 @@ Then enable the game source constant through a separately verified activation co
 ## Tests
 
 `node tests/gameplay-metrics.cjs` exercises closed-schema/host/privacy/sampling, cadence/caps, opt-out, nonforwarding disabled state, relay rejection and failure isolation through a fake in-process transport. No real network or backend costs. Actual integrated browser coverage and exact candidate acceptance recorded in QA; production activation/receipt/retention/cost verification remain outstanding.
+
+`node tests/gameplay-metrics-browser.cjs desktop` and `phone` verify normal input begins the opening and actual live frame/mission/scene hooks under a separately labeled, intercepted activation fixture. Collector activation/sample/clock are altered only in that fixture, and POSTs are intercepted locally. Exact default-disabled source emits no metrics. The local Chromium launcher has no installed executable payload; isolated hosted browser validation is required, rather than claiming local rendering passed.
