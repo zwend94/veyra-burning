@@ -1,0 +1,107 @@
+# REVIEW-ONLY before/after evidence, never merge.
+name: Exact compact HUD before and after
+on:
+  push:
+    branches: [qa/compact-hud-fdbdf74]
+permissions:
+  contents: read
+jobs:
+  comparison:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: before
+            sha: d90edf29a050f21157e3442a421f2fb3419efd21
+            tree: 212d344b056a57c30c3d356e970bf86eee560e0e
+          - label: after
+            sha: fdbdf7406422f4f171265ec2f79c6163638aa6ed
+            tree: e031ab34cc62a48cf48a260df34a5920056fda16
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact checked out tree
+        env:
+          SHA: ${{ matrix.sha }}
+          TREE: ${{ matrix.tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+      - name: Existing shared deterministic regression tests
+        run: node tests/flight-hud.mjs && node tests/hud-markers.mjs && node tests/objective-tracker.cjs
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual flight layout, all screen sizes, orbit and simultaneous inputs
+        run: node tests/mobile-flight-layout.cjs
+      - name: Same-world controlled crowded marker comparison with actual rendered HUD
+        env:
+          VERSION: ${{ matrix.label }}
+        run: |
+          node - <<'JS'
+          const {open}=require('./tests/lib.cjs');
+          const assert=require('node:assert/strict');
+          const overlap=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+          const after=process.env.VERSION==='after';
+          (async()=>{
+            for(const [device,w,h,touch] of [['desktop',1280,800,false],['portrait',390,844,true],['landscape',844,390,true]]){
+              const [b,p]=await open({w,h,touch,tap:touch,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+              try{
+                await p.startHalden();await p.evaluate(()=>VB.enter(VB.G.vehicles.find(v=>v.owned)));await p.sim(.25);await p.shot(device+'-actual-city-flight');
+                const result=await p.evaluate(({touch,offscreen})=>{
+                  const lane=document.querySelector('.flight-markers').getBoundingClientRect();
+                  const mk=(label,importance,kind,fx,fy,dist=300)=>({label,importance,kind,x:lane.left+fx*lane.width,y:lane.top+fy*lane.height,on:true,dist});
+                  const markers=[mk('Landing flats','objective','story',.43,.42,259),mk('Selected destination','waypoint','way',.44,.45,450)];
+                  if(offscreen)markers.push({...mk('Locked escort','target','enemy',.45,.47,980),on:false,angle:-.5});
+                  for(let i=0;i<10;i++)markers.push(mk(['Glass Market','Canopy Gardens','Long Patience','Cinder Dock','Zenith Station','Quiet Ward','Halden Terrace','Foundry Ridge','Harbor Thread','Lantern Pier'][i],undefined,'place',.38+(i%4)*.08,.39+Math.floor(i/4)*.12,300+i*100));
+                  markers.push(mk('',undefined,'enemy',.52,.39,600),mk('',undefined,'ally',.61,.36,610));
+                  const target={on:!offscreen,x:lane.left+.72*lane.width,y:lane.top+.35*lane.height,name:'Dominion patrol cruiser',dist:820,hostile:true,lock:1,shield:.65,hull:.83};
+                  VB.ui.hud({mode:'fly',touch,zoneName:'Veyra',health:90,healthMax:100,hull:100,hullMax:110,shield:55,shieldMax:80,credits:250,energy:.2,speed:110,alt:470,boost:.8,throttle:.65,missiles:4,vehName:'Finch',markers,target,reticle:{on:true,x:innerWidth/2,y:innerHeight/2},objective:{title:'The Uncounted Run',text:'Approach the landing flats',sub:'Follow the objective'},dist:259});
+                  const rect=q=>{const r=q.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+                  const labels=[...document.querySelectorAll('.mk')].filter(m=>!m.hidden&&!m.querySelector('span').hidden).map(m=>({name:m.querySelector('b').textContent,primary:m.classList.contains('important'),r:rect(m.querySelector('span'))}));
+                  const tgt=document.querySelector('.tgt'),info=tgt.querySelector('.tinfo');
+                  return {labels,target:tgt.hidden?null:{r:rect(info),lock:tgt.querySelector('.locktxt').textContent,hull:!info.querySelector('.hu').hidden,shield:!info.querySelector('.sh').hidden},lane:rect(document.querySelector('.flight-markers')),markers:[...document.querySelectorAll('.mk')].filter(m=>!m.hidden).length};
+                },{touch,offscreen:false});
+                await p.screenshot({path:'tests/shots/'+device+'-same-scene-crowded.png'});
+                const pairCount=result.labels.reduce((n,a,i)=>n+result.labels.slice(0,i).filter(b=>overlap(a.r,b.r)).length,0);
+                console.log(JSON.stringify({version:process.env.VERSION,device,visible:result.markers,labels:result.labels.length,overlaps:pairCount,widths:result.labels.map(x=>({name:x.name,width:x.r.width})),target:result.target}));
+                if(after){
+                  assert.ok(result.labels.filter(x=>!x.primary).length<=4,'secondary label limit');
+                  assert.ok(result.labels.some(x=>x.primary&&x.name==='Landing flats'));
+                  assert.ok(result.labels.some(x=>x.primary&&x.name==='Selected destination'));
+                  assert.equal(pairCount,0,'no actual label rectangle overlaps');
+                  assert.ok(result.target.lock==='Locked'&&result.target.hull&&result.target.shield);
+                  assert.ok(result.target.r.width<=(touch?78:92)+.5);
+                  assert.ok(result.labels.every(x=>!overlap(x.r,result.target.r)),'no marker covers target card');
+                }
+                const off=await p.evaluate(({touch})=>{
+                  const s=document.querySelector('.flight-markers').getBoundingClientRect();
+                  const x=s.left+s.width/2,y=s.top+s.height/2;
+                  VB.ui.hud({mode:'fly',touch,health:100,healthMax:100,hull:100,hullMax:100,shield:40,shieldMax:60,energy:.1,throttle:.5,boost:.9,missiles:3,markers:[{label:'Locked escort',importance:'target',kind:'enemy',on:false,angle:1.3,x,y,dist:1300},{label:'Landing flats',importance:'objective',kind:'story',on:true,x,y,dist:259},{label:'Selected destination',importance:'waypoint',kind:'way',on:true,x,y,dist:450}],target:{on:false,lock:1,name:'Locked escort'},reticle:{on:false}});
+                  return [...document.querySelectorAll('.mk')].filter(m=>!m.hidden).map(m=>({off:m.classList.contains('off'),primary:m.classList.contains('important'),name:m.querySelector('b').textContent,visible:!m.querySelector('span').hidden}));
+                },{touch});
+                await p.screenshot({path:'tests/shots/'+device+'-offscreen-target.png'});
+                if(after)assert.ok(off.some(m=>m.primary&&m.off&&m.name==='Locked escort'&&m.visible),'locked offscreen target label/arrow retained');
+                assert.equal(p.errs.length,0);
+              }finally{await b.close();}
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - if: matrix.label == 'after'
+        name: Ordinary touch prologue and exact enemy marker counts
+        run: node tests/prologue.cjs phone
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hud-${{ matrix.label }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
