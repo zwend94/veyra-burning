@@ -72,3 +72,15 @@ After The Two Keys and either of Dara’s liaison paths, Quiet Isle offers an op
 ### Overnight Hour 10: earned Quiet Isle reflections (draft #91)
 
 After The Open Invitation, Dara offers the matching optional scene, **The empty chair** (public gallery) or **Two invitations** (separate audiences). Each uses the shared cinematic director and existing seen-history gate; no scene changes the Crown, service settlement, reception, credits, XP or relationships. The conversations anticipate the future reception rather than simulate it. Deterministic invitation/skip/reload checks passed; rendered and device acceptance pending in QA_REPORT.md.
+
+## Visual reconstruction, 2026-12-28 (PR #151)
+
+Graphics first, as the owner asked. Baseline and after pictures come from `node tests/habes-gfx.cjs <tag> [phone] [orbit|surface|name]`: twelve fixed views (five regions, palace interior, descent, approach, station, yacht, fleet).
+
+- **Materials** (`js/habes-look.js`): dressed ashlar on pale stone with brass sheen, noise-shaded lawns and forest, moving deep water with a sky-coloured edge. Shader work on the standard material only.
+- **Ground** (`js/habes-terrain.js`): one polar mesh sampled from `height()`, which now continues past the fence: forested mountains with a snow line to the north, a beach and the sea (`SEA` -22) to the south. Tessivar's inner harbour (`BASIN`) and Quiet Isle's lagoon (`LAGOON`) are real hollows in the floor, so collision matches what is drawn.
+- **Glassmere** (`js/habes-palace.js`): the royal residence and Crown Spire, side wings kept north of z -60, dome lantern, front attic and pediment; audience hall ceiling, chandeliers, banners, throne and witness benches; lanterns, statues, cypress rows, beds and fountains; villas in the gardens and estates beyond the ring road.
+- **Regions** (`js/habes-regions.js`, vocabulary in `js/habes-kit.js`): Aulren manor, glasshouses, fields and orchard; Tessivar harbour, piers, moored craft, terminal, shuttle apron and waterfront houses; Silverfall cliff, high falls, observatory and estates; Quiet Isle beach, cabanas, palms, water villas and resort hotel; countryside planting and road lanterns.
+- **Orbit**: Habes's own shader planet (`js/habes-globe.js`: clouds, ocean glint, atmosphere rim, night-side settlements; other orbits still use the shared painter), the Lantern Drift nebula (`js/habes-mists.js`), the Fleet in Review (`js/habes-fleet.js`: one Coronet court carrier, four Trellis frigates, two Vesper yachts, instanced, coarse collision), Marrowlight Exchange and the Amber Sill with attached royal architecture in place of the floating slabs and an ivory remap of the shared hull.
+- **Budgets**: static surface shell 23 draws and 97,131 triangles (test ceiling 25 and 100,000); phone budget run passes (`habes-palace` 107 draws, 201k triangles; `fly:habes-orbit` 31 draws, 75k).
+- **Not done yet**: the residence and spire are not enterable; no part-two story (see [the court lore](lore/HABES_COURT.md)); no hardware GPU or real phone check; no independent visual critic.
