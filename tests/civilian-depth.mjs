@@ -43,6 +43,14 @@ const pair=[a0,a1];prepareCrowdSpacing(spacingPlan,pair);
 assert.ok(spacedStep(spacingPlan,pair,a0,4,0,4,.3)<.1,'following walker slows rather than overlap a stopped colleague');
 assert.equal(occupiedStop(spacingPlan,pair,a0),true);
 a1.in=true;assert.equal(spacedStep(spacingPlan,pair,a0,4,0,4,.3),.3,'invisible crowd does not block');
+// Halden's crossing lane rule is a real swept motion bound, not a test-only
+// crowd count or a larger blanket stopping distance for all districts.
+const crossing={nodes:[[0,0,0],[4,0,0],[.57,0,4]],crossingClearance:.64};
+const entering={x:0,y:0,z:0,to:1,ox:0,oz:0,routine:{}},across={x:.57,y:0,z:.15,to:2,ox:0,oz:0,routine:{}};
+prepareCrowdSpacing(crossing,[entering,across]);assert.equal(spacedStep(crossing,[entering,across],entering,4,0,4,.3),0,'crossing disc prevents stepping into a pedestrian');
+assert.equal(spacedStep(crossing,[entering,across],entering,-4,0,4,.3),.3,'moving away from the encounter is never blocked');
+across.z=.75;prepareCrowdSpacing(crossing,[entering,across]);assert.equal(spacedStep(crossing,[entering,across],entering,4,0,4,.3),.3,'clear separate lane remains passable');
+
 assert.equal(routinePlan({...pl,id:'zenith',zone:'space'}),null);assert.equal(routinePlan({...pl,id:'glass'}),null);
 populate(pl); const folk=pl.people, atStart=folk.map(a=>({name:a.name,sp:a.sp,job:a.job,x:a.x,y:a.y,z:a.z,n:a.n,to:a.to})), scheduled=folk.filter(a=>a.routine);
 assert.equal(folk.length,Math.min(230,Math.round(built.folk*3.6))); assert.ok(scheduled.length>0 && scheduled.length<folk.length);
