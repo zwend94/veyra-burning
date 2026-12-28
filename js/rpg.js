@@ -620,6 +620,7 @@ export const DROPS = {
   marksman: [.5, 1, ['lumen'], .15, 1],
   baton: [.5, 1, ['plating', 'scrap'], .15, 1],
   silencer: [1, 2, ['lumen'], 1, 2],
+  hookman: [.45, 1, ['scrap', 'plating'], .12, 1],
   wisp: [.5, 1, ['coolant', 'lumen'], .1, 1],
   lancet: [.35, 1, ['coolant', 'ore', 'plating'], .05, 0],
   scrapper: [.5, 1, ['scrap', 'ore'], .06, 0],
@@ -633,6 +634,7 @@ export const FINDS = {
   trooper: [.1, ['medkit', 'medkit', 'cool_gel', 'chit']], thug: [.18, ['chit', 'chit', 'medkit', 'filament']],
   officer: [.4, ['signet', 'stim', 'medkit', 'chit']], bulwark: [.3, ['shield_cell', 'medkit']], marksman: [.3, ['pulse_cell', 'cool_gel', 'signet']],
   silencer: [1, ['focus_tonic', 'chime', 'signet']],
+  hookman: [.25, ['chit', 'filament', 'medkit']],
   wisp: [.2, ['cool_gel', 'pulse_cell']], lancet: [.12, ['repair_kit', 'shield_cell']], scrapper: [.2, ['repair_kit', 'chit', 'filament']],
   halberd: [.35, ['repair_kit', 'shield_cell', 'signet']], freighter: [.5, ['filament', 'chit', 'repair_kit', 'chime']], sub: [.25, ['repair_kit', 'shield_cell']],
 };

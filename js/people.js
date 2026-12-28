@@ -921,6 +921,7 @@ export const LOOKS = {
   officer: base({ officer: true, grunt: true, tails: true, stern: true, coat: 0x2b2b35, coat2: 0x8f8aa0, trousers: 0x23232b, sash: 0x6c4aa8, glove: 0x18171d, boot: 0x17161b, hair: 0x55504c, armor: 1, height: 1.84 }),
   rebel: base({ grunt: true, skin: 0x9a6748, hairStyle: 4, coat: 0x7a6a52, coat2: 0x8a4a32, trousers: 0x4a453a, poncho: 0xb7a58a, lens: 0xffa53d, glove: 0x4b3527, gun: 'carbine', pouches: true, height: 1.77 }),
   thug: base({ grunt: true, skin: 0xb27855, hairStyle: -1, coat: 0x45423f, coat2: 0x6b1f24, vest: 0x2a2420, bare: true, sleeve: 0x45423f, trousers: 0x3b3730, hat: 'band', hatColor: 0x6b1f24, beard: true, stern: true, build: 1.16, jaw: 1.15, gun: true, height: 1.86, pad: 0x55565c }),
+  hookman: base({ grunt: true, species: 'horned', skin: 0x8a5a48, bone: 0xd8ccb4, coat: 0x6b1f24, coat2: 0x2a2420, vest: 0x2a2420, trousers: 0x2c2a2a, glove: 0x1c1a1c, pad: 0xc4392c, padSide: 'L', hairStyle: -1, stern: true, build: 1.2, jaw: 1.15, height: 1.96 }),
   odessa: base({ skin: 0x7a4a34, hair: 0xb9b2a8, hairStyle: 2, coat: 0x2b6e73, coat2: 0xe8dcc0, trousers: 0x2f333a, scarf: 0xc4562a, tails: true, height: 1.72, build: 0.94 }),
   'ressa-race': base({species:'human',skin:0x966953,hair:0x252529,hairStyle:2,coat:0x526d6c,coat2:0xd99464,hat:'goggles',trousers:0x3c3534,height:1.71,build:.96}),
   brannik: base({ species: 'horned', skin: 0x9c5a44, coat: 0x5c4a36, coat2: 0x2f2b28, apron: 0x6e5a40, bare: true, trousers: 0x3c3830, build: 1.22, jaw: 1.2, height: 1.9, hairStyle: -1 }),
