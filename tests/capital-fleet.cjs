@@ -64,12 +64,27 @@ require('./lib.cjs').run(async p=>{
   for(const point of points)p.ok(await walk(point),'walked connected deck point '+point.join(','));
   p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'),'bridge remains in owned facility');
   await p.shot(tag+'-bridge');await measure('bridge');
+  const berthPoint=name=>p.evaluate(name=>VB.G.places.find(q=>q.id==='owned-capital-berth').spots[name].toArray(),name);
+  const navigation=async destination=>{
+    p.ok(await walk(await berthPoint('briefCapitalNav'),'Plot a capital passage'),'walked to real navigation console');
+    await act();const dialog=p.getByRole('dialog',{name:'Capital navigation'});
+    await dialog.waitFor();const button=dialog.getByRole('button',{name:new RegExp('Jump to '+destination,'i')});
+    const next=dialog.getByRole('button',{name:'Next',exact:true});
+    for(let i=0;i<4&&!await button.isVisible();i++){await pause(230);if(touch)await next.tap();else await next.click();}
+    await(touch?button.tap():button.click());await pause(1100);await run(.5);
+  };
+  await p.evaluate(()=>{window.capitalCarried=VB.G.vehicles.find(v=>v.owned);capitalCarried.hull*=.61;capitalCarried.missiles=Math.max(0,capitalCarried.missiles-1);window.carriedCondition=[capitalCarried.hull,capitalCarried.missiles];});
+  await navigation('Kharuun');
+  p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.zone==='kharuun-orbit'&&capitalCarried===VB.G.vehicles.find(v=>v.owned)&&capitalCarried.hull===carriedCondition[0]&&capitalCarried.missiles===carriedCondition[1]&&VB.G.vehicles.filter(v=>v.owned).length===1),'bridge jump carried the original parked craft and condition into Kharuun');
+  await p.shot(tag+'-kharuun-bridge');await measure('kharuun-bridge');
   await p.evaluate(()=>VB.G.api.save());await p.reload();
   await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
   const continueButton=p.getByRole('button',{name:/continue/i}).first();await(touch?continueButton.tap():continueButton.click());await pause(350);await run(.5);
   const loaded=await p.evaluate(()=>({mode:VB.G.mode,dock:VB.G.api.dockedAt(),credit:VB.G.credits,capital:VB.G.flags.capitalFleet?.active,count:VB.G.vehicles.filter(v=>v.owned).length}));
-  p.ok(loaded.mode==='foot'&&loaded.dock==='owned-capital-berth'&&loaded.credit===50000&&loaded.capital==='sentinel'&&loaded.count===1,'Continue restores the private berth and one small craft '+JSON.stringify(loaded));
+  p.ok(loaded.mode==='foot'&&await p.evaluate(()=>VB.G.zone==='kharuun-orbit')&&loaded.dock==='owned-capital-berth'&&loaded.credit===50000&&loaded.capital==='sentinel'&&loaded.count===1,'Continue restores the private berth and one small craft '+JSON.stringify(loaded));
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
+  await navigation('Veyra');
+  p.ok(await p.evaluate(()=>VB.G.zone==='space'&&VB.G.api.dockedAt()==='owned-capital-berth'&&!VB.G.flags.capitalFleet.zone),'returned aboard the corvette to Veyra using its bridge');
   const nextPad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
   p.ok(await walk(nextPad,'Board'),'board from owned corvette');
   await act();await run(4.3);

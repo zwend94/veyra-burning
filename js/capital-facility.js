@@ -2,19 +2,26 @@
 // Uses the existing procedural dock, chart, crowd, collision, and boarding
 // interfaces. Geometry ownership is local; shared materials are never disposed.
 import { G, THREE, V3 } from './core.js';
-import { zoneRoot } from './world.js';
+import { zoneRoot, addProvider } from './world.js';
+import { orbitFor, destinationsFrom } from './universe.js';
+import { KPOS } from './khland.js';
+import { CENTER as ECENTER } from './elyndra-data.js';
+import { CENTER as CCENTER } from './chandra-data.js';
+import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
-import { makeDockPlace } from './orbit-facilities.js';
+import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = { sentinel:'ownedSentinel' };
-export function createCapitalBerth(id) {
+const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
+const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
+const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
+export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const d = capitalDefinition(id), builder = builders[id];
-  if (!d || typeof builder !== 'string') return null;
-  const b = buildCapital(builder), pos = V3(...SENTINEL_POSITION), group = new THREE.Group();
+  if (!d || typeof builder !== 'string'||!CAPITAL_ZONES.includes(zone)) return null;
+  const b = buildCapital(builder), pos = V3(...anchors[zone]), group = new THREE.Group();
   group.position.copy(pos); group.add(b.fore,b.aft);
   group.traverse(m => { m.castShadow = false; });
   const boxes = b.boxes.map(k => ({...k,x0:k.x0+pos.x,x1:k.x1+pos.x,y0:k.y0+pos.y,y1:k.y1+pos.y,z0:k.z0+pos.z,z1:k.z1+pos.z}));
@@ -23,9 +30,9 @@ export function createCapitalBerth(id) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(90,26),new THREE.MeshBasicMaterial({color:0x40c8d0,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
-  const def = { type:'corvette', name:d.name+' • your ship', p:[...SENTINEL_POSITION], fac:'civil',blurb:'Your private corvette. Dock your ordinary spacecraft, visit the bridge or use the hangar.' };
+  const def = { type:'corvette', name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:'Your private corvette. Dock your ordinary spacecraft, visit the bridge or use the hangar.' };
   const cap = { id:CAPITAL_BERTH,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
-  const pl = makeDockPlace(CAPITAL_HOME_ZONE,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
+  const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
@@ -37,29 +44,47 @@ export function createCapitalBerth(id) {
 }
 
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
-// alive iff the owning campaign is viewing Veyra orbit; no resources from
-// persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{}}) {
-  let current=null, handle=null;
+// alive iff the owning campaign is viewing its selected orbit; no resources
+// from persistent ownership are mounted in another planetary zone.
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{}}) {
+  let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
     const pi=state.places.indexOf(current.pl); if(pi>=0)state.places.splice(pi,1);
-    const hi=state.handles.indexOf(handle); if(hi>=0)state.handles.splice(hi,1);
-    delete caps[CAPITAL_BERTH];delete definitions[CAPITAL_BERTH];
-    current.dispose();current=null;handle=null;
+    for(const h of handles){const i=state.handles.indexOf(h);if(i>=0)state.handles.splice(i,1);}
+    handles=[];removeProvider?.();removeProvider=null;
+    if(registry?.[CAPITAL_BERTH]===current.cap)delete registry[CAPITAL_BERTH];
+    if(current.pl.zone===CAPITAL_HOME_ZONE)delete definitions[CAPITAL_BERTH];
+    current.dispose();current=null;registry=null;
   }
   function sync(zone) {
-    const id=zone===CAPITAL_HOME_ZONE?activeCapital(state):null;
-    if(current?.id===id || (!current&&!id))return true;
+    const id=zone===capitalLocation(state)?activeCapital(state):null;
+    if(current?.id===id&&current.pl.zone===zone || (!current&&!id))return true;
     clear();
     if(!id)return true;
-    current=createCapitalBerth(id);
+    const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
+    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchors[zone])return false;
+    // Future orbit content must not silently overlap a reserved approach.
+    const center=V3(...anchors[zone]);
+    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
+    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
+    current=createCapitalBerth(id,zone);
     if(!current)return false;
-    caps[CAPITAL_BERTH]=current.cap; definitions[CAPITAL_BERTH]=current.def;
-    root.add(current.cap.group);state.places.push(current.pl);
-    const interaction=current.pl.spots.briefCapitalHangar.clone();interaction.y+=1;
-    handle={get zone(){return state.mode==='foot'?CAPITAL_HOME_ZONE:'';},pos:interaction,r:3,label:'Open your corvette hangar',f:onHangar,remove(){}};
-    state.handles.push(handle);return true;
+    registry=local;registry[CAPITAL_BERTH]=current.cap;
+    if(zone===CAPITAL_HOME_ZONE)definitions[CAPITAL_BERTH]=current.def;
+    else {const c=current.cap;removeProvider=addProvider(zone,(x,z,r,out)=>{
+      if(Math.abs(x-c.pos.x)<c.r+r&&Math.abs(z-c.pos.z)<c.r+r)out.push(...c.boxes);
+    });}
+    (zone===CAPITAL_HOME_ZONE?root:zoneRoot(zone)).add(current.cap.group);
+    state.places.push(current.pl);
+    const add=(key,label,f)=>{
+      const pos=current.pl.spots[key].clone();pos.y+=1;
+      const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
+      state.handles.push(h);handles.push(h);
+    };
+    add('briefCapitalHangar','Open your corvette hangar',onHangar);
+    add('briefCapitalNav','Plot a capital passage',onNavigate);
+    return true;
   }
   function purchase(id,facility) {
     if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)
@@ -68,10 +93,23 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     const result=buyCapital(state,id,facility);
     if(!result.ok)return result;
     try { if(sync(state.zone))return result; } catch {}
-    // A failed mount must never consume credits or create inaccessible ownership.
     state.credits=credits;
     if(had)state.flags.capitalFleet=before;else delete state.flags.capitalFleet;
-    clear();return {ok:false,why:'The capital berth is not available.'};
+    clear();try{sync(state.zone);}catch{}return {ok:false,why:'The capital berth is not available.'};
   }
-  return { sync,clear,purchase,get berth(){return current;} };
+  function deploy(id,facility) {
+    if(state.mode!=='foot'||state.zone!==facility?.zone||state.api?.dockedAt?.()!==facility?.id)return false;
+    const before=state.flags.capitalFleet;
+    if(!deployCapital(state,id,facility))return false;
+    try{if(sync(state.zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
+  }
+  function relocate(zone) {
+    const from=capitalLocation(state),before=state.flags.capitalFleet;
+    if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
+       !current||current.pl.zone!==from||!orbitFor(zone)||!relocateCapital(state,zone))return false;
+    try {if(sync(zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;sync(from);return false;
+  }
+  return {sync,clear,purchase,deploy,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }
