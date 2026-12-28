@@ -7,6 +7,7 @@ import { linkNodes, populate, addNamed } from './crowd.js';
 import { trafficGeos } from './ships.js';
 import { acquireAsset, assetManifest } from './asset-library.js';
 import { unlock } from './journal.js';
+import {attuneEquipped} from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
@@ -14,6 +15,7 @@ import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
 const CENTRE = V3((P.BLOCK.x0 + P.BLOCK.x1) / 2, P.DECK, (P.BLOCK.z0 + P.BLOCK.z1) / 2);
+const TACET_POINTS = { act1Training: V3(-1748,P.DECK,-1073), act1Archive: V3(-1714,P.DECK,-1122), act1Bowl: V3(-1760,P.DECK,-1117), act1TrainingEntry: V3(-1760,P.DECK,-1088), act1TrainingExit: V3(-1760,P.DECK,-1102), act1ArchiveEntry: V3(-1723,P.DECK,-1122) };
 const root = new THREE.Group(); root.name = 'dominion-quarter';
 
 // ---------------------------------------------------------------- places (crowd, map, taxi, spawn)
@@ -29,7 +31,7 @@ export function buildMetroPlaces() {
       reach: 164, // the districts touch each other and the Court, so their naming areas must too
       id: def.id, name: def.name, blurb: def.blurb, zone: 'city', x: def.cx, y: P.DECK, z: def.cz, pos: V3(def.cx, P.DECK, def.cz),
       seed: def.seed, folk: def.folk, boxes, pads: P.PADS[def.id].map(p => ({ x: p.x, y: P.DECK, z: p.z })),
-      nodes: P.walkNodes(def.id), npcs, spots: { spawn: { x: sx, y: P.DECK, z: sz } }, lamps,
+      nodes: P.walkNodes(def.id), npcs, spots: { spawn: { x: sx, y: P.DECK, z: sz }, ...(def.id==='tacet'?TACET_POINTS:{}) }, lamps,
       parked: def.id === 'legation' ? [{ type: 'skycar', x: -1409, y: P.DECK, z: -1014, yaw: 0 }, { type: 'wasp', x: -1389, y: P.DECK, z: -1026, yaw: 0 }] : [],
     };
     pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl);
@@ -354,6 +356,7 @@ function lines(who, pages) { ui.choose({ name: who, sub: '', text: pages, opts: 
 export function meditate() {
   G.player.hp = G.player.maxHp; G.player.energy = 0;
   unlock('tacet_house');
+  const attuned=attuneEquipped();if(attuned.ok){G.api.save?.();ui.toast(attuned.name+' · Attunement '+attuned.rank+'/3','good');}
   lines('Meditation cell', 'You sit where many others have sat. Somewhere under the floor the water is still moving. For a while the only thing you have to do is hear it.');
 }
 function initHandles() {

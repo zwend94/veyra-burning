@@ -81,6 +81,7 @@ import { makeBridgeFilm } from './prologue-bridge.js';
 import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { stowBlade } from './melee.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
@@ -424,6 +425,7 @@ const prologue = createPrologue({
   },
 });
 function resetPreludePilot() {
+  stowBlade(1); G.resetPowers?.(); P.focus = 0;
   hardFoot(); clearZone(); clearHeat(); resetAircraftForSpawn();
   G.target = null; G.waypoint = null;
   Object.assign(P, { alive: true, hp: P.maxHp, energy: 0, hot: false, cd: 0, weapon: 0, aim: 0, since: 9, dodge: 0, shootT: 0 });
@@ -901,8 +903,12 @@ function startCampaign(s, afterPrologue = false) {
   if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat);
   syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6);
   if (!s) {
-    setTimeout(() => ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'), 900);
-    setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
+    // The opening address belongs to Halden, not to a late timer following a
+    // traveller or a new campaign. Preserve the normal opening on location.
+    const openingFlags=G.flags;
+    const stillAtHalden=()=>playing&&!prologue.active&&G.flags===openingFlags&&G.zone==='city'&&G.mode==='foot'&&placeAt(P.pos)?.id==='halden';
+    setTimeout(() => { if(stillAtHalden())ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'); }, 900);
+    setTimeout(() => { if(stillAtHalden()&&G.story===0)ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
   }
   document.getElementById('hud').hidden = false;
 }
