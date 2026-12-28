@@ -6,6 +6,7 @@ import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
 import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
+import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
@@ -160,7 +161,7 @@ addEventListener('resize', size);
 const rest = () => new Promise(r => setTimeout(r));
 const bootMsg = t => { const e = document.getElementById('boot-msg'); if (e) e.textContent = t; };
 const NAMES = { 'ressa-race': 'Ressa Venn', marsh: 'Marsh', odessa: 'Odessa Pell', brannik: 'Brannik Toll', tamsin: 'Tamsin Ro', varro: 'Commander Varro', hale: 'Prefect Hale', ledger: 'Ledger-9', oriel: 'Dean Oriel', ossel: 'Warden Ossel', brisk: 'Auntie Brisk', ames: 'Purser Ames' };
-let publicExhibition=null;
+let publicExhibition=null, haldenSanctuary=null;
 function openPublicCatalogue(category){
   if(G.mode!=='foot'||ui.isOpen()||!P.alive)return;G.frozen=true;releaseAll();audio.pause(true);document.exitPointerLock?.();
   ui.models(category,()=>{G.frozen=false;audio.pause(false);lock();clearEdges();});
@@ -179,6 +180,7 @@ async function buildPlaces() {
   // last, so the seeded finds and loose things of every earlier place stay where they were
   bootMsg('Convening the Assembly'); await rest(); G.places.push(...buildMetroPlaces()); setMetroCourt(G.places.find(p => p.id === 'court').boxes);
   G.places.push(...buildConcordRows(), buildDrainRoad()); keepBack(); // the inhabited road between Halden and the quarter
+  haldenSanctuary=createHaldenSanctuary();
   for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }
 
@@ -248,7 +250,7 @@ G.api = {
   footing(q) { for (let i = 0; i < 9; i++) { const a = i * .785, d = i ? 1.6 : 0, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, g = groundAt(x, q.y + .4, z); if (Math.abs(g - q.y + 1.1) < 2 && !solid(x, g + 1, z, .35, .8).length) return true; } return false; },
   placeAtPoint: (x, y, z) => placePlayer(x, y, z, P.yaw),
   playerPos: () => P.pos.clone(), onFoot: () => G.mode === 'foot', callIn, cards: openCards, busy: () => missions.hot() || !!missions.jobTitle(), vehicle: () => G.veh && G.mode !== 'foot' ? G.veh.type : null, dockedAt: () => G.mode === 'foot' ? placeAt(P.pos)?.id || null : null, near: (id, r) => { const p = G.api.place(id); return !!p && P.pos.distanceTo(p.pos) < r; }, timeOfDay: () => env.t, rain: () => env.rain,
-  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); if(q.merchant)return G.api.shop(q.merchant); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
+  heal: n => { P.hp = Math.min(P.maxHp, P.hp + n); }, repair, setShip, save, talk: id => { document.exitPointerLock?.(); if(!haldenSanctuary?.talk(id))missions.talkTo(id); }, talkCrowd: q => { document.exitPointerLock?.(); if(q.merchant)return G.api.shop(q.merchant); missions.crowdTalk({ ...q, line: lineFor(q) }); }, openMap, respawn, unstick, toSpace: () => ascend(surfaceFor(G.zone)), ascend,
   descend: planet => crossing(planetTransit(G.zone, planet, 'arrive')), arrive,
   skipped() { denT = 0; },
   arriveOrbit(v, target) {
@@ -306,7 +308,7 @@ function setZone(z) {
   const metricsStarted = changed && gameplayMetrics.active ? performance.now() : 0;
   if (changed) campaignFilm.cancel();
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
@@ -328,6 +330,7 @@ function setZone(z) {
   if (changed && gameplayMetrics.active) { gameplayMetrics.scene(z); gameplayMetrics.load(performance.now() - metricsStarted); }
 }
 function spawnAt(id, savedZone) {
+  haldenSanctuary?.cancel();
   campaignFilm.cancel();
   // Owned orbital recovery must restore the berth before resolving lastZone.
   if(id===CAPITAL_BERTH && (savedZone==null||savedZone===capitalLocation(G))) ownedCapital.sync(capitalLocation(G));
@@ -700,6 +703,7 @@ function openMap() {
     : sp ? [...(chart?.places ?? []), ...destinations.map(d => planetChartRow(G.zone, d))]
     : G.places.filter(p => p.zone === 'city' && !p.under).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), noTaxi: p.noTaxi, blurb: [p.blurb, townStatus(p.id), homeStatus(p.id)].filter(Boolean).join(' '), kind: 'place', p: p.pos }));
   const localCapital=ownedCapital.chart(G.zone);if(localCapital)ps.push(localCapital);
+  if(G.zone==='city'&&!prologue.active){const q=sanctuaryMap();ps.push({...q,layer:lay(q)});}
   const far = prologue.active ? prologue.stage === 'chart' && sp && G.mode === 'fly' : surfaceChart ? false : sp ? G.mode === 'fly' : G.mode === 'foot' && !pl?.under && !pl?.floor; // no taxi comes down the stair
   if(G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID)for(const [point,name] of [['marketGate','Interior retail entrance'],['marketCorner','Central retail concourse'],['marketTurn','Interior market promenade'],['galleryDirectory','Zenith gallery amenities'],['arrival','Spindle passenger cabin'],['lowerLift','Gallery lift'],['upperLift','Lower promenade lift'],['games','Entertainment lounge'],['sandbox','Development bench'],['suite','Private berth']]){
     const p=zenithPoint(point);ps.push({id:'zenith:'+point,name,x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Walk to this station amenity.'});
@@ -875,7 +879,7 @@ export function step(dt) {
     if (!prologue.active) musicTick(dt);
   }
   updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-  if (G.zone === 'city') { publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
+  if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else orbitFor(G.zone)?.update?.(dt, cam.position);
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
   if (!prologue.active) updateJourney();
