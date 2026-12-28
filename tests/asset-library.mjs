@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {Box3,Vector3,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
+import {Box3,Vector3,Quaternion,AnimationMixer,Raycaster,Group,DoubleSide} from '../js/vendor/three/build/three.module.min.js';
+import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
+import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
@@ -20,6 +22,28 @@ for(const a of list){
   assert.equal(f.length,a.bytes);
   assert.equal(createHash('sha256').update(f).digest('hex'),a.sha256);
   assert.ok(a.license&&a.creator&&a.attribution&&a.sourceUrl&&a.optimization&&a.use);
+  if(a.format==='skinned-glb'){
+    // The close-up character has its own strict loader and ceiling.
+    const hero=decodeHeroGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
+    assert.equal(a.id,'valech-hero');assert.equal(a.path,HERO_PATH);
+    assert.equal(hero.triangles,a.triangles);assert.equal(hero.draws,a.draws);assert.equal(Object.keys(hero.bones).length,a.bones);
+    assert.ok(a.bytes<=HERO_LIMITS.bytes&&hero.triangles<=HERO_LIMITS.triangles&&hero.draws<=HERO_LIMITS.draws);
+    const box=new Box3();for(const m of hero.meshes){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);
+      const w=m.geometry.attributes.skinWeight;for(let i=0;i<w.count;i++)assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,'skin weights sum to one');}
+    assert.ok(box.min.y>=-1e-4&&box.min.y<.01&&box.max.y>1.65&&box.max.y<1.82,'stands on the floor at his own height');
+    // Articulated fingers, lids, eyes and jaw: rest is unrotated, and posing is repeatable.
+    for(const n of ['jaw','eye.L','lid.R','finger13.L','finger53.R'])assert.ok(hero.bones[n],n);
+    const act=createPerformance(hero),turned=()=>Object.values(hero.bones).map(b=>b.quaternion.toArray().map(v=>+v.toFixed(6)));
+    act.update(0,{gesture:'rest'});act.update(3,{gesture:'offer',speaking:true});const first=turned();
+    assert.ok(hero.bones['forearm.R'].quaternion.angleTo(new Quaternion())>.8,'offered hand comes forward');
+    act.update(3,{gesture:'offer',speaking:true});assert.deepEqual(turned(),first);
+    act.reset();act.update(0,{gesture:'rest',still:true});assert.ok(hero.bones['forearm.R'].quaternion.angleTo(new Quaternion())<1e-6);
+    let freed=0;for(const m of hero.meshes)m.geometry.addEventListener('dispose',()=>freed++);
+    hero.dispose();hero.dispose();assert.equal(freed,a.draws);
+    const broken=Buffer.from(f);broken.writeUInt32LE(3,4);
+    assert.throws(()=>decodeHeroGLB(broken.buffer.slice(broken.byteOffset,broken.byteOffset+broken.length)),/header/);
+    continue;
+  }
   if(a.format==='webp'){
     assert.equal(f.toString('ascii',8,12),'WEBP');assert.ok(a.bytes<=24*1024);
     assert.match((a.sourceArchiveSha256??a.sourceSha256),/^[0-9a-f]{64}$/);assert.ok(a.downloadUrl&&a.licenseUrl);

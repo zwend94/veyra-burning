@@ -5115,6 +5115,32 @@
       "status": "Generated original GLB; deterministic acceptance recorded separately; browser and hardware pending"
     },
     {
+      "id": "valech-hero",
+      "path": "assets/characters/valech-hero.glb",
+      "format": "skinned-glb",
+      "title": "Commander Edrin Valech, close-up",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Commander on the Measured Horizon bridge. Skinned; acting is procedural (js/hero-performance.js). valech-command is the fallback.",
+      "creator": "Veyra Burning contributors; body base by the MakeHuman team",
+      "license": "Apache-2.0",
+      "attribution": "Body base, morph targets and rig weights: MakeHuman, CC0 1.0 (no credit required). Garments, crests, colours and pose are original to Veyra Burning.",
+      "source": "tools/build-valech-hero.mjs",
+      "sourceUrl": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
+      "bytes": 564816,
+      "sha256": "8093adedf65b2172b00d2f5e067ae7f2507bc5143ac0614bed8772aa05419fd3",
+      "triangles": 25784,
+      "draws": 6,
+      "bones": 54,
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "LOD0; valech-command is the fallback",
+      "optimization": "Decimated garments and hands, 8-bit skin weights, 16-bit vertex colour with baked occlusion, no textures; loaded only for the opening scene.",
+      "status": "mounted in the opening cinematic; rendered with software WebGL, physical-device acceptance pending"
+    },
+    {
       "id": "relay-brushed-panels",
       "path": "assets/textures/relay-brushed-panels.webp",
       "format": "webp",
