@@ -1,17 +1,13 @@
-name: Act I real save recovery after fixture polling correction
+name: Act I corrected ordinary-input driver with one authentic save
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  recovery:
+  fresh-revised:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        case: [sanctuary, malek]
+    timeout-minutes: 43
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,19 +19,72 @@ jobs:
       - name: Exact source comparison
         run: |
           git log -1 --format='commit %H tree %T'
-          git diff --exit-code ed927ecbd40c8129bdf7bb34c437487c31a56420 -- js assets css index.html tests
+          git diff --exit-code a4eda6ce9260f5368825f233798646595cd342d6 -- js assets css index.html tests
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Actual Continue at intermediate and final Act I choice
-        run: node tests/act1-chapters.cjs ${{ matrix.case }} resume
-      - name: Evidence
+      - id: awakening
+        name: Actual fresh Halden flight, delivery and revised Awakening
+        env:
+          VB_ACT1_STOP: '1'
+        run: node tests/act1-full.cjs 600
+      - name: Preserve real Awakening checkpoint
+        if: steps.awakening.outcome == 'success'
+        run: |
+          cp tests/shots/act1-continuation.json tests/shots/act1-ch1-authentic.json
+          sha256sum tests/shots/act1-ch1-authentic.json
+      - name: Awakening evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-recovery-${{ matrix.case }}
-          path: tests/shots/act1-*.png
+          name: act1-fresh-awakening
+          path: |
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
+            tests/shots/act1-ch1-authentic.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - id: middle
+        name: Import same real save, chapter 2 to 4
+        if: steps.awakening.outcome == 'success'
+        env:
+          VB_ACT1_STOP: '4'
+          VB_ACT1_RESUME: tests/shots/act1-ch1-authentic.json
+        run: node tests/act1-full.cjs 840
+      - name: Preserve real chapter 4 checkpoint
+        if: steps.middle.outcome == 'success'
+        run: |
+          cp tests/shots/act1-continuation.json tests/shots/act1-ch4-authentic.json
+          sha256sum tests/shots/act1-ch4-authentic.json
+      - name: Middle chapter evidence
+        if: always() && steps.awakening.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-fresh-middle
+          path: |
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
+            tests/shots/act1-ch4-authentic.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Import same real save, chapter 5 to 8 and final Continue
+        if: steps.middle.outcome == 'success'
+        env:
+          VB_ACT1_STOP: '8'
+          VB_ACT1_RESUME: tests/shots/act1-ch4-authentic.json
+        run: node tests/act1-full.cjs 1020
+      - name: Final evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-fresh-final
+          path: |
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
           if-no-files-found: ignore
           retention-days: 7
