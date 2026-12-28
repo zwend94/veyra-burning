@@ -10,3 +10,22 @@ Use the authoritative [risk-based testing and release policy](docs/BROWSER_VERIF
 
 
 Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) on every assignment. At 95% consumption stop initiating new work; if telemetry is unavailable checkpoint meaningful work every 15 minutes.
+
+## Mandatory plugin-first workflow
+
+Applies to every future session, resumed session, coordinator, automation and delegated worker in this repository. Before implementation, discover the current task's relevant installed plugins, MCP tools and skills; read their applicable instructions and check [capabilities and invocation evidence](docs/PLUGIN_CAPABILITIES.md). The [inventory snapshot](docs/PLUGIN_INVENTORY.md) is a discovery aid, never proof of current availability or authentication. Use live discovery; if it is unavailable, record the limitation. Do not probe unrelated private services.
+
+| Task | Required first route |
+|---|---|
+| New or improved high-quality game art, textures, characters, props, environments, animation or 3D | Inspect existing asset registry, then assess fal and Magnific for suitable generation/editing before authoring assets. Follow provider skills, original-IP/provenance rules and existing native integration gates. |
+| Interface, screen, component, layout or interaction design | Figma for design/context/prototyping and implementation guidance; retain the existing game UI architecture. |
+| Error, crash, performance incident or production diagnostic | Sentry for relevant issues, traces, logs and releases, alongside local reproduction. |
+| Production status or release verification | Vercel for exact deployment, READY status, source SHA, alias and relevant logs; keep source validation separate from deployed verification. |
+| Repository, branch, PR, checks or integration | GitHub plugin for supported remote operations; local Git for checkout/diff/commit and HTTPS transport where needed. Preserve ownership and coordinator integration. |
+| Backend service/worker or database/auth/storage requirement | Inspect existing infrastructure first. Railway for appropriate hosted services/workers; Supabase for appropriate database/auth/storage. Select only what the requirement needs; do not provision duplicate infrastructure. |
+
+Prefer a suitable connected plugin over a custom substitute. Discovery does not require generation, provisioning, deployment or a call to every provider: use the minimum relevant read-only authentication/functionality check, reuse current task evidence, and avoid duplicate polling. Existing validated assets and intentional native geometry may be reused. Never silently replace suitable generation with inferior procedural assets. If a provider is blocked, unsuitable or requires unapproved spend, record the actual error/constraint and disclose the proposed fallback and its quality implications; obtain approval when the alternative materially changes the requested result. Do not invent plugin usage, outputs, quality, costs or successful connections.
+
+Record actual provider/tool invocation, sanitized arguments, UTC time, result/error, output/request reference when returned, cost/credits when reported (otherwise `not reported`), and verification limits in the capability document's invocation ledger or a linked task evidence file. Distinguish discovered, authenticated, read-tested, generation-tested and production-validated. No credentials or unrelated personal/account contents in source. No paid jobs, subscriptions or infrastructure without owner authorization. Keep the asset registry, licensing, collision, lifecycle, resource and rendered acceptance gates.
+
+Every delegation brief must include this preflight, relevant routing, current verified evidence/failures and the requirement to return actual invocation evidence. Workers must discover their own available tools before implementation; parent access is not worker access. Pass these rules on handoff and in subsequent session instructions. Preserve all other repository instructions and active work. Plugin availability cannot be made permanent by this file: recheck it each session; integration remains through the existing scoped branch/PR and authorized release coordinator.
