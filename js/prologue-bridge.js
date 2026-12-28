@@ -159,7 +159,7 @@ function convoy() {
     const craft = buildShip(q.type), anchor = V3(...q.p);
     craft.position.copy(anchor); craft.scale.setScalar(q.scale); craft.rotation.y = .035*(i-1);
     craft.traverse(o => { o.castShadow = false; });
-    return { craft, anchor, phase: i*1.7 };
+    return { craft, fallback:craft, anchor, phase: i*1.7, scale:q.scale, yaw:craft.rotation.y, asset:q.type==='freighter'?'relay-courier':'relief-shuttle', lease:null };
   });
 }
 
@@ -180,9 +180,10 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   const bridge = new THREE.Scene(), outside = new THREE.Scene();
   for (const world of [bridge, outside]) {
     world.background = new THREE.Color(0x070d16);
-    world.add(new THREE.HemisphereLight(0xc9e2e6, 0x8b5749, 1.05));
-    light(world, 0xe1f2ff, 2.3, [3, 6, -8]);
-    light(world, 0xffc899, 2.2, [-3, 2, 4]);
+    world.add(new THREE.HemisphereLight(0xc9e2e6, 0x4b596c, world===outside ? .62 : 1.05));
+    light(world, 0xd7ecff, world===outside ? 3.0 : 2.3, [3, 6, -8]);
+    light(world, 0xffc899, world===outside ? 1.15 : 2.2, [-3, 2, 4]);
+    if(world===outside)light(world,0x79c0e8,1.75,[-6,1,-2]);
   }
   const room = makeBridge(), hull = makeHorizon(), fleet = new THREE.Group(), formation = convoy();
   bridge.add(room); outside.add(fleet); fleet.name = 'relief-convoy';
@@ -198,7 +199,13 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   bridge.add(sky[0]); outside.add(sky[1]);
   const wallVeyra = makeVeyraBackdrop(), orbitVeyra = makeVeyraBackdrop();
   wallVeyra.scale.setScalar(.004); wallVeyra.position.set(-18, 100, -265);
-  orbitVeyra.scale.setScalar(.027); orbitVeyra.position.set(-286, -535, 1100);
+  orbitVeyra.scale.setScalar(.021); orbitVeyra.position.set(-330, -440, 1100);
+  // Clone only film-specific materials; never mutate the real orbital planet.
+  const backdropMaterials=[];
+  for(const group of [wallVeyra,orbitVeyra])group.traverse(o=>{if(!o.isMesh||!o.material?.fragmentShader)return;const m=o.material.clone();
+    m.fragmentShader=m.fragmentShader.replace('a1*.14*(1.-.7*sink)+a2*.2+a3*.34','a1*.085*(1.-.7*sink)+a2*.12+a3*.18').replace(')*g*1.25',')*g*.78').replace('vec3(1.,.36,.18),vec3(.35,.68,.8)','vec3(.65,.38,.24),vec3(.30,.60,.82)').replace('vec3(1.,.4,.2),vec3(.4,.74,.9)','vec3(.68,.40,.26),vec3(.34,.65,.92)');
+    o.material=m;backdropMaterials.push(m);
+  });
   const orbitKharuun = makeKharuunBackdrop(), wallKharuun = makeKharuunBackdrop();
   orbitKharuun.scale.setScalar(.25); orbitKharuun.position.set(272, -295, 1050);
   wallKharuun.scale.setScalar(.049); wallKharuun.position.set(-19, 54, -267);
@@ -210,6 +217,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   practical.position.set(-.25, 2.9, -.65); bridge.add(practical);
   const rim = new THREE.PointLight(0x98d6e1, 9, 7, 2);
   rim.position.set(-1.9, 2.02, -3.7); bridge.add(rim);
+  const consoleFill=new THREE.PointLight(0x55d9d7,5,4,2);consoleFill.position.set(0,1.7,-4.4);bridge.add(consoleFill);
   const vale = makePerson({ species: 'crested', skin: 0x9b6b46, bone: 0xae9472, crest: 'ridge', hairStyle: -1,
     coat: 0x20373b, coat2: 0x7d8b79, trousers: 0x263238, height: 1.83, build: .94, scarf: 0x857c62, sash: amber });
   vale.name = 'valech'; vale.position.set(-.82, .104, -2.27); vale.rotation.y = .29;
@@ -233,6 +241,16 @@ export function makeBridgeFilm({ loadExterior } = {}) {
     exteriorLease = lease;
     return true;
   }).catch(() => false) : Promise.resolve(false);
+  // Existing registered civil craft, one bounded lease per visual role, with
+  // original geometry as fallback. Mount completed leases at an authored cut.
+  const escortReady=loadExterior?Promise.all(formation.map(async q=>{
+    try{const lease=await loadExterior(q.asset);if(disposed){lease.release();return false;}q.lease=lease;return true;}catch{return false;}
+  })):Promise.resolve([]);
+  function mountEscorts(){for(const q of formation){if(!q.lease||q.craft!==q.fallback)continue;
+    const m=q.lease.scene;m.name='catalog-escort-'+q.asset;m.position.copy(q.anchor);
+    m.scale.setScalar(q.scale*(q.asset==='relay-courier'?2.0:1));m.rotation.y=q.yaw;
+    m.traverse(o=>{o.castShadow=false;});q.fallback.visible=false;fleet.add(m);q.craft=m;
+  }}
   // Atomic room/cast swap at a cut only. A missing model never leaves a
   // character standing through a table or the player staring at a blank set.
   const interiorKeys = ['interior', 'dressing', 'commander', 'officer', 'returns'];
@@ -269,8 +287,8 @@ export function makeBridgeFilm({ loadExterior } = {}) {
   }
   const scene = () => exteriorShot(shot) ? outside : bridge;
   return {
-    ready, interiorReady, get interiorMounted() { return interiorMounted; }, get exteriorMounted() { return exteriorMounted; },
-    get shot() { return shot; },
+    ready, escortReady, interiorReady, get interiorMounted() { return interiorMounted; }, get exteriorMounted() { return exteriorMounted; },
+    get shot() { return shot; }, get escortCount(){return formation.filter(q=>q.craft!==q.fallback).length;},
     get camera() { return camera; },
     get scene() { return scene(); },
     cue(page) {
@@ -279,6 +297,7 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       if (exteriorShot(page.shot) && exteriorLease && !exteriorMounted) {
         hull.visible = false; exteriorLease.scene.name = 'measured-horizon-catalog'; fleet.add(exteriorLease.scene); exteriorMounted = true;
       }
+      if (exteriorShot(page.shot))mountEscorts();
       if (!exteriorShot(page.shot)) mountInterior();
       shot = page.shot; speaker = page.who; t = 0;
       if (interiorMounted && !exteriorShot(shot)) {
@@ -351,6 +370,8 @@ export function makeBridgeFilm({ loadExterior } = {}) {
       if (disposed) return;
       disposed = true;
       exteriorLease?.release(); exteriorLease = null; exteriorMounted = false;
+      for(const q of formation){q.lease?.release();q.lease=null;}
+      for(const m of backdropMaterials)m.dispose();
       for (const actor of actors) { actor.mixer.stopAllAction(); actor.mixer.uncacheRoot(actor.model); }
       for (const l of Object.values(interiorLeases ?? {})) l.release();
       interiorLeases = null; actors = []; catalogReturns = null; interiorMounted = false;

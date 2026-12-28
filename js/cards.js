@@ -74,7 +74,7 @@ export const PERSONAS = {
   jinx: { liar: .4, doubt: .2, open: 'Cards! Racing for people who like chairs.', call: ['Flat out, no brakes.', 'Read it and weep. Well, do not read it.'], sure: 'You flinched. Doubt it.', meet: 'Coming through!', win: 'Photo finish, and the photo likes me.', lose: 'I let you have that one. All of it.' },
 };
 const PLAIN = { liar: 0, doubt: 0, open: 'Deal them, then.', call: ['There you are.', 'Make of that what you will.'], sure: 'I do not believe you.', meet: 'I will answer that.', win: 'Mine, I think.', lose: 'Yours. Fairly, as far as I saw.' };
-export const persona = id => PERSONAS[id] || PLAIN;
+export const persona = id => Object.hasOwn(PERSONAS,id) ? PERSONAS[id] : PLAIN;
 
 // how likely the hidden or answering card is each rank, given what is in my hand (and, at skill 2, what has been shown)
 function odds(v, skill) {
@@ -132,17 +132,71 @@ export function record(flags = G.flags) {
   const played = count(o.played);
   return { played, won: Math.min(count(o.won), played), best: count(o.best) };
 }
-// Credits change only here: the ante going in and the payout coming out
-export function ante(g, stake) {
+// Named opponents are the existing registered personas. A scoped optional
+// history under the original cards record allows them to remember actual
+// matches. Unknown ids and malformed imported rows neither expand the table
+// nor alter the aggregate counters or stakes.
+const plainRecord = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const knownOpponent = id => typeof id === 'string' && Object.hasOwn(PERSONAS,id);
+const bounded = n => Math.min(1000000,Number.isSafeInteger(n)&&n>0?n:0);
+const LAST_RESULT = ['started','won','lost','draw','forfeit'];
+export function opponentRecord(id, flags=G.flags) {
+  const memory = flags?.cards?.opponents;
+  const o = knownOpponent(id)&&plainRecord(memory)&&Object.hasOwn(memory,id)&&plainRecord(memory[id])?memory[id]:{};
+  const played=bounded(o.played);
+  const last=played&&LAST_RESULT.includes(o.last)?o.last:null;
+  return {played,won:Math.min(played,bounded(o.won)),last,stake:last==='started'&&STAKES.includes(o.stake)?o.stake:0};
+}
+function writeRecord(g,c,id=null,change=null) {
+  const opponents={};
+  // Registry-bounded copying, so malformed/obsolete optional rows do not grow.
+  for(const who of Object.keys(PERSONAS)){
+    const o=opponentRecord(who,g.flags);
+    if(o.played)opponents[who]=o;
+  }
+  if(knownOpponent(id)&&change){
+    const o=opponentRecord(id,g.flags);change(o);opponents[id]=o;
+  }
+  if(Object.keys(opponents).length)c.opponents=opponents;
+  g.flags.cards=c;
+}
+// Credits change only here: the ante going in and the payout coming out.
+export function ante(g, stake, id=null) {
   if (!STAKES.includes(stake) || !(g.credits >= stake)) return false;
-  g.credits -= stake; const c = record(g.flags); c.played++; g.flags.cards = c;
+  g.credits -= stake; const c = record(g.flags); c.played++;
+  writeRecord(g,c,id,o=>{o.played=Math.min(1000000,o.played+1);o.last='started';o.stake=stake;});
   return true;
 }
-export function payout(g, stake, winner) {
+export function payout(g, stake, winner, id=null) {
+  // An actual named table can settle only a hand it anted and has not already
+  // settled/forfeited. The UI also guards its live match. Legacy aggregate
+  // callers without an opponent id retain their established behavior.
+  const tracked=knownOpponent(id), pending=tracked?opponentRecord(id,g.flags):null;
+  if(tracked && (!STAKES.includes(stake)||![0,1,null].includes(winner)||pending.last!=='started'||pending.stake!==stake))return 0;
   const back = winner === 0 ? stake * 2 : winner === null ? stake : 0;
   g.credits += back;
-  if (winner === 0) { const c = record(g.flags); c.won = Math.min(c.played, c.won + 1); c.best = Math.max(c.best, stake); g.flags.cards = c; }
+  const c=record(g.flags);
+  if(winner===0){c.won=Math.min(c.played,c.won+1);c.best=Math.max(c.best,stake);}
+  if(winner===0||tracked)writeRecord(g,c,id,o=>{o.last=winner===0?'won':winner===1?'lost':'draw';o.stake=0;if(winner===0)o.won=Math.min(o.played,o.won+1);});
   return back;
+}
+export function rememberForfeit(g,id) {
+  if(!knownOpponent(id)||opponentRecord(id,g.flags).last!=='started')return false;
+  writeRecord(g,record(g.flags),id,o=>{o.last='forfeit';o.stake=0;});
+  return true; // existing ante stays on the table; this function never pays
+}
+const REMATCH = {
+  brannik:{won:"Back to take the house's credits again? The soup still costs what it costs.",lost:'Another tide? Leave yourself enough for dinner.',draw:'Level last time. The deck owes us neither a favor nor a grudge.'},
+  fennimore:{won:'You took my pot last time. I remember remarkable accidents.',lost:'The tide paid me last time. No need to chase it.',draw:'We were level. A very disappointing sort of history.'},
+  moth:{won:'Your last receipt was the larger one. I keep my receipts.',lost:'An old counterparty. Last deal went my way, as you recall.',draw:'Last deal closed at par. Rare, that.'},
+  jinx:{won:'You had the finish last time. The chair and I are still here.',lost:'I had the last finish. A new deck has a new starting line.',draw:'Level at the line last time. New deal, fresh start.'},
+};
+export function rematchGreeting(id,flags=G.flags){
+  const prior=opponentRecord(id,flags);
+  if(prior.last==='started')return 'The last hand was left unfinished. A new deal starts fresh.';
+  if(prior.last==='forfeit')return 'You left the ante on the table last time. We start fresh.';
+  if(!prior.last)return persona(id).open;
+  return REMATCH[id]?.[prior.last] || ({won:'You took the last match. I remember.',lost:'The last match went my way. A new deck is a new deal.',draw:'Level last time. Let the new deal decide.'}[prior.last] ?? persona(id).open);
 }
 
 // ---------------------------------------------------------------- the screen
@@ -178,9 +232,9 @@ export function openCards(npcId, opts = {}) {
 }
 function table({ $, button, openSheet }, ui, audio, npcId, { name = 'Stranger', skill = 1, onEnd } = {}) {
   const P = persona(npcId), r = rng(Math.floor(Math.random() * 1e9));
-  let s = null, stake = 0, pick = null, shown = null, quip = P.open, help = !record().played, live = false;
+  let s = null, stake = 0, pick = null, shown = null, quip = rematchGreeting(npcId), help = !record().played, live = false;
   const sh = openSheet({ title: 'Undertow', show: () => draw(), onClose: () => {
-    if (live) { live = false; ui.toast(`You left the table. ${stake} cr ante forfeit.`, 'bad'); onEnd?.({ won: false, draw: false, stake, forfeit: true }); }
+    if (live) { live = false; rememberForfeit(G,npcId); ui.toast(`You left the table. ${stake} cr ante forfeit.`, 'bad'); onEnd?.({ won: false, draw: false, stake, forfeit: true }); }
     G.api?.save?.();
   } });
   if (!sh) return;
@@ -188,7 +242,8 @@ function table({ $, button, openSheet }, ui, audio, npcId, { name = 'Stranger', 
   const body = $('div', 'ut', sh.box);
   const line = () => P.call[Math.floor(r() * P.call.length)];
   function finish() {
-    live = false; payout(G, stake, s.winner); G.api?.save?.();
+    if(!live)return;
+    live = false; payout(G, stake, s.winner,npcId); G.api?.save?.();
     audio.sfx(s.winner === 0 ? 'win' : s.winner === 1 ? 'deny' : 'ui');
     onEnd?.({ won: s.winner === 0, draw: s.winner === null, stake, forfeit: false });
   }
@@ -207,7 +262,7 @@ function table({ $, button, openSheet }, ui, audio, npcId, { name = 'Stranger', 
     draw();
   }
   function sit(n) {
-    if (!ante(G, n)) return audio.sfx('deny');
+    if (!ante(G, n,npcId)) return audio.sfx('deny');
     stake = n; live = true; G.api?.save?.(); quip = P.open; help = false; pick = null; shown = null;
     s = newGame(Math.floor(r() * 1e9)); theirCall();
   }
@@ -243,6 +298,8 @@ function table({ $, button, openSheet }, ui, audio, npcId, { name = 'Stranger', 
       if (!s) {
         const row = $('div', 'row', body);
         for (const n of STAKES) { const b = button(row, `Sit for ${n} cr`, 'btn', 'stake-' + n, () => sit(n)); b.disabled = G.credits < n; if (!b.disabled) first ||= 'stake-' + n; }
+        const prior=opponentRecord(npcId);
+        if(prior.played)$('p','quip',body,`Your table history with ${name}: ${prior.played} match${prior.played===1?'':'es'} started, ${prior.won} won.`);
         $('p', '', body, `Win and take double. Leave mid-match and the ante stays on the table. Played ${rec.played}, won ${rec.won}${rec.best ? `, best stake won ${rec.best} cr` : ''}.`);
         return rules();
       }
@@ -252,7 +309,7 @@ function table({ $, button, openSheet }, ui, audio, npcId, { name = 'Stranger', 
         outcome(shown);
         if (s.phase === 'over') {
           $('p', 'said', body, s.winner === 0 ? `You win the match. ${stake * 2} cr paid.` : s.winner === 1 ? `${name} wins. ${stake} cr gone.` : `Drawn. Your ${stake} cr comes back.`);
-          button(body, 'Play again', 'btn primary', 'again', () => { s = shown = null; quip = P.open; draw(); }); first ||= 'again';
+          button(body, 'Play again', 'btn primary', 'again', () => { s = shown = null; quip = rematchGreeting(npcId); draw(); }); first ||= 'again';
         } else { button(body, 'Continue', 'btn primary', 'next', theirCall); first ||= 'next'; }
         return rules();
       }

@@ -56,6 +56,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/HABES.md](HABES.md)
 - [docs/KHARUUN.md](KHARUUN.md)
 - [docs/LANDMARK_KIT.md](LANDMARK_KIT.md)
+- [docs/LIVING_CIVILIZATIONS.md](LIVING_CIVILIZATIONS.md)
 - [docs/LIVING_RPG.md](LIVING_RPG.md)
 - [docs/METROPOLIS.md](METROPOLIS.md)
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
@@ -122,3 +123,10 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - Outstanding contradictions are now explicit, not silently resolved: main vs Vercel deployed SHA, positive owner main play vs failed software-rendered exact candidate live tests, local planetary slice vs full regional parity, draft source PR vs actual integrated/deployed state, pending Sentry Production evidence and unavailable physical-device acceptance. Review-only candidates never merge. Provisional names and protected Hush lore remain governed by canon.
 - Documentation-only validation: internal relative paths and Markdown heading anchors checked recursively, before/after document counts and sizes measured, diff whitespace checked, original roadmap milestones and all historic snapshot content retained. No new gameplay, visual, CI or deployment test claim.
 - [docs/PLAYER_INTELLIGENCE.md](PLAYER_INTELLIGENCE.md)
+
+
+- [Usage-aware worker checkpoint protocol](USAGE_CHECKPOINT_PROTOCOL.md) — permanent usage thresholds, 15-minute fallback, and recoverable handoffs.
+
+- [Capital ships](CAPITAL_SHIPS.md) — Sentinel fixed-berth slice and remaining catalogue.
+- [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
+- [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.

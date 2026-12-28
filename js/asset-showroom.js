@@ -1,5 +1,6 @@
 import * as T from './vendor/three/build/three.module.min.js';
 import {acquireAsset,assetManifest} from './asset-library.js';
+import {assetCatalogue,browseAssets,ASSET_CATEGORIES} from './asset-index.js';
 import {SETS,walkAssetRoom} from './asset-showroom-sets.js';
 
 const canvas=document.querySelector('#view'),detail=document.querySelector('#detail'),notice=document.querySelector('#error');
@@ -10,6 +11,7 @@ let renderer,camera,world,active,frame=0,generation=0,pose,heldPointer=null,befo
 let name=Object.hasOwn(SETS,settings.get('scene'))?settings.get('scene'):'bridge';
 const metrics={frames:0,draws:0,triangles:0,geometry:0,textures:0,fallbacks:0,x:0,z:0,scene:null,mode:null};
 const disposers=[];
+let inspection=null,index=[],shown=[];const category=document.querySelector('#asset-category'),subtype=document.querySelector('#asset-subtype'),modelSelect=document.querySelector('#asset-model'),metadata=document.querySelector('#metadata');
 const motion={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 const modeButton=document.querySelector('#compare');
 const controller=new AbortController();
@@ -115,7 +117,7 @@ function proxy(scene,spec,entry,owner) {
 }
 async function show(next=name,compare=before) {
   const spec=SETS[next],ticket=++generation;
-  name=next;before=compare;
+  name=next;before=compare;inspection=null;metadata.hidden=true;if(modelSelect)modelSelect.value='';
   document.body.dataset.ready='false';
   detail.textContent='Loading '+spec.name+'…';
   for(const b of document.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String(b.dataset.set===name));
@@ -159,6 +161,45 @@ async function show(next=name,compare=before) {
   detail.textContent=(before?'Blockout':'Asset set')+' · '+spec.name+(fallbacks?' · '+fallbacks+' unavailable; safe blockout shown':'');
   document.body.dataset.scene=name;document.body.dataset.mode=before?'before':'after';document.body.dataset.ready='true';
 }
+function info(entry){
+  metadata.replaceChildren();metadata.hidden=false;
+  for(const [label,value] of [['Model',entry.title],['Category',entry.category+' / '+entry.subtype],['Creator',entry.creator],['License',entry.license],['Attribution',entry.attribution],['Gameplay',entry.status],['Locations',entry.locations],['Use',entry.use],['Budget',entry.triangles+' triangles · '+entry.draws+' draws']]){
+    const p=document.createElement('p'),b=document.createElement('b');b.textContent=label+': ';p.append(b,document.createTextNode(String(value||'Not recorded')));metadata.append(p);
+  }
+  if(/^https:\/\//.test(entry.sourceUrl||'')){const a=document.createElement('a');a.href=entry.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source and provenance';metadata.append(a);}
+}
+async function inspectModel(entry){
+  if(!entry)return;
+  const ticket=++generation;document.body.dataset.ready='false';keys.clear();detail.textContent='Loading '+entry.title+'…';
+  const scene=new T.Scene();scene.background=new T.Color(0x17242d);scene.add(new T.HemisphereLight(0xdbe6e8,0x70594b,2.4));
+  const light=new T.DirectionalLight(0xffe4c2,2.3);light.position.set(3,5,4);scene.add(light);
+  let lease;try{lease=await acquireAsset(entry.id);}catch{detail.textContent='Model unavailable: '+entry.title;document.body.dataset.ready='true';return;}
+  if(ticket!==generation||dead){lease.release();return;}
+  disposers.splice(0).forEach(f=>f());disposers.push(lease.release);scene.add(lease.scene);
+  const bounds=new T.Box3().setFromObject(lease.scene),ctr=bounds.getCenter(new T.Vector3()),dim=bounds.getSize(new T.Vector3());
+  const span=Math.max(.1,dim.length());inspection={entry,ctr,span,yaw:.65,pitch:.16,distance:span*1.35};
+  world=scene;active=[];pose=null;metrics.fallbacks=0;detail.textContent='Inspect · '+entry.title;info(entry);
+  document.body.dataset.scene='model-'+entry.id;document.body.dataset.mode='inspect';document.body.dataset.ready='true';
+}
+const updateOptions=(el,rows,allLabel)=>{el.replaceChildren(new Option(allLabel,'all'));for(const v of rows)el.add(new Option(v,v));};
+function options(keep=false){
+  const previous=keep?subtype.value:'all',matches=browseAssets(index,category.value);
+  updateOptions(subtype,[...new Set(matches.map(x=>x.subtype))].sort(),'All subtypes');if([...subtype.options].some(o=>o.value===previous))subtype.value=previous;
+  shown=browseAssets(index,category.value,subtype.value);modelSelect.replaceChildren(new Option('Select a model',''));for(const x of shown)modelSelect.add(new Option(x.title,x.id));
+}
+async function setupCatalogue(){
+  const [rows,ledger]=await Promise.all([assetManifest(),fetch(new URL('js/asset-utilization.json',assetRoot)).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  index=assetCatalogue(rows,ledger);updateOptions(category,ASSET_CATEGORIES.filter(c=>browseAssets(index,c).length),'All categories');
+  const requested=settings.get('category');if(requested&&ASSET_CATEGORIES.includes(requested))category.value=requested;
+  options();
+  listen(category,'change',()=>{options();if(shown.length){modelSelect.value=shown[0].id;inspectModel(shown[0]);}});
+  listen(subtype,'change',()=>{shown=browseAssets(index,category.value,subtype.value);modelSelect.replaceChildren(new Option('Select a model',''));for(const x of shown)modelSelect.add(new Option(x.title,x.id));if(shown.length){modelSelect.value=shown[0].id;inspectModel(shown[0]);}});
+  listen(modelSelect,'change',()=>inspectModel(index.find(x=>x.id===modelSelect.value)));
+  for(const [id,d] of [['asset-prev',-1],['asset-next',1]])listen(document.querySelector('#'+id),'click',()=>{if(!shown.length)return;const at=shown.findIndex(x=>x.id===modelSelect.value),row=shown[(at+d+shown.length)%shown.length];modelSelect.value=row.id;inspectModel(row);});
+  for(const [id,mul] of [['zoom-in',.8],['zoom-out',1.25]])listen(document.querySelector('#'+id),'click',()=>zoom(mul));
+  if(requested&&shown.length){modelSelect.value=shown[0].id;inspectModel(shown[0]);}
+}
+function zoom(mul){if(inspection)inspection.distance=clamp(inspection.distance*mul,inspection.span*.6,inspection.span*4);}
 function measure(){
   const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -173,7 +214,10 @@ function start(){
   const tick=t=>{
     if(dead)return;
     const dt=Math.min(.048,(t-prev)/1000);prev=t;
-    if(world&&pose){
+    if(world&&inspection){
+      const {ctr,span,yaw,pitch,distance}=inspection;camera.near=Math.max(.02,span*.001);camera.far=Math.max(1300,span*10);camera.updateProjectionMatrix();camera.position.set(ctr.x+Math.sin(yaw)*Math.cos(pitch)*distance,ctr.y+Math.sin(pitch)*distance,ctr.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(ctr);renderer.render(world,camera);Object.assign(metrics,{frames:metrics.frames+1,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometry:renderer.info.memory.geometries,textures:renderer.info.memory.textures,scene:document.body.dataset.scene,mode:'inspect',yaw,pitch,distance});
+    }else if(world&&pose){
+      if(camera.far!==1300||camera.near!==.07){camera.far=1300;camera.near=.07;camera.updateProjectionMatrix();}
       const s=(keys.has('w')?1:0)-(keys.has('s')?1:0),d=(keys.has('d')?1:0)-(keys.has('a')?1:0);
       if(s||d){
         const m=3.5*dt/Math.max(1,Math.hypot(s,d)),[sin,cos]=[Math.sin(pose[2]),Math.cos(pose[2])];
@@ -196,14 +240,17 @@ function start(){
   });
   listen(window,'keyup',e=>keys.delete(motion[e.key]??e.key.toLowerCase()));
   listen(window,'blur',()=>keys.clear());
-  listen(canvas,'pointerdown',e=>{canvas.focus();heldPointer=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
+  listen(canvas,'pointerdown',e=>{e.preventDefault();canvas.focus({preventScroll:true});heldPointer=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture?.(e.pointerId);});
   listen(canvas,'pointermove',e=>{
-    if(!pose||heldPointer?.[0]!==e.pointerId)return;
+    if(heldPointer?.[0]!==e.pointerId)return;
+    if(inspection){inspection.yaw-=(e.clientX-heldPointer[1])*.008;inspection.pitch=clamp(inspection.pitch+(e.clientY-heldPointer[2])*.008,-1.2,1.2);heldPointer=[e.pointerId,e.clientX,e.clientY];return;}
+    if(!pose)return;
     pose[2]-=(e.clientX-heldPointer[1])*.005;
     pose[3]=clamp(pose[3]-(e.clientY-heldPointer[2])*.005,-1.05,1.05);
     heldPointer=[e.pointerId,e.clientX,e.clientY];
   });
   const stop=()=>{heldPointer=null;};
+  listen(canvas,'wheel',e=>{if(inspection){e.preventDefault();zoom(e.deltaY>0?1.15:.87);}},{passive:false});
   listen(canvas,'pointerup',stop);listen(canvas,'pointercancel',stop);listen(canvas,'lostpointercapture',stop);
   for(const b of document.querySelectorAll('[data-key]')){
     listen(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);e.preventDefault();});
@@ -215,7 +262,7 @@ function start(){
   window.assetShowroom={metrics:()=>({...metrics}),hardware:()=>{
     const gl=renderer.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info');return ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):null;
   }};
-  show();
+  show();setupCatalogue().catch(e=>{console.warn('Asset catalogue unavailable',e);});
 }
 try{start();}catch{
   notice.hidden=false;notice.textContent='The asset workbench requires WebGL 2. The manifest and credits remain available.';

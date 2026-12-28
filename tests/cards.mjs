@@ -62,5 +62,29 @@ const g = { credits: 1000, flags: {} }; C.ante(g, 250); C.payout(g, 250, 0); C.a
 check('record counts played, won and best stake', json(g.flags.cards) === json({ played: 2, won: 1, best: 250 }), json(g.flags.cards));
 check('a malformed record reads as clean numbers', [null, 3, [], { played: -1, won: 'x' }, { played: 1, won: 9, best: 1.5 }].every(c => { const o = C.record({ cards: c }); return o.won <= o.played && Object.values(o).every(n => Number.isInteger(n) && n >= 0); }) && G.flags !== null);
 
+// Existing named table history is optional under the old aggregate cards
+// record. Real fictional credits and AI rules are unchanged.
+{
+  const old={credits:300,flags:{cards:{played:3,won:1,best:100}}},snapshot=json(old.flags.cards);
+  check('old aggregate save makes no claim of a prior named opponent', !C.opponentRecord('brannik',old.flags).played&&C.rematchGreeting('brannik',old.flags)===C.persona('brannik').open&&json(old.flags.cards)===snapshot);
+  check('named table starts the same paid stake and keeps aggregate stats',C.ante(old,25,'brannik')&&old.credits===275&&C.record(old.flags).played===4&&C.opponentRecord('brannik',old.flags).last==='started');
+  const pending=json(old);
+  check('cannot settle a different named stake, unknown winner or different registered opponent',C.payout(old,100,0,'brannik')===0&&C.payout(old,25,3,'brannik')===0&&C.payout(old,25,0,'moth')===0&&json(old)===pending);
+  const got=C.payout(old,25,0,'brannik'),paid=json(old);
+  check('named winner receives exactly original double, cannot settle twice',got===50&&old.credits===325&&C.payout(old,25,0,'brannik')===0&&json(old)===paid);
+  check('named winner and return-opening quip recognize the actual match',C.opponentRecord('brannik',old.flags).won===1&&C.opponentRecord('brannik',old.flags).last==='won'&&/Back to take/.test(C.rematchGreeting('brannik',old.flags)));
+  check('another opponent cannot inherit that prior win',!C.opponentRecord('moth',old.flags).played&&C.rematchGreeting('moth',old.flags)===C.persona('moth').open);
+  check('other named table preserves local history and draw returns same ante',C.ante(old,25,'moth')&&C.payout(old,25,null,'moth')===25&&old.credits===325&&C.opponentRecord('moth',old.flags).last==='draw'&&C.opponentRecord('brannik',old.flags).last==='won');
+  const {upgrade}=await import('../js/saves.js');
+  const saved=upgrade({v:2,story:0,credits:old.credits,owned:['kestrel'],ship:'kestrel',flags:JSON.parse(json(old.flags))},{kestrel:{}});
+  check('returned opponent quip and table history survive actual Format-2 load', saved&&C.opponentRecord('brannik',saved.flags).won===1&&C.rematchGreeting('moth',saved.flags)===C.rematchGreeting('moth',old.flags));
+  check('forfeit remembers existing loss of stake without extra charge or refund',C.ante(old,25,'brannik')&&C.rememberForfeit(old,'brannik')&&old.credits===300&&C.opponentRecord('brannik',old.flags).last==='forfeit'&&!C.rememberForfeit(old,'brannik')&&C.payout(old,25,0,'brannik')===0&&old.credits===300);
+  const invalid={credits:100,flags:{cards:{played:2,won:0,best:0,opponents:{brannik:{played:-1,won:999,last:'won'},madeup:{played:99,won:99,last:'won'}}}}};
+  check('malformed/unknown table memory does not give false facts or grow',C.opponentRecord('brannik',invalid.flags).played===0&&C.rematchGreeting('brannik',invalid.flags)===C.persona('brannik').open&&C.ante(invalid,25,'madeup')&&!invalid.flags.cards.opponents&&C.persona('__proto__').open==='Deal them, then.');
+  const interrupted={credits:old.credits,flags:old.flags};C.ante(interrupted,25,'moth');
+  const reopened=upgrade({v:2,story:0,credits:interrupted.credits,owned:['kestrel'],ship:'kestrel',flags:JSON.parse(json(interrupted.flags))},{kestrel:{}});
+  check('save after ante preserves historical unfinished-hand memory, no refund',reopened.credits===275&&/unfinished/.test(C.rematchGreeting('moth',reopened.flags)));
+}
+
 console.log(bad ? `${bad} failed` : 'all passed');
 process.exit(bad ? 1 : 0);

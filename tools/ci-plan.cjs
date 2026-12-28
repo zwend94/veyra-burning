@@ -3,17 +3,25 @@
 const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
-  ui: ['mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
-  travel: ['planet-travel', 'zenith-commercial', 'chandra-travel', 'elyndra-desktop', 'habes-browser'],
-  city: ['metro', 'surface-urban', 'urban-walk'],
+  ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
+  travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'elyndra-desktop', 'habes-browser'],
+  city: ['metro', 'surface-urban', 'urban-walk','footings'],
+  civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-desktop', 'opening-choice-torn', 'onboarding'],
+  capital: ['capital-fleet-desktop','capital-fleet-phone'],
+  vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone'],
+  exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   assets: ['asset-showroom', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
-  ui: /^(css\/|js\/(ui|input|map|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
+  ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd)|tests\/(metro|road|surface|urban|glassway))/,
+  civilian: /^(js\/(civilian-routines|crowd|tamsin|cards|interiorlife|shop|missions)|tests\/(local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|prologue|onboarding|opening|saves|character|relations))/,
+  capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-fleet)/,
+  vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/vehicle-tier)/,
+  exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
   assets: /^(assets\/|tools\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|city|world|zenith|chandra|elyndra|habes|space|kharuun)|tests\/(asset|budget|gfx|quality|gpu-check))/,
 };
 const all = Object.keys(areas);

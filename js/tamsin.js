@@ -79,7 +79,43 @@ export function createTamsin(H) {
     const out = [];
     if (Rel.stage('tamsin') === 'estranged' && !F.rankOf('dominion') && !Rel.seen('tamsin', 'sorry')) out.push({ t: 'Apologise', note: 'Once, and mean it', f: later(() => converse([['Tamsin', 'You signed for the people who keep the list. And now you want tea.', 'I was wrong.'], ['Tamsin', 'Yes. Sit down. That is not forgiveness, it is a chair.', 'I will take it.']], () => { rel('tamsin', 45, 'sorry'); G.api.save(); })) });
     if (open() && G.flags.arc?.names?.heard) out.push({ t: 'Three Names', note: 'Something of hers', off: busy, f: later(() => offerJob('Tamsin', 'Three names', 'Not Kindling business. Mine.', makeJob('fac_names'))) });
+    // A completed personal quest should be a relationship, not a vanished job.
+    // This is a conversation about the saved ending, not a new job or reward.
+    if (names().end && !F.rankOf('dominion')) out.push({ t: 'Ask about the three names', note: 'Personal conversation', f: later(followup) });
     return out;
+  }
+
+  const FOLLOWUP = 'names_followup';
+  const withheld = n => ['part', 'none'].includes(n.told);
+  const canAcknowledge = n => !!n.end && withheld(n) && !F.rankOf('dominion') && !Rel.seen('tamsin', FOLLOWUP);
+  function followup() {
+    const n = names(); if (!n.end || F.rankOf('dominion')) return;
+    const line = n.end === 'stayed' ? 'The booth still opens. There is more room at the table when names are not a job to finish.'
+      : n.told ? 'A half day at a time. I have not changed my mind about that.' : 'I went and asked for myself. It took longer than I thought. Half days for now.';
+    if (!canAcknowledge(n)) return converse([['Tamsin', line, 'Mind how you go.']]);
+    choose('Tamsin', 'Three names, afterwards', n.told === 'none'
+      ? 'You said the trail went cold. I did not believe you then. I will listen if there is something you could not say.'
+      : 'You gave me what you thought I could carry. Did you ever think about asking me?', [
+      { t: 'Tell her what you left out', note: 'Acknowledge the old decision', f: later(() => {
+        const here = names(); if (!canAcknowledge(here) || here.end !== n.end || here.told !== n.told) return;
+        const pages = n.told === 'none' ? [
+          ['You', 'Nadia is well. Dov did not live. Rusk was on the stores roster. I was wrong to say the trail went cold.', 'That is what I found.'],
+          ['Tamsin', 'You took the choice of knowing away from me. You came back to say it. I can make room for that much.', 'I understand.'],
+        ] : [
+          ['You', 'The locker slip said coughing sickness. The roster had a berth number in the margin. I should have let you decide what to carry.', 'I am sorry.'],
+          ['Tamsin', 'Yes. Let me carry what is mine. We can speak again, if we speak plainly.', 'We will.'],
+        ];
+        // Recheck after the last page. Leaving early or an old callback from a
+        // previous save cannot change standing, duplicate the event or reopen
+        // the original quest. The original end and told remain historical.
+        converse(pages, () => {
+          const current = names();
+          if (!canAcknowledge(current) || current.end !== n.end || current.told !== n.told) return;
+          rel('tamsin', 4, FOLLOWUP); G.api.save();
+        });
+      }) },
+      { t: 'Leave the matter alone', f: later() },
+    ]);
   }
 
   let tick = 0, hush = 0;
@@ -109,9 +145,19 @@ export function createTamsin(H) {
   }
   const greet = npc => {
     if (npc !== 'tamsin') return null;
-    if (Rel.stage('tamsin') === 'estranged') return 'I have nothing for somebody who carries their licence.';
-    const e = names().end;
-    return e === 'stayed' ? 'Sit. Nadia sent a slip with nothing on it. It was folded properly.' : e === 'stepped' ? 'Half days now. Do not make a face.' : null;
+    const n = names(), estranged = Rel.stage('tamsin') === 'estranged';
+    if (estranged && F.rankOf('dominion')) return 'I have nothing for somebody who carries their licence.';
+    if (n.end && Rel.seen('tamsin', FOLLOWUP)) return estranged
+      ? 'You spoke plainly at last. I heard you. I am not ready to make a place at the table yet.'
+      : 'You came back to speak plainly. We cannot do the first conversation over, but there is room for the next.';
+    if (estranged) return 'I have very little to say just now. You know why.';
+    if (n.end === 'stayed') return n.told === 'part'
+      ? 'Sit. Some things came folded under the paper. I have not unfolded them with you yet.'
+      : 'Sit. Nadia sent a slip with nothing on it. It was folded properly.';
+    if (n.end === 'stepped') return n.told === 'none'
+      ? 'You told me very little. Half days now. Do not make a face.'
+      : n.told ? 'Half days now. Do not make a face.' : 'I asked after them myself. Half days now.';
+    return null;
   };
   const talk = place => (place === 'halden' && names().end === 'stepped' ? ['Tamsin is not taking meetings mornings. The soup still turns up.'] : []);
   return { jobs, deeds, services, update, greet, talk };
