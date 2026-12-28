@@ -157,9 +157,17 @@ export function buildDeeps() {
   pl.links = linkNodes(pl.nodes, pl.boxes); populate(pl); addNamed(pl); for (const n of pl.npcs) if (G.npcs[n.id]) G.npcs[n.id].name = DEEP_NAMES[n.id];
   return (place = pl);
 }
+const away = new Set();
 export function updateDeeps(camPos, dt) {
   if (!place) return;
-  place.group.visible = place.pos.distanceTo(camPos) < 420; if (!place.group.visible) return;
+  place.group.visible = place.pos.distanceTo(camPos) < 420;
+  // in the tunnels the districts above cannot be seen but would still be drawn: skip them (as the deep levels do), and bring them back on leaving
+  const walled = place.group.visible && camPos.y < -820;
+  for (const q of G.places) {
+    if (walled && q.zone === 'city' && !q.under && q.group?.visible) { q.group.visible = false; away.add(q); }
+    else if (!walled && away.delete(q)) q.group.visible = true;
+  }
+  if (!place.group.visible) return;
   // the door climbs into the roof, out of sight above the ceiling
   const want = open() ? H + .2 : 0, y = gate.mesh.position.y; gate.mesh.position.y = y + Math.sign(want - y) * Math.min(Math.abs(want - y), dt * 1.6);
   gate.mesh.visible = gate.mesh.position.y < H;

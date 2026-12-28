@@ -25,7 +25,7 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
 const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
 
 // Sets up one view in the page, draws it once and returns its numbers. The steps are those of gfx.cjs.
-const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly]) => {
+const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, profile]) => {
   const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
   VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
   const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
@@ -33,9 +33,20 @@ const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at
   if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
   env.t = t; VB.step(1 / 60);
   if (!fly) { cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V(), .1); }
-  VB.draw();
-  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; // null: this browser reports no heap
-}, [place, t, off, at, fly]);
+  // Opt-in (VB_BUDGET_PROFILE=<place>): who the draws belong to. It counts the renderer's own increments for the same frame, changes nothing and relaxes nothing.
+  const direct = renderer.renderBufferDirect, owners = new Map();
+  if (profile) {
+    const tags = new Map(G.places.filter(q => q.group).map(q => [q.group, 'place:' + q.id]));
+    for (const [id, n] of Object.entries(G.npcs)) if (n.group) tags.set(n.group, 'npc:' + id);
+    renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+      const before = renderer.info.render.calls, r = direct.call(this, camera, scene, geometry, material, object, group), n = renderer.info.render.calls - before;
+      if (n > 0) { let owner = 'scene'; for (let q = object; q; q = q.parent) if (tags.has(q)) { owner = tags.get(q); break; } const k = [material.isMeshDepthMaterial || material.isMeshDistanceMaterial ? 'shadow' : 'color', owner, object.name || object.type].join(' | '); owners.set(k, (owners.get(k) || 0) + n); }
+      return r;
+    };
+  }
+  try { VB.draw(); } finally { renderer.renderBufferDirect = direct; }
+  return { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, ...(profile && { owners: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 25) }) }; // null: this browser reports no heap
+}, [place, t, off, at, fly, !!process.env.VB_BUDGET_PROFILE && process.env.VB_BUDGET_PROFILE === place]);
 
 const zenithView=(p,point)=>p.evaluate(async point=>{
   const {G,P,cam,renderer}=VB;VB.spawnAt('zenith','space');
@@ -63,7 +74,7 @@ async function pass([name, o, q]) {
     ok(def === q, `${name} default quality ${def}, expected ${q}`);
     if (def !== q) await p.evaluate(q => { VB.G.quality = q; VB.remake(); }, q);
     const ids = await p.evaluate(() => VB.G.places.filter(pl => pl.zone === 'city').map(pl => pl.id));
-    for (const id of ids) rows.push([`street:${id}`, await view(p, id, STREET.t, STREET.off, STREET.at, false)]);
+    for (const id of ids) { const r = await view(p, id, STREET.t, STREET.off, STREET.at, false); rows.push([`street:${id}`, r]); if (r.owners) { console.log(`profile street:${id}`); for (const [k, n] of r.owners) console.log('  ', String(n).padStart(4), k); delete r.owners; } }
     rows.push(['hangar:dry-measure', await view(p, 'dry-measure', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:copper-ledger', await view(p, 'copper-ledger', .36, [0, 5, 17], [0, 2, -10], false)]);
     rows.push(['hangar:sundial-works', await view(p, 'sundial-works', .36, [0, 5, 17], [0, 2, -10], false)]);

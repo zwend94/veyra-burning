@@ -1,5 +1,6 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
 import { THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
+import { indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
 const DOM = { a: 0x40404e, b: 0x5a586c, c: 0x2c2c38, t: C.domTrim, g: C.domGlow, win: [0xcdb8ff, 0xf0e8ff, 0xa06bff, 0xcdb8ff, C.window] };
@@ -931,8 +932,15 @@ function shareHullArrays(type, model) {
     });
   }
 }
+// These three NPC hull classes each occur once in the registered five-world
+// fleet. Keep repeated types (including recoverable player hulls) unindexed:
+// their existing exact shared position/normal arrays save substantially more
+// than per-instance compaction. Index complete immutable rows only, preserving
+// even the unlit normals, color tint and original triangle ordering.
+const UNIQUE_STATIC_HULLS=new Set(['dreadnought','carrier','wreck']);
 export function buildCapital(type) {
   const model = BUILD[type]();
+  if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)indexStaticBatch(m.geometry);});
   shareHullArrays(type, model);
   return model;
 }

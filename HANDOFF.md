@@ -1,5 +1,8 @@
 # Current handoff — 2026-12-28, recovered content (PR #248, draft, not merged or deployed)
 
+## 2026-12-28 wrap-up: PR #252 (draft, not merged)
+Full handoff: [wip/handoff-2026-12-28/HANDOFF_TO_GPT.md](wip/handoff-2026-12-28/HANDOFF_TO_GPT.md). Halden and Deeps phone draws fixed (206, 170; full phone budget exit 0). Open: phone Court test (touch container hidden after Continue; a temporary DIAG line remains in `tests/halden-sanctuary.cjs`, remove it), `deeps.cjs` one preexisting failure, `encounters.cjs` flaky on main, contested districts not started.
+
 Branch `claude/gracious-maxwell-692hj4`, base main `2d43b3be37adf5728ada5187991dcf3d72098dc8`. Owner approved recovering three unmerged features and closing #207 and #193 (both closed, branches kept). Evidence: [QA](QA_REPORT.md). Audit: [summary](wip/forensic-audit-2026-12-28/AUDIT_SUMMARY.md).
 
 | Feature | Where | State |
