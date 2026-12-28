@@ -68,8 +68,15 @@ const pier=G.places.find(p=>p.id==='pier');
 const walk=N.NETWORK_ROUTES.find(r=>r.pedestrian);
 assert.ok(Math.min(...walk.points.map(p=>Math.abs(p[2]-pier.pads[0].z)))>14);
 assert.equal(N.cityGroundSupport(pier.pads[0].x,pier.pads[0].z,200),-Infinity,'Pier landing pad not drivable');
-// ten openings for the district links, plus eight in the Court and one in Halden for the Dominion Quarter
-const actualCutCount=G.places.reduce((n,p)=>n+surfaceCuts(p.id).length,0);assert.equal(actualCutCount,19);
+// Ten district-link openings, eight Court and one Halden Dominion Quarter
+// opening are retained, plus the exact new owner-approved Listening Court.
+const {HALDEN_SANCTUARY_CUT}=await import('../js/halden-sanctuary-plan.js');
+const allCuts=G.places.flatMap(p=>surfaceCuts(p.id));assert.equal(allCuts.length,20);
+assert.equal(allCuts.filter(c=>c!==HALDEN_SANCTUARY_CUT).length,19);
+assert.ok(surfaceCuts('halden').includes(HALDEN_SANCTUARY_CUT));
+const oldNorth=G.places.find(p=>p.id==='halden').boxes;
+const railAt=x=>oldNorth.some(b=>b.y1>.5&&b.y0<1&&x>b.x0&&x<b.x1&&40.2>b.z0&&40.2<b.z1);
+assert.ok(!railAt(232)&&railAt(222)&&railAt(242),'Listening Court pedestrian gate clear, both adjacent old rails intact');
 for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,x=c.axis==='x'?mid:(c.wall.x0+c.wall.x1)/2,z=c.axis==='z'?mid:(c.wall.z0+c.wall.z1)/2;
   assert.ok(!G.places.find(p=>p.id==='court').boxes.some(b=>b.y1>180.4&&b.y0<181&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1),'Court opening is clear at '+x+','+z);}
 N.updateSurfaceRoads(V3(2400,30,800),0);

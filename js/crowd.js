@@ -171,10 +171,16 @@ export function updateCrowd(p, dt) {
   }
   tip = 0;
   for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
-  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { clearRigShadow(q.group); continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
+  for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.
-    if (q.zone==='city' && q.pos.y < -250) syncRigShadow(q.group);
+    // Central Halden has the same articulated rigid rigs as the deep city;
+    // one exact posed shadow buffer replaces each rig's redundant joint
+    // submissions. Only nearby Halden actors use it, with hysteresis for
+    // the bounded allocation. Color geometry, animation and visibility stay.
+    q.haldenShadowBatch=q.zone==='city'&&q.place==='halden'&&d<(q.haldenShadowBatch?125:100);
+    if (q.zone==='city'&&(q.pos.y < -250||q.haldenShadowBatch)) syncRigShadow(q.group);
+    else clearRigShadow(q.group);
   }
 }
 // someone else walks in from out of sight

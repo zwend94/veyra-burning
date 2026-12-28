@@ -24,6 +24,7 @@ LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
 LIST.push(['node-concord-rows', 'concord-rows.mjs'], ['node-drain-road', 'drain-road.mjs'], ['node-bonds', 'bonds.mjs'], ['node-local-work', 'local-work.mjs'],['local-work-dialogue-desktop','local-work-dialogue.cjs','desktop'],['local-work-dialogue-phone','local-work-dialogue.cjs','phone'], ...['city', 'kharuun', 'worlds'].map(k => ['local-work-' + k, 'local-work.cjs', k, '300']));
+LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=>['fleet-detail-'+n,'fleet-detail-browser.cjs',n]));
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
@@ -99,7 +100,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-cinder-crew' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
