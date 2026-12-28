@@ -29,10 +29,18 @@ const porter={p:V3(670,6,-470),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<37
 
 // New detailed frontage is sampled as actual public space. Use ordinary
 // collision movement along the southern avenue and into a furnished annex.
-const publicAvenue={p:V3(94,groundAt(94,18,111),111),v:V3(),w:.32,h:1.75,ground:true};
+const {SHIFT_SPOTS}=await import('../js/elyndra-shift.js');
+for(const [key,[x,y,z]] of Object.entries(SHIFT_SPOTS)){assert.ok(Math.abs(groundAt(x,y+.5,z)-y)<.08,key+' physical working annex floor');assert.equal(solid(x,y+1,z,.35,.75).length,0,key+' physical contact clear');}
+const publicAvenue={p:V3(98,groundAt(98,18,49),49),v:V3(),w:.32,h:1.75,ground:true};
 function stroll(body,x,z){for(let i=0;i<1800;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.28)return;body.v.set(dx/d*4,-.25,dz/d*4);moveBody(body,Math.min(1/30,d/4));}assert.fail('Blocked Pelagic ordinary route '+x+','+z+' at '+body.p.x+','+body.p.z);}
-stroll(publicAvenue,92,147);stroll(publicAvenue,94,115);stroll(publicAvenue,116,115);stroll(publicAvenue,116,138);
+stroll(publicAvenue,98,44);stroll(publicAvenue,117,44);stroll(publicAvenue,117,49);stroll(publicAvenue,117,69);stroll(publicAvenue,117,89);stroll(publicAvenue,117,111);stroll(publicAvenue,116,115);stroll(publicAvenue,94,115);stroll(publicAvenue,92,147);stroll(publicAvenue,94,115);stroll(publicAvenue,116,115);stroll(publicAvenue,116,138);
 assert.ok(publicAvenue.p.y>=7.8,'new coastal working annex stands on actual terrain');
+ // Actual body walks from the original coastal frontage into the newly
+ // furnished lab, packing and rest rooms, preserving clear central aisles.
+ stroll(publicAvenue,116,124);stroll(publicAvenue,116,115);stroll(publicAvenue,94,115);
+ stroll(publicAvenue,94,116);stroll(publicAvenue,59,116);stroll(publicAvenue,59,122);
+ stroll(publicAvenue,59,115.5);stroll(publicAvenue,72,115.5);stroll(publicAvenue,75,137);stroll(publicAvenue,63,137);stroll(publicAvenue,63,146);
+ stroll(publicAvenue,63,139);stroll(publicAvenue,75,137);stroll(publicAvenue,94,137);stroll(publicAvenue,94,149);stroll(publicAvenue,131,149);stroll(publicAvenue,131,158);
 assert.ok(s.group.getObjectByName('geothermal-steam'),'bounded native steam visual');
 const walk={p:V3(94,groundAt(94,20,0),0),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<1700;i++){walk.v.set(5,-.8,0);moveBody(walk,1/60);}assert.ok(walk.p.x>230&&walk.p.y>=7.9,JSON.stringify(walk.p));
 const dive={p:V3(ar.x+30,groundHeight(ar.x+30,ar.z+9),ar.z+9),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<420;i++){dive.v.set(0,-1,5);moveBody(dive,1/60);}assert.ok(dive.p.z>ar.z+40&&dive.p.y<-12,JSON.stringify(dive.p));let min=Infinity,max=0;for(const r of REGIONS){s.update(V3(r.x,r.y,r.z));let draws=0,tris=0;s.group.traverseVisible(m=>{if(m.isMesh){draws++;tris+=((m.geometry.index?.count??m.geometry.attributes.position.count)/3)*(m.isInstancedMesh?m.count:1);}});min=Math.min(min,draws);max=Math.max(max,tris);assert.ok(draws<35&&tris<145000,JSON.stringify({region:r.id,draws,tris}));}
@@ -52,7 +60,7 @@ const {ui}=await import('../js/ui.js');let options=[],dialogueText='',saved=0,sh
 const {rpgLoad}=await import('../js/rpg.js');const {upgrade}=await import('../js/saves.js');const {VEH}=await import('../js/ships.js');
 G.flags={hush:false,kharuun:{step:5}};G.story=0;G.credits=2000;G.zone=ELYNDRA;G.mode='foot';G.handles=[];G.vehicles=[];G.player={alive:true,pos:V3()};rpgLoad();
 G.api={interact(h){const hh={...h,remove(){G.handles.splice(G.handles.indexOf(hh),1);}};G.handles.push(hh);return hh;},save(){saved++;},radio:noop,heal:noop,shop:id=>shop=id};
-G.places.push(...p.regions());p.load();assert.equal(G.handles.length,43);const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
+G.places.push(...p.regions());p.load();assert.equal(G.handles.length,47);const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const seen=new Set([crown.nodes.findIndex(q=>q[0]===18&&q[2]===23)]),todo=[...seen];assert.ok(todo[0]>=0);for(let i=0;i<todo.length;i++)for(const j of crown.links[todo[i]])if(!seen.has(j)){seen.add(j);todo.push(j);}assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-59,crown.nodes[j][2]-122)<6),'shared graph connects specimen annex');assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-131,crown.nodes[j][2]-158)<6),'shared graph connects crew court');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
 for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
 // Optional cross-world precedent never replaces the local decision, exposes
@@ -167,10 +175,23 @@ for(const [w,c,a] of [['Publish both readings and acknowledged testimony','Keep 
 }
 G.flags=beforeCompact;G.credits=compactFunds;
 console.log('New compact: physical coastal/volcanic interactions, continuous ridge walk, all three decisions, earned contacts, scoped save and repeat/reward gates passed.');
+const shiftFunds=G.credits;
+apply('Talk to Shift Lead Fara Menn','Accept the Pelagic working shift');
+apply('Talk to Instrument Keeper Sal Tiran','Record both readings with their timestamps');
+apply('Talk to Deck Dispatcher Orla Verr','Record two departed crates');assert.equal(G.flags.elyndra.coastalShift.step,2);assert.match(dialogueText,/duplicate/);
+apply('Talk to Deck Dispatcher Orla Verr','Record one tagged departure');
+apply('Talk to Shift Lead Fara Menn','File the working shift');assert.equal(G.credits,shiftFunds+140);assert.equal(G.flags.elyndra.coastalShift.visits,1);
+apply('Talk to Shift Lead Fara Menn');assert.ok(!options.some(o=>o.t==='Accept the Pelagic working shift'));
+const recoveredShift=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
+assert.equal(recoveredShift.flags.elyndra.coastalShift.visits,1);assert.ok(recoveredShift.flags.rel['elyndra-fara'].seen['pelagic-shift-first-report']);assert.equal(recoveredShift.flags.elyndra.choice,'sealed');
+const {shiftAct}=await import('../js/elyndra-shift-state.js');
+assert.equal(shiftAct({},'start',2,6),null);for(const method of ['compare','uncertain']){let s=shiftAct({},'start',10,7);s=shiftAct(s,'read',method,7);assert.equal(shiftAct(s,'check','two',7),null);s=shiftAct(s,'check','one',7);s=shiftAct(s,'report',10,7);assert.equal(s.visits,1);assert.equal(shiftAct(s,'start',10,7),null);assert.ok(shiftAct(s,'start',11,7));}
+G.flags=beforeCompact;G.credits=compactFunds;
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
-p.load();assert.equal(G.handles.length,43);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
+p.load();assert.equal(G.handles.length,47);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
 assert.equal(p.landable(1300,1300,groundHeight(1300,1300)),false);assert.equal(p.landable(0,0,8),true);
+console.log('Additional coastal shift callback, daily and relationship save guards, all four furnished annex routes and approved assets passed.');
 console.log('Actual charter callbacks, local reward, companion, residence, merchants, unload/reload and format-2 recovery passed.');
 // The registered orbital dispatcher uses the ordinary shared ledger but is
 // peaceful: approach, recover when slow, return to a physical dock; no extra actors.
@@ -182,7 +203,8 @@ const sec=orb.chart().places.find(x=>x.id==='ocean-drift');G.mode='fly';G.veh={D
 G.mode='foot';G.player.pos.copy(office.pos);const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);orb.unload();assert.equal(G.handles.length,0);
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
-for(const q of props){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
+const {COASTAL_PROPS}=await import('../js/elyndra.js');for(const q of [...props,...COASTAL_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
+const staffRoot=new THREE.Group(),{createCoastalShift}=await import('../js/elyndra-shift.js'),staff=createCoastalShift(staffRoot);assert.equal(staffRoot.children.length,0);staff.update(.15,V3(59,8,122));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.update(.15,V3(-700,18,673));assert.equal(staffRoot.children.length,0);staff.update(.15,V3(131,8,158));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.dispose();assert.equal(staffRoot.children.length,0);assert.equal(G.handles.length,0);
 const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,lib.get);
 realDressing.update(V3(-6,8,-48));for(let i=0;i<100&&!realRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));
 let actualMeshes=0;realRoot.traverse(o=>{if(o.isMesh)actualMeshes++;});assert.ok(actualMeshes>0&&lib.usage().bytes>0,'real approved GLB mounted in native room');

@@ -7,6 +7,7 @@ import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
 import { ZENITH, buildZenith } from './zenith.js';
 import { createFleetDetail } from './fleet-detail.js';
+import { YARD, YARD_ID } from './veyra-orbital-expansion.js';
 
 const root = roots.space;
 export const PR = 36000, PC = V3(0, -40500, 0);
@@ -62,6 +63,7 @@ export const CAPS = {
   relay2: { type: 'relay', name: 'Relay two', p: [8600, 1500, 2600], fac: 'dominion', blurb: 'Dominion listening post.' },
   relay3: { type: 'relay', name: 'Relay three', p: [7000, 600, 5000], fac: 'dominion', blurb: 'Dominion listening post.' },
   sorrow: { type: 'wreck', name: 'Old Sorrow', p: [1800, 700, 5600], fac: 'civil', blurb: 'A dead liner. Still full of pockets.' },
+  [YARD_ID]:YARD,
   zenith: ZENITH,
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
