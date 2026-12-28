@@ -6,7 +6,7 @@ import { makeGround, setGroundBox, driveGround, recordGroundParking } from './gr
 import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
-import { dockDecision } from './orbit-facilities.js';
+import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
 import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import { inp, down, hit } from './input.js';
@@ -187,7 +187,7 @@ let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
   if (v?.ground) return enterRover(v);
-  if (G.mode !== 'foot') return; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
+  if (G.mode !== 'foot') return; P.orbitalFootDeck = null; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
   if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
@@ -338,7 +338,8 @@ function foot(dt) {
     }
   }
   if (hit('charge')) { if (P.charges > 0) { P.charges--; cam.getWorldDirection(d); d.y += .22; a.set(B.p.x, B.p.y + 1.6, B.p.z); bolt(a, d.normalize(), 22, { dmg: 90, own: P, fac: 'player', col: 0xffa53d, w: .16, len: .16, life: 1.5, grav: 16, boom: 6 }); audio.sfx('jump'); scare(P.pos); P.shootT = .5; } else audio.sfx('empty'); }
-  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (G.api.recoveryPlace()?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
+  P.orbitalFootDeck = orbitFor(G.zone) ? orbitalFootDeck(G.zone, G.api.placeAt(B.p), P.orbitalFootDeck) : null;
+  if (B.p.y < (G.zone === 'city' ? (G.api.placeAt(B.p)?.floor ? -903 : -860) : (P.orbitalFootDeck?.y ?? G.api.recoveryPlace()?.y ?? 0) - 45)) { ui.fade(true, .1); ui.toast('A catch-drone fished you out. It judged you.', 'info'); G.api.unstick(); ui.fade(false, .8); }
 }
 // ------------------------------------------------------------ camera
 export function camera(dt) {
@@ -382,6 +383,6 @@ export function updatePlayer(dt) {
   else foot(dt);
   surfaceFor(G.zone)?.fence?.(G.veh ? G.veh.pos : P.body.p);
 }
-export function placePlayer(x, y, z, yaw) { P.leap = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
-export function hardFoot() { report = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
+export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
+export function hardFoot() { report = null; P.orbitalFootDeck = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };
