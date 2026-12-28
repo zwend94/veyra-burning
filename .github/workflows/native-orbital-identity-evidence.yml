@@ -1,0 +1,94 @@
+name: Native orbital visual comparison and strict unchanged budgets (review only)
+on:
+  push:
+    branches: [audit/native-orbit-art-views]
+permissions:
+  contents: read
+jobs:
+  views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          git worktree add --detach "$RUNNER_TEMP/native-before" 00b9246470ed4a3e31f71f1a9377ba758eee20cc
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/native-before/node_modules"
+          cp tests/native-orbital-views.cjs "$RUNNER_TEMP/native-before/tests/"
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          (cd "$RUNNER_TEMP/native-before"; git log -1 --format='baseline %H %T'; node tests/native-orbital-views.cjs before "$VIEW")
+          git log -1 --format='candidate review %H %T'
+          node tests/native-orbital-views.cjs after "$VIEW"
+          cp "$RUNNER_TEMP/native-before/tests/shots/"*.png tests/shots/
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-comparison-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  resource:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - env:
+          VIEW: ${{ matrix.view }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node tests/native-orbital-art.mjs
+          node tests/budget.cjs "$VIEW"
+          git diff --exit-code -- tests/baseline.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-resource-${{ matrix.view }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+  travel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node tests/chandra.cjs
+          node tests/habes-browser.cjs touch
+          node tests/elyndra.cjs phone
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-travel-regression
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7

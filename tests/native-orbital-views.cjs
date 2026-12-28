@@ -2,7 +2,7 @@
 // This is an isolated rendered art fixture, not an ordinary flight acceptance.
 const path=require('node:path'),{open}=require('./lib.cjs');
 (async()=>{
- const [b,p]=await open({w:960,h:540,touch:process.argv.includes('phone')});
+ const phone=process.argv.includes('phone'),[b,p]=await open({w:phone?844:960,h:phone?390:540,touch:phone});
  try{
   await p.startHalden();const mode=process.argv.includes('before')?'before':'after';
   for(const id of ['elyndra','chandra','habes']){
@@ -13,10 +13,13 @@ const path=require('node:path'),{open}=require('./lib.cjs');
     // View from the same direction and apparent radius on each true planet.
     const V=P.pos.constructor,r=planet.celestial.radius,center=planet.celestial.position;
     cam.position.copy(center).addScaledVector(new V(.08,.2,1).normalize(),r*3.1);cam.lookAt(center);cam.updateMatrixWorld();VB.draw();
-    const globe=VB.scene.getObjectByName('local-planet-globe');if(!globe)throw Error('Missing actual local globe');
+    const {zoneRoot}=await import('/js/world.js'),globe=zoneRoot(planet.orbit).getObjectByName('local-planet-globe');if(!globe)throw Error('Missing actual local globe');
     return {id,zone:G.zone,entryRadius:planet.entryRadius,site:site.id,draws:VB.renderer.info.render.calls};
    },id);
-   console.log(JSON.stringify(result));await p.screenshot({path:path.join(__dirname,'shots',`orbital-${mode}-${id}.png`)});
+   console.log(JSON.stringify(result));await p.screenshot({path:path.join(__dirname,'shots',`orbital-${mode}-${id}-${phone?'phone':'desktop'}.png`)});
+   await p.evaluate(async id=>{const {P,cam}=VB,{surfaceFor}=await import('/js/universe.js'),planet=surfaceFor(id),V=P.pos.constructor,r=planet.celestial.radius,dir=new V(.08,.2,1).normalize(),center=planet.celestial.position;
+    cam.position.copy(center).addScaledVector(dir,r*1.16);cam.lookAt(center.clone().addScaledVector(new V(.92,0,-.073),r*.65));cam.updateMatrixWorld();VB.draw();},id);
+   await p.screenshot({path:path.join(__dirname,'shots',`approach-${mode}-${id}-${phone?'phone':'desktop'}.png`)});
   }
   if(p.errs.length)process.exitCode=1;
  }finally{await b.close()}
