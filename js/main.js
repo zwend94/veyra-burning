@@ -14,6 +14,8 @@ import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, 
 import { createCapitalFacility } from './capital-facility.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
+import { updateSignatures } from './signatures.js';
+import { updateCompanions } from './companions.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
@@ -696,7 +698,7 @@ function orbitChart() {
   };
 }
 function openMap() {
-  coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone), pl = placeAt(P.pos), h = heading();
+  coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = placeAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
   const destinations = sp ? chartedPlanetsFrom(G.zone) : [], chart = orbit?.chart?.(), op = !prologue.active && orbit?.operations?.marker();
   const ps = surfaceChart ? surfaceChart.places
@@ -787,7 +789,7 @@ const heading = () => { cam.getWorldDirection(v3); return Math.atan2(-v3.x, -v3.
 function proj(p, o) { v4.copy(p).applyMatrix4(cam.matrixWorldInverse); const behind = v4.z > 0; const vx = v4.x, vy = v4.y; v4.applyMatrix4(cam.projectionMatrix); const W = innerWidth, H = innerHeight; let x = v4.x, y = v4.y; o.on = !behind && Math.abs(x) < .94 && Math.abs(y) < .9; if (!o.on) { let a = Math.atan2(vy, vx); if (behind && Math.hypot(vx, vy) < 1e-3) a = -Math.PI / 2; const k = Math.min(.92 / Math.max(1e-3, Math.abs(Math.cos(a))), .8 / Math.max(1e-3, Math.abs(Math.sin(a)))); x = Math.cos(a) * k; y = Math.sin(a) * k; o.angle = -a; } o.x = (x * .5 + .5) * W; o.y = (-y * .5 + .5) * H; return o; }
 function hud(dt) {
   const v = G.mode === 'foot' ? null : G.veh, pl = placeAt(P.pos), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
-  const local = localCampaignFor(G.zone), zone = zoneFor(G.zone);
+  const local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), zone = zoneFor(G.zone);
   Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const markedEntities = new Set();
@@ -874,7 +876,7 @@ export function step(dt) {
     if (!prologue.active) updateDeadWeight(dt);
     updateCombat(dt);
     if (prologue.active) prologue.update(dt);
-    else { missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
+    else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
   }

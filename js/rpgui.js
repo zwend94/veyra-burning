@@ -117,10 +117,15 @@ function axis(parent, left, right, v) {
 }
 function pairs(parent, rows) { const dl = $('dl', '', parent); for (const [k, v] of rows) { $('dt', '', dl, k); $('dd', '', dl, v); } }
 
+// what the points and worn pieces let the hero do, and how to use it
+function moves(parent) {
+  for (const t of R.techniques()) $('p', 'note', parent, `${t.name}${t.tier > 1 ? ', mastered' : ''}. ${t.how}`);
+}
 function hero(body) {
   const s = R.rpgState(), u = G.upgrades, cols = $('div', 'cols', body), a = $('section', '', cols), b = $('section', '', cols);
   $('h3', '', a, `Level ${s.level}`);
   $('p', 'note', a, R.specialisation().title);
+  moves(a);
   meter(a, 'Experience', R.xpProgress(), s.level >= R.MAXLEVEL ? 'Max' : `${s.xp - R.xpFor(s.level)} / ${R.xpFor(s.level + 1) - R.xpFor(s.level)}`);
   $('h3', '', a, `Alignment: ${cap(R.alignName())}`);
   axis(a, 'Fury', 'Calm', s.align);
@@ -159,6 +164,7 @@ function factions(body) {
   const sp = R.specialisation();
   $('h3', '', b, 'Specialisation');
   $('p', '', b, sp.title);
+  moves(b);
   pairs(b, Object.keys(R.TREES).map(t => [TREE[t], `${R.treePoints(t)} points${R.hasSpec(t) ? `. ${R.SPEC_PERK[t]}` : ''}`]));
   $('p', 'note', b, `${R.SPECIALIST} points in a tree makes a specialist, ${R.MASTER} a master. ${R.HYBRID} in each of two makes a hybrid.`);
   const known = Rel.knownContacts();
@@ -259,6 +265,7 @@ function gear(body, redraw,view) {
     $('b', '', card, it.name);
     $('small', '', card, `${cap(R.RARITY[it.rarity])} · ${R.itemQuality(it)} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
     compare(card,it,effect,!!on);
+    if (R.ITEMS[it.id]?.signature) $('small', '', card, 'Signature: ' + R.ITEMS[it.id].signature);
     if (it.desc) $('small', '', card, it.desc);
     const acts = $('div', 'acts', card);
     if (on) button(acts, 'Unequip', 'btn small', 'item-' + it.uid, () => { R.unequip(on); changed(); });

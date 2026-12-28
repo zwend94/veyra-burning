@@ -11,6 +11,7 @@ import { ui } from './ui.js';
 import { stat, rank, active, skill } from './rpg.js';
 import { hushAvailable, memoryKit } from './prologue-state.js';
 import { DISCIPLINES, prepareDiscipline, createDisciplineTimers, advanceDisciplineTimers, clearDisciplineTimers, strideFactor, descentFloor, unshieldedFactor } from './hush-disciplines.js';
+import { emit } from './combat-events.js';
 
 const RANGE = 14, CONE = Math.cos(Math.PI / 6), PUSH = { cost: 30, cd: 1.2, dmg: 20, slam: 35, speed: 15 }, PULL = { cost: 25, cd: 1.5 }, LEAP = { cost: 20, dist: 14, up: 6 };
 const COL = 0x8fe8ff, a = V3(), b = V3(), c = V3();
@@ -44,7 +45,7 @@ function cast(col) {
   flash(a.set(P.pos.x + fx * 1.6, P.pos.y + .3, P.pos.z + fz * 1.6), 3.5, col, .3, true); return [fx, fz];
 }
 function push() {
-  const P = G.player; if (P.pushCd > 0 || !spend(PUSH.cost)) return;
+  const P = G.player; if (P.pushCd > 0 || !spend(PUSH.cost)) return; emit('cast', { id: 'push' });
   P.pushCd = PUSH.cd; const list = targets(), [fx, fz] = cast(COL); audio.sfx('push'); shake.v = Math.min(1, shake.v + .2);
   if (G.holding) { throwHeld(); return; } // all of it goes into the thing in the air
   for (let i = 0; i < 40; i++) { const an = Math.atan2(fx, fz) + (Math.random() - .5) * Math.PI / 3, s = 18 + Math.random() * 16; particle(P.pos.x + fx, P.pos.y + (Math.random() - .5) * 1.2, P.pos.z + fz, Math.sin(an) * s, (Math.random() - .3) * 4, Math.cos(an) * s, COL, .35, .4, 0, 2); }
@@ -67,7 +68,7 @@ function pull() {
   if (got !== null) return;
   // a pull with no one there still shows an answer during the opening lesson
   if (!t) { P.pullCd = .3; if (memoryKit(G)) { cast(0xc9a8ff); audio.sfx('pull'); } return; }
-  if (!spend(PULL.cost)) return;
+  if (!spend(PULL.cost)) return; emit('cast', { id: 'pull' });
   P.pullCd = PULL.cd; const { e, d, x, z } = t; cast(0xc9a8ff); audio.sfx('pull'); flash(e.pos, 2.4, COL, .35, true);
   for (let i = 0; i < 16; i++) { c.copy(e.pos).lerp(P.pos, i / 16); particle(c.x, c.y, c.z, -x * 9, 0, -z * 9, COL, .3, .3); }
   e.calm = 0; e.alert = e.angry = true; if (e.guard > 0) breakGuard(e);
@@ -152,7 +153,7 @@ function use(id) {
   const c = CAST[id]; if ((cds[id] || 0) > 0) return audio.sfx('empty', { vol: .25 });
   // each power looks for something to act on first, so nothing is charged for a miss
   const run = c.fn(); if (!run || !spend(c.cost)) return;
-  cds[id] = c.cd; audio.sfx(c.sound || id); run(); publish(castable());
+  cds[id] = c.cd; audio.sfx(c.sound || id); G.strikeBy = 'hush'; run(); G.strikeBy = null; emit('cast', { id }); publish(castable());
 }
 const burst = (col, r) => { const P = G.player; P.castT = .35; flash(a.copy(P.pos), r, col, .45, true); sparks(a, 18, col, 7, .2, .5); };
 const no = why => { ui.toast(why, 'info'); return null; };
