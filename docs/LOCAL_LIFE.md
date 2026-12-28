@@ -10,6 +10,7 @@ Added on `feature/duet-roadmap-sprint` as new modules with small hooks. This pag
 | One repeatable activity on each world | `js/local-work.js` | `js/work-boards.js` | `tests/local-work.mjs`, `tests/local-work.cjs` |
 
 ## Local work
+- **Site lifecycle:** each world's work sites (Concord doors, tanks, reef beds, the Chandra petition stand, the Habes court table) are built on arrival and released when the player leaves that world: handles are removed from `G.handles` and their groups disposed. Arrival builds them again. Work state lives in the saved flags, so a release never changes progress.
 - **Veyra, the Concord round:** five doors in order against the clock, on foot or driving; flying ends it. Three full-pay rounds a day. Goodwill lowers prices in the Rows.
 - **Kharuun, the water round:** 100 litres from a pump, losing one every 8 seconds of play. Four town tanks run down one litre every 75 seconds. A dry town charges more and a full one less.
 - **Elyndra, reef tending:** read three beds a day and answer what each shows. Right answers grow a bed, wrong ones set it back; a grown bed can be cut. The coral on the bed is drawn at the size it has reached.
