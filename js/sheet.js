@@ -82,7 +82,7 @@ export function openSheet({ title, tabs = {}, tab = Object.keys(tabs)[0], show, 
     e.stopPropagation();
     // An explicitly opted-in search retains native editing, IME and caret
     // behavior. Tab/Escape still use the sheet's focus cycle and close.
-    if (document.activeElement?.matches('input[data-sheet-search]') && (e.isComposing || !['Tab','Escape'].includes(e.code))) return;
+    if (document.activeElement?.matches?.('input[data-sheet-search]') && (e.isComposing || !['Tab','Escape'].includes(e.code))) return;
     if (!/^(Tab|Arrow|Space|Enter|NumpadEnter|Escape|KeyQ$|KeyE$)/.test(e.code)) return;
     e.preventDefault();
     if (e.repeat && !/^(Tab|Arrow)/.test(e.code)) return;
