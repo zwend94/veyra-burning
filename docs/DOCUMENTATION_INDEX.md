@@ -56,6 +56,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/HABES.md](HABES.md)
 - [docs/KHARUUN.md](KHARUUN.md)
 - [docs/LANDMARK_KIT.md](LANDMARK_KIT.md)
+- [docs/LIVING_CIVILIZATIONS.md](LIVING_CIVILIZATIONS.md)
 - [docs/LIVING_RPG.md](LIVING_RPG.md)
 - [docs/METROPOLIS.md](METROPOLIS.md)
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)

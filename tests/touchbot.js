@@ -1,7 +1,7 @@
 // Turns bot.js into a player with thumbs: every key, mouse button and mouse move the pilot asks for becomes a touch on the control that does it.
 // Buttons are pressed where they are drawn; one that is hidden, off screen or covered is noted in B.blocked and does nothing.
 (() => {
-  const o = window.B, held = {}, TB = { Space: 'jump', ShiftLeft: 'boost', KeyC: 'down', KeyE: 'act', KeyM: 'map', KeyR: 'target', KeyQ: 'missile', KeyH: 'call' }, id = s => document.getElementById(s);
+  const o = window.B, held = {}, TB = { Space: 'jump', ShiftLeft: 'boost', KeyC: 'down', KeyE: 'act', KeyM: 'map', KeyR: 'target', KeyQ: 'missile', KeyH: 'call', Escape: 'menu', KeyP: 'menu' }, id = s => document.getElementById(s);
   o.blocked = {}; o.used = {};
   const send = (el, type, x, y, n) => { const e = new Event(type, { bubbles: true, cancelable: true }); e.changedTouches = [{ identifier: n, clientX: x, clientY: y }]; el.dispatchEvent(e); };
   const mid = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };

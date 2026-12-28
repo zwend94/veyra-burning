@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const {plan}=require('../tools/ci-plan.cjs');
+assert.equal(plan(['docs/KHARUUN.md','README.md']).mode,'documentation');
+assert.equal(plan(['assets/CREDITS.md']).mode,'runtime');
+for (const f of ['js/main.js','js/mystery-new.js','tests/suite.cjs','.github/workflows/pr.yml','vercel.json','foo']) {
+  const p=plan([f]); assert.equal(p.deterministic,'node-'); assert.ok(p.browser.includes('budget-phone') && p.browser.includes('metro') && p.browser.includes('planet-travel') && p.browser.includes('prologue-phone'));
+}
+assert.ok(plan(['css/style.css']).browser.includes('mobile-flight-layout'));
+assert.ok(plan(['css/style.css']).browser.includes('live-functional-desktop'));
+assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
+assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
+assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
+assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+assert.equal(plan(['README.md'],true).mode,'release');
+assert.equal(plan([]).mode,'runtime');
+console.log('CI path plan checks passed');

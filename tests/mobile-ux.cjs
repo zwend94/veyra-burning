@@ -41,7 +41,13 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
       assert.ok(await p.evaluate(()=>VB.P.aim<.2),'released keyboard aim');
     }
     await show('ground');
-    // Explicit presentation fixture with canonical announcement copy.
+    // Explicit presentation fixture with canonical announcement copy. The
+    // opening's real chapter-assigned banner can still be active here; isolate
+    // the routine-only scenario instead of mistaking that legitimate urgent
+    // banner for the district arrival.
+    if(touch){
+      await p.evaluate(()=>{VB.ui.radio('','');VB.ui.banner('');});
+    }
     await p.evaluate(async()=>{const {ADDRESS}=await import('/js/lines.js');VB.ui.radio(ADDRESS.who,ADDRESS.open);VB.ui.banner('Halden Terrace','District arrival');});
     if(touch){
       await p.evaluate(()=>{VB.ui.radio('Dominion patrol','Freighter Second Helping impounded at Halden. The informant has been paid.');});
@@ -52,6 +58,12 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
       assert.ok(await feed.locator('.toast').count()<=3,'bounded routine feed');
       await p.evaluate(()=>VB.ui.banner('Mission assigned','A new chapter','mission-assigned'));
       assert.ok(await p.locator('.banner.subtitle').isVisible(),'important mission announcement');
+      const important=p.locator('.banner.subtitle');
+      const original=await important.innerText();
+      assert.match(original,/Mission assigned/);
+      await p.evaluate(()=>{VB.ui.radio('Dominion patrol','Freighter Second Helping impounded at Halden. The informant has been paid.');VB.ui.banner('Halden Terrace','District arrival');});
+      assert.equal(await important.innerText(),original,'routine message never replaces an important active announcement');
+      assert.ok(await important.isVisible(),'important mission announcement stays visible');
       await show('mission-priority');
       await p.waitForTimeout(4100);
       assert.equal(await p.locator('.banner.subtitle').isVisible(),false,'temporary mission announcement');

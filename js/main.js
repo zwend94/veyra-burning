@@ -1,6 +1,7 @@
 // Boot, places, engine services, HUD feed, main loop.
-import { THREE, G, V3, Kit, clamp, rand, pick, smooth, damp, angDelta } from './core.js';
+import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
+import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
 import { syncContracts, openContracts } from './contracts.js';
@@ -118,7 +119,7 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
   for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
 }
-let composer, cine, scale = 1;
+let composer, cine, scale = 1, frameBudget = newFrameBudget();
 function makeComposer() {
   if (composer) {
     for (const pass of composer.passes) pass.dispose();
@@ -277,7 +278,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; makeComposer(); } };
+const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey }); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; frameBudget = newFrameBudget(); makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
   if (changed) campaignFilm.cancel();
@@ -743,7 +744,8 @@ function radar(h, pl) {
   for (const e of G.ents) if (e.alive && (!prologue.active || e.prologue) && e.pos.distanceTo(p) < range * 1.1 && claimEntityMarker(radarEntities, e, G.zone)) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of prologue.active ? prologue.markers() : missions.markers()) if (m?.pos && (prologue.active || m.zone === G.zone) && claimEntityMarker(radarEntities, m.entity, G.zone)) add(m.pos, shown(m.kind || 'story')); const localMarker = !prologue.active && localCampaignFor(G.zone)?.marker?.(); if (localMarker) add(localMarker.pos, 'job'); for (const m of prologue.active ? [] : postMarkers()) add(m.pos, m.kind); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
 }
 // ------------------------------------------------------------ loop
-let last = 0, slow = 0, fps = 60, playing = false, musicT = 0, tcam = 0, slowN = 0, musPlace, musNext, musHeld = 0;
+let last = 0, playing = false, musicT = 0, tcam = 0, musPlace, musNext, musHeld = 0;
+document.addEventListener('visibilitychange', () => { last = 0; clearFramePressure(frameBudget); });
 function musicTick(dt) {
   if ((musicT -= dt) > 0) return; musicT = 1; const foes = G.ents.filter(e => e.alive && hostile(e, P) && (e.kind === 'troop' ? e.alert : e.ai?.tgt === P || e.kind === 'ship') && e.pos.distanceTo(P.pos) < (G.mode === 'foot' ? 60 : 1500)).length; if (foes) G.fight = 6; else G.fight = (G.fight || 0) - 1;
   // a district has to hold for a few seconds before its theme takes over, so flying across one does not flap
@@ -813,9 +815,21 @@ function draw() { renderer.info.reset();
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   if (composer) composer.render(); else renderer.render(scene, cam); }
 function frame(t) {
-  requestAnimationFrame(frame); const raw = Math.min(.25, (t - last) / 1000 || .016); last = t; const dt = Math.min(raw, .05); if (document.hidden || ui.covered()) return; // the workbench is opaque and draws its own scene
+  requestAnimationFrame(frame);
+  const elapsed = last ? Math.max(.001, (t - last) / 1000) : .016;
+  last = t;
+  const dt = Math.min(elapsed, .05); // physics remains bounded exactly as before
+  if (document.hidden || ui.covered()) { clearFramePressure(frameBudget); return; }
   if (!G.frozen || campaignFilm.active) step(dt); draw();
-  fps = damp(fps, 1 / Math.max(raw, .001), 1, raw); if (playing && G.time > 6 && !campaignFilm.active) { if (fps < 42) slow += raw; else slow = Math.max(0, slow - raw * .5); if (slow > 3.5) { slow = 0; if (scale > .72) { scale -= .14; size(); } else if (G.quality > 0 && slowN++ < 2) { G.quality--; G._q = G.quality; scale = 1; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); } } }
+  const next = observeFrameBudget(frameBudget, elapsed, {
+    eligible: !G.frozen && !campaignFilm.active && !preludeFilm,
+    playing, quality: G.quality, scale,
+  });
+  if (next) {
+    scale = next.scale;
+    if (next.quality != null) { G.quality = G._q = next.quality; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); }
+    else size();
+  }
 }
 function begin(fresh, n, withPrologue = false) {
   campaignFilm.cancel();
@@ -862,7 +876,18 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235; streamCity(V3(160, 60, 160), true); step(.016); renderer.compile(scene, cam); draw();
+  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  // The title camera is not Halden's spawn cell. Set it first and complete
+  // its real streamed view before exposing Begin Story; otherwise the initial
+  // city generator commits a large second batch during the visible title loop.
+  step(.016); streamCity(cam.position, true);
+  // Wait for the initial programs when parallel compilation is supported.
+  // Keep boot bounded even if a driver never reports program readiness.
+  let compileDeadline;
+  await Promise.race([renderer.compileAsync(scene, cam), new Promise(resolve => { compileDeadline = setTimeout(resolve, 5000); })])
+    .finally(() => clearTimeout(compileDeadline));
+  draw();
+  seedMeasuredGpuFrame(frameBudget, await awaitInitialGpuFrame(renderer.getContext()));
   showTitle(); ui.hud({ mode: 'title' });
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
