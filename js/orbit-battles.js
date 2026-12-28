@@ -141,7 +141,7 @@ export function createOrbitBattles(H) {
       record(kind, out.end, out.good);
       // standing and temperament only from the first couple in an hour, so they cannot be farmed
       if (mul > .5) { if (o.lean) tell(R.lean(o.lean, o.lean > 0 ? 'mercy' : 'cruelty'), o.lean > 0 ? 'good' : 'bad'); for (const [f, n] of o.stand || []) tell(R.stand(f, n), n > 0 ? 'good' : 'bad'); }
-      for (const [m, n] of Object.entries(o.mats || {})) { const got = R.addMaterial(m, Math.max(1, Math.round(n * mul))); if (got) toast(`Salvage: ${got} ${R.MATERIALS[m].toLowerCase()}`, 'good'); }
+      for (const [m, n] of Object.entries(o.mats || {})) { const got = R.addMaterial(m, Math.max(1, Math.round(n * mul))); toast(got ? `Salvage: ${got} ${R.MATERIALS[m].toLowerCase()}` : `Hold full. The ${R.MATERIALS[m].toLowerCase()} stays out there`, got ? 'good' : 'info'); }
     };
     return j;
   }

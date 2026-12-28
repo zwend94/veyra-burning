@@ -112,8 +112,9 @@ require('./lib.cjs').run(async p => {
   r = await p.go(async () => {
     T.orbit(); T.start('sky_line'); T.kill(T.named(/Shield tender/)); T.run(.5);
     const f = T.named(/Picket flagship/)[0]; f.shield = 0; T.kill([f]); T.run(.5); const took = await T.pick(/Finish it/);
+    const held = JSON.stringify(VB.G.cargo); VB.G.cargo = {}; // loot from the fights before is random and can fill the hold
     T.kill([f]); T.run(7);
-    return { took, dead: !f.alive, title: VB.missions.jobTitle(), left: T.mine().length, end: T.sky().log.at(-1).end, plating: VB.G.cargo.plating || 0 };
+    return { took, dead: !f.alive, title: VB.missions.jobTitle(), left: T.mine().length, end: T.sky().log.at(-1).end, plating: VB.G.cargo.plating || 0, held };
   });
   p.ok(r.took && r.dead && !r.title && r.left === 0 && r.end === 'finished' && r.plating > 0, 'or finished, for salvage ' + JSON.stringify(r));
 
