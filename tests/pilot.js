@@ -178,7 +178,7 @@ window.PILOT = (async () => {
   }
   let step = null, t0 = 0;
   // Play until the story index passes `until`, or `ms` of real time or `simMax` seconds of game time run out.
-  return { walk, travel, T, async play(until, ms, simMax, over = () => G.story >= until) {
+  return { walk, travel, T, menus, board, dogfight, tick, press, use, free, fire, enemiesFoot, async play(until, ms, simMax, over = () => G.story >= until) {
     const end = performance.now() + ms, note = () => step && T.log.push({ step, s: Math.round(T.t - t0), hp: Math.round(P.hp), hull: G.veh ? Math.round(G.veh.hull) : null, deaths: T.deaths });
     T.deadline=end;
     // Observe freeze ownership, not gameplay. A held cinematic is stepped

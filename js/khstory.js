@@ -1,5 +1,6 @@
 // Ashwater's people and its one job: "The Dry Line". Talk, trade and a short chain of errands that gets the water
 // flowing again. State lives in G.flags.kharuun so a save remembers it; everything spawned here is cleaned up on leave().
+import { afterwards } from './convergence-state.js';
 import { G, V3 } from './core.js';
 import { missionCueOption } from './mission-cues.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
@@ -82,7 +83,7 @@ export function createStory(hooks = {}) {
       ]); return;
     }
     if (F.step === 0) { choose('Warden Hadda Roun', 'Well-keeper', 'This cistern has not filled past a third in two years. Somewhere out past the gate, our water is being taken, metered, or both. I would go myself, but I am the only one left who remembers where the valves are.', [
-      { t: 'What do you need?', f: later(() => { F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
+      { t: 'What do you need?', ...afterwards(G.flags, {}), f: later(() => { F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
       leave]); return; }
     choose('Warden Hadda Roun', 'Well-keeper', 'Juno will see you right for the drive. Go on.', [leave]);
   }

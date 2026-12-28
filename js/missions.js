@@ -425,7 +425,7 @@ function opened() {
   const f = G.flags.ibbForm;
   if (f === 'torn') G.api.radio('Captain Ibb', 'Marsh told me about the form. The turnips and I are in your debt. Mostly the turnips.');
   else if (f === 'signed') G.api.radio('Dominion patrol', 'Freighter Second Helping impounded at Halden. The informant has been paid.', 'routine');
-  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
+  setTimeout(() => { if (G.story === 1) ui.banner('The city is open', cv.holds() ? 'Odessa at Halden has work for you. Paid jobs, shops and exploration are optional' : 'Follow Brannik’s amber marker when ready. Paid jobs, shops and exploration are optional'); }, 5200);
 }
 
 function pitch(s) {
@@ -442,7 +442,7 @@ function pitch(s) {
 }
 
 // ---------------------------------------------------------------- runner
-let story = null, job = null, event = null, offers = [], timer = 90;
+let held1 = false, story = null, job = null, event = null, offers = [], timer = 90;
 
 // `at` resumes from a checkpoint: the nearest step at or before it that has `cp`, as restart() would pick
 function run(def, at) {
@@ -469,6 +469,8 @@ function advance(q, dt) {
   return null;
 }
 function beginStory(at, announceStart = true) {
+  if (G.story === 1 && cv.holds()) { story = null; held1 = true; return; } // chapter 2 waits for the Convergence; update() starts it afterwards
+  held1 = false;
   const def = G.story < ACT_I_END || G.flags.veyraCampaign?.started ? STORY[G.story] : null;
   const local = def && G.story < ACT_I_END && revisedAct1(G.flags) ? {...def,steps:()=>act1.wrap(G.story,def.steps())} : def;
   story = local ? run(local, at) : null;
@@ -477,7 +479,7 @@ function beginStory(at, announceStart = true) {
 function finishStory() {
   const q = story; story = null;
   G.api.metricMission?.('complete','veyra-main-'+(G.story+1));
-  pay(q.reward); G.rep += 3; G.story++;
+  pay(q.reward); G.rep += 3; if (++G.story === 1) cv.lead();
   ui.bundle(() => {
     ui.missionNotice(`${q.title} complete. +${q.reward} credits`, 'good', 'mission-completed');
     addXp(XP.chapter, 'chapter'); bump('chapters'); bump('earned', q.reward); spoils('chapter'); gift('chapter' + (G.story - 1)); stands(CHAPTER_STANDING[G.story - 1] || []);
@@ -527,7 +529,7 @@ function forfeitIndependentBonus() {
   if (job.keep) G.flags.trip.free = false;
 }
 function resumeJob(o) {
-  if (job || !o || !Object.hasOwn(JOBS, o.kind)) return;
+  if (job || !o || !Object.hasOwn(JOBS, o.kind) || cv.spent(o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
@@ -1042,6 +1044,7 @@ const hushOn = () => !!calling && G.flags.hushIn === (G.flags.hushQ || 0) + 1;
 function hush(dt) {
   const n = G.flags.hushQ || 0;
   if (!calling) {
+    if (cv.holds()) return;
     const def = HUSH[n];
     if (!def?.ready()) return;
     if (G.flags.hushHeard !== n + 1) {
@@ -1087,6 +1090,7 @@ export const missions = {
     if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
     arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot());
+    if (held1 && !job && !cv.holds()) beginStory();
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1095,7 +1099,7 @@ export const missions = {
     if (job?.faction && !factions.rankOf(job.faction)) endJob(false, `${job.title} is off. You are no longer with ${factions.FACTION[job.faction]?.name || 'them'}.`);
     tickJob(dt);
     hush(dt);
-    if (tripOpen() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
+    if (tripOpen() && !cv.holds() && !G.flags.tripHeard && !job && G.api.dockedAt() === 'halden' && !ui.isOpen() && !missions.hot() && (wait2 += dt) > 6) { G.flags.tripHeard = 1; G.api.radio('Odessa', 'When you have a minute, come by the workshop. Something over the city has gone dark, and I do not like it.'); }
     events(dt);
   },
   onDeath() {
@@ -1109,14 +1113,15 @@ export const missions = {
   markers() {
     const out = [];
     for (const [q, kind] of [[story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
+    const next = cv.waiting(); if (next) out.push({ ...next.marker(), kind: 'story' });
     if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
     const sighted = sky.marker(); if (sighted) out.push(sighted);
     return out;
   },
-  objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : null; },
+  objective() { return story ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : cv.waiting(); },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // A job that crosses worlds, seen from a zone whose own campaign has the HUD; same shape as that campaign
-  away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : null),
+  away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : cv.waiting() && { objective: cv.waiting, marker: () => { const m = cv.waiting()?.marker(); return m?.zone === G.zone ? m : null; } }),
   // Null until the player has walked into the current calling chapter, so it does not claim the HUD unasked
   callingObjective() { return hushOn() && !(story && cur(story).tag==='act1-blade-gate') ? { title: `The Hush: ${calling.title}`, text: cur(calling).text, sub: cur(calling).sub?.() || undefined } : null; },
   // Testing: start the street encounter with this id just ahead of the player

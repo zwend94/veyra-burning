@@ -1,3 +1,4 @@
+import { afterwards } from './convergence-state.js';
 import {createFold} from './chandra-fold.js';
 import {G,V3} from './core.js';
 import {zoneRoot} from './world.js';
@@ -95,7 +96,7 @@ export function createChandraCampaign(hooks={}){
     if(site==='residence')return residence();
     const f=state(G.flags), entry=STEPS[f.step], speaker=CAST[site],opts=[leave];
     let text='The public docket is open during the hearing.';
-    if(entry?.[2]===site){const [line,choices]=DIALOG[f.step];text=line;opts.unshift(...choices.map(([t,a])=>({t,f:()=>commit(site,a)})));}
+    if(entry?.[2]===site){const [line,choices]=DIALOG[f.step];text=line;opts.unshift(...choices.map(([t,a])=>({t,...(f.step===0?afterwards(G.flags,{}):{}),f:()=>commit(site,a)})));}
     else if(f.step===9){
       text=f.response==='publish'?'The vendor appealed the public record, and we have retained both copies.':'The negotiated account is now signed by every party; the delayed copy has been published.';
       text+=' '+(f.reform==='review'?'The independent review office has accepted the ledger. Its first report will be public.':'The emergency authority now has an expiration date. The calendar is public.');

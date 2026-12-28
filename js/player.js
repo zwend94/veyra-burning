@@ -367,7 +367,8 @@ export function interaction() {
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };
-  for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, -4, { t: h.label, f: h.f, kind: h.kind });
+  for (const h of G.handles) if (h.zone === G.zone) consider(h.pos, h.r || 3, h.first ? -6 : -4, // a campaign step at somebody who also has local business comes first
+    { t: h.label, f: h.f, kind: h.kind });
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }

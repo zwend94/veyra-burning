@@ -21,11 +21,17 @@ export function cleanConvergence(raw) {
   s.heard = raw.heard === true;
   for (const k of KINDS) if (listed.includes(k) && NEEDS[k].every(n => s.done.includes(n))) s.done.push(k);
   for (const [k, values] of Object.entries(PICKS)) { const v = plain(raw.picks) && Object.hasOwn(raw.picks, k) ? raw.picks[k] : null; if (values.includes(v)) s.picks[k] = v; }
+  if (raw.first === true) s.first = true;
   if (s.done.includes('cv_lane') && RESOLUTIONS.includes(raw.resolution)) s.resolution = raw.resolution;
   return s;
 }
 export const readConvergence = flags => cleanConvergence(flags?.convergence) || fresh();
 export const openKinds = (flags, story) => { const { done } = readConvergence(flags); return story >= 1 ? KINDS.filter(k => !done.includes(k) && NEEDS[k].every(n => done.includes(n))) : []; };
+// `first` is set once, when a player finishes the tutorial. While it holds, Veyra chapter 2 and the local campaigns wait.
+// A save from before this campaign never carries it, so nothing that player had open is taken away.
+export const holds = flags => { const s = readConvergence(flags); return !!s.first && !s.done.includes('cv_lane'); };
+// An opening offer of a later campaign: shown, and closed until this one is over
+export const afterwards = (flags, opt) => (holds(flags) ? { ...opt, off: true, note: 'After the Convergence' } : opt);
 export function convergenceStatus(flags, story) {
   const s = readConvergence(flags);
   if (s.done.includes('cv_lane')) return 'complete';
@@ -34,6 +40,7 @@ export function convergenceStatus(flags, story) {
 // Each writes one validated change into flags.convergence and says whether it did
 const put = (flags, s) => { flags.convergence = s; return true; };
 export const hear = flags => { const s = readConvergence(flags); return !s.heard && put(flags, { ...s, heard: true }); };
+export const lead = flags => { const s = readConvergence(flags); return !s.first && !s.done.length && put(flags, { ...s, first: true }); };
 export function pick(flags, key, value) {
   const s = readConvergence(flags);
   if (!Object.hasOwn(PICKS, key) || !PICKS[key].includes(value)) return false;

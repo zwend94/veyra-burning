@@ -79,7 +79,7 @@ export function createConvergence(H) {
             const pos = it.at();
             if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat)); else if (it.paper) paperAt(b, zone, pos, it.face);
             if (d.got[i]) return;
-            const h = b.interact({ zone, pos, r: 3.6, label: it.use, footOnly: true, f: () => {
+            const h = b.interact({ zone, pos, r: 3.6, first: true, label: it.use, footOnly: true, f: () => {
               if (uiOpen() || G.mode !== 'foot') return;
               document.exitPointerLock?.();
               it.run(() => { d.got[i] = true; h.remove(); audio.sfx('pickup'); if (left(s) < 0) s.done = true; });
@@ -108,7 +108,7 @@ export function createConvergence(H) {
     tick: (s, b, dt) => {
       if (G.zone !== zone) { if (s.d.on) { b.clear(); s.d.on = null; } s.d.hold = 0; return false; }
       if (!s.d.on) { s.d.on = true; o.scene?.(b); }
-      if (s.d.said || !flying() || uiOpen()) return false;
+      if (s.d.said || !flying() || uiOpen()) { if (uiOpen()) s.d.idle = 0; else if (s.d.said && (s.d.idle = (s.d.idle || 0) + dt) > 1.5) { s.d.said = false; s.d.hold = 0; } return false; }
       const near = G.player.pos.distanceTo(at()) < o.r;
       s.d.hold = near ? (s.d.hold || 0) + dt : 0;
       if (s.d.hold < o.hold) return false;
@@ -151,7 +151,7 @@ export function createConvergence(H) {
   }
 
   // ================================================================ Act II, five tables apart
-  const WELL = ground('kharuun', SITES.well.x - 5, SITES.well.z + 4), POD = ground('kharuun', 440, -232);
+  const WELL = ground('kharuun', SITES.well.x + 4.2, SITES.well.z - 1.6), POD = ground('kharuun', 440, -232);
   const hadda = run => ({ label: 'Warden Hadda Roun', use: 'Talk to Warden Hadda Roun', at: WELL, run });
   const kharuun = () => [
     reachZone('Take the question to Kharuun', 'kharuun'),
@@ -159,7 +159,7 @@ export function createConvergence(H) {
     kill('See who is picking at the fallen pod, by the wreck east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
       spawn: b => { G.api.radio(...T.KHARUUN.picker); const p = POD(); return b.troops('thug', 'pirate', [off(p, 7, 0, -5), off(p, -6, 0, -8), off(p, 2, 0, -12)]); } }),
     gather('Open the pod', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
-    gather('Hear the families camped under the well wall', 'kharuun', [person('Jorren Bly', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => converse(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -22, 20), look: 'pim', coat: 0x8a6a4a }] }),
+    gather('Hear the families camped under the well wall', 'kharuun', [person('Jorren Bly', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => converse(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a }] }),
     gather('Decide with Warden Roun who gets the filters', 'kharuun', [hadda(next => decide('kharuun', T.KHARUUN.choice, () => converse(T.KHARUUN.after, next)))]),
   ];
 
@@ -354,8 +354,16 @@ export function createConvergence(H) {
   const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? 'Three desks left. Go in whatever order you like.' : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
   const showLeads = () => converse(C.leads(G.flags).map(l => [l.who, l.line, `${l.world}, then. Some day.`]));
-  let calm = 0, asked = 0;
+  let calm = 0, asked = '';
+  // Between chapters the campaign still says where it is waiting, for a player it came first for
+  const waiting = () => {
+    if (!C.holds(G.flags) || G.prologueActive || C.KINDS.includes(running())) return null;
+    const l = open(); if (!l.length) return null;
+    const n = C.readConvergence(G.flags).done.length;
+    return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || undefined, marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
+  };
   return {
+    holds: () => C.holds(G.flags), lead: () => C.lead(G.flags), waiting, spent: kind => C.KINDS.includes(kind) && !open().includes(kind),
     jobs, deeds: Object.fromEntries(C.KINDS.map(k => [k, [1, ['traders', 3]]])),
     services(id, busy) {
       if (id !== 'odessa') return [];
@@ -371,8 +379,8 @@ export function createConvergence(H) {
       if ((calm += dt) < (n ? 4 : 9)) return;
       calm = 0;
       if (!n) { if (!s.heard && G.zone === 'city' && G.mode === 'foot') { C.hear(G.flags); ui.banner('The Convergence', 'Odessa has a harder one', 'narrative'); G.api.radio(...T.CALL); save(); } return; }
-      if (asked === n || G.heat > 0 || (G.mode !== 'foot' && G.mode !== 'fly') || G.skip || G.crossing) return;
-      asked = n; document.exitPointerLock?.(); nextStop();
+      const here = n + G.zone; if (asked === here || G.heat > 0 || (G.mode !== 'foot' && G.mode !== 'fly') || G.skip || G.crossing) return;
+      asked = here; document.exitPointerLock?.(); nextStop();
     },
   };
 }
