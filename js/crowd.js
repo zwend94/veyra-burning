@@ -3,7 +3,7 @@ import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
 import { roots, solid, rayBoxes } from './world.js';
 import { crowdParts, makePerson, animatePerson, LOOKS, figureMat } from './people.js';
 import { NAMES, JOBS, LINES } from './lines.js';
-import { localCrowdProfile } from './planetary-crowd.js';
+import { localCrowdProfile, regionalWorkGreeting } from './planetary-crowd.js';
 import { mats } from './core.js';
 import { env } from './city.js';
 import { rpgState } from './rpg.js';
@@ -188,7 +188,7 @@ function newcomer(pl, a, p) {
 }
 export function lineFor(a) {
   const local = localCrowdProfile(G.zone,a.place,G.flags,!!scareT);
-  if(local)return pick(local.lines);
+  if(local)return (!scareT&&regionalWorkGreeting(a,G.zone,G.flags))||pick(local.lines);
   const pool = [...LINES.any, ...LINES.any.slice(0, 20), ...(LINES[a.species] || []), ...(LINES[a.species] || []), ...(LINES[a.place] || LINES.dock), ...(LINES[a.place] || LINES.dock)];
-  if (scareT) return pick(LINES.scared); if (G.heat > 1 && Math.random() < .5) return pick(LINES.heat); if (G.flags.won && Math.random() < .5) return pick(LINES.won); if (G.joined && Math.random() < .2) return pick(LINES.joined); return civilGreeting(a, G.flags) ?? pick(pool);
+  if (scareT) return pick(LINES.scared); if (G.heat > 1 && Math.random() < .5) return pick(LINES.heat); if (G.flags.won && Math.random() < .5) return pick(LINES.won); if (G.joined && Math.random() < .2) return pick(LINES.joined); return civilGreeting(a, G.flags) ?? regionalWorkGreeting(a,G.zone,G.flags) ?? pick(pool);
 }

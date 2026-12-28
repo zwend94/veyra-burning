@@ -16,7 +16,7 @@ Added on `feature/duet-roadmap-sprint` as new modules with small hooks. This pag
 - **Chandra, the open petition:** one case a UTC day, three accounts, one of them from somebody who saw the thing itself. Public trust moves with each ruling.
 - **Habes, the court season:** each house asks for a kind of item each day. Seeing one house costs a little with the other; both in a day, kept level, earns the Regent's supplement.
 
-The contracts screen lists all five and can mark the one on this world. Each is announced once on arrival.
+The contracts screen lists all five and can mark the one on this world. Each is announced once on arrival. Ordinary regional civilians acknowledge earned local work records (Concord goodwill, current local tank levels, reef bed condition, petition trust, court favor/seals). Different people retain the original chatter; emergency, campaign, and personal relationship lines keep their existing paths. Dialogue is read-only and requires no new save fields or AI service.
 
 ## Rules other work can use
 - `commerce.js` `priceHooks`: a function of the merchant that returns a factor. All hooks together are held to 0.85 to 1.15.
