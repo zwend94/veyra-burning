@@ -7,7 +7,7 @@ const W = await imp('local-work.js'), B = await imp('bonds.js'); B.keepBack();
 const {regionalWorkLine: ambient,regionalWorkGreeting,localCrowdProfile}=await imp('planetary-crowd.js');
 const fresh = () => { G.flags = { econ: { clock: 9000 }, rel: {} }; G.credits = 1000; G.zone = 'city'; G.rpg = null; R.rpgState().bag.length = 0; };
 G.api = { repair() {}, lowerHeat: () => true };
-const D = 20800, hook = id => C.priceHooks[0](M.merchant(id));
+const D = 20800, hook = id => C.priceHooks.reduce((f, h) => f * (h(M.merchant(id)) || 1), 1);
 
 // ---- every counter and contact named is real
 for (const k in W.TOWNS) { for (const id of W.TOWNS[k][1]) assert.ok(M.merchant(id), id); assert.ok(Rel.PEOPLE.includes(W.TOWNS[k][2]), W.TOWNS[k][2]); }
