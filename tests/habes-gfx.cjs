@@ -13,9 +13,9 @@ const V = [
   ['glassmere-aerial', 's', .2, [150, 95, 190], [0, 4, -25]],
   ['palace-interior', 's', .07, [0, 2.2, -45], [0, 5, -66]],
   ['aulren-terrace', 's', .07, [-385 + 70, 24, -245 + 95], [-385, 4, -245 - 10]],
-  ['tessivar-quay', 's', .2, [385 - 70, 22, 260 + 95], [385, 4, 260 - 10]],
-  ['silverfall', 's', .07, [345 - 30, 20, -325 + 90], [345, 8, -325 - 35]],
-  ['quiet-isle', 's', .22, [-350 + 75, 18, 340 + 85], [-350, 3, 340 - 15]],
+  ['tessivar-quay', 's', .2, [395, 16, 345], [462, 0, 250]],
+  ['silverfall', 's', .07, [325, 14, -230], [350, 30, -380]],
+  ['quiet-isle', 's', .22, [-355, 9, 452], [-432, 0, 380]],
   ['approach', 'o', .07, [0, 400, 2900 + 1550], [0, 0, 0]],
   ['station', 'o', .07, [-900 + 520, 550 + 180, 5900 + 720], [-900, 550, 5900]],
   ['yacht', 'o', .07, [3700 + 330, 1000 + 120, 8100 + 430], [3700, 1000, 8100]],
@@ -36,7 +36,7 @@ const V = [
     if (G.zone !== 'habes-orbit') throw Error('orbit skip failed: ' + G.zone);
   });
   const measure = () => p.evaluate(() => {
-    const { renderer } = VB; for (const e of document.querySelectorAll('.toast,.banner,.radio,.hud,.hint')) e.style.display = 'none';
+    const { renderer } = VB, cv0 = renderer.domElement; for (const e of document.body.children) if (e !== cv0 && !e.contains(cv0)) e.style.visibility = 'hidden';
     VB.draw(); const info = { draws: renderer.info.render.calls, ktris: Math.round(renderer.info.render.triangles / 1000) };
     const cv = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.drawImage(cv, 0, 0, 320, 180); const d = x.getImageData(0, 0, 320, 180).data, L = []; let sat = 0, dark = 0, hot = 0, det = 0;
     for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, u = d[i + 2] / 255, l = .2126 * r + .7152 * g + .0722 * u, mx = Math.max(r, g, u); L.push(l); sat += mx ? (mx - Math.min(r, g, u)) / mx : 0; dark += l < .02; hot += l > .98; }

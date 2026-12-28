@@ -1,0 +1,45 @@
+// Habes ground, sea and outer landscape. One polar mesh sampled from the
+// collision floor out to the northern mountains and the southern sea, so
+// what is drawn is what is walked and flown over. Vertex colours carry the
+// paths, beaches, rock and snow; habesTerrain shades the lawns.
+import {THREE} from './core.js';
+import {height,roadDistance,EDGE,SEA,BASIN,LAGOON,carve} from './habes-data.js';
+import {habesTerrain,habesWater} from './habes-look.js';
+
+export function buildHabesGround(extra=[]){
+ const rings=[],segs=120;
+ for(let r=0;r<=EDGE+30;r+=r<120?8:r<560?11:15)rings.push(r);
+ for(let r=EDGE+60;r<=4200;r*=1.16)rings.push(r);
+ const n=rings.length,pos=new Float32Array((n*segs+1)*3),col=new Float32Array((n*segs+1)*3),idx=[],c=new THREE.Color();
+ const pave=new THREE.Color(0xc9c1a8),grass=new THREE.Color(0x4f7a46),sand=new THREE.Color(0xd8c79c),wet=new THREE.Color(0x9c8f6c),rock=new THREE.Color(0x6f6a5f),snow=new THREE.Color(0xe8ebec);
+ const put=(i,x,z)=>{const y=height(x,z);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+  const a=Math.hypot(x,z),hollow=carve(x,z);
+  if(a<EDGE&&roadDistance(x,z)<8)c.copy(pave);
+  else if(hollow>.25)c.copy(wet).lerp(sand,Math.min(1,1.2-hollow/3));
+  else if(y<SEA+7&&a>600)c.copy(sand).lerp(wet,Math.max(0,Math.min(1,(SEA+2-y)/4)));
+  else if(y>390)c.copy(rock).lerp(snow,Math.min(1,(y-390)/60));
+  else if(y>110)c.copy(grass).lerp(rock,Math.min(1,(y-110)/120));
+  else c.copy(grass);
+  c.toArray(col,i*3);};
+ put(0,0,0);
+ for(let j=0;j<n;j++)for(let k=0;k<segs;k++){const a=k/segs*Math.PI*2,r=rings[j]||.01;put(1+j*segs+k,Math.cos(a)*r,Math.sin(a)*r);}
+ for(let k=0;k<segs;k++)idx.push(0,1+(k+1)%segs,1+k);
+ for(let j=0;j<n-1;j++)for(let k=0;k<segs;k++){const a=1+j*segs+k,b=1+j*segs+(k+1)%segs,d=a+segs,e=b+segs;idx.push(a,b,d,b,e,d);}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ geo.setIndex(idx);geo.computeVertexNormals();
+ const mat=habesTerrain(),ground=new THREE.Mesh(geo,mat);ground.receiveShadow=true;
+ // Sea to the horizon, and the two hollows' water at their own levels.
+ const seaMat=habesWater({color:0x0f3a63}),sea=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000,1,1),seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=SEA;
+ const poolMat=habesWater({color:0x1d5f78,shallow:true,roughness:.08});
+ const basin=new THREE.PlaneGeometry(BASIN.x1-BASIN.x0,BASIN.z1-BASIN.z0);basin.rotateX(-Math.PI/2);basin.translate((BASIN.x0+BASIN.x1)/2,BASIN.water,(BASIN.z0+BASIN.z1)/2);
+ const lagoon=new THREE.CircleGeometry(1,48);lagoon.rotateX(-Math.PI/2);lagoon.scale(LAGOON.rx*1.14,1,LAGOON.rz*1.14);lagoon.translate(LAGOON.x,LAGOON.water,LAGOON.z);
+ const inner=new THREE.Mesh(mergeFlat([basin,lagoon,...extra]),poolMat);
+ return {meshes:[ground,sea,inner],dispose(){for(const m of [ground,sea,inner]){m.geometry.dispose();m.material.dispose();}}};
+}
+// Positions and normals only; enough for the flat water planes.
+export function mergeFlat(list){
+ let n=0;const parts=list.map(g=>g.index?g.toNonIndexed():g);for(const g of parts)n+=g.attributes.position.count;
+ const p=new Float32Array(n*3),q=new Float32Array(n*3);let k=0;
+ for(const g of parts){p.set(g.attributes.position.array,k*3);q.set(g.attributes.normal.array,k*3);k+=g.attributes.position.count;}
+ const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(p,3));out.setAttribute('normal',new THREE.BufferAttribute(q,3));return out;
+}

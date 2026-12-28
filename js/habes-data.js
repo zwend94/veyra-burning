@@ -41,7 +41,29 @@ export function height(x,z){
  const r=DISTRICTS.reduce((m,d)=>Math.min(m,Math.hypot(x-d.x,z-d.z)),Infinity);
  // Public streets and all landing plazas remain level; surrounding hills roll
  // gently toward road shoulders. The coastline is a low dry promenade.
- return h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160);
+ // The northern rim climbs into mountains; the southern coast falls to a
+ // beach and the sea (sea level -22). Outside the fence the same function
+ // carries on, so flight collision matches what is drawn.
+ const N=smooth((-z/Math.max(a,1)+.1)/.5);
+ let y=h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160)*N-16*smooth((a-660)/180)*(1-N);
+ y-=carve(x,z);
+ if(a>EDGE){
+   const ridge=.5+.5*Math.sin(x*.004+1.3*Math.sin(z*.003))*Math.cos(z*.0047+.8*Math.sin(x*.0021)),crest=Math.abs(Math.sin(x*.011+z*.007)+.5*Math.sin(x*.023-z*.019));
+   y+=(140+260*ridge+70*crest)*smooth((a-EDGE)/700)*N-(1-N)*40*smooth((a-EDGE)/300);
+ }
+ return y;
+}
+export const SEA=-22;
+// Tessivar's inner harbour and Quiet Isle's lagoon are real hollows in the
+// floor, so their water sits below the promenade and quay walls hold the edge.
+export const BASIN={x0:432,x1:518,z0:198,z1:328,depth:4.2,water:-1.1};
+export const LAGOON={x:-440,z:392,rx:58,rz:78,depth:3.2,water:-.9};
+export function carve(x,z){
+ let d=0;
+ if(x>BASIN.x0-1&&x<BASIN.x1+1&&z>BASIN.z0-1&&z<BASIN.z1+1){const e=Math.min(x-BASIN.x0,BASIN.x1-x,z-BASIN.z0,BASIN.z1-z);d=BASIN.depth*smooth((e+.5)/1.5);}
+ const u=(x-LAGOON.x)/LAGOON.rx,v=(z-LAGOON.z)/LAGOON.rz,q=u*u+v*v;
+ if(q<1.6)d=Math.max(d,LAGOON.depth*smooth((1.25-q)/.55));
+ return d;
 }
 export function fence(p){const d=Math.hypot(p.x,p.z);if(d>EDGE){p.x*=EDGE/d;p.z*=EDGE/d;}}
 export const CHOICES=Object.freeze({

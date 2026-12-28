@@ -1,7 +1,12 @@
 // Original royal surface architecture, grouped batched geometry and exact
 // collision. Every habitable entrance is physically open and floor-supported.
 import {THREE,V3,Kit,rng,sign} from './core.js';
-import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './habes-data.js';
+import {height,EDGE,DISTRICTS,POINTS,ROADS,HABES_MODELS} from './habes-data.js';
+import {habesKit} from './habes-kit.js';
+import {buildGlassmere} from './habes-palace.js';
+import {buildRegions} from './habes-regions.js';
+import {buildHabesGround} from './habes-terrain.js';
+import {habesStone} from './habes-look.js';
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
@@ -117,38 +122,23 @@ export function buildHabesScene(){
    ['COUNCIL',-35,6,-36,6],['STEWARD’S REGISTRY',-409,4,-254,7],['PASSENGER OFFICE',409,4,252,7],
    ['WATERFALL OBSERVATORY',369,4,-333,8],['RESORT SALON',-326,4,333,7]];
  for(const [name,x,y,z,w] of labels){const m=sign(name,w,'#f4e5c5',{bg:'#213f3d',ratio:5});m.position.set(x,y,z);group.add(m);ownedMaterials.push(m.material);}
- // Terrain visual is sampled from the collision floor. Roads are lifted by
- // millimetres only, so drive support is continuous.
- const ground=new THREE.PlaneGeometry(EDGE*2+80,EDGE*2+80,100,100);ground.rotateX(-Math.PI/2);
- const a=ground.attributes.position,colors=new Float32Array(a.count*3),c=new THREE.Color();
- for(let i=0;i<a.count;i++){
-  const x=a.getX(i),z=a.getZ(i),y=height(x,z);a.setY(i,y);
-  c.set(roadDistance(x,z)<12?C.pave:C.grass).multiplyScalar(.86+.14*Math.cos(x*.031+z*.022));c.toArray(colors,i*3);
- }
- ground.setAttribute('color',new THREE.BufferAttribute(colors,3));ground.computeVertexNormals();
- const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
- const groundMesh=new THREE.Mesh(ground,groundMat);groundMesh.receiveShadow=true;group.add(groundMesh);
- // Ocean boundary and distant mountain rims make the coastal capital read
- // as a landscaped world rather than another desert. Ocean remains scenic,
- // not a swimming simulation; the playable ground fence ends at the coast.
- const seaGeo=new THREE.PlaneGeometry(5200,5200),seaMat=new THREE.MeshStandardMaterial({color:0x387f92,roughness:.42,metalness:.14});
- const sea=new THREE.Mesh(seaGeo,seaMat);sea.rotation.x=-Math.PI/2;sea.position.y=-18;group.add(sea);ownedMaterials.push(seaMat);
- const hills=new Kit();for(let i=0;i<15;i++){const a=i*Math.PI*2/15,d=1040+(i%3)*65;
-   if(Math.cos(a)>.45&&Math.sin(a)>.05)continue;hills.sph(Math.cos(a)*d,34,Math.sin(a)*d,230+(i%3)*45,140+(i%4)*30,250+(i%2)*45,0x66836e,{flat:true});
- }group.add(hills.build({cast:false}));
+ // Ground, coast, sea and mountains come from one mesh sampled from the
+ // collision floor (habes-terrain). Architecture uses dressed stone.
+ const H=habesKit(boxes,K);buildGlassmere(H,height);buildRegions(H,height);
+ const stone=habesStone(),leaf=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0});ownedMaterials.push(stone,leaf);
  const roadK=new Kit();
  for(const line of ROADS)for(let j=1;j<line.length;j++){
   const [x,z]=line[j-1],[a,b]=line[j],len=Math.hypot(a-x,b-z),ang=Math.atan2(a-x,b-z);
-  roadK.box((x+a)/2,.035,(z+b)/2,14,.07,len+1,C.pave,{ry:ang,flat:true});
-  roadK.box((x+a)/2,.075,(z+b)/2,.13,.025,len,0x8c8b7a,{ry:ang,flat:true});
+  roadK.box((x+a)/2,.035,(z+b)/2,14,.07,len+1,0xc9c1a8,{ry:ang,flat:true});
+  for(const k of [-1,1])roadK.box((x+a)/2+Math.cos(ang)*k*6.6,.08,(z+b)/2-Math.sin(ang)*k*6.6,.5,.06,len,0xa08a55,{ry:ang,flat:true});
  }
- group.add(roadK.build({cast:false}));
- const rr=rng(7791);for(let i=0;i<135;i++){
-  const x=(rr()-.5)*1550,z=(rr()-.5)*1550;
-  if(Math.hypot(x,z)>805||DISTRICTS.some(d=>Math.hypot(x-d.x,z-d.z)<115)||roadDistance(x,z)<24)continue;
-  const y=height(x,z),r=2+rr()*3;K.cyl(x,y+2,z,.22,.35,4,0x76523b,{seg:6,flat:true});K.sph(x,y+5,z,r*2,r*2.5,r*2,0x527d53,o);
-  boxes.push({x0:x-.35,x1:x+.35,y0:y,y1:y+4,z0:z-.35,z1:z+.35});
- }
- group.add(K.build({compact:true,cast:false}));
- return {group,boxes,fallbacks,dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());groundMat.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
+ group.add(roadK.build({cast:false,mat:stone}));
+ // Still water in the forecourt pools and the regional basins.
+ const pools=[];const plane=(x,y,z,w,d)=>{const g=new THREE.PlaneGeometry(w,d);g.rotateX(-Math.PI/2);g.translate(x,y,z);pools.push(g);};
+ for(const s of [-1,1])plane(s*25,.27,16,16.1,21.1);
+ for(const d of DISTRICTS)if(d.id==='silverfall')plane(d.x,.27,d.z-28,16.2,7.2);else if(d.id==='quiet-isle')plane(d.x,.23,d.z-35,37,6.2);
+ const land=buildHabesGround(pools);for(const m of land.meshes)group.add(m);
+ const arch=K.build({compact:true,cast:true,mat:stone}),plants=H.N.build({compact:true,cast:false,mat:leaf});
+ group.add(arch,plants);
+ return {group,boxes,fallbacks,dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());land.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
 }
