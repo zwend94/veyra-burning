@@ -2,7 +2,7 @@
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(() => { window.W = {
     wait: ms => new Promise(r => setTimeout(r, ms)), run(s) { for (let i = 0; i < s * 30; i++) if (!VB.G.frozen) VB.step(1 / 30); },
-    async click(re) { for (let i = 0; i < 16; i++) { const b = [...document.querySelectorAll('.talk button.opt')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await W.wait(120); W.run(.1); return b.innerText.replace(/\s+/g, ' '); } [...document.querySelectorAll('.talk button.next')].find(b => b.offsetParent)?.click(); await W.wait(100); } return null; },
+    async click(re) { for (let i = 0; i < 16; i++) { const b = [...document.querySelectorAll('.talk button.opt')].find(b => b.offsetParent && !b.disabled && re.test(b.innerText)); if (b) { b.click(); await W.wait(120); W.run(.1); return b.innerText.replace(/\s+/g, ' '); } const next = [...document.querySelectorAll('.talk button.next')].find(b => b.offsetParent), all = [...document.querySelectorAll('.talk button.opt')].filter(b => b.offsetParent); (next || (all.length === 1 && all[0]))?.click?.(); await W.wait(100); } return null; },
     use(re) { const h = VB.G.handles.find(h => re.test(typeof h.label === 'function' ? h.label() : h.label || '')); if (h) h.f(); return !!h; },
     obj: () => { const q = VB.missions.jobObjective(); return q && `${q.title}: ${q.text}${q.sub ? ' [' + q.sub + ']' : ''}`; } }; });
   await boot();

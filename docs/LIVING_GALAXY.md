@@ -8,7 +8,7 @@ Owner directive, 28 December 2026: make the game feel like one living galaxy. Th
 
 - `js/combat-events.js`: what the hero just did in a fight (`on`, `emit`), and factors on the hero's own damage (`addDamageMod`). Emitters are in `melee.js`, `combat.js`, `powers.js` and `player.js`, and are silent during the prologue.
 - `main.js` calls `updateSignatures(dt)` and `updateCompanions(dt)`; `missions.js` builds `createCompanions` (`crew_*` jobs) and `createOrbitBattles` (`sky_*` jobs). Everything else lives in the modules.
-- New saved state is optional and under `G.flags`: `crew`, `sky`, `road`.
+- New saved state is optional and under `G.flags`: `crew`, `sky`, `road`, `turf`.
 
 ## Ownership while the work is in progress
 
@@ -19,6 +19,7 @@ Owner directive, 28 December 2026: make the game feel like one living galaxy. Th
 | Field companions | `js/companions.js`, `js/companion-lines.js`, the escort branch of `js/combat.js` |
 | Orbital battles | `js/orbit-battles.js`, `js/orbit-battle-lines.js` |
 | Opening arc after the prologue | `js/open-road.js` |
+| Contested districts | `js/territory.js`, `js/liberation.js` |
 
 Left alone because others hold them: the prologue and Malek (#192), the Valech model (#188), crowd and shadow (#187), the bar conversation (#184), Elyndra (#189), Chandra (#191), Kharuun.
 
