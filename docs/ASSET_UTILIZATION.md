@@ -13,7 +13,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `relay-courier` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `terrace-runabout` | Partial | Main source: js/metro.js; verify actual mount on combined tree. |
 | `kharuun-wind-ledge` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js (source consumer; rendered verification outstanding) |
+| `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js — Copper Ledger water-witness desk (source consumer; rendered verification outstanding) |
 | `valech-command` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |
@@ -55,7 +55,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `skywalk-span` | Partial | Plan reference; actual native fitting remains to confirm.  |
 | `kharuun-hab` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-condenser` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `kharuun-stall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-stall` | Mounted | khdressing.js — Ashwater and Copper Ledger public store (source consumer; rendered verification outstanding) |
 | `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
@@ -65,8 +65,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `holo-table` | Mounted | chandra-data.js, zenith-commercial.js; Braxton’s Footings course preview kiosk (footings.js, lazy 45 m range; visual acceptance outstanding) |
 | `command-chair` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `cargo-crate` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `pump-skid` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js (source consumer; rendered verification outstanding) |
+| `cargo-crate` | Mounted | khdressing.js (including Copper Ledger), zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `pump-skid` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js (including Copper Ledger) (source consumer; rendered verification outstanding) |
 | `dominion-assembly-front` | Exhibit | Grand Concourse — zenith-exhibits.js; Legacy full facade cannot fit authored aperture; scale exhibit only. |
 | `dominion-assembly-chamber` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `dominion-admin-block` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |

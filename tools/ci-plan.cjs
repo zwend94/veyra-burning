@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
-  travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-'],
+  travel: ['planet-travel', 'zenith-commercial', 'zenith-express-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'habes-browser', 'orbital-discovery-depth-','kharuun-copper-interior-'],
   city: ['metro', 'surface-urban', 'urban-walk','footings'],
   civilian: ['local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone'],
   narrative: ['prologue-desktop', 'prologue-phone', 'campaign-cinematics-', 'opening-choice-torn', 'opening-choice-signed', 'onboarding'],
@@ -19,7 +19,7 @@ const areas = {
 };
 const groups = {
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
-  travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
+  travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd)|tests\/(metro|road|surface|urban|glassway))/,
   civilian: /^(js\/(civilian-routines|crowd|tamsin|cards|interiorlife|shop|missions)|tests\/(local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|prologue|onboarding|opening|saves|character|relations))/,
