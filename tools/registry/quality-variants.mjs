@@ -5,6 +5,7 @@ import {ASSET_QUALITY} from '../../js/asset-quality.js';
 const metadata={
  'kharuun-hab':{path:'buildings/kharuun-hab',family:'kharuun',facing:'+Z',title:'Kharuun settlement dwelling',source:'tools/build-kit-assets.mjs',use:'Existing Ashwater dwelling; native carved shutters, timber, roof and canopy geometry.'},
  'dockhand':{path:'characters/dockhand',family:'cast',facing:'+Z',title:'Dockhand',source:'tools/build-cast-assets.mjs',use:'Existing dockhand; native workwear construction, original clips and closer face geometry.'},
+ 'witness-terminal':{path:'props/witness-terminal',family:'industrial',facing:'+Z',title:'Quiet Works witness terminal',source:'tools/build-asset-library.mjs',use:'Existing native Copper Ledger and public terminals; physically modeled screen controls and service enclosure, same interaction envelope.'},
  'crooked-lantern':{path:'ships/crooked-lantern',family:'civilian-freighter',facing:'-Z',title:'Crooked Lantern',source:'tools/build-cinder-cast.mjs',use:'Existing stationary Cinder Dock civilian freighter; native cargo panels and cabin fittings.'},
 };
 export const rows=Object.fromEntries(Object.entries(ASSET_QUALITY).flatMap(([variantOf,family])=>[[1,'medium'],[2,'high']].map(([qualityTier,label])=>{

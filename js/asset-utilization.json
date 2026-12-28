@@ -463,6 +463,14 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
+  "witness-terminal-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field terminal variant through shared placement manager; source consumer Copper Ledger, exact original route/collider; visual acceptance pending."
+  },
+  "witness-terminal-high": {
+    "status": "Mounted",
+    "locations": "Native near-field terminal variant through shared placement manager; source consumer Copper Ledger, exact original route/collider; visual acceptance pending."
+  },
   "crooked-lantern-medium": {
     "status": "Mounted",
     "locations": "Near-field medium quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical."

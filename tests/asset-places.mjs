@@ -193,12 +193,19 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
     for(const [px,pz] of [[8,-59],[-5,-68],[-6,-59]])assert.ok(Math.hypot(row.at[0]-x-px,row.at[1]-z-pz)>3.5,row.id+' crowds prompt');
   }
   providers.clear();
-  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:library.get,manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
+  let quality=0;
+  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:library.get,manifest:library.listing,quality:()=>quality,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
   scene.load();assert.equal(await scene.placed.ready,0);
-  scene.update(.1,{x,y:y-49,z:z-63});assert.equal(await scene.placed.ready,4);
-  let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
-  assert.ok(draws<=12&&triangles<=2000);
-  const bytes=library.usage().bytes;assert.ok(bytes>0&&bytes<512*1024);
+  const eye={x,y:y-49,z:z-63},tiers=[];
+  for(const q of [0,1,2,0]){
+    quality=q;scene.update(.1,eye);assert.equal(await scene.placed.ready,4);
+    let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
+    assert.ok(draws<=12&&triangles<=2000);const bytes=library.usage().bytes;assert.ok(bytes>0&&bytes<512*1024);
+    const terminal=scene.placed.group.children.find(o=>o.userData.placementId==='witness-terminal');assert.equal(terminal?.userData.assetVariantId,'witness-terminal'+(q===0?'':q===1?'-medium':'-high'));assert.equal(scene.placed.group.children.length,4);
+    tiers.push({draws,triangles,bytes});
+  }
+  assert.equal(tiers[0].draws,tiers[2].draws);assert.ok(tiers[0].triangles<tiers[1].triangles&&tiers[1].triangles<tiers[2].triangles);assert.deepEqual(tiers[0],tiers[3]);
+  const {draws,triangles,bytes}=tiers[2];console.log('Copper original simultaneous tier caps',JSON.stringify({low:tiers[0],medium:tiers[1],high:tiers[2]}));
   scene.update(.1,{x,y:y-49,z:z+500});assert.equal(scene.placed.mounted,0);assert.equal(library.usage().bytes,0);
   scene.unload();assert.equal(providers.size,0);
   console.log('Copper Ledger: four GLB fixtures, '+draws+' draws, '+triangles+' tris, '+bytes+' asset bytes; clear authored hull and prompts, bounded eviction.');
