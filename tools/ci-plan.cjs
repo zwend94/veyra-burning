@@ -129,7 +129,7 @@ const sharedLive=/^js\/(input|city|space|crowd|post|weather)\.js$/;
 // Policy-only edits still run the required Integration validation job and
 // orchestration fixtures, but cannot justify replaying the game. No wildcard
 // exemption for CI or tools: unknown CI files escalate.
-const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tools/ci-schedule.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
+const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tools/ci-schedule.cjs','tools/ci-verdict.cjs','tests/ci-verdict.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
 const all = Object.keys(areas);
 const critical = /^(index\.html|manifest\.webmanifest|sw\.js|vercel\.json|js\/(main|core|player|saves|missions|universe|world)\.js$|js\/vendor\/|tests\/(suite|runner|lib|baseline)|\.github\/)/;
 const docs = f => /\.md$/i.test(f) && !f.startsWith('assets/');
@@ -198,6 +198,25 @@ function plan(files, release = false, options = {}) {
   const browser=affected.length?unique([...live,...affected.flatMap(k=>areas[k])]):[];
   return { mode:'runtime', risk:affected.length?'targeted':'data', affected, deterministic:unique([...node,...affected.flatMap(k=>deterministic[k])]), browser, files };
 }
+// Independent browser jobs fan out across hosted runners (one runner per shard keeps each software-rendered
+// measurement isolated; no in-runner parallelism that would distort budgets). Deterministic: sorted, round-robin.
+const MAX_SHARDS = 4, PER_SHARD = 4;
+function shard(browser) {
+  const names = [...new Set(browser)].sort();
+  if (!names.length) return [];
+  const n = Math.min(MAX_SHARDS, Math.ceil(names.length / PER_SHARD));
+  const out = Array.from({ length: n }, (_, i) => ({ id: String(i + 1), jobs: [] }));
+  names.forEach((name, i) => out[i % n].jobs.push(name));
+  return out;
+}
+function rationale(p) {
+  if (p.mode === 'release') return 'comprehensive release: every deterministic job plus the full software-browser Tier 3 run';
+  if (p.mode === 'documentation') return 'documentation-only change: link and whitespace validation only; no gameplay or browser tests apply';
+  if (p.mode === 'policy') return 'CI/policy-only change: static checks and orchestration fixtures only; game not replayed';
+  if (p.risk === 'broad') return 'ambiguous or shared foundational change (' + (p.reasons || []).slice(0, 6).join(', ') + '): broad deterministic coverage plus all browser smoke areas';
+  if (p.risk === 'data') return 'reviewed data-only edit: affected deterministic checks; no browser area implicated';
+  return 'targeted change affecting ' + (p.affected || []).join(', ') + ': mapped deterministic checks plus ' + p.browser.length + ' browser selector(s)';
+}
 function changed(base, head) {
   // No shell interpolation. No external PR data is evaluated as code.
   return execFileSync('git',['diff','--name-only','--no-renames','-z',base,head],{encoding:'utf8'}).split('\0').filter(Boolean);
@@ -216,7 +235,12 @@ if (require.main === module) {
   });
   const read=(which,path)=>{try{return execFileSync('git',['show',(which==='base'?base:head)+':'+path],{encoding:'utf8',stdio:['ignore','pipe','ignore']});}catch{return null;}};
   const p = plan(files, mode === '--release', {registryOnly,dataOnlyPaths,infrastructureOnly:infrastructureOnly(files,read)});
-  console.log(JSON.stringify(p));
-  if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'mode='+p.mode+'\nrisk='+p.risk+'\ndeterministic='+p.deterministic.join(' ')+'\nbrowser='+p.browser.join(' ')+'\n');
+  const sha = execFileSync('git', ['rev-parse', head], { encoding: 'utf8' }).trim();
+  const shards = p.mode === 'release' ? [{ id: 'release', jobs: [], release: true }] : p.mode === 'runtime' ? shard(p.browser) : [];
+  const out = { ...p, sha, rationale: rationale(p), shards, deferred: false };
+  console.log(JSON.stringify(out));
+  if (process.env.CI_PLAN_FILE) require('node:fs').writeFileSync(process.env.CI_PLAN_FILE, JSON.stringify(out) + '\n');
+  const matrix = JSON.stringify({ include: shards.map(s => ({ id: s.id, jobs: s.jobs.join(' '), release: s.release ? 'true' : 'false' })) });
+  if(process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'mode='+p.mode+'\nrisk='+p.risk+'\ndeterministic='+p.deterministic.join(' ')+'\nbrowser='+p.browser.join(' ')+'\nshards='+shards.length+'\nmatrix='+matrix+'\n');
 }
-module.exports={plan,registrationOnly,dataOnly,infrastructureOnly};
+module.exports={shard,rationale,plan,registrationOnly,dataOnly,infrastructureOnly};
