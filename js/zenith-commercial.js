@@ -103,18 +103,50 @@ export const COMMERCIAL_MODELS=Object.freeze([
   {id:null,at:[46,0,-17],scale:1,rot:Math.PI/2,preferred:'zenith-gallery-gate'},
   {id:null,at:[133.75,0,215],scale:1,rot:Math.PI/2,preferred:'zenith-concourse-barrier'},
 ]);
+// All eleven retail bays share one existing 810-triangle/3-draw catalog GLB.
+// Render the visible floor with one leased model and one InstancedMesh per
+// primitive; leave the other three model slots and all exhibit bounds intact.
+const RETAIL_GROUP_ID=COMMERCIAL_MODELS.length+EXHIBITS.length;
+const RETAIL_MODELS=COMMERCIAL_MODELS.filter(m=>m.preferred==='zenith-retail-counter');
+export function commercialModelSlots(p){
+  const ex=nearestExhibit(p);
+  if(ex)return [{m:ex.m,i:COMMERCIAL_MODELS.length+ex.i}];
+  const nearby=COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))})).filter(q=>q.d<38).sort((a,b)=>a.d-b.d);
+  const first=nearby.find(q=>q.m.preferred==='zenith-retail-counter');
+  const unique=nearby.filter(q=>q.m.preferred!=='zenith-retail-counter');
+  if(first)unique.push({i:RETAIL_GROUP_ID,d:first.d,m:{...first.m,batch:RETAIL_MODELS}});
+  return unique.sort((a,b)=>a.d-b.d).slice(0,4);
+}
+function retailInstances(scene,models){
+  scene.updateMatrixWorld(true);
+  const group=new THREE.Group(),mx=new THREE.Matrix4(),q=new THREE.Quaternion(),up=V3(0,1,0),scale=V3();
+  group.name='Zenith retail batched displays';
+  scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const inst=new THREE.InstancedMesh(o.geometry,o.material,models.length);
+    models.forEach((m,i)=>{
+      const s=m.preferredScale||m.scale;
+      q.setFromAxisAngle(up,m.rot);mx.compose(V3(...(m.preferredAt||m.at)),q,scale.setScalar(s)).multiply(o.matrixWorld);
+      inst.setMatrixAt(i,mx);
+    });
+    inst.computeBoundingSphere();inst.castShadow=false;inst.receiveShadow=false;group.add(inst);
+  });
+  return group;
+}
 export function createCommercialDressing(parent, acquire=acquireAsset){
   const slots=new Map();let generation=0,pending=0;
-  function clear(){if(!slots.size)return;generation++;for(const s of slots.values())s.lease?.release();slots.clear();}
+  function drop(s){
+    if(s.group){s.group.removeFromParent();s.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});s.group=null;}
+    s.lease?.release();
+  }
+  function clear(){if(!slots.size)return;generation++;for(const s of slots.values())drop(s);slots.clear();}
   function update(p,enabled){
     if(!enabled){if(slots.size)clear();return;}
-    const ex=nearestExhibit(p);
-    const wanted=ex?[{m:ex.m,i:COMMERCIAL_MODELS.length+ex.i}]:COMMERCIAL_MODELS.map((m,i)=>({m,i,d:p.distanceTo(V3(...m.at))}))
-      .filter(q=>q.d<38).sort((a,b)=>a.d-b.d).slice(0,4);
+    const wanted=commercialModelSlots(p);
     const keep=new Set(wanted.map(q=>q.i));
-    for(const [i,s] of slots)if(!keep.has(i)){s.lease?.release();slots.delete(i);}
+    for(const [i,s] of slots)if(!keep.has(i)){drop(s);slots.delete(i);}
     for(const {i,m} of wanted)if(!slots.has(i)&&pending<4){
-      const s={lease:null},g=generation;slots.set(i,s);pending++;
+      const s={lease:null,group:null},g=generation;slots.set(i,s);pending++;
       Promise.resolve().then(async()=>{
         if(m.preferred){try{return {lease:await acquire(m.preferred),preferred:true};}catch{}}
         if(!m.id||g!==generation||slots.get(i)!==s)return null;
@@ -122,9 +154,14 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
       }).then(result=>{
         if(!result)return;const {lease,preferred}=result;
         if(g!==generation||slots.get(i)!==s){lease.release();return;}
-        s.lease=lease;lease.scene.position.set(...(preferred?m.preferredAt||m.at:m.at));lease.scene.rotation.y=m.rot;lease.scene.scale.setScalar(preferred?m.preferredScale||m.scale:m.scale);
-        lease.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});parent.add(lease.scene);
-      }).catch(()=>{}).finally(()=>pending--); // durable procedural fallback; retry only after leaving the cluster
+        s.lease=lease;
+        if(m.batch&&preferred){
+          s.group=retailInstances(lease.scene,m.batch);parent.add(s.group);
+        }else{
+          lease.scene.position.set(...(preferred?m.preferredAt||m.at:m.at));lease.scene.rotation.y=m.rot;lease.scene.scale.setScalar(preferred?m.preferredScale||m.scale:m.scale);
+          lease.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});parent.add(lease.scene);
+        }
+      }).catch(()=>{}).finally(()=>pending--);
     }
   }
   return {update,clear,count:()=>slots.size};
@@ -132,13 +169,13 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,d.name.toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.8,d.z-3,d.label,0]),...EXHIBITS.map(e=>[e.side*41.5,e.y+4.4,e.z,e.title,e.side])];
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64*labels.length;const ctx=canvas.getContext('2d');
   const positions=[],uv=[],idx=[];
-  labels.forEach(([x,y,z,name,side],i)=>{
+  labels.forEach(([x,y,z,name,side,width,height],i)=>{
     ctx.fillStyle='#080810';ctx.fillRect(0,i*64,512,64);ctx.strokeStyle='#792ce8';ctx.strokeRect(1,i*64+1,510,62);
     ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,256,i*64+32,484);
-    const w=side?9:12,h=1.4,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
+    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-i/labels.length,bot=1-(i+1)/labels.length;
     if(side)positions.push(x,y-h/2,z-side*w/2,x,y-h/2,z+side*w/2,x,y+h/2,z+side*w/2,x,y+h/2,z-side*w/2);
     else positions.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
     uv.push(0,bot,1,bot,1,t,0,t);idx.push(b,b+1,b+2,b,b+2,b+3);
