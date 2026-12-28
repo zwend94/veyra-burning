@@ -1,35 +1,64 @@
-name: Act I S exact-source fresh freeze diagnosis and late finale
+name: Act I T exact-sheet recovery and single-save campaign
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  browser:
+  authentic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
-    strategy:
-      fail-fast: false
-      matrix:
-        case: [fresh, late8]
+    timeout-minutes: 27
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-      - name: Prove exact source
-        run: git diff --exit-code bd97dee55e1369e93f8269d0be37c1db5dbdc656 -- js assets css index.html tests
+      - name: Exact source and unmodified real save
+        run: |
+          git diff --exit-code 026f8bafa3d17873afdacd97bc3effcc2eb5dd11 -- js assets css index.html tests
+          echo '8c6e4bc065c2b01bfc639ccfe050d962664a8978e12e38f48837033db12af7b7  .github/evidence/act1-generated-fresh-save-ch0.json' | sha256sum -c -
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium
-      - if: matrix.case == 'fresh'
-        run: VB_ACT1_STOP=1 node tests/act1-full.cjs 570
-      - if: matrix.case == 'late8'
-        run: node tests/campaign.cjs 8 480 revised
+      - name: Actual Continue from earned delivered-crate save toward chapter 4
+        run: VB_ACT1_RESUME=.github/evidence/act1-generated-fresh-save-ch0.json VB_ACT1_STOP=4 node tests/act1-full.cjs 1050
+      - name: Preserve first segment
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-t-authentic-part1
+          path: tests/shots
+          retention-days: 7
+      - name: Continue from same actual generated player through finale
+        run: |
+          cp tests/shots/act1-continuation.json /tmp/act1-t-actual-save.json
+          VB_ACT1_RESUME=/tmp/act1-t-actual-save.json VB_ACT1_STOP=8 node tests/act1-full.cjs 700
+      - name: Preserve final segment
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-t-authentic-part2
+          path: tests/shots
+          retention-days: 7
+  fresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code 026f8bafa3d17873afdacd97bc3effcc2eb5dd11 -- js assets css index.html tests
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Fresh opening to chapter 4 with ordinary input
+        run: VB_ACT1_STOP=4 node tests/act1-full.cjs 1100
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: act1-s-${{ matrix.case }}
+          name: act1-t-fresh
           path: tests/shots
           retention-days: 7
