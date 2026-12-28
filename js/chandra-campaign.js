@@ -71,6 +71,8 @@ export function createChandraCampaign(hooks={}){
     if(!near(point(site)))return;
     const r=advance(G.flags,site,action);
     if(!r)return;
+    if([1,5,8].includes(r.step))G.api.metricMission?.('start','chandra-main-'+({1:1,5:2,8:3}[r.step]));
+    if([4,7,9].includes(r.step))G.api.metricMission?.('complete','chandra-main-'+({4:1,7:2,9:3}[r.step]));
     if(r.credits)grant({credits:r.credits},'chandra-act-'+r.step);
     if(r.xp)addXp(r.xp,'Chandra public commission');
     if(r.step===1)hooks.claimCarriage?.();
