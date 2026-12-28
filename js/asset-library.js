@@ -1,6 +1,7 @@
 // Loader for the repository's deliberately narrow GLB profile. This is not a
 // general glTF importer. Standard exported GLBs also work in a full loader.
 import * as T from './vendor/three/build/three.module.min.js';
+import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js';
 
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
 // A larger manifest is metadata only. Models remain lazy and ref-counted;
@@ -118,7 +119,7 @@ export function inspectLibraryGLB(buffer) {
   return {j,access,triangles,draws};
 }
 
-export function decodeLibraryGLB(buffer) {
+export function decodeLibraryGLB(buffer,profile=null) {
   const {j,access,triangles,draws}=inspectLibraryGLB(buffer);
   const made=new Map();
   function material(index,flat) {
@@ -127,6 +128,7 @@ export function decodeLibraryGLB(buffer) {
     if(!built){
       built=unlit?new T.MeshBasicMaterial({vertexColors:true}):
         new T.MeshStandardMaterial({vertexColors:true,flatShading:flat,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor});
+      if(!unlit&&canFinish(profile,m))applyRigidFinish(built,profile);
       made.set(key,built);
     }
     return built;
@@ -206,7 +208,7 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
             else if(/manifest (?:digest|size) mismatch/.test(failure.message))b=await checked(url,'reload');
             else throw failure;
           }
-          const decoded=decodeLibraryGLB(b);
+          const decoded=decodeLibraryGLB(b,finishProfile(info));
           if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
           return decoded;
         });

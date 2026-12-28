@@ -4,6 +4,7 @@ import { G, V3 } from './core.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { createCinderCrew } from './cinder-crew.js';
 import { orbitDressing, VEYRA_ORBIT_PLACES } from './orbit-dressing.js';
+import { createVeyraExpansion } from './veyra-orbital-expansion.js';
 
 export const patienceYard = { mule: { factor: .85, access: { faction: 'kindling', minRank: 2, minStanding: 20 } } };
 const operations = createOrbitalOperations({
@@ -22,10 +23,14 @@ const operations = createOrbitalOperations({
 });
 const dressing = orbitDressing('space', VEYRA_ORBIT_PLACES);
 const cinderCrew = createCinderCrew();
+const expansion=createVeyraExpansion();
 // The orbit's scenery comes and goes with its operations.
 export const veyraOperations = {
   ...operations,
-  load() { operations.load(); dressing.load(); cinderCrew.load(); },
-  unload() { cinderCrew.unload(); dressing.unload(); operations.unload(); },
-  update() { operations.update(); dressing.update(0, G.cam?.position); cinderCrew.update(G.dt, G.cam?.position); },
+  refresh(){operations.refresh();expansion.refresh();},
+  marker(){return operations.marker()||expansion.marker();},
+  chart(){return [...operations.chart(),...expansion.chart()];},
+  load() { operations.load(); dressing.load(); cinderCrew.load(); expansion.load(); },
+  unload() { expansion.unload(); cinderCrew.unload(); dressing.unload(); operations.unload(); },
+  update() { operations.update(); dressing.update(0, G.cam?.position); cinderCrew.update(G.dt, G.cam?.position); expansion.update(G.dt,G.cam?.position); },
 };
