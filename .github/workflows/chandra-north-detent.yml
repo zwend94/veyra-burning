@@ -1,0 +1,28 @@
+name: Chandra exact mobile landing positive throttle
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ffc52cd5bb12d94cb37343ad50be96defa7a59e2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          git log -1 --format='commit %H tree %T'
+          test "$(git rev-parse HEAD^{tree})" = "2e0065d3e1c4c58b40ac88976d3f283c8c48173f"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual mobile joystick, launch, physical landing and walk
+        run: node tests/chandra-north-landing.cjs phone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-phone-landing
+          path: tests/shots/
