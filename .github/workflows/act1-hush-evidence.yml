@@ -1,17 +1,13 @@
-name: Act I complete late chapter complementary ordinary-input gates
+name: Act I continue authentic fresh player from delivered crate
 on:
   push:
     branches: [audit/act1-hush-browser]
 permissions:
   contents: read
 jobs:
-  late:
+  authentic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        chapter: [7, 8]
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -20,24 +16,53 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Exact source comparison
+      - name: Exact source and unmodified generated checkpoint comparison
         run: |
           git log -1 --format='commit %H tree %T'
           git diff --exit-code 7188fd6e173272da74c6e9cbf135a8c67718c0b5 -- js assets css index.html tests
+          echo '8c6e4bc065c2b01bfc639ccfe050d962664a8978e12e38f48837033db12af7b7  .github/evidence/act1-generated-fresh-save-ch0.json' | sha256sum -c -
       - id: install
         name: Pinned software Chromium
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Ordinary input complete revised chapter with original objectives and new climax
-        run: node tests/campaign.cjs ${{ matrix.chapter }} 420 revised
-      - name: Evidence
+      - id: first
+        name: Import genuine delivered-crate save and continue to chapter 4
+        env:
+          VB_ACT1_STOP: '4'
+          VB_ACT1_RESUME: .github/evidence/act1-generated-fresh-save-ch0.json
+        run: node tests/act1-full.cjs 660
+      - name: Preserve unmodified actual chapter 4 save
+        if: steps.first.outcome == 'success'
+        run: |
+          cp tests/shots/act1-continuation.json tests/shots/act1-ch4-authentic.json
+          sha256sum tests/shots/act1-ch4-authentic.json
+      - name: Preserve first continuation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: act1-revised-chapter-${{ matrix.chapter }}
+          name: act1-continued-through-ch4
           path: |
-            tests/shots/campaign-revised*.json
-            tests/shots/campaign-revised*.png
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
+            tests/shots/act1-ch4-authentic.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Import same real save and complete chapters 5 to 8
+        if: steps.first.outcome == 'success'
+        env:
+          VB_ACT1_STOP: '8'
+          VB_ACT1_RESUME: tests/shots/act1-ch4-authentic.json
+        run: node tests/act1-full.cjs 960
+      - name: Final evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: act1-continued-final
+          path: |
+            tests/shots/act1-full-*.json
+            tests/shots/act1-full-*.png
+            tests/shots/act1-continuation.json
           if-no-files-found: ignore
           retention-days: 7
