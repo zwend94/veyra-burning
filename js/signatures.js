@@ -123,7 +123,8 @@ on('cast', ({ id }) => {
   if (n) first('afterring', 'Afterring: strike or shoot someone ringing.');
 });
 on('dash', () => { if (live() && has('coat', 'turnstile_coat')) { dashUntil = clock + .35; dashed.clear(); } });
-on('kill', ({ e }) => {
+on('kill', ({ e, by }) => {
+  if (by === 'crew') return; // a companion's kill is not the hero's
   const P = G.player;
   if (!live() || e?.kind !== 'troop' || !has('charm', 'margin_token') || !(P.hp < P.maxHp * .3) || P.ward > 0) return;
   P.ward = P.wardMax = ward = 25; wardUntil = clock + 5;
