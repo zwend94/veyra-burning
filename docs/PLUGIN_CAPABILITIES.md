@@ -40,6 +40,9 @@ All rows below are actual calls made during this audit, 2026-12-28 06:22–06:24
 - Local document-link check: 6 changed documents, 13 local references, no missing paths. CI planner classifies the final change as documentation; no gameplay/browser replay required. Whitespace check passed. The inventory is a fenced JSON payload in Markdown to follow the existing documentation-only CI selector, without changing any test or gate.
 - Initial HTTPS branch push was rejected with GitHub `GH007` (private commit email). No branch was published by that attempt. Recovery uses the repository owner’s verified GitHub no-reply address for this branch’s own unpushed commits only; no account privacy setting or other worker history changed.
 
+- 06:25 UTC: HTTPS feature-branch push succeeded; GitHub `create_pull_request` (repository, `base=main`, `head=docs/permanent-plugin-first-workflow`, title/body) created [integration PR #242](https://github.com/zwend94/veyra-burning/pull/242), open and unmerged. Cost not reported. Latest main `860969e` merged cleanly into this branch; no other worker edits changed.
+- Codex Tasks `create_attachment` with the PR URL returned `INVALID_ARGUMENT` despite the advertised schema; no attachment success claimed. PR remains directly accessible by its link.
+
 ### Task routing, evidence and fallbacks
 
 The routing table in root AGENTS.md is mandatory. Read the relevant provider skill and tool contract before use. Generation tasks assess fal and Magnific capabilities/constraints; fal model selection follows `recommend_model` and its returned next-call contract, while Magnific starts with `magnific_start`. No paid request without explicit authorization. Prior balance/quota reports below are historical, not refreshed facts. This audit does not prove fal has generation credit; Magnific free allowances do not prove a particular 3D engine is free. Do not spend or generate throwaway assets merely to turn a read test into a generation claim.
