@@ -1,0 +1,802 @@
+{
+ "v": 2,
+ "rpgx": {
+  "rpg": {
+   "xp": 4890,
+   "level": 10,
+   "points": 10,
+   "skills": {
+    "well": 1
+   },
+   "align": -73,
+   "standing": {
+    "kindling": 73.79999999999993,
+    "dominion": -65.1,
+    "syndicate": 5.8,
+    "traders": -35
+   },
+   "inventory": [
+    {
+     "id": "jet_mod",
+     "slot": "ship",
+     "name": "Tuned Stripped Intake",
+     "rarity": 1,
+     "fx": {
+      "shipSpeed": 0.1,
+      "shipHull": -0.12,
+      "shipLaserDmg": 0.088
+     },
+     "desc": "Faster, on account of what is missing.",
+     "uid": 1
+    },
+    {
+     "id": "work_coat",
+     "slot": "coat",
+     "name": "Patched Dock Coat",
+     "rarity": 0,
+     "fx": {
+      "hpMax": 10,
+      "hpRegen": 1.693
+     },
+     "desc": "Many pockets. One of them has a bun in it.",
+     "uid": 2
+    },
+    {
+     "id": "coil_mod",
+     "slot": "gun",
+     "name": "Patched Copper Coil",
+     "rarity": 0,
+     "fx": {
+      "heatCool": 0.12,
+      "heatCap": 0.064
+     },
+     "desc": "Wound by hand, mostly evenly.",
+     "uid": 3
+    },
+    {
+     "id": "cord_grip",
+     "slot": "grip",
+     "name": "Patched Cord-wrapped Grip",
+     "rarity": 0,
+     "fx": {
+      "deflectWindow": 0.02,
+      "riposteDmg": 0.057
+     },
+     "desc": "Kite string and patience.",
+     "uid": 5
+    },
+    {
+     "id": "jet_mod",
+     "slot": "ship",
+     "name": "Tuned Stripped Intake",
+     "rarity": 1,
+     "fx": {
+      "shipSpeed": 0.1,
+      "shipHull": -0.12,
+      "rollCooldown": -0.078
+     },
+     "desc": "Faster, on account of what is missing.",
+     "uid": 6
+    },
+    {
+     "id": "swift_key",
+     "slot": "blade",
+     "name": "Tuned Sparrow Keystone",
+     "rarity": 1,
+     "fx": {
+      "chainDmg": 0.25,
+      "heavyCharge": -0.2,
+      "bladeDmg": -0.1,
+      "finisherDmg": 0.08
+     },
+     "desc": "Light and eager. Many small opinions.",
+     "uid": 7
+    },
+    {
+     "id": "overload_mod",
+     "slot": "gun",
+     "name": "Tuned Overload Cell",
+     "rarity": 1,
+     "fx": {
+      "sidearmDmg": 0.2,
+      "longboltDmg": 0.235,
+      "heatCap": -0.15
+     },
+     "desc": "Hotter in every sense.",
+     "uid": 9
+    },
+    {
+     "id": "jet_mod",
+     "slot": "ship",
+     "name": "Masterwork Stripped Intake",
+     "rarity": 2,
+     "fx": {
+      "shipSpeed": 0.141,
+      "shipHull": -0.12,
+      "shipShield": 0.099
+     },
+     "desc": "Faster, on account of what is missing.",
+     "uid": 10
+    },
+    {
+     "id": "duster",
+     "slot": "coat",
+     "name": "Sand duster",
+     "rarity": 1,
+     "fx": {
+      "gunSpread": -0.1,
+      "dmgTaken": -0.05
+     },
+     "desc": "Long, dry and good for standing very still in.",
+     "uid": 11
+    },
+    {
+     "id": "plain_key",
+     "slot": "blade",
+     "name": "Patched Quarry Keystone",
+     "rarity": 0,
+     "fx": {
+      "bladeDmg": 0.05,
+      "chainDmg": 0.042
+     },
+     "desc": "A dull stone that holds the ribbon taut. No complaints.",
+     "uid": 12
+    },
+    {
+     "id": "runner_coat",
+     "slot": "coat",
+     "name": "Tuned Runner's Jacket",
+     "rarity": 1,
+     "fx": {
+      "dashCooldown": -0.2,
+      "packTime": 0.2,
+      "hpMax": 9.234
+     },
+     "desc": "Cut for leaving in a hurry.",
+     "uid": 13
+    },
+    {
+     "id": "plate_mod",
+     "slot": "ship",
+     "name": "Tuned Spare Plating",
+     "rarity": 1,
+     "fx": {
+      "shipHull": 0.1,
+      "shipSpeed": 0.038
+     },
+     "desc": "Somebody else's hull, now yours.",
+     "uid": 14
+    },
+    {
+     "id": "plate_mod",
+     "slot": "ship",
+     "name": "Patched Spare Plating",
+     "rarity": 0,
+     "fx": {
+      "shipHull": 0.148
+     },
+     "desc": "Somebody else's hull, now yours.",
+     "uid": 15
+    },
+    {
+     "id": "overload_mod",
+     "slot": "gun",
+     "name": "Masterwork Overload Cell",
+     "rarity": 2,
+     "fx": {
+      "sidearmDmg": 0.2,
+      "longboltDmg": 0.15,
+      "heatCap": -0.006,
+      "scatterDmg": 0.124
+     },
+     "desc": "Hotter in every sense.",
+     "uid": 16
+    }
+   ],
+   "bag": [
+    {
+     "id": "shield_cell",
+     "n": 4
+    },
+    {
+     "id": "repair_kit",
+     "n": 3
+    },
+    {
+     "id": "chime",
+     "n": 1
+    },
+    {
+     "id": "shield_cell",
+     "n": 4
+    },
+    {
+     "id": "chit",
+     "n": 1
+    },
+    {
+     "id": "pulse_cell",
+     "n": 2
+    },
+    {
+     "id": "shield_cell",
+     "n": 1
+    }
+   ],
+   "equipped": {
+    "blade": null,
+    "grip": null,
+    "gun": null,
+    "coat": null,
+    "ship1": null,
+    "ship2": null
+   },
+   "stats": {
+    "xp.discovery": 320,
+    "align.mercy": 9,
+    "align.harm": -92,
+    "xp.chapter": 2100,
+    "xp.trooper": 405,
+    "xp.specialist": 455,
+    "blade.color": 0,
+    "xp.hush": 90,
+    "align.Listener lesson": 4,
+    "xp.ship": 870,
+    "xp.subsystem": 560,
+    "align.Tacet custody": 3,
+    "xp.job": 90,
+    "align.Custody of forbidden pages": 3
+   },
+   "uid": 18
+  },
+  "journal": {
+   "codex": [
+    "halden",
+    "kestrel",
+    "odessa",
+    "canopy",
+    "marsh",
+    "hush",
+    "brannik",
+    "tamsin",
+    "dominion",
+    "sump",
+    "hollow",
+    "stillblade",
+    "kindling",
+    "patience",
+    "varro",
+    "deke",
+    "lancet",
+    "tacet",
+    "court",
+    "moth",
+    "meridian"
+   ],
+   "stats": {
+    "time": 1539.73333333259,
+    "walked": 4634.846439845601,
+    "flown": 70329.17487495628,
+    "crates": 3,
+    "earned": 11259,
+    "chapters": 7,
+    "footKills": 40,
+    "deaths": 3,
+    "echoes": 1,
+    "jobs": 2,
+    "shipKills": 29,
+    "subsystems": 7
+   },
+   "log": [
+    {
+     "t": 330,
+     "text": "Tore up the Court form about Captain Ibb"
+    },
+    {
+     "t": 350,
+     "text": "Lost cargo recovered, 180 credits"
+    },
+    {
+     "t": 363,
+     "text": "At the Glasshouse bowl, the noise fell away. What answered remains unknown."
+    },
+    {
+     "t": 364,
+     "text": "The brass tongue rings. Nothing else in the garden moved."
+    },
+    {
+     "t": 364,
+     "text": "Reached level 2"
+    },
+    {
+     "t": 417,
+     "text": "Reached level 3"
+    },
+    {
+     "t": 509,
+     "text": "Lost cargo recovered, 180 credits"
+    },
+    {
+     "t": 525,
+     "text": "Lost cargo recovered, 220 credits"
+    },
+    {
+     "t": 530,
+     "text": "Listener echo: Uphill Water"
+    },
+    {
+     "t": 541,
+     "text": "The first stillblade cut was practised at the Hollow plinth."
+    },
+    {
+     "t": 542,
+     "text": "Practised the stillblade’s guarded stance. Use Gear to select frames, fittings and ribbon tone."
+    },
+    {
+     "t": 625,
+     "text": "Tollo explained that a ribbon’s tone does not declare its bearer’s philosophy."
+    },
+    {
+     "t": 625,
+     "text": "Reached level 4"
+    },
+    {
+     "t": 684,
+     "text": "Tollo taught Deep Breath. The lesson asked how, not who was right."
+    },
+    {
+     "t": 685,
+     "text": "Reached level 5"
+    },
+    {
+     "t": 777,
+     "text": "Examiner Renn fell. The refugee manifests are still with Deke. A private Dominion order calls itself the Vow of the Measure."
+    },
+    {
+     "t": 850,
+     "text": "Reached level 7"
+    },
+    {
+     "t": 1023,
+     "text": "One post rings. The next does not. The archive preserves failed observations too."
+    },
+    {
+     "t": 1029,
+     "text": "A low note travels across the bowl. The two observations disagree; neither explains the Hush."
+    },
+    {
+     "t": 1041,
+     "text": "Both records remain in the care of Tacet House."
+    },
+    {
+     "t": 1041,
+     "text": "Reached level 8"
+    },
+    {
+     "t": 1225,
+     "text": "Moth seals the private pages. The evidence stays in protected custody."
+    },
+    {
+     "t": 1306,
+     "text": "Reached level 9"
+    },
+    {
+     "t": 1456,
+     "text": "Reached level 10"
+    },
+    {
+     "t": 1503,
+     "text": "Fen was overcome aboard the Meridian. The Vow’s apprentice feared uncertainty more than defeat."
+    }
+   ],
+   "achieved": [
+    "first_blood",
+    "level5",
+    "wing",
+    "tourist",
+    "fury",
+    "notorious",
+    "sworn",
+    "purse"
+   ]
+  }
+ },
+ "credits": 10725,
+ "story": 7,
+ "step": 0,
+ "hstep": 0,
+ "joined": true,
+ "flags": {
+  "deepl": {},
+  "posts": {},
+  "homes": {
+   "own": [],
+   "gear": [],
+   "bag": [],
+   "coat": "rust"
+  },
+  "finds": [
+   "crate3_0",
+   "crate6_0",
+   "crate6_1",
+   "echo6"
+  ],
+  "locker": {
+   "gear": [],
+   "bag": []
+  },
+  "act1": {
+   "route": 1,
+   "awake": 1,
+   "firstPush": 1,
+   "bladeCut": 1,
+   "bladeGuard": 1,
+   "commonFrame": 1,
+   "hunter": 1,
+   "sanctuaryPush": 1,
+   "sanctuaryPull": 1,
+   "apprentice": 1,
+   "mentor": "listen",
+   "bladeTone": "amber",
+   "evidence": "sealed",
+   "sanctuary": "custody"
+  },
+  "contracts": {
+   "d": {
+    "k": 20815,
+    "base": {
+     "flown": 0,
+     "earned": 0,
+     "footKills": 0
+    },
+    "got": []
+   },
+   "w": {
+    "k": 2974,
+    "base": {
+     "shipKills": 0
+    },
+    "got": []
+   }
+  },
+  "forts": {},
+  "drift": {},
+  "econ": {
+   "seen": {
+    "ngozi": {
+     "at": 331.08333333338106,
+     "prices": {
+      "saltroot": {
+       "buy": 16,
+       "sell": 11
+      },
+      "coolant": {
+       "buy": 56,
+       "sell": 41
+      },
+      "lumen": {
+       "buy": 113,
+       "sell": 85
+      },
+      "medgel": {
+       "buy": 154,
+       "sell": 117
+      },
+      "quiet": {
+       "buy": null,
+       "sell": 199
+      },
+      "silk": {
+       "buy": 84,
+       "sell": 63
+      },
+      "spice": {
+       "buy": 69,
+       "sell": 52
+      }
+     }
+    },
+    "moth": {
+     "at": 1196.6999999995687,
+     "prices": {
+      "saltroot": {
+       "buy": 25,
+       "sell": 18
+      },
+      "coolant": {
+       "buy": 58,
+       "sell": 43
+      },
+      "lumen": {
+       "buy": 43,
+       "sell": 32
+      },
+      "medgel": {
+       "buy": 105,
+       "sell": 79
+      },
+      "quiet": {
+       "buy": 179,
+       "sell": 135
+      },
+      "spice": {
+       "buy": 45,
+       "sell": 34
+      },
+      "silk": {
+       "buy": 138,
+       "sell": 104
+      }
+     }
+    }
+   },
+   "lasting": {},
+   "hist": {
+    "ngozi": {
+     "saltroot": [
+      11
+     ],
+     "coolant": [
+      41
+     ],
+     "lumen": [
+      85
+     ],
+     "medgel": [
+      117
+     ],
+     "quiet": [
+      199
+     ],
+     "silk": [
+      63
+     ],
+     "spice": [
+      52
+     ]
+    },
+    "moth": {
+     "saltroot": [
+      18
+     ],
+     "coolant": [
+      43
+     ],
+     "lumen": [
+      49,
+      32
+     ],
+     "medgel": [
+      103,
+      80,
+      79
+     ],
+     "quiet": [
+      176,
+      136,
+      135
+     ],
+     "spice": [
+      34
+     ],
+     "silk": [
+      104
+     ]
+    }
+   },
+   "events": [
+    {
+     "id": "picket",
+     "age": 149.9333333333274
+    }
+   ],
+   "clock": 1539.73333333259,
+   "sold": 0,
+   "next": 94.12912469610393,
+   "last": "picket"
+  },
+  "tips": {
+   "move": "done",
+   "look": "done",
+   "talk": "done",
+   "recovery": "done",
+   "board": "done",
+   "land": "done",
+   "sprint": "done",
+   "map": "done",
+   "saved": "done",
+   "standing": 1,
+   "free": "done",
+   "pack": 2,
+   "fight": "done",
+   "level": 2,
+   "hurt": "done",
+   "lift": 2,
+   "full": "done",
+   "dock": "done",
+   "jobs": "done",
+   "side": "done"
+  },
+  "chose": {},
+  "flown": 1,
+  "ibb": 1,
+  "ibbForm": "torn",
+  "granted": {
+   "ibb_torn": 1,
+   "chapter0": 1,
+   "chapter1": 1,
+   "chapter2": 1,
+   "chapter3": 1,
+   "chapter4": 1,
+   "chapter5": 1,
+   "chapter6": 1
+  },
+  "merch": {
+   "marsh": {
+    "p": 0,
+    "got": {},
+    "paid": 0,
+    "back": [],
+    "seen": 1
+   },
+   "s_hollow": {
+    "p": 0,
+    "got": {},
+    "paid": 0,
+    "back": [],
+    "seen": 1
+   },
+   "moth": {
+    "p": 1,
+    "got": {},
+    "paid": 0,
+    "back": [],
+    "seen": 1
+   }
+  },
+  "hush": 1,
+  "met_hush": 1,
+  "hushHeard": 2,
+  "tripHeard": 1,
+  "met_baton": 1,
+  "met_marksman": 1,
+  "met_silencer": 1,
+  "met_bulwark": 1,
+  "blade": 1,
+  "met_blade": 1,
+  "hushQ": 1,
+  "orbit": 1,
+  "rel": {
+   "tollo": {
+    "v": 12,
+    "seen": {
+     "act1:mentor": 1
+    }
+   },
+   "ilse": {
+    "v": 12,
+    "seen": {
+     "act1:sanctuary": 1
+    }
+   },
+   "moth": {
+    "v": 8,
+    "seen": {
+     "act1:forbidden": 1
+    }
+   }
+  },
+  "met": {},
+  "relay1dead": true,
+  "relay2dead": true,
+  "relay3dead": true,
+  "met_wisp": 1,
+  "skim": 1,
+  "tip": 0,
+  "gensOpen": true,
+  "gensDead": true,
+  "coreOpen": false,
+  "breached": true,
+  "ext": {
+   "gear": [
+    {
+     "id": "blade_frame_standard",
+     "slot": "frame",
+     "name": "Frame, Common Ribbon",
+     "rarity": 0,
+     "fx": {
+      "focusRegen": 0.15
+     },
+     "desc": "The usual balanced ribbon. A form that asks no special favour.",
+     "uid": 4
+    },
+    {
+     "id": "pilot_visor",
+     "slot": "visor",
+     "name": "Lock-on visor",
+     "rarity": 1,
+     "fx": {
+      "lockTime": -0.2,
+      "missileDmg": 0.08
+     },
+     "desc": "Paints a box round whatever you are annoyed with.",
+     "uid": 8
+    },
+    {
+     "id": "skip_bank",
+     "slot": "rig",
+     "name": "Skip capacitor",
+     "rarity": 2,
+     "fx": {
+      "skipCharge": -0.3
+     },
+     "desc": "Charges the skip drive while you look at the view.",
+     "uid": 17
+    }
+   ],
+   "bag": [
+    {
+     "id": "sunfruit",
+     "n": 2
+    },
+    {
+     "id": "clean_papers",
+     "n": 1
+    },
+    {
+     "id": "clean_papers",
+     "n": 1
+    }
+   ],
+   "equipped": {
+    "frame": 4
+   },
+   "quick": [
+    "",
+    "",
+    ""
+   ],
+   "buffs": [],
+   "homeGear": [],
+   "homeBag": []
+  }
+ },
+ "upgrades": {
+  "laser": 0,
+  "shield": 0,
+  "engine": 0,
+  "missile": 0,
+  "blaster": 0,
+  "pack": 0
+ },
+ "cargo": {
+  "scrap": 5,
+  "plating": 4,
+  "lumen": 3
+ },
+ "owned": [
+  "kestrel"
+ ],
+ "ship": "kestrel",
+ "paint": 0,
+ "mods": [],
+ "fleet": {
+  "kestrel": {
+   "preset": 0,
+   "pattern": 0,
+   "colors": null,
+   "mods": {
+    "weapon": "pulse",
+    "engine": "drive",
+    "armour": "guard",
+    "utility": "bay"
+   }
+  }
+ },
+ "rep": 96,
+ "last": "sump",
+ "lastZone": "city",
+ "t": 0.21648888888949544,
+ "heat": 0,
+ "at": 1798419046647
+}
