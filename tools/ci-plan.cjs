@@ -126,7 +126,7 @@ const sharedLive=/^js\/(input|city|space|crowd|post|weather)\.js$/;
 // Policy-only edits still run the required Integration validation job and
 // orchestration fixtures, but cannot justify replaying the game. No wildcard
 // exemption for CI or tools: unknown CI files escalate.
-const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
+const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tools/ci-schedule.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
 const all = Object.keys(areas);
 const critical = /^(index\.html|manifest\.webmanifest|sw\.js|vercel\.json|js\/(main|core|player|saves|missions|universe|world)\.js$|js\/vendor\/|tests\/(suite|runner|lib|baseline)|\.github\/)/;
 const docs = f => /\.md$/i.test(f) && !f.startsWith('assets/');

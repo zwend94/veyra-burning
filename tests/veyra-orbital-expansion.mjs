@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {imp} from './node-dom.mjs';
 const {G,THREE,V3}=await imp('core.js'),{CAPS}=await imp('space.js'),{buildCapital}=await imp('capitals.js');
-const {YARD,YARD_ID,YARD_MODELS,ORBIT_FORMS,buildVeyraFleet,createVeyraExpansion}=await imp('veyra-orbital-expansion.js');
+const {YARD,YARD_ID,YARD_MODELS,FLEET_DETAIL_ROWS,ORBIT_FORMS,buildVeyraFleet,createVeyraExpansion}=await imp('veyra-orbital-expansion.js');
 const {makeDockPlace,chartFacility,dockDecision}=await imp('orbit-facilities.js'),{registerOrbit}=await imp('universe.js');
 const {merchant}=await imp('merchants.js'),{ui}=await imp('ui.js'),{rpgLoad}=await imp('rpg.js');
 const {operationStage,cleanOrbitalOps}=await imp('orbital-ledger.js'),{createAssetLibrary}=await imp('asset-library.js'),{placeAssets,placedBoxes}=await imp('asset-places.js');
@@ -28,7 +28,11 @@ f.dispose();assert.equal(released,10,'exactly ten private class meshes disposed'
 const store=merchant('crown-ledger-supply');assert.equal(store.place,YARD_ID);assert.ok(store.services.includes('repair')&&store.stock.length===5);
 const root=new URL('../',import.meta.url),fetcher=async url=>{const b=await readFile(new URL(url.pathname.slice(1),root));return {ok:true,json:async()=>JSON.parse(b.toString()),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
 const lib=createAssetLibrary({fetcher,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}}),manifest=await lib.listing(),parent=new THREE.Group();
-assert.ok(YARD_MODELS.every(q=>manifest.some(m=>m.id===q.id)));
+assert.ok([...YARD_MODELS,...FLEET_DETAIL_ROWS].every(q=>manifest.some(m=>m.id===q.id)));
+assert.equal(FLEET_DETAIL_ROWS.length,10);
+const nearDetail=placeAssets({parent,zone:'space',rows:FLEET_DETAIL_ROWS,acquire:lib.get,manifest:lib.listing});
+for(const row of [FLEET_DETAIL_ROWS[0],FLEET_DETAIL_ROWS[4],FLEET_DETAIL_ROWS[8]]){nearDetail.update(.1,V3(row.at[0],row.y,row.at[1]));await nearDetail.ready;assert.ok(nearDetail.mounted>=2&&nearDetail.mounted<=4);assert.ok(lib.usage().bytes<80000);}
+nearDetail.update(.1,V3(25000,5000,25000));assert.equal(nearDetail.mounted,0);nearDetail.dispose();assert.equal(lib.usage().bytes,0);
 for(const row of YARD_MODELS.filter(q=>q.boxes))for(const a of placedBoxes(row.boxes,[row.at[0],row.y,row.at[1]],row.turn))assert.ok(!boxes.some(b=>collides(a,b)),'beacon clear of dock shell');
 Object.assign(G,{zone:'space',mode:'foot',flags:{},ships:[],owned:['kestrel'],credits:2000,mods:[],cargo:{},handles:[],places:[pl],player:{alive:true,pos:V3()},docked:YARD_ID,time:0});
 rpgLoad();ui.toast=ui.banner=()=>{};let dialog=null;ui.choose=q=>dialog=q;let opened='',spawns=0;

@@ -269,7 +269,7 @@
   },
   "fleet-sensor-mast": {
     "status": "Mounted",
-    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Veyra native fleet near-dressing (actual lease verified; rendered pending)"
   },
   "fleet-dish": {
     "status": "Mounted",
@@ -277,11 +277,11 @@
   },
   "fleet-armour-bay": {
     "status": "Mounted",
-    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Veyra native fleet near-dressing (actual lease verified; rendered pending)"
   },
   "fleet-radiator": {
     "status": "Mounted",
-    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Crown Ledger Yard (native Veyra placement; rendered acceptance pending)"
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Crown Ledger Yard (native Veyra placement; rendered acceptance pending); Veyra native fleet near-dressing (actual lease verified; rendered pending)"
   },
   "fleet-drive-cowl": {
     "status": "Mounted",
@@ -289,11 +289,11 @@
   },
   "fleet-gantry": {
     "status": "Mounted",
-    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Veyra native fleet near-dressing (actual lease verified; rendered pending)"
   },
   "fleet-dome": {
     "status": "Mounted",
-    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+    "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending); Veyra native fleet near-dressing (actual lease verified; rendered pending)"
   },
   "zenith-crown-spire": {
     "status": "Mounted",

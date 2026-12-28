@@ -29,6 +29,7 @@ function say(text='The ship registry records the departure before the crew knows
  if(!atFoot(TALK))return;
  ui.choose({name:'Meral Voss',sub:'Crown Ledger berth steward',text,opts:[
   {t:'Why is the yard here?',f:()=>say('The Court leases the orbital sheds, but independent crews maintain them. The ledger says every arrival has a purpose. I prefer the ones that make it home.')},
+  {t:'What are those hulls?',f:()=>say('That long ribbed shape is a Ledger Spine; the split-frame ones carry service galleries; the tiered Archive Crown has rooms for delicate records. The Iron Meridian still dwarfs them. A ship can look imposing without telling you who is aboard.')},
   {t:'What can I do?',f:()=>say('The chandlery repairs and stocks vessels. The dispatch counter has a missing transit receipt; you can settle it without drawing a weapon.')},
   {t:'Leave'}]});
 }
@@ -108,6 +109,15 @@ export const YARD_MODELS=Object.freeze([
  {id:'relief-shuttle',at:[X-146,Z-55],y:Y+20,range:1400,turn:3,solid:false},
  {id:'dockhand',at:[TALK.x,TALK.z],y:TALK.y,range:95,turn:1,clip:'Idle',solid:false,when:()=>G.zone==='space'&&G.mode==='foot'&&G.api?.dockedAt()===YARD_ID},
 ].map(Object.freeze));
+// Existing original registered exterior GLBs are leased only near their
+// actual hulls. These authored modules sit on distinct dorsal structures;
+// each box follows its actual manifest bounds, clear of the display approach.
+export const FLEET_DETAIL_ROWS=Object.freeze(ORBIT_FORMS.filter(r=>r[1]).flatMap(([id,,x,y,z])=>{
+ const row=(asset,dx,dy,dz,boxes)=>Object.freeze({id:asset,at:[x+dx,z+dz],y:y+dy,range:1150,turn:0,boxes:[boxes]});
+ if(id==='spine')return [row('fleet-sensor-mast',0,63,29,[-9.45,.8,-6,9.45,53.2,6]),row('fleet-armour-bay',48,24,-110,[-9,0,-16,9,5.8,16])];
+ if(id==='frame')return [row('fleet-radiator',-79,31,-20,[-8.25,1,-19,8.25,13.25,19]),row('fleet-gantry',79,31,60,[-4,.6,-3.5,4,30.9,3.5])];
+ return [row('fleet-dome',0,95.5,84,[-13.8,0,-13.8,13.8,18,13.8]),row('fleet-armour-bay',51,24,-85,[-9,0,-16,9,5.8,16])];
+}));
 export function buildVeyraFleet(){
  const root=new THREE.Group(),owned=[],boxes=[],matrix=new THREE.Matrix4();
  root.name='Dominion orbital panorama';
@@ -135,7 +145,7 @@ export function buildVeyraFleet(){
  return {root,boxes,update,stats(){return {forms:ORBIT_FORMS.length,boxes:boxes.length,draws:root.children.length,triangles:root.children.reduce((n,m)=>n+(m.geometry.index?.count||m.geometry.attributes.position.count)/3*m.count,0),bytes:owned.reduce((n,g)=>n+Object.values(g.attributes).reduce((a,b)=>a+b.array.byteLength,0)+(g.index?.array.byteLength||0),0)};},
  dispose(){root.removeFromParent();for(const m of root.children)m.dispose?.();for(const g of owned)g.dispose();root.clear();}};
 }
-export function createVeyraExpansion({parent=()=>zoneRoot('space'),provide=addProvider,interact=h=>G.api.interact(h),dressing=orbitDressing('space',YARD_MODELS)}={}){
+export function createVeyraExpansion({parent=()=>zoneRoot('space'),provide=addProvider,interact=h=>G.api.interact(h),dressing=orbitDressing('space',[...YARD_MODELS,...FLEET_DETAIL_ROWS])}={}){
  let fleet=null,remove=null,handles=[];
  return {load(){if(fleet)return;fleet=buildVeyraFleet();parent().add(fleet.root);
   remove=provide('space',(x,z,r,out)=>{for(const b of fleet.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
