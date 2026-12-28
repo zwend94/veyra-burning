@@ -88,9 +88,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
           const forward = new V(0, 0, -1).applyQuaternion(v.q);
           B.mouse(0, forward.dot(at.clone().sub(v.pos).normalize()) > .986);
         }
-      } else if (which === 'walk' || which === 'relay') {
-        if (which === 'relay' && /Send the manifest/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
+      } else if (['walk','relay','survey','confront'].includes(which)) {
+        if (['relay','survey','confront'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
         if (q) { const err = B.face(q.pos.x, q.pos.y + 1.2, q.pos.z, .7); B.key('KeyW', err < .24); }
+      } else if(which==='duel') {
+        if(VB.P.weapon!==3 && Math.round(t/.06)%6===0)B.tap('KeyQ');
+        if(q){const err=B.face(q.pos.x,q.pos.y,q.pos.z,.75);B.key('KeyW',err<.25 && VB.P.pos.distanceTo(q.pos)>2.1);B.mouse(0,err<.25 && Math.floor(t/ .4)%2===0);}
       } else if (which === 'drones') {
         const e = VB.G.ents.filter(e => e.alive && e.prologue && e.faction === 'pirate' && e.kind === 'troop').sort((a,b)=>a.pos.distanceTo(VB.P.pos)-b.pos.distanceTo(VB.P.pos))[0];
         if (e) B.mouse(0, B.face(e.pos.x, e.pos.y, e.pos.z, .75) < .13);
@@ -239,7 +242,13 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
     assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&VB.P.weapon===3;}),true,'Continue restores the borrowed kit with the stillblade drawn');
-    assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'defend');
+    assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'survey');
+    const chooseMemory = async (which,expected,option) => {
+      const dialog=await runUntil(which,[which],18);assert.equal(dialog.open,true,JSON.stringify(dialog));
+      for(let i=0;i<7&&await p.locator('.talk button.next:visible').count();i++){await p.waitForTimeout(220);await click(p.locator('.talk button.next:visible'));}
+      await click(p.locator('.talk button.opt').filter({hasText:option}));assert.equal(await stage(),expected);
+    };
+    await chooseMemory('survey','defend',/Keep the tally open/);
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
     // objectives. Inspect the DOM actually drawn, including after each kill.
@@ -274,7 +283,14 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.P.weapon), 0, 'Swap to the gun for the drone');
     const drones = await runUntil('drones', ['defend'], 30);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0,'cleared mission has no enemy indicators');
-    assert.equal(drones.stage, 'listen', JSON.stringify(drones));
+    assert.equal(drones.stage, 'confront', JSON.stringify(drones));
+    await chooseMemory('confront','duel',/Stand between Malek and the relay/);
+    await p.sim(.3);
+    assert.equal(await p.evaluate(()=>VB.P.weapon===3&&VB.P.bladeK>.8),true,'Malek’s challenge draws the borrowed blade');
+    await shot('malek-duel');
+    const duel=await runUntil('duel',['duel'],50);
+    assert.equal(duel.stage,'listen',JSON.stringify(duel));
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),0);
     await shot('relay-clear');
     const handoff = await runUntil('relay', ['listen'], 14);
     assert.equal(handoff.open, true, JSON.stringify(handoff));
@@ -287,7 +303,12 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await reload(); await click(btn('Continue')); await filmReady();
     assert.equal(await stage(), 'debrief');
     assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'resumed stinger keeps the pointer free');
-    await shot('kharuun-relief-approach');
+    await shot('kharuun-orbital-confrontation');
+    await click(btn('Watch the confrontation'));
+    await p.sim(2);await shot('kharuun-orbital-crossing');
+    await click(btn('Follow the receipt'));
+    await click(btn('Watch the relief approach'));
+    await filmReady();await shot('kharuun-relief-approach');
     await click(btn('Open the private channel'));
     await click(btn('Look at the returns'));
     await shot('private-two-returns');
