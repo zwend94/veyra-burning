@@ -587,7 +587,7 @@ body.touch .banner.subtitle { top:auto; bottom:calc(186px + var(--safe-b)); widt
 .bar.gun.hot .val { color: var(--noir-danger-text); }
 /* Dark backing follows label content, so critical names keep
    contrast over a bright sky without new chrome or extra HUD footprint. */
-.tinfo, .mk span, .locktxt { background: color-mix(in srgb, var(--noir-background) 72%, transparent); border-radius: 2px; }
+.tinfo, .mk span, .locktxt { background: color-mix(in srgb, var(--noir-background) 88%, transparent); border-radius: 2px; }
 body.touch .tinfo { max-width: 78px; }
 body.touch .mk span { max-width: 60px; }
 body.touch .mk.important span { max-width: 76px; }
