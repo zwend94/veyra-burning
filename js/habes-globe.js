@@ -42,7 +42,10 @@ void main(){vec3 n=normalize(vN);
  towns*=land*(1.-ice);vec3 night=vec3(1.,.8,.48)*towns+vec3(.35,1.,.78)*towns*.25;
  vec3 moon=col*vec3(.32,.4,.48)*.3+vec3(.01,.02,.03)*(1.-cl)+vec3(.06,.075,.085)*cl;
  vec3 o=mix(moon,dayCol,day)+night*(1.-day*.85);
- float rim=pow(1.-max(dot(n,v),0.),3.);o+=vec3(.4,.75,.72)*rim*(.15+.85*day)*.7;
+ // Violet veil: the owner's purple filter, a haze over the whole disc that
+ // thickens toward the limb, plus a violet atmosphere rim.
+ float rim=pow(1.-max(dot(n,v),0.),3.);vec3 veil=vec3(.42,.22,.62);
+ o=mix(o,o*vec3(.82,.62,1.05)+veil*.05,.55);o+=veil*rim*(.25+.75*day)*.9+vec3(.3,.5,.7)*rim*day*.2;
  gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`});
@@ -50,7 +53,7 @@ void main(){vec3 n=normalize(vN);
   vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
  float edge=pow(clamp(abs(dot(n,v)),0.,1.),3.)*smoothstep(0.,.35,abs(dot(n,v)));float day=smoothstep(-.35,.4,dot(n,sun));
- vec3 c=mix(vec3(.95,.55,.32),vec3(.45,.85,.8),smoothstep(-.1,.4,dot(n,sun)));gl_FragColor=vec4(c*edge*day*.9,1.);
+ vec3 c=mix(vec3(.85,.45,.6),vec3(.58,.42,.95),smoothstep(-.1,.4,dot(n,sun)));gl_FragColor=vec4(c*edge*day*.9,1.);
  #include <colorspace_fragment>
 }`});
  const g=new THREE.Group();g.position.copy(center);
