@@ -6,8 +6,12 @@ import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
 const color=(h,x,z)=>h<0?0x356c70:h<9?0xb5bca0:h>125?0x9aaba1:Math.sin(x*.016+z*.017)>0?0x487d57:0x52896d;
 export function buildElyndraScene(){
- const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),C=new THREE.Color();
- const skyMat=new THREE.MeshBasicMaterial({color:0xa2d5dc,side:THREE.BackSide});ownMats.add(skyMat);group.add(new THREE.Mesh(new THREE.SphereGeometry(12000,24,12),skyMat));
+ const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
+ // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
+ const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColor=new Float32Array(skyPos.count*3),horizon=new THREE.Color(0xc5e1db),zenith=new THREE.Color(0x5c9db2);
+ for(let i=0;i<skyPos.count;i++)C.copy(horizon).lerp(zenith,Math.max(0,skyPos.getY(i)/4200)).toArray(skyColor,i*3);
+ skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColor,3));
+ const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Float32Array(a.count*3);
  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z)).toArray(colors,i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3));terrain.computeVertexNormals();
  const tm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});ownMats.add(tm);
@@ -15,15 +19,30 @@ export function buildElyndraScene(){
  // pressure-gallery entrance and the collision-height function remain aligned.
  const dx=EDGE*2.25/200,origin=-EDGE*2.25/2,x0=Math.floor((650-origin)/dx),x1=Math.ceil((810-origin)/dx),z0=Math.floor((530-origin)/dx),z1=Math.ceil((670-origin)/dx);
  const indices=terrain.index.array,kept=[];for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(i>=x0&&i<x1&&j>=z0&&j<z1)continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}terrain.setIndex(kept);
- const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*5,(z1-z0)*5);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Float32Array(pp.count*3);for(let i=0;i<pp.count;i++){const x=pp.getX(i),z=pp.getZ(i),h=groundHeight(x,z);pp.setY(i,h);C.setHex(color(h,x,z)).toArray(pc,i*3);}patch.setAttribute('color',new THREE.BufferAttribute(pc,3));patch.computeVertexNormals();
+ const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*5,(z1-z0)*5);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Float32Array(pp.count*3);
+ // Fine pressure-gallery vertices meet coarse terrain on shared linear
+ // border edges (not a differently sampled curved height that leaves cracks).
+ const lerp=(p,q,t)=>p+(q-p)*t,coarse=(i,j)=>a.getY(j*201+i);
+ for(let i=0;i<pp.count;i++){
+  const x=pp.getX(i),z=pp.getZ(i),u=(x-origin)/dx,v=(z-origin)/dx;let h=groundHeight(x,z);
+  if(Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001){const X=Math.round(u),j=Math.max(z0,Math.min(z1-1,Math.floor(v)));h=lerp(coarse(X,j),coarse(X,j+1),Math.max(0,Math.min(1,v-j)));}
+  else if(Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001){const Z=Math.round(v),j=Math.max(x0,Math.min(x1-1,Math.floor(u)));h=lerp(coarse(j,Z),coarse(j+1,Z),Math.max(0,Math.min(1,u-j)));}
+  pp.setY(i,h);C.setHex(color(h,x,z)).toArray(pc,i*3);
+ }patch.setAttribute('color',new THREE.BufferAttribute(pc,3));patch.computeVertexNormals();
  const land=new THREE.Mesh(terrain,tm),detail=new THREE.Mesh(patch,tm);land.receiveShadow=detail.receiveShadow=true;group.add(land,detail);
- const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);const ocean=new THREE.Mesh(new THREE.PlaneGeometry(EDGE*2.4,EDGE*2.4),wm);ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
+ // At atmospheric flight altitude the original 3.6km square water patch
+ // ended visibly beside the islands. A two-triangle distant shelf under a
+ // fogged ocean keeps the horizon visually coherent, no terrain or collision expansion.
+ const oceanSize=EDGE*10,seabedMat=new THREE.MeshStandardMaterial({color:0x225567,roughness:1});ownMats.add(seabedMat);
+ const seabed=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),seabedMat);seabed.name='Distant ocean shelf';seabed.rotation.x=-Math.PI/2;seabed.position.y=-30;group.add(seabed);
+ const wm=new THREE.MeshStandardMaterial({color:0x1c7791,roughness:.38,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide});ownMats.add(wm);
+ const ocean=new THREE.Mesh(new THREE.PlaneGeometry(oceanSize,oceanSize),wm);ocean.name='Extended ocean horizon';ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;group.add(ocean);
  const stone=0xd6d2be, trim=0x335b62, glow=0x74e2da, roof=0x557f80, wood=0x775e48;
  for(const r of REGIONS){const k=new Kit(), bx=r.x,bz=r.z,y=r.y, rr=rng(184+r.act), local=new THREE.Group();
-  const box=(x,cy,z,w,h,d,c,solid=true)=>{k.box(bx+x,cy,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
+  const box=(x,cy,z,w,h,d,c,solid=true,renderLift=0)=>{k.box(bx+x,cy+renderLift,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
   // Pad and promenade have no vertical lip, and all approach / mission points stay unobstructed.
-  box(-49,y-.18,0,34,.36,34,trim);box(-49,y+.012,0,28,.018,1,glow,false);box(-49,y+.012,0,1,.018,28,glow,false);
-  box(-10,y-.12,0,46,.24,30,stone);box(0,y-1.0,0,60,1.5,47,roof,false);
+  box(-49,y-.18,0,34,.36,34,trim,true,.04);box(-49,y+.058,0,28,.018,1,glow,false);box(-49,y+.078,0,1,.018,28,glow,false);
+  box(-10,y-.12,0,46,.24,30,stone,true,.04);box(0,y-1.0,0,60,1.5,47,roof,false);
   for(const side of [-1,1])for(let i=0;i<4;i++){box(-18+i*12,y+3.2,side*20,1.5,6.4,1.5,stone);box(-18+i*12,y+6.5,side*20,7,.7,4,roof);}
   // Open three-walled market: front at +Z; access at +/-X.
   for(const offset of [-1,1]){const x=offset*17;box(x,y+1.7,-17,6,3.4,1,trim);box(x,y+2.2,-14,6,.35,6,roof);box(x,y+.55,-14,3,1.1,1,wood);}
@@ -31,25 +50,98 @@ export function buildElyndraScene(){
   const [rx,ry,rz]=researchPoint(r); k.cyl(rx,ry+.55,rz,.75,1,1,trim,{seg:8});k.box(rx,ry+1.1,rz,.65,.16,.65,glow,{glow:1.5});
   if(r.kind==='academy'){
    // Crownwater's floating halls: open monumental arches and radial court.
-   for(let i=0;i<12;i++){const t=i*Math.PI/6;box(Math.cos(t)*17,y+7,Math.sin(t)*17,1.3,14,1.3,stone,false);}
+   for(let i=0;i<12;i++){const t=i*Math.PI/6;box(Math.cos(t)*17,y+7,Math.sin(t)*17,1.3,14,1.3,stone);}
    k.tor(bx,y+14,bz,17,.8,roof,{seg:32,rs:8});k.tor(bx,y+15,bz,11,.4,glow,{seg:24,rs:6});
+   // Public reading hall: roof and shaded perimeter frame an eight-metre
+   // central aisle from the existing academy. Furnishing and low garden walls
+   // share real colliders with the walk graph, never the landing corridor.
+   box(0,y-.09,-57,42,.24,28,stone,false);
+   box(0,y+4,-70,42,8,1,trim);
+   for(const s of [-1,1]){
+     box(s*20.5,y+4,-57,1,8,26,stone);
+     box(s*12,y+4,-44,16,8,1,stone);
+     for(const x of [7,15])box(s*x,y+3.9,-66,1.1,7.8,1.1,roof);
+     for(const z of [-54,-62]){
+       box(s*12,y+.9,z,9,.24,2.8,wood);
+       for(const dx of [-3.5,3.5])box(s*12+dx,y+.43,z,.7,.86,2,trim);
+       box(s*12,y+.43,z+3.2,8,.86,.9,stone);
+       for(let i=0;i<3;i++)box(s*12-2.7+i*2.7,y+1.08,z,.9,.12,.55,i%2?glow:0xb5a78a,false);
+     }
+   }
+   box(0,y+8.2,-57,44,.4,29,roof);
+   k.tor(bx,y+9,bz-57,8,.35,glow,{rx:Math.PI/2,seg:24,rs:5});
+   // Deliberately different, sheltered waterfront gardens: a clear promenade
+   // runs through the middle, with low seats and raised cultivation beds.
+   for(const s of [-1,1]){
+     const gx=s*21;
+     box(gx,y+.36,46,15,.72,12,stone);
+     box(gx,y+.78,46,13,.12,10,0x507f62,false);
+     for(let i=0;i<5;i++){const px=bx+gx-5+i*2.5;k.cyl(px,y+1.6,bz+46,.15,.3,1.8,wood,{seg:5});k.sph(px,y+2.7,bz+46,2.4,2.4,2.4,0x54846b,{flat:true});}
+     box(gx,y+.44,36,8,.88,1.1,trim);
+   }
+   // Small study-table GLB fits this same physical envelope; fallback remains
+   // a meaningful furniture group when the optional asset lease is refused.
+   const smallTable=new Kit();smallTable.box(bx-6.04,y+.75,bz-47.745,2.3,.2,1.8,wood,{flat:true});smallTable.box(bx-6.04,y+.35,bz-47.745,.4,.7,.4,trim,{flat:true});
+   smallTable.box(bx-7,y+.35,bz-48,.45,.7,.45,stone,{flat:true});smallTable.box(bx-5,y+.35,bz-48,.45,.7,.45,stone,{flat:true});
+   const tableFallback=smallTable.build({cast:false,receive:true});local.add(tableFallback);fallbacks.set('crownwater-study-table',tableFallback);
+   boxes.push({x0:bx-7.192,x1:bx-4.888,y0:y,y1:y+1.0,z0:bz-48.662,z1:bz-46.828});
    // Coastal floating observatory: supported accessible deck and railings cross the waterline.
    box(142,y-.5,0,108,1,12,stone);box(219,y-.6,0,48,1.2,40,stone);
    for(const s of [-1,1]){box(145,y+.65,s*6,100,1.3,.3,trim);box(219,y+.65,s*20,48,1.3,.3,trim);for(const x of [202,230]){k.cyl(x,2,s*12,4,5,12,trim,{seg:10});box(x,y+4,s*12,1.5,8,1.5,stone);}}
    box(243,y+.65,0,.3,1.3,40,trim);box(216,y+8,0,24,.65,28,roof);k.tor(219,y+9,0,11,.5,glow,{seg:24,rs:6});
 
-   for(let i=0;i<4;i++) {const x=55+i%2*14,z=-19+Math.floor(i/2)*16;if(i===0){for(const dx of [-4.7,4.7])box(x+dx,y+2.5,z,.6,5,9,stone);box(x,y+2.5,z-4.2,10,5,.6,stone);box(x-2.4,y+.6,z-1.8,2,1.2,3,wood);box(x+2.3,y+.5,z-2,2,1,1.6,trim);box(x,y-.12,z,10,.24,9,stone);}else box(x,y+2.5,z,10,5,9,stone);box(x,y+5.1,z,11,.7,10,roof);}
+   for(let i=0;i<4;i++) {const x=55+i%2*14,z=-19+Math.floor(i/2)*16;if(i===0){for(const dx of [-4.7,4.7])box(x+dx,y+2.5,z,.6,5,9,stone);box(x,y+2.5,z-4.2,10,5,.6,stone);box(x-2.4,y+.6,z-1.8,2,1.2,3,wood);box(x+2.3,y+.5,z-2,2,1,1.6,trim);box(x,y-.12,z,10,.24,9,stone,true,.04);}else box(x,y+2.5,z,10,5,9,stone);box(x,y+5.1,z,11,.7,10,roof);}
   }else if(r.kind==='forest'){
    // Fixed foliage away from walks and pad; reused low-poly model instances.
    const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.36,.65,5,6),new THREE.MeshStandardMaterial({color:0x634939}),54),leaves=new THREE.InstancedMesh(leafCanopy(),new THREE.MeshStandardMaterial({color:0x367b51,side:THREE.DoubleSide}),54),dummy=new THREE.Object3D();ownMats.add(trunks.material);ownMats.add(leaves.material);
-   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7){dummy.scale.setScalar(0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);leaves.setMatrixAt(i,dummy.matrix);continue;}dummy.position.set(x,h+2.5,z);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+5;dummy.scale.set(3.7,3.6,3.7);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}local.add(trunks,leaves);
+   for(let i=0;i<54;i++){const t=i*2.39996,d=36+rr()*45,x=bx+Math.cos(t)*d,z=bz+Math.sin(t)*d,h=groundHeight(x,z);if(Math.hypot(x-(bx-49),z)<21||Math.abs(z-bz)<14||Math.hypot(x-(bx+30),z-(bz+14))<7||Math.hypot(x-(bx-31),z-(bz+27))<7||(x>bx+34&&x<bx+64&&z>bz+14&&z<bz+60)){dummy.scale.setScalar(0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);leaves.setMatrixAt(i,dummy.matrix);continue;}dummy.position.set(x,h+2.5,z);dummy.scale.setScalar(1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);dummy.position.y=h+5;dummy.scale.set(3.7,3.6,3.7);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);boxes.push({x0:x-.6,x1:x+.6,y0:h,y1:h+5,z0:z-.6,z1:z+.6});}local.add(trunks,leaves);
+   // Public conservation blind: a direct walking approach from the court
+   // to an open viewing deck. No inaccessible roof jump or hidden collision.
+   box(48,y-.06,27,6,.14,24,stone,false);
+   box(48,y-.04,44,22,.16,18,wood,false);
+   box(48,y+3.2,52,22,6.4,.8,trim);
+   for(const s of [-1,1]){
+     for(const z of [36,51])box(48+s*10,y+2.7,z,1,5.4,1,wood);
+     box(48+s*10,y+.6,43,.6,1.2,15,trim);
+     box(48+s*6,y+.45,48,5,.9,1.5,wood);
+   }
+   box(48,y+5.6,46,23,.45,15,roof);
+   box(48,y+1.04,50,6,.18,1.2,stone);
+   k.box(bx+48,y+1.19,bz+50,4.8,.12,.92,glow,{flat:true});
    // Visible tidewings in fixed census area, animated via shared bounded group update.
    const birds=new Kit();for(let i=0;i<8;i++){const x=i*3-10,z=Math.sin(i)*5;for(const sign of [-1,1])birds.wedge(x+sign*.9,0,z,1.8,.14,.6,.25,.75,0xb6e4cf,{ry:sign*.3,rz:sign*.16});birds.box(x,0,z,.3,.35,1.6,0x446d69);birds.wedge(x,0,z+.6,.8,.1,.5,.3,.4,0x87b69f);}const b=birds.build({cast:false,receive:false});b.name='tidewings';b.position.set(bx+42,y+12,bz+30);local.add(b);
   }else if(r.kind==='salvage'){
    for(let i=0;i<6;i++){box(5+i*9,y+1.5,35,6,3,7,i%2?wood:trim);box(5+i*9,y+3.1,35,7,.35,8,roof);}
    box(55,y+9,18,2,18,2,trim);box(40,y+17,18,32,1.8,2,trim);
+   // Public licence and sorting hall, open to the court. Low roof ribs
+   // and stacked reusable cargo trays give the working port its own silhouette.
+   box(0,y-.06,-53,40,.22,31,stone,false);
+   box(0,y+3.6,-68,40,7.2,1,trim);
+   for(const s of [-1,1]){
+     box(s*19.5,y+3.6,-53,1,7.2,31,trim);
+     box(s*13,y+3.6,-38,14,7.2,1,stone);
+     for(const z of [-46,-59]){
+       box(s*12,y+.7,z,9,1.4,4,wood);
+       for(let i=0;i<3;i++)box(s*12-2.8+i*2.8,y+1.95,z,2.2,1.1,3,trim);
+     }
+     box(s*10,y+7.4,-53,18,.55,33,roof);
+   }
+   // A skylit central aisle runs between the sorted crates and signed records.
+   for(const z of [-38,-48,-58,-68])box(0,y+7.9,z,20,.8,1,trim);
+   for(const x of [-8,8])box(x,y+.6,-65,4,1.2,1.4,stone);
+
   }else if(r.kind==='monastery'){
-   box(42,y+10,-26,21,20,18,stone);k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{seg:24});
+   // Replace the solid placeholder monastery tower with a genuinely
+   // enterable highland instrument chamber. Retain the recognizable roof.
+   box(42,y-.07,-26,21,.18,18,stone,false);
+   box(42,y+10,-35,21,20,1,stone);
+   for(const s of [-1,1]){box(42+s*10,y+10,-26,1,20,18,stone);box(42+s*7,y+10,-17,7,20,1,stone);
+     for(const z of [-30,-22]){box(42+s*6,y+.6,z,4,1.2,2.4,trim);k.box(bx+42+s*6,y+1.32,bz+z,3.6,.15,2.2,glow,{flat:true});}
+     box(42+s*9,y+11,-26,.3,9,10,0x74a2a2,false);
+   }
+   box(42,y+20,-26,21.4,.45,18.4,roof);box(42,y+1,-33,7,2,1.8,trim);
+   k.tor(bx+42,y+11,bz-26,6,.30,glow,{rx:Math.PI/2,seg:24});
+k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{seg:24});
    for(let i=0;i<5;i++)box(9+i*8,y+3,-44,2,6,2,stone);
    // A functional-scale aqueduct and waterfall into a lower rain garden.
    box(-12,y-.6,30,10,1.2,16,stone);box(-12,y+5.2,40,8,2,27,stone);for(const s of [-1,1])box(-12+s*4,y+7,40,.7,2,27,trim);box(-12,y+6.2,40,6,.18,26,0x399da8,false);
@@ -59,14 +151,47 @@ export function buildElyndraScene(){
   }else if(r.kind==='ruins'){
    for(let i=0;i<7;i++){const t=i*Math.PI/3.5;box(50+Math.cos(t)*13,y+3+rr()*3,30+Math.sin(t)*13,2,6+rr()*3,3,0x858d81);}
    k.tor(bx+50,y+.45,bz+30,8,.5,0x758781,{seg:18,rs:4});
+   // A modern reversible survey work shelter stands apart from the ruins.
+   // Equipment and seating never imply an origin or alter the ancient stones.
+   box(-2,y-.06,52,23,.18,16,stone,false);
+   box(-2,y+2.3,59,23,4.6,.7,roof);
+   for(const s of [-1,1]){for(const z of [45,59])box(-2+s*10,y+2.2,z,.8,4.4,.8,trim);box(-2+s*6,y+.6,54,5,1.2,3,wood);}
+   box(-2,y+4.6,52,24,.45,17,roof);
+   k.box(bx-2,y+1.2,bz+57,6,.2,.9,glow,{flat:true});
+
   }else if(r.kind==='archive'){
+   // Dry public reading shelter before the descending pressure galleries.
+   // This modern station keeps the inspection route clear and pairs visible
+   // instrument benches with a non-interpretive coastal register.
+   box(-24,y-.06,54,18,.18,16,stone,false);
+   box(-24,y+2.5,62,18,5,1,trim);
+   for(const s of [-1,1]){
+     box(-24+s*8.5,y+2.5,54,1,5,16,stone);
+     box(-24+s*6,y+2.5,46,6,5,1,stone);
+     box(-24+s*5,y+.6,57,4,1.2,3,trim);
+     k.box(bx-24+s*5,y+1.3,bz+57,3.6,.2,2.6,glow,{flat:true});
+   }
+   box(-24,y+5,54,20,.45,17,roof);
    // Underwater walkable dry pressure passage, not a swimming mechanic. Clear centreline; transparent water above.
    const glazing=new Kit();for(let z=11;z<=45;z+=3){const h=groundHeight(bx+30,bz+z);for(const s of [-1,1]){box(30+s*4,h+2.2,z,.35,4.4,.45,trim);glazing.box(bx+30+s*4,h+2.2,bz+z,.14,4.4,3.05,0x73c8c9);boxes.push({x0:bx+30+s*4-.15,x1:bx+30+s*4+.15,y0:h,y1:h+4.4,z0:bz+z-1.525,z1:bz+z+1.525});}box(30,h+4.4,z,8.4,.3,3.05,roof);}const mat=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false});ownMats.add(mat);local.add(glazing.build({mat,cast:false,receive:false}));
    for(const s of [-1,1])box(30+s*8,ry+3.0,38,.8,6,17,stone);box(30,ry+6,45,16,.6,1.2,roof);
   }
-  local.add(k.build({cast:false,receive:true}));group.add(local);regions.push({r,local});
+  local.add(k.build({cast:false,receive:true}));group.add(local);
+  // The whole settlement formerly disappeared at a 380 m horizontal radius,
+  // blanking the other islands on arrival. A single tiny batched skyline per
+  // region preserves native silhouettes without mounting full scene detail.
+  const outline=new Kit(),ob=(x,h,z,w,ht,d,c)=>outline.box(bx+x,y+h,bz+z,w,ht,d,c,{flat:true});
+  ob(-49,-.13,0,34,.34,34,trim);ob(-10,.04,0,46,.12,30,stone);
+  if(r.kind==='academy'){ob(0,4,-57,42,8,28,stone);ob(0,8.2,-57,44,.4,29,roof);outline.tor(bx,y+14,bz,17,.8,roof,{seg:20,rs:5});ob(142,-.5,0,108,1,12,stone);ob(219,-.6,0,48,1.2,40,stone);ob(216,8,0,24,.65,28,roof);}
+  else if(r.kind==='forest'){ob(48,2.8,46,23,5.6,15,roof);for(let j=0;j<12;j++){const q=j*2.39996,d=42+(j%3)*13;outline.cyl(bx+Math.cos(q)*d,y+4,bz+Math.sin(q)*d,2,4,8,0x367b51,{seg:5});}}
+  else if(r.kind==='salvage'){for(let j=0;j<6;j++)ob(5+j*9,1.5,35,6,3,7,j%2?wood:trim);ob(55,9,18,2,18,2,trim);ob(40,17,18,32,1.8,2,trim);ob(0,4,-53,40,8,31,roof);}
+  else if(r.kind==='monastery'){ob(42,10,-26,21,20,18,stone);outline.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:8});ob(-12,5.2,40,8,2,27,stone);}
+  else if(r.kind==='ruins'){ob(-2,2.3,52,24,4.6,17,roof);for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
+  else if(r.kind==='archive'){ob(30,2,24,8.4,.6,30,roof);ob(-24,2.5,54,20,5,17,roof);}
+  const far=outline.build({cast:false,receive:false});group.add(far);far.visible=false;regions.push({r,local,far});
+
  }
- function update(camera,time=0){for(const {r,local} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
+ function update(camera,time=0){for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
- return {group,boxes,regions,update,dispose};
+ return {group,boxes,regions,fallbacks,update,dispose};
 }

@@ -130,3 +130,6 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [Capital ships](CAPITAL_SHIPS.md) — Sentinel fixed-berth slice and remaining catalogue.
 - [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
 - [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.
+
+- [Planetary occupations, trade and local outcomes](PLANETARY_PARITY.md)
+- [Glassway and regional stories](FLAGSHIP_IMMERSION.md)

@@ -7,6 +7,7 @@ import {bridgeCollider} from './bridge-collision.js';
 import {districtGroundPath} from './surface-path.js';
 import {urbanRoad,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
 import {GLASSWAY,GLASSWAY_RAMP,glasswayRoad,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './glassway-neighborhood.js';
+import {GLASSWAY_ANCHOR,GLASSWAY_PARKING} from './glassway-layout.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
@@ -124,10 +125,10 @@ function emit(batch,pos,col){
         quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
       }
     }
-    if(batch.route.from==='anchorage'&&batch.route.to==='glass'&&a.center[0]===1920&&b.center[0]===1920&&Math.abs(a.center[2])<=100&&Math.abs(b.center[2])<=100){
+    if(batch.route.from==='anchorage'&&batch.route.to==='glass'&&a.center[0]===GLASSWAY.cx&&b.center[0]===GLASSWAY.cx&&Math.abs(a.center[2]-GLASSWAY.cz)<=100&&Math.abs(b.center[2]-GLASSWAY.cz)<=100){
       // Left/right of the descending grade share the same sampled strip.
-      for(const sign of [-1,1])for(const [lo,hi,color] of [[6,10,colors.pavement],[10,48,Math.abs((a.center[2]+b.center[2])/2)<9?colors.street:colors.plaza]]){
-        const t=(r,o)=>[1920+sign*Math.min(o,Math.abs(r.left[0]-1920)),r.center[1]+.025,r.center[2]];
+      for(const sign of [-1,1])for(const [lo,hi,color] of [[6,10,colors.pavement],[10,48,Math.abs((a.center[2]+b.center[2])/2-GLASSWAY.cz)<9?colors.street:colors.plaza]]){
+        const t=(r,o)=>[GLASSWAY.cx+sign*Math.min(o,Math.abs(r.left[0]-GLASSWAY.cx)),r.center[1]+.025,r.center[2]];
         const A=t(a,lo),B=t(b,lo),C=t(b,hi),D=t(a,hi);quad(...(sign===1?[D,C,B,A]:[A,B,C,D]),color);
       }
     }
@@ -210,8 +211,8 @@ export function surfaceDirections(me,q,skipGlassway=false){
   if((G.mode!=='drive'&&G.mode!=='foot')||me.indoors)return null;
   const originGlassway=!skipGlassway&&glasswayNear(me),targetGlassway=q.id?.startsWith('glassway:')||q.id==='shop:s_glassway_provisions'||glasswayNear(q);
   if(originGlassway||targetGlassway){
-    const radius=G.mode==='drive'?2.75:.45,center={...me,x:GLASSWAY.cx,y:48,z:GLASSWAY.cz,place:null};
-    const park=(q.pedestrian||q.id==='shop:s_glassway_provisions')&&G.mode==='drive',dest=park?glasswayPath({id:'glassway:parking',x:1896,z:0},radius):targetGlassway?glasswayPath(q,radius):null;
+    const radius=G.mode==='drive'?2.75:.45,center={...me,x:GLASSWAY.cx,y:GLASSWAY_ANCHOR[1],z:GLASSWAY.cz,place:null};
+    const park=(q.pedestrian||q.id==='shop:s_glassway_provisions')&&G.mode==='drive',dest=park?glasswayPath({id:'glassway:parking',x:GLASSWAY_PARKING[0],z:GLASSWAY_PARKING[2]},radius):targetGlassway?glasswayPath(q,radius):null;
     if(targetGlassway&&!dest)return null;
     if(originGlassway){
       const exit=glasswayExit(me,radius);if(!exit)return null;
@@ -220,11 +221,12 @@ export function surfaceDirections(me,q,skipGlassway=false){
       return next&&{steps:['Return to the Glassway boulevard.',...next.steps],legs:[{place:'glassway',pts:exit},...next.legs]};
     }
     // Trim the existing road directions at the actual Glassway crossroads.
-    const candidates=[surfaceDirections(me,{id:'anchorage',x:2375,y:30,z:695},true),surfaceDirections(me,{id:'glass',x:1785,y:60,z:-695},true)].filter(Boolean);
+    const endpoint=(id,[x,y,z])=>({id,x,y,z});
+    const candidates=[surfaceDirections(me,endpoint(d.from,d.points[0]),true),surfaceDirections(me,endpoint(d.to,d.points.at(-1)),true)].filter(Boolean);
     let best=null;
     for(const route of candidates){
       const legs=[];let got=false;
-      for(const leg of route.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[0]===1920&&p[0]===1920&&prev[1]*p[1]<=0){pts.push([1920,0]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
+      for(const leg of route.legs){const pts=[];for(let i=0;i<leg.pts.length;i++){const p=leg.pts[i],prev=leg.pts[i-1];if(prev&&prev[0]===GLASSWAY.cx&&p[0]===GLASSWAY.cx&&(prev[1]-GLASSWAY.cz)*(p[1]-GLASSWAY.cz)<=0){pts.push([GLASSWAY.cx,GLASSWAY.cz]);got=true;break;}pts.push(p);}if(pts.length)legs.push({...leg,pts});if(got)break;}
       if(got){const dist=legs.reduce((n,l)=>n+l.pts.slice(1).reduce((m,p,i)=>m+Math.hypot(p[0]-l.pts[i][0],p[1]-l.pts[i][1]),0),0);if(!best||dist<best.dist)best={dist,legs};}
     }
     return best&&{steps:['Follow the Anchorage–Glass Market boulevard to Glassway.',park?'Park by the west plaza and continue on foot.':'Follow the public crossing.'],legs:[...best.legs,{place:'glassway',pts:dest}]};

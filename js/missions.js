@@ -1,5 +1,6 @@
 import { localCampaignFor } from './universe.js';
 import { missionCueOption } from './mission-cues.js';
+import { localCrowdProfile } from './planetary-crowd.js';
 // Story, side jobs, shops, NPC talk and world events.
 import { G, V3, rng, pick, rand, clamp } from './core.js';
 import { ui } from './ui.js';
@@ -1075,13 +1076,14 @@ export const missions = {
         { t: 'Then you will be next', note: 'Fury', f: later(end(['I have children. I saw nothing. Please.', 'Good.'], -5)) },
         { t: 'Go on, then. Tell them', f: later() }]);
     }
-    const pool = [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
+    const local=localCrowdProfile(G.zone,person.place,G.flags);
+    const pool = local?.lines || [...facLife.talk(person.place), ...arc.talk(person.place), ...tamsin.talk(person.place), ...(G.freeHere ? LINES.freed : []), ...(LINES[stage() === 3 ? 'won' : G.heat > 0 ? 'heat' : stage() ? 'joined' : 'any'] || []), ...(LINES[person.species] || []), ...(LINES[person.place] || [])];
     const key = `${person.place}/${person.name}`, met = (G.flags.met ||= {});
     choose(who, sub, person.line || pick(pool), [
-      { t: 'What is the talk?', f: later(() => converse([[who, trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },
-      { t: 'Got any work?', off: !!job, f: later(() => (Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
+      { t: 'What is the talk?', f: later(() => converse([[who, local ? pick(local.lines) : trade.news(G.api.dockedAt()) || pick(RUMOURS), 'Interesting.']])) },
+      { t: 'Got any work?', off: !local && !!job, f: later(() => (local ? converse([[who,local.work,'Fair enough.']]) : Math.random() < 0.6 ? offerJob(who, sub, 'As it happens.', makeJob(pick(['courier', 'fare', 'thugs', 'courier', 'scrappers'])))
         : converse([[who, pick(pool) || 'Not today.', 'Fair enough.']]))) },
-      { t: 'Here, for your trouble (25 cr)', note: 'Calm', off: !!met[key] || G.credits < 25, f: later(() => { if (spend(25)) { met[key] = 1; sway(2); stands([['traders', .5]]); G.api.save(); converse([[who, 'For me? Nobody hands anything out up here. Thank you.', 'Mind how you go.']]); } }) },
+      { t: 'Here, for your trouble (25 cr)', note: 'Calm', off: !!met[key] || G.credits < 25, f: later(() => { if (spend(25)) { met[key] = 1; sway(2); stands([['traders', .5]]); G.api.save(); converse([[who, local?'For me? That is kind of you. Thank you.':'For me? Nobody hands anything out up here. Thank you.', 'Mind how you go.']]); } }) },
       ...Checks.street(who, key, converse, say).map(o => ({ ...o, f: later(o.f) })),
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
