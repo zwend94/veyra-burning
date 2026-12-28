@@ -42,7 +42,7 @@ const zenithView=(p,point)=>p.evaluate(async point=>{
   const {zenithPoint}=await import('/js/zenith.js'),{placePlayer}=await import('/js/player.js'),pos=zenithPoint(point);
   placePlayer(pos.x,pos.y,pos.z,0);
   for(let i=0;i<15;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
-  const assets=VB.caps.zenith.group.children.filter(c=>c.name==='assetNode_0').length;
+  const assets=VB.caps.zenith.group.children.filter(c=>c.name==='assetNode_0'||c.name==='Zenith retail batched displays').length;
   cam.position.set(pos.x+4,pos.y+3,pos.z+6);cam.lookAt(pos.x,pos.y+2,pos.z-8);cam.updateMatrixWorld();VB.draw();
   return {assets,draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
 },point);
