@@ -26,7 +26,7 @@ import { updateWildlife } from './wildlife.js';
 import { initLiberation, updateLiberation, postMarkers, postList, status as townStatus } from './liberation.js';
 import { buildSilt, updateSilt } from './silt.js';
 import { buildDeeps, updateDeeps } from './deeps.js';
-import { buildFootings, initFootLifts, updateFootings, footAir } from './footings.js';
+import { buildFootings, initFootLifts, updateFootings, footAir, suspendFootGolf } from './footings.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
@@ -78,8 +78,10 @@ import { CinePass } from './post.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
+import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { stowBlade } from './melee.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
@@ -293,7 +295,7 @@ function setZone(z) {
   const changed = G.zone !== z;
   if (changed) campaignFilm.cancel();
   if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); publicExhibition?.suspend(); }
+    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); }
     clearZone();
     zoneFor(G.zone)?.unload?.();
   }
@@ -360,12 +362,13 @@ const prologue = createPrologue({
     ui.radio('', ''); ui.banner(''); ui.prompt(null);
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
+    const cues=createPreludeCueGate(cut,()=>updatePreludeFilm(0));
     const close = ui.cinematic({ ...config, onCue(page) {
-      cut.cue(page); updatePreludeFilm(0);
+      cues.cue(page);
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience(['reveal', 'launch', 'approach', 'arrival'].includes(page.shot) ? 'space' : 'interior');
     } });
-    return () => { close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+    return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
@@ -422,6 +425,7 @@ const prologue = createPrologue({
   },
 });
 function resetPreludePilot() {
+  stowBlade(1); G.resetPowers?.(); P.focus = 0;
   hardFoot(); clearZone(); clearHeat(); resetAircraftForSpawn();
   G.target = null; G.waypoint = null;
   Object.assign(P, { alive: true, hp: P.maxHp, energy: 0, hot: false, cd: 0, weapon: 0, aim: 0, since: 9, dodge: 0, shootT: 0 });
@@ -653,6 +657,10 @@ function openMap() {
     const shut = m.rep && (rpgState().standing[m.rep[0]] || 0) < m.rep[1];
     ps.push({ id: 'shop:' + m.id, name: m.name, x: at.x, z: at.z, y: at.y, layer: m.spot ? lay({y:at.y}) : lay(pl), p: at, kind: 'shop', group: SPECS[m.spec], noTaxi: true, blurb: `${SPECS[m.spec]} in ${pl.name}. ${shut ? `Will not deal with you without ${m.rep[0]} standing.` : 'Open for trade.'}` });
   }
+  if(G.zone==='city' && place('footings')?.spots.braxtonGolf){
+    const p=place('footings').spots.braxtonGolf;
+    ps.push({id:'braxton-golf',name:"Braxton's Mini Golf",x:p.x,y:p.y,z:p.z,p,layer:lay({y:p.y}),kind:'place',noTaxi:true,blurb:'Nine holes on the Footings square. Talk to Braxton to play.'});
+  }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})),...metroMap(y=>lay({y})));
   for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = chartTravel(q, far, sp, prologue.active); }
@@ -833,6 +841,7 @@ function draw() { renderer.info.reset();
     if (shot) { renderer.render(scene,shot); return; }
   }
   if (preludeFilm) {
+    if(!preludeFilm.shot){renderer.clear();return;}
     updatePreludeFilm(0); // refresh projection on orientation/viewport change
     const exposure = renderer.toneMappingExposure;
     renderer.toneMappingExposure = 1.12;
@@ -894,8 +903,12 @@ function startCampaign(s, afterPrologue = false) {
   if (s && s.heat > 0 && G.zone === 'city' && !missions.fighting()) resumeHeat(s.heat);
   syncContracts(); if (!s) save(); lock(); releaseAll(); ui.fade(true, 0); ui.fade(false, 1.6);
   if (!s) {
-    setTimeout(() => ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'), 900);
-    setTimeout(() => { if (G.story === 0 && G.mode === 'foot') ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
+    // The opening address belongs to Halden, not to a late timer following a
+    // traveller or a new campaign. Preserve the normal opening on location.
+    const openingFlags=G.flags;
+    const stillAtHalden=()=>playing&&!prologue.active&&G.flags===openingFlags&&G.zone==='city'&&G.mode==='foot'&&placeAt(P.pos)?.id==='halden';
+    setTimeout(() => { if(stillAtHalden())ui.banner('Halden Terrace', afterPrologue ? 'Years later · You are now Carnivorous, pilot' : 'Carnivorous, pilot. The name came with the papers.'); }, 900);
+    setTimeout(() => { if(stillAtHalden()&&G.story===0)ui.radio(ADDRESS.who, ADDRESS.open); }, 5200);
   }
   document.getElementById('hud').hidden = false;
 }
@@ -921,5 +934,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, setScale: s => { scale = s; size(); } };
+window.VB = { remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });

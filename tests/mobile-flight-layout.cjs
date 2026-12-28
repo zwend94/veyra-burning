@@ -28,6 +28,37 @@ const { open } = require('./lib.cjs');
       assert.ok(!overlaps(lane,a),name+' outside marker lane');
       for(const [other,b] of Object.entries(c)) if(name<other) assert.ok(!overlaps(a,b),name+' overlaps '+other);
     }
+    // Sample the actual stylesheet with the same marker DOM as ui.js. Check
+    // readable short labels/distance and compact bounds without rewriting
+    // live mission state or the flight marker projection.
+    const sample=await p.evaluate(()=>{
+      const layer=document.querySelector('.flight-markers');
+      const mode=document.body.dataset.mode, wasTouch=document.body.classList.contains('touch');
+      const measure=(kind,off=false)=>{
+        const e=document.createElement('div');e.className='mk k-'+kind+(off?' off':'');
+        e.innerHTML='<i class="ic"></i><i class="ar"></i><span><b>Landing flats</b><small>259 m</small></span>';
+        e.style.left=layer.clientWidth/2+'px';e.style.top=layer.clientHeight/2+'px';layer.append(e);
+        const r=q=>q.getBoundingClientRect(), name=e.querySelector('b'),dist=e.querySelector('small'),label=e.querySelector('span'),icon=e.querySelector(off?'.ar':'.ic');
+        const z={iconWidth:icon.offsetWidth,labelWidth:label.offsetWidth,nameSize:parseFloat(getComputedStyle(name).fontSize),distSize:parseFloat(getComputedStyle(dist).fontSize),nameFull:name.scrollWidth<=name.clientWidth+1,distFull:dist.scrollWidth<=dist.clientWidth+1,inside:r(label).left>=r(layer).left-.5&&r(label).right<=r(layer).right+.5,dist:dist.textContent,color:getComputedStyle(icon).backgroundColor};
+        e.remove();return z;
+      };
+      try{
+        const story=measure('story'), job=measure('job'), arrow=measure('story',true), enemy=measure('enemy');
+        document.body.classList.remove('touch');const desktop=measure('story');
+        document.body.classList.toggle('touch',wasTouch);document.body.dataset.mode='foot';const foot=measure('story');
+        return {story,job,arrow,enemy,desktop,foot};
+      }finally{document.body.classList.toggle('touch',wasTouch);document.body.dataset.mode=mode;}
+    });
+    for(const q of [sample.story,sample.job]){
+      assert.equal(q.iconWidth,8);assert.equal(q.nameSize,12);assert.equal(q.distSize,11);
+      assert.ok(q.nameFull&&q.distFull&&q.inside,'short marker label and distance readable in lane');
+      assert.equal(q.dist,'259 m');assert.ok(q.labelWidth<=76&&q.labelWidth<sample.enemy.labelWidth);
+    }
+    assert.equal(sample.arrow.iconWidth,16);
+    for(const q of [sample.desktop,sample.foot,sample.enemy]){
+      assert.equal(q.iconWidth,12);assert.equal(q.nameSize,15);assert.equal(q.distSize,13);
+    }
+    assert.notEqual(sample.story.color,sample.enemy.color);
     if(expanded){
       assert.ok(c.roll&&c.flip,'secondary flight controls reachable');
       for(const k of ['roll','flip']) assert.ok(c[k].x>w/2,k+' on the right side');

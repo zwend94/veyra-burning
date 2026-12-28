@@ -156,17 +156,46 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.G.mode), 'fly');
     assert.equal(await p.evaluate(() => VB.G.veh === inboundCraft && !inboundCraft.parked && inboundCraft.pos.y > 500), true, 'same aircraft, fly mode, high approach after crossing');
     assert.equal((await local()).flags.prologue, 'landing');
+    assert.equal(await p.evaluate(async()=>{const {hushAvailable,bladeAvailable}=await import('/js/prologue-state.js');return hushAvailable(VB.G)||bladeAvailable(VB.G);}),false,'no borrowed kit before actual touchdown');
     assert.equal((await local()).last, 'halden', 'portable save anchor is still Halden');
     await p.waitForTimeout(800); await p.sim(.18); await shot('kharuun-descent');
     const landed = await runUntil('land', ['landing'], 75);
     assert.equal(landed.stage, 'walk', JSON.stringify(landed));
     assert.equal(await p.evaluate(async () => { const {height}=await import('/js/khland.js'); return VB.G.mode==='foot' && VB.G.veh===null && inboundCraft.parked && Math.abs(inboundCraft.pos.y-height(inboundCraft.pos.x,inboundCraft.pos.z)-inboundCraft.D.rest)<.1; }), true, 'landed by input before on-foot handoff');
+    await p.sim(.15);
+    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&!VB.G.flags.blade&&!VB.G.flags.hush;}),true,'landing grants memory kit without permanent flags');
+    const pressAction=async (action,key)=>{
+      if(touch) await p.locator('.tb[data-act="'+action+'"]').tap();
+      else await p.keyboard.press(key);
+      await p.sim(.15);
+    };
+    if(touch){
+      const more=p.getByRole('button',{name:'More touch controls'});
+      if(await more.getAttribute('aria-expanded')!=='true')await more.tap();
+      for(let i=0;i<3;i++)await pressAction('missile','Digit4');
+    } else await pressAction('missile','Digit4');
+    await p.sim(.2);
+    assert.equal(await p.evaluate(()=>VB.P.weapon===3&&VB.P.bladeK>.8&&VB.P.rig.userData.j.blade.visible),true,'actual ribbon selected, mounted and ignited');
+    await p.evaluate(()=>{B.mouse(2,true);B.sim(.3);});
+    assert.ok(await p.evaluate(()=>VB.P.block>.5),'actual held guard');
+    await p.evaluate(()=>{B.mouse(2,false);B.sim(.15);B.mouse(0,true);B.sim(.06);B.mouse(0,false);B.sim(.1);});
+    assert.ok(await p.evaluate(()=>VB.P.combo>0),'actual light-cut animation');
+    const focusBefore=await p.evaluate(()=>VB.P.focus);
+    await pressAction('push','KeyF');
+    assert.ok(await p.evaluate(n=>VB.P.pushCd>0&&VB.P.focus<n&&VB.P.sel===null,focusBefore),'actual Push uses temporary focus, no learned cast');
+    await pressAction('pull','KeyR');
+    assert.ok(await p.evaluate(()=>VB.P.pullCd>0),'actual Pull input routes to Hush even before target encounter');
+    await shot('memory-stillblade');
+    const borrowedSave=await local();
+    assert.equal(borrowedSave.flags.hush,undefined);assert.equal(borrowedSave.flags.blade,undefined);
+    assert.equal(borrowedSave.credits,250,'memory grants no campaign reward');
     await shot('kharuun-relay');
 
     await reload(); await click(btn('Continue'));
     await bot();
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
+    assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&VB.P.weapon===0;}),true,'Continue restores only borrowed kit, not prior weapon state');
     assert.equal((await runUntil('walk', ['walk'], 18)).stage, 'defend');
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
@@ -212,7 +241,8 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
     const save = await local();
     assert.equal(save.v, 2); assert.equal(save.story, 0); assert.equal(save.credits, 250);
-    assert.equal(save.flags.prologue, undefined); assert.equal(save.flags.hush, undefined);
+    assert.equal(save.flags.prologue, undefined); assert.equal(save.flags.hush, undefined); assert.equal(save.flags.blade,undefined);
+    assert.equal(await p.evaluate(async()=>{const {memoryKit,hushAvailable,bladeAvailable}=await import('/js/prologue-state.js');return !memoryKit(VB.G)&&!hushAvailable(VB.G)&&!bladeAvailable(VB.G)&&VB.P.weapon===0&&VB.P.focus===0&&VB.P.pushCd===0&&VB.P.pullCd===0;}),true,'borrowed kit fully revoked on campaign handoff');
     assert.equal(save.flags.kharuun, undefined, 'the historical visit does not advance Kharuun’s campaign');
     await p.waitForTimeout(1790); await shot('halden');
     await reload(); await click(btn('Continue'));
