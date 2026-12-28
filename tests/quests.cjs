@@ -120,8 +120,8 @@ require('./lib.cjs').run(async p => {
   const home = { escort: 'glass', rivalry: 'canopy' }[name];
   if (home) p.ok(await p.go(async id => { const pilot = await PILOT; await pilot.travel(VB.G.api.place(id).name); H.run(1); return VB.G.mode === 'foot' && VB.G.api.placeAt(VB.P.pos)?.id === id; }, home), `went back to ${home}`);
   const again = await p.go(async ({ giver, ask }) => {
-    if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false };
-    const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered };
+    if (VB.G.mode !== 'foot' || !(await H.use(H.npc(giver), new RegExp('Talk to.*' + giver, 'i')))) return { talked: false, mode:VB.G.mode, prompt:H.prompt(), player:VB.P.pos.toArray(), npc:H.npc(giver), open:VB.ui.isOpen(), flag:VB.G.flags.quests };
+    const labels=[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent); const offered = await H.click(new RegExp(ask, 'i')); await H.click(/Leave/); return { talked: true, offered, labels, flag:VB.G.flags.quests };
   }, Q);
   p.ok(again.talked && !again.offered, 'the giver does not offer it again');
   p.ok(await p.evaluate(() => VB.P.alive && !VB.G.journal?.stats.deaths), 'the player lived through it without a health refill');
