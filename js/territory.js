@@ -59,11 +59,17 @@ priceHooks.push(m => {
   return t === 'market' && isFree(m.place) ? .93 : 1;
 });
 
+// spots() keeps clear of prompts and people; keep clear of landing pads too, where a ship would stand on it all
+function yard(town, r, n) {
+  const pads = G.api.place(town)?.pads || [], all = spots(town, r, n + 30), clear = all.filter(q => !pads.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 17));
+  return (clear.length >= n ? clear : all).slice(0, n);
+}
+
 // ---------------------------------------------------------------- things to look at
 const models = {};
 function shape(id) {
   const k = new Kit(), D = 0x34343e, M = 0x565664, A = 0xffa53d;
-  if (id === 'relay') { k.box(0, .35, 0, 1, .7, 1, D).box(0, 2.4, 0, .14, 3.6, .14, M); for (const y of [1.4, 2.4, 3.4]) k.box(0, y, 0, .8, .07, .07, M); k.sph(0, 4.4, 0, .22, .22, .22, A, { glow: 3 }).box(0, .45, .52, .6, .22, .04, A, { glow: 1.8 }); }
+  if (id === 'relay') { k.box(0, .35, 0, 1, .7, 1, D).box(0, 2.4, 0, .14, 3.6, .14, M); for (const y of [1.4, 2.4, 3.4]) k.box(0, y, 0, .8, .07, .07, M); k.cyl(.5, 2.9, .1, .65, .14, .28, 0xb9b4c4, { rz: -1.2 }).sph(0, 4.4, 0, .22, .22, .22, A, { glow: 3 }).box(0, .45, .52, .6, .22, .04, A, { glow: 1.8 }); }
   else if (id === 'shelter') { for (const x of [-.95, .95]) k.box(x, 1.3, -.7, .22, 2.6, .22, M); k.box(0, 2.7, -.7, 2.2, .22, .3, D).box(0, 1.2, -.82, 1.65, 2.4, .08, 0x1d1d24).box(0, 2.45, -.55, .6, .14, .1, A, { glow: 2.2 }); }
   else if (id === 'market') { for (const x of [-1.2, 1.2]) k.box(x, 1.2, 0, .12, 2.4, .12, M); k.box(0, 2.45, 0, 2.8, .14, 1.4, 0xb04a2c).box(0, 2.55, 0, .9, .14, 1.42, 0xe8d9b0).box(0, .8, 0, 2.4, .14, .9, D); for (const [x, c] of [[-.8, 0x6fbf6a], [-.1, A], [.6, 0x7fe0d0]]) k.box(x, 1.05, 0, .45, .32, .5, c); }
   else if (id === 'watch') { k.box(0, 1.5, 0, .12, 3, .12, M).box(0, 3.15, 0, .36, .4, .36, A, { glow: 2.6 }).box(0, 3.42, 0, .5, .1, .5, D).box(.55, 1.5, 0, .85, .55, .06, D).box(.55, 1.5, .04, .65, .08, .02, A, { glow: 1.2 }); }
@@ -77,7 +83,7 @@ function prop(id, pos) {
 
 // ---------------------------------------------------------------- the module
 export function createTerritory(H) {
-  const { step, kill, landAt, converse, choose, toast, later, worth, gone, makeJob, startJob, uiOpen, running } = H;
+  const { step, kill, landAt, converse, choose, toast, later, worth, makeJob, startJob, uiOpen, running } = H;
   const defending = () => !!running()?.startsWith('turf_');
   const radio = (who, line) => G.api.radio(who, line);
 
@@ -116,7 +122,12 @@ export function createTerritory(H) {
     const relay = r() < .5, seed = Math.floor(r() * 1e6), s0 = turf(), arr = s0.arr[town], waves = wavesOf(s0, town);
     let at = null, carry = null;
     // chosen when first wanted, so the district's walk graph is there
-    const place = () => (at ||= (([a, b]) => ({ a, b }))(spots(town, rng(seed), 2)));
+    // the shelter is a short walk from the start: near enough to be followed, far enough to be worth guarding
+    const place = () => {
+      if (at) return at;
+      const [a, ...rest] = yard(town, rng(seed), 40), off = q => Math.abs(Math.hypot(q.x - a.x, q.z - a.z) - 24) + Math.abs(q.y - a.y) * 6;
+      return (at = { a, b: rest.sort((p, q) => off(p) - off(q))[0] || a });
+    };
     const goal = () => (relay ? place().a : place().b);   // where the officer is held afterwards
 
     const wave = i => {
@@ -157,7 +168,7 @@ export function createTerritory(H) {
         if (why) { k.failed = why; lose(town); return false; }
         if (relay) carry = w.hull;
         else if (!i) {
-          k.d.home = Math.hypot(w.b.p.x - place().b.x, w.b.p.z - place().b.z) < 6;
+          k.d.home = Math.hypot(w.b.p.x - place().b.x, w.b.p.z - place().b.z) < 7;
           if (k.d.home) w.escort = false;
         }
         return done && (relay || i === 1 || k.d.home);
@@ -169,7 +180,7 @@ export function createTerritory(H) {
         return `${left}.${k.d.taken > 0 ? ` ${i ? 'Door' : 'Resident'} in danger` : !i ? (k.d.home ? ' Resident is safe' : ' Resident following') : ''}`;
       };
       const marker = k.marker;
-      k.marker = () => (!relay && !i && k.d?.foes && gone(k.d.foes) ? { zone: 'city', pos: place().b, label: 'Shelter' } : marker());
+      k.marker = () => (!relay && !i && k.d?.foes ? { zone: 'city', pos: place().b, label: 'Shelter' } : marker());
       return k;
     };
 
@@ -177,7 +188,7 @@ export function createTerritory(H) {
       cp: true, marker: () => ({ zone: 'city', pos: goal(), label: 'Captured officer' }),
       start: (s, b) => {
         s.d.spawn = () => { const [e] = b.troops('officer', 'civil', [{ x: goal().x + 1, y: goal().y, z: goal().z }], { alert: false }); if (e) { e.name = 'Captured officer'; const gun = e.group.userData?.j?.gun; if (gun) gun.visible = false; } s.d.e = e; };
-        const ask = () => choose('Captured officer', 'Theirs, until you say otherwise', `${nameOf(town)} is still standing. She waits, badly.`, [
+        const ask = () => choose('Captured officer', 'Theirs, until you say otherwise', `${nameOf(town)} is still standing. The officer waits, badly.`, [
           ...Object.entries(OFFICERS).map(([way, o]) => ({ t: o.t, note: o.note, f: later(() => { if (s.done) return; judge(town, way); s.done = true; converse([['Captured officer', o.said, 'Move along.']]); }) })),
           { t: 'Not yet', f: later() }]);
         b.interact({ zone: 'city', pos: goal(), r: 3.4, label: 'Speak to the captured officer', footOnly: true, f: ask });
@@ -241,18 +252,18 @@ export function createTerritory(H) {
   function street(s) {
     const here = G.zone === 'city' && G.player?.alive !== false && !G.prologueActive && !defending() ? G.api.dockedAt?.() || shown?.town : null;
     const town = here && s.arr[here] && isFree(here) && G.api.near?.(here, 260) !== false ? here : null;
-    if (shown && (shown.town !== town || shown.flags !== G.flags || shown.folk.some(e => e.removed))) clear();
+    if (shown && (shown.town !== town || shown.id !== s.arr[town] || shown.flags !== G.flags || shown.folk.some(e => e.removed))) clear();
     if (town && !shown && !G.safe && !uiOpen()) {
-      const id = s.arr[town], [a] = spots(town, rng(9100 + HELD_TOWNS.indexOf(town)), 1);
+      const id = s.arr[town], [a] = yard(town, rng(9100 + HELD_TOWNS.indexOf(town)), 1);
       const n = { watch: 2, cell: 1, market: 0 }[id], faction = id === 'cell' ? 'kindling' : 'civil';
       const folk = n ? G.api.spawnTroops('rebel', faction, Array.from({ length: n }, (_, i) => ({ x: a.x + 1.3 + i * 1.1, y: a.y, z: a.z + .8 - i })), { alert: false }) || [] : [];
       for (const e of folk) { e.name = id === 'watch' ? 'Neighbourhood watch' : 'Kindling cell'; const gun = id === 'watch' && e.group.userData?.j?.gun; if (gun) gun.visible = false; }
-      shown = { town, flags: G.flags, folk, prop: prop(id, a) };
+      shown = { town, id, flags: G.flags, folk, prop: prop(id, a) };
     }
     const t = s.threat, on = t && !defending() && G.zone === 'city' && G.api.dockedAt?.() === t.town;
     if (call && (!on || call.town !== t.town || call.flags !== G.flags)) hush();
     if (on && !call) {
-      const [a] = spots(t.town, rng(9300), 1);
+      const [a] = yard(t.town, rng(9300), 1);
       call = { town: t.town, flags: G.flags, h: G.api.interact({ zone: 'city', pos: a, r: 3.4, label: `Stand with ${nameOf(t.town)}`, footOnly: true, f: () => begin(t.town) }) };
       toast(`The Dominion is massing on ${nameOf(t.town)}. Stand with them when ready`, 'bad');
     }
