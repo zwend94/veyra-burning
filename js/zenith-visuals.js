@@ -61,10 +61,8 @@ export function zenithArchitecture(k, districts){
     const s=ZENITH_DECK_STYLE[d.id],y=d.y;
     for(const z of [-64,-10]){
       b(0,y+.025,z,16,.03,.32,s.metal);g(0,y+.05,z,8,.025,.12,s.accent);
-      for(const x of [-1,1]){
-        b(x*42.55,y+5,z,.22,4.6,10,s.metal);
-        g(x*42.36,y+6.85,z,.08,.18,8,s.accent);
-      }
+      // Former identical wall bands replaced by occupied district room
+      // fronts in zenith-pavilions; keep the floor wayfinding inlay.
     }
     // Directly visible lift portal framing, without blocking the doors.
     for(const x of [-5,5]){b(x-2.2,y+2.1,-80.5,.25,4.1,.22,s.metal);

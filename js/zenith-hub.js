@@ -99,7 +99,7 @@ export function hubGeometry(box,glow,glass){
   }
 }
 export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-12,-50],[12,-50],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
-export const hubLamps=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.color]]);
+export const hubLamps=()=>HUB_DISTRICTS.flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.id==='meridian'?0x429dff:d.id==='crown'?0xffefd2:d.id==='grand'?0xe6e5ed:d.color]]);
 // Registry for production mechanics: live means an actual existing production
 // entry point; fixture is explicit-state practice only; external means location,
 // canon, quest or reward authority must remain where it is implemented.

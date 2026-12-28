@@ -24,6 +24,16 @@ export const ZENITH_PUBLIC_SHOPS=Object.freeze([
  {id:'s_zenith_copper_works',name:'Copperworks Fabrication',spec:'workshop',faction:'traders',stock:[['scrap',9],['circuit',6],['dock_resin',4]],buys:['material','component'],services:['craft'],recipes:['press_plate','patch_kits','medkits'],keeper:'Copperworks fabricator',point:'pavilion-market-steward'},
  {id:'s_zenith_jade_salon',name:'Jade Salon',spec:'boutique',faction:'traders',stock:[['look_orchid',1],['pilot_visor',1],['reed_charm',1]],buys:['collectible','apparel','trinket'],keeper:'Jade salon stylist',point:'pavilion-suite-gallery'}
 ]);
+// Five stationed guides reuse the five existing visitor slots. Advice is
+// local navigation only; no fictitious credits, mission or ability unlocks.
+export const ZENITH_HOSTS=Object.freeze([
+ {deck:'undercurrent',name:'Copper steward',point:[13,-24,4],text:'Freight comes down here before it ever reaches the shopfronts. Stock your pack at the copper market or use the fabricator for the parts you already own.'},
+ {deck:'meridian',name:'Floor entertainer',point:[13,-12,4],text:'Three tables, three different skills. A quiet game of Garden, a run on the Skyway, or a set of Twin Dials. The arcade keeps the same records wherever you play.'},
+ {deck:'exchange',name:'Passenger engineer',point:[13,0,4],text:'Your ship stays on its real landing pad. Try the fitting bench or see what transport your credits can buy; the front and rear lifts go back to the hangar.'},
+ {deck:'crown',name:'Jade salon host',point:[13,12,4],text:'Take a seat above the arrival hall, browse the atelier or visit the private berth. We have room to catch your breath without leaving the station.'},
+ {deck:'grand',name:'Concourse curator',point:[13,60,4],text:'This level looks out across the orbital lanes. Plot the next expedition, check public contracts, or examine the collections. You choose where you fly.'}
+]);
+export function zenithHostDestinations(deck){return ZENITH_PAVILIONS.filter(p=>p.deck===deck).map(p=>({label:p.label,point:PAVILION_POINTS['pavilion-'+p.id]}));}
 const palettes={
  undercurrent:[0x754c29,0xdbad63,0xffd499],
  meridian:[0x382b63,0xc058cf,0x429dff],
@@ -31,9 +41,41 @@ const palettes={
  crown:[0x496f58,0xe3debd,0xb5ead0],
  grand:[0x2b4272,0xdde3ed,0xd54a58]
 };
+// Five genuine open-entry rooms, with the attraction inside rather than on
+// an exterior bridge. Their side walls separate public circulation, the
+// rear wall encloses the staff side, and the open front is never blocked.
+export const ZENITH_ROOMS=Object.freeze([
+  {pavilion:'market-pack',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'awning'},
+  {pavilion:'arcade-table',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'stage'},
+  {pavilion:'drive-bench',left:11.5,right:20.5,back:-31.4,front:-22.8,roof:'duct'},
+  {pavilion:'crown-garden',left:-20.2,right:-9.1,back:-38.2,front:-29.8,roof:'garden'},
+  {pavilion:'grand-atlas',left:11.4,right:20.2,back:-57.3,front:-48.8,roof:'ceremonial'}
+]);
+function publicRooms(k,box,glow){
+  for(const room of ZENITH_ROOMS){
+    const p=ZENITH_PAVILIONS.find(a=>a.id===room.pavilion),y=floors[p.deck],[base,trim,light]=palettes[p.deck];
+    const {left,right,back,front}=room,x=(left+right)/2,z=(back+front)/2,w=right-left,d=front-back;
+    // Real half-height side walls + full rear, room-sized open doorway.
+    for(const sx of [left,right])box(sx,y+1.35,z,.28,2.7,d,base);
+    box(x,y+1.8,back,w,3.6,.32,base);
+    box(x,y+3.95,front,w,.45,.45,trim);
+    glow(x,y+3.7,front+.25,w-.6,.10,.05,light);
+    if(room.roof==='awning')k.wedge(x,y+4.4,z,w+.35,1.0,d,.95,.45,trim,{flat:true});
+    else if(room.roof==='stage')k.taper(x,y+4.4,z,w+.2,.95,d,.68,.85,trim,{flat:true});
+    else if(room.roof==='duct')k.wedge(x,y+4.2,z,w+.35,.55,d,.7,.5,trim,{flat:true});
+    else if(room.roof==='garden')k.taper(x,y+4.4,z,w+.3,1,d,.70,.70,trim,{flat:true});
+    else k.taper(x,y+4.4,z,w+.3,.95,d,.82,.55,trim,{flat:true});
+  }
+}
 // Each island's floor is public: its physical countertop/back wall is
 // collidable, its roof overhead. Never occupy the actual interaction point.
+// The ten former empty flank parcels occupy ~41.8% of the two 12 × 78m
+// frontage bands without reducing the actual continuous floor or central
+// emergency/retail path. Each island has open seating circulation, not a
+// decorative solid block.
+export const ARRIVAL_ISLANDS=Object.freeze([-1,1].flatMap(side=>[-54,-40,-26,-12,1].map(z=>({x:side*24,z,side,width:11.5,depth:6.8}))));
 export function pavilionGeometry(k,box,glow){
+  publicRooms(k,box,glow);
   for(const p of ZENITH_PAVILIONS){
     const {x,z,deck}=p,y=floors[deck],[base,trim,light]=palettes[deck],o={flat:true};
     box(x,y+.65,z-2.25,5.2,1.3,1.8,base);
@@ -68,10 +110,12 @@ export function pavilionGeometry(k,box,glow){
   }
   // Additional Exchange islands partition the arrival hall into public
   // cross-aisles with furnished seating. Keep all original merchant z rows.
-  for(const side of [-1,1])for(const z of [-54,-40,-26,-12,1]){
-    const x=side*22;
-    box(x,.48,z,8,.96,3.6,0x61727b);
-    k.box(x,.99,z,8.2,.16,3.8,0xc7d5d8,{flat:true});
+  for(const {side,x,z,width} of ARRIVAL_ISLANDS){
+    // Furnished occupied lounge: continuous backed bench and low central
+    // table, with an open approach from either cross-aisle.
+    box(x,.47,z-2.25,width,.94,1.8,0x61727b);
+    box(x,1.15,z-3.02,width,.77,.32,0xc7d5d8);
+    box(x,.49,z+1.65,3.6,.98,1.5,0x8fa5aa);
     // Layered roof creates occupied rooms while keeping cross-aisles public.
     const roofX=side*19;box(roofX,4.55,z,17.5,.2,9.4,0x8fa5aa);
     k.wedge(roofX,5.05,z,18,1,9.8,.82,.52,0xc4d2d8,{flat:true});

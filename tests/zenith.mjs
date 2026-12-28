@@ -114,7 +114,7 @@ for(const d of HUB_DISTRICTS){
   assert.equal(hubExpressDestination(d.id,d.id,state),null);
   assert.equal(hubExpressDestination(d.id,'not-a-deck',state),null);
 }
-const {ZENITH_PAVILIONS,PAVILION_POINTS,ZENITH_PUBLIC_SHOPS}=await import('../js/zenith-pavilions.js');
+const {ZENITH_PAVILIONS,PAVILION_POINTS,ZENITH_PUBLIC_SHOPS,ZENITH_ROOMS,ZENITH_HOSTS,ARRIVAL_ISLANDS,zenithHostDestinations}=await import('../js/zenith-pavilions.js');
 const {boundedGroundPath}=await import('../js/surface-path.js');
 let publicWalks=0;
 for(const d of HUB_DISTRICTS){
@@ -140,6 +140,16 @@ for(const shop of ZENITH_PUBLIC_SHOPS){
  assert.equal(groundAt(q.x,q.y+.5,q.z,.1),q.y);
  assert.equal(solid(q.x,q.y+1,q.z,.35,.8).length,0,'keeper has clear standing point '+shop.id);
  assert.equal(solid(p.x,p.y+1,p.z,.35,.8).length,0,'shop clear '+shop.id);
+}
+const occupied=ARRIVAL_ISLANDS.reduce((n,a)=>n+a.width*a.depth,0)/(2*12*78);
+assert.ok(occupied>=.35&&occupied<=.45,'programmed flank frontage remains in owner target band');
+for(const a of ARRIVAL_ISLANDS){route([[a.x,a.z]],0);const q=V3(ZENITH_POS[0]+a.x,ZENITH_POS[1]+.5,ZENITH_POS[2]+a.z-2.25);assert.ok(solid(q.x,q.y,q.z,.35,.4).length,'physical lounge bench');}
+for(const host of ZENITH_HOSTS){const [x,y,z]=host.point;route([[x,z]],y);assert.equal(zenithHostDestinations(host.deck).length,3);}
+for(const room of ZENITH_ROOMS){
+ const a=ZENITH_PAVILIONS.find(p=>p.id===room.pavilion),[x,y,z]=PAVILION_POINTS['pavilion-'+a.id],walkIn=[[x,room.front+1],[x,z]];
+ route(walkIn,y);walk(walkIn,y);walk([...walkIn].reverse(),y);
+ const q=V3(ZENITH_POS[0]+room.left,ZENITH_POS[1]+y+1,ZENITH_POS[2]+(room.front+room.back)/2);
+ assert.ok(solid(q.x,q.y,q.z,.35,.8).length,'public room side wall collision');
 }
 console.log(JSON.stringify({frontLiftDestinations:25,publicAttractions:ZENITH_PAVILIONS.length,publicWalks}));
 route([[0,30],[0,45],[0,54]],0);walk([[0,30],[0,45],[0,54]],0);

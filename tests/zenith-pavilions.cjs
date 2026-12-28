@@ -1,0 +1,52 @@
+// One actual-input circuit through front express lifts, inhabited rooms and
+// shared activities; initial station placement is the only pose fixture.
+// Phone mode uses actual touch on action/sheet controls (pilot keyboard
+// locomotion); native touch steering is independently in zenith-express.
+const phone=process.argv.includes('phone'),path=require('path'),{run}=require('./lib.cjs');
+run(async p=>{
+  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  await p.evaluate(async()=>{
+    VB.G.story=99;VB.missions.start();VB.G.flags.orbit=1;VB.G.credits=10000;VB.spawnAt('zenith','space');
+    const {placePlayer}=await import('/js/player.js'),{zenithPoint}=await import('/js/zenith.js'),at=zenithPoint('marketGate');placePlayer(at.x,at.y,at.z,0);B.sim(.3);
+  });
+  const walk=async(point,re='')=>p.evaluate(async([point,re])=>{
+    const {zenithPoint}=await import('/js/zenith.js'),{boundedGroundPath}=await import('/js/surface-path.js'),{groundAt,solid}=await import('/js/world.js');
+    const at=zenithPoint(point),c=VB.caps.zenith.pos,start=VB.P.pos.clone().sub(c),end=at.clone().sub(c),y=at.y;
+    const clear=(x,z)=>Math.abs(x)<43&&z>-85&&z<16&&groundAt(c.x+x,y+.5,c.z+z,.1)===y&&!solid(c.x+x,y+1,c.z+z,.45,.8).length;
+    const route=boundedGroundPath([start.x,start.z],[end.x,end.z],{clear,center:[0,-36],step:2,extent:90});if(!route)return false;
+    const q=await PILOT;
+    for(const [i,[x,z]] of route.entries()){
+      const target=at.clone().set(c.x+x,y,c.z+z),last=i===route.length-1;
+      const ok=await q.walk(()=>target,()=>Math.hypot(VB.P.pos.x-target.x,VB.P.pos.z-target.z)<(last&&re?2.8:.85)&&(!last||!re||new RegExp(re,'i').test(B.prompt())),150);
+      B.key('KeyW',false);B.key('ShiftLeft',false);if(!ok)return false;
+    }return VB.G.mode==='foot'&&VB.G.api.placeAt(VB.P.pos)?.id==='zenith';
+  },[point,re]);
+  const press=async sel=>{await(phone?p.tap(sel):p.click(sel));await p.waitForTimeout(250);};
+  const act=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(280);};
+  const lift=async(from,to,name)=>{
+    p.ok(await walk('hub-'+from+'-front','entrance express lift'),'walked to front bank '+from);await act();
+    const d=p.getByRole('dialog',{name:'Zenith Express Lift'});await d.waitFor({timeout:5000});
+    const next=d.getByRole('button',{name:'Next',exact:true});if(await next.isVisible())await(phone?next.tap():next.click());
+    const b=d.getByText(name,{exact:true});await b.waitFor({timeout:5000});await(phone?b.tap():b.click());await p.sim(.35);
+    p.ok(await p.evaluate(async id=>{const {zenithPoint}=await import('/js/zenith.js'),v=zenithPoint('hub-'+id+'-front');return Math.abs(VB.P.pos.y-v.y-1.1)<.5;},to),'arrived '+to);
+  };
+  async function attraction(point,prompt,title,tab){
+    p.ok(await walk(point,prompt),'walked through room to '+point);await act();
+    await p.getByRole('dialog',{name:title,exact:true}).waitFor({timeout:5000});p.ok(true,'opened '+title);
+    if(tab)p.ok(await p.locator('[data-k="tab-'+tab+'"][aria-pressed="true"]').count()===1,'right initial activity tab '+tab);
+    await p.shot('zenith-pavilions-'+(phone?'phone-':'desktop-')+point);
+  }
+  await lift('exchange','undercurrent','The Undercurrent');
+  await attraction('pavilion-market-pack','Browse Undercurrent Provisions','Undercurrent Provisions');
+  const oldCredits=await p.evaluate(()=>VB.G.credits);await press('[data-k="row-steam_bun"]');await press('[data-k="do-buy"]');
+  p.ok(await p.evaluate(cr=>VB.G.credits<cr,oldCredits),'new market uses real credits');
+  await press('[data-k="close"]');
+  await lift('undercurrent','meridian','The Meridian');
+  await attraction('pavilion-arcade-table','Skyway slalom arcade','Zenith entertainment lounge','racing');await press('[data-k="close"]');
+  await lift('meridian','crown','The Crown');
+  await attraction('pavilion-suite-gallery','Browse Jade Salon','Jade Salon');await press('[data-k="close"]');
+  await lift('crown','grand','The Grand Concourse');
+  await attraction('pavilion-grand-reflex','Holographic reflex arena','Zenith entertainment lounge','targets');await press('[data-k="close"]');
+  await lift('grand','exchange','The Exchange');
+  await attraction('pavilion-flight-bench','Flight trainer','Zenith entertainment lounge','flight');await press('[data-k="close"]');
+},{w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1;});
