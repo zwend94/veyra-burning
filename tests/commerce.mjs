@@ -8,6 +8,13 @@ const E = await import('../js/economy.js');
 const { MODS } = await import('../js/fleet.js');
 const K = await import('../js/merchants.js');
 const C = await import('../js/commerce.js');
+// Register actual world consumers, not merely the Veyra static merchant file.
+// The catalogue now includes native regional offers; this preserves the
+// existing all-tagged-items-acquirable assertion over all five worlds.
+const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'' :any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{document:any(),matchMedia:()=>({matches:false}),addEventListener:noop});
+await import('../js/veyra.js');await import('../js/kharuun.js');await import('../js/elyndra.js');await import('../js/chandra.js');await import('../js/habes.js');
+
 
 let bad = 0;
 const check = (name, cond, more = '') => { if (!cond) bad++; console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond || !more ? '' : ' ' + more}`); };
@@ -29,7 +36,12 @@ const fill = () => { while (R.packRoom() > 0) R.give('work_coat'); };
 
 // ---------------------------------------------------------------- the registry
 reset();
-const all = K.merchants();
+const allWorlds=K.merchants();
+// These original content invariants describe the original Veyra static registry.
+// Keep all of them unchanged for Veyra; actual offworld registration has its own invariants below and in rpg-acquisition.
+const all=allWorlds.filter(m=>m.world==='veyra');
+check('all five actual world registries are present', new Set(allWorlds.map(m=>m.world)).size===5);
+check('all native merchant IDs and stock rows are valid',new Set(allWorlds.map(m=>m.id)).size===allWorlds.length&&allWorlds.every(m=>m.place&&m.name&&m.stock.every(([id,n])=>R.def(id)&&n>0)));
 check('at least 30 merchants', all.length >= 30, `${all.length}`);
 const places = {}; for (const m of all) (places[m.place] ||= []).push(m.id);
 console.log(`     ${all.length} merchants: ` + Object.entries(places).map(([p, l]) => `${p} ${l.length}`).join(', '));

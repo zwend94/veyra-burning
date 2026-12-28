@@ -27,7 +27,7 @@ require('./lib.cjs').run(async p=>{
  await key('tab-buy');await key('row-veyra_local_0');const cr=await p.evaluate(()=>VB.G.credits);await key('do-buy');const sid=await p.evaluate(()=>R.rpgState().inventory.find(i=>i.id==='veyra_local_0')?.uid);
  p.ok(Number.isInteger(sid)&&await p.evaluate(c=>VB.G.credits<c,cr),'actual native vendor sells a new survey instrument');await key('close');
  p.ok(await p.evaluate(()=>!document.querySelector('.gear-preview')&&!VB.G.frozen),'preview disposed and ordinary controls restored');
- async function openGear(){if(touch){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press('button:has-text("Character and pack")');}else{await p.keyboard.press('KeyI');await p.sim(.2);}await key('tab-gear');}
+ async function openGear(){if(touch){await p.tap('[data-act="menu"]');await p.sim(.2);await p.waitForTimeout(220);await press('button:has-text("Character and pack")');}else{await p.keyboard.press('KeyI');await p.sim(.2);}await p.waitForSelector('.char');await p.waitForTimeout(260);await key('tab-gear');await p.waitForSelector('[data-k="slot-utility"]');}
  await openGear();await key('slot-utility');await key('item-'+sid);await key('clear-slot');await key('survey-cargo');
  p.ok((await p.locator('.char .body').innerText()).match(/Lost cargo|Marking on a rooftop|No ordinary salvage signals/),'survey tool shows actual discovery feedback, not placeholder text');
  await p.shot('rpg-'+tag+'-scanner');await key('close');

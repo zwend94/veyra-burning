@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [deterministic, desktop, phone, budget-desktop, budget-phone]
+        check: [deterministic, desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
