@@ -39,6 +39,9 @@ export function buildRegions(H,height){
   const piers=[226,262,298],cuts=[B.z0,...piers.flatMap(p=>[p-2.25,p+2.25]),B.z1],walls=[[B.x0,B.x1,B.z0-1,B.z0],[B.x0,B.x1,B.z1,B.z1+1],[B.x1,B.x1+1,B.z0,B.z1]];
   for(let i=0;i<cuts.length;i+=2)walls.push([B.x0-1,B.x0,cuts[i],cuts[i+1]]);
   for(const [a,b,c,d] of walls){K.box((a+b)/2,(f+.9)/2,(c+d)/2,b-a,.9-f,d-c,HC.stone,o);solid(a,b,f,.9,c,d);}
+  // Quay apron over the cut in the ground, and the basin's own floor and walls.
+  for(const [a,b,c,d] of [[B.x0-30,B.x0-1,B.z0-30,B.z1+30],[B.x1+1,B.x1+30,B.z0-30,B.z1+30],[B.x0-1,B.x1+1,B.z0-30,B.z0-1],[B.x0-1,B.x1+1,B.z1+1,B.z1+30]])K.box((a+b)/2,.01,(c+d)/2,b-a,.04,d-c,0xcfc6ab,o);
+  K.box((B.x0+B.x1)/2,f-.05,(B.z0+B.z1)/2,B.x1-B.x0,.1,B.z1-B.z0,0x3b4f4a,o);
   for(let t=B.z0+6;t<B.z1;t+=6)lamp(B.x0-2.5,0,t,3.6);
   for(const pz of piers){box(B.x0+21.5,(f+.2)/2,pz,45,.2-f,4.5,HC.shade);for(let k=0;k<4;k++)K.cyl(B.x0+5+k*11,(f+.2)/2,pz+2.6,.3,.3,.2-f,HC.brass,{seg:6,flat:true});
     craft(H,B.x0+18,w-.3,pz+6.6,16,Math.PI/2,HC.hull,true);craft(H,B.x0+36,w-.3,pz-6.2,12,-Math.PI/2,pz%4?HC.hull:0xd9c08f,true);}
@@ -55,9 +58,9 @@ export function buildRegions(H,height){
  // Silverfall Retreat: the cliff and high falls, the observatory on its
  // knoll, two hidden estates and pines on the climb.
  {const {x,z}=at('silverfall');
-  H.cliff(x-95,x+110,z-68,0,92,30);H.cliff(x-70,x+90,z-112,40,120,34);
+  H.cliff(x-130,x+140,z-66,0,58,30);H.cliff(x-100,x+115,z-104,24,74,34);
   for(const [rx,rz,w,h,d] of [[x-88,z-46,22,14,18],[x+98,z-44,26,18,20],[x-40,z-52,14,9,12]])rock(rx,g(rx,rz)+h*.3,rz,w,h,d,R()>.5?HC.rock:HC.rockDark);
-  K.box(x,48,z-49.6,9,78,.3,HC.glass,{glow:1.2});K.box(x-2.5,46,z-49.3,2.2,74,.2,0xe9f6f2,{glow:1.45});K.box(x+2.8,47,z-49.4,1.4,76,.2,0xd4efe8,{glow:1.35});K.box(x,9,z-50,11,.6,10,0xdcefe9,{glow:1.1});
+  K.box(x,36,z-49.6,9,54,.3,HC.glass,{glow:1.2});K.box(x-2.5,35,z-49.3,2.2,50,.2,0xe9f6f2,{glow:1.45});K.box(x+2.8,35.5,z-49.4,1.4,52,.2,0xd4efe8,{glow:1.35});K.box(x,9,z-50,11,.6,10,0xdcefe9,{glow:1.1});
   for(let i=0;i<7;i++)K.sph(x-6+i*2,g(x,z-48)+1.3,z-48+R()*2,3,2,3,0xdcefe9,{glow:1.12});
   {const ox=x+75,oz=z-30,y=0;block(ox,y,oz,22,1.6,22,HC.shade);block(ox,y+1.6,oz,16,7,16,HC.ivory);dome(ox,y+8.6,oz,7.5,HC.brass,false);
    K.box(ox+3,y+16.2,oz,.9,2.6,7,HC.jadeDeep,o);K.cyl(ox,y+11,oz-2,.9,1.1,8,HC.brass,{rx:-.7,seg:10,flat:true});

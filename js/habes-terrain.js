@@ -24,7 +24,11 @@ export function buildHabesGround(extra=[]){
  put(0,0,0);
  for(let j=0;j<n;j++)for(let k=0;k<segs;k++){const a=k/segs*Math.PI*2,r=rings[j]||.01;put(1+j*segs+k,Math.cos(a)*r,Math.sin(a)*r);}
  for(let k=0;k<segs;k++)idx.push(0,1+(k+1)%segs,1+k);
- for(let j=0;j<n-1;j++)for(let k=0;k<segs;k++){const a=1+j*segs+k,b=1+j*segs+(k+1)%segs,d=a+segs,e=b+segs;idx.push(a,b,d,b,e,d);}
+ // The harbour is cut out of the ground mesh and paved around (habes-regions
+ // lays the quay apron), so no coarse triangle slopes across its walls.
+ const inB=i=>{const x=pos[i*3],z=pos[i*3+2];return x>BASIN.x0-1&&x<BASIN.x1+1&&z>BASIN.z0-1&&z<BASIN.z1+1;};
+ const tri=(a,b,d)=>{if(!(inB(a)||inB(b)||inB(d)))idx.push(a,b,d);};
+ for(let j=0;j<n-1;j++)for(let k=0;k<segs;k++){const a=1+j*segs+k,b=1+j*segs+(k+1)%segs,d=a+segs,e=b+segs;tri(a,b,d);tri(b,e,d);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
  geo.setIndex(idx);geo.computeVertexNormals();
  const mat=habesTerrain(),ground=new THREE.Mesh(geo,mat);ground.receiveShadow=true;

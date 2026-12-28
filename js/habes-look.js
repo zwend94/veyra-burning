@@ -65,9 +65,9 @@ export function habesWater(o={}){
  m.onBeforeCompile=s=>{worldVarying(s);s.uniforms.hbT=time;
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hbT;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-{vec2 p=hbW.xz*${o.shallow?'.6':'.035'};float t=hbT*${o.shallow?'.6':'.25'};float e=.15;
+{vec2 p=hbW.xz*${o.shallow?'.22':'.035'};float t=hbT*${o.shallow?'.35':'.25'};float e=.15;
 float h0=hbN(p+vec2(t,t*.7))+.5*hbN(p*2.3-vec2(t*1.3,0.));float hx=hbN(p+vec2(e,0)+vec2(t,t*.7))+.5*hbN((p+vec2(e,0))*2.3-vec2(t*1.3,0.));float hz=hbN(p+vec2(0,e)+vec2(t,t*.7))+.5*hbN((p+vec2(0,e))*2.3-vec2(t*1.3,0.));
-vec3 wn=normalize(vec3((h0-hx)*${o.shallow?'1.4':'2.2'},1.,(h0-hz)*${o.shallow?'1.4':'2.2'}));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
+vec3 wn=normalize(vec3((h0-hx)*${o.shallow?'.9':'2.2'},1.,(h0-hz)*${o.shallow?'.9':'2.2'}));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 v=normalize(cameraPosition-hbW);float fr=pow(1.-clamp(v.y,0.,1.),4.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.6,.66),fr*.55);}`);
  };
