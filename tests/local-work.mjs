@@ -1,0 +1,73 @@
+// Five kinds of repeatable work and what each leaves behind. node tests/local-work.mjs
+import assert from 'node:assert/strict';
+import { imp } from './node-dom.mjs';
+const { G } = await imp('core.js'), R = await imp('rpg.js'), Rel = await imp('relations.js'), C = await imp('commerce.js'), M = await imp('merchants.js');
+for (const f of ['concord-rows', 'drain-road', 'kharuun', 'elyndra', 'chandra', 'habes']) await imp(`${f}.js`);
+const W = await imp('local-work.js'), B = await imp('bonds.js'); B.keepBack();
+const fresh = () => { G.flags = { econ: { clock: 9000 }, rel: {} }; G.credits = 1000; G.zone = 'city'; G.rpg = null; R.rpgState().bag.length = 0; };
+G.api = { repair() {}, lowerHeat: () => true };
+const D = 20800, hook = id => C.priceHooks[0](M.merchant(id));
+
+// ---- every counter and contact named is real
+for (const k in W.TOWNS) { for (const id of W.TOWNS[k][1]) assert.ok(M.merchant(id), id); assert.ok(Rel.PEOPLE.includes(W.TOWNS[k][2]), W.TOWNS[k][2]); }
+for (const h in W.HOUSES) assert.ok(M.merchant(W.HOUSES[h][1]));
+for (const id of ['tamsin', 'hadda', 'elyndra-sere', 'elyndra-tessa', 'chandra-mara', 'chandra-essa', 'habes-dara', 'habes-mirren']) assert.ok(Rel.PEOPLE.includes(id), id);
+
+// ---- Veyra: the round
+fresh(); let r = W.newRound('rows-tally'); assert.ok(!W.drop(r, 'rows-paper', D).ok, 'doors go in order');
+const run = secs => { const q = W.newRound(); W.tickRound(q, secs); let o; for (const s of W.STOPS) o = W.drop(q, s, D); assert.ok(!W.drop(q, 'rows-tally', D).ok); return o; };
+assert.equal(W.newRound('rows-paper').left[0], 'rows-paper');
+let o = run(70); assert.equal(o.tier, 'Gold'); assert.equal(o.paid, 160); assert.ok(o.best && o.full); assert.equal(W.goodwill('rows-lamp'), 2);
+o = run(100); assert.equal(o.tier, 'Silver'); assert.ok(!o.best); o = run(900); assert.equal(o.tier, 'Late'); assert.equal(o.paid, 40);
+o = run(70); assert.ok(!o.full); assert.equal(o.paid, 64, 'a fourth round that day pays less'); assert.equal(W.goodwill('rows-lamp'), 5, 'and earns no more goodwill');
+assert.equal(hook('s_rows_lamp'), .98); G.flags.work.round.will['rows-lamp'] = 99; assert.equal(W.goodwill('rows-lamp'), W.GOODWILL); assert.equal(hook('s_rows_lamp'), .95);
+
+// ---- Kharuun: water goes missing on the way and in the tank
+fresh(); assert.equal(W.load(), 0); assert.ok(!W.pour('glass', 10).ok); assert.ok(W.fill().ok); assert.ok(!W.fill().ok, 'full is full'); assert.equal(W.load(), 100);
+G.flags.econ.clock += 80; assert.equal(W.load(), 90, 'it evaporates'); o = W.pour('redscar', 40); assert.equal(o.litres, 40); assert.equal(o.paid, 11 * 3 + 29); assert.equal(W.load(), 50); assert.equal(Math.round(W.tank('redscar')), 74);
+assert.equal(W.pour('redscar', 1e9).litres, 26, 'no more than the tank holds'); assert.equal(hook('redscar_supply'), .94);
+G.flags.econ.clock += 75 * 85; assert.ok(W.tank('redscar') < 20, 'and runs down again'); assert.equal(hook('redscar_supply'), 1.08); assert.equal(W.load(), 0);
+W.fill(); const was = Rel.value('redscar_witness'); W.pour('redscar', 30); assert.ok(Rel.value('redscar_witness') > was, 'water for a dry town is remembered');
+let made = 0; for (let i = 0; i < 40; i++) { W.fill(); G.flags.econ.clock += 60; for (const k in W.TOWNS) { const q = W.pour(k, 25); if (q.ok) made += q.paid; } } assert.ok(made < 1500, `forty loads in as many minutes is not a mint (${made})`);
+for (const n of [NaN, -5, Infinity, 'x']) { W.fill(); const c = G.credits; const q = W.pour('glass', n); assert.ok(!q.ok || q.litres > 0); assert.ok(Number.isFinite(G.credits) && G.credits >= c); }
+
+// ---- Elyndra: every sign has one answer; days, not clicks, grow a bed
+fresh(); const signs = new Set();
+for (let d = D; d < D + 60; d++) for (const i in W.BEDS) { signs.add(W.reading(+i, d)[1]); if (W.bed(+i).grow >= W.RIPE) assert.ok(W.harvest(+i).ok); const q = W.tend(+i, W.reading(+i, d)[1], d); assert.ok(q.ok && q.good); assert.ok(!W.tend(+i, 'leave', d).ok, 'once a day'); R.rpgState().bag.length = 0; }
+assert.equal(signs.size, W.SIGNS.length, 'every reading turns up'); assert.ok(!W.tend(0, 'leave', D).ok, 'a clock set back tends nothing twice');
+assert.equal(new Set(W.SIGNS.map(s => s[1])).size, 5); for (const s of W.SIGNS) assert.ok(W.TREAT[s[1]]);
+fresh(); for (let d = D; d < D + 9; d++) for (const i in W.BEDS) W.tend(+i, W.reading(+i, d)[1] === 'feed' ? 'pick' : 'feed', d); assert.equal(W.reefHealth(), 0); assert.equal(hook('shattered-coast-stores'), 1.05, 'a neglected coast is dear'); assert.ok(!W.harvest(0).ok);
+
+// ---- Chandra: one account settles each case, and either side can be right
+for (const [title, , claims, say] of W.CASES) { assert.equal(say.filter(s => s[3] === 2).length, 1, title); assert.equal(claims.length, 2); assert.ok(say.some(s => s[2] !== say.find(q => q[3] === 2)[2]), title + ' has something to weigh'); }
+fresh(); const sides = [0, 0], loud = [0, 0], titles = new Set();
+for (let d = D; d < D + 200; d++) { const c = W.petitionOf(d), v = W.verdictOf(c); sides[v]++; titles.add(c.title); loud[+(c.say.filter(s => s[2] === v).length > 1)]++; assert.deepEqual(W.petitionOf(d), c); }
+assert.ok(Math.min(...sides) > 60, `neither button is the answer (${sides})`); assert.equal(titles.size, W.CASES.length); assert.ok(loud[0] > loud[1], 'and counting heads is not the answer');
+o = W.rule(W.verdictOf(W.petitionOf(D)), D); assert.ok(o.good && o.trust === 2 && o.key[3] === 2); assert.ok(!W.rule(0, D).ok && !W.rule(0, D - 1).ok); assert.ok(!W.rule(3, D + 1).ok);
+for (let d = D + 1; d < D + 12; d++) W.rule(1 - W.verdictOf(W.petitionOf(d)), d); assert.equal(W.trust(), -W.TRUST); assert.equal(hook('chandra-ceramics'), 1.05);
+
+// ---- Habes: the day's order matters
+fresh(); const stock = (h, d) => { const T = ['steam_bun', 'dock_stout', 'medkit', 'coag_spray', 'circuit', 'liner_brass', 'yard_patch', 'boost_charge', 'night_coffee']; const k = T.find(id => W.fits(id, W.wants(d)[h][0])); assert.ok(k, `something for ${W.wants(d)[h][0]}`); R.addItem(k, 1); return k; };
+for (let d = D; d < D + 80; d++) { const w = W.wants(d); assert.notEqual(w.aulren[0], w.tessivar[0]); }
+let id = stock('aulren', D); o = W.present('aulren', id, D); assert.ok(o.ok && !o.seal); assert.equal(R.itemCount(id), 0); assert.ok(!W.present('aulren', stock('aulren', D), D).ok, 'one gift a house a day');
+o = W.present('tessivar', stock('tessivar', D), D); assert.ok(o.seal, 'both in a day, evenly, earns the seal'); assert.equal(W.balance(), 1);
+let seals = 0, always = 0; for (let d = D + 1; d < D + 13; d++) { R.rpgState().bag.length = 0; const order = d % 2 ? ['tessivar', 'aulren'] : ['aulren', 'tessivar']; for (const h of order) if (W.present(h, stock(h, d), d).seal) seals++; }
+fresh(); for (let d = D; d < D + 5; d++) { R.rpgState().bag.length = 0; for (const h of ['aulren', 'tessivar']) if (W.present(h, stock(h, d), d).seal) always++; }
+assert.ok(seals >= 11 && always <= 2, `taking turns works and habit does not (${seals}, ${always})`);
+fresh(); for (let d = D; d < D + 6; d++) { R.rpgState().bag.length = 0; W.present('aulren', stock('aulren', d), d); } assert.equal(hook('habes-quiet-isle-salon'), .95); assert.equal(hook('habes-quay-stores'), 1.05, 'the house passed over charges for it');
+
+// ---- old and damaged saves
+for (const v of [undefined, null, 5, [], 'x', { round: 3, water: { tanks: 7, load: 'a', at: null }, reef: { beds: { 0: { grow: 'x', day: {} } } }, petition: { day: NaN, trust: 1e9 }, court: { aulren: 'q', given: 3 }, told: 1 }]) {
+  fresh(); G.flags.work = v; assert.doesNotThrow(() => { for (const w of W.WORK) { const t = w.say(); assert.ok(t.length > 5 && !/undefined|NaN/.test(t), t); } W.fill(); W.pour('reach', 5); W.tend(0, 'leave', D); W.rule(0, D); W.present('aulren', 'steam_bun', D); W.told().round = 1; for (const m of ['s_rows_tally', 'glass_supply', 'shattered-coast-stores', 'chandra-ceramics', 'habes-quay-stores', 'habes-glassmere-stores']) assert.ok(hook(m) > .9 && hook(m) < 1.1); }, JSON.stringify(v));
+  assert.doesNotThrow(() => JSON.stringify(G.flags.work));
+}
+
+// ---- best friends and best standing everywhere must not make a money pump
+fresh(); G.credits = 1e6; for (const b of B.BONDS) G.flags.rel[b.id] = { v: 100, seen: {} };
+W.work('round'); for (const s of W.STOPS) G.flags.work.round.will[s] = 12; for (const k in W.TOWNS) W.work('water').tanks[k] = { v: 100, at: 9000 }; W.BEDS.forEach((_, i) => { W.work('reef').beds[i] = { grow: 5, day: 1 }; }); W.work('petition').trust = 12; W.work('court').aulren = W.work('court').tessivar = 12;
+let seen = 0; const top = {};
+for (const m of M.merchants()) for (const e of C.listing(m.id)) if (['use', 'part', 'valuable'].includes(e.kind) && R.def(e.id)) { seen++; top[e.id] = Math.min(top[e.id] ?? Infinity, e.price); }
+for (const k in top) { R.rpgState().bag.length = 0; R.addItem(k, 1); for (const m of M.merchants()) { const q = C.offers(m.id).find(x => x.id === k); if (q) assert.ok(q.price <= top[k], `${k}: bought at ${top[k]}, sold to ${m.id} at ${q.price}`); } }
+assert.ok(seen > 100, `looked at ${seen} prices`);
+console.log(`local work: ${W.CASES.length} petitions, ${made} cr from forty water loads, ${seen} prices checked for resale`);
+process.exit(0);
