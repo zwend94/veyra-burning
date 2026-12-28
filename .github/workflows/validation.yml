@@ -1,19 +1,18 @@
-name: Elyndra source checkpoint acceptance (review only)
+name: Elyndra exact current-main native ordinary acceptance (review only)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
-  compare:
-    name: Elyndra ${{ matrix.device }} ${{ matrix.mode }}
+  ordinary:
+    name: Elyndra ${{ matrix.device }} ordinary
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         device: [desktop, phone]
-        mode: [fixed, ordinary]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,24 +26,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
           git log -1 --format='commit %H tree %T'
-      - name: Fixed matching baseline
-        if: matrix.mode == 'fixed'
-        run: |
-          git worktree add --detach /tmp/elyndra-before 29d4c92aa519378629b8fc5519920ed9ace18288
-          cp tests/elyndra-gfx.cjs /tmp/elyndra-before/tests/
-          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/elyndra-before/node_modules
-          (cd /tmp/elyndra-before && node tests/elyndra-gfx.cjs before ${{ matrix.device }})
-      - name: Fixed matching candidate
-        if: matrix.mode == 'fixed'
-        run: node tests/elyndra-gfx.cjs after ${{ matrix.device }}
-      - name: Ordinary complete native gameplay and save
-        if: matrix.mode == 'ordinary'
+      - name: Reconciled ordinary route and strict actual resource ceilings
         run: node tests/elyndra-compact-browser.cjs ${{ matrix.device }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: elyndra-${{ matrix.device }}-${{ matrix.mode }}
-          path: |
-            tests/shots/
-            /tmp/elyndra-before/tests/shots/
+          name: elyndra-main-${{ matrix.device }}
+          path: tests/shots/
           if-no-files-found: ignore

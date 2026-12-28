@@ -46,7 +46,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onClear=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -55,7 +55,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     handles=[];removeProvider?.();removeProvider=null;
     if(registry?.[CAPITAL_BERTH]===current.cap)delete registry[CAPITAL_BERTH];
     if(current.pl.zone===CAPITAL_HOME_ZONE)delete definitions[CAPITAL_BERTH];
-    current.dispose();current=null;registry=null;
+    onClear(current.cap);current.dispose();current=null;registry=null;
   }
   function sync(zone) {
     const id=zone===capitalLocation(state)?activeCapital(state):null;
