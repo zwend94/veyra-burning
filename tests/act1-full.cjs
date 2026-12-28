@@ -39,7 +39,7 @@ require('./lib.cjs').run(async p=>{
   },{seconds,stop});
   for(const l of r.log)console.log('ACT I',l.s+'s',l.step,'HP',l.hp,'hull',l.hull,'deaths',l.deaths);
   for(const c of r.chapters)console.log('CHAPTER',JSON.stringify(c));
-  if(!r.done){for(const stall of r.stalls?.slice(-15)||[])console.log('STUCK',JSON.stringify(stall));console.log('STOPPED AT',JSON.stringify(r.now));}
+  if(!r.done){for(const lock of r.freezeLog||[])console.log('FREEZE OWNER',JSON.stringify(lock));for(const stall of r.stalls?.slice(-15)||[])console.log('STUCK',JSON.stringify(stall));console.log('STOPPED AT',JSON.stringify(r.now));}
   console.log('ACT I FINAL',JSON.stringify(r.final));
   fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,'act1-full-'+expected+'-'+stop+'.json'),JSON.stringify(r));
   const f=r.final.flags||{},requiredByChapter=[['awake','firstPush'],['bladeCut','bladeGuard','commonFrame','bladeTone'],['mentor'],['hunter'],['sanctuaryPush','sanctuaryPull','sanctuary'],['evidence'],['apprentice'],['malek','malekEncounter','aftermath']],required=requiredByChapter.slice(0,stop).flat();
