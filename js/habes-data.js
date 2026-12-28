@@ -11,11 +11,17 @@ export const DISTRICTS=[
  {id:'quiet-isle',name:'Quiet Isle',x:-350,z:340,blurb:'The island resort and its independent petition lodge.'}
 ];
 // A public bypass around the palace avoids pools, walls and landing pads.
+// Public road between the outer terraces, without a return to the Crown.
+export const NORTH_PROMENADE=[[-330,-207],[-295,-313],[-130,-390],[0,-412],[155,-370],[285,-287]];
+// Passenger quay to the independent island lodge, avoiding the palace hub.
+export const SOUTH_PROMENADE=[[325,298],[235,342],[110,374],[-30,402],[-170,397],[-290,378]];
+export const DIRECT_ROADS=[NORTH_PROMENADE,SOUTH_PROMENADE];
 export const ROADS=[
  [[0,130],[-110,130],[-110,-115],[-330,-207],[-385,-207],[-385,-245]],
  [[0,130],[110,130],[325,298],[385,298],[385,260]],
  [[0,130],[110,130],[110,-115],[285,-287],[345,-287],[345,-325]],
- [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]]
+ [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]],
+ ...DIRECT_ROADS
 ];
 export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],
@@ -25,7 +31,7 @@ export const POINTS={
  council:[-35,-47], aulrenPaper:[-409,-261], tessivarPaper:[409,244], silverfallPaper:[369,-341],
  salon:[-326,324], resortShop:[-326,333], archive:[-29,-49], dispatch:[-6,82],
  aulrenDispatch:[-403,-245], tessivarDispatch:[405,260], quietLiaison:[-333,329],
- silverResidence:[321,-334], quayResidence:[361,251]
+ silverResidence:[321,-334], quayResidence:[361,251], aulrenMarket:[-433,-236], aulrenGame:[-429,-231]
 };
 const smooth=t=>{const s=Math.max(0,Math.min(1,t));return s*s*(3-2*s);};
 export function roadDistance(x,z){
@@ -83,5 +89,6 @@ export function act(state,action,arg){
 export const HABES_MODELS=[
  {id:'zenith-retail-counter',at:[56,0,42],scale:.82,bounds:[[-4.5,0,-1.95],[4.5,4,1.06]],color:0x867b68},
  {id:'zenith-berth-suite',at:[-56,0,43],scale:.86,bounds:[[-3.5,0,-2.5],[3.525,2.5,2.5]],color:0xb9ae91},
- {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766}
+ {id:'zenith-dining-booth',at:[-374,0,320],scale:.85,bounds:[[-2,0,-1.61],[2,2.5,.61]],color:0x567766},
+ {id:'habes-reception-terrace',at:[375,0,268],scale:1.5,bounds:[[-4,0,-1.75],[4,5.1,1.765]],color:0xd7d3be,open:true}
 ];
