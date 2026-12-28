@@ -1,3 +1,4 @@
+import {buildGreen} from './khgreen-geometry.js';
 import { buildFrontier } from './khfrontier-geometry.js';
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
 // owned here and freed by dispose(), so leaving the planet gives the memory back.
@@ -385,6 +386,7 @@ export function buildScene() {
   wg.visible = false;
   const reach = buildReach(); group.add(reach.group); boxes.push(...reach.boxes);
   const frontier=buildFrontier(); for(const {g} of frontier.groups)group.add(g);boxes.push(...frontier.boxes);
+  const green=buildGreen();for(const {g} of green.groups)group.add(g);group.add(green.roadMesh);boxes.push(...green.boxes);own.push(...green.owned);
 
   const rock = new Kit(); mesas(rock); add(new THREE.Mesh(rock.litGeo(), M.rock));
   const far = new Kit(); horizon(far); horizonEast(far); add(new THREE.Mesh(far.litGeo(), M.rock), false);
@@ -418,7 +420,7 @@ export function buildScene() {
   return {
     group, boxes, lamps, water, ground,
     update(dt, cam, time) {
-      ground.update(cam, 2); frontier.update(cam);
+      ground.update(cam, 2); frontier.update(cam);green.update(cam);
       reach.group.visible = Math.hypot(cam.x - REACH.x, cam.z - REACH.z) < 850;
       const near = Math.hypot(cam.x - WELLS.x, cam.z - WELLS.z) < 1500; wg.visible = near; if (near) for (const m of spinners) m.rotation.x += dt * m.userData.spin * (.8 + .5 * Math.sin(time * .31));
       if (Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam);

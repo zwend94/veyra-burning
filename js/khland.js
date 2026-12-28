@@ -1,3 +1,4 @@
+import {GREEN_FLATS,GREEN_ROADS,greenRoadGrade,greenMoisture} from './khgreen-data.js';
 import { FRONTIER_FLATS, FRONTIER_ROADS } from './khfrontier-data.js';
 import { REACH, REACH_FLAT, REACH_TRAIL } from './khreach-data.js';
 // Kharuun, the Ashwater basin: the shape of the land and where things stand on it. Pure data and maths, no three.js,
@@ -24,11 +25,11 @@ export function fence(p) {
 }
 // ground levelled for buildings and set pieces: r is flat, the next `fade` metres blend into the dunes
 const FLATS = [{ x: 0, z: 0, r: 88, fade: 90, y: 0 }, { x: SITES.wreck.x, z: SITES.wreck.z, r: 46, fade: 50, y: 0 }, { x: SITES.mast.x, z: SITES.mast.z, r: 30, fade: 60, y: 5 }, { x: SITES.needle.x, z: SITES.needle.z, r: 30, fade: 60, y: 1 },
-  { x: WELLS.x, z: WELLS.z, r: 100, fade: 80, y: 0 }, { x: SITES.wpad.x, z: SITES.wpad.z, r: 34, fade: 40, y: 0 }, { x: SITES.tap.x, z: SITES.tap.z, r: 30, fade: 45, y: 0 }, REACH_FLAT,...FRONTIER_FLATS];
+  { x: WELLS.x, z: WELLS.z, r: 100, fade: 80, y: 0 }, { x: SITES.wpad.x, z: SITES.wpad.z, r: 34, fade: 40, y: 0 }, { x: SITES.tap.x, z: SITES.tap.z, r: 30, fade: 45, y: 0 }, REACH_FLAT,...FRONTIER_FLATS,...GREEN_FLATS];
 // packed-earth tracks out of the east gate
 export const ROADS = [[[64, 0], [190, -46], [300, -150], [404, -236]], [[64, 0], [96, -92], [20, -210], [-150, -250], [-270, -380], [-376, -478]],
   [[64, 0], [250, 30], [450, 70], [700, 120], [950, 185], [1200, 250], [1390, 292], [1460, 297]],   // the east road to Verdant Wells
-  [[1460, 297], [1470, 200], [1478, 60], [1480, -100]], ...FRONTIER_ROADS,REACH_TRAIL];   // and the flume track north to the junction
+  [[1460, 297], [1470, 200], [1478, 60], [1480, -100]], ...FRONTIER_ROADS,...GREEN_ROADS,REACH_TRAIL];   // and the flume track north to the junction
 
 export function mulberry(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hash = (x, z) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -57,7 +58,7 @@ const valley = (x, z) => sstep(440, 300, Math.hypot(x - SPRING.x, (z - SPRING.z)
 // 0..1: how green the ground is. Fields on the terraces, gardens round the square, a thin fringe down the flume
 export function greenness(x, z) {
   const rs = Math.hypot(x - SPRING.x, (z - SPRING.z) * .85), rw = Math.hypot(x - WELLS.x, z - WELLS.z);
-  return Math.max(sstep(500, 300, rs) * (.65 + .35 * noise(x / 40 + 3, z / 40)), sstep(300, 150, rw) * (.5 + .5 * noise(x / 33, z / 33 + 9)));
+  return Math.max(sstep(500, 300, rs) * (.65 + .35 * noise(x / 40 + 3, z / 40)), sstep(300, 150, rw) * (.5 + .5 * noise(x / 33, z / 33 + 9)),greenMoisture(x,z));
 }
 export function height(x, z) {
   const base = (noise(x / 390, z / 390) - .5) * 13 + (noise(x / 130 + 7, z / 130) - .5) * 3.2;
@@ -67,6 +68,7 @@ export function height(x, z) {
   let h = base + ridge * 6.2 * sandiness(x, z) * (1 - road) + (noise(x / 23, z / 23) - .5) * .5 * (1 - road);
   const vw = valley(x, z); if (vw > 0) h += (terrace(hill(x, z)) - h) * vw;
   for (const p of FLATS) { const w = sstep(p.r + p.fade, p.r, Math.hypot(x - p.x, z - p.z)); if (w > 0) h += (p.y - h) * w; }
+  if(x>1360&&z>280){const r=greenRoadGrade(x,z);h+=(r.height-h)*r.blend;}
   const d = axisDist(x, z); if (d > EDGE - 60) h += sstep(EDGE - 60, EDGE + 320, d) * (46 + noise(x / 90, z / 90) * 40); // the basin wall
   return h;
 }

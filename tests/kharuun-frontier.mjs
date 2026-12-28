@@ -42,8 +42,8 @@ built.update(V3(0,900,0));assert.ok(built.groups.every(q=>q.mesh.visible!==q.sil
 const clear=(x,z,r=.5)=>!boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<height(x,z)+1.8&&b.y1>height(x,z)+.15);
 for(const region of FRONTIER){for(const q of [region.pad,region.spawn,region.contact,region.receipt,region.market]){assert.ok(axisDist(q.x,q.z)<EDGE-60);assert.ok(clear(q.x,q.z,q===region.pad?8:.5),region.id+' '+JSON.stringify(q));}}
 for(const route of FRONTIER_ROADS){for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i];const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;assert.ok(clear(x,z,2.2),'road '+x+','+z);}}}
-await import('../js/kharuun.js');const {surfaceFor}=await import('../js/universe.js');assert.equal(surfaceFor('kharuun').regions().length,6);
-console.log('ok three remedies and endings, persisted receipts and witnesses, payout once and six surface regions');
+await import('../js/kharuun.js');const {surfaceFor}=await import('../js/universe.js');assert.equal(surfaceFor('kharuun').regions().length,8);assert.deepEqual(surfaceFor('kharuun').regions().slice(0,6).map(q=>q.id),['ashwater','wells','reach','glass','redscar','irongrave']);
+console.log('ok three remedies and endings, persisted receipts and witnesses, payout once and six previous surface regions retained plus two green districts');
 // Actual shared ground controller on the three surveyed connecting spurs.
 const W=await import('../js/world.js');await import('../js/khrover.js');
 const {makeGround,driveGround}=await import('../js/ground.js');const {removeVehicle}=await import('../js/player.js');
@@ -59,3 +59,50 @@ const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,d
 
 // Exercise actual surface registration lifecycle rather than merely graph descriptors.
 G.flags={kharuun:{step:0}};G.zone='kharuun';G.mode='foot';G.places=surfaceFor('kharuun').regions();handles=new Set();surfaceFor('kharuun').load();const town=G.places.find(q=>q.id==='irongrave');const glass=G.places.find(q=>q.id==='glass'),red=G.places.find(q=>q.id==='redscar');assert.ok(red.people.length>0&&red.people.length<=12);assert.ok(glass.people.length>0&&glass.people.length<=12);assert.ok(town.people.length>0&&town.people.length<=12&&town.links.some(q=>q.length),'live shared frontier civilian graph');surfaceFor('kharuun').unload();assert.equal(town.people.length,0);assert.equal(glass.people.length,0);assert.equal(red.people.length,0);assert.equal(handles.size,0);assert.equal(roots.kharuun.children.length,0);
+
+// New green districts are native recovery and acquisition locations, not
+// scenery-only additions. Use the actual shared movement and save systems.
+const {GREEN,GREEN_ROADS,GREEN_GRADES,greenRoadGrade}=await import('../js/khgreen-data.js'),{buildGreen}=await import('../js/khgreen-geometry.js');
+const {createGreenCampaign}=await import('../js/khgreen-campaign.js'),{greenState,greenAct}=await import('../js/khgreen-state.js');
+const {merchant}=await import('../js/merchants.js');
+const old={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};
+G.flags={kharuun:JSON.parse(JSON.stringify(old)),unrelated:{ok:true}};G.credits=4000;G.zone='kharuun';G.mode='foot';G.player={alive:true,pos:V3(),hp:50,maxHp:100};R.rpgLoad(undefined);handles=new Set();
+G.api.playerPos=()=>G.player.pos;let shop;G.api.shop=id=>shop=id;ui.banner=noop;
+const workGreen=createGreenCampaign();
+const point=(i,k)=>{const p=GREEN[i][k];return V3(p.x,height(p.x,p.z),p.z);};
+function greenPress(t,i,k){const h=[...handles].find(q=>q.label===t);assert.ok(h,t);G.player.pos.copy(point(i,k));h.f();}
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Open The Common Step');assert.match(workGreen.objective().title,/Common Step/);
+greenPress('Read Aureate Terrace maintenance record',0,'record');choose('Record the independently witnessed count');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Keep independent matched public entries');
+greenPress('Read Highwater Court maintenance record',1,'record');choose('Record the independently witnessed count');
+greenPress('Talk to Civic Custodian Oren Vale',1,'contact');choose('Prioritize the household reserve with maintenance protection');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Recognize a cooperative supply term');
+assert.equal(G.credits,4730);assert.equal(G.flags.kharuun.green.term,'cooperative');for(const k of ['step','choice','act2','act3','act4','act5'])assert.deepEqual(G.flags.kharuun[k],old[k]);assert.equal(G.flags.unrelated.ok,true);
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');assert.match(dialog.text,/cooperative posts/);choose('Invite Vela as your recurring local contact');
+greenPress('Read Aureate Terrace unmarked field record',0,'secret');choose('Record the separate observation');greenPress('Read Highwater Court unmarked field record',1,'secret');choose('Record the separate observation');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Accept the daily Green Delivery Register');assert.match(workGreen.objective().title,/Green delivery/);
+greenPress('Read Highwater Court maintenance record',1,'record');choose('Record the dated delivery observation');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('File the checked Green Delivery Register');
+assert.equal(G.credits,4945);assert.equal(G.flags.kharuun.green.visits,1);greenPress('Talk to Merchant representative Vela Norr',0,'contact');assert.ok(!dialog.opts.some(x=>x.t.includes('Accept the daily')));
+for(let i=0;i<2;i++){const {id,name}=GREEN[i];greenPress('Browse '+name+' Provisions',i,'market');assert.equal(shop,id+'-supply');assert.equal(merchant(shop).place,id);assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id===id));}
+const savedGreen=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,credits:G.credits,owned:['kestrel']})),{kestrel:1});assert.equal(savedGreen.flags.kharuun.green.term,'cooperative');assert.equal(savedGreen.flags.kharuun.green.seen,3);assert.equal(savedGreen.flags.kharuun.green.adviser,true);assert.equal(savedGreen.flags.kharuun.act5.choice,'brokered');
+for(const a of ['local','shared'])for(const b of ['essential','work'])for(const c of ['cooperative','civic','review']){let f;for(const [k,v] of [['start',null],['read1',null],['account',a],['read2',null],['allocation',b],['term',c]]){f=greenAct(f,k,v,4);assert.ok(f,k);}assert.equal(f.step,6);assert.equal(f.term,c);assert.equal(greenAct(f,'term',c,4),null);}
+assert.equal(greenAct({},'start',null,3),null);assert.equal(greenState({step:6}).step,2);
+workGreen.dispose();assert.equal(handles.size,0);
+const builtGreen=buildGreen(),greenBoxes=[...builtGreen.boxes,...boxes];
+for(const q of GREEN){
+ const p=surfaceFor('kharuun').regions().find(p=>p.id===q.id);assert.ok(p&&p.pads[0].y===q.y);
+ for(const k of ['pad','spawn','contact','record','market','home','secret']){const {x,z}=q[k],y=height(x,z),r=k==='pad'?8:.4;assert.ok(axisDist(x,z)<EDGE-60);assert.ok(Math.abs(y-q.y)<.5,k+' uneven '+q.id);assert.ok(!greenBoxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+1.6&&b.y1>y+.12),'green obstacle '+q.id+' '+k);}
+}
+builtGreen.update(V3(1640,20,545));assert.equal(builtGreen.groups.filter(q=>q.fixed.visible).length,2);
+builtGreen.update(V3(0,900,0));assert.ok(builtGreen.groups.every(q=>q.silhouette.visible&&!q.fixed.visible));
+const floorGreen=W.setFloor('kharuun',height),boxGreen=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of greenBoxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
+for(const road of GREEN_ROADS)for(const route of [road,[...road].reverse()]){
+ const [a,b]=route,yaw=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])),v=makeGround('rover','kharuun',V3(a[0],height(a[0],a[1])+.74,a[1]),yaw);v.parked=false;let i=1,frames=0;
+ while(i<route.length&&frames<5000){const [x,z]=route[i],dx=x-v.pos.x,dz=z-v.pos.z,d=Math.hypot(dx,dz);if(d<3.2){i++;continue;}const f=V3(0,0,-1).applyQuaternion(v.q),cross=(f.x*dz-f.z*dx)/d,dot=(f.x*dx+f.z*dz)/d,steer=Math.max(-1,Math.min(1,Math.atan2(cross,dot)*1.5));driveGround(v,.05,{steer,throttle:d<15||Math.abs(steer)>.25?.35:.85});assert.ok(Math.abs(v.pos.y-v.D.rest-height(v.pos.x,v.pos.z))<.6);frames++;}
+ assert.equal(i,route.length,'green road '+JSON.stringify({route,i,stuck:v.pos.toArray()}));removeVehicle(v);
+}
+function greenWalk(body,x,z){for(let i=0;i<2600;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.28)return;body.v.set(dx/d*4,-.25,dz/d*4);W.moveBody(body,Math.min(.033,d/4));}assert.fail('green walk blocked '+JSON.stringify({x,z,actual:body.p.toArray()}));}
+for(const q of GREEN){const body={p:V3(q.spawn.x,q.y,q.spawn.z),v:V3(),w:.32,h:1.75,ground:true};greenWalk(body,q.x,q.z);greenWalk(body,q.contact.x,q.contact.z);greenWalk(body,q.x,q.z);greenWalk(body,q.market.x,q.market.z);greenWalk(body,q.x,q.z);greenWalk(body,q.home.x,q.home.z-9);greenWalk(body,q.home.x,q.home.z);}
+boxGreen();floorGreen();builtGreen.roadMesh.geometry.dispose();for(const q of builtGreen.groups)q.g.traverse(o=>o.geometry?.dispose());for(const m of builtGreen.owned)m.dispose();
+console.log('ok green precincts: three durable decisions, full acquisition, save/reward protection, two discoveries, daily route, actual road/door collision and unchanged original regional states');
