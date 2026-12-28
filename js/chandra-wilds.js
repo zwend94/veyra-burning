@@ -150,7 +150,7 @@ export function violetTerrainMaterial(northRoadMask){
    diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.83+.25*nfine),northern*.8);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.105,.17)*(.82+.18*veining),western*smoothstep(.24,.66,slope)*.74);
    float path=texture2D(northRoadMask,(vLand.xz+vec2(1030.))/2060.).r;
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.15,.20)*(.88+.17*nmid+.09*nfine),path);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.255,.265)*(.84+.21*nmid+.12*nfine),path*.95);
   `);
- };m.customProgramCacheKey=()=> 'chandra-land-vein-v4';return m;
+ };m.customProgramCacheKey=()=> 'chandra-land-vein-v5';return m;
 }
