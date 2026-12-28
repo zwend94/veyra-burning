@@ -1,6 +1,6 @@
 ## The Convergence, 2026-12-28
 
-PR #254, software rendering only. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
+PR #254, merged as `5943ffb` before a full hosted browser run had finished. Software rendering only. On main `4fbb6c8`, both `convergence.cjs` routes, `convergence-recover.cjs`, the phone budget and the opening by input on phone and desktop pass. The whole campaign passes by ordinary input on phone (one uninterrupted game) and desktop (one save, in segments). Commands, results and limits: [status and evidence](docs/CONVERGENCE.md#status-and-evidence). Physical devices and human play are not covered.
 
 # Current QA snapshot — 2026-12-28, remaining recovery work (PR #252)
 

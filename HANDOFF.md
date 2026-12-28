@@ -2,7 +2,7 @@
 
 Merged to main in PR #254 (`5943ffb`, 20:36 UTC, final branch head `17064c4`, including PR #253) and live: the production site served main `4fbb6c8`'s campaign files byte for byte at 21:03 UTC. The first campaign after the tutorial is playable from start to finish, with saves, five endings and guidance that locks nothing. [Contract, routing and evidence](docs/CONVERGENCE.md#status-and-evidence).
 
-- **Open:** no full hosted browser run had finished on this code when it merged. Read the result of the main run for `5943ffb` or later. Known on the older main `bf82afb`: `economy` and `chandra-touch` fail.
+- **Open:** no full hosted browser run had finished on this code when it merged. Read the result of the main run for `5943ffb` or later. Already failing on the main before it, `bf82afb`: `economy`, `chandra-touch`, `chandra-travel`, `shop`, `shop-touch`, `metro`, `connected-worlds-desktop`, `surface-collegium-anchorage`, `urban-walk`, `budget-desktop`, `iron-meridian-docking-desktop`. Shard 4 of the `5943ffb` run has finished with three failures, all in that list.
 - **Owner request, later:** a dialogue rewrite of this campaign's lines, once that result is in.
 - **Still to verify:** physical phone, a human player (difficulty and pacing).
 
