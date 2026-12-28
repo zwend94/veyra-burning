@@ -15,6 +15,7 @@ import { LINES } from './lines.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as life from './interiorlife.js';
+import {legacyInteriorCentre} from './connected-worlds-plan.js';
 import { CAMPAIGN_ROOMS } from './veyra-campaign-rooms.js';
 
 export const ALT = 6000;
@@ -457,7 +458,7 @@ let rooms = [], cur = null, inited = false;
 const houseOf = id => { const h = HOUSES.find(q => q.id === id), rm = rooms.find(r => r.def.house === id), d = rm?.door; return { ...h, pl: G.places.find(p => p.id === id) || rm, front: d?.front || rm?.spots.exit, ox: d?.ox || 0, oz: d?.oz || 1 }; };
 // world positions: over the district (from the districts' own table, so this needs no built place)
 export function layout(centres) {
-  const n = {}; return [...DEFS, ...CAMPAIGN_ROOMS].map(def => { const c = centres[def.town]; if (!c) return null; const k = n[def.town] = (n[def.town] || 0) + 1, s = SLOTS[(k - 1) % SLOTS.length]; return { ...def, x: c[0] + s[0], z: c[1] + s[1] }; }).filter(Boolean);
+  const n = {}; return [...DEFS, ...CAMPAIGN_ROOMS].map(def => { const c = legacyInteriorCentre(def.town,centres[def.town]); if (!c) return null; const k = n[def.town] = (n[def.town] || 0) + 1, s = SLOTS[(k - 1) % SLOTS.length]; return { ...def, x: c[0] + s[0], z: c[1] + s[1] }; }).filter(Boolean);
 }
 export function buildInteriors(centres) {
   if (rooms.length) return rooms;

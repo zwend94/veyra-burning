@@ -7,15 +7,18 @@ const routeId=process.argv[2]||'collegium-anchorage',touch=process.argv.includes
 run(async p=>{
   const setup=await p.go(async id=>{
     const {NETWORK_ROUTES}=await import('/js/surface-network.js');
-    const route=id==='urban-exchange'?{from:'collegium',to:'urban-market',points:[[1870,82.03125,960],[1918,75.28125,960],[1920,75,998],[1920,75,1004]]}:id==='urban-glassway'?{from:'anchorage',to:'glassway-market',points:[[1920,45.6375,126],[1920,48,0],[1900,48,0],[1896,48,0]]}:NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
+    const u=await import('/js/urban-neighborhood.js'),j=await import('/js/compact-glassway.js');
+    const R=u.URBAN,Y=u.urbanY(R.cz),A=j.GLASSWAY_ANCHOR,park=j.GLASSWAY_PARKING;
+    const metro=(await import('/js/metro-plan.js')).METRO_ROADS;
+    const route=id==='urban-exchange'?{from:'collegium',to:'urban-market',points:[[R.cx,u.urbanY(R.cz-50),R.cz-50],[R.cx,Y,R.cz],[R.cx-14,Y,R.cz],[R.cx-17,Y,R.cz]]}:id==='urban-glassway'?{from:'anchorage',to:'glassway-market',points:[[-1130,30+15*15/137,-1252],[park[0],park[1],-1252],park]}:id==='halden-collegium'?{from:'halden',to:'collegium',points:[...metro.find(r=>r.to==='halden').points.slice().reverse(),[-1320,180,-985],[-1320,194,-1125],[-1320,194,-1380],...NETWORK_ROUTES.find(r=>r.from==='concord'&&r.to==='collegium').points.slice(1)]}:NETWORK_ROUTES.find(r=>r.from+'-'+r.to===id);
     if(!route)throw new Error('Unknown mounted route '+id);
     const {placePlayer}=await import('/js/player.js');
     const {claimGround,parkGround}=await import('/js/vehicle-state.js');
     const {releaseApronTransit,updateApronTransit}=await import('/js/apron-transit.js');
     const {solid}=await import('/js/world.js'),{G,P}=VB;
     if(route.pedestrian){
-      VB.spawnAt('pier');placePlayer(3200,150,-1135.5,-Math.PI/2);B.sim(.2);
-      return {pedestrian:true,points:[[3200,150,-1135.5],...route.points]};
+      VB.spawnAt('pier');placePlayer(-1600,150,-815.5,-Math.PI/2);B.sim(.2);
+      return {pedestrian:true,points:[[-1600,150,-815.5],...route.points]};
     }
     VB.spawnAt(route.from);releaseApronTransit();
     const [a,b]=route.points,yaw=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])),pose={pos:[a[0],a[1]+.74,a[2]],yaw};
@@ -38,11 +41,11 @@ run(async p=>{
       const stick=document.querySelector('#tl-stick'),r=stick.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
       const send=(type,dy)=>{const t=new Touch({identifier:10,target:stick,clientX:x,clientY:y+dy});stick.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],changedTouches:[t]}));};
       if(touch){send('touchstart',0);send('touchmove',-46);}else B.key('KeyW',true);
-      let n=0;while(VB.P.pos.x<3253&&n++<1500){VB.step(.05);if(n%40===0)await new Promise(r=>setTimeout(r));}
+      let n=0;while(VB.P.pos.x<-1547&&n++<1500){VB.step(.05);if(n%40===0)await new Promise(r=>setTimeout(r));}
       if(touch)send('touchend',0);else B.key('KeyW',false);
       return {pos:VB.P.pos.toArray(),mode:VB.G.mode};
     },touch);
-    p.ok(walked.mode==='foot'&&walked.pos[0]>3253&&Math.abs(walked.pos[1]-151.1)<.5,'walked the Pier landing-pad bypass normally');
+    p.ok(walked.mode==='foot'&&walked.pos[0]>-1547&&Math.abs(walked.pos[1]-151.1)<.5,'walked the Pier landing-pad bypass normally');
     await p.shot('surface-pier-pedestrian');return;
   }
   p.ok(/board/i.test(setup.prompt),'named checkpoint offers ordinary boarding');
@@ -83,8 +86,8 @@ run(async p=>{
   // Exchange is outside the 400m vehicle streaming radius of the previous
   // named district. This explicitly named checkpoint only inspects remount;
   // normal travel to the neighborhood is covered by the earlier input drive.
-  if(routeId==='urban-glassway')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');placePlayer(1920,48,0,0);for(let i=0;i<15;i++)VB.step(.03);});
-  if(routeId==='urban-exchange')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');placePlayer(1920,75,960,0);for(let i=0;i<15;i++)VB.step(.03);});
+  if(routeId==='urban-glassway')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');const j=await import('/js/compact-glassway.js');placePlayer(...j.GLASSWAY_ANCHOR,0);for(let i=0;i<15;i++)VB.step(.03);});
+  if(routeId==='urban-exchange')await p.evaluate(async()=>{const {placePlayer}=await import('/js/player.js');const u=await import('/js/urban-neighborhood.js');placePlayer(u.URBAN.cx,u.urbanY(u.URBAN.cz),u.URBAN.cz,0);for(let i=0;i<15;i++)VB.step(.03);});
   const restored=await p.evaluate(()=>{for(let i=0;i<12;i++)VB.step(.03);const r=VB.G.vehicles.filter(v=>v.groundOwner?.id==='apron-runabout');return {park:VB.G.flags.veyra?.ground?.['apron-runabout']?.park,count:r.length,pos:r[0]?.pos.toArray()};});
   p.ok(restored.count===1&&restored.pos.every((x,i)=>Math.abs(x-parking.pos[i])<.05),'Continue restores exactly one runabout at the new district');
 },touch?{w:844,h:390,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

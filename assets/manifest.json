@@ -3152,6 +3152,90 @@
       "status": "Native Cinder Dock service recess; software and physical verification tracked separately"
     },
     {
+      "id": "compact-port-upper",
+      "path": "assets/buildings/compact-port-upper.glb",
+      "format": "glb",
+      "title": "Port residential upper frontage",
+      "family": "veyra-compact-frontage",
+      "facing": "+Z",
+      "use": "Original brass/steel layered maintenance windows and service plenum, mounted over compact Anchorage-side residences.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-compact-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/connected-worlds-consolidation/tools/build-compact-metropolis-assets.mjs",
+      "bytes": 81724,
+      "sha256": "286675839025aafd3d16e846d699c1c2aba1295ab8d9ebd45f1d277287627fd6",
+      "triangles": 4664,
+      "draws": 3,
+      "dimensionsM": [
+        14,
+        10.49,
+        1.015
+      ],
+      "boundsM": [
+        [
+          -7,
+          0,
+          -0.505
+        ],
+        [
+          7,
+          10.49,
+          0.51
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity facade skin over complete authored walk/collision backing; no new textures.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Compact Port–Market source placement; isolated rendered approval pending; no production activation yet"
+    },
+    {
+      "id": "compact-market-upper",
+      "path": "assets/buildings/compact-market-upper.glb",
+      "format": "glb",
+      "title": "Market ceramic upper frontage",
+      "family": "veyra-compact-frontage",
+      "facing": "+Z",
+      "use": "Original teal ceramic residential galleries, recessed glazing and warm lit interiors for compact Glass Market-side frontage.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-compact-metropolis-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/connected-worlds-consolidation/tools/build-compact-metropolis-assets.mjs",
+      "bytes": 72304,
+      "sha256": "28744c7226f38e0c8e877a26826fb6a926a137ac2437d879a3935210b79bccef",
+      "triangles": 4104,
+      "draws": 3,
+      "dimensionsM": [
+        14,
+        10.33,
+        1.24
+      ],
+      "boundsM": [
+        [
+          -7,
+          0,
+          -0.505
+        ],
+        [
+          7,
+          10.33,
+          0.735
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "Proximity facade skin over complete authored walk/collision backing; no new textures.",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "Compact Port–Market source placement; isolated rendered approval pending; no production activation yet"
+    },
+    {
       "id": "external-kaykit-cargo-a",
       "path": "assets/props/external-kaykit-cargo-a.glb",
       "format": "glb",
