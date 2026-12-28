@@ -41,7 +41,7 @@ require('./lib.cjs').run(async p => {
   // The same read-only regression runs with the existing normal trade route.
   const searchOnly=process.argv.includes('--search-only'), search='[data-k="shop-search"]';
   const rows=()=>p.evaluate(()=>[...document.querySelectorAll('.sheeted .body [data-k^="row-"]')].map(e=>e.dataset.k));
-  const quote=()=>p.evaluate(()=>({total:document.querySelector('.shop .total')?.textContent,qty:document.querySelector('.shop .qty b')?.textContent,selected:document.querySelector('.shop .body [aria-pressed="true"]')?.dataset.k}));
+  const quote=()=>p.evaluate(()=>({total:document.querySelector('.shop .total')?.textContent,qty:document.querySelector('.shop .qty b')?.textContent,selected:document.querySelector('.shop .body [data-k^="row-"][aria-pressed="true"]')?.dataset.k}));
   const edit=async text=>{await press(search);await p.keyboard.press('Control+a');await p.keyboard.type(text);await wait(100);};
   await key('row-medkit');await key('more');
   const original=await quote(), beforeSearch=await state();
