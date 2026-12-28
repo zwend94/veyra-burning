@@ -59,6 +59,14 @@ verify('small primary text / plate over white', T.text, plateWorst);
 verify('mission label / plate over white', T.highlight, plateWorst);
 verify('friendly label / plate over white', T.navigation, plateWorst);
 verify('danger label / plate over white', T.dangerText, plateWorst);
+// Compact HUD labels use a slightly lighter backing, still readable over
+// the brightest conceivable terrain. Guard the actual shared opacity rule.
+assert.match(css,/\.tinfo, \.mk span, \.locktxt \{ background: color-mix\(in srgb, var\(--noir-background\) 88%, transparent\)/);
+const markerWorst=overWhite(T.background,.88);
+verify('compact mission label / marker over white',T.highlight,markerWorst);
+verify('compact friendly label / marker over white',T.navigation,markerWorst);
+verify('compact danger label / marker over white',T.dangerText,markerWorst);
+verify('compact distance label / marker over white',T.text,markerWorst);
 verify('mobile control over white', T.text, overWhite(T.surface,.84));
 verify('warning / surface', T.warning, T.surface);
 verify('hostile glyph / map surface', T.hostile, T.surface, 3);

@@ -15,14 +15,15 @@ export function buildElyndraScene(){
  for(let i=0;i<skyPos.count;i++)C.copy(horizon).lerp(zenith,Math.max(0,skyPos.getY(i)/4200)).toArray(skyColor,i*3);
  skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColor,3));
  const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
- const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Float32Array(a.count*3);
- for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z)).toArray(colors,i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3));terrain.computeVertexNormals();
+ const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Uint16Array(a.count*3);
+ for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z));colors.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3,true));terrain.computeVertexNormals();
+ const compressNormal=g=>{const a=g.attributes.normal.array,b=new Int16Array(a.length);for(let i=0;i<a.length;i++)b[i]=Math.round(Math.max(-1,Math.min(1,a[i]))*32767);g.setAttribute('normal',new THREE.BufferAttribute(b,3,true));};compressNormal(terrain);
  const tm=elyndraTerrain();ownMats.add(tm);const mineral=elyndraArchitecture();ownMats.add(mineral);
  // Replace only the archive's coarse ground cells with a finer patch so the rendered
  // pressure-gallery entrance and the collision-height function remain aligned.
  const dx=EDGE*2.25/200,origin=-EDGE*2.25/2,x0=Math.floor((650-origin)/dx),x1=Math.ceil((810-origin)/dx),z0=Math.floor((530-origin)/dx),z1=Math.ceil((670-origin)/dx);
  const indices=terrain.index.array,kept=[];for(let j=0;j<200;j++)for(let i=0;i<200;i++){if(i>=x0&&i<x1&&j>=z0&&j<z1)continue;const k=(j*200+i)*6;for(let a=0;a<6;a++)kept.push(indices[k+a]);}terrain.setIndex(kept);
- const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*5,(z1-z0)*5);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Float32Array(pp.count*3);
+ const patch=new THREE.PlaneGeometry((x1-x0)*dx,(z1-z0)*dx,(x1-x0)*5,(z1-z0)*5);patch.rotateX(-Math.PI/2);patch.translate(origin+(x1+x0)*dx/2,0,origin+(z1+z0)*dx/2);const pp=patch.attributes.position,pc=new Uint16Array(pp.count*3);
  // Fine pressure-gallery vertices meet coarse terrain on shared linear
  // border edges (not a differently sampled curved height that leaves cracks).
  const lerp=(p,q,t)=>p+(q-p)*t,coarse=(i,j)=>a.getY(j*201+i);
@@ -30,8 +31,8 @@ export function buildElyndraScene(){
   const x=pp.getX(i),z=pp.getZ(i),u=(x-origin)/dx,v=(z-origin)/dx;let h=groundHeight(x,z);
   if(Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001){const X=Math.round(u),j=Math.max(z0,Math.min(z1-1,Math.floor(v)));h=lerp(coarse(X,j),coarse(X,j+1),Math.max(0,Math.min(1,v-j)));}
   else if(Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001){const Z=Math.round(v),j=Math.max(x0,Math.min(x1-1,Math.floor(u)));h=lerp(coarse(j,Z),coarse(j+1,Z),Math.max(0,Math.min(1,u-j)));}
-  pp.setY(i,h);C.setHex(color(h,x,z)).toArray(pc,i*3);
- }patch.setAttribute('color',new THREE.BufferAttribute(pc,3));patch.computeVertexNormals();
+  pp.setY(i,h);C.setHex(color(h,x,z));pc.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);
+ }patch.setAttribute('color',new THREE.BufferAttribute(pc,3,true));patch.computeVertexNormals();compressNormal(patch);
  const land=new THREE.Mesh(terrain,tm),detail=new THREE.Mesh(patch,tm);land.receiveShadow=detail.receiveShadow=true;group.add(land,detail);
  // At atmospheric flight altitude the original 3.6km square water patch
  // ended visibly beside the islands. A two-triangle distant shelf under a
