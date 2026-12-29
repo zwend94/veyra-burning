@@ -42,7 +42,7 @@ require('./lib.cjs').run(async p => {
         step(1/60);step(1/60);
         return B.prompt();
       },label);
-      assert.equal(prompt,label);
+      assert.equal(prompt.replace(/^E /,''),label);
       await p.keyboard.press('KeyE');await p.sim(.15);
       const talk=p.locator('.talk');
       await talk.waitFor();
