@@ -19,7 +19,7 @@ import { CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, a
 
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
-const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
+const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['boostTime', 'Boost endurance', ' s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
 const ROLE = ['Primary', 'Secondary', 'Accent'];
 const yard = () => yardTypes(VEH);
 const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
@@ -33,8 +33,8 @@ const numbers = (k, c) => {
 const flightAccess = d => d.space
   ? 'Surface and orbital pilot controls • no walkable cabin or passenger service.'
   : 'City-atmosphere pilot controls only • no orbital travel or passenger service.';
-const cityStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull}, shield ${d.shield}`;
-const groundStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull ?? 60}, shield 0`;
+const cityStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull}, shield ${d.shield} • boost tank ${d.boostTime ?? 6.5} s`;
+const groundStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull ?? 60}, shield 0 • boost tank ${d.boostTime} s`;
 const owns = k => ownsShip(G, k);
 const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
 const here = () => G.api.place?.(G.api.dockedAt?.());

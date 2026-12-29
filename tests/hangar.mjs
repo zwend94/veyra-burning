@@ -85,6 +85,8 @@ H.openHangar(); click('tab-fleet');
 const holdDisplayed = () => doc.uiRoot.all().find(e => e.className === 'bar' && e.title === 'Cargo hold')?.children[2]?.textContent;
 const realHold = R.holdSize();
 ok(holdDisplayed() === String(realHold), 'active ship cargo rating agrees with live inventory after RPG capacity bonus');
+const boostDisplayed = () => doc.uiRoot.all().find(e => e.className === 'bar' && e.title === 'Boost endurance')?.children[2]?.textContent;
+ok(boostDisplayed() === String(R.stat('boostTime',Pl.myShip().D.boostTime).toFixed(1)*1)+' s', 'active ship boost endurance agrees with actual fitted and RPG tank');
 click('look-kestrel');
 ok(holdDisplayed() === '24' && R.holdSize() === realHold, 'stored ship compares its own fitted hold plus RPG bonus without changing active capacity');
 ok(/Flight speeds are nominal/.test(doc.uiRoot.textContent) && /no walkable cabin or passenger service/.test(doc.uiRoot.textContent), 'ship comparison distinguishes nominal speed and actual access');
@@ -98,7 +100,8 @@ G.api.place = id => id === 'zenith' ? zenith : place;
 G.api.dockedAt = () => 'zenith';
 G.credits = 1000000; G.heat = 0;
 H.openHangar('yard');
-ok(btn('buy-capital-sentinel') && btn('buy-capital-wayfarer') && btn('buy-capital-bastion') && !btn('buy-capital-resolute'), 'only the three playable corvettes are offered');
+const {CAPITAL_HULLS} = await import(new URL('js/capital-catalog.js',root)), {CAPITAL_AVAILABLE} = await import(new URL('js/capital-state.js',root));
+ok(Object.keys(CAPITAL_HULLS).every(id=>Boolean(btn('buy-capital-'+id))===CAPITAL_AVAILABLE.includes(id)), 'only runtime-available capital vessels are offered, not registry-only commitments');
 ok(/Manual flight, passenger\/cargo services, crew and upkeep are planned/.test(doc.uiRoot.textContent), 'capital card distinguishes usable berth and bridge from deferred services');
 click('tab-garage');
 const Cars = await import(new URL('js/garage.js', root)), { carSpec } = await import(new URL('js/ships.js', root));
@@ -107,6 +110,7 @@ for (let i=0; i<Cars.MODELS; i++) {
  ok(card?.textContent.includes(Cars.carName({m:i})+' • '+Cars.carBuyPrice(i)+' cr') &&
     card.textContent.includes('Stock: top '+d.max+' m/s, boost '+d.boost+' m/s') &&
     card.textContent.includes('hull '+d.hull+', shield '+d.shield) &&
+    card.textContent.includes('boost tank '+(d.boostTime??6.5)+' s') &&
     card.textContent.includes('City only'), 'Zenith garage '+i+' lists exact price, flight stats and access');
 }
 const garageCredits = G.credits; click('buy-car-0');
@@ -115,7 +119,7 @@ const { claimGround } = await import(new URL('js/vehicle-state.js',root));
 await import(new URL('js/khrover.js', root));
 claimGround(G.flags,'kharuun','dustrunner','rover');
 click('tab-garage');
-ok(/Dustrunner/.test(doc.uiRoot.textContent) && /Stock: top 30 m\/s, boost 46 m\/s • hull 60, shield 0/.test(doc.uiRoot.textContent) && /Surface transport only/.test(doc.uiRoot.textContent), 'owned ground card lists actual local-only stock stats');
+ok(/Dustrunner/.test(doc.uiRoot.textContent) && /Stock: top 30 m\/s, boost 46 m\/s • hull 60, shield 0/.test(doc.uiRoot.textContent) && /Surface transport only/.test(doc.uiRoot.textContent) && /boost tank 4\.5 s/.test(doc.uiRoot.textContent), 'owned ground card lists actual local-only stock stats');
 for (const f of [...keys]) f({code:'Escape',stopPropagation:noop,preventDefault:noop});
 
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

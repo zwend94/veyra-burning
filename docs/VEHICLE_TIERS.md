@@ -14,25 +14,25 @@ Story/cinematic scenery GLBs, taxis/monorail or other scripted transport, NPC es
 
 Live sources: [VEH and carSpec](../js/ships.js), [tier registry](../js/vehicle-tiers.js), [purchase and fitting logic](../js/fleet.js), [garage](../js/garage.js), [ordinary vehicle modes](../js/player.js). All numerical columns below are stock abstract game values, not real-world specifications. Speed is nominal m/s, then environment, altitude and applicable workshop/equipment effects are applied by the existing flight controller. Hull/shield are stock defensive values. Hold is actual cargo capacity at stock for owned flight hulls (not a new grant for unowned temporary craft); RPG hold bonuses and fitted pods are additional. Mount entries are the count declared in the existing game registry, **not proof of separately rendered or independently functioning assemblies**. Output is the game's existing stock UI rate, not an independently verified gameplay result. Prices are original base prices; eligible vendor/facility modifiers may change offers. Natively built geometry triangles include the glow mesh, not world scenery or engine effects. They are complexity evidence, not a rendered fidelity verdict.
 
-| Type | Tier and normal access | Nominal max / boost | Pickup / turn | Hull / shield | Hold | Fictional mounts / UI output / payload | Native triangles |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Kestrel | legacy · Starter; owned campaign hull | 95 / 230 | 2.2 / 1.6 | 120 / 100 | 12 | 2 / 105 / 8 | 2,792 |
-| Stiletto | legacy · Public yard, 9,000 cr | 115 / 270 | 2.8 / 1.9 | 80 / 70 | 12 | 2 / 105 / 4 | 2,792 |
-| Mule | legacy · Public yard, 14,000 cr; separate correction | 75 / 170 | 1.3 / 1 | 260 / 160 | 18 | 4 / 210 / 14 | 4,976 |
-| Heron | legacy · Public yard, 11,500 cr | 105 / 245 | 2.4 / 1.45 | 150 / 110 | 16 | 2 / 105 / 6 | 1,844 |
-| Skycar | legacy · Borrowable parked city craft; not a garage model | 70 / 120 | 2.2 / 1.6 | 60 / 20 | — | 0 / 0 / 0 | 1,500 |
-| Wasp | legacy · Borrowable parked city craft; not a garage model | 60 / 110 | 3 / 2.2 | 40 / 10 | — | 0 / 0 / 0 | 2,224 |
-| Finch | legacy · Temporary opening craft; not retained | 100 / 200 | 2.6 / 1.8 | 60 / 40 | — | 2 / 105 / 2 | 1,140 |
-| Vanguard | II · Listed professional orbital/surface yards · 22,000 cr | 105 / 255 | 2.45 / 1.5 | 165 / 135 | 13 | 2 / 105 / 10 | 988 |
-| Atlas | II · Listed professional orbital/surface yards · 26,000 cr | 73 / 165 | 1.25 / 0.9 | 285 / 170 | 30 | 0 / 0 / 0 | 1,328 |
-| Phantom | II · Listed professional orbital/surface yards · 18,000 cr | 127 / 295 | 3.1 / 2 | 73 / 55 | 12 | 0 / 0 / 0 | 1,168 |
-| Meridian | II · Zenith garage #5; city only | 80 / 145 | 2.4 / 1.55 | 86 / 32 | — | 0 / 0 / 0 | 704 |
-| Viper | II · Zenith garage #6; city only | 78 / 155 | 3.4 / 2.35 | 47 / 15 | — | 0 / 0 / 0 | 692 |
-| Sovereign | III · Selected elite yards · 68,000 cr | 97 / 235 | 1.92 / 1.16 | 240 / 195 | 14 | 1 / 105 / 12 | 1,528 |
-| Leviathan | III · Selected elite yards · 72,000 cr | 63 / 145 | 0.92 / 0.68 | 410 / 220 | 40 | 0 / 0 / 0 | 1,372 |
-| Spectre | III · Selected elite yards · 47,000 cr | 145 / 330 | 3.8 / 2.4 | 63 / 38 | 12 | 0 / 0 / 0 | 936 |
-| Regent | III · Zenith garage #7; city only | 70 / 130 | 1.7 / 1.15 | 118 / 52 | — | 0 / 0 / 0 | 728 |
-| Tempest | III · Zenith garage #8; city only | 91 / 185 | 3.7 / 2 | 42 / 18 | — | 0 / 0 / 0 | 724 |
+| Type | Tier and normal access | Nominal max / boost | Boost tank (s) | Pickup / turn | Hull / shield | Hold | Fictional mounts / UI output / payload | Native triangles |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Kestrel | legacy · Starter; owned campaign hull | 95 / 230 | 6.5 | 2.2 / 1.6 | 120 / 100 | 12 | 2 / 105 / 8 | 2,792 |
+| Stiletto | legacy · Public yard, 9,000 cr | 115 / 270 | 6.5 | 2.8 / 1.9 | 80 / 70 | 12 | 2 / 105 / 4 | 2,792 |
+| Mule | legacy · Public yard, 14,000 cr; separate correction | 75 / 170 | 6.5 | 1.3 / 1 | 260 / 160 | 18 | 4 / 210 / 14 | 4,976 |
+| Heron | legacy · Public yard, 11,500 cr | 105 / 245 | 6.5 | 2.4 / 1.45 | 150 / 110 | 16 | 2 / 105 / 6 | 1,844 |
+| Skycar | legacy · Borrowable parked city craft; not a garage model | 70 / 120 | 6.5 | 2.2 / 1.6 | 60 / 20 | — | 0 / 0 / 0 | 1,500 |
+| Wasp | legacy · Borrowable parked city craft; not a garage model | 60 / 110 | 6.5 | 3 / 2.2 | 40 / 10 | — | 0 / 0 / 0 | 2,224 |
+| Finch | legacy · Temporary opening craft; not retained | 100 / 200 | 6.5 | 2.6 / 1.8 | 60 / 40 | — | 2 / 105 / 2 | 1,140 |
+| Vanguard | II · Listed professional orbital/surface yards · 22,000 cr | 105 / 255 | 6.5 | 2.45 / 1.5 | 165 / 135 | 13 | 2 / 105 / 10 | 988 |
+| Atlas | II · Listed professional orbital/surface yards · 26,000 cr | 73 / 165 | 6 | 1.25 / 0.9 | 285 / 170 | 30 | 0 / 0 / 0 | 1,328 |
+| Phantom | II · Listed professional orbital/surface yards · 18,000 cr | 127 / 295 | 3.6 | 3.1 / 2 | 73 / 55 | 12 | 0 / 0 / 0 | 1,168 |
+| Meridian | II · Zenith garage #5; city only | 80 / 145 | 6.5 | 2.4 / 1.55 | 86 / 32 | — | 0 / 0 / 0 | 704 |
+| Viper | II · Zenith garage #6; city only | 78 / 155 | 6.5 | 3.4 / 2.35 | 47 / 15 | — | 0 / 0 / 0 | 692 |
+| Sovereign | III · Selected elite yards · 68,000 cr | 97 / 235 | 6.5 | 1.92 / 1.16 | 240 / 195 | 14 | 1 / 105 / 12 | 1,528 |
+| Leviathan | III · Selected elite yards · 72,000 cr | 63 / 145 | 8 | 0.92 / 0.68 | 410 / 220 | 40 | 0 / 0 / 0 | 1,372 |
+| Spectre | III · Selected elite yards · 47,000 cr | 145 / 330 | 2.7 | 3.8 / 2.4 | 63 / 38 | 12 | 0 / 0 / 0 | 936 |
+| Regent | III · Zenith garage #7; city only | 70 / 130 | 6.5 | 1.7 / 1.15 | 118 / 52 | — | 0 / 0 / 0 | 728 |
+| Tempest | III · Zenith garage #8; city only | 91 / 185 | 6.5 | 3.7 / 2 | 42 / 18 | — | 0 / 0 / 0 | 724 |
 
 Normal ten campaign space hulls temporarily store their unflown craft; existing ownership, customization, fitting, docking and save models remain. Starter Kestrel and six tier hulls have the same defined ID as the native builder. Finch is a historical temporary loan with its own prologue flight, descent and grounded instance, not a for-sale Kestrel substitute. Skycar/Wasp are originally parked at the Legation motor court; the nine garage records retain their separate fixed numeric indices. Small aircraft have camera/cockpit pilot controls, not walkable cabin floors, crew/passenger transportation or separately managed passenger capacity. The Skycar's advertised two-seater styling must not be confused with a second controllable or transportable passenger. Heron's courier description is supported by actual hold and flight data. The Mule's four mount entries and previous lower-level fictional output are source evidence only; its four distinct visible assemblies, actual per-assembly gameplay and balanced total are lead-owned work, not claimed complete here.
 
@@ -42,17 +42,17 @@ Six `VEH` entries not available through ordinary player acquisition: Lancet (1,9
 
 All nine model indices are saved and use the real garage acquisition, credit debit, bay cap, call, repaint, sell and recovery paths. They're city-bound atmospheric flight, not interplanetary hulls. Five legacy traffic cars additionally support the existing ordinary borrow/keep gameplay; four appended professional/elite indices use their own tier geometry. Prices below are `carBuyPrice` and `salePrice` from the shared garage, not space-yard quotes. Stock cargo/passenger service and walkable interiors do not exist for the garage, so no such capacities are advertised by the corrected roster UI.
 
-| Saved model | Name | Buy / sell (cr) | Nominal max / boost | Pickup / turn | Hull / shield | Native triangles |
-|---:|---|---:|---:|---:|---:|---:|
-| 0 | Sedan | 810 / 160 | 70 / 120 | 2.2 / 1.6 | 60 / 20 | 216 |
-| 1 | Van | 790 / 140 | 60 / 100 | 2.2 / 1.6 | 80 / 20 | 216 |
-| 2 | Bus | 870 / 220 | 45 / 75 | 2.2 / 1.6 | 140 / 20 | 240 |
-| 3 | Truck | 850 / 200 | 50 / 80 | 2.2 / 1.6 | 120 / 20 | 200 |
-| 4 | Coupe | 970 / 320 | 85 / 145 | 2.2 / 1.6 | 50 / 20 | 236 |
-| 5 | Meridian | 15,500 / 6,975 | 80 / 145 | 2.4 / 1.55 | 86 / 32 | 704 |
-| 6 | Viper | 12,500 / 5,625 | 78 / 155 | 3.4 / 2.35 | 47 / 15 | 692 |
-| 7 | Regent | 56,000 / 25,200 | 70 / 130 | 1.7 / 1.15 | 118 / 52 | 728 |
-| 8 | Tempest | 34,500 / 15,525 | 91 / 185 | 3.7 / 2 | 42 / 18 | 724 |
+| Saved model | Name | Buy / sell (cr) | Nominal max / boost | Boost tank (s) | Pickup / turn | Hull / shield | Native triangles |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | Sedan | 810 / 160 | 70 / 120 | 6.5 | 2.2 / 1.6 | 60 / 20 | 216 |
+| 1 | Van | 790 / 140 | 60 / 100 | 6.5 | 2.2 / 1.6 | 80 / 20 | 216 |
+| 2 | Bus | 870 / 220 | 45 / 75 | 6.5 | 2.2 / 1.6 | 140 / 20 | 240 |
+| 3 | Truck | 850 / 200 | 50 / 80 | 6.5 | 2.2 / 1.6 | 120 / 20 | 200 |
+| 4 | Coupe | 970 / 320 | 85 / 145 | 6.5 | 2.2 / 1.6 | 50 / 20 | 236 |
+| 5 | Meridian | 15,500 / 6,975 | 80 / 145 | 6.5 | 2.4 / 1.55 | 86 / 32 | 704 |
+| 6 | Viper | 12,500 / 5,625 | 78 / 155 | 6.5 | 3.4 / 2.35 | 47 / 15 | 692 |
+| 7 | Regent | 56,000 / 25,200 | 70 / 130 | 6.5 | 1.7 / 1.15 | 118 / 52 | 728 |
+| 8 | Tempest | 34,500 / 15,525 | 91 / 185 | 6.5 | 3.7 / 2 | 42 / 18 | 724 |
 
 ### Home-world surface ground vehicles
 
@@ -72,7 +72,7 @@ Five six-wheel types share the same position-geometry hash `6b537719cd33`; disti
 
 ### Race circuit choices
 
-Five [Ressa Venn race registry](../js/pod-race.js) models are playable rentals for the isolated canyon circuit, not purchases, usable flight hulls or campaign inventory. Capacity/tank and handling are the actual abstract timed-race parameters. There is no cargo or passenger service, no walkable interior, and no independently usable campaign damage model.
+Five [Ressa Venn race registry](../js/pod-race.js) models are playable free charter rentals (clean finish prize 180 cr once) for the isolated canyon circuit, not purchases, usable flight hulls or campaign inventory. Capacity/tank and handling are the actual abstract timed-race parameters. There is no cargo or passenger service, no walkable interior, and no independently usable campaign damage model.
 
 | Choice | Max / boost | Accel / turn | Boost tank duration | Access |
 |---|---:|---:|---:|---|
@@ -110,21 +110,40 @@ No new price, availability, flight handling, crew, cargo, passenger or upkeep ru
 
 | Observed source discrepancy | Disposition / smallest remaining change |
 |---|---|
-| Hangar cargo ratings ignored the live RPG bonus (actual `rpg.holdSize()` includes it). | Corrected hangar comparisons to add the existing live hold bonus without modifying active hold, fitting, price, state or saves. Native fixture checks active and hypothetical stored ship. |
-| Garage offered cars without their actual stock stats; owned ground records lacked meaningful capability/stat display; capital role/room names implied future services. | Added nominal true stock max/boost, hull/shield and local access to all nine Zenith cards plus owned garage/ground. Capital cards retain all role/design wording and explicitly state working berth/hangar/bridge and deferred manual flight/crew/passenger/cargo/upkeep. Native fixture verifies purchase, all nine quotes, owned ground card and only three capital offers. |
+| Hangar cargo ratings ignored the live RPG bonus (actual `rpg.holdSize()` includes it). | Corrected hangar comparisons to add the existing live hold bonus without modifying active hold, fitting, price, state or saves. Native fixture checks active and hypothetical stored ship; actual boost-duration rating is now visible. |
+| Garage offered cars without their actual stock stats; owned ground records lacked meaningful capability/stat display; capital role/room names implied future services. | Added nominal true stock max/boost, boost duration, hull/shield and local access to all nine Zenith cards plus owned garage/ground. Capital cards retain all role/design wording and explicitly state working berth/hangar/bridge and deferred manual flight/crew/passenger/cargo/upkeep. Native fixture verifies purchase, all nine quotes, owned ground card and exactly the runtime-available capital offer set. |
 | `missions.js:cassiusShop()` legacy ordinary dialogue enumerates all priced `VEH` and grants `G.owned` directly; ignores `space` and `shipOffer` sale venue/access. | Confirmed reachable from Cassius's “See vehicles” option. Corrective shared mission work must be reconciled by lead with active #270/#274: route to authoritative yard/garage UI or use existing checked buyHull and facility rules, retain ownership/save compatibility and prevent silently charging/rejecting previous valid saves. No shared mission change in this slice. |
 | Ground specification has per-model `accel`, but `ground.js:driveGround` uses common damping 3.2; Titan's specifically advertised slower acceleration and Nomad's different pickup are not independently implemented. | Preserve declared acceleration/description. Lead to decide a calibrated terrain-controller change with ordinary input, handling/collision and unchanged resource tests; not quietly flatten/remove commitment. Surface UI accordingly does not display an unimplemented per-model pickup. |
 | Several garage/rover descriptions imply seating/comfort, but no passenger transport exists; capital registry lists planned roles, upkeep and berths beyond current gameplay. | Mark seating as model styling, retain designs. Do not invent passengers, inventory capacity or ownership. Actual usable cockpit/berth and transfer paths remain tested separately. |
 | Many vehicles have no genuine native graphics-tier differentiation; five ground variants share geometry and the legacy cars are 200–240 triangles compared with Kestrel's 2,792. | Worker B owns visual native tier work and root owns Mule; geometry counts are not sufficient evidence of improved fidelity. Require matched render, placement/bounds, floor/contact, lifecycle, desktop/mobile and unchanged budgets before acceptance. |
 | Remaining fictional equipment presentation/abstract output mismatch, including Mule visible assemblies. | Lead owns the separate fictional gameplay/model reconciliation. Do not infer visible assemblies from registry counts or treat native/UI numerical output as actual ordinary gameplay verification. No abstract balance change from catalogue worker. |
+| Race selection previously showed only a description and nominal top speed. | Added actual existing boost speed, tank duration, turn and pickup values for all five choices; no race data/state/logic changed. Browser fixture asserts each selection against the real runtime registry and keeps original ordinary race checks. |
+
+### Separate visual worker checkpoint (not incorporated or released)
+
+Worker B [#290](https://github.com/zwend94/veyra-burning/pull/290), initial tier source `edb1632`; subsequent native geometry fixture and legacy source checkpoint `641c9be7`. Direct native hull-builder tests reported 30 independently authored, finite Low/Medium/High tier geometries, two batches per hull, distinct position hashes and Low/High envelope deltas ≤0.15 m, within original 15,000 triangle ceiling. Kestrel reference remains 2,792. Visual/native comparison is source evidence from Worker B; the live quality selector/cache hook, actual rendered comparison at matched desktop/mobile settings, whole-scene resource budgets and ordinary gameplay remain unverified. New legacy source helper is not a shipped upgrade; root integrates shared call path separately. No paid generation: worker reported read-only fal catalogue inspection returned paid $0.20–$1.40 options, Magnific no established zero-cost 3D capability, so native authored geometry and existing licensed/original pipeline were retained.
+
+| Tier model | Old native triangles | Proposed Low | Proposed Medium | Proposed High |
+|---|---:|---:|---:|---:|
+| Vanguard | 988 | 1,260 | 1,500 | 1,800 |
+| Atlas | 1,328 | 2,328 | 2,796 | 3,264 |
+| Phantom | 1,168 | 1,512 | 1,656 | 2,024 |
+| Meridian | 704 | 1,072 | 1,216 | 1,336 |
+| Viper | 692 | 1,016 | 1,112 | 1,232 |
+| Sovereign | 1,528 | 1,860 | 2,100 | 2,352 |
+| Leviathan | 1,372 | 2,436 | 2,880 | 3,348 |
+| Spectre | 936 | 1,220 | 1,388 | 1,712 |
+| Regent | 728 | 1,144 | 1,264 | 1,384 |
+| Tempest | 724 | 1,048 | 1,192 | 1,336 |
 
 ### Verification and integration notes
 
 - Exact source registry scan loaded all 23 VEH, all nine garage indices, all seven production ground definitions, all five racer decisions, and all 15 capital commitments. Native geometry triangle baseline is measured on actual unmodified builders; five same-hash ground variants confirmed. This does not measure full renderer draw calls or heap. Ownable capitals built at expected lengths (210/245/230), each four native hull meshes and three geometry pads; this does not prove separately functional pads/crew.
-- Targeted extended existing `tests/hangar.mjs` DOM fixture passed all 41 assertions with the actual changed hangar source and current main JS dependencies loaded from Git blobs on this worktree. Existing assertions retained; no new suite registration necessary, no test/budget weakening. Native tests exercise authoritative UI cards and ordinary fixture transactions, not screenshots or physical devices. Browser acceptance and complete audit of all new visual models remain pending. Do not merge/deploy without owner's authorization and proper acceptance.
+- Initial catalogue checkpoint `036736a0` hosted [52445988018](https://github.com/zwend94/veyra-burning/actions/runs/52445988018) failed planning on introduced trailing whitespace in this ledger; no Integration/browser jobs ran, Acceptance cascaded. Whitespace repaired in this follow-on, no skipped/failed test is counted as a pass.
+- Targeted extended existing `tests/hangar.mjs` DOM fixture passed all 42 assertions with the actual changed hangar source and current main JS dependencies loaded from Git blobs on this worktree. Existing assertions retained; no new suite registration necessary, no test/budget weakening. Native tests exercise authoritative UI cards and ordinary fixture transactions, not screenshots or physical devices. Separate unchanged `tests/vehicle-state.mjs` passed shared roster/ownership/parking/recovery. Unchanged native `tests/pod-race.mjs` passed all five full two-lap, 16-gate races at zero contacts, one-time 180 credit award and Format-2 recovery. New displayed-racer browser assertions syntax-checked but not executed locally. Browser acceptance and complete audit of all new visual models remain pending. Do not merge/deploy without owner's authorization and proper acceptance.
 - Native UI architecture intentionally retained; no layout or external asset creation involved. Plugin-first: GitHub connector read exact main, active source comparisons and remote scoped branch; local read-only actual registry, tests and immutable Git objects as supporting evidence. No Figma redesign or asset generation was required for this factual card/ledger scope. No paid service ran.
 - Zenith coverage: existing native shipyard and Horizon Motor Gallery are the actual shared purchase UI; nine garage cards and three corvette offers verified in targeted fake-DOM fixture without normal gameplay saves. Home-world only ground ownership uses its actual garage roster and local purchase/claim/recovery; race-only and capital physical facilities remain native exceptions.
-- Ownership: catalogue/UI only (`js/hangar.js`, `tests/hangar.mjs`, this ledger); root controls Mule, shared integration and merge/deploy. No edits to `ships.js`, `fleet.js`, `ground.js`, `missions.js`, geometry, player controller or saves in this slice. Active Duet/Codex source comparisons show no overlap with hangar/catalogue ledger. Preserve original `#270/#274` shared mission/save and `#276` capital locker source. 
+- Ownership: catalogue/UI only (`js/hangar.js`, `tests/hangar.mjs`, `js/pod-race-ui.js`, `tests/pod-race-browser.cjs`, this ledger); root controls Mule, shared integration and merge/deploy. No edits to `ships.js`, `fleet.js`, `ground.js`, `missions.js`, race data/scene/physics, geometry, hangar preview, player controller or saves in this slice. Active Duet/Codex source comparisons show no overlap with hangar/catalogue ledger. Preserve original `#270/#274` shared mission/save and `#276` capital locker source.
 
 Owner-approved expansion from core 15 (13 VEH definitions plus Dustrunner/apron runabout) toward 27. The five existing generic traffic-car garage models are separate legacy entries, not counted twice. Start main `e2c1df799c7d4b526ec20dc8da13eec689ebdcf7`. Existing hulls, prices, old garage indices and Format-2 saves unchanged. Civilian 1–12k, professional 12–30k, elite 30–75k for new catalogue selection; historical price exceptions (e.g. Mule, old garage) deliberately retained.
 
