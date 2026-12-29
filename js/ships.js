@@ -2,7 +2,8 @@
 import { THREE, G, Kit, C, mats, rng } from './core.js';
 import { PATTERNS } from './fleet.js';
 import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
-import {mountTierBuilders} from './vehicle-tier-models.js';
+import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
+import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
 import {buildMuleBody} from './mule-model.js';
 
 const H = Math.PI / 2;
@@ -548,6 +549,9 @@ build.shuttle = (k) => {
 };
 
 mountTierBuilders(build,{hull,nozzle,skid,GL,BK,LAMP,C});
+mountLegacyFidelity(build,{hull,C});
+const DETAIL_TYPES = new Set(['mule',...TIER_HULL_FIDELITY,...LEGACY_SHIP_DETAIL_TYPES]);
+export const vehicleVisualQuality = q => Math.max(0,Math.min(2,(q ?? G.quality ?? 1)|0));
 
 // ---------------------------------------------------------------- build
 const cache = new Map();
@@ -561,7 +565,7 @@ export function buildShip(type, opt = {}) {
   if (!build[type]) type = 'kestrel';
   const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
   const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
-  const quality = type === 'mule' ? Math.max(0,Math.min(2,(opt.quality ?? G.quality ?? 1)|0)) : null;
+  const quality = DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
   const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality);
   let geo = cache.get(key);
   if (geo && custom) { cache.delete(key); cache.set(key, geo); }
@@ -584,12 +588,28 @@ export function carSpec(model) {
   const [name, w, half, floor, max, boost, hull] = CARS[model], l = half * CAR_SCALE, rest = -floor * CAR_SCALE + .1, x = w * .27 * CAR_SCALE;
   return { ...VEH.skycar, name: name[0].toUpperCase() + name.slice(1), r: Math.max(2.6, l), max, boost, hull, cam: 6 + l * 1.6, rest, half: [w * .55 * CAR_SCALE, l], engines: [[-x, -.1, l, .24], [x, -.1, l, .24]] };
 }
-export function buildCar(model, color) {
-  const tier=TIER_AIRCARS[model-CARS.length];if(tier)return buildShip(tier,{colors:[color,0x46505c,0xc7d5bd]});
-  const g = new THREE.Group(), body = new THREE.Group(), geo = trafficGeos()[model];
+// Only the individually interactable/boardable cars use this native cache;
+// instanced city traffic remains on trafficGeos(), unchanged in shape/count.
+const ownedCarGeos = new Map();
+export function buildCar(model, color, opt = {}) {
+  const quality=vehicleVisualQuality(opt.quality),tier=TIER_AIRCARS[model-CARS.length];
+  if(tier)return buildShip(tier,{colors:[color,0x46505c,0xc7d5bd],quality});
+  const g = new THREE.Group(), body = new THREE.Group(), key = model+':'+quality;
+  let geo=ownedCarGeos.get(key);
+  if(!geo){const k=new Kit();if(buildOwnedLegacyCar(k,model,quality,{hull,C})){geo={lit:k.litGeo(),glow:k.glowGeo()};ownedCarGeos.set(key,geo);}else geo=trafficGeos()[model];}
   const mat = carMats[color] || (carMats[color] = mats.lit.clone()); mat.color.setHex(color);
   const lit = new THREE.Mesh(geo.lit, mat), glow = new THREE.Mesh(geo.glow, mats.glow); lit.castShadow = lit.receiveShadow = true;
-  body.add(lit, glow); body.scale.setScalar(CAR_SCALE); g.add(body); return g;
+  body.add(lit, glow); body.scale.setScalar(CAR_SCALE); g.add(body);
+  g.userData={type:LEGACY_CAR_FIDELITY[model]||'skycar',model,quality,lit,glow};return g;
+}
+// Swap only shared mesh buffers in an existing individual model. Preserve
+// the surrounding group, parentage, rig, flames, material and all world state.
+export function updateVehicleVisual(inner, type, appearance, car, quality) {
+  const ud=inner?.userData, q=vehicleVisualQuality(quality);
+  if(!ud || ud.quality===undefined || ud.quality===q || !ud.lit || !ud.glow)return false;
+  const next=car?buildCar(car.model,car.color,{quality:q}):buildShip(type,{...appearance,quality:q});
+  const fresh=next.userData;if(fresh.quality!==q || !fresh.lit || !fresh.glow)return false;
+  ud.lit.geometry=fresh.lit.geometry;ud.glow.geometry=fresh.glow.geometry;ud.quality=q;return true;
 }
 let traffic = null;
 export function trafficGeos() {

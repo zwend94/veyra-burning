@@ -84,3 +84,16 @@ for(const quality of [0,1,2]){
 }
 assert.ok(counts[0]<counts[1]&&counts[1]<counts[2]);assert.equal(new Set(hashes).size,3);
 console.log('Mule original gameplay data, four distinct native visual faces and bounded quality triangle tiers',counts);
+
+
+// Existing actual player vehicle instances retain all identity and state when
+// the quality setting changes. Only the two batched mesh geometries swap.
+const {makeVehicle,removeVehicle,refreshAircraftVisualQuality}=await import('../js/player.js');
+G.zone='kharuun';G.quality=0;G.owned=['kestrel','mule'];
+const testV=makeVehicle('mule','kharuun',V3(0,m.rest,0),0,true);
+const ownInner=testV.inner,group=testV.group,flames=testV.flames.slice(),D=testV.D,box=testV.box,position=testV.pos.clone();
+const oldGeo=ownInner.userData.lit.geometry;testV.hull=.7*testV.hullMax;testV.shield=.5*testV.shieldMax;testV.missiles=3;
+G.quality=2;assert.ok(refreshAircraftVisualQuality()>=1);assert.equal(ownInner.userData.quality,2);assert.notEqual(ownInner.userData.lit.geometry,oldGeo);
+assert.equal(testV.inner,ownInner);assert.equal(testV.group,group);assert.equal(testV.D,D);assert.equal(testV.box,box);assert.deepEqual(testV.flames,flames);assert.ok(testV.pos.equals(position));assert.equal(testV.hull,.7*testV.hullMax);assert.equal(testV.shield,.5*testV.shieldMax);assert.equal(testV.missiles,3);
+G.quality=0;refreshAircraftVisualQuality();assert.equal(ownInner.userData.lit.geometry,oldGeo);assert.equal(refreshAircraftVisualQuality(),0);removeVehicle(testV);
+console.log('PASS actual mounted aircraft quality swap preserves instance, hull/shield, missiles, flames and collision');

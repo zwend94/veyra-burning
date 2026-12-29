@@ -1,0 +1,63 @@
+// Ordinary native production factory geometry/lifecycle check for all seven
+// local and tier ground classes. No fake mounted scene or browser claim.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {register} from 'node:module';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'' :any(),apply:()=>any(),set:()=>true});
+Object.assign(globalThis,{document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+const {G,THREE}=await import('../js/core.js');
+const {buildRover,ROVER}=await import('../js/khrover.js');
+const {legacyRoverVariant,LOCAL_ROVER_FIDELITY}=await import('../js/vehicle-ground-fidelity.js');
+const originalWheels=[[-1.05,.6,1.55],[1.05,.6,1.55],[-1.12,.56,-.1],[1.12,.56,-.1],[-1.05,.58,-1.55],[1.05,.58,-1.55]];
+const {groundFor}=await import('../js/ground.js');await import('../js/vehicle-tier-ground.js');
+assert.deepEqual(ROVER.half,[1.55,2.75]);assert.equal(ROVER.seatY,1.28);
+const rows=[['dustrunner',0xb08a5a],['apron',0x67948e],['tiderunner',0x74a49a],['civic-carriage',0xc5d7c2],['glassmere',0x547d75]];
+assert.deepEqual(rows.map(([id,c])=>legacyRoverVariant(c)),rows.map(([id])=>id));
+assert.deepEqual(LOCAL_ROVER_FIDELITY,rows.map(([id])=>id));
+assert.equal(legacyRoverVariant(0x112233),'dustrunner','arbitrary custom color cannot pick another canonical class');
+const hashes=new Set(),results={};
+function measured(id,instance,wheels,half,bodyHeight) {
+ const {group,chassis}=instance, h=createHash('sha256'), seen=new Map();
+ group.updateMatrixWorld(true);
+ assert.deepEqual(instance.wheels.map(w=>w.position.toArray()),wheels,'existing axle positions '+id);
+ const b=new THREE.Box3().setFromObject(group);
+ assert.ok(Math.max(Math.abs(b.min.x),Math.abs(b.max.x))<=half[0]+.025,id+' width');
+ assert.ok(Math.max(Math.abs(b.min.z),Math.abs(b.max.z))<=half[1]+.025,id+' length');
+ assert.ok(b.max.y<=bodyHeight+.05,id+' height');
+ let triangles=0,draws=0;
+ group.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  const g=mesh.geometry,a=g.attributes.position.array;
+  assert.ok(a.every(Number.isFinite),id+' finite geometry');
+  h.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
+  triangles+=(g.index?.count||g.attributes.position.count)/3;draws++;
+  if(!seen.has(g)){seen.set(g,0);g.addEventListener('dispose',()=>seen.set(g,seen.get(g)+1));}
+ });
+ const hash=h.digest('hex');
+ assert.ok(draws<=2+wheels.length*2,id+' bounded chassis/wheel draws');
+ assert.ok(triangles<=15000,id+' preserve tier triangle limit');
+ const bytes=[...seen.keys()].reduce((n,g)=>n+Object.values(g.attributes).reduce((m,a)=>m+a.array.byteLength,0),0);
+ instance.dispose();instance.dispose();
+ assert.ok([...seen.values()].every(n=>n===1),id+' unique buffers dispose exactly once on repeats');
+ return {triangles,draws,bytes,hash,min:b.min.toArray(),max:b.max.toArray()};
+}
+function record(id,levels) {
+ assert.ok(levels[0].triangles<levels[1].triangles&&levels[1].triangles<levels[2].triangles,id+' actual ordered L/M/H geometry');
+ for(const x of levels){assert.ok(!hashes.has(x.hash),id+' each class and quality must be distinct');hashes.add(x.hash);}
+ for(const p of ['min','max'])for(let i=0;i<3;i++)assert.ok(Math.abs(levels[0][p][i]-levels[2][p][i])<=.15,id+' stable major envelope');
+ results[id]=levels.map(({triangles,draws,bytes,hash})=>({triangles,draws,bytes,sha:hash.slice(0,12)}));
+}
+for(const [id,color] of rows){
+ const levels=[0,1,2].map(q=>measured(id,buildRover(color,undefined,q),originalWheels,ROVER.half,3.4));
+ record(id,levels);
+ const different=measured(id+' custom',buildRover(0x112233,id,0),originalWheels,ROVER.half,3.4);
+ assert.equal(different.hash,levels[0].hash,'explicit class maintains geometry under custom paint');
+}
+for(const id of ['nomad','titan']){
+ const def=groundFor('kharuun',id),heavy=id==='titan',R=heavy?.68:.58,side=heavy?1.37:1.15;
+ const axles=(heavy?[-2.02,0,2.02]:[-1.67,1.67]).flatMap(z=>[-1,1].map(s=>[s*side,R-def.spec.rest,z]));
+ const levels=[0,1,2].map(q=>{G.quality=q;return measured(id,def.build(),axles,def.spec.half,def.spec.parkHeight)});
+ record(id,levels);
+}
+console.log('21 actual registered/legacy ground factory model variants; wheel anchors & unique disposal preserved',JSON.stringify(results));
