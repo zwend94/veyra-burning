@@ -14,7 +14,7 @@ const {buyResidence,owned,homes,registerResidence}=await import('../js/safehouse
 const {rpgLoad,rpgSave,XP}=await import('../js/rpg.js');
 const {journalLoad,journalSave,unlocked}=await import('../js/journal.js');
 const {HABES_LANDMARKS}=await import('../js/habes-landmarks.js');
-const {upgrade}=await import('../js/saves.js');
+const {createSaves,stow,upgrade}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
 const {createHabesDressing}=await import('../js/habes.js');
 const {createAssetLibrary}=await import('../js/asset-library.js');
@@ -228,6 +228,7 @@ const arrivalWalk=(port,handle)=>{
  walk(body,corner);walk(body,start);
  G.vehicles.pop();
 };
+const receipts=[];
 for(const [port,handle,id] of [[station,stores,'marrowlight-passenger-stores'],[drift,driftStore,'threadneedle-stores']]){
  arrivalWalk(port,handle);
  assert.equal(shop,id);
@@ -238,6 +239,7 @@ for(const [port,handle,id] of [[station,stores,'marrowlight-passenger-stores'],[
  assert.ok(buy(id,offer.key).ok,'existing checkout at the relocated counter');
  assert.equal(G.credits,fundsBefore-offer.price);
  assert.equal(listing(id).find(q=>q.key===offer.key).left,offer.left-1);
+ receipts.push({id,key:offer.key,left:offer.left-1});
 }
 arrivalWalk(drift,dispatch);
 assert.equal(G.flags.orbitalOps[HORBIT]['lantern-buoy'],1);
@@ -269,11 +271,29 @@ G.player.pos.x+=10;fileAudit();assert.equal(saves,auditSaves);
 G.player.pos.copy(transfer.pos);fileAudit();fileAudit();assert.equal(saves,auditSaves+1);
 assert.equal(G.credits,copyFunds+290,'archival audit cannot repay previous dispatches');
 const auditId='habes-public-passage-audit';
-const roundtrip=upgrade(JSON.parse(JSON.stringify({v:2,story:1,flags:G.flags,rpgx:{journal:journalSave()},owned:['kestrel']})),VEH);
+const disk=new Map();
+const storage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)};
+const save=stow({v:2,story:1,flags:G.flags,credits:G.credits,cargo:G.cargo,owned:['kestrel'],
+ rpgx:{journal:journalSave(),rpg:rpgSave()},last:station.id,lastZone:HORBIT});
+assert.ok(createSaves({ls:storage,ships:VEH}).write(1,save));
+const roundtrip=createSaves({ls:storage,ships:VEH}).read(1);
 assert.equal(roundtrip.flags.orbitalOps[HORBIT][auditId],4);
-journalLoad(roundtrip.rpgx.journal);
+assert.equal(roundtrip.credits,G.credits);
+assert.equal(roundtrip.last,station.id);
+G.flags=roundtrip.flags;G.credits=roundtrip.credits;G.cargo=roundtrip.cargo||{};
+rpgLoad(roundtrip.rpgx.rpg);journalLoad(roundtrip.rpgx.journal);
 assert.ok(unlocked(auditId),'the audit unlocks a lasting journal/Codex entry');
+assert.equal(G.journal.log.filter(q=>q.text.includes('Filed the public passage audit')).length,1);
+for(const {id,key,left} of receipts)assert.equal(listing(id).find(q=>q.key===key).left,left,'each counter retains its own stock receipt');
+const restoredFunds=G.credits;
+transfer.f();fileAudit();
+assert.equal(G.credits,restoredFunds);
+assert.equal(saves,auditSaves+1,'reload and stale archive option do not save a duplicate consequence');
 G.api.spawnShips=spawnShips;G.api.removeEnts=removeEnts;
+const background=spawnShips('shuttle','civil',4,station.pos.clone().add(V3(0,2000,0)),{passive:true});
+o.ambient(station.pos,G.ents);
+assert.deepEqual(G.ents,background,'Habes traffic respects four civilians already present');
+removeEnts(background);
 const seenLanes=new Set();
 for(const port of G.places){
  o.ambient(port.pos,G.ents);
@@ -294,7 +314,16 @@ assert.ok(finished.removed&&!finished.group.parent&&!G.ents.includes(finished),'
 o.refresh();
 assert.equal(G.ents.length,0);
 o.ambient(station.pos,G.ents);
+let disposedInstances=0;
+const fleetMeshes=zoneRoot(HORBIT).children.find(group=>group.children.length===6&&group.children.every(mesh=>mesh.isInstancedMesh))?.children;
+assert.ok(fleetMeshes,'all three fleet classes mounted lit and glow instances');
+for(const mesh of fleetMeshes)mesh.addEventListener('dispose',()=>disposedInstances++);
+assert.equal(fleetMeshes.length,6);
 o.unload();assert.equal(handles.length,0);assert.equal(G.ents.length,0);
+assert.equal(disposedInstances,6,'all fleet instance buffers are disposed');
+o.load();assert.equal(handles.length,5+3+5);
+o.unload();assert.equal(handles.length,0);
+console.log('Habes orbit: both merchant receipts, audit journal and Codex survived a real save-slot reopen; four-civilian cap, refresh and instance disposal passed.');
 const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');
 for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);const flags={habes:s};applyHabesMarketTerms(flags,s);applyHabesMarketTerms(flags,s);assert.equal(Object.keys(flags.econ.lasting).length,3);assert.deepEqual(Object.values(flags.econ.lasting).map(q=>q.mul),({audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]})[choice]);const restored=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(flags)),last:'glassmere',lastZone:HZONE},VEH);assert.equal(restored.flags.habes.choice,choice);assert.equal(Object.keys(restored.flags.econ.lasting).length,3);assert.ok(economy.buyPrice(restored.flags,'habes-glassmere-stores','silk')<=economy.buyPrice({},'habes-glassmere-stores','silk'));}
 assert.equal(cleanHabes({step:7,evidence:0,choice:'audit'}).step,1);
