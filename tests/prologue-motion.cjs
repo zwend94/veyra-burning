@@ -38,6 +38,30 @@ const [w, h] = mobile ? [390, 844] : [960, 640];
     await advance('Begin story');
     await shot('reveal');
     assert.match(await readCaption(), /Ashwater’s civilian water convoy/);
+    // Exercise the actual opening control wired by the main adapter. The
+    // camera is observed only during normal render, not changed by the test.
+    const camera = () => page.evaluate(() => {
+      const render = VB.renderer.render;
+      let pose;
+      VB.renderer.render = function(scene, cam) {
+        if (cam?.isPerspectiveCamera) pose = [...cam.position.toArray(), ...cam.quaternion.toArray()];
+        return render.call(this, scene, cam);
+      };
+      try { VB.draw(); } finally { VB.renderer.render = render; }
+      return pose;
+    });
+    await page.sim(.4);
+    await advance('Pause motion');
+    assert.equal(await btn('Resume motion').count(), 1);
+    const frozenPose = await camera(), frozenSave = await save();
+    assert.ok(frozenPose?.length === 7, 'actual render camera sampled');
+    await page.sim(.8);
+    assert.deepEqual(await camera(), frozenPose, 'actual pause holds the opening render camera');
+    assert.equal(await page.evaluate(() => VB.preludeVisual?.shot), 'reveal');
+    assert.deepEqual(await save(), frozenSave, 'paused motion cannot alter story or save');
+    await advance('Resume motion');
+    await page.sim(.8);
+    assert.notDeepEqual(await camera(), frozenPose, 'ordinary resume advances the opening camera');
     await capture(4, frames ? 17 : 2);
     await advance('Enter the command deck');
     await shot('wide');
