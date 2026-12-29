@@ -7,7 +7,7 @@ const noop = () => {}, ctx = new Proxy({}, { get: (t, k) => k in t ? t[k] : k ==
 globalThis.document = { createElement: () => ({ getContext: () => ctx, style: {} }) }; globalThis.matchMedia = () => ({ matches: false }); globalThis.addEventListener = noop;
 const { G, V3, THREE } = await import('../js/core.js'), { surfaceFor } = await import('../js/universe.js'); await import('../js/habes.js');
 const D = await import('../js/corrowmere-data.js'), H = await import('../js/habes-data.js'), { ui } = await import('../js/ui.js'), { groundAt, solid, moveBody, zoneRoot } = await import('../js/world.js');
-const { mazePlan, MAZE } = await import('../js/corrowmere-scene.js'), { applyIsleTerms, treatmentPrice } = await import('../js/corrowmere.js'), { rpgLoad, addItem, itemCount } = await import('../js/rpg.js'), { journalLoad, unlocked } = await import('../js/journal.js'), { value } = await import('../js/relations.js'), { buyPrice } = await import('../js/economy.js'), { merchant } = await import('../js/merchants.js'), { dayKey } = await import('../js/contracts.js');
+const { mazePlan, MAZE } = await import('../js/corrowmere-scene.js'), { applyIsleTerms, treatmentPrice } = await import('../js/corrowmere.js'), { rpgLoad, rpgSave, addItem, itemCount, XP } = await import('../js/rpg.js'), { journalLoad, journalSave, unlocked } = await import('../js/journal.js'), { value } = await import('../js/relations.js'), { buyPrice } = await import('../js/economy.js'), { merchant } = await import('../js/merchants.js'), { dayKey } = await import('../js/contracts.js');
 const ok = m => console.log('ok    ' + m), W = (u, v) => D.W(u, v), planet = surfaceFor('habes'), handles = [];
 
 // ---- shape of the land
@@ -99,7 +99,31 @@ const flames = root.getObjectByName('shore lamps'); tick(); assert.ok(flames.ins
   use('tully'); pick('Ask what'); use('wreck'); pick('Take the nameplate'); use('tully'); assert.equal(opts.length, 1, 'needs resin'); addItem('dock_resin', 2); use('tully'); pick('ferry run'); assert.equal(S().skiff.choice, 'ferry'); assert.equal(itemCount('dock_resin'), 0);
   c = G.credits; use('ferry'); pick('free'); assert.equal(G.credits, c); assert.ok(Math.hypot(G.player.pos.x, G.player.pos.z) < H.EDGE, 'ashore at Tessivar'); assert.equal(solid(G.player.pos.x, G.player.pos.y + 1, G.player.pos.z, .4, .8).length, 0); tick(); const back = handles.find(h => h.label === 'Take the ferry to Corrowmere'); assert.ok(back.pos.distanceTo(G.player.pos) < 3); back.f(); pick('free'); assert.ok(Math.hypot(G.player.pos.x - D.C[0], G.player.pos.z - D.C[1]) < 700); ok('blend, skiff and ferry');
   for (let k = 0; k < D.LESSONS; k++) { use('ines'); pick('Learn call'); const chain = line.split('\n').slice(1, -1).map(s => D.CALLS.indexOf(s.replace(/^\d+\. |\.$/g, ''))); assert.equal(chain.length, 3 + k); pick('Repeat'); if (!k) { opts[(chain[0] + 1) % 4].f(); assert.equal(S().lesson, 0, 'a wrong call teaches nothing'); pick('Try a new'); chain.splice(0, 9, ...line.split('\n').slice(1, -1).map(s => D.CALLS.indexOf(s.replace(/^\d+\. |\.$/g, '')))); pick('Repeat'); } for (const n of chain) opts[n].f(); assert.equal(S().lesson, k + 1); }
-  c = G.credits; for (const k of D.FINDS) use(k); assert.equal(S().finds, 31); assert.equal(G.credits, c + 380); use('maze'); assert.equal(G.credits, c + 380); use('bell'); assert.ok(unlocked('corrowmere')); ok('lamp calls and five finds');
+  c = G.credits;
+  // Capture the same synchronous Format-2 disk checkpoint as production at
+  // the actual native discovery callback, not a later synthetic save.
+  const {createSaves,stow,unstow}=await import('../js/saves.js'),{CAP,def}=await import('../js/inventory.js');
+  const storage=new Map(),disk=createSaves({ls:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},ships:{kestrel:1}});
+  const snap=()=>stow({v:2,story:4,last:'lanthorn',lastZone:'habes',credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}});
+  const restore=raw=>{const saved=unstow(JSON.parse(JSON.stringify(raw)),CAP,e=>def(e?.id)?.kind!=='quest');G.flags=saved.flags;G.credits=saved.credits;rpgLoad(saved.rpgx.rpg);journalLoad(saved.rpgx.journal);};
+  const oldSave=G.api.save;G.api.save=()=>{oldSave();assert.ok(disk.write(1,snap()));};
+  const bit=k=>1<<D.FINDS.indexOf(k),codex={maze:'ashvale-maze-heart',struckline:'struck-names',etched:'wardens-tally'};
+  const assertFind=(saved,k,xp)=>{assert.ok(saved.flags.corrowmere.finds&bit(k),k+' bit is saved');assert.ok(saved.rpgx.journal.codex.includes(codex[k]),k+' Codex and flag are saved together');assert.equal(saved.rpgx.rpg.xp,xp,k+' XP is saved with discovery');};
+  let xp=G.rpg.xp,saveCount=saves;use('maze');let saved=disk.read(1);assertFind(saved,'maze',xp+XP.discovery);assert.equal(saves,saveCount+1,'one complete discovery write');
+  assert.ok(saved.rpgx.journal.log.some(l=>l.text.includes('Lost Child')), 'the discovery note is persisted');
+  restore(saved);saveCount=saves;use('maze');assert.equal(saves,saveCount,'reloading/revisiting a complete discovery is read only');assert.equal(G.rpg.xp,xp+XP.discovery);
+  // The old put()-before-unlock checkpoint can contain a true observation
+  // bit but no Codex/note/XP. Restore one such authentic Format-2 shape.
+  const orphan=snap();orphan.flags.corrowmere={...orphan.flags.corrowmere,finds:S().finds|bit('struckline')};assert.ok(disk.write(1,orphan));restore(disk.read(1));assert.ok(!unlocked(codex.struckline));
+  xp=G.rpg.xp;saveCount=saves;use('struckline');saved=disk.read(1);assertFind(saved,'struckline',xp+XP.discovery);assert.equal(saves,saveCount+1);use('struckline');assert.equal(saves,saveCount+1,'legacy repair cannot replay');assert.equal(G.rpg.xp,xp+XP.discovery);
+  use('grotto');assert.equal(S().finds,31^bit('etched'));const four=disk.read(1),salts=itemCount('quiet_salts');xp=G.rpg.xp;saveCount=saves;use('etched');saved=disk.read(1);
+  assertFind(saved,'etched',xp+XP.discovery+90);assert.equal(saved.flags.corrowmere.finds,31);assert.equal(saved.credits,c+380);assert.equal(saved.flags.granted['habes-corrowmere-finds'],1);assert.equal(saves,saveCount+1,'final Codex, XP, one-time bonus, and flag share a single checkpoint');assert.equal(itemCount('quiet_salts'),salts+2);
+  // Separate recovery scenario: the fifth bit persisted but the bonus and
+  // final Codex did not. Repair both once, then verify a second visit pays none.
+  const lastOrphan=JSON.parse(JSON.stringify(four));lastOrphan.flags.corrowmere.finds=31;assert.ok(disk.write(1,lastOrphan));restore(disk.read(1));assert.ok(!unlocked(codex.etched));assert.ok(!G.flags.granted['habes-corrowmere-finds']);
+  saveCount=saves;use('etched');saved=disk.read(1);assertFind(saved,'etched',xp+XP.discovery+90);assert.equal(saved.credits,c+380);assert.equal(saved.flags.granted['habes-corrowmere-finds'],1);assert.equal(saves,saveCount+1);use('etched');assert.equal(saves,saveCount+1);assert.equal(G.credits,c+380);assert.equal(itemCount('quiet_salts'),salts+2,'legacy final recovery cannot duplicate the bonus items');
+  G.api.save=oldSave;ok('Corrowmere partial/final discoveries, legacy orphan recovery, exact disk checkpoint and once-only reward');
+  for (const k of D.FINDS) use(k); assert.equal(S().finds, 31); assert.equal(G.credits, c + 380); use('maze'); assert.equal(G.credits, c + 380); use('bell'); assert.ok(unlocked('corrowmere')); ok('lamp calls and five finds');
   for (const [k, id] of [['chandlery', 'habes-lanthorn-chandlery'], ['cellar', 'habes-sallow-cellar']]) { use(k); assert.equal(shop, id); assert.ok(merchant(id).stock.length > 3); } use('inn'); pick('Browse'); assert.equal(shop, 'habes-roll-and-kettle'); G.player.hp = 40; use('baths'); pick('Soak'); assert.equal(G.player.hp, 100); for (const k of ['perrin', 'cathal', 'linnet', 'vesna', 'board', 'study', 'glass', 'roll', 'infirmary'].slice(0, 8)) use(k); ok('shops, baths and everyone else');
 }
 // ---- leaving releases everything; saves are cleaned; the other endings hold
