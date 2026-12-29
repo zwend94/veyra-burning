@@ -323,16 +323,7 @@ Each pack still ships alone. This is the suggested order in which families open.
 
 ## Who takes what
 
-Assignments are proposals for the release coordinator to accept or change. Current ownership in [HANDOFF.md](../HANDOFF.md) wins.
-
-| Who | Takes | First deliverable | Must not |
-| --- | --- | --- | --- |
-| **Owner** | Choosing a slice; names and places; the decisions below | One of A, B or C | — |
-| **Dot** | Release sequence, ownership, integration of this branch | A yes or no on item 2 and where its fixture lives | — |
-| **Codex** | Renderer, budgets, crowd, collision and flight engine seams | A measured opinion on `structural-collapse` and a storm lane, before anyone promises them | Change campaign text to fit a budget without saying so |
-| **Claude** | Campaign writing, dialogue, mission modules, pack data, logic tests | Slice script and step list with stable IDs | Touch renderer, budgets or shipped routing |
-| **Art and asset work** | Provider assessment under [AGENTS.md](../AGENTS.md#mandatory-plugin-first-workflow), then the few new pieces each slice lists | The false lamp, the lockers, the ship's table | Spend without approval |
-| **Independent QA** | Save comparison, natural-input runs, the human tests each slice names | A save before and after leaving a memory | Accept an automated run as proof that a scene is moving |
+Superseded on 2026-12-29 by the closeout. Ownership is in the [handoff](GALACTIC_CREATIVE_HANDOFF.md#who-owns-what) and per item in the [register](GALACTIC_IMPLEMENTATION_REGISTER.md).
 
 ## Decisions
 
@@ -361,7 +352,4 @@ The owner asked for work to go on under these. They are assumptions, not approva
 
 ### Waiting for the owner
 
-1. **Is the development freeze lifted?** No implementation starts before that. The freeze is not written down anywhere in the repository.
-2. **Approve or rename provisional places and people.** None is canon until then.
-3. **Later eras.** Two generations after the base game are sketched. Fixing them would limit how the present-day story may end.
-4. **The Galactic Roadbook is missing.** Every remote branch, its commit messages and its file names were searched on 2026-12-29, and [GALACTIC.md](lore/GALACTIC.md) had already recorded that no such file was found. Nothing here is attributed to it. If a copy exists outside the repository, it needs to be added before anything can follow it.
+The [decision register](GALACTIC_CREATIVE_HANDOFF.md#owner-decisions) lists every open question and what each one blocks. The Galactic Roadbook remains missing: [GALACTIC.md](lore/GALACTIC.md) had already recorded that, and a search of every remote branch on 2026-12-29 found nothing.

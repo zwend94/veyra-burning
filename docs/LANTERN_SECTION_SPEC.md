@@ -1,6 +1,6 @@
 # Lantern Section, slice A: implementation specification
 
-**Version 1.0, frozen 2026-12-29.** Sonnet owns the implementation. Creative direction owns this page. Changes after this version get a new number and a line in the [change log](#change-log), and never alter a step ID.
+**Version 1.1, frozen 2026-12-29.** Codex owns the implementation and this page. Class: [CONDITIONAL](GALACTIC_IMPLEMENTATION_REGISTER.md). Changes after this version get a new number and a line in the [change log](#change-log), and never alter a step ID.
 
 This is an authoring document. It activates nothing. Work starts only when the owner lifts the development freeze and the [gates](#gates-before-any-code) are answered. Lantern Section as the first slice is a working assumption until the owner confirms it.
 
@@ -29,9 +29,9 @@ Somebody is lighting false lamps on the night lanes, and ships follow them onto 
 
 | Path | Owner | Note |
 | --- | --- | --- |
-| `js/lantern-section.js`, `js/lantern-section-script.js`, `tests/lantern-section.mjs`, `tests/lantern-section.cjs` | Sonnet | New. Logic, words, tests |
+| `js/lantern-section.js`, `js/lantern-section-script.js`, `tests/lantern-section.mjs`, `tests/lantern-section.cjs` | Codex | New. Logic, words, tests |
 | `js/missions.js`, `js/main.js`, `js/saves.js`, `tests/suite.cjs` | Dot | One hook, one table key, two test registrations |
-| `js/post.js`, `js/weather.js`, `js/space.js`, `tests/budget.cjs` | Codex | Read only for this slice |
+| `js/post.js`, `js/weather.js`, `js/space.js`, `tests/budget.cjs` | Codex, graphics | Read only for this slice |
 
 Export `createLanternSection(helpers)` returning `{ id, steps(seed), state }`, in the manner of `createDeadWeight`. Reach the engine only through `G.api` and the helpers passed in.
 
@@ -301,8 +301,9 @@ Small, separately testable pieces. Stop after any of them and something works.
 
 ## Questions while building
 
-Ask on [the creative direction PR](https://github.com/zwend94/veyra-burning/pull/371). Creative direction answers questions about feel, words, order and stakes. Dot answers questions about hooks and shared files. Do not solve a blocked gate by editing a shared file.
+Ask on [the creative direction PR](https://github.com/zwend94/veyra-burning/pull/371). The owner answers questions about feel, words, order and stakes that this page leaves open. Dot answers questions about hooks and shared files. Do not solve a blocked gate by editing a shared file.
 
 ## Change log
 
+- **1.1** — Ownership only. The owner moved the implementation backlog to Codex. No step, number or line changed.
 - **1.0** — First frozen version. Replaces the eight-beat outline. The player now moves the lane instead of holding still, controls the ferry's pace, and has three ways to end step 09.
