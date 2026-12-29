@@ -1,3 +1,5 @@
+**Duplicate Stim quick-use control (targeted owner report, 2026-12-28):** native `tests/rpg-systems.mjs` exercises the actual quick-use DOM with touch enabled after desktop initialization, exhausted Medkits and Stim assigned to slot 2 or 3. Previously automatic slot one could select the same remedy as explicit slot two/three. Derived effective slots now deduplicate without changing stored assignments or item counts; actual native DOM shows exactly one Stim button and restores distinct Medkit/Stim controls when stocked. Save format unchanged. Hosted mobile rendering/gameplay acceptance pending; no release.
+
 ## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
 
 Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.

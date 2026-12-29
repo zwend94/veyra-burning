@@ -8,6 +8,7 @@ import { applyStats } from './player.js';
 import { icon } from './icons.js';
 import * as R from './rpg.js';
 import * as C from './commerce.js';
+import { resolveQuickSlots } from './inventory-quick-slots.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
@@ -163,11 +164,10 @@ function locker(body, { make, acts, search, moved, view }) {
 
 // ---------------------------------------------------------------- quick use
 let hud = null, tb = [], tapped = -1, shown = '';
-const AUTO = () => (G.mode === 'foot' ? (R.itemCount('medkit') || !R.itemCount('stim') ? 'medkit' : 'stim') : 'repair_kit');
-// slot 1 falls back to the best remedy to hand; slots 2 and 3 are empty until something is put on them
-const inSlot = i => R.rpgState().quick[i] || (i ? '' : AUTO());
-function fire(i) {
-  const id = inSlot(i), d = id && R.def(id); if (!d) return;
+// Slot 1 falls back to the best unassigned remedy; explicit slots win.
+const slots = () => resolveQuickSlots(G.mode, R.rpgState().quick, R.itemCount);
+function fire(id) {
+  const d = id && R.def(id); if (!d) return;
   const r = R.itemCount(id) ? R.useItem(id) : { ok: false, why: `No ${d.name.toLowerCase()} left` };
   if (r.ok) applyStats();
   audio.sfx(r.ok ? 'pickup' : 'deny'); ui.toast(r.ok ? `${d.name}: ${r.msg}` : r.why, r.ok ? 'good' : 'info');
@@ -176,14 +176,15 @@ function fire(i) {
 export function quickTick(...pressed) {
   style();
   if (!hud) { const bl = document.querySelector('#hud .bl'); if (bl) { hud = $('div', 'qk', bl); hud.l = $('span', '', hud); hud.n = $('b', '', hud); hud.k = $('kbd', '', hud); } }
-  if (!tb.length && inp.touch) { const t = document.getElementById('touch'); if (t) tb = [0, 1, 2].map(i => { const b = $('button', `tb qkb q${i + 1}`, t); b.type = 'button'; b.addEventListener('touchstart', e => { e.preventDefault(); tapped = i; }, { passive: false }); return b; }); }
+  if (!tb.length && inp.touch) { const t = document.getElementById('touch'); if (t) { tb = [0, 1, 2].map(i => { const b = $('button', `tb qkb q${i + 1}`, t); b.type = 'button'; b.addEventListener('touchstart', e => { e.preventDefault(); tapped = i; }, { passive: false }); return b; }); shown = ''; } }
   const foot = G.mode === 'foot', fly = G.mode === 'fly';
-  if ((foot || fly) && G.player?.alive && !ui.isOpen()) for (let i = 0; i < 3; i++) if (pressed[i] || tapped === i) fire(i);
+  const before = slots();
+  if ((foot || fly) && G.player?.alive && !ui.isOpen()) for (let i = 0; i < 3; i++) if (pressed[i] || tapped === i) fire(before[i]);
   tapped = -1;
-  const id = inSlot(0), left = R.itemCount(id), on = foot || (fly && left > 0), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
-  const rest = [1, 2].map(i => { const q = inSlot(i); return q ? `${q}:${R.itemCount(q)}` : ''; });
+  const effective = slots(), id = effective[0], left = id ? R.itemCount(id) : 0, on = !!id && (foot || (fly && left > 0)), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
+  const rest = effective.slice(1).map(q => q ? `${q}:${R.itemCount(q)}` : '');
   const now = `${on}|${id}|${left}|${key}|${rest}`; if (now === shown) return; shown = now;
   const label = q => R.def(q).name.split(' ').pop();
-  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = id === 'medkit' ? 'Medkits' : id === 'stim' ? 'Stims' : id === 'repair_kit' ? 'Patch kits' : R.def(id).name; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
-  tb.forEach((b, i) => { const q = inSlot(i), n = q ? R.itemCount(q) : 0; b.hidden = !(foot || fly) || !n; if (q) b.textContent = `${q === 'repair_kit' ? 'Patch' : q === 'medkit' ? 'Medkit' : q === 'stim' ? 'Stim' : label(q)} ${n}`; });
+  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = id === 'medkit' ? 'Medkits' : id === 'stim' ? 'Stims' : id === 'repair_kit' ? 'Patch kits' : id ? R.def(id).name : ''; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
+  tb.forEach((b, i) => { const q = effective[i], n = q ? R.itemCount(q) : 0; b.hidden = !(foot || fly) || !n; if (q) b.textContent = `${q === 'repair_kit' ? 'Patch' : q === 'medkit' ? 'Medkit' : q === 'stim' ? 'Stim' : label(q)} ${n}`; });
 }
