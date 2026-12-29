@@ -11,7 +11,7 @@ export const REFLECTION_POINTS=Object.freeze({
  sky:{at:[x+7,z],label:'Set the sky mark',name:'Sky · east ring'}
 });
 const ORDER=['ground','shade','sky'],ORIGIN=['count','voices','local'];
-export const REFLECTION_TITLE='Watershed Reflection Circuit',REFLECTION_CODEX='chandra-watershed-reflection',REFLECTION_START='Try the caretakers’ reflection circuit';
+export const REFLECTION_TITLE='Watershed Reflection Circuit',REFLECTION_CODEX='chandra-watershed-reflection',REFLECTION_START='Try the caretakers’ reflection circuit',REFLECTION_CANCEL='Put the reflection circuit aside';
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 export function cleanReflection(raw){
  const r=plain(raw)?raw:{},origin=ORIGIN.includes(r.origin)?r.origin:null;
@@ -26,6 +26,7 @@ export function reflectionOrigin(flags){
 export function reflectionAct(raw,action,arg,{agreed=false,origin='local'}={}){
  const s=cleanReflection(raw);if(!agreed)return null;
  if(action==='start'&&s.step===0&&ORIGIN.includes(origin)){s.step=1;s.origin=origin;return{state:s,result:'started'};}
+ if(action==='cancel'&&s.step===1)return{state:cleanReflection(null),result:'cancelled'};
  if(action!=='touch'||s.step!==1||!Object.hasOwn(REFLECTION_POINTS,arg))return null;
  if(ORDER[s.index]!==arg){s.index=0;s.attempts=Math.min(999,s.attempts+1);return{state:s,result:'reset'};}
  s.index++;if(s.index===3){s.step=2;return{state:s,result:'complete'};}return{state:s,result:'held'};
@@ -37,7 +38,7 @@ export function reflectionObjective(raw){
 export function reflectionBrief(raw,origin='local'){
  const s=cleanReflection(raw);
  if(s.step===2)return 'Your reflection circuit is marked complete. Three observations, in their own order; no asserted answer to the old mysteries.';
- if(s.step===1)return 'The circuit is active. Ground first at the west double line, shade second at the north triangle, then open sky at the east ring. '+s.index+'/3 held. A mistaken order clears only the current sequence.';
+ if(s.step===1)return 'The circuit is active. Ground first at the west double line, shade second at the north triangle, then open sky at the east ring. '+s.index+'/3 held. A mistaken order clears only the current sequence. If you want to set the circuit aside, return to Mira. An unfinished circuit earns no reward.';
  const context={count:'You put the count first in the galactic hearing. Here a count is useful only if its order is remembered.',voices:'You made room for voices in the galactic hearing. Here the caretakers listen before they label what they notice.',local:'You need no outside commission to practice the caretakers’ observation.'}[origin];
  return context+' The circle east of the refuge is a contemporary public exercise. The ground comes before the sheltered shade; the open sky is last. Approach each mark in person. No old power or origin is claimed.';
 }
