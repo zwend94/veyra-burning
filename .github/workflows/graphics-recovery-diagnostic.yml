@@ -1,0 +1,104 @@
+name: Graphics recovery exact-source review only
+on:
+  push:
+    branches: [diagnostic/graphics-quality-recovery-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: veyra-graphics-recovery-review-only
+  cancel-in-progress: false
+jobs:
+  matched:
+    name: Fixed quality, orbit and memory evidence - ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - label: baseline-4a04cef6
+            source: 4a04cef612e01963ebf121a4b6322e18e9abf1d4
+            tree: f599b71d168ca75e5a46ae357aa36d6f34473aff
+          - label: candidate-3df2a736
+            source: 3df2a73609c85a33d8f4a2673bf7ea6f810ca1a6
+            tree: b064dbcf789ddced5e8a4dce9d7c86dfce3e694d
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.source }}
+          path: runtime
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact pinned runtime and copy diagnostic harness only
+        env:
+          EXPECTED_SOURCE: ${{ matrix.source }}
+          EXPECTED_TREE: ${{ matrix.tree }}
+        run: |
+          cd runtime
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          git log -1 --format='commit %H, tree %T'
+          cp ../diagnostic/tools/graphics-recovery-diagnostic.cjs tests/graphics-recovery-diagnostic.cjs
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        working-directory: runtime
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Record each diagnostic and original candidate test verdict
+        working-directory: runtime
+        env:
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -o pipefail
+          mkdir -p ../ci-results tests/shots
+          rc=0
+          case_run() {
+            name="$1"; shift
+            result=0
+            timeout 900 "$@" 2>&1 | tee "../ci-results/$name.log" || result=$?
+            printf '%s exit=%s\n' "$name" "$result" | tee -a ../ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          }
+          git log -1 --format='commit %H, tree %T' > ../ci-results/source.txt
+          case_run fixed-phone node tests/graphics-recovery-diagnostic.cjs "$LABEL" phone
+          case_run fixed-desktop node tests/graphics-recovery-diagnostic.cjs "$LABEL" desktop
+          if [[ "$LABEL" = candidate-* ]]; then
+            case_run quality node tests/quality.cjs
+            case_run planet-travel node tests/planet-travel.cjs
+            case_run budget-phone node tests/budget.cjs phone
+            case_run budget-desktop node tests/budget.cjs desktop
+          fi
+          cp tests/shots/graphics-recovery-* ../ci-results/ 2>/dev/null || true
+          cp tests/shots/budget-*.json ../ci-results/ 2>/dev/null || true
+          git diff --exit-code -- . || rc=1
+          exit "$rc"
+      - name: Preserve actual raw screenshots, measurements and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: graphics-recovery-${{ matrix.label }}-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verification scope
+        if: always()
+        run: echo 'Diagnostic-only pinned source and fixed placement shortcuts; hosted software WebGL, software-synchronized frame times, no forced GC, no hardware or physical device acceptance. Candidate original test exit codes preserved. Previous exact baseline phone budget evidence reused separately. Do not merge this branch.' >> "$GITHUB_STEP_SUMMARY"
