@@ -802,6 +802,24 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
   body.touch[data-mode="fly"] .msgs .banner.subtitle[hidden] + .toasts { margin-top: 0; }
 }
 
+/* Authored first-flight coaching must remain readable with the default
+   objective preference, without reclaiming any held touch control. Only a
+   visible lesson card uses these existing flight-deck reserves. */
+@media (orientation: landscape) {
+  body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
+    left: var(--flight-left-reserve);
+    width: min(340px, calc(100vw - var(--flight-left-reserve) - var(--flight-right-reserve)));
+  }
+}
+@media (orientation: portrait) {
+  body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
+    max-height: max(1px, min(39vh, calc(100dvh - 100px - var(--safe-t) - var(--flight-deck) - var(--safe-b))));
+  }
+  body.touch[data-mode="fly"]:has(.msgs .banner.subtitle:not([hidden])) #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
+    max-height: max(1px, min(39vh, calc(100dvh - var(--urgent-banner-bottom, 200px) - var(--flight-deck) - var(--safe-b))));
+  }
+}
+
 /* Optional destination search lives inside the existing list sheet. Do not cover the chart or active objective lane. */
 .map .destination-find { display:flex; gap:6px; flex:0 0 auto; align-items:center; }
 .map .destination-search { min-width:0; width:100%; min-height:40px; box-sizing:border-box; padding:7px 10px; font:inherit; color:var(--noir-text); background:var(--noir-background); border:1px solid var(--noir-line); border-radius:5px; }
