@@ -82,7 +82,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `skywalk-span` | Partial | Plan reference; actual native fitting remains to confirm.  |
 | `kharuun-hab` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-condenser` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `kharuun-stall` | Mounted | khdressing.js — Ashwater and Copper Ledger public store (Copper Ledger rendered desktop/phone #175) |
+| `kharuun-stall` | Mounted | Ashwater and Copper Ledger public store (original Copper Ledger rendered desktop/phone #175). Authored native L/M/H canopy seams, bracing and trade-counter relief: 545/793/1,037 triangles, two draws, 12,980/17,924/22,664B. Original bounds, full collision, frontier finish, routes and all four Copper fixtures retained; High total 1,845 tris/10 draws/61,136B remains under original limits. Repeated native quality/far fallback and lease eviction tested; no new rendered/hardware claim. |
 | `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
