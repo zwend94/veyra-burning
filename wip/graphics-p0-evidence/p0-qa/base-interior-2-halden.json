@@ -1,0 +1,96 @@
+{
+  "scene": "halden",
+  "setupMs": 25105,
+  "counts": {
+    "draws": 206,
+    "ktris": 954,
+    "geometries": 187,
+    "textures": 21,
+    "heapMB": 230.7
+  },
+  "zone": "city",
+  "mode": "foot",
+  "clip": [
+    0.12,
+    9000
+  ],
+  "shadow": [
+    [
+      "DirectionalLight",
+      1024,
+      1024
+    ]
+  ],
+  "sunIntensity": 4.068016708033533,
+  "sealedControl": null,
+  "disjoint": false,
+  "targets": [
+    {
+      "name": ".shadowMap",
+      "width": 1024,
+      "height": 1024,
+      "samples": 0,
+      "depth": true,
+      "sampleableDepth": false,
+      "colorType": 1009,
+      "colorFormat": 1023,
+      "stencil": false
+    }
+  ],
+  "glError": null,
+  "frames": 1,
+  "frameMs": null,
+  "submitMs": [
+    30,
+    30,
+    30
+  ],
+  "gpuMs": null,
+  "shadowCpuMs": [
+    2,
+    2,
+    2
+  ],
+  "shadowDraws": [
+    31,
+    31,
+    31
+  ],
+  "shadowTriangles": [
+    180760,
+    180760,
+    180760
+  ],
+  "frameDraws": [
+    209,
+    209,
+    209
+  ],
+  "frameTriangles": [
+    956018,
+    956018,
+    956018
+  ],
+  "peakHeapMiB": 234.28324127197266,
+  "cdpStart": [
+    87.29249572753906,
+    143.49107360839844
+  ],
+  "cdpEnd": [
+    91.48883438110352,
+    143.69971084594727
+  ],
+  "rows": [
+    {
+      "submitMs": 30,
+      "frameMs": null,
+      "gpuMs": null,
+      "shadowCpu": 2,
+      "shadowCalls": 31,
+      "shadowTriangles": 180760,
+      "draws": 209,
+      "triangles": 956018,
+      "heapMiB": 234.28324127197266
+    }
+  ]
+}
