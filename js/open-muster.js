@@ -14,6 +14,7 @@ import { KPOS, SITES } from './khland.js';
 import { audio } from './audio.js';
 import { ALLIES, PICKS, PLANS, readMuster } from './open-muster-record.js';
 import { act1Label } from './act1-state.js';
+import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 export {ALLIES,PICKS,PLANS};
 
 export const NAME = { varro: 'Commander Varro', hale: 'Inspector Hale', hadda: 'Warden Hadda Roun' };
@@ -164,6 +165,16 @@ export function sync(zone=G.zone,recover=false) {
 const writPlace = () => G.places?.find(p => p.id === WRIT) || G.api.place?.(WRIT);
 // deck coordinates, matching the dock module in capitals.js: bay at z 0, the back room at z -75 to -115
 export const deck = (pl, x, z) => V3(pl.x + x, pl.y, pl.mouth.z - 35 + z);
+// Reuse the established exact shadow batching, only for this mission's
+// mounted crew on shadow-capable quality. No color geometry, actor counts,
+// collision or animation changes. On low quality/removal restore originals.
+export function syncWritCrewShadows(records,quality){
+  for(const e of records||[])if(e.group){
+    if(quality>0&&e.group.parent)syncRigShadow(e.group);
+    else clearRigShadow(e.group);
+  }
+}
+
 
 export function createOpenMuster(H) {
   const { step, converse, choose, toast, later, npcMark, makeJob, startJob, uiOpen, off } = H;
@@ -345,6 +356,7 @@ export function createOpenMuster(H) {
       if (!aboard()) { if (d.all && !onFoot()) stand(s, b); return false; }
       if (d.all?.some(e => e.removed)) stand(s, b);
       if (!d.all) { if (idle()) crew(s, b, pl); return false; }
+      syncWritCrewShadows(d.all,G.quality);
       const o = d.officer;
       if (d.won) return !uiOpen() && (d.after = (d.after || 0) + .1) > .6;
       if (!d.spoke && idle() && atPos(o.pos, 17)) { d.spoke = 1; parley(s); }
@@ -362,7 +374,12 @@ export function createOpenMuster(H) {
     const troops = b.troops('trooper', 'dominion', at([...front, ...near]), { alert: false });
     const [o] = b.troops('officer', 'dominion', at([[0, -104]]), { alert: false });
     if (!o) { b.clear(); return; }
-    o.name = 'Captain Orrin'; o.hull = o.hullMax = 260; o.calm = 1e9; o.yaw = 0;
+    o.name = 'Captain Orrin'; o.hull = o.hullMax = 260; o.yaw = 0;
+    // The captain is a dialogue actor until her authored choice. A prior
+    // agreement with Hadda also keeps her guards at ease for that parley.
+    // The generic mission actor bag otherwise flags Dominion as angry,
+    // obscuring the valid noncombat ordinary-corridor route.
+    for (const e of lock ? [o,...troops] : [o]) { e.calm=1e9; e.alert=false; e.angry=e.missionAngry=false; }
     const base = o.hit;
     // She cannot be killed: she gives up first
     o.hit = (dmg, own, dir) => {
@@ -371,6 +388,9 @@ export function createOpenMuster(H) {
       if (o.hull <= o.hullMax * YIELD + 1) surrender(s, false);
     };
     d.all = [o, ...troops]; d.officer = o;
+    const present=d.all;syncWritCrewShadows(present,G.quality);
+    b.mount({remove(){syncWritCrewShadows(present,0);}});
+
     if (lock && !d.through) {
       d.hatch = b.interact({ zone: 'space', pos: deck(pl, -24, 8), label: 'Go round by the water lock', r: 3.4, footOnly: true, f: () => {
         d.through = 1; d.hatch.remove(); const p = deck(pl, 14, -86), P = G.player;
@@ -380,7 +400,7 @@ export function createOpenMuster(H) {
     }
     mateSays({ tamsin: 'Court ship. Smells of ink. Stay off the middle of the floor.', deke: 'I parked badly on purpose. Shall we?', ilse: 'It is very quiet in here. They are frightened.' });
   }
-  const rouse = s => { const o = s.d.officer; if (!o) return; s.d.live = 1; o.calm = 0; for (const e of s.d.all) { e.alert = true; e.angry = true; } };
+  const rouse = s => { const o = s.d.officer; if (!o) return; s.d.live = 1; for (const e of s.d.all) { e.calm=0; e.alert=true; e.angry=e.missionAngry=true; } };
   // why she might listen: enough people against her, or a player who has been decent to her
   const swayed = () => came().length >= 3 || read().plan === 'told' && (came().length >= 2 || R.rpgState().align >= 30);
   function parley(s) {
