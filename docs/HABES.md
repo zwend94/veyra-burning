@@ -45,6 +45,8 @@ Use the chart to select Marrowlight, the Amber Sill, Threadneedle Light, the Pas
 
 Civilian garden shuttles, provisions tenders and lamp couriers serve separate approaches. Traffic uses the existing four-ship ceiling. Completed flights are retired, and orbit refresh or departure clears remaining ships. The Pilots’ Thread next gate takes marker priority while the race is active. The court order becomes visible again when the race ends or is withdrawn.
 
+The four relocated services have collision-checked walks of under 35 m from a parked Kestrel’s standard disembarkation point. `node tests/habes.mjs` covers the walks and returns, purchases, the buoy dispatch, saved audit and civilian cleanup. `node tests/habes-court.mjs` covers the registered court marker, safe approach and journal/save progression. The focused desktop software-browser fixture `node tests/habes-orbit-browser.cjs` seeds the court stage and inbound station pose, then uses normal navigation and station inputs. Physical-device evidence remains open.
+
 ## Acceptance and outstanding scope
 
 `node tests/habes.mjs` exercises the actual generated environment and registered collision, roads, every landing and interaction location, dialogue handle progression, all ending states, optional review, shared residence ownership (including legacy Sump and Zenith), runabout ownership, scoped format-2 save, orbital dock floor/handles, slow observer gate, once-only reward and asset loading/teardown. The static surface scene is 17 mesh draws and 51,234 triangles before characters, vehicles, sky and shared effects.

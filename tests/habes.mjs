@@ -212,6 +212,7 @@ const arrivalWalk=(port,handle)=>{
  G.vehicles.push(craft);
  const start=port.pads[0].clone().add(V3(-4.9,0,0));
  const corner=start.clone().add(V3(0,0,-13));
+ assert.ok(start.distanceTo(corner)+corner.distanceTo(handle.pos)<35,'service is within a 35 m walking route');
  const body={p:start.clone(),v:V3(),w:.32,h:1.75,ground:true};
  for(const next of [corner,handle.pos]){
   for(let i=0;i<=20;i++){
@@ -221,7 +222,6 @@ const arrivalWalk=(port,handle)=>{
   }
   walk(body,next);
  }
- assert.ok(start.distanceTo(handle.pos)<32,'service lies within 32 m of disembarkation');
  G.player.pos.copy(body.p).y+=1.1;
  G.docked=port.id;
  handle.f();
