@@ -10,7 +10,7 @@ import { on, addDamageMod } from './combat-events.js';
 import * as Rel from './relations.js';
 import * as R from './rpg.js';
 import { spots } from './factionlife.js';
-import { CREW } from './companion-lines.js';
+import { CREW, BOWL_MEMORY } from './companion-lines.js';
 
 export const IDS = Object.keys(CREW);
 export const GAP = 25;          // seconds between lines
@@ -26,6 +26,18 @@ const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export function read(flags = G.flags) {
   const c = plain(flags.crew) ? flags.crew : {}, who = IDS.includes(c.who) ? c.who : null;
   return { who, wait: c.wait === true, stance: c.stance === 'ahead' ? 'ahead' : 'close', met: plain(c.met) ? c.met : {}, seen: plain(c.seen) ? c.seen : {}, done: plain(c.done) ? c.done : {} };
+}
+// The bowl's two outcomes preserve the same support strength, range and cooldown.
+export const bowlChoice = (flags = G.flags) => {
+  const choice = read(flags).done.ilse;
+  return choice === 'mended' || choice === 'cracked' ? choice : null;
+};
+export function bowlSupport(near, playerPos, companionPos, flags = G.flags) {
+  const outcome = bowlChoice(flags), centre = outcome === 'cracked' ? companionPos : playerPos;
+  const targets = near.filter(o => o.pos.distanceTo(playerPos) < 9)
+    .sort((a, b) => a.pos.distanceTo(centre) - b.pos.distanceTo(centre))
+    .slice(0, ['friend', 'confidant'].includes(Rel.stage('ilse', flags)) ? 2 : 1);
+  return { targets, focus: outcome ? 28 : 15, cooldown: outcome ? 7 : 9 };
 }
 function write(flags = G.flags) { return (flags.crew = { ...(plain(flags.crew) ? flags.crew : {}), ...read(flags) }); }
 export function metInActOne(flags = G.flags) {
@@ -176,13 +188,12 @@ export function createCompanions(H) {
   }
   addDamageMod((how, e) => (e === mark && ent?.crew.id === 'tamsin' && !(ent.crew.down > 0) ? (G.flags.arc?.names?.end ? 1.5 : friend('tamsin') ? 1.4 : 1.25) : 1));
   // Ilse never fires: breath back to the player, and whoever is pressing closest is made to stop
-  function steady() {
-    const P = G.player, mended = !!c().done.ilse, two = friend('ilse');
-    const near = G.ents.filter(o => foe(o) && o.pos.distanceTo(P.pos) < 9).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)).slice(0, two ? 2 : 1);
+  function steady(e) {
+    const P = G.player, { targets: near, focus, cooldown } = bowlSupport(G.ents.filter(foe), P.pos, e.pos);
     for (const o of near) { o.stag = Math.max(o.stag || 0, 1.3); o.wind = 0; o.lockT = 0; flash(o.pos, 1.4, 0x6fb8b0, .3, true); }
-    P.focus = Math.min(P.focusMax, P.focus + (mended ? 28 : 15));
+    P.focus = Math.min(P.focusMax, P.focus + focus);
     flash(P.pos, 1.2, 0x6fb8b0, .35, true); if (near.length) say('mark');
-    return mended ? 7 : 9;
+    return cooldown;
   }
 
   // ------------------------------------------------ on foot, every step (from updateCombat)
@@ -212,7 +223,7 @@ export function createCompanions(H) {
         const dx = t.pos.x - b.p.x, dz = t.pos.z - b.p.z, d = Math.hypot(dx, dz);
         e.yaw += angDelta(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 7); aim = 1; pitch = Math.atan2(t.pos.y - e.pos.y, d);
         if (e.cd <= 0 && !e.stag) {
-          if (m.id === 'ilse') e.cd = steady();
+          if (m.id === 'ilse') e.cd = steady(e);
           else if (lineClear(e.pos, t.pos) && clearShot(e.pos, t.pos)) {
             if (m.id === 'deke') { if (d < 11) { e.cd = 1.5; shoot(e, t, 4, friend('deke') ? 7 : 5, .09); } }
             else if (d < 30) { e.cd = 1.1; shoot(e, t, 9, 1, .015); call(e); }
@@ -267,7 +278,7 @@ export function createCompanions(H) {
     choose(CREW[id].name, CREW[id].verb, greeting(id) || 'What do you need?', [
       st.wait ? { t: 'With me', f: later(() => { write().wait = false; waitAt = null; answer('come'); save(); }) } : { t: 'Wait here', f: later(() => { write().wait = true; waitAt = Object.assign(ent.b.p.clone(), { zone: G.zone }); answer('wait'); save(); }) },
       st.stance === 'close' ? { t: 'Go ahead', note: 'They lead', f: later(() => { write().stance = 'ahead'; save(); }) } : { t: 'Stay close', note: 'They follow', f: later(() => { write().stance = 'close'; save(); }) },
-      ...errand(id),
+      ...errand(id), ...bowlMemory(id),
       { t: 'Head home', note: 'They go back to their post', f: later(() => dismiss('leave')) },
       { t: 'Leave', f: later() },
     ]);
@@ -285,8 +296,24 @@ export function createCompanions(H) {
   }
 
   // ------------------------------------------------ her errand: "The Second Bowl"
-  const errand = (id, busy = !!H.running()) => (id === 'ilse' && friend('ilse') && !c().done.ilse
-    ? [{ t: 'The second bowl', note: 'Something of hers', off: busy, f: later(() => offerJob('Keeper Ilse', 'The second bowl', 'My mother sold one of the hall bowls the winter the roof failed. I have heard it is for sale again. I do not want to go alone.', makeJob('crew_bowl'))) }] : []);
+  const bowlMemory = id => {
+    const outcome = id === 'ilse' && bowlChoice();
+    return outcome ? [{ t: 'How is the bowl?', note: outcome === 'mended' ? 'She watches the ground around you' : 'She watches the ground around herself',
+      f: later(() => {
+        if (bowlChoice() !== outcome) return;
+        converse(BOWL_MEMORY[outcome]);
+      }) }] : [];
+  };
+  // The same open dialogue can outlive an accepted choice or a replaced save.
+  const finishBowl = (s, flags, outcome) => {
+    if (G.flags !== flags || s.done || H.running() !== 'crew_bowl') return;
+    const prior = bowlChoice(flags);
+    if (prior && prior !== outcome) return;
+    if (!prior) write(flags).done.ilse = outcome;
+    s.done = true;
+  };
+  const errand = (id, busy = !!H.running()) => (id === 'ilse' && friend('ilse') && metInActOne() && !bowlChoice()
+    ? [{ t: 'The second bowl', note: 'Something of hers', off: busy, f: later(() => { if (!H.running() && friend('ilse') && metInActOne() && !bowlChoice()) offerJob('Keeper Ilse', 'The second bowl', 'My mother sold one of the hall bowls the winter the roof failed. I have heard it is for sale again. I do not want to go alone.', makeJob('crew_bowl')); }) }] : []);
   const find = (text, at, label, prompt, pages) => step(text, {
     cp: true, marker: () => ({ zone: 'city', pos: at, label }),
     start: (s, b) => { const h = b.interact({ zone: 'city', pos: at, label: prompt, r: 3, f: () => converse(pages, () => { h.remove(); s.done = true; }) }); },
@@ -303,13 +330,17 @@ export function createCompanions(H) {
           ['Sweeping book', '"Dry. Swept. She has stopped asking. I find I wish she would not."', 'Close the book.']]),
         step('Bring the bowl to Keeper Ilse at the Tacet House', {
           cp: true, talk: 'ilse', marker: () => H.npcMark('ilse', 'Keeper Ilse'),
-          onTalk: s => converse([['Keeper Ilse', 'That is hers. Ours. It can be mended, and then it will ring a note it never had. Or it stays as she last heard it.', 'What do you want?'],
+          onTalk: s => {
+            const flags = G.flags, prior = bowlChoice(flags);
+            // A save taken between selection and mission settlement keeps the decision.
+            if (prior) return converse(BOWL_MEMORY[prior], () => finishBowl(s, flags, prior));
+            converse([['Keeper Ilse', 'That is hers. Ours. It can be mended, and then it will ring a note it never had. Or it stays as she last heard it.', 'What do you want?'],
             ['Keeper Ilse', 'I am asking what you would do. I will not pretend the choice is only mine.', 'Then this.']], () => choose('Keeper Ilse', 'The second bowl', 'Mend it, or leave it cracked?', [
-            { t: 'Mend it', note: 'Let it sound like now', f: later(() => { write().done.ilse = 'mended'; s.done = true; }) },
-            { t: 'Leave it cracked', note: 'Keep what her mother kept', f: later(() => { write().done.ilse = 'cracked'; s.done = true; }) },
-            { t: 'Not yet', f: later() }])),
+            { t: 'Mend it', note: 'Let it sound like now · support prioritises you', f: later(() => finishBowl(s, flags, 'mended')) },
+            { t: 'Leave it cracked', note: 'Keep what her mother kept · support prioritises Ilse', f: later(() => finishBowl(s, flags, 'cracked')) },
+            { t: 'Not yet', f: later() }])); },
         }),
-      ], win: () => { if (Rel.nudge('ilse', 8, 'crew:bowl')) toast(`Keeper Ilse: ${Rel.STAGE_NAME[Rel.stage('ilse')].toLowerCase()}`, 'good'); G.api.radio('Keeper Ilse', CREW.ilse[c().done.ilse === 'mended' ? 'mended' : 'cracked']); save(); } };
+      ], win: () => { const outcome = bowlChoice(); if (!outcome || Rel.seen('ilse', 'crew:bowl')) return; if (Rel.nudge('ilse', 8, 'crew:bowl')) toast(`Keeper Ilse: ${Rel.STAGE_NAME[Rel.stage('ilse')].toLowerCase()}`, 'good'); G.api.radio('Keeper Ilse', CREW.ilse[outcome]); save(); } };
     },
   };
   const deeds = { crew_bowl: [3] };
@@ -318,9 +349,9 @@ export function createCompanions(H) {
   function services(id, busy) {
     if (!CREW[id] || G.prologueActive || c().who === id) return [];
     const why = gate(id);
-    return [{ t: 'Walk with me', note: why || 'Comes along on foot', off: !!why, f: later(() => invite(id)) }, ...errand(id, busy)];
+    return [{ t: 'Walk with me', note: why || 'Comes along on foot', off: !!why, f: later(() => invite(id)) }, ...errand(id, busy), ...bowlMemory(id)];
   }
-  function greeting(id) { const d = c().done[id]; return d && CREW[id]?.[d]; }
+  function greeting(id) { const d = id === 'ilse' && bowlChoice(); return d ? CREW.ilse[d] : undefined; }
 
   // ------------------------------------------------ what the player does
   const fighting = () => ent || ship;

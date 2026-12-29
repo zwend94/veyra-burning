@@ -123,7 +123,7 @@ Lines change if the Meridian has already fallen (`G.flags.won`); the arc can be 
 
 **Prototype: Tamsin, "Three Names".** Opens at friend. She has three people from the berth she came in on: a Court clerk, one who is dead, one on the Meridian's staff roster. Visit each, bring back what you found, decide how much to tell her. It ends with her staying in the city work or stepping back, and it resolves on its own if left too long. Joining the Dominion estranges her; leaving and apologising can repair it. While close, she comments by radio on a few events.
 
-**Deferred:** physical followers (there is no follower movement or combat support) and romance.
+**Native followers:** Tamsin, Deke and Keeper Ilse have on-foot movement, relationship-gated support and individual errands. Romance remains deferred. Ilse’s Second Bowl choice now distinguishes restorative attention (nearest the player) from preservation (nearest Ilse, within the same player-centred radius). Both choices retain the same focus restoration, cooldown, target count, relationship award and job payout. Revisit her post or companion dialogue to ask about the bowl; the settled answer survives Continue and cannot be replaced or farmed. Native callback/save-normalization evidence is in `tests/companions.mjs`; rendered ordinary-input acceptance remains separate. Zenith native/canon exception: the bowl is tied to Ilse and the Tacet House; no standalone fixture may write campaign or loyalty state to a live save.
 
 ### 5. Lore discovery and revelation order
 

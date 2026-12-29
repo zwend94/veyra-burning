@@ -86,3 +86,15 @@ export const CREW = {
     cracked: "The bowl is back on its stand, cracked. It says nothing. I sweep around it, as she did.",
   },
 };
+
+// Optional follow-up dialogue, not ambient voice lines. No story information or fresh reward.
+export const BOWL_MEMORY = {
+  mended: [
+    ['Keeper Ilse', 'The repaired edge is the first thing visitors notice. They ask whether it bothers me.', 'Does it?'],
+    ['Keeper Ilse', 'Less than I expected. When we walk now I mind the space around you first. What is here, not what was broken.', 'I will remember.'],
+  ],
+  cracked: [
+    ['Keeper Ilse', 'I left the fissure facing the door. My mother used to turn it to the wall when the hall had visitors.', 'Why face it out now?'],
+    ['Keeper Ilse', 'I want to mind what I carry, not pretend it was never broken. When I walk with you I watch the space around myself first, while keeping you close.', 'I will remember.'],
+  ],
+};

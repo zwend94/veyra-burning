@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 const stubs = { './world.js': 'groundAt,lineClear,moveBody,solid', './combat.js': 'hostile,route,walkable', './people.js': 'animatePerson', './fx.js': 'bolt,sparks,flash', './audio.js': 'audio', './factionlife.js': 'spots' };
-register('data:text/javascript,' + encodeURIComponent(`const S=${JSON.stringify(stubs)};export async function resolve(s,c,n){if(s==='three')return{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true};if(c.parentURL?.endsWith('/js/companions.js')&&S[s])return{url:'data:text/javascript,'+encodeURIComponent(S[s].split(',').map(x=>'export const '+x+'=()=>{};').join('')),shortCircuit:true};return n(s,c)}`));
-const { G } = await import('../js/core.js'), Rel = await import('../js/relations.js'), C = await import('../js/companions.js'), { CREW } = await import('../js/companion-lines.js'), { upgrade } = await import('../js/saves.js');
+register('data:text/javascript,' + encodeURIComponent(`const S=${JSON.stringify(stubs)};export async function resolve(s,c,n){if(s==='three')return{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true};if(c.parentURL?.endsWith('/js/companions.js')&&S[s])return{url:'data:text/javascript,'+encodeURIComponent(S[s].split(',').map(x=>'export const '+x+(x==='spots'?'=()=>[[1,2,3]];':'=()=>{};')).join('')),shortCircuit:true};return n(s,c)}`));
+const { G, V3 } = await import('../js/core.js'), Rel = await import('../js/relations.js'), C = await import('../js/companions.js'), { CREW } = await import('../js/companion-lines.js'), { upgrade } = await import('../js/saves.js');
 const fresh = () => { G.flags = {}; G.joined = false; G.story = 0; };
 
 fresh();
@@ -47,9 +47,52 @@ assert.deepEqual(crew.services('varro'), []);
 let [row] = crew.services('tamsin'); assert.equal(row.t, 'Walk with me'); assert.equal(row.off, true); assert.match(row.note, /does not know/);
 G.joined = true; Rel.nudge('tamsin', 12, 't'); [row] = crew.services('tamsin'); assert.equal(row.off, false);
 assert.equal(crew.greet('ilse'), undefined); G.flags.crew = { done: { ilse: 'cracked' } }; assert.equal(crew.greet('ilse'), CREW.ilse.cracked);
-assert.deepEqual(Object.keys(crew.jobs), ['crew_bowl']); Rel.nudge('ilse', 40, 't'); assert.equal(crew.services('ilse').length, 1, 'errand is not offered twice');
-delete G.flags.crew.done.ilse; assert.equal(crew.services('ilse').at(-1).t, 'The second bowl');
+assert.deepEqual(Object.keys(crew.jobs), ['crew_bowl']); Rel.nudge('ilse', 40, 't'); assert.ok(!crew.services('ilse').some(row => row.t === 'The second bowl'), 'errand is not offered twice');
+assert.equal(crew.services('ilse').at(-1).t, 'How is the bowl?');
+delete G.flags.crew.done.ilse; assert.ok(!crew.services('ilse').some(row => row.t === 'The second bowl'), 'friendship alone does not meet Ilse');
+G.flags.act1 = { route: 1, sanctuaryStep: 1 }; assert.equal(crew.services('ilse').at(-1).t, 'The second bowl');
 G.flags.crew = { who: 'deke', wait: false, stance: 'ahead', met: {}, seen: { 'deke:sump': 1 }, done: {} };
 const save = upgrade({ v: 2, credits: 1, story: 0, ship: 'kestrel', owned: ['kestrel'], flags: JSON.parse(JSON.stringify(G.flags)) }, { kestrel: {} });
 assert.deepEqual(C.read(save.flags), C.read());
 console.log('ok companion gating, damaged state, damage and recovery, line pacing and content, bond caps, dialog rows, save round trip');
+
+// Actual mission and dialogue callbacks: both answers, delayed duplicate/reload, continuation before settlement.
+let dialog, rows, offered, running = null, saves = [], broadcasts = [];
+const H = { later: f => () => f?.(), step: (text, o) => ({ text, ...o }), worth: n => n,
+  running: () => running, choose: (name, sub, text, opts) => { rows = opts; },
+  converse: (pages, done) => { dialog = { pages, done }; }, toast: () => {},
+  offerJob: (...args) => { offered = args.at(-1); }, makeJob: kind => kind };
+const fixture = C.createCompanions(H);
+const saveFlags = () => upgrade({ v: 2, credits: 1, story: 0, ship: 'kestrel', owned: ['kestrel'], flags: JSON.parse(JSON.stringify(G.flags)) }, { kestrel: {} }).flags;
+const player = V3(0, 0, 0), keeper = V3(6, 0, 0);
+const near = [1, 2, 6, 7, 10].map(x => ({ x, pos: V3(x, 0, 0) }));
+for (const choice of ['mended','cracked']) {
+  fresh(); G.flags.act1 = { route: 1, sanctuaryStep: 1 }; Rel.nudge('ilse', 30, 'met-test');
+  running = null; saves = []; broadcasts = [];
+  G.api = { save: () => saves.push(saveFlags()), radio: (...args) => broadcasts.push(args) };
+  const pick = fixture.services('ilse').find(row => row.t === 'The second bowl'); assert.ok(pick && !pick.off); pick.f(); assert.equal(offered,'crew_bowl');
+  running = 'other_job'; offered = null; pick.f(); assert.equal(offered, null, 'stale invitation cannot replace active work');
+  running = 'crew_bowl'; const job = fixture.jobs.crew_bowl(() => .5), last = job.steps().at(-1);
+  last.onTalk(last); dialog.done(); const [mend, crack, defer] = rows;
+  defer.f(); assert.equal(C.bowlChoice(), null); assert.ok(!last.done);
+  (choice === 'mended' ? mend : crack).f(); assert.equal(C.bowlChoice(), choice); assert.equal(last.done, true);
+  (choice === 'mended' ? crack : mend).f(); assert.equal(C.bowlChoice(), choice, 'old choice cannot be overwritten');
+  // Reload prior to settlement: same choice is acknowledged rather than rewritten or the job stranded.
+  G.flags = saveFlags(); const resumed = job.steps().at(-1);
+  last.done = false; (choice === 'mended' ? crack : mend).f(); assert.equal(last.done, false, 'stale old-save callback cannot complete the step');
+  resumed.onTalk(resumed); dialog.done(); assert.equal(resumed.done, true); assert.equal(C.bowlChoice(), choice);
+  running = null; job.win(); assert.equal(Rel.value('ilse'), 38); assert.equal(saves.length, 1); assert.equal(broadcasts.length, 1);
+  job.win(); assert.equal(Rel.value('ilse'), 38); assert.equal(saves.length, 1); assert.equal(broadcasts.length, 1);
+  G.flags = saves[0]; assert.equal(C.bowlChoice(), choice); assert.equal(fixture.greet('ilse'), CREW.ilse[choice]);
+  const memory = fixture.services('ilse').find(row => row.t === 'How is the bowl?');
+  assert.ok(memory); memory.f(); assert.match(dialog.pages[0][1], choice==='mended' ? /repaired edge/ : /fissure/);
+  assert.equal(Rel.value('ilse'), 38, 'return talk does not farm friendship'); assert.equal(saves.length, 1);
+  const support = C.bowlSupport(near, player, keeper);
+  assert.deepEqual(support.targets.map(e => e.x), choice==='mended' ? [1,2] : [6,7]); assert.equal(support.focus, 28); assert.equal(support.cooldown, 7);
+  assert.ok(support.targets.every(e => e.x < 9));
+}
+fresh();
+G.flags.crew = { done: { ilse: 'invalid-import' } }; assert.equal(C.bowlChoice(), null);
+let support = C.bowlSupport(near, player, keeper);
+assert.deepEqual(support.targets.map(e => e.x), [1]); assert.equal(support.focus, 15); assert.equal(support.cooldown, 9);
+console.log('ok Second Bowl callbacks, both distinct outcomes, stale choice protection, settlement/reload, return dialogue and unchanged support budget');
