@@ -299,7 +299,7 @@ Nothing below is authorised. Each item needs its own go-ahead and branch.
 | ---: | --- | --- | --- | --- |
 | 1 | Owner reads the ten flagships and picks one slice | Everything else is guesswork until this happens | One sitting | — |
 | 2 | An isolated entry that can load one unreleased pack without touching a normal save | No expansion can be tested today | Medium | 1 |
-| 3 | Slice A, Lantern Section: `false-beacons`, formation hold | Strongest existing system, one new idea | Large | 2 |
+| 3 | Slice A, Lantern Section: `false-beacons` and a ferry that follows the player's lamp | Strongest existing system, one new idea | Large | 2 |
 | 4 | Generalise the borrowed-kit gate out of the prologue | Fifty-one of the 76 core campaigns lend the player somebody else's hands | Small, but touches shipped code | 2 |
 | 5 | Slice B, Shift of Borrowed Names: `named-crew-loss`, `multiple-leads` | Shortest complete story | Medium | 4 |
 | 6 | `companion-leanings` and shipboard scenes, one follower | Proves depth before cost | Medium | 2 |
