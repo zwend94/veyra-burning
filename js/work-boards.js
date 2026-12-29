@@ -186,13 +186,17 @@ const ACT = {
     });
   },
   stand() {
-    let out = null;
+    let out = null, outDay = null, outFlags = null;
     sheet('The open petition', () => `${W.trustWord(W.trust())} (${W.trust() > 0 ? '+' : ''}${W.trust()})`, (body, done) => {
-      const c = W.petitionOf(), ruled = W.heard() >= dayKey(), top = card(body, c.title, ruled ? 'Heard' : 'Today', ruled); $('p', '', top, c.ask);
+      const day = dayKey(), flags = G.flags, c = W.petitionOf(day), ruled = W.heard() >= day, top = card(body, c.title, ruled ? 'Heard' : 'Today', ruled); $('p', '', top, c.ask);
       for (const [who, text] of c.say) { const q = card(body, who); $('p', '', q, `"${text}"`); }
-      if (ruled) { if (out) $('p', 'note', body, `The account that settled it: ${out[0].toLowerCase()}, who was there.`); $('p', 'note', body, 'The next petition is heard after midnight UTC.'); return; }
+      if (ruled) { if (out && outDay === day && outFlags === flags) $('p', 'note', body, `The account that settled it: ${out[0].toLowerCase()}, who was there.`); $('p', 'note', body, 'The next petition is heard after midnight UTC.'); return; }
       $('p', 'note', body, 'Three people have spoken. Give most weight to the one who saw the thing itself.');
-      const row = $('div', 'list', body); c.claims.forEach((text, i) => button(row, text, 'btn small', 'rule-' + i, () => { const r = W.rule(i); if (r.ok) { out = r.key; if (r.good) addXp(40, 'A sound ruling'); note(`Ruled on ${c.title.toLowerCase()} at the Votive court.`); } done(r, r.ok && (r.good ? `A sound ruling, and the room knows it. ${r.paid} cr.` : `The ruling stands, and people go home unhappy. ${r.paid} cr.`)); }));
+      const row = $('div', 'list', body); c.claims.forEach((text, i) => button(row, text, 'btn small', 'rule-' + i, () => {
+        if (day !== dayKey() || flags !== G.flags) return done({ok:false,why:'The petition has changed. Review the current statements before ruling.'});
+        const r = W.rule(i, day); if (r.ok) { out = r.key; outDay = day; outFlags = flags; if (r.good) addXp(40, 'A sound ruling'); note(`Ruled on ${c.title.toLowerCase()} at the Votive court.`); }
+        done(r, r.ok && (r.good ? `A sound ruling, and the room knows it. ${r.paid} cr.` : `The ruling stands, and people go home unhappy. ${r.paid} cr.`));
+      }));
     });
   },
   table() {

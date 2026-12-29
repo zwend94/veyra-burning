@@ -1,6 +1,6 @@
 // Five kinds of repeatable work and what each leaves behind. node tests/local-work.mjs
 import assert from 'node:assert/strict';
-import { imp } from './node-dom.mjs';
+import { imp, doc } from './node-dom.mjs';
 const { G } = await imp('core.js'), R = await imp('rpg.js'), Rel = await imp('relations.js'), C = await imp('commerce.js'), M = await imp('merchants.js');
 for (const f of ['concord-rows', 'drain-road', 'kharuun', 'elyndra', 'chandra', 'habes']) await imp(`${f}.js`);
 const W = await imp('local-work.js'), B = await imp('bonds.js'); B.keepBack();
@@ -84,6 +84,46 @@ for (let d = D; d < D + 200; d++) { const c = W.petitionOf(d), v = W.verdictOf(c
 assert.ok(Math.min(...sides) > 60, `neither button is the answer (${sides})`); assert.equal(titles.size, W.CASES.length); assert.ok(loud[0] > loud[1], 'and counting heads is not the answer');
 o = W.rule(W.verdictOf(W.petitionOf(D)), D); assert.ok(o.good && o.trust === 2 && o.key[3] === 2); assert.ok(!W.rule(0, D).ok && !W.rule(0, D - 1).ok); assert.ok(!W.rule(3, D + 1).ok);
 for (let d = D + 1; d < D + 12; d++) W.rule(1 - W.verdictOf(W.petitionOf(d)), d); assert.equal(W.trust(), -W.TRUST); assert.match(ambient('chandra','chandra-votive',G.flags),/objections/); assert.equal(hook('chandra-ceramics'), 1.05);
+
+// Native physical petition stand and actual DOM claims: a displayed ruling
+// must never be applied to a different UTC day or a loaded save slot.
+{
+  fresh();
+  const { P, interaction } = await imp('player.js'), { ui } = await imp('ui.js'),
+    { surfaceFor, orbitFor, registerOrbit } = await imp('universe.js'), Board = await imp('work-boards.js'),
+    J = await imp('journal.js'), {createSaves,stow,unstow} = await imp('saves.js');
+  J.journalLoad(); if(!orbitFor('space'))registerOrbit({zone:'space'});
+  const p=surfaceFor('chandra'), oldApi=G.api, oldPlayer=G.player, oldToast=ui.toast, oldBanner=ui.banner, now=Date.now;
+  Object.assign(G,{zone:'chandra',mode:'foot',places:p.regions(),handles:[],npcs:{},vehicles:[],ents:[]});P.alive=true;G.player=P;
+  const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}, slots=createSaves({ls,ships:{kestrel:1}});
+  const snapshot=()=>stow({v:2,story:1,flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}});
+  const reload=n=>{const s=unstow(createSaves({ls,ships:{kestrel:1}}).read(n),R.CAP,e=>R.def(e?.id)?.kind!=='quest');G.flags=s.flags;G.credits=s.credits;R.rpgLoad(s.rpgx.rpg);J.journalLoad(s.rpgx.journal);return s;};
+  let activeSlot=1,saves=0;ui.toast=ui.banner=()=>{};
+  G.api={interact(o){const h={...o,remove(){G.handles=G.handles.filter(q=>q!==h);}};G.handles.push(h);return h;},playerPos:()=>P.pos,
+    save(){saves++;assert.ok(slots.write(activeSlot,snapshot()));},busy:()=>false,removeEnts(){},dockedAt:()=>null,shop(){},radio(){},heal(){}};
+  let day=D;while(W.verdictOf(W.petitionOf(day))===W.verdictOf(W.petitionOf(day+1)))day++;
+  const old=W.petitionOf(day), next=W.petitionOf(day+1), claim=c=>doc.uiRoot.all().find(q=>q.dataset.k==='rule-'+W.verdictOf(c));
+  const state=()=>JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgSave(),journal:J.journalSave()});
+  try {
+    p.load();Board.buildWork('chandra');const site=Board.sites.find(q=>q.kind==='stand');assert.ok(site);P.pos.copy(site.handle.pos);P.body.p.copy(site.pos);
+    Date.now=()=>day*864e5+86399900;
+    const it=interaction();assert.match(it?.t,/petition/i);it.f();
+    const oldClaim=claim(old);assert.equal(oldClaim.textContent,old.claims[W.verdictOf(old)]);assert.ok(doc.uiRoot.textContent.includes(old.title));
+    const before=state();assert.ok(slots.write(2,snapshot()));
+    Date.now=()=> (day+1)*864e5+100;oldClaim.click();
+    assert.equal(state(),before,'midnight does not hear or pay the hidden new petition');assert.equal(saves,0);
+    assert.ok(doc.uiRoot.textContent.includes(next.title));assert.match(doc.uiRoot.textContent,/Review the current statements/);
+    const slotClaim=claim(next);activeSlot=2;reload(2);const other=state();slotClaim.click();
+    assert.equal(state(),other,'a callback from another loaded slot is inert');assert.equal(saves,0);
+    const right=claim(next);assert.equal(right.textContent,next.claims[W.verdictOf(next)]);right.click();
+    assert.equal(G.credits,1130);assert.equal(W.trust(),2);assert.equal(W.heard(),day+1);assert.equal(R.rpgState().xp,40);assert.equal(saves,1);
+    assert.equal(J.journalSave().log.filter(q=>q.text===`Ruled on ${next.title.toLowerCase()} at the Votive court.`).length,1);
+    const actual=reload(2);assert.equal(actual.credits,1130);assert.equal(actual.flags.work.petition.trust,2);assert.equal(actual.flags.work.petition.day,day+1);assert.equal(actual.rpgx.rpg.xp,40);
+    const after=state();right.click();oldClaim.click();assert.equal(state(),after);assert.equal(saves,1,'stale or duplicate choices cannot pay or save again');
+    doc.uiRoot.all().find(q=>q.dataset.k==='close')?.click();
+  }finally{Date.now=now;G.zone='space';Board.updateWork(0,P.pos);p.unload();ui.toast=oldToast;ui.banner=oldBanner;G.api=oldApi;G.player=oldPlayer;}
+  console.log('Open Petition: actual native board and claims, UTC rollover, loaded-slot isolation, correct payment, trust and XP, journal and Format 2 persistence, stale duplicate guard');
+}
 
 // ---- Habes: the day's order matters
 fresh(); const stock = (h, d) => { const T = ['steam_bun', 'dock_stout', 'medkit', 'coag_spray', 'circuit', 'liner_brass', 'yard_patch', 'boost_charge', 'night_coffee']; const k = T.find(id => W.fits(id, W.wants(d)[h][0])); assert.ok(k, `something for ${W.wants(d)[h][0]}`); R.addItem(k, 1); return k; };
