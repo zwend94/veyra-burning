@@ -13,10 +13,23 @@ const serve = () => new Promise(done => {
 });
 const pages = [];
 process.on('exit', () => { const n = pages.reduce((a, p) => a + p.errs.length, 0); if (n) { console.log(`FAIL  ${n} uncaught page error${n > 1 ? 's' : ''} during the run`); process.exitCode = 1; } });
+exports.rendererName = p => p.evaluate(() => {
+  const gl = VB.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
+});
 exports.open = async (o = {}) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const hardware = process.env.VB_HARDWARE === '1';
-  const srv = await serve(), args = hardware ? ['--ignore-gpu-blocklist', '--no-sandbox'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'], b = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' })); // falls back to an installed Chrome
+  const srv = await serve(), args = hardware ? ['--ignore-gpu-blocklist', '--no-sandbox'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'];
+  const executablePath = process.env.VB_CHROMIUM_EXECUTABLE;
+  let b;
+  try {
+    b = executablePath ? await chromium.launch({ args, executablePath })
+      : await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' }));
+  } catch (error) {
+    srv.close();
+    throw error;
+  }
   b.on('disconnected', () => srv.close());
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.tap }); // o.dpr: 2 for pictures people will look at; o.tap: real touch events, so p.tap works
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); }); pages.push(p);
@@ -27,10 +40,7 @@ exports.open = async (o = {}) => {
   await p.goto(`http://127.0.0.1:${srv.address().port}/`);
   await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   if (hardware) {
-    const renderer = await p.evaluate(() => {
-      const gl = VB.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
-      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
-    });
+    const renderer = await exports.rendererName(p);
     console.log('GPU', renderer || 'unavailable');
     if (!hardwareRenderer(renderer)) {
       await b.close();

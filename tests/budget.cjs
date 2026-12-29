@@ -22,7 +22,13 @@ const FLY = [ // as gfx.cjs 'skyline-dusk' and 'orbit'
   ['sundial-orbit', 'sundial-works', .36, [480, 145, 690], [0, 0, 0]],
   ['spindle', 'cinder', .4, [-1000, 760, 3990], [-1000, 720, 3590]], // the market row on the Spindle's +z side; offsets are from Cinder Dock
 ];
-const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
+const HABES_GROUND = [
+  ['habes-palace', 'glassmere', .05, [0, 6, 22], [0, 2, -40]],
+  ['habes-retreat', 'silverfall', .05, [12, 5, 30], [0, 2, -15]],
+  ['hangar:marrowlight', 'marrowlight-exchange', .36, [0, 5, 17], [0, 2, -10]],
+];
+const fs = require('fs'), path = require('path'), { open, rendererName } = require('./lib.cjs');
+const overBudget = (metrics, limits) => KEYS.filter(k => metrics[k] != null && metrics[k] > limits[k]);
 
 // Sets up one view in the page, draws it once and returns its numbers. The steps are those of gfx.cjs.
 const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, profile]) => {
@@ -81,9 +87,7 @@ async function pass([name, o, q]) {
     for(const point of ['assembly','academy','culture','shore'])rows.push(['chandra:'+point,await chandraView(p,point)]);
     rows.push(['hangar:parallax',await view(p,'chandra-parallax',.36,[0,5,17],[0,2,-10],false)]);
     rows.push(['hangar:commonwater',await view(p,'chandra-commonwater-observatory',.36,[0,5,17],[0,2,-10],false)]);
-    rows.push(['habes-palace', await view(p, 'glassmere', .05, [0, 6, 22], [0, 2, -40], false)]);
-    rows.push(['habes-retreat', await view(p, 'silverfall', .05, [12,5,30], [0,2,-15], false)]);
-    rows.push(['hangar:marrowlight', await view(p, 'marrowlight-exchange', .36, [0,5,17], [0,2,-10], false)]);
+    for (const [id, ...camera] of HABES_GROUND) rows.push([id, await view(p, ...camera, false)]);
     rows.push(['hold:red-lintel', await view(p, 'red-lintel', .36, [0, 4, -87], [0, 2, -102], false)]);
     for(const point of ['hangar','dining','market0','market5','hub-bench','hub-contracts','hub-coverage']){
       const r=await zenithView(p,point);rows.push(['zenith:'+point,r]);
@@ -92,7 +96,7 @@ async function pass([name, o, q]) {
     for (const [n, place, t, off, at] of FLY) rows.push([`fly:${n}`, await view(p, place, t, off, at, true)]);
     const L = LIMITS[name];
     for (const [s, r] of rows) {
-      const over = KEYS.filter(k => r[k] != null && r[k] > L[k]);
+      const over = overBudget(r, L);
       ok(!over.length, `${name.padEnd(8)}${s.padEnd(26)} draws ${String(r.draws).padStart(4)}  ktris ${String(r.ktris).padStart(5)}  geo ${String(r.geometries).padStart(4)}  tex ${String(r.textures).padStart(3)}  heap ${r.heapMB == null ? 'n/a' : r.heapMB + 'MB'}` + (over.length ? `  over: ${over.join(', ')}` : ''));
     }
     if (rows.some(([, r]) => r.heapMB == null)) { if (process.env.VB_HARDWARE === '1') bad++; console.log(`UNAVAILABLE ${name} heap: the browser reports no performance.memory, so the ${L.heapMB} MB heap limit was not checked`); }
@@ -103,7 +107,80 @@ async function pass([name, o, q]) {
   return bad;
 }
 
+// Reuse the budget cameras and ceilings. This is a staged capture with RAF stopped.
+async function habesEvidence([name, viewport, expectedQuality]) {
+  const { execFileSync } = require('node:child_process');
+  const git = (...args) => execFileSync('git', args, { cwd: __dirname, encoding: 'utf8' }).trim();
+  const { hardwareRenderer } = require('./gpu-check.cjs');
+  const shots = path.join(__dirname, 'shots');
+  fs.mkdirSync(shots, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(shots, `habes-evidence-${name}-`));
+  const report = {
+    commit: git('rev-parse', 'HEAD'),
+    dirty: !!git('status', '--porcelain'),
+    profile: name,
+    platform: `${process.platform}/${process.arch}`,
+    hardwareRequested: process.env.VB_HARDWARE === '1',
+    scope: 'Five staged Habes budget views; RAF stopped; no forced GC',
+    heapMBUnit: 'MiB',
+    limits: LIMITS[name],
+    rows: [],
+  };
+  const mib = bytes => bytes == null ? null : +(bytes / 1048576).toFixed(2);
+  const reportPath = path.join(dir, 'report.json');
+  console.log('HABES EVIDENCE', reportPath);
+  let b, p;
+  try {
+    [b, p] = await open(viewport);
+    report.browser = b.version();
+    report.renderer = await rendererName(p);
+    report.hardwareRenderer = hardwareRenderer(report.renderer);
+    await p.startHalden();
+    report.viewport = await p.evaluate(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));
+    report.quality = await p.evaluate(() => VB.G.quality);
+    if (report.quality !== expectedQuality) throw new Error(`Expected quality ${expectedQuality}, got ${report.quality}`);
+    const cdp = await p.context().newCDPSession(p);
+    const flights = FLY.filter(([id]) => id.startsWith('habes-')).map(([id, ...camera]) => [`fly:${id}`, ...camera, true]);
+    for (const [id, ...camera] of [...HABES_GROUND.map(row => [...row, false]), ...flights]) {
+      const metrics = await view(p, ...camera);
+      const heap = await cdp.send('Runtime.getHeapUsage');
+      const { estimatedBytes, unknownTextures, submissions, state } = await p.evaluate(() => {
+        const { G, cam } = VB;
+        return { ...VB.graphicsResources(), state: { place: G.last, zone: G.zone, mode: G.mode,
+          camera: cam.position.toArray() } };
+      });
+      const screenshot = id.replace(':', '-') + '.png';
+      await p.screenshot({ path: path.join(dir, screenshot) });
+      const violations = overBudget(metrics, report.limits);
+      if (metrics.heapMB == null) violations.push('heapMB unavailable');
+      if (state.place !== camera[0] || state.mode !== (camera[4] ? 'fly' : 'foot')) violations.push('unexpected scene state');
+      report.rows.push({ id, state, metrics, triangles: submissions.triangles, violations, screenshot,
+        cdpMiB: { used: mib(heap.usedSize), backingStorage: mib(heap.backingStorageSize) },
+        estimatedMiB: Object.fromEntries(Object.entries(estimatedBytes).map(([key, bytes]) => [key, mib(bytes)])),
+        unknownTextures });
+      console.log(violations.length ? 'FAIL' : 'ok', id, JSON.stringify(metrics), violations.join(', '));
+    }
+  } catch (error) {
+    report.error = String(error);
+    console.log('FAIL', report.error);
+  } finally {
+    report.pageErrors = p?.errs ?? [];
+    report.passed = !report.error && !report.pageErrors.length && report.rows.every(row => !row.violations.length);
+    await b?.close();
+    fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+  }
+  return report.passed ? 0 : 1;
+}
+
 (async () => {
+  if (process.argv.includes('--habes-evidence', 2)) {
+    const profile = PASSES.find(([name]) => name === process.argv[2]);
+    if (!profile || process.argv[3] !== '--habes-evidence' || process.argv.length !== 4) {
+      throw new Error('Use node tests/budget.cjs phone|desktop --habes-evidence');
+    }
+    process.exitCode = await habesEvidence(profile);
+    return;
+  }
   let bad = 0; for (const pz of PASSES.filter(z => !process.argv[2] || z[0] === process.argv[2])) bad += await pass(pz);
   if (bad) process.exitCode = 1;
 })().catch(e => { console.log(e); process.exit(1); });
