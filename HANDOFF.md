@@ -33,6 +33,8 @@
 **Sentry:** authorized read of Veyra's production project, last 24h: three historical unresolved issue groups, latest 06:35 UTC. Uncaught readability trace is from the older #185 build; no current reproduction. Do not treat historical telemetry as current failure or resolve without evidence.
 
 
+**Planet expansion:** Chandra's Sevenbridge (#289), Habes' Corrowmere (#287, draft) and the plans for Kharuun and Elyndra are in the [planet expansion handoff](docs/handoffs/PLANET_EXPANSION_HANDOFF.md).
+
 ## Pull request dispositions
 
 | PR | Disposition |

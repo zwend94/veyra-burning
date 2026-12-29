@@ -7,6 +7,12 @@
 - Saves stay Format 2; the campaign is one optional record.
 - Its conversations are rewritten: most pages now offer two or three replies that take different positions and get different answers, and people remember what you decided on other worlds. Two optional travellers, a Jedi and a Sith, sit in at Zenith. On phones, replies sit side by side.
 
+## Unreleased: Sevenbridge, a canal city on Chandra
+- Take the Common Avenue south from Votive, or land on the station pad: four banks, seven bridges, tiled streets, a tram hall, a theatre, a tileworks, a lantern market, gardens, and a glowing wood in the hills.
+- The Borrowed Chair: a ward tied over its kilns lends you the ninth vote. Bargain with four pairs of councillors out of a finite purse and carry one of three motions.
+- Four undelivered letters, a mystery on the hill, the timed Seven Bridge Walk, a nightly turn in the prompter's box, four hidden finds, four shops, a canal flat and a civic tram.
+- Kite Harbour: a third station above Chandra with a survey and a regatta against three skippers whose boats really fly the course.
+
 ## Unreleased: Habes orbital palette
 - Habes from orbit is a champagne-gold and opalescent jade world with a golden halo and petrol night side, replacing the purple planet; surface geography, collision, missions and saves are unchanged.
 

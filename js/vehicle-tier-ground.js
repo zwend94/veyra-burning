@@ -7,6 +7,7 @@ import {registerGround,groundFor,makeOwnedGround,validGroundParking,recallOwnedG
 import {claimGround,groundRecord,parkGround} from './vehicle-state.js';
 import {enterRover,removeVehicle} from './player.js';
 import {ui} from './ui.js';
+import {authorTierGroundShell} from './vehicle-ground-fidelity.js';
 const ZONE='kharuun', CARTS=Object.keys(TIER_GROUND);
 export const TIER_YARD=Object.freeze([30,0,-15]);
 export const TIER_GROUND_HOME=Object.freeze({nomad:{pos:[34,.74,-24],yaw:0},titan:{pos:[28,.92,-34],yaw:0}});
@@ -21,32 +22,18 @@ export function purchaseTierGround(state,id,available){
  const o=tierGroundOffer(state,id);if(!o.ok||!available||!claimGround(state.flags,ZONE,owner(id).id,id))return false;
  state.credits-=o.price;return true;
 }
-function buildGroundModel(id){
+function buildGroundModel(id,q=G.quality){
  const D=TIER_GROUND[id],g=new THREE.Group(),k=new Kit(),heavy=id==='titan';
  const wheelR=heavy?.68:.58,axles=heavy?[-2.02,0,2.02]:[-1.67,1.67],side=heavy?1.37:1.15;
- const trim=0xb69361,dark=0x222b31,glass=0x345e67,c=heavy?0x647a78:0xb68e59;
- if(heavy){
-  k.box(0,.12,0,2.25,.77,4.65,c,{flat:true});
-  k.wedge(0,.62,-1.35,2.15,.72,1.75,.66,.86,c,{dy:.14});
-  k.box(0,.98,-1.0,1.8,.75,1.7,glass,{flat:true});k.box(0,1.43,-1.05,2.02,.18,1.88,dark);
-  k.box(0,.73,1.3,2.12,.9,2.12,trim);for(const s of [-1,1])k.box(s*1.18,.8,1.1,.15,.6,2.4,dark);
- }else{
-  k.wedge(0,.18,-.1,1.88,.68,4.45,.6,.80,c,{dy:.1});
-  k.box(0,.68,-.72,1.53,.32,1.85,glass,{flat:true});
-  k.box(0,.91,-.5,1.68,.12,1.75,dark);k.box(0,.45,1.38,1.55,.36,1.6,trim,{flat:true});
-  for(const s of [-1,1]){k.box(s*.74,.72,.1,.1,1.3,.14,dark);k.box(s*.82,.28,1.3,.14,.72,1.55,trim);}
-  k.box(0,1.47,1.05,1.2,.10,.37,glass);k.cyl(-.72,1.63,.8,.035,.035,.75,dark,{seg:5});
- }
- for(const s of [-1,1]){
-  k.box(s*.62,.26,-2.18,.48,.15,.1,0xffe0aa,{glow:1.5});k.box(s*.65,.22,2.2,.32,.13,.08,0xd92345,{glow:1.15});
-  for(const z of axles)k.box(s*side,.04,z,.54,.22,.55,dark,{flat:true});
- }
+ authorTierGroundShell(k,id,q);
  const chassis=k.build({mat:mats.hull});g.add(chassis);
  const tyre=new Kit(),w=heavy?.48:.38;
  tyre.cyl(0,0,0,wheelR,wheelR,w,0x1d2427,{seg:12});
  tyre.cyl(0,0,0,wheelR*.49,wheelR*.49,w+.02,0x768187,{seg:8});
  for(let i=0;i<10;i++){const a=i*Math.PI/5;tyre.box(Math.cos(a)*wheelR,0,Math.sin(a)*wheelR,.045,w,.13,0x101419,{ry:-a});}
  const base=tyre.build({mat:mats.hull,cast:false});base.rotation.z=Math.PI/2;
+ // Same anti-clone serialization rule as Dustrunner: keep wheel geometry shared.
+ delete base.userData.lit;delete base.userData.glow;
  const wheels=[];for(const z of axles)for(const s of [-1,1]){const a=base.clone(true);a.position.set(s*side,wheelR-D.rest,z);g.add(a);wheels.push(a);}
  let disposed=false;const geo=new Set();g.traverse(x=>{if(x.geometry)geo.add(x.geometry);});
  return {group:g,chassis,wheels,dispose(){if(disposed)return;disposed=true;for(const x of geo)x.dispose();}};
