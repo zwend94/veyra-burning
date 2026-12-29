@@ -21,7 +21,8 @@ const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave}=await import('../js/rpg.js');
 const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS}=await import('../js/chandra.js');
 const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
-const {acquireRegional,assetVariant}=await import('../js/asset-library.js');
+const {acquireRegional,assetVariant,assetManifest}=await import('../js/asset-library.js');
+const {ASSET_QUALITY}=await import('../js/asset-quality.js');
 const regionalSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS);
 const p=surfaceFor(ZONE),o=orbitFor(ORBIT);
 assert.ok(p&&o);assert.equal(p.orbit,ORBIT);assert.equal(p.landable(315,45),false);assert.equal(p.landable(...SITES.pad),true);for(let a=0;a<Math.PI*2;a+=.1)assert.ok(height(315+100*Math.cos(a),45+100*Math.sin(a))>=-2.00001,'dry lake rim');
@@ -141,7 +142,8 @@ G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
 async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
 async function verifyStyledNative(id,instance){
-  const lease=await regionalSurface(id),recipe=assetVariant(CHANDRA_SURFACE_VARIANTS[id]);
+  const selected=instance.userData.assetVariantId??id,lease=await regionalSurface(selected),recipe=assetVariant(CHANDRA_SURFACE_VARIANTS[id]);
+  assert.equal(lease.sourceId,selected,'native selected quality asset retains its actual geometry');
   const native=[];instance.traverse(o=>{if(o.isMesh)native.push(o);});
   const materials=new Set();let matches=0;
   lease.scene.traverse(o=>{
@@ -181,6 +183,35 @@ for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTim
 assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
 assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
 assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
+// Test the actual production Ceramic Exchange placement, not a substitute
+// scene or a renderer setting alias. The market stock and navigable aisle
+// remain owned by their current systems.
+const marketQuality=ASSET_QUALITY['market-arcade'],oldQuality=G.quality;
+const marketModel=()=>marketGroup.children.find(g=>g.userData.placementId==='market-arcade');
+const marketInitial=marketModel(),marketAt=marketInitial.position.clone(),marketBounds=new THREE.Box3().setFromObject(marketInitial);
+const marketProfiles=(await assetManifest()).filter(a=>['market-arcade',marketQuality.medium,marketQuality.high].includes(a.id));
+const furnitureCollision=solid(45.2,.55,44,.35,.55).length,conversationCollision=solid(52,.65,45,.35,.6).length;
+async function waitMarket(id){for(let i=0;i<200;i++){const m=marketModel();if(m?.userData.assetVariantId===id)return m;await new Promise(r=>setTimeout(r,15));}assert.fail('expected actual market quality '+id);}
+for(const [quality,id] of [[0,'market-arcade'],[1,marketQuality.medium],[2,marketQuality.high],[0,'market-arcade']]){
+ const old=marketModel(),oldId=old.userData.assetVariantId,owned=await verifyStyledNative('market-arcade',old),geometries=new Set();
+ old.traverse(o=>{if(o.isMesh)geometries.add(o.geometry);});let materialDisposals=0,geometryDisposals=0;
+ for(const m of owned)m.addEventListener('dispose',()=>materialDisposals++);
+ for(const g of geometries)g.addEventListener('dispose',()=>geometryDisposals++);
+ G.quality=quality;p.campaign.update(.02,V3(52,0,45));const current=await waitMarket(id);
+ assert.equal(marketGroup.children.filter(g=>g.userData.placementId==='market-arcade').length,1);
+ assert.deepEqual(current.position,marketAt);assert.deepEqual(new THREE.Box3().setFromObject(current),marketBounds);
+ const profile=marketProfiles.find(a=>a.id===id);let draws=0,tris=0;
+ current.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+ assert.equal(draws,3);assert.equal(tris,profile.triangles);await verifyStyledNative('market-arcade',current);
+ assert.equal(solid(45.2,.55,44,.35,.55).length,furnitureCollision);assert.equal(solid(52,.65,45,.35,.6).length,conversationCollision);
+ if(oldId!==id){assert.equal(old.parent,null);assert.equal(materialDisposals,owned.size);assert.equal(geometryDisposals,geometries.size);}
+}
+G.quality=2;p.campaign.update(.02,V3(52,0,45));const farOld=await waitMarket(marketQuality.high);
+const farOwned=await verifyStyledNative('market-arcade',farOld);let farDisposals=0;for(const m of farOwned)m.addEventListener('dispose',()=>farDisposals++);
+p.campaign.update(.02,V3(marketAt.x,marketAt.y,marketAt.z+31));await waitMarket('market-arcade');
+assert.equal(farDisposals,farOwned.size,'distance fallback releases high regional variant');
+G.quality=oldQuality;
+console.log('Chandra actual Ceramic Exchange quality profiles',JSON.stringify(marketProfiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 p.campaign.update(.02,V3(0,0,118));assert.equal(marketGroup.children.length,0,'market lease groups release after leaving district');
 // Follow each preexisting ceramic/northern/western placement's own approach.
 const styledProps=[...CERAMIC_PROP_ROWS,...WILD_PROP_ROWS,...NORTH_PROP_ROWS].filter(q=>CHANDRA_SURFACE_VARIANTS[q.id]);

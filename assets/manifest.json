@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "market-arcade-medium",
+      "path": "assets/buildings/market-arcade-medium.glb",
+      "format": "glb",
+      "title": "Market arcade — medium detail",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Existing Chandra Ceramic Exchange stalls; authored cabinet relief, shelf fittings, merchant signs, jars and canopy joinery, same open path and footprint.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 52056,
+      "sha256": "b4220cb1b7dfa5e4766abb725b063d59fc8d10b5166b3739b7e74e2110715c74",
+      "triangles": 2896,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        4.6,
+        4.55
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -2.5
+        ],
+        [
+          6,
+          4.6,
+          2.05
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "market-arcade",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original market-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "market-arcade-high",
+      "path": "assets/buildings/market-arcade-high.glb",
+      "format": "glb",
+      "title": "Market arcade — high detail",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Existing Chandra Ceramic Exchange stalls; authored cabinet relief, shelf fittings, merchant signs, jars and canopy joinery, same open path and footprint.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 80620,
+      "sha256": "946ae2433245e80564658a6e7d9a60ea8df1f7c5c190057d28723aea079863e1",
+      "triangles": 4456,
+      "draws": 3,
+      "dimensionsM": [
+        12,
+        4.6,
+        4.55
+      ],
+      "boundsM": [
+        [
+          -6,
+          0,
+          -2.5
+        ],
+        [
+          6,
+          4.6,
+          2.05
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "market-arcade",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original market-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "elyndra-field-canopy-medium",
       "path": "assets/buildings/elyndra-field-canopy-medium.glb",
       "format": "glb",
