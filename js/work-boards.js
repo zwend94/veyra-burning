@@ -27,8 +27,13 @@ const PLACES = [
 ];
 export const sites = []; // {kind, id, zone, place, pos, group, live, handle}
 const built = new Set();
-let round = null, now = 0, fieldBoard = null;
-export const roundNow = () => round;
+let round = null, roundOwner = null, now = 0, fieldBoard = null;
+// The timed delivery is transient. Saved goodwill lives in flags, but an
+// unfinished route must not survive loading a new flags object (even the same slot).
+export function roundNow() {
+  if(round&&roundOwner!==G.flags){round=null;roundOwner=null;}
+  return round;
+}
 export const fieldStudyBoard = () => fieldBoard;
 
 // ---------------------------------------------------------------- finding room
@@ -61,7 +66,7 @@ function dress(s) { // the part that shows the state
 const town = id => W.TOWNS[id][0].replace(/^the/, 'The');
 const label = {
   wildlife: s => FIELD_STUDIES[s.zone].title + ": read field ledger",
-  stop: s => (round ? 'Review the Concord round' : `Take the Concord round from ${named(s.id)}`),
+  stop: s => (roundNow() ? 'Review the Concord round' : `Take the Concord round from ${named(s.id)}`),
   pump: () => { const n = W.load(); return n >= W.LOAD - 5 ? 'Your water tank is full' : n ? `Top up the water tank (${n} of ${W.LOAD})` : 'Fill a water tank to carry'; },
   tank: s => { const n = W.load(), v = W.tank(s.id); return `${town(s.id)}: tank ${W.tankWord(v)}, ${Math.round(v)} of ${W.LOAD}${n ? `. Pour some of your ${n}` : ''}`; },
   bed: s => { const b = W.bed(s.id); return `${W.BEDS[s.id]}: ${b.grow >= W.RIPE ? 'ready to cut' : b.day >= dayKey() ? 'tended today' : 'look it over'}`; },
@@ -89,22 +94,23 @@ const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padSt
 function startRound(s) {
   // Reviewing an active round is deliberately separate from starting a job:
   // opening or leaving the board cannot reset its clock, drop or its reward.
-  if (round) {
-    const active = round, next = named(active.left[0]);
+  const active = roundNow();
+  if (active) {
+    const next = named(active.left[0]);
     ui.choose({ name: 'The Concord round', sub: 'Delivery ledger',
       text: `${active.hits} of ${W.STOPS.length} delivered. Next: ${next}. ${active.hits ? 'Elapsed: ' + clockText(active.t) + '.' : 'The clock starts at the first door.'}
 
 You can leave the round here. An unfinished round earns no payment or goodwill.`,
-      opts: [{ t: 'Continue round' }, { t: 'Cancel round', f: () => { if (round === active && G.zone === 'city' && G.mode === 'foot' && P.alive) stopRound('Concord round cancelled. You can begin another at any post.'); } }] });
+      opts: [{ t: 'Continue round' }, { t: 'Cancel round', f: () => { if (roundNow() === active && G.zone === 'city' && G.mode === 'foot' && P.alive) stopRound('Concord round cancelled. You can begin another at any post.'); } }] });
     return;
   }
   if (G.api.busy?.()) return ui.toast('Finish the job you are on first', 'info');
-  const near = W.STOPS.indexOf(s.id); round = W.newRound(near > 2 ? W.STOPS[4] : W.STOPS[0]);
+  const near = W.STOPS.indexOf(s.id); round = W.newRound(near > 2 ? W.STOPS[4] : W.STOPS[0]); roundOwner = G.flags;
   ui.toast(`The Concord round: ${W.STOPS.length} doors, starting at ${named(round.left[0])}. The clock starts at the first door.`, 'info'); audio.sfx('ui');
 }
-function stopRound(why) { round = null; if (why) ui.toast(why, 'info'); }
+function stopRound(why) { round = null; roundOwner = null; if (why) ui.toast(why, 'info'); }
 function tickRound(dt) {
-  if (!round) return;
+  if (!roundNow()) return;
   if (!P.alive || G.zone !== 'city') return stopRound('The round is over: you left the road');
   if (G.mode === 'fly' && round.hits) return stopRound('The round does not count from the air');
   if (round.hits) W.tickRound(round, dt);
@@ -114,12 +120,12 @@ function tickRound(dt) {
   if (G.mode === 'fly' || dist(s.pos) > 11 || Math.abs(P.pos.y - s.pos.y) > 7) return;
   const r = W.drop(round, s.id); if (!r.ok) return;
   if (!r.done) { audio.sfx('win'); return ui.toast(`${named(s.id)} done. Next: ${named(r.next)}`, 'good'); }
-  round = null; audio.sfx('win'); if (r.tier !== 'Late') addXp(25, 'The Concord round');
+  stopRound(''); audio.sfx('win'); if (r.tier !== 'Late') addXp(25, 'The Concord round');
   ui.banner(`${r.tier === 'Late' ? 'Round finished' : r.tier + ' round'}, ${r.t.toFixed(1)} s`, `${r.paid} cr${r.best ? '. Your best yet' : ''}${r.full ? '. The Rows think well of you' : ''}`);
   note(`Finished the Concord round in ${r.t.toFixed(1)} seconds.`); G.api.save();
 }
 export function workMarkers() {
-  if (round) { const s = stopOf(round.left[0]); return s ? [{ pos: s.pos, label: `${named(s.id)}${round.hits ? ` ${clockText(round.t)}` : ''}`, kind: 'job' }] : []; }
+  if (roundNow()) { const s = stopOf(round.left[0]); return s ? [{ pos: s.pos, label: `${named(s.id)}${round.hits ? ` ${clockText(round.t)}` : ''}`, kind: 'job' }] : []; }
   if (G.zone === 'kharuun' && W.load() > 0) return sites.filter(s => s.kind === 'tank' && W.tank(s.id) < 45).map(s => ({ pos: s.pos, label: `${town(s.id)}, ${W.tankWord(W.tank(s.id))}`, kind: 'job' }));
   if(fieldBoard?.zone===G.zone){const d=FIELD_STUDIES[G.zone],st=statusOf(d);if(!st.claimed&&(!st.accepted||st.ready))return [{pos:fieldBoard.pos,label:st.accepted?'Report field survey':'Field survey',kind:'job'}];}
   return [];
