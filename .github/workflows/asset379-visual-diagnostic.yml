@@ -7,19 +7,19 @@ permissions:
 jobs:
   pinned-render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 28d3f1ac34830552d2debd3963f64ca2266cb01a
+          ref: 380ae37aed7e2f11926aaadac8410a357a75a7de
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Confirm source
         run: |
-          test "$(git rev-parse HEAD)" = 28d3f1ac34830552d2debd3963f64ca2266cb01a
-          test "$(git rev-parse HEAD^{tree})" = 40b6f2dbb7b04a930dcf264f5f5f9154c4a1aa0b
+          test "$(git rev-parse HEAD)" = 380ae37aed7e2f11926aaadac8410a357a75a7de
+          test "$(git rev-parse HEAD^{tree})" = a8a2b7cec5e2925355d4b1ccc8be0d78f0b863dd
       - name: Restore pinned Chromium
         id: pw
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
@@ -36,32 +36,21 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Direct Ultra acquisition diagnostic only
+      - name: Exact fixed-camera tier evidence
         run: |
           set -o pipefail
           mkdir -p ci-results
           git log -1 --format='commit %H tree %T' > ci-results/source.txt
-          cat > tests/asset379-probe.cjs <<'JS'
-          const { run } = require('./lib.cjs');
-          run(async p => {
-            p.on('console',m=>console.log('CONSOLE',m.type(),m.text()));
-            p.on('requestfailed',r=>console.log('REQUESTFAIL',r.url(),r.failure()));
-            p.on('response',r=>{if(/basis|ktx|meshopt|ultra/.test(r.url()))console.log('RESPONSE',r.status(),r.url())});
-            const r=await p.evaluate(async()=>{
-              const {acquireAsset,assetResources}=await import('/js/asset-library.js');
-              const before=assetResources();
-              try {
-                const lease=await Promise.race([acquireAsset('relief-shuttle-ultra'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Direct probe timed out')),35000))]);
-                let maps=[];lease.scene.traverse(o=>{if(o.isMesh)maps.push({name:o.material.name,compressed:o.material.map?.isCompressedTexture??false,format:o.material.map?.format??null})});
-                lease.release();
-                return {before,after:assetResources(),maps,triangles:lease.triangles,draws:lease.draws};
-              } catch(e){return {error:String(e),stack:e?.stack,after:assetResources(),before};}
-            });
-            console.log('PROBE',JSON.stringify(r));
-            p.ok(!r.error && r.triangles===5640 && r.maps?.some(x=>x.compressed),'direct actual Ultra decoded with KTX2');
-          },{w:960,h:540}).catch(e=>{console.error(e);process.exitCode=1});
-          JS
-          timeout 120 node tests/asset379-probe.cjs 2>&1 | tee ci-results/probe.log
+          rc=0
+          for profile in desktop phone; do
+            result=0
+            timeout 760 node tests/asset-production-visual.cjs "$profile" 2>&1 | tee "ci-results/$profile.log" || result=$?
+            echo "$profile exit=$result" | tee -a ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          done
+          cp tests/shots/production-* ci-results/ 2>/dev/null || true
+          git diff --exit-code || rc=1
+          exit "$rc"
       - name: Preserve evidence independently of verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
