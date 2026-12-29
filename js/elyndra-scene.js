@@ -231,7 +231,7 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
       fragmentShader:'varying vec2 q;uniform float clock;void main(){float x=q.x-.5-.1*sin(q.y*9.-clock*.65),a=exp(-x*x/(.025+.09*q.y))*(1.-smoothstep(.2,1.,q.y))*smoothstep(0.,.09,q.y);a*=.56+.44*sin(q.y*17.-clock*.58+sin(q.x*12.));gl_FragColor=vec4(.73,.70,.68,max(0.,a)*.46);\n#include <colorspace_fragment>\n}'});
     ownMats.add(mat);const vent=new THREE.Mesh(geo,mat);vent.name='geothermal-steam';vent.renderOrder=1;local.add(vent);
   }
-  local.add(k.build({cast:false,receive:true,mat:mineral,staticBuffers:true}));group.add(local);
+  local.add(k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true}));group.add(local);
   // The whole settlement formerly disappeared at a 380 m horizontal radius,
   // blanking the other islands on arrival. A single tiny batched skyline per
   // region preserves native silhouettes without mounting full scene detail.
@@ -244,7 +244,7 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
   else if(r.kind==='ruins'){ob(-2,2.3,52,24,4.6,17,roof);for(let j=0;j<7;j++){const q=j*Math.PI/3.5;ob(50+Math.cos(q)*13,4,30+Math.sin(q)*13,2,8,3,0x858d81);}}
   else if(r.kind==='archive'){ob(30,2,24,8.4,.6,30,roof);ob(-24,2.5,54,20,5,17,roof);}
   extendElyndraSkyline(outline,r);
-  const far=outline.build({cast:false,receive:false,mat:mineral,staticBuffers:true});group.add(far);far.visible=false;regions.push({r,local,far});
+  const far=outline.build({cast:false,receive:false,mat:mineral,staticBuffers:true,pack:true});group.add(far);far.visible=false;regions.push({r,local,far});
 
  }
  // Native ribbon follows the exact displayed piecewise-linear triangle

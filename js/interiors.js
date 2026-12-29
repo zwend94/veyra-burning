@@ -3,7 +3,7 @@
 // to orbit at 5200 m, ground cars stop at 1400 m), so no street, weather or traffic shows inside and no room is seen from outside.
 // A door on a facade below leads in. Own rng streams and flat tints, so nothing elsewhere moves. Every room is a place shaped like
 // buildDeeps() returns, with `under: true, home: <district>`. Life inside (barkeeps, regulars, clerks, the garrison) is interiorlife.js.
-import { THREE, G, V3, Kit, mats, rng, sign } from './core.js';
+import { THREE, G, V3, Kit, mats, rng, sign, packSurface } from './core.js';
 import { roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { linkNodes, populate } from './crowd.js';
 import { placePlayer } from './player.js';
@@ -38,10 +38,12 @@ function append(group, key, mat, add) {
   if (!m) { m = new THREE.Mesh(new THREE.BufferGeometry(), mat); group.add(m); group.userData[key] = m; }
   const g = new THREE.BufferGeometry();
   for (const [name, more] of [['position', add.p], ['color', add.c]]) {
-    const was = m.geometry.attributes[name]?.array || [], all = new Float32Array(was.length + more.length);
-    all.set(was); all.set(more, was.length); g.setAttribute(name, new THREE.BufferAttribute(all, 3));
+    // the batch may be packed (16-bit colour), so read it through the getters, never the raw array
+    const was = m.geometry.attributes[name], n = was ? was.count * 3 : 0, all = new Float32Array(n + more.length);
+    for (let i = 0; i < n; i += 3) { const v = i / 3; all[i] = was.getX(v); all[i + 1] = was.getY(v); all[i + 2] = was.getZ(v); } // getX also decodes half floats
+    all.set(more, n); g.setAttribute(name, new THREE.BufferAttribute(all, 3));
   }
-  g.computeVertexNormals(); m.geometry.dispose(); m.geometry = g;
+  g.computeVertexNormals(); m.geometry.dispose(); m.geometry = packSurface(g);
 }
 // light pooled round a point, tinted by the lamp: -> the colour brightened
 function lamplit(c, sources, x, y, z, r, k) {
@@ -164,7 +166,7 @@ function builder(def) {
           if (!boxes.some(k => k.y1 > Y + .3 && k.y0 < Y + 1.8 && x > k.x0 - cl && x < k.x1 + cl && z > k.z0 - cl && z < k.z1 + cl)) nodes.push([x, Y, z]);
         }
       }
-      const hull = K.build(); group.add(hull);
+      const hull = K.build({ pack: true }); group.add(hull);
       if (style) {
         for (const k of boxes) { const w = k.x1 - k.x0, d = k.z1 - k.z0; if (k.y0 - Y < 1.05 && k.y1 - Y > .2 && (k.y1 - k.y0 < H - .1 || Math.max(w, d) < 2.5)) foot.push([k.x0 - X, k.x1 - X, k.z0 - Z, k.z1 - Z]); }
         const [lit, un] = paint(B, style, rects, walls, foot, pools, glows);
