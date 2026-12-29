@@ -73,6 +73,10 @@ export const GREEN_PLACES=Object.freeze([
  p('command-console',1935,540,0,{range:110}),
  p('deck-lamp',1577,541,0,{range:125}),
  p('deck-lamp',1876,560,0,{range:125}),
+ // Aureate's existing campaign-chosen seating/supply alcove is actually
+ // shaded by the same regional ceramic arcade as Highwater. Only its three
+ // rear piers collide; the original state-dependent bench remains authoritative.
+ p('chandra-garden-arcade',1672,574,0,{range:42,boxes:[[-3.94,0,-1.96,-3.26,3.9,-1.24],[-.34,0,-1.96,.34,3.9,-1.24],[3.26,0,-1.96,3.94,3.9,-1.24]]}),
  // Highwater's lower ceremonial garden uses original approved common
  // architecture and furniture, local material context is native.
  p('chandra-garden-arcade',1940,605,0,{range:42,boxes:[[-3.94,0,-1.96,-3.26,3.9,-1.24],[-.34,0,-1.96,.34,3.9,-1.24],[3.26,0,-1.96,3.94,3.9,-1.24]]}),

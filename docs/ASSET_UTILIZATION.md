@@ -123,7 +123,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `elyndra-field-canopy` | Mounted | Native archipelago field observation shelters, ARCHIPELAGO_PROPS; canonical Low, open footprint, existing surveyed pier collision. |
 | `elyndra-field-canopy-medium` | Mounted | Authored near-field Medium canopy geometry, marine ribs/column detail; unchanged canonical footprint and 3 draws. |
 | `elyndra-field-canopy-high` | Mounted | Authored near-field High marine drainage channels and joinery, unchanged canonical footprint and 3 draws. |
-| `chandra-garden-arcade` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `chandra-garden-arcade` | Mounted | Native Chandra Ceramic Exchange and Kharuun Highwater Court; Aureate Terrace actual shaded public seating/supply alcove at (1672,574) uses existing oasis ceramic finish and three rear pier collision boxes. No new model; 216 triangles/3 draws, ordinary approach and both campaign allocations retained. |
 | `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `zenith-retail-counter` | Mounted | elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
