@@ -3,6 +3,14 @@
 **Current status:** five independent registered orbital environments and twenty directed chart routes are implemented; #95 bounded proximity leases and transition cleanup are merged. #101's distinct geographic rendering and bounded civilian orbital scenery are merged. #103 implements Kharuun milestone 8 local campaign/region additions; #114 further parity is unmerged. Actual five-world visual and device acceptance remains unverified. [QA](../QA_REPORT.md).
 
 
+## Veyra atmospheric traffic: coordination pending
+
+The lower-city traffic in `city.js` uses instanced meshes from `ships.js` and a special hijack path. Upper-atmosphere lanes in `aloft.js` and orbital traffic in `orbittraffic.js` are visual instance pools. These populations are not interchangeable with the ordinary ship-entity lifecycle. Their existing model indices, traffic limits, collision and hijack behavior must be preserved when adding visual diversity.
+
+Before making selected moving traffic vessels interactive, Dot should agree on a bounded integration between instances and the existing targeting, communication and mission interfaces: stable identity, synchronized position and visibility, eligibility, cleanup on zone exit and transitions, and behavior when an instance is removed or recycled. Moving-vessel docking additionally needs an agreed moving berth, interior and departure/recovery contract. Defer docking until that integration exists. This is an investigation handoff, not an implemented feature or an approved interface.
+
+The requested twelve vehicle archetypes, route and altitude assignment, eligible vessel interactions, matched lower/upper atmosphere screenshots and unchanged mobile resource ceilings remain unimplemented and unverified. Zenith coverage requires an explicit native-traffic exception or an isolated fixture when gameplay is added.
+
 ## Kharuun orbital expansion: Sundial Works
 
 - Sundial Works is a fourth dock: a public industrial spindle with a real three-pad hangar, existing station-model geometry, its own supply/repair/craft counter and twelve ambient workers. The physical dock uses shared collision, chart, save recovery and hangar interfaces. It is not another Copper Ledger tender.
