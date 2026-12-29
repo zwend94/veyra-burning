@@ -51,7 +51,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
 | `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm.  |
 | `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
-| `ruin-arch` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-stela` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |

@@ -24,7 +24,7 @@ function kit(id,title,seed) {
   return {w,p,rnd,stone,wall};
 }
 
-function arch() {
+function arch(tier=0) {
   const k=kit('ruin-arch','Reach entry frame',101),{p,stone,wall}=k;
   for(const s of [-1,1]){
     p.box(s>0?3:-4.6,s>0?4.6:-3,0,.5,-1,1,DARK,{bevel:.12,open:['-y']});
@@ -40,6 +40,28 @@ function arch() {
   ring(1.35,RUSTLESS,METAL,.22);ring(.82,MINT,GLOW,.05);
   p.box(-.06,.06,6.85,7.15,-.06,.06,DARK);
   for(const x of [-3.2,3.2])p.quad([x-.04,.9,.72],[x+.04,.9,.72],[x+.04,5.9,.66],[x-.04,5.9,.66],MINT,{bucket:GLOW});
+  if(tier){
+    // Additional original masonry joinery remains on the existing pier faces;
+    // the hanging ring and six-metre opening are unchanged at every tier.
+    for(const side of [-1,1]){
+      const cx=side*3.8;
+      for(const y of [1.48,2.53,3.58,4.63,5.68]){
+        p.box(cx-.47,cx+.47,y,y+.075,.64,.76,LIGHT);
+      }
+      p.box(cx-.61,cx+.61,6.67,6.8,.59,.79,DARK);
+    }
+    p.box(-4.82,4.82,7.24,7.43,.60,.79,STONE_C,{bevel:.035});
+    p.box(-2.82,2.82,8.12,8.28,.47,.64,DARK,{bevel:.025});
+  }
+  if(tier===2){
+    // Recessed-looking stone panel edges and lintel dentils retain the
+    // original weathered palette; no changes to sacred marks or light.
+    for(const side of [-1,1])for(const y of [1.1,5.3]){
+      const cx=side*3.8;p.box(cx-.35,cx+.35,y,y+.32,.64,.75,STONE_C);
+    }
+    for(const x of [-3.8,-1.4,1.4,3.8])
+      p.box(x-.18,x+.18,7.48,7.61,.62,.78,LIGHT);
+  }
   return k.w;
 }
 
@@ -202,8 +224,9 @@ function glassOutcrop() {
   return k.w;
 }
 
-const out=(path,w)=>writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());
+const out=(path,w)=>{if(!process.argv.includes('--arch-quality-only')||/ruin-arch-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());};
 out('environments/ruin-arch.glb',arch());
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('environments/ruin-arch-'+label+'.glb',arch(tier));
 out('environments/ruin-wall.glb',ruinWall());
 out('environments/ruin-column.glb',column());
 out('environments/ruin-stela.glb',stela());

@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "ruin-arch-medium",
+      "path": "assets/environments/ruin-arch-medium.glb",
+      "format": "glb",
+      "title": "Forgotten Reach entry frame — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing original entrance on the Forgotten Reach trail; authored stone pier joints, panel edges, metal-free lintel relief, exact original ring, open aperture and two-pier collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 48612,
+      "sha256": "bd575eade06351fbc48db20a62671a49783be298a57c9f01a99eb2f44172efd8",
+      "triangles": 1544,
+      "draws": 3,
+      "dimensionsM": [
+        15.17,
+        8.55,
+        2
+      ],
+      "boundsM": [
+        [
+          -7.585,
+          0.05,
+          -1
+        ],
+        [
+          7.585,
+          8.6,
+          1
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "ruin-arch",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original ruin-arch remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "ruin-arch-high",
+      "path": "assets/environments/ruin-arch-high.glb",
+      "format": "glb",
+      "title": "Forgotten Reach entry frame — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing original entrance on the Forgotten Reach trail; authored stone pier joints, panel edges, metal-free lintel relief, exact original ring, open aperture and two-pier collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 53028,
+      "sha256": "c0c2783d8b2fce5744089952340529948c221bfa22ca4e1e61f0fa463b05d960",
+      "triangles": 1640,
+      "draws": 3,
+      "dimensionsM": [
+        15.17,
+        8.55,
+        2
+      ],
+      "boundsM": [
+        [
+          -7.585,
+          0.05,
+          -1
+        ],
+        [
+          7.585,
+          8.6,
+          1
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "ruin-arch",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original ruin-arch remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "listener-cell-medium",
       "path": "assets/interiors/listener-cell-medium.glb",
       "format": "glb",
