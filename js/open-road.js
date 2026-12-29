@@ -11,6 +11,7 @@ import { spots } from './factionlife.js';
 import { CODEX, unlock, note } from './journal.js';
 import { KPOS, SITES } from './khland.js';
 import { audio } from './audio.js';
+import { createOpenMuster, musterSpent } from './open-muster.js';
 
 export const WAYS = ['papers', 'force', 'fee'], ENDS = ['well', 'counter', 'split'], KEPT = ['room', 'grist', 'aboard'];
 export const COST = { papers: 250, fee: 500, grist: 80 };
@@ -160,13 +161,16 @@ export function createOpenRoad(H) {
         { t: 'Not now', f: later() }]));
   }
 
+  // the arc goes on from here: "The Muster" and "The Writ" (js/open-muster.js)
+  const muster = createOpenMuster(H);
   let tick = 0, calm = 0;
   return {
-    jobs, deeds: { road_seals: [0] },
-    services: (id, busy) => (id === 'ngozi' && open() ? [{ t: road().way ? 'The seals for Ashwater' : 'Ask about work off-world', note: 'Water Under Seal', off: busy, f: later(offer) }] : []),
-    greet: id => (id === 'ngozi' ? GREET[road().end] : undefined),
-    talk: place => TALK[road().end]?.[place] || [],
+    jobs: { ...jobs, ...muster.jobs }, spent:musterSpent, deeds: { road_seals: [0], ...muster.deeds },
+    services: (id, busy) => [...(id === 'ngozi' && open() ? [{ t: road().way ? 'The seals for Ashwater' : 'Ask about work off-world', note: 'Water Under Seal', off: busy, f: later(offer) }] : []), ...muster.services(id, busy)],
+    greet: id => muster.greet(id) ?? (id === 'ngozi' ? GREET[road().end] : undefined),
+    talk: place => [...(TALK[road().end]?.[place] || []), ...muster.talk(place)],
     update(dt, quiet) {
+      muster.update(dt, quiet);
       if (quiet || G.zone !== 'city' || !open() || road().heard) { calm = 0; return; }
       if ((tick += dt) < 1) return; calm += tick; tick = 0;
       if (calm < 25) return;

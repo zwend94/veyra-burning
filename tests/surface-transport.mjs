@@ -77,6 +77,14 @@ addProvider('city',(x,z,r,out)=>{for(const b of anchorage.boxes)if(b.x0<x+r&&b.x
 let saved=0;G.api={placeAt:()=>anchorage,arrive:()=>saved++,save:()=>saved++,interact(o){const h={...o,pos:V3().copy(o.pos),remove(){G.handles=G.handles.filter(x=>x!==h);}};G.handles.push(h);return h;}};
 const before=anchorage.group.children.length;A.initApronTransit(anchorage);A.initApronTransit(anchorage);
 assert.equal(anchorage.group.children.length,before+1,'single batched road marking model');
+// Reproduce the exact formerly broken Legation claim: the Anchorage home
+// is also inside 400m after Connected Worlds II, but its counter is far away.
+const legation=A.BAYS[1],legationAt=V3(-1376,180,-993.8);
+assert.ok(legationAt.distanceTo(V3(...APRON_HOME.pos))<400);
+assert.equal(A.selectApronBay(legationAt),legation,'nearest local counter takes precedence over overlapping Anchorage radius');
+A.updateApronTransit(legationAt);
+assert.deepEqual(G.handles.find(h=>h.label==='Claim apron runabout')?.pos.toArray(),legation.counter,'Legation claim prompt is created at actual local counter');
+for(const bay of A.BAYS)assert.equal(A.selectApronBay(V3(...bay.counter)),bay,'every native bay resolves to itself');
 const at=V3(...APRON_COUNTER);A.updateApronTransit(at);
 const claim=G.handles.find(h=>h.label==='Claim apron runabout');
 assert.ok(claim?.footOnly); claim.f();assert.equal(saved,1);

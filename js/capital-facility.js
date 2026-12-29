@@ -31,7 +31,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
   const def = { type:'corvette', name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:'Your private corvette. Dock your ordinary spacecraft, visit the bridge or use the hangar.' };
-  const cap = { id:CAPITAL_BERTH,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
+  const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
   const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);

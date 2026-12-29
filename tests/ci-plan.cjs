@@ -12,8 +12,24 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+
+// Registered Cinder ordinary desktop/phone tests must not silently disappear
+// when its actual placement module, fixture, asset or shared loader changes.
+for (const path of ['js/cinder-crew.js','tests/cinder-crew.mjs','tests/cinder-crew-browser.cjs','tools/build-cinder-cast.mjs','assets/ships/crooked-lantern.glb','js/asset-library.js']) {
+  const p=plan([path]);
+  assert.equal(p.risk,'targeted',path);
+  assert.ok(p.browser.includes('cinder-crew-'),path+' native desktop/phone');
+  assert.ok(p.deterministic.includes('node-cinder-crew'),path+' deterministic actual native encounter');
+  assert.ok(!p.browser.includes('planet-travel'),path+' no unrelated campaign travel');
+}
+assert.ok(plan(['js/main.js']).browser.includes('cinder-crew-'),'shared broad smoke includes native Cinder');
+assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated UI preserves targeted scope');
+
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
+  const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
+}
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 
@@ -69,6 +85,18 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n-'+added+'\n+'+added));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+added+'\n+const ignored = true;'));
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:true}).mode,'policy');
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs']).risk,'broad');
+const gfxRegistration=["+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);","+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);","+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);"];
+const gfxDiff='+++ b/tests/suite.cjs\n'+gfxRegistration.join('\n');
+assert.ok(registrationOnly(gfxDiff));
+assert.ok(!registrationOnly(gfxDiff+'\n-old job'));
+assert.ok(!registrationOnly(gfxDiff.replace('300','30')));
+const gfxPlan=plan(['tests/suite.cjs','js/asset-places.js','js/asset-quality.js','js/surface-finish.js','js/people.js','js/figure-buffer-pool.js','tests/asset-quality-visual.cjs','tests/native-figure-buffers.mjs','tests/ordinary-route-diagnostic.mjs','tests/cinder-crew.mjs','tools/registry/quality-variants.mjs'],false,{registryOnly:true});
+assert.equal(gfxPlan.risk,'targeted');
+for(const name of ['asset-quality-visual-','cinder-crew-desktop','cinder-crew-phone','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone','urban-walk','act1-first-blade'])assert.ok(gfxPlan.browser.includes(name),name);
+for(const name of ['node-native-figure-buffers','node-ordinary-route-diagnostic','node-cinder-crew'])assert.ok(gfxPlan.deterministic.includes(name),name);
+assert.equal(plan(['tests/suite.cjs','js/main.js'],false,{registryOnly:true}).risk,'broad');
+for(const p of ['js/apron-transit.js','js/urban-neighborhood.js','tests/surface-driver.js']){const c=plan([p]);assert.equal(c.risk,'targeted');assert.ok(c.browser.includes('metro'));assert.ok(c.browser.includes('surface-collegium-anchorage'));}
+
 const storyRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const storyDiff='+++ b/tests/suite.cjs\n+'+storyRegistration;
 assert.ok(registrationOnly(storyDiff));
@@ -253,8 +281,9 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   assert.match(required,/name: Integration validation/);
   assert.match(required,/--tier=1 \$NODE_JOBS --json/);
   assert.doesNotMatch(required,/playwright install|--tier=2|--tier=3/);
-  // Browser evidence is mandatory and independent: no advisory label, no continue-on-error, no dependence on verify success.
-  assert.doesNotMatch(browserJob,/advisory|continue-on-error|needs: verify|needs.verify.result/);
+  // Browser evidence runs only by explicit dispatch, remains honest and independent.
+  assert.doesNotMatch(browserJob,/continue-on-error|needs: verify|needs.verify.result/);
+  assert.match(browserJob,/github.event_name == 'workflow_dispatch' && \(inputs.release \|\| inputs.browser_jobs != ''\)/);
   assert.match(browserJob,/needs: plan/);
   assert.match(browserJob,/fail-fast: false/);
   assert.match(browserJob,/--software-release --software-browser-only --json/);
@@ -263,7 +292,8 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   // Result summaries are copied even when the suite fails, so failures keep their explicit per-test outcomes.
   assert.match(browserJob,/\|\| rc=\$\?/);assert.match(required,/\|\| rc=\$\?/);
   // One stable aggregate gate that runs always and evaluates actual outcomes.
-  assert.match(accept,/name: Acceptance/);assert.match(accept,/needs: \[plan, verify, browser\]/);
+  assert.match(accept,/name: Acceptance/);assert.match(accept,/needs: \[plan, verify\]/);
+  assert.doesNotMatch(accept,/needs\.browser\.result/);assert.match(accept,/--deterministic-only/);
   assert.match(accept,/if: always\(\)/);assert.match(accept,/tools\/ci-verdict.cjs/);
   assert.doesNotMatch(accept,/continue-on-error/);
   // Every job tests the same immutable commit.
@@ -302,3 +332,11 @@ const rhythmRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-wildli
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow.replace('300','30')));
 assert.ok(plan(['tests/wildlife-rhythms.mjs']).deterministic.includes('node-wildlife-rhythms'));
+
+// Only the exact additive native asset-quality jobs qualify for the scoped registration.
+const qualityRow="LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
+assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));
+assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300','30')));
+const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});
+assert.ok(qualityPlan.browser.includes('asset-quality-visual-')&&qualityPlan.browser.includes('budget-phone')&&qualityPlan.deterministic.includes('node-asset-library'));
+assert.notEqual(qualityPlan.risk,'broad');

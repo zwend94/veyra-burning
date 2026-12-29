@@ -177,7 +177,7 @@ export function createConvergence(H) {
   }
 
   // ================================================================ Act II, five tables apart
-  const WELL = ground('kharuun', SITES.well.x + 4.2, SITES.well.z - 1.6), POD = ground('kharuun', 440, -232);
+  const WELL = ground('kharuun', SITES.warden.x, SITES.warden.z), POD = ground('kharuun', 440, -232);
   const hadda = run => ({ label: 'Warden Hadda Roun', use: 'Talk to Warden Hadda Roun', at: WELL, run });
   const kharuun = () => [
     reachZone('Take the question to Kharuun', 'kharuun'),

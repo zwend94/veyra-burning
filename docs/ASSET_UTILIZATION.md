@@ -144,6 +144,11 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `fauna-reefcomb` | Mounted | Native planetary wildlife, Elyndra Shattered eastern reef shelf (source consumer; actual rendered acceptance pending). |
 | `fauna-mineralcrawler` | Mounted | Native planetary wildlife, Chandra western mineral woodland (source consumer; actual rendered acceptance pending). |
 
+| `kharuun-hab-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
+| `kharuun-hab-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
+| `dockhand-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+| `dockhand-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+
 ## Acceptance and expansion
 
 Thirty-three exhibits are on the Grand Concourse, Undercurrent and Meridian side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. All 15 previously pending models now have an exhibit or native consumer. The lift frame remains an exhibit because the real lift uses a solid authored enclosure and action interaction, not a walk-through door; mounting an open frame over that collision would be misleading. Native planetary fits and the remaining conditional source claims require further verification. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.

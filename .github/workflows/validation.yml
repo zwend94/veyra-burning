@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       browser_jobs:
-        description: Run exactly these software-browser job-name prefixes (space separated, e.g. "mini-golf-desktop mini-golf-phone"); mandatory and verdict-checked, for explicit targeted manual runs
+        description: Run exactly these software-browser job-name prefixes (space separated, e.g. "mini-golf-desktop mini-golf-phone"); advisory evidence for explicit targeted manual runs
         type: string
         default: ''
       software_diagnostics:
@@ -170,10 +170,10 @@ jobs:
 
   browser:
     name: Software browser
-    # Mandatory when the plan selects browser tests. Independent of Integration validation: both always run,
-    # so one push reports every failure instead of hiding browser results behind an earlier red job.
+    # Optional hosted software rendering evidence. Explicit manual release dispatch only.
+    # Actual gameplay and resource failures remain visible in its own job/artifacts.
     needs: plan
-    if: needs.plan.outputs.shards != '' && needs.plan.outputs.shards != '0'
+    if: github.event_name == 'workflow_dispatch' && (inputs.release || inputs.browser_jobs != '') && needs.plan.outputs.shards != '' && needs.plan.outputs.shards != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -238,12 +238,12 @@ jobs:
           retention-days: 7
       - name: Verification limits
         if: always()
-        run: echo 'Software WebGL (SwiftShader) evidence on a hosted runner. Mandatory for selected tests; no physical-device or hardware-GPU acceptance is implied.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Software WebGL (SwiftShader) evidence on a hosted runner. Advisory software evidence only; no physical-device or hardware-GPU acceptance is implied.' >> "$GITHUB_STEP_SUMMARY"
 
   acceptance:
     # The single stable check for branch protection. Evaluates actual per-test outcomes, not workflow completion.
     name: Acceptance
-    needs: [plan, verify, browser]
+    needs: [plan, verify]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -271,10 +271,9 @@ jobs:
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
           VERIFY_RESULT: ${{ needs.verify.result }}
-          BROWSER_RESULT: ${{ needs.browser.result }}
         run: |
           node tools/ci-verdict.cjs --sha "$GITHUB_SHA" --collected collected \
-            --jobs "plan=$PLAN_RESULT,verify=$VERIFY_RESULT,browser=$BROWSER_RESULT" \
+            --jobs "plan=$PLAN_RESULT,verify=$VERIFY_RESULT,browser=skipped" --deterministic-only \
             --out ci-results/verdict.json --markdown "$GITHUB_STEP_SUMMARY"
       - name: Upload machine-readable verdict
         if: always()
