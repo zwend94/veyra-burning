@@ -291,6 +291,38 @@ refused('a freed-district line needs the district free', () => C.buy('s_halden',
 const dear = line('s_halden', 'steam_bun').price, dearGear = line('s_halden', 'work_boots').price;
 G.flags.posts = { halden: 7 };
 check('a freed district sells cheaper', line('s_halden', 'compass_pie').ok && line('s_halden', 'steam_bun').price <= dear && line('s_halden', 'work_boots').price < dearGear);
+// The imported Kharuun Glass Expanse shares Veyra Glass Market's short ID,
+// not its liberation government. Use real market/merchant registrations and
+// transactions, including the original save's district flag.
+{
+  const {upgrade}=await import('../js/saves.js');
+  const native=K.merchant('glass_supply'), city=K.merchant('pim'), cityMarket=K.merchant('ngozi');
+  check('Glass merchant registrations and Kharuun market have independent world scopes',
+    native.place==='glass'&&native.world==='kharuun'&&city.place==='glass'&&city.world==='veyra'
+    &&E.marketAt('glass','kharuun')?.who===native.id&&cityMarket.world==='veyra'
+    &&E.worldMarkets('kharuun').some(m=>m.who===native.id)&&E.worldMarkets('veyra').some(m=>m.who===cityMarket.id));
+  function trades(free) {
+    reset(); G.flags.posts={glass:free?7:3}; const credits=G.credits;
+    const q=line(native.id,'repair_kit'), cq=line(native.id,'coolant'), vq=line(city.id,'noodle_bowl'), special=line(city.id,'saltroot_stew');
+    const b=C.buy(native.id,q.key,1), o=offer(native.id,'repair_kit'), s=C.sell(native.id,o.ref,1);
+    const cb=C.buy(native.id,cq.key,1), co=offer(native.id,'coolant'), cs=C.sell(native.id,co.ref,1);
+    const vb=C.buy(city.id,vq.key,1), vo=offer(city.id,'noodle_bowl'), vs=C.sell(city.id,vo.ref,1);
+    check('the real stock and commodity trades match displayed quotes at both Glass counters ('+free+')',
+      [b,s,cb,cs,vb,vs].every(r=>r.ok)&&b.total===q.price&&s.total===o.price&&cb.total===cq.price&&cs.total===co.price&&vb.total===vq.price&&vs.total===vo.price
+      &&G.credits===credits-b.total+s.total-cb.total+cs.total-vb.total+vs.total);
+    const save=upgrade({v:2,story:0,credits:G.credits,owned:['kestrel'],ship:'kestrel',flags:structuredClone(G.flags)},{kestrel:{}});
+    G.flags=save.flags;
+    check('both counters retain actual sale, buyback and stock after Format-2 reload ('+free+')',
+      G.flags.posts.glass===(free?7:3)&&G.flags.merch[native.id].got.repair_kit===1&&G.flags.merch[native.id].back.some(e=>e.id==='repair_kit')
+      &&G.flags.merch[city.id].got.noodle_bowl===1&&G.flags.merch[city.id].back.some(e=>e.id==='noodle_bowl')&&line(native.id,'repair_kit').left===q.left-1&&line(city.id,'noodle_bowl').left===vq.left-1);
+    return {native:[b.total,s.total,cb.total,cs.total,line(native.id,'repair_kit').price,line(native.id,'coolant').price],
+      city:[vb.total,vs.total], special:special.ok, kFreed:C.freed(native), vFreed:C.freed(city)};
+  }
+  const prior=trades(false), liberated=trades(true);
+  check('Veyra liberation changes only its own Glass merchant, never Kharuun quotes, trades or reload', isDeepStrictEqual(prior.native,liberated.native)&&!prior.kFreed&&!liberated.kFreed&&!prior.special&&liberated.special&&!prior.vFreed&&liberated.vFreed&&prior.city[0]>liberated.city[0],JSON.stringify({prior,liberated}));
+  check('legacy worldless merchant fixtures retain original Veyra liberation semantics', C.freed({place:'glass'}));
+}
+
 reset(); G.shopPeriod = () => 3;
 const ware = line('quill', 'ware:0');
 check('three rotating pieces at the old gear sellers', C.listing('odessa').filter(e => e.key.startsWith('ware:')).length === 3 && ware?.item.fx && ware.price === R.buyPrice(ware.item, R.priceMul('traders')));

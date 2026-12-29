@@ -98,7 +98,10 @@ function takeLines(bag, id, n) {
 }
 
 // ---------------------------------------------------------------- prices
-export const freed = m => ((G.flags.posts?.[m.place] | 0) & 7) === 7;
+// The existing post ledger belongs to Veyra; other worlds can share a short
+// district ID (Kharuun Glass), but not the same liberation or price policy.
+// Worldless legacy fixtures retain the Veyra registry default.
+export const freed = m => (m.world ?? 'veyra') === 'veyra' && ((G.flags.posts?.[m.place] | 0) & 7) === 7;
 // what the Kindling storyline left behind (js/kindling.js writes it): Keelside's pumps, then who speaks for the cells
 function arcFactor(m) {
   const k = G.flags.arc?.kin; if (!k) return 1;
