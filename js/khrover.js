@@ -2,7 +2,7 @@
 import { G, THREE, V3, Kit, mats } from './core.js';
 import { registerGround } from './ground.js';
 import { height, axisDist, EDGE } from './khland.js';
-import { authorLocalRoverShell, legacyRoverVariant } from './vehicle-ground-fidelity.js';
+import { authorLocalRoverShell, legacyRoverVariant, groundChassisQuality } from './vehicle-ground-fidelity.js';
 
 export const ROVER = {
   name: 'Dustrunner', r: 3.1, half: [1.55, 2.75], rest: .74, cam: 7.2, seatY: 1.28,
@@ -14,10 +14,8 @@ export const WHEEL_R = .56; const WHEEL_W = .34;
 
 // -> { group, wheels:[6 meshes], chassis }. Wheels are separate meshes so they can spin and steer.
 export function buildRover(color = 0xb08a5a, variant=legacyRoverVariant(color), q=G.quality) {
-  const g = new THREE.Group(), K = new Kit();
-  authorLocalRoverShell(K,variant,color,q);
-
-  const chassis = K.build({ mat: mats.hull }); g.add(chassis);
+  const g = new THREE.Group(), makeChassis = level => { const k=new Kit();authorLocalRoverShell(k,variant,color,level);return k.build({mat:mats.hull}); };
+  const chassis = makeChassis(q); g.add(chassis);
 
   const wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
   const tyre = new Kit(); tyre.cyl(0, 0, 0, WHEEL_R, WHEEL_R, WHEEL_W, 0x1c1a18, { seg: 12 }); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; tyre.box(Math.cos(a) * WHEEL_R, 0, Math.sin(a) * WHEEL_R, .05, WHEEL_W * 1.02, .14, 0x100f0e, { ry: -a }); } tyre.cyl(0, 0, 0, WHEEL_R * .42, WHEEL_R * .42, WHEEL_W * 1.03, 0x8a8278, { seg: 8 });
@@ -32,8 +30,8 @@ export function buildRover(color = 0xb08a5a, variant=legacyRoverVariant(color), 
   // the whole game and must not be disposed with this model.
   const geometry = new Set();
   g.traverse(o => { if (o.geometry) geometry.add(o.geometry); });
-  let disposed = false;
-  return { group: g, wheels, chassis, dispose() {
+  let disposed = false; const swap=groundChassisQuality(chassis,geometry,makeChassis,q);
+  return { group: g, wheels, chassis, setVisualQuality(next){return !disposed&&swap(next);}, dispose() {
     if (disposed) return; disposed = true;
     for (const geo of geometry) geo.dispose();
     wm.dispose();

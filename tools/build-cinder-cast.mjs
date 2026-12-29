@@ -5,9 +5,9 @@ import {writeFileSync} from 'node:fs';
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {make} from './asset-profile.mjs';
 import {workshop,METAL,GLOW} from './asset-shapes.mjs';
-const output=(p,b)=>writeFileSync(new URL('../assets/'+p+'.glb',import.meta.url),b);
+const output=(p,b)=>{if(process.argv.includes('--quality-variants')===/crooked-lantern-(medium|high)$/.test(p))writeFileSync(new URL('../assets/'+p+'.glb',import.meta.url),b);};
 const colors={ivory:0xbfa98e,moss:0x537872,slate:0x253b40,metal:0x778b88,copper:0xaf694c,signal:0x81e1cc,glass:0x264e54,light:0xffd995,deep:0x203039};
-function lantern(){
+function lantern(tier=0){
  const w=workshop('crooked-lantern','Crooked Lantern courier freighter',{shared:true}),p=w.pen(),c=colors;
  // Elongated upright cargo spine, tapered bow, raised port cockpit and
  // unequal outboard containers. No disc hull, forked prow or gun fittings.
@@ -48,6 +48,42 @@ function lantern(){
  p.box(-1.55,.45,3.36,3.39,-4.75,-4.46,c.copper);
  p.box(-1.2,.8,3.36,3.39,-4.18,-4.02,c.copper);
  for(let z=-1.2;z<3.4;z+=1.05)p.box(-1.28,.45,3.36,3.4,z,z+.48,z%2?0x9a9a81:0xaeb09a,{bevel:.03});
+ if(tier>0){
+  // Cinder's complete simultaneous freighter-and-two-person vignette must
+  // stay within the original 7,500 triangle / 224 KiB / 13 draw guard.
+  // Keep the original complete hull, not a lower-fidelity proxy or culled
+  // actor; use surface-attached extruded ribs with only their buried faces
+  // omitted. Large readable shapes matter more than microscopic bevels.
+  for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
+   for(const z of [z0+.48,z1-.48]){
+    p.box(4.19,4.335,1.64,h-.22,z-.085,z+.085,c.slate,{bucket:METAL,open:['-x']});
+    p.box(4.21,4.34,1.80,1.98,z-.15,z+.15,c.ivory,{open:['-x']});
+   }
+   // Broad physical straps over the loaded panel roof; feet intersect the
+   // original sheet, so there is no unnecessary hidden bottom surface.
+   for(const z of [z0+.24,z1-.24])p.box(2.24,4.13,h-.025,h+.045,z-.075,z+.075,c.metal,{bucket:METAL,open:['-y']});
+  }
+  for(const z of [-4.2,-.8,2.6])p.box(-1.35,-.72,3.35,3.44,z,z+.36,c.slate,{bucket:METAL,open:['-y']});
+  // Front-facing window perimeter, not a new material or changed canopy.
+  p.box(-3.95,-2.2,3.05,3.13,-5.66,-5.585,c.metal,{bucket:METAL,open:['+z']});
+  if(tier>1){
+   // High adds genuine repeated frame ribs over both unequal cargo panels.
+   // Their copper foot and silver face remain visually readable at the
+   // same ordinary close view, with the exact existing collision envelope.
+   for(const [z0,z1,h] of [[-3.2,.65,3.05],[.86,4.38,2.58]]){
+    for(let z=z0+.85;z<z1-.72;z+=.62){
+     p.box(4.19,4.34,1.63,h-.22,z-.052,z+.052,c.metal,{bucket:METAL,open:['-x']});
+     // Flush-colored fastening face on the physical rib (not a floating
+     // texture plane), two triangles instead of a full hidden bolt cube.
+     p.quad([4.341,1.74,z-.049],[4.341,1.89,z-.049],[4.341,1.89,z+.049],[4.341,1.74,z+.049],c.copper);
+    }
+    p.box(4.19,4.34,h-.36,h-.30,z0+.32,z1-.32,c.slate,{bucket:METAL,open:['-x']});
+   }
+   for(const z of [-2.5,.9])p.box(-1.31,-.75,3.35,3.44,z,z+.36,c.copper,{open:['-y']});
+   p.box(-3.66,-2.51,3.72,3.81,-5.64,-5.58,c.metal,{bucket:METAL,open:['+z']});
+  }
+ }
+
  return w.encode();
 }
 
@@ -129,5 +165,6 @@ function cast(id,title,alien){
  return m.encode();
 }
 output('ships/crooked-lantern',lantern());
+for(const [tier,label] of [[1,'medium'],[2,'high']])output('ships/crooked-lantern-'+label,lantern(tier));
 output('characters/sefna-arel',cast('sefna-arel','Sefna Arel, dock mechanic',true));
 output('characters/ilan-oss',cast('ilan-oss','Ilan Oss, independent courier',false));

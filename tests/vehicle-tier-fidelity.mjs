@@ -14,9 +14,9 @@ const {Kit,THREE,C}=await import('../js/core.js');
 const {TIER_HULL_FIDELITY}=await import('../js/vehicle-tier-models.js');
 const source=readFileSync(new URL('ships.js',root),'utf8')
  .replace(/from\s+['"]\.\/([^'"]+)['"]/g,(_m,p)=>'from '+JSON.stringify(new URL(p,root).href))+'\nexport const authoredBuilders=build; export const authoredHull=hull;\n';
-const {authoredBuilders,authoredHull,PAINT,VEH,buildShip,trafficGeos}=await import('data:text/javascript,'+encodeURIComponent(source));
+const {authoredBuilders,authoredHull,PAINT,VEH,buildShip,buildCar,trafficGeos}=await import('data:text/javascript,'+encodeURIComponent(source));
 const original={vanguard:988,atlas:1328,phantom:1168,meridian:704,viper:692,sovereign:1528,leviathan:1372,spectre:936,regent:728,tempest:724};
-const prefix='[direct native geometry; no live-quality/browser claim]';
+const prefix='[direct native geometry plus cached factory quality; no browser claim]';
 const hashes=new Set(), results={};
 function measure(id,level,build=()=>{}) {
  const k=new Kit();(authoredBuilders[id] ? ()=>authoredBuilders[id](k,PAINT[0],0,level) : ()=>build(k))();
@@ -52,10 +52,11 @@ for(const id of TIER_HULL_FIDELITY) {
 }
 // Preserve ordinary lightweight NPC models; direct helper models only the
 // acquired legacy garage car. Test both on the same production hull helper.
-const {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,LEGACY_CAR_FIDELITY,buildOwnedLegacyCar}=await import('../js/vehicle-legacy-models.js');
-const legacyOld={};for(const id of LEGACY_SHIP_DETAIL_TYPES){const k=new Kit();authoredBuilders[id](k,PAINT[0],0);const gs=[k.litGeo(),k.glowGeo()];legacyOld[id]=gs.reduce((n,g)=>n+(g.index?.count||g.attributes.position.count)/3,0);gs.forEach(g=>g.dispose());}
+const {LEGACY_SHIP_DETAIL_TYPES,LEGACY_CAR_FIDELITY,buildOwnedLegacyCar}=await import('../js/vehicle-legacy-models.js');
+// Independently measured native source 58ffb3da before installation of the legacy wrappers.
+const legacyOld={stiletto:2792,heron:1844,skycar:1500,wasp:2224,finch:1140};
 const npcOriginal=trafficGeos().map(({lit,glow})=>[lit,glow].reduce((n,g)=>n+(g.index?.count||g.attributes.position.count)/3,0));
-mountLegacyFidelity(authoredBuilders,{hull:authoredHull,C});
+// Runtime now installs the wrapper exactly once; use the actual mounted builder.
 function check(id,levels,baseline) {
  const [low,med,high]=levels;
  assert.ok(low.triangles>baseline,id+' native shape revision');
@@ -67,5 +68,6 @@ for(const id of LEGACY_SHIP_DETAIL_TYPES)check(id,[0,1,2].map(q=>measure(id,q)),
 for(const [model,id] of LEGACY_CAR_FIDELITY.entries()){
  check('owned-'+id,[0,1,2].map(q=>measure('owned-'+id,q,k=>assert.equal(buildOwnedLegacyCar(k,model,q,{hull:authoredHull,C}),true))),npcOriginal[model]);
 }
+for(const [id,levels] of Object.entries(results)){for(let q=0;q<3;q++){const g=id.startsWith('owned-')?buildCar(LEGACY_CAR_FIDELITY.indexOf(id.slice(6)),0x6c724a,{quality:q}):buildShip(id,{quality:q});let triangles=0;g.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;});assert.equal(g.userData.quality,q,id+' live factory selected quality');assert.equal(triangles,levels[q].triangles,id+' live cached geometry matches authored source');}}
 assert.deepEqual(trafficGeos().map(({lit,glow})=>[lit,glow].reduce((n,g)=>n+(g.index?.count||g.attributes.position.count)/3,0)),npcOriginal,'NPC traffic must remain same');
 console.log(prefix,'Kestrel',refTris,'unchanged traffic',JSON.stringify(npcOriginal),JSON.stringify(results));

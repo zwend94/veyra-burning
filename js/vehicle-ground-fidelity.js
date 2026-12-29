@@ -230,3 +230,22 @@ export function authorTierGroundShell(k,id,q){
   for(const z of heavy?[-2.02,0,2.02]:[-1.67,1.67])beam(k,s*(heavy?1.37:1.15),.04,z,.54,.22,.55,DARK);
  }
 }
+
+// Each mounted rover owns its chassis buffers. A graphics setting change can
+// replace those buffers in place while the existing chassis object, wheel
+// poses, rig, parking and physics remain untouched. Update the owner's Set
+// so old geometry is released once and final teardown owns only live buffers.
+export function groundChassisQuality(chassis, owned, build, initial) {
+  const level=q=>Math.max(0,Math.min(2,Number.isFinite(q)?Math.trunc(q):1));
+  let current=level(initial);
+  return next=>{
+    next=level(next);if(next===current)return false;
+    const fresh=build(next),before=['lit','glow'].map(id=>chassis.userData[id]),after=['lit','glow'].map(id=>fresh.userData[id]);
+    if(before.some((m,i)=>!!m!==!!after[i])){fresh.traverse(m=>m.geometry?.dispose());return false;}
+    for(let i=0;i<before.length;i++)if(before[i]){
+      const old=before[i].geometry,replacement=after[i].geometry;
+      before[i].geometry=replacement;owned.delete(old);owned.add(replacement);old.dispose();
+    }
+    current=next;return true;
+  };
+}

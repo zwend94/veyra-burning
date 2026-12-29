@@ -27,7 +27,22 @@ const points=[[232,88],[232,43.5],[232,31],[207,31],[207,30.9],[232,30.5],[232,8
 for(let i=1;i<points.length;i++){const [a,z]=points[i-1],[b,d]=points[i];for(let t=0;t<=1;t+=.01){const x=a+(b-a)*t,y=z+(d-z)*t;assert.ok(!hit(world,x,y),`route collision ${i} at ${x.toFixed(2)},${y.toFixed(2)}`);assert.ok(world.some(q=>x>q.x0&&x<q.x1&&y>q.z0&&y<q.z1&&Math.abs(q.y1)<.001)||Math.abs(y-40)<.01,`route lacks ground ${x},${y}`);}}
 for(const p of halden.pads)assert.ok(!court.boxes.some(b=>b.x1>p.x-12&&b.x0<p.x+12&&b.z1>p.z-12&&b.z0<p.z+12),'existing pad clearance');
 const lib=createAssetLibrary({fetcher:async url=>{const f=await readFile(new URL('../'+url.pathname.slice(1),import.meta.url));return {ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};},root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
-const parent=new THREE.Group(),handles=new Set(),placed=placeAssets({parent,zone:'city',rows:P.SANCTUARY_MODELS,acquire:lib.get,manifest:lib.listing,provide:(_z,fn)=>{handles.add(fn);return()=>handles.delete(fn);}});placed.update(.1,{x:232,y:1,z:21});assert.equal(await placed.ready,P.SANCTUARY_MODELS.length);let draws=0,tri=0;placed.group.traverse(m=>{if(m.isMesh){draws++;tri+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});assert.ok(draws<=30&&tri<18000&&lib.usage().bytes<400000);const bytes=lib.usage().bytes;placed.update(.1,{x:2000,y:300,z:2000});assert.equal(placed.mounted,0);assert.equal(lib.usage().bytes,0);placed.dispose();assert.equal(handles.size,0);
+const parent=new THREE.Group(),handles=new Set();let quality=2;
+const placed=placeAssets({parent,zone:'city',rows:P.SANCTUARY_MODELS,acquire:lib.get,manifest:lib.listing,quality:()=>quality,provide:(_z,fn)=>{handles.add(fn);return()=>handles.delete(fn);}});
+const eye={x:232,y:1,z:21};
+const measure=()=>{let draws=0,tri=0;placed.group.traverse(m=>{if(m.isMesh){draws++;tri+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});return {draws,tri,bytes:lib.usage().bytes};};
+const tiers=[];
+// The original court's local cap is mandatory at every real detail tier,
+// including both simultaneous nearby High models (not one isolated GLB).
+for(const q of [2,1,0,2]){
+ quality=q;placed.update(.1,eye);assert.equal(await placed.ready,P.SANCTUARY_MODELS.length);
+ const m=measure();assert.ok(m.draws<=30&&m.tri<18000&&m.bytes<400000,'unchanged court cap q'+q+' '+JSON.stringify(m));
+ for(const id of ['listener-gate','listener-hall']){const native=placed.group.children.find(o=>o.userData.placementId===id);assert.equal(native?.userData.assetVariantId,id+(q===0?'':q===1?'-medium':'-high'));}
+ tiers.push(m);
+}
+assert.equal(tiers[0].draws,tiers[2].draws);assert.ok(tiers[0].tri>tiers[1].tri&&tiers[1].tri>tiers[2].tri);assert.deepEqual(tiers[0],tiers[3]);
+const {draws,tri,bytes}=tiers[3];placed.update(.1,{x:2000,y:300,z:2000});assert.equal(placed.mounted,0);assert.equal(lib.usage().bytes,0);placed.dispose();assert.equal(handles.size,0);
+console.log('Court real native tier totals',JSON.stringify({low:tiers[2],medium:tiers[1],high:tiers[0]}));
 const r=P.newQuietRound();assert.equal(P.quietTick(r,1,{distance:0,speed:0}),null);assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:0,speed:1}),'interrupted');assert.equal(r.index,0);for(const s of P.QUIET_STATIONS){assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:1,speed:0,paused:true}),null);assert.equal(r.held,0);let result=null;for(let i=0;i<40&&!result;i++)result=P.quietTick(r,.1,{distance:1,speed:0});assert.ok(result==='next'||result==='complete');}assert.ok(r.done);assert.equal(P.beginListening(r),false);assert.equal(P.newQuietRound().index,0);
 // Court witness work is optional and remains independent of local story and
 // the Hush. The original three-chime procedure is tested above unchanged.

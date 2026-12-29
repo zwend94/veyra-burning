@@ -41,12 +41,18 @@ async function main(){
    assert.equal(result.errors.length,0,JSON.stringify(result.errors));
    assert.equal(result.done,result.expected);assert.ok(result.done>0);
    assert.ok(result.rows.every(({views})=>views.length===4&&views.every(v=>v.triangles>100&&v.calls>0&&v.pixelColors>16)),'four genuinely rendered nonblank views per model');
-   for(const {id,views:[before,low,med,high]} of result.rows){if(id==='kestrel')assert.equal(before.triangles,high.triangles,'unchanged benchmark');else assert.ok(low.triangles<med.triangles&&med.triangles<high.triangles,id+' runtime quality geometry strictly ordered');}
+   for(const {id,views:[before,low,med,high]} of result.rows){
+     if(id==='kestrel')assert.equal(before.triangles,high.triangles,'unchanged benchmark');else assert.ok(low.triangles<med.triangles&&med.triangles<high.triangles,id+' runtime quality geometry strictly ordered');
+     // One comparison floor contributes exactly one draw and two triangles.
+     if(id.startsWith('capital:')){assert.ok([low,med,high].every(v=>v.calls<=5),id+' bounded packed batches');assert.ok(high.triangles-before.triangles<=1000,id+' bounded cosmetic geometry delta');}
+     else if(id.startsWith('ground:'))assert.ok([low,med,high].every(v=>v.triangles<=15002&&v.calls<=15),id+' bounded existing ground geometry');
+     else assert.ok([low,med,high].every(v=>v.triangles<=6002&&v.calls<=3),id+' bounded native flight/vehicle batches');
+   }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'contact sheet fits profile width');
    const output=path.join(shots,`vehicle-fidelity-${profile}-${sheet+1}.png`);await page.screenshot({path:output,fullPage:true});
    console.log(profile,'sheet',sheet+1,JSON.stringify(result));
   }
   assert.equal(errors.length,0,errors.join('\n'));console.log('Matched model-only native render acceptance complete:',profile,'not ordinary gameplay/hardware FPS.');
- }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+ }finally{try{if(browser)await browser.close();}finally{server.closeIdleConnections?.();await new Promise(resolve=>server.close(resolve));}}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>fs.rmSync(temp,{recursive:true,force:true}));

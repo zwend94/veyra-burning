@@ -40,6 +40,8 @@ assert.ok(plan(['js/city.js']).browser.includes('footings'));
 assert.ok(plan(['js/capital-facility.js']).browser.includes('capital-fleet-phone'));
 assert.ok(plan(['tests/capital-corvettes.cjs']).browser.includes('capital-corvettes-phone'));
 assert.ok(plan(['js/vehicle-tier-ground.js']).browser.includes('vehicle-tiers-phone'));
+for(const path of ['js/vehicle-tier-models.js','tests/vehicle-visual-fidelity.cjs','tests/vehicle-ground-fidelity.mjs']){const changed=plan([path]);assert.ok(changed.browser.includes('vehicle-visual-fidelity-desktop'));assert.ok(changed.browser.includes('vehicle-visual-fidelity-phone'));assert.ok(changed.deterministic.includes('node-vehicle-tier-fidelity'));assert.ok(changed.deterministic.includes('node-vehicle-tier-ground-fidelity'));}
+
 assert.ok(plan(['js/public-exhibitions.js']).browser.includes('public-exhibition-phone'));
 
 // A gallery merge once dropped the readability settings and map typing guard.
@@ -102,7 +104,7 @@ for(const diff of [storyDiff+'\n-// removed',storyDiff.replace('300','30'),story
 const storyFiles=['tests/suite.cjs','tools/ci-plan.cjs','js/elyndra-archipelago-activity.js','js/elyndra-data.js','js/elyndra-second-tally.js','js/habes-court.js','js/habes-petition.js','tests/elyndra-second-tally.cjs','tests/habes-first-petition.cjs','tests/elyndra.mjs','tests/habes-court.mjs'];
 const storyPlan=plan(storyFiles,false,{registryOnly:registrationOnly(storyDiff)});
 assert.equal(storyPlan.risk,'targeted');
-for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
+for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','corrowmere-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
 assert.ok(storyPlan.deterministic.includes('node-saves'));
 assert.equal(plan([...storyFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
 
@@ -363,3 +365,15 @@ assert.equal(storefrontPlan.risk,'targeted');
 for(const test of ['node-shop-accessibility','node-commerce','node-saves','node-interiors'])assert.ok(storefrontPlan.deterministic.includes(test),test);
 for(const test of ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(storefrontPlan.browser.includes(test),test);
 assert.ok(plan(['js/main.js']).browser.includes('shop-accessibility-phone'));
+
+// Shop portal touches the shared interior transition: retain its broad fallback;
+// direct portal fixtures select the complete local acceptance group.
+const portalRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-shop-portal'"));
+const portalDiff='+++ b/tests/suite.cjs\n+'+portalRow;
+assert.ok(registrationOnly(portalDiff));
+assert.ok(!registrationOnly(portalDiff+'\n+// unrelated edit'));
+const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-portal-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(portalDiff)});
+assert.equal(portalPlan.risk,'targeted');
+for(const test of ['node-shop-portal','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
+for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
+assert.equal(plan(['js/interiors.js']).risk,'broad');

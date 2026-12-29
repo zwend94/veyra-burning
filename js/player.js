@@ -1,7 +1,7 @@
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
-import { VEH, buildShip, cockpit, carSpec, buildCar } from './ships.js';
+import { VEH, buildShip, cockpit, carSpec, buildCar, vehicleVisualQuality, updateVehicleVisual } from './ships.js';
 import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
 import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
@@ -113,10 +113,12 @@ function die(ship) {
 const GUN0 = spec({ guns: [] }).gun;
 const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
 export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
-  const fitted = owned && !car && fitOf(G, type), D = car ? carSpec(car.model) : spec(VEH[type], fitted), u = G.upgrades, g = new THREE.Group(), inner = car ? buildCar(car.model, car.color) : buildShip(type, fitted ? look(fitted) : { paint: Math.abs(Math.round(pos.x * 7)) % 5 }); g.add(inner);
+  const fitted = owned && !car && fitOf(G, type), D = car ? carSpec(car.model) : spec(VEH[type], fitted), u = G.upgrades, g = new THREE.Group();
+  const appearance=fitted?look(fitted):{paint:Math.abs(Math.round(pos.x*7))%5},visualLook={...appearance,colors:appearance.colors?.slice()||null};
+  const inner=car?buildCar(car.model,car.color):buildShip(type,visualLook);g.add(inner);
   if (fitted) setHoldBonus(D.hold);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
-  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
+  const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
   for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
   sync(v); setBox(v); zoneRoot(zone).add(g); G.vehicles.push(v); return v;
@@ -381,6 +383,16 @@ export function interaction() {
   }
   return best;
 }
+let lastVisualQuality=null,lastVisualZone=null;
+// At the next real gameplay frame after a graphics setting or zone change,
+// swap only existing aircraft artwork. New spawn factories already use q.
+// Ground types supply their own bounded in-place chassis swap; no wheels,
+// rider, parking, physics or persistent data are recreated.
+export function refreshVehicleVisualQuality() {
+  const q=vehicleVisualQuality();let changed=0;
+  for(const v of G.vehicles)if(v.zone===G.zone&&(v.ground?v.setVisualQuality?.(q):updateVehicleVisual(v.inner,v.type,v.visualLook,v.car,q)))changed++;
+  return changed;
+}
 // The prior frame's visible crowd prompt is the action the player pressed.
 // Civilians move after prompt selection each frame. Never substitute a new
 // resident under that label or talk to someone no longer eligible. A stale
@@ -395,6 +407,7 @@ export function displayedInteraction(shown,fresh){
  return shown;
 }
 export function updatePlayer(dt) {
+  const q=vehicleVisualQuality();if(q!==lastVisualQuality||G.zone!==lastVisualZone){lastVisualQuality=q;lastVisualZone=G.zone;refreshVehicleVisualQuality();}
   P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }

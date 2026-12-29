@@ -10,7 +10,7 @@ const noop=()=>{};
 const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
-const {THREE,V3,Kit}=await import('../js/core.js');
+const {THREE,V3,Kit,G}=await import('../js/core.js');
 const {buildCapital}=await import('../js/capitals.js');
 const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');
 const {HULLS,PAINT,hullFor}=await import('../js/fleet-detail-data.js');
@@ -48,18 +48,25 @@ function complete(g) {
 }
 const authored={dreadnought:[86376,812.5006523074701],frigate:[15380,190.87430418995638],carrier:[86936,377.9695849017573],station:[81500,285.5770103895487],relay:[7496,36.675400542610234],wreck:[29888,248.81128361547297],tender:[33700,199.87496091306684],lighter:[29468,125.6950675245453],ownedSentinel:[30652,138.37449186898573],ownedWayfarer:[32812,140.5801770800574],ownedBastion:[33172,132.8993980422786]};
 let sourceBytes=0,packedBytes=0;
-function verifiedCapital(type) {
+// The three player-owned corvettes now have authored quality variants. Keep
+// the original exact triangle baseline for Low and independently assert exact
+// shipped counts for Medium/High; all other original types are unchanged.
+const ownedQualityTriangles={ownedSentinel:[30652,30844,31108],ownedWayfarer:[32812,33028,33220],ownedBastion:[33172,33460,33676]};
+function verifiedCapital(type, quality=G.quality) {
  const before=new WeakMap();let b;
  Kit.prototype.build=function(...args){const g=originalBuild.apply(this,args);g.traverse(m=>{if(m.geometry)before.set(m.geometry,complete(m.geometry));});return g;};
- try{b=buildCapital(type);}finally{Kit.prototype.build=originalBuild;}
+ const priorQuality=G.quality;
+ try{G.quality=quality;b=buildCapital(type);}finally{G.quality=priorQuality;Kit.prototype.build=originalBuild;}
  let src=0,packed=0,tris=0;
  for(const group of [b.fore,b.aft,b.spin])group?.traverse(m=>{const g=m.geometry;if(!g)return;const original=before.get(g),actual=complete(g);assert.ok(original,type+' actual source captured');assert.equal(actual.hash,original.hash,type+' complete vertex bytes and order invariant');assert.equal(actual.tri,original.tri);src+=original.bytes;packed+=actual.bytes;tris+=actual.tri;});
- assert.equal(tris,authored[type][0],type+' original triangle total');assert.equal(b.r,authored[type][1],type+' original collision radius');if(['dreadnought','carrier','wreck'].includes(type))assert.ok(packed<src,type+' actual compact storage');else assert.equal(packed,src,type+' repeated class keeps exact array-sharing format');sourceBytes+=src;packedBytes+=packed;return b;
+ const expected=ownedQualityTriangles[type]?.[quality]??authored[type][0];
+ assert.equal(tris,expected,type+' exact authored triangle total at quality '+quality);assert.equal(b.r,authored[type][1],type+' original collision radius');if(['dreadnought','carrier','wreck'].includes(type))assert.ok(packed<src,type+' actual compact storage');else assert.equal(packed,src,type+' repeated class keeps exact array-sharing format');sourceBytes+=src;packedBytes+=packed;return b;
 }
 const models={dreadnought:verifiedCapital('dreadnought'),frigate:verifiedCapital('frigate'),carrier:verifiedCapital('carrier'),
   corvette:verifiedCapital('ownedSentinel'),zenith:buildZenith()};
 assert.deepEqual(Object.keys(models).sort(),Object.keys(HULLS).sort());
-for(const type of ['station','relay','wreck','tender','lighter','ownedWayfarer','ownedBastion'])verifiedCapital(type);
+for(const type of ['station','relay','wreck','tender','lighter'])verifiedCapital(type);
+for(const type of Object.keys(ownedQualityTriangles))for(const quality of [0,1,2])if(type!=='ownedSentinel'||quality!==G.quality)verifiedCapital(type,quality);
 console.log('all original capital hulls exact immutable compact buffers',JSON.stringify({sourceBytes,packedBytes,saved:sourceBytes-packedBytes}));
 
 
@@ -141,6 +148,40 @@ for(const [type,hull] of Object.entries(HULLS)){
   const partial=createFleetDetail({acquire:id=>id==='fleet-radiator'?Promise.reject(new Error('offline')):acquire(id)});
   partial.update(caps,near);await partial.ready;assert.ok(partial.meshes(caps.vigil).length>=2);partial.clear();assert.equal(taken,returned);
   console.log('ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease');
+}
+// Only Zenith's real civic crown switches authored quality. Same merged
+// material batches, original hull and row bounds; cancellation/failed detail
+// must neither remove its old fitting nor retain a late temporary lease.
+{
+ const cap=(id,type)=>({id,type,pos:V3(0,0,0),r:368,fore:new THREE.Group(),aft:new THREE.Group()});
+ const zenith=cap('zenith','station'),shared=cap('meridian','dreadnought');
+ const caps={zenith,shared},near=V3(300,0,0),edge=V3(690,0,0),beyond=V3(800,0,0),far=V3(2800,0,0);
+ let q=0,taken=0,returned=0,blocked=null,hold=null;const calls=[];
+ const acquire=async id=>{calls.push(id);if(id===blocked)throw new Error('offline quality fixture');if(id===hold?.id){hold.started();await hold.promise;}const l=await library.get(id);taken++;return {...l,release(){returned++;l.release();}};};
+ const detail=createFleetDetail({acquire,manifest:library.listing,quality:()=>q});
+ const count=cap=>detail.meshes(cap).reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+ const markers=()=>new Set(detail.meshes(zenith).map(m=>m.userData.fleetQualityVariant));
+ const direct=d=>detail.update(caps,d);
+ direct(near);await detail.ready;const baseline=count(zenith),other=count(shared),base=detail.meshes(zenith),ordinary=detail.meshes(shared);
+ assert.equal(base.length,2);assert.equal(baseline,7124);assert.deepEqual([...markers()],['zenith-crown-spire']);assert.equal(other,13540);assert.equal(taken,returned);
+ const retired=[];for(const m of base)m.geometry.addEventListener('dispose',()=>retired.push(m.geometry.id));
+ q=1;direct(near);assert.deepEqual(detail.meshes(zenith),base,'old crown stays until validated complete mesh replacement');await detail.ready;
+ const medium=detail.meshes(zenith);assert.equal(count(zenith),baseline+948-272);assert.equal(medium.length,2);assert.deepEqual([...markers()],['zenith-crown-spire-medium']);assert.equal(retired.length,2);assert.equal(taken,returned);
+ const mediumRetired=[];for(const m of medium)m.geometry.addEventListener('dispose',()=>mediumRetired.push(m.geometry.id));
+ q=2;blocked='zenith-crown-spire-high';direct(near);await detail.ready;assert.deepEqual(detail.meshes(zenith),medium,'failed detail retains existing valid visual');assert.equal(mediumRetired.length,0);assert.equal(taken,returned);
+ q=1;direct(near);await detail.ready;blocked=null;q=2;direct(near);await detail.ready;
+ const high=detail.meshes(zenith);assert.equal(count(zenith),baseline+3476-272);assert.equal(high.length,2);assert.deepEqual([...markers()],['zenith-crown-spire-high']);assert.equal(mediumRetired.length,2);assert.ok(count(zenith)<20000);assert.equal(taken,returned);
+ assert.deepEqual(detail.meshes(shared),ordinary,'other hull using canonical crown remains untouched');assert.equal(count(shared),other);assert.ok(ordinary.every(m=>!m.userData.fleetQualityVariant));
+ direct(edge);await detail.ready;assert.deepEqual(detail.meshes(zenith),high,'18% quality exit hysteresis');
+ direct(beyond);await detail.ready;assert.equal(count(zenith),baseline,'distance downgrade original');
+ q=0;direct(near);await detail.ready;assert.equal(count(zenith),baseline);assert.deepEqual([...markers()],['zenith-crown-spire']);
+ let resume,started;const acquired=new Promise(r=>started=r);hold={id:'zenith-crown-spire-high',promise:new Promise(r=>resume=r),started};q=2;direct(near);const pending=detail.ready;
+ // Wait for the real deferred acquisition, not a timing guess.
+ await acquired;q=0;direct(near);await detail.ready;resume();await pending;hold=null;
+ assert.deepEqual([...markers()],['zenith-crown-spire']);assert.equal(count(zenith),baseline);assert.equal(taken,returned,'late canceled detail leases returned');
+ const final=detail.meshes(zenith);let dropped=0;for(const m of final)m.geometry.addEventListener('dispose',()=>dropped++);direct(far);assert.equal(dropped,2);assert.equal(detail.meshes(zenith).length,0);assert.equal(zenith.fore.children.length+zenith.aft.children.length,0);assert.equal(taken,returned);
+ const offline=createFleetDetail({acquire,manifest:library.listing,quality:()=>2});blocked='zenith-crown-spire-high';offline.update({zenith},near);await offline.ready;assert.deepEqual([...new Set(offline.meshes(zenith).map(m=>m.userData.fleetQualityVariant))],['zenith-crown-spire']);offline.clear();assert.equal(taken,returned);
+ console.log('ok    Zenith authored crown tiers',JSON.stringify({low:baseline,medium:baseline+948-272,high:baseline+3476-272,draws:2,leases:taken}));
 }
 // The production GPU sweeper can remember a recently drawn geometry after
 // its owner removes it. Retire removes that stale reference; future sweeps

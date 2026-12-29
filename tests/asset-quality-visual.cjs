@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const phone=process.argv.includes('phone'),baseline=process.argv.includes('--baseline'),tag=(baseline?'baseline-':'')+(phone?'phone':'desktop');
 const subject=process.argv.find(s=>s.startsWith('--single='))?.slice(9);
-const subjects=['kharuun-hab','dockhand'];
+const subjects=['kharuun-hab','dockhand','crooked-lantern','listener-gate','listener-hall','zenith-crown-spire'];
 if(!subject){
  const {spawnSync}=require('node:child_process');
  let bad=0;
@@ -36,21 +36,59 @@ require('./lib.cjs').run(async p=>{
  }
  const shaderErrors=[];p.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|INVALID_OPERATION|program/i.test(m.text()))shaderErrors.push(m.text().slice(0,300));});
  try{
- for(const id of [subject]){
+ if(subject==='zenith-crown-spire'){
+   // Existing production flight entry and native station fitting consumer;
+   // deterministic close-up camera is only for matched visual comparison.
+   await setQuality(0);
+   const setup=await p.evaluate(async()=>{
+    const {G,cam}=VB,{V3}=await import('/js/core.js');G.story=99;G.flags.orbit=1;G.flags.flown=1;VB.missions.start();VB.spawnAt('cinder','space');const v=G.vehicles.find(v=>v.owned);VB.enter(v);
+    for(let i=0;i<360&&G.mode!=='fly';i++)VB.step(1/30);
+    const c=VB.caps.zenith,eye=c.pos.clone().add(V3(80,130,-130)),aim=c.pos.clone().add(V3(0,104,-38)),outward=eye.clone().sub(c.pos).normalize();
+    v.pos.copy(eye).addScaledVector(outward,120);v.q.setFromRotationMatrix(v.group.matrixWorld.clone().lookAt(eye,aim,V3(0,1,0)));v.vel.set(0,0,0);v.thr=0;
+    for(let i=0;i<30;i++){VB.step(1/30);if(i%5===0)await new Promise(r=>setTimeout(r,10));}
+    return {mode:G.mode,zone:G.zone,alive:VB.P.alive,eye:eye.toArray(),aim:aim.toArray()};
+   });
+   p.ok(setup.mode==='fly'&&setup.zone==='space'&&setup.alive,'actual production flight to native Zenith view '+JSON.stringify(setup));
+   let original=null;
+   for(const q of [0,1,2,0]){
+    await setQuality(q);
+    const result=await p.evaluate(async({setup,q,baseline})=>{
+      const {G,cam,renderer}=VB,{V3}=await import('/js/core.js'),{fleetDetail}=await import('/js/space.js'),{HULLS}=await import('/js/fleet-detail-data.js'),{assetManifest}=await import('/js/asset-library.js');
+      const cap=VB.caps.zenith,list=await assetManifest(),id='zenith-crown-spire',desired=baseline||q===0?id:id+(q===1?'-medium':'-high');
+      const expectedTriangles=HULLS.zenith.rows.reduce((n,r)=>n+list.find(a=>a.id===(r[0]===id?desired:r[0])).triangles,0);
+      for(let i=0;i<30;i++){VB.step(1/30);if(i%5===0)await new Promise(r=>setTimeout(r,20));}await fleetDetail.ready;
+      for(let i=0;i<30;i++)VB.step(1/30);
+      const meshes=fleetDetail.meshes(cap),actual=meshes[0]?.userData.fleetQualityVariant??(meshes.length?id:null),triangles=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+      // Track these exact resources across the next UI quality change; no
+      // fixture insertion, visibility alteration, or forced resource disposal.
+      const prior=window.nativeCrownPrevious,retired=prior?.retired??null,priorCount=prior?.count??null;
+      const record={count:meshes.length,retired:0};for(const m of meshes)m.geometry.addEventListener('dispose',()=>record.retired++);window.nativeCrownPrevious=record;
+      cam.position.fromArray(setup.eye);cam.lookAt(V3(...setup.aim));cam.updateMatrixWorld();VB.draw();const r=renderer.info;
+      return {id,q,desired,actual,expectedTriangles,triangles,draws:meshes.length,visible:meshes.every(m=>m.visible&&m.parent),retired,priorCount,solid:cap.boxes.map(b=>[b.x0,b.y0,b.z0,b.x1,b.y1,b.z1]),sceneDraws:r.render.calls,ktris:Math.round(r.render.triangles/1000),geometries:r.memory.geometries,textures:r.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null,quality:G.quality,mode:G.mode,camera:cam.position.toArray()};
+    },{setup,q,baseline});
+    const {sceneDraws:draws,ktris,geometries,textures,heapMB}=result,metrics={draws,ktris,geometries,textures,heapMB};
+    p.ok(result.actual===result.desired&&result.triangles===result.expectedTriangles&&result.draws===2&&result.visible&&result.mode==='fly','actual native Zenith q'+q+' '+JSON.stringify({...result,solid:result.solid.length}));
+    p.ok(Object.entries(limits).every(([k,max])=>metrics[k]!=null&&metrics[k]<=max),'Zenith q'+q+' original device ceilings '+JSON.stringify(metrics));
+    if(original){p.ok(JSON.stringify(result.solid)===JSON.stringify(original.solid),'original Zenith collision unchanged');if(!baseline)p.ok(result.retired===result.priorCount,'previous merged geometry retired once');}else original=result;
+    reports.push(result);heaps.push(await readHeap(subject+' q'+q));await p.screenshot({path:path.join(__dirname,'shots',tag+'-'+subject+'-q'+q+(reports.filter(r=>r.q===q).length>1?'-return':'')+'.png')});
+   }
+   p.ok(baseline?reports.every(r=>r.triangles===reports[0].triangles):reports[0].triangles<reports[1].triangles&&reports[1].triangles<reports[2].triangles&&reports[3].triangles===reports[0].triangles,'Zenith native crown tier geometry and original return');
+   const gone=await p.evaluate(async()=>{const {fleetDetail}=await import('/js/space.js'),cap=VB.caps.zenith,old=window.nativeCrownPrevious;VB.spawnAt('halden','city');return {remaining:fleetDetail.meshes(cap).length,retired:old.retired,count:old.count};});p.ok(gone.remaining===0&&gone.retired===gone.count,'native station fitting departure disposal '+JSON.stringify(gone));
+ }else for(const id of [subject]){
    await setQuality(0);
    const setup=await p.evaluate(async id=>{
      const {G,P,cam}=VB,{V3}=await import('/js/core.js'),{placePlayer}=await import('/js/player.js'),{solid}=await import('/js/world.js'),{height}=await import('/js/khland.js');
-     const zone=id==='crooked-lantern'?'space':'kharuun',place=zone==='space'?'cinder':'ashwater';
+     const zone=id.startsWith('listener-')?'city':id==='crooked-lantern'?'space':'kharuun',place=zone==='city'?'halden':zone==='space'?'cinder':'ashwater';
      VB.spawnAt(place,zone);
-     const rows=zone==='space'?(await import('/js/cinder-crew.js')).cinderCrewRows(G.places.find(p=>p.zone==='space'&&p.id==='cinder')):(await import('/js/khdressing.js')).KHARUUN_PLACES;
+     const rows=zone==='city'?(await import('/js/halden-sanctuary-plan.js')).SANCTUARY_MODELS:zone==='space'?(await import('/js/cinder-crew.js')).cinderCrewRows(G.places.find(p=>p.zone==='space'&&p.id==='cinder')):(await import('/js/khdressing.js')).KHARUUN_PLACES;
      const row=rows.find(r=>r.id===id),y=row.y??height(...row.at),target=V3(row.at[0],y,row.at[1]);
-     const offsets=id==='kharuun-hab'?[9,0,6]:id==='dockhand'?[3,0,-1.2]:[8,0,7];
-     const eye=target.clone().add(V3(offsets[0],id==='dockhand'?1.65:2.5,offsets[2]));
-     const aim=target.clone().add(V3(0,id==='dockhand'?1.03:id==='kharuun-hab'?1.9:2.05,0));
+     const offsets=id==='listener-gate'?[0,0,20]:id==='listener-hall'?[0,0,-7]:id==='kharuun-hab'?[9,0,6]:id==='dockhand'?[3,0,-1.2]:[8,0,7];
+     const eye=target.clone().add(V3(offsets[0],zone==='city'?1.85:id==='dockhand'?1.65:2.5,offsets[2]));
+     const aim=target.clone().add(V3(0,id==='listener-gate'?8:id==='listener-hall'?3.4:id==='dockhand'?1.03:id==='kharuun-hab'?1.9:2.05,id==='listener-hall'?4:0));
      // A clear near-field starting position; the tested move is ordinary input,
      // while the authored comparison camera is intentionally deterministic.
      const radial=V3(offsets[0],0,offsets[2]).normalize(),start=target.clone().add(V3(offsets[0]+radial.x*1.9,0,offsets[2]+radial.z*1.9));
-     start.y=zone==='space'?y:height(start.x,start.z);
+     start.y=zone==='city'?0:zone==='space'?y:height(start.x,start.z);
      const yaw=Math.atan2(start.x-target.x,start.z-target.z);
      placePlayer(start.x,start.y,start.z,yaw);
      return {zone,place,id,target:target.toArray(),eye:eye.toArray(),aim:aim.toArray(),start:start.toArray()};
@@ -130,6 +168,7 @@ require('./lib.cjs').run(async p=>{
    p.ok(baseline?a.every(r=>r.triangles===a[0].triangles):a[0].triangles<a[1].triangles&&a[1].triangles<a[2].triangles&&a[3].triangles===a[0].triangles,id+(baseline?' unchanged source geometry at every tier':' genuine increasing geometry and return to original low'));
 
  }
+ if(subject.startsWith('listener-')){await p.evaluate(()=>VB.spawnAt('cinder','space'));await p.settleScene();p.ok(await p.evaluate(()=>{let n=0;VB.scene.traverse(o=>{if(o.userData.placementId?.startsWith('listener-'))n++;});return n===0;}),'actual court zone departure releases native placement visibility');}
  await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await p.sim(1,1/30);heaps.push(await readHeap('Halden after quality swaps and departure'));
  p.ok(await p.evaluate(()=>{let count=0;VB.scene.traverseVisible(o=>{if(/-(medium|high)$/.test(o.userData.assetVariantId||''))count++;});return count===0;}),'no detail placement remains visible after zone departure');
  p.ok(shaderErrors.length===0,'no shader errors '+shaderErrors.join('\n'));

@@ -5,7 +5,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const noop=()=>{};const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');
-const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,NORTH_PROMENADE,SOUTH_PROMENADE,CHOICES,HABES_MODELS,act,cleanHabes,height}=await import('../js/habes-data.js');
+const {HZONE,HORBIT,POINTS,DISTRICTS,ROADS,NORTH_PROMENADE,SOUTH_PROMENADE,CHOICES,HABES_MODELS,act,cleanHabes,height,homeHeight}=await import('../js/habes-data.js');
 const {groundAt,solid,moveBody,zoneRoot}=await import('../js/world.js');
 const {surfaceFor,orbitFor,orbitJump,registerOrbit,planetTransit,savedPlace}=await import('../js/universe.js');
 const {merchant}=await import('../js/merchants.js');
@@ -31,7 +31,7 @@ ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
 const count=handles.length;
-assert.equal(G.places.length,5);assert.ok(G.places.every(q=>q.people.length>0));
+assert.equal(G.places.length,9);assert.ok(G.places.filter(q=>DISTRICTS.some(d=>d.id===q.id)).every(q=>q.people.length>0)); // Corrowmere's four places fill as it is approached (corrowmere.mjs)
 for(const r of ROADS)for(let j=1;j<r.length;j++){
  const [x,z]=r[j-1],[X,Z]=r[j],len=Math.hypot(X-x,Z-z);
  for(let t=0;t<=1;t+=1/Math.ceil(len)){const a=x+(X-x)*t,b=z+(Z-z)*t,y=height(a,b);
@@ -173,7 +173,7 @@ assert.ok(roster.some(c=>c.world==='Veyra'&&c.name==='Tamsin'));
 const savedRoster=knownContacts(upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags)),owned:['kestrel']},VEH).flags);
 assert.deepEqual(savedRoster,roster);
 p.unload();assert.equal(handles.length,0);assert.equal(zoneRoot(HZONE).children.length,0);p.load();assert.equal(handles.length,count+1);p.unload();
-G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,2);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5);
+G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5+3+5);
 const desk=handles.find(h=>h.label==='Passenger witness desk'),clock=handles.find(h=>h.label==='Read passenger clock');assert.ok(desk&&clock);
 G.docked=station.id;G.player.pos.copy(desk.pos);const funds=G.credits;desk.f();assert.equal(G.credits,funds);
 G.mode='fly';G.veh={zone:HORBIT,D:{space:true},pos:clock.pos.clone(),vel:V3(60,0,0)};clock.f();assert.equal(G.flags.orbitalOps?.[HORBIT]?.['passenger-clock'],undefined);
@@ -197,5 +197,5 @@ const dressing=createHabesDressing(root,async id=>{const l=await acquireHabes(id
 for(const m of HABES_MODELS){dressing.update(V3(...m.at));for(let i=0;i<80&&!acquired.includes(m.id);i++)await new Promise(r=>setTimeout(r,10));assert.ok(acquired.includes(m.id),m.id);assert.equal(fallbacks.get(m.id).visible,false);}
 dressing.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(root.children.length,0);assert.equal(acquired.length,released.length);assert.ok([...fallbacks.values()].every(f=>f.visible));
 const lateRoot=new THREE.Group(),late=createHabesDressing(lateRoot,id=>lib.get(id));late.update(V3(...HABES_MODELS[0].at));late.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(lateRoot.children.length,0);
-const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();const coast=geom.group.children.find(q=>q.name==='Habes ground').geometry.attributes.position;let seabed=0;for(let i=0;i<coast.count;i++){const x=coast.getX(i),z=coast.getZ(i),r=Math.hypot(x,z),y=coast.getY(i);if(r<=840)assert.ok(Math.abs(y-height(x,z))<.0001);if(r>=1000){assert.ok(y<-18,'visual terrain finishes beneath ocean');seabed++;}}assert.ok(seabed>1000,'rounded coastal shelf continues beyond fence');const sky=geom.group.children.find(q=>q.geometry?.type==='SphereGeometry');assert.ok(sky.geometry.parameters.radius+Math.hypot(840,840,1050)<9000);assert.equal(sky.material.depthWrite,false);assert.equal(p.localSky,true);geom.setNight(1);assert.ok(sky.material.color.r<.5);geom.setNight(0);assert.equal(sky.material.color.r,1);let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders:geom.boxes.length}));geom.dispose();
+const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();const coast=geom.group.children.find(q=>q.name==='Habes ground').geometry.attributes.position;let seabed=0;for(let i=0;i<coast.count;i++){const x=coast.getX(i),z=coast.getZ(i),r=Math.hypot(x,z),y=coast.getY(i);if(r<=840)assert.ok(Math.abs(y-homeHeight(x,z))<.0001&&y<=height(x,z)+.0001); /* the mole's own deck lies over this ground */if(r>=1000){assert.ok(y<-18,'visual terrain finishes beneath ocean');seabed++;}}assert.ok(seabed>1000,'rounded coastal shelf continues beyond fence');const sky=geom.group.children.find(q=>q.geometry?.type==='SphereGeometry');assert.ok(sky.geometry.parameters.radius+Math.hypot(840,840,1050)<9000);assert.equal(sky.material.depthWrite,false);assert.equal(p.localSky,true);geom.setNight(1);assert.ok(sky.material.color.r<.5);geom.setNight(0);assert.equal(sky.material.color.r,1);let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders:geom.boxes.length}));geom.dispose();
 console.log('Habes: playable terrain/clearance, normal dialogue handles, all three campaign endings, commerce registration, residence, runabout, save, orbital docking and disposal pass');

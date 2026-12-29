@@ -7,6 +7,11 @@
 - Saves stay Format 2; the campaign is one optional record.
 - Its conversations are rewritten: most pages now offer two or three replies that take different positions and get different answers, and people remember what you decided on other worlds. Two optional travellers, a Jedi and a Sith, sit in at Zenith. On phones, replies sit side by side.
 
+## Unreleased: Corrowmere, a second island on Habes
+- Cross the Long Mole from Tessivar to the pilots' isle: a four-terrace harbour town, an estate with a hedge maze, hot baths, a vineyard, a mountain lamp station and a ruined quay.
+- The Dark Lamp: a story about who pays for the lights, with three endings. Two side stories, a timed lamp round, a daily blend, a ferry, five hidden finds, three shops and a residence.
+- Threadneedle Light: a third station above Habes with a survey and a timed nine-gate flight.
+
 ## Unreleased: Sevenbridge, a canal city on Chandra
 - Take the Common Avenue south from Votive, or land on the station pad: four banks, seven bridges, tiled streets, a tram hall, a theatre, a tileworks, a lantern market, gardens, and a glowing wood in the hills.
 - The Borrowed Chair: a ward tied over its kilns lends you the ninth vote. Bargain with four pairs of councillors out of a finite purse and carry one of three motions.

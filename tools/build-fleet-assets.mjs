@@ -136,7 +136,7 @@ function dome(){
   return k.w;
 }
 
-function crownSpire(){
+function crownSpire(tier=0){
   const k=kit('zenith-crown-spire','Zenith crown spire',359),{p,pane}=k;
   p.prism('y',p.ngon(0,0,9,8),0,4,A,{caps:[false,true]});p.prism('y',p.ngon(0,0,6,8),4,14,B,{caps:[false,true]});
   p.prism('y',p.ngon(0,0,8.5,12),14,17,A);
@@ -147,6 +147,34 @@ function crownSpire(){
   p.box(-.4,.4,44,58,-.4,.4,C,{open:['-y']});p.box(-.8,.8,58,59.6,-.8,.8,G,{bucket:GLOW});
   for(let i=0;i<4;i++){const a=TAU*i/4,c=Math.cos(a),s=Math.sin(a);
     p.ribbon([c*13,0,s*13],[c*3.4,27,s*3.4],.9,[-s,0,c],B,0);p.ribbon([c*9.5,14.5,s*9.5],[c*13,19,s*13],.8,[-s,0,c],G);}
+  if(tier>0){
+    // Original Zenith civilian observation architecture. More structurally
+    // legible gallery floors and pane framing, still the same station crown.
+    p.prism('y',p.ngon(0,0,7.85,12),10.8,11.08,T,{caps:[false,true]});
+    p.prism('y',p.ngon(0,0,8.05,12),13.42,13.7,T,{caps:[false,true]});
+    for(let i=0;i<12;i++){
+      const a=TAU*(i+.5)/12,x=7.75*Math.cos(a),z=7.75*Math.sin(a);
+      p.box(x-.23,x+.23,10.9,13.7,z-.23,z+.23,C,{bevel:.09});
+    }
+    for(const [y,r] of [[5.8,6.15],[18.4,3.34],[24.3,3.34],[33.3,1.51],[39.4,1.51]])
+      p.prism('y',p.ngon(0,0,r,8),y,y+.22,T,{caps:[false,false]});
+    if(tier>1){
+      // Vertical hull relief ribs, balustrade supports and stepped sunshade
+      // trims; the original role palette and cap silhouette stay intact.
+      for(let i=0;i<12;i++){
+        const a=TAU*i/12,x=7.95*Math.cos(a),z=7.95*Math.sin(a);
+        p.box(x-.14,x+.14,11.1,13.4,z-.14,z+.14,B,{bevel:.05});
+        p.box(x-.30,x+.30,14.2,16.55,z-.30,z+.30,T,{bevel:.09});
+      }
+      for(let i=0;i<8;i++){
+        const a=TAU*i/8,x=2.96*Math.cos(a),z=2.96*Math.sin(a);
+        p.box(x-.14,x+.14,17.2,29.8,z-.14,z+.14,C,{bevel:.045});
+        const x2=5.56*Math.cos(a),z2=5.56*Math.sin(a);
+        for(const y of [5,7.3,9.6])p.box(x2-.27,x2+.27,y,y+1.45,z2-.27,z2+.27,B,{bevel:.1});
+      }
+      for(const y of [21.1,27.1,35.4,41.7])p.prism('y',p.ngon(0,0,y<30?3.32:1.49,8),y,y+.12,C,{caps:[false,false]});
+    }
+  }
   return k.w;
 }
 
@@ -176,7 +204,9 @@ function keel(){
   return k.w;
 }
 
-const out=(name,w)=>writeFileSync(new URL('../assets/ships/'+name+'.glb',import.meta.url),w.encode());
+const out=(name,w)=>{if(process.argv.includes('--quality-variants')===/zenith-crown-spire-(medium|high)$/.test(name))writeFileSync(new URL('../assets/ships/'+name+'.glb',import.meta.url),w.encode());};
 for(const [name,make] of Object.entries({'fleet-bridge-tower':bridgeTower,'fleet-sensor-mast':sensorMast,'fleet-dish':dish,
   'fleet-armour-bay':armourBay,'fleet-radiator':radiator,'fleet-drive-cowl':driveCowl,'fleet-gantry':gantry,'fleet-dome':dome,
   'zenith-crown-spire':crownSpire,'zenith-wing':wing,'zenith-keel':keel}))out(name,make());
+
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('zenith-crown-spire-'+label,crownSpire(tier));

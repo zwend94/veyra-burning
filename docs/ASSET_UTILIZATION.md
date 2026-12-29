@@ -8,7 +8,7 @@ The [source inventory command](../tools/asset-source-inventory.cjs) combines man
 
 Kharuun’s three cast recipes target the metallic hips primitive used for equipment hardware, leaving skin and the animation hierarchy as authored. The Chandra research console substitutes a surveyed smaller model on low and medium quality after checking identical bounds and collision, static animation status, and resource ceilings.
 
-Integration reconciliation: authored quality tiers now retain their chosen geometry and canonical regional finishes together; no change to collision or animation. The current inventory command reports 142 manifest entries, 32 regional definitions, 76 named procedural declarations and 134 unreviewed factory candidates. Actual focused asset-library, asset-places, Elyndra, Habes, Zenith and spacecraft display tests passed on the reconciled source. The original software WebGL captures remain historical evidence; new ordinary-input visuals and physical-device review are pending.
+Integration reconciliation: authored quality tiers now retain their chosen geometry and canonical regional finishes together; no change to collision or animation. The current inventory command reports 150 manifest entries, 32 regional definitions, 76 named procedural declarations and 144 unreviewed factory candidates. Actual focused asset-library, asset-places, Elyndra, Habes, Zenith and spacecraft display tests passed on the reconciled source. The original software WebGL captures remain historical evidence; new ordinary-input visuals and physical-device review are pending.
 
 The [spacecraft fitting inventory](../js/spacecraft-components.js) uses registered asset IDs. Six configurations mount on unnamed host models in Zenith’s Grand Concourse and stream one display on approach. The demonstrations use existing procedural base hulls and one released lease per fitting. Their exhibition status is separate from native placements.
 
@@ -163,6 +163,15 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-hab-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
 | `dockhand-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
 | `dockhand-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+| `crooked-lantern-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
+| `crooked-lantern-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
+
+| `listener-gate-medium` | Mounted | Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-gate-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-hall-medium` | Mounted | Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
+| `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
 
 ## Acceptance and expansion
 

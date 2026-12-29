@@ -2,6 +2,7 @@
 // of its system position; the terrain and map share every public route.
 import {cleanCivic} from './habes-civic.js';
 import {cleanGroundRecords} from './vehicle-state.js';
+import {isleHeight,isleFence,isleDry,moleGrade} from './corrowmere-data.js';
 export const HZONE='habes', HORBIT='habes-orbit', HPOS=[-29000,3200,-25000], HR=2900, HTOP=1050, EDGE=840;
 export const DISTRICTS=[
  {id:'glassmere',name:'Glassmere',x:0,z:0,blurb:'The Kept Crown, its public petition court and gardens.'},
@@ -21,7 +22,9 @@ export const ROADS=[
  [[0,130],[110,130],[325,298],[385,298],[385,260]],
  [[0,130],[110,130],[110,-115],[285,-287],[345,-287],[345,-325]],
  [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]],
- ...DIRECT_ROADS
+ ...DIRECT_ROADS,
+ // From Tessivar's harbour road to the head of the Long Mole (corrowmere-data).
+ [[385,298],[412,345],[540,345],[560,330]]
 ];
 export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],
@@ -40,9 +43,11 @@ export function roadDistance(x,z){
    const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
    best=Math.min(best,Math.hypot(x-ax-t*dx,z-az-t*dz));
  }
+ if(x>540&&z>300)best=Math.min(best,moleGrade(x,z)[0]);
  return best;
 }
-export function height(x,z){
+// The royal island alone. `height` adds the pilots' isle and the mole to it.
+export function homeHeight(x,z){
  const a=Math.hypot(x,z), h=12*Math.sin(x*.006)*Math.sin(z*.008)+28*Math.sin((x+z)*.004)**2;
  const r=DISTRICTS.reduce((m,d)=>Math.min(m,Math.hypot(x-d.x,z-d.z)),Infinity);
  // Public streets and all landing plazas remain level; surrounding hills roll
@@ -52,6 +57,8 @@ export function height(x,z){
  // carries on, so flight collision matches what is drawn.
  const N=smooth((-z/Math.max(a,1)+.1)/.5);
  let y=h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160)*N-16*smooth((a-660)/180)*(1-N);
+ // The Long Mole runs out through a broad cutting to the shore.
+ if(a>600&&a<960&&x>420&&z>200){const [d,h]=moleGrade(x,z);if(d<130){const k=(1-smooth((d-52)/78))*(1-smooth((a-890)/60))*smooth((a-650)/35);y+=(h-.8-y)*k;}}
  y-=carve(x,z);
  if(a>EDGE){
    // Habes is an island (PR #150): past r 995 everything is seabed. A
@@ -63,6 +70,7 @@ export function height(x,z){
  }
  return y;
 }
+export function height(x,z){const y=homeHeight(x,z),q=isleHeight(x,z);return q==null?y:Math.max(y,q);}
 export const SEA=-22;
 // Tessivar's inner harbour and Quiet Isle's lagoon are real hollows in the
 // floor, so their water sits below the promenade and quay walls hold the edge.
@@ -75,7 +83,14 @@ export function carve(x,z){
  if(q<1.6)d=Math.max(d,LAGOON.depth*smooth((1.25-q)/.55));
  return d;
 }
-export function fence(p){const d=Math.hypot(p.x,p.z);if(d>EDGE){p.x*=EDGE/d;p.z*=EDGE/d;}}
+export const dryGround=(x,z)=>Math.hypot(x,z)<=EDGE||isleDry(x,z);
+// The royal island keeps its own circle; past it the isle decides. `flying` widens the strait between them.
+export function fence(p,flying=false){
+ const d=Math.hypot(p.x,p.z);if(d<=EDGE)return;
+ if(flying||d>EDGE+4)return isleFence(p,flying);
+ if(isleDry(p.x,p.z))return;
+ p.x*=EDGE/d;p.z*=EDGE/d;
+}
 export const CHOICES=Object.freeze({
  audit:{name:'Publish the accounts and appoint independent auditors',desc:'The public register now gives residents a right to challenge an account. The Crown holds its seat; the auditors hold their evidence.',house:'charter',standing:20},
  joint:{name:'Ratify joint stewardship with published limits',desc:'Both houses sign a single compact. Passage fees are fixed and the Charter Office may revoke a licence.',house:'joint',standing:15},

@@ -1,0 +1,57 @@
+// One full actual player doorway, indoor walk, commerce, exit and Continue
+// journey. Setup positions the player outside the existing native shutter;
+// every later move is native ordinary keyboard / touch-stick input.
+const path=require('node:path'),touch=process.argv[2]==='phone',tag='shop-portal-'+(touch?'phone':'desktop');
+require('./lib.cjs').run(async p=>{
+  const pilot=async()=>{
+    if(!(await p.evaluate(()=>!!window.B)))await p.addScriptTag({path:path.join(__dirname,'bot.js')});
+    await p.waitForFunction(()=>window.B&&B.inp,null,{polling:50});
+    if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+    await p.evaluate(async()=>{window.I=await import('/js/interiors.js');window.C=await import('/js/commerce.js');});
+  };
+  const points=await p.evaluate(async()=>{
+    VB.G.story=99;VB.missions.start();VB.G.flags.flown=1;VB.G.credits=2000;VB.spawnAt('halden');
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(p=>p.lot===0&&p.face===0);
+    if(q.label!=='GREASE & GASKET')throw Error('actual authored store sign unavailable');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    return {front:q.front,outer:q.outer};
+  });
+  await pilot();await p.sim(.5);
+  const walk=async target=>{
+    const result=await p.evaluate(async target=>{
+      let n=0;
+      while(n++<1600&&VB.G.mode==='foot'){
+        const dx=target.x-VB.P.pos.x,dz=target.z-VB.P.pos.z,d=Math.hypot(dx,dz);
+        if(d<.4){B.key('KeyW',false);for(let j=0;j<5;j++)VB.step(.05);return {reached:true,d};}
+        const yaw=Math.atan2(-dx,-dz),e=B.ang(VB.P.camYaw,yaw);B.look(-e/(.0022*VB.G.sens),0);
+        B.key('KeyW',Math.abs(e)<.4);VB.step(.05);if(n%30===0)await new Promise(r=>setTimeout(r));
+      }
+      B.key('KeyW',false);return {reached:false,pos:VB.P.pos.toArray()};
+    },target);
+    p.ok(result.reached,'actual walk '+JSON.stringify(result));if(!result.reached)throw Error('shop portal waypoint unreachable');
+  };
+  const use=async()=>{if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);};
+  const press=async sel=>{if(touch)await p.tap(sel);else await p.click(sel);await p.waitForTimeout(150);},key=k=>press('[data-k="'+k+'"]');
+  await p.shot(tag+'-exterior');await walk(points.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Enter Grease & Gasket'),'actual original shutter opens through ordinary interaction');
+  await use();await p.waitForFunction(()=>I.commerceInteriorView()&&I.indoors()===I.commerceInteriorView(),null,{polling:50,timeout:5000});
+  await p.waitForTimeout(600);await p.sim(.4);
+  p.ok(await p.evaluate(()=>I.commerceInteriorView().group.visible&&!VB.G.places.some(p=>p.id==='retail:s_halden_grease_gasket')),'actual native room visible without altering saved recovery place');
+  const indoorPoints=await p.evaluate(()=>{const r=I.commerceInteriorView(),counter=r.uses.find(u=>u.label==='Talk to Nell Arven').pos,exit=r.spots.exit;return {counter:{x:counter.x,y:counter.y,z:counter.z},exit:{x:exit.x,y:exit.y,z:exit.z}};});
+  await p.shot(tag+'-interior');await walk(indoorPoints.counter);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Talk to Nell Arven'),'actual named keeper physically reachable');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Browse wares")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Browse wares")');await p.waitForTimeout(350);
+  p.ok((await p.locator('.sheeted h2').innerText()).includes('Grease & Gasket'),'actual shared commerce opens inside');
+  const state=()=>p.evaluate(()=>({cr:VB.G.credits,qty:VB.G.cargo.scrap||0,left:C.listing('s_halden_grease_gasket').find(e=>e.id==='scrap').left,record:VB.G.flags.merch?.s_halden_grease_gasket,last:VB.G.last,lastZone:VB.G.lastZone}));
+  const before=await state();await key('row-scrap');await key('do-buy');const bought=await state();p.ok(bought.qty===before.qty+1&&bought.cr<before.cr&&bought.left===before.left-1,'actual exact scrap purchase');
+  await key('tab-sell');await key('row-cscrap');await key('do-sell');const sold=await state();p.ok(sold.qty===before.qty&&sold.cr>bought.cr&&sold.left===bought.left,'actual exact scrap sale');
+  await p.shot(tag+'-commerce');await key('close');await p.sim(.2);await walk(indoorPoints.exit);
+  p.ok(/Out to Halden/.test(await p.evaluate(()=>B.prompt())),'actual native exit reachable');
+  await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);await p.sim(.3);
+  p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Talk to Nell Arven'),points.front),'actual fade returns to exact original street and releases stale handle');
+  if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&!Object.values(r.blocked).some(Boolean),'genuine mobile touch-stick controls '+JSON.stringify(r));}
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  const restored=await state();p.ok(restored.cr===sold.cr&&restored.qty===sold.qty&&restored.left===sold.left&&JSON.stringify(restored.record)===JSON.stringify(sold.record)&&restored.last==='halden'&&restored.lastZone==='city','Continue preserves transactions, stock, credits and safe district recovery');
+},touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
