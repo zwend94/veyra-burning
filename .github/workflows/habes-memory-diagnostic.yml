@@ -55,12 +55,52 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
+      - name: Prepare identical read-only heap and draw-owner attribution
+        run: |
+          cat > "$RUNNER_TEMP/habes-memory-probe.cjs" <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const lib = require(path.resolve(process.cwd(), 'tests/lib.cjs'));
+          const originalOpen = lib.open;
+          lib.open = async function (...args) {
+            const [browser, page] = await originalOpen.apply(this, args);
+            const evaluate = page.evaluate.bind(page);
+            let session = null, ordinal = 0, cdpUnavailable = null;
+            try { session = await page.context().newCDPSession(page); }
+            catch (error) { cdpUnavailable = String(error.message || error); }
+            page.evaluate = async function (fn, arg) {
+              // Existing budget fixture's original optional owner counter.
+              // Never change viewport, scene, draw/heap limit or assertion.
+              if (Array.isArray(arg) && arg.length === 6 &&
+                  (arg[0] === 'glass' || arg[0] === 'pier')) {
+                arg = [...arg.slice(0, 5), true];
+              }
+              const value = await evaluate(fn, arg);
+              if (value && typeof value === 'object' &&
+                  typeof value.draws === 'number' && 'heapMB' in value) {
+                let precise = null, error = cdpUnavailable;
+                if (session) {
+                  try { precise = await session.send('Runtime.getHeapUsage'); }
+                  catch (e) { error = String(e.message || e); }
+                }
+                // No GC or heap snapshot; preserve original test's value.
+                const sample = { ordinal: ++ordinal, fixture: arg ?? null,
+                  original: value, precise, error };
+                fs.appendFileSync(process.env.VB_HEAP_ATTRIBUTION_FILE, JSON.stringify(sample) + '\n');
+                console.log('READ_ONLY_ATTRIBUTION ' + JSON.stringify(sample));
+              }
+              return value;
+            };
+            return [browser, page];
+          };
+          JS
+          node --check "$RUNNER_TEMP/habes-memory-probe.cjs"
       - name: Run the original phone budget sequence without modification
         run: |
           set -o pipefail
           mkdir -p ci-results
           rc=0
-          node tests/budget.cjs phone 2>&1 | tee ci-results/budget-phone.log || rc=$?
+          NODE_OPTIONS="--require=$RUNNER_TEMP/habes-memory-probe.cjs" VB_HEAP_ATTRIBUTION_FILE="$GITHUB_WORKSPACE/ci-results/heap-attribution.jsonl" node tests/budget.cjs phone 2>&1 | tee ci-results/budget-phone.log || rc=$?
           cp tests/shots/budget-phone.json ci-results/ || true
           git log -1 --format='commit %H, tree %T' > ci-results/source.txt
           printf 'original budget exit code: %s\n' "$rc" > ci-results/verdict.txt
@@ -76,4 +116,4 @@ jobs:
           retention-days: 7
       - name: Verification scope
         if: always()
-        run: echo 'Review-only unchanged phone budget sequence; hosted software WebGL, no forced GC, no hardware/device acceptance and no release decision. The original failure status is retained.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Review-only original phone budget sequence with identical read-only CDP sampling and existing Glass/Pier draw-owner profile. Added diagnostic timing can differ from the prior raw sweep; no forced GC, hardware/device acceptance or release decision is implied. Original failure status retained.' >> "$GITHUB_STEP_SUMMARY"
