@@ -45,14 +45,20 @@ const R=await import('../js/rpg.js'), C=await import('../js/commerce.js'), M=awa
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
 G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
-for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier'].includes(d.id))){
+for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier','anchorage','collegium','keelside'].includes(d.id))){
   const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
   W.addProvider('city',(_x,_z,_r,out)=>out.push(...b.boxes));
 }
+// Mount actual planetary geo and physics for the six existing mirrored
+// Elyndra market counters; no stand-in floors or synthetic transaction state.
+const {surfaceFor}=await import('../js/universe.js'), {buildElyndraScene}=await import('../js/elyndra-scene.js');
+const e=surfaceFor('elyndra'),scene=buildElyndraScene();G.places.push(...e.regions());
+const removeFloor=W.setFloor('elyndra',e.terrain),removeBoxes=W.addProvider('elyndra',(_x,_z,_r,out)=>out.push(...scene.boxes));
 const open=[];let dialogue;H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
-const shops=H.hallShopCoverage(),definitions=[...H.HALL_SHOPS,...H.PIER_SHOPS,...H.marketShopDefinitions(G.places)];check('all 85 native commerce merchants and handles registered exactly once', shops.length===85&&G.handles.length===85&&definitions.length===85);
-const nativeDefinitions=M.merchants().filter(m=>definitions.some(d=>d.id===m.id));check('all new physical stores have distinct offered assortments and named keepers',new Set(nativeDefinitions.map(m=>m.stock.map(e=>e[0]).sort().join('|'))).size===85&&new Set(nativeDefinitions.map(m=>m.keeper)).size===85);
+const shops=H.hallShopCoverage(),definitions=[...H.HALL_SHOPS,...H.PIER_SHOPS,...H.marketShopDefinitions(G.places)];check('all 101 native commerce merchants and handles registered exactly once', shops.length===101&&G.handles.length===101&&definitions.length===101);
+const nativeDefinitions=M.merchants().filter(m=>definitions.some(d=>d.id===m.id));check('all new physical stores have distinct offered assortments and named keepers',new Set(nativeDefinitions.map(m=>m.stock.map(e=>e[0]).sort().join('|'))).size===101&&new Set(nativeDefinitions.map(m=>m.keeper)).size===101);
 for(const row of shops){
+  G.zone=row.zone;
   const m=M.merchant(row.id),def=definitions.find(d=>d.id===row.id);
   check(row.id+' native entrance and counter path collision-free', W.lineClear(row.door.clone().add(V3(0,1,0)),row.front.clone().add(V3(0,1,0)))&&[row.door,row.front,row.keeper].every(p=>!W.solid(p.x,p.y+.9,p.z,.3,.85).length&&Math.abs(W.groundAt(p.x,p.y+.1,p.z)-p.y)<.55));
   G.player.pos.copy(row.door);dialogue=null;row.handle.f();check(row.id+' cannot activate from doorway',!dialogue);
@@ -68,7 +74,13 @@ for(const row of shops){
   const stored=JSON.parse(JSON.stringify(G.flags));C.clean(stored);check(row.id+' stable persistent stock and transaction record',JSON.stringify(stored.merch[row.id])===JSON.stringify(G.flags.merch[row.id]));
   for(let i=0;i<Math.ceil(row.door.distanceTo(row.front)/.15);i++){body.v.copy(step).multiplyScalar(-1);W.moveBody(body,.05);}check(row.id+' native exit',body.p.distanceTo(row.door)<.8);
   const before=open.length;G.player.pos.copy(row.front);G.mode='fly';row.handle.f();dialogue?.opts?.[0]?.f?.();H.updateHallShops(G.player.pos,.016);check(row.id+' non-walking interaction denied and keeper unloaded',open.length===before&&!H.hallShopCoverage().find(r=>r.id===row.id).loaded);G.mode='foot';
+  if(row.zone==='elyndra'){
+    G.player.pos.copy(row.front);H.updateHallShops(G.player.pos,.016);check(row.id+' planetary keeper active on surface',H.hallShopCoverage().find(r=>r.id===row.id).loaded);
+    G.zone='space';H.updateHallShops(G.player.pos,.016);check(row.id+' planetary transition unloads surface keeper',!H.hallShopCoverage().find(r=>r.id===row.id).loaded);
+    G.zone=row.zone;
+  }
 }
+removeBoxes();removeFloor();scene.dispose();
 const counts={};for(const m of M.merchants())counts[m.world]=(counts[m.world]||0)+1;console.log('REGISTERED MERCHANTS BY WORLD '+JSON.stringify(counts));console.log('Note: definition counts do not prove accessible physical storefronts.');
 if(process.argv.includes('--coverage-json'))console.log('PUBLIC_COUNTER_COVERAGE '+JSON.stringify(definitions.map(d=>({id:d.id,name:d.name,keeper:d.keeper,place:d.place,spec:d.spec,anchor:d.anchor}))));
 process.exitCode=failures?1:0;
