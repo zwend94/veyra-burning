@@ -179,7 +179,12 @@ export const COASTAL_PROPS=[
  // existing regional instrument console in the two clear side alcoves;
  // the central notice, underlying chamber and all interaction remain original.
  {id:'command-console',at:[36,-1026],y:90,turn:1,range:24},
- {id:'command-console',at:[48,-1026],y:90,turn:3,range:24}
+ {id:'command-console',at:[48,-1026],y:90,turn:3,range:24},
+ // The Drowned Archive notice describes two separate pressure readings.
+ // Existing surveyed bench collision stays authoritative; these native
+ // instruments sit on the existing surface and face the public entrance.
+ {id:'command-console',at:[671,632],y:7.42,turn:2,range:24,solid:false},
+ {id:'command-console',at:[681,632],y:7.42,turn:2,range:24,solid:false}
 ];
 export const props=[{id:'metro-transit-platform',p:[-10,8,39]},{id:'witness-terminal',p:[-670+18,16,-460-32]},{id:'zenith-retail-counter',p:[670+44,6,-440-36]},{id:'pump-skid',p:[-12,90,-1000+43]},{id:'witness-terminal',p:[-730+72,18,570-26]},{id:'pump-skid',p:[700-7,6,575+43]},{id:'table-set',p:[-6,8,-48],fallback:'crownwater-study-table'},{id:'zenith-hub-observatory-console',p:[89,9.7,57]},{id:'holo-table',p:[107,9.7,69]},{id:'command-console',p:[126,10,99]},{id:'listener-archive',p:[-714,18,695],fallback:'cinder-listener-archive'},{id:'cargo-crate',p:[-688,19.3,761]}];
 // Select the nearest local prop rather than the first region in registration
