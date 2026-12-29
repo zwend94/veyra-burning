@@ -5,6 +5,7 @@ const path=require('node:path'),touch=process.argv[2]==='phone',tag='shop-access
 require('./lib.cjs').run(async p=>{
   const pilot=async()=>{
     if(!(await p.evaluate(()=>!!window.B)))await p.addScriptTag({path:path.join(__dirname,'bot.js')});
+    await p.waitForFunction(()=>window.B&&B.inp,null,{polling:50});
     if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
     await p.evaluate(async()=>{window.H=await import('/js/shop-accessibility.js');window.R=await import('/js/rpg.js');window.C=await import('/js/commerce.js');});
   };
@@ -50,4 +51,28 @@ require('./lib.cjs').run(async p=>{
   if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&!Object.values(r.blocked).some(Boolean),'touch movement actually used ordinary controls '+JSON.stringify(r));}
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
   const restored=await state();p.ok(restored.cr===sold.cr&&restored.qty===sold.qty&&restored.left===sold.left&&JSON.stringify(restored.merch)===JSON.stringify(sold.merch),'Continue preserves actual purchase/sale records, stock and credits');
+  // Independent ordinary-input fixture for one actual authored open market
+  // food stall, on the restored five-world game. Setup is outside the lot.
+  const market=await p.evaluate(async()=>{
+    const def=H.marketShopDefinitions(VB.G.places).find(m=>m.place==='glass'&&m.spec==='food');
+    if(!def)throw Error('No real Glass Market food stall');const r=H.hallShopCoverage().find(row=>row.id===def.id),{placePlayer}=await import('/js/player.js');
+    if(!r)throw Error('No native merchant handle for '+def.id);
+    VB.spawnAt('glass');placePlayer(r.door.x,r.door.y,r.door.z,0);
+    return {id:def.id,name:def.name,keeper:def.keeper,front:{x:r.front.x,y:r.front.y,z:r.front.z},door:{x:r.door.x,y:r.door.y,z:r.door.z}};
+  });
+  await p.sim(.4);await walk(market.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Talk to '+market.keeper),'actual market keeper appears at the authored stall');
+  p.ok(await p.evaluate(()=>H.hallShopCoverage().filter(r=>r.loaded).length<=6),'dense market keeps at most six new animated rigs');
+  await p.shot(tag+'-native-market');
+  if(touch)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Browse wares")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  await press('.talk .opts button:has-text("Browse wares")');await p.waitForTimeout(350);
+  p.ok((await p.locator('.sheeted h2').innerText()).includes(market.name),'actual authored market commerce sheet opens');
+  const marketState=()=>p.evaluate(id=>({cr:VB.G.credits,qty:R.itemCount('steam_bun'),left:C.listing(id).find(e=>e.id==='steam_bun').left}),market.id);
+  const mb=await marketState();await key('row-steam_bun');await key('do-buy');const mq=await marketState();
+  p.ok(mq.qty===mb.qty+1&&mq.cr<mb.cr&&mq.left===mb.left-1,'exact market food SKU purchase');
+  await key('tab-sell');await key('row-steam_bun');await key('do-sell');const ms=await marketState();
+  p.ok(ms.qty===mb.qty&&ms.cr>mq.cr&&ms.left===mq.left,'exact market food SKU sale');
+  await key('close');await p.sim(.2);await walk(market.door);
+
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

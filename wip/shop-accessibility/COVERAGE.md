@@ -162,3 +162,97 @@ Browser fixture now registered in CI for Silk and Spice: ordinary keyboard / tou
 ### Pier checkpoint (second native slice)
 
 All five authored Pier open stalls now have individual approach, keeper and outer-approach anchors with no layout/collider/RNG changes. Their native awnings and shelves are retained, with actual inventory/food service and dialogue at each counter: Harbour Hearth, Fried Things Griddle, Fried Things Pantry, Moonlight Picnic, Sweet Ice. The initial approach anchor was inside interaction range; corrected to 4.7 m outside, then verified. The 91 native assertions (all nine counters, real collision travel, buy/sell, cleaned stock record, unload) pass. Registered commerce now totals 99 definitions (Veyra 69, Kharuun 10, Elyndra 9, Chandra 6, Habes 5), not a physical storefront denominator. Nine newly native-verified locations; actual desktop and mobile acceptance remains pending.
+
+### Native market checkpoint — 76 formerly decorative open counters
+
+All 76 open awnings now have a real named counter, distinct assortment keyed to its actual existing sign, native interaction/purchase/sale and clean persistent state. Native geometry/RNG and shared story/nav anchors retain prior semantics. A maximum of six extra nearby animated keepers is enforced; each uses a cached shared native figure and only private cloth releases on departure. All 85 new outlets now pass 937 assertions (including exact per-shop SKU purchases and sales, no reaching through entry or in flight, collision traversal and state cleanup; not browser proof). Current merchant definition count 175: Veyra 145, Kharuun 10, Elyndra 9, Chandra 6, Habes 5. The 76 market-lot gaps and five Pier gaps in the baseline table are now native-verified; 48 Halden façade clusters and other remaining locations are explicitly outstanding.
+
+| Native merchant | Location | Existing sign / commercial identity | Specialization | Evidence |
+|---|---|---|---|---|
+| `s_silk_spice` | glass / shopSilkSpice | Silk and Spice — Sela Renn | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_prism_salvage` | glass / shopPrismSalvage | Prism Salvage — Daro Vell | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_aureline_teas` | canopy / shopAurelineTeas | Aureline Teas — Iria Venn | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_the_drip` | sump / shopTheDrip | The Drip — Tavi Rook | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_pier_hearth` | pier / shopPierHearth | Harbour Hearth — Anni Voss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_pier_fried` | pier / shopPierFried | Fried Things Griddle — Jori Vale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_pier_pantry` | pier / shopPierPantry | Fried Things Pantry — Rin Hale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_pier_picnic` | pier / shopPierPicnic | Moonlight Picnic — Vera Linn | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_pier_ice` | pier / shopPierIce | Sweet Ice — Eli Sorn | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_2_0` | halden / nativeMarket2_0 | Cells Charged · 3-1 — Nell Voss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_2_1` | halden / nativeMarket2_1 | Pell Freight · 3-2 — Joss Voss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_2_2` | halden / nativeMarket2_2 | Pell Freight · 3-3 — Meri Voss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_2_3` | halden / nativeMarket2_3 | Hot Broth · 3-4 — Edda Voss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_2_4` | halden / nativeMarket2_4 | Night Bunks · 3-5 — Oren Voss | medical | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_9_0` | halden / nativeMarket9_0 | Hot Broth · 10-1 — Iria Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_9_1` | halden / nativeMarket9_1 | Rivet Row · 10-2 — Sela Vell | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_9_2` | halden / nativeMarket9_2 | Steam Wash · 10-3 — Neri Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_9_3` | halden / nativeMarket9_3 | Saltroot By The Crate · 10-4 — Pax Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_9_4` | halden / nativeMarket9_4 | Stitch & Patch · 10-5 — Jori Vell | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_10_0` | halden / nativeMarket10_0 | Lantern Oil · 11-1 — Nell Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_10_1` | halden / nativeMarket10_1 | Brass Kettle · 11-2 — Joss Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_10_2` | halden / nativeMarket10_2 | Cells Charged · 11-3 — Meri Vell | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_10_3` | halden / nativeMarket10_3 | Keys Cut · 11-4 — Edda Vell | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_10_4` | halden / nativeMarket10_4 | Night Bunks · 11-5 — Oren Vell | medical | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_16_0` | halden / nativeMarket16_0 | Hot Broth · 17-1 — Anni Hale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_16_1` | halden / nativeMarket16_1 | Keys Cut · 17-2 — Eli Hale | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_16_2` | halden / nativeMarket16_2 | Second-Hand Helms · 17-3 — Tavi Hale | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_16_3` | halden / nativeMarket16_3 | Stitch & Patch · 17-4 — Rin Linn | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_16_4` | halden / nativeMarket16_4 | Hot Broth · 17-5 — Daro Hale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_23_0` | halden / nativeMarket23_0 | Steam Wash · 24-1 — Ivo Linn | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_23_1` | halden / nativeMarket23_1 | Stitch & Patch · 24-2 — Lena Linn | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_23_2` | halden / nativeMarket23_2 | Stitch & Patch · 24-3 — Hale Linn | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_23_3` | halden / nativeMarket23_3 | Rivet Row · 24-4 — Tess Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_halden_23_4` | halden / nativeMarket23_4 | Keys Cut · 24-5 — Venn Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_1_0` | glass / nativeMarket1_0 | Night Pearls · 2-1 — Lena Rook | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_1_1` | glass / nativeMarket1_1 | Tea & Rumour · 2-2 — Hale Rook | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_1_2` | glass / nativeMarket1_2 | Spice By Weight · 2-3 — Tess Rook | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_1_3` | glass / nativeMarket1_3 | Fine Lenses · 2-4 — Venn Rook | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_3_0` | glass / nativeMarket3_0 | Blown Glass · 4-1 — Sela Marrow | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_3_1` | glass / nativeMarket3_1 | Tea & Rumour · 4-2 — Neri Marrow | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_3_2` | glass / nativeMarket3_2 | Silks · 4-3 — Pax Marrow | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_3_3` | glass / nativeMarket3_3 | Money Changed · 4-4 — Jori Marrow | general | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_5_0` | glass / nativeMarket5_0 | Spice By Weight · 6-1 — Lena Marrow | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_5_1` | glass / nativeMarket5_1 | Spice By Weight · 6-2 — Hale Marrow | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_5_2` | glass / nativeMarket5_2 | Tea & Rumour · 6-3 — Tess Marrow | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_5_3` | glass / nativeMarket5_3 | Blown Glass · 6-4 — Venn Marrow | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_9_0` | glass / nativeMarket9_0 | Rosewater · 10-1 — Lena Tann | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_9_1` | glass / nativeMarket9_1 | Tea & Rumour · 10-2 — Hale Tann | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_9_2` | glass / nativeMarket9_2 | Money Changed · 10-3 — Tess Tann | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_9_3` | glass / nativeMarket9_3 | Night Pearls · 10-4 — Venn Tann | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_14_0` | glass / nativeMarket14_0 | Tea & Rumour · 15-1 — Eli Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_14_1` | glass / nativeMarket14_1 | Spice By Weight · 15-2 — Tavi Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_14_2` | glass / nativeMarket14_2 | Tea & Rumour · 15-3 — Rin Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_14_3` | glass / nativeMarket14_3 | Spice By Weight · 15-4 — Daro Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_15_0` | glass / nativeMarket15_0 | Tea & Rumour · 16-1 — Sela Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_15_1` | glass / nativeMarket15_1 | Fine Lenses · 16-2 — Neri Oss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_15_2` | glass / nativeMarket15_2 | Blown Glass · 16-3 — Pax Oss | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_15_3` | glass / nativeMarket15_3 | Spice By Weight · 16-4 — Jori Oss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_18_0` | glass / nativeMarket18_0 | Tea & Rumour · 19-1 — Eli Croy | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_18_1` | glass / nativeMarket18_1 | Fine Lenses · 19-2 — Tavi Croy | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_18_2` | glass / nativeMarket18_2 | Silks · 19-3 — Rin Croy | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_18_3` | glass / nativeMarket18_3 | Tea & Rumour · 19-4 — Daro Croy | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_21_0` | glass / nativeMarket21_0 | Blown Glass · 22-1 — Lena Croy | boutique | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_21_1` | glass / nativeMarket21_1 | Rosewater · 22-2 — Hale Croy | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_21_2` | glass / nativeMarket21_2 | Tea & Rumour · 22-3 — Tess Croy | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_21_3` | glass / nativeMarket21_3 | Rosewater · 22-4 — Venn Croy | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_23_0` | glass / nativeMarket23_0 | Money Changed · 24-1 — Sela Voss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_23_1` | glass / nativeMarket23_1 | Money Changed · 24-2 — Neri Voss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_23_2` | glass / nativeMarket23_2 | Tea & Rumour · 24-3 — Pax Voss | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_glass_23_3` | glass / nativeMarket23_3 | Fine Lenses · 24-4 — Jori Voss | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_7_0` | sump / nativeMarket7_0 | No Questions · 8-1 — Tess Vell | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_7_1` | sump / nativeMarket7_1 | Spare Parts · 8-2 — Venn Vell | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_7_2` | sump / nativeMarket7_2 | Pump Repair · 8-3 — Anni Sorn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_7_3` | sump / nativeMarket7_3 | Scrap Bought · 8-4 — Eli Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_7_4` | sump / nativeMarket7_4 | Scrap Bought · 8-5 — Tavi Sorn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_13_0` | sump / nativeMarket13_0 | No Questions · 14-1 — Pax Hale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_13_1` | sump / nativeMarket13_1 | Pump Repair · 14-2 — Jori Hale | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_13_2` | sump / nativeMarket13_2 | Spare Parts · 14-3 — Nell Hale | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_13_3` | sump / nativeMarket13_3 | Scrap Bought · 14-4 — Joss Hale | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_13_4` | sump / nativeMarket13_4 | Boiled Eel · 14-5 — Meri Hale | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_16_0` | sump / nativeMarket16_0 | No Questions · 17-1 — Rin Rook | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_16_1` | sump / nativeMarket16_1 | Pump Repair · 17-2 — Daro Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_16_2` | sump / nativeMarket16_2 | Boiled Eel · 17-3 — Iria Linn | food | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_16_3` | sump / nativeMarket16_3 | No Questions · 17-4 — Sela Linn | general | Native walk / dialogue / exact purchase & sale / clean state passed |
+| `s_market_sump_16_4` | sump / nativeMarket16_4 | Filters Cut · 17-5 — Neri Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
+
+Representative ordinary-input browser fixture now includes both Silk and Spice and a real generated Glass Market food counter; its original strict save/Continue, purchase, sale and native input assertions remain intact. Hosted CI is required; local executable unavailable.

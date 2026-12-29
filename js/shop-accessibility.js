@@ -4,7 +4,7 @@
 import {G, V3} from './core.js';
 import {roots} from './world.js';
 import {LOOKS, makePerson, animatePerson} from './people.js';
-import {merchant, registerMerchant} from './merchants.js';
+import {merchant, merchants, registerMerchant} from './merchants.js';
 import {ui} from './ui.js';
 
 export const HALL_SHOPS = [
@@ -20,6 +20,50 @@ export const PIER_SHOPS=[
   {id:'s_pier_picnic',anchor:'shopPierPicnic',place:'pier',name:'Moonlight Picnic',keeper:'Vera Linn',look:'pim',spec:'food',mul:1.1,purse:260,buys:['food','drink'],stock:[['compass_pie',5],['glass_candy',8],['sunfruit',6],['black_fizz',4]],services:['food'],greeting:'Something sweet for the show? My parcels are made for the promenade.'},
   {id:'s_pier_ice',anchor:'shopPierIce',place:'pier',name:'Sweet Ice',keeper:'Eli Sorn',look:'cobb',spec:'food',mul:1.08,purse:260,buys:['food','drink'],stock:[['glass_candy',9],['black_fizz',6],['sunfruit',7],['culvert_tea',4]],services:['food'],greeting:'Chilled drinks and sweets, right here under the striped awning.'}
 ];
+// Regional stalls carry the same stock authority as all other shops. The
+// original visual sign is retained; its trade determines a themed assortment.
+// Only existing ordinary items are used, without changing progression gates.
+const MARKET_POOLS={
+  food:{spec:'food',buys:['food','drink'],services:['food'],items:['steam_bun','sunfruit','compass_pie','saltroot_stew','smoked_eel','noodle_bowl','glass_candy','bitterleaf','black_fizz','culvert_tea','night_coffee','dock_stout'],line:'Fresh food and drinks from the market today.'},
+  salvage:{spec:'salvage',buys:['material','salvage','component','utility'],items:['scrap','circuit','dock_resin','weave_fibre','botanicals','ore','repair_kit','boost_charge'],line:'Recovered parts and everyday repair supplies, all inspected here.'},
+  textile:{spec:'boutique',buys:['apparel','material','trinket','utility'],items:['weave_fibre','dust_goggles','duster','work_coat','work_boots','soft_soles','runner_coat','lucky_chit'],line:'Cloth, workwear and useful things for the road.'},
+  medical:{spec:'medical',buys:['medical','utility','food'],items:['medkit','coag_spray','knit_gel','nerve_patch','botanicals','sunfruit','bitterleaf','repair_kit'],line:'Ordinary first-aid and travel supplies; take only what you need.'},
+  general:{spec:'general',buys:['utility','material','food','drink','trinket'],items:['steam_bun','bitterleaf','medkit','weave_fibre','scrap','glass_candy','lucky_chit','repair_kit','work_boots','sunfruit'],line:'Everyday things for the next shift or the next journey.'}
+};
+const FIRST=['Anni','Eli','Tavi','Rin','Daro','Iria','Sela','Neri','Pax','Jori','Nell','Joss','Meri','Edda','Oren','Ivo','Lena','Hale','Tess','Venn'];
+const LAST=['Voss','Renn','Vell','Sorn','Hale','Linn','Rook','Marrow','Tann','Vale','Oss','Croy'];
+function marketTheme(sign,slot){
+  if(/BROTH|KETTLE|SALTROOT|ROSEWATER|SPICE|TEA|EEL|BOILED/.test(sign))return 'food';
+  if(/GREASE|GASKET|RIVET|CELLS|KEYS|SEALANT|FREIGHT|PARTS|FILTERS|SCRAP|REPAIR|LENSES/.test(sign))return 'salvage';
+  if(/HELM|STITCH|BOOTS|SILKS|PEARLS|GLASS/.test(sign))return 'textile';
+  if(/WASH|MED|CLINIC/.test(sign))return 'medical';
+  return ['food','salvage','textile','general','medical'][slot%5];
+}
+export function marketShopDefinitions(places){
+  const list=[], assortment=new Set([...merchants().filter(m=>m.world==='veyra'&&!m.id.startsWith('s_market_')),...HALL_SHOPS,...PIER_SHOPS].map(m=>m.stock.map(e=>e[0]).sort().join('|')));
+  const keepers=new Set([...HALL_SHOPS,...PIER_SHOPS].map(m=>m.keeper));
+  for(const pl of places)for(const point of pl.nativeCounters||[]){
+    const n=point.lot*5+point.slot, offset={halden:0,glass:131,sump:263}[pl.id]||0, k=n+offset, theme=marketTheme(point.label||'',point.slot), pool=MARKET_POOLS[theme];
+    const essential={food:'steam_bun',salvage:'scrap',textile:'weave_fibre',medical:'medkit',general:'bitterleaf'}[theme];
+    const rest=pool.items.filter(item=>item!==essential), options=[];
+    for(let a=0;a<rest.length;a++)for(let b=a+1;b<rest.length;b++)for(let c=b+1;c<rest.length;c++)options.push([essential,rest[a],rest[b],rest[c]]);
+    let selected=null;
+    for(let i=0;i<options.length;i++){
+      const option=options[(k+i)%options.length],signature=option.slice().sort().join('|');
+      if(!assortment.has(signature)){assortment.add(signature);selected=option;break;}
+    }
+    // Exhaustion would be a real catalogue failure, not a silently duplicated
+    // or inaccessible outlet; this fixed 85-counter layout has ample combinations.
+    if(!selected)throw Error('No distinct stock assortment for '+pl.id+' '+point.lot+' '+point.slot);
+    const stock=selected.map((sku,i)=>[sku,theme==='textile'&&sku!=='weave_fibre'&&sku!=='lucky_chit'?1:3+(k+i)%5]);
+    let keeper=FIRST[k%FIRST.length]+' '+LAST[Math.floor(k/FIRST.length)%LAST.length];
+    for(let i=1;keepers.has(keeper);i++)keeper=FIRST[k%FIRST.length]+' '+LAST[(Math.floor(k/FIRST.length)+i)%LAST.length];
+    keepers.add(keeper);
+    const title=String(point.label||({food:'Provisions',salvage:'Parts',textile:'Workwear',medical:'Clinic',general:'General goods'}[theme])).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+    list.push({id:'s_market_'+pl.id+'_'+point.lot+'_'+point.slot,anchor:point.anchor,place:pl.id,name:title+' · '+(point.lot+1)+'-'+(point.slot+1),keeper,look:['pim','cobb','marsh','brisk'][k%4],spec:pool.spec,mul:[.95,1,1.05,1.1][k%4],purse:theme==='textile'?750:400,buys:pool.buys,stock,services:pool.services||[],greeting:pool.line});
+  }
+  return list;
+}
 const halls = [];
 const vector = p => V3(p.x,p.y,p.z);
 function inReach(row) {
@@ -36,10 +80,11 @@ function release(row) {
   row.rig=null;
 }
 export function initHallShops(open, choose=opts=>ui.choose(opts)) {
-  for(const def of [...HALL_SHOPS,...PIER_SHOPS]) {
+  for(const def of [...HALL_SHOPS,...PIER_SHOPS,...marketShopDefinitions(G.places)]) {
     if(halls.some(row=>row.id===def.id)) continue;
     const pl=G.places.find(p=>p.id===def.place);
-    const front=pl?.spots?.[def.anchor], keeper=pl?.spots?.[def.anchor+'Keeper'], door=pl?.spots?.[def.anchor+'Door'];
+    const native=pl?.nativeCounters?.find(p=>p.anchor===def.anchor);
+    const front=native?.front||pl?.spots?.[def.anchor], keeper=native?.keeper||pl?.spots?.[def.anchor+'Keeper'], door=native?.door||pl?.spots?.[def.anchor+'Door'];
     if(!front||!keeper||!door) continue; // never register a shop with no actual hall
     const row={id:def.id, def, zone:pl.zone, front:vector(front), keeper:vector(keeper), door:vector(door), rig:null};
     const {anchor,look,greeting,...data}=def;
@@ -53,10 +98,11 @@ export function initHallShops(open, choose=opts=>ui.choose(opts)) {
   }
 }
 export function updateHallShops(eye,dt) {
-  for(const row of halls) {
-    const distance=row.keeper.distanceTo(eye);
-    const near=G.zone===row.zone && G.mode==='foot' && distance<(row.rig?55:40);
-    if(!near){release(row);continue;}
+  // No more than six extra animated rigs, even in the densest market.
+  const p=G.player?.pos||eye;
+  const active=G.mode==='foot'?halls.filter(r=>r.zone===G.zone&&r.keeper.distanceTo(p)<(r.rig?55:40)).sort((a,b)=>a.keeper.distanceToSquared(p)-b.keeper.distanceToSquared(p)).slice(0,6):[];
+  for(const row of halls)if(row.rig&&!active.includes(row))release(row);
+  for(const row of active){
     if(!row.rig){
       const rig=makePerson(LOOKS[row.def.look]);rig.position.copy(row.keeper);
       rig.rotation.y=Math.atan2(row.front.x-row.keeper.x,row.front.z-row.keeper.z);

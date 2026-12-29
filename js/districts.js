@@ -74,7 +74,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[];
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
@@ -548,9 +548,23 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     if (U) { U.pool(k, 0, 2.4, 4.4, 3, look.pool.shop); U.sign(k, 0, 3.75, 2.25, 3.4); }
   }
   const AWN = [0xe85d9a, 0xffb02e, 0x2fbfb4, 0x8a5ad0, 0xe0622d, 0x5ab04a];
-  function market(F) {
-    stall(F, -9, -8, 0, pk(AWN)); stall(F, 9, -8, 0, pk(AWN)); stall(F, -9, 8, PI, pk(AWN)); stall(F, 9, 8, PI, pk(AWN));
-    if (id !== 'glass') stall(F, -12, 0, H, pk(AWN));
+  function market(F, lot) {
+    // Exactly the original stall order/RNG and geometry. Capture the actual
+    // selected sign cell and anchor the existing customer hatch to its frame.
+    const counters=[[-9,-8,0],[9,-8,0],[-9,8,PI],[9,8,PI]];
+    if(id!=='glass')counters.push([-12,0,H]);
+    counters.forEach(([x,z,ry],slot)=>{
+      const before=U?.signs.length||0;
+      stall(F,x,z,ry,pk(AWN));
+      const label=U?.signs.length>before?look.signs[U.signs.at(-1).cell]?.[0]:null;
+      const a='nativeMarket'+lot+'_'+slot;
+      const dx=Math.round(Math.sin(ry)),dz=Math.round(Math.cos(ry));
+      // Keep these commerce-only anchors out of shared story/navigation spots:
+      // existing seeded liberation, finds and generated stall siting must not move.
+      const point=(u,v)=>{const [ax,az]=F.at(u,v);return {x:ox+ax,y:oy,z:oz+az};};
+      nativeCounters.push({anchor:a,lot,slot,label,front:point(x+dx*2.75,z+dz*2.75),
+        keeper:point(x-dx*.2,z-dz*.2),door:point(x+dx*6,z+dz*6)});
+    });
     crates(F, 12, -1); vending(F, 13, 3, -H);
     for (let i = 0; i < 4; i++) { const x = (i < 2 ? -3.5 : 3.5) + between(-0.2, 0.2), z = (i & 1 ? 0.45 : -0.45); F.cyl(x, 0.6, z, 0.42, 0.42, 1.2, pk(AWN), { seg: 6 }); if (i & 1) F.col(x, 0, 0.9, 1.8, 0, 1.2); }
     for (const e of [-1, 1]) { F.cyl(e * 16, 3, 0, 0.1, 0.14, 6, 0x3a3236, { seg: 5 }); F.col(e * 16, 0, 0.3, 0.3, 0, 6); }
@@ -1582,7 +1596,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       const edge = Math.max(Math.abs(i - 2), Math.abs(j - 2)) === 2;
       let h = between(S.h[0], S.h[1]); if (!edge) h = Math.max(20, h * 0.65);
       tower(F, between(24, 29), between(24, 29), h);
-    } else if (code === 'M') market(F);
+    } else if (code === 'M') market(F,j*5+i);
     else if (code === 'P') park(F);
     else if (code === 'C') CENTRE[id](F);
     else if (SPECIAL[code]) SPECIAL[code](F);
@@ -1643,7 +1657,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
