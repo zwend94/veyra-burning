@@ -463,6 +463,22 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
+  "listener-gate-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical."
+  },
+  "listener-gate-high": {
+    "status": "Mounted",
+    "locations": "Near-field high visual variant via Halden Court native placement; original collision and route remain canonical."
+  },
+  "zenith-crown-spire-medium": {
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved."
+  },
+  "zenith-crown-spire-high": {
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved."
+  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."
