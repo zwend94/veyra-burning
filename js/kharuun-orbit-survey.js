@@ -70,7 +70,9 @@ export function createWitnessRoute(zone, at, acquire = acquireRegional(KHARUUN_V
     if(group)return;
     const p=G.places.find(q=>q.zone===zone&&q.id===REFINERY);if(!p)return;
     const z=p.pos.z+p.cap.dock.mouth[2]-35; // dock offset is encoded in the mouth, not a hardcoded world coordinate
-    office=V3(p.x,p.y,z-78); clerk=V3(p.x+7,p.y,z-91); merchant=V3(p.x-9,p.y,z-87);
+    // Dispatch belongs beside the arrival hangar; its existing model, fallback,
+    // collision and marker derive from this single station-local anchor.
+    office=V3(p.x-15,p.y,p.pos.z+18); clerk=V3(p.x+7,p.y,z-91); merchant=V3(p.x-9,p.y,z-87);
     group=new THREE.Group();zoneRoot(zone).add(group);
     // Native fallback stays in the scene if the optional model fails. The
     // asset has no gameplay collision; it sits behind the marked read point.

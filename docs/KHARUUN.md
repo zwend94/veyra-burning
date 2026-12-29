@@ -63,7 +63,7 @@ In the playable local URL, use ordinary controls with a copied save after Act 2.
 
 The distinct orbital station and optional water-witness record connect Ashwater's closed account to an ordinary commercial ledger without modifying Act I–III progression. Two independent dispatches, public commerce, a sparse ore field and the merged #73 shared sky use the shared architecture. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-copper-ledger-station). Future Acts IV–V lore remains unchanged.
 
-Sundial Works extends the independent orbital economy with an ordered two-site civilian witness contract and a separate optional transit copy after Act III. It never changes the Reach's custody choice or evidence. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works).
+Sundial Works extends the independent orbital economy with an ordered two-site civilian witness contract and a separate optional transit copy after Act III. It never changes the Reach's custody choice or evidence. Nessa’s existing witness dispatch, terminal and receipt-return models now occupy the arrival hangar (local x −15, z +18); the rear supply and record-filing clerk retain their original positions. The native Kestrel-exit walking fixture reaches the dispatch contact in 12.75 m (2.55 s at simulated 5 m/s), rather than the former 85.25 m; unchanged mission progression, persistence and reward rules. See [Fleet and orbital foundations](FLEET_ORBIT.md#kharuun-orbital-expansion-sundial-works).
 
 ### Five-world campaign links (proposed, no implementation)
 
