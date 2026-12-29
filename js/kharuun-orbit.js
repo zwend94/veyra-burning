@@ -22,6 +22,32 @@ import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
 
 export const KHARUUN_ORBIT = 'kharuun-orbit';
+export const WAYSTATION_CONTACT = 'kharuun-waystation-contact';
+const WAYSTATION_NAME = 'Kharuun waystation';
+const WAYSTATION_NOTICE = 'No public docking or hangar service here. Working public counters are at Dry Measure, Copper Ledger and Sundial Works.';
+// Identify the already-authored station from its exact hub placement. The
+// chart marks a clear observation point above the docking arms, not a pad.
+export function createWaystationContact(getPlaced) {
+  const hub=KHARUUN_ORBIT_PLACES.find(row=>row.id==='station-hub');
+  const center=V3(hub.at[0],hub.y,hub.at[1]), point=center.clone().add(V3(0,140,170));
+  let handle=null;
+  const recorded=()=>operationStage(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT)===4;
+  const inFlight=()=>!G.prologueActive&&G.zone===KHARUUN_ORBIT&&G.mode==='fly'&&G.player?.alive&&G.veh?.zone===KHARUUN_ORBIT&&G.veh.D?.space&&!G.crossing&&!G.skip;
+  const visible=()=>!!getPlaced()?.group?.children.some(m=>m.visible&&m.userData.placementId==='station-hub'&&m.position.equals(center));
+  const canRead=()=>inFlight()&&visible();
+  function read(current){
+    if(handle!==current||!canRead())return;
+    if(G.veh.pos.distanceToSquared(point)>=90**2||G.veh.vel.length()>48)return ui.toast('Slow to 48 m/s or less within 90 m of the marked observation point.','info');
+    if(recorded())return G.api.radio(WAYSTATION_NAME,WAYSTATION_NOTICE);
+    if(!advanceOperation(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT,'collect'))return;
+    const {gained}=addXp(40,WAYSTATION_NAME);note(`${WAYSTATION_NAME}: observed the station exterior. ${WAYSTATION_NOTICE}`);
+    G.api.save();ui.banner('Waystation observed',gained?`+${gained} XP · Public services elsewhere`:'Public services elsewhere');
+  }
+  function update(){if(handle){handle.zone=canRead()?KHARUUN_ORBIT:'';handle.label=recorded()?'Review waystation observation':'Observe the waystation';}}
+  return {load(){if(handle)return;const current=G.api.interact({zone:'',pos:point.clone(),r:90,label:'Observe the waystation',f:()=>read(current)});handle=current;update();},update,
+    unload(){handle?.remove();handle=null;},chart(){return{id:WAYSTATION_CONTACT,name:WAYSTATION_NAME,x:point.x,y:point.y,z:point.z,p:point.clone(),layer:'orbit',kind:'place',noTaxi:true,
+      what:recorded()?'Observation recorded':'Observation point',blurb:`${recorded()?'Observation recorded in your journal.':'Approach the marked stand-off point in normal spaceflight; hold within 90 m at 48 m/s or less to observe.'} ${WAYSTATION_NOTICE}`};}};
+}
 const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];
 const P = V3(...at(-1550, 420, 5600)), CENTER = V3(...at(0, 0, 0));
 export const COPPER_STATION = 'copper-ledger';
@@ -127,6 +153,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
   const acquire = acquireRegional(KHARUUN_VARIANTS);
   const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES, {acquire});
+  const waystationContact=createWaystationContact(()=>dressing.placed);
   const copperInterior = orbitDressing(KHARUUN_ORBIT, COPPER_INTERIOR_PLACES, {acquire});
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
@@ -174,7 +201,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     ring.position.copy(CENTER); ring.rotation.set(-Math.PI / 2, .35, .17); root.add(ring);
     field = industrialField(); root.add(field.group);
     removeField = addProvider(KHARUUN_ORBIT, (x,z,r,out) => { for (const box of field.boxes) if(box.x0<x+r && box.x1>x-r && box.z0<z+r && box.z1>z-r) out.push(box); });
-    ops.load(); copperOps.load(); witnesses.load(); dressing.load(); copperInterior.load();
+    ops.load(); copperOps.load(); witnesses.load(); dressing.load(); waystationContact.load(); copperInterior.load();
     const dock = () => !G.prologueActive && G.zone === KHARUUN_ORBIT && G.mode === 'foot' && G.api.dockedAt() === COPPER_STATION;
     extraHandles = [
       G.api.interact({zone:KHARUUN_ORBIT, footOnly:true,pos:COUNTER,r:3.3,label:'Browse Copper Ledger Stores',f:()=>{if(dock() && G.player?.alive && G.player.pos.distanceTo(COUNTER)<3.6)G.api.shop('copper_ledger_stores');}}),
@@ -190,7 +217,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     boarding.load();
   }
   function unload() {
-    boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload(); dressing.unload(); copperInterior.unload();
+    boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload(); waystationContact.unload(); dressing.unload(); copperInterior.unload();
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
@@ -198,7 +225,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {
-    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart()].filter(Boolean),
+    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart(), waystationContact.chart()].filter(Boolean),
       geo: { lanes: [
         [at(-1550,420,6300),at(-900,100,5750),at(0,0,4200)],
         [at(-5300,1000,4900),at(-4900,900,6500),at(-1550,420,6300)],
@@ -223,7 +250,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     init, load, unload, update(_dt, cam) {
       if (cam) for (const c of Object.values(assets)) c.group.visible = cam.distanceToSquared(c.pos) < 4200 ** 2;
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;
-      ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam); copperInterior.update(_dt, cam);
+      ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam); waystationContact.update(); copperInterior.update(_dt, cam);
     }, refresh() { ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
     chart, ambient, capitals: () => assets, operations: { marker: () => {
       const board=boarding.marker();if(board)return board;
