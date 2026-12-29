@@ -80,6 +80,42 @@ for(const row of shops){
     G.zone=row.zone;
   }
 }
+// Verify both genuine lateral counters in the actual Chandra market after
+// the complete unchanged 101-counter baseline. The center/Rill registry
+// remains untouched; the shared native player chooser handles each side.
+const prior=JSON.stringify(nativeDefinitions.map(m=>M.merchant(m.id))),central=JSON.stringify(M.merchant('chandra-ceramics'));
+const chandra=surfaceFor('chandra'),{buildChandraScene}=await import('../js/chandra-scene.js'),chScene=buildChandraScene(),rootCh=W.zoneRoot('chandra');
+rootCh.add(chScene.group);const rootBefore=rootCh.children.length;
+const chFloor=W.setFloor('chandra',chandra.terrain),chBoxes=W.addProvider('chandra',(x,z,r,out)=>{for(const b of chScene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);});
+G.places.push(...chandra.regions());H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
+const chosen=H.hallShopCoverage().filter(q=>H.CHANDRA_SHOPS.some(d=>d.id===q.id));
+check('exactly two Chandra lateral counters, all prior 101 untouched',chosen.length===2&&H.hallShopCoverage().length===103&&G.handles.length===103&&JSON.stringify(nativeDefinitions.map(m=>M.merchant(m.id)))===prior);
+check('two distinct local inventory assortments and keeper identities, no third central merchant',new Set(chosen.map(q=>M.merchant(q.id).stock.map(e=>e[0]).sort().join('|'))).size===2&&new Set(chosen.map(q=>M.merchant(q.id).keeper)).size===2&&JSON.stringify(M.merchant('chandra-ceramics'))===central);
+const P=await import('../js/player.js'),S=await import('../js/saves.js'),RPGUI=await import('../js/rpgui.js'),U=await import('../js/universe.js');
+G.player=P.P;G.mode='foot';G.zone='chandra';G.last='chandra-votive';G.lastZone='chandra';
+const slot=new Map(),disk=S.createSaves({ls:{getItem:k=>slot.get(k)||null,setItem:(k,v)=>slot.set(k,v)},ships:{kestrel:1}});
+const walkTo=(body,x,z)=>{for(let i=0;i<1200;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.15)return true;body.v.set(dx/d*3,body.ground?-.6:body.v.y-.9,dz/d*3);W.moveBody(body,.05);P.P.pos.copy(body.p).add(V3(0,1.1,0));}return false;};
+for(const row of chosen){
+  G.zone='chandra';G.mode='foot';const m=M.merchant(row.id),def=H.CHANDRA_SHOPS.find(q=>q.id===row.id),side=Math.sign(row.front.x-52);
+  const body=P.P.body;body.p.set(52,chandra.terrain(52,56),56);body.v.set(0,0,0);body.ground=true;P.P.pos.copy(body.p).add(V3(0,1.1,0));P.P.camYaw=0;
+  const beforeOpen=open.length;dialogue=null;row.handle.f();check(row.id+' no remote transaction from public entrance',!dialogue&&open.length===beforeOpen);
+  const path=[[52,41],[52+side*8,41],[52+side*8,27.2],[row.front.x,row.front.z]];
+  check(row.id+' ordinary native walk from actual public entrance around original central desk',path.every(([x,z])=>walkTo(body,x,z))&&Math.abs(body.p.y-row.front.y)<.15);
+  check(row.id+' actual collider-free keeper/front and local floor',[row.front,row.keeper,row.door].every(p=>!W.solid(p.x,p.y+.9,p.z,.36,.85).length&&Math.abs(W.groundAt(p.x,p.y+.2,p.z)-p.y)<.15));
+  H.updateHallShops(P.P.pos,.016);
+  check(row.id+' native keeper present under existing six-rig cap',H.hallShopCoverage().find(q=>q.id===row.id).loaded&&H.hallShopCoverage().filter(q=>q.loaded).length<=6);
+  const use=P.interaction();check(row.id+' actual player action selects named local keeper',use?.t==='Talk to '+m.keeper);use?.f();check(row.id+' actual contextual shop dialogue and linked exact merchant',dialogue?.name===def.keeper&&dialogue?.text===def.greeting);
+  dialogue?.opts?.[0]?.f();check(row.id+' exact merchant opens',open.at(-1)===row.id);
+  const sku=def.stock[0][0],balance=G.credits,buy=C.buy(row.id,sku,1),offer=C.offers(row.id).find(q=>q.id===sku&&q.ok),sale=offer&&C.sell(row.id,offer.ref,1);
+  check(row.id+' actual existing buy/sale and exact credit receipt',buy.ok&&sale?.ok&&G.credits===balance-buy.total+sale.total);
+  check(row.id+' real format-2 save records separate shop and unchanged recovery place',disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
+  const saved=disk.read(1);C.clean(saved.flags);check(row.id+' saved receipt survives normal cleanup and scoped capital recovery',JSON.stringify(saved.flags.merch[row.id])===JSON.stringify(G.flags.merch[row.id])&&saved.credits===G.credits&&U.savedPlace(G.places,saved.last,saved.lastZone)?.id==='chandra-votive');
+  check(row.id+' ordinary same native corridor returns to public entrance',[...path.slice(0,-1).reverse(),[52,56]].every(([x,z])=>walkTo(body,x,z)));
+  const n=open.length;dialogue?.opts?.[0]?.f();check(row.id+' stale choice cannot buy from public entry',open.length===n);
+  G.zone='space';H.updateHallShops(P.P.pos,.016);check(row.id+' planetary departure unloads both native keepers and leaves original scene intact',!H.hallShopCoverage().some(q=>q.zone==='chandra'&&q.loaded)&&rootCh.children.length===rootBefore);
+}
+check('exact prior central merchant and market registration intact; both separate new receipts',JSON.stringify(M.merchant('chandra-ceramics'))===central&&!G.flags.merch['chandra-ceramics']&&chosen.every(q=>G.flags.merch[q.id]));
+chBoxes();chFloor();chScene.dispose();
 removeBoxes();removeFloor();scene.dispose();
 const counts={};for(const m of M.merchants())counts[m.world]=(counts[m.world]||0)+1;console.log('REGISTERED MERCHANTS BY WORLD '+JSON.stringify(counts));console.log('Note: definition counts do not prove accessible physical storefronts.');
 if(process.argv.includes('--coverage-json'))console.log('PUBLIC_COUNTER_COVERAGE '+JSON.stringify(definitions.map(d=>({id:d.id,name:d.name,keeper:d.keeper,place:d.place,spec:d.spec,anchor:d.anchor}))));
