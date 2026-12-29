@@ -1,0 +1,86 @@
+name: Review only — Chart Assembly interior
+on:
+  push:
+    branches: [review/chart-assembly-matched-evidence]
+permissions:
+  contents: read
+jobs:
+  matched-chart:
+    name: Exact-pair Chart Assembly software evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Prepare exact two source trees
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+          BEFORE: 85936813f5772dafa0945ca903b01db6069de044
+          AFTER: 66b2f4cbf7fa0782635c5d422a423357f27a0f36
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          mkdir -p review-evidence
+          for spec in "before:$BEFORE" "after:$AFTER"; do
+            kind=${spec%%:*}
+            pin=${spec#*:}
+            git cat-file -e "$pin^{commit}"
+            tree="$RUNNER_TEMP/chart-$kind"
+            git worktree add --detach "$tree" "$pin"
+            test "$(git -C "$tree" rev-parse HEAD)" = "$pin"
+            cp tests/chart-assembly-review.cjs "$tree/tests/chart-assembly-review.cjs"
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$tree/node_modules"
+            printf '%s %s\n' "$kind" "$pin" >> review-evidence/sources.txt
+          done
+      - name: Capture matched desktop and touch and exercise candidate service
+        run: |
+          set +e
+          rc=0
+          for device in desktop phone; do
+            for version in before after; do
+              tree="$RUNNER_TEMP/chart-$version"
+              export CHART_REVIEW_SOURCE="$(git -C "$tree" rev-parse HEAD)"
+              (cd "$tree" && node tests/chart-assembly-review.cjs "$version" "$device") 2>&1 | tee "review-evidence/$version-$device.log"
+              result=${PIPESTATUS[0]}
+              cp "$tree"/tests/shots/chart-review-* review-evidence/ 2>/dev/null || true
+              if [ "$result" -ne 0 ]; then rc=1; fi
+            done
+          done
+          node - <<'JS' || rc=1
+          const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          for(const device of ['desktop','phone']){
+            const pair=['before','after'].map(kind=>JSON.parse(fs.readFileSync(`review-evidence/chart-review-${kind}-${device}.json`)));
+            const {counterPresent:old,...oldPose}=pair[0].pose,{counterPresent:made,...newPose}=pair[1].pose;
+            for(const k of ['draws','triangles']){delete oldPose[k];delete newPose[k];}
+            assert.deepEqual(oldPose,newPose,'matched player/ship/dock and fixed camera');
+            assert.ok(!old&&made&&pair[1].service,'actual counter and service evidence');
+            assert.notEqual(...['before','after'].map(kind=>crypto.createHash('sha256').update(fs.readFileSync(`review-evidence/chart-review-${kind}-${device}.png`)).digest('hex')));
+            console.log(device,'matched pose:',JSON.stringify(oldPose),'draws',pair.map(p=>p.pose.draws),'triangles',pair.map(p=>p.pose.triangles));
+          }
+          JS
+          exit "$rc"
+      - name: Preserve evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chart-assembly-matched-review
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review only. Exact source pair with registered dock/position fixture, software WebGL only. No real docking or physical hardware claims. Do not merge this branch.' >> "$GITHUB_STEP_SUMMARY"
