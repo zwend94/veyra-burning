@@ -40,7 +40,7 @@ const ctx = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'measure
 const ce = doc.createElement; doc.createElement = t => { const e = ce(t); if (t === 'canvas') e.getContext = ctx; return e; };
 globalThis.matchMedia=()=>({matches:false,addEventListener:noop});
 globalThis.document=doc;globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;globalThis.requestAnimationFrame=noop;globalThis.cancelAnimationFrame=noop;globalThis.localStorage={getItem:()=>null,setItem:noop};
-const {G,V3}=await import('../js/core.js'), W=await import('../js/world.js'), {DISTRICTS,buildDistrict}=await import('../js/districts.js');
+const {G,V3,THREE}=await import('../js/core.js'), W=await import('../js/world.js'), {DISTRICTS,buildDistrict}=await import('../js/districts.js');
 const R=await import('../js/rpg.js'), C=await import('../js/commerce.js'), M=await import('../js/merchants.js'), H=await import('../js/shop-accessibility.js');
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
@@ -57,6 +57,52 @@ const removeFloor=W.setFloor('elyndra',e.terrain),removeBoxes=W.addProvider('ely
 const open=[];let dialogue;H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
 const shops=H.hallShopCoverage(),definitions=[...H.HALL_SHOPS,...H.PIER_SHOPS,...H.marketShopDefinitions(G.places)];check('all 101 native commerce merchants and handles registered exactly once', shops.length===101&&G.handles.length===101&&definitions.length===101);
 const nativeDefinitions=M.merchants().filter(m=>definitions.some(d=>d.id===m.id));check('all new physical stores have distinct offered assortments and named keepers',new Set(nativeDefinitions.map(m=>m.stock.map(e=>e[0]).sort().join('|'))).size===101&&new Set(nativeDefinitions.map(m=>m.keeper)).size===101);
+// Exercise the actual render-time hook on native city store rigs, preserving
+// the same color geometry/materials and every posed original shadow triangle.
+const {prepareHaldenShadows}=await import('../js/crowd.js');
+const shadowProxies=rig=>rig.children.filter(o=>o.name==='namedRigShadow');
+const posed=(rig,sources)=>{
+  rig.updateWorldMatrix(true,true);
+  const inv=new THREE.Matrix4().copy(rig.matrixWorld).invert(),out=[];
+  for(const m of sources){
+    let show=true;for(let a=m;a!==rig;a=a.parent)if(!a.visible){show=false;break;}
+    if(!show)continue;
+    const transform=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld),v=V3(),a=m.geometry.attributes.position;
+    for(let i=0;i<a.count;i++)out.push(...v.fromBufferAttribute(a,i).applyMatrix4(transform).toArray());
+  }
+  return Float32Array.from(out);
+};
+for(const id of ['s_market_glass_14_0','s_pier_hearth']){
+  const row=shops.find(q=>q.id===id);
+  G.zone='city';G.mode='foot';G.player.pos.copy(row.front);G.time=0;
+  H.updateHallShops(G.player.pos,.016);
+  const rig=W.roots.city.children.find(o=>o.position.equals(row.keeper)&&o.userData.j);
+  const sources=[],colors=[];rig?.traverse(m=>{if(m.isMesh){colors.push([m,m.geometry,m.material]);if(m.castShadow)sources.push(m);}});
+  check(id+' real native keeper and rigid cast sources',!!rig&&sources.length===14&&colors.length===15);
+  if(!rig)continue;
+  let proxy=null;
+  for(let i=0;i<4;i++){
+    G.time+=.125;H.updateHallShops(G.player.pos,.125);
+    const expected=posed(rig,sources);prepareHaldenShadows();
+    const found=shadowProxies(rig);
+    check(id+' one shadow-only proxy, original submissions suppressed and color same '+i,found.length===1&&found[0].castShadow&&!found[0].material.colorWrite&&!found[0].material.depthWrite&&(!proxy||found[0]===proxy)&&sources.every(m=>!m.castShadow)&&colors.every(([m,g,mat])=>m.geometry===g&&m.material===mat));
+    proxy=found[0];if(!proxy)continue;
+    const geo=proxy.geometry,ind=geo.index.array,pos=geo.attributes.position.array;
+    const expanded=new Float32Array(geo.drawRange.count*3);
+    for(let k=0;k<geo.drawRange.count;k++)expanded.set(pos.subarray(ind[k]*3,ind[k]*3+3),k*3);
+    check(id+' posed shadow has every original triangle in exact order '+i,expanded.length===expected.length&&expanded.every((x,k)=>Object.is(x,expected[k])));
+  }
+  let disposed=0;proxy?.geometry.addEventListener('dispose',()=>disposed++);
+  G.mode='fly';H.updateHallShops(G.player.pos,.016);prepareHaldenShadows();
+  check(id+' departure restores original casts, removes rig and retires private proxy once',disposed===1&&!rig.parent&&!proxy?.parent&&sources.every(m=>m.castShadow));
+  G.mode='foot';H.updateHallShops(G.player.pos,.016);prepareHaldenShadows();
+  const returned=W.roots.city.children.find(o=>o.position.equals(row.keeper)&&o.userData.j);
+  const returnedColor=[];returned?.traverse(m=>{if(m.isMesh&&m.name!=='namedRigShadow')returnedColor.push(m);});
+  const privateCoat=rig.userData.cloth?rig.userData.j.hips.children[0]?.geometry:null;
+  check(id+' return leases new rig/proxy with identical shared color resources',!!returned&&returned!==rig&&shadowProxies(returned).length===1&&returnedColor.length===colors.length&&colors.every(([,g,mat],k)=>returnedColor[k].material===mat&&(g===privateCoat||returnedColor[k].geometry===g)));
+  G.mode='fly';H.updateHallShops(G.player.pos,.016);G.mode='foot';
+  check(id+' original retired proxy never disposed twice',disposed===1);
+}
 for(const row of shops){
   G.zone=row.zone;
   const m=M.merchant(row.id),def=definitions.find(d=>d.id===row.id);
