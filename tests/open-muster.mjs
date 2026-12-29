@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:n(s,c)}`));
-const { G, V3 } = await import('../js/core.js'), R = await import('../js/rpg.js'), Rel = await import('../js/relations.js'), { priceHooks } = await import('../js/commerce.js');
+const { G, V3, THREE } = await import('../js/core.js'), R = await import('../js/rpg.js'), Rel = await import('../js/relations.js'), { priceHooks } = await import('../js/commerce.js');
 const M = await import('../js/open-muster.js'), O = await import('../js/open-road.js');
 
 let menu, radio = [], handles = [], lastSaved=null;
@@ -23,7 +23,7 @@ let docked = null, at = V3();
 const fresh = (road, o = {}, flags = {}) => {
   G.flags = { road, ...flags }; G.rpg = null; G.rel = null; G.joined = true; G.story = 2; G.credits = 2000; G.mods = []; G.zone = 'city'; G.mode = 'foot'; G.quality = 1; G.safe = false; G.prologueActive = false;
   G.ents = []; G.places = []; handles = []; radio = []; menu = null; H.kind = null; docked = null; lastSaved=null; G.player = { alive: true, pos: V3(), body: { p: V3(), v: V3() } };
-  G.api = { place: id => (id === 'cinder' ? { spots: { bar: V3(400, 140, -1400) } } : id === 'writ' ? place : null), radio: (w, t) => { assert.ok(t, w); radio.push(w); }, save() {lastSaved={taken:M.read().taken,align:R.rpgState().align,credits:G.credits};}, onFoot: () => G.mode === 'foot', vehicle: () => (G.mode === 'fly' ? 'kestrel' : null), playerPos: () => at, dockedAt: () => docked, npcPos: () => null };
+  G.api = { place: id => (id === 'cinder' ? { spots: { bar: V3(400, 140, -1400) } } : id === 'writ' ? place : null), radio: (w, t) => { assert.ok(t, w); radio.push(w); }, save() {lastSaved={broken:M.read().broken,taken:M.read().taken,align:R.rpgState().align,credits:G.credits};}, onFoot: () => G.mode === 'foot', vehicle: () => (G.mode === 'fly' ? 'kestrel' : null), playerPos: () => at, dockedAt: () => docked, npcPos: () => null };
   Object.assign(G, o);
 };
 const pick = re => { const o = menu.find(q => re.test(q.t)); assert.ok(o, `option ${re} in ${menu.map(q => q.t)}`); assert.ok(!o.off, `${o.t} is available`); menu = null; o.f(); };
@@ -123,3 +123,38 @@ for (const c of cases) {
   const kept = JSON.stringify(G.flags); G.flags = JSON.parse(kept); assert.equal(M.read().end, c.end); assert.equal(JSON.stringify(G.flags), kept);
 }
 console.log('ok open muster: histories, checks both ways, three endings, yield without a death, damaged state, drop and resume, save round trip');
+
+// Main updates the entity registry before the quest tick. A completed logical
+// objective can be absent from the active scene by that next tick; it is NOT
+// the same thing as an interrupted live objective. Exercise the actual job
+// step under controlled logical record states, not simulated ordinary combat.
+const root=new THREE.Group();
+M.configureWritRuntime({W:{zoneRoot:()=>root}});
+const bridgeStep=()=>{
+  fresh({end:'well',muster:{heard:1,looked:1,ready:1,called:1,plan:'told',ans:{varro:'yes',hale:'yes',hadda:'yes'}}},{zone:'space',mode:'fly'});
+  at=V3(...M.POS.lane);const s=H.makeJob('road_bridge').steps()[0];s.start();assert.equal(s.tick(.1),false);
+  assert.equal(s.d.on,true);assert.equal(s.d.screen.length,6);assert.equal(s.d.subs.length,1);return s;
+};
+const active=bridgeStep(),records=active.d.screen;
+for(const obj of records)obj.alive=false;
+assert.equal(active.tick(.1),false,'cannot complete while the remaining objective is still live');
+const completed=active.d.subs[0];completed.alive=false;G.ents.splice(G.ents.indexOf(completed),1);
+assert.equal(active.tick(.1),true,'completed scene record can be legitimately removed BEFORE the quest tick');
+assert.equal(M.read().broken,true);assert.equal(lastSaved?.broken,true,'earned completion is recorded in the same save');
+assert.equal(active.d.screen,records,'no replacement objective roster after earned completion');
+active.end();assert.equal(root.children.length,0,'mounted test fixture is released');
+const {upgrade,stow}=await import('../js/saves.js');
+const saved=upgrade(JSON.parse(JSON.stringify(stow({v:2,story:G.story,credits:G.credits,flags:G.flags,job:{kind:'road_bridge',seed:42,i:0}}))),{});
+G.flags=saved.flags;assert.equal(saved.job.kind,'road_bridge');assert.equal(M.read().broken,true);assert.equal(M.wanted().key,'broken');
+const resumed=H.makeJob('road_bridge').steps()[0];resumed.start();assert.equal(resumed.tick(.1),true,'saved earlier step advances without replaying earned completion');
+assert.equal(G.ents.length,0);resumed.end();
+const interrupted=bridgeStep(),stillLive=interrupted.d.subs[0];G.ents.splice(G.ents.indexOf(stillLive),1);
+assert.equal(interrupted.tick(.1),false);assert.equal(interrupted.d.on,false,'missing LIVE record must still interrupt/restart');
+assert.equal(M.read().broken,false);assert.equal(lastSaved,null);interrupted.end();
+const despawned=bridgeStep(),discarded=despawned.d.subs[0];discarded.removed=true;discarded.alive=false;G.ents.splice(G.ents.indexOf(discarded),1);
+assert.equal(despawned.tick(.1),false);assert.equal(despawned.d.on,false,'explicit removal is not earned completion even when no longer alive');assert.equal(M.read().broken,false);despawned.end();
+const lostRecord=bridgeStep();lostRecord.d.screen[0].removed=true;lostRecord.d.screen[0].alive=false;
+assert.equal(lostRecord.tick(.1),false);assert.equal(lostRecord.d.on,false,'interrupted roster retains its original reset behavior');assert.equal(M.read().broken,false);lostRecord.end();
+const left=bridgeStep();G.zone='city';assert.equal(left.tick(.1),false,'zone exit does not award unearned completion');assert.equal(left.d.on,false);assert.equal(M.read().broken,false);left.end();
+assert.equal(root.children.length,0);
+console.log('PASS Writ logical objective completion after scene cleanup, immediate Format-2 checkpoint and real resume guard; live interruption and zone exit still reset');

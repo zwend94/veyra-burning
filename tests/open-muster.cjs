@@ -47,12 +47,19 @@ require('./lib.cjs').run(async p => {
     W.run(1); o.broken = !!W.m().broken; o.obj = W.obj(); G.api.save(); return o;
   });
   p.ok(broke.drive && broke.broken && /bay/.test(broke.obj), `the drive goes and she is open to board ${JSON.stringify(broke)}`);
+  if(!broke.drive||!broke.broken||!/bay/.test(broke.obj))throw new Error('Writ completion was not earned; stop before dependent recovery fixtures');
   await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); await boot();await p.evaluate(low=>{if(low)VB.G.quality=0},low);
   const in_ = await p.evaluate(async () => {
-    const { G } = VB, o = {}; W.run(.5); o.obj = W.obj(); G.flags.crew = { who: 'deke' }; VB.setZone('space'); W.run(1.5); await W.wait(1500); W.run(1); o.writ = !!G.places.find(q => q.id === 'writ');
+    const { G } = VB, o = {}; W.run(.5); o.obj = W.obj(); o.broken = !!W.m().broken; G.flags.crew = { who: 'deke' };
+    // This lifecycle case uses declared position fixtures. Put the on-foot
+    // player at a real public orbital berth, not city coordinates in space
+    // (which triggers ordinary orbital fall/recovery during these frames).
+    VB.spawnAt('cinder','space'); W.run(1.5); await W.wait(1500); W.run(1); o.publicBerth=G.zone==='space'&&G.mode==='foot'&&G.api.dockedAt()==='cinder'; o.writ = !!G.places.find(q => q.id === 'writ');
+    if(!o.publicBerth||!o.writ)return o;
     VB.spawnAt('writ', 'space'); await W.wait(600); W.run(2); o.docked = G.api.dockedAt(); o.troops = G.ents.filter(e => e.alive && e.kind === 'troop').map(e => e.name); o.obj2 = W.obj(); return o;
   });
-  p.ok(/bay/.test(in_.obj) && in_.writ && in_.docked === 'writ' && in_.troops.includes('Captain Orrin') && in_.troops.length <= 8, `a reload keeps the job, and the deck is manned ${JSON.stringify(in_)}`);
+  p.ok(/bay/.test(in_.obj) && in_.broken && in_.publicBerth && in_.writ && in_.docked === 'writ' && in_.troops?.includes('Captain Orrin') && in_.troops.length <= 8, `a reload keeps the job, and the deck is manned ${JSON.stringify(in_)}`);
+  if(!/bay/.test(in_.obj)||!in_.broken||!in_.publicBerth||!in_.writ||in_.docked!=='writ'||!in_.troops?.includes('Captain Orrin'))throw new Error('Writ recovery did not establish the next checkpoint; stop before dependent dialogue fixtures');
   await p.shot('muster-bay');
   const fight = await p.evaluate(async () => {
     const { G, P } = VB, o = {}; o.lock = W.near(/water lock/, 1.5); W.run(.3); o.through = W.use(/water lock/); W.run(.6); await W.wait(200);
