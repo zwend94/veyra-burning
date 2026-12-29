@@ -10,6 +10,7 @@ import { rpgState } from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
+import { prepareHallShopShadows } from './shop-accessibility.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
 
 const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
@@ -186,6 +187,7 @@ export function updateCrowd(p, dt) {
 // Current pose is needed once per actually rendered scene, not per catch-up
 // simulation tick. Keep the exact existing idle/dialogue animation state.
 export function prepareHaldenShadows() {
+  prepareHallShopShadows();
   if(G.zone!=='city')return;
   for(const id in G.npcs) {
     const q=G.npcs[id];
