@@ -131,7 +131,13 @@ export function driveGround(v, dt, { steer = 0, throttle = 0, boost = false } = 
   const fwdSpeed = v.vel.dot(dir);
   const targetSpeed = throttleIn * (boosting && throttleIn > 0 ? D.boost : D.max);
   const speedFactor = clamp(Math.abs(fwdSpeed) / 5, .2, 1);
-  v.thr = damp(v.thr, targetSpeed, 3.2, dt);
+  // Legacy rovers are tuned around accel 6.5. Only pickup uses the model's
+  // published rating; release, braking and direction reversal keep their
+  // established response. Old registrations lacking a rating are unchanged.
+  const accelerating = Math.abs(targetSpeed) > Math.abs(v.thr) &&
+    (v.thr === 0 || Math.sign(targetSpeed) === Math.sign(v.thr));
+  const pickup = Number.isFinite(D.accel) && D.accel > 0 ? D.accel / 6.5 : 1;
+  v.thr = damp(v.thr, targetSpeed, 3.2 * (accelerating ? pickup : 1), dt);
   v.wy = damp(v.wy || 0, -steerIn * D.turn * speedFactor * (fwdSpeed < -.3 ? -1 : 1), 7, dt);
   v.q.multiply(turn.setFromAxisAngle(UP, v.wy * dt)); v.q.normalize();
   dir.copy(F).applyQuaternion(v.q); v.vel.copy(dir).multiplyScalar(v.thr);
