@@ -3,7 +3,10 @@
 import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {createHash} from 'node:crypto';
-register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const baseline=process.argv.includes('--baseline');
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){if(${baseline}&&s==='./figure-buffer-pool.js')return {url:'data:text/javascript,'+encodeURIComponent('export const createFigureBufferPool=()=>({intern:g=>g,entries:()=>0})'),shortCircuit:true};return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
 const noop=()=>{},ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
@@ -37,20 +40,32 @@ function stats(objects){
 const native=Object.values(G.npcs),named=stats(native.map(n=>n.group)),city=stats([roots.city]);
 console.log('Native boot named actor corpus',JSON.stringify({names:Object.keys(G.npcs),named,city}));
 
-// Exact f99daca authored fixture evidence: same complete triangle attribute
-// bytes/order and same geometry and triangle count after sharing.
+// The original f99daca fixture pinned uncompressed city hash 496528669b35c3ef52e1bb40f7239cb12d73d864e583a1b75592fb7eed402078.
+// Merged #285 deliberately packs static color/normal attributes. Preserve the
+// original named actor hash/counts, independently build the same current city
+// with only figure interning disabled in a separate process, and require the
+// exact same packed vertex bytes/order and geometry/triangle counts. This is
+// not a replacement acceptance threshold; it isolates the two optimizations.
 assert.equal(native.length,48);
 assert.equal(named.uniqueGeo,726);assert.equal(named.triangles,151299);
 assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa565ad67f08');
 assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417);
-assert.equal(city.sha,'496528669b35c3ef52e1bb40f7239cb12d73d864e583a1b75592fb7eed402078');
-const baseline=process.argv.includes('--baseline');
+assert.equal(city.sha,'1419d1ad1970b56d5156a8100c64a48b8f50e1ef9329ba6c70f6004d70409909');
 if(baseline){
- assert.equal(named.bytes,16340292);assert.equal(city.bytes,73466502);
+ assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004);
 }else{
  assert.equal(named.bytes,7360272,'48 real named actors retain 8,980,020 fewer exact backing bytes');
  assert.equal(named.duplicateBytes,0,'all exact duplicate source actor backing arrays shared');
- assert.equal(city.bytes,64486482,'same exact entire native city root buffer contents, 8,980,020 fewer retained bytes');
+ assert.equal(city.bytes,55242984,'same packed native city root buffer contents, 8,980,020 fewer retained bytes');
+ const control=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--baseline'],{encoding:'utf8'});
+ assert.equal(control.status,0,control.stdout+'\n'+control.stderr);
+ const line=control.stdout.split('\n').find(v=>v.startsWith('Native boot named actor corpus '));
+ assert.ok(line,'independent uninterned packed city evidence');
+ const original=JSON.parse(line.slice('Native boot named actor corpus '.length));
+ for(const [before,after] of [[original.named,named],[original.city,city]]){
+   assert.equal(before.sha,after.sha);assert.equal(before.triangles,after.triangles);assert.equal(before.uniqueGeo,after.uniqueGeo);
+   assert.equal(before.bytes-after.bytes,8980020);
+ }
 }
 
 // Different outfits retain independent geometry/attribute/material ownership;
