@@ -239,7 +239,7 @@ asset('props/kharuun-condenser','Kharuun water condenser',p=>{
   p.box(-.45,.45,0,.42,1.05,1.7,0x6d5544,{bevel:.05,open:['-y']});flatQuad(p,-.37,.37,1.12,1.62,.43,0x3f8a92);
 });
 
-asset('props/kharuun-stall','Kharuun market stall',p=>{
+function kharuunStall(p,tier=0){
   for(const x of [-1.35,1.35])for(const z of [-.75,.75])p.box(x-.05,x+.05,0,z>0?2.15:2.5,z-.05,z+.05,IRON,{open:['-y']});
   for(let i=0;i<6;i++){const x0=-1.5+i*.5,x1=x0+.5,col=i%2?PALE:CLOTH;
     p.quad([x0,2.12,1.02],[x1,2.12,1.02],[x1,2.52,-.82],[x0,2.52,-.82],col,{both:true});
@@ -251,7 +251,41 @@ asset('props/kharuun-stall','Kharuun market stall',p=>{
     for(const [u,v,h] of [[-.08,.08,.11],[.07,.18,.14],[-.02,.3,.09]])p.prism('y',p.ngon(x+u,v,.075,5),1.04,1.04+h,[EMBER,SAND,CLOTH,PALE,RUST][i],{caps:[false,true]});}
   for(const x of [-.9,.95])p.prism('y',p.ngon(x,-.6,.22,8),0,.55,RUST,{caps:[false,true]});
   p.box(-.06,.06,1.62,1.82,.8,.92,IRON);glowQuad(p,-.045,.045,1.645,1.795,.925,C.warm);
-});
+  if(tier){
+    // Canvas seams, underside braces and framed trading counter. Relief is
+    // contained within the original shade/stock footprint and solid volume.
+    for(const x of [-1,-.5,0,.5,1]){
+      p.quad([x-.018,2.10,1.015],[x+.018,2.10,1.015],[x+.018,2.50,-.80],[x-.018,2.50,-.80],IRON,{both:true});
+      p.box(x-.022,x+.022,1.945,2.105,.995,1.017,PALE);
+    }
+    for(const x of [-1.34,1.34]){
+      p.box(x-.035,x+.035,2.04,2.09,-.75,.93,IRON);
+      p.box(x-.073,x+.073,1.89,1.97,.68,.82,RUST);
+      p.box(x-.073,x+.073,2.30,2.38,-.81,-.68,RUST);
+    }
+    for(const x of [-.92,-.31,.31,.92]){
+      p.box(x-.235,x+.235,.17,.23,.59,.64,RUST);
+      p.box(x-.235,x+.235,.54,.60,.59,.64,RUST);
+    }
+  }
+  if(tier===2){
+    // Original stock bins gain inset shelf lips and shaped woven rims; no
+    // new commodities or merchant state. Small original jar collars retain
+    // the existing service-counter access and silhouette.
+    for(let i=0;i<5;i++){
+      const x=-1+i*.5;
+      p.box(x-.20,x+.20,1.04,1.075,.39,.43,PALE);
+      p.box(x-.20,x-.165,1.04,1.075,-.05,.39,PALE);
+      p.box(x+.165,x+.20,1.04,1.075,-.05,.39,PALE);
+    }
+    for(const x of [-.9,.95]){
+      p.prism('y',p.ngon(x,-.6,.205,8),.47,.50,PALE,{caps:[false,false]});
+      p.prism('y',p.ngon(x,-.6,.18,8),.545,.57,IRON,{caps:[false,false]});
+    }
+  }
+}
+asset('props/kharuun-stall','Kharuun market stall',p=>kharuunStall(p));
+for(const [tier,label] of [[1,'medium'],[2,'high']])asset('props/kharuun-stall-'+label,'Kharuun market stall',p=>kharuunStall(p,tier));
 
 // Dry-country plants: flat blades that read from any side.
 asset('environments/kharuun-scrub','Kharuun scrub cluster',p=>{
@@ -268,6 +302,7 @@ asset('environments/kharuun-scrub','Kharuun scrub cluster',p=>{
 });
 
 for(const [path,w] of Object.entries(built)){
-  if(process.argv.includes('--quality-variants') !== /kharuun-hab-(medium|high)$/.test(path))continue;
+  if(process.argv.includes('--quality-variants') !== /kharuun-(?:hab|stall)-(medium|high)$/.test(path))continue;
+  if(process.argv.includes('--stall-only')&&!/kharuun-stall-(medium|high)$/.test(path))continue;
   const url=new URL(path+'.glb',root);mkdirSync(new URL('./',url),{recursive:true});writeFileSync(url,w.encode());
 }

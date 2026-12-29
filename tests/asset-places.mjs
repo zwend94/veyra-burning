@@ -251,12 +251,35 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
   }
   providers.clear();
   const regional=acquireRegional(KHARUUN_VARIANTS,library.get,{listing:library.listing});
-  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:async id=>{const lease=await regional(id);assert.equal(lease.variant.id,KHARUUN_VARIANTS[id]);return lease;},manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
+  const {ASSET_QUALITY}=await import('../js/asset-quality.js');
+  const family=ASSET_QUALITY['kharuun-stall'];let quality=0;
+  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{quality:()=>quality,acquire:async id=>{const lease=await regional(id);assert.equal(lease.variant.id,KHARUUN_VARIANTS[[family.medium,family.high].includes(id)?'kharuun-stall':id]);assert.equal(lease.sourceId,id);return lease;},manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
   scene.load();assert.equal(await scene.placed.ready,0);
   scene.update(.1,{x,y:y-49,z:z-63});assert.equal(await scene.placed.ready,4);
   let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
   assert.ok(draws<=12&&triangles<=2000);
   const bytes=library.usage().bytes;assert.ok(bytes>0&&bytes<512*1024);
+  // The same real occupied native room retains all four registered fixtures
+  // while the market stall changes source geometry. No replacement collider.
+  const stall=COPPER_INTERIOR_PLACES.find(q=>q.id==='kharuun-stall');
+  const getStall=()=>scene.placed.group.children.find(q=>q.userData.placementId==='kharuun-stall');
+  const getBoxes=()=>{const out=[];for(const f of providers)f(stall.at[0],stall.at[1],3,out);return out;};
+  const before=getStall().position.clone(),collision=getBoxes();
+  assert.equal(triangles,1353);assert.equal(draws,10);
+  const nativeProfiles=[];
+  for(const [q,id] of [[1,family.medium],[2,family.high],[0,'kharuun-stall'],[2,family.high]]){
+    const old=getStall(),materials=new Set(),geometries=new Set();old.traverse(o=>{if(o.isMesh){materials.add(o.material);geometries.add(o.geometry);}});
+    let md=0,gd=0;for(const m of materials)m.addEventListener('dispose',()=>md++);for(const g of geometries)g.addEventListener('dispose',()=>gd++);
+    quality=q;scene.update(.1,{x,y:y-49,z:z-63});assert.equal(getStall(),old);
+    await scene.placed.ready;assert.equal(getStall().userData.assetVariantId,id);assert.deepEqual(getStall().position,before);assert.deepEqual(getBoxes(),collision);
+    assert.equal(scene.placed.group.children.length,4);assert.equal(old.parent,null);assert.equal(md,materials.size);assert.equal(gd,geometries.size);
+    let dt=0,tt=0;scene.placed.group.traverse(m=>{if(m.isMesh){dt++;tt+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
+    const profile=manifest.find(a=>a.id===id);assert.equal(tt,1353-545+profile.triangles);assert.equal(dt,10);
+    assert.ok(dt<=12&&tt<=2000&&library.usage().bytes<512*1024);nativeProfiles.push([id,tt,dt,library.usage().bytes]);
+  }
+  scene.update(.1,{x:x+35,y:y-49,z:z-63});await scene.placed.ready;
+  assert.equal(getStall().userData.assetVariantId,'kharuun-stall');assert.deepEqual(getBoxes(),collision);
+  console.log('Copper Ledger real four-fixture tier totals',JSON.stringify(nativeProfiles));
   scene.update(.1,{x,y:y-49,z:z+500});assert.equal(scene.placed.mounted,0);assert.equal(library.usage().bytes,0);
   scene.unload();assert.equal(providers.size,0);
   console.log('Copper Ledger: four GLB fixtures, '+draws+' draws, '+triangles+' tris, '+bytes+' asset bytes; clear authored hull and prompts, bounded eviction.');
@@ -539,4 +562,37 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  scene.update(0,V3(x+700,eye.y,z));assert.equal(scene.mounted,0);assert.equal(solid().length,0);assert.equal(qLibrary.usage().bytes,0);
  scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
  console.log('Forgotten Reach native arch quality, open aperture and lease eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
+}
+
+// At Ashwater the actual market placement uses the same authored family and
+// original frontier finish, with canonical bounds and solid footprint.
+{
+ const {ASSET_QUALITY,compatibleQualityAsset}=await import('../js/asset-quality.js');
+ const id='kharuun-stall',family=ASSET_QUALITY[id],row=KHARUUN_PLACES.find(q=>q.id===id);
+ assert.deepEqual(row.at,[-12,14]);assert.equal(row.turn,2);
+ const profiles=[id,family.medium,family.high].map(i=>manifest.find(a=>a.id===i));
+ assert.equal(profiles[0].triangles,545);assert.ok(compatibleQualityAsset(profiles[0],profiles[1])&&compatibleQualityAsset(profiles[0],profiles[2]));
+ assert.ok(profiles[1].triangles>545&&profiles[1].triangles<=800&&profiles[2].triangles>profiles[1].triangles&&profiles[2].triangles<=1050);
+ assert.ok(profiles.every(a=>a.draws===2&&a.bytes<=24*1024));
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const regional=acquireRegional(KHARUUN_VARIANTS,qLibrary.get,{listing:qLibrary.listing});let q=0;
+ const scene=placeAssets({parent,zone:'kharuun',rows:[row],ground:height,provide,quality:()=>q,manifest:qLibrary.listing,
+  acquire:async id=>{const lease=await regional(id);assert.equal(lease.sourceId,id);assert.equal(lease.variant.id,KHARUUN_VARIANTS['kharuun-stall']);return lease;}});
+ const [x,z]=row.at,eye=V3(x,height(x,z)+1.7,z+5),current=()=>scene.group.children[0];
+ const solid=()=>{const b=[];for(const f of providers)f(x,z,3,b);return b;};
+ scene.update(0,eye);await scene.ready;const originalAt=current().position.clone(),boxes=solid();assert.equal(boxes.length,1);
+ for(const [quality,profile] of [[1,profiles[1]],[2,profiles[2]],[0,profiles[0]],[2,profiles[2]]]){
+  const old=current(),materials=new Set(),geometries=new Set();old.traverse(o=>{if(o.isMesh){materials.add(o.material);geometries.add(o.geometry);}});
+  let md=0,gd=0;for(const m of materials)m.addEventListener('dispose',()=>md++);for(const g of geometries)g.addEventListener('dispose',()=>gd++);
+  q=quality;scene.update(0,eye);assert.equal(current(),old);assert.deepEqual(solid(),boxes);await scene.ready;
+  const model=current();assert.equal(model.userData.assetVariantId,profile.id);assert.equal(model.userData.placementId,id);
+  assert.deepEqual(model.position,originalAt);assert.deepEqual(solid(),boxes);assert.equal(scene.group.children.length,1);
+  let tris=0,draws=0;model.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  assert.equal(tris,profile.triangles);assert.equal(draws,2);assert.equal(qLibrary.usage().bytes,profile.bytes);
+  assert.equal(old.parent,null);assert.equal(md,materials.size);assert.equal(gd,geometries.size);
+ }
+ scene.update(0,V3(x+30,eye.y,z));await scene.ready;assert.equal(current().userData.assetVariantId,id);assert.deepEqual(solid(),boxes);
+ scene.update(0,V3(x+500,eye.y,z));assert.equal(scene.mounted,0);assert.equal(solid().length,0);assert.equal(qLibrary.usage().bytes,0);
+ scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
+ console.log('Ashwater real stall native quality/collision/finish/eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 }

@@ -5429,6 +5429,114 @@
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
+      "id": "kharuun-stall-medium",
+      "path": "assets/props/kharuun-stall-medium.glb",
+      "format": "glb",
+      "title": "Kharuun market stall — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater and Copper Ledger trade fixtures; authored fabric seam support, counter panel joinery, shelf lip and jar collars inside original collision and palette.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kit-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kit-assets.mjs",
+      "bytes": 17924,
+      "sha256": "2f452eb04e69d95501ad036478dad9f40cb4326171bc0706914293d3595aa292",
+      "triangles": 793,
+      "draws": 2,
+      "dimensionsM": [
+        3,
+        2.52,
+        1.84
+      ],
+      "boundsM": [
+        [
+          -1.5,
+          0,
+          -0.82
+        ],
+        [
+          1.5,
+          2.52,
+          1.02
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.5,
+          0,
+          -0.82
+        ],
+        "max": [
+          1.5,
+          2.52,
+          1.02
+        ]
+      },
+      "variantOf": "kharuun-stall",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original kharuun-stall remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "kharuun-stall-high",
+      "path": "assets/props/kharuun-stall-high.glb",
+      "format": "glb",
+      "title": "Kharuun market stall — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater and Copper Ledger trade fixtures; authored fabric seam support, counter panel joinery, shelf lip and jar collars inside original collision and palette.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kit-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kit-assets.mjs",
+      "bytes": 22664,
+      "sha256": "7c9d4a4f7c1f47e20fd27c70c55053b70683af3fdfb613bed5db927d2f464aa4",
+      "triangles": 1037,
+      "draws": 2,
+      "dimensionsM": [
+        3,
+        2.52,
+        1.84
+      ],
+      "boundsM": [
+        [
+          -1.5,
+          0,
+          -0.82
+        ],
+        [
+          1.5,
+          2.52,
+          1.02
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.5,
+          0,
+          -0.82
+        ],
+        "max": [
+          1.5,
+          2.52,
+          1.02
+        ]
+      },
+      "variantOf": "kharuun-stall",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original kharuun-stall remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "listener-cell-medium",
       "path": "assets/interiors/listener-cell-medium.glb",
       "format": "glb",
