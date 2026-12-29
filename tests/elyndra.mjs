@@ -167,7 +167,45 @@ assert.ok(dialogueText.includes('revocable loan'));options.find(q=>q.t==='Return
 assert.equal(G.flags.elyndra.choice,'sealed');assert.equal(G.flags.kharuun.act3.choice,'shared');
 G.flags.kharuun=originalK;
 for(const r of REGIONS){const st=studyFor(r);apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person,'Present field study: '+st.title);const bad=options.find(q=>q.t===st.answers[(st.right+1)%3]);assert.ok(bad);bad.f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,0);apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,1);}
+// Native Verdant blind: the real notice and flock census use the same
+// existing path and state, with two field-grade observation banks and the
+// original public record now visible beside the visitor.
+const {readFile:conservationRead}=await import('node:fs/promises'),{CONSERVATION_PROPS}=await import('../js/elyndra.js'),{createAssetLibrary:conservationLibrary,acquireRegional:conservationRegional}=await import('../js/asset-library.js'),{ELYNDRA_SURFACE_VARIANTS:conservationVariants}=await import('../js/regional-asset-variants.js'),{placeAssets:placeConservation,placedBoxes:conservationBoxes}=await import('../js/asset-places.js');
+const blindLib=conservationLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await conservationRead(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+const blindRows=CONSERVATION_PROPS,blindManifest=await blindLib.listing(),blindParent=new THREE.Group(),blindRegional=conservationRegional(conservationVariants,blindLib.get,{listing:blindLib.listing});
+assert.equal(blindRows.length,3);
+for(const row of blindRows){
+ const profile=blindManifest.find(a=>a.id===row.id),[x,z]=row.at;
+ const [box]=conservationBoxes([[...profile.boundsM[0],...profile.boundsM[1]]],[x,row.y,z],row.turn);
+ for(let px=box.x0+.1;px<box.x1;px+=.25)for(let pz=box.z0+.1;pz<box.z1;pz+=.25){
+  assert.equal(groundHeight(px,pz),16,'original level blind deck');
+  assert.equal(solid(px,(box.y0+box.y1)/2,pz,.05,(box.y1-box.y0)/2-.015).length,0,'original bank/terminal envelope unobstructed');
+ }
+}
+const blindAssets=placeConservation({parent:blindParent,zone:ELYNDRA,rows:blindRows,ground:groundHeight,manifest:blindLib.listing,acquire:async id=>{const l=await blindRegional(id);assert.equal(l.variant.id,conservationVariants[id]);assert.equal(l.sourceId,id);l.scene.userData.testVariant=l.variant.id;return l;}});
+blindAssets.update(0,V3(-622,17.7,-414));assert.equal(await blindAssets.ready,3);
+const blindModels=[...blindAssets.group.children],bankModels=blindModels.filter(o=>o.userData.placementId==='zenith-hub-observatory-console');
+assert.equal(bankModels.length,2);
+let blindTris=0,blindDraws=0;const blindGeos=new Set(),blindMaterials=new Set();
+for(const row of blindRows){
+ const [x,z]=row.at,o=blindModels.find(m=>m.position.x===x&&m.position.z===z);assert.ok(o?.visible);assert.equal(o.userData.assetVariantId,row.id);
+ assert.equal(o.userData.testVariant,conservationVariants[row.id]);
+ const source=await blindLib.get(row.id),native=[];o.traverse(m=>{if(m.isMesh){native.push(m);blindDraws++;blindTris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;blindGeos.add(m.geometry);}});
+ let changed=0;source.scene.traverse(m=>{if(m.isMesh){const found=native.find(n=>n.geometry===m.geometry&&n.material.name===m.material.name);assert.ok(found,'shared original field instrument geometry');if(found.material!==m.material){changed++;blindMaterials.add(found.material);}}});assert.ok(changed);source.release();
+ if(row.boxes)assert.ok(solid(x,16.5,z,.2,.5).length>0,'both banks have explicit low footprint collision');
+}
+assert.equal(blindTris,792);assert.equal(blindDraws,8);assert.equal(blindGeos.size,5);assert.equal(blindLib.usage().bytes,18976);assert.equal(blindLib.usage().triangles,444);
+const blindWalker={p:V3(-622,16,-441),v:V3(),w:.32,h:1.75,ground:true};
+for(const q of [[-622,-428],[-622,-420],[-627,-420],[-622,-420],[-617,-420],[-622,-420],[-622,-414]])stroll(blindWalker,...q);
+const blindNotice=G.handles.find(h=>h.label==='Read the conservation blind register');assert.ok(blindNotice);
+G.player.pos.copy(blindWalker.p);assert.ok(G.player.pos.distanceTo(blindNotice.pos)<.4);blindNotice.f();assert.match(dialogueText,/Young birds are recorded separately.*private nesting locations/);
 const creditBeforeSurvey=G.credits;apply(REGIONS[1].task);const daily=options.find(q=>q.t==='Distinguish adults and young');assert.ok(daily);G.player.pos.x+=100;daily.f();assert.equal(G.credits,creditBeforeSurvey);G.player.pos.x-=100;daily.f();daily.f();assert.equal(G.credits,creditBeforeSurvey+65);assert.equal(dailySurveyDue(G.flags.elyndra,REGIONS[1].id,Math.floor(Date.now()/86400000)),false);const credits=G.credits;
+const blindSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'verdant-reach',lastZone:ELYNDRA,flags:G.flags})),VEH);
+assert.equal(dailySurveyDue(blindSaved.flags.elyndra,REGIONS[1].id,Math.floor(Date.now()/86400000)),false,'actual census reward stays recorded after save roundtrip');
+let blindGeoDisposed=0,blindMaterialDisposed=0;for(const g of blindGeos)g.addEventListener('dispose',()=>blindGeoDisposed++);for(const m of blindMaterials)m.addEventListener('dispose',()=>blindMaterialDisposed++);
+blindAssets.update(0,V3(2500,500,2500));assert.equal(blindAssets.mounted,0);assert.ok(blindModels.every(o=>o.parent===null));assert.equal(blindLib.usage().bytes,0);assert.equal(blindLib.usage().triangles,0);assert.equal(blindGeoDisposed,blindGeos.size);assert.equal(blindMaterialDisposed,blindMaterials.size);
+for(const row of blindRows.filter(q=>q.boxes))assert.equal(solid(row.at[0],16.5,row.at[1],.2,.5).length,0,'bank collider released with its lease');blindAssets.dispose();assert.equal(blindParent.children.length,0);
+console.log('Verdant actual three native census instruments: 792 triangles / 8 draws / 18,976 shared source bytes; two viewer approaches, notice and one-time persisted census; complete eviction');
 apply('Talk to '+REGIONS[0].person,'Invite Nevi as a field companion');assert.ok(G.flags.elyndra.companion);
 apply('Crownwater residence','Lease this residence — 900 cr');assert.equal(G.credits,credits-900);assert.ok(G.flags.elyndra.residence);
 apply('Crownwater residence','Rest and save');assert.equal(G.credits,credits-900);
@@ -412,7 +450,7 @@ const sec=orb.chart().places.find(x=>x.id==='ocean-drift');G.mode='fly';G.veh={D
 G.mode='foot';G.player.pos.copy(approach.body.p).y+=1.1;const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);office.f();assert.equal(G.credits,before+540);removeParked();orb.unload();assert.equal(G.handles.length,0);
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
-const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
+const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
 const staffRoot=new THREE.Group(),{createCoastalShift}=await import('../js/elyndra-shift.js'),staff=createCoastalShift(staffRoot);assert.equal(staffRoot.children.length,0);staff.update(.15,V3(59,8,122));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.update(.15,V3(-700,18,673));assert.equal(staffRoot.children.length,0);staff.update(.15,V3(131,8,158));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.dispose();assert.equal(staffRoot.children.length,0);assert.equal(G.handles.length,0);
 const {acquireRegional}=await import('../js/asset-library.js');
 const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
@@ -458,7 +496,7 @@ geoAssets.dispose();assert.equal(geoRoot.children.length,0);assert.equal(geoProv
 console.log('Elyndra authored field shelter qualities at actual sites',GEOGRAPHIC_SITES.length,JSON.stringify(canopyProfiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 // Production uses this same existing combined native placement resolver; all
 // eligible coastal, field, village and Cinder fixtures mount at authored sites.
-const nativeRows=[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS],styledRows=nativeRows.filter(q=>ELYNDRA_SURFACE_VARIANTS[q.id]);
+const nativeRows=[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS],styledRows=nativeRows.filter(q=>ELYNDRA_SURFACE_VARIANTS[q.id]);
 const actualRoot=new THREE.Group(),providers=new Set(),actual=placeAssets({parent:actualRoot,zone:ELYNDRA,rows:nativeRows,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,quality:()=>0,provide:(_z,f)=>{providers.add(f);return()=>providers.delete(f);}});
 for(const q of styledRows){
  const [x,z]=q.at;actual.update(.1,V3(x,q.y??groundHeight(x,z),z));await actual.ready;
