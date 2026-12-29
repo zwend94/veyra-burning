@@ -133,6 +133,54 @@ G.places.push(...p.regions());p.load();assert.equal(G.handles.length,58);for(con
  actual.dispose();assert.equal(parent.children.length,0);
  console.log('Skyroot actual paired console fixtures: walked original notice and both alcoves, 2008 triangles / 6 draws / 40172 shared source bytes, complete eviction');
 }
+// The existing Drowned Archive notice cites two independent pressure
+// witnesses. Show both on their original surveyed benches without adding
+// any new collider, interaction, stock or progression authority.
+{
+ const {readFile:fixtureRead}=await import('node:fs/promises'),{COASTAL_PROPS:workProps}=await import('../js/elyndra.js'),{createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),{ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js'),{placeAssets,placedBoxes}=await import('../js/asset-places.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await fixtureRead(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ const rows=workProps.filter(q=>q.id==='command-console'&&q.y===7.42);
+ assert.deepEqual(rows.map(q=>[...q.at,q.turn,q.range,q.solid]),[[671,632,2,24,false],[681,632,2,24,false]]);
+ const manifest=await lib.listing(),profile=manifest.find(a=>a.id==='command-console');
+ const original=buildElyndraScene(),parent=new THREE.Group(),regional=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
+ const boxesAt=()=>rows.flatMap(q=>solid(q.at[0],q.y+.7,q.at[1],.36,.65));
+ const beforeCollision=boxesAt();assert.equal(beforeCollision.length,0,'console envelopes clear of original collision');
+ for(const row of rows){
+  const [x,z]=row.at,[b]=placedBoxes([[...profile.boundsM[0],...profile.boundsM[1]]],[x,row.y,z],row.turn);
+  assert.ok(!original.boxes.some(o=>o.x0<b.x1&&o.x1>b.x0&&o.y0<b.y1&&o.y1>b.y0&&o.z0<b.z1&&o.z1>b.z0));
+  assert.ok(original.boxes.some(o=>o.x0<b.x0&&o.x1>b.x1&&o.z0<b.z0&&o.z1>b.z1&&o.y1>7&&o.y1<row.y),'original physical bench under this model');
+  assert.ok(b.y1<10.7);assert.equal(solid(x,7,629.6,.35,.85).length,0);
+ }
+ const actual=placeAssets({parent,zone:ELYNDRA,rows,ground:groundHeight,manifest:lib.listing,acquire:async id=>{const l=await regional(id);assert.equal(l.sourceId,id);assert.equal(l.variant.id,ELYNDRA_SURFACE_VARIANTS[id]);l.scene.userData.testVariant=l.variant.id;return l;}});
+ const nearestRoot=new THREE.Group(),nearest=createElyndraDressing(nearestRoot,original,regional),eye=V3(676,7.7,629);
+ original.update(eye);nearest.update(eye);actual.update(0,eye);assert.equal(await actual.ready,2);
+ for(let i=0;i<100&&!nearestRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));assert.equal(nearestRoot.children.length,1);
+ const models=[...actual.group.children],geos=new Set(),materials=new Set();let draws=0,tris=0;
+ for(const model of models){
+  const q=rows.find(r=>r.at[0]===model.position.x);assert.ok(q&&model.visible&&model.position.y===q.y&&model.position.z===q.at[1]);
+  assert.equal(model.userData.testVariant,ELYNDRA_SURFACE_VARIANTS['command-console']);
+  const src=await lib.get('command-console'),native=[];model.traverse(o=>{if(o.isMesh){native.push(o);draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;geos.add(o.geometry);}});
+  let changed=0;src.scene.traverse(o=>{if(o.isMesh){const m=native.find(n=>n.geometry===o.geometry&&n.material.name===o.material.name);assert.ok(m);if(m.material!==o.material){changed++;materials.add(m.material);}}});assert.ok(changed);src.release();
+ }
+ assert.equal(draws,6);assert.equal(tris,2008);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,40172+manifest.find(a=>a.id==='pump-skid').bytes);
+ let staticDraws=0,staticTris=0;original.group.traverseVisible(o=>{if(o.isMesh){staticDraws++;staticTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});
+ let nearestDraws=0,nearestTris=0;nearestRoot.traverseVisible(o=>{if(o.isMesh){nearestDraws++;nearestTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+ assert.equal(staticDraws,21);assert.equal(staticTris,101464);assert.equal(nearestDraws,3);assert.equal(nearestTris,556);
+ assert.ok(staticDraws+draws+nearestDraws<35&&staticTris+tris+nearestTris<145000,'complete local region and both existing lease streams within previous limits');
+ assert.deepEqual(boxesAt(),beforeCollision);
+ const walker={p:V3(676,6,615),v:V3(),w:.32,h:1.75,ground:true};
+ for(const pos of [[676,629],[671,629.6],[676,629],[681,629.6],[676,630]])stroll(walker,...pos);
+ const notice=G.handles.find(h=>h.label==='Read the coastal pressure register');assert.ok(notice);
+ G.player.pos.copy(walker.p);assert.ok(G.player.pos.distanceTo(notice.pos)<.4);
+ const previous=JSON.stringify(G.flags),beforeCredits=G.credits,beforeSaves=saved;
+ notice.f();assert.match(dialogueText,/two pressure witnesses are logged separately.*not to assign an ancient cause/);
+ assert.equal(JSON.stringify(G.flags),previous);assert.equal(G.credits,beforeCredits);assert.equal(saved,beforeSaves);
+ let gd=0,md=0;for(const g of geos)g.addEventListener('dispose',()=>gd++);for(const m of materials)m.addEventListener('dispose',()=>md++);
+ actual.update(0,V3(2500,500,2500));assert.equal(actual.mounted,0);assert.ok(models.every(o=>o.parent===null));assert.equal(gd,geos.size);assert.equal(md,materials.size);
+ nearest.update(V3(2500,500,2500));assert.equal(nearestRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(lib.usage().triangles,0);
+ assert.deepEqual(boxesAt(),beforeCollision);actual.dispose();nearest.dispose();original.dispose();
+ assert.equal(parent.children.length,0);console.log('Drowned Archive actual two pressure witness consoles '+JSON.stringify({draws,tris,sharedBytes:profile.bytes,combinedDraws:staticDraws+draws+nearestDraws,combinedTris:staticTris+tris+nearestTris}));
+}
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
 for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
 // Optional cross-world precedent never replaces the local decision, exposes
