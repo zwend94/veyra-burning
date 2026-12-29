@@ -21,7 +21,26 @@ require('./lib.cjs').run(async p => {
   let o, t;
   if (does('city')) {
   o = await at('rows-tally', 'city', 'stop', 'rows-tally'); good(o, 'the round post'); p.ok(o.all === 5, 'a post at all five neighborhoods'); await look('stop', 'rows-tally'); await view('round');
-  await use('stop', 'rows-tally');
+  // Exercise the real action prompt and dialogue controls on both inputs.
+  const act = async () => { if (phone) await p.tap('[data-act="act"]'); else await p.keyboard.press('KeyE'); await p.sim(.2); await p.waitForTimeout(300); };
+  const choice = async title => {
+    const sel = `.talk button.opt:has-text("${title}")`;
+    for (let i = 0; i < 5 && !await p.locator(sel).isVisible(); i++) {
+      if (await p.locator('.talk button.next').isVisible()) await (phone ? p.tap('.talk button.next') : p.click('.talk button.next'));
+      else await p.waitForTimeout(100);
+    }
+    await (phone ? p.tap(sel) : p.click(sel)); await p.sim(.2); await p.waitForTimeout(250);
+  };
+  const state = () => p.evaluate(async () => { const W = await import('/js/work-boards.js'), r = W.roundNow(); return { credits: VB.G.credits, earned: JSON.stringify(VB.G.flags.work?.round), hits: r?.hits ?? null, next: r?.left[0] ?? null, markers: W.workMarkers().length }; });
+  o = await at('rows-tally', 'city', 'stop', 'rows-tally'); good(o, 'the ordinary action post'); p.ok(o.prompt, 'take action is visible');
+  const before = await state(); await act(); const started = await state();
+  p.ok(started.hits === 1 && started.next && started.markers === 1, 'ordinary action starts a round and delivers its first door');
+  await act(); p.ok(await p.locator('.talk .say').textContent().then(x => /1 of 5 delivered/.test(x)), 'ordinary action opens the current delivery ledger');
+  await view('round-review'); await choice('Continue round'); const continued = await state();
+  p.ok(continued.hits === started.hits && continued.next === started.next, 'Continue keeps the original progress');
+  await act(); await choice('Cancel round'); const cancelled = await state();
+  p.ok(cancelled.hits === null && cancelled.markers === 0 && cancelled.credits === before.credits && cancelled.earned === before.earned, 'Cancel clears only the unfinished round without payment or goodwill');
+  await act(); p.ok((await state()).hits === 1, 'ordinary action starts a new round at the same post');
   const lap = await p.evaluate(async () => {
     const { G, step } = VB, W = await import('/js/work-boards.js'), L = await import('/js/local-work.js'), { placePlayer } = await import('/js/player.js'), had = G.credits, marks = [];
     for (const id of L.STOPS) { const s = W.sites.find(q => q.id === id); marks.push(W.workMarkers()[0]?.label); placePlayer(s.pos.x + 3, s.pos.y + .2, s.pos.z, 0); for (let i = 0; i < 60 && W.roundNow()?.left[0] === id; i++) step(1 / 30); for (let i = 0; i < 90; i++) step(1 / 30); }

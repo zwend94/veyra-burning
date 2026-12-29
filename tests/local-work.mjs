@@ -23,6 +23,44 @@ o = run(100); assert.equal(o.tier, 'Silver'); assert.ok(!o.best); o = run(900); 
 o = run(70); assert.ok(!o.full); assert.equal(o.paid, 64, 'a fourth round that day pays less'); assert.equal(W.goodwill('rows-lamp'), 5, 'and earns no more goodwill');
 assert.equal(hook('s_rows_lamp'), .98); G.flags.work.round.will['rows-lamp'] = 99; assert.equal(W.goodwill('rows-lamp'), W.GOODWILL); assert.equal(hook('s_rows_lamp'), .95);
 
+// Real authored board handles and player interaction selection, not a test-only
+// round cancellation API. Review/Continue/Cancel neither writes saves nor
+// changes earned state, and a stale dialogue cannot cancel a later round.
+{
+  fresh();
+  const { ui } = await imp('ui.js'), { P, interaction } = await imp('player.js'),
+    Rows = await imp('concord-rows.js'), Surface = await imp('surface-network.js'), Board = await imp('work-boards.js');
+  Object.assign(G,{ mode:'foot',last:'rows-tally',zone:'city',handles:[],npcs:{},vehicles:[],places:Rows.buildConcordRows() });
+  P.alive=true; let dialog=null,saves=0;
+  const oldChoose=ui.choose,oldToast=ui.toast,oldBanner=ui.banner;
+  ui.choose=d=>{dialog=d;};ui.toast=ui.banner=()=>{};
+  G.api={ ...G.api,busy:()=>false,save:()=>{saves++;} };
+  Surface.ensureSurfaceRoads(); Board.buildWork('city');
+  const board=id=>Board.sites.find(q=>q.kind==='stop'&&q.id===id), approach=id=>{
+    const s=board(id);assert.ok(s,'native Concord post '+id);P.pos.copy(s.handle.pos);P.body.p.copy(s.pos);return s;
+  };
+  const action=title=>{const it=interaction();assert.ok(it?.t?.startsWith(title),'visible interaction '+JSON.stringify(it?.t));it.f();};
+  const choose=title=>{const opt=dialog?.opts.find(q=>q.t===title);assert.ok(opt,title);opt.f?.();};
+  approach(W.STOPS[0]); Board.updateWork(.1,P.pos);
+  const before=JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgState()});
+  action('Take the Concord round');
+  Board.updateWork(.1,P.pos);const active=Board.roundNow();
+  assert.equal(active.hits,1);assert.equal(active.left[0],W.STOPS[1]);
+  assert.equal(Board.workMarkers()[0].label.startsWith(G.places.find(p=>p.id===W.STOPS[1]).name),true);
+  action('Review the Concord round');assert.match(dialog.text,/1 of 5 delivered/);assert.match(dialog.text,/Elapsed: 0:00/);
+  const stale=dialog.opts.find(q=>q.t==='Cancel round').f;
+  choose('Continue round');assert.equal(Board.roundNow(),active);assert.equal(active.hits,1);
+  assert.equal(JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgState()}),before);assert.equal(saves,0);
+  action('Review the Concord round');choose('Cancel round');assert.equal(Board.roundNow(),null);assert.equal(Board.workMarkers().length,0);
+  assert.equal(JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgState()}),before);assert.equal(saves,0);
+  action('Take the Concord round');const restarted=Board.roundNow();assert.notEqual(restarted,active);stale();assert.equal(Board.roundNow(),restarted);
+  for(const id of W.STOPS){approach(id);Board.updateWork(.1,P.pos);}
+  assert.equal(Board.roundNow(),null);assert.equal(G.credits,1160);assert.equal(W.work('round').n,1);assert.equal(W.goodwill(W.STOPS[0]),2);assert.equal(saves,1);
+  G.zone='space';Board.updateWork(.1,P.pos);assert.equal(Board.sites.filter(q=>q.zone==='city').length,0);
+  Surface.releaseSurfaceRoads();ui.choose=oldChoose;ui.toast=oldToast;ui.banner=oldBanner;
+  console.log('Concord real board interaction: progress, review, continue, cancel, restart, stale callback, one payout, one save');
+}
+
 // ---- Kharuun: water goes missing on the way and in the tank
 fresh(); assert.equal(W.load(), 0); assert.ok(!W.pour('glass', 10).ok); assert.ok(W.fill().ok); assert.ok(!W.fill().ok, 'full is full'); assert.equal(W.load(), 100);
 G.flags.econ.clock += 80; assert.equal(W.load(), 90, 'it evaporates'); o = W.pour('redscar', 40); assert.equal(o.litres, 40); assert.equal(o.paid, 11 * 3 + 29); assert.equal(W.load(), 50); assert.equal(Math.round(W.tank('redscar')), 74); assert.match(ambient('kharuun','redscar',G.flags),/enough for now/); assert.equal(ambient('kharuun','glass',G.flags),null);
