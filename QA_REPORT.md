@@ -1,5 +1,9 @@
 ## Compact-city navigation correction — 2026-12-28
 
+## 20:29 economy follow-up (fixture only)
+
+Exact #274 shard 2 [18108435449](https://github.com/zwend94/veyra-burning/actions/runs/52427701355/artifacts/18108435449) 33/34 clean, both asset profile/device cases, fleet detail desktop, surface-Collegium, local crowd, campaign cinematic and immersion both pass. Economy both failed on pre-form cash/awakening state and net +3 standing. Exact native old stance puts a bystander in the fictional ability cone, actual standing -1 while earned chapter remains +4. Corrected fixture checks immediate pre-choice earned/non-earned state and normally reachable safe stance, exact +4 with no incidental harm, +400 credits, new gear/XP/kits and one-time payout. Reload order-only normalization retains original fields and detects meaningful mutations; native assertions pass. Hosted economy still unrerun; no production code or gates changed. #288 independently scoped proven visual asset/city changes submitted for new exact Acceptance.
+
 ## 19:44 reconciled candidate
 
 #283 exact synthetic merge 6c7d6c06/tree55f9fe37, [52425160816](https://github.com/zwend94/veyra-burning/actions/runs/52425160816), Acceptance 69/69 on original strict gates, four new cases (Elyndra desktop 91.7s/phone 38.0s, Habes desktop 45.6s/phone 22.9s). Main ed09c952 exactly equals tested source, Vercel READY exact alias/release stamp and public HTTP 200. #268/#272 original runtime/test parity verified and source PRs closed without branch deletion. Site fallback update failed official source preparation; no authenticated status claim.
