@@ -66,6 +66,24 @@ const finishes = {
     'Workshop matte': {tint:[.87,.96,.91],roughness:.59,metalness:.07},
     'Brushed metal': {tint:[.76,.89,.91],roughness:.52,metalness:.46},
   },
+  // Distinguish rain-exposed civic masonry, shop enamel and utility iron.
+  // Emissive/glass slots are not overridden: signs and route lights stay legible.
+  urbanBrick: {
+    'Workshop matte': {tint:[.91,.80,.72],roughness:.88,metalness:.025},
+    'Brushed metal': {tint:[.84,.82,.81],roughness:.65,metalness:.43},
+  },
+  civicStone: {
+    'Workshop matte': {tint:[.94,.96,.93],roughness:.79,metalness:.025},
+    'Brushed metal': {tint:[.87,.82,.73],roughness:.51,metalness:.55},
+  },
+  shopEnamel: {
+    'Workshop matte': {tint:[.89,.91,.95],roughness:.53,metalness:.08},
+    'Brushed metal': {tint:[.89,.92,.95],roughness:.42,metalness:.6},
+  },
+  utilityIron: {
+    'Workshop matte': {tint:[.78,.81,.83],roughness:.90,metalness:.08},
+    'Brushed metal': {tint:[.87,.85,.83],roughness:.76,metalness:.49},
+  },
   rainService: {
     'Workshop matte': {tint:[.83,.84,.85],roughness:.85,metalness:.06},
     'Brushed metal': {tint:[.8,.84,.88],roughness:.62,metalness:.43},
@@ -125,6 +143,11 @@ export const KHARUUN_VARIANTS = regional('kharuun', {
 });
 export const VEYRA_VARIANTS = regional('veyra', {
   'metro-transit-platform':'rainService',
+  'metro-sidewalk-service':'rainService', 'metro-civic-colonnade':'civicStone',
+  'metro-corner-storefront':'shopEnamel', 'table-set':'shopEnamel',
+  'tower-podium':'urbanBrick', 'storefront-provisions':'shopEnamel',
+  'dominion-envoy-residence':'civicStone','road-pylon':'utilityIron',
+  'civic-monument':'civicStone','dominion-admin-block':'civicStone',
   'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',
   'docking-arm':'orbitalFreight', 'hangar-bay':'orbitalFreight',
   'cargo-tug':{finish:'orbitalFreight',marking:{band:[1.15,1.65],above:.24,color:[.95,.47,.09]}},
