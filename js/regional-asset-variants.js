@@ -14,6 +14,12 @@ const finishes = {
     'Workshop matte': {tint:[.8,.93,.95],roughness:.9,metalness:.05},
     'Brushed metal': {tint:[.76,.86,.85],roughness:.78,metalness:.3},
   },
+  // Salt-air field furniture is less glossy than orbital consoles; retained
+  // original sign/indicator surfaces are not recoloured.
+  coastalEnamel: {
+    'Workshop matte':{tint:[.85,.96,.90],roughness:.66,metalness:.06},
+    'Brushed metal':{tint:[.80,.88,.89],roughness:.58,metalness:.43},
+  },
   marineInstrument: {
     'Workshop matte': {tint:[.66,.9,.96],roughness:.58,metalness:.08},
     'Brushed metal': {tint:[.78,.91,.94],roughness:.44,metalness:.52},
@@ -78,6 +84,12 @@ export const ELYNDRA_VARIANTS = regional('elyndra', {
   'elyndra-monitoring-skiff':{finish:'marineInstrument',marking:{band:[.58,.93],above:.12,color:[.16,.72,.78]}},
   'cargo-tug':'saltExposure',
 });
+// Only the surface consumers use these expanded field/civic recipes; orbital
+// imports retain the original ELYNDRA_VARIANTS map and existing identities.
+export const ELYNDRA_SURFACE_VARIANTS = Object.freeze({...ELYNDRA_VARIANTS,...regional('elyndra', {
+  'witness-terminal':'marineInstrument', 'elyndra-field-canopy':'coastalEnamel',
+  'glass-expanse-salvage':'saltExposure', 'zenith-game-console':'coastalEnamel',
+})});
 export const HABES_VARIANTS = regional('habes', {
   'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
   'zenith-dining-booth':'courtBrass', 'habes-reception-terrace':'courtBrass',
