@@ -5,7 +5,7 @@ import { zoneRoot, addProvider, groundAt, solid } from './world.js';
 import { VEH, PAINT, buildShip, carSpec } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
 import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
-import { stat, vendorMul } from './rpg.js';
+import { stat, vendorMul, holdSize, HOLD } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -23,7 +23,18 @@ const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['acce
 const ROLE = ['Primary', 'Secondary', 'Accent'];
 const yard = () => yardTypes(VEH);
 const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
-const numbers = (k, c) => rating(spec(VEH[k], c), G.upgrades, stat);
+// rating() includes the hull/fitting's stock hold; the live inventory adds
+// the player's equipment and skill modifier. Keep hypothetical ship comparisons
+// consistent with that same live adjustment, without changing the active hold.
+const numbers = (k, c) => {
+  const r = rating(spec(VEH[k], c), G.upgrades, stat);
+  return { ...r, hold: r.hold + (holdSize() - HOLD) };
+};
+const flightAccess = d => d.space
+  ? 'Surface and orbital pilot controls • no walkable cabin or passenger service.'
+  : 'City-atmosphere pilot controls only • no orbital travel or passenger service.';
+const cityStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull}, shield ${d.shield}`;
+const groundStock = d => `Stock: top ${d.max} m/s, boost ${d.boost} m/s • hull ${d.hull ?? 60}, shield 0`;
 const owns = k => ownsShip(G, k);
 const spend = n => { if (G.credits < n) { audio.sfx('deny'); return false; } G.credits -= n; audio.sfx('buy'); return true; };
 const here = () => G.api.place?.(G.api.dockedAt?.());
@@ -132,6 +143,8 @@ export function openHangar(tab = 'fleet') {
     stats.textContent = ''; const r = numbers(k, view.try || c), base = view.try ? numbers(k, c) : null;
     $('h3', '', stats, `${VEH[k].name}${k === G.ship ? ' (on the pad)' : owns(k) ? '' : ' (for sale)'}`);
     $('p', 'note', stats, VEH[k].desc);
+    $('p', 'note', stats, flightAccess(VEH[k]));
+    $('p', 'note', stats, 'Flight speeds are nominal; altitude and orbit change the actual speed. Cargo includes your current RPG hold bonuses.');
     for (const [key, name, unit] of ROWS) {
       const row = $('div', 'bar', stats); $('span', '', row, name);
       $('i', 'fill', $('span', 'trk', row)).style.transform = `scaleX(${clamp(r[key] / (scale[key] || 1), 0, 1)})`;
@@ -208,7 +221,7 @@ export function openHangar(tab = 'fleet') {
       const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
       if(VEH[k].tier)$('small','',card,'Tier '+(VEH[k].tier===2?'II · Professional':'III · Elite')+' · '+VEH[k].kind);
-      $('p', '', card, VEH[k].desc); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
+      $('p', '', card, VEH[k].desc); $('small', '', card, flightAccess(VEH[k])); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
       const buy = button(acts, own ? 'Owned' : 'Buy', 'btn small', 'buy-' + k, () => {
@@ -226,6 +239,7 @@ export function openHangar(tab = 'fleet') {
         const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
         $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
         $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
+        $('small','',card,'Available now: walkable berth, hangar and bridge-command passage. Manual flight, passenger/cargo services, crew and upkeep are planned.');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
         if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else audio.sfx('deny');draw();});}
         const b=button(card,offer.owned?'Owned':'Purchase corvette','btn small','buy-capital-'+id,()=>{
@@ -252,12 +266,15 @@ export function openHangar(tab = 'fleet') {
       for(let model=0;model<Cars.MODELS;model++){
         const price=Cars.carBuyPrice(model),card=$('div','card',body);
         $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+(d.tier===2?'II · Professional':'III · Elite')+' · '+d.kind+' · '+d.desc);
+        $('small','',card,cityStock(d));
+        $('small','',card,'City only • shared garage, recall and repaint • no passenger transport.');
         button(card,'Purchase for city garage','btn small','buy-car-'+model,()=>done(Cars.buyCar(model,0x792ce8),'Vehicle delivered to city garage')).disabled=Cars.full()||G.credits<price||G.heat>=1;
       }
     }
     if (!g.cars.length) $('p', 'note', body, 'Nothing kept yet.');
     g.cars.forEach((car, i) => {
       const o = Cars.outside(car), card = $('div', 'card', body), b = $('b', '', card), near = o && o.pos.distanceTo(P.pos) < 45; $('span', '', b, Cars.carName(car)); $('span', '', b, o ? near ? 'Outside' : 'Left in the city' : 'In its bay');
+      $('small', '', card, cityStock(carSpec(car.m)));
       const acts = $('div', 'sw', card);
       button(acts, 'Bring it here', 'btn small', 'car-' + i, () => { sh.close(); setTimeout(() => { if (!Cars.callCar(car)) audio.sfx('deny'); }, 60); }).disabled = near || G.zone !== 'city';
       button(acts, `Sell (${Cars.salePrice(car)} cr)`, 'btn small', 'sell-' + i, () => done(Cars.sellCar(car), 'Sold. Nobody asked where it came from.'));
@@ -271,10 +288,12 @@ export function openHangar(tab = 'fleet') {
       $('h3', '', body, 'Owned ground vehicles');
       for (const v of ground) {
         const surface = [...allPlanets()].find(p => p.id === v.planet);
-        const name = groundFor(surface?.zone || v.planet, v.type)?.spec?.name || v.type;
+        const def = groundFor(surface?.zone || v.planet, v.type)?.spec, name = def?.name || v.type;
         const card = $('div', 'card', body), b = $('b', '', card);
         $('span', '', b, name); $('span', '', b, surface?.name || v.planet);
         $('small', '', card, v.park ? 'Last parked location saved on this world.' : 'Available at its local recovery bay.');
+        if (def) $('small', '', card, groundStock(def));
+        $('small', '', card, 'Surface transport only • recover on its home world.');
       }
     }
     if (g.bays < Cars.BAYS[1]) button($('div', 'sw', body), `Rent another bay (${Cars.bayPrice()} cr)`, 'btn', 'bay', () => done(Cars.addBay())).disabled = G.credits < Cars.bayPrice();
