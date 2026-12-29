@@ -1,5 +1,6 @@
 import {NORTHERN_LIMIT,NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_CHART,northernHeight,northernWeight,gridSurface} from './chandra-northern-data.js';
 import {WILD_ROAD,WILD_SPURS,WILD_PLAZAS,WILD_CHART,wildHeight} from './chandra-wilds-data.js';
+import {AVENUE,sevenHeight,sevenFence,canalAt,ashore,inValley} from './chandra-seven-data.js';
 // Chandra: civic institutions, not a franchise analogue. Metres, x east, z south.
 export const ZONE='chandra', ORBIT='chandra-orbit', TOP=1050, RADIUS=3300;
 export const CENTER=[-30000,3800,18000], LIMIT=NORTHERN_LIMIT;
@@ -45,7 +46,7 @@ export const CIVIC_ASSETS=[
 ];
 export const ROADS=[[[0,-38],[0,122]],[[-125,12],[125,12]],[[-125,84],[125,84]],[[-90,12],[-90,84]],[[90,12],[90,84]]];
 export const REGIONAL_ROADS=[[[125,12],[168,-40],[225,-100],[285,-165],[325,-185]], [[-125,84],[-179,110],[-232,159],[-282,197],[-330,245]]];
-const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...NORTHERN_SPURS].flatMap(line=>line.slice(1).map(([x,z],i)=>{
+const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...NORTHERN_SPURS,AVENUE].flatMap(line=>line.slice(1).map(([x,z],i)=>{
  const [a,b]=line[i],dx=x-a,dz=z-b;return [a,b,dx,dz,1/(dx*dx+dz*dz)];
 }));
 export function roadDist(x,z){
@@ -73,19 +74,25 @@ export function rawHeight(x,z) {
   // polygon ends. This avoids the original dropped cylinder edge.
   const waterRadius=Math.hypot(x-315,z-45);
   if(waterRadius>65&&waterRadius<112&&h< -2)h+=( -2-h)*ease((waterRadius-65)/27)*(1-ease((waterRadius-103)/9));
+  // Past the southern shoulder Sevenbridge draws its own finer ground, so the
+  // old coarse mesh (which samples this function) sinks out of its way.
+  if(z>600){h=sevenHeight(x,z,h);if(z>875)h-=14*ease((z-875)/30);}
   return northernHeight(x,z,h,road);
 }
 // Match the actual indexed rendered triangles in the expanded wilds; retain
 // old civic/western recovery floors. Blend only in the existing outer shoulder.
 export function height(x,z){
+ if(z>875)return sevenHeight(x,z,0);
  const w=northernWeight(x,z);
  if(w<=.04)return rawHeight(x,z);
  const sampled=gridSurface(x,z,rawHeight);
  if(w>=.25)return sampled;
  const original=rawHeight(x,z);return original+(sampled-original)*ease((w-.04)/.21);
 }
-export const waterAt=(x,z)=>Math.hypot(x-315,z-45)<100&&height(x,z)<-3;
-export function fence(p){const d=Math.hypot(p.x,p.z);if(d>LIMIT){p.x*=LIMIT/d;p.z*=LIMIT/d;}}
+export const waterAt=(x,z)=>canalAt(x,z)||Math.hypot(x-315,z-45)<100&&height(x,z)<-3;
+export const inBounds=(x,z)=>Math.hypot(x,z)<=LIMIT||inValley(x,z);
+export const leaveWater=ashore;
+export function fence(p,flying=false){sevenFence(p,LIMIT,flying);}
 export const CHART=[
   [CAPITAL,'Votive Capital','A republic of records, not a monarchy.',SITES.arrival],
   ['chandra-assembly','Assembly of Tables','Seats elected to do specific work.',SITES.assembly],
