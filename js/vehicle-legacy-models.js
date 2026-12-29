@@ -12,7 +12,7 @@ const grille=(k,x,y,z,w,d,n,c=STEEL)=>{
 };
 const lamp=(k,x,y,z,w,h,d,c=WARM)=>k.box(x,y,z,w,h,d,c,{glow:1.2});
 const nav=(k,s,x,y,z)=>lamp(k,s*x,y,z,.09,.08,.13,s<0?RED:GREEN);
-export const LEGACY_SHIP_DETAIL_TYPES=Object.freeze(['stiletto','heron','skycar','wasp']);
+export const LEGACY_SHIP_DETAIL_TYPES=Object.freeze(['stiletto','heron','skycar','wasp','finch']);
 // Only ships.js should install these wrappers. No builder other than the
 // listed original non-Mule player hulls is captured or changed.
 export function mountLegacyFidelity(build,{hull,C}){
@@ -20,6 +20,25 @@ export function mountLegacyFidelity(build,{hull,C}){
   const base=build[id];if(typeof base!=='function')throw Error('Missing legacy hull '+id);
   build[id]=(k,cols,paint,q)=>{base(k,cols,paint);detail(k,cols,qval(q),paint);};
  };
+ wrap('finch',(k,_cols,q)=>{
+  // Compact Kindling scout: an original layered airframe retaining the
+  // existing aperture, single engine, fin, attach points and major bounds.
+  const A=C.kinHull,T=C.kinTrim,D=C.dark;
+  hull(k,0,[[-3.45,.09,.02,-.12],[-2.72,.36,.32,-.17],[-2.15,.52,.45,-.18],[-1.99,.46,.4,-.19]],T);
+  hull(k,0,[[.92,.22,.95,.69],[1.42,.5,.94,.67],[2.49,.52,.98,.67],[2.74,.33,.79,.63]],A);
+  k.box(0,1.15,-.12,.047,.039,.58,T,F);
+  k.box(0,1.06,-1.07,.67,.045,.075,T,F);
+  for(const side of S){
+   // Angled wing shoulders/surface access panels, purely visual.
+   k.plate([[side*.8,-.11],[side*1.58,.32],[side*2.64,.91],[side*2.48,1.65],[side*.94,1.89]],-.16,.08,D);
+   k.plate([[side*.96,.13],[side*1.53,.43],[side*2.42,.99],[side*2.29,1.42],[side*1.1,1.71]],-.09,.055,A);
+   hull(k,side*1.04,[[.39,.15,.29,.05],[.74,.23,.37,.03],[1.47,.24,.37,.02],[1.79,.17,.28,.09]],T);
+   nav(k,side,2.74,.15,1.68);
+   if(q>=1){inset(k,side*.38,.83,2.09,.24,.52,D);grille(k,side*1.04,.42,1.15,.26,.64,q===2?5:3,D);}
+   if(q===2){k.plate([[side*1.1,.39],[side*1.64,.65],[side*2.02,1.11],[side*1.51,1.28]],-.023,.035,T);inset(k,side*.47,.5,-2.04,.2,.36,STEEL);}
+  }
+  if(q>=1)inset(k,0,.99,1.76,.34,.56,T);
+ });
  wrap('stiletto',(k,[A,B,E,D],q)=>{
   // Slender upper keel and a two-section canopy visor, original ring retained.
   hull(k,0,[[-5.8,.08,.2,.06],[-4.15,.32,.44,.27],[-2.68,.38,.58,.39],[-2.4,.18,.51,.38]],B);
