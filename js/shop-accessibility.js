@@ -42,8 +42,17 @@ function marketTheme(sign,slot){
 export function marketShopDefinitions(places){
   const list=[], assortment=new Set([...merchants().filter(m=>m.world==='veyra'&&!m.id.startsWith('s_market_')),...HALL_SHOPS,...PIER_SHOPS].map(m=>m.stock.map(e=>e[0]).sort().join('|')));
   const keepers=new Set([...HALL_SHOPS,...PIER_SHOPS].map(m=>m.keeper));
-  for(const pl of places)for(const point of pl.nativeCounters||[]){
-    const n=point.lot*5+point.slot, offset={halden:0,glass:131,sump:263}[pl.id]||0, k=n+offset, theme=marketTheme(point.label||'',point.slot), pool=MARKET_POOLS[theme];
+  // Preserve the original Halden/Glass/Sump lot sequence exactly. Newly
+  // attached special lots and other planets append, so existing sold-out
+  // records, keeper identities and stock choices cannot move.
+  const entries=places.flatMap(pl=>(pl.nativeCounters||[]).map(point=>({pl,point})));
+  const stage=({pl,point})=>pl.zone!=='city'?2:point.lot<25?0:1;
+  entries.sort((a,b)=>stage(a)-stage(b));
+  let regional=false;
+  for(const {pl,point} of entries){
+    if(pl.zone!=='city'&&!regional){regional=true;for(const m of merchants().filter(m=>m.world!=='veyra'&&!m.id.startsWith('s_market_')))assortment.add(m.stock.map(e=>e[0]).sort().join('|'));}
+
+    const world=pl.zone==='city'?'veyra':pl.zone, n=point.lot*5+point.slot, offset=world==='elyndra'?701:({halden:0,glass:131,sump:263}[pl.id]||0), k=n+offset, theme=point.theme||marketTheme(point.label||'',point.slot), pool=MARKET_POOLS[theme];
     const essential={food:'steam_bun',salvage:'scrap',textile:'weave_fibre',medical:'medkit',general:'bitterleaf'}[theme];
     const rest=pool.items.filter(item=>item!==essential), options=[];
     for(let a=0;a<rest.length;a++)for(let b=a+1;b<rest.length;b++)for(let c=b+1;c<rest.length;c++)options.push([essential,rest[a],rest[b],rest[c]]);
@@ -60,7 +69,7 @@ export function marketShopDefinitions(places){
     for(let i=1;keepers.has(keeper);i++)keeper=FIRST[k%FIRST.length]+' '+LAST[(Math.floor(k/FIRST.length)+i)%LAST.length];
     keepers.add(keeper);
     const title=String(point.label||({food:'Provisions',salvage:'Parts',textile:'Workwear',medical:'Clinic',general:'General goods'}[theme])).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-    list.push({id:'s_market_'+pl.id+'_'+point.lot+'_'+point.slot,anchor:point.anchor,place:pl.id,name:title+' · '+(point.lot+1)+'-'+(point.slot+1),keeper,look:['pim','cobb','marsh','brisk'][k%4],spec:pool.spec,mul:[.95,1,1.05,1.1][k%4],purse:theme==='textile'?750:400,buys:pool.buys,stock,services:pool.services||[],greeting:pool.line});
+    list.push({id:'s_market_'+(world==='veyra'?'':world+'_')+pl.id+'_'+point.lot+'_'+point.slot,anchor:point.anchor,place:pl.id,world,name:world==='veyra'?title+' · '+(point.lot+1)+'-'+(point.slot+1):title,keeper,look:world==='elyndra'?'elyndra-clerk':['pim','cobb','marsh','brisk'][k%4],spec:pool.spec,mul:[.95,1,1.05,1.1][k%4],purse:theme==='textile'?750:400,buys:pool.buys,stock,services:pool.services||[],greeting:pool.line});
   }
   return list;
 }
@@ -82,13 +91,14 @@ function release(row) {
 export function initHallShops(open, choose=opts=>ui.choose(opts)) {
   for(const def of [...HALL_SHOPS,...PIER_SHOPS,...marketShopDefinitions(G.places)]) {
     if(halls.some(row=>row.id===def.id)) continue;
-    const pl=G.places.find(p=>p.id===def.place);
+    const world=def.world||'veyra';
+    const pl=G.places.find(p=>p.id===def.place&&(world==='veyra'?p.zone==='city':p.zone===world));
     const native=pl?.nativeCounters?.find(p=>p.anchor===def.anchor);
     const front=native?.front||pl?.spots?.[def.anchor], keeper=native?.keeper||pl?.spots?.[def.anchor+'Keeper'], door=native?.door||pl?.spots?.[def.anchor+'Door'];
     if(!front||!keeper||!door) continue; // never register a shop with no actual hall
     const row={id:def.id, def, zone:pl.zone, front:vector(front), keeper:vector(keeper), door:vector(door), rig:null};
     const {anchor,look,greeting,...data}=def;
-    if(!merchant(def.id)) registerMerchant({...data, who:def.id, faction:'traders', world:'veyra', zone:pl.zone, stall:true, spot:[front.x,front.y,front.z]});
+    if(!merchant(def.id)) registerMerchant({...data, who:def.id, faction:'traders', world, zone:pl.zone, stall:true, spot:[front.x,front.y,front.z]});
     const handle={get zone(){return G.mode==='foot'?row.zone:'';}, pos:row.front,r:3,footOnly:true,label:'Talk to '+def.keeper,
       f(){if(!inReach(row))return;choose({name:def.keeper,sub:def.name,text:def.greeting,opts:[
         {t:'Browse wares',f:()=>{if(inReach(row))open(def.id);}},
@@ -104,7 +114,8 @@ export function updateHallShops(eye,dt) {
   for(const row of halls)if(row.rig&&!active.includes(row))release(row);
   for(const row of active){
     if(!row.rig){
-      const rig=makePerson(LOOKS[row.def.look]);rig.position.copy(row.keeper);
+      const look=row.def.look==='elyndra-clerk'?{...LOOKS.hero,coat:0xb1bcaa,coat2:0x4d797c,trousers:0x344c4a}:LOOKS[row.def.look];
+      const rig=makePerson(look);rig.position.copy(row.keeper);
       rig.rotation.y=Math.atan2(row.front.x-row.keeper.x,row.front.z-row.keeper.z);
       roots[row.zone].add(rig);row.rig=rig;
     }
