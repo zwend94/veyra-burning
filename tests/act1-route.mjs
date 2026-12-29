@@ -42,14 +42,20 @@ check('legacy saves are not forced onto the revised route; actual fresh start op
 check('fresh-route Awakening follows the original Ibb choice, then real nested listening and a facing-gated Push',()=>{
   reset(0,{act1:S.freshAct1()},3,true);M.talkTo('marsh');talk(/Tear it up/);M.update(.1);
   assert.equal(G.story,0);assert.equal(G.flags.act1.awakeningStep,1);assert.equal(G.flags.ibbForm,'torn');
+  assert.equal(G.credits,0);assert.equal(R.rpgState().standing.traders,0);assert.equal(R.rpgState().inventory.length,0);assert.ok(!G.flags.granted?.chapter0,'Marsh form alone cannot award chapter loot');
   me.copy(marker().pos);M.update(.1);act('Linger and listen');talk();M.update(.1);
   assert.equal(G.flags.hush,1);assert.equal(G.flags.act1.awake,1);assert.equal(player.focus,60);assert.equal(unlocked('hush'),true);
   assert.equal(G.flags.act1.awakeningStep,2);assert.equal(M.step(),3);
   reload();assert.equal(M.step(),3);assert.match(M.objective().text,/Push/);assert.equal(G.flags.act1.awake,1);
   me.copy(marker().pos).add(V3(0,0,20));player.pushCd=1.2;M.update(.1);assert.equal(G.flags.act1.firstPush,undefined,'remote cast advanced tutorial');
   player.pushCd=0;M.update(.1);me.copy(marker().pos).add(V3(0,0,3));player.camYaw=Math.PI;player.pushCd=1.2;M.update(.1);assert.equal(G.flags.act1.firstPush,undefined,'wrong-facing cast advanced tutorial');
-  player.pushCd=0;M.update(.1);player.camYaw=0;player.pushCd=1.2;M.update(.1);assert.equal(G.story,1);assert.equal(G.flags.act1.firstPush,1);
+  player.pushCd=0;M.update(.1);player.camYaw=0;const before={xp:R.rpgState().xp,kits:R.itemCount('repair_kit'),gear:R.rpgState().inventory.map(i=>i.uid)};player.pushCd=1.2;M.update(.1);assert.equal(G.story,1);assert.equal(G.flags.act1.firstPush,1);
   assert.equal(G.credits,400);assert.equal(G.flags.act1.awakeningStep,undefined);assert.equal(G.flags.blade,undefined);
+  assert.equal(R.rpgState().standing.traders,4);assert.equal(R.rpgState().xp,before.xp+R.XP.chapter);
+  assert.ok(R.rpgState().inventory.some(i=>!before.gear.includes(i.uid)),'chapter always earns real new gear');
+  assert.equal(G.flags.granted.chapter0,1);assert.ok(R.itemCount('repair_kit')>=before.kits+2);
+  const earned={credits:G.credits,standing:R.rpgState().standing.traders,gear:R.rpgState().inventory.map(i=>i.uid),xp:R.rpgState().xp,kits:R.itemCount('repair_kit')};
+  reload();M.update(.1);assert.equal(G.story,1);assert.equal(G.credits,earned.credits);assert.equal(R.rpgState().standing.traders,earned.standing);assert.deepEqual(R.rpgState().inventory.map(i=>i.uid),earned.gear);assert.equal(R.rpgState().xp,earned.xp);assert.equal(R.itemCount('repair_kit'),earned.kits);
 });
 check('First Blade reuses the original full Hush quest without duplicate markers or rewards',()=>{
   reset(1,{act1:{route:1,awake:1,firstPush:1},hush:1},3,true);M.talkTo('tamsin');talk();M.update(.1);
