@@ -124,10 +124,24 @@ const PAD_WALK = { 14: 'quick' };
 const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84;
 // Without pointer lock the cursor stops at the window edge, so keep turning while it rests there
 const edgeTurn = (v, flying) => inp.locked || inp.touch || flying || Math.abs(v) < .82 ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - .82) / .15);
+// A disconnected gamepad no longer owns any buttons or analogue steering.
+let padSteering = false;
+function releasePad() {
+  for (const b in PAD) for (const action of [PAD[b], PAD_AIR[b], PAD_WALK[b], PAD_FOOT[b]]) {
+    if (action && src[action]?.['p' + b]) {
+      set(action, false, 'p' + b);
+      if (!now[action]) edge[action] = false;
+    }
+  }
+  if (padSteering) { inp.stick.x = inp.stick.y = 0; inp.stick.held = false; }
+  padSteering = false; inp.padOn = false;
+  if (inp.dev === 'pad') inp.dev = inp.touch ? 'touch' : 'keys';
+}
 // Call once per frame before the game reads input
 export function pollInput(dt, flying) {
   if (G.mode !== 'foot' && src.aim?.keyboardAim) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); if (!down('aim')) edge.aim = false; }
   const g = navigator.getGamepads?.()[0]; let px = 0, py = 0, rx = 0, ry = 0;
+  if (!g && inp.padOn) releasePad();
   if (g) { inp.padOn = true; for (const b in PAD) { const on = !!g.buttons[b]?.pressed, air = flying && PAD_AIR[b], foot = !!PAD_FOOT[b] && onFoot() && (!PAD_CAST[b] || !!G.canCast), walk = !!PAD_WALK[b] && G.mode === 'foot'; set(PAD[b], on && !air && !foot && !walk, 'p' + b); if (PAD_WALK[b]) set(PAD_WALK[b], on && walk, 'p' + b); if (PAD_AIR[b]) set(PAD_AIR[b], on && !!air, 'p' + b); if (PAD_FOOT[b]) set(PAD_FOOT[b], on && foot, 'p' + b); } px = dz(g.axes[0]); py = dz(g.axes[1]); rx = dz(g.axes[2]); ry = dz(g.axes[3]); }
   if (g && (px || py || rx || ry || g.buttons.some(b => b?.pressed))) inp.dev = 'pad'; // which device prompts should speak for
   const ax = (down('ar') ? 1 : 0) - (down('al') ? 1 : 0), ay = (down('ad') ? 1 : 0) - (down('au') ? 1 : 0), s = G.sens * .0022;
@@ -138,9 +152,9 @@ export function pollInput(dt, flying) {
   inp.lx = (inp.mx * s) + edgeTurn(inp.cx, flying) * 2.2 * dt + (rx * Math.abs(rx) * 2.8 + ax * 1.9) * dt; inp.ly = (inp.my * s + edgeTurn(inp.cy, flying) * 1.1 * dt + (ry * Math.abs(ry) * 2 + ay * 1.4) * dt) * iv;
   if (flying) {
     const k = inp.stick;
-    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; } else if (inp.touch && (inp.tx || inp.ty)) { k.x = inp.tx; k.y = inp.ty * iv; k.held = true; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); }
-    else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } if (inp.mx || inp.my) k.held = false; const d = Math.exp(-(inp.touch ? k.held ? 8 : 2.6 : 1.15) * dt); k.x *= d; k.y *= d; } // a released stick centres quickly
-    else { const f = v => { const a = Math.abs(v); return a < .06 ? 0 : clamp(Math.sign(v) * (a - .06) * 1.5, -1, 1); }; k.x = f(inp.cx); k.y = f(inp.cy) * iv; }
+    if (g && (rx || ry)) { k.x = rx; k.y = ry * iv; padSteering = true; } else if (inp.touch && (inp.tx || inp.ty)) { k.x = inp.tx; k.y = inp.ty * iv; k.held = true; padSteering = false; } else if (ax || ay) { k.x = clamp(k.x + ax * dt * 3.4, -1, 1); k.y = clamp(k.y + ay * iv * dt * 3.4, -1, 1); padSteering = false; }
+    else if (inp.locked || inp.touch) { k.x += inp.mx * s * 1.7; k.y += inp.my * s * 1.7 * iv; const r = Math.hypot(k.x, k.y); if (r > 1) { k.x /= r; k.y /= r; } if (inp.mx || inp.my) { k.held = false; padSteering = false; } const d = Math.exp(-(inp.touch ? k.held ? 8 : 2.6 : 1.15) * dt); k.x *= d; k.y *= d; } // a released stick centres quickly
+    else { const f = v => { const a = Math.abs(v); return a < .06 ? 0 : clamp(Math.sign(v) * (a - .06) * 1.5, -1, 1); }; k.x = f(inp.cx); k.y = f(inp.cy) * iv; padSteering = false; }
   }
   inp.mx = inp.my = 0;
 }

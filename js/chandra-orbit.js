@@ -26,7 +26,7 @@ const contract='transit-witness', discovery='parallax-relay';
 registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:'Parallax Chandlery',spec:'orbital',place:STATION,zone:ORBIT,world:ZONE,faction:'traders',spot:counter.toArray(),mul:1,purse:1400,buys:['utility','component','material'],stock:[['repair_kit',5],['shield_cell',4],['boost_charge',4],['circuit',8],['dock_resin',5]],services:['repair','craft']});
 
 export function setupChandraOrbit(makeGlobe,populate){
-  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0;
+  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0,generation=0,witnessHandle=null,relayHandle=null;
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
@@ -54,21 +54,29 @@ export function setupChandraOrbit(makeGlobe,populate){
     flotilla.group.position.sub(researchPos);
     addProvider(ORBIT,(x,z,r,out)=>{for(const b of flotilla.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
   }
-  const activeFoot=(p,id=STATION)=>G.zone===ORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.playerPos().distanceTo(p)<4.2&&G.api.dockedAt()===id;
-  const activeFly=p=>G.zone===ORBIT&&G.mode==='fly'&&G.player?.alive&&G.veh?.zone===ORBIT&&G.veh.D.space&&!G.skip&&!G.crossing&&G.veh.pos.distanceTo(p)<90&&G.veh.vel.length()<=48;
+  const activeFoot=(p,id=STATION)=>!G.prologueActive&&G.zone===ORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.playerPos().distanceTo(p)<4.2&&G.api.dockedAt()===id;
+  const flying=()=>!G.prologueActive&&G.zone===ORBIT&&G.mode==='fly'&&G.player?.alive&&G.veh?.zone===ORBIT&&G.veh.D?.space&&!G.skip&&!G.crossing;
+  const activeFly=p=>flying()&&G.veh.pos.distanceTo(p)<90&&G.veh.vel.length()<=48;
+  const witnessOpen=()=>stage()===1||stage()===2;
+  const relayOpen=()=>operationStage(G.flags,ORBIT,discovery)===0;
+  function syncPrompts(){
+    if(witnessHandle)witnessHandle.zone=flying()&&witnessOpen()?ORBIT:'';
+    if(relayHandle)relayHandle.zone=flying()&&relayOpen()?ORBIT:'';
+  }
   function office(){
     if(!activeFoot(desk))return;
     if(stage()===0){action('accept');G.api.save();G.api.radio('Parallax clerk','The courier lost its arrival receipt. Read the transit witness, not the private cargo.');}
     else if(stage()===3&&action('turnIn')){
       grant({credits:410},'chandra-transit-witness');addXp(70,'Transit witness');stand('traders',2);note('Parallax entered the recovered arrival receipt in the public log.');G.api.save();ui.toast('Transit witness entered. +410 credits','good');
     }else ui.toast(stage()===4?'The transit receipt is already entered.':'Survey the marked witness and return here.','info');
+    syncPrompts();
   }
   function load(){
-    if(!globe.load())return;harbour.load();
+    if(!globe.load())return;harbour.load();const current=++generation;
     // Private owned capital berths share the chart/docking registry, but
     // civic dressing belongs only to native facilities with authored fixtures.
     models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
-    const marker=(p,label,footOnly,f)=>handles.push(G.api.interact({zone:ORBIT,pos:p,footOnly,r:footOnly?3.5:80,label,f}));
+    const marker=(p,label,footOnly,f)=>{const h=G.api.interact({zone:footOnly?ORBIT:'',pos:p,footOnly,r:footOnly?3.5:90,label,f:()=>{if(current===generation)return f();}});handles.push(h);return h;};
     marker(desk,'Parallax public manifest desk',true,office);
     marker(counter,'Browse Parallax Chandlery',true,()=>{if(activeFoot(counter))G.api.shop('chandra-parallax-store');});
     marker(desk.clone().add(V3(6,0,-14)),'Read the civic gallery register',true,()=>{
@@ -79,13 +87,20 @@ export function setupChandraOrbit(makeGlobe,populate){
       if(action('collect',researchLog)){grant({credits:160},'chandra-commonwater-register');addXp(35,'Commonwater survey');note('The public orbital survey records seasonal water levels without claiming to explain the Hush.');G.api.save();ui.toast('Commonwater survey entered. +160 credits','good');}
       else ui.toast('Commonwater survey already entered.','info');
     });
-    marker(witness,'Read transit witness',false,()=>{
-      if(!activeFly(witness))return ui.toast('Slow below 48 m/s and approach within 90 m.','info');
-      if(stage()===1&&action('secure')&&action('recover')){G.api.save();ui.toast('Arrival receipt captured. Return to Parallax.','good');}
+    witnessHandle=marker(witness,'Read transit witness',false,()=>{
+      if(!witnessOpen()||!flying())return;
+      if(!activeFly(witness))return ui.toast('Slow to 48 m/s or less and approach within 90 m.','info');
+      // The normal scan advances 1→2→3 atomically; a valid older saved
+      // stage 2 has already secured the record and may complete recovery.
+      if(stage()===1&&!action('secure'))return;
+      if(action('recover')){G.api.save();ui.toast('Arrival receipt captured. Return to Parallax.','good');syncPrompts();}
     });
-    marker(relay,'Check the independent relay',false,()=>{
-      if(activeFly(relay)&&action('collect',discovery)){addXp(40,'Parallax relay');note('Relay registry records ordinary passenger traffic.');G.api.save();ui.toast('Relay catalogued.','good');}
+    relayHandle=marker(relay,'Check the independent relay',false,()=>{
+      if(!relayOpen()||!flying())return;
+      if(!activeFly(relay))return ui.toast('Slow to 48 m/s or less and approach within 90 m.','info');
+      if(action('collect',discovery)){addXp(40,'Parallax relay');note('Relay registry records ordinary passenger traffic.');G.api.save();ui.toast('Relay catalogued.','good');syncPrompts();}
     });
+    syncPrompts();
     // Physical glint markers, clear of the player's acquisition volume.
     const k=new Kit();for(const p of [witness,relay]){
       k.box(p.x+135,p.y,p.z,24,12,18,0xe1d9bf,{flat:true});
@@ -94,12 +109,12 @@ export function setupChandraOrbit(makeGlobe,populate){
     markerGroup=k.build({compact:true,cast:false});root.add(markerGroup);
   }
   let markerGroup;
-  function unload(){harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
+  function unload(){generation++;witnessHandle=relayHandle=null;harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
     globe.unload();
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
-  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),chartFacility(RESEARCH,assets[RESEARCH],observatory),chartFacility(KITE.id,assets[KITE.id],KITE.desc),...harbour.chart(),site('chandra-witness','Transit Witness',witness,'Public arrival log.'),site('chandra-relay','Parallax Relay',relay,'Independent traffic witness.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]],[[stationPos.x,stationPos.z],[researchPos.x,researchPos.z]],[[stationPos.x,stationPos.z],[KITE.pos.x,KITE.pos.z]]]}};}
+  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),chartFacility(RESEARCH,assets[RESEARCH],observatory),chartFacility(KITE.id,assets[KITE.id],KITE.desc),...harbour.chart(),site('chandra-witness','Transit Witness',witness,stage()===0?'Public arrival log. Accept the manifest at Parallax Station first.':witnessOpen()?'Read the public arrival log in a space-capable ship; hold within 90 m at 48 m/s or less.':stage()===3?'The receipt is aboard. Return to the Parallax public manifest desk.':'The transit receipt is settled. No additional reward is available.'),site('chandra-relay','Parallax Relay',relay,relayOpen()?'Independent traffic witness. Hold within 90 m at 48 m/s or less to catalogue the relay.':'The independent relay is recorded; no additional reward is available.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]],[[stationPos.x,stationPos.z],[researchPos.x,researchPos.z]],[[stationPos.x,stationPos.z],[KITE.pos.x,KITE.pos.z]]]}};}
   function ambient(p,civ){
     if(G.prologueActive)return;ships=ships.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);
     const hub=[stationPos,researchPos,KITE.pos].sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b))[0];
@@ -108,7 +123,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
-    update(_dt,cam){harbour.update(_dt);if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
+    update(_dt,cam){harbour.update(_dt);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
-    operations:{marker(){return harbour.raceMarker() ?? (stage()===1?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});
+    operations:{marker(){if(!markerGroup||G.prologueActive)return null;return harbour.raceMarker() ?? (witnessOpen()?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});
 }

@@ -113,3 +113,23 @@ boost.touch('touchstart', [35, 10, 10]); T.releaseAll(); assert(!T.down('boost')
 boost.touch('touchstart', [36, 10, 10]); boost.touch('touchcancel', [35, 10, 10]); assert(T.down('boost'));
 boost.touch('touchend', [36, 10, 10]); assert(!T.down('boost'));
 console.log('ok    boost action retains fresh and overlapping touch IDs across blur and release without cancelling independent keyboard source');
+
+let gamepad;
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { getGamepads: () => [gamepad] } });
+const pad = (pressed, axes = [0, 0, 0, 0]) => ({ buttons: Array.from({length:18}, (_, i) => ({ pressed: pressed.includes(i) })), axes });
+T.releaseAll();
+gamepad = pad([5], [0, 0, .8, -.7]); T.pollInput(1/60, true);
+assert(T.down('boost')); assert(T.inp.padOn); assert(T.inp.stick.x > .6);
+gamepad = null; T.pollInput(1/60, true);
+assert(!T.down('boost'), 'disconnect releases pad boost');
+assert(!T.hit('boost'), 'disconnect clears stale pad-only edge');
+assert(!T.inp.padOn); assert.notEqual(T.inp.dev, 'pad');
+assert.equal(T.inp.stick.x, 0); assert.equal(T.inp.stick.y, 0);
+gamepad = pad([5]); T.pollInput(1/60, true);
+assert(T.hit('boost'), 'reconnected gamepad produces a new press');
+key('keydown', 'ShiftLeft'); boost.touch('touchstart', [41, 10, 10]);
+gamepad = null; T.pollInput(1/60, true);
+assert(T.down('boost'), 'disconnect does not release independent keyboard or touch boost');
+key('keyup', 'ShiftLeft'); assert(T.down('boost'), 'touch remains after keyboard release');
+boost.touch('touchend', [41, 10, 10]); assert(!T.down('boost'));
+console.log('ok    disconnect releases pad-owned buttons, queued edges and steering without affecting independent input');
