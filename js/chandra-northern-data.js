@@ -11,6 +11,7 @@ export const NORTHERN_CHART=[
  ['chandra-amethyst-ridge','Amethyst Ridge','A high public footpath through dense dark woodland and layered slate.',NORTHERN_SITES.ridge],
  ['chandra-slate-hollow','Slate Hollow','A weathered covered refuge beside the northern watershed.',NORTHERN_SITES.shelter],
  ['chandra-watershed-hamlet','Watershed Hamlet','A secluded civic field community on the road toward Lakecrest.',NORTHERN_SITES.village],
+ ['chandra-reflection-circle','Watershed Reflection Circle','A public contemporary observation circuit beside the refuge. Ground, shaded arc and open sky.',NORTHERN_CIRCLE],
 ];
 export const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const bell=(x,z,cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2+((z-cz)/sz)**2));

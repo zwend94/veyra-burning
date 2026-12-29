@@ -247,6 +247,43 @@ apply('Talk to Kitchen Steward Mira Voss','Share dry lockers with residents and 
 apply('Talk to Assembly Keeper Nera Sen','File the terrace mooring duty');assert.equal(G.flags.elyndra.reefVillage.policy,'shared');assert.equal(G.flags.elyndra.reefVillage.visits,1);assert.equal(G.credits,villageCr+110);assert.equal(G.rpg.xp,villageXP+32);
 apply('Talk to Kitchen Steward Mira Voss');assert.match(dialogueText,/shared dry lockers/);apply('Talk to Assembly Keeper Nera Sen');assert.ok(!options.some(o=>o.t==='Accept the terrace mooring duty'));
 const {reefVillageAct}=await import('../js/elyndra-reef-village-state.js');let vr=reefVillageAct({},'start',null,20);vr=reefVillageAct(vr,'read','normal',20);vr=reefVillageAct(vr,'decide','reserved',20);vr=reefVillageAct(vr,'file',null,20);assert.equal(vr.policy,'reserved');assert.equal(reefVillageAct(vr,'start',null,20),null);assert.ok(reefVillageAct(vr,'start',null,21));assert.equal(reefVillageAct({},'file',null,20),null);
+// The Second Tally extends actual existing contact callbacks with two
+// independent evidence steps, a choice, and a single persistent reward.
+const {SECOND_TALLY,tallyOrigin,tallyAct,cleanSecondTally,tallyBrief}=await import('../js/elyndra-second-tally.js');
+const {unlocked}=await import('../js/journal.js');
+assert.equal(tallyOrigin({convergence:{v:1,done:['cv_elyndra'],picks:{elyndra:'open'}}}),'local','incomplete Convergence record cannot supply precedent');
+assert.equal(tallyAct({},'start',null,{observed:false}),null);
+assert.equal(cleanSecondTally({step:4,origin:'local',observation:'correction'}).step,2);
+for(const origin of ['local','open','sealed'])for(const ending of ['publish','protect']){
+ let t=tallyAct({},'start',null,{observed:true,origin});
+ assert.equal(t.origin,origin);assert.equal(tallyAct(t,'decide',ending),null);
+ assert.equal(tallyAct(t,'read','two'),null);
+ t=tallyAct(t,'read','uncertain');t=tallyAct(t,'witness','duplicate');t=tallyAct(t,'decide',ending);
+ assert.equal(t.ending,ending);assert.equal(tallyAct(t,'decide',ending),null);
+ assert.notEqual(tallyBrief('hall',t),'');
+}
+const tallyFunds=G.credits,tallyXP=G.rpg.xp;
+G.flags.convergence={v:1,done:['cv_arrivals','cv_kharuun','cv_elyndra'],picks:{elyndra:'sealed'},heard:true};
+const convergenceBefore=JSON.stringify(G.flags.convergence),archipelagoBefore=JSON.stringify(G.flags.elyndra.archipelagoSurvey),villageBefore=JSON.stringify(G.flags.elyndra.reefVillage);
+apply('Talk to Cartographer Ria Lom');assert.match(dialogueText,/kept the observation sealed/);
+apply('Talk to Cartographer Ria Lom',SECOND_TALLY.start);assert.equal(G.flags.elyndra.secondTally.origin,'sealed');
+assert.equal(p.campaign.objective().title,SECOND_TALLY.title);
+apply('Record the lagoon depth',SECOND_TALLY.badReading);assert.equal(G.flags.elyndra.secondTally.step,1);assert.match(dialogueText,/same source tag/);
+apply('Record the lagoon depth',SECOND_TALLY.reading.uncertain);assert.equal(G.flags.elyndra.secondTally.step,2);
+apply('Talk to Surveyor Ivo Sel',SECOND_TALLY.badWitness);assert.equal(G.flags.elyndra.secondTally.step,2);assert.match(dialogueText,/neither ownership/);
+apply('Talk to Surveyor Ivo Sel',SECOND_TALLY.witness.restricted);assert.equal(G.flags.elyndra.secondTally.step,3);
+apply('Talk to Assembly Keeper Nera Sen');assert.match(dialogueText,/uncertain interval/);assert.match(dialogueText,/without precise fragment coordinates/);
+apply('Talk to Assembly Keeper Nera Sen',SECOND_TALLY.ending.protect);assert.equal(G.flags.elyndra.secondTally.ending,'protect');
+assert.equal(G.credits,tallyFunds+180);assert.equal(G.rpg.xp,tallyXP+45);assert.ok(unlocked(SECOND_TALLY.codex.protect));assert.ok(!unlocked(SECOND_TALLY.codex.publish));
+assert.equal(G.flags.rel['elyndra-ivo-sel'].seen['second-tally'],1);
+apply('Talk to Surveyor Ivo Sel');assert.match(dialogueText,/sensitive fragment coordinates/);
+apply('Talk to Cartographer Ria Lom');assert.match(dialogueText,/marked the correction/);assert.ok(!options.some(o=>o.t===SECOND_TALLY.start));
+apply('Talk to Assembly Keeper Nera Sen');assert.ok(!options.some(o=>o.t===SECOND_TALLY.ending.protect));assert.equal(G.credits,tallyFunds+180);
+assert.equal(JSON.stringify(G.flags.convergence),convergenceBefore);assert.equal(JSON.stringify(G.flags.elyndra.archipelagoSurvey),archipelagoBefore);assert.equal(JSON.stringify(G.flags.elyndra.reefVillage),villageBefore);
+const tallySaved=upgrade(JSON.parse(JSON.stringify({v:2,story:1,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
+assert.equal(tallySaved.flags.elyndra.secondTally.ending,'protect');assert.equal(tallySaved.flags.elyndra.secondTally.observation,'uncertain');
+assert.equal(tallySaved.flags.elyndra.choice,'sealed');assert.ok(tallySaved.flags.convergence.done.includes('cv_elyndra'));
+console.log('Second Tally actual callbacks: wrong inference rejected, distinct evidence and policy, once-only reward, Codex and contact memory, independent campaign state, Format-2 save passed.');
 const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.reported,true);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.choices['pelagic-reef-overlook'],'protected');assert.equal(fieldSaved.flags.elyndra.compact.accord,'review');assert.equal(fieldSaved.flags.elyndra.reefVillage.policy,'shared');assert.equal(fieldSaved.flags.elyndra.reefVillage.visits,1);
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;

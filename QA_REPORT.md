@@ -1,5 +1,17 @@
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
+## Independent #270 district-arrangement recovery
+
+Original source `fbc69352` [focused run 52405226801](https://github.com/zwend94/veyra-burning/actions/runs/52405226801) passed 4/4, including ordinary desktop and portrait phone player interactions, local choice, warning/job entry and Continue. Full source run [52405196528](https://github.com/zwend94/veyra-burning/actions/runs/52405196528) failed overall; do not promote the focused evidence to an accepted release.
+
+Current scoped integration applies the two original source commits to current main, retaining all five runtime files and three focused tests byte-for-byte and semantically unioning additive suite/selector registrations. Native `territory.mjs`, `commerce.mjs`, `saves.mjs`, `campaign-persistence.mjs`, `factions.mjs`, `ci-plan.cjs`, syntax of five changed runtime modules, and whitespace passed. No gate, assertion, threshold or timeout changed. Historical fixture results are not a current-main browser pass; ordinary controls and strict candidate Acceptance remain required. No physical-device or deployment claim.
+
+Plugin preflight, 2026-12-29 02:57 UTC: GitHub PR fetch/compare for #270/#274/#285/#287/#284 and main succeeded; distinct scope and shared test registration identified. Coordination comments [#270](https://github.com/zwend94/veyra-burning/pull/270#issuecomment-8172339053) and [#285](https://github.com/zwend94/veyra-burning/pull/285#issuecomment-8172339318) were created. Cloud computer attachment succeeded and temporary local Git checkout used for native tests; no generation, provisioning or production write, reported cost not available. Active Duet rendering ownership untouched.
+
+## Scoped Elyndra and Habes optional stories
+
+The exact original [Elyndra #268](https://github.com/zwend94/veyra-burning/pull/268) and [Habes #272](https://github.com/zwend94/veyra-burning/pull/272) ordinary desktop/mobile scenarios passed on their source trees. The broader #274 exact run [52414175031](https://github.com/zwend94/veyra-burning/actions/runs/52414175031) also passed both First Petition device tests; unrelated combined acceptance remains blocked. This scope preserves original new browser jobs and all existing source and regression tests; no gate or ceiling changed. Only the literal addition of four new browser registrations is classified as additive rather than an unknown shared runner edit, through the existing exact registration whitelist. Existing test definitions, run timeouts, hosted Acceptance, raw resource ceilings and broad fallback for any other change are unchanged. The independent scope selects all existing travel and asset groups plus the new four cases and deterministic save coverage. No changes to #274 or #281 acceptance. Independent current-main validation requested; not yet accepted or deployed.
+
 Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.
 
 | Check | Where | Result |

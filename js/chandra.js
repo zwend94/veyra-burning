@@ -114,7 +114,7 @@ registerPlanet({
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),
   body:{x:center.x,z:center.z,r:RADIUS,color:'rgba(147,106,184,.42)'},celestial:{position:center,radius:RADIUS,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67],paint},
   blurb:'A republic of records, public gardens and negotiated obligations.',
-  load,unload,regions,chart,campaign:{update,objective:()=>campaign?.objective(),marker:()=>campaign?.marker()},relight:(env,lights,s)=>scene?.light(env,lights,s)??1,
+  load,unload,regions,chart,campaign:{update,objective:()=>campaign?.objective()||northern?.objective(),marker:()=>campaign?.marker()||northern?.marker()},relight:(env,lights,s)=>scene?.light(env,lights,s)??1,
   arrive({v,e,changeZone,banner}){changeZone(ZONE);v.pos.set(0,TOP-250,450);e.x=-.4;G.last=CAPITAL;G.lastZone=ZONE;banner('Chandra','Votive Capital, on the bank of Commonwater');},
   depart({v,e,changeZone,banner}){changeZone(ORBIT);v.pos.copy(center).add(V3(0,0,RADIUS+1500));e.x=Math.max(e.x,.3);banner('Chandra orbit','Passenger routes above the public shore');}
 });
