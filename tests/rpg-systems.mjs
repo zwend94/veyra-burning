@@ -125,4 +125,22 @@ assert.equal(codexMapWaypoint(kite,'city',[],true),null);
 G.zone='chandra';J.journalLoad({codex:['sevenbridge','kite-harbour']});openJournal();assert.deepEqual(locateButtons().map(e=>e.dataset.k),['codex-locate-sevenbridge']);
 const sevenBefore=JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]);currentButton('sevenbridge').click();assert.equal(opened,4);assert.equal(G.waypoint.zone,'chandra');assert.equal(G.waypoint.label,'Sevenbridge');assert.ok(G.waypoint.pos.equals(sevenRegistered.pos));
 assert.equal(JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]),sevenBefore);
+
+// The earned public refuge remains locatable when the player protects the
+// vulnerable stone. No waypoint to that protected location is synthesized.
+const watershed=J.CODEX['chandra-north-village'],refuge=sevenPlanet.regions().find(q=>q.id==='chandra-watershed-hamlet');
+const refugeRows=sevenMap.filter(q=>q.id===refuge.id);assert.equal(refugeRows.length,1);
+const refugeRow=refugeRows[0];assert.ok(refugeRow.p.equals(refuge.pos)&&refugeRow.noTaxi&&refugeRow.kind==='place');
+assert.equal(codexMapWaypoint(watershed,'chandra',sevenMap,false),null);
+assert.equal(codexMapWaypoint(watershed,'city',sevenMap,true),null);
+assert.equal(codexMapWaypoint(watershed,'chandra',[{...refugeRow,hidden:true}],true),null);
+G.flags.chandra={...G.flags.chandra,northern:{seen:7,decision:'protected'}};
+J.journalLoad({codex:['chandra-north-ridge']});openJournal();assert.equal(currentButton('chandra-north-village'),undefined,'unearned refuge has no Locate button');closeCharacter();
+G.zone='city';J.journalLoad({codex:['chandra-north-village']});openJournal();assert.equal(locateButtons().length,0,'earned remote refuge has no local Locate button');closeCharacter();G.zone='chandra';
+J.journalLoad({codex:['chandra-north-ridge','chandra-north-shelter','chandra-north-village','chandra-watershed-reflection','kite-harbour']});
+openJournal();assert.deepEqual(locateButtons().map(e=>e.dataset.k),['codex-locate-chandra-north-village']);
+const refugeBefore=JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]);
+currentButton('chandra-north-village').click();assert.equal(opened,5);assert.equal(G.waypoint.zone,'chandra');assert.equal(G.waypoint.label,'Watershed Hamlet');assert.ok(G.waypoint.pos.equals(refugeRow.p));
+assert.equal(JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]),refugeBefore);
+
 console.log('PASS Codex Locate actual Character DOM: exact earned local destination, closed before map, native waypoint; remote, restricted, stale, duplicate and locked entries fail closed, actual public planetary chart bindings');
