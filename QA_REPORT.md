@@ -111,6 +111,10 @@ Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.j
 
 #387 adds a compact local objective selector using the existing chart visibility filter, objective card and waypoint callback. No extra destinations, route authority, remote/hidden disclosure, mission or save mutation. Exact original runtime/test source `3c6ee1ec`: native `tests/mapdata.mjs` 85/85 including active/side choices, layer and focus handoff, filtered stale-button refusal, unchanged counters/search, phone-sized sheet, and exact local waypoint callback. Destination search, syntax and whitespace also pass. Native DOM-stub evidence only; local Chromium executable unavailable, ordinary pointer/keyboard browser and physical-device acceptance not claimed. PT003 external side-objective hotkey and wider chart-discovery work remain open.
 
+## PT003 desktop side-objective shortcut — deterministic evidence
+
+Existing live desktop inputs have no L action and modal map L changes chart levels. New HUD-only shortcut dispatches the existing Side objective expand/collapse preference when live and present, excluding repeat/composition/editable/modifier, touch, title/dead/frozen/transition/autopilot and modal states; no waypoint, mission or save mutation. Controls lists L in foot and flight; side controls advertise aria-keyshortcuts. Actual registered key event handler executed through native Node EventTarget with real tracker controls, verifying side-only sticky toggle and absence no-op, all guards and modal map L delegation. Existing input-aim, 85 native map checks, syntax and whitespace passed. Native DOM-stub/input fixture; ordinary rendered keyboard and physical-device verification still open.
+
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
 Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.
