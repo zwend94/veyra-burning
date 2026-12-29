@@ -25,8 +25,32 @@ require('./lib.cjs').run(async p=>{
   const place=VB.G.places.find(q=>q.id===id&&q.zone==='city'),person=place.people.find(a=>a.name===name);
   if(!person)return false;
   const ok=()=>B.prompt().trim().replace(/^E\s+/,'')==='Talk to '+name&&Math.hypot(VB.P.pos.x-person.x,VB.P.pos.z-person.z)<=1.7;
-  const pilot=await PILOT;await pilot.walk(()=>({x:person.x,y:person.y,z:person.z}),ok,90);
-  B.key('KeyW',false);B.key('ShiftLeft',false);return ok();
+  // A scheduled resident may move from the point where selected. Use body
+  // heading rather than offset-camera aiming and refresh the collision-checked
+  // pedestrian route as that exact resident walks. Do not replace the selected
+  // person, move their position or waive the original exact prompt/distance.
+  const {G,P}=VB,{V3}=await import('/js/core.js'),{lineClear}=await import('/js/world.js');
+  const {walkTurn,liveWalkRoute}=await import('/tests/ordinary-route-driver.js');
+  let route=null,leg=0,previous=null,n=0;
+  const direct=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1;
+   return [.55,1.2].every(h=>[-.45,0,.45].every(o=>lineClear(V3(a.x-dz/L*o,a.y+h,a.z+dx/L*o),V3(b.x-dz/L*o,b.y+h,b.z+dx/L*o))));};
+  try{
+   while(n<1800&&P.alive&&G.mode==='foot'&&!G.frozen&&!VB.ui.isOpen()&&!ok()){
+    if(person.in||person.down||!place.people.includes(person))break;
+    const target={x:person.x,y:person.y,z:person.z};
+    if(!route||!previous||Math.hypot(target.x-previous.x,target.z-previous.z)>4||leg>=route.length){
+     previous=target;leg=0;
+     route=direct(P.body.p,target)?[[target.x,target.y,target.z]]:liveWalkRoute(place.nodes,place.links,P.body.p,target,V3,lineClear);
+     if(!route?.length){B.key('KeyW',false);VB.step(.05);n++;if(n%30===0)await new Promise(r=>setTimeout(r));continue;}
+    }
+    const [x,y,z]=route[leg],d=Math.hypot(P.body.p.x-x,P.body.p.z-z);
+    if(d<.8){leg++;if(leg<route.length)continue;}
+    const x0=leg>=route.length?target.x:x,z0=leg>=route.length?target.z:z;
+    B.look(walkTurn(P,G,x0,z0),0);B.key('KeyW',Math.hypot(x0-P.body.p.x,z0-P.body.p.z)>.65);VB.step(.05);n++;
+    if(n%30===0)await new Promise(r=>setTimeout(r));
+   }
+  }finally{B.key('KeyW',false);B.key('ShiftLeft',false);}
+  console.log('ordinary resident approach '+JSON.stringify({name,n,position:P.pos.toArray(),target:[person.x,person.y,person.z],prompt:B.prompt()}));return ok();
  },[id,name]);
  const use=async()=>{if(touch)await p.evaluate(()=>B.tap('KeyE'));else await p.keyboard.press('KeyE');await sim(.2);await wait(350);await page()};
  const say=()=>p.evaluate(()=>document.querySelector('.talk .say')?.textContent||'');

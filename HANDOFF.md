@@ -1,3 +1,5 @@
+**23:08 CST direct integration:** #274 owns the consolidated candidate; root personally continues. Folded contextual tips, showroom resource close and native-evidenced ordinary Canopy route into the existing candidate, also refined exact selected-resident test navigation. Prior hosted 150/155 case result leaves Footings, Meridian pre-dock and other exact acceptance blockers; see QA. #288 is separate independently testable graphics/city release slice. No unverified merge or deployment.
+
 **22:07 current-main consolidation:** exact existing #274 source plus final fixture repairs and independently reconciled #288 geometry/city slice combine with externally merged #285 at current main. Preserve all original checks, exact source, new packed native attribution and all remaining blockers. No release until final integrated acceptance.
 
 # Current handoff — 2026-12-28 (unified roadmap checkpoint)
