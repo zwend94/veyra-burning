@@ -1,3 +1,7 @@
+## Combined graphics baseline, local checks — 2026-12-29
+
+Main with #361+#370 (`e3a3e6a`) plus #366 and Habes E, local software-rendered Chromium: `quality.cjs` (Low through Ultra, brightness, bloom/output target release) 6 ok; `graphics-finish.cjs` 23 ok; `orbital-discovery-depth.cjs` 25 ok; `habes-orbit-touch.cjs` and `habes-orbit-browser.cjs` pass. `touchfly.cjs` ("no slider on foot") and `opentouch.cjs` (Speed slider prompt not shown) each fail one check, identically at `633c870` before any graphics merge, so they are not caused by it and remain unfixed. Not run: sustained repeated-acquisition heap on hardware, explicit flicker/depth-precision capture, real device frame rate.
+
 ## Habes E (#362 net change) on current main — 2026-12-29
 
 #362's net delta over #360 (`js/habes-passage.js`, `js/habes-orbit.js`, Habes tests, `docs/HABES.md`) applied to main `d74b38e` without conflict (#362's own branch carries pre-squash #360 history and conflicts in four files, so it was not merged as is). Local software-rendered Chromium: `habes`, `habes-court`, `saves`, `veyra-orbital-expansion`, `capital-worlds` node suites pass; `habes-orbit-browser.cjs` (8 checks, no page errors) and `habes-orbit-touch.cjs` (phone-sized touch route, no page errors) pass; `budget.cjs phone` Habes rows (palace 103, retreat 44, orbit 32, surface 74 draws, heap 189.8 MB) identical to main. Not measured: hardware performance, detached sustained heap beyond the existing diagnostics recorded in HANDOFF.
