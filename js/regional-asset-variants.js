@@ -6,6 +6,23 @@ const finishes = {
     'Workshop matte': {tint:[.84,.94,.92],roughness:.79,metalness:.04},
     'Brushed metal': {tint:[.96,.77,.59],roughness:.62,metalness:.45},
   },
+  // Civic surface vocabulary retains the authored form and emissive signs.
+  surfacePorcelain: {
+    'Workshop matte':{tint:[.94,.97,.96],roughness:.72,metalness:.025},
+    'Brushed metal':{tint:[.95,.83,.64],roughness:.54,metalness:.49},
+  },
+  marketCeramic: {
+    'Workshop matte':{tint:[.91,.96,.93],roughness:.61,metalness:.035},
+    'Brushed metal':{tint:[.91,.79,.60],roughness:.48,metalness:.52},
+  },
+  fieldInstrument: {
+    'Workshop matte':{tint:[.79,.85,.92],roughness:.79,metalness:.06},
+    'Brushed metal':{tint:[.85,.90,.94],roughness:.64,metalness:.43},
+  },
+  weatheredRelic: {
+    // Preserve original archaeological colours; only age the surface response.
+    'Workshop matte':{roughness:.96,metalness:.015},
+  },
   researchCeramic: {
     'Workshop matte': {tint:[.73,.93,.96],roughness:.6,metalness:.08},
     'Brushed metal': {tint:[.76,.91,.97],roughness:.42,metalness:.55},
@@ -69,6 +86,16 @@ export const CHANDRA_CIVIC_VARIANTS = regional('chandra', {
   'zenith-dining-booth':'civicCeramic',
   'command-console':{finish:'researchCeramic',geometryByQuality:{low:'station-twin',medium:'station-twin'}},
   'zenith-retail-counter':'civicCeramic',
+});
+// Surface installations are distinct from orbital research fittings; no
+// geometry substitution is requested and Listener-specific models stay original.
+export const CHANDRA_SURFACE_VARIANTS = regional('chandra', {
+  'civic-monument':'surfacePorcelain', 'civic-plaza-pool':'surfacePorcelain',
+  'residence-stack':'surfacePorcelain', 'transit-stop':'surfacePorcelain',
+  'metro-civic-colonnade':'surfacePorcelain', 'witness-terminal':'fieldInstrument',
+  'chandra-garden-arcade':'marketCeramic', 'table-set':'marketCeramic',
+  'market-arcade':'marketCeramic', 'command-console':'fieldInstrument',
+  'cargo-crate':'fieldInstrument', 'ruin-stela':'weatheredRelic',
 });
 export const ELYNDRA_VARIANTS = regional('elyndra', {
   'metro-transit-platform':'saltExposure', 'zenith-retail-counter':'saltExposure',
