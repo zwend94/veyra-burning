@@ -22,6 +22,18 @@ Every number below comes from the running game: `node tools/planet-inventory.cjs
 | Orbit: live interactions | 124 | 2 | 2 | 3 | 1 |
 | Orbit: merchants | 19 | 2 | 1 | 2 | 1 |
 
+### After expansion
+
+| | Before | After | Where |
+|---|--:|--:|---|
+| Habes walkable ground, m² | 2,177,460 | 3,416,400 (+57%) | [#287](https://github.com/zwend94/veyra-burning/pull/287), Corrowmere and Threadneedle Light |
+| Habes served ground, m² | 68,436 | 167,148 (+144%) | |
+| Habes indoor floor, m² (rooms) | 6,287 (30) | 12,344 (68) | |
+| Habes interactions / talk / merchants / crowd | 28 / 6 / 4 / 73 | 60 / 17 / 7 / 141 | |
+| Habes orbit: docks / interactions / merchants | 2 / 1 / 1 | 3 / 11 / 2 | |
+
+These rows describe draft branches, not `main`.
+
 Reading notes. Later story steps add prompts on every world, so the counts are a like-for-like first visit, not a total. Veyra's 13 rooms are its instanced interiors; its open-fronted shops are not enclosed by the probe's rule. Kharuun's area is largest because its fence runs along a 1.5 km axis, and most of it is open desert by design. Everything counted is implemented and integrated on `main`. The inventory proves that it loads and can be reached by the probes, not that it was played, and it says nothing about the deployed site.
 
 ### Ranking (1 is strongest)
