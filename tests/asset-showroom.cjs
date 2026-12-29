@@ -14,12 +14,13 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
     }catch{r.writeHead(404);r.end();}
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  let browser;
+  let browser;const started=Date.now(),phase=name=>console.log('showroom phase',name,Date.now()-started+'ms');
   try{
     const hw=process.env.VB_HARDWARE==='1';
     const opts={args:hw?['--ignore-gpu-blocklist','--no-sandbox']:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']};
     browser=await chromium.launch(opts).catch(()=>chromium.launch({...opts,channel:'chrome'}));
     for(const mobile of [false,true]){
+      phase(mobile?'phone start':'desktop start');
       const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile});
       const errors=[];page.on('pageerror',e=>errors.push(String(e)));
       const base='http://127.0.0.1:'+server.address().port+'/asset-showroom.html';
@@ -68,10 +69,10 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
         assert.equal(await page.evaluate(()=>window.assetShowroom.metrics().fallbacks),0);
         await page.screenshot({path:resolve(path,(mobile?'mobile':'desktop')+'-'+set+'-walkthrough.png')});
       }
-      assert.deepEqual(errors,[]);await page.close();
+      assert.deepEqual(errors,[]);phase(mobile?'phone assertions complete':'desktop assertions complete');await page.close();phase(mobile?'phone closed':'desktop closed');
     }
     process.stdout.write('Desktop/mobile screenshots and walking checks passed.\n');
   } finally {
-    try{await browser?.close();}finally{await new Promise(r=>server.close(r));}
+    try{phase('browser closing');await browser?.close();phase('browser closed');}finally{phase('server closing');await new Promise(r=>server.close(r));phase('server closed');}
   }
 })().catch(e=>{process.stderr.write(String(e)+'\n');process.exitCode=1;});

@@ -8,11 +8,18 @@ if(!['desktop','phone'].includes(name))throw Error('Use desktop or phone');
 const view=touch?{w:400,h:860,touch:true,tap:true}:{w:1280,h:800};
 function instrument(){
  const raw=window.requestAnimationFrame.bind(window),L=window.__functional={frames:0,pics:[],want:0};
- window.requestAnimationFrame=fn=>raw(t=>{fn(t);L.frames++;if(L.want>0){L.want--;try{
+ window.requestAnimationFrame=fn=>raw(t=>{
+  const before=window.VB?.renderer?.info?.render?.frame;
+  fn(t);L.frames++;
+  const after=window.VB?.renderer?.info?.render?.frame;
+  // UI animation frames also use requestAnimationFrame. A pending canvas read
+  // must belong to a callback which actually rendered the game view, not a
+  // separate UI callback between draws. Capture the first such frame once.
+  if(L.want>0&&Number.isFinite(before)&&Number.isFinite(after)&&after>before){L.want--;try{
   const cv=document.querySelector('#view')||document.querySelector('canvas'),c=L.canvas||(L.canvas=document.createElement('canvas'));c.width=64;c.height=36;
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,64,36);const data=x.getImageData(0,0,64,36).data;let s=0,s2=0,h=2166136261;
   for(let i=0;i<data.length;i+=4){const l=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;s+=l;s2+=l*l;h=Math.imul(h^(data[i]>>3)^(data[i+1]>>3<<5)^(data[i+2]>>3<<10),16777619);}
-  const n=data.length/4,m=s/n;L.pics.push({lum:+m.toFixed(3),con:+Math.sqrt(Math.max(0,s2/n-m*m)).toFixed(3),hash:h>>>0});
+  const n=data.length/4,m=s/n;L.pics.push({lum:+m.toFixed(3),con:+Math.sqrt(Math.max(0,s2/n-m*m)).toFixed(3),hash:h>>>0,renderFrame:after});
  }catch(e){L.pics.push({err:String(e)});}}});
 }
 function checkProgress(a,b,paused=false){
@@ -53,7 +60,7 @@ async function main(){
   assert.ok(Math.hypot(moved.pos[0]-a.pos[0],moved.pos[2]-a.pos[2])>.5,'ordinary input must move player over actual simulation time');
   await p.evaluate(()=>{__functional.pics=[];__functional.want=1;});
   await p.waitForFunction(()=>__functional.pics.length===1,null,{polling:100,timeout:90000});
-  stage('changed readable canvas');const after=await p.evaluate(()=>__functional.pics[0]);assert.ok(pictures([prior,after]).ok,'scene must draw readable changing pictures');
+  stage('changed readable canvas');const after=await p.evaluate(()=>__functional.pics[0]),pictureVerdict=pictures([prior,after]);assert.ok(pictureVerdict.ok,'scene must draw readable changing pictures: '+JSON.stringify({prior,after,why:pictureVerdict.why}));
   stage('pause and freeze clock');if(touch)await p.locator('.tb[data-act="menu"]').tap();else await p.keyboard.press('KeyP');
   await p.waitForFunction(()=>VB.G.frozen,null,{polling:100,timeout:90000});a=await snap();await advance(a,true);
   stage('resume input');const resume=p.getByRole('button',{name:'Resume',exact:true});if(await resume.isVisible()){if(touch)await resume.tap();else await resume.click();}else await p.keyboard.press('KeyP');
@@ -62,4 +69,4 @@ async function main(){
  }finally{clearTimeout(deadline);await b.close().catch(()=>{});}
 }
 if(require.main===module)main().catch(e=>{console.error('FAIL',e);process.exitCode=1;});
-module.exports={checkProgress};
+module.exports={checkProgress,instrument};
