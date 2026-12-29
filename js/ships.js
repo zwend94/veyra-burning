@@ -5,6 +5,7 @@ import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
 import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
 import {buildMuleBody} from './mule-model.js';
+import {createFigureBufferPool} from './figure-buffer-pool.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -555,6 +556,12 @@ export const vehicleVisualQuality = q => Math.max(0,Math.min(2,(q ?? G.quality ?
 
 // ---------------------------------------------------------------- build
 const cache = new Map();
+// Native model batches are immutable after construction. Paint changes often
+// duplicate positions/normals exactly; share only their CPU backing arrays.
+// Keep separate geometry/attribute wrappers for each factory entry so cached
+// repaint eviction, GPU upload/disposal and quality switching stay independent.
+const vehicleBuffers = createFigureBufferPool();
+const internVehicleGeometry = k => ({lit:vehicleBuffers.intern(k.litGeo()),glow:vehicleBuffers.intern(k.glowGeo())});
 const BIG = { freighter: 1, barge: 1 };
 const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1, ...Object.fromEntries(Object.keys(TIER_FLIGHT).map(k=>[k,1])) };
 
@@ -571,7 +578,7 @@ export function buildShip(type, opt = {}) {
   if (geo && custom) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
     const k = new Kit(); build[type](k, cols, custom ? 1 : paint, quality ?? undefined);
-    geo = { lit: k.litGeo(), glow: k.glowGeo(), custom }; cache.set(key, geo);
+    geo = { ...internVehicleGeometry(k), custom }; cache.set(key, geo);
     if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
   const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
@@ -596,7 +603,7 @@ export function buildCar(model, color, opt = {}) {
   if(tier)return buildShip(tier,{colors:[color,0x46505c,0xc7d5bd],quality});
   const g = new THREE.Group(), body = new THREE.Group(), key = model+':'+quality;
   let geo=ownedCarGeos.get(key);
-  if(!geo){const k=new Kit();if(buildOwnedLegacyCar(k,model,quality,{hull,C})){geo={lit:k.litGeo(),glow:k.glowGeo()};ownedCarGeos.set(key,geo);}else geo=trafficGeos()[model];}
+  if(!geo){const k=new Kit();if(buildOwnedLegacyCar(k,model,quality,{hull,C})){geo=internVehicleGeometry(k);ownedCarGeos.set(key,geo);}else geo=trafficGeos()[model];}
   const mat = carMats[color] || (carMats[color] = mats.lit.clone()); mat.color.setHex(color);
   const lit = new THREE.Mesh(geo.lit, mat), glow = new THREE.Mesh(geo.glow, mats.glow); lit.castShadow = lit.receiveShadow = true;
   body.add(lit, glow); body.scale.setScalar(CAR_SCALE); g.add(body);
