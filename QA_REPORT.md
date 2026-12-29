@@ -67,6 +67,10 @@ Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.j
 - Not verified: ordinary-input browser play of the run (combat orbits spawn scrappers on approach), physical device. Hosted CI is the browser route.
 - UTC-rollover fix: an accepted run keeps its accepted-day coordinates across immediate Format-2 save/reopen and zone unload/reload; the next accepted day rotates independently. Stale offers cannot replace unfinished dispatch, and the live recovery handle no longer mutates the original story site. Native Crown Ledger test exercises both days, eight callback saves, unchanged 40% payment, marker/visible beacon/handle alignment, single acceptance/payment, silent unloaded callback, original dispatch site, no hostile spawns, and lease cleanup. New test fails against unmodified source at accepted-day location; corrected source passes. Additional focused native orbital, orbital-expansion, saves, Chandra orbital immersion, Habes, and Kharuun Reach tests pass. Browser/physical-device evidence remains pending; no new save fields or Zenith-specific action (native orbital-site correction).
 
+## PT003/PT044 local chart objective access — 2026-12-29
+
+#387 adds a compact local objective selector using the existing chart visibility filter, objective card and waypoint callback. No extra destinations, route authority, remote/hidden disclosure, mission or save mutation. Exact original runtime/test source `3c6ee1ec`: native `tests/mapdata.mjs` 85/85 including active/side choices, layer and focus handoff, filtered stale-button refusal, unchanged counters/search, phone-sized sheet, and exact local waypoint callback. Destination search, syntax and whitespace also pass. Native DOM-stub evidence only; local Chromium executable unavailable, ordinary pointer/keyboard browser and physical-device acceptance not claimed. PT003 external side-objective hotkey and wider chart-discovery work remain open.
+
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
 Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.

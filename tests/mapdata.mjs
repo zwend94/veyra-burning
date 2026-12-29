@@ -204,6 +204,20 @@ ok(rowsAll.find(l => l.querySelector('b').textContent === 'Glass Market').queryS
 ok(cv.dataset.marks === `${ps.length - 1} places, 2 objectives`, `the chart counts what it draws ("${cv.dataset.marks}")`);
 ok(cv.dataset.layer === 'street' && QA('.layers button').find(b => b.classList.contains('me'))?.textContent === 'Street level' && QA('.layers button').find(b => b.getAttribute('aria-pressed') === 'true')?.textContent === 'Street level', 'it opens on your level, and that level\'s button says so');
 ok(drawn > 50, `it drew the city (${drawn} filled shapes)`);
+const objectiveToggle = Q('.objective-list-toggle'), objectiveList = Q('.objective-list');
+ok(objectiveToggle.tagName === 'BUTTON' && !objectiveToggle.hidden && objectiveToggle.getAttribute('aria-expanded') === 'false' && objectiveList.hidden && objectiveToggle.getAttribute('aria-controls') === objectiveList.id && objectiveList.getAttribute('role') === 'group', 'objective list starts compact with an accessible toggle');
+objectiveToggle.focus(); objectiveToggle.click();
+const objectiveButtons = QA('.objective-list button');
+ok(objectiveToggle.getAttribute('aria-expanded') === 'true' && !objectiveList.hidden && objectiveButtons.length === 2 && objectiveButtons[0].textContent === 'Active: Meet Tamsin' && objectiveButtons[1].textContent === 'Side: A job', 'keyboard-focusable buttons expose only the two already-visible objective markers');
+objectiveButtons[0].focus(); objectiveButtons[0].click();
+const objectiveCard = Q('.pick');
+ok(!objectiveCard.hidden && /Meet Tamsin/.test(objectiveCard.textContent) && /Above you/.test(objectiveCard.textContent) && cv.dataset.layer === 'elevated' && objectiveList.hidden && doc.activeElement?.textContent === 'Set waypoint', 'opening an objective card reveals its correct level and moves focus to the existing waypoint action');
+ok(!objectiveCard.querySelectorAll('button').some(b => /sky-taxi/.test(b.textContent)) && !way && !travel, 'opening an objective card cannot travel or set a waypoint automatically');
+objectiveCard.querySelectorAll('button').find(b => b.textContent === 'Clear').click();
+QA('.layers button').find(b => b.textContent === 'Street level').click();
+objectiveToggle.click(); objectiveButtons[1].click();
+ok(!objectiveCard.hidden && /A job/.test(objectiveCard.textContent), 'side objective can be selected without finding its tiny canvas symbol');
+
 ok(/You are here/.test(Q('.here').textContent) && /Halden Terrace/.test(Q('.here').textContent) && /Street level/.test(Q('.here').textContent) && /On foot/.test(Q('.here').textContent), `the strip says where you are: "${Q('.here').textContent}"`);
 const k0 = +cv.dataset.zoom;
 cv.fire('wheel', { deltaY: -200, clientX: 400, clientY: 300 }); const k1 = +cv.dataset.zoom; ok(k1 > k0, `the wheel zooms in (${k0} to ${k1})`);
@@ -212,6 +226,11 @@ const k2 = +cv.dataset.zoom; ok(k2 < k1, `pinching in zooms out (${k1} to ${k2})
 QA('.zoom button').find(b => b.textContent === 'Center on me').click(); const k3 = +cv.dataset.zoom; ok(k3 > 0, 'Center on me works');
 QA('.filters button').find(b => b.textContent === 'Shops').click(); ok(!rowsAll.find(l => l.dataset.kind === 'shop').hidden && /1 shops$/.test(cv.dataset.marks) && filt?.shops === true, 'the Shops filter lists and draws shops, and the choice is kept');
 QA('.filters button').find(b => b.textContent === 'Objectives').click(); ok(/1 objectives/.test(cv.dataset.marks), 'Objectives off keeps the active one');
+ok(objectiveCard.hidden && objectiveToggle.textContent === 'Locate objectives (1)' && objectiveButtons[1].hidden && !objectiveButtons[0].hidden, 'disabled Objectives filter clears selected side objective and retains only the active list marker');
+objectiveToggle.click(); objectiveButtons[1].click();
+ok(objectiveCard.hidden && !way, 'a filtered-out side objective cannot be selected by a stale button');
+objectiveToggle.click();
+
 QA('.layers button').find(b => b.textContent === 'Elevated').click(); ok(cv.dataset.layer === 'elevated', 'a level button shows that level');
 const glassRow = rowsAll.find(l => l.querySelector('b').textContent === 'Glass Market'); glassRow.click();
 const card = Q('.pick'); ok(!card.hidden && /Glass Market/.test(card.textContent) && /Above you/.test(card.textContent) && /sky-taxi/.test(card.textContent) && glassRow.classList.contains('sel'), `picking a row shows its details and route: "${card.textContent.slice(0, 120)}"`);
@@ -231,13 +250,21 @@ W = 390; H = 844; globalThis.innerWidth = W; globalThis.innerHeight = H; sizes['
 open(); const pcv = Q('.chart'), grip = Q('.grip');
 ok(Q('.panel-list').dataset.sheet === 'peek' && /Destinations \(\d+\)/.test(grip.textContent), `phones get a bottom sheet, half open ("${grip.textContent}")`);
 ok(+pcv.dataset.zoom > 0, `the phone map frames you (zoom ${pcv.dataset.zoom})`);
-grip.click(); ok(Q('.panel-list').dataset.sheet === 'open', 'the grip opens it further'); grip.click(); ok(Q('.panel-list').dataset.sheet === 'shut', 'and shuts it'); grip.click(); ok(Q('.panel-list').dataset.sheet === 'peek', 'and back');
-ui.close();
+grip.click(); ok(Q('.panel-list').dataset.sheet === 'open', 'the grip opens it further'); grip.click(); ok(Q('.panel-list').dataset.sheet === 'shut', 'and shuts it');
+ok(Q('.objective-list-toggle').hidden && Q('.objective-list').hidden, 'closed mobile sheet hides objective controls');
+grip.click(); ok(Q('.panel-list').dataset.sheet === 'peek', 'and back');
+Q('.objective-list-toggle').click(); ok(Q('.panel-list').dataset.sheet === 'open' && !Q('.objective-list').hidden, 'on phone the objective list opens the existing larger sheet');
+QA('.objective-list button').find(b => b.textContent === 'Side: A job').click();
+ok(!Q('.pick').hidden && /A job/.test(Q('.pick').textContent), 'phone-sized fixture opens the same side objective card');
+Q('.pick').querySelectorAll('button').find(b => b.textContent === 'Set waypoint').click();
+ok(way?.label === 'A job' && way.x === hx.x && way.z === hx.z && way.y === 0 && !Q('.map'), 'side objective uses exact previously-disclosed coordinates and closes through the original waypoint action');
+
 
 // Remote worlds are directions to another orbit, never local waypoint targets.
 const remote={id:'chandra',name:'Chandra',kind:'place',layer:'orbit',x:900,z:1000,y:20,dist:1300,remote:true,travel:true,blurb:'Parallax Station; Assembly of Tables.'};
 const nearby={id:'local',name:'Local dock',kind:'place',layer:'orbit',x:30,z:20,y:0,dist:50,travel:false};
 open({zone:'test-orbit',places:[remote,nearby],player:{x:0,y:0,z:0,layer:'orbit'},geo:{},markers:[],here:{name:'An orbit',modeId:'fly'},route:M.chartDirections,travelLabel:'Skip drive'});
+ok(Q('.objective-list-toggle').hidden && Q('.objective-list').hidden && !QA('.objective-list button').length, 'no objective navigation UI for chart with no disclosed markers');
 const rr=QA('.map .places li').find(l=>l.querySelector('b').textContent==='Chandra');
 const lr=QA('.map .places li').find(l=>l.querySelector('b').textContent==='Local dock');
 ok(rr.querySelector('em').textContent==='Other orbit'&&!rr.querySelectorAll('button').some(b=>b.textContent==='Set waypoint')&&lr.querySelectorAll('button').some(b=>b.textContent==='Set waypoint'),'remote row distinguishes passage from local waypoint');
