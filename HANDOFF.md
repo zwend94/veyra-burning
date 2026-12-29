@@ -103,6 +103,7 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 
 | PR | Disposition |
 |---|---|
+| 2026-12-29 integration sprint | **Merged:** #369 (`633c870`), #372 (`b3247da`, after merging main, resolving QA_REPORT.md and fixing stale `capital-worlds.mjs` handle count/position stub), #360 Habes D (`8b3da78`). **Reconciled, not merged:** #361 + #370 on this branch (one `main.js` conflict: 370's `renderProfile`/`createGameComposer` wiring kept, 361's `graphicsLevel` and `updateGlobeQuality` kept); local tier-1 91/91 node jobs and `quality.cjs` pass, hosted CI and physical-device evidence pending. **Held:** #366 (own text: no merge before render measurements), #362 (stacked on #360, owner reports natural Court input, touch route and heap still in progress). |
 | #256 Planets tab, cross-planet map browsing | **Merged** by the owner as `f59c17f`. Its browser shards (head `ee38769`) were still running when it merged; final shard results were not reviewed in this pass. Local `map-planets.cjs desktop` passed with no page errors. |
 | #259 documentation consolidation | **Merged** as `5339152`. Link checker: 14 documents, 24 references, none missing. |
 | #258 verification and integration rules | **Merged** by the owner as `9caee91`, with its Plan check still queued. Conflict with #259 resolved (both sections kept); the autonomous-merge rule reworded to require explicit user approval unless an assignment authorizes named, verified changes. |

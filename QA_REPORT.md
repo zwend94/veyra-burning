@@ -1,3 +1,7 @@
+## Integration sprint — 2026-12-29
+
+Local software-rendered runs, not physical-device evidence. #372 head `96c2785`: Acceptance and Integration validation green after fixing `tests/capital-worlds.mjs` (handle count 2→3 for the bunk; stub `interact` now keeps `pos`). Graphics reconciliation of #361+#370: `tests/suite.cjs --tier=1` with all 90 `node-*` jobs plus syntax passed 91/91, `tests/graphics-diagnostics.mjs` and `tests/quality.cjs` (four tiers, bloom/output release) passed. Not run: browser tier 2/3, hardware frame/heap measurements. #360 merged after `habes`, `habes-court`, `saves`, `veyra-orbital-expansion`, `capital-worlds` passed on the merge with main; its browser tests were skipped by the CI plan.
+
 ## Owned corvette crew bunk — 2026-12-29
 
 New `js/capital-rest.js` (loaded on demand), a `briefCapitalBunk` spot in the three owned-corvette interiors (`js/capitals.js`) and a "Rest in your bunk" handle in `js/capital-facility.js`. Resting aboard a berthed corvette restores health, focus and pulse charges and saves, like a safehouse bed, with no cost and no time-of-day change; refused during a patrol search (`G.heat >= 1`), while flying or in a crossing. No new save state. The spot starts with `brief`, so it spawns no NPC; a straight walk from the axial corridor to it is clear in all three hulls (checked against collision boxes).
