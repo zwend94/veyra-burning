@@ -26,6 +26,12 @@ require('./lib.cjs').run(async p=>{
  await press('.panel .opt:has-text("Buy it")');await wait(350);
  const bought=await p.evaluate(()=>({owned:S.owned('halden'),credits:VB.G.credits,frozen:VB.G.frozen,title:document.querySelector('.sheeted h2')?.textContent}));
  p.ok(bought.owned&&bought.credits===18600&&bought.frozen&&/Bakery/.test(bought.title),'actual ownership purchase '+JSON.stringify(bought));
+ const directory=await p.evaluate(()=>({text:document.querySelector('.sheeted .body')?.innerText,credits:VB.G.credits,owned:S.ownedResidenceDirectory().length}));
+ p.ok(/Your residences \(1\)/.test(directory.text)&&/Room over the Bakery/.test(directory.text)&&/Veyra/.test(directory.text)&&/Current residence/.test(directory.text)&&directory.credits===18600&&directory.owned===1,'actual owned-property directory after ordinary purchase '+JSON.stringify(directory));
+ await p.shot(tag+'-residence-directory');
+ await key('tab-travel');
+ const travel=await p.evaluate(()=>({here:document.querySelector('[data-k="go-halden"]')?.textContent,hereDisabled:document.querySelector('[data-k="go-halden"]')?.disabled,unowned:document.querySelector('[data-k="go-sump"]')?.disabled,remote:!!document.querySelector('[data-k="go-zenith"]')}));
+ p.ok(travel.here==='You are here'&&travel.hereDisabled&&travel.unowned&&!travel.remote,'only eligible other local homes can offer travel '+JSON.stringify(travel));
  await key('tab-stash');
  const uid=await p.evaluate(()=>({coat:storedCoat.uid,boots:wornGear.uid}));
  await key('stash-filter-gear');

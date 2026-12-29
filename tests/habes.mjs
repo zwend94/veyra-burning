@@ -30,6 +30,16 @@ let opts=[],line='',saves=0,shop='';
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
+// Tessivar's apron owns its authored paved footprint. The polar terrain
+// must stop exactly at that boundary, while the adjacent original land stays.
+const habesRoot=zoneRoot(HZONE),groundMesh=habesRoot.getObjectByName('Habes ground');habesRoot.updateMatrixWorld(true);
+const down=(x,z)=>new THREE.Raycaster(V3(x,60,z),V3(0,-1,0),0,100);
+for(const [x,z] of [[534.90,355.53],[529.72,310.96],[543,180]]){
+ assert.equal(down(x,z).intersectObject(groundMesh).length,0,'quay apron exclusively owns paved visual footprint');
+ assert.ok(down(x,z).intersectObject(habesRoot,true).some(h=>Math.abs(h.point.y-.03)<.001), 'quay apron remains a visible continuous surface');
+}
+for(const [x,z] of [[550,355],[401,175],[540,360]])assert.ok(down(x,z).intersectObject(groundMesh).length>0,'clipped terrain has no gap outside quay apron');
+
 const count=handles.length;
 assert.equal(G.places.length,9);assert.ok(G.places.filter(q=>DISTRICTS.some(d=>d.id===q.id)).every(q=>q.people.length>0)); // Corrowmere's four places fill as it is approached (corrowmere.mjs)
 for(const r of ROADS)for(let j=1;j<r.length;j++){
