@@ -5,6 +5,9 @@
 
 ## Authoritative risk-based testing and release policy
 
+**Owner policy:** required GitHub Acceptance is static/deterministic; hosted software-rendered browser CI is optional on explicit manual release dispatch and does not block the merge check. Its actual failures remain evidence to inspect; unrun software checks are not passes. Existing gameplay/resource thresholds and actual desktop/mobile verification remain applicable.
+
+
 Owner-approved permanent policy: select tests by actual changed behavior and dependencies, not by the size of the request. This governs routine development, PR integration, periodic checkpoints and releases; narrower commands elsewhere are examples of how to exercise a feature, not blanket requirements. [QA_REPORT.md](../QA_REPORT.md) owns evidence; [HANDOFF.md](../HANDOFF.md) owns the active branch and next action.
 
 | Change and risk | Required scope |
