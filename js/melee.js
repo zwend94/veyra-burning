@@ -28,7 +28,7 @@ let swing = null, lunge = null, press = -1, want = null, wantT = 0, chain = 0, n
 
 const foe = e => e.kind === 'troop' && e.alive && (!G.prologueActive || e.prologue) && hostile(e, G.player);
 const activeForm = () => memoryKit(G) ? bladeForm() : currentBladeForm();
-const activeColor = () => memoryKit(G) ? bladeColor(0) : currentBladeColor();
+const activeColor = () => memoryKit(G) ? bladeColor() : currentBladeColor();
 const front = () => G.player.camYaw + Math.PI;
 
 function cancel() { const P = G.player; swing = lunge = want = null; press = -1; chain = next = 0; P.combo = 0; P.blocking = false; }

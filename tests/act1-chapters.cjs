@@ -96,10 +96,10 @@ require('./lib.cjs').run(async p=>{
     // Full original quest traversal is independently tested by hush.cjs.
     await p.evaluate(()=>{VB.spawnAt('sump');VB.missions.callingJump(0,6);});await p.sim(.25);
     await requireWalk(/Speak to the grate/,3.4,100);await action('KeyE','act');await say();
-    await requireWalk(/Ask about the ribbon/,3.4,60);await action('KeyE','act');await say(/Try Listener teal/);
+    await requireWalk(/Ask about the ribbon/,3.4,60);await action('KeyE','act');await say(/Take Listener cyan/);
     await p.sim(.2);
     const done=await p.evaluate(async()=>{const R=await import('/js/rpg.js');return {story:VB.G.story,flags:VB.G.flags.act1,color:R.currentBladeColor().id,uid:R.equippedItem('frame')?.uid,hushQ:VB.G.flags.hushQ};});console.log('FIRST BLADE DONE',JSON.stringify(done));
-    p.ok(done.story===2&&done.flags.bladeTone==='teal'&&done.color==='teal'&&done.uid===frame.uid&&done.hushQ===1,'tone selection preserves frame and finishes the actual main story gate');
+    p.ok(done.story===2&&done.flags.bladeTone==='teal'&&done.color==='cyan'&&done.uid===frame.uid&&done.hushQ===1,'tone selection preserves frame and finishes the actual main story gate');
   } else if(mode==='sanctuary'){
     await stage(4,4,{sanctuaryStep:1},'tacet');await requireWalk(/Talk to Keeper Ilse/,3.3);await action('KeyE','act');await say();
     p.ok((await state()).act1.sanctuaryStep===2,'Ilse’s original interaction advances the actual revised sanctuary');

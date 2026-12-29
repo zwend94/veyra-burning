@@ -990,11 +990,11 @@ function firstBladeReturn() {
   const tone=reach('Ask Tollo about the ribbon’s tone',{cp:true,at:sumpEdge,label:'Ask about the ribbon',mark:'Tollo',use:s=>{
     if(G.flags.act1.bladeTone){s.done=true;return;}
     const set=(id,index)=>{
-      if(G.flags.act1.bladeTone||index!=null&&!R.selectBladeColor(index))return;
+      if(G.flags.act1.bladeTone)return;if(index){R.grantBladeColor(index);if(!R.selectBladeColor(index))return;}
       G.flags.act1.bladeTone=id;note('Tollo explained that a ribbon’s tone does not declare its bearer’s philosophy.');s.done=true;G.api.save();
     };
-    choose('Tollo','The first ribbon','A frame changes how the ribbon answers. Its tone does not make you good or cruel. My old one was teal; the Foundry favours amber. Choose your own, if you wish.',
-      [{t:'Keep Foundry amber',f:()=>set('amber',0)},{t:'Try Listener teal',f:()=>set('teal',1)},{t:'Keep my current tone',f:()=>set('keep',null)},{t:'Not yet'}]);
+    choose('Tollo','The first ribbon','A frame changes how the ribbon answers. Its tone does not make you good or cruel. My old one was teal; the Foundry favours amber. Take either, or keep the emerald you were given.',
+      [{t:'Take Foundry amber',f:()=>set('amber','amber')},{t:'Take Listener cyan',f:()=>set('teal','cyan')},{t:'Keep my current tone',f:()=>set('keep',null)},{t:'Not yet'}]);
   }});
   // reach owns its interaction tick; a restored already-selected choice
   // advances the checkpoint without granting anything again.

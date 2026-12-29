@@ -2,11 +2,12 @@
 import { G, clamp, rng } from './core.js';
 import * as B from './inventory.js';
 import { CAP, unmet } from './inventory.js';
+import * as W from './workshop.js';
 import { QUALITIES, QUALITY } from './item-families.js';
 export { QUALITIES, QUALITY };
 import { GEAR } from './catalog.js';
 import { DISCIPLINES } from './hush-disciplines.js';
-import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
+import { BLADE_FORMS, FRAME_ID, BLADE_COLORS, COLOR_BY_ID, DEFAULT_COLOR, LEGACY_COLOR_IDS, bladeColor, bladeForm, masteryRank, masteryProgress, stepMastery } from './stillblade-forms.js';
 export { CAP, DEFS, KINDS, HELD, def, unmet, itemBuyPrice, itemSellPrice } from './inventory.js';
 
 // ---------------------------------------------------------------- experience
@@ -398,19 +399,37 @@ export function bladeMasteryRank(form = currentBladeForm()) { return masteryRank
 export function practiceBlade(form = currentBladeForm()) {
   if (!G.flags.blade || !BLADE_FORMS.includes(form) || !equippedItem('frame')) return false;
   const s = rpgState().stats, k = 'blade.form.' + form.id, before = bladeMastery(form);
-  s[k] = stepMastery(before); return masteryRank(s[k]) > masteryRank(before);
+  s[k] = stepMastery(before); const up = masteryRank(s[k]) > masteryRank(before);
+  if (up && masteryRank(s[k]) >= 3) grantBladeColor('viridian');
+  return up;
 }
+// Blade colour ownership and selection live in G.flags.stillblade {colors, color}
+// (ids, so a palette change never reshuffles a save). Colour is independent of
+// the equipped frame and its tier. A pre-palette save that had chosen a tone
+// keeps it; everyone else starts with Emerald.
+const HUES = W.defineCatalog('blade-hue', BLADE_COLORS.map(c => ({ ...c, fits: { slot: 'frame' }, req: { level: c.level } })), { free: DEFAULT_COLOR });
+const FRAME_TARGET = { slot: 'frame' };
+function bladeState() {
+  let raw = G.flags.stillblade;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    const old = rpgState().stats['blade.color'], id = Number.isInteger(old) ? LEGACY_COLOR_IDS[old] : null;
+    raw = { owned: id && id !== DEFAULT_COLOR ? ['amber', id] : [], selected: id };
+  }
+  // Same table for stored and live state; unknown ids and a missing selection are repaired.
+  return G.flags.stillblade = W.normalize(HUES, { owned: raw.owned ?? raw.colors, selected: raw.selected ?? raw.color });
+}
+export const ownsBladeColor = id => bladeState().owned.includes(id);
+export const grantBladeColor = id => W.grant(HUES, bladeState(), id);
 export function bladePalette() {
-  return BLADE_COLORS.map((c, i) => ({ ...c, i, unlocked: !!G.flags.blade && rpgState().level >= c.level && (!c.hush || !!G.flags.hush) }));
+  const t = bladeState();
+  return BLADE_COLORS.map(c => ({ ...c, unlocked: t.owned.includes(c.id), owned: t.owned.includes(c.id), selected: t.selected === c.id }));
 }
-export function currentBladeColor() {
-  const i = rpgState().stats['blade.color'], c = bladeColor(i);
-  return G.flags.blade && rpgState().level >= c.level && (!c.hush || G.flags.hush) ? c : BLADE_COLORS[0];
+export const currentBladeColor = () => bladeColor(bladeState().selected);
+export function selectBladeColor(which) {
+  const c = typeof which === 'string' ? COLOR_BY_ID[which] : BLADE_COLORS[which];
+  return !!c && W.select(HUES, bladeState(), c.id);
 }
-export function selectBladeColor(i) {
-  if (!Number.isInteger(i) || !bladePalette()[i]?.unlocked) return false;
-  rpgState().stats['blade.color'] = i; return true;
-}
+export const hueQuote = (id, mul = 1, cost) => W.quote(HUES, bladeState(), id, { wallet: G, target: FRAME_TARGET, ctx: { level: rpgState().level, flags: G.flags }, cost });
 
 export function give(item) {
   const s = rpgState(), it = typeof item === 'string' ? cleanGear(Object.hasOwn(ITEMS, item) ? ITEMS[item] : null) : item;
@@ -553,6 +572,7 @@ export const RECIPES = Object.fromEntries([
   R('gun_roll', 'Tinker a gun part', 'quill', { ore: 4, plating: 2, coolant: 1 }, 400, { roll: ['gun', 2] }, 'Quill will not promise which part.'),
   R('key_roll', 'Cut a keystone', 'odessa', { lumen: 4, ore: 3 }, 600, { roll: ['blade', 2] }, 'Cut it once. Listen. Cut it again.'),
   ...BLADE_FORMS.filter(f => f.id !== 'standard').map(f => ({ ...R('form_' + f.id, 'Assemble ' + f.name, 'odessa', { scrap: 2 + f.rarity, lumen: f.rarity + 1, ore: f.rarity + 1 }, Math.ceil(f.value * .65), { item: FRAME_ID(f) }, f.desc), req: { flag: 'blade', level: f.level } })),
+  ...BLADE_COLORS.filter(c => c.src === 'bench').map(c => ({ ...R('tone_' + c.id, 'Tune ' + c.name + ' lens', c.at, { lumen: 2 + (c.level > 5) }, c.cost, { tone: c.id }, 'A blade tone for any frame you own. Colour never changes the frame\u2019s tier or statistics.'), req: { flag: 'blade', level: c.level } })),
   R('module_roll', 'Rebuild a module', 'odessa', { plating: 4, coolant: 2, scrap: 4 }, 500, { roll: ['ship', 2] }, 'Salvage with ambitions.'),
   { ...R('sig_tolling', 'Tune a tolling stone', 'odessa', { lumen: 6, ore: 2 }, 700, { item: 'tolling_key' }, 'Odessa strikes it, waits, and strikes it again.'), req: { level: 8 } },
   { ...R('sig_auger', 'Grind an auger lens', 'quill', { lumen: 5, plating: 2 }, 700, { item: 'auger_lens' }, 'Quill grinds it and does not look up.'), req: { level: 10 } },
@@ -574,6 +594,7 @@ export function canCraft(id, mul = 1) {
   if (short) return no(`Needs ${short[1]} ${MATERIALS[short[0]].toLowerCase()}`);
   if (G.credits < craftCost(id, mul)) return no('Not enough credits');
   if (ITEMS[r.gives.item]?.signature && ownsGear(r.gives.item)) return no('You already have one');
+  if (r.gives.tone && ownsBladeColor(r.gives.tone)) return no('Already in your palette');
   if (r.gives.upgrade && G.upgrades[r.gives.upgrade] >= 3) return no('Nothing better exists');
   if ((r.gives.item || r.gives.roll) && packRoom() < 1) return no('Pack full');
   if (r.gives.bag && itemFits(r.gives.bag[0]) < r.gives.bag[1]) return no('Pack full');
@@ -582,9 +603,14 @@ export function canCraft(id, mul = 1) {
 export function craft(id, mul = 1) {
   const c = canCraft(id, mul); if (!c.ok) return c;
   const r = RECIPES[id], s = rpgState(), made = s.stats.crafted = (s.stats.crafted || 0) + 1;
+  const out = { ...c };
+  if (r.gives.tone) { // the shared workshop transaction charges and grants atomically
+    const q = W.purchase(HUES, bladeState(), r.gives.tone, { wallet: G, target: FRAME_TARGET, ctx: { level: rpgState().level, flags: G.flags }, cost: { credits: craftCost(id, mul), mats: r.needs } });
+    if (!q.ok) { s.stats.crafted = made - 1; return q; }
+    selectBladeColor(r.gives.tone); out.tone = r.gives.tone; return out;
+  }
   for (const [k, n] of Object.entries(r.needs)) if (!(G.cargo[k] -= n)) delete G.cargo[k];
   G.credits -= craftCost(id, mul);
-  const out = { ...c };
   if (r.gives.item) out.item = give(r.gives.item);
   if (r.gives.roll) { const [slot, tier] = r.gives.roll, seed = [...id].reduce((h, ch) => Math.imul(h, 31) + ch.charCodeAt(0) | 0, made * 7919); out.item = give(rollItem(slot, seed, tier)); }
   if (r.gives.upgrade) { G.upgrades[r.gives.upgrade]++; out.upgrade = r.gives.upgrade; }

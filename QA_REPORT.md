@@ -6,6 +6,16 @@ The native Habes shell retains 5,107,559 bytes of geometry attributes and indice
 
 Run `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/asset-quality-visual.cjs desktop --single=kharuun-hab` to repeat the 960×540 Chromium 156 SwiftShader reference at native Ashwater. The camera and collision bounds match. The manifest assets have 192, 648 and 1,736 triangles respectively and two asset draws at each tier. The fixture also checks return to Low and departure. Use the PNGs for visual review. [Low](docs/evidence/asset-variants/kharuun-hab/low.png) · [Medium](docs/evidence/asset-variants/kharuun-hab/medium.png) · [High](docs/evidence/asset-variants/kharuun-hab/high.png)
 
+## Stillblade customization — 2026-12-29
+
+Local software-render browser runs unless noted; screenshots in ignored `tests/shots`.
+- Native: `workshop` (new; armor-dye fixture, no-import check, atomic and duplicate cases, violet kept when owned), `stillblade-forms`, `catalog`, `items`, `saves`, `equipment-appearance`, `commerce`, `econ`, `cards`, `universe`, `asset-library`, `prologue`, `act1-route`, `zenith`, `hush-disciplines`, `onboarding`: pass.
+- `prologue.cjs desktop` (ordinary input, extended): at the Malek duel the player blade vertex colors read emerald (g 375, r 125, b 121) and Malek's crimson (r 376, g 118, b 123); `malek-duel-blades` shows both with white cores. Pass.
+- `stillblade-workshop.cjs desktop|touch|phone` (new): Gear-tab panel renders (12 frames, 8 hues, tier and statistics, live preview drawing), no horizontal overflow at 960x540, 1024x768 and 390x844, controls at least 30px, owned-frame equip, locked frame and hue disabled, Odessa bench purchase through the merchant screen, second purchase refused with no charge, frame switching keeps hue, save then Continue restores frame, ownership and selection. All pass; touch runs use real taps.
+- Graphics tiers: Low, Medium and High (the game has three) give identical emerald blade color data (`blade-tier-0/1/2`); the blade has no tier-dependent material. Pass.
+- `stillblade-forms.cjs` desktop and touch (12 frames), `act1-chapters.cjs blade`, `blade touch`, `malek`: pass.
+- Not executed: other `act1-chapters` modes (`mentor`, `memories`, `sanctuary`, `duels`, resume variants), the full suite, physical device, hosted CI (see PR).
+
 ## Combined graphics baseline, local checks — 2026-12-29
 
 Main with #361+#370 (`e3a3e6a`) plus #366 and Habes E, local software-rendered Chromium: `quality.cjs` (Low through Ultra, brightness, bloom/output target release) 6 ok; `graphics-finish.cjs` 23 ok; `orbital-discovery-depth.cjs` 25 ok; `habes-orbit-touch.cjs` and `habes-orbit-browser.cjs` pass. `touchfly.cjs` ("no slider on foot") and `opentouch.cjs` (Speed slider prompt not shown) each fail one check, identically at `633c870` before any graphics merge, so they are not caused by it and remain unfixed. Not run: sustained repeated-acquisition heap on hardware, explicit flicker/depth-precision capture, real device frame rate.

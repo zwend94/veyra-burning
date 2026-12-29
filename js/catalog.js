@@ -62,7 +62,7 @@ export const VALUABLES = [
 
 // ---------------------------------------------------------------- gear. drop: false pieces are bought, crafted or awarded, never rolled
 const G_ = (id, slot, rarity, value, name, fx, desc, tags, req) => ({ id, slot, rarity, value, name, fx, desc, tags, drop: false, ...(req && { req }) });
-const FRAME_STAT = { standard: { focusRegen: .15 }, duet: { chainDmg: .04 }, counterpoise: { heavyCharge: .05 }, bolster: { deflectWindow: .02 }, cant: { riposteDmg: .05 }, ballast: { bladeDmg: .025 } };
+const FRAME_STAT = { standard: { focusRegen: .15 }, duet: { chainDmg: .04 }, counterpoise: { heavyCharge: .05 }, bolster: { deflectWindow: .02 }, cant: { riposteDmg: .05 }, ballast: { bladeDmg: .025 }, ember: { focusRegen: .2 }, tally: { riposteDmg: .03 }, listener: { heavyCharge: .06, chainDmg: .02 }, wardline: { deflectWindow: .03, bladeDmg: .01 }, convergence: { riposteDmg: .07, bladeDmg: .03 }, vigil: { chainDmg: .08, focusRegen: .15 } };
 export const GEAR = [
   ...BLADE_FORMS.map(f => G_(FRAME_ID(f), 'frame', f.rarity, f.value, f.item, FRAME_STAT[f.id], f.desc, ['blade'], { flag: 'blade', level: f.level })),
   G_('dust_goggles', 'visor', 0, 70, 'Dust goggles', { gunSpread: -.1 }, 'Keeps the grit out and the sights where you left them.', ['outfitter', 'general']),
