@@ -115,6 +115,14 @@ const localTerms = m => Math.max(.85, Math.min(1.15, priceHooks.reduce((f, h) =>
 const factor = m => R.priceMul(m.faction) * (freed(m) ? .9 : 1) * arcFactor(m) * localTerms(m)
   * (hostileTo(m) && essential(m) ? 1.25 : 1)
   * (rankIn('traders') >= 3 ? .92 : rankIn('traders') >= 2 ? .95 : 1);
+// Record observed market quotes with exactly the same terms as the counter's
+// buy/sell transactions. Observation changes only the existing price memory.
+export function observeMarket(mid) {
+  const m = merchant(mid);
+  if (!m?.goods || !m.who) return false;
+  E.see(G.flags, m.who, factor(m));
+  return true;
+}
 const gearAsk = (m, item) => R.buyPrice(item, Math.max(.72, factor(m)));
 // hold materials are never asked under 1.15 of value: Grist's counter pays up to the value itself
 const ask = (m, d) => Math.ceil(d.value * Math.max(held(d) ? 1.15 : .9, m.mul * factor(m)));
