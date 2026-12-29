@@ -101,7 +101,7 @@ Opens on its own once the first campaign is closed (`flags.habes.step===7`) and 
 2. **A Compact of Two Houses**: hear Steward Halric Aulren (Aulren manor) and Lady Corvane Tessivar (Tessivar terminal).
 3. **The marriage**: Wenna Aulren or Tarn Tessivar; witness a betrothal, help them refuse, or carry letters.
 4. **The Pilots' Claim**: harbour master Odile Varre, then the Ashvale ledger behind the throne; recommend a third seat, a written role, or no change.
-5. **The Fleet Without a Master**: fly slowly (≤60) within 520 m of the Fleet in Review in orbit to read the unsigned order (orbit marker shows it).
+5. **The Fleet Without a Master**: select Fleet in Review on the orbital chart, then fly slowly (≤60) within 520 m of the formation center to read the unsigned order. The chart and HUD highlight a clear observation line aft of the fleet during this step. Skip drive arrives outside observation range, and the observation saves automatically once earned.
 6. **Publish or seal** the order at the archive lectern.
 7. **A Crown Held in Common**: the renewal council gives one of four endings (The Third Seat, The Joined Houses, The Quiet Crown, The Written Balance), adds a line for the first campaign's choice, and pays 2,200 credits and 3 sunfruit once.
 

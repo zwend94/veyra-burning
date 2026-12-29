@@ -6,7 +6,7 @@ const noop=()=>{};const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureTe
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
 const {G,V3,THREE}=await import('../js/core.js');
 const {HZONE,HORBIT,height}=await import('../js/habes-data.js');
-const {solid}=await import('../js/world.js');
+const {solid,zoneRoot}=await import('../js/world.js');
 const {surfaceFor,orbitFor,registerOrbit}=await import('../js/universe.js');
 const {ui}=await import('../js/ui.js');
 const {rpgLoad,rpgSave}=await import('../js/rpg.js');
@@ -15,8 +15,8 @@ const {value}=await import('../js/relations.js');
 const {upgrade,stow,createSaves}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
 await import('../js/habes.js');
-const {COURT_SPOTS,cleanCourt,courtAct,courtEnding,courtOrbitStep}=await import('../js/habes-court.js');
-registerOrbit({zone:'space'});const p=surfaceFor(HZONE),handles=[];orbitFor(HORBIT);
+const {COURT_SPOTS,cleanCourt,courtAct,courtEnding}=await import('../js/habes-court.js');
+registerOrbit({zone:'space'});const p=surfaceFor(HZONE),handles=[],orbit=orbitFor(HORBIT);
 Object.assign(G,{zone:HZONE,mode:'foot',flags:{habes:{step:7,evidence:15,choice:'audit'}},credits:100,player:{alive:true,pos:V3(),hp:10,maxHp:100,focus:5,focusMax:60},places:p.regions(),handles,vehicles:[],ents:[]});rpgLoad();
 let opts=[],line='',saves=0;
 const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
@@ -69,7 +69,43 @@ for(const [i,choice,corvane,mirren] of [[1,'role',-6,8],[2,'refuse',6,0],[0,'sea
 }
 console.log('Habes civic dialogue: archive notes and all local decision alternatives persist atomically in Format 2 slots; stale, distant and prior-slot callbacks do not mutate.');
 // The fleet order is read in orbit, from a slow ship near the Fleet in Review.
-assert.equal(courtOrbitStep(),true);assert.equal(step(),6);assert.equal(courtOrbitStep(),false);
+G.zone=HORBIT;G.mode='fly';
+orbit.init();orbit.load();
+const marker=orbit.operations.marker();
+assert.deepEqual(marker,{zone:HORBIT,kind:'job',title:'Fleet in Review',label:'Read the unsigned order',pos:marker.pos});
+const fleet=orbit.chart().places.find(p=>p.id==='habes-fleet-in-review');
+assert.ok(fleet?.ship);
+assert.equal(fleet.p,marker.pos);
+const {pushOut}=await import('../js/world.js');
+for(let i=0;i<=26;i++){
+ const point=fleet.arrival.clone().lerp(marker.pos,i/26),expected=point.clone();
+ pushOut(point,VEH.kestrel.r*.55);
+ assert.ok(point.equals(expected),'clear flight approach through the native formation');
+}
+G.veh={zone:HORBIT,D:{space:true},pos:fleet.arrival.clone(),vel:V3()};
+unchanged(()=>orbit.update(1/60));
+G.veh.pos.copy(marker.pos);
+G.veh.vel.x=61;
+unchanged(()=>orbit.update(1/60));
+G.veh.vel.x=60;
+G.skip={};
+unchanged(()=>orbit.update(1/60));
+G.skip=null;
+G.prologueActive=true;
+unchanged(()=>orbit.update(1/60));
+G.prologueActive=false;
+const orbitFunds=G.credits;
+orbit.update(1/60);
+assert.equal(step(),6);
+assert.equal(G.credits,orbitFunds);
+assert.ok(saved().rpgx.journal.log.some(l=>/order with no signature/.test(l.text)));
+assert.notEqual(orbit.operations.marker()?.title,marker.title);
+reload();
+unchanged(()=>orbit.update(1/60));
+orbit.unload();
+assert.equal(handles.filter(h=>h.zone===HORBIT).length,0);
+assert.equal(zoneRoot(HORBIT).children.length,3,'only the three persistent dock shells remain');
+G.zone=HZONE;G.mode='foot';G.veh=null;
 click('Read the archive copy of the founding charter',0);assert.equal(step(),7);assert.equal(G.flags.habesCourt.order,'publish');update();
 const before=G.credits;click('Convene the renewal council',0);assert.equal(step(),8);assert.equal(G.credits,before+2200);assert.ok(/restores the struck line/.test(line),'third seat ending');
 // Closing twice pays once.
