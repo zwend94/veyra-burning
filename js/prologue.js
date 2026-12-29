@@ -10,6 +10,7 @@ import { BLADE_SLOT, swinging, stowBlade } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
 import { aimKeyLabel } from './input.js';
 import { FLAGSHIP, VALECH, bridgeScript } from './prologue-bridge.js';
+import { mountAshwaterPresentation } from './prologue-ground-film.js';
 import { PROLOGUE_TITLE, STAGES, validCheckpoint, advancePrologue, defeated, memoryGroundStage } from './prologue-state.js';
 
 const SPACE_START = [4210, -2940, 1890];
@@ -20,8 +21,7 @@ const ground = ([x, z]) => V3(x, height(x, z), z);
 const landingMark = () => ground(GROUND_START).add(V3(0, 20, 0));
 const landingNear = p => Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]) < 16;
 const GUIDE = 'Mara Tesk', PILOT = 'Ivo Serrat';
-export const PROLOGUE_PILOT_LOOK = Object.freeze({ skin: 0x926645, hair: 0x282525, hairStyle: 1,
-  coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d, pouches: true });
+export { PROLOGUE_PILOT_LOOK } from './prologue-bridge.js';
 const TEXT = {
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
@@ -42,13 +42,14 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null;
     removeCollision?.(); removeCollision = null;
+    groundFilm?.dispose(); groundFilm = null;
     if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
     if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
   };
@@ -64,16 +65,16 @@ export function createPrologue(engine) {
     for(const x of [14.5,15.5]) K.box(x,height(x,97)+.24,97,.72,.48,.72,0x85715e);
     K.box(p.x, y + .48, p.z - .72, 1.55, .96, .8, 0x6b6c60);
     K.box(p.x, y + 1.03, p.z - .65, 1.22, .16, .48, 0xb5a088);
-    K.box(p.x, y + 1.12, p.z - .58, .57, .055, .22, 0x8de6ce, { glow: 1.4 });
+    K.box(p.x, y + 1.12, p.z - .58, .65, .026, .18, 0x273a38);
     K.cyl(p.x + .5, y + 1.74, p.z - .88, .038, .064, 1.74, 0x69685b, { seg: 8 });
     K.box(p.x + .5, y + 2.63, p.z - .88, .11, .18, .11, 0xffbd66, { glow: 1.7 });
     const tallyBox = {x0:tally.x-.55,x1:tally.x+.55,y0:tally.y-.04,y1:tally.y+.81,z0:tally.z-1.03,z1:tally.z-.27};
     const box = { x0: p.x - .775, x1: p.x + .775, y0: y - .04, y1: y + 1.1, z0: p.z - 1.12, z1: p.z - .32 };
     relay = K.build({ cast: false }); roots.kharuun.add(relay);
-    const at = ground([25, 85]);
     operator = makePerson({ skin: 0x875a3c, hair: 0x302b25, hairStyle: 2, coat: 0x4a6e68, coat2: 0x83908a,
       trousers: 0x453c34, scarf: 0xd0a05b, height: 1.72, build: .94, pouches: true });
-    operator.position.copy(at); operator.rotation.y = -.32; roots.kharuun.add(operator);
+    operator.rotation.y = -.32; roots.kharuun.add(operator);
+    groundFilm = mountAshwaterPresentation(relay, operator, p, height, stage === 'chart' ? 'landing' : stage);
     removeCollision = addProvider('kharuun', (x, z, r, out) => {
       for(const b of [box,tallyBox])if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) out.push(b);
     });
@@ -220,18 +221,20 @@ export function createPrologue(engine) {
       if (stage !== 'listen' || G.mode !== 'foot' || P.pos.distanceTo(p) > 3.6) return null;
       return { t: 'Send the manifest', f() {
         if (promptOpen || stage !== 'listen') return;
-        promptOpen = true;
+        promptOpen = true; groundFilm?.beginListening();
         ui.choose({ name: GUIDE, sub: 'Ashwater relay', text: [
           'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
           '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
           'You send the names from Mara’s copy. Each return lamp blinks. The borrowed ribbon is gone; the quiet has receded. For tonight, every one of them is counted.',
-        ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }], onClose: () => { promptOpen = false; } });
+        ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }],
+          onClose: () => { promptOpen = false; groundFilm?.cancelListening(); },
+        });
         document.exitPointerLock?.();
       } };
     },
     update(dt) {
       if (visitor) animatePerson(visitor,{talk:promptOpen?1:0},dt);
-      if (operator) animatePerson(operator, { talk: promptOpen ? 1 : 0 }, dt);
+      groundFilm?.update(dt, stage, P.pos, promptOpen);
       if (!stage || closeFilm || !P.alive || G.safe || G.crossing) return;
       if (stage === 'flight' && rings?.done) { rings.remove(); rings = null; return check('gates'); }
       if (stage === 'battle' && ships.some(s => !s.alive)) {

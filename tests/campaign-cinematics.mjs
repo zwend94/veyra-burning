@@ -79,3 +79,52 @@ assert.ok(disk.write(1,durable));disk.write(2,{v:2,story:0,flags:{prologue:'brie
 disk.keep(1);assert.equal(disk.read(1).flags.cinematicSeen.length,2);
 assert.equal(disk.read(2).flags.prologue,'briefing');assert.equal(disk.read(2).flags.cinematicSeen,undefined);
 console.log('ok    declarative cinematic registry, frozen control/time contract, real camera, cue skip/dismiss/cancel, optional format-2 history and independent slots');
+
+// A second approved rail cuts on the same caption. Pause freezes its clock
+// and releases sounds. Invalid audio never interrupts the remaining cues.
+{
+  const events = [], stops = [];
+  const film = createCampaignCinematics(engine, {
+    cue(name) {
+      events.push(name);
+      if (name === 'missing') throw Error('decode');
+      return () => stops.push(name);
+    },
+    dialogue() { throw Error('unavailable'); },
+  });
+  const opening = { from: [0, 5, 10], to: [2, 5, 10], look: [0, 3, 0], seconds: .5 };
+  const close = { from: [2, 4, 5], to: [1, 4, 5], look: [0, 3, 0], seconds: .5 };
+  const program = { id: 'test.multi.shot', zone: 'city', recordSeen: false, beats: [
+    { line: 'First caption', shots: [{ at: 0, camera: opening }, { at: .4, camera: close }],
+      events: [{ at: 0, cue: 'radio' }, { at: .35, cue: 'missing' }, { at: .4, cue: 'dock' }, { at: 1, voice: 'https://example.com/voice.ogg' }] },
+    { line: 'Next caption', events: [{ at: 0, voice: 'assets/audio/fixture.ogg' }, { at: 0, cue: 'sense' }] },
+  ] };
+  assert.equal(film.register(program), true);
+  blocked = false;
+  state.zone = 'city';
+  assert.equal(film.play(program.id), true);
+  assert.deepEqual(events, ['radio']);
+  film.update(0, 1.6);
+  assert.deepEqual(events, ['radio']);
+  const firstShot = film.update(.1, 1.6).position.clone();
+  uiConfig.onPause(true);
+  for (let i = 0; i < 8; i++) assert.deepEqual(film.update(.1, 1.6).position, firstShot);
+  assert.deepEqual(stops, ['radio']);
+  uiConfig.onPause(false);
+  for (let i = 0; i < 3; i++) film.update(.1, 1.6);
+  assert.deepEqual(film.update(0, 1.6).position.toArray(), close.from);
+  assert.deepEqual(events, ['radio', 'missing', 'dock']);
+  assert.equal(uiConfig.script[0].line, 'First caption');
+  assert.deepEqual(uiConfig.script[0].events.map(e => e.cue), ['radio', 'missing', 'dock']);
+  uiConfig.onCue(uiConfig.script[1]);
+  assert.deepEqual(stops, ['radio', 'dock']);
+  assert.deepEqual(events, ['radio', 'missing', 'dock', 'sense']);
+  film.cancel();
+  assert.deepEqual(stops, ['radio', 'dock', 'sense']);
+  assert.equal(state.frozen, false);
+  assert.equal(film.play(program.id), true);
+  uiConfig.onEnd('skipped');
+  assert.deepEqual(stops, ['radio', 'dock', 'sense', 'radio']);
+  assert.equal(film.seen(program.id), false);
+}
+console.log('ok    timed cuts, synchronized caption cues, pause, replay, audio failure and cancellation cleanup');
