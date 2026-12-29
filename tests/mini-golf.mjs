@@ -47,3 +47,67 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  pick('close').click();assert.ok(!G.frozen);assert.equal(G.credits,500);assert.equal(G.flags.braxtonGolf,undefined);assert.equal(saves,0);
  console.log('ok actual native mini-golf sheet: interrupted capture, preset Enter/gamepad, ordinary touch duplicate protection and unchanged incomplete state');
 }
+
+
+// Native public food/golf corner: exercise the same real Footings builder,
+// world-space lease update, suspension, body solver and original services.
+{
+ const {doc,imp}=await import('./node-dom.mjs'),{G,V3,THREE}=await imp('core.js'),{P}=await imp('player.js'),{roots,solid,moveBody,setFloor}=await imp('world.js'),{buildFootings,FOOTINGS_SEATING,updateFootings,suspendFootGolf}=await imp('footings.js'),{createAssetLibrary}=await imp('asset-library.js'),{placedBoxes}=await imp('asset-places.js'),{createFoot}=await imp('footlife.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=fs.readFileSync(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ G.flags={};G.zone='city';G.mode='foot';G.heat=0;G.frozen=false;G.prologueActive=false;G.crossing=false;P.alive=true;G.credits=500;
+ let healed=0;G.api={interact:()=>({remove(){}}),save(){},busy:()=>false,dockedAt:()=> 'footings',npcPos:id=>G.npcs[id]?.pos,heal:n=>{healed+=n;}};
+ const pl=buildFootings({seatingAcquire:lib.get,seatingManifest:lib.listing});G.places.push(pl);
+ const X=pl.x,Y=pl.y,Z=pl.z,group=roots.city.children.find(o=>o.name==='Footings public dining seating');assert.ok(group);
+ const originalBoxes=FOOTINGS_SEATING.flatMap(q=>placedBoxes(q.boxes,[X+q.at[0],Y,Z+q.at[1]],q.turn));
+ for(const q of FOOTINGS_SEATING){
+  const [box]=placedBoxes([[-2,0,-1.61,2,2.5,.61]],[X+q.at[0],Y,Z+q.at[1]],q.turn);
+  assert.ok(!pl.boxes.some(o=>o.x0<box.x1&&o.x1>box.x0&&o.z0<box.z1&&o.z1>box.z0&&o.y0<box.y1&&o.y1>box.y0+.05),'original full native envelope clear');
+ }
+ // Existing crowd routes are not regenerated or routed through new furniture.
+ for(let i=0;i<pl.nodes.length;i++)for(const j of pl.links[i])if(j>i){
+  const a=pl.nodes[i],b=pl.nodes[j];for(let k=0;k<=1;k+=.04){const x=a[0]+(b[0]-a[0])*k,z=a[2]+(b[2]-a[2])*k;assert.ok(!originalBoxes.some(o=>x>o.x0-.4&&x<o.x1+.4&&z>o.z0-.4&&z<o.z1+.4),'original graph edge remains clear');}
+ }
+ // The old dynamic course-preview lease belongs to the district group
+ // but is not static geometry. Measure it separately, not according to
+ // whether its asynchronous fetch happens to arrive before this assertion.
+ const preview=pl.group.children.find(o=>o.name==='placed models');assert.ok(preview);
+ const meshCounts=objects=>{let draws=0,triangles=0;for(const root of objects)root.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});return {draws,triangles};};
+ const staticCounts=()=>meshCounts(pl.group.children.filter(o=>o!==preview));
+ const before=staticCounts(),removeFloor=setFloor('city',()=>Y);
+ assert.deepEqual(before,{draws:11,triangles:110470});
+ const cam=V3(X+29,Y+1.7,Z+29);updateFootings(cam,0);
+ for(let i=0;i<200&&(group.children.length<2||preview.children.length<1);i++)await new Promise(r=>setTimeout(r,15));
+ const models=[...group.children];assert.equal(models.length,2);
+ assert.equal(preview.children.length,1);assert.equal(preview.children[0].userData.placementId,'holo-table');
+ assert.deepEqual(meshCounts([preview]),{draws:3,triangles:766},'original dynamic preview asset still mounts exactly');
+ const geos=new Set();let triangles=0,draws=0;
+ for(const q of FOOTINGS_SEATING){
+  const [x,z]=q.at,m=models.find(o=>o.position.x===X+x&&o.position.z===Z+z);
+  assert.equal(m.userData.placementId,q.id);assert.equal(m.position.y,Y);assert.ok(m.visible);
+  assert.ok(solid(X+x,Y+.45,Z+z,.2,.35).length,'actual table component collision');
+  m.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;geos.add(o.geometry);}});
+ }
+ assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544},'actual combined original static, preview and seating native cost');
+ const body={p:V3(X,Y,Z+23),v:V3(),w:.32,h:1.75,ground:true};
+ function walk(x,z){for(let i=0;i<1800;i++){const dx=X+x-body.p.x,dz=Z+z-body.p.z,d=Math.hypot(dx,dz);if(d<.25)return;body.v.set(dx/d*4,-.25,dz/d*4);moveBody(body,Math.min(1/30,d/4));}assert.fail('Footings public access blocked '+x+','+z);}
+ const foot=createFoot({converse(){}});
+ walk(12,23);walk(18,23.8);P.pos.copy(body.p);assert.ok(P.pos.distanceTo(G.npcs.mabry.pos)<.4);
+ // The real service descriptor retains its existing price and heal callback;
+ // the shared payment implementation is outside this native scenery slice.
+ const [bowl]=foot.services('mabry',(t,price,note,f)=>({t,price,note,f}));
+ assert.equal(bowl.t,'A hot bowl');assert.equal(bowl.price,12);bowl.f();assert.equal(healed,45);
+ for(const q of [[22,23.8],[22,29],[20,34]])walk(...q);
+ P.pos.copy(body.p);assert.ok(P.pos.distanceTo(G.npcs.braxton.pos)<.4);
+ const start=foot.services('braxton').find(q=>q.t==='Play nine holes');assert.ok(start&&!start.off);
+ await start.f();await new Promise(r=>setTimeout(r,20));assert.ok(G.frozen);
+ const close=doc.uiRoot.querySelectorAll('[data-k]').find(q=>q.dataset.k==='close');assert.ok(close);close.click();assert.ok(!G.frozen);
+ for(const q of [[23,32],[29,32],[29,27],[23,29],[22,23.8],[18,23.8]])walk(...q);
+ let disposed=0;for(const g of geos)g.addEventListener('dispose',()=>disposed++);
+ updateFootings(V3(X+300,Y+100,Z+300),0);
+ assert.equal(group.children.length,0);assert.equal(preview.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(disposed,3);
+ for(const q of FOOTINGS_SEATING)assert.equal(solid(X+q.at[0],Y+.45,Z+q.at[1],.2,.35).length,0,'near-only furniture collider leaves');
+ // Return, then exercise the actual city-departure suspend hook.
+ updateFootings(cam,0);for(let i=0;i<200&&group.children.length<2;i++)await new Promise(r=>setTimeout(r,15));
+ assert.equal(group.children.length,2);suspendFootGolf();assert.equal(group.children.length,0);assert.equal(lib.usage().bytes,0);removeFloor();
+ console.log('Footings actual 2 reclaimed dining booths, 6 draws/1308 tris/13896 shared bytes; graph, Mabry service, Braxton live round and ordinary routes/eviction PASS',before);
+}
